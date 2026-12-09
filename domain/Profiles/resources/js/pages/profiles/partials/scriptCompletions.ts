@@ -1,13 +1,12 @@
 import type { Completion, CompletionContext } from "@codemirror/autocomplete";
-import type { ProfileScriptData } from "@generated/types/profiles";
+import type { ProfileLanguageData } from "@generated/types/profiles";
 import { scriptCompletion, type ScriptVocabulary } from "@domain/scripts/exports/language";
 
-type Language = ProfileScriptData["language"];
 type Documentation = { section: string; detail: string; form: string };
 
 export function scriptCompletions(
     context: CompletionContext,
-    language: Language,
+    language: ProfileLanguageData,
     vocabulary: ScriptVocabulary,
     texts: Record<string, string>,
 ) {

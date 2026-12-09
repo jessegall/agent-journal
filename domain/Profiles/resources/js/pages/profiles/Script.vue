@@ -25,10 +25,11 @@ function readScript(): void {
 
 <template>
     <div class="flex h-full min-h-0 flex-col overflow-auto bg-bg">
-        <template v-if="script">
+        <template v-if="script && language">
             <ScriptEditorSection
                 :key="profile"
                 :script="script"
+                :language="language"
                 :title="title"
                 :validation-form="validationForm"
                 :edit-form="editForm"

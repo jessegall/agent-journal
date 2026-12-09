@@ -32,6 +32,16 @@ final readonly class DriverService
     ) {}
 
     /**
+     * The two driver lists as configured, in order; what a browser's kept driver list is checked against.
+     *
+     * @return array{list<class-string<ContainerDriver>>, list<class-string<TerminalDriver>>}
+     */
+    public function declaration(): array
+    {
+        return [$this->containerDrivers, $this->terminalDrivers];
+    }
+
+    /**
      * Every driver: those whose runs the journal starts in containers, then those whose sessions run in a terminal.
      *
      * @return list<AgentDriver>

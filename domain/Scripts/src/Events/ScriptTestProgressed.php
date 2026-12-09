@@ -8,13 +8,16 @@ use App\Http\Enums\PageData;
 use App\Http\Navigation\Contracts\LiveValueChanged;
 use Domain\Scripts\Contracts\ScriptTestRunEvent;
 
+/**
+ * A test run of a script went on or was cancelled: only the script editor open on that script reads its tests again.
+ */
 final readonly class ScriptTestProgressed implements LiveValueChanged, ScriptTestRunEvent
 {
-    public function __construct(public string $runId) {}
+    public function __construct(public string $runId, public string $sourceKey) {}
 
     public function eventName(): string
     {
-        return PageData::ScriptTests->eventName();
+        return PageData::ScriptTests->eventNameFor($this->sourceKey);
     }
 
     /**

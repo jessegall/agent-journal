@@ -43,9 +43,11 @@ final class DelayedResolver
      */
     public static function of(string $class, Closure $makeContext, ResolverContextStack $contexts): self
     {
-        $makeResolver = fn (ResolverContext $context): object => ResolverFactory::build($class, $context);
-
-        return new self($makeContext, $makeResolver, $contexts);
+        return new self(
+            $makeContext,
+            fn (ResolverContext $context): object => ResolverFactory::build($class, $context),
+            $contexts,
+        );
     }
 
     /**

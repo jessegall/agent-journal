@@ -5,7 +5,7 @@ import { Compartment, EditorState, StateEffect, StateField } from "@codemirror/s
 import { undo } from "@codemirror/commands";
 import { Decoration, WidgetType } from "@codemirror/view";
 import { EditorView, basicSetup } from "codemirror";
-import type { ProfileDraftData, ProfileScriptData } from "@generated/types/profiles";
+import type { ProfileDraftData, ProfileLanguageData, ProfileScriptData } from "@generated/types/profiles";
 import type {
     ScriptExample,
     ScriptTemplateChoiceList,
@@ -38,6 +38,7 @@ import Tabs from "@components/tabs/Tabs.vue";
 
 const props = defineProps<{
     script: ProfileScriptData;
+    language: ProfileLanguageData;
     title: string;
     validationForm: FormData;
     editForm: FormData;
@@ -85,7 +86,7 @@ const isSaving = computed(() => saving.form.processing);
 const isChecking = ref(false);
 const validationFailed = ref(false);
 const languageChanged = ref(false);
-const isChecked = ref(initial.catalogueDigest === props.script.language.catalogueDigest);
+const isChecked = ref(initial.catalogueDigest === props.language.catalogueDigest);
 const isStarting = ref(initial.source === "");
 const pickingTemplate = ref(false);
 const savingTemplate = ref(false);
@@ -116,7 +117,7 @@ const tabs = computed(() => {
     return [...shown, ...panels.value.map(({ key, label }) => ({ key, label, count: undefined }))];
 });
 const sharedDraft = computed(() => props.script.draft);
-const languageEvents = computed(() => props.script.language.events);
+const languageEvents = computed(() => props.language.events);
 const statusLabel = computed(() => {
     if (isChecking.value) return say("checking");
     if (validationFailed.value) return say("checkFailed");
@@ -213,16 +214,16 @@ const sharedLinesField = StateField.define({
 });
 
 const vocabulary = computed<ScriptVocabulary>(() => ({
-    keywords: props.script.language.keywords.filter((keyword) => keyword.isAvailable).map((keyword) => keyword.token),
+    keywords: props.language.keywords.filter((keyword) => keyword.isAvailable).map((keyword) => keyword.token),
     members: Object.fromEntries(
-        props.script.language.objects
+        props.language.objects
             .filter((object) => object.isAvailable)
             .map((object) => [object.key, Object.keys(object.members)]),
     ),
     commands: draft.value.commands.map((command) => command.key),
-    events: props.script.language.events,
-    hooks: props.script.language.hooks,
-    dispatches: props.script.language.commands,
+    events: props.language.events,
+    hooks: props.language.hooks,
+    dispatches: props.language.commands,
 }));
 
 function text(): string {
@@ -260,7 +261,7 @@ function validate(): Promise<void> {
                     return;
                 }
 
-                languageChanged.value = checked.catalogueDigest !== props.script.language.catalogueDigest;
+                languageChanged.value = checked.catalogueDigest !== props.language.catalogueDigest;
 
                 draft.value = { ...checked, source };
                 isChecked.value = true;
@@ -362,7 +363,7 @@ function receiveSharedDraft(): void {
 
     receiveDraft(received, current.source);
     draft.value = received;
-    isChecked.value = received.catalogueDigest === props.script.language.catalogueDigest;
+    isChecked.value = received.catalogueDigest === props.language.catalogueDigest;
 }
 
 watch(() => props.script.draft, receiveSharedDraft);
@@ -474,7 +475,7 @@ function saveOverShared(): void {
 
 function reloadLanguage(): void {
     router.reload({
-        only: ["script"],
+        only: ["script", "language"],
         preserveErrors: true,
         onSuccess: () => {
             languageChanged.value = false;
@@ -644,7 +645,7 @@ onMounted(() => {
             highlighting.of(scriptHighlighting(vocabulary.value)),
             autocompletion({
                 override: [
-                    (context) => scriptCompletions(context, props.script.language, vocabulary.value, props.texts),
+                    (context) => scriptCompletions(context, props.language, vocabulary.value, props.texts),
                 ],
             }),
             linter(

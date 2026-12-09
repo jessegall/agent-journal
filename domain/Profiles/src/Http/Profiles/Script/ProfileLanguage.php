@@ -42,11 +42,19 @@ final readonly class ProfileLanguage
         return ProfileLanguageData::from([
             'keywords' => $keywords,
             'objects' => $objects,
-            'catalogueDigest' => $this->validator->catalogueDigest(),
+            'catalogueDigest' => $this->catalogueDigest(),
             'events' => array_map($this->catalogue->fieldsOf(...), $this->catalogue->eventTriggers()),
             'hooks' => array_map($this->catalogue->fieldsOf(...), $this->catalogue->hooks()),
             'commands' => array_map($this->argumentsOf(...), $this->catalogue->commands()),
         ]);
+    }
+
+    /**
+     * The digest of the keywords and objects the language is read from; it changes when the language changes.
+     */
+    public function catalogueDigest(): string
+    {
+        return $this->validator->catalogueDigest();
     }
 
     /**

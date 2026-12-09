@@ -30,6 +30,7 @@ use App\Http\Pages\ListPage\Data\PageActionData;
 use App\Http\Pages\Projects\Resolvers\ProjectsDataResolver;
 use App\Http\Pages\Resolvers\UserDataResolver;
 use App\Http\Resolvers\Accounts\LabelledAccountsResolver;
+use App\Http\ViewerScope;
 use App\Installation\Contracts\AppContext;
 use App\Notifications\Data\NotificationPage;
 use App\Notifications\Support\NotificationFeed;
@@ -133,6 +134,8 @@ final class AppContextData extends Data
         public readonly CurrentProject $selection,
         #[Hidden, FromContainer(NotificationFeed::class)]
         public readonly NotificationFeed $notificationFeed,
+        #[Hidden, FromContainer(ViewerScope::class)]
+        public readonly ViewerScope $scope,
     ) {
         $this->type = $this->resolveViewerType();
 
@@ -261,6 +264,21 @@ final class AppContextData extends Data
                 ],
             ],
         ]);
+    }
+
+    /**
+     * What the shown installation follows beside its host: its name, version and setup. A change sends it again.
+     *
+     * @return list<string|bool>
+     */
+    private function installationRevision(): array
+    {
+        return [
+            $this->settings->string($this->core->displayName),
+            $this->context->version(),
+            $this->context->isHosted(),
+            $this->context->isDevelopment(),
+        ];
     }
 
     /**
@@ -428,7 +446,11 @@ final class AppContextData extends Data
 
     private function setViewerProps(): void
     {
-        $this->installation = ContextLazy::value($this->resolveInstallation(...));
+        $key = $this->scope->key();
+        $installationKey = $key->for('installation', $this->installationRevision());
+        $driversKey = $key->for('drivers', $this->driverService->declaration());
+
+        $this->installation = ContextLazy::once($this->resolveInstallation(...), $installationKey);
 
         $this->viewer = ContextLazy::always(fn () => $this->resolveViewer());
 
@@ -442,7 +464,7 @@ final class AppContextData extends Data
 
         $this->notifications = $this->notificationsOfViewer();
 
-        $this->drivers = ContextLazy::value($this->resolveDrivers(...));
+        $this->drivers = ContextLazy::once($this->resolveDrivers(...), $driversKey);
 
         $this->startAccounts = $this->resolveStartAccounts();
     }

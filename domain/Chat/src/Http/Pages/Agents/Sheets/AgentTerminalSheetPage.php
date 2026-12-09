@@ -6,10 +6,12 @@ namespace Domain\Chat\Http\Pages\Agents\Sheets;
 
 use App\Http\Attributes\DataResolver;
 use App\Http\Pages\ListPage\Data\PageComponentData;
+use App\Http\PagePropertySet;
 use Domain\Chat\Data\AgentTerminalData;
 use Domain\Chat\Http\Layouts\Agents\AgentSheetPageLayout;
 use Domain\Chat\Http\Pages\Chat\HasChatScroll;
 use Domain\Chat\Http\Pages\Chat\Resolvers\AgentTerminalDataResolver;
+use Domain\Chat\Http\Support\ChatScrollSource;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -41,16 +43,12 @@ final class AgentTerminalSheetPage extends AgentSheetPageLayout
         return self::ROUTE;
     }
 
-    /** @return array<string, mixed> */
-    public function with(): array
+    /**
+     * The scroll values of the occurrences this visit names.
+     */
+    protected function contributePageProperties(PagePropertySet $fields): void
     {
-        $pageProperties = parent::with();
-        $scrollProperties = $this->scroll->properties();
-
-        return [
-            ...$pageProperties,
-            ...$scrollProperties,
-        ];
+        $fields->add(ChatScrollSource::class, $this->scroll->properties());
     }
 
     protected static function sheetComponent(): PageComponentData

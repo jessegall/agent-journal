@@ -8,6 +8,7 @@ use App\Http\Attributes\DataResolver;
 use App\Http\LiveEventList;
 use App\Http\Pages\ChildPages\Contracts\ChildPageProvider;
 use App\Http\Pages\PageObject;
+use App\Http\PagePropertySet;
 use Domain\Chat\Data\ChatData;
 use Domain\Chat\Data\ChatPanelData;
 use Domain\Chat\Data\SubagentsData;
@@ -17,6 +18,7 @@ use Domain\Chat\Http\Pages\Chat\Resolvers\ChatSubagentsDataResolver;
 use Domain\Chat\Http\Pages\Chat\Resolvers\ChatWindowDataResolver;
 use Domain\Chat\Http\Pages\Chat\Resolvers\LatestChatMessageIdDataResolver;
 use Domain\Chat\Http\Pages\Chat\Resolvers\ThinkingDataResolver;
+use Domain\Chat\Http\Support\ChatScrollSource;
 use Inertia\LiveProp;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -60,16 +62,12 @@ class ChatPage extends PageObject implements ChildPageProvider
         return self::COMPONENT;
     }
 
-    /** @return array<string, mixed> */
-    public function with(): array
+    /**
+     * The scroll values of the occurrences this visit names.
+     */
+    protected function contributePageProperties(PagePropertySet $fields): void
     {
-        $pageProperties = parent::with();
-        $scrollProperties = $this->scroll->properties();
-
-        return [
-            ...$pageProperties,
-            ...$scrollProperties,
-        ];
+        $fields->add(ChatScrollSource::class, $this->scroll->properties());
     }
 
     protected function tabTitle(): string

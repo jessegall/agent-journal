@@ -16,6 +16,7 @@ use App\Http\Pages\ChildPages\Exceptions\ChildPageRefused;
 use App\Http\Pages\ListPage\Data\PageActionData;
 use App\Http\Pages\ListPage\Data\PageActionSetData;
 use App\Http\Pages\PageObject;
+use App\Http\PagePropertySet;
 use App\Support\Reflection\Reflector;
 use Closure;
 use PhpOption\Option;
@@ -68,19 +69,15 @@ final class ChildPageRegistry
     }
 
     /**
-     * @return array<string, mixed>
+     * Adds the props of every panel registered for the slot, each under its own panel as producer.
      */
-    public function panelPropertiesOf(string $slot): array
+    public function contributePanelProperties(string $slot, PagePropertySet $fields): void
     {
-        $properties = [];
-
         foreach (Option::fromArraysValue($this->panels, $slot)->getOrElse([]) as $panel) {
             /** @var PagePanel $source */
             $source = ($this->make)($panel);
-            $properties = array_merge($properties, $source->properties());
+            $fields->add($panel, $source->properties());
         }
-
-        return $properties;
     }
 
     /**

@@ -17,7 +17,7 @@ use Illuminate\Container\Attributes\Scoped;
  * @extends PageDataResolver<ScriptTestSummaryData|null>
  */
 #[Scoped]
-final class LatestScriptTestDataResolver extends PageDataResolver
+final class LatestTestDataResolver extends PageDataResolver
 {
     public function __construct(private readonly ProfileScriptRequest $request) {}
 

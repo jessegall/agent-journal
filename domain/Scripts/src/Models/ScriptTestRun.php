@@ -85,7 +85,7 @@ final class ScriptTestRun extends JournalModel implements RootModel
         $run = new self();
         $run->prepare($start);
         $run->saveAndAssert();
-        $run->raise(new ScriptTestQueued($run->id));
+        $run->raise(new ScriptTestQueued($run->id, $run->source_key));
         $run->setRelation('steps', new Collection());
 
         return $run;
@@ -100,7 +100,7 @@ final class ScriptTestRun extends JournalModel implements RootModel
     {
         $this->frame = $this->frame->after($result);
         $this->saveAndAssert();
-        $this->raise(new ScriptTestProgressed($this->id));
+        $this->raise(new ScriptTestProgressed($this->id, $this->source_key));
     }
 
     /**
@@ -114,7 +114,7 @@ final class ScriptTestRun extends JournalModel implements RootModel
 
         $this->cancelled = true;
         $this->saveAndAssert();
-        $this->raise(new ScriptTestProgressed($this->id));
+        $this->raise(new ScriptTestProgressed($this->id, $this->source_key));
     }
 
     // ----------[ Predicates ]----------

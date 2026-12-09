@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Commands;
 
+use App\Http\Enums\PageData;
 use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Commands\EditScriptDraft\EditScriptDraftCommand;
 use Domain\Profiles\Dtos\DraftReplacement;
+use Domain\Profiles\Events\ProfileDraftChanged;
 use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use Domain\Profiles\Tests\TestCase;
 use Domain\Scripts\Data\ScriptSource;
+use Illuminate\Support\Facades\Event;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 
@@ -29,8 +32,10 @@ final class EditScriptDraftTest extends TestCase
 
         $firstWord = 'gamma';
         $secondWord = 'delta';
-        $first = $this->journal->run(new EditScriptDraftCommand($key, new DraftReplacement($initial, 2, 'α', $firstWord)))->get();
-        $second = $this->journal->run(new EditScriptDraftCommand($key, new DraftReplacement($initial, 7, 'β', $secondWord)))->get();
+        $firstEdit = new DraftReplacement($initial, 2, 'α', $firstWord);
+        $secondEdit = new DraftReplacement($initial, 7, 'β', $secondWord);
+        $first = $this->journal->run(new EditScriptDraftCommand($key, $firstEdit))->get();
+        $second = $this->journal->run(new EditScriptDraftCommand($key, $secondEdit))->get();
 
         $this->assertSame([$first->workingVersion + 1, 1], [$second->workingVersion, $second->revision]);
         $edited = str_replace(['α', 'β'], [$firstWord, $secondWord], $source);
@@ -40,6 +45,21 @@ final class EditScriptDraftTest extends TestCase
             fn () => $this->journal->run(
                 new EditScriptDraftCommand($key, new DraftReplacement($initial, 2, 'α', 'epsilon')),
             ),
+        );
+    }
+
+    public function test_an_edit_notifies_only_the_editor_of_that_profile(): void
+    {
+        $key = StartProfileKey::fromString('agent');
+        $this->journal->owner()->installProfiles()->savedProfileDraft($key, new ScriptSource('# α'));
+        Event::fake([ProfileDraftChanged::class]);
+        $name = PageData::ProfileScript->eventNameFor('agent');
+
+        $this->journal->run(new EditScriptDraftCommand($key, new DraftReplacement(1, 2, 'α', 'gamma')));
+
+        Event::assertDispatched(
+            ProfileDraftChanged::class,
+            fn (ProfileDraftChanged $changed) => $changed->eventName() === $name,
         );
     }
 }

@@ -47,14 +47,14 @@ return [
         'owner' => 'ScriptTestRun::create',
         'migrated' => true,
         'builders' => [],
-        'sample' => fn () => new ScriptTestQueued('run'),
+        'sample' => fn () => new ScriptTestQueued('run', 'agent'),
     ],
     ScriptTestProgressed::class => [
         'role' => EventRole::RecordFact,
         'owner' => ['ScriptTestRun::advance', 'ScriptTestRun::cancel'],
         'migrated' => true,
         'builders' => [],
-        'sample' => fn () => new ScriptTestProgressed('run'),
+        'sample' => fn () => new ScriptTestProgressed('run', 'agent'),
     ],
     ProfileDraftChanged::class => [
         'role' => EventRole::RecordFact,

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Routes;
 
+use App\Drivers\DriverService;
 use App\Sessions\Support\StartProfileKey;
 use ArrayObject;
 use Domain\Profiles\Commands\RunScriptTest\RunScriptTestCommand;
@@ -12,6 +13,7 @@ use Domain\Scripts\Data\ScriptScenario;
 use Domain\Scripts\Data\ScriptScenarioStep;
 use Domain\Scripts\Jobs\AdvanceScriptTest;
 use Domain\Scripts\Models\ScriptTestStep;
+use Illuminate\Contracts\Config\Repository;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\Queue;
@@ -29,7 +31,7 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsRoute('GET', 'scripts.profile-script')]
 final class ProfileScriptControllerProfileScriptGetTest extends GuardedRouteEntryTestCase
 {
-    private const string PROFILE = 'draft-test';
+    private const string PROFILE = 'agent';
 
     /**
      * What opening the test controls selects.
@@ -58,10 +60,11 @@ final class ProfileScriptControllerProfileScriptGetTest extends GuardedRouteEntr
                 ->missing('scriptEditorChat')
                 ->loadDeferredProps(fn (AssertableInertia $loaded) => $loaded
                     ->where('script.draft.profile', 'draft-test')
-                    ->has('script.language')));
+                    ->has('script.draft.diagnostics')
+                    ->missing('script.language')));
     }
 
-    public function test_the_examples_load_only_when_asked_for_and_without_the_script(): void
+    public function test_the_examples_load_only_when_requested_and_without_the_script(): void
     {
         $journal = $this->journal->owner()->installProfiles();
 
@@ -119,6 +122,31 @@ final class ProfileScriptControllerProfileScriptGetTest extends GuardedRouteEntr
         $this->assertSame(1, $this->stepReadsOfTheRunList());
     }
 
+    public function test_the_language_drivers_and_installation_keep_their_once_keys_across_visits(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+
+        $first = $this->onceKeysOf($journal);
+
+        $this->assertSame(['drivers', 'installation', 'language', 'shell'], array_keys($first));
+        $this->assertStringStartsWith('language:', $first['language']);
+        $this->assertSame($first, $this->onceKeysOf($journal));
+    }
+
+    public function test_a_changed_driver_list_gives_the_drivers_a_new_once_key(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+        $before = $this->onceKeysOf($journal);
+
+        $this->app->make(Repository::class)->set('journal.terminal_drivers', []);
+        $this->app->forgetInstance(DriverService::class);
+        $after = $this->onceKeysOf($journal);
+
+        $this->assertNotSame($before['drivers'], $after['drivers']);
+        $this->assertSame($before['language'], $after['language']);
+        $this->assertSame($before['installation'], $after['installation']);
+    }
+
     protected function arrange(TestJournal $journal): RouteCall
     {
         $journal->owner()->installProfiles()->user('Member');
@@ -139,6 +167,20 @@ final class ProfileScriptControllerProfileScriptGetTest extends GuardedRouteEntr
         for ($made = 0; $made < $count; $made++) {
             $this->journal->asOwner(new RunScriptTestCommand($profile, workingVersion: 0, scenario: $scenario));
         }
+    }
+
+    /**
+     * The key each once-sent prop of the script page is kept under, by prop, as the page's response names them.
+     *
+     * @return array<string, string>
+     */
+    private function onceKeysOf(TestJournal $journal): array
+    {
+        $page = $journal->get('scripts.profile-script', ['profile' => self::PROFILE])->viewData('page');
+        $keys = array_combine(array_column($page['onceProps'], 'prop'), array_keys($page['onceProps']));
+        ksort($keys);
+
+        return $keys;
     }
 
     /**

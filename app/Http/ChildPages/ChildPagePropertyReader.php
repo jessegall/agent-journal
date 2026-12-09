@@ -90,9 +90,12 @@ final readonly class ChildPagePropertyReader
         $class = $this->reflectors->make($page);
         $loaded = array_filter($class->properties(), $this->isLoadedLazily(...));
         $names = array_map($this->nameOf(...), $loaded);
-        $declaredByPage = array_map($this->nameOf(...), $class->declaredProperties());
+        $declared = $class->declaredProperties();
+        $declaredByPage = array_map($this->nameOf(...), $declared);
 
-        return array_values(array_diff($names, $declaredByPage));
+        $addedByPanels = array_diff($names, $declaredByPage);
+
+        return array_values($addedByPanels);
     }
 
     /**

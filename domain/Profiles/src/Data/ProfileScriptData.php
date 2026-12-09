@@ -8,13 +8,12 @@ use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The script editor of one profile: its shared draft and the language the editor highlights and completes from.
+ * The script editor of one profile: its shared draft, checked against the current language.
  */
 #[TypeScript]
 final class ProfileScriptData extends Data
 {
     public function __construct(
         public readonly ProfileDraftData $draft,
-        public readonly ProfileLanguageData $language,
     ) {}
 }

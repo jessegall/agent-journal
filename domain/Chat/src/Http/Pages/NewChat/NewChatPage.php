@@ -12,6 +12,7 @@ use App\Http\LiveEventList;
 use App\Http\Pages\Accounts\Resolvers\AccountAddFormDataResolver;
 use App\Http\Pages\Accounts\Resolvers\SignInReceiptDataResolver;
 use App\Http\Pages\PageObject;
+use App\Http\PagePropertySet;
 use App\Http\Pages\Projects\Resolvers\ProjectChoicesDataResolver;
 use App\Http\Requests\Accounts\SignInReceiptRequest;
 use App\Projects\Data\ProjectChoiceData;
@@ -24,6 +25,7 @@ use Domain\Chat\Http\Pages\NewChat\Resolvers\SuggestedNameDataResolver;
 use Domain\Chat\Http\Pages\Resolvers\DefaultProfileKeyDataResolver;
 use Domain\Chat\Http\Pages\Resolvers\ProfilesDataResolver;
 use Domain\Chat\Http\Projects\ProjectDialogProvider;
+use Domain\Chat\Http\Support\ChatScrollSource;
 use Illuminate\Support\Collection;
 use Inertia\LiveProp;
 use Inertia\OptionalProp;
@@ -79,20 +81,13 @@ final class NewChatPage extends PageObject
     }
 
     /**
-     * The add-project dialog's props.
-     *
-     * @return array<string, mixed>
+     * The add-project dialog's values for a viewer who may create a project, and the scroll values of the occurrences
+     * this visit names.
      */
-    public function with(): array
+    protected function contributePageProperties(PagePropertySet $fields): void
     {
-        $props = parent::with();
-        $dialog = $this->dialog->onRequest();
-
-        return [
-            ...$props,
-            ...$dialog,
-            ...$this->scroll->properties(),
-        ];
+        $fields->add(ProjectDialogProvider::class, $this->dialog->onRequest());
+        $fields->add(ChatScrollSource::class, $this->scroll->properties());
     }
 
     protected function tabTitle(): string

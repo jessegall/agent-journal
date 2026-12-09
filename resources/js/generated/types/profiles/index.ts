@@ -121,7 +121,6 @@ updatedAt: string | null,
 export type ProfileRunStatus = 'running' | 'suspended' | 'final_checks' | 'returned' | 'held';
 export type ProfileScriptData = {
 readonly draft: ProfileDraftData,
-readonly language: ProfileLanguageData,
 };
 export type ProfileScriptPage = {
 validationForm: FormData,
@@ -131,6 +130,7 @@ testForm: FormData,
 saveTemplateForm: FormData,
 loadTemplateForm: FormData,
 texts: Record<string, string>,
+language: ProfileLanguageData,
 editorPanels: PagePanelData[],
 readonly profile: string,
 readonly script?: ProfileScriptData,

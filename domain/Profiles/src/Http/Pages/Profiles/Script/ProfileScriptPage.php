@@ -7,11 +7,14 @@ namespace Domain\Profiles\Http\Pages\Profiles\Script;
 use App\Http\Attributes\DataResolver;
 use App\Http\ChildPages\ChildPageRegistry;
 use App\Http\Enums\PageData;
+use App\Http\PagePropertySet;
 use App\Http\Pages\ChildPages\Data\PagePanelData;
 use App\Http\Pages\ListPage\Data\FormData;
 use App\Http\Pages\PageObject;
+use App\Http\ViewerScope;
+use Domain\Profiles\Data\ProfileLanguageData;
 use Domain\Profiles\Data\ProfileScriptData;
-use Domain\Profiles\Http\Pages\Profiles\Script\Resolvers\LatestScriptTestDataResolver;
+use Domain\Profiles\Http\Pages\Profiles\Script\Resolvers\LatestTestDataResolver;
 use Domain\Profiles\Http\Pages\Profiles\Script\Resolvers\ProfileScriptDataResolver;
 use Domain\Profiles\Http\Pages\Profiles\Script\Resolvers\ScriptExamplesDataResolver;
 use Domain\Profiles\Http\Pages\Profiles\Script\Resolvers\ScriptPlaySetupDataResolver;
@@ -19,6 +22,7 @@ use Domain\Profiles\Http\Pages\Profiles\Script\Resolvers\ScriptProfileDataResolv
 use Domain\Profiles\Http\Pages\Profiles\Script\Resolvers\ScriptTemplateChoiceListDataResolver;
 use Domain\Profiles\Http\Pages\Profiles\Script\Resolvers\ScriptTestInputsDataResolver;
 use Domain\Profiles\Http\Pages\Profiles\Script\Resolvers\ScriptTestRunsDataResolver;
+use Domain\Profiles\Http\Profiles\Script\ProfileLanguage;
 use Domain\Profiles\Http\Requests\Scripts\ProfileScriptRequest;
 use Domain\Scripts\Data\ScriptExample;
 use Domain\Scripts\Data\ScriptTemplateChoiceList;
@@ -26,6 +30,7 @@ use Domain\Scripts\Data\ScriptTestRunData;
 use Domain\Scripts\Data\ScriptTestSummaryData;
 use Inertia\DeferProp;
 use Inertia\LiveProp;
+use Inertia\OnceProp;
 use Inertia\OptionalProp;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -46,6 +51,8 @@ final class ProfileScriptPage extends PageObject
     public const string COMPONENT = 'profiles/Script';
 
     private const string LOAD_TEMPLATE_LABEL = 'Load template';
+
+    private const string EDITOR_PANELS = 'script-editor';
 
     #[Computed]
     public ClosureLazy|FormData $validationForm {
@@ -86,10 +93,23 @@ final class ProfileScriptPage extends PageObject
         get => Lazy::closure($this->pageTexts(...));
     }
 
+    /**
+     * The script language, kept by the browser until the catalogue it is read from or the viewer's scope changes.
+     */
+    #[Computed]
+    public OnceProp|ProfileLanguageData $language {
+        get {
+            $catalogue = $this->scriptLanguage->catalogueDigest();
+            $key = $this->scope->key()->for('language', $catalogue);
+
+            return new OnceProp($this->scriptLanguage->language(...))->as($key);
+        }
+    }
+
     /** @var ClosureLazy|list<PagePanelData> */
     #[Computed]
     public ClosureLazy|array $editorPanels {
-        get => Lazy::closure(fn () => $this->children->panelsOf('script-editor'));
+        get => Lazy::closure(fn () => $this->children->panelsOf(self::EDITOR_PANELS));
     }
 
     /**
@@ -115,7 +135,7 @@ final class ProfileScriptPage extends PageObject
         #[DataResolver(ScriptTemplateChoiceListDataResolver::class)]
         public readonly InertiaLazy|ScriptTemplateChoiceList $templates,
         #[DataResolver(
-            LatestScriptTestDataResolver::class,
+            LatestTestDataResolver::class,
             invalidatedBy: [PageData::ScriptTests],
             subjectRequest: ProfileScriptRequest::class,
         )]
@@ -131,6 +151,10 @@ final class ProfileScriptPage extends PageObject
         public readonly OptionalProp|array $playSetup,
         #[Hidden, FromContainer(ChildPageRegistry::class)]
         public readonly ChildPageRegistry $children,
+        #[Hidden, FromContainer(ProfileLanguage::class)]
+        public readonly ProfileLanguage $scriptLanguage,
+        #[Hidden, FromContainer(ViewerScope::class)]
+        public readonly ViewerScope $scope,
     ) {}
 
     public function title(): string
@@ -144,19 +168,11 @@ final class ProfileScriptPage extends PageObject
     }
 
     /**
-     * The page's values and those the editor's panels add.
-     *
-     * @return array<string, mixed>
+     * The props the editor's panels add, for this editor only.
      */
-    public function with(): array
+    protected function contributePageProperties(PagePropertySet $fields): void
     {
-        $base = parent::with();
-        $panels = $this->children->panelPropertiesOf('script-editor');
-
-        return [
-            ...$base,
-            ...$panels,
-        ];
+        $this->children->contributePanelProperties(self::EDITOR_PANELS, $fields);
     }
 
     protected function tabTitle(): string
