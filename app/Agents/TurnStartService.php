@@ -99,24 +99,22 @@ final readonly class TurnStartService
     }
 
     /**
-     * Runs the reserved turn: a kept driver takes it in its running generation through the driver owner, any other
-     * driver starts a container of its own for it.
+     * Runs the reserved turn in the running generation of its session's driver, through the driver owner; a terminal
+     * driver starts its runs only in its own terminal, never from the journal.
      *
      * @throws ProfileRefused|ProjectFolderRefused|StartRefused|TerminalStartRefused
      */
     private function startedRun(string $sessionId, string $turnId): ConfirmTurnStartCommand
     {
         $session = AgentSessionResolver::one($sessionId)->resolve();
+        $driverKey = $session->driver_key;
 
-        if ($this->drivers->keptProtocolOf($session->driver_key)->isDefined()) {
-            $submission = $this->keptDrivers->submit($sessionId, $turnId);
-
-            return new ConfirmTurnStartCommand($sessionId, $turnId, $submission->containerId, $submission->generation);
+        if (! $this->drivers->hasContainerDriver($driverKey)) {
+            throw TerminalStartRefused::forDriver($this->drivers->get($driverKey));
         }
 
-        $turn = $session->turnOf($turnId)->get();
-        $containerId = $this->drivers->get($session->driver_key)->start($session, $turn);
+        $submission = $this->keptDrivers->submit($sessionId, $turnId);
 
-        return new ConfirmTurnStartCommand($sessionId, $turnId, $containerId);
+        return new ConfirmTurnStartCommand($sessionId, $turnId, $submission->containerId, $submission->generation);
     }
 }

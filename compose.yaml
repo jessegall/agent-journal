@@ -141,6 +141,9 @@ services:
             - agent-docker-socket:/run/agent-docker
             - accounts-data:/srv/journal/accounts
             - session-skills-data:/srv/journal/session-skills
+            # The kept drivers' stdio folders, where the real Docker suite starts its generations
+            # (journal.accounts.driver_stdio_root).
+            - driver-stdio-data:/srv/journal/driver-stdio
             - uploads-data:/app/storage/app/uploads
             # The credential service's socket: GitHub reads run there, with a token this container never sees.
             - credentials-socket:/run/journal-credentials

@@ -9,11 +9,8 @@ use App\Agents\Models\AgentSession;
 use App\Drivers\Commands\ReserveContainerStart\ReserveContainerStartCommand;
 use App\Resolvers\Agents\AgentResolver;
 use App\Sessions\Data\TurnRequest;
-use App\Sessions\Models\SessionToken;
 use App\Sessions\Models\SessionTurn;
-use App\Sessions\TurnTokenFactory;
 use Illuminate\Support\Facades\Queue;
-use Tests\Docker\Fixtures\TestDriver;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -43,20 +40,7 @@ final class ReserveContainerStartTest extends TestCase
         $this->assertSame($digest, $turn->refresh()->container_start_digest);
     }
 
-    public function test_a_turn_of_a_driver_that_starts_a_container_per_turn_replaces_the_session_s_token(): void
-    {
-        Queue::fake();
-        config(['journal.drivers' => [...config('journal.drivers'), TestDriver::class]]);
-        $this->journal->owner()->idleAgent('Writer')->startSession('Writer', 'Writer', TestDriver::KEY);
-        $session = $this->journal->sessionOf('Writer');
-
-        $turn = $this->reserved($session, 'Review the draft.');
-
-        $token = $this->app->make(TurnTokenFactory::class)->make($turn->asResource());
-        $this->assertSame(SessionToken::digestOf($token), $session->refresh()->sessionToken?->token_hash);
-    }
-
-    public function test_a_driver_that_keeps_its_provider_across_turns_keeps_the_session_s_token(): void
+    public function test_a_reserved_turn_keeps_the_session_s_token(): void
     {
         Queue::fake();
         $this->journal->owner()->agent('Writer');

@@ -8,9 +8,8 @@ use App\Docker\Concerns\NamesItsDockerfile;
 use App\Drivers\AgentContainerService;
 use App\Drivers\Codex\Dtos\CodexRpcLine;
 use App\Drivers\Concerns\RunsInContainers;
-use App\Drivers\Contracts\DriverProtocol;
+use App\Drivers\Contracts\ContainerDriver;
 use App\Drivers\DriverKey;
-use App\Drivers\Dtos\AgentRun;
 use App\Drivers\Dtos\DriverContext;
 use App\Drivers\Dtos\DriverFrame;
 use App\Drivers\Dtos\DriverInput;
@@ -24,7 +23,7 @@ use App\Mcp\Servers\BoostDocumentationServer;
  * with exec, with the chosen model and reasoning effort, resuming the agent's latest native session, or, kept between
  * turns, runs its app server over JSON-RPC on its stdin and stdout; the container is its sandbox.
  */
-final readonly class CodexDriver implements DriverProtocol
+final readonly class CodexDriver implements ContainerDriver
 {
     use NamesItsDockerfile;
     use RunsInContainers;
@@ -90,33 +89,6 @@ final readonly class CodexDriver implements DriverProtocol
     public function dockerfile(): string
     {
         return __DIR__.'/resources/Dockerfile';
-    }
-
-    public function command(AgentRun $run): array
-    {
-        $exec = $run->continues ? [
-            'codex',
-            'exec',
-            'resume',
-            '--last',
-        ] : [
-            'codex',
-            'exec',
-        ];
-
-        $boost = $this->boostSettings();
-
-        return [
-            ...$exec,
-            '--model',
-            $run->model,
-            '--config',
-            "model_reasoning_effort=\"{$run->effort}\"",
-            '--dangerously-bypass-approvals-and-sandbox',
-            '--skip-git-repo-check',
-            ...$boost,
-            $run->prompt,
-        ];
     }
 
     public function credentialsFile(): string

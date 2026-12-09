@@ -11,7 +11,6 @@ use App\Drivers\Dtos\RunExit;
 use App\Drivers\Enums\WorkAdmission;
 use App\Drivers\Exceptions\TerminalDriverFixed;
 use App\Drivers\Exceptions\TerminalStartRefused;
-use App\Sessions\Models\SessionTurn;
 use App\Sessions\Resources\SessionTurnResource;
 use PhpOption\None;
 use PhpOption\Option;
@@ -40,11 +39,6 @@ trait RunsInTerminals
     public function workAdmission(): WorkAdmission
     {
         return WorkAdmission::HeldForTerminal;
-    }
-
-    public function start(AgentSession $session, SessionTurn $turn): string
-    {
-        throw TerminalStartRefused::forDriver($this);
     }
 
     /**

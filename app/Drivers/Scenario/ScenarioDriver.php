@@ -6,9 +6,8 @@ namespace App\Drivers\Scenario;
 
 use App\Docker\Concerns\NamesItsDockerfile;
 use App\Drivers\Concerns\RunsInContainers;
-use App\Drivers\Contracts\DriverProtocol;
+use App\Drivers\Contracts\ContainerDriver;
 use App\Drivers\DriverKey;
-use App\Drivers\Dtos\AgentRun;
 use App\Drivers\Dtos\DriverContext;
 use App\Drivers\Dtos\DriverFrame;
 use App\Drivers\Dtos\DriverInput;
@@ -16,10 +15,10 @@ use App\Drivers\Enums\MarkTone;
 use App\Drivers\Enums\SignInCodeDirection;
 
 /**
- * Replays recorded hooks in a normal agent container without using a model provider, kept between turns: its program
+ * Replays recorded hooks in a normal agent container without using a model provider, kept between turns: its provider
  * reads open and prompt lines and writes the journal's driver frames as they are.
  */
-final readonly class ScenarioDriver implements DriverProtocol
+final readonly class ScenarioDriver implements ContainerDriver
 {
     use NamesItsDockerfile;
     use RunsInContainers;
@@ -93,18 +92,6 @@ final readonly class ScenarioDriver implements DriverProtocol
     public function dockerfile(): string
     {
         return __DIR__.'/resources/Dockerfile';
-    }
-
-    public function command(AgentRun $run): array
-    {
-        return [
-            '/usr/local/bin/journal-scenario',
-            $run->session,
-            $run->model,
-            $run->effort,
-            $run->continues ? 'resume' : 'startup',
-            $run->prompt,
-        ];
     }
 
     public function protocolCommand(DriverContext $context): array

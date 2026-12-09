@@ -4,20 +4,20 @@ declare(strict_types=1);
 
 namespace Tests\Docker;
 
-use App\Drivers\AgentContainerService;
 use App\Drivers\Claude\ClaudeDriver;
 use App\Drivers\Codex\CodexDriver;
-use App\Drivers\Contracts\AgentDriver;
+use App\Drivers\Contracts\ContainerDriver;
 use App\Drivers\Dtos\AgentRun;
+use App\Drivers\Dtos\DriverContext;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
- * Each real driver answers a message in its container with the model and effort it was given, logged in as its test
- * account, and answers a second one that continues the conversation in the agent's home volume. A driver whose test
- * account holds no login file is skipped.
+ * Each real driver answers a message in a generation of its container with the model and effort it was given, logged
+ * in as its test account, and a second generation that resumes the provider's session answers from that conversation.
+ * A driver whose test account holds no login file is skipped.
  */
 #[TimeLimit(seconds: 900, reason: 'A first start builds the driver image, and each driver answers over the network.')]
 final class AgentDriversTest extends DockerTestCase
@@ -32,7 +32,7 @@ final class AgentDriversTest extends DockerTestCase
     private const string SECOND_PROMPT = 'Which word did I ask you to remember? Answer with that word only.';
 
     /**
-     * @return array<string, array{class-string<AgentDriver>, string, string}>
+     * @return array<string, array{class-string<ContainerDriver>, string, string}>
      */
     public static function drivers(): array
     {
@@ -45,7 +45,7 @@ final class AgentDriversTest extends DockerTestCase
     #[Test]
     #[DataProvider('drivers')]
     /**
-     * @param  class-string<AgentDriver>  $driverClass
+     * @param  class-string<ContainerDriver>  $driverClass
      */
     public function the_driver_replies_a_message(string $driverClass, string $model, string $account): void
     {
@@ -56,35 +56,18 @@ final class AgentDriversTest extends DockerTestCase
             $this->markTestSkipped("The test account {$account} holds no login file.");
         }
 
-        $agent = $this->newAgentId();
-        $session = $this->newSessionId();
+        $run = new AgentRun($account, $this->newAgentId(), $this->newSessionId());
+        $first = new DriverContext($run->session, 'generation-1', (string) Str::uuid(), false, $model, 'low');
 
-        $this->runOnce($driver, new AgentRun($model, 'low', self::FIRST_PROMPT, $account, $agent, false, $session));
-        $reply = $this->runOnce(
-            $driver,
-            new AgentRun($model, 'low', self::SECOND_PROMPT, $account, $agent, true, $session),
-        );
+        $this->startedGeneration($driver, $run, $first);
+        [$stdio, $providerSession] = $this->opened($driver, $run, $first);
+        $this->replyOf($driver, $stdio, $first, self::FIRST_PROMPT);
+        $stdio->close();
+        $resumed = new DriverContext($run->session, 'generation-2', $providerSession, true, $model, 'low');
+        $this->startedGeneration($driver, $run, $resumed);
+        [$again] = $this->opened($driver, $run, $resumed);
+        $reply = $this->replyOf($driver, $again, $resumed, self::SECOND_PROMPT);
 
         $this->assertStringContainsStringIgnoringCase(self::KEPT_WORD, $reply);
-    }
-
-    /**
-     * Runs the driver once to its end and returns what it printed.
-     */
-    private function runOnce(AgentDriver $driver, AgentRun $run): string
-    {
-        $container = $this->app->make(AgentContainerService::class)->start(
-            $driver,
-            $run,
-            'turn-'.Str::lower(Str::random(8)),
-            'journal-docker-test-'.Str::lower(Str::random(8)),
-            'no-session',
-            [],
-        );
-        $this->started($container);
-
-        $this->assertSame(0, $this->exitCodeOf($container));
-
-        return $this->logsOf($container);
     }
 }

@@ -6,7 +6,7 @@ namespace Tests\Hooks;
 
 use App\Drivers\Codex\CodexAdapter;
 use App\Drivers\Codex\CodexDriver;
-use App\Drivers\Dtos\AgentRun;
+use App\Drivers\Dtos\DriverContext;
 use App\Drivers\Hooks\Enums\HookEvent;
 use App\Support\Files\Enums\RootFolder;
 use Tests\Support\CommitsHookRecords;
@@ -32,9 +32,9 @@ final class CodexAdapterSessionStartTest extends TestCase
     public function test_the_driver_starts_a_subagent_with_the_boost_server(): void
     {
         $driver = $this->app->make(CodexDriver::class);
-        $run = new AgentRun('gpt-6.2-sol', 'medium', 'Read the docs', 'codex', 'agent', false, 'session');
+        $context = new DriverContext('session', 'generation', 'thread', false, 'gpt-6.2-sol', 'medium');
 
-        $command = $driver->command($run);
+        $command = $driver->protocolCommand($context);
 
         $this->assertContains('mcp_servers.laravel-boost.url="http://journal:54700/agent/mcp/boost"', $command);
         $this->assertContains('mcp_servers.laravel-boost.bearer_token_env_var="JOURNAL_TOKEN"', $command);

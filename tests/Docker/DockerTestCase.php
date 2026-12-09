@@ -8,6 +8,14 @@ use App\Docker\Contracts\DockerService as Docker;
 use App\Docker\Dtos\Container;
 use App\Docker\Dtos\ContainerStart;
 use App\Docker\Dtos\Mount;
+use App\Drivers\AgentContainerService;
+use App\Drivers\Contracts\ContainerDriver;
+use App\Drivers\Dtos\AgentRun;
+use App\Drivers\Dtos\DriverContext;
+use App\Drivers\Dtos\DriverFrame;
+use App\Drivers\Enums\DriverFrameType;
+use App\Drivers\Support\LineSocket;
+use App\Projects\Dtos\ProjectMountConfiguration;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\Depth;
 use App\Support\Files\Dtos\FilePath;
@@ -59,6 +67,7 @@ abstract class DockerTestCase extends TestCase
             $this->engine()->delete("/volumes/journal-scratch-{$sessionId}");
             $this->engine()->delete("/volumes/journal-tmp-{$sessionId}");
             $this->app->make(FileService::class)->deleteFolder(FilePath::in(RootFolder::SessionSkills, $sessionId), Depth::levels(2));
+            $this->app->make(FileService::class)->deleteFolder(FilePath::in(RootFolder::DriverStdio, $sessionId), Depth::levels(2));
         }
 
         parent::tearDown();
@@ -147,6 +156,82 @@ abstract class DockerTestCase extends TestCase
     /**
      * Waits until the container's command ends, and returns its exit code.
      */
+    /**
+     * Starts the container of a generation of the driver for the run, as the driver owner does: the generation's stdio
+     * folder holds the provider's command, and the container serves it on the folder's socket.
+     *
+     * @param  list<ProjectMountConfiguration>  $projects
+     */
+    protected function startedGeneration(
+        ContainerDriver $driver,
+        AgentRun $run,
+        DriverContext $context,
+        array $projects = [],
+    ): Container {
+        $files = $this->app->make(FileService::class);
+        $folder = FilePath::in(RootFolder::DriverStdio, "{$run->session}/{$context->generation}");
+        $argv = json_encode($driver->protocolCommand($context), JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
+        $files->makeFolder($folder, Permission::Open);
+        $files->write($folder->child('argv.json'), $argv);
+        $turnId = 'turn-'.Str::lower(Str::random(8));
+        $containers = $this->app->make(AgentContainerService::class);
+
+        $container = $containers->startGeneration($driver, $run, $turnId, $context->generation, 'no-session', $projects);
+        $this->started($container);
+
+        return $container;
+    }
+
+    /**
+     * Connects to the provider of the started generation and opens its session; gives the connection and the session
+     * id its ready frame named.
+     *
+     * @return array{LineSocket, string}
+     */
+    protected function opened(ContainerDriver $driver, AgentRun $run, DriverContext $context): array
+    {
+        $root = config('journal.accounts.driver_stdio_root');
+        $stdio = LineSocket::connect("{$root}/{$run->session}/{$context->generation}/stdio.sock", 60);
+
+        foreach ($driver->open($context) as $input) {
+            $stdio->writeLine($input->line);
+        }
+
+        $ready = $this->frameOf($driver, $stdio, $context, DriverFrameType::Ready);
+
+        return [$stdio, $ready->text];
+    }
+
+    /**
+     * Hands the opened provider one prompt and gives the text its turn completed with.
+     */
+    protected function replyOf(ContainerDriver $driver, LineSocket $stdio, DriverContext $context, string $prompt): string
+    {
+        $stdio->writeLine($driver->prompt($prompt, $context)->line);
+
+        return $this->frameOf($driver, $stdio, $context, DriverFrameType::Completed)->text;
+    }
+
+    /**
+     * The next frame of the type the provider writes; a failed frame fails the test.
+     */
+    private function frameOf(
+        ContainerDriver $driver,
+        LineSocket $stdio,
+        DriverContext $context,
+        DriverFrameType $type,
+    ): DriverFrame {
+        while (true) {
+            foreach ($driver->receive($stdio->readLine(300), $context) as $frame) {
+                $this->assertNotSame(DriverFrameType::Failed, $frame->type, $frame->text);
+
+                if ($frame->type === $type) {
+                    return $frame;
+                }
+            }
+        }
+    }
+
     protected function exitCodeOf(Container $container): int
     {
         return $this->engine()->timeout(600)->post("/containers/{$container->id}/wait")->throw()->json('StatusCode');

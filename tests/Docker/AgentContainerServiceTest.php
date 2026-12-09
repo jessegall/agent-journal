@@ -6,8 +6,8 @@ namespace Tests\Docker;
 
 use App\Accounts\AccountLoginService;
 use App\Docker\Dtos\Mount;
-use App\Drivers\AgentContainerService;
 use App\Drivers\Dtos\AgentRun;
+use App\Drivers\Dtos\DriverContext;
 use App\Projects\Dtos\ProjectExport;
 use App\Projects\Dtos\ProjectMountConfiguration;
 use Illuminate\Support\Str;
@@ -17,26 +17,18 @@ use Tests\Docker\Fixtures\TestSignIn;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
- * Starting an agent through its driver: the driver's command runs, its account's login is mounted where the program
- * reads it, its home is a volume of its own driver, and its hook script reaches the journal at the address the container
- * is given; an agent in several projects works in its main one with every project mounted and each .journal masked.
+ * Starting a generation of an agent's driver: its provider answers on the generation's socket, its account's login and
+ * its session's skills are mounted where the program reads them, and its home is a volume of its own driver; an agent
+ * in several projects works in its main one with every project mounted and each .journal masked.
  */
 #[TimeLimit(seconds: 600, reason: 'A first start builds the driver image; later starts reuse its cache.')]
 final class AgentContainerServiceTest extends DockerTestCase
 {
-    private const string PROMPT = 'journal-test-prompt';
-
     private const string LOGIN = 'journal-test-login';
 
     private const string SKILL = 'journal-test-skill';
 
     private const string CHECKOUT = '.journal/worktrees/environment-1/agent-1';
-
-    /**
-     * The hook's exit when the journal refuses a moment other than a tool call: the agent has no session yet, so its
-     * token is refused, and the hook fails without blocking.
-     */
-    private const int REFUSED_BY_THE_JOURNAL = 1;
 
     private string $account;
 
@@ -48,35 +40,22 @@ final class AgentContainerServiceTest extends DockerTestCase
     }
 
     #[Test]
-    public function the_agent_runs_with_its_accounts_login_and_its_sessions_skills_and_its_hook_reaches_the_journal(): void
+    public function the_agent_runs_with_its_accounts_login_and_its_sessions_skills_in_its_driver_home_and_session_temporary_folder(): void
     {
         $this->account = 'test-'.Str::lower(Str::random(8));
         $this->app->make(AccountLoginService::class)->write($this->account, new TestSignIn(), self::LOGIN);
-
         $driver = $this->app->make(TestDriver::class);
         $agentId = $this->newAgentId();
         $session = $this->newSessionId(['journal' => self::SKILL]);
+        $run = new AgentRun($this->account, $agentId, $session);
+        $context = new DriverContext($session, 'generation-1', 'provider-session', false, 'test-model', 'low');
 
-        $container = $this->app->make(AgentContainerService::class)->start(
-            $driver,
-            new AgentRun(
-                'test-model',
-                'low',
-                self::PROMPT,
-                $this->account,
-                $agentId,
-                false,
-                $session,
-            ),
-            'turn-'.Str::lower(Str::random(8)),
-            'journal-docker-test-'.Str::lower(Str::random(8)),
-            'no-session',
-            [],
-        );
-        $this->started($container);
+        $container = $this->startedGeneration($driver, $run, $context);
+        [$stdio, $providerSession] = $this->opened($driver, $run, $context);
+        $reply = $this->replyOf($driver, $stdio, $context, 'Show the login');
 
-        $this->assertSame(self::REFUSED_BY_THE_JOURNAL, $this->exitCodeOf($container));
-        $this->assertStringContainsString(self::PROMPT.self::LOGIN.self::SKILL, $this->logsOf($container));
+        $this->assertSame(TestDriver::KEY, $providerSession);
+        $this->assertSame(self::LOGIN.self::SKILL, $reply);
         $this->assertSame(["journal-agent-home-{$agentId}-{$driver->key()}"], $this->homeVolumesOf($agentId));
         $temporary = new Mount("journal-tmp-{$session}", '/tmp', false);
         $this->assertTrue(array_any($this->inspect($container)['Mounts'], $temporary->isReportedAs(...)));
@@ -95,17 +74,14 @@ final class AgentContainerServiceTest extends DockerTestCase
             $this->projectIn($folder, 'notes', false),
         ];
         $session = $this->newSessionId();
-        $run = new AgentRun('test-model', 'low', self::PROMPT, $this->account, $this->newAgentId(), false, $session);
-        $turn = 'turn-'.Str::lower(Str::random(8));
-        $name = 'journal-docker-test-'.Str::lower(Str::random(8));
+        $run = new AgentRun($this->account, $this->newAgentId(), $session);
+        $context = new DriverContext($session, 'generation-1', 'provider-session', false, 'test-model', 'low');
         $driver = $this->app->make(TestDriver::class);
 
-        $container = $this->app->make(AgentContainerService::class)->start($driver, $run, $turn, $name, 'no-session', $projects);
-        $this->started($container);
-        $this->exitCodeOf($container);
+        $container = $this->startedGeneration($driver, $run, $context, $projects);
+        $inspected = $this->inspect($container);
         $this->asRoot("rm -rf {$folder}");
 
-        $inspected = $this->inspect($container);
         $this->assertSame('/projects/orchard', $inspected['Config']['WorkingDir']);
         $this->assertSame([], $this->unreportedOf($projects, $inspected['Mounts']));
     }

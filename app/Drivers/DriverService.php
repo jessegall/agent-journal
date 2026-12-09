@@ -8,13 +8,11 @@ use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Exceptions\SignInRefused;
 use App\Drivers\Contracts\AgentDriver;
 use App\Drivers\Contracts\ContainerDriver;
-use App\Drivers\Contracts\DriverProtocol;
 use App\Drivers\Contracts\SignInProtocol;
 use App\Drivers\Contracts\TerminalDriver;
 use App\Drivers\Exceptions\DriverUnknown;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Container\Container;
-use PhpOption\Option;
 
 /**
  * The drivers the journal has, as journal.drivers lists them, found by their key.
@@ -103,32 +101,6 @@ final readonly class DriverService
         }
 
         throw DriverUnknown::forKey($key->key);
-    }
-
-    /**
-     * The protocol of the driver of the key when it can be kept between turns; none for a driver that runs a container
-     * per turn or in a terminal.
-     *
-     * @return Option<DriverProtocol>
-     */
-    public function keptProtocolOf(DriverKey $key): Option
-    {
-        $driver = Option::fromValue($this->get($key));
-
-        /**
-         * @var Option<DriverProtocol> $kept
-         */
-        $kept = $driver->filter(self::speaksProtocol(...));
-
-        return $kept;
-    }
-
-    /**
-     * @phpstan-assert-if-true DriverProtocol $driver
-     */
-    private static function speaksProtocol(AgentDriver $driver): bool
-    {
-        return $driver instanceof DriverProtocol;
     }
 
     /**

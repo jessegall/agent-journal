@@ -157,34 +157,34 @@ main() {
     sample='journal-scenario-output'
     sample_line="/bin/echo $sample"
     transcript="${TMPDIR:-/tmp}/$session.jsonl"
+    turn=''
 
-    serve_lines
+    serve_lines "$source"
     send_hook 'session end' '{}' >/dev/null
 }
 
-# Answers each line the journal writes until it closes the input.
+# Answers each line the journal writes until it closes the input; the session starts with the first prompt.
 serve_lines() {
-    local line type
+    local start_source=$1 line type
     while IFS= read -r line; do
         type=$(jq -r '.type' <<< "$line")
         case "$type" in
             open) emit_frame ready "$session" ;;
-            prompt) take_turn "$(jq -r '.prompt' <<< "$line")" ;;
+            prompt) take_turn "$(jq -r '.prompt' <<< "$line")" "$start_source"; start_source='' ;;
             interrupt) emit_frame failed interrupted ;;
         esac
     done
 }
 
-# Replays one turn of the prompt; the session starts with the first.
+# Replays one turn of the prompt, opened by the session start hook when it is the first.
 take_turn() {
-    local prompt=$1 changes prompt_reply words
+    local prompt=$1 start_source=$2 turn changes prompt_reply words
     turn=$(cat /proc/sys/kernel/random/uuid)
     emit_frame 'prompt accepted'
 
-    if [[ -n "$source" ]]; then
-        changes=$(jq -cn --arg source "$source" '{source:$source}')
+    if [[ -n "$start_source" ]]; then
+        changes=$(jq -cn --arg source "$start_source" '{source:$source}')
         send_hook 'session start' "$changes" >/dev/null
-        source=''
     fi
 
     changes=$(jq -cn --arg prompt "$prompt" '{prompt:$prompt}')

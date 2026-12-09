@@ -426,22 +426,14 @@ final class AgentSession extends JournalModel implements RootModel
     }
 
     /**
-     * The agent run the turn's container starts with: the session's model, effort and account, and the turn's prompt.
+     * What the container of the turn runs as: the turn's credentials, else the session's account, and the session's
+     * agent.
      */
     public function runFor(SessionTurn $turn): AgentRun
     {
         $credentials = $turn->credential_folder ?? $this->account_id;
-        $continues = $this->container_id !== null;
 
-        return new AgentRun(
-            $this->model,
-            $this->effort,
-            $turn->prompt,
-            $credentials,
-            $this->agent_id,
-            $continues,
-            $this->id,
-        );
+        return new AgentRun($credentials, $this->agent_id, $this->id);
     }
 
     // ----------[ Accessors ]----------

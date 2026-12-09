@@ -70,13 +70,11 @@ final class ContainerStart extends Dto
     }
 
     /**
-     * The same start under another name, running another command, with one more mount: a kept driver's generation.
-     *
-     * @param  list<string>  $command
+     * The same start with one more mount.
      */
-    public function asKeptDriver(string $name, array $command, Mount $mount): self
+    public function withMount(Mount $mount): self
     {
-        return clone ($this, ['name' => $name, 'command' => $command, 'mounts' => [...$this->mounts, $mount]]);
+        return clone ($this, ['mounts' => [...$this->mounts, $mount]]);
     }
 
     public function assertMounts(Container $container, ContainerInspection $inspection): void

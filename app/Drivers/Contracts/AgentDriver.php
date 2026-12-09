@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Drivers\Contracts;
 
-use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandRefusal;
 use App\Drivers\DriverKey;
@@ -12,7 +11,6 @@ use App\Drivers\Dtos\RunExit;
 use App\Drivers\Enums\MarkTone;
 use App\Drivers\Enums\SignInCodeDirection;
 use App\Drivers\Enums\WorkAdmission;
-use App\Sessions\Models\SessionTurn;
 use App\Sessions\Resources\SessionTurnResource;
 use PhpOption\Option;
 
@@ -103,14 +101,6 @@ interface AgentDriver
      * How work for a session of this driver is admitted: run by the journal, or held for its terminal.
      */
     public function workAdmission(): WorkAdmission;
-
-    /**
-     * Starts the turn's run, once, and gives the run's id: a run an earlier try left for this very turn is taken over,
-     * never started twice.
-     *
-     * @throws StartRefused when what holds the turn's place belongs to something else
-     */
-    public function start(AgentSession $session, SessionTurn $turn): string;
 
     /**
      * How the turn's run ended; none while it still runs.

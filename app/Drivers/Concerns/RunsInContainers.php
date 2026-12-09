@@ -4,16 +4,12 @@ declare(strict_types=1);
 
 namespace App\Drivers\Concerns;
 
-use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\AgentSession;
-use App\Docker\Exceptions\ImageBuildFailed;
-use App\Docker\Exceptions\MountsRefused;
 use App\Drivers\AgentContainerService;
 use App\Drivers\Contracts\AgentDriver;
 use App\Drivers\Contracts\ContainerDriver;
 use App\Drivers\Dtos\RunExit;
 use App\Drivers\Enums\WorkAdmission;
-use App\Sessions\Models\SessionTurn;
 use App\Sessions\Resources\SessionTurnResource;
 use PhpOption\Option;
 
@@ -36,15 +32,6 @@ trait RunsInContainers
     public function workAdmission(): WorkAdmission
     {
         return WorkAdmission::RunByJournal;
-    }
-
-    public function start(AgentSession $session, SessionTurn $turn): string
-    {
-        try {
-            return $this->containers->run($this, $session, $turn);
-        } catch (ImageBuildFailed|MountsRefused $refusal) {
-            throw StartRefused::containerUnavailable($refusal);
-        }
     }
 
     /**

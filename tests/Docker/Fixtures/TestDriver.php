@@ -9,7 +9,9 @@ use App\Drivers\Concerns\RunsInContainers;
 use App\Drivers\Concerns\ValidatesOfferedSettings;
 use App\Drivers\Contracts\ContainerDriver;
 use App\Drivers\DriverKey;
-use App\Drivers\Dtos\AgentRun;
+use App\Drivers\Dtos\DriverContext;
+use App\Drivers\Dtos\DriverFrame;
+use App\Drivers\Dtos\DriverInput;
 use App\Drivers\Enums\MarkTone;
 use App\Drivers\Enums\SignInCodeDirection;
 
@@ -25,6 +27,18 @@ final readonly class TestDriver implements ContainerDriver
     use ValidatesOfferedSettings;
 
     public const string KEY = 'test-driver';
+
+    /**
+     * The provider: it answers the open line as ready, and each prompt line with the login and the skills it holds.
+     */
+    private const string PROVIDER = <<<'SH'
+        while IFS= read -r line; do
+            case "$line" in
+                *'"open"'*) printf '{"type":"ready","text":"test-driver"}\n' ;;
+                *'"prompt"'*) printf '{"type":"completed","text":"%s%s"}\n' "$(cat "$1")" "$(cat "$2"/*/SKILL.md 2>/dev/null)" ;;
+            esac
+        done
+        SH;
 
     public const string FILE = '/etc/test-driver/greeting.txt';
 
@@ -68,19 +82,6 @@ final readonly class TestDriver implements ContainerDriver
         return __DIR__.'/test-driver/Dockerfile';
     }
 
-    public function command(AgentRun $run): array
-    {
-        return [
-            'sh',
-            '-c',
-            'printf "%s" "$1"; cat "$2"; cat "$3"/*/SKILL.md 2>/dev/null; printf "{}" | journal-hook test-driver Stop',
-            'test-driver',
-            $run->prompt,
-            $this->credentialsFile(),
-            $this->skillsFolder(),
-        ];
-    }
-
     public function credentialsFile(): string
     {
         return self::CREDENTIALS_FILE;
@@ -114,5 +115,30 @@ final readonly class TestDriver implements ContainerDriver
     public function defaultEffort(): string
     {
         return 'low';
+    }
+
+    public function protocolCommand(DriverContext $context): array
+    {
+        return ['sh', '-c', self::PROVIDER, self::KEY, $this->credentialsFile(), $this->skillsFolder()];
+    }
+
+    public function open(DriverContext $context): array
+    {
+        return [DriverInput::json(['type' => 'open'])];
+    }
+
+    public function prompt(string $prompt, DriverContext $context): DriverInput
+    {
+        return DriverInput::json(['type' => 'prompt', 'prompt' => $prompt]);
+    }
+
+    public function receive(string $line, DriverContext $context): array
+    {
+        return [DriverFrame::from(json_decode($line, true, flags: JSON_THROW_ON_ERROR))];
+    }
+
+    public function interrupt(DriverContext $context, string $providerTurnId): DriverInput
+    {
+        return DriverInput::json(['type' => 'interrupt']);
     }
 }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Support;
 
-use App\Drivers\Contracts\DriverProtocol;
+use App\Drivers\Contracts\ContainerDriver;
 use App\Drivers\Dtos\DriverContext;
 use App\Drivers\Exceptions\LineSocketLost;
 use App\Sessions\Enums\TurnEnd;
@@ -31,7 +31,7 @@ final class KeptGeneration
      * @param  Option<list<string>>  $secrets  every secret the provider's container holds, none when they are unknown
      */
     public function __construct(
-        public readonly DriverProtocol $protocol,
+        public readonly ContainerDriver $protocol,
         public readonly DriverContext $context,
         public readonly LineSocket $stdio,
         public readonly string $containerId,

@@ -7,9 +7,8 @@ namespace App\Drivers\Claude;
 use App\Docker\Concerns\NamesItsDockerfile;
 use App\Drivers\Claude\Dtos\ClaudeStreamLine;
 use App\Drivers\Concerns\RunsInContainers;
-use App\Drivers\Contracts\DriverProtocol;
+use App\Drivers\Contracts\ContainerDriver;
 use App\Drivers\DriverKey;
-use App\Drivers\Dtos\AgentRun;
 use App\Drivers\Dtos\DriverContext;
 use App\Drivers\Dtos\DriverFrame;
 use App\Drivers\Dtos\DriverInput;
@@ -22,7 +21,7 @@ use App\Drivers\Enums\SignInCodeDirection;
  * one message in print mode with the chosen model and effort, continuing the agent's latest native session, or, kept
  * between turns, speaks stream-json on its stdin and stdout.
  */
-final readonly class ClaudeDriver implements DriverProtocol
+final readonly class ClaudeDriver implements ContainerDriver
 {
     use NamesItsDockerfile;
     use RunsInContainers;
@@ -84,26 +83,6 @@ final readonly class ClaudeDriver implements DriverProtocol
     public function dockerfile(): string
     {
         return __DIR__.'/resources/Dockerfile';
-    }
-
-    public function command(AgentRun $run): array
-    {
-        $command = [
-            'claude',
-            '--print',
-            $run->prompt,
-            '--model',
-            $run->model,
-            '--effort',
-            $run->effort,
-        ];
-
-        $command = $run->continues ? [
-            ...$command,
-            '--continue',
-        ] : $command;
-
-        return $this->withAccountKey($command);
     }
 
     public function protocolCommand(DriverContext $context): array

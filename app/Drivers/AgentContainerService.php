@@ -4,23 +4,19 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
-use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\AgentSession;
 use App\Docker\Contracts\DockerService as Docker;
 use App\Docker\Dtos\Container;
-use App\Docker\Dtos\ContainerInspection;
 use App\Docker\Dtos\ContainerStart;
 use App\Docker\Dtos\ContainerSummary;
 use App\Docker\Dtos\Mount;
 use App\Docker\Exceptions\ImageBuildFailed;
 use App\Docker\Exceptions\MountsRefused;
 use App\Drivers\Contracts\ContainerDriver;
-use App\Drivers\Contracts\DriverProtocol;
 use App\Drivers\Dtos\AgentRun;
 use App\Drivers\Dtos\RunExit;
 use App\Projects\Concerns\ResolvesProjectMounts;
 use App\Projects\Dtos\ProjectMountConfiguration;
-use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Sessions\Data\ExecutionPolicy;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\Resources\SessionTurnResource;
@@ -99,22 +95,6 @@ final readonly class AgentContainerService
     ) {}
 
     /**
-     * Runs the turn in a container of the driver, once, and gives its id: a container of this turn an earlier try left
-     * is taken over instead of starting another, so a prompt is never sent twice; one of anything else is never touched.
-     *
-     * @throws StartRefused when the container under the turn's name belongs to something else
-     * @throws ImageBuildFailed when the driver's image cannot be built
-     * @throws MountsRefused when Docker refuses the container's mounts
-     */
-    public function run(ContainerDriver $driver, AgentSession $session, SessionTurn $turn): string
-    {
-        $exportLock = FilePath::in(RootFolder::Project, 'project-exports/start.lock');
-        $container = $this->files->sharedLocked($exportLock, fn () => $this->containerOf($driver, $session, $turn));
-
-        return $container->id;
-    }
-
-    /**
      * Starts a generation of a kept driver for the turn: the turn's start under the generation's name, with the
      * provider served on the socket of the generation's own stdio folder, which the driver owner made first.
      *
@@ -122,7 +102,7 @@ final readonly class AgentContainerService
      * @throws MountsRefused when Docker refuses the container's mounts
      */
     public function startKept(
-        DriverProtocol $driver,
+        ContainerDriver $driver,
         AgentSession $session,
         SessionTurn $turn,
         string $generation,
@@ -177,31 +157,8 @@ final readonly class AgentContainerService
      */
     public function stop(AgentSession $session): void
     {
-        $this->stopStartingTurn($session);
-
         if ($session->container_id !== null) {
             $this->docker->stopContainer($session->container_id);
-        }
-    }
-
-    /**
-     * Stops the container of a turn that claimed its start but has no container recorded yet.
-     */
-    private function stopStartingTurn(AgentSession $session): void
-    {
-        $live = Option::fromValue($session->liveTurn);
-        $starting = $live->filter(self::isStartingWithoutContainer(...));
-
-        if (! $starting->isDefined()) {
-            return;
-        }
-
-        $turn = $starting->get();
-        $found = $this->docker->inspectNamed($turn->container_name);
-        $isTurnContainer = $found !== null && $found->hasLabel(self::TURN_LABEL, $turn->id);
-
-        if ($isTurnContainer) {
-            $this->docker->stopContainer($found->id);
         }
     }
 
@@ -290,31 +247,6 @@ final readonly class AgentContainerService
     }
 
     /**
-     * Builds the driver's image when it changed, and starts the agent's container under the turn's name, labelled with the
-     * turn and its session so the container is found by them again; it starts in the first project's folder, or in
-     * scratch when the session has no project.
-     *
-     * @param  list<ProjectMountConfiguration>  $projects  the project it starts in first
-     */
-    public function start(
-        ContainerDriver $driver,
-        AgentRun $run,
-        string $turnId,
-        string $name,
-        #[SensitiveParameter]
-        string $journalToken,
-        array $projects,
-    ): Container {
-        $image = $this->images->prepare($driver);
-        $this->docker->buildImage($image);
-
-        $plan = $this->startOf($driver, $run, $turnId, $name, $projects);
-        $start = $plan->withEnvironmentEntry('JOURNAL_TOKEN', $journalToken);
-
-        return $this->docker->startContainer($start);
-    }
-
-    /**
      * The digest of the start a turn's container gets with these project mounts, under the shared lock of the exports.
      *
      * @param  list<ProjectMountConfiguration>  $projects
@@ -344,8 +276,6 @@ final readonly class AgentContainerService
         string $name,
         array $projects,
     ): ContainerStart {
-        $command = $driver->command($run);
-
         $mounts = [
             Mount::homeOf($driver, $run->agent),
             Mount::credentialsOf($driver, $run, $this->accounts),
@@ -362,9 +292,7 @@ final readonly class AgentContainerService
             self::SESSION_LABEL => $run->session,
         ];
 
-        $hasProjects = $projects !== [];
-
-        if ($hasProjects) {
+        if ($projects !== []) {
             $placements = array_map(self::mountDigestOf(...), $projects);
             $labels['journal.placement'] = hash('sha256', implode(':', $placements));
         }
@@ -372,7 +300,7 @@ final readonly class AgentContainerService
         return new ContainerStart(
             $driver->name(),
             $name,
-            $command,
+            self::KEPT_COMMAND,
             ['JOURNAL_URL' => self::JOURNAL_URL],
             [self::JOURNAL_HOST => $this->journalAddress],
             $mounts,
@@ -399,80 +327,6 @@ final readonly class AgentContainerService
     }
 
     /**
-     * The turn's container: the one an earlier try left under its name, else a new one.
-     *
-     * @throws StartRefused when the container under the turn's name belongs to something else
-     */
-    private function containerOf(ContainerDriver $driver, AgentSession $session, SessionTurn $turn): Container
-    {
-        $found = $this->docker->inspectNamed($turn->container_name);
-
-        if ($found === null) {
-            return $this->newRun($driver, $session, $turn);
-        }
-
-        return $this->adopted($found, $driver, $session, $turn);
-    }
-
-    /**
-     * @throws StartRefused when the container under the turn's name belongs to something else
-     */
-    private function adopted(
-        ContainerInspection $found,
-        ContainerDriver $driver,
-        AgentSession $session,
-        SessionTurn $turn,
-    ): Container {
-        $isTurnContainer = $found->hasLabel(self::TURN_LABEL, $turn->id)
-            && $found->hasLabel(self::SESSION_LABEL, $session->id);
-
-        if (! $isTurnContainer) {
-            throw StartRefused::foreignContainer($turn->container_name);
-        }
-
-        $digest = $turn->container_start_digest;
-
-        $isSameStart = $digest !== null && $found->matchesStart($digest);
-
-        if (! $isSameStart) {
-            $this->refuseChanged($found, $turn);
-        }
-
-        if ($found->state->isCreatedOnly()) {
-            try {
-                $current = $this->plannedStart($driver, $session, $turn)->digest();
-            } catch (ProjectFolderRefused $refusal) {
-                $this->docker->removeContainer($found->id);
-
-                throw $refusal;
-            }
-
-            $isChanged = $current !== $digest;
-
-            if ($isChanged) {
-                $this->refuseChanged($found, $turn);
-            }
-
-            $this->docker->startCreated($found->id);
-        }
-
-        $containerName = $turn->asResource()->containerName;
-
-        return new Container($found->id, $containerName);
-    }
-
-    private function refuseChanged(ContainerInspection $found, SessionTurn $turn): never
-    {
-        if ($found->state->isCreatedOnly()) {
-            $this->docker->removeContainer($found->id);
-        } else {
-            $this->docker->stopContainer($found->id);
-        }
-
-        throw StartRefused::changedContainer($turn->container_name);
-    }
-
-    /**
      * Stops and removes the container of a kept driver's generation, found by its name; one that is gone is left so.
      */
     public function removeKept(string $sessionId, string $generation): void
@@ -488,52 +342,44 @@ final readonly class AgentContainerService
     }
 
     /**
-     * A new container for the turn: the first run of a session starts its native session; every later run continues it
-     * with a fresh token, so only the current run's hooks reach the journal.
+     * Builds the driver's image when it changed, and starts the container of a generation of the run: it waits on the
+     * socket of the generation's stdio folder for the driver owner, in the first project's folder, or in scratch when
+     * the run has no project.
+     *
+     * @param  list<ProjectMountConfiguration>  $projects
      */
-    private function newRun(ContainerDriver $driver, AgentSession $session, SessionTurn $turn): Container
-    {
-        $plan = $this->plannedStart($driver, $session, $turn);
-        $turn->assertContainerStart($plan->digest());
-
-        $image = $this->images->prepare($driver);
-        $this->docker->buildImage($image);
-
-        $token = $this->tokens->make($turn->asResource());
-        $start = $plan->withEnvironmentEntry('JOURNAL_TOKEN', $token);
-
-        return $this->docker->startContainer($start);
-    }
-
-    private function newKeptRun(
-        DriverProtocol $driver,
-        AgentSession $session,
-        SessionTurn $turn,
+    public function startGeneration(
+        ContainerDriver $driver,
+        AgentRun $run,
+        string $turnId,
         string $generation,
+        #[SensitiveParameter]
+        string $journalToken,
+        array $projects,
     ): Container {
-        $plan = $this->plannedStart($driver, $session, $turn);
-
         $image = $this->images->prepare($driver);
         $this->docker->buildImage($image);
 
-        $token = $this->tokens->make($turn->asResource());
-        $stdio = Mount::driverStdioOf($this->driverStdio, $session->id, $generation);
-        $name = self::keptNameOf($session->id, $generation);
-        $kept = $plan->withEnvironmentEntry('JOURNAL_TOKEN', $token)->asKeptDriver($name, self::KEPT_COMMAND, $stdio);
+        $name = self::keptNameOf($run->session, $generation);
+        $stdio = Mount::driverStdioOf($this->driverStdio, $run->session, $generation);
+        $plan = $this->startOf($driver, $run, $turnId, $name, $projects);
+        $kept = $plan->withEnvironmentEntry('JOURNAL_TOKEN', $journalToken)->withMount($stdio);
         $start = $kept->withLabels([self::GENERATION_LABEL => $generation]);
 
         return $this->docker->startContainer($start);
     }
 
-    private function plannedStart(
+    private function newKeptRun(
         ContainerDriver $driver,
         AgentSession $session,
         SessionTurn $turn,
-    ): ContainerStart {
+        string $generation,
+    ): Container {
         $run = $session->runFor($turn);
+        $token = $this->tokens->make($turn->asResource());
         $projects = $this->projectMountsOf($session);
 
-        return $this->startOf($driver, $run, $turn->id, $turn->container_name, $projects);
+        return $this->startGeneration($driver, $run, $turn->id, $generation, $token, $projects);
     }
 
     private static function workContainerName(AgentSession $session): string
@@ -609,11 +455,6 @@ final readonly class AgentContainerService
     /**
      * Whether the turn claimed its start but has no container recorded yet.
      */
-    private static function isStartingWithoutContainer(SessionTurn $turn): bool
-    {
-        return $turn->launch_claimed_at !== null && $turn->container_id === null;
-    }
-
     private static function keptNameOf(string $sessionId, string $generation): string
     {
         return "journal-driver-{$sessionId}-{$generation}";

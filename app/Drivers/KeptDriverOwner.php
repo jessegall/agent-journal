@@ -7,7 +7,7 @@ namespace App\Drivers;
 use App\Accounts\AccountLoginService;
 use App\Agents\Models\AgentSession;
 use App\Bus\JournalCommandDispatcher;
-use App\Drivers\Contracts\DriverProtocol;
+use App\Drivers\Contracts\ContainerDriver;
 use App\Drivers\Data\KeptSubmission;
 use App\Drivers\Dtos\DriverContext;
 use App\Drivers\Dtos\DriverFrame;
@@ -276,7 +276,7 @@ final class KeptDriverOwner
      */
     private function startGeneration(AgentSession $session, SessionTurn $turn): KeptGeneration
     {
-        $protocol = $this->drivers->keptProtocolOf($session->driver_key)->get();
+        $protocol = $this->drivers->containerDriver($session->driver_key);
         $generationId = (string) Str::uuid();
 
         $start = new StartSessionDriverCommand($session->id, $generationId);
@@ -311,7 +311,7 @@ final class KeptDriverOwner
     /**
      * Makes the generation's own stdio folder, open to the agent's user, with the provider's command in it.
      */
-    private function prepareFolder(DriverProtocol $protocol, DriverContext $context): void
+    private function prepareFolder(ContainerDriver $protocol, DriverContext $context): void
     {
         $folder = FilePath::in(RootFolder::DriverStdio, "{$context->sessionId}/{$context->generation}");
         $argv = json_encode($protocol->protocolCommand($context), JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
@@ -452,7 +452,7 @@ final class KeptDriverOwner
      * @throws LineSocketLost when the provider never becomes ready
      * @throws LineTooLong
      */
-    private function open(LineSocket $stdio, DriverProtocol $protocol, DriverContext $context): string
+    private function open(LineSocket $stdio, ContainerDriver $protocol, DriverContext $context): string
     {
         foreach ($protocol->open($context) as $input) {
             $stdio->writeLine($input->line);

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support\Drivers;
 
-use App\Drivers\Contracts\DriverProtocol;
+use App\Drivers\Contracts\ContainerDriver;
 use App\Drivers\Dtos\DriverContext;
 use App\Drivers\Dtos\DriverFrame;
 use App\Drivers\Enums\DriverFrameType;
@@ -45,7 +45,7 @@ final readonly class DriverRecording
      *
      * @return list<array{DriverFrameType, string}>
      */
-    public function framesOf(DriverProtocol $protocol, string $generation, DriverContext $context): array
+    public function framesOf(ContainerDriver $protocol, string $generation, DriverContext $context): array
     {
         $frames = [];
 

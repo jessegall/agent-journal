@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Sessions\Models;
 
-use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\AgentRestart;
 use App\Agents\Models\AgentSession;
 use App\Mcp\Concerns\Linkable;
@@ -358,22 +357,6 @@ final class SessionTurn extends JournalModel implements SessionRecord
     public function killingRestart(): HasOne
     {
         return $this->hasOne(AgentRestart::class, 'turn_id')->whereNotNull('kill_requested_at');
-    }
-
-    // ----------[ Asserts ]----------
-
-    /**
-     * Refuses a start whose digest differs from the one reserved for the turn.
-     *
-     * @throws StartRefused when the start no longer matches the reservation
-     */
-    public function assertContainerStart(string $digest): void
-    {
-        $isChangedStart = $this->container_start_digest !== $digest;
-
-        if ($isChangedStart) {
-            throw StartRefused::changedContainer($this->container_name);
-        }
     }
 
     // ----------[ Internals ]----------

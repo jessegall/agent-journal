@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers\Exceptions;
 
 use App\Bus\Contracts\CommandRefusal;
-use App\Drivers\Contracts\TerminalDriver;
+use App\Drivers\Contracts\AgentDriver;
 use App\Sharing\Contracts\Refusals\CodedRefusal;
 use App\States\Engine\Enums\RefusalCode;
 use RuntimeException;
@@ -15,7 +15,7 @@ use RuntimeException;
  */
 final class TerminalStartRefused extends RuntimeException implements CodedRefusal, CommandRefusal
 {
-    public static function forDriver(TerminalDriver $driver): self
+    public static function forDriver(AgentDriver $driver): self
     {
         return new self("A {$driver->label()} terminal agent starts only in a terminal on its host machine, never from the journal.");
     }

@@ -29,11 +29,6 @@ final class StartRefused extends RuntimeException implements CodedRefusal, Comma
         return new self("An agent starts a child only on the account and driver its own session runs on, not on account {$accountId}.");
     }
 
-    public static function containerUnavailable(Throwable $failure): self
-    {
-        return new self($failure->getMessage(), previous: $failure);
-    }
-
     public static function keptDriverUnavailable(string $reason): self
     {
         return new self("The kept driver could not take the turn: {$reason}.");
@@ -42,20 +37,6 @@ final class StartRefused extends RuntimeException implements CodedRefusal, Comma
     public static function keptDriverLost(Throwable $lost): self
     {
         return new self("The kept driver could not take the turn: {$lost->getMessage()}.", previous: $lost);
-    }
-
-    public static function foreignContainer(string $name): self
-    {
-        $message = "Another container holds the name {$name} that this turn reserved: it is left as it is, remove it, then retry.";
-
-        return new self($message);
-    }
-
-    public static function changedContainer(string $name): self
-    {
-        $message = "The container {$name} no longer matches this turn's reserved start. Start the turn again.";
-
-        return new self($message);
     }
 
     public static function dispatchSetOff(string $agent): self
