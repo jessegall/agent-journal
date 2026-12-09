@@ -28,28 +28,12 @@ vi.mock("@inertiajs/vue3", () => ({
             drivers: [
                 {
                     family: "claude-code",
-                    accountsDriver: "claude-code",
                     label: "Claude Code",
                     models: ["sonnet", "opus"],
                     efforts: ["low", "medium", "high"],
                     defaultEffort: "medium",
                 },
-                {
-                    family: "kept-claude-code",
-                    accountsDriver: "claude-code",
-                    label: "Claude Code, kept running",
-                    models: ["sonnet", "opus"],
-                    efforts: ["low", "medium", "high"],
-                    defaultEffort: "medium",
-                },
-                {
-                    family: "codex",
-                    accountsDriver: "codex",
-                    label: "Codex",
-                    models: ["gpt-5"],
-                    efforts: ["medium"],
-                    defaultEffort: "medium",
-                },
+                { family: "codex", label: "Codex", models: ["gpt-5"], efforts: ["medium"], defaultEffort: "medium" },
             ],
             startAccounts: [
                 {
@@ -170,20 +154,6 @@ describe("the Agent card", () => {
         expect(add.text()).toBe("Add an account");
         expect(add.attributes("href") ?? add.get("a").attributes("href")).toBe("/accounts");
         expect(view.find("[data-not-signed-in]").exists()).toBe(false);
-    });
-
-    it("offers the kept driver of the chosen account and starts on it, naming it on the card", async () => {
-        const { view, choice } = card();
-        await openList(view);
-
-        await view.get('[data-agent-driver] [data-segment="kept-claude-code"]').trigger("click");
-
-        expect(choice.choice()).toMatchObject({ family: "kept-claude-code", accountId: "acc-2", model: "opus" });
-        expect(view.get("[data-agent-settings]").text()).toBe("Claude Code, kept running · opus · high");
-
-        await view.get('[data-agent-account="acc-1"]').trigger("click");
-
-        expect(choice.choice()).toMatchObject({ family: "claude-code", accountId: "acc-1" });
     });
 
     it("asks to change the defaults", async () => {

@@ -8,7 +8,6 @@ use App\Agents\Commands\ConfirmTurnStart\ConfirmTurnStartCommand;
 use App\Agents\Commands\RequestAgentSessionDeparture\RequestAgentSessionDepartureCommand;
 use App\Agents\Commands\StartTurn\StartTurnCommand;
 use App\Agents\Models\AgentSession;
-use App\Drivers\Claude\ClaudeDriver;
 use App\Drivers\KeptDriverOwner;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\DriverLifecycle;
@@ -22,7 +21,6 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Tests\Support\Docker\AgentContainerRecording;
-use Tests\Support\Drivers\KeptClaudeMock;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\TimeLimits\TimeLimit;
@@ -89,12 +87,10 @@ final class KeptDriverOwnerTest extends TestCase
         $folder = sys_get_temp_dir().'/k'.Str::random(6);
         $this->stdioRoot = "{$folder}/s";
         $this->accountsRoot = "{$folder}/a";
-        $drivers = array_map($this->keptClaude(...), config('journal.drivers'));
         config([
             'journal.accounts.driver_stdio_root' => $this->stdioRoot,
             'journal.accounts.root' => $this->accountsRoot,
             'journal.files.root_folders.temporary' => "{$folder}/temporary",
-            'journal.drivers' => $drivers,
         ]);
         $this->docker = new AgentContainerRecording(beforeStart: $this->startProvider(...));
         $this->docker->install();
@@ -234,11 +230,6 @@ final class KeptDriverOwnerTest extends TestCase
         $folder = "{$this->accountsRoot}/{$session->account_id}";
         mkdir($folder, 0700, true);
         file_put_contents("{$folder}/api-key", self::ACCOUNT_SECRET);
-    }
-
-    private function keptClaude(string $driver): string
-    {
-        return $driver === ClaudeDriver::class ? KeptClaudeMock::class : $driver;
     }
 
     /**

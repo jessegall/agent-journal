@@ -16,11 +16,6 @@ use App\Drivers\Dtos\DriverInput;
 interface DriverProtocol extends ContainerDriver
 {
     /**
-     * Whether the protocol is qualified to take real turns; one that is only recorded never takes one.
-     */
-    public function takesKeptTurns(): bool;
-
-    /**
      * The provider's command for one generation, run with its stdin and stdout on the driver's socket.
      *
      * @return list<string>

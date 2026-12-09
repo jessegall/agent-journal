@@ -79,7 +79,6 @@ vi.mock("@inertiajs/vue3", () => ({
                 drivers: [
                     {
                         family: "claude-code",
-                        accountsDriver: "claude-code",
                         aliases: [],
                         label: "Claude Code",
                         models: ["sonnet", "opus"],
@@ -88,7 +87,6 @@ vi.mock("@inertiajs/vue3", () => ({
                     },
                     {
                         family: "codex",
-                        accountsDriver: "codex",
                         aliases: [],
                         label: "Codex",
                         models: ["gpt"],

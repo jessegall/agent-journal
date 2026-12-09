@@ -408,7 +408,6 @@ export type DriverFrameType = 'ready' | 'prompt accepted' | 'completed' | 'faile
 export type DriverLifecycle = 'starting' | 'ready' | 'busy' | 'stopped';
 export type DriverLookData = {
 readonly family: string,
-readonly accountsDriver: string,
 readonly label: string,
 readonly aliases: string[],
 readonly markUrl: string,

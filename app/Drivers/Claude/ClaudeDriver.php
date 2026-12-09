@@ -106,14 +106,6 @@ final readonly class ClaudeDriver implements DriverProtocol
         return $this->withAccountKey($command);
     }
 
-    /**
-     * Runs a container per turn under the journal's hooks; the kept Claude driver beside it keeps its stream.
-     */
-    public function takesKeptTurns(): bool
-    {
-        return false;
-    }
-
     public function protocolCommand(DriverContext $context): array
     {
         $session = $context->isResumed ? '--resume' : '--session-id';

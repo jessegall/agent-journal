@@ -66,7 +66,7 @@ final readonly class AccountList
      */
     public function forStartsOf(array $accounts): array
     {
-        $drivers = $this->drivers->accountDrivers();
+        $drivers = $this->drivers->containerDrivers();
 
         return array_map(fn (ContainerDriver $driver) => $this->eligibleAccountsFor($driver, $accounts), $drivers);
     }

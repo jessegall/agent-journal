@@ -6,15 +6,14 @@ namespace Tests\Commands\Drivers;
 
 use App\Agents\Commands\StartTurn\StartTurnCommand;
 use App\Agents\Models\AgentSession;
-use App\Drivers\Claude\ClaudeDriver;
 use App\Drivers\Commands\ReserveContainerStart\ReserveContainerStartCommand;
+use App\Drivers\Scenario\ScenarioDriver;
 use App\Resolvers\Agents\AgentResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Models\SessionToken;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\TurnTokenFactory;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Drivers\KeptClaudeMock;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -44,10 +43,11 @@ final class ReserveContainerStartTest extends TestCase
         $this->assertSame($digest, $turn->refresh()->container_start_digest);
     }
 
-    public function test_a_turn_s_token_replaces_the_session_s(): void
+    public function test_a_turn_of_a_driver_that_starts_a_container_per_turn_replaces_the_session_s_token(): void
     {
         Queue::fake();
-        $this->journal->owner()->agent('Writer');
+        config(['journal.drivers' => [...config('journal.drivers'), ScenarioDriver::class]]);
+        $this->journal->owner()->idleAgent('Writer')->startSession('Writer', 'Writer', ScenarioDriver::KEY);
         $session = $this->journal->sessionOf('Writer');
 
         $turn = $this->reserved($session, 'Review the draft.');
@@ -59,7 +59,6 @@ final class ReserveContainerStartTest extends TestCase
     public function test_a_driver_that_keeps_its_provider_across_turns_keeps_the_session_s_token(): void
     {
         Queue::fake();
-        config(['journal.drivers' => array_map($this->keptClaude(...), config('journal.drivers'))]);
         $this->journal->owner()->agent('Writer');
         $session = $this->journal->sessionOf('Writer');
         $before = $session->sessionToken?->token_hash;
@@ -68,14 +67,6 @@ final class ReserveContainerStartTest extends TestCase
 
         $this->assertSame($before, $session->refresh()->sessionToken?->token_hash);
         $this->assertNotNull($turn->container_start_digest);
-    }
-
-    /**
-     * The driver class the journal runs, with Claude Code replaced by one that takes kept turns.
-     */
-    private function keptClaude(string $driver): string
-    {
-        return $driver === ClaudeDriver::class ? KeptClaudeMock::class : $driver;
     }
 
     /**

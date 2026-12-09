@@ -57,7 +57,7 @@ final class AccountAddFormDataResolver extends PageDataResolver
         return AccountListData::from([
             'records' => $this->list->recordsOf($accounts, $sessions),
             'attempts' => $attempts,
-            'methods' => $this->drivers->accountDrivers(),
+            'methods' => $this->drivers->containerDrivers(),
         ]);
     }
 }

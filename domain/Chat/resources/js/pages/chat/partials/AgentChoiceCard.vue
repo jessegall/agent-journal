@@ -34,15 +34,7 @@ const { driverLabel } = useAppContext();
 const entry = computed(() => props.choice.selectedAccount.value);
 // The driver shown: the chosen account's.
 const driver = computed(() => entry.value?.driver);
-// The model and effort, after the driver's name when the account runs on another driver than its own.
-const settings = computed(() => {
-    const runs = `${props.choice.model.value ?? ""} · ${props.choice.effort.value ?? ""}`;
-    const other = props.choice.driverOptions.value.find(
-        (option) => option.value === props.choice.family.value && option.value !== driver.value?.family,
-    );
-
-    return other === undefined ? runs : `${other.label} · ${runs}`;
-});
+const settings = computed(() => `${props.choice.model.value ?? ""} · ${props.choice.effort.value ?? ""}`);
 const models = computed(() => (driver.value?.models ?? []).map((model) => ({ value: model, label: model })));
 const efforts = computed(() => (driver.value?.efforts ?? []).map((effort) => ({ value: effort, label: effort })));
 const model = computed({
@@ -52,10 +44,6 @@ const model = computed({
 const effort = computed({
     get: () => props.choice.effort.value ?? "",
     set: (value: string) => (props.choice.effort.value = value),
-});
-const runsOn = computed({
-    get: () => props.choice.family.value ?? "",
-    set: (key: string) => props.choice.chooseDriver(key),
 });
 
 function optionId(account: StartAccount): string {
@@ -189,16 +177,6 @@ function changeDefaults(): void {
                 </ListBox>
                 <template v-if="driver !== undefined">
                     <div class="space-y-2 border-t border-line px-3 py-2.5">
-                        <template v-if="choice.driverOptions.value.length > 1">
-                            <SettingItem compact width="short" title="Driver">
-                                <SegmentedControl
-                                    v-model="runsOn"
-                                    label="Driver"
-                                    :items="choice.driverOptions.value"
-                                    data-agent-driver
-                                />
-                            </SettingItem>
-                        </template>
                         <SettingItem compact width="short" title="Model" start>
                             <SegmentedControl
                                 v-model="model"

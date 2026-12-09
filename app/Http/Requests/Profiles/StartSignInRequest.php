@@ -34,7 +34,7 @@ final class StartSignInRequest extends FormRequest
             'driver' => [
                 'required',
                 'string',
-                Rule::in(array_map(fn (ContainerDriver $driver) => $driver->key(), $drivers->accountDrivers())),
+                Rule::in(array_map(fn (ContainerDriver $driver) => $driver->key(), $drivers->containerDrivers())),
             ],
             'method' => [
                 'required',

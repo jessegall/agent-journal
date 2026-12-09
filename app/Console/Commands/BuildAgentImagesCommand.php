@@ -30,7 +30,7 @@ final class BuildAgentImagesCommand extends Command
         DockerService $docker,
         ProjectFolderService $folders,
     ): int {
-        foreach ($drivers->accountDrivers() as $driver) {
+        foreach ($drivers->containerDrivers() as $driver) {
             $this->line("Building the agent image of {$driver->name()}");
             $docker->buildImage($images->prepare($driver));
         }

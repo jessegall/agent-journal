@@ -119,7 +119,7 @@ final readonly class SwitchAgentHandler implements CommandHandler
     {
         $account = $this->account->resolve();
 
-        if (! $account->driver->equals($driver->accountsDriver())) {
+        if (! $account->driver->equals($driver->key())) {
             throw StartRefused::accountOfOtherDriver($account->label, $driver->label());
         }
 

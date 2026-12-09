@@ -29,11 +29,6 @@ interface AgentDriver
     public function key(): DriverKey;
 
     /**
-     * The key of the driver whose accounts sign this driver in: its own, or that of the driver it runs as.
-     */
-    public function accountsDriver(): DriverKey;
-
-    /**
      * The driver's name as the owner reads it.
      */
     public function label(): string;

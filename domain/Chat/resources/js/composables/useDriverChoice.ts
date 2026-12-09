@@ -13,14 +13,13 @@ export type DriverChoice = {
 };
 
 /**
- * The account, driver and model choices for an agent: every account (only a signed-in one can be picked), the drivers
- * that run on the chosen one, the account's own unless another is chosen, and that driver's models. It starts from the
- * given choice, such as the one the agent runs on now.
+ * The account and model choices for an agent: every account of every driver (only a signed-in one can be picked), each
+ * named with its driver, and the chosen account's driver's models; the driver follows from the account. It starts
+ * from the given choice, such as the one the agent runs on now.
  */
 export function useDriverChoice(start: () => Partial<DriverChoice>) {
     const { drivers, startAccounts } = useAppContext();
     const accountId = ref<string | null>(start().accountId ?? null);
-    const driverKey = ref<string | null>(start().family ?? null);
     const model = ref<string | null>(start().model ?? null);
 
     const accounts = computed(() =>
@@ -28,20 +27,10 @@ export function useDriverChoice(start: () => Partial<DriverChoice>) {
     );
     const signedIn = computed(() => accounts.value.filter((choice) => choice.unavailableReason === null));
     const account = computed(() => signedIn.value.find((choice) => choice.id === accountId.value));
-    // The drivers that run on the chosen account's logins: its own driver, and any kept driver beside it.
-    const driverOptions = computed(() =>
-        drivers.value
-            .filter((look) => look.accountsDriver === account.value?.driver)
-            .map((look) => ({ value: look.family, label: look.label })),
-    );
-    const family = computed(() => {
-        const fits = driverOptions.value.some((option) => option.value === driverKey.value);
-
-        return fits ? driverKey.value : (account.value?.driver ?? start().family ?? null);
-    });
+    const family = computed(() => account.value?.driver ?? start().family ?? null);
     const driverLabel = computed(() => labelOf(family.value) ?? "this driver");
     const defaultModel = computed(
-        () => startAccounts.value.find((each) => each.driver === account.value?.driver)?.defaultModel ?? null,
+        () => startAccounts.value.find((each) => each.driver === family.value)?.defaultModel ?? null,
     );
     const modelOptions = computed(() =>
         (drivers.value.find((look) => look.family === family.value)?.models ?? []).map((choice) => ({
@@ -64,7 +53,7 @@ export function useDriverChoice(start: () => Partial<DriverChoice>) {
         if (model.value === null) return null;
 
         return {
-            family: family.value ?? selectedAccount.driver,
+            family: selectedAccount.driver,
             accountId: selectedAccount.id,
             accountRevision: selectedAccount.signInRevision,
             model: model.value,
@@ -100,8 +89,6 @@ export function useDriverChoice(start: () => Partial<DriverChoice>) {
 
     return {
         family,
-        driverKey,
-        driverOptions,
         accountId,
         model,
         driverLabel,

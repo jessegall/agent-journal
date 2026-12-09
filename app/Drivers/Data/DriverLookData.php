@@ -25,7 +25,6 @@ final class DriverLookData extends Data
      */
     public function __construct(
         public readonly DriverKey $family,
-        public readonly DriverKey $accountsDriver,
         public readonly string $label,
         public readonly array $aliases,
         public readonly string $markUrl,
@@ -40,7 +39,6 @@ final class DriverLookData extends Data
     {
         return new self(
             family: $driver->key(),
-            accountsDriver: $driver->accountsDriver(),
             label: $driver->label(),
             aliases: [],
             markUrl: $driver->markUrl(),

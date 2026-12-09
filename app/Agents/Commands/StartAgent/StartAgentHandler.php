@@ -94,7 +94,7 @@ final readonly class StartAgentHandler implements CommandHandler
     {
         $account = AccountResolver::one($accountId)->resolve();
 
-        if (! $account->driver->equals($driver->accountsDriver())) {
+        if (! $account->driver->equals($driver->key())) {
             throw StartRefused::accountOfOtherDriver($account->label, $driver->label());
         }
     }

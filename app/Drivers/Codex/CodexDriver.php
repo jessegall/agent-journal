@@ -166,14 +166,6 @@ final readonly class CodexDriver implements DriverProtocol
         return 'medium';
     }
 
-    /**
-     * Runs a container per turn under the journal's hooks; the kept Codex driver beside it keeps its app server.
-     */
-    public function takesKeptTurns(): bool
-    {
-        return false;
-    }
-
     public function protocolCommand(DriverContext $context): array
     {
         return [

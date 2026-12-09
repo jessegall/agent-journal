@@ -24,8 +24,7 @@ export type StartAccount = {
 };
 
 /**
- * Choosing what a new chat starts on: a signed-in account, the driver that runs on it, then the model and effort. It
- * opens on the defaults unless a draft is given; the start itself is the caller's.
+ * Choosing what a new chat starts on: a signed-in account, then the model and effort. It opens on the defaults unless a draft is given; the start itself is the caller's.
  */
 export function useStartDriverChoice(
     draft: () => Partial<NewChatChoice> | null,
@@ -37,10 +36,9 @@ export function useStartDriverChoice(
     const model = ref<string | null>(null);
     const effort = ref<string | null>(null);
 
-    // Each driver that holds accounts of its own, in the catalogue's order, with its look and the accounts the app
-    // context names for it.
+    // Each driver family in the catalogue's order, with its look and the accounts the app context names for it.
     const allDrivers = computed<StartDriver[]>(() =>
-        choices.value.filter((look) => look.accountsDriver === look.family).map((look) => {
+        choices.value.map((look) => {
             const read = startAccounts.value.find((each) => each.driver === look.family);
             const signedIn = (read?.accounts ?? []).filter((account) => account.unavailableReason === null);
 
@@ -63,16 +61,9 @@ export function useStartDriverChoice(
     const accounts = computed<StartAccount[]>(() =>
         startable.value.flatMap((driver) => driver.accounts.map((account) => ({ driver, account }))),
     );
+    const selected = computed(() => startable.value.find((driver) => driver.family === family.value));
+    const selectedDriver = computed(() => allDrivers.value.find((driver) => driver.family === family.value));
     const selectedAccount = computed(() => accounts.value.find((entry) => entry.account.id === accountId.value));
-    const accountsDriver = computed(() => selectedAccount.value?.driver.family);
-    const selected = computed(() => startable.value.find((driver) => driver.family === accountsDriver.value));
-    const selectedDriver = computed(() => allDrivers.value.find((driver) => driver.family === accountsDriver.value));
-    // The drivers that run on the chosen account's logins: its own driver, and any kept driver beside it.
-    const driverOptions = computed(() =>
-        choices.value
-            .filter((look) => look.accountsDriver === accountsDriver.value)
-            .map((look) => ({ value: look.family, label: look.label })),
-    );
     const defaultAccount = computed(
         () => accounts.value.find((entry) => entry.account.isStartDefault) ?? accounts.value[0],
     );
@@ -106,13 +97,6 @@ export function useStartDriverChoice(
         );
     });
 
-    /** Chooses another driver that runs on the chosen account. */
-    function chooseDriver(key: string): void {
-        if (driverOptions.value.some((option) => option.value === key)) {
-            family.value = key;
-        }
-    }
-
     /** Chooses the account, its driver, and the model and effort that account starts new agents with. */
     function chooseAccount(entry: StartAccount): void {
         family.value = entry.driver.family;
@@ -139,7 +123,6 @@ export function useStartDriverChoice(
         }
 
         chooseAccount(entry);
-        chooseDriver(kept?.family ?? entry.driver.family);
         model.value = kept?.model !== undefined && entry.driver.models.includes(kept.model) ? kept.model : model.value;
         effort.value =
             kept?.effort !== undefined && entry.driver.efforts.includes(kept.effort) ? kept.effort : effort.value;
@@ -156,7 +139,7 @@ export function useStartDriverChoice(
         }
 
         return {
-            family: family.value ?? entry.driver.family,
+            family: entry.driver.family,
             accountId: entry.account.id,
             accountRevision: entry.account.signInRevision,
             model: model.value,
@@ -176,13 +159,10 @@ export function useStartDriverChoice(
         selectedAccount: selectedAccount,
         selectedDriver: selectedDriver,
         accountId,
-        family,
-        driverOptions,
         model,
         effort,
         isDefault,
         chooseAccount,
-        chooseDriver,
         useDefaults,
         choice,
     };

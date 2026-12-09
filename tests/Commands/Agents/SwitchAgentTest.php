@@ -18,8 +18,7 @@ use Tests\TestCase;
 
 /**
  * The owner moves an agent to another driver, account or model: another model on the same account keeps the session,
- * another account ends it and starts a new one, a kept driver runs on the accounts of the driver it runs as, and an
- * account of another driver is refused.
+ * another account ends it and starts a new one, and an account of another driver is refused.
  */
 #[TestsCommand(SwitchAgentCommand::class)]
 final class SwitchAgentTest extends TestCase
@@ -71,21 +70,6 @@ final class SwitchAgentTest extends TestCase
         $this->assertSame($home->id, $live?->account_id);
         $this->assertSame($session->effort, $live?->effort);
         $this->assertFalse($session->refresh()->isActive());
-    }
-
-    public function test_a_codex_account_moves_the_agent_onto_the_kept_codex_driver(): void
-    {
-        Queue::fake();
-        $session = $this->journal->sessionOf('Main');
-        $codex = $this->journal->createAccount('Codex', 'codex');
-        $kept = DriverKey::fromString('kept-codex');
-
-        $this->journal->asOwner(new SwitchAgentCommand($session->agent_id, $codex->id, $kept, 'gpt-6.2-sol'));
-        $this->journal->asSystem(new EndAgentSessionCommand($session->id));
-
-        $live = AgentResolver::one($session->agent_id)->resolve()->liveSession;
-        $this->assertSame('kept-codex', $live?->driver_key->key);
-        $this->assertSame($codex->id, $live?->account_id);
     }
 
     public function test_an_account_of_another_driver_is_refused(): void

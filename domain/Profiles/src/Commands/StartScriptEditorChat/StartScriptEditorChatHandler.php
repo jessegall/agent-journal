@@ -131,7 +131,7 @@ final readonly class StartScriptEditorChatHandler extends ProfileCommandHandler
 
         $accounts = $this->accounts->resolve()->map(static fn (Account $account) => $account->asResource());
 
-        foreach ($this->drivers->accountDrivers() as $driver) {
+        foreach ($this->drivers->containerDrivers() as $driver) {
             $found = $this->accountList->startAccountAmong($accounts, $driver->key());
 
             if ($found->isEmpty()) {

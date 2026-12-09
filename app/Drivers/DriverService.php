@@ -50,26 +50,13 @@ final readonly class DriverService
     }
 
     /**
-     * The drivers whose runs are containers the journal starts.
+     * The drivers whose runs are containers the journal starts: the ones accounts sign in to and images are built for.
      *
      * @return list<ContainerDriver>
      */
     public function containerDrivers(): array
     {
         return array_map(fn (string $driver) => $this->container->make($driver), $this->containerDrivers);
-    }
-
-    /**
-     * The container drivers that hold accounts of their own: the ones accounts sign in to and images are built for; a
-     * kept driver runs as one of them, on its accounts and image.
-     *
-     * @return list<ContainerDriver>
-     */
-    public function accountDrivers(): array
-    {
-        $drivers = array_filter($this->containerDrivers(), self::isAccountDriver(...));
-
-        return array_values($drivers);
     }
 
     /**
@@ -131,22 +118,17 @@ final readonly class DriverService
         /**
          * @var Option<DriverProtocol> $kept
          */
-        $kept = $driver->filter(self::takesKeptTurns(...));
+        $kept = $driver->filter(self::speaksProtocol(...));
 
         return $kept;
     }
 
     /**
-     * Whether accounts sign in to the driver itself rather than to a driver it runs as.
+     * @phpstan-assert-if-true DriverProtocol $driver
      */
-    private static function isAccountDriver(ContainerDriver $driver): bool
+    private static function speaksProtocol(AgentDriver $driver): bool
     {
-        return $driver->accountsDriver()->equals($driver->key());
-    }
-
-    private static function takesKeptTurns(AgentDriver $driver): bool
-    {
-        return $driver instanceof DriverProtocol && $driver->takesKeptTurns();
+        return $driver instanceof DriverProtocol;
     }
 
     /**
