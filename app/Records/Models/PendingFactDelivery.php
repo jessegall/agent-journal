@@ -51,7 +51,7 @@ final class PendingFactDelivery extends Model implements Identifiable, LockingMo
 
     private const int MOST_ATTEMPTS = 10;
 
-    private const int CLAIM_SECONDS = 120;
+    public const int CLAIM_SECONDS = 120;
 
     private const int LONGEST_WAIT_SECONDS = 3600;
 
@@ -81,8 +81,7 @@ final class PendingFactDelivery extends Model implements Identifiable, LockingMo
     // ----------[ Constructors ]----------
 
     /**
-     * Writes the change for the subscriber, due at once. The caller has asked that the occurrence was not written for
-     * it yet.
+     * Writes the change for the subscriber, due at once; the unique key refuses an occurrence written for it before.
      *
      * @param  array<string, mixed>  $fields
      */
@@ -102,6 +101,16 @@ final class PendingFactDelivery extends Model implements Identifiable, LockingMo
     }
 
     // ----------[ Mutations ]----------
+
+    /**
+     * Whether the delivery waits or is held past its claim, due by the moment.
+     */
+    public function isDueAt(CarbonImmutable $moment): bool
+    {
+        $isWaiting = in_array($this->status, [FactDeliveryStatus::Pending, FactDeliveryStatus::Claimed], true);
+
+        return $isWaiting && $this->due_at->lessThanOrEqualTo($moment);
+    }
 
     /**
      * Holds the delivery for a short while, so no other worker takes it; a claim that runs out makes it due again.
@@ -178,14 +187,14 @@ final class PendingFactDelivery extends Model implements Identifiable, LockingMo
     // ----------[ Scopes ]----------
 
     /**
-     * The delivery of the occurrence's fact to the subscriber.
+     * The oldest deliveries due now, at most this many, for one pass of the due scan.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function ofOccurrence(Builder $query, string $subscriber, string $factType, string $occurrenceId): void
+    protected function dueBatch(Builder $query, int $limit): void
     {
-        $query->where('subscriber', $subscriber)->where('fact_type', $factType)->where('occurrence_id', $occurrenceId);
+        $query->due(CarbonImmutable::now())->oldestDueFirst()->limit($limit);
     }
 
     /**

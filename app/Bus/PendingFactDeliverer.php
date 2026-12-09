@@ -11,8 +11,7 @@ use App\Records\Enums\FactDeliveryStatus;
 use App\Records\Models\PendingFactDelivery;
 use App\Resolvers\Records\PendingFactDeliveryResolver;
 use App\Support\IdList;
-use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Enums\ReadLock;
+use Carbon\CarbonImmutable;
 use Throwable;
 
 /**
@@ -27,18 +26,7 @@ final readonly class PendingFactDeliverer
      */
     private const string WORK = 'fact delivery';
 
-    /**
-     * @param  PendingFactDeliveryResolver<PendingFactDelivery>  $delivery
-     */
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Lock(ReadLock::SkipLocked)]
-        private PendingFactDeliveryResolver $delivery,
-
-        // ----------[ Dependencies ]----------
-
         private Transaction $transaction,
         private DurableSubscriberRegistry $subscribers,
         private FactCodecRegistry $codecs,
@@ -47,7 +35,8 @@ final readonly class PendingFactDeliverer
     ) {}
 
     /**
-     * Hands over the deliveries a commit just wrote; one that fails waits for the due scan.
+     * Hands over the deliveries of the ids that are still due: a commit just wrote them, or the due scan found them.
+     * One that fails waits for the next due scan.
      *
      * @param  string|list<string>  ...$ids
      */
@@ -59,46 +48,26 @@ final readonly class PendingFactDeliverer
             return;
         }
 
-        $due = $this->delivery->dueAmong(count($flatIds), $flatIds);
-
-        $this->handOverDue($due);
-    }
-
-    /**
-     * Hands over the deliveries that are due: new ones a commit could not hand over, retries, and claims that ran out.
-     */
-    public function deliverDue(int $limit): void
-    {
-        $due = $this->delivery->due($limit);
-
-        $this->handOverDue($due);
-    }
-
-    /**
-     * Claims the due deliveries in a transaction of their own, then hands each over.
-     *
-     * @param  PendingFactDeliveryResolver<list<PendingFactDelivery>>  $due
-     */
-    private function handOverDue(PendingFactDeliveryResolver $due): void
-    {
-        $claimed = $this->transaction->run(fn () => $this->claim($due), TransactionSetup::plain());
-
+        $claimed = $this->transaction->run(fn () => $this->claim($flatIds), TransactionSetup::plain());
         array_map($this->handOver(...), $claimed);
     }
 
     /**
-     * @param  PendingFactDeliveryResolver<list<PendingFactDelivery>>  $due
+     * Locks the deliveries and claims each that is still due.
+     *
+     * @param  list<string>  $deliveryIds
      * @return list<PendingFactDelivery>
      */
-    private function claim(PendingFactDeliveryResolver $due): array
+    private function claim(array $deliveryIds): array
     {
-        $deliveries = $due->locked(ReadLock::SkipLocked)->resolve();
+        $deliveries = PendingFactDeliveryResolver::collection($deliveryIds)->locked()->resolve();
+        $due = $deliveries->filter->isDueAt(CarbonImmutable::now());
 
-        foreach ($deliveries as $delivery) {
+        foreach ($due as $delivery) {
             $delivery->claim();
         }
 
-        return $deliveries;
+        return array_values($due->all());
     }
 
     private function handOver(PendingFactDelivery $delivery): void

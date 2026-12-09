@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Bus;
 
 use App\Records\Models\PendingFactDelivery;
-use App\Resolvers\Records\PendingFactDeliveryResolver;
 use App\States\Contracts\Events\Event;
 use App\States\Contracts\Events\RecordedChange;
 
@@ -19,6 +18,13 @@ final class PendingFactWriter
      * @var list<string>
      */
     private array $written = [];
+
+    /**
+     * The occurrences written for each subscriber in this unit, keyed by subscriber, fact type and occurrence.
+     *
+     * @var array<string, true>
+     */
+    private array $writtenOccurrences = [];
 
     public function __construct(
         private readonly DurableSubscriberRegistry $subscribers,
@@ -45,6 +51,7 @@ final class PendingFactWriter
     {
         $written = $this->written;
         $this->written = [];
+        $this->writtenOccurrences = [];
 
         return $written;
     }
@@ -56,10 +63,13 @@ final class PendingFactWriter
         $occurrence = $event->origin->occurrenceId;
         $factType = $codec->key();
 
-        if (PendingFactDeliveryResolver::ofOccurrence($subscriber, $factType, $occurrence)->optional()->exists()) {
+        $occurrenceKey = implode('|', [$subscriber, $factType, $occurrence]);
+
+        if (isset($this->writtenOccurrences[$occurrenceKey])) {
             return;
         }
 
+        $this->writtenOccurrences[$occurrenceKey] = true;
         $delivery = PendingFactDelivery::create($subscriber, $factType, $codec->version(), $occurrence, $fields);
         $this->written[] = $delivery->id;
     }

@@ -11,7 +11,6 @@ use App\Resolvers\Processes\Scopes\ProcessRunResolverScopes;
 use App\Support\IdList;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
-use Carbon\CarbonImmutable;
 
 /**
  * The ProcessRun records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -79,32 +78,6 @@ class ProcessRunResolver extends ModelResolver
     public static function forAnyoneInProjectWithId(string $runId): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->acrossActors()->whereKey($runId));
-    }
-
-    /**
-     * The runs of any actor that sent nothing since the moment, at most the limit.
-     *
-     * @return ScopedRecordSelection<ProcessRun>
-     */
-    public static function silentSince(CarbonImmutable $moment, int $limit): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query
-            ->acrossActors()
-            ->silentSince($moment)
-            ->limit($limit));
-    }
-
-    /**
-     * The run, of any actor, when it still sent nothing since the moment.
-     *
-     * @return ScopedRecordSelection<ProcessRun>
-     */
-    public static function silentSinceWithId(CarbonImmutable $moment, string $runId): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query
-            ->acrossActors()
-            ->silentSince($moment)
-            ->whereKey($runId));
     }
 
     /**

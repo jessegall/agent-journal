@@ -12,9 +12,12 @@ use App\Processes\Enums\RunResultSource;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Resolvers\Processes\ProcessRunResolver;
-use Carbon\CarbonImmutable;
+use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Many;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Enums\ReadLock;
 use Generator;
-use PhpOption\Option;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Settles runs whose supervisor fell silent: after a minute without a heartbeat every segment not yet ended is lost with
@@ -22,47 +25,35 @@ use PhpOption\Option;
  * result may still correct it. The answer is the number of runs marked lost.
  */
 #[Atomic]
+#[Atomic]
 final readonly class ReconcileLostRunsHandler implements CommandHandler
 {
-    public const int REPLAY_WINDOW_SECONDS = 60;
+    /**
+     * @param  ProcessRunResolver<Collection<int, ProcessRun>>  $runs
+     */
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Many, Lock(ReadLock::SkipLocked), Scoped(ProcessRunResolver::LOST_CANDIDATES)]
+        private ProcessRunResolver $runs,
+
+    ) {}
 
     /**
      * @return Generator<int, RecordRunOutcomeCommand, mixed, int>
      */
     public function handle(ReconcileLostRunsCommand $command): Generator
     {
-        $moment = CarbonImmutable::now()->subSeconds(self::REPLAY_WINDOW_SECONDS);
+        $runs = $this->runs->resolve();
 
-        $candidates = ProcessRunResolver::silentSince($moment, 200)->many()->resolve();
-
-        $lost = 0;
-
-        foreach ($candidates as $candidate) {
-            $silent = $this->stillSilent($moment, $candidate);
-
-            if ($silent->isEmpty()) {
-                continue;
-            }
-
-            $run = $silent->get();
-
+        foreach ($runs as $run) {
             $this->markRunLost($run);
-            $lost++;
 
             yield new RecordRunOutcomeCommand($run->id, RunLogicalResult::Unknown, RunResultSource::Provisional);
         }
 
-        return $lost;
-    }
-
-    /**
-     * The run locked when it is still silent; a heartbeat can arrive before the lock is taken.
-     *
-     * @return Option<ProcessRun>
-     */
-    private function stillSilent(CarbonImmutable $moment, ProcessRun $candidate): Option
-    {
-        return ProcessRunResolver::silentSinceWithId($moment, $candidate->id)->locked()->optional()->resolve();
+        return $runs->count();
     }
 
     private function markRunLost(ProcessRun $run): void

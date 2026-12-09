@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Machinery;
 
-use App\Bus\PendingFactDeliverer;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
+use App\Records\Commands\DeliverDueFacts\DeliverDueFactsCommand;
 use App\Records\Enums\FactDeliveryStatus;
 use App\Records\Models\PendingFactDelivery;
 use App\Skills\Enums\ReadEvidence;
@@ -113,9 +113,7 @@ final class RecordChatMarkTest extends TestCase
         }
 
         PendingFactDelivery::query()->update(['status' => FactDeliveryStatus::Pending, 'fields' => '{"values": {}}', 'due_at' => now()]);
-        $deliveries = $this->app->make(PendingFactDeliverer::class);
-
-        $deliveries->deliverDue(10);
+        $this->journal->asSystem(new DeliverDueFactsCommand(10));
 
         $failed = PendingFactDelivery::query()->sole();
         $this->assertSame(FactDeliveryStatus::Pending, $failed->status);
@@ -124,7 +122,7 @@ final class RecordChatMarkTest extends TestCase
 
         PendingFactDelivery::query()->update(['fields' => $fields]);
         $this->travel(5)->minutes();
-        $deliveries->deliverDue(10);
+        $this->journal->asSystem(new DeliverDueFactsCommand(10));
 
         $this->assertSame(FactDeliveryStatus::Delivered, PendingFactDelivery::query()->sole()->status);
         $this->assertSame(1, ActivityMark::query()->count());

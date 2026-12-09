@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Commands\Processes;
 
 use App\Processes\Commands\ReconcileLostRuns\ReconcileLostRunsCommand;
-use App\Processes\Commands\ReconcileLostRuns\ReconcileLostRunsHandler;
 use App\Processes\Commands\RecordProcessRun\RecordProcessRunCommand;
 use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\CaptureStatus;
@@ -76,7 +75,7 @@ final class ReconcileLostRunsTest extends TestCase
     public function test_a_run_that_beats_now_is_lost_once_its_silence_window_has_passed(): void
     {
         $this->run->recordHeartbeat();
-        $this->travel(ReconcileLostRunsHandler::REPLAY_WINDOW_SECONDS + 1)->seconds();
+        $this->travel(ProcessRun::REPLAY_WINDOW_SECONDS + 1)->seconds();
 
         $lost = $this->journal->asSystem(new ReconcileLostRunsCommand())->get();
 

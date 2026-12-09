@@ -13,4 +13,14 @@ use App\Processes\ProcessCommand;
  * @extends ProcessCommand<int>
  */
 #[HandledBy(ReconcileLostRunsHandler::class)]
-final readonly class ReconcileLostRunsCommand extends ProcessCommand {}
+final readonly class ReconcileLostRunsCommand extends ProcessCommand
+{
+    /**
+     * The most runs one pass marks lost.
+     */
+    public const int BATCH_LIMIT = 200;
+
+    public function __construct(
+        public int $limit = self::BATCH_LIMIT,
+    ) {}
+}

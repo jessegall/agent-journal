@@ -155,6 +155,11 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     public const int SEGMENT_LIMIT = 500;
 
     /**
+     * How long a running run's supervisor may stay silent before the run counts as lost.
+     */
+    public const int REPLAY_WINDOW_SECONDS = 60;
+
+    /**
      * The seconds a run's readers may still take after it ended before the waiting agent is answered without them.
      */
     public const int READER_GRACE_SECONDS = 5;
@@ -1072,7 +1077,20 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     }
 
     /**
-     * Running runs whose supervisor has been silent longer than the replay window.
+     * Running runs of any actor whose supervisor has been silent longer than the replay window, at most this many.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function lostCandidates(Builder $query, int $limit): void
+    {
+        $moment = CarbonImmutable::now()->subSeconds(self::REPLAY_WINDOW_SECONDS);
+
+        $query->acrossActors()->silentSince($moment)->limit($limit);
+    }
+
+    /**
+     * The runs still running that sent nothing since the moment.
      *
      * @param  Builder<self>  $query
      */

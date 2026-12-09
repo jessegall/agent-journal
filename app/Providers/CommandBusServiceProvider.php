@@ -35,11 +35,11 @@ use App\Bus\MiddlewareRunner;
 use App\Bus\OuterTransactionOwner;
 use App\Bus\OutsideCommandAllowance;
 use App\Bus\OwnerCommandDispatcher;
-use App\Bus\PendingFactDeliverer;
 use App\Bus\Publication;
 use App\Bus\RefusalMapper;
 use App\Bus\RequestKey;
 use App\Bus\TransactionObserver;
+use App\Records\Commands\DeliverDueFacts\DeliverDueFactsCommand;
 use App\Records\Commands\PruneModels\PruneModelsCommand;
 use App\Shell\Commands\ExpireReceipts\ExpireReceiptsCommand;
 use App\Support\ActiveEventUnitRegistry;
@@ -60,8 +60,6 @@ use Illuminate\Support\ServiceProvider;
  */
 final class CommandBusServiceProvider extends ServiceProvider
 {
-    private const int DUE_DELIVERIES = 100;
-
     public function register(): void
     {
         $this->bindReceiptsAndRefusals();
@@ -115,7 +113,7 @@ final class CommandBusServiceProvider extends ServiceProvider
      */
     private function scheduleFactDeliveries(Schedule $schedule): void
     {
-        $schedule->call(fn (PendingFactDeliverer $deliveries) => $deliveries->deliverDue(self::DUE_DELIVERIES))
+        $schedule->call($this->deliverDueFacts(...))
             ->everyMinute()
             ->name('durable fact deliveries')
             ->withoutOverlapping();
@@ -161,6 +159,11 @@ final class CommandBusServiceProvider extends ServiceProvider
 
         $this->app->alias(LaravelCommandBus::class, CommandBus::class);
         $this->app->alias(LaravelCommandBus::class, GuardedCommandBus::class);
+    }
+
+    private function deliverDueFacts(JournalCommandDispatcher $commands): void
+    {
+        $commands->run('fact delivery', new DeliverDueFactsCommand());
     }
 
     private function expireReceipts(JournalCommandDispatcher $commands): void
