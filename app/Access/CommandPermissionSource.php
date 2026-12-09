@@ -9,18 +9,18 @@ use App\Access\Dtos\StartProfileAuthority;
 use App\Access\Exceptions\ActorNotAllowed;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
+use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandPermissionQuery as CommandPermissionResolverContract;
-use App\Resolvers\Access\PermissionRevocationResolver;
-use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Agents\Scopes\LiveSessionScope;
+use App\Http\Resolvers\Access\SourceRevocationsResolver;
+use App\Resolvers\Agents\AgentResolver;
 use App\Sessions\Contracts\AgentProfileReader;
 use App\Sessions\Data\ProcessGrant;
 use App\Sessions\Data\ProfileSnapshot;
 use App\Sessions\Exceptions\ProfileMissing;
 use App\Sessions\Exceptions\ProfileRetired;
 use App\Shell\Dtos\ShellPermission;
-use App\Support\Resolver\Attributes\Resolver;
+use PhpOption\Option;
 
 /**
  * What an actor may run, read from the profile its session was started under: the caller's own pinned profile, or a
@@ -30,16 +30,6 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class CommandPermissionSource implements CommandPermissionResolverContract
 {
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private PermissionRevocationResolver $revocation,
-
-        #[Resolver]
-        private AgentSessionResolver $session,
-
-        // ----------[ Dependencies ]----------
 
         private CurrentActor $actors,
         private AgentProfileReader $profiles,
@@ -51,9 +41,9 @@ final readonly class CommandPermissionSource implements CommandPermissionResolve
         $authority = $this->actors->authority();
 
         if (! $this->isStartProfileAuthority($authority)) {
-            return $this->revocation->afterRevocations(
-                ShellPermission::granted($authority->description(), ProcessGrant::everything()),
-            )->resolve();
+            $everything = ShellPermission::granted($authority->description(), ProcessGrant::everything());
+
+            return self::afterRevocations($everything);
         }
 
         return $this->grantedBy($authority->profile);
@@ -70,8 +60,8 @@ final readonly class CommandPermissionSource implements CommandPermissionResolve
 
         $withoutSession = ActorNotAllowed::withoutStoredAuthority('actor without a live session');
 
-        $session = $this->session->withScope(new LiveSessionScope($actor->id))
-            ->resolveOrThrow($withoutSession);
+        $agent = AgentResolver::option($actor->id)->resolve();
+        $session = $agent->flatMap(self::liveSessionOf(...))->getOrThrow($withoutSession);
 
         $profile = $this->admittedProfile($session);
 
@@ -102,7 +92,34 @@ final readonly class CommandPermissionSource implements CommandPermissionResolve
 
         $granted = ShellPermission::granted($source, $profile->processGrants());
 
-        return $this->revocation->afterRevocations($granted)->resolve();
+        return self::afterRevocations($granted);
+    }
+
+    /**
+     * The permissions narrowed by every revocation of their source, in the order the revocations were made.
+     */
+    private static function afterRevocations(ShellPermission $permissions): ShellPermission
+    {
+        $revocations = SourceRevocationsResolver::of($permissions->source)->resolve();
+        $narrowed = $permissions;
+
+        foreach ($revocations as $revocation) {
+            $narrowed = $revocation->narrowing($narrowed);
+        }
+
+        return $narrowed;
+    }
+
+    /**
+     * The agent's running session, when it has one.
+     *
+     * @return Option<AgentSession>
+     */
+    private static function liveSessionOf(Agent $agent): Option
+    {
+        $live = $agent->loadMissing('liveSession')->liveSession;
+
+        return Option::fromValue($live);
     }
 
     /**

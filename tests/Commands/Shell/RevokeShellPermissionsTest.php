@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Shell;
 
-use App\Resolvers\Access\PermissionRevocationResolver;
+use App\Http\Resolvers\Access\SourceRevocationsResolver;
 use App\Sessions\Data\ProcessGrant;
 use App\Shell\Commands\RevokeShellPermissions\RevokeShellPermissionsCommand;
 use App\Shell\Data\ShellClassSet;
@@ -28,7 +28,11 @@ final class RevokeShellPermissionsTest extends TestCase
         $main = ShellPermission::granted('role:main', ProcessGrant::everything());
         $this->journal->owner()->run(new RevokeShellPermissionsCommand($main->source, [ShellClass::Delete]));
 
-        $narrowed = PermissionRevocationResolver::afterRevocations($main)->resolve();
+        $narrowed = $main;
+
+        foreach (SourceRevocationsResolver::of($main->source)->resolve() as $revocation) {
+            $narrowed = $revocation->narrowing($narrowed);
+        }
 
         $this->assertTrue($main->admits(ShellClassSet::of(ShellClass::Delete), ['rm', 'a']));
         $this->assertFalse($narrowed->admits(ShellClassSet::of(ShellClass::Delete), ['rm', 'a']));

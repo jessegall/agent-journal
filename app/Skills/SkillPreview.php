@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace App\Skills;
 
 use App\Agents\Models\Agent;
-use App\Agents\Models\AgentSession;
-use App\Models\Support\JournalBuilder;
+use App\Http\Resolvers\Agents\AgentsByNameResolver;
 use App\Resolvers\Agents\AgentResolver;
-use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Agents\VisibleAgentsResolver;
 use App\Resolvers\Skills\SkillRecipientResolver;
 use App\Skills\Concerns\SelectsSkills;
@@ -19,8 +17,8 @@ use App\Skills\Dtos\ExcludedSkill;
 use App\Skills\Dtos\SkillEntry;
 use App\Skills\Exceptions\SkillAgentHidden;
 use App\Skills\Exceptions\SkillRecipientUnavailable;
-use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * Explains who a skill reaches, for the actor of this request: every agent it may see with its answer and safe reason,
@@ -32,25 +30,13 @@ final readonly class SkillPreview
 
     private const int MOST_AGENTS = 200;
 
-    public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private AgentResolver $agent,
-
-        #[Resolver]
-        private AgentSessionResolver $session,
-
-    ) {}
-
     /**
      * @return array{key: string, audience: string, condition: array<string, mixed>,
      *   agents: array<int, array{agent: string, name: string, outcome: string, reason: string}>}
      */
     public function audience(SkillEntry $skill): array
     {
-        $named = $this->agent->withScope($this->firstByName(...))->many()->resolve();
+        $named = AgentsByNameResolver::first(self::MOST_AGENTS)->resolve();
         $agents = VisibleAgentsResolver::forAgents($named)->resolve();
         $records = $agents->map(fn (Agent $agent) => $this->recordFor($skill, $agent))->values()->all();
 
@@ -122,18 +108,10 @@ final readonly class SkillPreview
 
         $agentId = $agent->id;
 
-        $session = $this->session->withScope(fn (JournalBuilder $query) => $this->latestOf($query, $agentId))
-            ->resolveOrThrow(SkillRecipientUnavailable::neverStarted($agentId));
+        $latest = $agent->loadMissing('latestSession')->latestSession;
+        $session = Option::fromValue($latest)->getOrThrow(SkillRecipientUnavailable::neverStarted($agentId));
 
         return SkillRecipientResolver::forSession($session)->resolve();
-    }
-
-    /**
-     * @param  JournalBuilder<AgentSession>  $query
-     */
-    private function latestOf(JournalBuilder $query, string $agentId): void
-    {
-        $query->ofAgents([$agentId])->newestFirst();
     }
 
     /**
@@ -160,13 +138,5 @@ final readonly class SkillPreview
             'outcome' => $evaluation->outcome->value,
             'reason' => $evaluation->reason,
         ];
-    }
-
-    /**
-     * @param  JournalBuilder<Agent>  $query
-     */
-    private function firstByName(JournalBuilder $query): void
-    {
-        $query->byName()->limit(self::MOST_AGENTS);
     }
 }
