@@ -6,10 +6,14 @@ namespace Domain\Documents\Commands\BeginUpload;
 
 use App\Sessions\Concerns\RecordsSessionOrigins;
 use App\Sessions\Contracts\CurrentSession;
+use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Many;
+use App\Support\Resolver\Attributes\Scoped;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
 use Domain\Documents\Exceptions\UploadLimitReached;
 use Domain\Documents\Models\TextUpload;
 use Domain\Documents\Resolvers\TextUploadResolver;
+use Illuminate\Database\Eloquent\Collection;
 
 final readonly class BeginUploadHandler extends DocumentCommandHandler
 {
@@ -20,14 +24,30 @@ final readonly class BeginUploadHandler extends DocumentCommandHandler
      */
     private const int ACTIVE_UPLOAD_LIMIT = 4;
 
-    public function __construct(private CurrentSession $currentSession) {}
+    /**
+     * @param  TextUploadResolver<Collection<int, TextUpload>>  $uploads
+     */
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Many, Lock, Scoped(TextUploadResolver::IN_PROGRESS)]
+        private TextUploadResolver $uploads,
+
+        // ----------[ Dependencies ]----------
+
+        private CurrentSession $currentSession,
+
+    ) {}
 
     /**
      * @throws UploadLimitReached
      */
     public function handle(BeginUploadCommand $command): TextUpload
     {
-        if (TextUploadResolver::countActive()->locked()->resolve() >= self::ACTIVE_UPLOAD_LIMIT) {
+        $uploads = $this->uploads->resolve();
+
+        if ($uploads->count() >= self::ACTIVE_UPLOAD_LIMIT) {
             throw UploadLimitReached::forSession();
         }
 

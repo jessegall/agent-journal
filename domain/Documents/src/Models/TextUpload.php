@@ -313,6 +313,17 @@ final class TextUpload extends JournalModel implements ProjectOwned, RootModel
     // ----------[ Scopes ]----------
 
     /**
+     * The uploads still open: not expired and not consumed.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function inProgress(Builder $query): void
+    {
+        $query->unexpired()->unconsumed();
+    }
+
+    /**
      * @param  Builder<self>  $query
      */
     #[Scope]

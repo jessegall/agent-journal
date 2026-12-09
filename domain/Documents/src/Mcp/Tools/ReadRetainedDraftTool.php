@@ -13,6 +13,7 @@ use App\Mcp\Support\ToolArgumentSet;
 use Domain\Documents\Dtos\RetainedDraftAddress;
 use Domain\Documents\Dtos\RetainedDraftView;
 use Domain\Documents\Exceptions\DraftMissing;
+use Domain\Documents\Models\Document;
 use Domain\Documents\Resolvers\DocumentResolver;
 use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -75,7 +76,7 @@ final class ReadRetainedDraftTool extends PublicationReadTool
     private function readable(RetainedDraftAddress $address): Option
     {
         $ability = AccessType::RecoverDrafts->ability();
-        $isAllowed = $this->gate->allows($ability, [DocumentResolver::modelClass(), $address]);
+        $isAllowed = $this->gate->allows($ability, [Document::class, $address]);
 
         if (! $isAllowed) {
             return None::create();
