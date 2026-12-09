@@ -7,15 +7,14 @@ namespace Domain\Problems\Support;
 use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
 use App\Inboxes\Contracts\ProblemHandoff;
-use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Contracts\AgentCatalogue;
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Problems\Data\ProblemHelpData;
 use Domain\Problems\Data\ProblemRecipientData;
 use Domain\Problems\Dtos\ProblemPage;
 use Domain\Problems\Dtos\ProblemPicker;
 use Domain\Problems\Exceptions\ProblemRefused;
 use Domain\Problems\Resources\ProblemResource;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 
 /**
  * Who helps with a problem and what they are told: an agent the owner may see, or a new agent in the local
@@ -29,13 +28,6 @@ final readonly class ProblemHelp
     private const int AGENTS_READ_LIMIT = 50;
 
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private AgentSessionResolver $session,
-
-        // ----------[ Dependencies ]----------
 
         private AgentCatalogue $agents,
         private ProblemAccess $access,
@@ -116,13 +108,12 @@ final readonly class ProblemHelp
      */
     private function recipientsOf(array $agents): array
     {
-        $ids = array_map(fn (Agent $agent) => $agent->id, $agents);
-        $sessions = $this->session->runningForAgents($ids)->many()->resolve()->keyBy('agent_id');
+        $withSessions = EloquentCollection::make($agents)->load('liveSession');
 
         $recipients = [];
 
-        foreach ($agents as $agent) {
-            $recipients[] = ProblemRecipientData::ofAgent($agent, $sessions->get($agent->id));
+        foreach ($withSessions as $agent) {
+            $recipients[] = ProblemRecipientData::ofAgent($agent, $agent->liveSession);
         }
 
         return $recipients;

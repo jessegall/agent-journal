@@ -11,7 +11,6 @@ use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Agents\Models\AgentStartChoice;
 use App\Drivers\DriverService;
-use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Contracts\AgentCatalogue;
 use App\Sessions\Contracts\AgentProfileReader;
 use App\Sessions\Data\ProfileSnapshot;
@@ -19,7 +18,6 @@ use App\Sessions\Enums\SessionActivityStatus;
 use App\Sessions\Support\StartProfileKey;
 use App\States\Exceptions\StackTargetRefused;
 use App\Support\IdList;
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\Dtos\Support\ChatAgent;
 use Domain\Chat\Enums\AgentAction;
 use Domain\Chat\Enums\StatusActionType;
@@ -38,13 +36,6 @@ final readonly class ChatAgentCatalogue
     public const int AGENTS_SHOWN = 50;
 
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private AgentSessionResolver $session,
-
-        // ----------[ Dependencies ]----------
 
         private AgentCatalogue $catalogue,
         private DriverService $drivers,
@@ -112,15 +103,13 @@ final readonly class ChatAgentCatalogue
      */
     private function optionsOf(EloquentCollection $agents): array
     {
-        $agentIds = array_values(array_map(strval(...), $agents->modelKeys()));
-        $running = $this->session->runningForAgents($agentIds)->many();
-        $sessions = $running->resolve()->keyBy('agent_id');
+        $agents->load('liveSession');
         $nextStarts = $this->nextStartsOf($agents);
         $read = [];
         $options = [];
 
         foreach ($agents as $agent) {
-            $session = $sessions->get($agent->id);
+            $session = $agent->liveSession;
             $profile = $this->profileOf($agent, $session, $read);
             $options[] = $this->optionOf($agent, $session, $nextStarts[$agent->id] ?? null, $profile);
         }
@@ -137,14 +126,13 @@ final readonly class ChatAgentCatalogue
      */
     private function nextStartsOf(EloquentCollection $agents): array
     {
-        $ids = $agents->modelKeys();
-        $latestSessions = $this->session->latestForAgents($ids)->resolve();
+        $agents->load('latestSession');
         $choices = $this->startChoicesOf($agents);
+        $started = $agents->filter(static fn (Agent $agent) => $agent->latestSession !== null);
 
-        $latest = array_map(fn (AgentSession $session) => [
-            $session->model,
-            $session->effort,
-        ], $latestSessions);
+        $latest = $started->mapWithKeys(static fn (Agent $agent) => [
+            $agent->id => [$agent->latestSession->model, $agent->latestSession->effort],
+        ])->all();
 
         $selected = array_map(fn (AgentStartChoice $choice) => [
             $choice->model,

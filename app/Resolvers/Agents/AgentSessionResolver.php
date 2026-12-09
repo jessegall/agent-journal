@@ -10,7 +10,6 @@ use App\Resolvers\Agents\Concerns\AgentSessionResolverIdeSupport;
 use App\Resolvers\Agents\Scopes\AgentSessionResolverScopes;
 use App\Support\IdList;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\ScopedRecordSelection;
 
 /**
  * The AgentSession records a caller may read: every method reads within them.
@@ -86,31 +85,6 @@ class AgentSessionResolver extends ModelResolver
     }
 
     /**
-     * Each agent's newest session, running or ended, by agent id; an agent that never ran has none.
-     *
-     * @param  array<int, int|string>  $ids
-     * @return AgentSessionResolver<array<string, AgentSession>>
-     */
-    public static function latestForAgents(array|string ...$ids): self
-    {
-        $flatIds = IdList::flatten($ids);
-
-        return self::reading(static fn (JournalBuilder $query) => self::readLatestForAgents($query, $flatIds));
-    }
-
-    /**
-     * @param  JournalBuilder<AgentSession>  $query
-     * @param  array<int, int|string>  $ids
-     * @return array<string, AgentSession>
-     */
-    private static function readLatestForAgents(JournalBuilder $query, array|string ...$ids): array
-    {
-        $flatIds = IdList::flatten($ids);
-
-        return $query->newestOfEach($flatIds)->limit(count($flatIds))->get()->keyBy('agent_id')->all();
-    }
-
-    /**
      * Whether a session runs on the account.
      *
      * @return AgentSessionResolver<bool>
@@ -126,18 +100,5 @@ class AgentSessionResolver extends ModelResolver
     private static function readHasRunningOnAccount(JournalBuilder $query, string $accountId): bool
     {
         return $query->ofAccounts($accountId)->running()->exists();
-    }
-
-    /**
-     * The running sessions of these agents.
-     *
-     * @param  string|list<string>  ...$ids
-     * @return ScopedRecordSelection<AgentSession>
-     */
-    public static function runningForAgents(array|string ...$ids): ScopedRecordSelection
-    {
-        $flatIds = IdList::flatten($ids);
-
-        return self::withScope(static fn (JournalBuilder $query) => $query->ofAgents($flatIds)->running());
     }
 }
