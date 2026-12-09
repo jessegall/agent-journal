@@ -7,6 +7,7 @@ namespace App\Drivers;
 use App\Agents\Models\AgentSession;
 use App\Docker\Contracts\DockerService as Docker;
 use App\Docker\Dtos\Container;
+use App\Docker\Dtos\ContainerInspection;
 use App\Docker\Dtos\ContainerStart;
 use App\Docker\Dtos\ContainerSummary;
 use App\Docker\Dtos\Mount;
@@ -26,6 +27,7 @@ use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Config;
+use Illuminate\Http\Client\HttpClientException;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -60,6 +62,11 @@ final readonly class AgentContainerService
      * Marks a session's work container, the one its watched processes run in.
      */
     public const string WORK_LABEL = 'journal.work';
+
+    /**
+     * The seconds a stopped container's process is given to end before Docker kills it.
+     */
+    private const int STOP_GRACE_SECONDS = 5;
 
     /**
      * What a kept driver's container runs: socat serves the provider's stdin and stdout on the socket of its stdio
@@ -158,7 +165,7 @@ final readonly class AgentContainerService
     public function stop(AgentSession $session): void
     {
         if ($session->container_id !== null) {
-            $this->docker->stopContainer($session->container_id);
+            $this->docker->stopContainer($session->container_id, self::STOP_GRACE_SECONDS);
         }
     }
 
@@ -327,7 +334,11 @@ final readonly class AgentContainerService
     }
 
     /**
-     * Stops and removes the container of a kept driver's generation, found by its name; one that is gone is left so.
+     * Stops the container of a kept driver's generation, giving its provider five seconds to end, then removes it.
+     * One that is gone is left so, and a container under the same name that the session's generation did not start is
+     * never touched.
+     *
+     * @throws HttpClientException when Docker cannot be reached or refuses, so the removal is tried again later
      */
     public function removeKept(string $sessionId, string $generation): void
     {
@@ -337,8 +348,25 @@ final readonly class AgentContainerService
             return;
         }
 
-        $this->docker->stopContainer($inspection->id);
+        if (! self::isKeptContainerOf($inspection, $sessionId, $generation)) {
+            return;
+        }
+
+        $this->docker->stopContainer($inspection->id, self::STOP_GRACE_SECONDS);
         $this->docker->removeContainer($inspection->id);
+    }
+
+    /**
+     * Whether the container carries the labels the session's generation started it with.
+     */
+    private static function isKeptContainerOf(
+        ContainerInspection $inspection,
+        string $sessionId,
+        string $generation,
+    ): bool {
+        $isOfSession = $inspection->hasLabel(self::SESSION_LABEL, $sessionId);
+
+        return $isOfSession && $inspection->hasLabel(self::GENERATION_LABEL, $generation);
     }
 
     /**

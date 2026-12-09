@@ -74,9 +74,10 @@ interface DockerService
     public function isRunning(string $containerId): bool;
 
     /**
-     * Stops the container of the id; a container that is already stopped stays stopped.
+     * Stops the container of the id, giving its process the seconds to end before Docker kills it; a container that is
+     * already stopped stays stopped.
      */
-    public function stopContainer(string $containerId): void;
+    public function stopContainer(string $containerId, int $graceSeconds): void;
 
     /**
      * Kills the container of the id at once; one that is already stopped or gone stays so.

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Sessions;
 
+use App\Agents\Commands\RequestAgentSessionDeparture\RequestAgentSessionDepartureCommand;
 use App\Sessions\Commands\BeginDriverTurn\BeginDriverTurnCommand;
 use App\Sessions\Commands\MarkSessionDriverReady\MarkSessionDriverReadyCommand;
 use App\Sessions\Commands\StartSessionDriver\StartSessionDriverCommand;
@@ -40,5 +41,18 @@ final class BeginDriverTurnTest extends TestCase
         $this->assertSame([DriverLifecycle::Busy, self::TURN], [$driver->lifecycle, $driver->active_turn_id]);
         $secondTurn = new BeginDriverTurnCommand($session->id, self::SECOND_TURN, self::GENERATION);
         $this->assertThrows(fn () => $this->journal->asSystem($secondTurn), DriverNotReady::class);
+    }
+
+    public function test_a_session_departing_takes_no_turn(): void
+    {
+        $session = $this->journal->owner()->agent('Writer')->sessionOf('Writer');
+        $this->journal->asSystem(new StartSessionDriverCommand($session->id, self::GENERATION));
+        $this->journal->asSystem(new MarkSessionDriverReadyCommand($session->id, 'resume', self::GENERATION));
+        $this->journal->asSystem(new RequestAgentSessionDepartureCommand($session->id));
+
+        $begin = new BeginDriverTurnCommand($session->id, self::TURN, self::GENERATION);
+
+        $this->assertThrows(fn () => $this->journal->asSystem($begin), DriverNotReady::class);
+        $this->assertSame(DriverLifecycle::Ready, $session->driver()->firstOrFail()->lifecycle);
     }
 }

@@ -6,7 +6,9 @@ namespace Tests\Commands\Sessions;
 
 use App\Sessions\Commands\MarkSessionDriverReady\MarkSessionDriverReadyCommand;
 use App\Sessions\Commands\StartSessionDriver\StartSessionDriverCommand;
+use App\Sessions\Commands\StopSessionDriver\StopSessionDriverCommand;
 use App\Sessions\Enums\DriverLifecycle;
+use App\Sessions\Exceptions\DriverNotReady;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -37,5 +39,17 @@ final class StartSessionDriverTest extends TestCase
             [self::SECOND_GENERATION, DriverLifecycle::Starting, 'resume'],
             [$driver->generation, $driver->lifecycle, $driver->resume_id],
         );
+    }
+
+    public function test_no_generation_starts_while_the_previous_one_is_still_stopping(): void
+    {
+        $session = $this->journal->owner()->agent('Writer')->sessionOf('Writer');
+        $this->journal->asSystem(new StartSessionDriverCommand($session->id, self::FIRST_GENERATION));
+        $this->journal->asSystem(new StopSessionDriverCommand($session->id, self::FIRST_GENERATION));
+
+        $start = new StartSessionDriverCommand($session->id, self::SECOND_GENERATION);
+
+        $this->assertThrows(fn () => $this->journal->asSystem($start), DriverNotReady::class);
+        $this->assertSame(self::FIRST_GENERATION, $session->driver()->firstOrFail()->generation);
     }
 }

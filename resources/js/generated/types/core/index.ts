@@ -487,7 +487,7 @@ readonly prompt: string,
 readonly suggestions: string[],
 };
 export type DriverFrameType = 'ready' | 'prompt accepted' | 'completed' | 'failed' | 'thinking';
-export type DriverLifecycle = 'starting' | 'ready' | 'busy' | 'stopped';
+export type DriverLifecycle = 'starting' | 'ready' | 'busy' | 'stopping' | 'stopped';
 export type DriverLookData = {
 readonly family: string,
 readonly label: string,

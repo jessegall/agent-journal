@@ -42,6 +42,10 @@ final readonly class BeginDriverTurnHandler implements CommandHandler
             throw DriverNotReady::for($command->sessionId, $command->generation);
         }
 
+        if ($session->isLeaving()) {
+            throw DriverNotReady::for($command->sessionId, $command->generation);
+        }
+
         $driver->get()->beginTurn($command->turnId);
     }
 }

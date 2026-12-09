@@ -143,9 +143,9 @@ final readonly class DockerClient
     /**
      * Stops the container; one that is gone already is as stopped as it gets.
      */
-    public function stopContainer(string $containerId): void
+    public function stopContainer(string $containerId, int $graceSeconds): void
     {
-        $response = $this->containers()->post("{$containerId}/stop");
+        $response = $this->containers()->withQueryParameters(['t' => $graceSeconds])->post("{$containerId}/stop");
 
         if ($response->notFound()) {
             return;

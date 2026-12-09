@@ -23,6 +23,7 @@ use App\Sessions\Commands\BeginDriverTurn\BeginDriverTurnCommand;
 use App\Sessions\Commands\FinishDriverTurn\FinishDriverTurnCommand;
 use App\Sessions\Commands\MarkSessionDriverReady\MarkSessionDriverReadyCommand;
 use App\Sessions\Commands\RecordTurnThinking\RecordTurnThinkingCommand;
+use App\Sessions\Commands\RemoveStoppingDrivers\RemoveStoppingDriversCommand;
 use App\Sessions\Commands\ReplaceSessionToken\ReplaceSessionTokenCommand;
 use App\Sessions\Commands\StartSessionDriver\StartSessionDriverCommand;
 use App\Sessions\Commands\StopLeftBehindDrivers\StopLeftBehindDriversCommand;
@@ -79,6 +80,11 @@ final class KeptDriverOwner
     private const float ACCEPT_WAIT_SECONDS = 0.05;
 
     /**
+     * The seconds between two passes that remove the containers of drivers told to stop.
+     */
+    private const int REMOVAL_PASS_SECONDS = 10;
+
+    /**
      * @var array<string, KeptGeneration>
      */
     private array $generations = [];
@@ -89,6 +95,11 @@ final class KeptDriverOwner
      * When the owner next looks for generations to release.
      */
     private CarbonImmutable|null $nextSweepAt = null;
+
+    /**
+     * When the owner next removes the containers of drivers told to stop.
+     */
+    private CarbonImmutable|null $nextRemovalAt = null;
 
     public function __construct(
         private readonly JournalCommandDispatcher $commands,
@@ -118,6 +129,7 @@ final class KeptDriverOwner
     {
         $this->removeStaleSocket();
         $this->commands->run('kept drivers left behind', new StopLeftBehindDriversCommand());
+        $this->commands->run('kept drivers stopping', new RemoveStoppingDriversCommand());
         $server = DriverControlServer::listen(self::controlSocketIn($this->driverStdio), $this);
 
         while (! $this->isStopping) {
@@ -141,13 +153,13 @@ final class KeptDriverOwner
      * container and generation that took it.
      *
      * @throws LineSocketLost when a new generation's provider cannot be reached
-     * @throws StartRefused when a new generation's provider refuses to open its session
+     * @throws StartRefused when the session is ending, or a new generation's provider refuses to open its session
      */
     public function submit(string $sessionId, string $turnId): KeptSubmission
     {
         $session = AgentSessionResolver::one($sessionId)->resolve()->load('driver');
         $turn = $session->turnOf($turnId)->get();
-        $this->release([$session]);
+        $this->admit($session);
 
         $generation = $this->generations[$sessionId] ?? $this->startGeneration($session, $turn);
 
@@ -156,6 +168,21 @@ final class KeptDriverOwner
         $generation->take($turnId, $turn->prompt);
 
         return new KeptSubmission($generation->containerId, $generation->context->generation);
+    }
+
+    /**
+     * Releases the session's generation when it keeps no driver now, and refuses a session that is ending, so stop
+     * intent always comes before a turn that arrives at the same time.
+     *
+     * @throws StartRefused when the session is ending
+     */
+    private function admit(AgentSession $session): void
+    {
+        $this->release([$session]);
+
+        if ($session->isLeaving()) {
+            throw StartRefused::sessionLeaving($session->id);
+        }
     }
 
     /**
@@ -182,6 +209,7 @@ final class KeptDriverOwner
     private function sweep(): void
     {
         $now = CarbonImmutable::now();
+        $this->removeStoppingDrivers($now);
         $isWaiting = $this->nextSweepAt?->greaterThan($now) === true;
         $hasNothingToSweep = $this->generations === [] || $isWaiting;
 
@@ -193,6 +221,20 @@ final class KeptDriverOwner
         $held = AgentSessionResolver::collection(array_keys($this->generations))->resolve();
         $sessions = EloquentCollection::make($held)->load('driver');
         $this->release($sessions->all());
+    }
+
+    /**
+     * Every few seconds, even with no generation held, removes the containers of drivers told to stop whose removal is
+     * due, so a removal Docker could not make is tried again.
+     */
+    private function removeStoppingDrivers(CarbonImmutable $now): void
+    {
+        if ($this->nextRemovalAt?->greaterThan($now) === true) {
+            return;
+        }
+
+        $this->nextRemovalAt = $now->addSeconds(self::REMOVAL_PASS_SECONDS);
+        $this->commands->run('kept drivers stopping', new RemoveStoppingDriversCommand());
     }
 
     /**
@@ -221,7 +263,7 @@ final class KeptDriverOwner
         $isIdleDue = $session->driver?->isIdleDueAt($now) === true;
         $hasStopped = $session->runningDriverIn($generation->context->generation)->isEmpty();
 
-        return $session->hasEnded() || $session->isDeparting() || $isIdleDue || $hasStopped;
+        return $session->isLeaving() || $isIdleDue || $hasStopped;
     }
 
     /**
@@ -473,8 +515,9 @@ final class KeptDriverOwner
     }
 
     /**
-     * Closes the generation's stdio, marks it stopped and removes its container; the provider session it ran or was
-     * asked to resume is kept, never replaced by a blank one behind the owner's back.
+     * Closes the generation's stdio, marks it stopping and removes its container, which completes the stop once
+     * Docker confirms it; the provider session it ran or was asked to resume is kept, never replaced by a blank one
+     * behind the owner's back.
      */
     private function endGeneration(LineSocket $stdio, DriverContext $context): void
     {
@@ -482,7 +525,7 @@ final class KeptDriverOwner
 
         $stop = new StopSessionDriverCommand($context->sessionId, $context->generation);
         $this->commands->run('kept driver stop', $stop);
-        $this->containers->removeKept($context->sessionId, $context->generation);
+        $this->commands->run('kept drivers stopping', new RemoveStoppingDriversCommand());
     }
 
     /**

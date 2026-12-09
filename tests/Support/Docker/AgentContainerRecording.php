@@ -30,6 +30,18 @@ final class AgentContainerRecording
 
     public int $stops = 0;
 
+    /**
+     * The seconds each stop gave the container's process to end, in order.
+     *
+     * @var list<int>
+     */
+    public array $stopGraceSeconds = [];
+
+    /**
+     * Whether Docker's socket answers; while it does not, every request fails to connect.
+     */
+    public bool $isReachable = true;
+
     private string $state = 'missing';
 
     /** @var array<string, mixed> */
@@ -62,6 +74,10 @@ final class AgentContainerRecording
     {
         $path = parse_url($request->url(), PHP_URL_PATH);
 
+        if (! $this->isReachable) {
+            return Http::failedConnection();
+        }
+
         return match (true) {
             $path === '/info' => $this->response('daemon'),
             $path === '/build' => $this->response('build'),
@@ -69,7 +85,7 @@ final class AgentContainerRecording
             $path === '/containers/json' => $this->inventory(),
             is_string($path) && str_ends_with($path, '/json') => $this->inspection(),
             is_string($path) && str_ends_with($path, '/start') => $this->started(),
-            is_string($path) && str_ends_with($path, '/stop') => $this->stopped(),
+            is_string($path) && str_ends_with($path, '/stop') => $this->stopped($request),
             $request->method() === 'DELETE' && $path === '/containers/'.self::CONTAINER => $this->removed(),
             default => throw new LogicException($request->url()),
         };
@@ -152,12 +168,22 @@ final class AgentContainerRecording
         return $this->response('start');
     }
 
-    private function stopped(): mixed
+    private function stopped(Request $request): mixed
     {
         $this->stops++;
+        $this->stopGraceSeconds[] = self::graceSecondsOf($request);
         $this->state = 'exited';
 
         return $this->response('stop');
+    }
+
+    private static function graceSecondsOf(Request $request): int
+    {
+        $query = (string) parse_url($request->url(), PHP_URL_QUERY);
+        $values = [];
+        parse_str($query, $values);
+
+        return (int) ($values['t'] ?? 0);
     }
 
     private function removed(): mixed

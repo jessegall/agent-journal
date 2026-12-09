@@ -42,6 +42,6 @@ final class StopIdleDriversTest extends TestCase
         $this->journal->runAsJournal('idle drivers', new StopIdleDriversCommand());
 
         $lifecycles = [$writer->driver()->firstOrFail()->lifecycle, $reader->driver()->firstOrFail()->lifecycle];
-        $this->assertSame([DriverLifecycle::Stopped, DriverLifecycle::Ready], $lifecycles);
+        $this->assertSame([DriverLifecycle::Stopping, DriverLifecycle::Ready], $lifecycles);
     }
 }

@@ -148,6 +148,8 @@ final class AgentSession extends JournalModel implements RootModel
 
     private const int MOST_IDLE_DRIVERS = 100;
 
+    private const int MOST_STOPPING_DRIVERS = 100;
+
     /**
      * A session's skills are none until its start records the keys it handed.
      *
@@ -353,6 +355,14 @@ final class AgentSession extends JournalModel implements RootModel
     public function isDeparting(): bool
     {
         return $this->isActive() && $this->departure_requested_at !== null;
+    }
+
+    /**
+     * Whether the session ended or was asked to leave, so its kept driver takes no further turn.
+     */
+    public function isLeaving(): bool
+    {
+        return $this->hasEnded() || $this->isDeparting();
     }
 
     public function isActive(): bool
@@ -596,6 +606,18 @@ final class AgentSession extends JournalModel implements RootModel
     }
 
     /**
+     * The session's kept driver while this generation of it was told to stop and its container is not yet gone.
+     *
+     * @return Option<SessionDriver>
+     */
+    public function stoppingDriverIn(string $generation): Option
+    {
+        $driver = Option::fromValue($this->driver);
+
+        return $driver->filter(static fn (SessionDriver $found) => $found->isStoppingIn($generation));
+    }
+
+    /**
      * The session's kept driver while this generation of it is starting.
      *
      * @return Option<SessionDriver>
@@ -797,6 +819,19 @@ final class AgentSession extends JournalModel implements RootModel
     protected function idleDriverBatch(Builder $query): void
     {
         $query->whereHas('driver', static fn (Builder $driver) => $driver->idleDue())->limit(self::MOST_IDLE_DRIVERS);
+    }
+
+    /**
+     * The sessions whose kept driver was told to stop and whose container removal is due now, as many as one pass
+     * removes.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function stoppingDriverBatch(Builder $query): void
+    {
+        $query->whereHas('driver', static fn (Builder $driver) => $driver->removalDue())
+            ->limit(self::MOST_STOPPING_DRIVERS);
     }
 
     /**

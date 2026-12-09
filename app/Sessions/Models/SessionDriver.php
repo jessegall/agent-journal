@@ -32,6 +32,8 @@ use Illuminate\Database\Eloquent\Builder;
  * @property CarbonImmutable|null $idle_since
  * @property CarbonImmutable|null $idle_due_at
  * @property CarbonImmutable|null $recovery_chosen_at
+ * @property CarbonImmutable|null $removal_due_at
+ * @property int $removal_attempts
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read RecordMetadata $record_metadata
@@ -50,6 +52,11 @@ final class SessionDriver extends JournalModel implements SessionRecord
     public const int IDLE_MINUTE_LIMIT = 15;
 
     /**
+     * The most seconds a failed removal of a stopping driver's container waits before it is tried again.
+     */
+    private const int MOST_REMOVAL_WAIT_SECONDS = 300;
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array
@@ -59,6 +66,7 @@ final class SessionDriver extends JournalModel implements SessionRecord
             'idle_since' => 'immutable_datetime',
             'idle_due_at' => 'immutable_datetime',
             'recovery_chosen_at' => 'immutable_datetime',
+            'removal_due_at' => 'immutable_datetime',
         ];
     }
 
@@ -127,7 +135,30 @@ final class SessionDriver extends JournalModel implements SessionRecord
     {
         $this->active_turn_id = null;
         $this->clearIdleDeadline();
+        $this->settleAs(DriverLifecycle::Stopping);
+    }
+
+    /**
+     * Docker confirmed the stopping generation's container gone, so the stop is complete.
+     */
+    public function confirmRemoved(): void
+    {
+        $this->removal_due_at = null;
+        $this->removal_attempts = 0;
         $this->settleAs(DriverLifecycle::Stopped);
+    }
+
+    /**
+     * Docker could not remove the stopping generation's container; it is tried again later, waiting twice as long
+     * after each failure, up to five minutes.
+     */
+    public function deferRemoval(): void
+    {
+        $this->removal_attempts++;
+        $exponent = min($this->removal_attempts, 9);
+        $waitSeconds = min(2 ** $exponent, self::MOST_REMOVAL_WAIT_SECONDS);
+        $this->removal_due_at = CarbonImmutable::now()->addSeconds($waitSeconds);
+        $this->saveAndAssert();
     }
 
     /**
@@ -164,6 +195,22 @@ final class SessionDriver extends JournalModel implements SessionRecord
     public function isRunningIn(string $generation): bool
     {
         return $this->generation === $generation && $this->lifecycle->isRunning();
+    }
+
+    /**
+     * Whether a generation was told to stop and its container is not yet confirmed gone, so no new one may start.
+     */
+    public function isStopping(): bool
+    {
+        return $this->lifecycle === DriverLifecycle::Stopping;
+    }
+
+    /**
+     * Whether the generation is the session's and was told to stop while its container is not yet confirmed gone.
+     */
+    public function isStoppingIn(string $generation): bool
+    {
+        return $this->generation === $generation && $this->lifecycle === DriverLifecycle::Stopping;
     }
 
     /**
@@ -255,6 +302,21 @@ final class SessionDriver extends JournalModel implements SessionRecord
     protected function running(Builder $query): void
     {
         $query->whereIn('lifecycle', DriverLifecycle::runningValues());
+    }
+
+    /**
+     * Drivers told to stop whose container removal is due now: never tried, or waited out after a failed try.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function removalDue(Builder $query): void
+    {
+        $now = CarbonImmutable::now();
+
+        $query->where('lifecycle', DriverLifecycle::Stopping)->where(
+            static fn (Builder $due) => $due->whereNull('removal_due_at')->orWhere('removal_due_at', '<=', $now),
+        );
     }
 
     /**

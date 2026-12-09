@@ -35,7 +35,7 @@ final class StopSessionDriverTest extends TestCase
         $this->journal->asSystem(new StopSessionDriverCommand($session->id, self::GENERATION));
 
         $driver = $session->driver()->firstOrFail();
-        $this->assertSame([true, DriverLifecycle::Stopped], [$isStillStarting, $driver->lifecycle]);
+        $this->assertSame([true, DriverLifecycle::Stopping], [$isStillStarting, $driver->lifecycle]);
     }
 
     public function test_an_idle_stop_ends_only_a_driver_still_idle_at_its_deadline(): void
@@ -59,6 +59,6 @@ final class StopSessionDriverTest extends TestCase
 
         $driver = $session->driver()->firstOrFail();
         $this->assertSame([true, true], [$isReadyBefore, $isReadyForStale]);
-        $this->assertSame([DriverLifecycle::Stopped, null], [$driver->lifecycle, $driver->idle_since]);
+        $this->assertSame([DriverLifecycle::Stopping, null], [$driver->lifecycle, $driver->idle_since]);
     }
 }

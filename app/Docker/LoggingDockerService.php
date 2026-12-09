@@ -57,9 +57,9 @@ final readonly class LoggingDockerService implements DockerServiceContract
         return $this->logged('read whether running', $containerId, fn () => $this->docker->isRunning($containerId));
     }
 
-    public function stopContainer(string $containerId): void
+    public function stopContainer(string $containerId, int $graceSeconds): void
     {
-        $this->logged('stop container', $containerId, fn () => $this->docker->stopContainer($containerId));
+        $this->logged('stop container', $containerId, $this->stopOf($containerId, $graceSeconds));
     }
 
     public function killContainer(string $containerId): void
@@ -115,6 +115,16 @@ final readonly class LoggingDockerService implements DockerServiceContract
     public function execState(string $execId): ExecState
     {
         return $this->logged('inspect exec', $execId, fn () => $this->docker->execState($execId));
+    }
+
+    /**
+     * The stop of the container with the grace, as the logged call runs it.
+     *
+     * @return Closure(): void
+     */
+    private function stopOf(string $containerId, int $graceSeconds): Closure
+    {
+        return fn () => $this->docker->stopContainer($containerId, $graceSeconds);
     }
 
     /**

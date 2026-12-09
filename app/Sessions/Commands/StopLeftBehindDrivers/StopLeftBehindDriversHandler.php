@@ -7,7 +7,6 @@ namespace App\Sessions\Commands\StopLeftBehindDrivers;
 use App\Agents\Models\AgentSession;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
-use App\Drivers\AgentContainerService;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Commands\FinishDriverTurn\FinishDriverTurnCommand;
 use App\Sessions\Commands\StopSessionDriver\StopSessionDriverCommand;
@@ -20,7 +19,7 @@ use Generator;
 use Illuminate\Support\Collection;
 
 /**
- * Fails the turn each left-behind driver ran, stops the driver and removes its container.
+ * Fails the turn each left-behind driver ran and stops the driver; the driver owner then removes its container.
  */
 #[Atomic]
 final readonly class StopLeftBehindDriversHandler implements CommandHandler
@@ -36,10 +35,6 @@ final readonly class StopLeftBehindDriversHandler implements CommandHandler
 
         #[Many, Scoped(AgentSessionResolver::WITH_RUNNING_DRIVER)]
         private AgentSessionResolver $sessions,
-
-        // ----------[ Dependencies ]----------
-
-        private AgentContainerService $containers,
 
     ) {}
 
@@ -63,8 +58,6 @@ final readonly class StopLeftBehindDriversHandler implements CommandHandler
             }
 
             yield new StopSessionDriverCommand($session->id, $driver->generation);
-
-            $this->containers->removeKept($session->id, $driver->generation);
         }
     }
 

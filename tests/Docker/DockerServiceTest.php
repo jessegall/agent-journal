@@ -35,7 +35,7 @@ final class DockerServiceTest extends DockerTestCase
     {
         $container = $this->start(self::IMAGE, self::COMMAND);
 
-        $this->docker()->stopContainer($container->id);
+        $this->docker()->stopContainer($container->id, 5);
 
         $this->assertFalse($this->inspect($container)['State']['Running']);
     }
@@ -44,9 +44,9 @@ final class DockerServiceTest extends DockerTestCase
     public function stopping_a_stopped_container_leaves_it_stopped(): void
     {
         $container = $this->start(self::IMAGE, self::COMMAND);
-        $this->docker()->stopContainer($container->id);
+        $this->docker()->stopContainer($container->id, 5);
 
-        $this->docker()->stopContainer($container->id);
+        $this->docker()->stopContainer($container->id, 5);
 
         $this->assertFalse($this->inspect($container)['State']['Running']);
     }
@@ -57,7 +57,7 @@ final class DockerServiceTest extends DockerTestCase
         $container = $this->start(self::IMAGE, self::COMMAND);
         $this->docker()->removeContainer($container->id);
 
-        $this->docker()->stopContainer($container->id);
+        $this->docker()->stopContainer($container->id, 5);
 
         $this->assertSame(404, $this->engine()->get("/containers/{$container->id}/json")->status());
     }

@@ -68,9 +68,9 @@ final readonly class DockerService implements DockerServiceContract
         return $inspection->isRunning();
     }
 
-    public function stopContainer(string $containerId): void
+    public function stopContainer(string $containerId, int $graceSeconds): void
     {
-        $this->client->stopContainer($containerId);
+        $this->client->stopContainer($containerId, $graceSeconds);
     }
 
     public function killContainer(string $containerId): void
@@ -154,7 +154,9 @@ final readonly class DockerService implements DockerServiceContract
             fn (Mount $mount) => array_any($reported, $mount->isReportedAs(...)),
         );
 
-        if (count($reported) !== count($requested) || ! $isEveryRequestedMade) {
+        $isEveryMountReported = count($reported) === count($requested) && $isEveryRequestedMade;
+
+        if (! $isEveryMountReported) {
             $this->removeContainer($container->id);
 
             throw MountsRefused::forContainer($container->name);

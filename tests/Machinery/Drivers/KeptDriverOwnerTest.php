@@ -5,12 +5,16 @@ declare(strict_types=1);
 namespace Tests\Machinery\Drivers;
 
 use App\Agents\Commands\ConfirmTurnStart\ConfirmTurnStartCommand;
+use App\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use App\Agents\Commands\RequestAgentSessionDeparture\RequestAgentSessionDepartureCommand;
 use App\Agents\Commands\StartTurn\StartTurnCommand;
+use App\Agents\Commands\StopAgent\StopAgentCommand;
 use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\AgentSession;
+use App\Docker\Dtos\ContainerStart;
 use App\Drivers\KeptDriverOwner;
 use App\Sessions\Commands\MarkSessionDriverReady\MarkSessionDriverReadyCommand;
+use App\Sessions\Commands\RemoveStoppingDrivers\RemoveStoppingDriversCommand;
 use App\Sessions\Commands\StartSessionDriver\StartSessionDriverCommand;
 use App\Sessions\Commands\StopIdleDrivers\StopIdleDriversCommand;
 use App\Sessions\Commands\StopSessionDriver\StopSessionDriverCommand;
@@ -25,6 +29,7 @@ use App\Sessions\Models\SessionTurn;
 use App\Sessions\TurnTokenFactory;
 use App\Support\Secrets\SecretStreamMask;
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Tests\Support\Docker\AgentContainerRecording;
@@ -70,6 +75,13 @@ final class KeptDriverOwnerTest extends TestCase
     private const string PROVIDER = __DIR__.'/../../Support/Drivers/provider-replay.php';
 
     /**
+     * A container of another program that happens to carry a kept generation's name.
+     */
+    private const string FOREIGN_IMAGE = 'someone-elses-image';
+
+    private const array FOREIGN_LABELS = ['journal.session' => 'another-session'];
+
+    /**
      * The number of passes a turn is given to end.
      */
     private const int SETTLE_PASSES = 500;
@@ -93,6 +105,11 @@ final class KeptDriverOwnerTest extends TestCase
      * @var resource|null
      */
     private $provider = null;
+
+    /**
+     * What happens while Docker starts a generation's container, after the provider mock is served.
+     */
+    private Closure|null $duringStart = null;
 
     protected function setUp(): void
     {
@@ -133,6 +150,7 @@ final class KeptDriverOwnerTest extends TestCase
         $this->journal->asSystem(new StartSessionDriverCommand($session->id, $firstGeneration));
         $this->journal->asSystem(new MarkSessionDriverReadyCommand($session->id, self::LOST_THREAD, $firstGeneration));
         $this->journal->asSystem(new StopSessionDriverCommand($session->id, $firstGeneration));
+        $this->journal->asSystem(new RemoveStoppingDriversCommand());
         $owner = $this->app->make(KeptDriverOwner::class);
         $turn = $this->reservedTurn($session, 'Reply with exactly the word: apple');
 
@@ -250,9 +268,78 @@ final class KeptDriverOwnerTest extends TestCase
 
         $driver = $session->driver()->firstOrFail();
         $idleDueAt = CarbonImmutable::now()->addMinutes(SessionDriver::IDLE_MINUTE_LIMIT)->toIso8601String();
-        $this->assertSame([SessionTurnStatus::Exited, DriverLifecycle::Ready], [$turn->refresh()->status, $driver->lifecycle]);
+        $states = [$turn->refresh()->status, $driver->lifecycle];
+        $this->assertSame([SessionTurnStatus::Exited, DriverLifecycle::Ready], $states);
         $this->assertSame($idleDueAt, $driver->idle_due_at?->toIso8601String());
         $this->assertSame([1, 0], [$this->docker->starts, $this->docker->removals]);
+    }
+
+    public function test_stopping_an_idle_agent_removes_its_generation_after_a_five_second_grace(): void
+    {
+        $session = $this->journal->owner()->agent('Writer')->sessionOf('Writer');
+        $owner = $this->app->make(KeptDriverOwner::class);
+        $this->runTurn($owner, $session, 'Reply with exactly the word: apple');
+
+        $this->journal->asOwner(new StopAgentCommand($session->agent_id));
+        $this->travel(2)->seconds();
+        $owner->settleTurns();
+
+        $this->assertSame(DriverLifecycle::Stopped, $session->driver()->firstOrFail()->lifecycle);
+        $this->assertSame([1, [5]], [$this->docker->removals, $this->docker->stopGraceSeconds]);
+    }
+
+    public function test_an_agent_deleted_while_its_generation_starts_has_the_late_start_removed(): void
+    {
+        $session = $this->journal->owner()->agent('Writer')->sessionOf('Writer');
+        $owner = $this->app->make(KeptDriverOwner::class);
+        $turn = $this->reservedTurn($session, 'Reply with exactly the word: apple');
+        $this->duringStart = fn () => $this->journal->asOwner(new DeleteAgentCommand($session->agent_id));
+
+        $this->assertThrows(fn () => $owner->submit($session->id, $turn->id), DriverNotReady::class);
+        $this->travel(2)->seconds();
+        $owner->settleTurns();
+
+        $this->assertSame(DriverLifecycle::Stopped, $session->driver()->firstOrFail()->lifecycle);
+        $this->assertSame([1, 1], [$this->docker->starts, $this->docker->removals]);
+    }
+
+    public function test_a_stop_while_docker_is_unreachable_stays_on_record_until_a_later_removal_succeeds(): void
+    {
+        $session = $this->journal->owner()->agent('Writer')->sessionOf('Writer');
+        $owner = $this->app->make(KeptDriverOwner::class);
+        $this->runTurn($owner, $session, 'Reply with exactly the word: apple');
+        $this->journal->asOwner(new StopAgentCommand($session->agent_id));
+
+        $this->docker->isReachable = false;
+        $this->travel(2)->seconds();
+        $owner->settleTurns();
+        $whileUnreachable = $session->driver()->firstOrFail()->lifecycle;
+        $this->docker->isReachable = true;
+        $this->travel(1)->seconds();
+        $owner->settleTurns();
+        $beforeRetry = $session->driver()->firstOrFail()->lifecycle;
+        $this->travel(15)->seconds();
+        $owner->settleTurns();
+
+        $this->assertSame([DriverLifecycle::Stopping, DriverLifecycle::Stopping], [$whileUnreachable, $beforeRetry]);
+        $this->assertSame(DriverLifecycle::Stopped, $session->driver()->firstOrFail()->lifecycle);
+        $this->assertSame(1, $this->docker->removals);
+    }
+
+    public function test_a_container_under_the_generation_s_name_that_it_did_not_start_is_never_touched(): void
+    {
+        $session = $this->journal->owner()->agent('Writer')->sessionOf('Writer');
+        $owner = $this->app->make(KeptDriverOwner::class);
+        $this->runTurn($owner, $session, 'Reply with exactly the word: apple');
+        $foreign = new ContainerStart(self::FOREIGN_IMAGE, self::FOREIGN_IMAGE, [], labels: self::FOREIGN_LABELS);
+
+        $this->docker->existing($foreign);
+        $this->journal->asOwner(new StopAgentCommand($session->agent_id));
+        $this->travel(2)->seconds();
+        $owner->settleTurns();
+
+        $this->assertSame(DriverLifecycle::Stopped, $session->driver()->firstOrFail()->lifecycle);
+        $this->assertSame([0, 0], [$this->docker->stops, $this->docker->removals]);
     }
 
     public function test_a_departing_session_s_running_turn_is_interrupted_and_its_generation_stops(): void
@@ -325,6 +412,10 @@ final class KeptDriverOwnerTest extends TestCase
         $command = [PHP_BINARY, self::PROVIDER, $socket, $this->recording, $generation];
         $pipes = [];
         $this->provider = proc_open($command, [], $pipes);
+
+        if ($this->duringStart !== null) {
+            ($this->duringStart)();
+        }
     }
 
     private static function isUnserved(string $folder): bool

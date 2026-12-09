@@ -8,6 +8,7 @@ use App\Agents\Commands\ConfirmTurnStart\ConfirmTurnStartCommand;
 use App\Agents\Commands\StartTurn\StartTurnCommand;
 use App\Sessions\Commands\BeginDriverTurn\BeginDriverTurnCommand;
 use App\Sessions\Commands\MarkSessionDriverReady\MarkSessionDriverReadyCommand;
+use App\Sessions\Commands\RemoveStoppingDrivers\RemoveStoppingDriversCommand;
 use App\Sessions\Commands\StartSessionDriver\StartSessionDriverCommand;
 use App\Sessions\Commands\StopLeftBehindDrivers\StopLeftBehindDriversCommand;
 use App\Sessions\Commands\StopSessionDriver\StopSessionDriverCommand;
@@ -21,8 +22,8 @@ use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * A new driver owner stops every driver a previous owner left running and fails the turn it ran; a driver already stopped
- * stays as it is.
+ * A new driver owner stops every driver a previous owner left running and fails the turn it ran; its removal pass then
+ * removes the container. A driver already stopped stays as it is.
  */
 #[TestsCommand(StopLeftBehindDriversCommand::class)]
 final class StopLeftBehindDriversTest extends TestCase
@@ -47,12 +48,13 @@ final class StopLeftBehindDriversTest extends TestCase
         $this->journal->asSystem($confirm);
         $this->journal->asSystem(new StartSessionDriverCommand($stopped->id, self::GENERATION));
         $this->journal->asSystem(new StopSessionDriverCommand($stopped->id, self::GENERATION));
+        $this->journal->asSystem(new RemoveStoppingDriversCommand());
 
         $this->journal->asSystem(new StopLeftBehindDriversCommand());
 
         $driver = $session->driver()->firstOrFail();
         $turn = $session->turns()->findOrFail($request->id);
-        $this->assertSame([DriverLifecycle::Stopped, SessionTurnStatus::Failed], [$driver->lifecycle, $turn->status]);
+        $this->assertSame([DriverLifecycle::Stopping, SessionTurnStatus::Failed], [$driver->lifecycle, $turn->status]);
         $this->assertSame(DriverLifecycle::Stopped, $stopped->driver()->firstOrFail()->lifecycle);
     }
 }
