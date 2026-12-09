@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\InboxOwnershipScan;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 #[TimeLimit(seconds: 5, reason: 'It parses the inbox models and commands.')]
@@ -16,7 +16,7 @@ final class InboxOwnershipTest extends TestCase
         $folders = [app_path('Inboxes/Models'), app_path('Inboxes/Commands')];
         $found = [];
 
-        foreach (ScanCache::findingsInFolders(new InboxOwnershipScan(), $folders) as $path => $lines) {
+        foreach (ArchitectureTester::findingsInFolders(InboxOwnershipScan::class, $folders) as $path => $lines) {
             foreach ($lines as $line) {
                 $found[] = "{$path}:{$line}";
             }
@@ -31,7 +31,7 @@ final class InboxOwnershipTest extends TestCase
 
         $this->assertSame(
             [$fixture => [9, 11]],
-            ScanCache::findingsByFile(new InboxOwnershipScan(), [$fixture]),
+            ArchitectureTester::findingsByFile(InboxOwnershipScan::class, [$fixture]),
         );
     }
 }

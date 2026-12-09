@@ -13,8 +13,8 @@ use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Property;
 use PhpParser\Node\UnionType;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -22,9 +22,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * still works out its value. Optional holds nothing, so it counts as a scalar; Spatie's plain Lazy counts as eager, as
  * the page's Resolver reads it at once.
  *
- * @implements FileScan<array{line: int, fault: string}>
+ * @extends ArchitectureValidator<array{line: int, fault: string}>
  */
-final readonly class EagerPageValueScan implements FileScan
+final readonly class EagerPageValueScan extends ArchitectureValidator
 {
     private const array SCALAR_TYPES = ['string', 'int', 'float', 'bool', 'null', 'true', 'false', 'Optional'];
 
@@ -46,11 +46,11 @@ final readonly class EagerPageValueScan implements FileScan
         return 'eager-page-values-1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $results = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, Class_::class) as $class) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
             array_push($results, ...self::faultsOf($class));
         }
 

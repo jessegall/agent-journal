@@ -12,8 +12,8 @@ use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\TraitUse;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -23,9 +23,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * <Resource>PageTargetResolver. And a child page or child page provider that names an enum, a closed list no domain or
  * plugin can add a child to.
  *
- * @implements FileScan<array{line: int, fault: string}>
+ * @extends ArchitectureValidator<array{line: int, fault: string}>
  */
-final readonly class ChildPageScan implements FileScan
+final readonly class ChildPageScan extends ArchitectureValidator
 {
     private const array SELECTED_VALUES = ['{tab}', '{section}', '{view}', '{panel}'];
 
@@ -36,42 +36,41 @@ final readonly class ChildPageScan implements FileScan
         return 'child-pages-5';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
-        $finder = new NodeFinder();
         $results = [];
 
-        foreach ($finder->find($file->statements, self::isRouteWithSelectedValue(...)) as $route) {
+        foreach (NodeIndex::find($file->statements, self::isRouteWithSelectedValue(...)) as $route) {
             $results[] = ['line' => $route->getStartLine(), 'fault' => 'route picks what it shows from a value: give each its own child page and route'];
         }
 
-        foreach ($finder->find($file->statements, self::isMisnamedPageResolver(...)) as $resolver) {
+        foreach (NodeIndex::find($file->statements, self::isMisnamedPageResolver(...)) as $resolver) {
             $results[] = ['line' => $resolver->getStartLine(), 'fault' => 'page resolver named for what it shows: name it <Resource>PageTargetResolver'];
         }
 
         if (self::isPageFolder($file->path)) {
-            foreach ($finder->find($file->statements, self::isPageReadClass(...)) as $read) {
+            foreach (NodeIndex::find($file->statements, self::isPageReadClass(...)) as $read) {
                 $results[] = ['line' => $read->getStartLine(), 'fault' => 'a bag of page reads: move each part into the resolver of the page part it fills'];
             }
         }
 
-        $targetRequests = array_filter($finder->findInstanceOf($file->statements, Class_::class), self::isTargetRequest(...));
+        $targetRequests = array_filter(NodeIndex::findInstanceOf($file->statements, Class_::class), self::isTargetRequest(...));
 
         foreach ($targetRequests as $request) {
-            foreach ($finder->find($request->stmts, self::isSelfTargetIdRead(...)) as $read) {
+            foreach (NodeIndex::find($request->stmts, self::isSelfTargetIdRead(...)) as $read) {
                 $results[] = ['line' => $read->getStartLine(), 'fault' => 'reads its target\'s id under a name of its own: use targetId() and override idOf()'];
             }
         }
 
-        $childPageClasses = array_filter($finder->findInstanceOf($file->statements, Class_::class), self::isChildPageClass(...));
+        $childPageClasses = array_filter(NodeIndex::findInstanceOf($file->statements, Class_::class), self::isChildPageClass(...));
 
         foreach ($childPageClasses as $class) {
-            foreach ($finder->find($class->stmts, self::namesAnEnum(...)) as $type) {
+            foreach (NodeIndex::find($class->stmts, self::namesAnEnum(...)) as $type) {
                 $results[] = ['line' => $type->getStartLine(), 'fault' => 'a child page names an enum, a closed list: let each child page say it itself'];
             }
         }
 
-        foreach ($finder->find($file->statements, self::readsSelectedTab(...)) as $read) {
+        foreach (NodeIndex::find($file->statements, self::readsSelectedTab(...)) as $read) {
             $results[] = ['line' => $read->getStartLine(), 'fault' => 'reads the chosen tab: make each tab a child page'];
         }
 

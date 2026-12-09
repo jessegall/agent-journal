@@ -7,7 +7,6 @@ namespace Tests\Architecture\Support;
 use App\Http\Controllers\JournalController;
 use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\ReflectedMethod;
-use App\Support\Reflection\Reflector;
 use Inertia\Response;
 use PhpParser\Node;
 use PhpParser\Node\Attribute;
@@ -23,8 +22,8 @@ use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Interface_;
 use PhpParser\Node\Stmt\Property;
 use PhpParser\Node\Stmt\Trait_;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -32,9 +31,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * values hold, and the classes the file sends out of the server: to a client, storage, a queue or JSON. A value that
  * only comes in, from a request or an API answer, does not count.
  *
- * @implements FileScan<array{type: string, base: string|null, isTyped: bool, holds: list<string>, parent: string|null, returns: array<string, list<string>>, sends: list<string>, stores: list<string>}>
+ * @extends ArchitectureValidator<array{type: string, base: string|null, isTyped: bool, holds: list<string>, parent: string|null, returns: array<string, list<string>>, sends: list<string>, stores: list<string>}>
  */
-final readonly class DataExitScan implements FileScan
+final readonly class DataExitScan extends ArchitectureValidator
 {
     /**
      * The Spatie base classes a value class extends, by full name.
@@ -75,12 +74,11 @@ final readonly class DataExitScan implements FileScan
         return 'data-exits-30';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
-        $finder = new NodeFinder();
         $results = [];
 
-        foreach ($finder->findInstanceOf($file->statements, Class_::class) as $class) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
             if ($class->namespacedName === null) {
                 continue;
             }
@@ -98,7 +96,7 @@ final readonly class DataExitScan implements FileScan
         }
 
         // A trait's methods run in the classes that use it, so what they send leaves the server too.
-        foreach ($finder->findInstanceOf($file->statements, Trait_::class) as $trait) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Trait_::class) as $trait) {
             if ($trait->namespacedName === null) {
                 continue;
             }
@@ -116,7 +114,7 @@ final readonly class DataExitScan implements FileScan
         }
 
         // An interface answers calls too: its methods' return types resolve calls made through it.
-        foreach ($finder->findInstanceOf($file->statements, Interface_::class) as $interface) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Interface_::class) as $interface) {
             if ($interface->namespacedName === null) {
                 continue;
             }
@@ -185,7 +183,7 @@ final readonly class DataExitScan implements FileScan
         $types = [];
 
         foreach ($comments as $comment) {
-            preg_match_all('/(?:<|,\s*|\|)([A-Z][A-Za-z0-9_]*)(?=[>,|\[\s])|([A-Z][A-Za-z0-9_]*)\[\]/', $comment, $found);
+            self::regexMatchAll('/(?:<|,\s*|\|)([A-Z][A-Za-z0-9_]*)(?=[>,|\[\s])|([A-Z][A-Za-z0-9_]*)\[\]/', $comment, $found);
 
             foreach (array_filter([...$found[1], ...$found[2]]) as $short) {
                 $types[] = $imports[$short] ?? "{$namespace}\\{$short}";
@@ -205,15 +203,15 @@ final readonly class DataExitScan implements FileScan
     {
         $comment = (string) $class->getDocComment()?->getText();
 
-        if (preg_match('/@extends\s+\w*Command<(.+)>\s*$/m', $comment, $receipt) !== 1) {
+        if (self::regexMatch('/@extends\s+\w*Command<(.+)>\s*$/m', $comment, $receipt) !== 1) {
             return [];
         }
 
         $namespace = $class->namespacedName === null ? '' : substr($class->namespacedName->toString(), 0, (int) strrpos($class->namespacedName->toString(), '\\'));
         $imports = self::importsAbove($class);
-        preg_match_all('/[A-Z][A-Za-z0-9_]*/', $receipt[1], $found);
+        self::regexMatchAll('/[A-Z][A-Za-z0-9_]*/', $receipt[1], $found);
 
-        return array_map(fn (string $short) => $imports[$short] ?? "{$namespace}\\{$short}", $found[0]);
+        return array_values(array_map(fn (string $short) => $imports[$short] ?? "{$namespace}\\{$short}", $found[0]));
     }
 
     /**
@@ -246,12 +244,11 @@ final readonly class DataExitScan implements FileScan
      */
     private static function storedTypesOf(Class_ $class, string $path): array
     {
-        $finder = new NodeFinder();
         $types = [];
         $casts = $class->getMethod('casts');
 
         if ($casts !== null) {
-            foreach ($finder->findInstanceOf([$casts], ClassConstFetch::class) as $fetch) {
+            foreach (NodeIndex::findInstanceOf([$casts], ClassConstFetch::class) as $fetch) {
                 array_push($types, ...self::namesIn($fetch->class));
             }
         }
@@ -267,7 +264,7 @@ final readonly class DataExitScan implements FileScan
             array_push($types, ...self::namesIn($handle->returnType));
 
             // A handler that yields its children returns its receipt from the generator, such as return new Receipt().
-            foreach (new NodeFinder()->findInstanceOf([$handle], Node\Stmt\Return_::class) as $returned) {
+            foreach (NodeIndex::findInstanceOf([$handle], Node\Stmt\Return_::class) as $returned) {
                 $made = $returned->expr === null ? null : self::madeClassOf($returned->expr);
 
                 if ($made !== null) {
@@ -286,7 +283,7 @@ final readonly class DataExitScan implements FileScan
             $types[] = $class->namespacedName->toString();
         }
 
-        if (preg_match(self::CARRIER_FOLDER, $path) === 1) {
+        if (self::regexMatch(self::CARRIER_FOLDER, $path) === 1) {
             array_push($types, ...self::heldTypesOf($class));
         }
 
@@ -303,11 +300,10 @@ final readonly class DataExitScan implements FileScan
      */
     private static function sentTypesOf(ClassLike $class, string $path): array
     {
-        $finder = new NodeFinder();
         $types = [];
 
         // What a class in an exit folder answers leaves the server; a trait's methods answer the class that uses it.
-        if ($class instanceof Class_ && preg_match(self::EXIT_FOLDER, $path) === 1) {
+        if ($class instanceof Class_ && self::regexMatch(self::EXIT_FOLDER, $path) === 1) {
             foreach ($class->getMethods() as $method) {
                 if (! $method->isPublic()) {
                     continue;
@@ -325,7 +321,7 @@ final readonly class DataExitScan implements FileScan
         foreach ($class->getMethods() as $method) {
             $known = self::variableTypesIn($method, self::propertyTypesOf($class), self::returnTypesOf($class));
 
-            foreach ($finder->findInstanceOf([$method], New_::class) as $made) {
+            foreach (NodeIndex::findInstanceOf([$method], New_::class) as $made) {
                 if ($made->class instanceof Name && str_ends_with($made->class->getLast(), 'Response')) {
                     foreach ($made->getArgs() as $argument) {
                         array_push($types, ...self::typesOf($argument->value, $known, self::propertyTypesOf($class), self::returnTypesOf($class)));
@@ -334,7 +330,7 @@ final readonly class DataExitScan implements FileScan
             }
 
             // A value handed to an HTTP request as its body is sent to the other side, such as post('create', $config).
-            $callsOfMethod = $finder->findInstanceOf([$method], MethodCall::class);
+            $callsOfMethod = NodeIndex::findInstanceOf([$method], MethodCall::class);
 
             foreach ($requests as $request) {
                 $body = HttpRequestCallScan::bodyOf($request);
@@ -345,7 +341,7 @@ final readonly class DataExitScan implements FileScan
             }
         }
 
-        foreach ($finder->findInstanceOf($class->stmts, FuncCall::class) as $call) {
+        foreach (NodeIndex::findInstanceOf($class->stmts, FuncCall::class) as $call) {
             if ($call->name instanceof Name && $call->name->getLast() === 'json_encode') {
                 array_push($types, ...self::builtIn($call));
             }
@@ -363,7 +359,6 @@ final readonly class DataExitScan implements FileScan
      */
     private static function serializedIn(ClassLike $class): array
     {
-        $finder = new NodeFinder();
         $properties = self::propertyTypesOf($class);
         $returns = [];
         $types = [];
@@ -375,7 +370,7 @@ final readonly class DataExitScan implements FileScan
         foreach ($class->getMethods() as $method) {
             $known = self::variableTypesIn($method, $properties, $returns);
 
-            foreach ($finder->findInstanceOf([$method], MethodCall::class) as $call) {
+            foreach (NodeIndex::findInstanceOf([$method], MethodCall::class) as $call) {
                 if ($call->name instanceof Node\Identifier && in_array($call->name->toString(), self::OUTPUT_METHODS, true)) {
                     // A value that turns itself into output, such as $this->toJson() in a cursor, crosses the edge.
                     $receiver = self::isSelfValue($call->var) ? [$class->namespacedName?->toString() ?? ''] : [];
@@ -383,7 +378,7 @@ final readonly class DataExitScan implements FileScan
                 }
             }
 
-            foreach ($finder->find([$method], fn (Node $node) => ($node instanceof MethodCall || $node instanceof StaticCall)
+            foreach (NodeIndex::find([$method], fn (Node $node) => ($node instanceof MethodCall || $node instanceof StaticCall)
                 && $node->name instanceof Node\Identifier && in_array($node->name->toString(), self::OUTPUT_CALLS, true)) as $call) {
                 if (! $call instanceof MethodCall && ! $call instanceof StaticCall) {
                     continue;
@@ -425,16 +420,16 @@ final readonly class DataExitScan implements FileScan
     {
         $comment = (string) $method->getDocComment()?->getText();
 
-        if (preg_match('/@return\s+(\S+)/', $comment, $returnLine) !== 1) {
+        if (self::regexMatch('/@return\s+(\S+)/', $comment, $returnLine) !== 1) {
             return [];
         }
 
         $className = (string) $class->namespacedName?->toString();
         $namespace = substr($className, 0, (int) strrpos($className, '\\'));
         $imports = self::importsAbove($class);
-        preg_match_all('/<([A-Z][A-Za-z0-9_]*)>/', $returnLine[1], $found);
+        self::regexMatchAll('/<([A-Z][A-Za-z0-9_]*)>/', $returnLine[1], $found);
 
-        return array_map(fn (string $short) => $imports[$short] ?? "{$namespace}\\{$short}", $found[1]);
+        return array_values(array_map(fn (string $short) => $imports[$short] ?? "{$namespace}\\{$short}", $found[1]));
     }
 
     /**
@@ -445,7 +440,7 @@ final readonly class DataExitScan implements FileScan
      */
     private static function renderedPagesIn(ClassLike $class): array
     {
-        $calls = new NodeFinder()->findInstanceOf($class->stmts, MethodCall::class);
+        $calls = NodeIndex::findInstanceOf($class->stmts, MethodCall::class);
         $renders = array_filter($calls, self::isPageRender(...));
         $pages = array_map(self::namedClassOf(...), $renders);
 
@@ -493,7 +488,7 @@ final readonly class DataExitScan implements FileScan
      */
     private static function renderMethodName(): string
     {
-        $methods = Reflector::of(JournalController::class)->methods();
+        $methods = ParsedFile::reflectionOf(JournalController::class)->methods();
         $renders = array_filter($methods, self::returnsInertiaResponse(...));
 
         return array_values($renders)[0]->name();
@@ -535,7 +530,7 @@ final readonly class DataExitScan implements FileScan
     {
         $types = [];
 
-        foreach (new NodeFinder()->findInstanceOf($class->stmts, MethodCall::class) as $call) {
+        foreach (NodeIndex::findInstanceOf($class->stmts, MethodCall::class) as $call) {
             if (! self::isRootedAtThis($call->var) || $call->isFirstClassCallable() || self::isPageRender($call)
                 || self::isPipelineRun($call) || self::isScopeRestriction($call)) {
                 continue;
@@ -599,7 +594,7 @@ final readonly class DataExitScan implements FileScan
             }
         }
 
-        foreach (new NodeFinder()->findInstanceOf([$method], Node\Expr\Assign::class) as $assign) {
+        foreach (NodeIndex::findInstanceOf([$method], Node\Expr\Assign::class) as $assign) {
             if ($assign->var instanceof Node\Expr\Variable && is_string($assign->var->name)) {
                 $made = self::madeClassOf($assign->expr);
                 $called = $assign->expr instanceof MethodCall ? self::typesOf($assign->expr, $types, $properties, $returns) : [];
@@ -686,7 +681,7 @@ final readonly class DataExitScan implements FileScan
     {
         $types = [];
 
-        foreach (new NodeFinder()->find([$node], fn (Node $found) => $found instanceof New_ || $found instanceof StaticCall) as $made) {
+        foreach (NodeIndex::find([$node], fn (Node $found) => $found instanceof New_ || $found instanceof StaticCall) as $made) {
             if (($made instanceof New_ || $made instanceof StaticCall) && $made->class instanceof Name) {
                 $types[] = $made->class->toString();
             }
@@ -706,10 +701,10 @@ final readonly class DataExitScan implements FileScan
             return [];
         }
 
-        return array_values(array_map(
+        return array_map(
             fn (Name $name) => $name->toString(),
-            new NodeFinder()->findInstanceOf([$type], Name::class),
-        ));
+            NodeIndex::findInstanceOf([$type], Name::class),
+        );
     }
 
     /**

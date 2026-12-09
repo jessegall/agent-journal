@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use Tests\Support\ScanCache\ScanCache;
+use Tests\Architecture\Engine\ArchitectureTester;
 
 /**
  * Which base each Spatie value class needs by where its values go: a Resource is what a model's asResource() gives
@@ -73,7 +73,7 @@ final readonly class DataExitRule
         $values = [];
         $returns = [];
 
-        foreach (ScanCache::findingsInFolders(new DataExitScan(), $folders) as $shapes) {
+        foreach (ArchitectureTester::findingsInFolders(DataExitScan::class, $folders) as $shapes) {
             foreach ($shapes as $shape) {
                 array_push($crossing, ...$shape['sends'], ...$shape['stores']);
                 array_push($stored, ...$shape['stores']);

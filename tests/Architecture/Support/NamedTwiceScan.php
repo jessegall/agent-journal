@@ -7,8 +7,8 @@ namespace Tests\Architecture\Support;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Scalar\String_;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -16,9 +16,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * directly by xCalled('A'), each with its line, the naming verb and the name. A reader after other steps reads the
  * record as those steps left it, which a create verb cannot give, so it passes.
  *
- * @implements FileScan<array{line: int, verb: string, name: string}>
+ * @extends ArchitectureValidator<array{line: int, verb: string, name: string}>
  */
-final readonly class NamedTwiceScan implements FileScan
+final readonly class NamedTwiceScan extends ArchitectureValidator
 {
     private const string READER_SUFFIX = 'Called';
 
@@ -27,11 +27,11 @@ final readonly class NamedTwiceScan implements FileScan
         return 'named-twice-3';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $found = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, Expr\MethodCall::class) as $reader) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Expr\MethodCall::class) as $reader) {
             $method = $reader->name;
 
             if (! $method instanceof Node\Identifier || ! self::isReader($method->toString(), $reader)) {

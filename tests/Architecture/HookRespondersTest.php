@@ -6,9 +6,9 @@ namespace Tests\Architecture;
 
 use App\Drivers\Hooks\Contracts\HookResponder;
 use App\Support\Reflection\Reflector;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\HookReplyScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -44,7 +44,7 @@ final class HookRespondersTest extends TestCase
     {
         $faults = [];
 
-        foreach (ScanCache::findingsInFolders(new HookReplyScan(), $folders) as $path => $found) {
+        foreach (ArchitectureTester::findingsInFolders(HookReplyScan::class, $folders) as $path => $found) {
             foreach ($found as $result) {
                 [$line, $class, $what] = explode(' ', $result, 3);
 

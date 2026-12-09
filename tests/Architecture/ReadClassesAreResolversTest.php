@@ -7,9 +7,9 @@ namespace Tests\Architecture;
 use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Contracts\Resolver;
 use Illuminate\Database\Eloquent\Model;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\ReadClassScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -47,7 +47,7 @@ final class ReadClassesAreResolversTest extends TestCase
     {
         $found = [];
 
-        foreach (ScanCache::findingsInFolders(new ReadClassScan(), $folders) as $findings) {
+        foreach (ArchitectureTester::findingsInFolders(ReadClassScan::class, $folders) as $findings) {
             foreach ($findings as $finding) {
                 if (self::isReadOutsideAResolver($finding['class'], $finding['reaches'])) {
                     $found[] = $finding['class'];

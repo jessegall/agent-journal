@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\FrontendFileList;
 use Tests\Architecture\Support\RawNavigationScan;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 final class RawNavigationTest extends TestCase
@@ -61,7 +61,7 @@ final class RawNavigationTest extends TestCase
     {
         $findings = [];
         $prefix = base_path().'/';
-        $linesByFile = ScanCache::findingsByFile(new RawNavigationScan(), $paths);
+        $linesByFile = ArchitectureTester::findingsByFile(RawNavigationScan::class, $paths);
 
         foreach ($linesByFile as $source => $lines) {
             $path = str_replace($prefix, '', $source);

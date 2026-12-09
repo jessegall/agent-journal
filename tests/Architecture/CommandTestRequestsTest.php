@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\CommandTestRequestScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\TestCase;
 
 /**
@@ -87,7 +87,7 @@ final class CommandTestRequestsTest extends TestCase
     private function requestsByFile(array $files): array
     {
         $absolute = array_map(base_path(...), $files);
-        $linesByFile = ScanCache::findingsByFile(new CommandTestRequestScan(), $absolute);
+        $linesByFile = ArchitectureTester::findingsByFile(CommandTestRequestScan::class, $absolute);
         $relative = array_map(fn (string $file) => substr($file, strlen(base_path()) + 1), array_keys($linesByFile));
 
         return array_filter(array_combine($relative, array_values($linesByFile)));

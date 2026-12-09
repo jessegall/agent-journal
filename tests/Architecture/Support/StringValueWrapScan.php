@@ -9,26 +9,26 @@ use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Every X::fromString($object->property) call: what StringValueWrapTest reads to find a property that should hold its
  * value object through a cast instead of being wrapped where it is read.
  *
- * @implements FileScan<array{line: int, class: string}>
+ * @extends ArchitectureValidator<array{line: int, class: string}>
  */
-final readonly class StringValueWrapScan implements FileScan
+final readonly class StringValueWrapScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'string-value-wraps-2';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
-        $calls = new NodeFinder()->findInstanceOf($file->statements, StaticCall::class);
+        $calls = NodeIndex::findInstanceOf($file->statements, StaticCall::class);
         $wraps = array_filter($calls, self::wrapsProperty(...));
 
         return array_values(array_map(self::findingOf(...), $wraps));

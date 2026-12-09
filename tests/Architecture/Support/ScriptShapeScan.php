@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use FrontendSourceReader;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * @implements FileScan<array{line: int, shape: string}>
+ * @extends ArchitectureValidator<array{line: int, shape: string}>
  */
-final readonly class ScriptShapeScan implements FileScan
+final readonly class ScriptShapeScan extends ArchitectureValidator
 {
     private const string TOOLS = __DIR__.'/../../../tools/refactoring';
 
@@ -28,10 +28,15 @@ final readonly class ScriptShapeScan implements FileScan
 
     public function key(): string
     {
-        return 'script-shapes-'.sha1(sha1_file(self::LISTER).sha1_file(self::TOOLS.'/frontendSources.ts'));
+        return 'script-shapes';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function codeFiles(): array
+    {
+        return [self::LISTER, self::TOOLS.'/frontendSources.ts'];
+    }
+
+    public function collect(ParsedFile $file): array
     {
         return $this->reader->read($file->path, $file->code);
     }

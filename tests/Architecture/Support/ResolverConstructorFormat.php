@@ -31,7 +31,7 @@ use PhpParser\Node\Param;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
-use PhpParser\NodeFinder;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -226,7 +226,7 @@ final class ResolverConstructorFormat
 
     private static function classIn(ParsedFile $file): Class_|null
     {
-        foreach (new NodeFinder()->findInstanceOf($file->statements, Class_::class) as $class) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
             if ($class->getMethod('__construct') !== null) {
                 return $class;
             }
@@ -416,7 +416,7 @@ final class ResolverConstructorFormat
 
     private static function constructorIn(ParsedFile $file): ClassMethod|null
     {
-        foreach (new NodeFinder()->findInstanceOf($file->statements, Class_::class) as $class) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
             $constructor = $class->getMethod('__construct');
 
             if ($constructor !== null && self::isWhollyPromoted($constructor)) {

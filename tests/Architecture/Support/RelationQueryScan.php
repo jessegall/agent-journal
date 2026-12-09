@@ -9,8 +9,8 @@ use PhpParser\Node\Expr\NullsafeMethodCall;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -18,9 +18,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * each call outside a model that builds on the result of a call without arguments, such as $note->lines()->where().
  * A model's file and a relation trait written by tools/refactoring/relation-traits.php may query their relations.
  *
- * @implements FileScan<string>
+ * @extends ArchitectureValidator<string>
  */
-final readonly class RelationQueryScan implements FileScan
+final readonly class RelationQueryScan extends ArchitectureValidator
 {
     private const array RELATION_TYPES = [
         'BelongsTo', 'BelongsToMany', 'HasMany', 'HasOne', 'HasManyThrough', 'HasOneThrough',
@@ -37,7 +37,7 @@ final readonly class RelationQueryScan implements FileScan
         return 'relation-queries-2';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $facts = str_contains($file->path, '/Models/') ? self::relationsIn($file) : self::queriesIn($file);
         sort($facts);
@@ -52,7 +52,7 @@ final readonly class RelationQueryScan implements FileScan
     {
         $relations = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, Class_::class) as $class) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
             foreach ($class->getMethods() as $method) {
                 $type = $method->returnType;
 
@@ -71,7 +71,7 @@ final readonly class RelationQueryScan implements FileScan
     private static function queriesIn(ParsedFile $file): array
     {
         $queries = [];
-        $calls = new NodeFinder()->find(
+        $calls = NodeIndex::find(
             $file->statements,
             static fn ($node) => $node instanceof MethodCall || $node instanceof NullsafeMethodCall,
         );
@@ -84,7 +84,7 @@ final readonly class RelationQueryScan implements FileScan
             $inner = $call->var;
             $isBareCall = ($inner instanceof MethodCall || $inner instanceof NullsafeMethodCall) && $inner->args === [];
 
-            $isQuery = $call->name instanceof Identifier && preg_match(self::QUERY_CALL, $call->name->toString()) === 1;
+            $isQuery = $call->name instanceof Identifier && self::regexMatch(self::QUERY_CALL, $call->name->toString()) === 1;
 
             if ($isBareCall && $isQuery && $inner->name instanceof Identifier) {
                 $queries[] = 'query:'.$inner->name->toString();

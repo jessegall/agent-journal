@@ -11,6 +11,7 @@ use App\Projects\ProjectTarget;
 use App\Support\Reflection\Reflector;
 use Illuminate\Support\Str;
 use PhpOption\Option;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\CommandDeclarationScan;
 use Tests\Fixtures\CommandGroups\Notes\Commands\DropNote\DropNoteCommand;
 use Tests\Fixtures\CommandGroups\Notes\Commands\MoveNote\MoveNoteCommand;
@@ -21,7 +22,6 @@ use Tests\Fixtures\CommandGroups\Notes\NoteCommand;
 use Tests\Fixtures\CommandGroups\Pins\PinCommand;
 use Tests\Fixtures\CommandGroups\Tags\TagEntity;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -65,7 +65,7 @@ final class CommandGroupTest extends TestCase
     {
         $faults = [];
 
-        foreach (ScanCache::findingsInFolders(new CommandDeclarationScan(), $folders) as $commands) {
+        foreach (ArchitectureTester::findingsInFolders(CommandDeclarationScan::class, $folders) as $commands) {
             foreach ($commands as $command) {
                 array_push($faults, ...self::faultsOf($command['class'], $command['hasProjectId']));
             }

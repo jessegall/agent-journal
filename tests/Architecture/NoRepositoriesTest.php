@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\RepositoryNameScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -43,7 +43,7 @@ final class NoRepositoriesTest extends TestCase
     {
         $found = [];
 
-        foreach (ScanCache::findingsInFolders(new RepositoryNameScan(), $folders) as $path => $names) {
+        foreach (ArchitectureTester::findingsInFolders(RepositoryNameScan::class, $folders) as $path => $names) {
             $relative = str_replace(base_path().'/', '', $path);
 
             if (self::namesGitRepository($relative)) {

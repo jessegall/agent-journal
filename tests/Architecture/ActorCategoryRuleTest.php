@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\ActorCategoryScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -32,7 +32,7 @@ final class ActorCategoryRuleTest extends TestCase
     {
         $files = DomainFileReader::in([app_path(), ...DomainFileReader::domainCode()]);
         $judged = array_filter($files, self::isJudged(...));
-        $results = ScanCache::findings(new ActorCategoryScan(), array_values($judged));
+        $results = ArchitectureTester::findings(ActorCategoryScan::class, array_values($judged));
 
         $this->assertNoResults($results, self::HOW_TO_FIX);
     }
@@ -41,7 +41,7 @@ final class ActorCategoryRuleTest extends TestCase
     {
         $fixture = dirname(__DIR__).'/Fixtures/Architecture/ActorCategory/AgentOnlyGreeting.php';
 
-        $results = ScanCache::findings(new ActorCategoryScan(), [$fixture]);
+        $results = ArchitectureTester::findings(ActorCategoryScan::class, [$fixture]);
 
         $this->assertCount(1, $results);
         $this->assertStringContainsString(self::ACTOR_TYPE_RESULT, $results[0]);
@@ -50,7 +50,7 @@ final class ActorCategoryRuleTest extends TestCase
     public function test_the_scan_finds_predicates_that_choose_behaviour_and_leaves_identity_matching(): void
     {
         $fixture = dirname(__DIR__).'/Fixtures/Architecture/ActorCategory/ActorChoice.php';
-        $results = ScanCache::findings(new ActorCategoryScan(), [$fixture]);
+        $results = ArchitectureTester::findings(ActorCategoryScan::class, [$fixture]);
 
         $this->assertSame(["{$fixture}:13", "{$fixture}:17", "{$fixture}:21", "{$fixture}:26"], self::locationsOf($results));
     }

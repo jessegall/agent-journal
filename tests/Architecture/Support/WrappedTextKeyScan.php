@@ -7,28 +7,28 @@ namespace Tests\Architecture\Support;
 use PhpParser\Node;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\StaticCall;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The renders that wrap a bare key in AgentText::of('<key>') with no values: render() takes the key itself.
  *
- * @implements FileScan<array{line: int, fault: string}>
+ * @extends ArchitectureValidator<array{line: int, fault: string}>
  */
-final readonly class WrappedTextKeyScan implements FileScan
+final readonly class WrappedTextKeyScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'wrapped-text-key-1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $fault = 'a bare key wrapped in AgentText::of(): pass the key to render() itself';
         $results = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, MethodCall::class) as $call) {
+        foreach (NodeIndex::findInstanceOf($file->statements, MethodCall::class) as $call) {
             $isRender = $call->name instanceof Node\Identifier && $call->name->toString() === 'render'
                 && ! $call->isFirstClassCallable();
             $text = $isRender ? $call->getArgs()[0]->value ?? null : null;

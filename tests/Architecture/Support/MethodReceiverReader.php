@@ -7,7 +7,7 @@ namespace Tests\Architecture\Support;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Stmt;
-use PhpParser\NodeFinder;
+use Tests\Support\ScanCache\NodeIndex;
 
 /**
  * The receivers of one method's calls, read as a model's: this object and its aliases, the new row its static
@@ -56,10 +56,9 @@ final readonly class MethodReceiverReader
     public static function of(string $type, bool $records, Stmt\ClassMethod $method, array $recordMakers = []): self
     {
         $statements = $method->stmts ?? [];
-        $finder = new NodeFinder();
         $functions = [
-            ...$finder->findInstanceOf($statements, Expr\Closure::class),
-            ...$finder->findInstanceOf($statements, Expr\ArrowFunction::class),
+            ...NodeIndex::findInstanceOf($statements, Expr\Closure::class),
+            ...NodeIndex::findInstanceOf($statements, Expr\ArrowFunction::class),
         ];
         $parameterTypes = [];
         $assignments = [];
@@ -74,7 +73,7 @@ final readonly class MethodReceiverReader
             }
         }
 
-        foreach ($finder->findInstanceOf($statements, Expr\Assign::class) as $assign) {
+        foreach (NodeIndex::findInstanceOf($statements, Expr\Assign::class) as $assign) {
             $name = self::nameOf($assign->var);
 
             if ($name !== null) {
@@ -82,7 +81,7 @@ final readonly class MethodReceiverReader
             }
         }
 
-        foreach ($finder->findInstanceOf($statements, Stmt\Foreach_::class) as $loop) {
+        foreach (NodeIndex::findInstanceOf($statements, Stmt\Foreach_::class) as $loop) {
             $name = self::nameOf($loop->valueVar);
 
             if ($name !== null) {

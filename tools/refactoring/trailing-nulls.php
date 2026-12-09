@@ -22,7 +22,7 @@ final class TrailingNullFixer extends RefactoringTool
     protected function editsOf(ParsedFile $file): array
     {
         $scan = new TrailingNullScan();
-        $findings = $this->declarationsOnly ? $scan->declarationsIn($file) : $scan->resultsIn($file);
+        $findings = $this->declarationsOnly ? $scan->declarationsIn($file) : $scan->collect($file);
         $edits = [];
 
         foreach ($findings as $finding) {

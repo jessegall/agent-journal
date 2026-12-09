@@ -7,9 +7,9 @@ namespace Tests\Architecture\Support;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Stmt;
-use PhpParser\NodeFinder;
 use PhpParser\PrettyPrinter\Standard;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -27,9 +27,9 @@ use Tests\Support\ScanCache\ParsedFile;
  *     methods: list<Method>
  * }
  *
- * @implements FileScan<Type>
+ * @extends ArchitectureValidator<Type>
  */
-final readonly class ModelWriteScan implements FileScan
+final readonly class ModelWriteScan extends ArchitectureValidator
 {
     /**
      * The contract and trait of a model that records the facts of its writes.
@@ -130,7 +130,7 @@ final readonly class ModelWriteScan implements FileScan
         return 'model-writes-4';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         return self::of($file);
     }
@@ -151,7 +151,7 @@ final readonly class ModelWriteScan implements FileScan
         $scan = new self();
         $types = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, Stmt\ClassLike::class) as $type) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Stmt\ClassLike::class) as $type) {
             if (! ($type instanceof Stmt\Class_ || $type instanceof Stmt\Trait_) || $type->namespacedName === null) {
                 continue;
             }
@@ -242,7 +242,7 @@ final readonly class ModelWriteScan implements FileScan
 
         foreach ($type->getMethods() as $method) {
             $receivers = MethodReceiverReader::of($name, false, $method);
-            $returns = new NodeFinder()->findInstanceOf($method->stmts ?? [], Stmt\Return_::class);
+            $returns = NodeIndex::findInstanceOf($method->stmts ?? [], Stmt\Return_::class);
             $repliesNewRecords = $returns !== [] && array_all(
                 $returns,
                 fn (Stmt\Return_ $return) => $return->expr !== null
@@ -287,7 +287,7 @@ final readonly class ModelWriteScan implements FileScan
         $selfCalls = [];
         $writesSelfRecord = false;
 
-        foreach (new NodeFinder()->findInstanceOf($method->stmts ?? [], Expr\CallLike::class) as $call) {
+        foreach (NodeIndex::findInstanceOf($method->stmts ?? [], Expr\CallLike::class) as $call) {
             $line = $call->getStartLine();
             $evidence = $this->evidenceOf($call);
 
@@ -570,7 +570,7 @@ final readonly class ModelWriteScan implements FileScan
 
     private function evidenceOf(Expr\CallLike $call): string
     {
-        $printed = preg_replace('/\s+/', ' ', new Standard()->prettyPrintExpr($call)) ?? '';
+        $printed = self::regexReplace('/\s+/', ' ', new Standard()->prettyPrintExpr($call));
 
         return strlen($printed) > 120 ? substr($printed, 0, 117).'...' : $printed;
     }

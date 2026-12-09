@@ -4,17 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Support\Reflection\Reflector;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\InterpolatedStringPart;
 use PhpParser\Node\Scalar\InterpolatedString;
 use PhpParser\Node\Scalar\String_;
-use PhpParser\NodeFinder;
 use PHPUnit\Framework\Assert;
+use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\TestCase as ArchitectureTestCase;
-use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -22,21 +20,20 @@ use Tests\Support\ScanCache\ParsedFile;
  * one of its own arguments, values put into it included: its line and the sentence. The assert verbs of the test
  * journal and its fixture objects are left out: they take the names and values the test itself arranged.
  *
- * @implements FileScan<array{line: int, sentence: string}>
+ * @extends ArchitectureValidator<array{line: int, sentence: string}>
  */
-final readonly class LiteralSentenceAssertionScan implements FileScan
+final readonly class LiteralSentenceAssertionScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'literal-sentence-assertions-7';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
-        $finder = new NodeFinder();
         $calls = [
-            ...$finder->findInstanceOf($file->statements, Expr\MethodCall::class),
-            ...$finder->findInstanceOf($file->statements, Expr\StaticCall::class),
+            ...NodeIndex::findInstanceOf($file->statements, Expr\MethodCall::class),
+            ...NodeIndex::findInstanceOf($file->statements, Expr\StaticCall::class),
         ];
         usort($calls, fn (Node $first, Node $second) => $first->getStartFilePos() <=> $second->getStartFilePos());
         $results = [];
@@ -53,7 +50,7 @@ final readonly class LiteralSentenceAssertionScan implements FileScan
     private static function isAssertion(Expr\MethodCall|Expr\StaticCall $node): bool
     {
         return $node->name instanceof Node\Identifier
-            && preg_match('/^(assert|expectExceptionMessage)/', $node->name->toString()) === 1
+            && self::regexMatch('/^(assert|expectExceptionMessage)/', $node->name->toString()) === 1
             && ! in_array($node->name->toString(), self::fixtureAssertions(), true);
     }
 
@@ -71,17 +68,17 @@ final readonly class LiteralSentenceAssertionScan implements FileScan
         }
 
         $files = [
-            ...(DomainFileReader::pathsMatching(base_path('tests/Support/Seeding/*.php'))),
-            ...(DomainFileReader::pathsMatching(base_path('domain/*/tests/Fixtures/*FixtureCatalogue.php'))),
+            ...(ParsedFile::filesMatching(base_path('tests/Support/Seeding/*.php'))),
+            ...(ParsedFile::filesMatching(base_path('domain/*/tests/Fixtures/*FixtureCatalogue.php'))),
         ];
         $declared = [];
 
         foreach ($files as $file) {
-            preg_match_all('/public function (assert\w+)\(/', (string) file_get_contents($file), $found);
+            self::regexMatchAll('/public function (assert\w+)\(/', ParsedFile::textOf($file), $found);
             $declared = [...$declared, ...$found[1]];
         }
 
-        $phpunit = Reflector::of(Assert::class);
+        $phpunit = ParsedFile::reflectionOf(Assert::class);
         $names = array_values(array_filter(array_unique($declared), fn (string $name) => ! $phpunit->hasMethod($name)));
 
         return $names;
@@ -104,7 +101,7 @@ final readonly class LiteralSentenceAssertionScan implements FileScan
             }
 
             foreach (self::literalTextsOf($argument->value) as $text) {
-                if (preg_match('/\S\s+\S/', $text) === 1) {
+                if (self::regexMatch('/\S\s+\S/', $text) === 1) {
                     $sentences[] = $text;
                 }
             }
@@ -139,11 +136,11 @@ final readonly class LiteralSentenceAssertionScan implements FileScan
     private static function messagePositionOf(Expr\MethodCall|Expr\StaticCall $call): int|null
     {
         $name = $call->name instanceof Node\Identifier ? $call->name->toString() : '';
-        $assert = Reflector::of(Assert::class);
+        $assert = ParsedFile::reflectionOf(Assert::class);
 
         // The architecture tests' own assertion takes its failure message as PHPUnit's do.
         if (! $assert->hasMethod($name)) {
-            $assert = Reflector::of(ArchitectureTestCase::class);
+            $assert = ParsedFile::reflectionOf(ArchitectureTestCase::class);
         }
 
         if (! $assert->hasMethod($name)) {

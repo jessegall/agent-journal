@@ -8,10 +8,10 @@ use App\Drivers\Contracts\AgentDriver;
 use App\Drivers\Contracts\DriverAdapter;
 use App\Drivers\Contracts\DriverAdapterRegistry as DriverAdapterRegistryContract;
 use App\Support\Reflection\Reflector;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\ComparedValueScan;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -52,7 +52,7 @@ final class DriverIdentityQuestionsTest extends TestCase
         [$names, $namespaces] = $this->driverIdentities();
         $validations = [];
 
-        foreach (ScanCache::findingsInFolders(new ComparedValueScan(), $folders) as $path => $values) {
+        foreach (ArchitectureTester::findingsInFolders(ComparedValueScan::class, $folders) as $path => $values) {
             $isSameFolder = array_any($namespaces, fn (string $folder, string $namespace) => str_starts_with($path, $folder.'/'));
 
             foreach ($isSameFolder ? [] : $values as $compared) {

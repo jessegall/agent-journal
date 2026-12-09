@@ -6,7 +6,6 @@ namespace Tests\Architecture\Support;
 
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandHandler;
-use App\Support\Reflection\Reflector;
 use PhpParser\Node;
 use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\StaticCall;
@@ -18,8 +17,8 @@ use PhpParser\Node\Stmt\Do_;
 use PhpParser\Node\Stmt\For_;
 use PhpParser\Node\Stmt\Foreach_;
 use PhpParser\Node\Stmt\While_;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -29,9 +28,9 @@ use Tests\Support\ScanCache\ParsedFile;
  *
  * @phpstan-type HandlerYields array{handler: string, line: int, command: string, yields: list<string>, looped: list<string>}
  *
- * @implements FileScan<HandlerYields>
+ * @extends ArchitectureValidator<HandlerYields>
  */
-final readonly class HandlerYieldScan implements FileScan
+final readonly class HandlerYieldScan extends ArchitectureValidator
 {
     public function key(): string
     {
@@ -41,15 +40,15 @@ final readonly class HandlerYieldScan implements FileScan
     /**
      * @return list<HandlerYields>
      */
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $found = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, Class_::class) as $class) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
             $handler = $class->namespacedName?->toString() ?? '';
             $command = self::handledCommandOf($class);
 
-            if ($command !== '' && Reflector::matchesType($handler, CommandHandler::class)) {
+            if ($command !== '' && ParsedFile::matchesType($handler, CommandHandler::class)) {
                 $found[] = ['handler' => $handler, 'line' => $class->getStartLine(), 'command' => $command, 'yields' => self::yieldsOf($class->stmts), 'looped' => self::loopedYieldsOf($class)];
             }
         }
@@ -75,11 +74,11 @@ final readonly class HandlerYieldScan implements FileScan
      */
     private static function yieldsOf(array $statements): array
     {
-        $yields = new NodeFinder()->find($statements, static fn (Node $node) => $node instanceof Yield_ || $node instanceof YieldFrom);
+        $yields = NodeIndex::find($statements, static fn (Node $node) => $node instanceof Yield_ || $node instanceof YieldFrom);
         $commands = [];
 
         foreach ($yields as $yield) {
-            foreach (new NodeFinder()->find([$yield], self::makesClass(...)) as $made) {
+            foreach (NodeIndex::find([$yield], self::makesClass(...)) as $made) {
                 $commands[] = self::classOf($made);
             }
         }
@@ -94,7 +93,7 @@ final readonly class HandlerYieldScan implements FileScan
      */
     private static function loopedYieldsOf(Class_ $class): array
     {
-        $loops = new NodeFinder()->find($class->stmts, self::isLoop(...));
+        $loops = NodeIndex::find($class->stmts, self::isLoop(...));
 
         return self::yieldsOf($loops);
     }
@@ -118,6 +117,6 @@ final readonly class HandlerYieldScan implements FileScan
 
     private static function isCommand(string $class): bool
     {
-        return $class !== '' && Reflector::matchesType($class, Command::class);
+        return $class !== '' && ParsedFile::matchesType($class, Command::class);
     }
 }

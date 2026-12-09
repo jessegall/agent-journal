@@ -7,9 +7,9 @@ namespace Tests\Architecture\Support;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Stmt;
-use PhpParser\NodeFinder;
 use PhpParser\PrettyPrinter\Standard;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -17,21 +17,21 @@ use Tests\Support\ScanCache\ParsedFile;
  * finally of the try right after it calls that same object again, such as $actors->set(...) then $actors->clear().
  * The object's own within(value, work) is where that belongs; work on the method's own $this is its holder's own.
  *
- * @implements FileScan<array{line: int, receiver: string}>
+ * @extends ArchitectureValidator<array{line: int, receiver: string}>
  */
-final readonly class RestoredScopeScan implements FileScan
+final readonly class RestoredScopeScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'restored-scope-1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $printer = new Standard();
         $found = [];
 
-        foreach (new NodeFinder()->find($file->statements, fn (Node $node) => self::holdsStatements($node)) as $holder) {
+        foreach (NodeIndex::find($file->statements, fn (Node $node) => self::holdsStatements($node)) as $holder) {
             $statements = $holder instanceof Stmt\TryCatch ? $holder->stmts : ($holder->stmts ?? []);
 
             foreach ($statements as $index => $statement) {

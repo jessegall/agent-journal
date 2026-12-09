@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\BaselineScan;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -40,7 +40,7 @@ final class NoBaselineTest extends TestCase
     {
         $found = [];
 
-        foreach (ScanCache::findingsInFolders(new BaselineScan(), $folders) as $path => $findings) {
+        foreach (ArchitectureTester::findingsInFolders(BaselineScan::class, $folders) as $path => $findings) {
             foreach ($findings as $finding) {
                 $found[] = str_replace(base_path().'/', '', $path).':'.$finding['line'];
             }

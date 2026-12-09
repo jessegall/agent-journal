@@ -5,17 +5,17 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use PhpParser\Node\Stmt\Class_;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The public methods of a model's Mutations section whose doc comment is missing or runs past two lines of text, each
  * as Class::method; tag lines such as @param and @throws are not counted.
  *
- * @implements FileScan<string>
+ * @extends ArchitectureValidator<string>
  */
-final readonly class UndocumentedMutationScan implements FileScan
+final readonly class UndocumentedMutationScan extends ArchitectureValidator
 {
     private const int MOST_LINES = 2;
 
@@ -24,12 +24,12 @@ final readonly class UndocumentedMutationScan implements FileScan
         return 'undocumented-mutations-1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $undocumented = [];
         $sections = ModelSectionScan::of($file->code);
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, Class_::class) as $class) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
             foreach ($class->getMethods() as $method) {
                 if ($class->name === null || ! $method->isPublic() || ! $sections->isMutation($method)) {
                     continue;
@@ -54,8 +54,8 @@ final readonly class UndocumentedMutationScan implements FileScan
         $lines = 0;
 
         foreach (explode("\n", $comment) as $line) {
-            $text = trim(preg_replace('/^\s*(\/\*\*|\*\/|\*)/', '', $line) ?? '');
-            $text = trim(preg_replace('/\*\/$/', '', $text) ?? '');
+            $text = trim(self::regexReplace('/^\s*(\/\*\*|\*\/|\*)/', '', $line));
+            $text = trim(self::regexReplace('/\*\/$/', '', $text));
 
             if (str_starts_with($text, '@')) {
                 break;

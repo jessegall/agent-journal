@@ -29,7 +29,7 @@ final class FrontendDeliveryScan implements DependentFileScan
         return [base_path(self::SCANNER)];
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $this->findings ??= $this->scan();
 

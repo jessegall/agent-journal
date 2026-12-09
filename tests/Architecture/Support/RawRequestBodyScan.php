@@ -8,29 +8,29 @@ use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Stmt\Class_;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The HTTP requests that send a body written as an array in place, or held in a variable the class fills with one:
  * a body leaves the server, so it is a Data object that maps its fields to the names the other side takes.
  *
- * @implements FileScan<array{line: int, fault: string}>
+ * @extends ArchitectureValidator<array{line: int, fault: string}>
  */
-final readonly class RawRequestBodyScan implements FileScan
+final readonly class RawRequestBodyScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'raw-request-body-2';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $fault = 'a request body written as an array: send a Data object';
         $results = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, Class_::class) as $class) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
             $arrayVariables = self::arrayVariablesIn($class);
 
             foreach (HttpRequestCallScan::in($class) as $request) {
@@ -56,7 +56,7 @@ final readonly class RawRequestBodyScan implements FileScan
     {
         $names = [];
 
-        foreach (new NodeFinder()->findInstanceOf($class->stmts, Assign::class) as $assign) {
+        foreach (NodeIndex::findInstanceOf($class->stmts, Assign::class) as $assign) {
             if ($assign->expr instanceof Array_ && $assign->var instanceof Variable && is_string($assign->var->name)) {
                 $names[] = $assign->var->name;
             }

@@ -16,8 +16,8 @@ use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\Foreach_;
 use PhpParser\Node\Stmt\If_;
 use PhpParser\Node\Stmt\Return_;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -25,9 +25,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * guard or refuse: such a method returns void, throws, and does nothing else, so it is named assert<What>.
  * Found by `Class::method`.
  *
- * @implements FileScan<string>
+ * @extends ArchitectureValidator<string>
  */
-final readonly class ThrowOnlyGuardScan implements FileScan
+final readonly class ThrowOnlyGuardScan extends ArchitectureValidator
 {
     private const string GUARD_NAME = '/^(require|ensure|check|guard|refuse)[A-Z]/';
 
@@ -36,11 +36,11 @@ final readonly class ThrowOnlyGuardScan implements FileScan
         return 'throw-only-guards-2';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $found = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, ClassLike::class) as $type) {
+        foreach (NodeIndex::findInstanceOf($file->statements, ClassLike::class) as $type) {
             foreach ($type->getMethods() as $method) {
                 if (self::isThrowOnlyGuard($method)) {
                     $found[] = sprintf('%s::%s', $type->namespacedName?->toString() ?? $type->name, $method->name);
@@ -58,7 +58,7 @@ final readonly class ThrowOnlyGuardScan implements FileScan
     {
         $returnsVoid = $method->returnType instanceof Identifier && $method->returnType->toLowerString() === 'void';
         $body = $method->stmts ?? [];
-        $hasGuardName = preg_match(self::GUARD_NAME, $method->name->toString()) === 1;
+        $hasGuardName = self::regexMatch(self::GUARD_NAME, $method->name->toString()) === 1;
 
         return $hasGuardName && $returnsVoid && $body !== [] && self::doesOnlyThrow($body) && self::containsThrow($body);
     }
@@ -106,6 +106,6 @@ final readonly class ThrowOnlyGuardScan implements FileScan
      */
     private static function containsThrow(array $statements): bool
     {
-        return new NodeFinder()->findFirstInstanceOf($statements, Throw_::class) !== null;
+        return NodeIndex::findFirstInstanceOf($statements, Throw_::class) !== null;
     }
 }

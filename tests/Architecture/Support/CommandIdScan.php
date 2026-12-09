@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Bus\Contracts\Command;
-use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Contracts\SourcedScope;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Model;
@@ -16,8 +15,8 @@ use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Return_;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -29,9 +28,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * @phpstan-type ModelClass array{fact: 'model', class: string}
  * @phpstan-type ScopeIds array{fact: 'scope', class: string, line: int, ids: list<string>}
  *
- * @implements FileScan<CommandIds|ModelClass|ScopeIds>
+ * @extends ArchitectureValidator<CommandIds|ModelClass|ScopeIds>
  */
-final readonly class CommandIdScan implements FileScan
+final readonly class CommandIdScan extends ArchitectureValidator
 {
     private const string ID_NAME = '/^[a-z][A-Za-z]*Ids?$/';
 
@@ -43,28 +42,28 @@ final readonly class CommandIdScan implements FileScan
     /**
      * @return list<CommandIds|ModelClass|ScopeIds>
      */
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $facts = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, Class_::class) as $class) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
             $name = $class->namespacedName?->toString() ?? '';
 
-            if (Reflector::extendsType($name, Model::class) && ! $class->isAbstract()) {
+            if (ParsedFile::extendsType($name, Model::class) && ! $class->isAbstract()) {
                 $facts[] = ['fact' => 'model', 'class' => $name];
             }
 
-            if (Reflector::extendsType($name, Model::class)) {
+            if (ParsedFile::extendsType($name, Model::class)) {
                 array_push($facts, ...self::modelScopesOf($class, $name));
             }
 
             $path = self::conventionalPathOf($class);
 
-            if (Reflector::matchesType($name, SourcedScope::class) && preg_match(self::ID_NAME, $path) === 1) {
+            if (ParsedFile::matchesType($name, SourcedScope::class) && self::regexMatch(self::ID_NAME, $path) === 1) {
                 $facts[] = ['fact' => 'scope', 'class' => $name, 'line' => $class->getStartLine(), 'ids' => [$path]];
             }
 
-            if (Reflector::matchesType($name, Command::class) && ! $class->isAbstract()) {
+            if (ParsedFile::matchesType($name, Command::class) && ! $class->isAbstract()) {
                 $facts[] = ['fact' => 'command', 'class' => $name, 'line' => $class->getStartLine(), 'ids' => self::idsOf($class)];
             }
         }
@@ -110,7 +109,7 @@ final readonly class CommandIdScan implements FileScan
      */
     private static function conventionalPathOf(Class_ $class): string
     {
-        $return = new NodeFinder()->findFirstInstanceOf($class->getMethod('conventionalPath')->stmts ?? [], Return_::class);
+        $return = NodeIndex::findFirstInstanceOf($class->getMethod('conventionalPath')->stmts ?? [], Return_::class);
 
         return $return?->expr instanceof String_ ? $return->expr->value : '';
     }
@@ -122,7 +121,7 @@ final readonly class CommandIdScan implements FileScan
 
     private static function isIdName(string $name): bool
     {
-        return preg_match(self::ID_NAME, $name) === 1;
+        return self::regexMatch(self::ID_NAME, $name) === 1;
     }
 
     /**

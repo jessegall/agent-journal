@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\ConstructorShapeScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -61,7 +61,7 @@ final class ConstructorAlwaysMakesTest extends TestCase
     {
         $findings = [];
 
-        foreach (ScanCache::findingsInFolders(new ConstructorShapeScan(), $folders) as $path => $faults) {
+        foreach (ArchitectureTester::findingsInFolders(ConstructorShapeScan::class, $folders) as $path => $faults) {
             if (! str_contains($path, self::MODELS)) {
                 continue;
             }

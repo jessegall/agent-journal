@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\ResolverNameScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -39,7 +39,7 @@ final class ResolverNamesTest extends TestCase
     {
         $uses = [];
 
-        foreach (ScanCache::findingsInFolders(new ResolverNameScan(), $folders) as $path => $results) {
+        foreach (ArchitectureTester::findingsInFolders(ResolverNameScan::class, $folders) as $path => $results) {
             foreach ($results as $result) {
                 $uses[$result['resolver']][] = [str_replace(base_path().'/', '', $path), $result];
             }

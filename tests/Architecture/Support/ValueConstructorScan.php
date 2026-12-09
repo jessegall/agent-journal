@@ -9,8 +9,8 @@ use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -18,9 +18,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * on that class as a named constructor. Left out: a method a parent or contract sets, an object handing out its values
  * as one, and one its value's module could not hold without naming another module.
  *
- * @implements FileScan<string>
+ * @extends ArchitectureValidator<string>
  */
-final readonly class ValueConstructorScan implements FileScan
+final readonly class ValueConstructorScan extends ArchitectureValidator
 {
     /**
      * The folders a Data, Dto or Resource lives in.
@@ -38,12 +38,11 @@ final readonly class ValueConstructorScan implements FileScan
         return 'value-constructors-1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
-        $finder = new NodeFinder();
         $findings = [];
 
-        foreach ($finder->findInstanceOf($file->statements, Stmt\Class_::class) as $class) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Stmt\Class_::class) as $class) {
             if ($class->namespacedName === null || self::isValueClass($class->namespacedName)) {
                 continue;
             }
@@ -77,13 +76,11 @@ final readonly class ValueConstructorScan implements FileScan
             return null;
         }
 
-        $finder = new NodeFinder();
-
-        if ($finder->findFirst($method->stmts ?? [], self::usesThisClass(...)) !== null) {
+        if (NodeIndex::findFirst($method->stmts ?? [], self::usesThisClass(...)) !== null) {
             return null;
         }
 
-        $returns = $finder->findInstanceOf($method->stmts ?? [], Stmt\Return_::class);
+        $returns = NodeIndex::findInstanceOf($method->stmts ?? [], Stmt\Return_::class);
 
         foreach ($returns as $return) {
             if (self::buildsClass($return->expr, $returned)) {
@@ -105,11 +102,11 @@ final readonly class ValueConstructorScan implements FileScan
             return true;
         }
 
-        if (! Reflector::isExistingClass($className)) {
+        if (! ParsedFile::isExistingClass($className)) {
             return false;
         }
 
-        $class = Reflector::of($className);
+        $class = ParsedFile::reflectionOf($className);
         $parents = array_slice($class->lineage(), 1);
         $declarers = [...$parents, ...$class->interfaces()];
 
@@ -146,8 +143,7 @@ final readonly class ValueConstructorScan implements FileScan
             return false;
         }
 
-        $finder = new NodeFinder();
-        $names = $finder->findInstanceOf([$method], Name\FullyQualified::class);
+        $names = NodeIndex::findInstanceOf([$method], Name\FullyQualified::class);
         $valueModule = self::moduleOf($returned);
 
         return array_any($names, static fn (Name $name) => self::isOutOfReach(self::moduleOf($name), $valueModule));

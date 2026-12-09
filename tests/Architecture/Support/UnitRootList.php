@@ -15,9 +15,9 @@ use App\States\AgentState;
 use App\States\StackTransaction as StackTransactionOwner;
 use App\Support\Reflection\Reflector;
 use Illuminate\Contracts\Container\Container;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Support\CodeReferenceScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 
 /**
  * The classes whose work runs inside an event unit outside a handler: the bus steps in the command's transaction,
@@ -52,7 +52,7 @@ final readonly class UnitRootList
     {
         $roots = [];
 
-        foreach (ScanCache::findingsByFile(new CodeReferenceScan(), DomainFileReader::in($folders)) as $results) {
+        foreach (ArchitectureTester::findingsByFile(new CodeReferenceScan(), DomainFileReader::in($folders)) as $results) {
             $declared = self::valuesOf($results, CodeReferenceScan::DECLARES);
             $named = self::valuesOf($results, CodeReferenceScan::NAMES);
             $ownsUnit = array_intersect($named, self::UNIT_OWNERS) !== [];
@@ -94,7 +94,7 @@ final readonly class UnitRootList
 
         $listeners = [];
 
-        foreach (ScanCache::findingsByFile(new CodeReferenceScan(), DomainFileReader::in($folders)) as $results) {
+        foreach (ArchitectureTester::findingsByFile(new CodeReferenceScan(), DomainFileReader::in($folders)) as $results) {
             if (array_intersect(self::valuesOf($results, CodeReferenceScan::SERVES), $heldRequests) !== []) {
                 array_push($listeners, ...self::valuesOf($results, CodeReferenceScan::DECLARES));
             }

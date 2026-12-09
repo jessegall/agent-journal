@@ -10,17 +10,17 @@ use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\ClassMethod;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Each place a file builds an object of a class by name: a new, or a static from, collect or factory call, and
  * whether it stands in an asResource() method.
  *
- * @implements FileScan<array{class: string, inAsResource: bool, place: string}>
+ * @extends ArchitectureValidator<array{class: string, inAsResource: bool, place: string}>
  */
-final readonly class ResourceBuildScan implements FileScan
+final readonly class ResourceBuildScan extends ArchitectureValidator
 {
     private const array BUILDING_METHODS = ['from', 'collect', 'factory'];
 
@@ -29,20 +29,19 @@ final readonly class ResourceBuildScan implements FileScan
         return 'resource-build-1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $builds = [];
         $path = str_replace(base_path().DIRECTORY_SEPARATOR, '', $file->path);
-        $finder = new NodeFinder();
         $asResourceBuilds = [];
 
-        foreach ($finder->findInstanceOf($file->statements, ClassMethod::class) as $method) {
+        foreach (NodeIndex::findInstanceOf($file->statements, ClassMethod::class) as $method) {
             if ($method->name->toString() === 'asResource') {
-                array_push($asResourceBuilds, ...$finder->find($method->stmts ?? [], self::isBuild(...)));
+                array_push($asResourceBuilds, ...NodeIndex::find($method->stmts ?? [], self::isBuild(...)));
             }
         }
 
-        foreach ($finder->find($file->statements, self::isBuild(...)) as $build) {
+        foreach (NodeIndex::find($file->statements, self::isBuild(...)) as $build) {
             $builds[] = [
                 'class' => self::builtClassOf($build),
                 'inAsResource' => in_array($build, $asResourceBuilds, true),

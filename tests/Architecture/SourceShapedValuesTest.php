@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\SourceShapedValueScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 final class SourceShapedValuesTest extends TestCase
@@ -14,7 +14,7 @@ final class SourceShapedValuesTest extends TestCase
     #[TimeLimit(seconds: 15, reason: 'It scans PHP source for callers that reshape method results.')]
     public function test_method_results_are_shaped_where_they_are_returned(): void
     {
-        $findings = ScanCache::findingsInFolders(new SourceShapedValueScan(), [app_path(), ...DomainFileReader::domainCode()]);
+        $findings = ArchitectureTester::findingsInFolders(SourceShapedValueScan::class, [app_path(), ...DomainFileReader::domainCode()]);
         $locations = [];
 
         foreach ($findings as $path => $lines) {
@@ -30,6 +30,6 @@ final class SourceShapedValuesTest extends TestCase
     {
         $path = base_path('tests/Fixtures/SourceShapedValues/ReadCursor.php');
 
-        $this->assertSame([12, 13, 17, 18], ScanCache::findings(new SourceShapedValueScan(), [$path]));
+        $this->assertSame([12, 13, 17, 18], ArchitectureTester::findings(SourceShapedValueScan::class, [$path]));
     }
 }

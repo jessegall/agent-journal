@@ -10,32 +10,31 @@ use PhpParser\Node\Name;
 use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\Property;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Every class each class names as the type of a property or parameter, or makes a static call on: what
  * HandlerDependenciesTest reads to find the classes a handler uses and the ones that name a resolver.
  *
- * @implements FileScan<array{class: string, line: int, type: string}>
+ * @extends ArchitectureValidator<array{class: string, line: int, type: string}>
  */
-final readonly class NamedTypeScan implements FileScan
+final readonly class NamedTypeScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'named-types-1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $found = [];
-        $finder = new NodeFinder();
 
-        foreach ($finder->findInstanceOf($file->statements, Class_::class) as $class) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
             $name = $class->namespacedName?->toString() ?? '';
 
-            foreach ($finder->find($class->stmts, self::namesAType(...)) as $node) {
+            foreach (NodeIndex::find($class->stmts, self::namesAType(...)) as $node) {
                 foreach (self::typeNamesOf($node) as $type) {
                     $found[] = ['class' => $name, 'line' => $node->getStartLine(), 'type' => $type];
                 }
@@ -58,9 +57,9 @@ final readonly class NamedTypeScan implements FileScan
     private static function typeNamesOf(Node $node): array
     {
         $types = self::typeNodesOf($node);
-        $names = new NodeFinder()->findInstanceOf($types, Name::class);
+        $names = NodeIndex::findInstanceOf($types, Name::class);
 
-        return array_values(array_map(static fn (Name $name) => $name->toString(), $names));
+        return array_map(static fn (Name $name) => $name->toString(), $names);
     }
 
     /**

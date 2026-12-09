@@ -38,8 +38,6 @@ final class ScanCacheTest extends TestCase
 
     protected function tearDown(): void
     {
-        File::deleteDirectory(storage_path("framework/testing/scan-cache/{$this->key}"));
-        File::deleteDirectory(storage_path("framework/testing/scan-cache/{$this->key}-second"));
         File::deleteDirectory($this->folder);
 
         parent::tearDown();
@@ -110,7 +108,7 @@ final class ScanCacheTest extends TestCase
         $this->assertSame($parsed + 1, ScanCache::parsedFiles());
     }
 
-    public function test_a_scan_of_one_folder_reuses_its_folders_results(): void
+    public function test_a_scan_of_one_file_reuses_the_facts_a_walk_of_its_folder_kept(): void
     {
         $first = "{$this->folder}/first.php";
         $second = "{$this->folder}/second.php";
@@ -121,26 +119,8 @@ final class ScanCacheTest extends TestCase
         ScanCache::forget();
         $parsedBefore = ScanCache::parsedFiles();
 
-        $entries = glob(storage_path("framework/testing/scan-cache/{$this->key}/*/*"));
-
-        $this->assertIsArray($entries);
-        $this->assertCount(1, $entries);
         $this->assertSame([self::ONE], ScanCache::findings($this->scan(), [$first]));
         $this->assertSame($parsedBefore, ScanCache::parsedFiles());
-    }
-
-    public function test_a_scan_removes_the_files_its_older_code_wrote(): void
-    {
-        $path = "{$this->folder}/note.php";
-        file_put_contents($path, '<?php '.self::ONE);
-        $older = storage_path("framework/testing/scan-cache/{$this->key}/000000000000/000000000000.cache");
-        File::ensureDirectoryExists(dirname($older));
-        file_put_contents($older, serialize([]));
-
-        ScanCache::findings($this->scan(), [$path]);
-
-        $this->assertFileDoesNotExist($older);
-        $this->assertCount(1, glob(storage_path("framework/testing/scan-cache/{$this->key}/*/*")) ?: []);
     }
 
     /**
@@ -153,6 +133,9 @@ final class ScanCacheTest extends TestCase
         return $this->scanKeyed($this->key);
     }
 
+    /**
+     * @return FileScan<string>
+     */
     private function scanKeyed(string $key): FileScan
     {
         return new readonly class($key) implements FileScan
@@ -164,7 +147,7 @@ final class ScanCacheTest extends TestCase
                 return $this->key;
             }
 
-            public function resultsIn(ParsedFile $file): array
+            public function collect(ParsedFile $file): array
             {
                 return [trim(substr($file->code, strlen('<?php')))];
             }

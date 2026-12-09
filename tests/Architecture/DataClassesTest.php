@@ -6,9 +6,9 @@ namespace Tests\Architecture;
 
 use App\Support\Reflection\Reflector;
 use Spatie\LaravelData\Contracts\BaseData;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\DataClassScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -42,7 +42,7 @@ final class DataClassesTest extends TestCase
     {
         $faults = [];
 
-        foreach (ScanCache::findingsInFolders(new DataClassScan(), $folders) as $findings) {
+        foreach (ArchitectureTester::findingsInFolders(DataClassScan::class, $folders) as $findings) {
             foreach ($findings as $finding) {
                 if ($finding['folder'] === 'Values' || ! Reflector::matchesType($finding['class'], BaseData::class)) {
                     $faults[] = $finding['class'];

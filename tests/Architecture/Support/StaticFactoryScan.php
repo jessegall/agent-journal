@@ -11,9 +11,9 @@ use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\FunctionLike;
 use PhpParser\Node\Stmt;
-use PhpParser\NodeFinder;
 use PhpParser\PrettyPrinter\Standard;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -21,9 +21,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * arguments in one function body, and a static Reflector call inside an instance method of a class the container
  * builds, which takes the ReflectorFactory instead.
  *
- * @implements FileScan<array{line: int, call: string, reason: string}>
+ * @extends ArchitectureValidator<array{line: int, call: string, reason: string}>
  */
-final readonly class StaticFactoryScan implements FileScan
+final readonly class StaticFactoryScan extends ArchitectureValidator
 {
     public const string REPEATED = 'repeated';
 
@@ -50,13 +50,13 @@ final readonly class StaticFactoryScan implements FileScan
         return 'static-factories-5';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $printer = new Standard();
         $results = [];
 
         /** @var list<FunctionLike&Node> $functions */
-        $functions = new NodeFinder()->findInstanceOf($file->statements, FunctionLike::class);
+        $functions = NodeIndex::findInstanceOf($file->statements, FunctionLike::class);
 
         foreach ($functions as $function) {
             $seen = [];

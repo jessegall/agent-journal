@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Symfony\Component\Process\Process;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\NamedIfScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 final class NamedIfTest extends TestCase
@@ -21,7 +21,7 @@ final class NamedIfTest extends TestCase
     public function test_every_if_condition_reads_as_one_question(): void
     {
         $folders = [base_path('app'), ...DomainFileReader::domainCode()];
-        $findings = ScanCache::findingsInFolders(new NamedIfScan(), $folders);
+        $findings = ArchitectureTester::findingsInFolders(NamedIfScan::class, $folders);
         $faults = [];
 
         foreach ($findings as $path => $sites) {
@@ -37,7 +37,7 @@ final class NamedIfTest extends TestCase
     public function test_compound_guards_and_comparisons_are_listed_but_named_questions_and_plain_calls_pass(): void
     {
         $path = base_path('tests/Fixtures/NamedIf/Release.php');
-        $findings = ScanCache::findings(new NamedIfScan(), [$path]);
+        $findings = ArchitectureTester::findings(NamedIfScan::class, [$path]);
 
         $this->assertSame(self::UNNAMED_CONDITIONS, array_column($findings, 'condition'));
     }
@@ -58,7 +58,7 @@ final class NamedIfTest extends TestCase
             $code = (string) file_get_contents($copy);
             $this->assertStringContainsString('$this->isValidVersion($version)', $code);
             $this->assertStringContainsString('$this->isVersionEqualToPrevious(', $code);
-            $this->assertSame([], ScanCache::findings(new NamedIfScan(), [$copy]));
+            $this->assertSame([], ArchitectureTester::findings(NamedIfScan::class, [$copy]));
         } finally {
             unlink($copy);
             unlink($plan);

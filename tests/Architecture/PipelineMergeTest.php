@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use App\Bus\Contracts\PipelineDefinition;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\PipelineUseScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -43,7 +43,7 @@ final class PipelineMergeTest extends TestCase
         $users = [];
         $named = [];
 
-        foreach (ScanCache::findingsInFolders(new PipelineUseScan(), $folders) as $found) {
+        foreach (ArchitectureTester::findingsInFolders(PipelineUseScan::class, $folders) as $found) {
             foreach ($found as $result) {
                 [$subject, $verb, $object] = explode(' ', $result, 3);
                 match ($verb) {

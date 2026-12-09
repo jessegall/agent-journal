@@ -6,11 +6,11 @@ namespace Tests\Architecture;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Support\Reflection\Reflector;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\HandlerNullScan;
 use Tests\Fixtures\HandlerNull\NullGeneratorHandler;
 use Tests\Fixtures\HandlerNull\NullReturningHandler;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -45,7 +45,7 @@ final class HandlerNullResultTest extends TestCase
     {
         $found = [];
 
-        foreach (ScanCache::findingsInFolders(new HandlerNullScan(), $folders) as $findings) {
+        foreach (ArchitectureTester::findingsInFolders(HandlerNullScan::class, $folders) as $findings) {
             foreach ($findings as $finding) {
                 if (Reflector::extendsType($finding['class'], CommandHandler::class)) {
                     $found[] = $finding['class'];

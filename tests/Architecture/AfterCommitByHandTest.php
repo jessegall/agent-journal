@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\AfterCommitByHandScan;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -21,8 +21,7 @@ final class AfterCommitByHandTest extends TestCase
 
     public function test_the_fixture_is_found_where_it_builds_one_by_hand_and_the_trait_passes(): void
     {
-        $found = ScanCache::findingsByFile(
-            new AfterCommitByHandScan(),
+        $found = ArchitectureTester::findingsByFile(AfterCommitByHandScan::class,
             [base_path(self::FIXTURE), base_path(self::TRAIT)],
         );
 
@@ -34,7 +33,7 @@ final class AfterCommitByHandTest extends TestCase
         $folders = [app_path(), base_path('domain')];
         $built = [];
 
-        foreach (ScanCache::findingsInFolders(new AfterCommitByHandScan(), $folders) as $path => $lines) {
+        foreach (ArchitectureTester::findingsInFolders(AfterCommitByHandScan::class, $folders) as $path => $lines) {
             $relative = substr($path, strlen(base_path()) + 1);
 
             foreach ($lines as $line) {

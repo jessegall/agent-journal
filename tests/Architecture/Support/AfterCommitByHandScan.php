@@ -13,28 +13,28 @@ use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\ClassLike;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The lines of a file that build an AfterCommit by hand, anywhere but in the InteractsWithBus trait and the bus's own
  * result classes, or ask a fact or a command to defer itself with ->afterCommit().
  *
- * @implements FileScan<int>
+ * @extends ArchitectureValidator<int>
  */
-final readonly class AfterCommitByHandScan implements FileScan
+final readonly class AfterCommitByHandScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'after-commit-by-hand-3';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $lines = [];
 
-        foreach (new NodeFinder()->find($file->statements, self::isByHand(...)) as $built) {
+        foreach (NodeIndex::find($file->statements, self::isByHand(...)) as $built) {
             if (! self::isInBusMachinery($built)) {
                 $lines[] = $built->getStartLine();
             }

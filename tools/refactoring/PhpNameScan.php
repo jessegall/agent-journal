@@ -26,7 +26,7 @@ final readonly class PhpNameScan implements FileScan
         return 'php-names-'.sha1(implode('', $versions));
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         return [
             declaredNameFactsIn(projectPath($file->path, $this->root), $file->code, toolTree($file->path, $file->code)),

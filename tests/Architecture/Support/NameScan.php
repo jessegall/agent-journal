@@ -16,7 +16,7 @@ use PhpParser\Node\Param;
 use PhpParser\Node\Stmt;
 use PhpParser\Node\UnionType;
 use PhpParser\Node\UseItem;
-use PhpParser\NodeFinder;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -39,7 +39,7 @@ final class NameScan
     {
         $uses = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, Stmt\Use_::class) as $import) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Stmt\Use_::class) as $import) {
             foreach ($import->uses as $item) {
                 $uses[] = new NameUse(
                     $file->path,
@@ -60,7 +60,7 @@ final class NameScan
     {
         $uses = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, Stmt\GroupUse::class) as $group) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Stmt\GroupUse::class) as $group) {
             foreach ($group->uses as $item) {
                 $type = $item->type === Stmt\Use_::TYPE_UNKNOWN ? $group->type : $item->type;
                 $name = Name::concat($group->prefix, $item->name);
@@ -84,7 +84,7 @@ final class NameScan
     {
         $uses = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, Name::class) as $name) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Name::class) as $name) {
             if (! self::isUse($name)) {
                 continue;
             }

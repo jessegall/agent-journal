@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\BusDispatchScan;
 use Tests\Fixtures\BusDispatch\Commands\DispatchingHandler;
 use Tests\Fixtures\BusDispatch\Listeners\RaiseFactListener;
 use Tests\Fixtures\BusDispatch\Support\FactSendingSupport;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -51,7 +51,7 @@ final class BusDispatchTest extends TestCase
     {
         $found = [];
 
-        foreach (ScanCache::findingsInFolders(new BusDispatchScan(), $folders) as $classes) {
+        foreach (ArchitectureTester::findingsInFolders(BusDispatchScan::class, $folders) as $classes) {
             $found = [...$found, ...$classes];
         }
 

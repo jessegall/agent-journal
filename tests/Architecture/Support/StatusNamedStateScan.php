@@ -5,35 +5,34 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use PhpParser\Node;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Finds a value typed a *Status enum and named state, as a property, a parameter or a property of a constructor: the
  * file is its finding.
  *
- * @implements FileScan<string>
+ * @extends ArchitectureValidator<string>
  */
-final readonly class StatusNamedStateScan implements FileScan
+final readonly class StatusNamedStateScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'status-named-state-1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         return self::namesStatusState($file) ? [$file->path] : [];
     }
 
     private static function namesStatusState(ParsedFile $file): bool
     {
-        $finder = new NodeFinder();
-        $properties = $finder->find($file->statements, fn (Node $node) => $node instanceof Node\Stmt\Property
+        $properties = NodeIndex::find($file->statements, fn (Node $node) => $node instanceof Node\Stmt\Property
             && self::isStatus($node->type)
             && array_any($node->props, fn (Node\PropertyItem $item) => $item->name->toString() === 'state'));
-        $parameters = $finder->find($file->statements, fn (Node $node) => $node instanceof Node\Param
+        $parameters = NodeIndex::find($file->statements, fn (Node $node) => $node instanceof Node\Param
             && $node->var instanceof Node\Expr\Variable
             && $node->var->name === 'state'
             && self::isStatus($node->type));

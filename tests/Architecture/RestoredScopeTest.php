@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\RestoredScopeScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -52,7 +52,7 @@ final class RestoredScopeTest extends TestCase
     {
         $found = [];
 
-        foreach (ScanCache::findingsInFolders(new RestoredScopeScan(), array_map(base_path(...), $folders)) as $path => $locations) {
+        foreach (ArchitectureTester::findingsInFolders(RestoredScopeScan::class, array_map(base_path(...), $folders)) as $path => $locations) {
             $file = substr($path, strlen(base_path()) + 1);
 
             if (array_key_exists($file, self::OWNERS)) {

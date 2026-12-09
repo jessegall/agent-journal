@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\ClassesDeclared;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -24,7 +24,7 @@ final class UnitTestIsolationTest extends TestCase
         $folders = [base_path('tests/Unit'), ...DomainFileReader::domainFolders('tests/Unit')];
         $stored = [];
 
-        foreach (ScanCache::findingsInFolders(new ClassesDeclared(), $folders) as $classes) {
+        foreach (ArchitectureTester::findingsInFolders(ClassesDeclared::class, $folders) as $classes) {
             foreach ($classes as $class) {
                 if (in_array(RefreshHookDatabase::class, class_uses_recursive($class), true)) {
                     $stored[] = $class;

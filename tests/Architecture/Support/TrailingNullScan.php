@@ -14,8 +14,8 @@ use PhpParser\Node\NullableType;
 use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\UnionType;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -25,16 +25,16 @@ use Tests\Support\ScanCache\ParsedFile;
  * @phpstan-type NullCall array{class: string|null, method: string, exact: bool, arguments: non-empty-list<NullArgument>, end: int}
  * @phpstan-type NullFinding array{line: int, start: int, end: int, text: string, call: NullCall|null}
  *
- * @implements FileScan<NullFinding>
+ * @extends ArchitectureValidator<NullFinding>
  */
-final class TrailingNullScan implements FileScan
+final readonly class TrailingNullScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'trailing-null';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         return [...$this->declarationsIn($file), ...$this->callsIn($file)];
     }
@@ -43,7 +43,7 @@ final class TrailingNullScan implements FileScan
     public function declarationsIn(ParsedFile $file): array
     {
         $findings = [];
-        $functions = new NodeFinder()->findInstanceOf($file->statements, FunctionLike::class);
+        $functions = NodeIndex::findInstanceOf($file->statements, FunctionLike::class);
 
         foreach ($functions as $function) {
             foreach (array_reverse($function->getParams()) as $parameter) {
@@ -71,7 +71,7 @@ final class TrailingNullScan implements FileScan
     private function callsIn(ParsedFile $file): array
     {
         $findings = [];
-        $calls = new NodeFinder()->findInstanceOf($file->statements, Expr\CallLike::class);
+        $calls = NodeIndex::findInstanceOf($file->statements, Expr\CallLike::class);
 
         foreach ($calls as $site) {
             if ($site->isFirstClassCallable()) {
@@ -161,7 +161,7 @@ final class TrailingNullScan implements FileScan
 
         $trailing = substr($code, $end, $site->getEndFilePos() - $end);
 
-        return preg_match('/^\s*,/', $trailing, $comma) ? $end + strlen($comma[0]) : $end;
+        return self::regexMatch('/^\s*,/', $trailing, $comma) ? $end + strlen($comma[0]) : $end;
     }
 
     private static function containsComment(string $source): bool
@@ -252,7 +252,7 @@ final class TrailingNullScan implements FileScan
             return null;
         }
 
-        $assignments = new NodeFinder()->findInstanceOf($function->getStmts() ?? [], Expr\Assign::class);
+        $assignments = NodeIndex::findInstanceOf($function->getStmts() ?? [], Expr\Assign::class);
         $assigned = array_values(array_filter($assignments, static fn (Expr\Assign $assignment) => $assignment->var
             instanceof Expr\Variable && $assignment->var->name === $receiver->name));
 

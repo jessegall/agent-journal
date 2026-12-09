@@ -8,13 +8,13 @@ use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\Class_;
-use PhpParser\NodeFinder;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\CommandParameterOrder;
 use Tests\Architecture\Support\CommandParameterRewriter;
 use Tests\Fixtures\CommandParameterOrder\StartRunCommand;
 use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 final class CommandParameterOrderTest extends TestCase
@@ -25,7 +25,7 @@ final class CommandParameterOrderTest extends TestCase
     public function test_commands_group_their_constructor_parameters(): void
     {
         $folders = [app_path(), ...DomainFileReader::domainCode()];
-        $findings = ScanCache::findingsInFolders(new CommandParameterOrder(), $folders);
+        $findings = ArchitectureTester::findingsInFolders(CommandParameterOrder::class, $folders);
         $this->assertNoResults(
             array_filter($findings),
             'Order command parameters with tools/refactoring/command-parameters.php.',
@@ -36,16 +36,16 @@ final class CommandParameterOrderTest extends TestCase
     {
         $path = base_path(self::FIXTURES.'StartRunCommand.php');
         $scan = new CommandParameterOrder();
-        $this->assertSame([StartRunCommand::class], ScanCache::findings($scan, [$path]));
+        $this->assertSame([StartRunCommand::class], ArchitectureTester::findings($scan, [$path]));
 
         $file = ParsedFile::fromPath($path);
         $constructors = CommandParameterOrder::unorderedConstructors($file);
         $rewriter = new CommandParameterRewriter($constructors);
         $ordered = ParsedFile::fromCode($path, $rewriter->rewrite($file, $constructors));
 
-        $this->assertSame([], $scan->resultsIn($ordered));
+        $this->assertSame([], $scan->collect($ordered));
 
-        $class = new NodeFinder()->findFirstInstanceOf($ordered->statements, Class_::class);
+        $class = NodeIndex::findFirstInstanceOf($ordered->statements, Class_::class);
         $parameters = $class?->getMethod('__construct')->params ?? [];
         $this->assertSame(
             ['agentId', 'accountId', 'start', 'name', 'shouldNotify'],
@@ -76,7 +76,7 @@ final class CommandParameterOrderTest extends TestCase
     {
         $calls = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, New_::class) as $call) {
+        foreach (NodeIndex::findInstanceOf($file->statements, New_::class) as $call) {
             $arguments = [];
 
             foreach ($call->getArgs() as $argument) {

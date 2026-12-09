@@ -6,6 +6,7 @@ namespace Tests\Architecture;
 
 use App\Bus\Results\AfterCommit;
 use App\States\Decisions\StateReplyDecision;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\HandlerReplyTypeScan;
 use Tests\Fixtures\HandlerAnswerType\AfterCommitResultHandler;
 use Tests\Fixtures\HandlerAnswerType\CardDrawn;
@@ -13,7 +14,6 @@ use Tests\Fixtures\HandlerAnswerType\DecisionResultHandler;
 use Tests\Fixtures\HandlerAnswerType\EventResultHandler;
 use Tests\Fixtures\HandlerAnswerType\WrongTypeHandler;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -28,7 +28,7 @@ final class HandlerReplyTypeTest extends TestCase
     {
         $found = [];
 
-        foreach (ScanCache::findingsInFolders(new HandlerReplyTypeScan(), [dirname(__DIR__).'/Fixtures/HandlerAnswerType']) as $findings) {
+        foreach (ArchitectureTester::findingsInFolders(HandlerReplyTypeScan::class, [dirname(__DIR__).'/Fixtures/HandlerAnswerType']) as $findings) {
             foreach ($findings as $finding) {
                 $found[] = [$finding['line'], $finding['message']];
             }
@@ -51,7 +51,7 @@ final class HandlerReplyTypeTest extends TestCase
     {
         $found = [];
 
-        foreach (ScanCache::findingsInFolders(new HandlerReplyTypeScan(), [app_path(), ...DomainFileReader::domainCode()]) as $path => $findings) {
+        foreach (ArchitectureTester::findingsInFolders(HandlerReplyTypeScan::class, [app_path(), ...DomainFileReader::domainCode()]) as $path => $findings) {
             foreach ($findings as $finding) {
                 $found[] = substr($path, strlen(base_path()) + 1).":{$finding['line']} {$finding['message']}";
             }

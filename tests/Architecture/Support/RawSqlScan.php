@@ -9,17 +9,17 @@ use PhpParser\Node\Expr;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Scalar;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The lines of a file that write SQL by hand: a builder's raw calls (whereRaw, selectRaw, orderByRaw and the rest),
  * DB::raw and the DB facade's statements, a statement given SQL text, and a heredoc labelled SQL.
  *
- * @implements FileScan<int>
+ * @extends ArchitectureValidator<int>
  */
-final readonly class RawSqlScan implements FileScan
+final readonly class RawSqlScan extends ArchitectureValidator
 {
     /**
      * The builder calls that take SQL text.
@@ -44,9 +44,9 @@ final readonly class RawSqlScan implements FileScan
         return 'raw-sql-3';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
-        $nodes = new NodeFinder()->find($file->statements, self::isRawSql(...));
+        $nodes = NodeIndex::find($file->statements, self::isRawSql(...));
         $lines = array_values(array_unique(array_map(self::lineOf(...), $nodes)));
         sort($lines);
 

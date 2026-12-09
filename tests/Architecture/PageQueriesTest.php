@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\PageReadScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 final class PageQueriesTest extends TestCase
@@ -16,7 +16,7 @@ final class PageQueriesTest extends TestCase
     {
         $paths = [base_path('app'), ...DomainFileReader::domainCode()];
 
-        $findings = array_filter(ScanCache::findingsInFolders(new PageReadScan(), $paths));
+        $findings = array_filter(ArchitectureTester::findingsInFolders(PageReadScan::class, $paths));
 
         $this->assertNoResults(self::faultLines($findings));
     }
@@ -31,7 +31,7 @@ final class PageQueriesTest extends TestCase
                 "{$folder}/PanelLoader.php" => [13],
                 "{$folder}/RefusalShare.php" => [15, 20],
             ],
-            ScanCache::findingsInFolders(new PageReadScan(), [$folder]),
+            ArchitectureTester::findingsInFolders(PageReadScan::class, [$folder]),
         );
     }
 }

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\LiveValueScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -46,7 +46,7 @@ final class LivePagePropsTest extends TestCase
     {
         $faults = [];
 
-        foreach (ScanCache::findingsInFolders(new LiveValueScan(), $folders) as $path => $results) {
+        foreach (ArchitectureTester::findingsInFolders(LiveValueScan::class, $folders) as $path => $results) {
             foreach ($results as $result) {
                 $faults[] = str_replace(base_path().'/', '', $path).":{$result['line']}\t{$result['fault']}";
             }

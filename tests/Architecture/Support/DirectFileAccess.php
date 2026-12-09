@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Support\Files\Enums\RootFolderExemption;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 
 /**
  * The direct file access sites of the project's code, found by FileFunctionScan, against the checked-in list of the
@@ -47,7 +47,7 @@ final readonly class DirectFileAccess
         $folders = ["{$projectRoot}/app", ...DomainFileReader::foldersMatching("{$projectRoot}/domain/*/src")];
         $results = [];
 
-        foreach (ScanCache::findingsByFile(new FileFunctionScan(), DomainFileReader::in($folders)) as $path => $found) {
+        foreach (ArchitectureTester::findingsByFile(FileFunctionScan::class, DomainFileReader::in($folders)) as $path => $found) {
             if ($found !== []) {
                 $results[substr($path, strlen($projectRoot) + 1)] = $found;
             }

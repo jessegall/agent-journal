@@ -8,17 +8,17 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Finds the command handlers whose handle() answers with a string, declared as its return type or as the last type
  * of the Generator it returns.
  *
- * @implements FileScan<string>
+ * @extends ArchitectureValidator<string>
  */
-final readonly class HandlerStringResultScan implements FileScan
+final readonly class HandlerStringResultScan extends ArchitectureValidator
 {
     public const string FAULT = 'handle() answers with a string: return the record it made or resolved';
 
@@ -32,11 +32,11 @@ final readonly class HandlerStringResultScan implements FileScan
     /**
      * @return list<string>
      */
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $found = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, Class_::class) as $class) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
             $handle = $class->getMethod('handle');
             $name = $class->name?->toString() ?? '';
 
@@ -58,6 +58,6 @@ final readonly class HandlerStringResultScan implements FileScan
 
         $comment = $handle->getDocComment()?->getText() ?? '';
 
-        return $type instanceof Name && $type->getLast() === 'Generator' && preg_match(self::GENERATOR_RESULT, $comment) === 1;
+        return $type instanceof Name && $type->getLast() === 'Generator' && self::regexMatch(self::GENERATOR_RESULT, $comment) === 1;
     }
 }

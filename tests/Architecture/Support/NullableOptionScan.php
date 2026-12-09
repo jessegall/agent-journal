@@ -17,31 +17,30 @@ use PhpParser\Node\Name;
 use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\If_;
 use PhpParser\Node\Stmt\Return_;
-use PhpParser\NodeFinder;
 use PhpParser\PrettyPrinter\Standard;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
-/** @implements FileScan<int> */
-final readonly class NullableOptionScan implements FileScan
+/** @extends ArchitectureValidator<int> */
+final readonly class NullableOptionScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return self::class;
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
-        $finder = new NodeFinder();
         $findings = [];
 
-        foreach ($finder->findInstanceOf($file->statements, Ternary::class) as $choice) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Ternary::class) as $choice) {
             if (self::makesOption($choice->cond, $choice->if, $choice->else)) {
                 $findings[] = $choice->getStartLine();
             }
         }
 
-        foreach ($finder->findInstanceOf($file->statements, If_::class) as $choice) {
+        foreach (NodeIndex::findInstanceOf($file->statements, If_::class) as $choice) {
             $selected = self::returned($choice->stmts);
             $other = self::otherwise($choice);
 

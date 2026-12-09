@@ -6,23 +6,23 @@ namespace Tests\Architecture\Support;
 
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\Trait_;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
-/** @implements FileScan<array{class: string, method: string}> */
-final class PublicMethodDeclarationScan implements FileScan
+/** @extends ArchitectureValidator<array{class: string, method: string}> */
+final readonly class PublicMethodDeclarationScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'public-method-declarations';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $declarations = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, ClassLike::class) as $type) {
+        foreach (NodeIndex::findInstanceOf($file->statements, ClassLike::class) as $type) {
             if ($type->namespacedName === null) {
                 continue;
             }

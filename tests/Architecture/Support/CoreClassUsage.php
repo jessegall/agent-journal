@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 
 final readonly class CoreClassUsage
 {
@@ -24,7 +24,7 @@ final readonly class CoreClassUsage
         ]);
         $byClass = [];
 
-        foreach (ScanCache::findingsByFile(new TypesDeclared(), $core) as $path => $declarations) {
+        foreach (ArchitectureTester::findingsByFile(TypesDeclared::class, $core) as $path => $declarations) {
             foreach ($declarations as $declaration) {
                 $byClass[$declaration['name']] = $path;
             }

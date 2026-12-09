@@ -6,27 +6,27 @@ namespace Tests\Architecture\Support;
 
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\Enum_;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The classes, interfaces, traits and enums a file declares, by full name, each marked whether it is an enum.
  *
- * @implements FileScan<array{name: string, enum: bool}>
+ * @extends ArchitectureValidator<array{name: string, enum: bool}>
  */
-final readonly class TypesDeclared implements FileScan
+final readonly class TypesDeclared extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'types-declared-1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $types = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, ClassLike::class) as $type) {
+        foreach (NodeIndex::findInstanceOf($file->statements, ClassLike::class) as $type) {
             $name = $type->namespacedName?->toString();
 
             if ($name !== null) {

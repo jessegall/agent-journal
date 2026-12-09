@@ -12,28 +12,28 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Return_;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Each class whose toArray() only returns its own properties under keys, perhaps unwrapping an enum's value, as
  * Class|path:line; which of them are value classes is asked of the running code afterwards.
  *
- * @implements FileScan<string>
+ * @extends ArchitectureValidator<string>
  */
-final readonly class RenamingToArrayScan implements FileScan
+final readonly class RenamingToArrayScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'renaming-to-array-1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $findings = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, Class_::class) as $class) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
             $method = $class->getMethod('toArray');
 
             if ($method instanceof ClassMethod && self::isOnlyRenaming($method)) {

@@ -16,17 +16,17 @@ use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\For_;
 use PhpParser\Node\Stmt\Foreach_;
 use PhpParser\Node\Stmt\While_;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Every read through a resolver that goes wrong: a resolve() whose result is thrown away, and a read a static
  * resolver call starts inside a loop, one query for each pass. ResolverUseTest reads it.
  *
- * @implements FileScan<array{line: int, class: string, shape: string}>
+ * @extends ArchitectureValidator<array{line: int, class: string, shape: string}>
  */
-final readonly class ResolverUseScan implements FileScan
+final readonly class ResolverUseScan extends ArchitectureValidator
 {
     public const string UNCONSUMED = 'unconsumed-resolve';
 
@@ -39,11 +39,11 @@ final readonly class ResolverUseScan implements FileScan
         return 'resolver-use-2';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $findings = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, ClassLike::class) as $class) {
+        foreach (NodeIndex::findInstanceOf($file->statements, ClassLike::class) as $class) {
             if ($class->namespacedName === null) {
                 continue;
             }
@@ -60,7 +60,7 @@ final readonly class ResolverUseScan implements FileScan
      */
     private static function unconsumedIn(ClassLike $class, string $name): array
     {
-        $statements = new NodeFinder()->findInstanceOf($class->stmts, Expression::class);
+        $statements = NodeIndex::findInstanceOf($class->stmts, Expression::class);
         $discarded = array_filter($statements, static fn (Expression $statement) => self::isRead($statement->expr, ['resolve']));
 
         return array_values(array_map(static fn (Expression $statement) => self::findingAt($statement, $name, self::UNCONSUMED), $discarded));
@@ -73,8 +73,8 @@ final readonly class ResolverUseScan implements FileScan
     {
         $findings = [];
 
-        foreach (new NodeFinder()->find($class->stmts, self::isLoop(...)) as $loop) {
-            foreach (new NodeFinder()->find(self::passesOf($loop), self::isStaticResolverRead(...)) as $read) {
+        foreach (NodeIndex::find($class->stmts, self::isLoop(...)) as $loop) {
+            foreach (NodeIndex::find(self::passesOf($loop), self::isStaticResolverRead(...)) as $read) {
                 $findings[] = self::findingAt($read, $name, self::READ_IN_LOOP);
             }
         }

@@ -6,13 +6,12 @@ namespace Tests\Architecture\Support;
 
 use App\States\AgentState;
 use App\States\Behaviors\Behaviour;
-use App\Support\Reflection\Reflector;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Scalar;
 use PhpParser\Node\Stmt;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -20,9 +19,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * tree: each one declared to return an array, and each return or yield of an array or a plain value. Such a method
  * gives nothing, a command or an event returned straight, or several yielded; a hook may give its answer parts too.
  *
- * @implements FileScan<string>
+ * @extends ArchitectureValidator<string>
  */
-final readonly class StateReturnScan implements FileScan
+final readonly class StateReturnScan extends ArchitectureValidator
 {
     private const string LISTENERS = '\\Listeners\\';
 
@@ -33,14 +32,14 @@ final readonly class StateReturnScan implements FileScan
         return 'state-returns-9';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $results = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, Stmt\Class_::class) as $class) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Stmt\Class_::class) as $class) {
             $parent = $class->extends?->toString();
-            $isState = $parent !== null && Reflector::matchesType($parent, StateEffectScan::PARTICIPANT);
-            $isBehaviour = $parent !== null && Reflector::matchesType($parent, Behaviour::class);
+            $isState = $parent !== null && ParsedFile::matchesType($parent, StateEffectScan::PARTICIPANT);
+            $isBehaviour = $parent !== null && ParsedFile::matchesType($parent, Behaviour::class);
             $isListener = str_contains((string) $class->namespacedName?->toString(), self::LISTENERS);
 
             foreach ($class->getMethods() as $method) {
@@ -58,7 +57,7 @@ final readonly class StateReturnScan implements FileScan
         $name = $method->name->toString();
 
         if ($isState) {
-            return $method->isPublic() && preg_match('/^on[A-Z]/', $name) === 1;
+            return $method->isPublic() && self::regexMatch('/^on[A-Z]/', $name) === 1;
         }
 
         return $isListener && $name === 'handle';
@@ -106,7 +105,7 @@ final readonly class StateReturnScan implements FileScan
             }
 
             if ($isBehaviour && $given instanceof Expr\New_ && $given->class instanceof Node\Name
-                && Reflector::extendsType($given->class->toString(), AgentState::class)) {
+                && ParsedFile::extendsType($given->class->toString(), AgentState::class)) {
                 $faults[] = "{$node->getStartLine()} {$name} ".self::BEHAVIOUR_PUSH;
             }
 

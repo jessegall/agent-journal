@@ -15,8 +15,8 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\ClassLike;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -24,9 +24,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * Value|Model|field|path:line, or the model itself handed to Value::from(), as Value|Model|*|path:line. Which values
  * are no Resource of that model is asked of the running code afterwards.
  *
- * @implements FileScan<string>
+ * @extends ArchitectureValidator<string>
  */
-final readonly class ModelFieldScan implements FileScan
+final readonly class ModelFieldScan extends ArchitectureValidator
 {
     private const int LOCAL_READ_LIMIT = 3;
 
@@ -37,16 +37,15 @@ final readonly class ModelFieldScan implements FileScan
         return 'model-field-2';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
-        $finder = new NodeFinder();
         $path = str_replace(base_path().DIRECTORY_SEPARATOR, '', $file->path);
         $findings = [];
 
-        foreach ($finder->findInstanceOf($file->statements, ClassLike::class) as $declared) {
+        foreach (NodeIndex::findInstanceOf($file->statements, ClassLike::class) as $declared) {
             $className = $declared->namespacedName?->toString() ?? '';
 
-            foreach ($finder->findInstanceOf($declared->stmts, FunctionLike::class) as $function) {
+            foreach (NodeIndex::findInstanceOf($declared->stmts, FunctionLike::class) as $function) {
                 $models = self::modelParametersOf($function);
 
                 if ($models === []) {
@@ -55,7 +54,7 @@ final readonly class ModelFieldScan implements FileScan
 
                 $body = $function->getStmts() ?? [self::bodyOf($function)];
 
-                foreach ($finder->find($body, self::isBuild(...)) as $build) {
+                foreach (NodeIndex::find($body, self::isBuild(...)) as $build) {
                     /** @var New_|StaticCall $build */
                     $value = self::classOf($build, $className);
 
@@ -126,7 +125,7 @@ final readonly class ModelFieldScan implements FileScan
                         $reads[] = [$model, self::WHOLE_MODEL, $argument->getStartLine()];
                     }
 
-                    foreach (new NodeFinder()->findInstanceOf([$expression], PropertyFetch::class) as $fetch) {
+                    foreach (NodeIndex::findInstanceOf([$expression], PropertyFetch::class) as $fetch) {
                         $model = self::modelOf($fetch->var, $models);
 
                         if ($model !== null && $fetch->name instanceof Identifier) {
@@ -134,7 +133,7 @@ final readonly class ModelFieldScan implements FileScan
                         }
                     }
 
-                    foreach (new NodeFinder()->findInstanceOf([$expression], Variable::class) as $variable) {
+                    foreach (NodeIndex::findInstanceOf([$expression], Variable::class) as $variable) {
                         $assigned = self::assignedBefore($build, $variable, $previous);
 
                         if ($assigned instanceof Expr\Assign) {

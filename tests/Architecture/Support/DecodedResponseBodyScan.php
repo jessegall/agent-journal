@@ -9,34 +9,33 @@ use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\Variable;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The places that decode a response's body as JSON by hand, json_decode($response->body()) or through a variable the
  * function filled from it, where the response's own json() reads it.
  *
- * @implements FileScan<array{line: int, fault: string}>
+ * @extends ArchitectureValidator<array{line: int, fault: string}>
  */
-final readonly class DecodedResponseBodyScan implements FileScan
+final readonly class DecodedResponseBodyScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'decoded-response-body-1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
-        $finder = new NodeFinder();
         $fault = "a response body decoded by hand: read it with the response's json()";
         $results = [];
 
-        foreach ($finder->findInstanceOf($file->statements, Node\FunctionLike::class) as $function) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Node\FunctionLike::class) as $function) {
             $statements = $function->getStmts() ?? [];
             $bodyVariables = self::bodyVariablesIn($statements);
 
-            foreach ($finder->findInstanceOf($statements, FuncCall::class) as $call) {
+            foreach (NodeIndex::findInstanceOf($statements, FuncCall::class) as $call) {
                 $isDecode = $call->name instanceof Node\Name && $call->name->getLast() === 'json_decode';
                 $decoded = $isDecode ? $call->getArgs()[0]->value ?? null : null;
 
@@ -71,7 +70,7 @@ final readonly class DecodedResponseBodyScan implements FileScan
     {
         $names = [];
 
-        foreach (new NodeFinder()->findInstanceOf($statements, Assign::class) as $assign) {
+        foreach (NodeIndex::findInstanceOf($statements, Assign::class) as $assign) {
             if ($assign->var instanceof Variable && is_string($assign->var->name) && self::readsBody($assign->expr)) {
                 $names[] = $assign->var->name;
             }
@@ -82,7 +81,7 @@ final readonly class DecodedResponseBodyScan implements FileScan
 
     private static function readsBody(Node\Expr $value): bool
     {
-        $calls = new NodeFinder()->findInstanceOf([$value], MethodCall::class);
+        $calls = NodeIndex::findInstanceOf([$value], MethodCall::class);
 
         return array_any($calls, self::isBodyRead(...));
     }

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Support\Reflection\Reflector;
 use Tests\Support\ScanCache\FileScan;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -30,10 +29,10 @@ final readonly class ScanSmokeRun implements FileScan
         return 'scan-smoke-'.substr(sha1(implode('', $versions)), 0, 12);
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         NameScan::of($file);
-        DocblockScan::of($file);
+        $file->docblockNames();
         StringScan::of($file, $this->roots);
 
         return [];
@@ -44,7 +43,7 @@ final readonly class ScanSmokeRun implements FileScan
      */
     private static function versionOf(string $scan): string
     {
-        $file = Reflector::of($scan)->fileName()->get();
+        $file = ParsedFile::reflectionOf($scan)->fileName()->get();
 
         return (string) sha1_file($file);
     }

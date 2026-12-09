@@ -9,8 +9,8 @@ use App\Support\Reflection\ReflectedParameter;
 use App\Support\Reflection\Reflector;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Contracts\BaseData;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 
 /**
  * A value class hydrates the items of a #[DataCollectionOf] property itself; a list mapped item by item into one is
@@ -27,7 +27,7 @@ final class MappedCollectionRule
      */
     public static function in(array $folders): array
     {
-        $findings = ScanCache::findings(new MappedCollectionScan(), DomainFileReader::in($folders));
+        $findings = ArchitectureTester::findings(MappedCollectionScan::class, DomainFileReader::in($folders));
         $locations = array_values(array_map(self::locationOf(...), array_filter($findings, self::fillsCollection(...))));
         $locations = array_values(array_unique($locations));
         sort($locations);

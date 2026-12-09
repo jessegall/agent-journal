@@ -8,7 +8,7 @@ use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\Support\ScanCache\ScanCache;
+use Tests\Architecture\Engine\ArchitectureTester;
 
 /**
  * A test reaches its database only through Tests\Support\RefreshHookDatabase, never through one of Laravel's database
@@ -33,7 +33,7 @@ final class TestDatabaseTraitScan
      */
     public static function offendersIn(array $folders, array $skipped): array
     {
-        $traitsByFile = ScanCache::findingsInFolders(new TraitsUsed(), $folders);
+        $traitsByFile = ArchitectureTester::findingsInFolders(TraitsUsed::class, $folders);
         $filesWithConflictingTraits = array_filter(
             array_keys($traitsByFile),
             fn (string $path) => ! self::isSkipped($path, $skipped) && array_intersect(

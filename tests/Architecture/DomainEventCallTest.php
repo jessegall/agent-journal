@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use App\Domains\DomainRegistry;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\BoundaryReport;
 use Tests\Architecture\Support\BoundaryValidator;
 use Tests\Architecture\Support\EventCallScan;
@@ -16,7 +17,6 @@ use Tests\Fixtures\Boundary\EventCalls\Plans\PlansDomain;
 use Tests\Fixtures\Boundary\EventCalls\Tasks\TasksDomain;
 use Tests\Support\JudgesFixtureFiles;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -88,7 +88,7 @@ final class DomainEventCallTest extends TestCase
     {
         $registry = $this->app->make(DomainRegistry::class);
         $folders = [app_path(), ...DomainFileReader::domainCode()];
-        $calls = ScanCache::findings(new EventCallScan(), DomainFileReader::in($folders));
+        $calls = ArchitectureTester::findings(EventCallScan::class, DomainFileReader::in($folders));
 
         $violations = $this->validator($registry)->eventCallViolations($calls);
 
@@ -109,7 +109,7 @@ final class DomainEventCallTest extends TestCase
             fn (Violation $violation) => $violation->type === ViolationType::ReRaisedEvent
                 ? $violation->key()
                 : [$violation->line, $violation->type, $violation->subject],
-            $this->validator($registry)->eventCallViolations(ScanCache::findings(new EventCallScan(), [$file])),
+            $this->validator($registry)->eventCallViolations(ArchitectureTester::findings(EventCallScan::class, [$file])),
         );
     }
 

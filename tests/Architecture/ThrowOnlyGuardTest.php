@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\ThrowOnlyGuardScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -37,7 +37,7 @@ final class ThrowOnlyGuardTest extends TestCase
      */
     private function guardsIn(array $folders): array
     {
-        $found = ScanCache::findings(new ThrowOnlyGuardScan(), DomainFileReader::in($folders));
+        $found = ArchitectureTester::findings(ThrowOnlyGuardScan::class, DomainFileReader::in($folders));
         sort($found);
 
         return $found;

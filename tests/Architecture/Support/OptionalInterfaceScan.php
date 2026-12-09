@@ -4,31 +4,30 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Support\Reflection\Reflector;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Name;
 use PhpParser\Node\Scalar;
 use PhpParser\Node\Stmt;
-use PhpParser\NodeFinder;
 use PhpParser\PrettyPrinter\Standard;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
-/** @implements FileScan<int> */
-final readonly class OptionalInterfaceScan implements FileScan
+/** @extends ArchitectureValidator<int> */
+final readonly class OptionalInterfaceScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'optional-interface-1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $printer = new Standard();
         $findings = [];
 
-        foreach (new NodeFinder()->find($file->statements, self::isConditional(...)) as $node) {
+        foreach (NodeIndex::find($file->statements, self::isConditional(...)) as $node) {
             if (($node instanceof Expr\Ternary || $node instanceof Stmt\If_) && self::hasDefault($node, $printer)) {
                 $findings[] = $node->getStartLine();
             }
@@ -53,7 +52,7 @@ final readonly class OptionalInterfaceScan implements FileScan
 
         $type = $validation->class->toString();
 
-        if (! Reflector::exists($type) || ! Reflector::of($type)->isInterface()) {
+        if (! ParsedFile::isLoadable($type) || ! ParsedFile::reflectionOf($type)->isInterface()) {
             return false;
         }
 

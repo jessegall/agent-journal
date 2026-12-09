@@ -6,8 +6,8 @@ namespace Tests\Architecture\Support;
 
 use PhpParser\Node;
 use PhpParser\Node\Expr;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -15,9 +15,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * a name of Finder, Laravel's Filesystem or its File facade. Each finding names the Files method to use instead. A
  * method or static call that only shares a function's name, and a call on a php:// stream, are not file access.
  *
- * @implements FileScan<array{line: int, form: string, instead: string, exemption: string|null}>
+ * @extends ArchitectureValidator<array{line: int, form: string, instead: string, exemption: string|null}>
  */
-final readonly class FileFunctionScan implements FileScan
+final readonly class FileFunctionScan extends ArchitectureValidator
 {
     /**
      * Each banned function and the Files method that does its job.
@@ -91,7 +91,7 @@ final readonly class FileFunctionScan implements FileScan
         return 'file-functions-3';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         return self::of($file);
     }
@@ -101,10 +101,9 @@ final readonly class FileFunctionScan implements FileScan
      */
     public static function of(ParsedFile $file): array
     {
-        $finder = new NodeFinder();
         $results = [];
 
-        foreach ($finder->findInstanceOf($file->statements, Expr\FuncCall::class) as $call) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Expr\FuncCall::class) as $call) {
             if (! $call->name instanceof Node\Name || ! self::isBannedFunction($call, $call->name)) {
                 continue;
             }
@@ -113,7 +112,7 @@ final readonly class FileFunctionScan implements FileScan
             $results[] = self::result($call, "{$function}()", self::FUNCTIONS[$function]);
         }
 
-        foreach ($finder->findInstanceOf($file->statements, Expr\New_::class) as $new) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Expr\New_::class) as $new) {
             if (! $new->class instanceof Node\Name || ! isset(self::ITERATORS[$new->class->toString()])) {
                 continue;
             }
@@ -122,7 +121,7 @@ final readonly class FileFunctionScan implements FileScan
             $results[] = self::result($new, $class, self::ITERATORS[$class]);
         }
 
-        foreach ($finder->findInstanceOf($file->statements, Node\Name::class) as $name) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Node\Name::class) as $name) {
             $class = $name->toString();
 
             if (isset(self::CLASSES[$class]) && ! $name->getAttribute('parent') instanceof Node\UseItem) {

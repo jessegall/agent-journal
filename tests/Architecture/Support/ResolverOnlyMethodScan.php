@@ -16,8 +16,8 @@ use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Property;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -36,21 +36,20 @@ use Tests\Support\ScanCache\ParsedFile;
  *     sharesInternals: bool,
  * }
  *
- * @implements FileScan<MethodUse>
+ * @extends ArchitectureValidator<MethodUse>
  */
-final readonly class ResolverOnlyMethodScan implements FileScan
+final readonly class ResolverOnlyMethodScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'resolver-only-methods-4';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
-        $finder = new NodeFinder();
         $results = [];
 
-        foreach ($finder->findInstanceOf($file->statements, ClassLike::class) as $class) {
+        foreach (NodeIndex::findInstanceOf($file->statements, ClassLike::class) as $class) {
             $owner = $class->namespacedName?->toString() ?? '';
 
             if ($owner === '') {
@@ -140,16 +139,15 @@ final readonly class ResolverOnlyMethodScan implements FileScan
      */
     private static function membersUsedBy(ClassMethod $method): array
     {
-        $finder = new NodeFinder();
         $members = [];
 
-        foreach ($finder->findInstanceOf((array) $method->stmts, MethodCall::class) as $call) {
+        foreach (NodeIndex::findInstanceOf((array) $method->stmts, MethodCall::class) as $call) {
             if (self::receiverName($call->var) === 'this' && $call->name instanceof Identifier) {
                 $members[] = 'method '.$call->name->toString();
             }
         }
 
-        foreach ($finder->findInstanceOf((array) $method->stmts, ClassConstFetch::class) as $fetch) {
+        foreach (NodeIndex::findInstanceOf((array) $method->stmts, ClassConstFetch::class) as $fetch) {
             $isSelf = $fetch->class instanceof Name && in_array($fetch->class->toLowerString(), ['self', 'static'], true);
 
             if ($isSelf && $fetch->name instanceof Identifier) {
@@ -190,12 +188,11 @@ final readonly class ResolverOnlyMethodScan implements FileScan
      */
     private static function callsOf(ClassLike $class, string $owner): array
     {
-        $finder = new NodeFinder();
         $types = self::dependencyTypesOf($class, $owner);
         $isResolver = $class instanceof Class_ && str_ends_with((string) $class->extends?->getLast(), 'Resolver');
         $calls = [];
 
-        foreach ($finder->findInstanceOf($class->stmts, MethodCall::class) as $call) {
+        foreach (NodeIndex::findInstanceOf($class->stmts, MethodCall::class) as $call) {
             if (! $call->name instanceof Identifier) {
                 continue;
             }
@@ -222,16 +219,15 @@ final readonly class ResolverOnlyMethodScan implements FileScan
      */
     private static function dependencyTypesOf(ClassLike $class, string $owner): array
     {
-        $finder = new NodeFinder();
         $types = ['this' => $owner];
 
-        foreach ($finder->findInstanceOf($class->stmts, Param::class) as $parameter) {
+        foreach (NodeIndex::findInstanceOf($class->stmts, Param::class) as $parameter) {
             if ($parameter->type instanceof Name && $parameter->var instanceof Variable && is_string($parameter->var->name)) {
                 $types[$parameter->var->name] = $parameter->type->toString();
             }
         }
 
-        foreach ($finder->findInstanceOf($class->stmts, Property::class) as $property) {
+        foreach (NodeIndex::findInstanceOf($class->stmts, Property::class) as $property) {
             if ($property->type instanceof Name) {
                 $types[$property->props[0]->name->toString()] = $property->type->toString();
             }

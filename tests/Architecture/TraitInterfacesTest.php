@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use App\Support\Reflection\Reflector;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\ClassesDeclared;
 use Tests\Architecture\Support\ImportedNameScan;
 use Tests\Architecture\Support\TraitInterfaceScan;
 use Tests\Fixtures\TraitInterfaces\Labelled;
 use Tests\Fixtures\TraitInterfaces\UnmarkedLabel;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 #[TimeLimit(seconds: 30, reason: 'Reads all production trait uses and their interfaces.')]
@@ -35,7 +35,7 @@ final class TraitInterfacesTest extends TestCase
      */
     private static function missingRequirements(array $folders): array
     {
-        $classes = ScanCache::findings(new ClassesDeclared(), DomainFileReader::in($folders));
+        $classes = ArchitectureTester::findings(ClassesDeclared::class, DomainFileReader::in($folders));
         $findings = [];
 
         foreach (TraitInterfaceScan::requiredBy($classes) as $trait => $interfaces) {
@@ -74,7 +74,7 @@ final class TraitInterfacesTest extends TestCase
     {
         $imported = [];
 
-        foreach (ScanCache::findings(new ImportedNameScan(), [$file]) as $import) {
+        foreach (ArchitectureTester::findings(ImportedNameScan::class, [$file]) as $import) {
             [$alias, $name] = explode('|', $import, 2);
             $imported[$alias] = $name;
         }

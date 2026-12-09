@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\CodeReadScan;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -41,6 +41,6 @@ final class ArchitectureTestsUseScanCacheTest extends TestCase
      */
     private function readsIn(string $folder): array
     {
-        return ScanCache::findingsInFolders(new CodeReadScan(), [$folder]);
+        return ArchitectureTester::findingsInFolders(CodeReadScan::class, [$folder]);
     }
 }

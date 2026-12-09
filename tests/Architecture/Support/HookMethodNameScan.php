@@ -11,8 +11,8 @@ use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Return_;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -20,9 +20,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * input of App\Agents\Inputs, the method name an input gives, and the state method an input calls, each as
  * line and the name it should have.
  *
- * @implements FileScan<array{line: int, name: string, expected: string}>
+ * @extends ArchitectureValidator<array{line: int, name: string, expected: string}>
  */
-final readonly class HookMethodNameScan implements FileScan
+final readonly class HookMethodNameScan extends ArchitectureValidator
 {
     private const string INPUTS = 'App\\Agents\\Inputs\\';
 
@@ -31,12 +31,11 @@ final readonly class HookMethodNameScan implements FileScan
         return 'hook-method-names-1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
-        $finder = new NodeFinder();
         $found = [];
 
-        foreach ($finder->findInstanceOf($file->statements, ClassLike::class) as $type) {
+        foreach (NodeIndex::findInstanceOf($file->statements, ClassLike::class) as $type) {
             $className = $type->namespacedName?->toString() ?? '';
 
             foreach ($type->getMethods() as $method) {
@@ -82,15 +81,14 @@ final readonly class HookMethodNameScan implements FileScan
 
         $expected = 'on'.substr($className, strrpos($className, '\\') + 1);
         $names = [];
-        $finder = new NodeFinder();
 
-        foreach ($finder->findInstanceOf($method->stmts ?? [], Return_::class) as $return) {
+        foreach (NodeIndex::findInstanceOf($method->stmts ?? [], Return_::class) as $return) {
             if ($method->name->toString() === 'methodName' && $return->expr instanceof String_) {
                 $names[] = [$return->getStartLine(), $return->expr->value];
             }
         }
 
-        foreach ($finder->findInstanceOf($method->stmts ?? [], MethodCall::class) as $call) {
+        foreach (NodeIndex::findInstanceOf($method->stmts ?? [], MethodCall::class) as $call) {
             if ($method->name->toString() === 'answerBy' && $call->name instanceof Identifier) {
                 $names[] = [$call->getStartLine(), $call->name->toString()];
             }

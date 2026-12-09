@@ -8,26 +8,26 @@ use PhpParser\Node;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Scalar\String_;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The lines of a file that lock rows with a raw clause: lockForUpdate(), sharedLock(), or lock() given SQL such as
  * 'for key share'. A read locks through locked() with a ReadLock instead.
  *
- * @implements FileScan<int>
+ * @extends ArchitectureValidator<int>
  */
-final readonly class RawLockScan implements FileScan
+final readonly class RawLockScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'raw-locks-1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
-        $calls = new NodeFinder()->find($file->statements, self::isRawLock(...));
+        $calls = NodeIndex::find($file->statements, self::isRawLock(...));
         $lines = array_values(array_unique(array_map(self::lineOf(...), $calls)));
         sort($lines);
 

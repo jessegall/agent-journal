@@ -6,7 +6,6 @@ namespace Tests\Architecture\Support;
 
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandHandler;
-use App\Support\Reflection\Reflector;
 use App\Support\Resolver\ModelResolver;
 use Illuminate\Database\Eloquent\Model;
 use PhpParser\Node;
@@ -25,16 +24,16 @@ use PhpParser\Node\Name;
 use PhpParser\Node\NullableType;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Finds repeated reads, inline factory reads and explicit defaults in command handlers.
  *
- * @implements FileScan<array{rule: string, subject: string}>
+ * @extends ArchitectureValidator<array{rule: string, subject: string}>
  */
-final readonly class HandlerStyleScan implements FileScan
+final readonly class HandlerStyleScan extends ArchitectureValidator
 {
     public const string REPEATED_READ = 'handler-repeated-read';
 
@@ -50,14 +49,14 @@ final readonly class HandlerStyleScan implements FileScan
     /**
      * @return list<array{rule: string, subject: string}>
      */
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $findings = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, Class_::class) as $class) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
             $name = $class->namespacedName?->toString() ?? '';
 
-            if (! Reflector::matchesType($name, CommandHandler::class)) {
+            if (! ParsedFile::matchesType($name, CommandHandler::class)) {
                 continue;
             }
 
@@ -96,8 +95,7 @@ final readonly class HandlerStyleScan implements FileScan
     private static function findingsIn(ClassMethod $method, array $resolvers): array
     {
         $statements = $method->stmts ?? [];
-        $finder = new NodeFinder();
-        $reads = $finder->find($statements, self::isRead(...));
+        $reads = NodeIndex::find($statements, self::isRead(...));
         $roots = self::readRoots($method);
         $seen = [];
         $findings = [];
@@ -191,7 +189,7 @@ final readonly class HandlerStyleScan implements FileScan
             return self::matches($type->type, $base);
         }
 
-        return $type instanceof Name && Reflector::matchesType($type->toString(), $base);
+        return $type instanceof Name && ParsedFile::matchesType($type->toString(), $base);
     }
 
     /**

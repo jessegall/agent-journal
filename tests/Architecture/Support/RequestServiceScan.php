@@ -7,8 +7,8 @@ namespace Tests\Architecture\Support;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -16,9 +16,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * reads its input, and looking a value up with it belongs in a resolver. Laravel's own validation hooks, which it
  * fills from the container, and the private methods they call are left out.
  *
- * @implements FileScan<array{line: int, method: string, service: string}>
+ * @extends ArchitectureValidator<array{line: int, method: string, service: string}>
  */
-final readonly class RequestServiceScan implements FileScan
+final readonly class RequestServiceScan extends ArchitectureValidator
 {
     private const array SERVICE_ENDINGS = ['Repository', 'Service', 'Secrets', 'Directory', 'Reader', 'Registry', 'Finder'];
 
@@ -34,7 +34,7 @@ final readonly class RequestServiceScan implements FileScan
         return 'request-services-3';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         if (! str_contains($file->path, '/Http/Requests/') || self::isValueFile($file->path)) {
             return [];
@@ -42,7 +42,7 @@ final readonly class RequestServiceScan implements FileScan
 
         $results = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, ClassLike::class) as $class) {
+        foreach (NodeIndex::findInstanceOf($file->statements, ClassLike::class) as $class) {
             foreach ($class->getMethods() as $method) {
                 $results = [...$results, ...self::servicesTakenBy($method)];
             }

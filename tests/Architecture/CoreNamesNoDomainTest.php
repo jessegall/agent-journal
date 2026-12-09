@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Illuminate\Support\Str;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\CommandIdScan;
 use Tests\Architecture\Support\IdentifierScan;
 use Tests\Architecture\Support\ToolFileScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -87,7 +87,7 @@ final class CoreNamesNoDomainTest extends TestCase
         $models = self::domainModelWords();
         $faults = [];
 
-        foreach (ScanCache::findingsInFolders(new IdentifierScan(), $folders) as $path => $names) {
+        foreach (ArchitectureTester::findingsInFolders(IdentifierScan::class, $folders) as $path => $names) {
             foreach (array_filter($names, self::isChosenName(...)) as $named) {
                 foreach ($models as $model => $words) {
                     if (self::holdsWords(self::wordsOf($named['name']), $words)) {
@@ -110,7 +110,7 @@ final class CoreNamesNoDomainTest extends TestCase
     {
         $models = [];
 
-        foreach (ScanCache::findingsInFolders(new CommandIdScan(), DomainFileReader::domainCode()) as $facts) {
+        foreach (ArchitectureTester::findingsInFolders(CommandIdScan::class, DomainFileReader::domainCode()) as $facts) {
             foreach ($facts as $fact) {
                 $short = class_basename($fact['class']);
                 $words = self::wordsOf($short);

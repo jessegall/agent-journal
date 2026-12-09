@@ -8,6 +8,7 @@ use App\Access\Contracts\Policy;
 use App\Bus\Contracts\CommandMiddleware;
 use App\Models\Support\Contracts\RootModel;
 use App\Support\Reflection\Reflector;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\PermissionDecisionScan;
 use Tests\Fixtures\PermissionChecks\AccessAskingHandler;
 use Tests\Fixtures\PermissionChecks\CallerAssertingHandler;
@@ -16,7 +17,6 @@ use Tests\Fixtures\PermissionChecks\InboxAdmission;
 use Tests\Fixtures\PermissionChecks\InboxMemberPolicy;
 use Tests\Fixtures\PermissionChecks\MemberPolicy;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -136,7 +136,7 @@ final class PermissionDecisionsTest extends TestCase
     {
         $found = [];
 
-        foreach (ScanCache::findingsInFolders(new PermissionDecisionScan(), $folders) as $findings) {
+        foreach (ArchitectureTester::findingsInFolders(PermissionDecisionScan::class, $folders) as $findings) {
             foreach ($findings as $finding) {
                 if (! self::isAuthorizationClass($finding['class'])) {
                     $found[] = self::entryOf($finding['class'], $finding['shape']);

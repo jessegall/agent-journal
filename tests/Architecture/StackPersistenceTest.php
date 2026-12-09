@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\StackWriteScan;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -53,7 +53,7 @@ final class StackPersistenceTest extends TestCase
     {
         $found = [];
 
-        foreach (ScanCache::findingsInFolders(new StackWriteScan(), array_map(base_path(...), $folders)) as $path => $writes) {
+        foreach (ArchitectureTester::findingsInFolders(StackWriteScan::class, array_map(base_path(...), $folders)) as $path => $writes) {
             $file = substr($path, strlen(base_path()) + 1);
 
             if (str_contains($file, '/tests/')) {

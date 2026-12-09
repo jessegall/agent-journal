@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\RelationScopeNameScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -38,7 +38,7 @@ final class RelationScopeNamesTest extends TestCase
     {
         $found = [];
 
-        foreach (ScanCache::findingsInFolders(new RelationScopeNameScan(), $folders) as $findings) {
+        foreach (ArchitectureTester::findingsInFolders(RelationScopeNameScan::class, $folders) as $findings) {
             array_push($found, ...$findings);
         }
 

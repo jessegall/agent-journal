@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\ResolverValueScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -44,7 +44,7 @@ final class ResolverValuesTest extends TestCase
     {
         $faults = [];
 
-        foreach (ScanCache::findingsInFolders(new ResolverValueScan(), $folders) as $path => $results) {
+        foreach (ArchitectureTester::findingsInFolders(ResolverValueScan::class, $folders) as $path => $results) {
             $file = str_replace(base_path().'/', '', $path);
 
             foreach ($results as $result) {

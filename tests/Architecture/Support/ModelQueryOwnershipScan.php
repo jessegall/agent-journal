@@ -4,36 +4,34 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Support\Reflection\Reflector;
 use PhpParser\Node;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Every static call in a file, with the class it is made on and where it is made, and every static find or lock
  * method a class declares: what ModelQueryOwnershipTest reads to find a query started outside a resolver.
  *
- * @implements FileScan<array{kind: string, line: int, receiver: string, operation: string, location: string}>
+ * @extends ArchitectureValidator<array{kind: string, line: int, receiver: string, operation: string, location: string}>
  */
-final readonly class ModelQueryOwnershipScan implements FileScan
+final readonly class ModelQueryOwnershipScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'model-query-ownership-1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $found = [];
-        $finder = new NodeFinder();
 
-        foreach ($finder->findInstanceOf($file->statements, StaticCall::class) as $call) {
+        foreach (NodeIndex::findInstanceOf($file->statements, StaticCall::class) as $call) {
             if (! $call->class instanceof Name || ! $call->name instanceof Identifier) {
                 continue;
             }
@@ -47,7 +45,7 @@ final readonly class ModelQueryOwnershipScan implements FileScan
             ];
         }
 
-        foreach ($finder->findInstanceOf($file->statements, ClassMethod::class) as $method) {
+        foreach (NodeIndex::findInstanceOf($file->statements, ClassMethod::class) as $method) {
             $name = $method->name->toString();
             $isFinder = str_starts_with($name, 'find') || $name === 'locked';
 
@@ -123,7 +121,7 @@ final readonly class ModelQueryOwnershipScan implements FileScan
     {
         $parent = $node->getAttribute('parent');
 
-        $wanted = Reflector::of($type);
+        $wanted = ParsedFile::reflectionOf($type);
 
         while ($parent instanceof Node && ! $wanted->isInstance($parent)) {
             $parent = $parent->getAttribute('parent');

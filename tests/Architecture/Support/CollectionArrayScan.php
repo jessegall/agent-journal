@@ -13,14 +13,14 @@ use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\FunctionLike;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * @implements FileScan<array{line: int, function: string, method: string}>
+ * @extends ArchitectureValidator<array{line: int, function: string, method: string}>
  */
-final readonly class CollectionArrayScan implements FileScan
+final readonly class CollectionArrayScan extends ArchitectureValidator
 {
     private const array ARRAY_CONVERSIONS = ['all', 'toArray'];
 
@@ -41,11 +41,11 @@ final readonly class CollectionArrayScan implements FileScan
         return 'collection-arrays';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $findings = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, FunctionLike::class) as $function) {
+        foreach (NodeIndex::findInstanceOf($file->statements, FunctionLike::class) as $function) {
             $collections = [];
             $arrays = [];
             $findings = [...$findings, ...self::findIn($function->getStmts() ?? [], $collections, $arrays)];
@@ -136,7 +136,7 @@ final readonly class CollectionArrayScan implements FileScan
 
             return ($builder instanceof MethodCall || $builder instanceof Expr\StaticCall)
                 && $builder->name instanceof Identifier
-                && preg_match('/^(many|all|collection)/', $builder->name->toString()) === 1;
+                && self::regexMatch('/^(many|all|collection)/', $builder->name->toString()) === 1;
         }
 
         return ! in_array($name, self::ARRAY_CONVERSIONS, true) && self::isResolvedCollection($expression->var, $collections);

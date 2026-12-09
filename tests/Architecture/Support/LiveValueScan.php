@@ -14,8 +14,8 @@ use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Property;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -23,9 +23,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * `live`: a liveProps() list, an extraProps() that builds a live or resolved prop by hand, a property typed LiveProp
  * whose resolver names no events, and a page object that makes a LiveProp by hand.
  *
- * @implements FileScan<array{line: int, fault: string}>
+ * @extends ArchitectureValidator<array{line: int, fault: string}>
  */
-final readonly class LiveValueScan implements FileScan
+final readonly class LiveValueScan extends ArchitectureValidator
 {
     private const array HAND_BUILT_CALLS = ['value', 'mark', 'on', 'resolve'];
 
@@ -34,12 +34,11 @@ final readonly class LiveValueScan implements FileScan
         return 'live-values-6';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
-        $finder = new NodeFinder();
         $results = [];
 
-        foreach ($finder->findInstanceOf($file->statements, Class_::class) as $class) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
             array_push($results, ...self::faultsOf($class));
         }
 
@@ -59,13 +58,13 @@ final readonly class LiveValueScan implements FileScan
         }
 
         $extra = $class->getMethod('extraProps');
-        $handBuilt = $extra === null ? [] : new NodeFinder()->find($extra->stmts ?? [], self::isHandBuiltCall(...));
+        $handBuilt = $extra === null ? [] : NodeIndex::find($extra->stmts ?? [], self::isHandBuiltCall(...));
 
         foreach ($handBuilt as $call) {
             $results[] = ['line' => $call->getStartLine(), 'fault' => 'extraProps() builds a prop by hand: declare it'];
         }
 
-        $made = self::isPage($class) ? new NodeFinder()->find($class->stmts, self::isLiveValueMade(...)) : [];
+        $made = self::isPage($class) ? NodeIndex::find($class->stmts, self::isLiveValueMade(...)) : [];
 
         foreach ($made as $value) {
             $results[] = ['line' => $value->getStartLine(), 'fault' => 'makes a LiveProp by hand: type the property LiveProp'];

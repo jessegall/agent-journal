@@ -11,9 +11,9 @@ use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Contracts\BaseData;
 use Spatie\LaravelData\Resource;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\TypesDeclared;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 final class DataOverlapTest extends TestCase
@@ -48,7 +48,7 @@ final class DataOverlapTest extends TestCase
     {
         /** @var list<class-string> $classes */
         $classes = array_column(
-            array_merge(...array_values(ScanCache::findingsInFolders(new TypesDeclared(), $folders))),
+            array_merge(...array_values(ArchitectureTester::findingsInFolders(TypesDeclared::class, $folders))),
             'name',
         );
         $fields = [];

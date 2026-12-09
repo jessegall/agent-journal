@@ -12,36 +12,35 @@ use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Name;
 use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\Property;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The properties that hold a list of list items (a DataCollectionOf a *ListItemData or ListPageItemData) but are not named
  * items or <subject>Items, and those whose resolver is not named <subject>ItemsDataResolver.
  *
- * @implements FileScan<array{line: int, fault: string}>
+ * @extends ArchitectureValidator<array{line: int, fault: string}>
  */
-final readonly class ListItemScan implements FileScan
+final readonly class ListItemScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'list-items-3';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
-        $finder = new NodeFinder();
         $holders = [
-            ...$finder->findInstanceOf($file->statements, Param::class),
-            ...$finder->findInstanceOf($file->statements, Property::class),
+            ...NodeIndex::findInstanceOf($file->statements, Param::class),
+            ...NodeIndex::findInstanceOf($file->statements, Property::class),
         ];
         $results = [];
 
         foreach ($holders as $holder) {
             $item = self::classNamedBy($holder, 'DataCollectionOf');
 
-            if (preg_match('/List(Page)?ItemData$/', $item) !== 1) {
+            if (self::regexMatch('/List(Page)?ItemData$/', $item) !== 1) {
                 continue;
             }
 

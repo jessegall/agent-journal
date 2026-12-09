@@ -30,7 +30,7 @@ final readonly class FrontendNameScan implements FileScan
         return 'frontend-names-'.sha1($version);
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $path = projectPath($file->path, $this->root);
 

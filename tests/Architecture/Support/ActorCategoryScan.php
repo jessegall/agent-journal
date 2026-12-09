@@ -20,8 +20,8 @@ use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\ElseIf_;
 use PhpParser\Node\Stmt\If_;
 use PhpParser\Node\Stmt\Return_;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -29,9 +29,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * of a removed identity-category function, and a use of a removed role or actor attribute. Each finding is the file and
  * line with what was found.
  *
- * @implements FileScan<string>
+ * @extends ArchitectureValidator<string>
  */
-final class ActorCategoryScan implements FileScan
+final readonly class ActorCategoryScan extends ArchitectureValidator
 {
     /**
      * The functions that once asked what kind of actor called.
@@ -59,28 +59,27 @@ final class ActorCategoryScan implements FileScan
     /**
      * @return list<string>
      */
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         if (! self::canNameActorCategory($file->code)) {
             return [];
         }
 
-        $finder = new NodeFinder();
         $results = [];
 
-        foreach ($finder->find($file->statements, self::choosesByActorType(...)) as $node) {
+        foreach (NodeIndex::find($file->statements, self::choosesByActorType(...)) as $node) {
             $results[] = self::at($file, $node, 'chooses behaviour by the stored type of an actor class');
         }
 
-        foreach ($this->choicesByPredicate($file, $finder) as $node) {
+        foreach ($this->choicesByPredicate($file) as $node) {
             $results[] = self::at($file, $node, 'chooses behaviour by an actor category predicate');
         }
 
-        foreach ($finder->find($file->statements, self::callsRemovedFunction(...)) as $node) {
+        foreach (NodeIndex::find($file->statements, self::callsRemovedFunction(...)) as $node) {
             $results[] = self::at($file, $node, 'calls a removed identity-category function');
         }
 
-        foreach ($finder->find($file->statements, self::namesRemovedType(...)) as $node) {
+        foreach (NodeIndex::find($file->statements, self::namesRemovedType(...)) as $node) {
             $results[] = self::at($file, $node, 'names a removed role or actor attribute');
         }
 
@@ -125,14 +124,14 @@ final class ActorCategoryScan implements FileScan
     }
 
     /** @return iterable<MethodCall|NullsafeMethodCall> */
-    private function choicesByPredicate(ParsedFile $file, NodeFinder $finder): iterable
+    private function choicesByPredicate(ParsedFile $file): iterable
     {
         /** @var list<If_|ElseIf_|Expr\Ternary> $branches */
-        $branches = $finder->find($file->statements, self::isBranch(...));
+        $branches = NodeIndex::find($file->statements, self::isBranch(...));
 
         foreach ($branches as $branch) {
             /** @var list<MethodCall|NullsafeMethodCall> $calls */
-            $calls = $finder->find($branch->cond, self::isCategoryCall(...));
+            $calls = NodeIndex::find($branch->cond, self::isCategoryCall(...));
 
             foreach ($calls as $call) {
                 if ($call->name instanceof Identifier

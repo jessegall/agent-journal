@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 
 /**
  * An interface lives in a Contracts folder of the domain, the domain part, the core area or the core that
@@ -23,7 +23,7 @@ final class InterfaceLocation
     public static function misplacedIn(array $folders): array
     {
         $paths = array_values(array_filter(DomainFileReader::in($folders), fn (string $path) => ! self::isPlaced($path)));
-        $misplacedInterfaces = ScanCache::findings(new InterfacesDeclared(), $paths);
+        $misplacedInterfaces = ArchitectureTester::findings(InterfacesDeclared::class, $paths);
         sort($misplacedInterfaces);
 
         return $misplacedInterfaces;

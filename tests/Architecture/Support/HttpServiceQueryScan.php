@@ -16,8 +16,8 @@ use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\Property;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -25,9 +25,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * or the route, such as an id, and uses what comes back: that lookup is a resolver, which reads the request itself.
  * A service called for a job, whose answer is not used, passes, and so does a command the request builds (command()).
  *
- * @implements FileScan<array{line: int, fault: string}>
+ * @extends ArchitectureValidator<array{line: int, fault: string}>
  */
-final readonly class HttpServiceQueryScan implements FileScan
+final readonly class HttpServiceQueryScan extends ArchitectureValidator
 {
     /**
      * Where the classes a service may not be are: the HTTP layer's own pieces, the framework and the command bus.
@@ -40,16 +40,15 @@ final readonly class HttpServiceQueryScan implements FileScan
         return 'http-service-queries-3';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         if (! str_contains($file->path, '/Http/') || str_contains($file->path, '/Http/Loaders/')) {
             return [];
         }
 
-        $finder = new NodeFinder();
         $results = [];
 
-        foreach ($finder->findInstanceOf($file->statements, Class_::class) as $class) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
             if (self::isResolver($class)) {
                 continue;
             }
@@ -59,7 +58,7 @@ final readonly class HttpServiceQueryScan implements FileScan
             $services = array_keys(array_filter($types, self::isServiceType(...)));
             $statementCalls = array_map(spl_object_id(...), self::statementCallsOf($class));
 
-            foreach ($finder->findInstanceOf($class->stmts, MethodCall::class) as $call) {
+            foreach (NodeIndex::findInstanceOf($class->stmts, MethodCall::class) as $call) {
                 $isUsed = ! in_array(spl_object_id($call), $statementCalls, true);
                 $service = self::receiverName($call->var);
 
@@ -70,7 +69,7 @@ final readonly class HttpServiceQueryScan implements FileScan
                 }
             }
 
-            foreach ($finder->findInstanceOf($class->stmts, StaticCall::class) as $read) {
+            foreach (NodeIndex::findInstanceOf($class->stmts, StaticCall::class) as $read) {
                 if (self::isModelRead($read) && self::passesARequestValue($read, $requests)) {
                     $model = $read->class instanceof Name ? $read->class->getLast() : '';
                     $fault = "reads {$model} with a value read from the request: read it in a resolver";
@@ -102,16 +101,15 @@ final readonly class HttpServiceQueryScan implements FileScan
      */
     private static function dependencyTypesOf(Class_ $class): array
     {
-        $finder = new NodeFinder();
         $types = [];
 
-        foreach ($finder->findInstanceOf($class->stmts, Param::class) as $parameter) {
+        foreach (NodeIndex::findInstanceOf($class->stmts, Param::class) as $parameter) {
             if ($parameter->type instanceof Name && $parameter->var instanceof Variable && is_string($parameter->var->name)) {
                 $types[$parameter->var->name] = $parameter->type->toString();
             }
         }
 
-        foreach ($finder->findInstanceOf($class->stmts, Property::class) as $property) {
+        foreach (NodeIndex::findInstanceOf($class->stmts, Property::class) as $property) {
             if ($property->type instanceof Name) {
                 $types[$property->props[0]->name->toString()] = $property->type->toString();
             }
@@ -127,7 +125,7 @@ final readonly class HttpServiceQueryScan implements FileScan
 
     private static function isServiceType(string $type): bool
     {
-        return ! self::isRequestType($type) && preg_match(self::NO_SERVICE, $type) !== 1;
+        return ! self::isRequestType($type) && self::regexMatch(self::NO_SERVICE, $type) !== 1;
     }
 
     /**
@@ -137,9 +135,9 @@ final readonly class HttpServiceQueryScan implements FileScan
      */
     private static function statementCallsOf(Class_ $class): array
     {
-        $statements = new NodeFinder()->findInstanceOf($class->stmts, Expression::class);
+        $statements = NodeIndex::findInstanceOf($class->stmts, Expression::class);
 
-        return array_values(array_map(fn (Expression $statement): Expr => $statement->expr, $statements));
+        return array_map(fn (Expression $statement): Expr => $statement->expr, $statements);
     }
 
     /**
@@ -169,7 +167,7 @@ final readonly class HttpServiceQueryScan implements FileScan
         }
 
         foreach ($call->getArgs() as $argument) {
-            $builtWhole = new NodeFinder()->findInstanceOf($argument->value, New_::class) !== [];
+            $builtWhole = NodeIndex::findInstanceOf($argument->value, New_::class) !== [];
 
             if (self::readsTheRequest($argument->value, $requests) && ! $builtWhole) {
                 return true;
@@ -186,7 +184,7 @@ final readonly class HttpServiceQueryScan implements FileScan
      */
     private static function readsTheRequest(Expr $value, array $requests): bool
     {
-        foreach (new NodeFinder()->findInstanceOf($value, MethodCall::class) as $call) {
+        foreach (NodeIndex::findInstanceOf($value, MethodCall::class) as $call) {
             $buildsCommand = $call->name instanceof Identifier && $call->name->toString() === 'command';
 
             if (! $buildsCommand && in_array(self::receiverName($call->var), $requests, true)) {

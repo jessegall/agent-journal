@@ -6,29 +6,29 @@ namespace Tests\Architecture\Support;
 
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Each class a file declares with the class it extends and the Resource its asResource() gives, read from the syntax
  * alone, so a model without that method is found without loading it.
  *
- * @implements FileScan<array{class: string, parent: string, isAbstract: bool, resource: string|null, place: string}>
+ * @extends ArchitectureValidator<array{class: string, parent: string, isAbstract: bool, resource: string|null, place: string}>
  */
-final readonly class ModelResourceScan implements FileScan
+final readonly class ModelResourceScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'model-resource-1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $classes = [];
         $path = str_replace(base_path().DIRECTORY_SEPARATOR, '', $file->path);
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, Class_::class) as $class) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
             if ($class->namespacedName === null || $class->extends === null) {
                 continue;
             }

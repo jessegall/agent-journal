@@ -6,27 +6,27 @@ namespace Tests\Architecture\Support;
 
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\TraitUse;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The traits a file's types use, by full name.
  *
- * @implements FileScan<string>
+ * @extends ArchitectureValidator<string>
  */
-final readonly class TraitsUsed implements FileScan
+final readonly class TraitsUsed extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'traits-used-1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $traits = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, TraitUse::class) as $traitUse) {
+        foreach (NodeIndex::findInstanceOf($file->statements, TraitUse::class) as $traitUse) {
             array_push($traits, ...array_map(fn (Name $trait) => $trait->toString(), $traitUse->traits));
         }
 

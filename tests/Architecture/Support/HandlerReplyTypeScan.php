@@ -24,8 +24,9 @@ use PhpParser\Node\Expr;
 use PhpParser\Node\Name;
 use PhpParser\Node\Scalar;
 use PhpParser\Node\Stmt;
-use PhpParser\NodeFinder;
+use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\DependentFileScan;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -33,9 +34,11 @@ use Tests\Support\ScanCache\ParsedFile;
  * value and a record by the RecordIdentity the bus makes of it; no protocol part, such as an AfterCommit, stands in the
  * business slot, and a void command may discard what it returns.
  *
+ * @extends ArchitectureValidator<array{line: int, message: string}>
+ *
  * @implements DependentFileScan<array{line: int, message: string}>
  */
-final readonly class HandlerReplyTypeScan implements DependentFileScan
+final readonly class HandlerReplyTypeScan extends ArchitectureValidator implements DependentFileScan
 {
     public const string MESSAGE = "%s's result %s does not match its command's declared result %s.";
 
@@ -73,11 +76,11 @@ final readonly class HandlerReplyTypeScan implements DependentFileScan
         return str_ends_with($path, 'Handler.php') ? [substr($path, 0, -strlen('Handler.php')).'Command.php'] : [];
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $found = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, Stmt\ClassMethod::class) as $method) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Stmt\ClassMethod::class) as $method) {
             array_push($found, ...$this->handleFindings($method));
         }
 
@@ -106,7 +109,7 @@ final readonly class HandlerReplyTypeScan implements DependentFileScan
 
         $found = [];
 
-        foreach (new NodeFinder()->findInstanceOf((array) $method->stmts, Stmt\Return_::class) as $return) {
+        foreach (NodeIndex::findInstanceOf((array) $method->stmts, Stmt\Return_::class) as $return) {
             // A return inside a closure answers that closure, not the handler.
             if (DeclaredTypeReader::enclosing($return, Node\FunctionLike::class) !== $method) {
                 continue;
@@ -215,14 +218,14 @@ final readonly class HandlerReplyTypeScan implements DependentFileScan
      */
     private static function declaredResultOf(string $command): array|null
     {
-        if (! Reflector::isExistingClass($command)) {
+        if (! ParsedFile::isExistingClass($command)) {
             return null;
         }
 
-        foreach (Reflector::of($command)->lineage() as $class) {
+        foreach (ParsedFile::reflectionOf($command)->lineage() as $class) {
             $comment = $class->documentationComment()->getOrElse('');
 
-            $declares = preg_match('/@(?:extends|implements)\s+\\\\?(?:\w+\\\\)*\w*Command<(.+)>[^<>]*$/m', $comment, $tag) === 1;
+            $declares = self::regexMatch('/@(?:extends|implements)\s+\\\\?(?:\w+\\\\)*\w*Command<(.+)>[^<>]*$/m', $comment, $tag) === 1;
 
             if ($declares && $tag[1] !== 'TResult') {
                 return array_map(fn (string $type) => self::resolvedName(trim($type), $class), explode('|', $tag[1]));
@@ -245,9 +248,9 @@ final readonly class HandlerReplyTypeScan implements DependentFileScan
             return strtolower($type);
         }
 
-        $source = (string) file_get_contents($class->fileName()->get());
+        $source = ParsedFile::textOf($class->fileName()->get());
 
-        return preg_match('/^use\s+([\w\\\\]+\\\\'.preg_quote($type, '/').');/m', $source, $import) === 1
+        return self::regexMatch('/^use\s+([\w\\\\]+\\\\'.self::regexQuote($type, '/').');/m', $source, $import) === 1
             ? $import[1]
             : $class->namespaceName().'\\'.$type;
     }
@@ -300,7 +303,7 @@ final readonly class HandlerReplyTypeScan implements DependentFileScan
 
     private static function isA(string $type, string $parent): bool
     {
-        return Reflector::matchesType($type, $parent);
+        return ParsedFile::matchesType($type, $parent);
     }
 
     /**

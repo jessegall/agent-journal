@@ -7,17 +7,17 @@ namespace Tests\Architecture\Support;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Identifier;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The lines on which a test sends a request: a route, an MCP tool or a host call through the test journal, or an HTTP
  * request from the test itself.
  *
- * @implements FileScan<int>
+ * @extends ArchitectureValidator<int>
  */
-final readonly class CommandTestRequestScan implements FileScan
+final readonly class CommandTestRequestScan extends ArchitectureValidator
 {
     /**
      * The test journal's verbs that send a request.
@@ -71,9 +71,9 @@ final readonly class CommandTestRequestScan implements FileScan
         return 'command-test-requests-2';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
-        $calls = new NodeFinder()->find($file->statements, self::sendsRequestCall(...));
+        $calls = NodeIndex::find($file->statements, self::sendsRequestCall(...));
         $lines = array_unique(array_map(self::lineOf(...), $calls));
         sort($lines);
 

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\TextMentionScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 
 /**
  * A refactoring tool that fixes what an architecture test finds names that test in its doc comment, and the test names
@@ -66,7 +66,7 @@ final class FixerNamedTest extends TestCase
         $named = [];
         $files = DomainFileReader::pathsMatching(base_path("{$tools}/*.php"));
 
-        foreach (ScanCache::findingsByFile(new TextMentionScan(), $files) as $path => $texts) {
+        foreach (ArchitectureTester::findingsByFile(TextMentionScan::class, $files) as $path => $texts) {
             $comments = array_filter($texts, static fn (string $text) => str_starts_with($text, '/**'));
             preg_match_all('/\b([A-Z][A-Za-z]+Test)\b/', implode("\n", $comments), $found);
             $existing = array_filter(array_unique($found[1]), fn (string $test) => is_file(base_path("{$tests}/{$test}.php")));
@@ -81,7 +81,7 @@ final class FixerNamedTest extends TestCase
 
     private static function mentions(string $testFile, string $command): bool
     {
-        $texts = ScanCache::findingsByFile(new TextMentionScan(), [base_path($testFile)]);
+        $texts = ArchitectureTester::findingsByFile(TextMentionScan::class, [base_path($testFile)]);
         $all = implode("\n", array_merge([], ...array_values($texts)));
 
         return str_contains($all, $command);

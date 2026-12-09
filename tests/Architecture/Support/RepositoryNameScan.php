@@ -5,25 +5,25 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use PhpParser\Node\Stmt\ClassLike;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The classes and interfaces a file declares whose name ends in Repository.
  *
- * @implements FileScan<string>
+ * @extends ArchitectureValidator<string>
  */
-final readonly class RepositoryNameScan implements FileScan
+final readonly class RepositoryNameScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'repository-names-1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
-        $declarations = new NodeFinder()->findInstanceOf($file->statements, ClassLike::class);
+        $declarations = NodeIndex::findInstanceOf($file->statements, ClassLike::class);
         $names = array_map(self::nameOf(...), $declarations);
 
         return array_values(array_filter($names, self::isRepositoryName(...)));

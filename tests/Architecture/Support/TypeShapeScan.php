@@ -11,28 +11,28 @@ use PhpParser\Node\Stmt\Enum_;
 use PhpParser\Node\Stmt\Interface_;
 use PhpParser\Node\Stmt\Trait_;
 use PhpParser\Node\Stmt\TraitUse;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The types a file declares, each with what kind of type it is, what it extends and implements, and the traits it
  * uses.
  *
- * @implements FileScan<array{type: string, kind: string, extends: list<string>, implements: list<string>, traits: list<string>}>
+ * @extends ArchitectureValidator<array{type: string, kind: string, extends: list<string>, implements: list<string>, traits: list<string>}>
  */
-final readonly class TypeShapeScan implements FileScan
+final readonly class TypeShapeScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'type-shapes-1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $shapes = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, ClassLike::class) as $type) {
+        foreach (NodeIndex::findInstanceOf($file->statements, ClassLike::class) as $type) {
             if ($type->namespacedName === null) {
                 continue;
             }
@@ -48,7 +48,7 @@ final readonly class TypeShapeScan implements FileScan
                 'implements' => self::namesOf($type instanceof Class_ || $type instanceof Enum_ ? $type->implements : []),
                 'traits' => self::namesOf(array_merge(...array_map(
                     fn (TraitUse $use) => $use->traits,
-                    new NodeFinder()->findInstanceOf($type->stmts, TraitUse::class),
+                    NodeIndex::findInstanceOf($type->stmts, TraitUse::class),
                 ))),
             ];
         }

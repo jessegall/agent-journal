@@ -25,17 +25,17 @@ use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\If_;
 use PhpParser\Node\Stmt\Interface_;
 use PhpParser\Node\Stmt\Return_;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Every hand-written permission check in a class: an access or permission enum handed to a check call, an if that asks
  * about the caller and then refuses or returns, and an assert call given the caller. PermissionChecksTest reads it.
  *
- * @implements FileScan<array{line: int, class: string, shape: string}>
+ * @extends ArchitectureValidator<array{line: int, class: string, shape: string}>
  */
-final readonly class PermissionDecisionScan implements FileScan
+final readonly class PermissionDecisionScan extends ArchitectureValidator
 {
     public const string ACCESS_CHECKED = 'access-checked';
 
@@ -71,9 +71,9 @@ final readonly class PermissionDecisionScan implements FileScan
         return 'permission-checks-14';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
-        $classes = new NodeFinder()->findInstanceOf($file->statements, ClassLike::class);
+        $classes = NodeIndex::findInstanceOf($file->statements, ClassLike::class);
         $findings = [];
 
         foreach ($classes as $class) {
@@ -122,7 +122,7 @@ final readonly class PermissionDecisionScan implements FileScan
         }
 
         /** @var list<MethodCall|NullsafeMethodCall|StaticCall> $calls */
-        $calls = new NodeFinder()->find($statements, self::isCall(...));
+        $calls = NodeIndex::find($statements, self::isCall(...));
 
         foreach ($calls as $call) {
             if (self::handsAccessToValidation($call, $class)) {
@@ -134,7 +134,7 @@ final readonly class PermissionDecisionScan implements FileScan
             }
         }
 
-        foreach (new NodeFinder()->findInstanceOf($statements, If_::class) as $branch) {
+        foreach (NodeIndex::findInstanceOf($statements, If_::class) as $branch) {
             if (self::questionsCaller($branch->cond, $callers) && self::exitsAtOnce($branch)) {
                 $findings[] = ['line' => $branch->getStartLine(), 'class' => $class, 'shape' => self::CALLER_REFUSED];
             }
@@ -148,7 +148,7 @@ final readonly class PermissionDecisionScan implements FileScan
      */
     private static function decidesPermission(ClassMethod $method): bool
     {
-        $isQuestion = preg_match(self::PERMISSION_QUESTION, $method->name->toString()) === 1;
+        $isQuestion = self::regexMatch(self::PERMISSION_QUESTION, $method->name->toString()) === 1;
 
         return $method->isPublic() && $isQuestion && array_any($method->params, self::hasCallerType(...));
     }
@@ -180,7 +180,7 @@ final readonly class PermissionDecisionScan implements FileScan
             }
         }
 
-        foreach (new NodeFinder()->findInstanceOf($method->stmts ?? [], Assign::class) as $assignment) {
+        foreach (NodeIndex::findInstanceOf($method->stmts ?? [], Assign::class) as $assignment) {
             if ($assignment->var instanceof Variable && is_string($assignment->var->name) && self::isActorCall($assignment->expr)) {
                 $names[] = $assignment->var->name;
             }
@@ -217,7 +217,7 @@ final readonly class PermissionDecisionScan implements FileScan
      */
     private static function handsAccessToValidation(Expr $call, string $class): bool
     {
-        if (! $call->name instanceof Identifier || preg_match(self::VALIDATION_METHOD, $call->name->toString()) !== 1) {
+        if (! $call->name instanceof Identifier || self::regexMatch(self::VALIDATION_METHOD, $call->name->toString()) !== 1) {
             return false;
         }
 
@@ -269,7 +269,7 @@ final readonly class PermissionDecisionScan implements FileScan
         }
 
         return $value instanceof ClassConstFetch && $value->class instanceof Name
-            && preg_match(self::PERMISSION_ENUM, $value->class->getLast()) === 1;
+            && self::regexMatch(self::PERMISSION_ENUM, $value->class->getLast()) === 1;
     }
 
     /**
@@ -278,7 +278,7 @@ final readonly class PermissionDecisionScan implements FileScan
      */
     private static function assertsCaller(Expr $call, array $callers): bool
     {
-        if (! $call->name instanceof Identifier || preg_match(self::ASSERT_METHOD, $call->name->toString()) !== 1) {
+        if (! $call->name instanceof Identifier || self::regexMatch(self::ASSERT_METHOD, $call->name->toString()) !== 1) {
             return false;
         }
 
@@ -298,7 +298,7 @@ final readonly class PermissionDecisionScan implements FileScan
      */
     private static function questionsCaller(Node $condition, array $callers): bool
     {
-        $question = new NodeFinder()->findFirst([$condition], static fn (Node $child) => self::isQuestionOfCaller($child, $callers));
+        $question = NodeIndex::findFirst([$condition], static fn (Node $child) => self::isQuestionOfCaller($child, $callers));
 
         return $question !== null;
     }
@@ -331,7 +331,7 @@ final readonly class PermissionDecisionScan implements FileScan
 
     private static function isQuestionName(Node $name): bool
     {
-        return $name instanceof Identifier && preg_match(self::QUESTION_METHOD, $name->toString()) === 1;
+        return $name instanceof Identifier && self::regexMatch(self::QUESTION_METHOD, $name->toString()) === 1;
     }
 
     /**
@@ -339,7 +339,7 @@ final readonly class PermissionDecisionScan implements FileScan
      */
     private static function mentionsCaller(Node $node, array $callers): bool
     {
-        $found = new NodeFinder()->findFirst([$node], static fn (Node $child) => self::isCaller($child, $callers));
+        $found = NodeIndex::findFirst([$node], static fn (Node $child) => self::isCaller($child, $callers));
 
         return $found !== null;
     }

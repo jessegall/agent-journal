@@ -9,7 +9,7 @@ use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\Yield_;
 use PhpParser\Node\Expr\YieldFrom;
 use PhpParser\Node\Stmt\Expression;
-use PhpParser\NodeFinder;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedTreeCache;
 
 /**
@@ -26,9 +26,8 @@ final class YieldedCommandLayout
         }
 
         $statements = ParsedTreeCache::raw(self::class, $code);
-        $finder = new NodeFinder();
-        $yielding = array_filter($finder->findInstanceOf($statements, Expression::class), self::yields(...));
-        $commands = array_filter($finder->findInstanceOf($yielding, New_::class), self::isCrowded(...));
+        $yielding = array_filter(NodeIndex::findInstanceOf($statements, Expression::class), self::yields(...));
+        $commands = array_filter(NodeIndex::findInstanceOf($yielding, New_::class), self::isCrowded(...));
 
         usort($commands, static fn (New_ $left, New_ $right) => $right->getStartFilePos() <=> $left->getStartFilePos());
 
@@ -64,7 +63,7 @@ final class YieldedCommandLayout
 
     private static function yields(Expression $statement): bool
     {
-        return new NodeFinder()->findFirst([$statement], self::isYield(...)) !== null;
+        return NodeIndex::findFirst([$statement], self::isYield(...)) !== null;
     }
 
     private static function isYield(Node $node): bool

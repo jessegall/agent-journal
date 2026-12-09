@@ -4,22 +4,22 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The container bindings a file registers, through an attribute or a provider call.
  *
- * @implements FileScan<BindingDefinition>
+ * @extends ArchitectureValidator<BindingDefinition>
  */
-final readonly class BindingDefinitionScan implements FileScan
+final readonly class BindingDefinitionScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'binding-definitions-1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         return BindingRuleValidator::definitionsIn($file);
     }

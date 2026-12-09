@@ -74,7 +74,7 @@ function findings(string $root): array
     ] as $file) {
         $relative = substr($file, strlen($root));
 
-        foreach (ResolverShapeRule::faultsOf($scan->resultsIn(ParsedFile::fromPath($file))) as $fault) {
+        foreach (ResolverShapeRule::faultsOf($scan->collect(ParsedFile::fromPath($file))) as $fault) {
             $key = $relative.': '.$fault;
             $found[$key] = ($found[$key] ?? 0) + 1;
         }
@@ -134,7 +134,7 @@ function writeDocumentedTypes(string $root): int
         $code = $parsed->code;
 
         foreach (array_reverse(new NodeFinder()->findInstanceOf($parsed->statements, ClassMethod::class)) as $method) {
-            $wrong = wrongDocumentedTypes($scan->resultsIn($parsed), $method);
+            $wrong = wrongDocumentedTypes($scan->collect($parsed), $method);
             $code = ParameterTypeWriter::write($code, $method, $wrong);
             $written += count($wrong);
         }

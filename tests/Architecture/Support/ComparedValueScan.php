@@ -19,8 +19,8 @@ use PhpParser\Node\Expr\Match_;
 use PhpParser\Node\Name;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Switch_;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -28,20 +28,20 @@ use Tests\Support\ScanCache\ParsedFile;
  * case, a match arm and an in_array list, and the class of an instanceof. A string is found by its text, a class by its
  * full name, each with its line, for a test to judge which of them name a driver.
  *
- * @implements FileScan<array{line: int, value: string}>
+ * @extends ArchitectureValidator<array{line: int, value: string}>
  */
-final readonly class ComparedValueScan implements FileScan
+final readonly class ComparedValueScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'compared-values-1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $found = [];
 
-        foreach (new NodeFinder()->find($file->statements, fn (Node $node) => true) as $node) {
+        foreach (NodeIndex::find($file->statements, fn (Node $node) => true) as $node) {
             foreach (self::comparedIn($node) as $compared) {
                 $value = self::valueOf($compared);
 

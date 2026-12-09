@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\InlineArgumentScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -56,7 +56,7 @@ final class InlineArgumentsTest extends TestCase
     {
         $faults = [];
 
-        foreach (ScanCache::findingsInFolders(new InlineArgumentScan(), $folders) as $path => $results) {
+        foreach (ArchitectureTester::findingsInFolders(InlineArgumentScan::class, $folders) as $path => $results) {
             // The shell rule tables are data written as calls: a method per rule would only scatter the table.
             if (str_contains($path, '/app/Shell/Rules/BuiltIn/')) {
                 continue;

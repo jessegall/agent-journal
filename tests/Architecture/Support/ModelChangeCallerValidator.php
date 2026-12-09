@@ -9,8 +9,8 @@ use App\Support\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Query\Builder as QueryBuilder;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 
 /**
  * Finds every call into a model change made outside a command handler and the models: a public model method that
@@ -49,7 +49,7 @@ final class ModelChangeCallerValidator
      */
     public function __construct(array $folders)
     {
-        foreach (ScanCache::findings(new CallGraphScan(), DomainFileReader::in($folders)) as $fact) {
+        foreach (ArchitectureTester::findings(CallGraphScan::class, DomainFileReader::in($folders)) as $fact) {
             $this->add($fact);
         }
 

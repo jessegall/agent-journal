@@ -11,7 +11,7 @@ use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Name;
 use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\Class_;
-use PhpParser\NodeFinder;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -58,7 +58,7 @@ final readonly class CommandParameterRewriter
     {
         $names = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, New_::class) as $call) {
+        foreach (NodeIndex::findInstanceOf($file->statements, New_::class) as $call) {
             $target = self::targetOf($call);
 
             if ($target === null || ! isset($this->orders[$target])) {

@@ -10,9 +10,9 @@ use App\Support\Reflection\ReflectedMethod;
 use App\Support\Reflection\Reflector;
 use Closure;
 use Illuminate\Container\Container;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Support\CodeReferenceScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 
 /**
  * The code each registered command runs: its handler, the module middleware it passes, and every project class they
@@ -142,7 +142,7 @@ final readonly class CommandReach
         $created = [];
         $folders = ["{$projectRoot}/app", ...DomainFileReader::domainCode()];
 
-        foreach (ScanCache::findingsByFile(new CodeReferenceScan(), DomainFileReader::in($folders)) as $path => $results) {
+        foreach (ArchitectureTester::findingsByFile(new CodeReferenceScan(), DomainFileReader::in($folders)) as $path => $results) {
             foreach ($results as $result) {
                 if (str_starts_with($result, CodeReferenceScan::CREATES)) {
                     $created[$path][] = substr($result, strlen(CodeReferenceScan::CREATES));

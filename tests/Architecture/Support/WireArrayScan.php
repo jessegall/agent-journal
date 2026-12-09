@@ -6,17 +6,17 @@ namespace Tests\Architecture\Support;
 
 use PhpParser\Node;
 use PhpParser\Node\Expr;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Every toArray() call handed straight to a wire target, a JSON response or an MCP tool result, which turns a Data into
  * an array itself.
  *
- * @implements FileScan<array{line: int, target: string}>
+ * @extends ArchitectureValidator<array{line: int, target: string}>
  */
-final readonly class WireArrayScan implements FileScan
+final readonly class WireArrayScan extends ArchitectureValidator
 {
     private const array RESPONSE_CLASSES = [
         'JsonResponse',
@@ -29,11 +29,11 @@ final readonly class WireArrayScan implements FileScan
         return 'wire-arrays-3';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $results = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, Expr\MethodCall::class) as $call) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Expr\MethodCall::class) as $call) {
             if (! $call->name instanceof Node\Identifier || $call->name->toString() !== 'toArray' || $call->args !== []) {
                 continue;
             }

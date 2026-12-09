@@ -6,19 +6,18 @@ namespace Tests\Architecture\Support;
 
 use App\States\AgentState;
 use App\States\Behaviors\Behaviour;
-use App\Support\Reflection\Reflector;
 use PhpParser\Node;
 use PhpParser\Node\ArrayItem;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
-/** @implements FileScan<string> */
-final class StateBehaviourScan implements FileScan
+/** @extends ArchitectureValidator<string> */
+final readonly class StateBehaviourScan extends ArchitectureValidator
 {
     public const string FRESH_DECLARATION = 'behaviours must return a list of fresh named behaviours';
 
@@ -33,29 +32,28 @@ final class StateBehaviourScan implements FileScan
         return 'state-behaviours-3';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
-        $finder = new NodeFinder();
         $findings = [];
 
-        foreach ($finder->findInstanceOf($file->statements, Stmt\Class_::class) as $class) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Stmt\Class_::class) as $class) {
             $parent = $class->extends?->toString();
 
             if ($parent === null) {
                 continue;
             }
 
-            $isBehaviour = Reflector::matchesType($parent, Behaviour::class);
-            $isState = Reflector::matchesType($parent, AgentState::class);
+            $isBehaviour = ParsedFile::matchesType($parent, Behaviour::class);
+            $isState = ParsedFile::matchesType($parent, AgentState::class);
 
             if ($isState || $isBehaviour) {
-                array_push($findings, ...$this->participantFindings($class, $finder, $isBehaviour));
+                array_push($findings, ...$this->participantFindings($class, $isBehaviour));
             }
 
             $method = $class->getMethod('behaviours');
 
             if ($isState && $method !== null) {
-                array_push($findings, ...$this->declarationFindings($method, $finder));
+                array_push($findings, ...$this->declarationFindings($method));
             }
         }
 
@@ -63,13 +61,13 @@ final class StateBehaviourScan implements FileScan
     }
 
     /** @return list<string> */
-    private function declarationFindings(Stmt\ClassMethod $method, NodeFinder $finder): array
+    private function declarationFindings(Stmt\ClassMethod $method): array
     {
         $findings = [];
         $nodes = $method->getStmts() ?? [];
-        $assignments = $finder->findInstanceOf($nodes, Expr\Assign::class);
+        $assignments = NodeIndex::findInstanceOf($nodes, Expr\Assign::class);
 
-        foreach ($finder->findInstanceOf($nodes, Stmt\Return_::class) as $returned) {
+        foreach (NodeIndex::findInstanceOf($nodes, Stmt\Return_::class) as $returned) {
             if (! $this->isList($returned->expr, $assignments)) {
                 $findings[] = "{$returned->getStartLine()} ".self::FRESH_DECLARATION;
             }
@@ -79,7 +77,7 @@ final class StateBehaviourScan implements FileScan
     }
 
     /** @return list<string> */
-    private function participantFindings(Stmt\Class_ $class, NodeFinder $finder, bool $isBehaviour): array
+    private function participantFindings(Stmt\Class_ $class, bool $isBehaviour): array
     {
         $findings = [];
 
@@ -100,7 +98,7 @@ final class StateBehaviourScan implements FileScan
                 }
             }
 
-            foreach ($finder->findInstanceOf($method->getStmts() ?? [], Expr\MethodCall::class) as $call) {
+            foreach (NodeIndex::findInstanceOf($method->getStmts() ?? [], Expr\MethodCall::class) as $call) {
                 if ($this->validatesStateCompletion($call, $isBehaviour)) {
                     $findings[] = "{$call->getStartLine()} ".self::FINISH_VALIDATION;
                 }
@@ -113,7 +111,7 @@ final class StateBehaviourScan implements FileScan
     private function namesBehaviour(Node $type): bool
     {
         return match (true) {
-            $type instanceof Name => Reflector::matchesType($type->toString(), Behaviour::class),
+            $type instanceof Name => ParsedFile::matchesType($type->toString(), Behaviour::class),
             $type instanceof Node\NullableType => $this->namesBehaviour($type->type),
             $type instanceof Node\UnionType => array_any($type->types, $this->namesBehaviour(...)),
             default => false,
@@ -189,6 +187,6 @@ final class StateBehaviourScan implements FileScan
     {
         return $expression instanceof Expr\New_
             && $expression->class instanceof Name
-            && Reflector::extendsType($expression->class->toString(), Behaviour::class);
+            && ParsedFile::extendsType($expression->class->toString(), Behaviour::class);
     }
 }

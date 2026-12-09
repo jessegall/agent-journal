@@ -16,17 +16,17 @@ use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Interface_;
 use PhpParser\Node\Stmt\Namespace_;
 use PhpParser\Node\UseItem;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * What one file declares and names, for finding a service only HTTP code uses: each concrete class with whether it
  * is HTTP code and which of its methods return an HTTP response, and each class the file's code names.
  *
- * @implements FileScan<array{kind: string, class: string, line: int, isHttp: bool, returnsResponse: bool, contracts: list<string>, isWiring: bool}>
+ * @extends ArchitectureValidator<array{kind: string, class: string, line: int, isHttp: bool, returnsResponse: bool, contracts: list<string>, isWiring: bool}>
  */
-final readonly class HttpOnlyServiceScan implements FileScan
+final readonly class HttpOnlyServiceScan extends ArchitectureValidator
 {
     private const string RESPONSES = '#^(Illuminate\\\\Http(?!\\\\Client)|Symfony\\\\Component\\\\HttpFoundation|Inertia)\\\\#';
 
@@ -35,14 +35,13 @@ final readonly class HttpOnlyServiceScan implements FileScan
         return 'http-only-services-3';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
-        $finder = new NodeFinder();
-        $namespace = $finder->findFirstInstanceOf($file->statements, Namespace_::class);
+        $namespace = NodeIndex::findFirstInstanceOf($file->statements, Namespace_::class);
         $isHttp = $namespace?->name !== null && in_array('Http', $namespace->name->getParts(), true);
         $results = [];
 
-        foreach ($finder->find($file->statements, self::isDeclaration(...)) as $class) {
+        foreach (NodeIndex::find($file->statements, self::isDeclaration(...)) as $class) {
             assert($class instanceof Class_ || $class instanceof Interface_);
             $name = $class->namespacedName ?? null;
 
@@ -61,7 +60,7 @@ final readonly class HttpOnlyServiceScan implements FileScan
             ];
         }
 
-        foreach ($finder->find($file->statements, self::isNamedClass(...)) as $name) {
+        foreach (NodeIndex::find($file->statements, self::isNamedClass(...)) as $name) {
             assert($name instanceof Name);
             $results[] = [
                 'kind' => 'names',
@@ -111,8 +110,8 @@ final readonly class HttpOnlyServiceScan implements FileScan
     private static function returnsResponse(ClassMethod $method): bool
     {
         $returned = $method->returnType === null ? [] : [$method->returnType];
-        $names = new NodeFinder()->findInstanceOf($returned, Name::class);
+        $names = NodeIndex::findInstanceOf($returned, Name::class);
 
-        return $method->isPublic() && array_any($names, fn (Name $name): bool => preg_match(self::RESPONSES, $name->toString()) === 1);
+        return $method->isPublic() && array_any($names, fn (Name $name): bool => self::regexMatch(self::RESPONSES, $name->toString()) === 1);
     }
 }

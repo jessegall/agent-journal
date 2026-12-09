@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\StatusNamedStateScan;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Support\ScanCache\ScanCache;
 
 /**
  * A value whose type is a *Status enum is named status, never state, as a property, a parameter or a property of a
@@ -25,7 +25,7 @@ final class StatusesAreNamedStatusTest extends TestCase
     {
         $folders = [app_path(), base_path('tests'), ...DomainFileReader::domainCode(), ...self::domainTestFolders()];
         $files = array_filter(DomainFileReader::in($folders), self::isJudged(...));
-        $named = ScanCache::findings(new StatusNamedStateScan(), array_values($files));
+        $named = ArchitectureTester::findings(StatusNamedStateScan::class, array_values($files));
 
         $this->assertNoResults($named, self::HOW_TO_FIX);
     }
@@ -34,7 +34,7 @@ final class StatusesAreNamedStatusTest extends TestCase
     {
         $fixture = ParsedFile::fromPath(base_path('tests/Fixtures/Architecture/Statuses/StatusNamedState.php'));
 
-        $this->assertNotSame([], new StatusNamedStateScan()->resultsIn($fixture));
+        $this->assertNotSame([], new StatusNamedStateScan()->collect($fixture));
     }
 
     /**

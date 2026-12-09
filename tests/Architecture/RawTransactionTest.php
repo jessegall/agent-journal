@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\CallScan;
 use Tests\Architecture\Support\TransactionSqlScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -68,7 +68,7 @@ final class RawTransactionTest extends TestCase
         $paths = array_map(base_path(...), $folders);
         $found = [];
 
-        foreach (ScanCache::findingsInFolders(new CallScan(), $paths) as $path => $calls) {
+        foreach (ArchitectureTester::findingsInFolders(CallScan::class, $paths) as $path => $calls) {
             foreach ($calls as $call) {
                 if (in_array($call['method'], self::CALLS, true)) {
                     $found[] = [$path, $call['line'], "calls {$call['method']}"];
@@ -76,7 +76,7 @@ final class RawTransactionTest extends TestCase
             }
         }
 
-        foreach (ScanCache::findingsInFolders(new TransactionSqlScan(), $paths) as $path => $texts) {
+        foreach (ArchitectureTester::findingsInFolders(TransactionSqlScan::class, $paths) as $path => $texts) {
             foreach ($texts as $text) {
                 $found[] = [$path, $text['line'], "writes {$text['words']}"];
             }

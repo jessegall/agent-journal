@@ -10,24 +10,23 @@ use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
-/** @implements FileScan<int> */
-final readonly class AccessNeedleScan implements FileScan
+/** @extends ArchitectureValidator<int> */
+final readonly class AccessNeedleScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'access-needle-2';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
-        $finder = new NodeFinder();
         $lines = [];
 
-        foreach ($finder->findInstanceOf($file->statements, FuncCall::class) as $call) {
+        foreach (NodeIndex::findInstanceOf($file->statements, FuncCall::class) as $call) {
             if ($this->usesAccessCase($call)) {
                 $lines[] = $call->getStartLine();
             }

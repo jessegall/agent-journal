@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\FrontendFileList;
 use Tests\Architecture\Support\FrontendTextScan;
 use Tests\Architecture\Support\StringLiteralScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 
 final class MachineTextsTest extends TestCase
 {
@@ -55,7 +55,7 @@ final class MachineTextsTest extends TestCase
 
         $files = DomainFileReader::in(array_values(array_filter($folders, is_dir(...))));
 
-        foreach (ScanCache::findingsByFile(new StringLiteralScan(), $files) as $file => $literals) {
+        foreach (ArchitectureTester::findingsByFile(StringLiteralScan::class, $files) as $file => $literals) {
             foreach ($literals as $literal) {
                 if (preg_match(self::COMPUTER, $literal['text']) === 1) {
                     $findings[] = substr($file, strlen($root) + 1).':'.$literal['line'];

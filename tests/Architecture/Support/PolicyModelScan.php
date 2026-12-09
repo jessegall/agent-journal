@@ -5,30 +5,28 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Access\Contracts\Policy;
-use App\Support\Reflection\Reflector;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\Return_;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
-/** @implements FileScan<array{policy: string, model: string, line: int}> */
-final readonly class PolicyModelScan implements FileScan
+/** @extends ArchitectureValidator<array{policy: string, model: string, line: int}> */
+final readonly class PolicyModelScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'policy-model-1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
-        $finder = new NodeFinder();
         $models = [];
 
-        foreach ($finder->findInstanceOf($file->statements, Class_::class) as $class) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
             $name = $class->namespacedName ?? null;
 
             if ($name === null || ! array_any($class->implements, self::isPolicy(...))) {
@@ -47,7 +45,7 @@ final readonly class PolicyModelScan implements FileScan
 
     private static function isPolicy(Name $interface): bool
     {
-        return Reflector::matchesType($interface->toString(), Policy::class);
+        return ParsedFile::matchesType($interface->toString(), Policy::class);
     }
 
     private function modelOf(Class_ $class): string|null

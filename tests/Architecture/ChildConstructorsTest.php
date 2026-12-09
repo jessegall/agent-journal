@@ -7,9 +7,9 @@ namespace Tests\Architecture;
 use App\Models\Support\Contracts\RootModel;
 use App\Support\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Model;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\StaticModelCallScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -59,7 +59,7 @@ final class ChildConstructorsTest extends TestCase
     {
         $findings = [];
 
-        foreach (ScanCache::findingsInFolders(new StaticModelCallScan(), $folders) as $path => $calls) {
+        foreach (ArchitectureTester::findingsInFolders(StaticModelCallScan::class, $folders) as $path => $calls) {
             foreach ($calls as $call) {
                 if (self::makesChildOutsideParent($path, $call)) {
                     $findings[] = self::relativeOf($path).":{$call['line']} ".class_basename($call['class'])."::{$call['method']}";

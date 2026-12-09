@@ -7,24 +7,24 @@ namespace Tests\Architecture\Support;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Identifier;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Finds a read that locks its records past the journal builder: a lockForUpdate() or sharedLock() call, where the read
  * starts with Model::locked() instead.
  *
- * @implements FileScan<string>
+ * @extends ArchitectureValidator<string>
  */
-final readonly class LockReadScan implements FileScan
+final readonly class LockReadScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'lock-reads-1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         if (stripos($file->code, 'lockForUpdate') === false && stripos($file->code, 'sharedLock') === false) {
             return [];
@@ -32,7 +32,7 @@ final readonly class LockReadScan implements FileScan
 
         $findings = [];
 
-        foreach (new NodeFinder()->find($file->statements, self::locksPastTheBuilder(...)) as $call) {
+        foreach (NodeIndex::find($file->statements, self::locksPastTheBuilder(...)) as $call) {
             $findings[] = "{$file->path}:{$call->getStartLine()} locks past Model::locked()";
         }
 

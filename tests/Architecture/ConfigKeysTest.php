@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Illuminate\Contracts\Config\Repository;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\ConfigKeyScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -23,7 +23,7 @@ final class ConfigKeysTest extends TestCase
         $folders = [base_path('app'), ...DomainFileReader::domainCode()];
         $missing = [];
 
-        foreach (ScanCache::findingsInFolders(new ConfigKeyScan(), $folders) as $path => $keys) {
+        foreach (ArchitectureTester::findingsInFolders(ConfigKeyScan::class, $folders) as $path => $keys) {
             foreach ($keys as $key) {
                 if (! $config->has($key)) {
                     $missing[] = substr($path, strlen(base_path()) + 1).": {$key}";

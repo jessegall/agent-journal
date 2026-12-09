@@ -11,8 +11,8 @@ use App\Support\Reflection\Reflector;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Attributes\Validation\Uuid;
 use Spatie\LaravelData\Contracts\BaseData;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 
 /**
  * Every id a Data, Dto or Resource holds as text carries the rule of what it holds: #[Ulid] for a ULID, #[Uuid] for a
@@ -31,7 +31,7 @@ final class IdPropertyRuleScan
      */
     public static function missingIn(array $folders): array
     {
-        $classes = ScanCache::findings(new ClassesDeclared(), DomainFileReader::in($folders));
+        $classes = ArchitectureTester::findings(ClassesDeclared::class, DomainFileReader::in($folders));
         $carried = CommandCarriedValueScan::of($classes);
         $ruled = array_values(array_diff($classes, $carried));
         $missing = array_merge(...array_map(self::missingOf(...), $ruled));

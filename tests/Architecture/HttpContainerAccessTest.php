@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\HttpContainerAccessScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 final class HttpContainerAccessTest extends TestCase
@@ -33,7 +33,7 @@ final class HttpContainerAccessTest extends TestCase
     /** @param list<string> $folders */
     private static function scan(array $folders): string
     {
-        $findings = ScanCache::findingsInFolders(new HttpContainerAccessScan(), $folders);
+        $findings = ArchitectureTester::findingsInFolders(HttpContainerAccessScan::class, $folders);
 
         return str_replace(base_path().'/', '', self::faultLines($findings));
     }

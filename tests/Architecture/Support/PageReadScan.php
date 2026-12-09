@@ -11,21 +11,21 @@ use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Scalar\String_;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
-/** @implements FileScan<int> */
-final readonly class PageReadScan implements FileScan
+/** @extends ArchitectureValidator<int> */
+final readonly class PageReadScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'page-read-refusal-and-header-1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
-        $calls = new NodeFinder()->findInstanceOf($file->statements, MethodCall::class);
+        $calls = NodeIndex::findInstanceOf($file->statements, MethodCall::class);
 
         return array_values(array_map(
             fn (MethodCall $call) => $call->getStartLine(),

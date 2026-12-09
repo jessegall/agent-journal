@@ -11,8 +11,8 @@ use Illuminate\Database\Eloquent\Model;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Stmt;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -22,9 +22,9 @@ use Tests\Support\ScanCache\ParsedFile;
  *
  * @phpstan-type GraphFact array{kind: 'edge'|'change'|'entry', from: string, to: string, line: int}
  *
- * @implements FileScan<GraphFact>
+ * @extends ArchitectureValidator<GraphFact>
  */
-final readonly class CallGraphScan implements FileScan
+final readonly class CallGraphScan extends ArchitectureValidator
 {
     /**
      * A model method's body that writes its own rows: it saves, deletes, inserts or makes a new one of itself.
@@ -43,14 +43,14 @@ final readonly class CallGraphScan implements FileScan
     /**
      * @return list<GraphFact>
      */
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $facts = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, Stmt\ClassLike::class) as $type) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Stmt\ClassLike::class) as $type) {
             $class = $type->namespacedName?->toString();
 
-            if ($class === null || ! Reflector::exists($class)) {
+            if ($class === null || ! ParsedFile::isLoadable($class)) {
                 continue;
             }
 
@@ -71,7 +71,7 @@ final readonly class CallGraphScan implements FileScan
         $types = new MethodTypeReader($class, $method);
         $facts = [];
 
-        foreach (new NodeFinder()->findInstanceOf($method->stmts ?? [], Expr\CallLike::class) as $call) {
+        foreach (NodeIndex::findInstanceOf($method->stmts ?? [], Expr\CallLike::class) as $call) {
             $to = self::targetOf($call, $types);
 
             if ($to !== null) {
@@ -83,7 +83,7 @@ final readonly class CallGraphScan implements FileScan
             $facts[] = ['kind' => 'change', 'from' => $from, 'to' => $from, 'line' => $method->getStartLine()];
         }
 
-        if ($method->name->toString() === 'handle' && Reflector::extendsType($class, CommandHandler::class)) {
+        if ($method->name->toString() === 'handle' && ParsedFile::extendsType($class, CommandHandler::class)) {
             $facts[] = ['kind' => 'entry', 'from' => $from, 'to' => $from, 'line' => $method->getStartLine()];
         }
 
@@ -126,11 +126,11 @@ final readonly class CallGraphScan implements FileScan
     private static function readCodeOwnerOf(string $receiver, string $name): string
     {
         // parent and self name no class to reflect, and a closure has no reflected __invoke.
-        if (! Reflector::exists($receiver) || ! Reflector::of($receiver)->hasMethod($name)) {
+        if (! ParsedFile::isLoadable($receiver) || ! ParsedFile::reflectionOf($receiver)->hasMethod($name)) {
             return $receiver;
         }
 
-        $method = Reflector::of($receiver)->method($name);
+        $method = ParsedFile::reflectionOf($receiver)->method($name);
         $declaring = $method->declaringClass();
         $file = $method->fileName()->getOrElse('');
 
@@ -167,7 +167,7 @@ final readonly class CallGraphScan implements FileScan
      */
     private static function isChange(string $class, Stmt\ClassMethod $method, ParsedFile $file): bool
     {
-        $isModel = Reflector::extendsType($class, Model::class) && ! Reflector::of($class)->uses(IsReadOnly::class);
+        $isModel = ParsedFile::extendsType($class, Model::class) && ! ParsedFile::reflectionOf($class)->uses(IsReadOnly::class);
 
         if (! $isModel || ! $method->isPublic()) {
             return false;
@@ -184,7 +184,7 @@ final readonly class CallGraphScan implements FileScan
         $start = $method->getStartFilePos();
         $body = substr($file->code, $start, $method->getEndFilePos() - $start + 1);
 
-        return preg_match(self::WRITES, $body) === 1;
+        return self::regexMatch(self::WRITES, $body) === 1;
     }
 
     /**
@@ -199,7 +199,7 @@ final readonly class CallGraphScan implements FileScan
             return [];
         }
 
-        foreach (new NodeFinder()->findInstanceOf($method->stmts ?? [], Expr\MethodCall::class) as $call) {
+        foreach (NodeIndex::findInstanceOf($method->stmts ?? [], Expr\MethodCall::class) as $call) {
             $isCallOnThis = $call->var instanceof Expr\Variable && $call->var->name === 'this'
                 && $call->name instanceof Node\Identifier;
             $private = $isCallOnThis ? $type->getMethod($call->name->toString()) : null;

@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Support\Reflection\Reflector;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -18,9 +17,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * event or a job, writing a file or starting a process. A state answers with commands the engine runs; constructing
  * and returning one is not a call here.
  *
- * @implements FileScan<string>
+ * @extends ArchitectureValidator<string>
  */
-final readonly class StateEffectScan implements FileScan
+final readonly class StateEffectScan extends ArchitectureValidator
 {
     public const string STATE = 'App\\States\\AgentState';
 
@@ -53,19 +52,17 @@ final readonly class StateEffectScan implements FileScan
         return 'state-effects-3';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $results = [];
-        $finder = new NodeFinder();
-
         $inStates = str_contains($file->path, '/States/');
 
-        foreach ($finder->find($file->statements, fn (Node $node) => self::isStatePiece($node, $inStates)) as $type) {
+        foreach (NodeIndex::find($file->statements, fn (Node $node) => self::isStatePiece($node, $inStates)) as $type) {
             /** @var Stmt\Class_|Stmt\Trait_ $type */
             $name = self::identifier($type->name);
 
             foreach ($type->getMethods() as $method) {
-                foreach ($finder->find($method->stmts ?? [], fn (Node $node) => self::isEffect($node)) as $call) {
+                foreach (NodeIndex::find($method->stmts ?? [], fn (Node $node) => self::isEffect($node)) as $call) {
                     $results[] = sprintf('%d %s::%s %s', $call->getStartLine(), $name, $method->name, self::callOf($call));
                 }
             }
@@ -85,7 +82,7 @@ final readonly class StateEffectScan implements FileScan
 
         return $node instanceof Stmt\Class_
             && $node->extends instanceof Name
-            && Reflector::matchesType($node->extends->toString(), self::PARTICIPANT);
+            && ParsedFile::matchesType($node->extends->toString(), self::PARTICIPANT);
     }
 
     private static function isEffect(Node $node): bool

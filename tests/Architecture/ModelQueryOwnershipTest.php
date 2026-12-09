@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\ModelQueryOwnershipScan;
 use Tests\Architecture\Support\QueryStartValidator;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -55,7 +55,7 @@ final class ModelQueryOwnershipTest extends TestCase
     {
         $grouped = [];
 
-        foreach (ScanCache::findingsInFolders(new ModelQueryOwnershipScan(), $folders) as $path => $findings) {
+        foreach (ArchitectureTester::findingsInFolders(ModelQueryOwnershipScan::class, $folders) as $path => $findings) {
             $relative = substr($path, strlen(base_path()) + 1);
 
             if (self::isOutsideTheRule($relative, $folders)) {

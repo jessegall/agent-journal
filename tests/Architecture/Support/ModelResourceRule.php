@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Models\Support\JournalModel;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 
 /**
  * Every model of the journal gives its own one Resource through asResource(): a model without the method, two models
@@ -51,7 +51,7 @@ final class ModelResourceRule
     public static function builtOutsideModelIn(array $folders): array
     {
         $resources = array_filter(array_column(self::modelsIn($folders), 'resource'));
-        $builds = ScanCache::findings(new ResourceBuildScan(), DomainFileReader::in($folders));
+        $builds = ArchitectureTester::findings(ResourceBuildScan::class, DomainFileReader::in($folders));
         $outside = array_filter(
             $builds,
             fn (array $build) => ! $build['inAsResource'] && in_array($build['class'], $resources, true),
@@ -66,7 +66,7 @@ final class ModelResourceRule
      */
     private static function modelsIn(array $folders): array
     {
-        $classes = ScanCache::findings(new ModelResourceScan(), DomainFileReader::in($folders));
+        $classes = ArchitectureTester::findings(ModelResourceScan::class, DomainFileReader::in($folders));
         $parents = array_column($classes, 'parent', 'class');
 
         return array_values(array_filter(

@@ -18,9 +18,10 @@ use PhpParser\Node\Stmt\Do_;
 use PhpParser\Node\Stmt\For_;
 use PhpParser\Node\Stmt\Foreach_;
 use PhpParser\Node\Stmt\While_;
-use PhpParser\NodeFinder;
+use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\DependentFileScan;
 use Tests\Support\ScanCache\FileScan;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 use Tests\Support\ScanCache\ParsedTreeCache;
 
@@ -28,9 +29,9 @@ use Tests\Support\ScanCache\ParsedTreeCache;
  * The places an architecture test does the costly part of reading the project's code itself instead of through
  * ScanCache: it builds a parser past the shared trees, or parses or tokenizes file after file in a loop or a callback.
  *
- * @implements FileScan<array{line: int, read: string}>
+ * @extends ArchitectureValidator<array{line: int, read: string}>
  */
-final readonly class CodeReadScan implements FileScan
+final readonly class CodeReadScan extends ArchitectureValidator
 {
     /**
      * PHP's functions that tokenize PHP: a scan when they run file after file.
@@ -49,18 +50,25 @@ final readonly class CodeReadScan implements FileScan
     private const array FILE_PARSING_CLASSES = ['PhpToken', ParsedFile::class, ParsedTreeCache::class];
 
     /**
+     * The parsed file's static questions, which read no file or read each file once a process for every rule.
+     */
+    private const array TYPE_QUESTIONS = [
+        'reflectionOf', 'isLoadable', 'isExistingClass', 'matchesType', 'extendsType', 'textOf', 'filesMatching',
+    ];
+
+    /**
      * The interfaces of a scan ScanCache runs on a file whose findings it does not keep yet.
      */
     private const array SCAN_INTERFACES = [FileScan::class, DependentFileScan::class];
 
     public function key(): string
     {
-        return 'code-reads-5';
+        return 'code-reads-7';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
-        $reads = new NodeFinder()->find($file->statements, self::readsCode(...));
+        $reads = NodeIndex::find($file->statements, self::readsCode(...));
         $uncached = array_filter($reads, self::isOutsideFileScan(...));
 
         return array_values(array_map(self::findingAt(...), $uncached));
@@ -94,9 +102,22 @@ final readonly class CodeReadScan implements FileScan
             return true;
         }
 
-        $isParsingFiles = in_array($class, self::FILE_PARSING_CLASSES, true);
+        $isParsingFiles = in_array($class, self::FILE_PARSING_CLASSES, true) && self::isFileReading($use);
 
         return $isParsingFiles && self::isRepeated($use) && ! self::parsesWrittenCode($use);
+    }
+
+    /**
+     * Whether the use reads code: making one, or a static call that is not one of the parsed file's type questions,
+     * which answer from loaded classes without reading a file.
+     */
+    private static function isFileReading(New_|StaticCall $use): bool
+    {
+        if (! $use instanceof StaticCall || ! $use->name instanceof Node\Identifier) {
+            return true;
+        }
+
+        return ! in_array($use->name->toString(), self::TYPE_QUESTIONS, true);
     }
 
     /**

@@ -6,6 +6,7 @@ namespace Tests\Architecture;
 
 use App\Domains\Bootstrappers\MorphAliasesBootstrapper;
 use App\Domains\DomainRegistry;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\BindingRuleValidator;
 use Tests\Architecture\Support\BoundaryReport;
 use Tests\Architecture\Support\BoundaryValidator;
@@ -29,7 +30,6 @@ use Tests\Fixtures\Modules\Notes\NoteRecordReader;
 use Tests\Fixtures\Modules\Notes\NotesDomain;
 use Tests\Fixtures\Modules\Notes\Providers\NotesServiceProvider;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -56,7 +56,7 @@ final class RegisteredModuleTest extends TestCase
     {
         $roots = $this->roots();
         $files = DomainFileReader::in([$this->registry()->get('Notes')->folder]);
-        $tableUses = [...ModelTableReader::in($files), ...ScanCache::findings(new TableScan(), $files)];
+        $tableUses = [...ModelTableReader::in($files), ...ArchitectureTester::findings(TableScan::class, $files)];
 
         $violations = [
             ...$this->boundaryValidator()->violations(NamesUsedAnywhere::usesIn($files, $roots)),

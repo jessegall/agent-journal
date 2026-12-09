@@ -9,8 +9,8 @@ use PhpParser\Node\Name;
 use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\Namespace_;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -18,9 +18,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * "resolver:Model:Full\\Name\\Of\\Resolver" for a model resolver and the model its modelClass() names, and "selection:Resolver"
  * for a resolver outside Http that builds itself from a selection.
  *
- * @implements FileScan<string>
+ * @extends ArchitectureValidator<string>
  */
-final readonly class ModelReadScan implements FileScan
+final readonly class ModelReadScan extends ArchitectureValidator
 {
     private const string QUERIES = '/::(query|where\w*|find\w*|first\w*|count|exists)\(|->(newQuery|where\w*|first|get|exists|count|pluck|value|max|min|sum)\(/';
 
@@ -33,11 +33,11 @@ final readonly class ModelReadScan implements FileScan
         return 'model-reads-7';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $facts = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, Class_::class) as $class) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
             array_push($facts, ...self::factsOf($class, $file));
         }
 
@@ -81,7 +81,7 @@ final readonly class ModelReadScan implements FileScan
 
         foreach ($class->getMethods() as $method) {
             $body = substr($code, $method->getStartFilePos(), $method->getEndFilePos() - $method->getStartFilePos() + 1);
-            $isRead = preg_match(self::QUERIES, $body) === 1 && preg_match(self::MAKES, $body) !== 1;
+            $isRead = self::regexMatch(self::QUERIES, $body) === 1 && self::regexMatch(self::MAKES, $body) !== 1;
 
             if ($method->isStatic() && $isRead) {
                 $reads[] = "read:{$name}::{$method->name->toString()}";
@@ -96,7 +96,7 @@ final readonly class ModelReadScan implements FileScan
      */
     private static function namespaceOf(ParsedFile $file): string
     {
-        $namespace = new NodeFinder()->findFirstInstanceOf($file->statements, Namespace_::class);
+        $namespace = NodeIndex::findFirstInstanceOf($file->statements, Namespace_::class);
 
         return (string) $namespace?->name?->toString();
     }
@@ -126,7 +126,7 @@ final readonly class ModelReadScan implements FileScan
      */
     private static function modelNamedIn(array $statements): string
     {
-        $fetch = new NodeFinder()->findFirstInstanceOf($statements, ClassConstFetch::class);
+        $fetch = NodeIndex::findFirstInstanceOf($statements, ClassConstFetch::class);
         $isNamed = $fetch?->class instanceof Name;
 
         return $isNamed ? $fetch->class->getLast() : '';
@@ -146,7 +146,7 @@ final readonly class ModelReadScan implements FileScan
 
         $isAbstractResolver = $class->extends?->getLast() === 'AbstractResolver';
 
-        return $isAbstractResolver && preg_match(self::BUILDS_ITSELF, $body) === 1;
+        return $isAbstractResolver && self::regexMatch(self::BUILDS_ITSELF, $body) === 1;
     }
 
     /**

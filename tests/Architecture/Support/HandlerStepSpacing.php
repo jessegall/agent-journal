@@ -5,17 +5,16 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Support\Reflection\Reflector;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\Expression;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
-/** @implements FileScan<string> */
-final readonly class HandlerStepSpacing implements FileScan
+/** @extends ArchitectureValidator<string> */
+final readonly class HandlerStepSpacing extends ArchitectureValidator
 {
     public function key(): string
     {
@@ -23,7 +22,7 @@ final readonly class HandlerStepSpacing implements FileScan
     }
 
     /** @return list<string> */
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         return self::formatted($file) === $file->code ? [] : ['the handler steps are not spaced'];
     }
@@ -36,13 +35,13 @@ final readonly class HandlerStepSpacing implements FileScan
             return $code;
         }
 
-        $classes = new NodeFinder()->findInstanceOf($file->statements, Class_::class);
+        $classes = NodeIndex::findInstanceOf($file->statements, Class_::class);
 
         foreach (array_reverse($classes) as $class) {
             $method = $class->getMethod('handle');
             $name = $class->namespacedName?->toString() ?? '';
 
-            if ($method === null || $method->stmts === null || ! Reflector::matchesType($name, CommandHandler::class)) {
+            if ($method === null || $method->stmts === null || ! ParsedFile::matchesType($name, CommandHandler::class)) {
                 continue;
             }
 

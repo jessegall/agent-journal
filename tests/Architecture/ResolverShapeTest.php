@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\ResolverShapeRule;
 use Tests\Architecture\Support\ResolverShapeScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -50,7 +50,7 @@ final class ResolverShapeTest extends TestCase
     {
         $found = [];
 
-        foreach (ScanCache::findingsInFolders(new ResolverShapeScan(), $folders) as $path => $facts) {
+        foreach (ArchitectureTester::findingsInFolders(ResolverShapeScan::class, $folders) as $path => $facts) {
             foreach (ResolverShapeRule::faultsOf($facts) as $fault) {
                 $key = self::relativeOf($path).': '.$fault;
                 $found[$key] = ($found[$key] ?? 0) + 1;

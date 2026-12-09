@@ -7,8 +7,8 @@ namespace Tests\Architecture\Support;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Stmt;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -16,9 +16,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * leaving out a narrowing an attribute names as self::method(...); findingsAmong() joins every file's facts into the
  * static methods of command handlers, their base classes and their traits.
  *
- * @implements FileScan<string>
+ * @extends ArchitectureValidator<string>
  */
-final readonly class HandlerStaticMethodScan implements FileScan
+final readonly class HandlerStaticMethodScan extends ArchitectureValidator
 {
     public function key(): string
     {
@@ -28,11 +28,11 @@ final readonly class HandlerStaticMethodScan implements FileScan
     /**
      * @return list<string>
      */
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $facts = [];
         /** @var list<Stmt\Class_|Stmt\Trait_> $types */
-        $types = new NodeFinder()->find($file->statements, self::isClassOrTrait(...));
+        $types = NodeIndex::find($file->statements, self::isClassOrTrait(...));
 
         foreach ($types as $type) {
             array_push($facts, ...$this->factsOf($type));
@@ -185,9 +185,8 @@ final readonly class HandlerStaticMethodScan implements FileScan
      */
     private function methodsNamedByAttributes(Stmt\Class_|Stmt\Trait_ $type): array
     {
-        $finder = new NodeFinder();
-        $attributes = $finder->findInstanceOf([$type], Node\Attribute::class);
-        $calls = $finder->findInstanceOf($attributes, Expr\StaticCall::class);
+        $attributes = NodeIndex::findInstanceOf([$type], Node\Attribute::class);
+        $calls = NodeIndex::findInstanceOf($attributes, Expr\StaticCall::class);
         $names = [];
 
         foreach ($calls as $call) {

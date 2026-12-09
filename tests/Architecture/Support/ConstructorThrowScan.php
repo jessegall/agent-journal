@@ -13,29 +13,29 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Each constructor that throws, itself or through a method of its own class, or calls an assert method of any class,
  * as Class|path:line; which of those classes are value classes is asked of the running code afterwards.
  *
- * @implements FileScan<string>
+ * @extends ArchitectureValidator<string>
  */
-final readonly class ConstructorThrowScan implements FileScan
+final readonly class ConstructorThrowScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'constructor-throws-2';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $findings = [];
         $path = str_replace(base_path().DIRECTORY_SEPARATOR, '', $file->path);
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, ClassLike::class) as $declared) {
+        foreach (NodeIndex::findInstanceOf($file->statements, ClassLike::class) as $declared) {
             $constructor = $declared->getMethod('__construct');
 
             if ($constructor !== null && self::throwsIn($declared, $constructor)) {
@@ -49,22 +49,21 @@ final readonly class ConstructorThrowScan implements FileScan
 
     private static function throwsIn(ClassLike $declared, ClassMethod $constructor): bool
     {
-        $finder = new NodeFinder();
         $body = $constructor->stmts ?? [];
 
-        $throws = $finder->findFirstInstanceOf($body, Throw_::class) !== null;
+        $throws = NodeIndex::findFirstInstanceOf($body, Throw_::class) !== null;
 
-        if ($throws || $finder->findFirst($body, self::isAssertCall(...)) !== null) {
+        if ($throws || NodeIndex::findFirst($body, self::isAssertCall(...)) !== null) {
             return true;
         }
 
         /** @var list<MethodCall|StaticCall> $selfCalls */
-        $selfCalls = $finder->find($body, self::isSelfCall(...));
+        $selfCalls = NodeIndex::find($body, self::isSelfCall(...));
 
         foreach ($selfCalls as $call) {
             $method = $declared->getMethod(self::calledName($call));
 
-            if ($method !== null && $finder->findFirstInstanceOf($method->stmts ?? [], Throw_::class) !== null) {
+            if ($method !== null && NodeIndex::findFirstInstanceOf($method->stmts ?? [], Throw_::class) !== null) {
                 return true;
             }
         }

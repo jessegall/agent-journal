@@ -6,8 +6,8 @@ namespace Tests\Architecture\Support;
 
 use App\Support\Reflection\Reflector;
 use Spatie\LaravelData\Contracts\BaseData;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 
 /**
  * A value class takes a date as a date, and its transformer writes the ISO text; a date formatted into text before it
@@ -23,7 +23,7 @@ final class FormattedDateScan
      */
     public static function in(array $folders): array
     {
-        $findings = ScanCache::findings(new FormattedDateArgumentScan(), DomainFileReader::in($folders));
+        $findings = ArchitectureTester::findings(FormattedDateArgumentScan::class, DomainFileReader::in($folders));
         $locations = array_values(array_map(self::locationOf(...), array_filter($findings, self::buildsValue(...))));
         sort($locations);
 

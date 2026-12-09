@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Symfony\Component\Process\Process;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\SingleUseIfConditionScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -25,7 +25,7 @@ final class SingleUseIfConditionTest extends TestCase
     public function test_no_if_reads_a_variable_that_only_holds_its_one_condition(): void
     {
         $folders = [base_path('app'), ...DomainFileReader::domainCode()];
-        $findings = ScanCache::findingsInFolders(new SingleUseIfConditionScan(), $folders);
+        $findings = ArchitectureTester::findingsInFolders(SingleUseIfConditionScan::class, $folders);
         $faults = [];
 
         foreach ($findings as $path => $folds) {
@@ -40,7 +40,7 @@ final class SingleUseIfConditionTest extends TestCase
 
     public function test_single_conditions_are_found_but_joined_ones_chains_and_variables_read_again_are_not(): void
     {
-        $findings = ScanCache::findings(new SingleUseIfConditionScan(), [base_path(self::FIXTURE)]);
+        $findings = ArchitectureTester::findings(SingleUseIfConditionScan::class, [base_path(self::FIXTURE)]);
 
         $this->assertSame(['isLink', 'isMissing'], array_column($findings, 'variable'));
     }

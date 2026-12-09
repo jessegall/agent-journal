@@ -8,27 +8,27 @@ use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\ClassConst;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The class constants of a file whose value is only another class's constant, each with its line and name.
  *
- * @implements FileScan<array{line: int, name: string}>
+ * @extends ArchitectureValidator<array{line: int, name: string}>
  */
-final readonly class ForwardingConstantScan implements FileScan
+final readonly class ForwardingConstantScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'forwarding-constant-1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $found = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, ClassConst::class) as $declaration) {
+        foreach (NodeIndex::findInstanceOf($file->statements, ClassConst::class) as $declaration) {
             foreach ($declaration->consts as $constant) {
                 if ($this->isForwarding($constant->value)) {
                     $found[] = ['line' => $declaration->getStartLine(), 'name' => $constant->name->toString()];

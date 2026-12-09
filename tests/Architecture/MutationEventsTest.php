@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\ProjectModelList;
 use Tests\Architecture\Support\SilentMutationScan;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -58,7 +58,7 @@ final class MutationEventsTest extends TestCase
      */
     private function silentMutationsIn(array $files): array
     {
-        return ScanCache::findings(new SilentMutationScan(), $files);
+        return ArchitectureTester::findings(SilentMutationScan::class, $files);
     }
 
     /**

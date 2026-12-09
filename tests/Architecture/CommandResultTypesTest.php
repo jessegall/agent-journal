@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\CommandResultTypeScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -47,7 +47,7 @@ final class CommandResultTypesTest extends TestCase
     {
         $found = [];
 
-        foreach (ScanCache::findingsInFolders(new CommandResultTypeScan(), $folders) as $path => $faults) {
+        foreach (ArchitectureTester::findingsInFolders(CommandResultTypeScan::class, $folders) as $path => $faults) {
             $relative = ltrim(str_replace(base_path(), '', $path), '/');
 
             foreach ($faults as $fault) {

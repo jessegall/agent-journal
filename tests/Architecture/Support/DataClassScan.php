@@ -6,17 +6,17 @@ namespace Tests\Architecture\Support;
 
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\Namespace_;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Every concrete class of a Data or Values namespace, with the folder word it sits under, so a test can ask whether
  * it is a Spatie data class; *DataFields builders and the Laravel Data support folders (SUPPORT_FOLDERS) are left out.
  *
- * @implements FileScan<array{line: int, class: string, folder: string}>
+ * @extends ArchitectureValidator<array{line: int, class: string, folder: string}>
  */
-final readonly class DataClassScan implements FileScan
+final readonly class DataClassScan extends ArchitectureValidator
 {
     private const array FOLDERS = ['Data', 'Values'];
 
@@ -27,11 +27,11 @@ final readonly class DataClassScan implements FileScan
         return 'data-classes-3';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $found = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, Namespace_::class) as $namespace) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Namespace_::class) as $namespace) {
             $pieces = $namespace->name?->getParts() ?? [];
             $folder = array_values(array_intersect($pieces, self::FOLDERS));
 
@@ -39,7 +39,7 @@ final readonly class DataClassScan implements FileScan
                 continue;
             }
 
-            foreach (new NodeFinder()->findInstanceOf($namespace->stmts, Class_::class) as $class) {
+            foreach (NodeIndex::findInstanceOf($namespace->stmts, Class_::class) as $class) {
                 $isBuilder = $class->name !== null && str_ends_with($class->name->toString(), 'DataFields');
 
                 if ($class->name === null || $class->isAbstract() || $isBuilder) {

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\ParameterCommentScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -39,7 +39,7 @@ final class ParameterCommentsTest extends TestCase
         $paths = array_map(fn (string $folder) => "{$root}/{$folder}", $folders);
         $found = [];
 
-        foreach (ScanCache::findingsInFolders(new ParameterCommentScan(), $paths) as $path => $lines) {
+        foreach (ArchitectureTester::findingsInFolders(ParameterCommentScan::class, $paths) as $path => $lines) {
             $relative = ltrim(substr($path, strlen($root)), './');
 
             foreach ($lines as $line) {

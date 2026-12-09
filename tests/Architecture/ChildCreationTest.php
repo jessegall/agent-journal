@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use App\Support\Reflection\Reflector;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\ChildCreationScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -50,7 +50,7 @@ final class ChildCreationTest extends TestCase
     public static function findingsIn(array $folders): array
     {
         $scan = new ChildCreationScan();
-        $generated = ScanCache::findingsByFile($scan, DomainFileReader::generatedIn($folders));
+        $generated = ArchitectureTester::findingsByFile($scan, DomainFileReader::generatedIn($folders));
         $constructors = array_filter(
             self::callsIn($generated),
             self::isDeclaredConstructor(...),
@@ -58,7 +58,7 @@ final class ChildCreationTest extends TestCase
         );
         $found = [];
 
-        foreach (ScanCache::findingsInFolders($scan, $folders) as $path => $facts) {
+        foreach (ArchitectureTester::findingsInFolders($scan, $folders) as $path => $facts) {
             foreach (array_intersect_key(self::callsIn([$facts]), $constructors) as $call => $class) {
                 if (! in_array("declares:{$class}", $facts, true)) {
                     $found[self::relativeOf($path).": makes {$call}"] = 1;

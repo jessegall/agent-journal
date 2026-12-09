@@ -6,9 +6,9 @@ namespace Tests\Architecture;
 
 use App\Bus\Command;
 use App\Support\Reflection\Reflector;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\HandledByScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 #[TimeLimit(seconds: 20, reason: 'It scans PHP source in the app and its domains.')]
@@ -18,7 +18,7 @@ final class HandledByTest extends TestCase
     {
         $path = base_path('tests/Fixtures/HandledBy/Commands.php.fixture');
 
-        $this->assertSame([11, 13], self::missingHandlers(ScanCache::findings(new HandledByScan(), [$path])));
+        $this->assertSame([11, 13], self::missingHandlers(ArchitectureTester::findings(HandledByScan::class, [$path])));
     }
 
     public function test_every_command_names_an_existing_handler(): void
@@ -27,7 +27,7 @@ final class HandledByTest extends TestCase
 
         $missing = [];
 
-        foreach (ScanCache::findingsInFolders(new HandledByScan(), $folders) as $path => $declarations) {
+        foreach (ArchitectureTester::findingsInFolders(HandledByScan::class, $folders) as $path => $declarations) {
             foreach (self::missingHandlers($declarations) as $line) {
                 $missing[] = "{$path}:{$line}";
             }

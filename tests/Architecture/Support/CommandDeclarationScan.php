@@ -5,33 +5,32 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Bus\Command;
-use App\Support\Reflection\Reflector;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\Property;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The bus commands a file declares: each concrete class that extends Command or a base command, with whether it
  * carries a projectId.
  *
- * @implements FileScan<array{class: string, hasProjectId: bool}>
+ * @extends ArchitectureValidator<array{class: string, hasProjectId: bool}>
  */
-final readonly class CommandDeclarationScan implements FileScan
+final readonly class CommandDeclarationScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'command-declaration-2';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $found = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, Class_::class) as $class) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
             if ($class->namespacedName === null || ! self::isCommand($class)) {
                 continue;
             }
@@ -49,7 +48,7 @@ final readonly class CommandDeclarationScan implements FileScan
     private static function isCommand(Class_ $class): bool
     {
         $parent = $class->extends?->toString() ?? '';
-        $extendsCommand = $parent === Command::class || Reflector::extendsType($parent, Command::class);
+        $extendsCommand = $parent === Command::class || ParsedFile::extendsType($parent, Command::class);
 
         return ! $class->isAbstract() && $extendsCommand;
     }

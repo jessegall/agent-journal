@@ -10,11 +10,11 @@ use App\Mcp\Tools\JournalTool;
 use App\States\AgentState;
 use App\Support\Reflection\Reflector;
 use PHPUnit\Framework\TestCase;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\EntryPoints\EntryFault;
 use Tests\Architecture\Support\EntryPoints\EntryTestFault;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 
 /**
  * The machinery tests of a project and what each names: a machinery test names the engine classes it proves, and an
@@ -47,7 +47,7 @@ final readonly class MachineryTestScan
         ];
         $faults = [];
 
-        foreach (ScanCache::findingsInFolders(new ClassesDeclared(), $folders) as $path => $classes) {
+        foreach (ArchitectureTester::findingsInFolders(ClassesDeclared::class, $folders) as $path => $classes) {
             $file = substr($path, strlen($this->root) + 1);
 
             foreach ($classes as $class) {

@@ -6,17 +6,17 @@ namespace Tests\Architecture\Support;
 
 use PhpParser\Node;
 use PhpParser\Node\Expr;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Each method a file calls on the test journal: a call whose chain starts at $this->journal or at a $journal handed
  * in, so a method of the same name on another object never counts as the journal's.
  *
- * @implements FileScan<array{line: int, method: string}>
+ * @extends ArchitectureValidator<array{line: int, method: string}>
  */
-final readonly class JournalCallScan implements FileScan
+final readonly class JournalCallScan extends ArchitectureValidator
 {
     private const string JOURNAL = 'journal';
 
@@ -25,9 +25,9 @@ final readonly class JournalCallScan implements FileScan
         return 'journal-calls-1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
-        $calls = new NodeFinder()->findInstanceOf($file->statements, Expr\MethodCall::class);
+        $calls = NodeIndex::findInstanceOf($file->statements, Expr\MethodCall::class);
         $journalCalls = array_filter($calls, self::isOnTheJournal(...));
 
         return array_values(array_map(self::resultOf(...), $journalCalls));

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Support\Reflection\Reflector;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 
 /**
  * The unit test classes of a project that use a database trait, which a unit test may not: it runs without the
@@ -31,7 +31,7 @@ final readonly class UnitTestDatabaseTraitScan
         ];
         $found = [];
 
-        foreach (ScanCache::findingsInFolders(new ClassesDeclared(), $folders) as $path => $classes) {
+        foreach (ArchitectureTester::findingsInFolders(ClassesDeclared::class, $folders) as $path => $classes) {
             $file = substr($path, strlen($this->root) + 1);
 
             foreach ($classes as $class) {

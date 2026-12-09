@@ -20,26 +20,26 @@ use PhpParser\Node\FunctionLike;
 use PhpParser\Node\Name;
 use PhpParser\Node\Scalar\Int_;
 use PhpParser\Node\Scalar\String_;
-use PhpParser\NodeFinder;
 use PhpParser\PrettyPrinter\Standard;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * @implements FileScan<int>
+ * @extends ArchitectureValidator<int>
  */
-final readonly class SourceShapedValueScan implements FileScan
+final readonly class SourceShapedValueScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'source-shaped-values';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $findings = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, FunctionLike::class) as $function) {
+        foreach (NodeIndex::findInstanceOf($file->statements, FunctionLike::class) as $function) {
             $assigned = [];
             $findings = [...$findings, ...self::linesIn($function->getStmts() ?? [], $assigned)];
         }

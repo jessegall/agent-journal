@@ -11,9 +11,9 @@ use App\Support\Resolver\Contracts\Resolver;
 use App\Support\Resolver\Delegates\ModelResolverDelegate;
 use App\Support\Resolver\ModelResolver;
 use Spatie\LaravelData\Resolvers\DataValidationRulesResolver;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\ResolverClassScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -45,7 +45,7 @@ final class ResolverClassesTest extends TestCase
     {
         $faults = [];
 
-        foreach (ScanCache::findingsInFolders(new ResolverClassScan(), $folders) as $findings) {
+        foreach (ArchitectureTester::findingsInFolders(ResolverClassScan::class, $folders) as $findings) {
             foreach ($findings as $finding) {
                 if (! self::resolvesOneValue($finding['class'])) {
                     $faults[] = $finding['class'];

@@ -15,8 +15,8 @@ use PhpParser\Node\Name;
 use PhpParser\Node\Scalar\InterpolatedString;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\ClassConst;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -24,9 +24,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * is found by its key, for the test to check that it names a registered agent text; a string built from pieces is
  * found as raw words.
  *
- * @implements FileScan<array{line: int, key: string|null}>
+ * @extends ArchitectureValidator<array{line: int, key: string|null}>
  */
-final readonly class ReplyPieceTextScan implements FileScan
+final readonly class ReplyPieceTextScan extends ArchitectureValidator
 {
     private const array REPLY_PIECES = [ContextLine::class, MessageLine::class];
 
@@ -35,13 +35,12 @@ final readonly class ReplyPieceTextScan implements FileScan
         return 'answer-part-texts-1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
-        $finder = new NodeFinder();
-        $constants = self::stringConstantsIn($finder->findInstanceOf($file->statements, ClassConst::class));
+        $constants = self::stringConstantsIn(NodeIndex::findInstanceOf($file->statements, ClassConst::class));
         $found = [];
 
-        foreach ($finder->findInstanceOf($file->statements, New_::class) as $new) {
+        foreach (NodeIndex::findInstanceOf($file->statements, New_::class) as $new) {
             $isReplyPiece = $new->class instanceof Name && in_array($new->class->toString(), self::REPLY_PIECES, true);
             $text = $new->args[0]->value ?? null;
 

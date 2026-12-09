@@ -20,7 +20,7 @@ final class IfConditionInliner extends RefactoringTool
     {
         $edits = [];
 
-        foreach (new SingleUseIfConditionScan()->resultsIn($file) as $fold) {
+        foreach (new SingleUseIfConditionScan()->collect($file) as $fold) {
             $edits[] = SourceEdit::between($fold['assignmentStart'], $fold['ifStart'], '');
             $edits[] = SourceEdit::between($fold['conditionStart'], $fold['conditionEnd'], $fold['condition']);
         }

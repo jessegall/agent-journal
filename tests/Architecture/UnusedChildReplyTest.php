@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\UnusedChildReplyScan;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -40,7 +40,7 @@ final class UnusedChildReplyTest extends TestCase
     {
         $found = [];
 
-        foreach (ScanCache::findingsInFolders(new UnusedChildReplyScan(), array_map(base_path(...), $folders)) as $path => $yields) {
+        foreach (ArchitectureTester::findingsInFolders(UnusedChildReplyScan::class, array_map(base_path(...), $folders)) as $path => $yields) {
             $file = substr($path, strlen(base_path()) + 1);
 
             foreach ($yields as $yield) {

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\RelationQueryScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -40,7 +40,7 @@ final class RelationQueryTest extends TestCase
      */
     public static function findingsIn(array $folders): array
     {
-        $factsByFile = ScanCache::findingsInFolders(new RelationQueryScan(), $folders);
+        $factsByFile = ArchitectureTester::findingsInFolders(RelationQueryScan::class, $folders);
         $relations = self::relationsIn($factsByFile);
         $found = [];
 

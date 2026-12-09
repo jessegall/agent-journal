@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Symfony\Component\Finder\Finder;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\ScriptShapeScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 final class SharedScriptLogicTest extends TestCase
@@ -44,7 +44,7 @@ final class SharedScriptLogicTest extends TestCase
         $paths = array_map(fn ($file) => $file->getPathname(), iterator_to_array($files, false));
         $byShape = [];
 
-        foreach (ScanCache::findingsByFile(ScriptShapeScan::make(), $paths) as $path => $blocks) {
+        foreach (ArchitectureTester::findingsByFile(ScriptShapeScan::make(), $paths) as $path => $blocks) {
             $relative = substr($path, strlen(base_path()) + 1);
 
             foreach ($blocks as $block) {

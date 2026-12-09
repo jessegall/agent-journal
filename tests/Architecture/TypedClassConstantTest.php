@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\UntypedConstantScan;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -42,7 +42,7 @@ final class TypedClassConstantTest extends TestCase
     {
         $found = [];
 
-        foreach (ScanCache::findingsInFolders(new UntypedConstantScan(), array_map(base_path(...), $folders)) as $path => $constants) {
+        foreach (ArchitectureTester::findingsInFolders(UntypedConstantScan::class, array_map(base_path(...), $folders)) as $path => $constants) {
             $file = substr($path, strlen(base_path()) + 1);
 
             foreach ($constants as $constant) {

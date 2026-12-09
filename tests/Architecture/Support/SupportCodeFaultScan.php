@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use Tests\Support\ScanCache\ScanCache;
+use Tests\Architecture\Engine\ArchitectureTester;
 
 /**
  * What breaks the rule that Support holds only reusable code others use: an interface outside the Contracts folder of
@@ -36,7 +36,7 @@ final readonly class SupportCodeFaultScan
         $faults = [];
         $traitSubjects = self::subjectsUsingTraits($projectFolders, $supportNamespace, $projectNamespaces);
 
-        foreach (ScanCache::findingsInFolders(new TypeShapeScan(), [$supportFolder]) as $path => $shapes) {
+        foreach (ArchitectureTester::findingsInFolders(TypeShapeScan::class, [$supportFolder]) as $path => $shapes) {
             $relative = substr($path, strlen($supportFolder));
 
             foreach ($shapes as $shape) {
@@ -122,7 +122,7 @@ final readonly class SupportCodeFaultScan
     {
         $subjects = [];
 
-        foreach (ScanCache::findingsInFolders(new TypeShapeScan(), $projectFolders) as $shapes) {
+        foreach (ArchitectureTester::findingsInFolders(TypeShapeScan::class, $projectFolders) as $shapes) {
             foreach ($shapes as $shape) {
                 if (str_starts_with($shape['type'], $supportNamespace.'\\')) {
                     continue;

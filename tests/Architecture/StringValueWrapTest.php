@@ -6,9 +6,9 @@ namespace Tests\Architecture;
 
 use App\Support\Reflection\Reflector;
 use App\Support\Values\Contracts\StringValue;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\StringValueWrapScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -40,7 +40,7 @@ final class StringValueWrapTest extends TestCase
     {
         $found = [];
 
-        foreach (ScanCache::findingsInFolders(new StringValueWrapScan(), $folders) as $path => $findings) {
+        foreach (ArchitectureTester::findingsInFolders(StringValueWrapScan::class, $folders) as $path => $findings) {
             foreach ($findings as $finding) {
                 if (Reflector::extendsType($finding['class'], StringValue::class)) {
                     $relativePath = str_replace(base_path().'/', '', $path);

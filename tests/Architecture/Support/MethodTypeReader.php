@@ -20,7 +20,7 @@ use PhpOption\Option;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Stmt;
-use PhpParser\NodeFinder;
+use Tests\Support\ScanCache\NodeIndex;
 
 /**
  * The class of what an expression in one method holds, as far as the code and the declared types show: through
@@ -92,23 +92,21 @@ final class MethodTypeReader
 
     public function __construct(private readonly string $class, Stmt\ClassMethod $method)
     {
-        $finder = new NodeFinder();
-
-        foreach ($finder->findInstanceOf([$method], Node\Param::class) as $parameter) {
+        foreach (NodeIndex::findInstanceOf([$method], Node\Param::class) as $parameter) {
             $this->addParameter($parameter);
         }
 
         $this->addDocumentedItems((string) $method->getDocComment()?->getText(), '@param');
 
-        foreach ($finder->find($method->stmts ?? [], self::hasCommentBlock(...)) as $documented) {
+        foreach (NodeIndex::find($method->stmts ?? [], self::hasCommentBlock(...)) as $documented) {
             $this->addDocumentedItems((string) $documented->getDocComment()?->getText(), '@var');
         }
 
-        foreach ($finder->findInstanceOf($method->stmts ?? [], Expr\Assign::class) as $assign) {
+        foreach (NodeIndex::findInstanceOf($method->stmts ?? [], Expr\Assign::class) as $assign) {
             $this->addAssignment($assign->var, $assign->expr, false);
         }
 
-        foreach ($finder->findInstanceOf($method->stmts ?? [], Stmt\Foreach_::class) as $loop) {
+        foreach (NodeIndex::findInstanceOf($method->stmts ?? [], Stmt\Foreach_::class) as $loop) {
             $this->addAssignment($loop->valueVar, $loop->expr, true);
         }
     }

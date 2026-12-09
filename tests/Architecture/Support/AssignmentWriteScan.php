@@ -8,17 +8,17 @@ use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The writes of an assignment's holder and record fields in a file that names its model, and the assignment writers
  * a state names, each with its line.
  *
- * @implements FileScan<string>
+ * @extends ArchitectureValidator<string>
  */
-final readonly class AssignmentWriteScan implements FileScan
+final readonly class AssignmentWriteScan extends ArchitectureValidator
 {
     public const array MODELS = [
         'App\\Records\\Models\\AssignmentRecord',
@@ -48,23 +48,22 @@ final readonly class AssignmentWriteScan implements FileScan
         return 'assignment-writes-3';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
-        $finder = new NodeFinder();
         $results = [];
-        $isState = $finder->findFirst(
+        $isState = NodeIndex::findFirst(
             $file->statements,
             fn (Node $node) => $node instanceof Stmt\Class_ && $node->extends?->toString() === StateEffectScan::STATE,
         ) !== null;
 
         if ($isState) {
-            foreach ($finder->find($file->statements, fn (Node $node) => self::isAssignmentType($node)) as $name) {
+            foreach (NodeIndex::find($file->statements, fn (Node $node) => self::isAssignmentType($node)) as $name) {
                 /** @var Node\Name $name */
                 $results[] = $name->getStartLine().' state names '.$name->toString();
             }
         }
 
-        $namesModel = $finder->findFirst(
+        $namesModel = NodeIndex::findFirst(
             $file->statements,
             fn (Node $node) => $node instanceof Node\Name && in_array($node->toString(), self::MODELS, true),
         ) !== null;
@@ -73,7 +72,7 @@ final readonly class AssignmentWriteScan implements FileScan
             return $results;
         }
 
-        foreach ($finder->find($file->statements, fn (Node $node) => self::writesField($node)) as $write) {
+        foreach (NodeIndex::find($file->statements, fn (Node $node) => self::writesField($node)) as $write) {
             $results[] = $write->getStartLine().' writes '.self::fieldOf($write);
         }
 

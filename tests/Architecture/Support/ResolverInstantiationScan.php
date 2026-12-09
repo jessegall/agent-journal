@@ -6,26 +6,26 @@ namespace Tests\Architecture\Support;
 
 use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Name;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Every class a file makes with new, by its line: what ResolverInstantiationTest reads to find a resolver made with
  * new instead of by the resolver factory.
  *
- * @implements FileScan<array{line: int, class: string}>
+ * @extends ArchitectureValidator<array{line: int, class: string}>
  */
-final readonly class ResolverInstantiationScan implements FileScan
+final readonly class ResolverInstantiationScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'resolver-instantiation-1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
-        $made = new NodeFinder()->findInstanceOf($file->statements, New_::class);
+        $made = NodeIndex::findInstanceOf($file->statements, New_::class);
         $named = array_filter($made, self::namesItsClass(...));
 
         return array_values(array_map(self::findingOf(...), $named));

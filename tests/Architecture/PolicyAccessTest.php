@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\AccessNeedleScan;
 use Tests\Architecture\Support\PolicyModelScan;
 use Tests\Fixtures\PolicyAccess\ArchivePolicy;
 use Tests\Fixtures\PolicyAccess\NotebookPolicy;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /** Checks that the Gate answers access questions and each model has one policy. */
@@ -58,7 +58,7 @@ final class PolicyAccessTest extends TestCase
     {
         $validations = [];
 
-        foreach (ScanCache::findingsInFolders(new AccessNeedleScan(), $folders) as $path => $lines) {
+        foreach (ArchitectureTester::findingsInFolders(AccessNeedleScan::class, $folders) as $path => $lines) {
             foreach ($lines as $line) {
                 $validations[] = str_replace(base_path().'/', '', $path).":{$line}";
             }
@@ -76,7 +76,7 @@ final class PolicyAccessTest extends TestCase
         $models = [];
         $validations = [];
 
-        foreach (ScanCache::findingsInFolders(new PolicyModelScan(), $folders) as $policies) {
+        foreach (ArchitectureTester::findingsInFolders(PolicyModelScan::class, $folders) as $policies) {
             foreach ($policies as $policy) {
                 $model = $policy['model'];
                 $class = $policy['policy'];

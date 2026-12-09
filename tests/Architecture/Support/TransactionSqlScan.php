@@ -7,16 +7,16 @@ namespace Tests\Architecture\Support;
 use PhpParser\Node;
 use PhpParser\Node\InterpolatedStringPart;
 use PhpParser\Node\Scalar\String_;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The string literals of a file that hold transaction or advisory lock SQL, each with its line and the words it holds.
  *
- * @implements FileScan<array{line: int, words: string}>
+ * @extends ArchitectureValidator<array{line: int, words: string}>
  */
-final readonly class TransactionSqlScan implements FileScan
+final readonly class TransactionSqlScan extends ArchitectureValidator
 {
     private const string WORDS = '/\b(SET\s+TRANSACTION|SET\s+LOCAL|lock_timeout|statement_timeout|transaction_isolation|pg_advisory\w*|pg_try_advisory\w*)\b/i';
 
@@ -25,12 +25,12 @@ final readonly class TransactionSqlScan implements FileScan
         return 'transaction-sql-1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $found = [];
 
-        foreach (new NodeFinder()->find($file->statements, self::isText(...)) as $text) {
-            if (preg_match_all(self::WORDS, self::textOf($text), $words) > 0) {
+        foreach (NodeIndex::find($file->statements, self::isText(...)) as $text) {
+            if (self::regexMatchAll(self::WORDS, self::textOf($text), $words) > 0) {
                 $found[] = ['line' => $text->getStartLine(), 'words' => implode(', ', array_unique($words[1]))];
             }
         }

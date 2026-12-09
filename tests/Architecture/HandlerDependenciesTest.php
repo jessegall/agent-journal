@@ -33,6 +33,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue as QueueFacade;
 use Spatie\LaravelData\Data;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\CallGraphScan;
 use Tests\Architecture\Support\MethodEffectScan;
 use Tests\Architecture\Support\ModelQueryOwnershipScan;
@@ -49,7 +50,6 @@ use Tests\Fixtures\HandlerDependencies\ReminderQuery;
 use Tests\Fixtures\HandlerDependencies\ReminderStore;
 use Tests\Fixtures\HandlerDependencies\ReminderSummary;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 use Throwable;
 use UnitEnum;
@@ -173,7 +173,7 @@ final class HandlerDependenciesTest extends TestCase
      */
     private static function findingsIn(array $folders): array
     {
-        $graph = ScanCache::findingsInFolders(new CallGraphScan(), $folders);
+        $graph = ArchitectureTester::findingsInFolders(CallGraphScan::class, $folders);
         $edges = self::edgesIn($graph);
         $effects = self::effectsReachable($edges, self::directEffectsIn($folders, $graph));
         $findings = [];
@@ -240,7 +240,7 @@ final class HandlerDependenciesTest extends TestCase
         $modelTraits = self::modelTraitsIn($graph);
         $injected = self::injectedTypesIn($graph);
 
-        foreach (ScanCache::findingsInFolders(new MethodEffectScan(), $folders) as $effects) {
+        foreach (ArchitectureTester::findingsInFolders(MethodEffectScan::class, $folders) as $effects) {
             foreach ($effects as $effect) {
                 if (self::countsAsEffect($effect['kind'], $effect['from'], $modelTraits, $injected)) {
                     $direct[$effect['from']][self::phraseOf($effect['kind'])] ??= "{$effect['what']} in {$effect['from']}:{$effect['line']}";
@@ -248,7 +248,7 @@ final class HandlerDependenciesTest extends TestCase
             }
         }
 
-        foreach (ScanCache::findingsInFolders(new ModelQueryOwnershipScan(), $folders) as $starts) {
+        foreach (ArchitectureTester::findingsInFolders(ModelQueryOwnershipScan::class, $folders) as $starts) {
             foreach ($starts as $start) {
                 $signature = QueryStartValidator::signatureOf($start);
 

@@ -6,8 +6,8 @@ namespace Tests\Architecture\Support;
 
 use App\Support\Reflection\Reflector;
 use Spatie\LaravelData\Contracts\BaseData;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 
 /**
  * A value class says how its fields are checked with validation attributes on them, never with a rules() array; a
@@ -23,7 +23,7 @@ final class ValueRuleScan
      */
     public static function in(array $folders): array
     {
-        $findings = ScanCache::findings(new RulesMethodScan(), DomainFileReader::in($folders));
+        $findings = ArchitectureTester::findings(RulesMethodScan::class, DomainFileReader::in($folders));
         $locations = array_values(array_map(self::locationOf(...), array_filter($findings, self::isValueClass(...))));
         sort($locations);
 

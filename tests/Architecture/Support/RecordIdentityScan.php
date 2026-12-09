@@ -7,7 +7,6 @@ namespace Tests\Architecture\Support;
 use App\Bus\Contracts\Command;
 use App\Models\Support\Contracts\Identifiable;
 use App\States\Contracts\Events\Event;
-use App\Support\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Model;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
@@ -17,26 +16,25 @@ use PhpParser\Node\NullableType;
 use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\UnionType;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * @implements FileScan<string>
+ * @extends ArchitectureValidator<string>
  */
-final class RecordIdentityScan implements FileScan
+final readonly class RecordIdentityScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'record-identities-3';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $findings = [];
-        $finder = new NodeFinder();
 
-        foreach ($finder->findInstanceOf($file->statements, Class_::class) as $class) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
             $name = $class->namespacedName?->toString();
 
             if ($name === null) {
@@ -45,13 +43,13 @@ final class RecordIdentityScan implements FileScan
 
             $parent = $class->extends?->toString();
 
-            if ($parent !== null && Reflector::matchesType($parent, Model::class) && ! Reflector::matchesType($name, Identifiable::class)) {
+            if ($parent !== null && ParsedFile::matchesType($parent, Model::class) && ! ParsedFile::matchesType($name, Identifiable::class)) {
                 $findings[] = "{$class->getStartLine()} {$name} must implement Identifiable";
             }
 
             $split = $this->splitIdentities($class, $name);
 
-            if ($split !== [] && (Reflector::matchesType($name, Command::class) || Reflector::matchesType($name, Event::class))) {
+            if ($split !== [] && (ParsedFile::matchesType($name, Command::class) || ParsedFile::matchesType($name, Event::class))) {
                 array_push($findings, ...$split);
             }
         }

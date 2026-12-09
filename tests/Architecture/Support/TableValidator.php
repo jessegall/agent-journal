@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 
 /**
  * Judges table use: each table belongs to the domain or Core whose migrations create it, and only that owner reads,
@@ -171,7 +171,7 @@ final readonly class TableValidator
     {
         $violations = [];
 
-        foreach (ScanCache::findings(new TableScan(), DomainFileReader::in([$this->rootMigrationFolder])) as $use) {
+        foreach (ArchitectureTester::findings(TableScan::class, DomainFileReader::in([$this->rootMigrationFolder])) as $use) {
             $owner = $this->owners[$use->table] ?? null;
 
             // Core's migrations are the root ones, so only a package's table changed from them is refused.
@@ -198,7 +198,7 @@ final readonly class TableValidator
     {
         $creations = [];
 
-        foreach (ScanCache::findings(new TableScan(), DomainFileReader::in($folders)) as $use) {
+        foreach (ArchitectureTester::findings(TableScan::class, DomainFileReader::in($folders)) as $use) {
             if ($use->type === TableType::Create) {
                 $creations[] = $use;
             }

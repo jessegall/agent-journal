@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\PageComponentFileScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 final class PageComponentPathsTest extends TestCase
@@ -38,7 +38,7 @@ final class PageComponentPathsTest extends TestCase
     {
         $faults = [];
         $prefix = base_path().'/';
-        $componentsByFile = ScanCache::findingsInFolders(new PageComponentFileScan(), $folders);
+        $componentsByFile = ArchitectureTester::findingsInFolders(PageComponentFileScan::class, $folders);
 
         foreach ($componentsByFile as $path => $components) {
             $pageFile = str_replace($prefix, '', $path);

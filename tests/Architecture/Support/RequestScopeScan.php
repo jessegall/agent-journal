@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Attributes\Scoped as ResolverScoped;
 use App\Support\Resolver\Contracts\Resolver;
 use App\Support\Resolver\Delegates\ModelResolverDelegate;
@@ -13,33 +12,32 @@ use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use PhpParser\Node\Attribute;
 use PhpParser\Node\Stmt\Class_;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * @implements FileScan<array{line: int, fault: string}>
+ * @extends ArchitectureValidator<array{line: int, fault: string}>
  */
-final class RequestScopeScan implements FileScan
+final readonly class RequestScopeScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'request-scope-5';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
-        $finder = new NodeFinder();
         $findings = [];
 
-        foreach ($finder->findInstanceOf($file->statements, Class_::class) as $class) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
             if ($class->isAbstract() || $class->extends === null || $class->namespacedName === null) {
                 continue;
             }
 
             $name = $class->namespacedName->toString();
 
-            if (! Reflector::extendsType($name, FormRequest::class) && ! Reflector::extendsType($name, Resolver::class)) {
+            if (! ParsedFile::extendsType($name, FormRequest::class) && ! ParsedFile::extendsType($name, Resolver::class)) {
                 continue;
             }
 
@@ -47,8 +45,8 @@ final class RequestScopeScan implements FileScan
                 continue;
             }
 
-            $attributes = $finder->findInstanceOf($class->attrGroups, Attribute::class);
-            $everyAttribute = $finder->findInstanceOf([$class], Attribute::class);
+            $attributes = NodeIndex::findInstanceOf($class->attrGroups, Attribute::class);
+            $everyAttribute = NodeIndex::findInstanceOf([$class], Attribute::class);
 
             $isAttributeClass = array_any($attributes, self::isAttributeMark(...));
             $declaresResolverScopes = array_any($everyAttribute, self::isResolverScope(...));
@@ -79,7 +77,7 @@ final class RequestScopeScan implements FileScan
      */
     private static function isTargetResolver(string $class): bool
     {
-        return Reflector::extendsType($class, ModelResolver::class) || Reflector::extendsType($class, ModelResolverDelegate::class);
+        return ParsedFile::extendsType($class, ModelResolver::class) || ParsedFile::extendsType($class, ModelResolverDelegate::class);
     }
 
     /**

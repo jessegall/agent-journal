@@ -11,11 +11,11 @@ use App\Bus\Attributes\NeedsOneSnapshot;
 use App\Bus\RegisteredMiddleware;
 use App\Support\CommandRegistry;
 use App\Support\Reflection\Reflector;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\TypesDeclared;
 use Tests\Support\InstallsCommandModules;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 use Throwable;
 
@@ -149,8 +149,7 @@ final class CommandFolderTest extends TestCase
     {
         $classes = [];
 
-        foreach (ScanCache::findings(
-            new TypesDeclared(),
+        foreach (ArchitectureTester::findings(TypesDeclared::class,
             DomainFileReader::in([app_path(), base_path('tests/Fixtures/Modules')]),
         ) as $declaration) {
             $name = $declaration['name'];

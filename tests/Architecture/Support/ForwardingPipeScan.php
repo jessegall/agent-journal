@@ -14,32 +14,31 @@ use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\Return_;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Finds a pipe whose handle only hands its value to a service injected into it and returns the answer: the file is its
  * finding.
  *
- * @implements FileScan<string>
+ * @extends ArchitectureValidator<string>
  */
-final readonly class ForwardingPipeScan implements FileScan
+final readonly class ForwardingPipeScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'forwarding-pipes-1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         return self::forwards($file) ? [$file->path] : [];
     }
 
     private static function forwards(ParsedFile $file): bool
     {
-        $finder = new NodeFinder();
-        $pipe = $finder->findFirst($file->statements, fn (Node $node) => $node instanceof Class_
+        $pipe = NodeIndex::findFirst($file->statements, fn (Node $node) => $node instanceof Class_
             && array_any($node->implements, fn (Node\Name $name) => $name->toString() === Pipe::class));
 
         // An abstract pipe, such as PipelineAdapter, is the one kind that runs a pipeline for its subclasses.

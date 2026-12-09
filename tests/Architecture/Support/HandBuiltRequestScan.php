@@ -8,8 +8,8 @@ use PhpParser\Node;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Scalar\InterpolatedString;
 use PhpParser\Node\Scalar\String_;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -17,9 +17,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * stream_socket_client or fsockopen in a function that writes to it, and a string that holds a request line such as
  * "POST /exec/1/start HTTP/1.1".
  *
- * @implements FileScan<array{line: int, fault: string}>
+ * @extends ArchitectureValidator<array{line: int, fault: string}>
  */
-final readonly class HandBuiltRequestScan implements FileScan
+final readonly class HandBuiltRequestScan extends ArchitectureValidator
 {
     private const array SOCKET_OPENERS = ['stream_socket_client', 'fsockopen', 'pfsockopen'];
 
@@ -30,12 +30,11 @@ final readonly class HandBuiltRequestScan implements FileScan
         return 'hand-built-request-2';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
-        $finder = new NodeFinder();
         $results = [];
 
-        foreach ($finder->findInstanceOf($file->statements, Node\FunctionLike::class) as $function) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Node\FunctionLike::class) as $function) {
             $calls = self::functionCallsIn($function);
 
             // A socket only probed for an answer, such as a port check, sends no request and passes.
@@ -50,7 +49,7 @@ final readonly class HandBuiltRequestScan implements FileScan
             }
         }
 
-        foreach ($finder->find($file->statements, fn (Node $node) => self::holdsRequestLine($node)) as $text) {
+        foreach (NodeIndex::find($file->statements, fn (Node $node) => self::holdsRequestLine($node)) as $text) {
             $results[] = ['line' => $text->getStartLine(), 'fault' => 'an HTTP request written as text: send it through the HTTP client'];
         }
 
@@ -64,7 +63,7 @@ final readonly class HandBuiltRequestScan implements FileScan
      */
     private static function functionCallsIn(Node\FunctionLike $function): array
     {
-        return new NodeFinder()->findInstanceOf($function->getStmts() ?? [], FuncCall::class);
+        return NodeIndex::findInstanceOf($function->getStmts() ?? [], FuncCall::class);
     }
 
     /**
@@ -86,6 +85,6 @@ final readonly class HandBuiltRequestScan implements FileScan
             default => '',
         };
 
-        return preg_match(self::REQUEST_LINE, $text) === 1;
+        return self::regexMatch(self::REQUEST_LINE, $text) === 1;
     }
 }

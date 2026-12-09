@@ -8,8 +8,8 @@ use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\CallLike;
 use PhpParser\Node\Expr\Ternary;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -17,20 +17,20 @@ use Tests\Support\ScanCache\ParsedFile;
  * the other is a plain value such as null or does work of its own. A ternary between plain values or simple reads
  * passes.
  *
- * @implements FileScan<array{line: int, fault: string}>
+ * @extends ArchitectureValidator<array{line: int, fault: string}>
  */
-final readonly class TernaryWorkScan implements FileScan
+final readonly class TernaryWorkScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'ternary-work-2';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $results = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, Ternary::class) as $ternary) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Ternary::class) as $ternary) {
             if ($ternary->if === null) {
                 continue;
             }

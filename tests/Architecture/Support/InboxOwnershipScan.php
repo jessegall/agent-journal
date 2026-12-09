@@ -9,21 +9,21 @@ use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Scalar\String_;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
-/** @implements FileScan<int> */
-final readonly class InboxOwnershipScan implements FileScan
+/** @extends ArchitectureValidator<int> */
+final readonly class InboxOwnershipScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'inbox-ownership-2';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
-        $nodes = new NodeFinder()->find($file->statements, self::namesOwnership(...));
+        $nodes = NodeIndex::find($file->statements, self::namesOwnership(...));
         $lines = array_map(fn (Node $node) => $node->getStartLine(), $nodes);
 
         return array_values(array_unique($lines));
@@ -39,8 +39,8 @@ final readonly class InboxOwnershipScan implements FileScan
             default => '',
         };
 
-        $words = preg_replace('/(?<=[a-z])(?=[A-Z])/', ' ', $name) ?? $name;
+        $words = self::regexReplace('/(?<=[a-z])(?=[A-Z])/', ' ', $name);
 
-        return preg_match('/(?:^|[^a-z])(?:personal|default|owner|agent|user)(?:$|[^a-z])/i', $words) === 1;
+        return self::regexMatch('/(?:^|[^a-z])(?:personal|default|owner|agent|user)(?:$|[^a-z])/i', $words) === 1;
     }
 }

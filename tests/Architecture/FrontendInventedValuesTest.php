@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Symfony\Component\Finder\Finder;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\FrontendInventedValueScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 final class FrontendInventedValuesTest extends TestCase
@@ -40,7 +40,7 @@ final class FrontendInventedValuesTest extends TestCase
     /** @param list<string> $files */
     private static function scan(array $files): string
     {
-        $findings = ScanCache::findingsByFile(new FrontendInventedValueScan($files), $files);
+        $findings = ArchitectureTester::findingsByFile(new FrontendInventedValueScan($files), $files);
 
         return str_replace(base_path().'/', '', self::faultLines($findings));
     }

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\HttpRequestScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -54,7 +54,7 @@ final class HttpRequestsTest extends TestCase
     public function test_an_inline_request_and_a_response_named_otherwise_are_caught(): void
     {
         $fixture = base_path('tests/Fixtures/Architecture/HttpRequests/SendsRequest.php');
-        $requests = ScanCache::findings(new HttpRequestScan(), [$fixture]);
+        $requests = ArchitectureTester::findings(HttpRequestScan::class, [$fixture]);
 
         $misplaced = array_column(array_filter($requests, self::isMisplaced(...)), 'method');
         $misnamed = array_column(array_filter($requests, self::isMisnamed(...)), 'variable');
@@ -79,7 +79,7 @@ final class HttpRequestsTest extends TestCase
         $requestsByFile = [];
         $folders = [app_path(), ...DomainFileReader::domainCode()];
 
-        foreach (ScanCache::findingsInFolders(new HttpRequestScan(), $folders) as $path => $requests) {
+        foreach (ArchitectureTester::findingsInFolders(HttpRequestScan::class, $folders) as $path => $requests) {
             $requestsByFile[substr($path, strlen(base_path()) + 1)] = $requests;
         }
 

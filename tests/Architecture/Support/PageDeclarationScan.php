@@ -9,41 +9,40 @@ use Inertia\Inertia;
 use Inertia\ResponseFactory;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Each Inertia render entry point a file holds: Inertia::render, Route::inertia, inertia() and a ResponseFactory's
  * render.
  *
- * @implements FileScan<array{line: int, type: string, detail: string}>
+ * @extends ArchitectureValidator<array{line: int, type: string, detail: string}>
  */
-final readonly class PageDeclarationScan implements FileScan
+final readonly class PageDeclarationScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'page-renders-1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
-        $finder = new NodeFinder();
         $results = [];
 
-        foreach ($finder->findInstanceOf($file->statements, Expr\StaticCall::class) as $call) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Expr\StaticCall::class) as $call) {
             if (self::isStaticCall($call, Inertia::class, 'render') || self::isStaticCall($call, Route::class, 'inertia')) {
                 $results[] = ['line' => $call->getStartLine(), 'type' => 'render', 'detail' => ''];
             }
         }
 
-        foreach ($finder->findInstanceOf($file->statements, Expr\FuncCall::class) as $call) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Expr\FuncCall::class) as $call) {
             if ($call->name instanceof Node\Name && $call->name->toLowerString() === 'inertia' && $call->args !== []) {
                 $results[] = ['line' => $call->getStartLine(), 'type' => 'render', 'detail' => ''];
             }
         }
 
-        foreach ($finder->findInstanceOf($file->statements, Expr\MethodCall::class) as $call) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Expr\MethodCall::class) as $call) {
             if (self::nameOf($call) === 'render' && self::isResponseFactory($call->var)) {
                 $results[] = ['line' => $call->getStartLine(), 'type' => 'render', 'detail' => ''];
             }

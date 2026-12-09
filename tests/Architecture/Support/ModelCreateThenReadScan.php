@@ -21,30 +21,30 @@ use PhpParser\Node\Stmt\If_;
 use PhpParser\Node\Stmt\Namespace_;
 use PhpParser\Node\Stmt\TryCatch;
 use PhpParser\Node\Stmt\While_;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Finds a discarded model creation followed by a static read of that model in the same statement block.
  *
- * @implements FileScan<string>
+ * @extends ArchitectureValidator<string>
  */
-final readonly class ModelCreateThenReadScan implements FileScan
+final readonly class ModelCreateThenReadScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'model-create-then-read';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         if (! str_contains($file->code, '::')) {
             return [];
         }
 
         $faults = self::faultsIn($file->statements);
-        $blocks = new NodeFinder()->find($file->statements, static fn (Node $node) => self::statementsOf($node) !== []);
+        $blocks = NodeIndex::find($file->statements, static fn (Node $node) => self::statementsOf($node) !== []);
 
         foreach ($blocks as $block) {
             array_push($faults, ...self::faultsIn(self::statementsOf($block)));
@@ -76,10 +76,9 @@ final readonly class ModelCreateThenReadScan implements FileScan
     {
         $created = [];
         $faults = [];
-        $finder = new NodeFinder();
 
         foreach ($statements as $statement) {
-            foreach ($finder->findInstanceOf([$statement], StaticCall::class) as $call) {
+            foreach (NodeIndex::findInstanceOf([$statement], StaticCall::class) as $call) {
                 if (self::statementOf($call) !== $statement || ! ModelCallList::isRead($call)) {
                     continue;
                 }

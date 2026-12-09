@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Support\Reflection\Reflector;
 use PhpParser\Node;
 use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\ClassConstFetch;
@@ -15,9 +14,9 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\ClassLike;
-use PhpParser\NodeFinder;
+use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\Reflection\ClassConstant;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -25,18 +24,18 @@ use Tests\Support\ScanCache\ParsedFile;
  * in a class constant, as "<name>|<keys, comma joined>|<path>:<line>"; RouteParametersTest keeps those whose name is
  * a route.
  *
- * @implements FileScan<string>
+ * @extends ArchitectureValidator<string>
  */
-final readonly class RouteNameCallsScan implements FileScan
+final readonly class RouteNameCallsScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'route-name-calls-3';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
-        $calls = new NodeFinder()->find($file->statements, self::isNamedCall(...));
+        $calls = NodeIndex::find($file->statements, self::isNamedCall(...));
         $results = array_map(fn (Node $call) => self::resultOf($file, $call), $calls);
 
         return array_values(array_filter($results));
@@ -87,7 +86,7 @@ final readonly class RouteNameCallsScan implements FileScan
 
         $class = self::classNameOf($expression->class, $at);
 
-        if (! Reflector::exists($class)) {
+        if (! ParsedFile::isLoadable($class)) {
             return null;
         }
 

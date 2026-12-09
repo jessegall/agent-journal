@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\StateEffectScan;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -44,7 +44,7 @@ final class StateEffectsTest extends TestCase
     {
         $found = [];
 
-        foreach (ScanCache::findingsInFolders(new StateEffectScan(), $folders) as $path => $effects) {
+        foreach (ArchitectureTester::findingsInFolders(StateEffectScan::class, $folders) as $path => $effects) {
             $file = substr($path, strlen(base_path()) + 1);
 
             if (str_contains($file, '/tests/')) {

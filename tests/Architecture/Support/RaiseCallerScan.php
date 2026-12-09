@@ -6,8 +6,8 @@ namespace Tests\Architecture\Support;
 
 use App\Support\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Model;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 
 /**
  * The callers of the model transitions that raise facts: a call stands inside a unit when its file is reached from a
@@ -65,7 +65,7 @@ final readonly class RaiseCallerScan
         }
 
         $violations = [];
-        $byFile = ScanCache::findingsByFile(new TransitionCallScan($this->transitions), DomainFileReader::in($folders));
+        $byFile = ArchitectureTester::findingsByFile(new TransitionCallScan($this->transitions), DomainFileReader::in($folders));
 
         foreach ($byFile as $path => $calls) {
             $relative = substr($path, strlen($this->projectRoot) + 1);

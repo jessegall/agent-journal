@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Illuminate\Routing\Router;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\RouteNameCallsScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -47,7 +47,7 @@ final class RouteParametersTest extends TestCase
      */
     private function faultsIn(array $folders): array
     {
-        $calls = array_merge([], ...array_values(ScanCache::findingsInFolders(new RouteNameCallsScan(), $folders)));
+        $calls = array_merge([], ...array_values(ArchitectureTester::findingsInFolders(RouteNameCallsScan::class, $folders)));
         $routes = $this->app->make(Router::class)->getRoutes();
         $faults = [];
 

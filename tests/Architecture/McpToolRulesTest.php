@@ -27,16 +27,16 @@ use PhpParser\Node\Expr;
 use PhpParser\Node\Name as ParsedName;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Return_;
-use PhpParser\NodeFinder;
 use Spatie\LaravelData\Contracts\BaseData;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\ClassesDeclared;
 use Tests\Architecture\Support\NamesUsed;
 use Tests\Architecture\Support\NameUse;
 use Tests\Fixtures\Mcp\DuplicateCommandTool;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -107,7 +107,7 @@ final class McpToolRulesTest extends TestCase
     {
         $violations = [];
 
-        foreach (ScanCache::findings(new ClassesDeclared(), $this->mcpFiles()) as $class) {
+        foreach (ArchitectureTester::findings(ClassesDeclared::class, $this->mcpFiles()) as $class) {
             $tool = Reflector::find($class)
                 ->filter(fn (Reflector $type) => $type->isSubclassOf(JournalWriteTool::class));
 
@@ -123,7 +123,7 @@ final class McpToolRulesTest extends TestCase
     {
         $declaring = [];
 
-        foreach (ScanCache::findings(new ClassesDeclared(), $this->mcpFiles()) as $class) {
+        foreach (ArchitectureTester::findings(ClassesDeclared::class, $this->mcpFiles()) as $class) {
             $tool = Reflector::find($class)
                 ->filter(fn (Reflector $type) => $type->isSubclassOf(JournalReadTool::class));
 
@@ -156,8 +156,7 @@ final class McpToolRulesTest extends TestCase
         $method = $type->method('command');
         $this->assertTrue($method->fileName()->isDefined());
         $path = $method->fileName()->get();
-        $finder = new NodeFinder();
-        $node = $finder->findFirst(
+        $node = NodeIndex::findFirst(
             ParsedFile::fromPath($path)->statements,
             fn (Node $node): bool => $node instanceof ClassMethod && $node->getStartLine() === $method->startLine(),
         );
@@ -171,7 +170,7 @@ final class McpToolRulesTest extends TestCase
         }
 
         $command = $declared->first()->get()->command;
-        $instantiations = $finder->find($node->stmts, fn (Node $node): bool => $node instanceof Expr\New_
+        $instantiations = NodeIndex::find($node->stmts, fn (Node $node): bool => $node instanceof Expr\New_
             && $node->class instanceof ParsedName
             && Reflector::find($node->class->toString())->filter(fn (Reflector $made) => $made->is(Command::class))
                 ->isDefined());
@@ -184,7 +183,7 @@ final class McpToolRulesTest extends TestCase
             $violations[] = sprintf(self::NOT_ONE_COMMAND, $subject);
         }
 
-        if ($finder->findFirst($node->stmts, $this->isUnrelatedCommandWork(...)) instanceof Node) {
+        if (NodeIndex::findFirst($node->stmts, $this->isUnrelatedCommandWork(...)) instanceof Node) {
             $violations[] = sprintf(self::UNRELATED_WORK, $subject);
         }
 
@@ -267,7 +266,7 @@ final class McpToolRulesTest extends TestCase
     {
         $found = [];
 
-        foreach (ScanCache::findingsByFile(new NamesUsed(), $files) as $path => $uses) {
+        foreach (ArchitectureTester::findingsByFile(NamesUsed::class, $files) as $path => $uses) {
             foreach ($uses as $use) {
                 if ($this->isForbidden($use)) {
                     $file = substr($path, strlen(base_path()) + 1);
@@ -293,7 +292,7 @@ final class McpToolRulesTest extends TestCase
     {
         $found = [];
 
-        foreach (ScanCache::findingsByFile(new ClassesDeclared(), $files) as $classes) {
+        foreach (ArchitectureTester::findingsByFile(ClassesDeclared::class, $files) as $classes) {
             foreach ($classes as $class) {
                 $type = Reflector::find($class);
 

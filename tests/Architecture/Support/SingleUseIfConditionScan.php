@@ -8,8 +8,8 @@ use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\FunctionLike;
 use PhpParser\Node\Stmt;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -28,20 +28,20 @@ use Tests\Support\ScanCache\ParsedFile;
  * @phpstan-type StatementHolder Stmt\If_|Stmt\ElseIf_|Stmt\Else_|Stmt\Foreach_|Stmt\For_|Stmt\While_|Stmt\Do_
  *     |Stmt\TryCatch|Stmt\Catch_|Stmt\Finally_|Stmt\Case_|Stmt\Block
  *
- * @implements FileScan<Fold>
+ * @extends ArchitectureValidator<Fold>
  */
-final class SingleUseIfConditionScan implements FileScan
+final readonly class SingleUseIfConditionScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'single-use-if-condition-v1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $findings = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, FunctionLike::class) as $function) {
+        foreach (NodeIndex::findInstanceOf($file->statements, FunctionLike::class) as $function) {
             foreach (self::statementListsIn($function) as $statements) {
                 foreach (self::foldsIn($file->code, $function, $statements) as $start => $finding) {
                     $findings[$start] = $finding;
@@ -58,7 +58,7 @@ final class SingleUseIfConditionScan implements FileScan
     private static function statementListsIn(FunctionLike $function): array
     {
         /** @var list<StatementHolder> $holders */
-        $holders = new NodeFinder()->find($function->getStmts() ?? [], self::holdsStatements(...));
+        $holders = NodeIndex::find($function->getStmts() ?? [], self::holdsStatements(...));
         $lists = [array_values($function->getStmts() ?? [])];
 
         foreach ($holders as $holder) {
@@ -186,7 +186,7 @@ final class SingleUseIfConditionScan implements FileScan
             return false;
         }
 
-        $calls = new NodeFinder()->find([$question], self::isCallOrClosure(...));
+        $calls = NodeIndex::find([$question], self::isCallOrClosure(...));
 
         return count($calls) <= 1 && ! array_any($calls, self::isClosureOrItsCall(...));
     }
@@ -215,7 +215,7 @@ final class SingleUseIfConditionScan implements FileScan
 
     private static function usesOf(FunctionLike $function, string $name): int
     {
-        $variables = new NodeFinder()->findInstanceOf($function->getStmts() ?? [], Expr\Variable::class);
+        $variables = NodeIndex::findInstanceOf($function->getStmts() ?? [], Expr\Variable::class);
         $uses = array_filter($variables, static fn (Expr\Variable $variable) => $variable->name === $name);
 
         return count($uses);

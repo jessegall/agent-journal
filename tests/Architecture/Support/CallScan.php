@@ -6,24 +6,24 @@ namespace Tests\Architecture\Support;
 
 use PhpParser\Node;
 use PhpParser\Node\Expr;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The method and static calls of a file, each with its line, the method name and, for a static call or a call on a
  * named class, the class it names.
  *
- * @implements FileScan<array{line: int, method: string, class: string|null}>
+ * @extends ArchitectureValidator<array{line: int, method: string, class: string|null}>
  */
-final readonly class CallScan implements FileScan
+final readonly class CallScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'calls-1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         return self::of($file);
     }
@@ -38,7 +38,7 @@ final readonly class CallScan implements FileScan
         /**
          * @var list<Expr\MethodCall|Expr\StaticCall|Expr\NullsafeMethodCall> $found
          */
-        $found = new NodeFinder()->find(
+        $found = NodeIndex::find(
             $file->statements,
             fn (
                 Node $node,

@@ -6,8 +6,8 @@ namespace Tests\Architecture\Support;
 
 use App\Support\Reflection\Reflector;
 use Spatie\LaravelData\Contracts\BaseData;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 
 /**
  * A value class is hydrated from its source by Spatie, renamed with #[MapInputName]; a fromX() factory that only
@@ -23,7 +23,7 @@ final class CopyingFactoryRule
      */
     public static function in(array $folders): array
     {
-        $findings = ScanCache::findings(new CopyingFactoryScan(), DomainFileReader::in($folders));
+        $findings = ArchitectureTester::findings(CopyingFactoryScan::class, DomainFileReader::in($folders));
         $locations = array_values(array_map(self::locationOf(...), array_filter($findings, self::isValue(...))));
         sort($locations);
 

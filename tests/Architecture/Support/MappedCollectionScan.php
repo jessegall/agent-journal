@@ -22,8 +22,8 @@ use PhpParser\Node\Name;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\Return_;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -31,9 +31,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * Class|property|path:line, the property named, or #n for the nth constructor argument; which of those properties
  * hold a #[DataCollectionOf] is asked of the running code afterwards.
  *
- * @implements FileScan<string>
+ * @extends ArchitectureValidator<string>
  */
-final readonly class MappedCollectionScan implements FileScan
+final readonly class MappedCollectionScan extends ArchitectureValidator
 {
     private const array UNWRAPPERS = ['all', 'values', 'toArray'];
 
@@ -42,17 +42,16 @@ final readonly class MappedCollectionScan implements FileScan
         return 'mapped-collection-1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
-        $finder = new NodeFinder();
         $findings = [];
         $path = str_replace(base_path().DIRECTORY_SEPARATOR, '', $file->path);
 
-        foreach ($finder->findInstanceOf($file->statements, ClassLike::class) as $declared) {
+        foreach (NodeIndex::findInstanceOf($file->statements, ClassLike::class) as $declared) {
             $className = $declared->namespacedName?->toString() ?? '';
 
             /** @var list<FunctionLike> $functions */
-            $functions = $finder->find($declared->stmts, fn (Node $node) => $node instanceof Node\Stmt\ClassMethod);
+            $functions = NodeIndex::find($declared->stmts, fn (Node $node) => $node instanceof Node\Stmt\ClassMethod);
 
             foreach ($functions as $function) {
                 foreach (self::slotsBuiltIn($function, $className) as [$class, $slot, $value]) {
@@ -78,7 +77,7 @@ final readonly class MappedCollectionScan implements FileScan
     {
         $slots = [];
 
-        foreach (new NodeFinder()->find($function->getStmts() ?? [], self::isBuild(...)) as $build) {
+        foreach (NodeIndex::find($function->getStmts() ?? [], self::isBuild(...)) as $build) {
             /** @var New_|StaticCall $build */
             $class = self::classOf($build, $className);
             $slots = [...$slots, ...self::slotsOf($build, $class)];
@@ -124,7 +123,7 @@ final readonly class MappedCollectionScan implements FileScan
         }
 
         $name = $value->name;
-        $assignments = new NodeFinder()->find(
+        $assignments = NodeIndex::find(
             $function->getStmts() ?? [],
             fn (Node $node) => $node instanceof Assign && $node->var instanceof Variable && $node->var->name === $name,
         );

@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Support\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Model;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Stmt;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -19,9 +18,9 @@ use Tests\Support\ScanCache\ParsedFile;
  *
  * @phpstan-type TransitionCall array{line: int, type: string, site: string, method: string, receiver: string|null}
  *
- * @implements FileScan<TransitionCall>
+ * @extends ArchitectureValidator<TransitionCall>
  */
-final readonly class TransitionCallScan implements FileScan
+final readonly class TransitionCallScan extends ArchitectureValidator
 {
     /**
      * The origins of a receiver whose class the code shows.
@@ -75,14 +74,14 @@ final readonly class TransitionCallScan implements FileScan
     /**
      * @return list<TransitionCall>
      */
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $methods = array_unique(
             array_map(fn (string $transition) => explode('::', $transition)[1] ?? '', $this->transitions),
         );
         $calls = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, Stmt\ClassLike::class) as $type) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Stmt\ClassLike::class) as $type) {
             $name = $type->namespacedName?->toString();
 
             if ($name === null) {
@@ -92,7 +91,7 @@ final readonly class TransitionCallScan implements FileScan
             foreach ($type->getMethods() as $method) {
                 $receivers = MethodReceiverReader::of($name, false, $method);
 
-                foreach (new NodeFinder()->findInstanceOf($method->stmts ?? [], Expr\CallLike::class) as $call) {
+                foreach (NodeIndex::findInstanceOf($method->stmts ?? [], Expr\CallLike::class) as $call) {
                     $called = self::calledMethodOf($call);
 
                     if ($called !== null && in_array($called, $methods, true)) {
@@ -142,6 +141,6 @@ final readonly class TransitionCallScan implements FileScan
      */
     private static function isNoModel(string $receiver): bool
     {
-        return Reflector::exists($receiver) && ! Reflector::of($receiver)->isSubclassOf(Model::class);
+        return ParsedFile::isLoadable($receiver) && ! ParsedFile::reflectionOf($receiver)->isSubclassOf(Model::class);
     }
 }

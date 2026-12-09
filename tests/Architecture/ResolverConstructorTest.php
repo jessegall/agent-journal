@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\ResolverConstructorFormat;
 use Tests\Architecture\Support\ResolverConstructorScan;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -23,7 +23,7 @@ final class ResolverConstructorTest extends TestCase
 
     public function test_an_unformatted_constructor_is_found_and_a_formatted_one_is_not(): void
     {
-        $found = ScanCache::findingsInFolders(new ResolverConstructorScan(), [base_path(self::FIXTURES)]);
+        $found = ArchitectureTester::findingsInFolders(ResolverConstructorScan::class, [base_path(self::FIXTURES)]);
         $files = array_map(basename(...), array_keys(array_filter($found)));
 
         $this->assertSame([
@@ -57,7 +57,7 @@ final class ResolverConstructorTest extends TestCase
     public function test_every_constructor_that_injects_resolvers_is_formatted(): void
     {
         $folders = [app_path(), ...DomainFileReader::domainCode()];
-        $found = ScanCache::findingsInFolders(new ResolverConstructorScan(), $folders);
+        $found = ArchitectureTester::findingsInFolders(ResolverConstructorScan::class, $folders);
         $files = array_map(self::relativeOf(...), array_keys(array_filter($found)));
 
         $this->assertNoResults($files, 'Run php tools/refactoring/resolver-constructors.php --apply.');

@@ -7,17 +7,17 @@ namespace Tests\Architecture\Support;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Scalar\String_;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The calls that persist a live stack (insert, save its frames, close it) and, in a file that names the stack row, the
  * writes of its frames and status, each with its line.
  *
- * @implements FileScan<string>
+ * @extends ArchitectureValidator<string>
  */
-final readonly class StackWriteScan implements FileScan
+final readonly class StackWriteScan extends ArchitectureValidator
 {
     public const string RECORD = 'App\\Agents\\Models\\AgentStackRecord';
 
@@ -38,16 +38,15 @@ final readonly class StackWriteScan implements FileScan
         return 'stack-writes-1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
-        $finder = new NodeFinder();
-        $namesRecord = $finder->findFirst(
+        $namesRecord = NodeIndex::findFirst(
             $file->statements,
             fn (Node $node) => $node instanceof Node\Name && $node->toString() === self::RECORD,
         ) !== null;
         $results = [];
 
-        foreach ($finder->find($file->statements, fn (Node $node) => self::persists($node, $namesRecord)) as $node) {
+        foreach (NodeIndex::find($file->statements, fn (Node $node) => self::persists($node, $namesRecord)) as $node) {
             $results[] = $node->getStartLine().' '.self::describe($node);
         }
 

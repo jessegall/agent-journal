@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\StatePushScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 #[TimeLimit(seconds: 15, reason: 'It parses application and domain code.')]
@@ -16,7 +16,7 @@ final class StatePushesTest extends TestCase
     {
         $findings = [];
 
-        foreach (ScanCache::findingsInFolders(new StatePushScan(), [app_path(), ...DomainFileReader::domainCode()]) as $file => $lines) {
+        foreach (ArchitectureTester::findingsInFolders(StatePushScan::class, [app_path(), ...DomainFileReader::domainCode()]) as $file => $lines) {
             foreach ($lines as $finding) {
                 $findings[] = "{$file}:{$finding}";
             }
@@ -30,7 +30,7 @@ final class StatePushesTest extends TestCase
         $fixture = base_path('tests/Fixtures/StatePushes/WritesStack.php');
         $engine = app_path('States/Mutations/StatePush.php');
 
-        $findings = ScanCache::findingsByFile(new StatePushScan(), [$fixture, $engine]);
+        $findings = ArchitectureTester::findingsByFile(StatePushScan::class, [$fixture, $engine]);
         $reported = implode("\n", $findings[$fixture]);
 
         $this->assertCount(5, $findings[$fixture]);

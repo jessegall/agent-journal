@@ -6,9 +6,9 @@ namespace Tests\Architecture;
 
 use App\Support\Reflection\Reflector;
 use Spatie\LaravelData\Contracts\BaseData;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\HandBuiltRequestValueScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -48,7 +48,7 @@ final class HandBuiltRequestValuesTest extends TestCase
     {
         $faults = [];
 
-        foreach (ScanCache::findingsInFolders(new HandBuiltRequestValueScan(), $folders) as $path => $results) {
+        foreach (ArchitectureTester::findingsInFolders(HandBuiltRequestValueScan::class, $folders) as $path => $results) {
             foreach ($results as $result) {
                 $isShaping = $result['class'] === '';
                 $isValue = Reflector::isExistingClass($result['class']) && Reflector::extendsType($result['class'], BaseData::class);

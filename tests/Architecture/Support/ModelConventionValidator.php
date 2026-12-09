@@ -10,7 +10,7 @@ use App\Support\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
-use Tests\Support\ScanCache\ScanCache;
+use Tests\Architecture\Engine\ArchitectureTester;
 
 /**
  * Every model of a domain declares no fillable columns, as it writes its columns as properties, and is never open.
@@ -55,7 +55,7 @@ final class ModelConventionValidator
     {
         $violations = [];
 
-        foreach (ScanCache::findingsByFile(new CallScan(), $files) as $path => $calls) {
+        foreach (ArchitectureTester::findingsByFile(CallScan::class, $files) as $path => $calls) {
             foreach ($calls as $call) {
                 if (in_array(strtolower($call['method']), self::OPENING_CALLS, true)) {
                     $violations[] = new Violation(
@@ -137,7 +137,7 @@ final class ModelConventionValidator
     {
         $models = [];
 
-        foreach (ScanCache::findingsByFile(new ClassesDeclared(), $files) as $path => $classes) {
+        foreach (ArchitectureTester::findingsByFile(ClassesDeclared::class, $files) as $path => $classes) {
             foreach ($classes as $name) {
                 if (! Reflector::factory()->isSubclassOf($name, Model::class)) {
                     continue;

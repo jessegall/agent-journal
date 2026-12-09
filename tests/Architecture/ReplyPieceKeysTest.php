@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\ReplyPieceTextScan;
 use Tests\Support\RegisteredAgentTextList;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -42,7 +42,7 @@ final class ReplyPieceKeysTest extends TestCase
         $keys = RegisteredAgentTextList::in($this->app);
         $stray = [];
 
-        foreach (ScanCache::findingsInFolders(new ReplyPieceTextScan(), $folders) as $path => $texts) {
+        foreach (ArchitectureTester::findingsInFolders(ReplyPieceTextScan::class, $folders) as $path => $texts) {
             foreach ($texts as $text) {
                 if ($text['key'] === null || ! array_key_exists($text['key'], $keys)) {
                     $stray[] = substr($path, strlen(base_path()) + 1).':'.$text['line'];

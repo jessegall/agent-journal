@@ -9,17 +9,17 @@ use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\NullsafeMethodCall;
 use PhpParser\Node\Expr\StaticCall;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The calls of a file nested the ways the code refuses: a row read passed straight into another call, a call on a row
  * read in the same expression, and a null-safe call on another call's result. Each is a line and what to do instead.
  *
- * @implements FileScan<array{line: int, fault: string}>
+ * @extends ArchitectureValidator<array{line: int, fault: string}>
  */
-final readonly class NestedCallScan implements FileScan
+final readonly class NestedCallScan extends ArchitectureValidator
 {
     private const string RECORD_READS = '/^(find\w*|first\w*|sole\w*|value|get|pluck|all|count|exists)$/';
 
@@ -35,9 +35,9 @@ final readonly class NestedCallScan implements FileScan
         return 'nested-calls-1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
-        $found = new NodeFinder()->find($file->statements, fn (Node $node) => self::isCall($node) || $node instanceof New_);
+        $found = NodeIndex::find($file->statements, fn (Node $node) => self::isCall($node) || $node instanceof New_);
         $results = [];
 
         foreach ($found as $call) {
@@ -109,12 +109,12 @@ final readonly class NestedCallScan implements FileScan
     private static function isNamedCall(Node $node, string $pattern): bool
     {
         return self::isCall($node) && $node->name instanceof Node\Identifier
-            && preg_match($pattern, $node->name->toString()) === 1;
+            && self::regexMatch($pattern, $node->name->toString()) === 1;
     }
 
     private static function isOptionCall(MethodCall $call): bool
     {
-        return $call->name instanceof Node\Identifier && preg_match(self::OPTION_METHODS, $call->name->toString()) === 1;
+        return $call->name instanceof Node\Identifier && self::regexMatch(self::OPTION_METHODS, $call->name->toString()) === 1;
     }
 
     /**

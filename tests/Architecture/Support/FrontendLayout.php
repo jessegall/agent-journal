@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use Symfony\Component\Finder\Finder;
-use Tests\Support\ScanCache\ScanCache;
+use Tests\Architecture\Engine\ArchitectureTester;
 
 /**
  * Where each Vue file of a script root (the shell's resources/js or an owner's script folder) sits and who imports it:
@@ -243,7 +243,7 @@ final readonly class FrontendLayout
         $globs = [];
         $findings = [];
 
-        foreach (ScanCache::findingsByFile(new FrontendGlobScan(), $paths) as $path => $patterns) {
+        foreach (ArchitectureTester::findingsByFile(FrontendGlobScan::class, $paths) as $path => $patterns) {
             $from = dirname(substr($path, strlen($this->project) + 1));
 
             foreach ($patterns as $pattern) {
@@ -287,7 +287,7 @@ final readonly class FrontendLayout
 
         $paths = array_map(fn (string $file) => $this->project.'/'.$file, $files);
 
-        foreach (ScanCache::findingsByFile(new FrontendImportScan(), $paths) as $path => $specifiers) {
+        foreach (ArchitectureTester::findingsByFile(FrontendImportScan::class, $paths) as $path => $specifiers) {
             $file = substr($path, strlen($this->project) + 1);
 
             foreach ($specifiers as $specifier) {

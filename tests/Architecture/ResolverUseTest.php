@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\ResolverUseScan;
 use Tests\Fixtures\ResolverUse\LoopReadHandler;
 use Tests\Fixtures\ResolverUse\UnconsumedReadHandler;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -43,7 +43,7 @@ final class ResolverUseTest extends TestCase
     {
         $found = [];
 
-        foreach (ScanCache::findingsInFolders(new ResolverUseScan(), $folders) as $findings) {
+        foreach (ArchitectureTester::findingsInFolders(ResolverUseScan::class, $folders) as $findings) {
             foreach ($findings as $finding) {
                 $found[] = self::entryOf($finding['class'], $finding['shape']);
             }

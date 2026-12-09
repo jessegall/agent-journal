@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\ModelReadScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -47,7 +47,7 @@ final class ModelReadTest extends TestCase
      */
     public static function findingsIn(array $folders): array
     {
-        $factsByFile = ScanCache::findingsInFolders(new ModelReadScan(), $folders);
+        $factsByFile = ArchitectureTester::findingsInFolders(ModelReadScan::class, $folders);
         $roots = self::rootsIn($factsByFile);
         $firstResolvers = self::firstResolversIn($factsByFile);
         $found = [];

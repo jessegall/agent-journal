@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureTester;
+use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Support\ScanCache\ScanCache;
 
 /**
  * Every name a file refers to in its code, its docblocks and its strings; strings are read against the project's
  * namespaces, so those are part of the key.
  *
- * @implements FileScan<NameUse>
+ * @extends ArchitectureValidator<NameUse>
  */
-final readonly class NamesUsedAnywhere implements FileScan
+final readonly class NamesUsedAnywhere extends ArchitectureValidator
 {
     public function __construct(private ProjectRootList $roots) {}
 
@@ -26,7 +26,7 @@ final readonly class NamesUsedAnywhere implements FileScan
      */
     public static function usesIn(array $files, ProjectRootList $roots): array
     {
-        return ScanCache::findings(new self($roots), $files);
+        return ArchitectureTester::findings(new self($roots), $files);
     }
 
     public function key(): string
@@ -34,8 +34,8 @@ final readonly class NamesUsedAnywhere implements FileScan
         return 'names-used-anywhere-4-'.sha1(serialize($this->roots->namespaces));
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
-        return [...NameScan::of($file), ...DocblockScan::of($file), ...StringScan::of($file, $this->roots)];
+        return [...NameScan::of($file), ...$file->docblockNames(), ...StringScan::of($file, $this->roots)];
     }
 }

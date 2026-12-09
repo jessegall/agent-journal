@@ -6,10 +6,10 @@ namespace Tests\Architecture;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\ProjectRootList;
 use Tests\Architecture\Support\ScanSmokeRun;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -35,7 +35,7 @@ final class ScanSmokeTest extends TestCase
         $root = dirname(__DIR__, 2);
         $roots = ProjectRootList::fromComposer("{$root}/composer.json");
         $files = DomainFileReader::in(["{$root}/{$folder}"]);
-        $read = ScanCache::findingsByFile(new ScanSmokeRun($roots), $files);
+        $read = ArchitectureTester::findingsByFile(new ScanSmokeRun($roots), $files);
         $count = count($read);
 
         $this->assertGreaterThan(0, $count);

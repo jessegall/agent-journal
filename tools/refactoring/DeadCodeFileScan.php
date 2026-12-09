@@ -32,7 +32,7 @@ final readonly class DeadCodeFileScan implements FileScan
         return 'dead-code-'.sha1_file(__FILE__).'-'.sha1_file(__DIR__.'/dead-code.php');
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $finder = new NodeFinder();
         $statements = toolTree($file->path, $file->code);

@@ -4,28 +4,33 @@ declare(strict_types=1);
 
 namespace Tests\Support\ScanCache;
 
+use Closure;
 use Composer\Autoload\ClassLoader;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
 
 /**
- * The file walker of the architecture scans: each file is read once and handed to every scan in turn. Findings are
- * kept per file on disk by path and content hash, so a run parses only changed files; parallel workers each write a
- * whole new cache file and rename it into place.
+ * The file walker of the architecture scans: each file is read once, fingerprinted by its content, and its facts are
+ * read for every scan at once from the fact cache by that fingerprint; only a scan that has no facts of the file yet
+ * judges it, on the file's one parsed tree, and its facts are kept for the next run and every other worker.
  */
 final class ScanCache
 {
     /**
-     * How many seconds after its last change a file's stamp is trusted, past the one-second precision of a
-     * modification time and a small difference between the clock of a container and of the disk it reads.
-     */
-    private const int RACY_SECONDS = 2;
-
-    /**
      * What stands in an anonymous class's name before the file that declares it.
      */
     private const string ANONYMOUS_MARK = "@anonymous\0";
+
+    /**
+     * How many files are read and looked up in the fact cache together.
+     */
+    private const int FILES_PER_BATCH = 250;
+
+    /**
+     * The most seconds a worker holds, or waits for, the judging of one batch.
+     */
+    private const int BATCH_LOCK_SECONDS = 600;
 
     /**
      * How many files the scans of this process had to parse, for the test that proves unchanged files are skipped.
@@ -33,25 +38,18 @@ final class ScanCache
     private static int $parsedFiles = 0;
 
     /**
-     * Each cache file this process read or wrote, so a second scan of the same kind reads it from memory.
+     * Each scan's identity, its key with the version of its code, by its class and key.
      *
-     * @var array<string, array<string, array{hash: string, stamp?: string, findings: list<mixed>}>>
+     * @var array<string, string>
      */
-    private static array $loaded = [];
+    private static array $identities = [];
 
     /**
-     * The cache folders this process already cleared of their scan's older code.
-     *
-     * @var array<string, true>
-     */
-    private static array $cleared = [];
-
-    /**
-     * Lets go of the cache files read into memory; a later scan reads its file from disk again.
+     * Lets go of what this process remembers of the scans' code; the facts stay in the fact cache.
      */
     public static function forget(): void
     {
-        self::$loaded = [];
+        self::$identities = [];
     }
 
     /**
@@ -96,8 +94,8 @@ final class ScanCache
     }
 
     /**
-     * Hands each file to every scan in turn: a file is read once and its one tree is shared by every scan that has to
-     * judge it again, while each scan keeps its own findings per file.
+     * Hands each file to every scan: a file is read once, and its one tree is shared by every scan that has to judge
+     * it.
      *
      * @param  list<FileScan<mixed>>  $scans
      * @param  list<string>  $paths
@@ -105,88 +103,265 @@ final class ScanCache
      */
     public static function walk(array $scans, array $paths): array
     {
-        // A file changed earlier in this process must be stated afresh, not from PHP's stat cache.
-        clearstatcache();
-        $folders = [];
+        $filesByScan = array_fill(0, count($scans), $paths);
 
-        foreach ($paths as $path) {
-            $folders[dirname($path)][] = $path;
-        }
-
-        $byScan = array_fill(0, count($scans), array_fill_keys($paths, []));
-
-        foreach ($folders as $folder => $files) {
-            foreach (self::walkFolder($scans, $folder, $files) as $index => $findings) {
-                $byScan[$index] = array_replace($byScan[$index], $findings);
-            }
-        }
-
-        return $byScan;
+        return self::walkScoped($scans, $filesByScan);
     }
 
     /**
-     * The existing files a scan's findings in this file also depend on.
-     *
-     * @param  FileScan<mixed>  $scan
-     * @return list<string>
-     */
-    private static function dependenciesOf(FileScan $scan, string $path): array
-    {
-        if (! $scan instanceof DependentFileScan) {
-            return [];
-        }
-
-        return array_values(array_filter($scan->dependenciesOf($path), is_file(...)));
-    }
-
-    /**
-     * Each scan's findings in one folder's files, read from its cache file and judged again only where a file changed.
+     * Hands each file once to every scan whose files hold it. The file's facts for all those scans are read from the
+     * fact cache in one batch by the file's fingerprint; only the scans without facts judge the file, on its one tree.
      *
      * @param  list<FileScan<mixed>>  $scans
-     * @param  list<string>  $paths
-     * @return list<array<string, list<mixed>>>
+     * @param  list<list<string>>  $filesByScan  each scan's files, in the order of the scans
+     * @param  (Closure(int, int): void)|null  $onBatch  told the files walked so far and the files in all
+     * @return list<array<string, list<mixed>>> each scan's findings by path, in the order of the scans
      */
-    private static function walkFolder(array $scans, string $folder, array $paths): array
+    public static function walkScoped(array $scans, array $filesByScan, Closure|null $onBatch = null): array
     {
-        $folderKey = substr(sha1($folder), 0, 12);
-        $cacheFiles = array_map(fn (FileScan $scan) => self::cacheFolderFor($scan).'/'.$folderKey.'.cache', $scans);
-        $stored = array_map(self::read(...), $cacheFiles);
-        $changed = array_fill(0, count($scans), false);
-        $byScan = array_fill(0, count($scans), []);
+        $identities = array_map(self::identityOf(...), $scans);
+        $scansByFile = self::scansByFile($filesByScan);
+        /** @var list<array<string, list<mixed>>> $byScan */
+        $byScan = array_map(self::emptyFindingsOf(...), $filesByScan);
+        $total = count($scansByFile);
+        $walked = 0;
 
-        foreach ($paths as $path) {
-            $file = null;
+        $waiting = [];
 
-            foreach ($scans as $index => $scan) {
-                $judged = [$path, ...self::dependenciesOf($scan, $path)];
-                [$stamp, $modified] = self::stampOf($judged);
+        // Parallel workers share the batches: one another worker is judging is passed over and read once it is done.
+        foreach (array_chunk($scansByFile, self::FILES_PER_BATCH, true) as $batch) {
+            if (! self::walkBatch($byScan, $scans, $identities, $batch, false)) {
+                $waiting[] = $batch;
 
-                if (($stored[$index][$path]['stamp'] ?? null) !== $stamp) {
-                    $contents = array_map(fn (string $judgedFile) => (string) file_get_contents($judgedFile), $judged);
-                    $hash = sha1(implode("\0", $contents));
+                continue;
+            }
 
-                    if (($stored[$index][$path]['hash'] ?? null) !== $hash) {
-                        $file ??= self::parsedFile($path, $contents[0]);
-                        $findings = $scan->resultsIn($file);
-                        $stored[$index][$path] = ['hash' => $hash, 'findings' => $findings];
-                    }
+            $walked += count($batch);
 
-                    // A file written within a second of its reading may change again without its stamp changing, so
-                    // its stamp is kept only once that time has passed; until then its content hash is compared.
-                    $stored[$index][$path]['stamp'] = $modified < time() - self::RACY_SECONDS ? $stamp : '';
-                    $changed[$index] = true;
-                }
-
-                $byScan[$index][$path] = $stored[$index][$path]['findings'];
+            if ($onBatch !== null) {
+                $onBatch($walked, $total);
             }
         }
 
-        foreach (array_keys(array_filter($changed)) as $index) {
-            // A file that is gone, such as one a move renamed, keeps no entry, so the cache holds only what exists.
-            self::write($cacheFiles[$index], array_filter($stored[$index], is_file(...), ARRAY_FILTER_USE_KEY));
+        foreach ($waiting as $batch) {
+            self::walkBatch($byScan, $scans, $identities, $batch, true);
+            $walked += count($batch);
+
+            if ($onBatch !== null) {
+                $onBatch($walked, $total);
+            }
         }
 
         return $byScan;
+    }
+
+    public static function parsedFiles(): int
+    {
+        return self::$parsedFiles;
+    }
+
+    /**
+     * Fills each scan's findings of a batch of files: every key is looked up at once, and the scans whose facts were
+     * missing judge their file and write their facts back at once.
+     *
+     * @param  list<array<string, list<mixed>>>  $byScan
+     * @param  list<FileScan<mixed>>  $scans
+     * @param  list<string>  $identities
+     * @param  array<string, list<int>>  $batch  each file's scans, by their place in the list of scans
+     * @param  bool  $isWaiting  whether to wait for a worker judging the same batch, rather than pass the batch over
+     *
+     * @param-out list<array<string, list<mixed>>> $byScan
+     *
+     * @return bool whether the batch was walked; false only when another worker judges it and this one does not wait
+     */
+    private static function walkBatch(
+        array &$byScan,
+        array $scans,
+        array $identities,
+        array $batch,
+        bool $isWaiting,
+    ): bool {
+        $codes = [];
+        $keys = [];
+
+        foreach ($batch as $path => $indexes) {
+            $code = (string) file_get_contents($path);
+            $codes[$path] = $code;
+
+            foreach ($indexes as $index) {
+                $fingerprint = self::fingerprintOf($scans[$index], $path, $code);
+                $keys[$path][$index] = sha1("{$identities[$index]}\0{$path}\0{$fingerprint}");
+            }
+        }
+
+        $cache = FactCache::repository();
+        $allKeys = array_merge([], ...array_map(array_values(...), array_values($keys)));
+        $cached = $cache->many($allKeys);
+        $missing = array_filter($cached, self::isMissing(...));
+
+        if ($missing === []) {
+            self::fillFrom($byScan, $keys, $cached);
+
+            return true;
+        }
+
+        $lockName = 'scan-batch:'.sha1(implode("\0", array_keys($missing)));
+        $lock = FactCache::lock($lockName, self::BATCH_LOCK_SECONDS);
+
+        if (! $lock->get()) {
+            if (! $isWaiting) {
+                return false;
+            }
+
+            $lock->block(self::BATCH_LOCK_SECONDS);
+            $cached = $cache->many($allKeys);
+        }
+
+        $made = [];
+
+        foreach ($keys as $path => $keysOfScans) {
+            $file = null;
+
+            foreach ($keysOfScans as $index => $key) {
+                /** @var list<mixed>|null $facts */
+                $facts = $cached[$key] ?? null;
+
+                if (! is_array($facts)) {
+                    $file ??= self::parsedFile($path, $codes[$path]);
+                    $facts = $scans[$index]->collect($file);
+                    $made[$key] = $facts;
+                }
+
+                $byScan[$index][$path] = $facts;
+            }
+        }
+
+        if ($made !== []) {
+            $cache->putMany($made, FactCache::KEEP_SECONDS);
+        }
+
+        $lock->release();
+
+        return true;
+    }
+
+    private static function isMissing(mixed $facts): bool
+    {
+        return ! is_array($facts);
+    }
+
+    /**
+     * Fills each scan's findings of a batch from the facts read, every one of them found.
+     *
+     * @param  list<array<string, list<mixed>>>  $byScan
+     * @param  array<string, array<int, string>>  $keys
+     * @param  array<string, mixed>  $cached
+     *
+     * @param-out list<array<string, list<mixed>>> $byScan
+     */
+    private static function fillFrom(array &$byScan, array $keys, array $cached): void
+    {
+        foreach ($keys as $path => $keysOfScans) {
+            foreach ($keysOfScans as $index => $key) {
+                /** @var list<mixed> $facts */
+                $facts = $cached[$key];
+                $byScan[$index][$path] = $facts;
+            }
+        }
+    }
+
+    /**
+     * The fingerprint of what a scan's facts of the file rest on: the file's content, and the content of every other
+     * file a dependent scan reads with it.
+     *
+     * @param  FileScan<mixed>  $scan
+     */
+    private static function fingerprintOf(FileScan $scan, string $path, string $code): string
+    {
+        if (! $scan instanceof DependentFileScan) {
+            return sha1($code);
+        }
+
+        $dependencies = array_values(array_filter($scan->dependenciesOf($path), is_file(...)));
+        $contents = array_map(self::contentsOf(...), $dependencies);
+
+        return sha1(implode("\0", [$code, ...$dependencies, ...$contents]));
+    }
+
+    /**
+     * Each file with the scans that judge it, by their place in the list of scans.
+     *
+     * @param  list<list<string>>  $filesByScan
+     * @return array<string, list<int>>
+     */
+    private static function scansByFile(array $filesByScan): array
+    {
+        $scansByFile = [];
+
+        foreach ($filesByScan as $index => $files) {
+            foreach ($files as $path) {
+                $scansByFile[$path][] = $index;
+            }
+        }
+
+        return $scansByFile;
+    }
+
+    /**
+     * The scan's key with the version of its code, so a changed scan never reads the facts of its old self.
+     *
+     * @param  FileScan<mixed>  $scan
+     */
+    private static function identityOf(FileScan $scan): string
+    {
+        $memoKey = $scan::class."\0".$scan->key();
+
+        return self::$identities[$memoKey] ??= self::versionedKeyOf($scan);
+    }
+
+    /**
+     * @param  FileScan<mixed>  $scan
+     */
+    private static function versionedKeyOf(FileScan $scan): string
+    {
+        $code = self::codeFileOf($scan)->map(fn (string $file) => (string) sha1_file($file))->getOrElse('');
+        $others = $scan instanceof CodeDependentScan ? self::codeOf($scan->codeFiles()) : '';
+        $version = $others === '' ? $code : sha1($code.$others);
+
+        return $scan->key().'@'.(substr($version, 0, 12) ?: 'none');
+    }
+
+    /**
+     * One digest of the code of the files and patterns named, in a steady order.
+     *
+     * @param  list<string>  $files
+     */
+    private static function codeOf(array $files): string
+    {
+        $paths = [];
+
+        foreach ($files as $file) {
+            array_push($paths, ...(is_file($file) ? [$file] : (glob($file) ?: [])));
+        }
+
+        sort($paths);
+        $digests = array_map(fn (string $path) => $path.':'.sha1_file($path), $paths);
+
+        return $digests === [] ? '' : sha1(implode("\0", $digests));
+    }
+
+    /**
+     * @param  list<string>  $files
+     * @return array<string, list<mixed>>
+     */
+    private static function emptyFindingsOf(array $files): array
+    {
+        return array_fill_keys($files, []);
+    }
+
+    private static function contentsOf(string $file): string
+    {
+        return (string) file_get_contents($file);
     }
 
     /**
@@ -197,45 +372,6 @@ final class ScanCache
         self::$parsedFiles++;
 
         return ParsedFile::fromCode($path, $code);
-    }
-
-    /**
-     * The stamp of the judged files, their times and sizes, and the latest time one of them changed.
-     *
-     * @param  list<string>  $judged
-     * @return array{string, int}
-     */
-    private static function stampOf(array $judged): array
-    {
-        $stamps = [];
-        $modified = 0;
-
-        foreach ($judged as $file) {
-            $mtime = filemtime($file);
-            $modified = max($modified, (int) $mtime);
-            $stamps[] = $mtime.':'.filesize($file);
-        }
-
-        return [implode(',', $stamps), $modified];
-    }
-
-    public static function parsedFiles(): int
-    {
-        return self::$parsedFiles;
-    }
-
-    /**
-     * The folder of the scan's cache files: one folder per scan, and in it one per version of the scan's code, so a
-     * changed scan never reads the findings of its old self.
-     *
-     * @param  FileScan<mixed>  $scan
-     */
-    private static function cacheFolderFor(FileScan $scan): string
-    {
-        $code = self::codeFileOf($scan)->map(fn (string $file) => (string) sha1_file($file))->getOrElse('');
-        $key = preg_replace('/[^a-z0-9_.-]+/i', '-', $scan->key());
-
-        return dirname(__DIR__, 3).'/storage/framework/testing/scan-cache/'.$key.'/'.(substr($code, 0, 12) ?: 'none');
     }
 
     /**
@@ -264,62 +400,5 @@ final class ScanCache
         }
 
         return None::create();
-    }
-
-    /**
-     * @return array<string, array{hash: string, stamp?: string, findings: list<mixed>}>
-     */
-    private static function read(string $cacheFile): array
-    {
-        if (isset(self::$loaded[$cacheFile])) {
-            return self::$loaded[$cacheFile];
-        }
-
-        if (! is_file($cacheFile)) {
-            return [];
-        }
-
-        $stored = @unserialize((string) file_get_contents($cacheFile));
-        // A cache read stays fresh, so the prune of untouched scan caches keeps it.
-        @touch($cacheFile);
-
-        return self::$loaded[$cacheFile] = is_array($stored) ? $stored : [];
-    }
-
-    /**
-     * @param  array<string, array{hash: string, stamp?: string, findings: list<mixed>}>  $findings
-     */
-    private static function write(string $cacheFile, array $findings): void
-    {
-        if (! is_dir(dirname($cacheFile))) {
-            @mkdir(dirname($cacheFile), 0777, true);
-        }
-
-        self::removeOlderVersions($cacheFile);
-        $temporary = $cacheFile.'.'.getmypid().'.'.bin2hex(random_bytes(4));
-        file_put_contents($temporary, serialize($findings));
-        rename($temporary, $cacheFile);
-        self::$loaded[$cacheFile] = $findings;
-    }
-
-    /**
-     * Removes, once a process, the folders of the scan's older code, which no scan reads again.
-     */
-    private static function removeOlderVersions(string $cacheFile): void
-    {
-        $current = dirname($cacheFile);
-
-        if (isset(self::$cleared[$current])) {
-            return;
-        }
-
-        self::$cleared[$current] = true;
-
-        foreach (glob(dirname($current).'/*', GLOB_ONLYDIR) ?: [] as $older) {
-            if ($older !== $current) {
-                array_map(fn (string $file) => @unlink($file), glob("{$older}/*") ?: []);
-                @rmdir($older);
-            }
-        }
     }
 }

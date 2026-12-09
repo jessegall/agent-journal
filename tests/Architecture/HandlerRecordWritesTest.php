@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\HandlerRecordWriteScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -27,14 +27,14 @@ final class HandlerRecordWritesTest extends TestCase
     public function test_no_handler_or_support_class_writes_a_record_itself(): void
     {
         $files = array_filter(DomainFileReader::in([app_path(), ...DomainFileReader::domainCode()]), self::isHandlerOrSupport(...));
-        $faults = ScanCache::findingsByFile(new HandlerRecordWriteScan(), array_values($files));
+        $faults = ArchitectureTester::findingsByFile(HandlerRecordWriteScan::class, array_values($files));
 
         $this->assertNoResults(array_filter($faults));
     }
 
     public function test_a_bulk_change_a_saved_column_and_a_write_after_a_yield_are_found_and_the_rest_are_not(): void
     {
-        $faults = ScanCache::findings(new HandlerRecordWriteScan(), [base_path(self::FIXTURE)]);
+        $faults = ArchitectureTester::findings(HandlerRecordWriteScan::class, [base_path(self::FIXTURE)]);
 
         $this->assertSame([
             ['line' => 17, 'fault' => HandlerRecordWriteScan::BULK_WRITE],

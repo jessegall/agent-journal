@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use App\Support\Reflection\Reflector;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\ClassesDeclared;
 use Tests\Architecture\Support\FrontendLayout;
 use Tests\Architecture\Support\PageComponentFileScan;
 use Tests\Support\Entries\PageConstantScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -61,7 +61,7 @@ final class PageOwnersTest extends TestCase
         $folders = [app_path('Http/Pages'), app_path('Http/Layouts'), ...DomainFileReader::domainCode()];
         $files = [];
 
-        foreach (ScanCache::findingsInFolders(new PageComponentFileScan(), $folders) as $results) {
+        foreach (ArchitectureTester::findingsInFolders(PageComponentFileScan::class, $folders) as $results) {
             foreach ($results as $result) {
                 $files[] = $result['page'] === '' ? $result['component'] : $finder->entry($result['page']);
             }
@@ -82,7 +82,7 @@ final class PageOwnersTest extends TestCase
 
         $folders = [app_path('Http/Controllers'), ...DomainFileReader::domainCode()];
 
-        foreach (ScanCache::findingsInFolders(new ClassesDeclared(), $folders) as $classes) {
+        foreach (ArchitectureTester::findingsInFolders(ClassesDeclared::class, $folders) as $classes) {
             foreach ($classes as $class) {
                 if (! str_ends_with($class, 'Controller') || ! Reflector::isExistingClass($class)) {
                     continue;

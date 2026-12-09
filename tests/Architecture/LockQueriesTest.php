@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\LockReadScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 
 /**
  * Every read that locks its records starts with Model::locked(), so a lock reads the same on every model; only the
@@ -19,7 +19,7 @@ final class LockQueriesTest extends TestCase
         $folders = [app_path(), ...DomainFileReader::domainCode()];
         $builder = [app_path('Models/Support/JournalBuilder.php'), app_path('Models/Support/Concerns/BuildsJournalQueries.php')];
         $files = array_values(array_diff(DomainFileReader::in($folders), $builder));
-        $findings = ScanCache::findings(new LockReadScan(), $files);
+        $findings = ArchitectureTester::findings(LockReadScan::class, $files);
 
         $this->assertNoResults($findings, implode("\n", $findings));
     }
@@ -27,7 +27,7 @@ final class LockQueriesTest extends TestCase
     public function test_a_lock_past_the_builder_is_found(): void
     {
         $fixture = dirname(__DIR__).'/Fixtures/Architecture/LockReads/LockingRead.php';
-        $findings = ScanCache::findings(new LockReadScan(), [$fixture]);
+        $findings = ArchitectureTester::findings(LockReadScan::class, [$fixture]);
 
         $this->assertSame(["{$fixture}:18"], self::locationsOf($findings));
     }

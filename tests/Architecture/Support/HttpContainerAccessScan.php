@@ -10,27 +10,27 @@ use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * @implements FileScan<string>
+ * @extends ArchitectureValidator<string>
  */
-final class HttpContainerAccessScan implements FileScan
+final readonly class HttpContainerAccessScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'http-container-access';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         if (str_contains($file->path, '/Providers/') || str_ends_with($file->path, '/app/Http/Attributes/DataResolver.php')) {
             return [];
         }
 
-        $calls = array_values(new NodeFinder()->find($file->statements, self::callsContainer(...)));
+        $calls = NodeIndex::find($file->statements, self::callsContainer(...));
 
         return array_map(fn ($call) => $call->getStartLine()."\tInject the dependency.", $calls);
     }

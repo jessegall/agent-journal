@@ -7,10 +7,10 @@ namespace Tests\Architecture;
 use App\Models\Support\Contracts\RootModel;
 use App\Support\Reflection\Reflector;
 use Illuminate\Support\Str;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\CommandIdScan;
 use Tests\Architecture\Support\ModelIndex;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -51,7 +51,7 @@ final class ScopeRootIdsTest extends TestCase
         $models = ModelIndex::in($modelFolders);
         $faults = [];
 
-        foreach (ScanCache::findingsInFolders(new CommandIdScan(), $scopeFolders) as $facts) {
+        foreach (ArchitectureTester::findingsInFolders(CommandIdScan::class, $scopeFolders) as $facts) {
             foreach ($facts as $fact) {
                 if ($fact['fact'] !== 'scope' || ! self::isResolverScope($fact['class'])) {
                     continue;

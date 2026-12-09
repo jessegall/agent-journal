@@ -12,8 +12,8 @@ use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Namespace_;
 use PhpParser\Node\Stmt\Use_;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -21,9 +21,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * DataFormRequest (new X, X::from, X::validateAndCreate, with the class's full name), and input shaped before the value
  * reads it (prepareForValidation, merge), which a cast, a transformer or a mapped name does.
  *
- * @implements FileScan<array{line: int, class: string, fault: string}>
+ * @extends ArchitectureValidator<array{line: int, class: string, fault: string}>
  */
-final readonly class HandBuiltRequestValueScan implements FileScan
+final readonly class HandBuiltRequestValueScan extends ArchitectureValidator
 {
     private const string BASE = 'DataFormRequest';
 
@@ -34,30 +34,29 @@ final readonly class HandBuiltRequestValueScan implements FileScan
         return 'hand-built-request-value-4';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
-        $finder = new NodeFinder();
         $results = [];
 
-        foreach ($finder->findInstanceOf($file->statements, Namespace_::class) as $namespace) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Namespace_::class) as $namespace) {
             $imports = self::importsOf($namespace);
             $prefix = $namespace->name?->toString() ?? '';
 
-            foreach ($finder->findInstanceOf($namespace->stmts, Class_::class) as $class) {
+            foreach (NodeIndex::findInstanceOf($namespace->stmts, Class_::class) as $class) {
                 if (! self::isRequest($class) || $class->name?->toString() === self::BASE) {
                     continue;
                 }
 
                 $isDataFormRequest = $class->extends?->getLast() === self::BASE;
                 /** @var list<New_|StaticCall> $made */
-                $made = $isDataFormRequest ? [] : $finder->find($class->stmts, self::makesValue(...));
+                $made = $isDataFormRequest ? [] : NodeIndex::find($class->stmts, self::makesValue(...));
 
                 foreach ($made as $value) {
                     $full = self::fullNameOf($value->class, $imports, $prefix);
                     $results[] = ['line' => $value->getStartLine(), 'class' => $full, 'fault' => 'made by hand: extend DataFormRequest'];
                 }
 
-                foreach ($finder->find($class->stmts, self::shapesInput(...)) as $shaping) {
+                foreach (NodeIndex::find($class->stmts, self::shapesInput(...)) as $shaping) {
                     $results[] = ['line' => $shaping->getStartLine(), 'class' => '', 'fault' => 'input shaped by hand: use a cast, a transformer or a mapped name'];
                 }
             }
@@ -115,7 +114,7 @@ final readonly class HandBuiltRequestValueScan implements FileScan
     {
         $imports = [];
 
-        foreach (new NodeFinder()->findInstanceOf($namespace->stmts, Use_::class) as $use) {
+        foreach (NodeIndex::findInstanceOf($namespace->stmts, Use_::class) as $use) {
             foreach ($use->uses as $imported) {
                 $imports[$imported->getAlias()->toString()] = $imported->name->toString();
             }

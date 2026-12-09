@@ -7,6 +7,7 @@ namespace Tests\Architecture;
 use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\ReflectedMethod;
 use App\Support\Reflection\Reflector;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\CallScan;
 use Tests\Architecture\Support\JournalCallScan;
 use Tests\Support\Agents\TestAgent;
@@ -14,7 +15,6 @@ use Tests\Support\Agents\TestSession;
 use Tests\Support\Assertions\Assert;
 use Tests\Support\Assertions\StateAssert;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\Seeding\StateHandle;
 use Tests\Support\Seeding\TestJournal;
 use Tests\Support\TimeLimits\TimeLimit;
@@ -91,7 +91,7 @@ final class FixtureVerbsProvenTest extends TestCase
     public function test_only_calls_on_the_journal_count_as_its_verbs(): void
     {
         $file = base_path('tests/Fixtures/JournalCalls/JournalCaller.php');
-        $methods = array_column(ScanCache::findings(new JournalCallScan(), [$file]), 'method');
+        $methods = array_column(ArchitectureTester::findings(JournalCallScan::class, [$file]), 'method');
 
         $this->assertEqualsCanonicalizing(['put', 'owner', 'idleAgent', 'run'], $methods);
     }
@@ -117,7 +117,7 @@ final class FixtureVerbsProvenTest extends TestCase
     {
         $called = [];
 
-        foreach (ScanCache::findingsByFile(new JournalCallScan(), $tests) as $calls) {
+        foreach (ArchitectureTester::findingsByFile(JournalCallScan::class, $tests) as $calls) {
             $called = [...$called, ...array_column($calls, 'method')];
         }
 
@@ -134,7 +134,7 @@ final class FixtureVerbsProvenTest extends TestCase
     {
         $called = [];
 
-        foreach (ScanCache::findingsByFile(new CallScan(), $tests) as $calls) {
+        foreach (ArchitectureTester::findingsByFile(CallScan::class, $tests) as $calls) {
             $called = [...$called, ...array_column($calls, 'method')];
         }
 

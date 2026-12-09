@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\PageClassRoleScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 final class PageClassRolesTest extends TestCase
@@ -30,7 +30,7 @@ final class PageClassRolesTest extends TestCase
     /** @param list<string> $folders */
     private static function scan(array $folders): string
     {
-        $findings = ScanCache::findingsInFolders(new PageClassRoleScan(), $folders);
+        $findings = ArchitectureTester::findingsInFolders(PageClassRoleScan::class, $folders);
 
         return str_replace(base_path().'/', '', self::faultLines($findings));
     }

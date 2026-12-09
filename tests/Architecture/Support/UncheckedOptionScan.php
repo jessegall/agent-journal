@@ -12,17 +12,17 @@ use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\Class_;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Finds the optional resolver properties whose option is only ever read with get(): the class never asks whether the
  * record is there, so the resolver is not optional at all.
  *
- * @implements FileScan<string>
+ * @extends ArchitectureValidator<string>
  */
-final readonly class UncheckedOptionScan implements FileScan
+final readonly class UncheckedOptionScan extends ArchitectureValidator
 {
     public function key(): string
     {
@@ -32,14 +32,13 @@ final readonly class UncheckedOptionScan implements FileScan
     /**
      * @return list<string>
      */
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $found = [];
-        $finder = new NodeFinder();
 
-        foreach ($finder->findInstanceOf($file->statements, Class_::class) as $class) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
             foreach (self::optionalPropertiesOf($class) as $property) {
-                $calls = self::callsOnOptionOf($finder, $class, $property);
+                $calls = self::callsOnOptionOf($class, $property);
 
                 if ($calls !== [] && array_unique($calls) === ['get']) {
                     $found[] = self::faultOf($property);
@@ -90,11 +89,11 @@ final readonly class UncheckedOptionScan implements FileScan
      *
      * @return list<string>
      */
-    private static function callsOnOptionOf(NodeFinder $finder, Class_ $class, string $property): array
+    private static function callsOnOptionOf(Class_ $class, string $property): array
     {
         $variables = [];
 
-        foreach ($finder->findInstanceOf($class->stmts, Assign::class) as $assign) {
+        foreach (NodeIndex::findInstanceOf($class->stmts, Assign::class) as $assign) {
             if ($assign->var instanceof Variable && is_string($assign->var->name) && self::resolves($assign->expr, $property)) {
                 $variables[] = $assign->var->name;
             }
@@ -102,7 +101,7 @@ final readonly class UncheckedOptionScan implements FileScan
 
         $calls = [];
 
-        foreach ($finder->findInstanceOf($class->stmts, MethodCall::class) as $call) {
+        foreach (NodeIndex::findInstanceOf($class->stmts, MethodCall::class) as $call) {
             $holder = $call->var;
             $isOnVariable = $holder instanceof Variable && in_array($holder->name, $variables, true);
 

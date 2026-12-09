@@ -8,33 +8,32 @@ use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * What a file says about who makes which record: "declares:Class" for each class it declares and "call:Class::name"
  * for each static call it makes to a named class.
  *
- * @implements FileScan<string>
+ * @extends ArchitectureValidator<string>
  */
-final readonly class ChildCreationScan implements FileScan
+final readonly class ChildCreationScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'child-constructions-1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
-        $finder = new NodeFinder();
         $facts = [];
 
-        foreach ($finder->findInstanceOf($file->statements, Class_::class) as $class) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
             $facts[] = 'declares:'.($class->namespacedName?->toString() ?? '');
         }
 
-        foreach ($finder->findInstanceOf($file->statements, StaticCall::class) as $call) {
+        foreach (NodeIndex::findInstanceOf($file->statements, StaticCall::class) as $call) {
             array_push($facts, ...self::callFactsOf($call));
         }
 

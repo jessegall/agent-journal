@@ -7,17 +7,17 @@ namespace Tests\Architecture\Support;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Stmt;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * A handler's read of a #[Bind] resolver used only for the id its command carries, and a #[Bind] resolver it never
  * reads. IdOnlyReadsTest reads it; tools/refactoring/id-only-reads.php fixes both.
  *
- * @implements FileScan<string>
+ * @extends ArchitectureValidator<string>
  */
-final readonly class IdOnlyReadScan implements FileScan
+final readonly class IdOnlyReadScan extends ArchitectureValidator
 {
     public function key(): string
     {
@@ -27,7 +27,7 @@ final readonly class IdOnlyReadScan implements FileScan
     /**
      * @return list<string>
      */
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $reads = array_map(self::findingOf(...), self::readsIn($file));
         $unread = array_map(self::unreadFindingOf(...), self::unreadIn($file));
@@ -46,7 +46,7 @@ final readonly class IdOnlyReadScan implements FileScan
     {
         $unread = [];
 
-        $classes = new NodeFinder()->findInstanceOf($file->statements, Stmt\Class_::class);
+        $classes = NodeIndex::findInstanceOf($file->statements, Stmt\Class_::class);
 
         foreach (array_filter($classes, self::isHandler(...)) as $class) {
             $constructor = $class->getMethod('__construct');
@@ -102,7 +102,7 @@ final readonly class IdOnlyReadScan implements FileScan
 
     private static function isRead(Stmt\Class_ $class, string $property): bool
     {
-        $fetches = new NodeFinder()->findInstanceOf($class->stmts, Expr\PropertyFetch::class);
+        $fetches = NodeIndex::findInstanceOf($class->stmts, Expr\PropertyFetch::class);
 
         return array_any($fetches, static fn (Expr\PropertyFetch $fetch) => $fetch->var instanceof Expr\Variable
             && $fetch->var->name === 'this' && $fetch->name instanceof Node\Identifier && $fetch->name->toString() === $property);
@@ -131,7 +131,7 @@ final readonly class IdOnlyReadScan implements FileScan
     {
         $reads = [];
 
-        $classes = new NodeFinder()->findInstanceOf($file->statements, Stmt\Class_::class);
+        $classes = NodeIndex::findInstanceOf($file->statements, Stmt\Class_::class);
 
         foreach (array_filter($classes, self::isHandler(...)) as $class) {
             $handle = $class->getMethod('handle');
@@ -279,10 +279,9 @@ final readonly class IdOnlyReadScan implements FileScan
      */
     private static function idUsesOf(Stmt\ClassMethod $handle, string $variable): array|null
     {
-        $finder = new NodeFinder();
-        $variables = $finder->findInstanceOf($handle->stmts ?? [], Expr\Variable::class);
+        $variables = NodeIndex::findInstanceOf($handle->stmts ?? [], Expr\Variable::class);
         $names = array_filter($variables, static fn (Expr\Variable $named) => $named->name === $variable);
-        $fetches = $finder->findInstanceOf($handle->stmts ?? [], Expr\PropertyFetch::class);
+        $fetches = NodeIndex::findInstanceOf($handle->stmts ?? [], Expr\PropertyFetch::class);
         $ids = array_filter($fetches, static fn (Expr\PropertyFetch $fetch) => $fetch->var instanceof Expr\Variable
             && $fetch->var->name === $variable && $fetch->name instanceof Node\Identifier && $fetch->name->toString() === 'id');
         $isOnlyForId = $ids !== [] && count($names) === count($ids) + 1;

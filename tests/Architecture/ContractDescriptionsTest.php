@@ -7,11 +7,11 @@ namespace Tests\Architecture;
 use App\Support\Reflection\ReflectedMethod;
 use App\Support\Reflection\Reflector;
 use LogicException;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\ClassesDeclared;
 use Tests\Architecture\Support\InterfacesDeclared;
 use Tests\Fixtures\ContractDescriptions\UndescribedContract;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -44,8 +44,8 @@ final class ContractDescriptionsTest extends TestCase
     private function undescribedIn(array $files): array
     {
         $types = [
-            ...ScanCache::findings(new InterfacesDeclared(), $files),
-            ...ScanCache::findings(new ClassesDeclared(), $files),
+            ...ArchitectureTester::findings(InterfacesDeclared::class, $files),
+            ...ArchitectureTester::findings(ClassesDeclared::class, $files),
         ];
         $undescribed = [];
 

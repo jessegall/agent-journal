@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\ContainerTagScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -50,7 +50,7 @@ final class ContainerTagsTest extends TestCase
         $collectedByCore = $this->tagsCollectedIn($coreFolders);
         $faults = [];
 
-        foreach (ScanCache::findingsInFolders(new ContainerTagScan(), $domainFolders) as $path => $results) {
+        foreach (ArchitectureTester::findingsInFolders(ContainerTagScan::class, $domainFolders) as $path => $results) {
             $file = str_replace(base_path().'/', '', $path);
 
             foreach ($results as $result) {
@@ -75,7 +75,7 @@ final class ContainerTagsTest extends TestCase
     {
         $tags = [];
 
-        foreach (ScanCache::findingsInFolders(new ContainerTagScan(), $folders) as $results) {
+        foreach (ArchitectureTester::findingsInFolders(ContainerTagScan::class, $folders) as $results) {
             foreach ($results as $result) {
                 if ($result['use'] === 'tagged') {
                     $tags[] = $result['tag'];

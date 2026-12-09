@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\LiteralSentenceAssertionScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -24,7 +24,7 @@ final class LiteralSentenceAssertionTest extends TestCase
     {
         $found = [];
 
-        foreach (ScanCache::findingsInFolders(new LiteralSentenceAssertionScan(), self::foldersWithTests()) as $path => $all) {
+        foreach (ArchitectureTester::findingsInFolders(LiteralSentenceAssertionScan::class, self::foldersWithTests()) as $path => $all) {
             if (str_starts_with($path, base_path(self::FIXTURE))) {
                 continue;
             }
@@ -40,7 +40,7 @@ final class LiteralSentenceAssertionTest extends TestCase
     public function test_a_sentence_is_found_alone_and_inside_nested_lists_but_single_words_pass(): void
     {
         $file = base_path(self::FIXTURE.'/SentenceAssertion.php');
-        $found = array_column(ScanCache::findings(new LiteralSentenceAssertionScan(), [$file]), 'line');
+        $found = array_column(ArchitectureTester::findings(LiteralSentenceAssertionScan::class, [$file]), 'line');
 
         $this->assertSame([17, 25, 25], $found);
     }

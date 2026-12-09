@@ -8,17 +8,17 @@ use PhpParser\Node\Expr\ConstFetch;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Return_;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Every handle method that answers null: a return null, or a Generator whose doc comment returns null.
  * HandlerNullResultTest reads it.
  *
- * @implements FileScan<array{line: int, class: string}>
+ * @extends ArchitectureValidator<array{line: int, class: string}>
  */
-final readonly class HandlerNullScan implements FileScan
+final readonly class HandlerNullScan extends ArchitectureValidator
 {
     private const string NULL_GENERATOR = '/@return\s+Generator<[^>]*,\s*null\s*>/';
 
@@ -27,11 +27,11 @@ final readonly class HandlerNullScan implements FileScan
         return 'handler-null-1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $findings = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, Class_::class) as $class) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
             $handle = $class->getMethod('handle');
 
             if ($class->namespacedName === null || ! $handle instanceof ClassMethod || ! self::returnsNullResult($handle)) {
@@ -48,11 +48,11 @@ final readonly class HandlerNullScan implements FileScan
     {
         $comment = (string) $handle->getDocComment()?->getText();
 
-        if (preg_match(self::NULL_GENERATOR, $comment) === 1) {
+        if (self::regexMatch(self::NULL_GENERATOR, $comment) === 1) {
             return true;
         }
 
-        $returns = new NodeFinder()->findInstanceOf($handle->stmts ?? [], Return_::class);
+        $returns = NodeIndex::findInstanceOf($handle->stmts ?? [], Return_::class);
 
         return array_any($returns, self::returnsNull(...));
     }

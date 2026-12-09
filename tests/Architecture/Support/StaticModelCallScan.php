@@ -7,8 +7,8 @@ namespace Tests\Architecture\Support;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Stmt;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -17,9 +17,9 @@ use Tests\Support\ScanCache\ParsedFile;
  *
  * @phpstan-type StaticModelCall array{line: int, site: string, class: string, method: string}
  *
- * @implements FileScan<StaticModelCall>
+ * @extends ArchitectureValidator<StaticModelCall>
  */
-final readonly class StaticModelCallScan implements FileScan
+final readonly class StaticModelCallScan extends ArchitectureValidator
 {
     public function key(): string
     {
@@ -29,15 +29,15 @@ final readonly class StaticModelCallScan implements FileScan
     /**
      * @return list<StaticModelCall>
      */
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $calls = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, Stmt\ClassLike::class) as $type) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Stmt\ClassLike::class) as $type) {
             $site = $type->namespacedName?->toString() ?? '';
 
             /** @var list<Expr\StaticCall|Expr\New_> $named */
-            $named = new NodeFinder()->find($type->stmts, self::isNamedCall(...));
+            $named = NodeIndex::find($type->stmts, self::isNamedCall(...));
 
             foreach ($named as $call) {
                 $calls[] = self::callOf($call, $site);

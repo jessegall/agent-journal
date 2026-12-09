@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\RawReflectionScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -46,7 +46,7 @@ final class RawReflectionTest extends TestCase
     {
         $found = [];
         $paths = self::projectPaths();
-        $files = ScanCache::findingsByFile(new RawReflectionScan(), $paths);
+        $files = ArchitectureTester::findingsByFile(RawReflectionScan::class, $paths);
 
         foreach ($files as $path => $findings) {
             foreach ($findings as $finding) {
@@ -63,10 +63,20 @@ final class RawReflectionTest extends TestCase
         $roots = [app_path(), base_path('tests'), ...DomainFileReader::domainCode()];
         $domainTests = DomainFileReader::domainFolders('tests');
         $paths = DomainFileReader::in([...$roots, ...$domainTests]);
-        $fixtures = dirname(__DIR__).'/Fixtures/RawReflection/';
-        $projectPaths = array_filter($paths, fn (string $path): bool => ! str_starts_with($path, $fixtures));
+        $projectPaths = array_filter($paths, self::isProjectCode(...));
 
         return array_values($projectPaths);
+    }
+
+    /**
+     * Whether the file is the project's code, not a fixture that reflects natively on purpose: this rule's own, or
+     * the purity rule's, whose impure validator tries every way around the parsed file.
+     */
+    private static function isProjectCode(string $path): bool
+    {
+        $fixtures = dirname(__DIR__).'/Fixtures/';
+
+        return ! str_starts_with($path, $fixtures.'RawReflection/') && ! str_starts_with($path, $fixtures.'PureValidators/');
     }
 
     /**
@@ -76,6 +86,6 @@ final class RawReflectionTest extends TestCase
     {
         $file = dirname(__DIR__)."/Fixtures/RawReflection/{$fixture}";
 
-        return array_column(ScanCache::findings($scan, [$file]), 'line');
+        return array_column(ArchitectureTester::findings($scan, [$file]), 'line');
     }
 }

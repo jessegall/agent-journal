@@ -16,8 +16,8 @@ use PhpParser\Node\Expr\PreDec;
 use PhpParser\Node\Expr\PreInc;
 use PhpParser\Node\Expr\StaticPropertyFetch;
 use PhpParser\Node\Stmt\Static_;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -25,25 +25,24 @@ use Tests\Support\ScanCache\ParsedFile;
  * next: a static variable inside a function, and a static property written after its declaration. Constants and a
  * static property only declared with its value are left alone.
  *
- * @implements FileScan<array{line: int, fault: string}>
+ * @extends ArchitectureValidator<array{line: int, fault: string}>
  */
-final readonly class StaticCacheScan implements FileScan
+final readonly class StaticCacheScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'static-cache-1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
-        $finder = new NodeFinder();
         $results = [];
 
-        foreach ($finder->findInstanceOf($file->statements, Static_::class) as $static) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Static_::class) as $static) {
             $results[] = ['line' => $static->getStartLine(), 'fault' => 'a static variable in a function: keep it in a scoped binding'];
         }
 
-        foreach ($finder->find($file->statements, self::writesStaticProperty(...)) as $write) {
+        foreach (NodeIndex::find($file->statements, self::writesStaticProperty(...)) as $write) {
             $results[] = ['line' => $write->getStartLine(), 'fault' => 'a static property written: keep the value in a scoped binding'];
         }
 

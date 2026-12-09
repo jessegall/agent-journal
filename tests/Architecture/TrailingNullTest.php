@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\TrailingNullEdit;
 use Tests\Architecture\Support\TrailingNullScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /** @phpstan-import-type NullFinding from TrailingNullScan */
@@ -17,7 +17,7 @@ final class TrailingNullTest extends TestCase
     public function test_trailing_nullable_parameters_default_to_null_and_callers_omit_trailing_nulls(): void
     {
         $folders = [base_path('app'), ...DomainFileReader::domainCode()];
-        $findings = ScanCache::findingsInFolders(new TrailingNullScan(), $folders);
+        $findings = ArchitectureTester::findingsInFolders(TrailingNullScan::class, $folders);
 
         $this->assertNoResults($this->faultsIn($findings));
     }
@@ -25,7 +25,7 @@ final class TrailingNullTest extends TestCase
     public function test_only_omittable_null_arguments_and_trailing_nullable_declarations_are_found(): void
     {
         $path = base_path('tests/Fixtures/TrailingNulls/Note.php');
-        $findings = ScanCache::findingsByFile(new TrailingNullScan(), [$path]);
+        $findings = ArchitectureTester::findingsByFile(TrailingNullScan::class, [$path]);
         $faults = $this->faultsIn($findings);
         $lines = array_map(static fn (string $fault) => explode(':', $fault)[1], $faults);
 

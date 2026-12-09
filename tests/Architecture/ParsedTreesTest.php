@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\ParserMakingScan;
 use Tests\Support\ScanCache\ParsedTreeCache;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -36,7 +36,7 @@ final class ParsedTreesTest extends TestCase
     public function test_no_test_or_refactoring_tool_makes_a_parser_alone(): void
     {
         $folders = [base_path('tests'), base_path('tools/refactoring')];
-        $byFile = ScanCache::findingsInFolders(new ParserMakingScan(), $folders);
+        $byFile = ArchitectureTester::findingsInFolders(ParserMakingScan::class, $folders);
         $makings = array_merge([], ...array_values($byFile));
         $outside = array_values(array_filter(
             $makings,

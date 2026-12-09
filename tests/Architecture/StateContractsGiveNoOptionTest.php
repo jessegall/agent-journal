@@ -6,8 +6,8 @@ namespace Tests\Architecture;
 
 use App\States\Contracts\StateTypeCatalogue;
 use App\Support\Reflection\Reflector;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\InterfaceOptionScan;
-use Tests\Support\ScanCache\ScanCache;
 
 /**
  * A state implements a contract because it has what the contract asks for, so no state contract's method answers with
@@ -59,7 +59,7 @@ final class StateContractsGiveNoOptionTest extends TestCase
     {
         $found = [];
 
-        foreach (ScanCache::findingsInFolders(new InterfaceOptionScan(), $folders) as $path => $methods) {
+        foreach (ArchitectureTester::findingsInFolders(InterfaceOptionScan::class, $folders) as $path => $methods) {
             $file = substr($path, strlen(base_path()) + 1);
 
             foreach ($methods as $method) {

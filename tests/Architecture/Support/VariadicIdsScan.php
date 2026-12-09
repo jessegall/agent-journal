@@ -6,28 +6,27 @@ namespace Tests\Architecture\Support;
 
 use PhpParser\Node;
 use PhpParser\Node\Stmt;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Finds a method that takes ids as a plain list instead of variadic array|string.
  *
- * @implements FileScan<string>
+ * @extends ArchitectureValidator<string>
  */
-final readonly class VariadicIdsScan implements FileScan
+final readonly class VariadicIdsScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'variadic-ids-2';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
-        $finder = new NodeFinder();
         $findings = [];
 
-        foreach ($finder->find($file->statements, self::isMethod(...)) as $method) {
+        foreach (NodeIndex::find($file->statements, self::isMethod(...)) as $method) {
             if (! $method instanceof Stmt\ClassMethod && ! $method instanceof Stmt\Function_) {
                 continue;
             }

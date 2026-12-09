@@ -5,14 +5,13 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Support\Reflection\DeclaredType;
-use App\Support\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Stmt;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -22,9 +21,9 @@ use Tests\Support\ScanCache\ParsedFile;
  *
  * @phpstan-type MethodEffect array{kind: 'state'|'dispatch'|'read', from: string, what: string, line: int}
  *
- * @implements FileScan<MethodEffect>
+ * @extends ArchitectureValidator<MethodEffect>
  */
-final readonly class MethodEffectScan implements FileScan
+final readonly class MethodEffectScan extends ArchitectureValidator
 {
     /**
      * The functions that hand an event, a job or a broadcast to the framework.
@@ -48,14 +47,14 @@ final readonly class MethodEffectScan implements FileScan
     /**
      * @return list<MethodEffect>
      */
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $effects = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, Stmt\ClassLike::class) as $type) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Stmt\ClassLike::class) as $type) {
             $class = $type->namespacedName?->toString();
 
-            if ($class === null || ! Reflector::exists($class)) {
+            if ($class === null || ! ParsedFile::isLoadable($class)) {
                 continue;
             }
 
@@ -74,16 +73,15 @@ final readonly class MethodEffectScan implements FileScan
     {
         $from = "{$class}::{$method->name->toString()}";
         $body = $method->stmts ?? [];
-        $finder = new NodeFinder();
         $effects = [];
 
         if ($method->name->toString() !== '__construct') {
-            foreach ($finder->find($body, self::writesState(...)) as $write) {
+            foreach (NodeIndex::find($body, self::writesState(...)) as $write) {
                 $effects[] = ['kind' => 'state', 'from' => $from, 'what' => 'writes its own state', 'line' => $write->getStartLine()];
             }
         }
 
-        foreach ($finder->findInstanceOf($body, Expr\FuncCall::class) as $call) {
+        foreach (NodeIndex::findInstanceOf($body, Expr\FuncCall::class) as $call) {
             $name = $call->name instanceof Node\Name ? $call->name->toLowerString() : '';
 
             if (in_array($name, self::DISPATCH_FUNCTIONS, true)) {
@@ -93,7 +91,7 @@ final readonly class MethodEffectScan implements FileScan
 
         $types = new MethodTypeReader($class, $method);
 
-        foreach ($finder->findInstanceOf($body, Expr\MethodCall::class) as $call) {
+        foreach (NodeIndex::findInstanceOf($body, Expr\MethodCall::class) as $call) {
             $relation = self::relationQueriedBy($call, $types);
 
             if ($relation !== null) {
@@ -171,17 +169,17 @@ final readonly class MethodEffectScan implements FileScan
     {
         $model = $types->typeOf($call->var);
 
-        if ($model === null || ! $call->name instanceof Node\Identifier || ! Reflector::exists($model)) {
+        if ($model === null || ! $call->name instanceof Node\Identifier || ! ParsedFile::isLoadable($model)) {
             return false;
         }
 
-        if (! Reflector::extendsType($model, Model::class) || ! Reflector::of($model)->hasMethod($call->name->toString())) {
+        if (! ParsedFile::extendsType($model, Model::class) || ! ParsedFile::reflectionOf($model)->hasMethod($call->name->toString())) {
             return false;
         }
 
-        $returned = Reflector::of($model)->method($call->name->toString())->returnType();
+        $returned = ParsedFile::reflectionOf($model)->method($call->name->toString())->returnType();
         $classNames = $returned->map(static fn (DeclaredType $type) => $type->classNames())->getOrElse([]);
 
-        return array_any($classNames, static fn (string $class) => Reflector::matchesType($class, Relation::class));
+        return array_any($classNames, static fn (string $class) => ParsedFile::matchesType($class, Relation::class));
     }
 }

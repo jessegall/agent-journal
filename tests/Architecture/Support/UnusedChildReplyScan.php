@@ -11,33 +11,33 @@ use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\Yield_;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\Expression;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The child commands a command handler yields as a bare statement, so their reply is never used, in a handler that
  * does not declare Atomic: each with its line, the handler and the command.
  *
- * @implements FileScan<array{line: int, handler: string, command: string}>
+ * @extends ArchitectureValidator<array{line: int, handler: string, command: string}>
  */
-final readonly class UnusedChildReplyScan implements FileScan
+final readonly class UnusedChildReplyScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'unused-child-reply-1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $found = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, Class_::class) as $class) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
             if (! self::isUnmarkedHandler($class)) {
                 continue;
             }
 
-            foreach (new NodeFinder()->findInstanceOf($class->stmts, Expression::class) as $statement) {
+            foreach (NodeIndex::findInstanceOf($class->stmts, Expression::class) as $statement) {
                 $command = self::yieldedCommandOf($statement);
 
                 if ($command !== null) {

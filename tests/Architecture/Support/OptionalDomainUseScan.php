@@ -9,17 +9,17 @@ use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\ClassLike;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Finds, in one domain's code, a class that names a domain its domain only optionally requires without being marked
  * #[DependsOn] that domain, and a #[DependsOn] that names a domain its domain does not optionally require.
  *
- * @implements FileScan<string>
+ * @extends ArchitectureValidator<string>
  */
-final readonly class OptionalDomainUseScan implements FileScan
+final readonly class OptionalDomainUseScan extends ArchitectureValidator
 {
     /**
      * @param  array<string, string>  $optionalNamespaces  each optionally required domain's namespace, by its Domain class name
@@ -33,11 +33,11 @@ final readonly class OptionalDomainUseScan implements FileScan
         return 'optional-domain-use-2-'.md5($declared);
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $findings = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, ClassLike::class) as $class) {
+        foreach (NodeIndex::findInstanceOf($file->statements, ClassLike::class) as $class) {
             $marked = self::dependsOnDomains($class);
 
             foreach ($marked as $domain) {
@@ -46,7 +46,7 @@ final readonly class OptionalDomainUseScan implements FileScan
                 }
             }
 
-            foreach (new NodeFinder()->findInstanceOf($class, Name::class) as $name) {
+            foreach (NodeIndex::findInstanceOf($class, Name::class) as $name) {
                 $domain = $this->optionalDomainOf($name->toString());
 
                 $constant = $name->getAttribute('parent');

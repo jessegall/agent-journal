@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The lines of a file where a comment stands inside a method's parameter list, by line number; a parameter's meaning
  * belongs in the method's doc block, and only the divider of a constructor's section is allowed there.
  *
- * @implements FileScan<int>
+ * @extends ArchitectureValidator<int>
  */
-final readonly class ParameterCommentScan implements FileScan
+final readonly class ParameterCommentScan extends ArchitectureValidator
 {
     private const string LIST_START = '/function\s+\w+\(\s*$/';
 
@@ -28,20 +28,20 @@ final readonly class ParameterCommentScan implements FileScan
         return 'parameter-comments-1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $lines = explode("\n", $file->code);
         $isInList = false;
         $found = [];
 
         foreach ($lines as $index => $line) {
-            if (preg_match(self::LIST_START, $line) === 1) {
+            if (self::regexMatch(self::LIST_START, $line) === 1) {
                 $isInList = true;
 
                 continue;
             }
 
-            if ($isInList && preg_match(self::LIST_END, $line) === 1) {
+            if ($isInList && self::regexMatch(self::LIST_END, $line) === 1) {
                 $isInList = false;
             }
 
@@ -55,7 +55,7 @@ final readonly class ParameterCommentScan implements FileScan
 
     private function isComment(string $line): bool
     {
-        $isComment = preg_match(self::COMMENT, $line) === 1;
+        $isComment = self::regexMatch(self::COMMENT, $line) === 1;
 
         return $isComment && ! str_contains($line, self::DIVIDER);
     }

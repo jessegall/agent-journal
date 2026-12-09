@@ -52,7 +52,7 @@ final readonly class CodeReferenceScan implements FileScan
         return 'code-references-3';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $finder = new NodeFinder();
         $results = [];

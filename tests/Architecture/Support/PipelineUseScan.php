@@ -7,8 +7,8 @@ namespace Tests\Architecture\Support;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Stmt;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -16,9 +16,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * names, and "<file class> names <class>" for each class named anywhere else, so a pipeline run directly is told
  * apart from one that is only another pipeline's step.
  *
- * @implements FileScan<string>
+ * @extends ArchitectureValidator<string>
  */
-final readonly class PipelineUseScan implements FileScan
+final readonly class PipelineUseScan extends ArchitectureValidator
 {
     private const string DEFINITION = 'App\\Bus\\Contracts\\PipelineDefinition';
 
@@ -27,12 +27,11 @@ final readonly class PipelineUseScan implements FileScan
         return 'pipeline-uses-1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
-        $finder = new NodeFinder();
         $results = [];
 
-        foreach ($finder->findInstanceOf($file->statements, Stmt\ClassLike::class) as $class) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Stmt\ClassLike::class) as $class) {
             $name = (string) $class->namespacedName?->toString();
             $implements = $class instanceof Stmt\Class_ ? $class->implements : [];
             $isPipeline = array_any(
@@ -43,7 +42,7 @@ final readonly class PipelineUseScan implements FileScan
             foreach ($class->getMethods() as $method) {
                 $verb = $isPipeline && $method->name->toString() === 'pipes' ? 'steps' : 'names';
 
-                foreach (self::namedClasses($finder, $method->stmts ?? []) as $named) {
+                foreach (self::namedClasses($method->stmts ?? []) as $named) {
                     $results[] = "{$name} {$verb} {$named}";
                 }
             }
@@ -60,11 +59,11 @@ final readonly class PipelineUseScan implements FileScan
      * @param  array<Node>  $statements
      * @return list<string>
      */
-    private static function namedClasses(NodeFinder $finder, array $statements): array
+    private static function namedClasses(array $statements): array
     {
         $named = [];
 
-        foreach ($finder->findInstanceOf($statements, Expr\ClassConstFetch::class) as $fetch) {
+        foreach (NodeIndex::findInstanceOf($statements, Expr\ClassConstFetch::class) as $fetch) {
             $isClassName = $fetch->name instanceof Node\Identifier && $fetch->name->toString() === 'class';
 
             if ($fetch->class instanceof Node\Name && $isClassName) {

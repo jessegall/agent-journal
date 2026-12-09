@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\ForwardingConstantScan;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -40,7 +40,7 @@ final class ForwardingConstantTest extends TestCase
         $found = [];
         $folderPaths = array_map(base_path(...), $folders);
 
-        foreach (ScanCache::findingsInFolders(new ForwardingConstantScan(), $folderPaths) as $path => $constants) {
+        foreach (ArchitectureTester::findingsInFolders(ForwardingConstantScan::class, $folderPaths) as $path => $constants) {
             $file = substr($path, strlen(base_path()) + 1);
 
             foreach ($constants as $constant) {

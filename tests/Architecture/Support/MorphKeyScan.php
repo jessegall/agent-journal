@@ -11,19 +11,19 @@ use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassConst;
 use PhpParser\Node\Stmt\Property;
-use PhpParser\NodeFinder;
 use Spatie\LaravelData\Attributes\PropertyForMorph;
 use Spatie\LaravelData\Contracts\PropertyMorphableData;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Finds each morphed Data class whose MORPHED_BY constant names no #[PropertyForMorph] property of the class, so the
  * key morph() reads its properties by cannot go stale when the property is renamed.
  *
- * @implements FileScan<string>
+ * @extends ArchitectureValidator<string>
  */
-final class MorphKeyScan implements FileScan
+final readonly class MorphKeyScan extends ArchitectureValidator
 {
     /**
      * The constant that names the property a class is morphed by.
@@ -38,11 +38,11 @@ final class MorphKeyScan implements FileScan
     /**
      * @return list<string>
      */
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $results = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, Class_::class) as $class) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
             if (! self::isMorphable($class)) {
                 continue;
             }

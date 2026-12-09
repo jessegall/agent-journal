@@ -7,8 +7,8 @@ namespace Tests\Architecture\Support;
 use PhpParser\Node;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -16,9 +16,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * tag, a declared result that holds null beside a value, and a handler whose handle() may return null instead of an
  * Option.
  *
- * @implements FileScan<array{line: int, fault: string}>
+ * @extends ArchitectureValidator<array{line: int, fault: string}>
  */
-final readonly class CommandResultTypeScan implements FileScan
+final readonly class CommandResultTypeScan extends ArchitectureValidator
 {
     public const string UNDECLARED = 'declares no result type: add @extends <Base>Command<TResult>';
 
@@ -31,11 +31,11 @@ final readonly class CommandResultTypeScan implements FileScan
         return 'command-result-types-1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $found = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, Class_::class) as $class) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
             array_push($found, ...self::faultsOf($class));
         }
 
@@ -59,7 +59,7 @@ final readonly class CommandResultTypeScan implements FileScan
 
         $comment = $class->getDocComment()?->getText() ?? '';
 
-        if (preg_match('/@extends\s+\w*Command<(.+)>/', $comment, $tag) !== 1) {
+        if (self::regexMatch('/@extends\s+\w*Command<(.+)>/', $comment, $tag) !== 1) {
             return [['line' => $class->getStartLine(), 'fault' => self::UNDECLARED]];
         }
 

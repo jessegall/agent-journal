@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\DecodedResponseBodyScan;
 use Tests\Architecture\Support\HandBuiltRequestScan;
 use Tests\Architecture\Support\RawRequestBodyScan;
 use Tests\Architecture\Support\RepeatedRoutePrefixScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -101,7 +101,7 @@ final class HandBuiltRequestsTest extends TestCase
     {
         $faults = [];
 
-        foreach (ScanCache::findingsInFolders($scan, $folders) as $path => $results) {
+        foreach (ArchitectureTester::findingsInFolders($scan, $folders) as $path => $results) {
             foreach ($results as $result) {
                 $faults[] = str_replace(base_path().'/', '', $path).":{$result['line']}\t{$result['fault']}";
             }

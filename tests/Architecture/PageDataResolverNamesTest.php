@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\PageDataResolverNameScan;
 use Tests\Fixtures\PageDataResolverNames\ProjectsResolver;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -57,7 +57,7 @@ final class PageDataResolverNamesTest extends TestCase
     {
         $found = [];
 
-        foreach (ScanCache::findingsInFolders(new PageDataResolverNameScan(), $folders) as $findings) {
+        foreach (ArchitectureTester::findingsInFolders(PageDataResolverNameScan::class, $folders) as $findings) {
             array_push($found, ...$findings);
         }
 

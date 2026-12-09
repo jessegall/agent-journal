@@ -10,8 +10,8 @@ use App\Support\Reflection\Reflector;
 use Closure;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Database\Eloquent\Model;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 
 /**
  * Every place the code sends an event, with the event's class resolved, against each event's expected builders: a
@@ -66,7 +66,7 @@ final readonly class EventOwnerScan
 
         $builders = [];
 
-        foreach (ScanCache::findings(new EventCallScan(), DomainFileReader::in($folders)) as $call) {
+        foreach (ArchitectureTester::findings(EventCallScan::class, DomainFileReader::in($folders)) as $call) {
             $event = self::eventOf($call, $returned);
 
             if (! $call->raises || $event === null) {

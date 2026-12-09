@@ -16,8 +16,8 @@ use PhpParser\Node\Expr\Yield_;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\ClassMethod;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -25,9 +25,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * change of columns through a model's query, a column set on a model and then saved, and a composing handler that
  * creates or changes a record after the children it yields from nothing they gave back.
  *
- * @implements FileScan<array{line: int, fault: string}>
+ * @extends ArchitectureValidator<array{line: int, fault: string}>
  */
-final readonly class HandlerRecordWriteScan implements FileScan
+final readonly class HandlerRecordWriteScan extends ArchitectureValidator
 {
     /**
      * The calls that end a query as a bulk change of columns; a retention's bulk delete of expired records stays allowed.
@@ -50,9 +50,9 @@ final readonly class HandlerRecordWriteScan implements FileScan
         return 'handler-record-writes-3';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
-        $methods = new NodeFinder()->findInstanceOf($file->statements, ClassMethod::class);
+        $methods = NodeIndex::findInstanceOf($file->statements, ClassMethod::class);
         $faults = array_map(self::faultsOf(...), $methods);
 
         return array_merge([], ...$faults);
@@ -64,8 +64,7 @@ final readonly class HandlerRecordWriteScan implements FileScan
     private static function faultsOf(ClassMethod $method): array
     {
         $statements = $method->stmts ?? [];
-        $finder = new NodeFinder();
-        $calls = $finder->findInstanceOf($statements, MethodCall::class);
+        $calls = NodeIndex::findInstanceOf($statements, MethodCall::class);
         $bulkWrites = array_filter($calls, self::isBulkWrite(...));
         $columnWrites = self::columnWritesIn($statements);
         $inlineWrites = self::recordWritesAfterFirstYield($statements);
@@ -103,10 +102,9 @@ final readonly class HandlerRecordWriteScan implements FileScan
      */
     private static function columnWritesIn(array $statements): array
     {
-        $finder = new NodeFinder();
-        $assignments = $finder->findInstanceOf($statements, Assign::class);
+        $assignments = NodeIndex::findInstanceOf($statements, Assign::class);
         $setVariables = array_filter(array_map(self::propertyOwnerOf(...), $assignments));
-        $saves = array_filter($finder->findInstanceOf($statements, MethodCall::class), self::isSave(...));
+        $saves = array_filter(NodeIndex::findInstanceOf($statements, MethodCall::class), self::isSave(...));
 
         return array_values(array_filter($saves, fn (MethodCall $save) => in_array(self::variableName($save->var), $setVariables, true)));
     }
@@ -138,7 +136,7 @@ final readonly class HandlerRecordWriteScan implements FileScan
      */
     private static function recordWritesAfterFirstYield(array $statements): array
     {
-        $firstYield = new NodeFinder()->findFirstInstanceOf($statements, Yield_::class);
+        $firstYield = NodeIndex::findFirstInstanceOf($statements, Yield_::class);
 
         if ($firstYield === null) {
             return [];
@@ -161,9 +159,9 @@ final readonly class HandlerRecordWriteScan implements FileScan
     {
         $names = [];
 
-        foreach (new NodeFinder()->findInstanceOf($statements, Assign::class) as $assignment) {
+        foreach (NodeIndex::findInstanceOf($statements, Assign::class) as $assignment) {
             $name = self::variableName($assignment->var);
-            $isFromChild = new NodeFinder()->findFirstInstanceOf([$assignment->expr], Yield_::class) !== null;
+            $isFromChild = NodeIndex::findFirstInstanceOf([$assignment->expr], Yield_::class) !== null;
 
             if ($name !== null && ($isFromChild || self::usesAny($assignment->expr, $names))) {
                 $names[] = $name;
@@ -180,7 +178,7 @@ final readonly class HandlerRecordWriteScan implements FileScan
      */
     private static function usesAny(Node $node, array $names): bool
     {
-        $variables = new NodeFinder()->findInstanceOf([$node], Variable::class);
+        $variables = NodeIndex::findInstanceOf([$node], Variable::class);
 
         return array_any($variables, fn (Variable $variable) => in_array(self::variableName($variable), $names, true));
     }
@@ -193,9 +191,8 @@ final readonly class HandlerRecordWriteScan implements FileScan
      */
     private static function recordWritesIn(array $statements): array
     {
-        $finder = new NodeFinder();
-        $creations = array_filter($finder->findInstanceOf($statements, StaticCall::class), self::isCreation(...));
-        $changes = array_filter($finder->findInstanceOf($statements, MethodCall::class), self::isRecordWrite(...));
+        $creations = array_filter(NodeIndex::findInstanceOf($statements, StaticCall::class), self::isCreation(...));
+        $changes = array_filter(NodeIndex::findInstanceOf($statements, MethodCall::class), self::isRecordWrite(...));
 
         return [...array_values($creations), ...array_values($changes)];
     }

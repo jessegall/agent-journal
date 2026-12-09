@@ -6,9 +6,9 @@ namespace Tests\Architecture;
 
 use App\Http\Controllers\JournalController;
 use App\Support\Reflection\Reflector;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\PageRendersByHand;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -23,7 +23,7 @@ final class ControllersRenderPagesTest extends TestCase
     public function test_every_controller_renders_its_page_through_render_page(): void
     {
         $folders = [base_path('app/Http/Controllers'), ...DomainFileReader::domainFolders('src/Http/Controllers')];
-        $renders = array_filter(ScanCache::findingsInFolders(new PageRendersByHand(), $folders));
+        $renders = array_filter(ArchitectureTester::findingsInFolders(PageRendersByHand::class, $folders));
         $base = Reflector::of(JournalController::class)->fileName()->get();
         unset($renders[$base]);
 
@@ -34,7 +34,7 @@ final class ControllersRenderPagesTest extends TestCase
     {
         $folder = base_path('tests/Fixtures/PageActions/Controllers');
 
-        $renders = array_filter(ScanCache::findingsInFolders(new PageRendersByHand(), [$folder]));
+        $renders = array_filter(ArchitectureTester::findingsInFolders(PageRendersByHand::class, [$folder]));
 
         $this->assertSame([
             "{$folder}/PageObjectController.php" => [12, 14, 19, 25],

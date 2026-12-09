@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\PassThroughHandlerScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -41,7 +41,7 @@ final class PassThroughHandlersTest extends TestCase
     {
         $found = [];
 
-        foreach (ScanCache::findingsInFolders(new PassThroughHandlerScan(), $folders) as $findings) {
+        foreach (ArchitectureTester::findingsInFolders(PassThroughHandlerScan::class, $folders) as $findings) {
             array_push($found, ...$findings);
         }
 

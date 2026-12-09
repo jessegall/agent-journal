@@ -16,7 +16,7 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
-use PhpParser\NodeFinder;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 final class ResolverRelationshipLayout
@@ -39,9 +39,7 @@ final class ResolverRelationshipLayout
 
     private static function rewriteOnce(ParsedFile $file): string
     {
-        $finder = new NodeFinder();
-
-        foreach ($finder->findInstanceOf($file->statements, Class_::class) as $class) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
             $constructor = $class->getMethod('__construct');
 
             if ($constructor === null) {
@@ -106,9 +104,8 @@ final class ResolverRelationshipLayout
     private static function laterUses(ClassMethod $method, ResolverRelationshipRead $read): array
     {
         $uses = [];
-        $finder = new NodeFinder();
 
-        foreach ($finder->findInstanceOf($method->stmts ?? [], Variable::class) as $variable) {
+        foreach (NodeIndex::findInstanceOf($method->stmts ?? [], Variable::class) as $variable) {
             if ($variable->getStartFilePos() <= $read->statement->getEndFilePos()) {
                 continue;
             }
@@ -198,7 +195,7 @@ final class ResolverRelationshipLayout
         }
 
         $method = $class->getMethod($call->name->toString());
-        $calls = new NodeFinder()->findInstanceOf($class->stmts, MethodCall::class);
+        $calls = NodeIndex::findInstanceOf($class->stmts, MethodCall::class);
         $matching = array_filter($calls, static fn (MethodCall $called) => $called->name instanceof Identifier
             && $called->name->toLowerString() === $call->name->toLowerString());
 
@@ -235,7 +232,7 @@ final class ResolverRelationshipLayout
             return false;
         }
 
-        $variables = new NodeFinder()->findInstanceOf($method->stmts ?? [], Variable::class);
+        $variables = NodeIndex::findInstanceOf($method->stmts ?? [], Variable::class);
 
         foreach ($variables as $variable) {
             if (in_array($variable->name, [$record->var->name, $related->var->name], true)

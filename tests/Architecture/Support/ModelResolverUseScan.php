@@ -6,23 +6,23 @@ namespace Tests\Architecture\Support;
 
 use PhpParser\Node;
 use PhpParser\Node\Name;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Finds a model that names a resolver: a model reads no records through one, its reads are makers on its resolver.
  *
- * @implements FileScan<string>
+ * @extends ArchitectureValidator<string>
  */
-final readonly class ModelResolverUseScan implements FileScan
+final readonly class ModelResolverUseScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'model-resolver-use-1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         if (! str_contains($file->path, '/Models/') || ! str_contains($file->code, 'Resolver')) {
             return [];
@@ -30,7 +30,7 @@ final readonly class ModelResolverUseScan implements FileScan
 
         $findings = [];
 
-        foreach (new NodeFinder()->find($file->statements, self::namesAResolver(...)) as $name) {
+        foreach (NodeIndex::find($file->statements, self::namesAResolver(...)) as $name) {
             $findings[] = "{$file->path}:{$name->getStartLine()} names a resolver";
         }
 

@@ -8,12 +8,12 @@ use App\Console\Commands\ValidatePipelinesCommand;
 use App\Processes\Queries\RunNotificationTargetQuery;
 use App\Records\Support\RecordRegistry;
 use App\Support\Reflection\Reflector;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\FolderType;
 use Tests\Architecture\Support\LayoutRootList;
 use Tests\Architecture\Support\TypesDeclared;
 use Tests\Fixtures\Bus\Layouts\Commands\ValidateLayout\ValidateLayoutCommand;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -108,8 +108,7 @@ final class FolderLayoutTest extends TestCase
     {
         $misplaced = [];
 
-        foreach (ScanCache::findingsInFolders(
-            new TypesDeclared(),
+        foreach (ArchitectureTester::findingsInFolders(TypesDeclared::class,
             [app_path(), ...DomainFileReader::domainCode()],
         ) as $file => $types) {
             $declaresEnum = array_any($types, fn (array $type) => $type['enum']);
@@ -151,8 +150,7 @@ final class FolderLayoutTest extends TestCase
     {
         $misfits = [];
 
-        foreach (ScanCache::findingsInFolders(
-            new TypesDeclared(),
+        foreach (ArchitectureTester::findingsInFolders(TypesDeclared::class,
             [app_path(), ...DomainFileReader::domainCode()],
         ) as $file => $declarations) {
             $type = FolderType::ofFile($file);

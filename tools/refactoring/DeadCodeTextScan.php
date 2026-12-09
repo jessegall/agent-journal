@@ -17,7 +17,7 @@ final readonly class DeadCodeTextScan implements FileScan
         return 'dead-code-text-'.sha1_file(__FILE__);
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         preg_match_all('/\b[a-z][a-z0-9_-]*(?::|\.)[a-z][a-z0-9_.:-]*/i', $file->code, $found);
 

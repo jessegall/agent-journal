@@ -6,7 +6,6 @@ namespace Tests\Architecture\Support;
 
 use App\Bus\Results\AfterCommit;
 use App\States\Contracts\Events\Event;
-use App\Support\Reflection\Reflector;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr;
@@ -16,17 +15,17 @@ use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Property;
-use PhpParser\NodeFinder;
 use PhpParser\PrettyPrinter\Standard;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Every call of a file that raises or listens to an event, with the type of event it passes.
  *
- * @implements FileScan<EventCall>
+ * @extends ArchitectureValidator<EventCall>
  */
-final readonly class EventCallScan implements FileScan
+final readonly class EventCallScan extends ArchitectureValidator
 {
     private const array EVENT_FACADES = ['Illuminate\\Support\\Facades\\Event', 'Event'];
 
@@ -73,7 +72,7 @@ final readonly class EventCallScan implements FileScan
         return 'event-calls-10';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         return self::of($file);
     }
@@ -84,9 +83,8 @@ final readonly class EventCallScan implements FileScan
     public static function of(ParsedFile $file): array
     {
         $calls = [];
-        $finder = new NodeFinder();
 
-        foreach ($finder->findInstanceOf($file->statements, Expr\FuncCall::class) as $call) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Expr\FuncCall::class) as $call) {
             if (! $call->name instanceof Name || ! in_array($call->name->toLowerString(), self::FACT_FUNCTIONS, true)) {
                 continue;
             }
@@ -94,7 +92,7 @@ final readonly class EventCallScan implements FileScan
             $calls[] = self::eventCall($file, $call, $call->name->toString().'()', raises: true, takesOnlyEvents: true);
         }
 
-        foreach ($finder->findInstanceOf($file->statements, Expr\StaticCall::class) as $call) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Expr\StaticCall::class) as $call) {
             if (self::isDispatchableCall($call)) {
                 $calls[] = self::dispatchableCall($file, $call);
 
@@ -115,7 +113,7 @@ final readonly class EventCallScan implements FileScan
             );
         }
 
-        foreach ($finder->findInstanceOf($file->statements, Expr\MethodCall::class) as $call) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Expr\MethodCall::class) as $call) {
             if (! $call->name instanceof Identifier || ! isset(self::RECEIVER_METHODS[$call->name->toString()])) {
                 continue;
             }
@@ -130,7 +128,7 @@ final readonly class EventCallScan implements FileScan
             );
         }
 
-        foreach ($finder->findInstanceOf($file->statements, Expr\Yield_::class) as $yield) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Expr\Yield_::class) as $yield) {
             $call = $yield->value === null ? null : self::eventCall($file, $yield, 'yield', raises: true, takesOnlyEvents: false);
 
             if ($call !== null && self::isEventSent($call)) {
@@ -138,7 +136,7 @@ final readonly class EventCallScan implements FileScan
             }
         }
 
-        foreach ($finder->findInstanceOf($file->statements, Expr\YieldFrom::class) as $yieldFrom) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Expr\YieldFrom::class) as $yieldFrom) {
             array_push($calls, ...self::eventsYieldedFrom($file, $yieldFrom));
         }
 
@@ -184,9 +182,8 @@ final readonly class EventCallScan implements FileScan
     private static function declaredRegistrations(ParsedFile $file): array
     {
         $registrations = [];
-        $finder = new NodeFinder();
 
-        foreach ($finder->findInstanceOf($file->statements, ClassMethod::class) as $method) {
+        foreach (NodeIndex::findInstanceOf($file->statements, ClassMethod::class) as $method) {
             if (self::isSubscribeMethod($method)) {
                 $registrations[] = new EventCall(
                     $file->path,
@@ -200,7 +197,7 @@ final readonly class EventCallScan implements FileScan
             }
         }
 
-        foreach ($finder->findInstanceOf($file->statements, Property::class) as $property) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Property::class) as $property) {
             $name = $property->props[0]->name->toString();
             $default = $property->props[0]->default;
 
@@ -267,7 +264,7 @@ final readonly class EventCallScan implements FileScan
     {
         $class = $call->eventClass;
 
-        return $call->eventMethod !== null || ($class !== null && Reflector::extendsType($class, Event::class));
+        return $call->eventMethod !== null || ($class !== null && ParsedFile::extendsType($class, Event::class));
     }
 
     /**
@@ -287,7 +284,7 @@ final readonly class EventCallScan implements FileScan
         }
 
         $method = $type->getMethod($source->name->toString());
-        $made = new NodeFinder()->findInstanceOf($method->stmts ?? [], Expr\New_::class);
+        $made = NodeIndex::findInstanceOf($method->stmts ?? [], Expr\New_::class);
         $events = array_filter($made, self::makesEvent(...));
 
         $calls = [];
@@ -312,7 +309,7 @@ final readonly class EventCallScan implements FileScan
 
     private static function makesEvent(Expr\New_ $made): bool
     {
-        return $made->class instanceof Name && Reflector::extendsType($made->class->toString(), Event::class);
+        return $made->class instanceof Name && ParsedFile::extendsType($made->class->toString(), Event::class);
     }
 
     private static function yieldedEventCall(ParsedFile $file, Expr\YieldFrom $yieldFrom, Expr\New_ $event): EventCall

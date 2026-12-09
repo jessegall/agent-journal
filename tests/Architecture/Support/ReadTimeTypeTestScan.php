@@ -13,16 +13,16 @@ use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Stmt\Continue_;
 use PhpParser\Node\Stmt\Foreach_;
 use PhpParser\Node\Stmt\If_;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Finds loops that skip registered class names based on a type check.
  *
- * @implements FileScan<array{line: int}>
+ * @extends ArchitectureValidator<array{line: int}>
  */
-final readonly class ReadTimeTypeTestScan implements FileScan
+final readonly class ReadTimeTypeTestScan extends ArchitectureValidator
 {
     private const array TYPE_VALIDATIONS = ['is_subclass_of', 'is_a'];
 
@@ -31,11 +31,11 @@ final readonly class ReadTimeTypeTestScan implements FileScan
         return 'read-time-type-check-3';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $results = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, Foreach_::class) as $loop) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Foreach_::class) as $loop) {
             $first = $loop->stmts[0] ?? null;
 
             $entry = $loop->valueVar;

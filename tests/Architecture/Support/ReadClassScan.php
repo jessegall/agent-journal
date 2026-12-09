@@ -10,17 +10,17 @@ use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Every class named for a read (a Reader, a Query, a Finder or a Repository), with the classes it calls statically, makes with new
  * or takes in its constructor: what ReadClassesAreResolversTest reads to find a read that is no resolver.
  *
- * @implements FileScan<array{line: int, class: string, reaches: list<string>}>
+ * @extends ArchitectureValidator<array{line: int, class: string, reaches: list<string>}>
  */
-final readonly class ReadClassScan implements FileScan
+final readonly class ReadClassScan extends ArchitectureValidator
 {
     private const string READ_NAME = '/(Reader|Query|Finder|Repository)$/';
 
@@ -35,13 +35,13 @@ final readonly class ReadClassScan implements FileScan
         return 'read-classes-3';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
-        if (preg_match(self::NO_READ_FOLDER, $file->path) === 1) {
+        if (self::regexMatch(self::NO_READ_FOLDER, $file->path) === 1) {
             return [];
         }
 
-        $classes = new NodeFinder()->findInstanceOf($file->statements, Class_::class);
+        $classes = NodeIndex::findInstanceOf($file->statements, Class_::class);
         $readClasses = array_filter($classes, self::isNamedForARead(...));
 
         return array_values(array_map(self::findingOf(...), $readClasses));
@@ -49,7 +49,7 @@ final readonly class ReadClassScan implements FileScan
 
     private static function isNamedForARead(Class_ $class): bool
     {
-        return $class->name !== null && preg_match(self::READ_NAME, $class->name->toString()) === 1;
+        return $class->name !== null && self::regexMatch(self::READ_NAME, $class->name->toString()) === 1;
     }
 
     /**
@@ -57,9 +57,8 @@ final readonly class ReadClassScan implements FileScan
      */
     private static function findingOf(Class_ $class): array
     {
-        $finder = new NodeFinder();
-        $calls = $finder->findInstanceOf($class->stmts, StaticCall::class);
-        $made = $finder->findInstanceOf($class->stmts, New_::class);
+        $calls = NodeIndex::findInstanceOf($class->stmts, StaticCall::class);
+        $made = NodeIndex::findInstanceOf($class->stmts, New_::class);
         $reached = [
             ...array_map(self::classOfCall(...), $calls),
             ...array_map(self::classOfNew(...), $made),
@@ -112,10 +111,10 @@ final readonly class ReadClassScan implements FileScan
             return [];
         }
 
-        $names = new NodeFinder()->findInstanceOf([$type], Name::class);
+        $names = NodeIndex::findInstanceOf([$type], Name::class);
 
         $written = array_map(static fn (Name $name) => $name->toString(), $names);
 
-        return array_values($written);
+        return $written;
     }
 }

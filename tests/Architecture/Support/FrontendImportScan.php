@@ -4,22 +4,22 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * @implements FileScan<string>
+ * @extends ArchitectureValidator<string>
  */
-final readonly class FrontendImportScan implements FileScan
+final readonly class FrontendImportScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'frontend-imports-'.sha1(FrontendLayout::IMPORT);
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
-        preg_match_all(FrontendLayout::IMPORT, $file->code, $found);
+        self::regexMatchAll(FrontendLayout::IMPORT, $file->code, $found);
 
         return array_values(array_unique($found[2]));
     }

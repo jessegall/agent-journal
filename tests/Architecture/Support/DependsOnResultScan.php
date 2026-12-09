@@ -12,24 +12,24 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Return_;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Finds a command handler marked #[DependsOn] whose handle() returns a value: such a command may be skipped, so no
  * caller can depend on its answer.
  *
- * @implements FileScan<string>
+ * @extends ArchitectureValidator<string>
  */
-final readonly class DependsOnResultScan implements FileScan
+final readonly class DependsOnResultScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'depends-on-result-1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         if (! str_contains($file->code, 'DependsOn') || ! str_ends_with($file->path, 'Handler.php')) {
             return [];
@@ -37,7 +37,7 @@ final readonly class DependsOnResultScan implements FileScan
 
         $findings = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, Class_::class) as $class) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
             $handle = $class->getMethod('handle');
 
             if (! self::isMarked($class) || $handle === null || ! self::returnsValue($handle)) {
@@ -72,7 +72,7 @@ final readonly class DependsOnResultScan implements FileScan
             return false;
         }
 
-        $returns = new NodeFinder()->find($method->stmts ?? [], self::isValueReturnOfMethod(...));
+        $returns = NodeIndex::find($method->stmts ?? [], self::isValueReturnOfMethod(...));
 
         return $returns !== [];
     }

@@ -11,7 +11,7 @@ use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
-use PhpParser\NodeFinder;
+use Tests\Support\ScanCache\NodeIndex;
 
 /**
  * The requests a class sends through Laravel's HTTP client: a get, post, put, patch or delete whose chain starts at
@@ -35,7 +35,7 @@ final readonly class HttpRequestCallScan
         $requestMakers = self::requestMakersOf($class);
         $requests = [];
 
-        foreach (new NodeFinder()->findInstanceOf($class->stmts, MethodCall::class) as $call) {
+        foreach (NodeIndex::findInstanceOf($class->stmts, MethodCall::class) as $call) {
             $isVerb = in_array(self::verbOf($call), self::VERBS, true);
 
             if ($isVerb && self::startsAtClient($call->var, $clientProperties, $requestMakers)) {

@@ -11,17 +11,17 @@ use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Scalar\String_;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Rows read or written past their model: a DB facade query or statement, or a connection's table().
  * Schema DDL through DB::statement('ALTER TABLE ...') and transaction control stay allowed.
  *
- * @implements FileScan<Violation>
+ * @extends ArchitectureValidator<Violation>
  */
-final readonly class RawRecordAccess implements FileScan
+final readonly class RawRecordAccess extends ArchitectureValidator
 {
     private const string DB = 'Illuminate\\Support\\Facades\\DB';
 
@@ -58,7 +58,7 @@ final readonly class RawRecordAccess implements FileScan
         return 'raw-row-access-5';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $hasFacade = stripos($file->code, 'db') !== false;
         $hasTableCall = array_any(
@@ -70,16 +70,15 @@ final readonly class RawRecordAccess implements FileScan
             return [];
         }
 
-        $finder = new NodeFinder();
         $violations = [];
 
-        foreach ($finder->findInstanceOf($file->statements, StaticCall::class) as $call) {
+        foreach (NodeIndex::findInstanceOf($file->statements, StaticCall::class) as $call) {
             if ($call->name instanceof Identifier && $this->isRecordQuery($call, $call->name)) {
                 $violations[] = $this->violation($file, $call, 'DB::'.$call->name->toString().'()');
             }
         }
 
-        foreach ($finder->findInstanceOf($file->statements, MethodCall::class) as $call) {
+        foreach (NodeIndex::findInstanceOf($file->statements, MethodCall::class) as $call) {
             $isCallOnThis = $call->var instanceof Variable && $call->var->name === 'this';
 
             if ($call->name instanceof Identifier && $call->name->toLowerString() === 'table' && ! $isCallOnThis) {
@@ -116,7 +115,7 @@ final readonly class RawRecordAccess implements FileScan
 
         $table = $arguments === [] ? null : $arguments[0]->value;
 
-        return $table instanceof String_ && preg_match(self::TABLE_NAME, $table->value) === 1;
+        return $table instanceof String_ && self::regexMatch(self::TABLE_NAME, $table->value) === 1;
     }
 
     /**
@@ -130,7 +129,7 @@ final readonly class RawRecordAccess implements FileScan
             $sql = $sql->left;
         }
 
-        return $sql instanceof String_ && preg_match('/^\\s*(ALTER|CREATE|DROP) /i', $sql->value) === 1;
+        return $sql instanceof String_ && self::regexMatch('/^\\s*(ALTER|CREATE|DROP) /i', $sql->value) === 1;
     }
 
     private function violation(ParsedFile $file, MethodCall|StaticCall $call, string $recordAccessExpression): Violation

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\VerbNamedTypeScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -35,7 +35,7 @@ final class TypeNameTest extends TestCase
      */
     private function verbNamedIn(array $folders): array
     {
-        $found = ScanCache::findings(new VerbNamedTypeScan(), DomainFileReader::in($folders));
+        $found = ArchitectureTester::findings(VerbNamedTypeScan::class, DomainFileReader::in($folders));
         sort($found);
 
         return $found;

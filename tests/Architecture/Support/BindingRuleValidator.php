@@ -17,9 +17,9 @@ use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\ClassLike;
-use PhpParser\NodeFinder;
+use Tests\Architecture\Engine\ArchitectureTester;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Support\ScanCache\ScanCache;
 
 /**
  * Judges the container bindings the code states: no interface names its implementation with #[Bind], a #[Bind] target
@@ -217,7 +217,7 @@ final readonly class BindingRuleValidator
     {
         $definitions = [];
 
-        foreach (ScanCache::findings(new BindingDefinitionScan(), $this->files) as $definition) {
+        foreach (ArchitectureTester::findings(BindingDefinitionScan::class, $this->files) as $definition) {
             $definitions[] = $definition;
         }
 
@@ -241,7 +241,7 @@ final readonly class BindingRuleValidator
     {
         $definitions = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, ClassLike::class) as $type) {
+        foreach (NodeIndex::findInstanceOf($file->statements, ClassLike::class) as $type) {
             $name = $type->namespacedName?->toString();
 
             if ($name === null || ! self::exists($name)) {
@@ -280,7 +280,7 @@ final readonly class BindingRuleValidator
 
         $definitions = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, MethodCall::class) as $call) {
+        foreach (NodeIndex::findInstanceOf($file->statements, MethodCall::class) as $call) {
             $method = $call->name instanceof Node\Identifier ? $call->name->toString() : '';
 
             if (! in_array($method, self::BINDING_METHODS, true) || $call->isPartialFunctionApplication()) {
@@ -354,7 +354,7 @@ final readonly class BindingRuleValidator
 
     private static function namespaceOf(string $file): string
     {
-        return ScanCache::findings(new NamespacesDeclared(), [$file])[0]['name'] ?? '';
+        return ArchitectureTester::findings(NamespacesDeclared::class, [$file])[0]['name'] ?? '';
     }
 
     /**

@@ -7,9 +7,9 @@ namespace Tests\Architecture;
 use App\Support\Reflection\Reflector;
 use Illuminate\Foundation\Testing\TestCase as LaravelTestCase;
 use PHPUnit\Framework\TestCase as PhpUnitTestCase;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\TestClassMethodScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 final class TestMethodNamesTest extends TestCase
@@ -53,7 +53,7 @@ final class TestMethodNamesTest extends TestCase
      */
     private function collisionsIn(array $paths): array
     {
-        $declarations = ScanCache::findingsByFile(new TestClassMethodScan(), $paths);
+        $declarations = ArchitectureTester::findingsByFile(TestClassMethodScan::class, $paths);
         $parents = $this->parentsOf($declarations);
         $reserved = $this->reservedNames();
         $prefix = base_path().'/';

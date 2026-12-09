@@ -6,8 +6,8 @@ namespace Tests\Architecture\Support;
 
 use App\Support\Reflection\Reflector;
 use Spatie\LaravelData\Contracts\BaseData;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 
 /**
  * A value class checks its fields only with validation attributes, run where it is read; a Data, Dto or Resource whose
@@ -23,7 +23,7 @@ final class ConstructorValidationScan
      */
     public static function in(array $folders): array
     {
-        $findings = ScanCache::findings(new ConstructorThrowScan(), DomainFileReader::in($folders));
+        $findings = ArchitectureTester::findings(ConstructorThrowScan::class, DomainFileReader::in($folders));
         $locations = array_values(array_map(self::locationOf(...), array_filter($findings, self::isValueClass(...))));
         sort($locations);
 

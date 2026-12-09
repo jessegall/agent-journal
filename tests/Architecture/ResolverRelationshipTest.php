@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\ResolverConstructorFormat;
 use Tests\Architecture\Support\ResolverRelationshipLayout;
 use Tests\Architecture\Support\ResolverRelationshipScan;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 final class ResolverRelationshipTest extends TestCase
@@ -18,7 +18,7 @@ final class ResolverRelationshipTest extends TestCase
     {
         $path = base_path('tests/Fixtures/ResolverRelationships/ReadSessionHandler.php');
         $original = ParsedFile::fromPath($path);
-        $this->assertCount(1, ScanCache::findings(new ResolverRelationshipScan(), [$path]));
+        $this->assertCount(1, ArchitectureTester::findings(ResolverRelationshipScan::class, [$path]));
 
         $loaded = ParsedFile::fromCode($path, ResolverRelationshipLayout::loaded($original));
         $written = ResolverConstructorFormat::formatted($loaded);
@@ -43,7 +43,7 @@ final class ResolverRelationshipTest extends TestCase
     public function test_a_resolver_loads_the_single_relationships_its_consumer_reads(): void
     {
         $folders = [app_path(), ...DomainFileReader::domainCode()];
-        $found = ScanCache::findingsInFolders(new ResolverRelationshipScan(), $folders);
+        $found = ArchitectureTester::findingsInFolders(ResolverRelationshipScan::class, $folders);
 
         $this->assertNoResults(array_filter($found), 'Run php tools/refactoring/resolver-constructors.php --apply.');
     }

@@ -7,8 +7,8 @@ namespace Tests\Architecture\Support;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Stmt;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -17,9 +17,9 @@ use Tests\Support\ScanCache\ParsedFile;
  *
  * @phpstan-type ConstructorFault array{line: int, class: string, method: string, fault: string}
  *
- * @implements FileScan<ConstructorFault>
+ * @extends ArchitectureValidator<ConstructorFault>
  */
-final readonly class ConstructorShapeScan implements FileScan
+final readonly class ConstructorShapeScan extends ArchitectureValidator
 {
     public const string GIVES_BACK_NOTHING = 'can give back no row';
 
@@ -45,11 +45,11 @@ final readonly class ConstructorShapeScan implements FileScan
     /**
      * @return list<ConstructorFault>
      */
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $faults = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, Stmt\Class_::class) as $class) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Stmt\Class_::class) as $class) {
             $name = $class->namespacedName?->toString() ?? '';
 
             foreach ($class->getMethods() as $method) {
@@ -72,7 +72,7 @@ final readonly class ConstructorShapeScan implements FileScan
             return false;
         }
 
-        $makes = new NodeFinder()->findFirst($method->stmts ?? [], fn (Node $node) => self::makesRecordOfClass($node, $class));
+        $makes = NodeIndex::findFirst($method->stmts ?? [], fn (Node $node) => self::makesRecordOfClass($node, $class));
 
         return $makes !== null;
     }
@@ -105,7 +105,7 @@ final readonly class ConstructorShapeScan implements FileScan
             $faults[] = self::faultAt($call, $class, $method, self::INSERTS_IF_ABSENT);
         }
 
-        foreach (new NodeFinder()->find($method->stmts ?? [], self::isStaticReadOfClass(...)) as $read) {
+        foreach (NodeIndex::find($method->stmts ?? [], self::isStaticReadOfClass(...)) as $read) {
             $faults[] = self::faultAt($read, $class, $method, self::READS_FIRST);
         }
 
@@ -118,7 +118,7 @@ final readonly class ConstructorShapeScan implements FileScan
     private static function insertIfAbsentCallsIn(Stmt\ClassMethod $method): array
     {
         /** @var list<Expr\MethodCall> $calls */
-        $calls = new NodeFinder()->find($method->stmts ?? [], self::isInsertIfAbsent(...));
+        $calls = NodeIndex::find($method->stmts ?? [], self::isInsertIfAbsent(...));
 
         return $calls;
     }

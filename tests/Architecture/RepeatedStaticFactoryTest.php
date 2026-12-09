@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\StaticFactoryScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -45,7 +45,7 @@ final class RepeatedStaticFactoryTest extends TestCase
         $folders = [app_path(), ...DomainFileReader::domainCode()];
         $lines = [];
 
-        foreach (ScanCache::findingsInFolders(new StaticFactoryScan(), $folders) as $path => $results) {
+        foreach (ArchitectureTester::findingsInFolders(StaticFactoryScan::class, $folders) as $path => $results) {
             foreach ($results as $result) {
                 if ($result['reason'] === $reason) {
                     $lines[] = substr($path, strlen(base_path()) + 1).":{$result['line']} {$result['call']}";

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\ForwardingPipeScan;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -22,7 +22,7 @@ final class PipesDoTheirWorkTest extends TestCase
     public function test_no_pipe_only_forwards_its_value_to_a_service(): void
     {
         $files = DomainFileReader::in([app_path(), ...DomainFileReader::domainCode()]);
-        $forwarding = ScanCache::findings(new ForwardingPipeScan(), $files);
+        $forwarding = ArchitectureTester::findings(ForwardingPipeScan::class, $files);
 
         $this->assertNoResults($forwarding, self::HOW_TO_FIX);
     }
@@ -31,6 +31,6 @@ final class PipesDoTheirWorkTest extends TestCase
     {
         $fixture = ParsedFile::fromPath(base_path('tests/Fixtures/Architecture/Pipes/ForwardingPipe.php'));
 
-        $this->assertNotSame([], new ForwardingPipeScan()->resultsIn($fixture));
+        $this->assertNotSame([], new ForwardingPipeScan()->collect($fixture));
     }
 }

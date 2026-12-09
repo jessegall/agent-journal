@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Support\Reflection\Reflector;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Throwable;
 
 /**
@@ -27,7 +27,7 @@ final class ExceptionLocation
         );
         $misplacedExceptions = array_values(
             array_filter(
-                ScanCache::findings(new ClassesDeclared(), $paths),
+                ArchitectureTester::findings(ClassesDeclared::class, $paths),
                 fn (string $name) => Reflector::find($name)
                     ->filter(fn (Reflector $type) => $type->isSubclassOf(Throwable::class))
                     ->isDefined(),

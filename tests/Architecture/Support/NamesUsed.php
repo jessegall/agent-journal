@@ -4,22 +4,22 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Every name a file's code refers to, as NameScan reads it.
  *
- * @implements FileScan<NameUse>
+ * @extends ArchitectureValidator<NameUse>
  */
-final readonly class NamesUsed implements FileScan
+final readonly class NamesUsed extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'names-used-2';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         return NameScan::of($file);
     }

@@ -10,10 +10,10 @@ use App\Support\Reflection\ReflectedMethod;
 use App\Support\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\CommandIdScan;
 use Tests\Architecture\Support\ModelIndex;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -53,7 +53,7 @@ final class CommandRelatedIdsTest extends TestCase
         $models = ModelIndex::in($modelFolders);
         $faults = [];
 
-        foreach (ScanCache::findingsInFolders(new CommandIdScan(), $commandFolders) as $facts) {
+        foreach (ArchitectureTester::findingsInFolders(CommandIdScan::class, $commandFolders) as $facts) {
             foreach ($facts as $fact) {
                 if ($fact['fact'] === 'command') {
                     array_push($faults, ...self::faultsOf($fact['class'], $fact['ids'], $models));

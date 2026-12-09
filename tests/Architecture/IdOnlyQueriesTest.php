@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\IdOnlyReadScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -44,7 +44,7 @@ final class IdOnlyQueriesTest extends TestCase
     {
         $found = [];
 
-        foreach (ScanCache::findingsInFolders(new IdOnlyReadScan(), $folders) as $findings) {
+        foreach (ArchitectureTester::findingsInFolders(IdOnlyReadScan::class, $folders) as $findings) {
             array_push($found, ...$findings);
         }
 

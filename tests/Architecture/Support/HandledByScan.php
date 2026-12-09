@@ -9,23 +9,23 @@ use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
-/** @implements FileScan<array{line: int, parent: string, handler: string|null}> */
-final readonly class HandledByScan implements FileScan
+/** @extends ArchitectureValidator<array{line: int, parent: string, handler: string|null}> */
+final readonly class HandledByScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'handled-by-2';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $findings = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, Class_::class) as $class) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
             if ($class->isAbstract() || $class->extends === null) {
                 continue;
             }

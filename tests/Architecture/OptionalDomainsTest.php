@@ -6,11 +6,11 @@ namespace Tests\Architecture;
 
 use App\Domains\DomainEntry;
 use App\Domains\DomainRegistry;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\DependsOnResultScan;
 use Tests\Architecture\Support\DomainSwitchQuestionScan;
 use Tests\Architecture\Support\OptionalDomainUseScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -26,12 +26,12 @@ final class OptionalDomainsTest extends TestCase
 
     public function test_only_marked_classes_name_an_optional_domain(): void
     {
-        $findings = ScanCache::findings(new OptionalDomainUseScan([]), DomainFileReader::in([app_path()]));
+        $findings = ArchitectureTester::findings(new OptionalDomainUseScan([]), DomainFileReader::in([app_path()]));
 
         foreach ($this->app->make(DomainRegistry::class)->all() as $entry) {
             $scan = new OptionalDomainUseScan(self::optionalNamespacesOf($entry));
             $files = DomainFileReader::in([$entry->folder]);
-            array_push($findings, ...ScanCache::findings($scan, $files));
+            array_push($findings, ...ArchitectureTester::findings($scan, $files));
         }
 
         $this->assertNoResults($findings, implode("\n", $findings));
@@ -42,7 +42,7 @@ final class OptionalDomainsTest extends TestCase
         $folder = dirname(__DIR__).'/'.self::FIXTURES.'/Reports';
         $scan = new OptionalDomainUseScan([self::NOTIFICATIONS.'\NotificationsDomain' => self::NOTIFICATIONS]);
         $files = ["{$folder}/MarkedListener.php", "{$folder}/RequiredMark.php", "{$folder}/UnmarkedListener.php"];
-        $findings = ScanCache::findings($scan, $files);
+        $findings = ArchitectureTester::findings($scan, $files);
 
         $expected = ["{$folder}/RequiredMark.php:10", "{$folder}/UnmarkedListener.php:11", "{$folder}/UnmarkedListener.php:13"];
 
@@ -52,7 +52,7 @@ final class OptionalDomainsTest extends TestCase
     public function test_a_handler_marked_depends_on_returns_nothing(): void
     {
         $folders = [app_path(), ...DomainFileReader::domainCode()];
-        $findings = ScanCache::findings(new DependsOnResultScan(), DomainFileReader::in($folders));
+        $findings = ArchitectureTester::findings(DependsOnResultScan::class, DomainFileReader::in($folders));
 
         $this->assertNoResults($findings, implode("\n", $findings));
     }
@@ -61,14 +61,14 @@ final class OptionalDomainsTest extends TestCase
     {
         $folder = dirname(__DIR__).'/'.self::FIXTURES.'/Commands';
         $files = ["{$folder}/ValueHandler.php", "{$folder}/QuietHandler.php"];
-        $findings = ScanCache::findings(new DependsOnResultScan(), $files);
+        $findings = ArchitectureTester::findings(DependsOnResultScan::class, $files);
 
         $this->assertSame(["{$folder}/ValueHandler.php:13"], self::locationsOf($findings));
     }
 
     public function test_no_domain_code_reads_whether_a_domain_is_on(): void
     {
-        $findings = ScanCache::findings(new DomainSwitchQuestionScan(), DomainFileReader::in(DomainFileReader::domainCode()));
+        $findings = ArchitectureTester::findings(DomainSwitchQuestionScan::class, DomainFileReader::in(DomainFileReader::domainCode()));
 
         $this->assertNoResults($findings, implode("\n", $findings));
     }
@@ -76,7 +76,7 @@ final class OptionalDomainsTest extends TestCase
     public function test_code_that_reads_whether_a_domain_is_on_is_found(): void
     {
         $fixture = dirname(__DIR__).'/'.self::FIXTURES.'/Reports/SwitchValidator.php';
-        $findings = ScanCache::findings(new DomainSwitchQuestionScan(), [$fixture]);
+        $findings = ArchitectureTester::findings(DomainSwitchQuestionScan::class, [$fixture]);
 
         $this->assertSame(["{$fixture}:7", "{$fixture}:11"], self::locationsOf($findings));
     }

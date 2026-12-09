@@ -17,8 +17,8 @@ use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Return_;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -26,21 +26,21 @@ use Tests\Support\ScanCache\ParsedFile;
  * properties, perhaps an enum's value, as Class|path:line; which of them are value classes is asked of the running
  * code afterwards.
  *
- * @implements FileScan<string>
+ * @extends ArchitectureValidator<string>
  */
-final readonly class CopyingFactoryScan implements FileScan
+final readonly class CopyingFactoryScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'copying-factory-1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $findings = [];
         $path = str_replace(base_path().DIRECTORY_SEPARATOR, '', $file->path);
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, Class_::class) as $class) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
             foreach ($class->getMethods() as $method) {
                 if (self::isCopying($method)) {
                     $name = $class->namespacedName?->toString() ?? '';

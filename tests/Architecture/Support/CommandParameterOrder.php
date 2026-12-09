@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Bus\Command;
-use App\Support\Reflection\Reflector;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\IntersectionType;
@@ -14,14 +13,14 @@ use PhpParser\Node\NullableType;
 use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\UnionType;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * @implements FileScan<string>
+ * @extends ArchitectureValidator<string>
  */
-final readonly class CommandParameterOrder implements FileScan
+final readonly class CommandParameterOrder extends ArchitectureValidator
 {
     public function key(): string
     {
@@ -31,7 +30,7 @@ final readonly class CommandParameterOrder implements FileScan
     /**
      * @return list<string>
      */
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         return array_keys(self::unorderedConstructors($file));
     }
@@ -43,7 +42,7 @@ final readonly class CommandParameterOrder implements FileScan
     {
         $found = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, Class_::class) as $class) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
             $parameters = array_values($class->getMethod('__construct')->params ?? []);
 
             if ($class->namespacedName === null || $parameters === self::ordered($parameters)) {
@@ -81,7 +80,7 @@ final readonly class CommandParameterOrder implements FileScan
     {
         $parent = $class->extends?->toString() ?? '';
 
-        return $parent === Command::class || Reflector::extendsType($parent, Command::class);
+        return $parent === Command::class || ParsedFile::extendsType($parent, Command::class);
     }
 
     private static function groupOf(Param $parameter): int

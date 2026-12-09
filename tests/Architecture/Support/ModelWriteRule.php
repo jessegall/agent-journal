@@ -7,8 +7,8 @@ namespace Tests\Architecture\Support;
 use App\Support\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Query\Builder as QueryBuilder;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 
 /**
  * The writes of every Eloquent model of the given folders outside its own row, found by ModelWriteScan in the
@@ -184,7 +184,7 @@ final readonly class ModelWriteRule
     {
         $types = [];
 
-        foreach (ScanCache::findingsByFile(new ModelWriteScan(), $paths) as $path => $found) {
+        foreach (ArchitectureTester::findingsByFile(ModelWriteScan::class, $paths) as $path => $found) {
             foreach ($found as $type) {
                 $types[$path.'#'.$type['type']] = $type;
             }

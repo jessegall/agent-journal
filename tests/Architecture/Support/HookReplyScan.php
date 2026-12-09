@@ -7,8 +7,8 @@ namespace Tests\Architecture\Support;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Stmt;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -16,9 +16,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * delegate), or a message line, context line or hook answer made. Each finding is "<line> <class> <what>"; the test
  * then refuses each class that is no HookDecider.
  *
- * @implements FileScan<string>
+ * @extends ArchitectureValidator<string>
  */
-final readonly class HookReplyScan implements FileScan
+final readonly class HookReplyScan extends ArchitectureValidator
 {
     private const array DECISIONS = ['allow', 'deny', 'rewrite', 'delegate'];
 
@@ -29,15 +29,14 @@ final readonly class HookReplyScan implements FileScan
         return 'hook-answers-2';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $results = [];
-        $finder = new NodeFinder();
 
-        foreach ($finder->findInstanceOf($file->statements, Stmt\ClassLike::class) as $class) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Stmt\ClassLike::class) as $class) {
             $name = (string) $class->namespacedName?->toString();
 
-            foreach ($finder->find($class->stmts, fn (Node $node) => self::madeReply($node) !== null) as $node) {
+            foreach (NodeIndex::find($class->stmts, fn (Node $node) => self::madeReply($node) !== null) as $node) {
                 $results[] = "{$node->getStartLine()} {$name} ".self::madeReply($node);
             }
         }

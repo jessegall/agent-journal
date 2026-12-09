@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\ValueConstructorScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -24,7 +24,7 @@ final class ValueConstructorsTest extends TestCase
         $folders = [base_path('app'), ...DomainFileReader::domainCode()];
         $faults = [];
 
-        foreach (ScanCache::findingsInFolders(new ValueConstructorScan(), $folders) as $path => $lines) {
+        foreach (ArchitectureTester::findingsInFolders(ValueConstructorScan::class, $folders) as $path => $lines) {
             $relative = substr($path, strlen(base_path()) + 1);
 
             foreach ($lines as $line) {
@@ -39,7 +39,7 @@ final class ValueConstructorsTest extends TestCase
     {
         $counter = base_path('tests/Fixtures/ValueConstructors/TallyCounter.php');
         $tally = base_path('tests/Fixtures/ValueConstructors/Data/Tally.php');
-        $findings = ScanCache::findingsByFile(new ValueConstructorScan(), [$counter, $tally]);
+        $findings = ArchitectureTester::findingsByFile(ValueConstructorScan::class, [$counter, $tally]);
         $methods = array_map(static fn (string $finding) => explode(' ', $finding)[1], $findings[$counter]);
 
         $this->assertSame(['TallyCounter::built', 'TallyCounter::filled'], $methods);

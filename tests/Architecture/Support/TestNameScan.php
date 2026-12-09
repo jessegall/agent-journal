@@ -7,6 +7,7 @@ namespace Tests\Architecture\Support;
 use App\Drivers\Contracts\DriverAdapterRegistry;
 use App\Support\Reflection\Reflector;
 use Illuminate\Support\Str;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\EntryPoints\RouteEntryList;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Entries\Attributes\TestsHook;
@@ -17,7 +18,6 @@ use Tests\Support\Entries\Attributes\TestsRead;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Attributes\TestsState;
 use Tests\Support\Entries\Contracts\NamesEntry;
-use Tests\Support\ScanCache\ScanCache;
 
 final readonly class TestNameScan
 {
@@ -43,7 +43,7 @@ final readonly class TestNameScan
      */
     public function misnamedIn(array $folders): array
     {
-        $classesByFile = ScanCache::findingsInFolders(new ClassesDeclared(), $folders);
+        $classesByFile = ArchitectureTester::findingsInFolders(ClassesDeclared::class, $folders);
         $misnamed = [];
 
         foreach ($classesByFile as $file => $classes) {

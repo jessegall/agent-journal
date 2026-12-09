@@ -7,23 +7,23 @@ namespace Tests\Architecture\Support;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Stmt;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Finds if and elseif conditions that ask more than one question or ask it without a name.
  *
- * @implements FileScan<array{line: int, condition: string}>
+ * @extends ArchitectureValidator<array{line: int, condition: string}>
  */
-final class NamedIfScan implements FileScan
+final readonly class NamedIfScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'named-if-v4';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $findings = [];
 
@@ -42,9 +42,7 @@ final class NamedIfScan implements FileScan
     /** @return iterable<Expr> */
     public static function conditionsIn(ParsedFile $file): iterable
     {
-        $finder = new NodeFinder();
-
-        foreach ($finder->find($file->statements, self::isConditional(...)) as $statement) {
+        foreach (NodeIndex::find($file->statements, self::isConditional(...)) as $statement) {
             if (($statement instanceof Stmt\If_ || $statement instanceof Stmt\ElseIf_)
                 && ! self::isNamedQuestion($statement->cond)) {
                 yield $statement->cond;
@@ -88,7 +86,7 @@ final class NamedIfScan implements FileScan
      */
     private static function hasUnnamedQuestion(array $nodes): bool
     {
-        return new NodeFinder()->findFirst($nodes, static fn (Node $node) => $node instanceof Expr\FuncCall
+        return NodeIndex::findFirst($nodes, static fn (Node $node) => $node instanceof Expr\FuncCall
             || $node instanceof Expr\BinaryOp\BooleanAnd
             || $node instanceof Expr\BinaryOp\BooleanOr
             || $node instanceof Expr\BinaryOp\LogicalAnd

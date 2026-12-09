@@ -20,7 +20,7 @@ use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\Use_;
 use PhpParser\Node\VariadicPlaceholder;
-use PhpParser\NodeFinder;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\SourceEdit;
 
@@ -39,7 +39,7 @@ final class BoundIdScopeLayout
     {
         $edits = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, Class_::class) as $class) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
             if (! $class->isAbstract()) {
                 array_push($edits, ...self::editsIn($file->code, $class));
             }
@@ -56,7 +56,7 @@ final class BoundIdScopeLayout
 
     private static function importsBind(ParsedFile $file): bool
     {
-        foreach (new NodeFinder()->findInstanceOf($file->statements, Use_::class) as $use) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Use_::class) as $use) {
             foreach ($use->uses as $item) {
                 if ($item->name->toString() === Bind::class) {
                     return true;
@@ -72,7 +72,7 @@ final class BoundIdScopeLayout
      */
     private static function bindImport(ParsedFile $file): SourceEdit
     {
-        $uses = new NodeFinder()->findInstanceOf($file->statements, Use_::class);
+        $uses = NodeIndex::findInstanceOf($file->statements, Use_::class);
         $last = end($uses);
         $import = 'use '.Bind::class.';';
 

@@ -6,7 +6,7 @@ namespace Tests\Architecture\Support;
 
 use App\Support\Reflection\ReflectedMethod;
 use App\Support\Reflection\Reflector;
-use Tests\Support\ScanCache\ScanCache;
+use Tests\Architecture\Engine\ArchitectureTester;
 
 final class TraitInterfaceScan
 {
@@ -69,7 +69,7 @@ final class TraitInterfaceScan
             fn (string $file) => array_fill_keys(
                 array_column(
                     array_filter(
-                        ScanCache::findings(new PublicMethodDeclarationScan(), [$file]),
+                        ArchitectureTester::findings(PublicMethodDeclarationScan::class, [$file]),
                         fn (array $declaration) => $declaration['class'] === $type->name(),
                     ),
                     'method',

@@ -11,12 +11,12 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\MatchArm;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\ClassMethod;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
-/** @implements FileScan<string> */
-final readonly class HookCasesScan implements FileScan
+/** @extends ArchitectureValidator<string> */
+final readonly class HookCasesScan extends ArchitectureValidator
 {
     public function key(): string
     {
@@ -24,10 +24,9 @@ final readonly class HookCasesScan implements FileScan
     }
 
     /** @return list<string> */
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
-        $finder = new NodeFinder();
-        $reader = $finder->findFirst(
+        $reader = NodeIndex::findFirst(
             $file->statements,
             fn ($node) => $node instanceof ClassMethod && $node->name->toString() === 'callFor',
         );
@@ -38,7 +37,7 @@ final readonly class HookCasesScan implements FileScan
 
         $events = [];
 
-        foreach ($finder->findInstanceOf($reader, MatchArm::class) as $arm) {
+        foreach (NodeIndex::findInstanceOf($reader, MatchArm::class) as $arm) {
             if ($arm->body instanceof Throw_) {
                 continue;
             }

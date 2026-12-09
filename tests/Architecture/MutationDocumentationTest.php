@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\ProjectModelList;
 use Tests\Architecture\Support\UndocumentedMutationScan;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 use Tests\TestCase;
 
@@ -22,7 +22,7 @@ final class MutationDocumentationTest extends TestCase
 
     public function test_every_model_mutation_says_in_one_or_two_lines_what_it_does(): void
     {
-        $undocumented = ScanCache::findings(new UndocumentedMutationScan(), ProjectModelList::files());
+        $undocumented = ArchitectureTester::findings(UndocumentedMutationScan::class, ProjectModelList::files());
 
         $this->assertSame([], $undocumented, self::HOW_TO_FIX.implode("\n", $undocumented));
     }
@@ -31,7 +31,7 @@ final class MutationDocumentationTest extends TestCase
     {
         $this->journal->assertResult(
             ['FixtureLetter::send', 'FixtureLetter::archive'],
-            ScanCache::findings(new UndocumentedMutationScan(), [base_path(self::FIXTURE)]),
+            ArchitectureTester::findings(UndocumentedMutationScan::class, [base_path(self::FIXTURE)]),
         );
     }
 }

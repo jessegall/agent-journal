@@ -9,7 +9,7 @@ use PhpParser\Node\Expr\Yield_;
 use PhpParser\Node\Expr\YieldFrom;
 use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\Expression;
-use PhpParser\NodeFinder;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedTreeCache;
 
 /**
@@ -24,7 +24,7 @@ final class YieldSpacing
         }
 
         $statements = ParsedTreeCache::raw(self::class, $code);
-        $yielding = array_filter(new NodeFinder()->findInstanceOf($statements, Expression::class), self::yields(...));
+        $yielding = array_filter(NodeIndex::findInstanceOf($statements, Expression::class), self::yields(...));
         $lines = explode("\n", $code);
         $isYieldLine = [];
 
@@ -92,7 +92,7 @@ final class YieldSpacing
 
     private static function yields(Stmt $statement): bool
     {
-        return new NodeFinder()->findFirst([$statement], self::isYield(...)) !== null;
+        return NodeIndex::findFirst([$statement], self::isYield(...)) !== null;
     }
 
     private static function isYield(Node $node): bool

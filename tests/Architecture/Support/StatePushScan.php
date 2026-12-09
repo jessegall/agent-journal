@@ -26,14 +26,14 @@ use PhpParser\Node\Expr;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * @implements FileScan<string>
+ * @extends ArchitectureValidator<string>
  */
-final readonly class StatePushScan implements FileScan
+final readonly class StatePushScan extends ArchitectureValidator
 {
     private const array WRITERS = [
         AgentStack::class => ['withStateOnTop', 'withLiveFrameLifted'],
@@ -76,12 +76,11 @@ final readonly class StatePushScan implements FileScan
         return 'state-pushes-5';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
-        $finder = new NodeFinder();
         $findings = [];
 
-        foreach ($finder->find($file->statements, self::isCall(...)) as $call) {
+        foreach (NodeIndex::find($file->statements, self::isCall(...)) as $call) {
             if (! $call instanceof Expr\MethodCall && ! $call instanceof Expr\NullsafeMethodCall
                 && ! $call instanceof Expr\StaticCall && ! $call instanceof Expr\FuncCall) {
                 continue;

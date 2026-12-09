@@ -7,7 +7,7 @@ namespace Tests\Architecture\Support;
 use App\Domains\Domain;
 use App\Domains\DomainEntry;
 use App\Support\Reflection\Reflector;
-use Tests\Support\ScanCache\ScanCache;
+use Tests\Architecture\Engine\ArchitectureTester;
 
 /**
  * The rules about where code is declared: Domain class names, the files outside domains, namespaces, the shared place.
@@ -32,7 +32,7 @@ final readonly class DeclarationRuleValidator
     {
         $violations = [];
 
-        foreach (ScanCache::findingsByFile(new ClassesDeclared(), $files) as $path => $classes) {
+        foreach (ArchitectureTester::findingsByFile(ClassesDeclared::class, $files) as $path => $classes) {
             foreach ($classes as $name) {
                 $declaration = Reflector::exists($name) ? Reflector::of($name) : null;
 
@@ -126,7 +126,7 @@ final readonly class DeclarationRuleValidator
         $violations = [];
 
         foreach ($this->entries as $entry) {
-            foreach (ScanCache::findingsInFolders(new NamespacesDeclared(), [$entry->folder]) as $path => $namespaces) {
+            foreach (ArchitectureTester::findingsInFolders(NamespacesDeclared::class, [$entry->folder]) as $path => $namespaces) {
                 foreach ($namespaces as $namespace) {
                     $name = $namespace['name'] === '' ? 'the global namespace' : $namespace['name'];
 

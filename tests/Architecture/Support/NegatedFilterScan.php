@@ -14,21 +14,21 @@ use PhpParser\Node\Expr\NullsafeMethodCall;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Return_;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
-/** @implements FileScan<int> */
-final readonly class NegatedFilterScan implements FileScan
+/** @extends ArchitectureValidator<int> */
+final readonly class NegatedFilterScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return self::class;
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
-        $matches = new NodeFinder()->findInstanceOf($file->statements, CallLike::class);
+        $matches = NodeIndex::findInstanceOf($file->statements, CallLike::class);
         $findings = array_filter($matches, self::negates(...));
 
         return array_values(array_map(fn (CallLike $call) => $call->getStartLine(), $findings));

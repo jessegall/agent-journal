@@ -1,0 +1,156 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Engine;
+
+use Tests\Support\ScanCache\CodeDependentScan;
+use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Support\ScanCache\FileScan;
+
+/**
+ * One architecture rule: the tester hands it each file's parsed tree once, it keeps the facts it needs from that file,
+ * and once every file was walked it judges them together. It never parses, reflects or reads code itself; the parsed
+ * file carries the tree and those facts.
+ *
+ * @template TFact
+ *
+ * @implements FileScan<TFact>
+ */
+abstract readonly class ArchitectureValidator implements CodeDependentScan, FileScan
+{
+    /**
+     * The folders and files whose PHP files this rule reads, as absolute paths.
+     *
+     * @return list<string>
+     */
+    public function paths(): array
+    {
+        return [base_path('app'), ...DomainFileReader::domainCode()];
+    }
+
+    /**
+     * Judges the facts of every walked file together; a rule of one file alone reports its facts as they are.
+     *
+     * @param  array<string, list<TFact>>  $facts  by absolute file path
+     * @return list<mixed> the findings, empty when the project keeps the rule
+     */
+    public function validate(array $facts): array
+    {
+        return array_merge([], ...array_values($facts));
+    }
+
+    /**
+     * What a failure asks the reader to do.
+     */
+    public function message(): string
+    {
+        return '';
+    }
+
+    public function key(): string
+    {
+        return static::class;
+    }
+
+    /**
+     * The files whose code this rule's facts rest on beside its own class; the walker folds them into its version.
+     *
+     * @return list<string>
+     */
+    public function codeFiles(): array
+    {
+        return [];
+    }
+
+    /**
+     * Matches the pattern against the text, as preg_match does: the one way a validator uses a regular expression, so
+     * every pattern a rule applies goes through its base and reads only what the walker handed it.
+     *
+     * @param  array<array-key, mixed>  $matches
+     * @param  0|256|512|768  $flags
+     *
+     * @param-out  array<array-key, mixed>  $matches
+     */
+    protected static function regexMatch(
+        string $pattern,
+        string $text,
+        array|null &$matches = null,
+        int $flags = 0,
+    ): int {
+        return (int) preg_match($pattern, $text, $matches, $flags);
+    }
+
+    /**
+     * Every match of the pattern in the text, as preg_match_all does.
+     *
+     * @param  array<array-key, mixed>  $matches
+     *
+     * @param-out  array<array-key, mixed>  $matches
+     */
+    protected static function regexMatchAll(
+        string $pattern,
+        string $text,
+        array|null &$matches = null,
+        int $flags = PREG_PATTERN_ORDER,
+    ): int {
+        return (int) preg_match_all($pattern, $text, $matches, $flags);
+    }
+
+    /**
+     * The text with each match of the pattern replaced, as preg_replace does.
+     *
+     * @param  string|list<string>  $pattern
+     * @param  string|list<string>  $replacement
+     */
+    protected static function regexReplace(
+        string|array $pattern,
+        string|array $replacement,
+        string $text,
+        int $limit = -1,
+    ): string {
+        return (string) preg_replace($pattern, $replacement, $text, $limit);
+    }
+
+    /**
+     * The text with each match of the pattern replaced by what the callback makes of it, as preg_replace_callback does.
+     */
+    protected static function regexReplaceCallback(
+        string $pattern,
+        callable $callback,
+        string $text,
+        int $limit = -1,
+    ): string {
+        return (string) preg_replace_callback($pattern, $callback, $text, $limit);
+    }
+
+    /**
+     * The text split on the pattern, as preg_split does; with PREG_SPLIT_OFFSET_CAPTURE each piece comes with its
+     * offset.
+     *
+     * @return list<string|array{string, int}>
+     */
+    protected static function regexSplit(string $pattern, string $text, int $limit = -1, int $flags = 0): array
+    {
+        return preg_split($pattern, $text, $limit, $flags) ?: [];
+    }
+
+    /**
+     * The text with every character a pattern reads as syntax escaped, as preg_quote does.
+     */
+    protected static function regexQuote(string $text, string|null $delimiter = null): string
+    {
+        return preg_quote($text, $delimiter);
+    }
+
+    /**
+     * The entries of the list that match the pattern, as preg_grep does.
+     *
+     * @param  array<array-key, string>  $list
+     * @return array<array-key, string>
+     */
+    protected static function regexFilter(string $pattern, array $list): array
+    {
+        return preg_grep($pattern, $list) ?: [];
+    }
+}

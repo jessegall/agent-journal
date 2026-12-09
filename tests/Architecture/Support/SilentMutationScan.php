@@ -12,17 +12,17 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The methods of a model's Mutations section that write the model's own row and raise no event, directly or through
  * the model's own methods, each as Class::method.
  *
- * @implements FileScan<string>
+ * @extends ArchitectureValidator<string>
  */
-final readonly class SilentMutationScan implements FileScan
+final readonly class SilentMutationScan extends ArchitectureValidator
 {
     /**
      * The model's own methods that write its row, besides Eloquent's writes.
@@ -36,12 +36,12 @@ final readonly class SilentMutationScan implements FileScan
         return 'silent-mutations-2';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $silent = [];
         $sections = ModelSectionScan::of($file->code);
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, Class_::class) as $class) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
             $methods = $this->methodsOf($class);
 
             foreach ($methods as $name => $method) {
@@ -86,7 +86,7 @@ final readonly class SilentMutationScan implements FileScan
             return false;
         }
 
-        $calls = new NodeFinder()->find($methods[$name]->stmts ?? [], fn (Node $node) => $this->isSelfCall($node));
+        $calls = NodeIndex::find($methods[$name]->stmts ?? [], fn (Node $node) => $this->isSelfCall($node));
 
         foreach ($calls as $call) {
             if ($validation($call)) {

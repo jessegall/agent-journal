@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\CollectionArrayScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 final class ResolvedCollectionsTest extends TestCase
@@ -15,7 +15,7 @@ final class ResolvedCollectionsTest extends TestCase
     public function test_collection_operations_use_collection_methods(): void
     {
         $paths = [app_path(), ...DomainFileReader::domainCode()];
-        $findings = ScanCache::findingsInFolders(new CollectionArrayScan(), $paths);
+        $findings = ArchitectureTester::findingsInFolders(CollectionArrayScan::class, $paths);
 
         $messages = [];
 
@@ -31,7 +31,7 @@ final class ResolvedCollectionsTest extends TestCase
     public function test_array_functions_are_found_on_direct_and_assigned_collection_conversions(): void
     {
         $fixture = base_path('tests/Fixtures/CollectionArrays/CollectionExample.php');
-        $findings = ScanCache::findings(new CollectionArrayScan(), [$fixture]);
+        $findings = ArchitectureTester::findings(CollectionArrayScan::class, [$fixture]);
 
         $this->assertSame([
             ['line' => 13, 'function' => 'array_filter', 'method' => 'filter'],

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\RequestScopeScan;
 use Tests\Fixtures\RequestScope\ScopedResolver;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 final class RequestScopeTest extends TestCase
@@ -44,7 +44,7 @@ final class RequestScopeTest extends TestCase
     {
         $findings = [];
 
-        foreach (ScanCache::findingsInFolders(new RequestScopeScan(), $folders) as $path => $results) {
+        foreach (ArchitectureTester::findingsInFolders(RequestScopeScan::class, $folders) as $path => $results) {
             foreach ($results as $result) {
                 $file = str_replace(base_path().'/', '', $path);
                 $findings[] = "{$file}:{$result['line']} {$result['fault']}";

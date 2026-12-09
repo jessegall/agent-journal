@@ -12,17 +12,17 @@ use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\ClassLike;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Each date formatted into text inside the arguments of a new or a from() call, as Class|path:line; which of those
  * classes are value classes is asked of the running code afterwards.
  *
- * @implements FileScan<string>
+ * @extends ArchitectureValidator<string>
  */
-final readonly class FormattedDateArgumentScan implements FileScan
+final readonly class FormattedDateArgumentScan extends ArchitectureValidator
 {
     private const array FORMATTERS = ['toIso8601String', 'toAtomString', 'toDateTimeString'];
 
@@ -31,20 +31,19 @@ final readonly class FormattedDateArgumentScan implements FileScan
         return 'formatted-date-arguments-1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
-        $finder = new NodeFinder();
         $findings = [];
 
-        foreach ($finder->findInstanceOf($file->statements, ClassLike::class) as $declared) {
+        foreach (NodeIndex::findInstanceOf($file->statements, ClassLike::class) as $declared) {
             $className = $declared->namespacedName?->toString() ?? '';
 
             /** @var list<New_|StaticCall> $builds */
-            $builds = $finder->find($declared->stmts, self::isBuild(...));
+            $builds = NodeIndex::find($declared->stmts, self::isBuild(...));
 
             foreach ($builds as $build) {
                 $class = self::classOf($build, $className);
-                $formatted = $finder->find($build->getArgs(), self::isFormatting(...));
+                $formatted = NodeIndex::find($build->getArgs(), self::isFormatting(...));
 
                 foreach ($formatted as $call) {
                     $line = $call->getStartLine();

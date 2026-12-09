@@ -24,8 +24,8 @@ use PhpParser\Node\Stmt\ElseIf_;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\Finally_;
 use PhpParser\Node\Stmt\Nop;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -33,9 +33,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * function call in another, one that runs past the most statements a story holds, and one that builds a value from a
  * spread of two calls or a ternary choosing between calls. A private method named for what it answers takes the work.
  *
- * @implements FileScan<array{line: int, method: string, fault: string}>
+ * @extends ArchitectureValidator<array{line: int, method: string, fault: string}>
  */
-final readonly class PublicMethodStoryScan implements FileScan
+final readonly class PublicMethodStoryScan extends ArchitectureValidator
 {
     /**
      * The most statements a public method's story holds.
@@ -88,9 +88,9 @@ final readonly class PublicMethodStoryScan implements FileScan
         return 'public-method-stories-5';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
-        $methods = new NodeFinder()->findInstanceOf($file->statements, ClassMethod::class);
+        $methods = NodeIndex::findInstanceOf($file->statements, ClassMethod::class);
         $stories = array_filter($methods, self::isPublicStory(...));
         $faults = array_map(self::faultsOf(...), $stories);
 
@@ -108,10 +108,9 @@ final readonly class PublicMethodStoryScan implements FileScan
     private static function faultsOf(ClassMethod $method): array
     {
         $statements = $method->stmts ?? [];
-        $finder = new NodeFinder();
-        $nestedCalls = array_filter($finder->findInstanceOf($statements, FuncCall::class), self::holdsListOrTextCall(...));
-        $spreads = array_filter($finder->findInstanceOf($statements, Array_::class), self::spreadsTwoCalls(...));
-        $ternaries = array_filter($finder->findInstanceOf($statements, Ternary::class), self::choosesBetweenCalls(...));
+        $nestedCalls = array_filter(NodeIndex::findInstanceOf($statements, FuncCall::class), self::holdsListOrTextCall(...));
+        $spreads = array_filter(NodeIndex::findInstanceOf($statements, Array_::class), self::spreadsTwoCalls(...));
+        $ternaries = array_filter(NodeIndex::findInstanceOf($statements, Ternary::class), self::choosesBetweenCalls(...));
         $longMethods = self::statementCountOf($method) > self::MOST_STATEMENTS ? [$method] : [];
 
         return [
@@ -128,7 +127,7 @@ final readonly class PublicMethodStoryScan implements FileScan
      */
     private static function statementCountOf(ClassMethod $method): int
     {
-        $statements = new NodeFinder()->findInstanceOf($method->stmts ?? [], Stmt::class);
+        $statements = NodeIndex::findInstanceOf($method->stmts ?? [], Stmt::class);
 
         return count(array_filter($statements, self::isCountedStatement(...)));
     }
@@ -148,14 +147,13 @@ final readonly class PublicMethodStoryScan implements FileScan
             return false;
         }
 
-        $finder = new NodeFinder();
-        $delegations = array_filter($finder->findInstanceOf([$statement], YieldFrom::class), self::handsOnToMethod(...));
+        $delegations = array_filter(NodeIndex::findInstanceOf([$statement], YieldFrom::class), self::handsOnToMethod(...));
 
         if ($delegations !== []) {
             return false;
         }
 
-        return $finder->findFirst([$statement], static fn (Node $node) => $node instanceof Yield_ || $node instanceof YieldFrom) !== null;
+        return NodeIndex::findFirst([$statement], static fn (Node $node) => $node instanceof Yield_ || $node instanceof YieldFrom) !== null;
     }
 
     private static function handsOnToMethod(YieldFrom $yielded): bool

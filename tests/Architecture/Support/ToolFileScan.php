@@ -89,7 +89,7 @@ final readonly class ToolFileScan implements FileScan
         return "{$this->judge}-{$this->version}-{$contextHash}";
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $tree = $this->treeOf($file);
 

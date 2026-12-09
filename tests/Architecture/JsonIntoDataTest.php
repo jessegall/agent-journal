@@ -6,9 +6,9 @@ namespace Tests\Architecture;
 
 use App\Support\Reflection\Reflector;
 use Spatie\LaravelData\Contracts\BaseData;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\JsonDecodeScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -50,7 +50,7 @@ final class JsonIntoDataTest extends TestCase
         $folders = [app_path(), ...DomainFileReader::domainCode()];
         $loose = [];
 
-        foreach (ScanCache::findingsInFolders(new JsonDecodeScan(), $folders) as $path => $decodes) {
+        foreach (ArchitectureTester::findingsInFolders(JsonDecodeScan::class, $folders) as $path => $decodes) {
             $relative = substr($path, strlen(base_path()) + 1);
 
             // The Files area decodes a file as it reads it, behind the Files contract.

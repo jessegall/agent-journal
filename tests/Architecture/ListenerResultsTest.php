@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\ListenerResultScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -43,7 +43,7 @@ final class ListenerResultsTest extends TestCase
     {
         $faults = [];
 
-        foreach (ScanCache::findingsInFolders(new ListenerResultScan(), $folders) as $path => $found) {
+        foreach (ArchitectureTester::findingsInFolders(ListenerResultScan::class, $folders) as $path => $found) {
             foreach ($found as $fault) {
                 [$line, $method] = explode(' ', $fault, 2);
                 $faults[] = substr($path, strlen(base_path()) + 1).":{$line} {$method}";

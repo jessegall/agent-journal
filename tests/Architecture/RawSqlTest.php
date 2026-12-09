@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\RawSqlScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -23,7 +23,7 @@ final class RawSqlTest extends TestCase
 
     public function test_sql_written_by_hand_is_found_and_a_builder_query_is_not(): void
     {
-        $found = ScanCache::findingsInFolders(new RawSqlScan(), [base_path('tests/Fixtures/RawSql')]);
+        $found = ArchitectureTester::findingsInFolders(RawSqlScan::class, [base_path('tests/Fixtures/RawSql')]);
 
         $this->assertSame([16, 22, 23, 24, 25], array_values($found)[0]);
     }
@@ -32,7 +32,7 @@ final class RawSqlTest extends TestCase
     {
         $found = [];
 
-        foreach (ScanCache::findingsInFolders(new RawSqlScan(), [app_path(), ...DomainFileReader::domainCode()]) as $path => $lines) {
+        foreach (ArchitectureTester::findingsInFolders(RawSqlScan::class, [app_path(), ...DomainFileReader::domainCode()]) as $path => $lines) {
             $relative = self::relativeOf($path);
 
             if (! str_starts_with($relative, self::QUERY_FOLDER)) {

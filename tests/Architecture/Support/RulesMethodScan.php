@@ -6,29 +6,29 @@ namespace Tests\Architecture\Support;
 
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Each static rules() method a class declares, as Class|path:line; which of those classes are value classes is asked
  * of the running code afterwards.
  *
- * @implements FileScan<string>
+ * @extends ArchitectureValidator<string>
  */
-final readonly class RulesMethodScan implements FileScan
+final readonly class RulesMethodScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'rules-methods-1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $findings = [];
         $path = str_replace(base_path().DIRECTORY_SEPARATOR, '', $file->path);
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, ClassLike::class) as $declared) {
+        foreach (NodeIndex::findInstanceOf($file->statements, ClassLike::class) as $declared) {
             $class = $declared->namespacedName?->toString() ?? '';
 
             foreach ($declared->getMethods() as $method) {

@@ -11,10 +11,7 @@ use Tests\Support\ScanCache\DomainFileReader;
  *   php tools/refactoring/comment-faults.php            every comment of the project
  *   php tools/refactoring/comment-faults.php <paths>    only the comments under the paths
  */
-$root = dirname(__DIR__, 2);
-
-require $root.'/vendor/autoload.php';
-chdir($root);
+require_once dirname(__DIR__, 2).'/vendor/autoload.php';
 
 const FOLDERS = [
     'app',
@@ -38,27 +35,59 @@ const MOST_LINES = 3;
  */
 const SAMPLES = 'tests/Fixtures/Comments';
 
-$paths = array_slice($argv, 1);
-$rules = commentRules("{$root}/tools/refactoring/naming/comment-words.txt", "{$root}/tools/refactoring/naming/forbidden-words.txt");
-$faults = [];
+if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
+    exit(runCommentFaults(array_slice($argv, 1)));
+}
 
-foreach (sourceFiles($paths === [] ? FOLDERS : $paths) as $file) {
-    foreach (commentsOf($file) as [$line, $prose]) {
-        foreach (faultsOf($prose, $rules) as $fault) {
-            $faults[] = "{$file}:{$line}  {$fault}";
+/**
+ * Prints every comment fault under the paths, or the whole project's when none are named, and answers 1 when one was
+ * found.
+ *
+ * @param  list<string>  $paths
+ */
+function runCommentFaults(array $paths): int
+{
+    $faults = commentFaultsUnder($paths);
+
+    if ($faults === []) {
+        echo "Every comment says what its code is for.\n";
+
+        return 0;
+    }
+
+    echo implode("\n", $faults)."\n".count($faults)." comments to rewrite.\n";
+
+    return 1;
+}
+
+/**
+ * Every comment fault under the paths relative to the project, or under the project's folders when none are named,
+ * each as "path:line  type: why".
+ *
+ * @param  list<string>  $paths
+ * @return list<string>
+ */
+function commentFaultsUnder(array $paths): array
+{
+    $root = dirname(__DIR__, 2);
+    $folder = (string) getcwd();
+    chdir($root);
+    $words = "{$root}/tools/refactoring/naming";
+    $rules = commentRules("{$words}/comment-words.txt", "{$words}/forbidden-words.txt");
+    $faults = [];
+
+    foreach (sourceFiles($paths === [] ? FOLDERS : $paths) as $file) {
+        foreach (commentsOf($file) as [$line, $prose]) {
+            foreach (faultsOf($prose, $rules) as $fault) {
+                $faults[] = "{$file}:{$line}  {$fault}";
+            }
         }
     }
+
+    chdir($folder);
+
+    return $faults;
 }
-
-if ($faults === []) {
-    echo "Every comment says what its code is for.\n";
-
-    exit(0);
-}
-
-echo implode("\n", $faults)."\n".count($faults)." comments to rewrite.\n";
-
-exit(1);
 
 /**
  * Every rule as its kind, its pattern and why.

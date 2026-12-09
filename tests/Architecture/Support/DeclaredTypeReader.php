@@ -16,7 +16,7 @@ use PhpParser\Node\Name;
 use PhpParser\Node\NullableType;
 use PhpParser\Node\Stmt;
 use PhpParser\Node\UnionType;
-use PhpParser\NodeFinder;
+use Tests\Support\ScanCache\NodeIndex;
 
 /**
  * The types an expression's value is declared to be, read from a parsed tree without type inference. 'string' marks
@@ -129,16 +129,14 @@ final readonly class DeclaredTypeReader
             }
         }
 
-        $finder = new NodeFinder();
-
-        foreach ($finder->findInstanceOf((array) $function->getStmts(), Expr\Assign::class) as $assign) {
+        foreach (NodeIndex::findInstanceOf((array) $function->getStmts(), Expr\Assign::class) as $assign) {
             if ($assign->var instanceof Expr\Variable && $assign->var->name === $variable->name
                 && $assign->getStartLine() <= $variable->getStartLine()) {
                 return $this->typesOf($assign->expr, $depth + 1);
             }
         }
 
-        foreach ($finder->findInstanceOf((array) $function->getStmts(), Stmt\Foreach_::class) as $loop) {
+        foreach (NodeIndex::findInstanceOf((array) $function->getStmts(), Stmt\Foreach_::class) as $loop) {
             if ($loop->valueVar instanceof Expr\Variable && $loop->valueVar->name === $variable->name) {
                 return array_map(fn (string $type) => rtrim($type, '[]'), $this->typesOf($loop->expr, $depth + 1));
             }

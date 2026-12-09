@@ -11,8 +11,8 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Param;
 use PhpParser\Node\Stmt;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -20,9 +20,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * about, and PHP's functions that ask about a type by its name, each with the wrapper call to use. Inside a wrapper
  * file only a public signature that names a native reflector is found.
  *
- * @implements FileScan<array{line: int, message: string}>
+ * @extends ArchitectureValidator<array{line: int, message: string}>
  */
-final readonly class RawReflectionScan implements FileScan
+final readonly class RawReflectionScan extends ArchitectureValidator
 {
     /**
      * The files that implement the wrapper on native reflection, relative to the project root.
@@ -121,18 +121,17 @@ final readonly class RawReflectionScan implements FileScan
         return 'raw-reflection-2-'.md5(implode(',', $this->wrapperFiles));
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $relative = ltrim(substr($file->path, strlen($this->root === '' ? base_path() : $this->root)), '/');
-        $finder = new NodeFinder();
 
         if (in_array($relative, $this->wrapperFiles, true)) {
-            return $this->publicSignatureFindings($finder->findInstanceOf($file->statements, Stmt\ClassLike::class));
+            return $this->publicSignatureFindings(NodeIndex::findInstanceOf($file->statements, Stmt\ClassLike::class));
         }
 
         $found = [];
 
-        foreach ($finder->find($file->statements, self::isJudged(...)) as $node) {
+        foreach (NodeIndex::find($file->statements, self::isJudged(...)) as $node) {
             array_push($found, ...$this->findingsOf($node));
         }
 

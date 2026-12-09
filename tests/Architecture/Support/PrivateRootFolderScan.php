@@ -6,16 +6,16 @@ namespace Tests\Architecture\Support;
 
 use PhpParser\Node;
 use PhpParser\Node\Expr;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Each place a file names a private root folder of the file funnel, such as RootFolder::Accounts, with its line and the case.
  *
- * @implements FileScan<array{line: int, rootFolder: string}>
+ * @extends ArchitectureValidator<array{line: int, rootFolder: string}>
  */
-final readonly class PrivateRootFolderScan implements FileScan
+final readonly class PrivateRootFolderScan extends ArchitectureValidator
 {
     /**
      * The private root folders, by case name.
@@ -29,11 +29,11 @@ final readonly class PrivateRootFolderScan implements FileScan
         return 'private-rootFolders-1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $results = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, Expr\ClassConstFetch::class) as $fetch) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Expr\ClassConstFetch::class) as $fetch) {
             if (! $fetch->class instanceof Node\Name || ! $fetch->name instanceof Node\Identifier) {
                 continue;
             }

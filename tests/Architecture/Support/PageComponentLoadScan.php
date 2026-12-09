@@ -5,17 +5,17 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use PhpParser\Node\Scalar\String_;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * A component a page names, for its slot, a tab or a row, that reads its own data through a loader instead of drawing
  * what its page sent: the page embeds the data its components draw, read by the page's own resolvers.
  *
- * @implements FileScan<array{line: int, fault: string}>
+ * @extends ArchitectureValidator<array{line: int, fault: string}>
  */
-final readonly class PageComponentLoadScan implements FileScan
+final readonly class PageComponentLoadScan extends ArchitectureValidator
 {
     private const array COMPONENT_FOLDERS = ['pages/', 'panels/', 'components/'];
 
@@ -27,7 +27,7 @@ final readonly class PageComponentLoadScan implements FileScan
         return 'page-component-loads-3';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         if (! str_contains($file->path, '/Http/Pages/')) {
             return [];
@@ -35,7 +35,7 @@ final readonly class PageComponentLoadScan implements FileScan
 
         $results = [];
 
-        $strings = new NodeFinder()->findInstanceOf($file->statements, String_::class);
+        $strings = NodeIndex::findInstanceOf($file->statements, String_::class);
 
         foreach (array_filter($strings, self::isComponentPath(...)) as $path) {
             $component = self::componentFileOf($file->path, $path->value);
@@ -63,7 +63,7 @@ final readonly class PageComponentLoadScan implements FileScan
      */
     public static function componentFileOf(string $pagePath, string $componentPath): string
     {
-        $ownerFolder = preg_match('#^(.*/(?:domain|tests/Fixtures)/[^/]+)/#', $pagePath, $match) === 1
+        $ownerFolder = self::regexMatch('#^(.*/(?:domain|tests/Fixtures)/[^/]+)/#', $pagePath, $match) === 1
             ? $match[1].'/resources/js'
             : base_path('resources/js');
 
@@ -76,6 +76,6 @@ final readonly class PageComponentLoadScan implements FileScan
      */
     private static function readsThroughALoader(string $component): bool
     {
-        return is_file($component) && preg_match(self::LOADER_IMPORT, (string) file_get_contents($component)) === 1;
+        return self::regexMatch(self::LOADER_IMPORT, ParsedFile::textOf($component)) === 1;
     }
 }

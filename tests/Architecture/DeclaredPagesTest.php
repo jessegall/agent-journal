@@ -7,9 +7,9 @@ namespace Tests\Architecture;
 use App\Http\Navigation\DeclaredPageCatalogue;
 use App\Support\Reflection\Reflector;
 use Illuminate\Routing\Router;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\PageDeclarationScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -34,7 +34,7 @@ final class DeclaredPagesTest extends TestCase
     {
         $found = [];
 
-        foreach (ScanCache::findingsInFolders(new PageDeclarationScan(), [dirname(__DIR__).'/Fixtures/DeclaredPages']) as $path => $findings) {
+        foreach (ArchitectureTester::findingsInFolders(PageDeclarationScan::class, [dirname(__DIR__).'/Fixtures/DeclaredPages']) as $path => $findings) {
             foreach ($findings as $finding) {
                 $found[] = [basename($path).":{$finding['line']}", $finding['type']];
             }
@@ -63,7 +63,7 @@ final class DeclaredPagesTest extends TestCase
         $folders = [app_path(), ...DomainFileReader::domainCode()];
         $allowed = [...self::ALLOWED, ...$this->pageRouteRenders()];
 
-        foreach (ScanCache::findingsInFolders(new PageDeclarationScan(), $folders) as $path => $findings) {
+        foreach (ArchitectureTester::findingsInFolders(PageDeclarationScan::class, $folders) as $path => $findings) {
             $relative = substr($path, strlen(base_path()) + 1);
 
             foreach ($findings as $finding) {

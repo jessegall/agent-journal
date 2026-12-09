@@ -5,22 +5,22 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use PhpToken;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Every single-quoted or plain double-quoted string a PHP file writes, with its line; comments are no strings.
  *
- * @implements FileScan<array{line: int, text: string}>
+ * @extends ArchitectureValidator<array{line: int, text: string}>
  */
-final readonly class StringLiteralScan implements FileScan
+final readonly class StringLiteralScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'string-literals-1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $strings = array_filter(PhpToken::tokenize($file->code), self::isStringLiteral(...));
 

@@ -18,7 +18,7 @@ final class ValueConstructorLister extends RefactoringTool
 {
     protected function editsOf(ParsedFile $file): array
     {
-        foreach (new ValueConstructorScan()->resultsIn($file) as $finding) {
+        foreach (new ValueConstructorScan()->collect($file) as $finding) {
             $this->leaveForHand($file, $finding);
         }
 

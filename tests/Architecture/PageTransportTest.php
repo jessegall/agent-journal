@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Symfony\Component\Finder\Finder;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\FrontendDeliveryScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 final class PageTransportTest extends TestCase
@@ -45,7 +45,7 @@ final class PageTransportTest extends TestCase
     /** @param list<string> $paths */
     private static function scan(array $paths): string
     {
-        $findings = ScanCache::findingsByFile(new FrontendDeliveryScan($paths), $paths);
+        $findings = ArchitectureTester::findingsByFile(new FrontendDeliveryScan($paths), $paths);
 
         return str_replace(base_path().'/', '', self::faultLines($findings));
     }

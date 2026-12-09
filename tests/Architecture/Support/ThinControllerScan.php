@@ -11,17 +11,17 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The controller actions that do more than read their resolvers and request, run one command and answer: a branch, a
  * loop or a try in the action, or a second command run, is work that belongs in a command.
  *
- * @implements FileScan<array{line: int, method: string, fault: string}>
+ * @extends ArchitectureValidator<array{line: int, method: string, fault: string}>
  */
-final readonly class ThinControllerScan implements FileScan
+final readonly class ThinControllerScan extends ArchitectureValidator
 {
     private const array CONTROL_FLOW = [
         Stmt\If_::class,
@@ -38,7 +38,7 @@ final readonly class ThinControllerScan implements FileScan
         return 'thin-controllers-2';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         if (! str_contains($file->path, '/Http/Controllers/')) {
             return [];
@@ -46,7 +46,7 @@ final readonly class ThinControllerScan implements FileScan
 
         $results = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, Class_::class) as $class) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
             foreach ($class->getMethods() as $method) {
                 if ($method->isPublic() && $method->name->toString() !== '__construct') {
                     $results = [...$results, ...self::faultsOf($method)];
@@ -62,16 +62,15 @@ final readonly class ThinControllerScan implements FileScan
      */
     private static function faultsOf(ClassMethod $method): array
     {
-        $finder = new NodeFinder();
         $body = $method->stmts ?? [];
         $name = $method->name->toString();
         $faults = [];
 
-        foreach ($finder->find($body, self::isControlFlow(...)) as $statement) {
+        foreach (NodeIndex::find($body, self::isControlFlow(...)) as $statement) {
             $faults[] = ['line' => $statement->getStartLine(), 'method' => $name, 'fault' => 'decides in the action'];
         }
 
-        $runs = $finder->find($body, self::isCommandRun(...));
+        $runs = NodeIndex::find($body, self::isCommandRun(...));
 
         if (count($runs) > 1) {
             $faults[] = ['line' => $runs[1]->getStartLine(), 'method' => $name, 'fault' => 'runs two commands'];

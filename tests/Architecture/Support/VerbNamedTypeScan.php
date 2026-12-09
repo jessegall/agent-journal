@@ -8,8 +8,8 @@ use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\Enum_;
 use PhpParser\Node\Stmt\Interface_;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -17,9 +17,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * (RunsPipelines, ProvidesPages), by full name. A type is named with a noun for what it is or the role it plays
  *; a trait or an attribute class may say what the class using it does, so neither is read.
  *
- * @implements FileScan<string>
+ * @extends ArchitectureValidator<string>
  */
-final readonly class VerbNamedTypeScan implements FileScan
+final readonly class VerbNamedTypeScan extends ArchitectureValidator
 {
     /**
      * Verbs ending in s that a type name has opened with; a plural noun or an area name such as Reads is never one.
@@ -41,10 +41,10 @@ final readonly class VerbNamedTypeScan implements FileScan
         return 'verb-named-types-2';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $named = array_filter(
-            new NodeFinder()->findInstanceOf($file->statements, ClassLike::class),
+            NodeIndex::findInstanceOf($file->statements, ClassLike::class),
             fn (ClassLike $type): bool => self::isJudged($type) && self::isVerbPhrase((string) $type->name),
         );
 
@@ -59,7 +59,7 @@ final readonly class VerbNamedTypeScan implements FileScan
      */
     public static function isVerbPhrase(string $name): bool
     {
-        return preg_match('/^([A-Z][a-z]+)[A-Z]/', $name, $first) === 1 && in_array($first[1], self::VERBS, true);
+        return self::regexMatch('/^([A-Z][a-z]+)[A-Z]/', $name, $first) === 1 && in_array($first[1], self::VERBS, true);
     }
 
     /**

@@ -7,6 +7,7 @@ namespace Tests\Architecture;
 use App\Domains\DomainEntry;
 use App\Domains\DomainRegistry;
 use Symfony\Component\Finder\Finder;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\BoundaryReport;
 use Tests\Architecture\Support\ModelTableReader;
 use Tests\Architecture\Support\RawRecordAccess;
@@ -15,7 +16,6 @@ use Tests\Architecture\Support\TableScan;
 use Tests\Architecture\Support\TableValidator;
 use Tests\Architecture\Support\Violation;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -37,7 +37,7 @@ final class DomainTableBoundaryTest extends TestCase
         $files = DomainFileReader::in(
             [app_path(), ...array_map(fn (DomainEntry $entry) => $entry->folder, $registry->all())],
         );
-        $uses = [...ModelTableReader::in($files), ...ScanCache::findings(new TableScan(), $files)];
+        $uses = [...ModelTableReader::in($files), ...ArchitectureTester::findings(TableScan::class, $files)];
 
         $violations = [...$validator->violations($uses), ...$validator->migrationViolations()];
 
@@ -47,15 +47,14 @@ final class DomainTableBoundaryTest extends TestCase
     #[TimeLimit(seconds: 45, reason: 'A cold cache parses the project PHP files, including its tests and tools.')]
     public function test_no_code_reaches_records_past_their_model(): void
     {
-        $violations = ScanCache::findings(new RawRecordAccess(), self::projectPhpFiles());
+        $violations = ArchitectureTester::findings(RawRecordAccess::class, self::projectPhpFiles());
 
         $this->assertNoResults($violations, BoundaryReport::of($violations, base_path()));
     }
 
     public function test_a_planted_raw_query_is_found(): void
     {
-        $violations = ScanCache::findings(
-            new RawRecordAccess(),
+        $violations = ArchitectureTester::findings(RawRecordAccess::class,
             [base_path(self::RAW_FIXTURES.'/PlantedQuery.php')],
         );
 

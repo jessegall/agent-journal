@@ -16,8 +16,8 @@ use PhpParser\Node\Expr\BooleanNot;
 use PhpParser\Node\Expr\CallLike;
 use PhpParser\Node\Expr\Closure;
 use PhpParser\Node\Expr\Variable;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -25,39 +25,38 @@ use Tests\Support\ScanCache\ParsedFile;
  * holds another closure, and a loop given a closure as one side of a condition. A private method named for what it
  * answers takes their place, passed on as $this->method(...) where a callable is needed.
  *
- * @implements FileScan<array{line: int, fault: string}>
+ * @extends ArchitectureValidator<array{line: int, fault: string}>
  */
-final readonly class NestedClosureScan implements FileScan
+final readonly class NestedClosureScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'nested-closures-1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
-        $finder = new NodeFinder();
         $results = [];
 
-        foreach ($finder->findInstanceOf($file->statements, Assign::class) as $assign) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Assign::class) as $assign) {
             if ($assign->var instanceof Variable && self::isClosure($assign->expr)) {
                 $results[] = ['line' => $assign->getStartLine(), 'fault' => 'a closure kept in a local variable: make it a private method'];
             }
         }
 
-        foreach ($finder->find($file->statements, self::isClosure(...)) as $closure) {
+        foreach (NodeIndex::find($file->statements, self::isClosure(...)) as $closure) {
             $body = match (true) {
                 $closure instanceof ArrowFunction => [$closure->expr],
                 $closure instanceof Closure => $closure->stmts,
                 default => [],
             };
 
-            if ($finder->findFirst($body, self::isClosure(...)) !== null) {
+            if (NodeIndex::findFirst($body, self::isClosure(...)) !== null) {
                 $results[] = ['line' => $closure->getStartLine(), 'fault' => 'a closure that holds another closure: make the inner one a private method'];
             }
         }
 
-        foreach ($finder->findInstanceOf($file->statements, BinaryOp::class) as $condition) {
+        foreach (NodeIndex::findInstanceOf($file->statements, BinaryOp::class) as $condition) {
             if (! self::isCondition($condition)) {
                 continue;
             }

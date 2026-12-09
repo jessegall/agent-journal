@@ -15,8 +15,8 @@ use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\Property;
 use PhpParser\Node\UnionType;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -24,9 +24,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * the property's type without Data, Resource or Dto, or for the property's name, which may open with words of the
  * page's name.
  *
- * @implements FileScan<array{line: int, resolver: string, fits: bool, expected: string}>
+ * @extends ArchitectureValidator<array{line: int, resolver: string, fits: bool, expected: string}>
  */
-final readonly class ResolverNameScan implements FileScan
+final readonly class ResolverNameScan extends ArchitectureValidator
 {
     private const string VALUE_SUFFIX = '/(Data|Resource|Dto)$/';
 
@@ -48,20 +48,19 @@ final readonly class ResolverNameScan implements FileScan
         return 'resolver-names-8';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         if (! str_contains($file->path, '/Http/')) {
             return [];
         }
 
-        $finder = new NodeFinder();
         $results = [];
 
-        foreach ($finder->findInstanceOf($file->statements, ClassLike::class) as $class) {
+        foreach (NodeIndex::findInstanceOf($file->statements, ClassLike::class) as $class) {
             $pageWords = self::pageWordsOf((string) $class->name);
             $holders = [
-                ...$finder->findInstanceOf($class->stmts, Param::class),
-                ...$finder->findInstanceOf($class->stmts, Property::class),
+                ...NodeIndex::findInstanceOf($class->stmts, Param::class),
+                ...NodeIndex::findInstanceOf($class->stmts, Property::class),
             ];
 
             foreach ($holders as $holder) {
@@ -115,7 +114,7 @@ final readonly class ResolverNameScan implements FileScan
     private static function pageWordsOf(string $pageName): array
     {
         $words = self::wordsOf($pageName);
-        $singulars = array_map(fn (string $word): string => preg_replace('/s$/', '', $word), $words);
+        $singulars = array_map(fn (string $word): string => self::regexReplace('/s$/', '', $word), $words);
 
         return array_values(array_unique([...$words, ...$singulars]));
     }
@@ -127,7 +126,7 @@ final readonly class ResolverNameScan implements FileScan
      */
     private static function wordsOf(string $name): array
     {
-        preg_match_all('/[A-Z][a-z0-9]*/', $name, $matches);
+        self::regexMatchAll('/[A-Z][a-z0-9]*/', $name, $matches);
 
         return $matches[0];
     }
@@ -170,12 +169,12 @@ final readonly class ResolverNameScan implements FileScan
     private static function fittingNamesOf(Param|Property $holder): array
     {
         $name = $holder instanceof Param ? (string) ($holder->var->name ?? '') : $holder->props[0]->name->toString();
-        $target = preg_replace(self::QUESTION_OPENING, '', $name) ?? $name;
+        $target = self::regexReplace(self::QUESTION_OPENING, '', $name);
         $names = [ucfirst($name).self::SUFFIX, ucfirst($target).self::SUFFIX];
         $type = self::valueTypeOf($holder->type);
 
         if ($type !== '') {
-            $names[] = preg_replace(self::VALUE_SUFFIX, '', $type).self::SUFFIX;
+            $names[] = self::regexReplace(self::VALUE_SUFFIX, '', $type).self::SUFFIX;
         }
 
         return array_values(array_unique($names));

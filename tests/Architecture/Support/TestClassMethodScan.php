@@ -5,24 +5,23 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use PhpParser\Node\Stmt\Class_;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * @implements FileScan<array{class: string, parent: string, methods: list<array{name: string, line: int, protected: bool}>}>
+ * @extends ArchitectureValidator<array{class: string, parent: string, methods: list<array{name: string, line: int, protected: bool}>}>
  */
-final readonly class TestClassMethodScan implements FileScan
+final readonly class TestClassMethodScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'test-class-methods';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
-        $finder = new NodeFinder();
-        $classes = $finder->findInstanceOf($file->statements, Class_::class);
+        $classes = NodeIndex::findInstanceOf($file->statements, Class_::class);
         $declarations = [];
 
         foreach ($classes as $class) {

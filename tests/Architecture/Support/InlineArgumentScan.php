@@ -15,17 +15,17 @@ use PhpParser\Node\Expr\NullsafeMethodCall;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\InterpolatedStringPart;
 use PhpParser\Node\Scalar\InterpolatedString;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The arguments of a file's calls that work something out inline, and the objects built with new for a returned or
  * yielded call that take more than two arguments on one line. An exception factory's message for new self() passes.
  *
- * @implements FileScan<array{line: int, fault: string}>
+ * @extends ArchitectureValidator<array{line: int, fault: string}>
  */
-final readonly class InlineArgumentScan implements FileScan
+final readonly class InlineArgumentScan extends ArchitectureValidator
 {
     private const int BUILT_STRING_VALUE_MINIMUM = 2;
 
@@ -38,7 +38,7 @@ final readonly class InlineArgumentScan implements FileScan
         return 'inline-arguments-3';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $hoistable = array_map(
             fn (array $found) => ['line' => $found['argument']->value->getStartLine(), 'fault' => $found['fault']],
@@ -86,7 +86,7 @@ final readonly class InlineArgumentScan implements FileScan
 
         $exceptionFactories = self::exceptionFactoryCallsIn($statements);
 
-        foreach (new NodeFinder()->findInstanceOf($statements, CallLike::class) as $call) {
+        foreach (NodeIndex::findInstanceOf($statements, CallLike::class) as $call) {
             if ($call->isFirstClassCallable() || isset($exceptionFactories[spl_object_id($call)])) {
                 continue;
             }
@@ -112,10 +112,9 @@ final readonly class InlineArgumentScan implements FileScan
      */
     private static function returnedCallsIn(array $statements): array
     {
-        $finder = new NodeFinder();
         $returned = [
-            ...array_map(fn (Node\Stmt\Return_ $return) => $return->expr, $finder->findInstanceOf($statements, Node\Stmt\Return_::class)),
-            ...array_map(fn (Expr\Yield_ $yield) => $yield->value, $finder->findInstanceOf($statements, Expr\Yield_::class)),
+            ...array_map(fn (Node\Stmt\Return_ $return) => $return->expr, NodeIndex::findInstanceOf($statements, Node\Stmt\Return_::class)),
+            ...array_map(fn (Expr\Yield_ $yield) => $yield->value, NodeIndex::findInstanceOf($statements, Expr\Yield_::class)),
         ];
 
         return array_values(array_filter(
@@ -239,15 +238,14 @@ final readonly class InlineArgumentScan implements FileScan
      */
     private static function exceptionFactoryCallsIn(array $statements): array
     {
-        $finder = new NodeFinder();
         $calls = [];
 
-        foreach ($finder->findInstanceOf($statements, Node\Stmt\Class_::class) as $class) {
+        foreach (NodeIndex::findInstanceOf($statements, Node\Stmt\Class_::class) as $class) {
             if (! self::isException($class)) {
                 continue;
             }
 
-            foreach ($finder->findInstanceOf($class->stmts, New_::class) as $made) {
+            foreach (NodeIndex::findInstanceOf($class->stmts, New_::class) as $made) {
                 if ($made->class instanceof Node\Name && in_array($made->class->toString(), ['self', 'static'], true)) {
                     $calls[spl_object_id($made)] = true;
                 }

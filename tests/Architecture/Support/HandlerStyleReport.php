@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use Tests\Support\ScanCache\ScanCache;
+use Tests\Architecture\Engine\ArchitectureTester;
 
 /**
  * Counts each handler finding under its project path, independently of its line number.
@@ -20,7 +20,7 @@ final class HandlerStyleReport
         $root = dirname(__DIR__, 3).'/';
         $counts = [];
 
-        foreach (ScanCache::findingsInFolders(new HandlerStyleScan(), $folders) as $path => $findings) {
+        foreach (ArchitectureTester::findingsInFolders(HandlerStyleScan::class, $folders) as $path => $findings) {
             $file = str_starts_with($path, $root) ? substr($path, strlen($root)) : $path;
 
             foreach ($findings as $finding) {

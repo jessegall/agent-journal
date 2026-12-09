@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\WireArrayScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -22,7 +22,7 @@ final class WireArraysTest extends TestCase
     {
         $found = [];
 
-        foreach (ScanCache::findingsInFolders(new WireArrayScan(), [app_path(), ...DomainFileReader::domainCode()]) as $path => $calls) {
+        foreach (ArchitectureTester::findingsInFolders(WireArrayScan::class, [app_path(), ...DomainFileReader::domainCode()]) as $path => $calls) {
             foreach ($calls as $call) {
                 $found[] = substr($path, strlen(base_path()) + 1).":{$call['line']} {$call['target']}";
             }
@@ -35,7 +35,7 @@ final class WireArraysTest extends TestCase
     {
         $fixture = base_path('tests/Fixtures/Architecture/WireArrays/HandsArraysToTheWire.php');
 
-        $targets = array_column(ScanCache::findings(new WireArrayScan(), [$fixture]), 'target');
+        $targets = array_column(ArchitectureTester::findings(WireArrayScan::class, [$fixture]), 'target');
 
         $this->assertSame(['JsonResponse', 'ToolResult::succeeded'], $targets);
     }

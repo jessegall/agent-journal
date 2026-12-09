@@ -7,8 +7,8 @@ namespace Tests\Architecture\Support;
 use App\Support\Reflection\Reflector;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Spatie\LaravelData\Support\Validation\ValidationRule as DataValidationRule;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 
 /**
  * A validation rule lives in its owner's Data\Validation\Rules folder and a validation attribute in its owner's
@@ -29,7 +29,7 @@ final class RuleLocation
      */
     public static function misplacedIn(array $folders, array $owners): array
     {
-        $classes = ScanCache::findings(new ClassesDeclared(), DomainFileReader::in($folders));
+        $classes = ArchitectureTester::findings(ClassesDeclared::class, DomainFileReader::in($folders));
         $misplaced = [];
 
         foreach ($classes as $class) {

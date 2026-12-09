@@ -15,17 +15,17 @@ use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\If_;
 use PhpParser\Node\Stmt\Return_;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Finds a request that reads an optional field by hand, a filled() guard or an empty-string check that gives null,
  * where ParsesOptionalInput already reads it.
  *
- * @implements FileScan<array{line: int, fault: string}>
+ * @extends ArchitectureValidator<array{line: int, fault: string}>
  */
-final readonly class OptionalInputReadScan implements FileScan
+final readonly class OptionalInputReadScan extends ArchitectureValidator
 {
     private const array PRESENCE_VALIDATIONS = ['filled', 'has'];
 
@@ -38,19 +38,18 @@ final readonly class OptionalInputReadScan implements FileScan
         return 'optional-input-reads-1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         if (! str_contains($file->path, '/Http/Requests/') || str_ends_with($file->path, '/ParsesOptionalInput.php')) {
             return [];
         }
 
-        $finder = new NodeFinder();
         $results = [];
 
-        foreach ($finder->findInstanceOf($file->statements, ClassMethod::class) as $method) {
+        foreach (NodeIndex::findInstanceOf($file->statements, ClassMethod::class) as $method) {
             $inputVariables = self::inputVariablesOf($method);
 
-            foreach ($finder->findInstanceOf($method->stmts ?? [], If_::class) as $validation) {
+            foreach (NodeIndex::findInstanceOf($method->stmts ?? [], If_::class) as $validation) {
                 if (self::givesNullOnMissingInput($validation, $inputVariables)) {
                     $results[] = ['line' => $validation->getStartLine(), 'fault' => self::FAULT];
                 }
@@ -136,7 +135,7 @@ final readonly class OptionalInputReadScan implements FileScan
     {
         $names = [];
 
-        foreach (new NodeFinder()->findInstanceOf($method->stmts ?? [], Assign::class) as $assign) {
+        foreach (NodeIndex::findInstanceOf($method->stmts ?? [], Assign::class) as $assign) {
             if ($assign->var instanceof Variable && is_string($assign->var->name) && self::readsInput($assign->expr)) {
                 $names[] = $assign->var->name;
             }
@@ -147,7 +146,7 @@ final readonly class OptionalInputReadScan implements FileScan
 
     private static function readsInput(Node $expression): bool
     {
-        return new NodeFinder()->findFirst($expression, self::isInputRead(...)) !== null;
+        return NodeIndex::findFirst($expression, self::isInputRead(...)) !== null;
     }
 
     private static function isInputRead(Node $node): bool

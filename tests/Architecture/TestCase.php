@@ -7,9 +7,10 @@ namespace Tests\Architecture;
 use App\Domains\DomainRegistry;
 use App\Models\Support\JournalModel;
 use App\Support\Reflection\Reflector;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\ToolFileScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
+use Tests\Support\TimeLimits\TestAlarm;
 use Tests\TestCase as BaseTestCase;
 
 /**
@@ -62,7 +63,7 @@ abstract class TestCase extends BaseTestCase
 
     /**
      * The faults a tools/refactoring check finds under the paths, one "path:line<TAB>fault" line each as the tool
-     * prints them, read through ScanCache so only changed files are judged again.
+     * prints them, read through the architecture tester's one walk.
      *
      * @param  callable-string  $judge  the tool's function that judges one file
      */
@@ -93,7 +94,7 @@ abstract class TestCase extends BaseTestCase
 
     /**
      * What a tools/refactoring function finds in each file under the paths, by the file's path from the project, read
-     * through ScanCache; the tool stays loaded, so its judgement across files can be called next.
+     * through the architecture tester; the tool stays loaded, so its judgement across files can be called next.
      *
      * @param  callable-string  $judge  the tool's function that reads one file
      * @param  list<string>  $paths
@@ -108,14 +109,15 @@ abstract class TestCase extends BaseTestCase
     }
 
     /**
-     * What a scan finds in each PHP file under the paths, by the file's path from the project, read through ScanCache.
+     * What a scan finds in each PHP file under the paths, by the file's path from the project, read through the
+     * architecture tester.
      *
      * @param  list<string>  $paths
      * @return array<string, list<mixed>>
      */
     protected static function scannedFindings(ToolFileScan $scan, array $paths): array
     {
-        $findings = ScanCache::findingsByFile($scan, self::phpFilesAt($paths));
+        $findings = ArchitectureTester::findingsByFile($scan, self::phpFilesAt($paths));
         $relativePaths = array_map(self::relativePath(...), array_keys($findings));
 
         return array_combine($relativePaths, array_values($findings));
@@ -176,12 +178,17 @@ abstract class TestCase extends BaseTestCase
     }
 
     /**
-     * Releases the parsed files kept by each architecture test.
+     * Walks every file of the project once for every architecture rule, the first time this process prepares an
+     * architecture test, so no single rule pays for the walk.
      */
-    protected function tearDown(): void
+    protected function setUp(): void
     {
-        parent::tearDown();
+        parent::setUp();
 
-        ScanCache::forget();
+        // A cold cache parses the whole project once; no time limit may cut that one walk off halfway.
+        if (! ArchitectureTester::hasWalked()) {
+            TestAlarm::disarm();
+            ArchitectureTester::walk();
+        }
     }
 }

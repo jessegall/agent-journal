@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\PageComponentScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -47,7 +47,7 @@ final class PageComponentsExistTest extends TestCase
         $folders = array_values(array_filter($candidates, is_dir(...)));
         $missing = [];
 
-        foreach (ScanCache::findingsInFolders(new PageComponentScan(), $folders) as $path => $components) {
+        foreach (ArchitectureTester::findingsInFolders(PageComponentScan::class, $folders) as $path => $components) {
             $relative = substr($path, strlen($root) + 1);
 
             foreach ($components as $component) {

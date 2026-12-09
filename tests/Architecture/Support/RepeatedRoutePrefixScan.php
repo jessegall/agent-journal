@@ -9,29 +9,28 @@ use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Scalar\InterpolatedString;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The HTTP requests of a class that write the same route prefix again, such as two requests to "/containers/...":
  * a method that holds the prefix, like containers() with its base address, takes its place so no prefix repeats.
  *
- * @implements FileScan<array{line: int, fault: string}>
+ * @extends ArchitectureValidator<array{line: int, fault: string}>
  */
-final readonly class RepeatedRoutePrefixScan implements FileScan
+final readonly class RepeatedRoutePrefixScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'repeated-route-prefix-2';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
-        $finder = new NodeFinder();
         $results = [];
 
-        foreach ($finder->findInstanceOf($file->statements, Class_::class) as $class) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
             $requestsByPrefix = [];
 
             foreach (HttpRequestCallScan::in($class) as $request) {
@@ -67,7 +66,7 @@ final readonly class RepeatedRoutePrefixScan implements FileScan
             return null;
         }
 
-        $path = (string) preg_replace('#^https?://[^/]+#', '', $address);
+        $path = (string) self::regexReplace('#^https?://[^/]+#', '', $address);
         $segment = explode('/', ltrim($path, '/'))[0];
 
         return $segment === '' || str_contains($segment, '{') ? null : $segment;

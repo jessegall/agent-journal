@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 
 /**
  * Finds every model change, a public model method that writes its rows, that more than one command reaches through
@@ -91,7 +91,7 @@ final class CommandStepValidator
      */
     public function __construct(array $folders)
     {
-        $facts = ScanCache::findings(new CallGraphScan(), DomainFileReader::in($folders));
+        $facts = ArchitectureTester::findings(CallGraphScan::class, DomainFileReader::in($folders));
 
         foreach ($facts as $fact) {
             $this->add($fact);

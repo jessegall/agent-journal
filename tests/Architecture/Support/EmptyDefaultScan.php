@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Support\Reflection\Reflector;
 use Illuminate\Http\Request;
 use PhpParser\Node\Expr;
 use PhpParser\Node\FunctionLike;
@@ -12,12 +11,12 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Scalar;
 use PhpParser\Node\Stmt\Class_;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
-/** @implements FileScan<string> */
-final readonly class EmptyDefaultScan implements FileScan
+/** @extends ArchitectureValidator<string> */
+final readonly class EmptyDefaultScan extends ArchitectureValidator
 {
     private const array INPUT_FUNCTIONS = ['file_get_contents', 'fgets', 'getenv', 'json_decode', 'parse_ini_file'];
 
@@ -28,13 +27,13 @@ final readonly class EmptyDefaultScan implements FileScan
         return 'empty-defaults-1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         if (! str_contains($file->code, '??')) {
             return [];
         }
 
-        $choices = new NodeFinder()->findInstanceOf($file->statements, Expr\BinaryOp\Coalesce::class);
+        $choices = NodeIndex::findInstanceOf($file->statements, Expr\BinaryOp\Coalesce::class);
         $findings = [];
 
         foreach ($choices as $choice) {
@@ -97,7 +96,7 @@ final readonly class EmptyDefaultScan implements FileScan
             $types = $class instanceof Class_ && $class->extends !== null ? [$class->extends->toString()] : [];
         }
 
-        return array_any($types, fn (string $type) => Reflector::matchesType($type, Request::class));
+        return array_any($types, fn (string $type) => ParsedFile::matchesType($type, Request::class));
     }
 
     private static function readsAssignedInput(Expr\Variable $variable, int $depth): bool
@@ -108,7 +107,7 @@ final readonly class EmptyDefaultScan implements FileScan
             return false;
         }
 
-        $assignments = new NodeFinder()->findInstanceOf($scope->getStmts() ?? [], Expr\Assign::class);
+        $assignments = NodeIndex::findInstanceOf($scope->getStmts() ?? [], Expr\Assign::class);
         $matches = array_filter(
             $assignments,
             fn (Expr\Assign $assignment) => self::assignsBefore($assignment, $variable, $scope),

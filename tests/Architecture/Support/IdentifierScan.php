@@ -8,28 +8,28 @@ use PhpParser\Node;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Every name a file's code writes, each with its line: class, method, property, constant and variable names, and the
  * short name of every class it refers to.
  *
- * @implements FileScan<array{line: int, name: string}>
+ * @extends ArchitectureValidator<array{line: int, name: string}>
  */
-final readonly class IdentifierScan implements FileScan
+final readonly class IdentifierScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'identifiers-1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $names = [];
 
-        foreach (new NodeFinder()->find($file->statements, self::isNamed(...)) as $node) {
+        foreach (NodeIndex::find($file->statements, self::isNamed(...)) as $node) {
             $name = self::nameOf($node);
             $key = "{$node->getStartLine()}:{$name}";
 

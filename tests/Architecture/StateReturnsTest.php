@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\StateReturnScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -27,7 +27,7 @@ final class StateReturnsTest extends TestCase
     public function test_an_array_type_and_an_array_or_plain_value_given_are_named_and_a_closure_is_not(): void
     {
         $path = base_path(self::FIXTURE);
-        $found = ScanCache::findingsByFile(new StateReturnScan(), [$path])[$path];
+        $found = ArchitectureTester::findingsByFile(StateReturnScan::class, [$path])[$path];
         $lines = array_map(fn (string $fault) => (int) strtok($fault, ' '), $found);
 
         $this->assertSame([20, 22, 25, 27, 29, 37, 44, 47], $lines);
@@ -36,7 +36,7 @@ final class StateReturnsTest extends TestCase
     public function test_a_behaviour_cannot_return_a_state_to_push(): void
     {
         $path = base_path('tests/Fixtures/StateBehaviours/PushesStateBehaviour.php');
-        $findings = ScanCache::findingsByFile(new StateReturnScan(), [$path]);
+        $findings = ArchitectureTester::findingsByFile(StateReturnScan::class, [$path]);
 
         self::assertCount(1, $findings[$path]);
         self::assertStringContainsString(StateReturnScan::BEHAVIOUR_PUSH, $findings[$path][0]);
@@ -50,7 +50,7 @@ final class StateReturnsTest extends TestCase
     {
         $faults = [];
 
-        foreach (ScanCache::findingsInFolders(new StateReturnScan(), $folders) as $path => $found) {
+        foreach (ArchitectureTester::findingsInFolders(StateReturnScan::class, $folders) as $path => $found) {
             foreach ($found as $fault) {
                 [$line, $what] = explode(' ', $fault, 2);
                 $faults[] = substr($path, strlen(base_path()) + 1).":{$line} {$what}";

@@ -29,7 +29,7 @@ final class FrontendInventedValueScan implements DependentFileScan
         return [base_path('tools/refactoring/frontend-invented-values.ts')];
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $this->findings ??= $this->scan();
 

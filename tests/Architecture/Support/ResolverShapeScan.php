@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
 use PhpParser\Node;
@@ -24,8 +23,8 @@ use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Property;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -41,9 +40,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * @phpstan-type NamedClassScope array{fact: 'namedClassScope', class: string, line: int, scope: string, path: string, models: list<string>}
  * @phpstan-type DeclaredMethod array{fact: 'method', class: string, line: int, name: string, isPublic: bool, isStatic: bool, parameters: list<array{name: string, types: list<string>}>}
  *
- * @implements FileScan<TypedValue|CallOnValue|ThrownRead|StaticCallOn|ScopeCall|NamedClassScope|DeclaredMethod>
+ * @extends ArchitectureValidator<TypedValue|CallOnValue|ThrownRead|StaticCallOn|ScopeCall|NamedClassScope|DeclaredMethod>
  */
-final readonly class ResolverShapeScan implements FileScan
+final readonly class ResolverShapeScan extends ArchitectureValidator
 {
     private const array SCOPE_CALLS = ['withScope', 'withoutScope'];
 
@@ -56,11 +55,11 @@ final readonly class ResolverShapeScan implements FileScan
         return 'resolver-shapes-11';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $facts = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, Class_::class) as $class) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
             array_push($facts, ...$this->factsOf($class));
         }
 
@@ -233,7 +232,7 @@ final readonly class ResolverShapeScan implements FileScan
         $facts = [];
         $methodName = $method->name->toString();
 
-        foreach (new NodeFinder()->find($method->stmts ?? [], self::isNamedCall(...)) as $call) {
+        foreach (NodeIndex::find($method->stmts ?? [], self::isNamedCall(...)) as $call) {
             /** @var MethodCall|NullsafeMethodCall|StaticCall $call */
             $called = self::identifierOf($call->name);
 
@@ -316,7 +315,7 @@ final readonly class ResolverShapeScan implements FileScan
             return self::delegateOf($attribute);
         }
 
-        if (! Reflector::extendsType($name, Resolve::class)) {
+        if (! ParsedFile::extendsType($name, Resolve::class)) {
             return '';
         }
 
@@ -358,9 +357,9 @@ final readonly class ResolverShapeScan implements FileScan
     private static function parameterTypeIn(ClassMethod $method, string $name): string
     {
         $comment = $method->getDocComment()?->getText() ?? '';
-        $pattern = '/@param\s+(.+?)\s+\$'.preg_quote($name, '/').'(?:\s|$)/m';
+        $pattern = '/@param\s+(.+?)\s+\$'.self::regexQuote($name, '/').'(?:\s|$)/m';
 
-        return preg_match($pattern, $comment, $match) === 1 ? self::singleSpaced($match[1]) : '';
+        return self::regexMatch($pattern, $comment, $match) === 1 ? self::singleSpaced($match[1]) : '';
     }
 
     /**
@@ -370,12 +369,12 @@ final readonly class ResolverShapeScan implements FileScan
     {
         $comment = $property->getDocComment()?->getText() ?? '';
 
-        return preg_match('/@var\s+(.+?)\s*(?:\*\/|$)/m', $comment, $match) === 1 ? self::singleSpaced($match[1]) : '';
+        return self::regexMatch('/@var\s+(.+?)\s*(?:\*\/|$)/m', $comment, $match) === 1 ? self::singleSpaced($match[1]) : '';
     }
 
     private static function singleSpaced(string $type): string
     {
-        return trim((string) preg_replace('/\s+/', ' ', $type));
+        return trim((string) self::regexReplace('/\s+/', ' ', $type));
     }
 
     /**
@@ -387,7 +386,7 @@ final readonly class ResolverShapeScan implements FileScan
             return [];
         }
 
-        $names = array_map(self::nameOf(...), new NodeFinder()->findInstanceOf([$type], Name::class));
+        $names = array_map(self::nameOf(...), NodeIndex::findInstanceOf([$type], Name::class));
 
         return array_values(array_unique($names));
     }
@@ -489,7 +488,7 @@ final readonly class ResolverShapeScan implements FileScan
      */
     private static function isLowercased(array $arguments): bool
     {
-        return new NodeFinder()->findFirst($arguments, self::isLowercasing(...)) !== null;
+        return NodeIndex::findFirst($arguments, self::isLowercasing(...)) !== null;
     }
 
     private static function isLowercasing(Node $node): bool

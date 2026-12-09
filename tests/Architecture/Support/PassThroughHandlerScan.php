@@ -7,8 +7,8 @@ namespace Tests\Architecture\Support;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Stmt;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -16,9 +16,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * loop, and otherwise only reads its resolvers and its command, returns early or throws. Each is reported as
  * 'pass-through <Handler> yields only <Command>'. PassThroughHandlersTest reads it.
  *
- * @implements FileScan<string>
+ * @extends ArchitectureValidator<string>
  */
-final readonly class PassThroughHandlerScan implements FileScan
+final readonly class PassThroughHandlerScan extends ArchitectureValidator
 {
     /**
      * The calls that only read: a resolver's reads and an option's questions.
@@ -33,11 +33,11 @@ final readonly class PassThroughHandlerScan implements FileScan
     /**
      * @return list<string>
      */
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $found = [];
 
-        $classes = new NodeFinder()->findInstanceOf($file->statements, Stmt\Class_::class);
+        $classes = NodeIndex::findInstanceOf($file->statements, Stmt\Class_::class);
 
         foreach (array_filter($classes, self::isHandler(...)) as $class) {
             $yielded = self::onlyYieldedCommandIn($class);
@@ -88,11 +88,10 @@ final readonly class PassThroughHandlerScan implements FileScan
      */
     private static function onlyYieldedCommandOf(Stmt\ClassMethod $handle): string|null
     {
-        $finder = new NodeFinder();
-        $yields = $finder->find($handle->stmts ?? [], self::isYield(...));
-        $loops = $finder->find($handle->stmts ?? [], self::isLoop(...));
-        $commands = $finder->findInstanceOf($yields, Expr\New_::class);
-        $works = $finder->find($handle->stmts ?? [], self::isWork(...));
+        $yields = NodeIndex::find($handle->stmts ?? [], self::isYield(...));
+        $loops = NodeIndex::find($handle->stmts ?? [], self::isLoop(...));
+        $commands = NodeIndex::findInstanceOf($yields, Expr\New_::class);
+        $works = NodeIndex::find($handle->stmts ?? [], self::isWork(...));
         $isPassThrough = count($yields) === 1 && count($commands) === 1 && $loops === [] && $works === [];
 
         if (! $isPassThrough) {

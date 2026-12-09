@@ -9,17 +9,17 @@ use App\Bus\Contracts\TransactionResultListener;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Stmt;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The methods of a listener that runs inside the command's transaction which yield or return an result, while the
  * listener is no TransactionResultListener: only such a listener has its results run, so the others are dropped.
  *
- * @implements FileScan<string>
+ * @extends ArchitectureValidator<string>
  */
-final readonly class ListenerResultScan implements FileScan
+final readonly class ListenerResultScan extends ArchitectureValidator
 {
     public function key(): string
     {
@@ -29,11 +29,11 @@ final readonly class ListenerResultScan implements FileScan
     /**
      * @return list<string>
      */
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $faults = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, Stmt\Class_::class) as $class) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Stmt\Class_::class) as $class) {
             if (! self::runsInTransaction($class) || self::isResultListener($class)) {
                 continue;
             }
@@ -77,7 +77,7 @@ final readonly class ListenerResultScan implements FileScan
      */
     private static function givesResult(Stmt\ClassMethod $method): bool
     {
-        $yield = new NodeFinder()->findFirst($method->stmts ?? [], self::isYield(...));
+        $yield = NodeIndex::findFirst($method->stmts ?? [], self::isYield(...));
         $type = $method->returnType instanceof Node\Identifier ? $method->returnType->toLowerString() : 'result';
         $declaresResult = $method->returnType !== null && ! in_array($type, ['void', 'never'], true);
 

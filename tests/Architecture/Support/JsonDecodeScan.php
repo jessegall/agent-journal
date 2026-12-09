@@ -7,8 +7,8 @@ namespace Tests\Architecture\Support;
 use App\Shell\Attributes\DecodesAnyJson;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -16,20 +16,20 @@ use Tests\Support\ScanCache\ParsedFile;
  * take it: Data::from(json_decode(...)) reads as ['class' => Data, 'method' => 'from']; 'marked' names the
  * Class::method around it when that method carries #[DecodesAnyJson].
  *
- * @implements FileScan<array{line: int, class: string|null, method: string|null, marked: string|null}>
+ * @extends ArchitectureValidator<array{line: int, class: string|null, method: string|null, marked: string|null}>
  */
-final readonly class JsonDecodeScan implements FileScan
+final readonly class JsonDecodeScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'json-decodes-3';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $results = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, Expr\FuncCall::class) as $call) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Expr\FuncCall::class) as $call) {
             if (! $call->name instanceof Node\Name || $call->name->toLowerString() !== 'json_decode') {
                 continue;
             }

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\HookMethodNameScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -41,7 +41,7 @@ final class HookMethodNamesTest extends TestCase
     {
         $misnamed = [];
 
-        foreach (ScanCache::findingsInFolders(new HookMethodNameScan(), $folders) as $path => $names) {
+        foreach (ArchitectureTester::findingsInFolders(HookMethodNameScan::class, $folders) as $path => $names) {
             foreach ($names as $name) {
                 $misnamed[] = sprintf(
                     '%s:%d:%s:%s',

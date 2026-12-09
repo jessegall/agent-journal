@@ -13,14 +13,14 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Scalar;
 use PhpParser\Node\Stmt;
-use PhpParser\NodeFinder;
 use Spatie\LaravelData\Exceptions\CannotCreateData;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 use TypeError;
 
-/** @implements FileScan<string> */
-final readonly class SwallowedFailureScan implements FileScan
+/** @extends ArchitectureValidator<string> */
+final readonly class SwallowedFailureScan extends ArchitectureValidator
 {
     private const array INPUT_FAILURES = [JsonException::class, DecryptException::class, CannotCreateData::class, TypeError::class];
 
@@ -29,14 +29,14 @@ final readonly class SwallowedFailureScan implements FileScan
         return 'swallowed-failures-1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         if (stripos($file->code, 'catch') === false) {
             return [];
         }
 
         $findings = [];
-        $catches = new NodeFinder()->findInstanceOf($file->statements, Stmt\Catch_::class);
+        $catches = NodeIndex::findInstanceOf($file->statements, Stmt\Catch_::class);
 
         foreach ($catches as $catch) {
             if (self::dropsFailure($catch) && ! self::guardsInput($catch)) {
@@ -94,14 +94,13 @@ final readonly class SwallowedFailureScan implements FileScan
         }
 
         $types = array_map(fn (Name $type) => $type->toString(), $catch->types);
-        $finder = new NodeFinder();
 
         if ($types === [RootFolderUnavailable::class]) {
-            return $finder->findFirst($attempt->stmts, self::readsDiskSpace(...)) !== null;
+            return NodeIndex::findFirst($attempt->stmts, self::readsDiskSpace(...)) !== null;
         }
 
         return in_array(JsonException::class, $types, true) && array_diff($types, self::INPUT_FAILURES) === []
-            && $finder->findFirst($attempt->stmts, self::decodesJson(...)) !== null;
+            && NodeIndex::findFirst($attempt->stmts, self::decodesJson(...)) !== null;
     }
 
     private static function readsDiskSpace(Node $node): bool

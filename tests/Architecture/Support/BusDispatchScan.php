@@ -13,8 +13,8 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\ClassLike;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -22,9 +22,9 @@ use Tests\Support\ScanCache\ParsedFile;
  * dispatcher, the Event or Bus facade, or event(), and any class but the bus and its runners of states and hooks that
  * holds the bus's result frames. Each such class is one finding; bus code yields instead.
  *
- * @implements FileScan<string>
+ * @extends ArchitectureValidator<string>
  */
-final readonly class BusDispatchScan implements FileScan
+final readonly class BusDispatchScan extends ArchitectureValidator
 {
     private const array BUS_FOLDERS = ['/Commands/', '/Listeners/'];
 
@@ -42,9 +42,9 @@ final readonly class BusDispatchScan implements FileScan
         return 'bus-dispatch-3';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
-        $classes = new NodeFinder()->findInstanceOf($file->statements, ClassLike::class);
+        $classes = NodeIndex::findInstanceOf($file->statements, ClassLike::class);
         $found = [];
 
         foreach ($classes as $class) {
@@ -54,7 +54,7 @@ final readonly class BusDispatchScan implements FileScan
 
             $name = $class->namespacedName->toString();
             $dispatches = self::isBusClass($file->path, $class)
-                && new NodeFinder()->findFirst($class->stmts, self::isDispatch(...)) !== null;
+                && NodeIndex::findFirst($class->stmts, self::isDispatch(...)) !== null;
 
             if ($dispatches || self::holdsResultFramesOutsideRunners($class, $name)) {
                 $found[] = $name;

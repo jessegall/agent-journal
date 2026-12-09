@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\ParsedFile;
 
-/** @implements FileScan<int> */
-final readonly class RawNavigationScan implements FileScan
+/** @extends ArchitectureValidator<int> */
+final readonly class RawNavigationScan extends ArchitectureValidator
 {
     private const string NAVIGATION = <<<'PATTERN'
         ~
@@ -52,7 +52,7 @@ final readonly class RawNavigationScan implements FileScan
         return 'raw-browser-navigation';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         if (! str_ends_with($file->path, '.vue')) {
             return $this->linesIn($file->code, 1);
@@ -71,7 +71,7 @@ final readonly class RawNavigationScan implements FileScan
      */
     private function linesInMatches(string $pattern, string $source): array
     {
-        preg_match_all($pattern, $source, $matches, PREG_OFFSET_CAPTURE);
+        self::regexMatchAll($pattern, $source, $matches, PREG_OFFSET_CAPTURE);
         $lines = [];
 
         foreach ($matches[1] as [$code, $offset]) {
@@ -87,7 +87,7 @@ final readonly class RawNavigationScan implements FileScan
      */
     private function linesIn(string $code, int $firstLine): array
     {
-        preg_match_all(self::NAVIGATION, $code, $matches, PREG_OFFSET_CAPTURE);
+        self::regexMatchAll(self::NAVIGATION, $code, $matches, PREG_OFFSET_CAPTURE);
         $lines = [];
 
         foreach ($matches[0] as [, $offset]) {

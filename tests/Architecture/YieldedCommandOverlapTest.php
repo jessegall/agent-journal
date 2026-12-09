@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\HandlerYieldScan;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -108,7 +108,7 @@ final class YieldedCommandOverlapTest extends TestCase
      */
     private static function handlersIn(array $folders): array
     {
-        return array_merge(...array_values(ScanCache::findingsInFolders(new HandlerYieldScan(), $folders)));
+        return array_merge(...array_values(ArchitectureTester::findingsInFolders(HandlerYieldScan::class, $folders)));
     }
 
     /**

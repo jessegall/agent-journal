@@ -7,8 +7,8 @@ namespace Tests\Architecture\Support;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Stmt;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -16,7 +16,7 @@ use Tests\Support\ScanCache\ParsedFile;
  * facade: the method it sits in, whether that method is private, how many requests it sends, and the variable its
  * response is assigned to.
  *
- * @implements FileScan<array{
+ * @extends ArchitectureValidator<array{
  *     line: int,
  *     class: string,
  *     method: string,
@@ -25,7 +25,7 @@ use Tests\Support\ScanCache\ParsedFile;
  *     variable: string|null,
  * }>
  */
-final readonly class HttpRequestScan implements FileScan
+final readonly class HttpRequestScan extends ArchitectureValidator
 {
     private const array SEND_VERBS = ['get', 'post', 'put', 'patch', 'delete', 'head', 'send'];
 
@@ -43,17 +43,16 @@ final readonly class HttpRequestScan implements FileScan
         return 'http-requests-1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
-        $finder = new NodeFinder();
         $requests = [];
 
-        foreach ($finder->findInstanceOf($file->statements, Stmt\ClassLike::class) as $class) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Stmt\ClassLike::class) as $class) {
             $clientProperties = self::clientProperties($class);
             $clientMethods = self::clientMethods($class);
             $calls = [
-                ...$finder->findInstanceOf($class->stmts, Expr\MethodCall::class),
-                ...$finder->findInstanceOf($class->stmts, Expr\StaticCall::class),
+                ...NodeIndex::findInstanceOf($class->stmts, Expr\MethodCall::class),
+                ...NodeIndex::findInstanceOf($class->stmts, Expr\StaticCall::class),
             ];
             usort($calls, fn (Node $one, Node $other) => $one->getStartFilePos() <=> $other->getStartFilePos());
 

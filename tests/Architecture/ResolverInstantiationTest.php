@@ -7,10 +7,10 @@ namespace Tests\Architecture;
 use App\Support\Reflection\Reflector;
 use App\Support\Resolver\CallbackResolver;
 use App\Support\Resolver\Contracts\Resolver;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\ResolverInstantiationScan;
 use Tests\Fixtures\ModelQueryOwnership\Resolvers\NoteCountResolver;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -44,7 +44,7 @@ final class ResolverInstantiationTest extends TestCase
     {
         $found = [];
 
-        foreach (ScanCache::findingsInFolders(new ResolverInstantiationScan(), $folders) as $path => $findings) {
+        foreach (ArchitectureTester::findingsInFolders(ResolverInstantiationScan::class, $folders) as $path => $findings) {
             foreach ($findings as $finding) {
                 if (self::isResolverMadeWithNew($finding['class'])) {
                     $location = basename($path).':'.$finding['line'];

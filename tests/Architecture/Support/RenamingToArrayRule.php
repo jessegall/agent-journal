@@ -6,8 +6,8 @@ namespace Tests\Architecture\Support;
 
 use App\Support\Reflection\Reflector;
 use Spatie\LaravelData\Contracts\BaseData;
+use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
 
 /**
  * A value class renames its output with #[MapOutputName] and lets Spatie unwrap its enums; a toArray() written only to
@@ -23,7 +23,7 @@ final class RenamingToArrayRule
      */
     public static function in(array $folders): array
     {
-        $findings = ScanCache::findings(new RenamingToArrayScan(), DomainFileReader::in($folders));
+        $findings = ArchitectureTester::findings(RenamingToArrayScan::class, DomainFileReader::in($folders));
         $locations = array_values(array_map(self::locationOf(...), array_filter($findings, self::isValue(...))));
         sort($locations);
 

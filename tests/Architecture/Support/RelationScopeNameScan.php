@@ -6,17 +6,17 @@ namespace Tests\Architecture\Support;
 
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The scopes of a model named with<Relation> for one of its own relationships, as Class::method: such a name reads like
  * Eloquent's with(), which loads, while a scope filters. RelationScopeNamesTest reads it.
  *
- * @implements FileScan<string>
+ * @extends ArchitectureValidator<string>
  */
-final readonly class RelationScopeNameScan implements FileScan
+final readonly class RelationScopeNameScan extends ArchitectureValidator
 {
     public function key(): string
     {
@@ -26,11 +26,11 @@ final readonly class RelationScopeNameScan implements FileScan
     /**
      * @return list<string>
      */
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $found = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, Class_::class) as $class) {
+        foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
             $found = [...$found, ...self::namedForRelationIn($class)];
         }
 

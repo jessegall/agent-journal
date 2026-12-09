@@ -6,16 +6,16 @@ namespace Tests\Architecture\Support;
 
 use PhpParser\Comment\Doc;
 use PhpParser\Node;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The texts a file holds that a reader sees: its string literals and its doc comments, read from its syntax tree.
  *
- * @implements FileScan<string>
+ * @extends ArchitectureValidator<string>
  */
-final readonly class TextMentionScan implements FileScan
+final readonly class TextMentionScan extends ArchitectureValidator
 {
     public function key(): string
     {
@@ -25,11 +25,11 @@ final readonly class TextMentionScan implements FileScan
     /**
      * @return list<string>
      */
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $texts = [];
 
-        foreach (new NodeFinder()->find($file->statements, static fn (Node $node) => true) as $node) {
+        foreach (NodeIndex::find($file->statements, static fn (Node $node) => true) as $node) {
             if ($node instanceof Node\Scalar\String_) {
                 $texts[] = $node->value;
             }

@@ -4,7 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Support\ScanCache;
 
+use App\Support\Reflection\Reflector;
+use PhpOption\Option;
 use PhpParser\Node;
+use PhpParser\Node\Stmt\ClassLike;
+use PhpParser\NodeFinder;
+use Tests\Architecture\Support\DocblockScan;
+use Tests\Architecture\Support\NameUse;
 use Tests\Support\ScanCache\Exceptions\ParseFailed;
 
 /**
@@ -27,6 +33,25 @@ final class ParsedFile
      */
     private array|null $tree = null;
 
+    /**
+     * @var list<NameUse>|null
+     */
+    private array|null $docblockNames = null;
+
+    /**
+     * The text of each other file a rule read, by its path.
+     *
+     * @var array<string, string>
+     */
+    private static array $texts = [];
+
+    /**
+     * The files of each pattern a rule listed.
+     *
+     * @var array<string, list<string>>
+     */
+    private static array $listings = [];
+
     private function __construct(
         public readonly string $path,
         public readonly string $code,
@@ -46,5 +71,138 @@ final class ParsedFile
     public static function fromCode(string $path, string $code): self
     {
         return new self($path, $code);
+    }
+
+    /**
+     * Every class name the file's doc comments use, each with where it stands, read once for every rule: the one place
+     * a rule's doc comments are parsed.
+     *
+     * @return list<NameUse>
+     */
+    public function docblockNames(): array
+    {
+        return $this->docblockNames ??= DocblockScan::of($this);
+    }
+
+    /**
+     * The fully qualified names of the classes, interfaces, traits and enums the file declares, in order.
+     *
+     * @return list<string>
+     */
+    public function classNames(): array
+    {
+        $finder = new NodeFinder();
+        $declarations = $finder->findInstanceOf($this->statements, ClassLike::class);
+        $named = array_filter($declarations, self::isNamed(...));
+
+        return array_values(array_map(self::nameOf(...), $named));
+    }
+
+    /**
+     * The reflection of each class the file declares that PHP can load: the one place an architecture rule reads
+     * reflection of the file's own code.
+     *
+     * @return list<Reflector<object>>
+     */
+    public function reflectors(): array
+    {
+        $loadable = array_filter($this->classNames(), Reflector::exists(...));
+
+        return array_values(array_map(Reflector::of(...), $loadable));
+    }
+
+    /**
+     * The reflection of a class the file names, such as its parent or a type it uses, when PHP can load it.
+     *
+     * @return Option<Reflector<object>>
+     */
+    public function reflectorOf(string $class): Option
+    {
+        return Reflector::find($class);
+    }
+
+    /**
+     * The reflection of any class, interface, trait or enum a file's code names: the one place an architecture rule
+     * reads reflection, so no rule loads or reflects code itself.
+     *
+     * @template U of object
+     *
+     * @param  class-string<U>|U  $class
+     * @return Reflector<U>
+     */
+    public static function reflectionOf(string|object $class): Reflector
+    {
+        return Reflector::of($class);
+    }
+
+    /**
+     * Whether a class, interface, trait or enum of the name can be loaded.
+     *
+     * @phpstan-assert-if-true class-string $name
+     */
+    public static function isLoadable(string $name): bool
+    {
+        return Reflector::exists($name);
+    }
+
+    /**
+     * Whether a class, and not an interface, trait or enum, of the name can be loaded.
+     *
+     * @phpstan-assert-if-true class-string $name
+     */
+    public static function isExistingClass(string $name): bool
+    {
+        return Reflector::isExistingClass($name);
+    }
+
+    /**
+     * Whether the named type is the other type or one of its subtypes.
+     */
+    public static function matchesType(string $name, string $type): bool
+    {
+        return Reflector::matchesType($name, $type);
+    }
+
+    /**
+     * Whether the named class extends or implements the other type, without being it.
+     *
+     * @template S of object
+     *
+     * @param  class-string<S>  $type
+     *
+     * @phpstan-assert-if-true class-string<S> $name
+     */
+    public static function extendsType(string $name, string $type): bool
+    {
+        return Reflector::extendsType($name, $type);
+    }
+
+    /**
+     * The text of another file a rule needs beside its own, such as a component the code names or the file of a class
+     * it reads the imports of; read once a process for every rule, empty for a file that is not there.
+     */
+    public static function textOf(string $path): string
+    {
+        return self::$texts[$path] ??= is_file($path) ? (string) file_get_contents($path) : '';
+    }
+
+    /**
+     * The files that match the pattern, as glob reads it, listed once a process for every rule.
+     *
+     * @return list<string>
+     */
+    public static function filesMatching(string $pattern): array
+    {
+        return self::$listings[$pattern] ??= DomainFileReader::pathsMatching($pattern);
+    }
+
+    private static function isNamed(ClassLike $declaration): bool
+    {
+        return $declaration->namespacedName !== null;
+    }
+
+    private static function nameOf(ClassLike $declaration): string
+    {
+        return $declaration->namespacedName->toString();
     }
 }

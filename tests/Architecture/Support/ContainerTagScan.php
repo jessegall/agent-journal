@@ -11,28 +11,28 @@ use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Scalar\String_;
-use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Every container tag a file gives with ->tag() and every tag it collects with ->tagged(), each spelled as the
  * constant's full name (App\Providers\TypeScriptServiceProvider::PROVIDER_TAG) or the tag's own text.
  *
- * @implements FileScan<array{line: int, use: string, tag: string}>
+ * @extends ArchitectureValidator<array{line: int, use: string, tag: string}>
  */
-final readonly class ContainerTagScan implements FileScan
+final readonly class ContainerTagScan extends ArchitectureValidator
 {
     public function key(): string
     {
         return 'container-tags-1';
     }
 
-    public function resultsIn(ParsedFile $file): array
+    public function collect(ParsedFile $file): array
     {
         $results = [];
 
-        foreach (new NodeFinder()->find($file->statements, self::isTagCall(...)) as $call) {
+        foreach (NodeIndex::find($file->statements, self::isTagCall(...)) as $call) {
             $results[] = self::resultOf($call);
         }
 

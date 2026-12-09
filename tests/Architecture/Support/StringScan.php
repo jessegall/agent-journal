@@ -6,7 +6,7 @@ namespace Tests\Architecture\Support;
 
 use PhpParser\Node\InterpolatedStringPart;
 use PhpParser\Node\Scalar\String_;
-use PhpParser\NodeFinder;
+use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -21,10 +21,9 @@ final class StringScan
     {
         $uses = [];
 
-        $finder = new NodeFinder();
         $strings = [
-            ...$finder->findInstanceOf($file->statements, String_::class),
-            ...$finder->findInstanceOf($file->statements, InterpolatedStringPart::class),
+            ...NodeIndex::findInstanceOf($file->statements, String_::class),
+            ...NodeIndex::findInstanceOf($file->statements, InterpolatedStringPart::class),
         ];
 
         foreach ($strings as $string) {
