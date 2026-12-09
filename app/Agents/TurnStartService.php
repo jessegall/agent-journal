@@ -20,6 +20,8 @@ use App\Drivers\Exceptions\TerminalStartRefused;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Sessions\TurnDispatchResolver;
+use App\Sessions\Data\TurnFailure;
+use App\Sessions\Enums\TurnFailureCategory;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\SessionDriverLock;
 
@@ -89,8 +91,9 @@ final readonly class TurnStartService
             $this->commands->run('container start reservation', new ReserveContainerStartCommand($sessionId, $turnId));
 
             $confirm = $this->startedRun($sessionId, $turnId);
-        } catch (ProfileRefused|ProjectFolderRefused|StartRefused|TerminalStartRefused) {
-            $this->commands->run('turn failure', new FailTurnCommand($sessionId, $turnId));
+        } catch (ProfileRefused|ProjectFolderRefused|StartRefused|TerminalStartRefused $refused) {
+            $failure = self::failureOf($refused);
+            $this->commands->run('turn failure', new FailTurnCommand($sessionId, $turnId, $failure));
 
             return;
         }
@@ -116,5 +119,18 @@ final readonly class TurnStartService
         $submission = $this->keptDrivers->submit($sessionId, $turnId);
 
         return new ConfirmTurnStartCommand($sessionId, $turnId, $submission->containerId, $submission->generation);
+    }
+
+    /**
+     * Why a turn whose start was refused failed: the refusal's own failure, or the journal's refusal to start it.
+     */
+    private static function failureOf(
+        ProfileRefused|ProjectFolderRefused|StartRefused|TerminalStartRefused $refused,
+    ): TurnFailure {
+        if ($refused instanceof StartRefused) {
+            return $refused->failure();
+        }
+
+        return TurnFailure::of(TurnFailureCategory::StartRefused, $refused->getMessage());
     }
 }

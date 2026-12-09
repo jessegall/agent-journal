@@ -2073,7 +2073,7 @@ export type ToolOutcome = 'succeeded' | 'failed' | 'cancelled' | 'unknown';
 export type TransactionIsolation = 'read committed' | 'repeatable read';
 export type TransportProfileType = 'mcp' | 'cli';
 export type TurnAdmission = 'admitted' | 'busy' | 'closed';
-export type TurnEnd = 'completed' | 'failed' | 'unknown';
+export type TurnFailureCategory = 'provider_refused' | 'provider_failed' | 'driver_lost' | 'timed_out' | 'outcome_unknown' | 'start_refused';
 export type TurnOriginReceiptResource = {
 readonly id: string,
 readonly originKey: string,

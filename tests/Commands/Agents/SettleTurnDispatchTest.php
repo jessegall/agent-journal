@@ -11,7 +11,9 @@ use App\Agents\Commands\SettleTurnDispatch\SettleTurnDispatchCommand;
 use App\Agents\Data\TurnDispatchClaim;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Sessions\TurnDispatchResolver;
+use App\Sessions\Data\TurnFailure;
 use App\Sessions\Data\TurnRequest;
+use App\Sessions\Enums\TurnFailureCategory;
 use App\Sessions\Models\TurnDispatch;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -40,8 +42,9 @@ final class SettleTurnDispatchTest extends TestCase
     {
         $claim = $this->admitted();
         $sessionId = (string) TurnDispatchResolver::one($claim->id)->resolve()->request?->sessionId;
+        $failure = TurnFailure::of(TurnFailureCategory::StartRefused, 'no container');
         $this->journal->runAsJournal('turn failure',
-            new FailTurnCommand($sessionId, $claim->id),
+            new FailTurnCommand($sessionId, $claim->id, $failure),
         );
 
         $this->settle($claim);

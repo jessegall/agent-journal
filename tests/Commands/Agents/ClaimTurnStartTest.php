@@ -11,8 +11,10 @@ use App\Agents\TurnStartService;
 use App\Drivers\Exceptions\TerminalStartRefused;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
+use App\Sessions\Data\TurnFailure;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
+use App\Sessions\Enums\TurnFailureCategory;
 use App\Sessions\Support\StartProfileKey;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -59,8 +61,9 @@ final class ClaimTurnStartTest extends TestCase
     public function test_a_turn_past_its_reservation_starts_nothing(): void
     {
         $request = $this->admitted($this->journal->owner()->createAgent('Main')->id);
+        $failure = TurnFailure::of(TurnFailureCategory::StartRefused, 'no container');
         $this->journal->runAsJournal('turn failure',
-            new FailTurnCommand($request->sessionId, $request->id),
+            new FailTurnCommand($request->sessionId, $request->id, $failure),
         );
 
         $this->assertFalse($this->journal->runAsJournal('turn start',

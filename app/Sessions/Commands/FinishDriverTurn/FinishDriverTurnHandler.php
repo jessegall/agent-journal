@@ -8,7 +8,7 @@ use App\Agents\Models\AgentSession;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Sessions\Enums\TurnEnd;
+use App\Sessions\Data\TurnFailure;
 use App\Sessions\Models\SessionTurn;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
@@ -48,16 +48,18 @@ final readonly class FinishDriverTurnHandler implements CommandHandler
         $turn = $session->turnOf($command->turnId);
 
         if ($turn->isDefined()) {
-            $this->settle($turn->get(), $command->end);
+            $this->settle($turn->get(), $command->failure);
         }
     }
 
-    private function settle(SessionTurn $turn, TurnEnd $end): void
+    private function settle(SessionTurn $turn, TurnFailure|null $failure = null): void
     {
-        match ($end) {
-            TurnEnd::Completed => $turn->exit(),
-            TurnEnd::Failed => $turn->fail(),
-            TurnEnd::Unknown => $turn->markOutcomeUnknown(),
-        };
+        if ($failure === null) {
+            $turn->exit();
+
+            return;
+        }
+
+        $turn->fail($failure);
     }
 }

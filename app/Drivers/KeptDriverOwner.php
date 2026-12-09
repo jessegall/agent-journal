@@ -27,7 +27,7 @@ use App\Sessions\Commands\ReplaceSessionToken\ReplaceSessionTokenCommand;
 use App\Sessions\Commands\StartSessionDriver\StartSessionDriverCommand;
 use App\Sessions\Commands\StopLeftBehindDrivers\StopLeftBehindDriversCommand;
 use App\Sessions\Commands\StopSessionDriver\StopSessionDriverCommand;
-use App\Sessions\Enums\TurnEnd;
+use App\Sessions\Data\TurnFailure;
 use App\Sessions\Models\SessionToken;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\TurnTokenFactory;
@@ -235,20 +235,20 @@ final class KeptDriverOwner
             while ($generation->turnId() !== null && microtime(true) < $deadline) {
                 $this->read($generation);
             }
-        } catch (LineSocketLost|LineTooLong) {
-            $this->failTurn($generation);
+        } catch (LineSocketLost|LineTooLong $lost) {
+            $this->failTurn($generation, TurnFailure::driverLost($lost->getMessage()));
         }
     }
 
     /**
      * Fails the turn the generation still runs, as its provider ended without ending it.
      */
-    private function failTurn(KeptGeneration $generation): void
+    private function failTurn(KeptGeneration $generation, TurnFailure $failure): void
     {
         $turnId = $generation->turnId();
 
         if ($turnId !== null) {
-            $this->finish($generation, $turnId, $generation->lostTurnEnd());
+            $this->finish($generation, $turnId, $generation->lostTurnFailure($failure));
             $generation->release();
         }
     }
@@ -375,17 +375,29 @@ final class KeptDriverOwner
         }
 
         if ($frame->type->endsTurn()) {
-            $this->finish($generation, $turnId, $frame->type->turnEnd());
+            $this->finish($generation, $turnId, self::failureOf($frame));
             $generation->release();
         }
     }
 
-    private function finish(KeptGeneration $generation, string $turnId, TurnEnd $end): void
+    /**
+     * Why a frame that ends the turn failed it: none when the turn completed, the provider's reason when it failed.
+     */
+    private static function failureOf(DriverFrame $frame): TurnFailure|null
     {
-        $this->endThinking($generation, $end);
+        if ($frame->type === DriverFrameType::Completed) {
+            return null;
+        }
+
+        return TurnFailure::providerFailed($frame->text);
+    }
+
+    private function finish(KeptGeneration $generation, string $turnId, TurnFailure|null $failure = null): void
+    {
+        $this->endThinking($generation, $failure);
 
         $context = $generation->context;
-        $finish = new FinishDriverTurnCommand($context->sessionId, $turnId, $end, $context->generation);
+        $finish = new FinishDriverTurnCommand($context->sessionId, $turnId, $context->generation, $failure);
 
         $this->commands->run('kept driver turn end', $finish);
     }
@@ -394,11 +406,11 @@ final class KeptDriverOwner
      * Hands the turn's held thinking over as it ends: all of it when the turn completed, only what the mask already
      * proved safe when it broke off.
      */
-    private function endThinking(KeptGeneration $generation, TurnEnd $end): void
+    private function endThinking(KeptGeneration $generation, TurnFailure|null $failure = null): void
     {
         $thinking = $generation->thinking();
 
-        if ($end === TurnEnd::Completed) {
+        if ($failure === null) {
             $thinking->finish();
         } else {
             $thinking->discard();
@@ -451,7 +463,7 @@ final class KeptDriverOwner
     private function stopGeneration(string $sessionId, KeptGeneration $generation): void
     {
         $this->interrupt($generation);
-        $this->failTurn($generation);
+        $this->failTurn($generation, TurnFailure::interruptOutlasted(self::INTERRUPT_WAIT_SECONDS));
 
         unset($this->generations[$sessionId]);
 

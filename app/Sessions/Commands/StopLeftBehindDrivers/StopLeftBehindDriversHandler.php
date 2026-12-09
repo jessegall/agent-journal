@@ -11,8 +11,8 @@ use App\Drivers\AgentContainerService;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Commands\FinishDriverTurn\FinishDriverTurnCommand;
 use App\Sessions\Commands\StopSessionDriver\StopSessionDriverCommand;
+use App\Sessions\Data\TurnFailure;
 use App\Sessions\Enums\SessionTurnStatus;
-use App\Sessions\Enums\TurnEnd;
 use App\Sessions\Models\SessionTurn;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
@@ -25,6 +25,8 @@ use Illuminate\Support\Collection;
 #[Atomic]
 final readonly class StopLeftBehindDriversHandler implements CommandHandler
 {
+    private const string LEFT_BEHIND_REASON = 'The driver owner that ran the turn stopped before the turn ended.';
+
     /**
      * @param  AgentSessionResolver<Collection<int, AgentSession>>  $sessions
      */
@@ -50,13 +52,13 @@ final readonly class StopLeftBehindDriversHandler implements CommandHandler
             $driver = $session->getSessionDriver();
 
             if ($driver->active_turn_id !== null) {
-                $end = $this->lostEndOf($session, $driver->active_turn_id);
+                $failure = $this->lostFailureOf($session, $driver->active_turn_id);
 
                 yield new FinishDriverTurnCommand(
                     $session->id,
                     $driver->active_turn_id,
-                    $end,
                     $driver->generation,
+                    $failure,
                 );
             }
 
@@ -67,17 +69,19 @@ final readonly class StopLeftBehindDriversHandler implements CommandHandler
     }
 
     /**
-     * How a turn a previous owner left running ended: failed once its prompt was accepted, unknown before.
+     * How a turn a previous owner left running failed: its driver was lost once its prompt was accepted, its outcome
+     * is unknown before.
      */
-    private function lostEndOf(AgentSession $session, string $turnId): TurnEnd
+    private function lostFailureOf(AgentSession $session, string $turnId): TurnFailure
     {
         $isAccepted = $session->turnOf($turnId)->filter(self::isRunning(...))->isDefined();
+        $lost = TurnFailure::driverLost(self::LEFT_BEHIND_REASON);
 
         if ($isAccepted) {
-            return TurnEnd::Failed;
+            return $lost;
         }
 
-        return TurnEnd::Unknown;
+        return $lost->asOutcomeUnknown();
     }
 
     private static function isRunning(SessionTurn $turn): bool

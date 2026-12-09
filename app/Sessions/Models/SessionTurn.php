@@ -12,8 +12,10 @@ use App\Records\RecordMetadata;
 use App\Sessions\Concerns\BelongsToSession;
 use App\Sessions\Concerns\FiltersBySessions;
 use App\Sessions\Contracts\SessionRecord;
+use App\Sessions\Data\TurnFailure;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
+use App\Sessions\Enums\TurnFailureCategory;
 use App\Sessions\Enums\TurnStage;
 use App\Sessions\Events\AgentContainerReserved;
 use App\Sessions\Events\SessionTurnPromptAccepted;
@@ -61,6 +63,8 @@ use PhpOption\Option;
  * @property CarbonImmutable|null $provider_completed_at
  * @property CarbonImmutable|null $reply_delivered_at
  * @property CarbonImmutable|null $reply_unrouted_at
+ * @property TurnFailureCategory|null $failure_category
+ * @property string|null $failure_reason
  * @property string|null $reply_inbox_id
  * @property string $thinking_text
  * @property int $thinking_sequence
@@ -109,6 +113,7 @@ final class SessionTurn extends JournalModel implements SessionRecord
             'provider_completed_at' => 'immutable_datetime',
             'reply_delivered_at' => 'immutable_datetime',
             'reply_unrouted_at' => 'immutable_datetime',
+            'failure_category' => TurnFailureCategory::class,
             'thinking_sequence' => 'integer',
             'thinking_revision' => 'integer',
             'is_thinking_truncated' => 'boolean',
@@ -246,19 +251,18 @@ final class SessionTurn extends JournalModel implements SessionRecord
     }
 
     /**
-     * The attempt could not run; the session may take its next turn.
+     * The attempt failed and keeps why; the session may take its next turn. A failure of unknown outcome closes the
+     * turn so, and its work is not offered again by itself.
      */
-    public function fail(): void
+    public function fail(TurnFailure $failure): void
     {
-        $this->closeAs(SessionTurnStatus::Failed);
-    }
+        if (! $this->status->isLive()) {
+            return;
+        }
 
-    /**
-     * The turn ended with no way to know whether its prompt ran: its work is not offered again by itself.
-     */
-    public function markOutcomeUnknown(): void
-    {
-        $this->closeAs(SessionTurnStatus::OutcomeUnknown);
+        $this->failure_category = $failure->category;
+        $this->failure_reason = $failure->reason;
+        $this->closeAs($failure->category->closingStatus());
     }
 
     /**

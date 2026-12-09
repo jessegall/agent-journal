@@ -51,7 +51,7 @@ final readonly class FailTurnHandler implements CommandHandler
 
         yield new FailDeliveriesCommand($sessionId, $turn->id);
 
-        $turn->fail();
+        $turn->fail($command->failure);
 
         yield new EndAgentSessionTurnCommand($sessionId, false);
     }

@@ -6,6 +6,8 @@ namespace App\Agents\Exceptions;
 
 use App\Bus\Contracts\CommandRefusal;
 use App\Drivers\DriverKey;
+use App\Sessions\Data\TurnFailure;
+use App\Sessions\Enums\TurnFailureCategory;
 use App\Sessions\Exceptions\ProfileRetired;
 use App\Sessions\Support\StartProfileKey;
 use App\Sharing\Contracts\Refusals\CodedRefusal;
@@ -24,6 +26,8 @@ final class StartRefused extends RuntimeException implements CodedRefusal, Comma
      */
     use ThrowsLater;
 
+    private TurnFailureCategory $failureCategory = TurnFailureCategory::StartRefused;
+
     public static function accountOfAnotherOwner(string $accountId): self
     {
         return new self("An agent starts a child only on the account and driver its own session runs on, not on account {$accountId}.");
@@ -31,18 +35,24 @@ final class StartRefused extends RuntimeException implements CodedRefusal, Comma
 
     public static function keptDriverUnavailable(string $reason): self
     {
-        return new self("The kept driver could not take the turn: {$reason}.");
+        $refused = new self("The kept driver could not take the turn: {$reason}.");
+
+        return $refused->failingAs(TurnFailureCategory::DriverLost);
     }
 
     public static function providerSessionRefused(string $reason): self
     {
-        return new self('The provider refused to open the session, which needs recovery before it runs again: '
+        $refused = new self('The provider refused to open the session, which needs recovery before it runs again: '
             ."{$reason}.");
+
+        return $refused->failingAs(TurnFailureCategory::ProviderRefused);
     }
 
     public static function keptDriverLost(Throwable $lost): self
     {
-        return new self("The kept driver could not take the turn: {$lost->getMessage()}.", previous: $lost);
+        $refused = new self("The kept driver could not take the turn: {$lost->getMessage()}.", previous: $lost);
+
+        return $refused->failingAs(TurnFailureCategory::DriverLost);
     }
 
     public static function dispatchSetOff(string $agent): self
@@ -147,5 +157,20 @@ final class StartRefused extends RuntimeException implements CodedRefusal, Comma
     public function refusalCode(): RefusalCode
     {
         return RefusalCode::Unavailable;
+    }
+
+    /**
+     * Why the turn this refusal stopped failed, for the turn to keep.
+     */
+    public function failure(): TurnFailure
+    {
+        return TurnFailure::of($this->failureCategory, $this->getMessage());
+    }
+
+    private function failingAs(TurnFailureCategory $category): self
+    {
+        $this->failureCategory = $category;
+
+        return $this;
     }
 }
