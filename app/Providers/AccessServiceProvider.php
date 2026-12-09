@@ -284,10 +284,14 @@ class AccessServiceProvider extends ServiceProvider
         return $policy instanceof Policy;
     }
 
-    /** @phpstan-assert-if-true string $email */
+    /**
+     * Whether the configuration names an owner email; a blank value, as a fresh install's .env holds, names none.
+     *
+     * @phpstan-assert-if-true non-empty-string $email
+     */
     private function isEmailText(mixed $email): bool
     {
-        return is_string($email);
+        return is_string($email) && $email !== '';
     }
 
     /**

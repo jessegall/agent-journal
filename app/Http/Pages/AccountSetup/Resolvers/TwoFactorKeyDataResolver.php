@@ -13,7 +13,7 @@ use Illuminate\Container\Attributes\Scoped;
  * @extends PageDataResolver<string>
  */
 #[Scoped]
-final class KeyDataResolver extends PageDataResolver
+final class TwoFactorKeyDataResolver extends PageDataResolver
 {
     public function __construct(private readonly SignedInAccountResolver $account) {}
 

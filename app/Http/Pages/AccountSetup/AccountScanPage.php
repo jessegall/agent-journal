@@ -6,8 +6,8 @@ namespace App\Http\Pages\AccountSetup;
 
 use App\Http\Attributes\DataResolver;
 use App\Http\Layouts\Setups\AccountSetupPageLayout;
-use App\Http\Pages\AccountSetup\Resolvers\KeyDataResolver;
 use App\Http\Pages\AccountSetup\Resolvers\QrCodeDataResolver;
+use App\Http\Pages\AccountSetup\Resolvers\TwoFactorKeyDataResolver;
 use App\Http\Pages\Setups\Data\SetupActionData;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -23,7 +23,7 @@ final class AccountScanPage extends AccountSetupPageLayout
 
     public string $qrCodeLabel;
 
-    public string $keyLine;
+    public string $twoFactorKeyLine;
 
     public string $codeLabel;
 
@@ -34,11 +34,11 @@ final class AccountScanPage extends AccountSetupPageLayout
     public function __construct(
         #[DataResolver(QrCodeDataResolver::class)]
         public readonly ClosureLazy|string $qrCode,
-        #[DataResolver(KeyDataResolver::class)]
-        public readonly ClosureLazy|string $key,
+        #[DataResolver(TwoFactorKeyDataResolver::class)]
+        public readonly ClosureLazy|string $twoFactorKey,
     ) {
         $this->qrCodeLabel = 'QR code for your authenticator app';
-        $this->keyLine = "Can't scan it? Type this key into the app:";
+        $this->twoFactorKeyLine = "Can't scan it? Type this key into the app:";
         $this->codeLabel = 'Code';
         $this->refusedCode = "That code didn't work. Try the newest one from the app.";
         $this->checkingLabel = 'Checking the code';

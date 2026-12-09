@@ -27,7 +27,7 @@ final class ShowAccountScanControllerScanGetTest extends GuardedRouteEntryTestCa
 
         $this->actingAs($owner)->get(route('account-setup.scan'))->assertInertia(
             fn (AssertableInertia $page) => $page->component(AccountScanPage::COMPONENT)
-                ->where('key', $key)
+                ->where('twoFactorKey', $key)
                 ->where('qrCode', $owner->twoFactorQrCodeSvg())
                 ->etc(),
         );

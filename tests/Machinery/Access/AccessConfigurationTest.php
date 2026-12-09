@@ -7,6 +7,7 @@ namespace Tests\Machinery\Access;
 use App\Access\AccessConfiguration;
 use App\Access\Models\User;
 use Illuminate\Support\Facades\Route;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -31,7 +32,8 @@ final class AccessConfigurationTest extends TestCase
             'email' => 'owner@journal.local',
             'password' => 'secret-password',
         ]);
-        $this->app->instance(AccessConfiguration::class, new AccessConfiguration($this->owner->id));
+        config(['journal.access.owner_email' => $this->owner->email]);
+        $this->app->forgetScopedInstances();
     }
 
     public function test_the_owner_signs_in_lands_on_the_opening_page_and_signs_out(): void
@@ -59,14 +61,26 @@ final class AccessConfigurationTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_a_journal_without_an_owner_email_is_owned_by_the_account_setup_made(): void
+    /**
+     * A fresh install's .env names the owner email blank, which is the same as naming none.
+     */
+    #[DataProvider('unnamedOwnerEmails')]
+    public function test_a_journal_without_an_owner_email_is_owned_by_the_account_setup_made(string|null $ownerEmail): void
     {
-        config(['journal.access.owner_email' => null]);
+        config(['journal.access.owner_email' => $ownerEmail]);
         $setupOwner = User::createForSetup('Ada', 'ada@journal.local', 'Engine-Notes-1843');
         $this->app->forgetInstance(AccessConfiguration::class);
         $this->app->forgetScopedInstances();
 
         $this->assertSame($setupOwner->id, $this->app->make(AccessConfiguration::class)->ownerId);
+    }
+
+    /**
+     * @return array<string, array{string|null}>
+     */
+    public static function unnamedOwnerEmails(): array
+    {
+        return ['none' => [null], 'blank' => ['']];
     }
 
     public function test_a_journal_without_an_owner_email_or_a_setup_owner_has_no_owner(): void

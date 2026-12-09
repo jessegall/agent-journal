@@ -69,10 +69,10 @@ async function walk(): Promise<void> {
 
     await expectTitle(page, 'Scan this code with your phone', '6-scan');
     const key = await page.locator('[data-account-key]').innerText();
-    await page.getByLabel('Code').fill('000000');
+    await page.getByLabel('Code', { exact: true }).fill('000000');
     await page.getByRole('button', { name: 'Turn on' }).click();
     await page.getByText("That code didn't work. Try the newest one from the app.").waitFor();
-    await page.getByLabel('Code').fill(codeOf(key));
+    await page.getByLabel('Code', { exact: true }).fill(codeOf(key));
     await page.getByRole('button', { name: 'Turn on' }).click();
 
     await expectTitle(page, 'Save your backup codes', '7-backup-codes');

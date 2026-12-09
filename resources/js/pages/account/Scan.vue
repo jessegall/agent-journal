@@ -38,8 +38,8 @@ function confirmCode(): void {
         <div class="flex items-center gap-5" data-account-scan>
             <QrCode :svg="qrCode" :label="qrCodeLabel" />
             <div class="flex flex-col gap-1.5 text-small text-text-3">
-                <span>{{ keyLine }}</span>
-                <span class="font-mono text-field tracking-[0.04em] text-text" data-account-key>{{ key }}</span>
+                <span>{{ twoFactorKeyLine }}</span>
+                <span class="font-mono text-field tracking-[0.04em] text-text" data-account-key>{{ twoFactorKey }}</span>
             </div>
         </div>
         <Field

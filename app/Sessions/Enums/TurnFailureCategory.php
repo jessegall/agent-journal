@@ -25,9 +25,9 @@ enum TurnFailureCategory: string
         return match ($this) {
             self::ProviderRefused => 'The provider refused to open the session',
             self::ProviderFailed => 'The provider failed the turn',
-            self::DriverLost => 'The driver lost its provider',
+            self::DriverLost => 'The connection to the provider was lost',
             self::TimedOut => 'The turn ran out of time',
-            self::OutcomeUnknown => 'Nobody can tell whether the prompt ran',
+            self::OutcomeUnknown => 'The journal could not tell whether the turn ran',
             self::StartRefused => 'The journal refused to start the turn',
         };
     }

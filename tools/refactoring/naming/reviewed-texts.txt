@@ -1,9 +1,6 @@
-${diagnostic.code}: ${diagnostic.message}
 ${gathered.length} new outcomes
-${node.label} · ${props.lineLabel(node.line)}
 ${option.description} ${option.billingNote}
 ${props.service} CLI on your machine
-0 ? say("revision", { revision, version: working.workingVersion }) : say("firstRevision") }}
 01JPAGEREQUESTMESSAGE00000
 1 day
 1 hour
@@ -23,7 +20,6 @@ Activate this bundle
 Active
 Actor
 Add a secret
-Add a skill
 Add an account
 Add another
 Add it as a new account
@@ -32,12 +28,10 @@ Add to project
 Agent
 Agent containers
 Agents
-Agents can now work on it.
 Agents can use this skill when needed.
 Agents cannot use this skill.
 Agents get new limits when they next start, the journal when it next restarts
 Agents in this project
-Agents read mandatory skills before starting and use skills they have access to as needed.
 Agents read this skill before starting.
 Agents' worktrees
 All
@@ -54,6 +48,7 @@ Audit
 Authorize the journal on ${props.service}.
 Back
 Back to the accounts
+Backup code
 Before you share
 Build
 CPU
@@ -67,24 +62,19 @@ Check activation
 Check agent change
 Check gateway change
 Check output restored to the disk
-Check profile change
 Check request
 Check review
-Check script change
-Check test change
 Checked reader revision
 Checking the sign-in with {{ driverLabel(driver) }}…
 Checking your notifications again…
 Choices
-Choose a connection method to try again.
 Choose a folder
+Choose a password
 Choose a project
 Choose a repository
 Choose a source:
 Choose a way to sign in to continue.
-Choose another repository
 Choose another way
-Choose how to connect.
 Choose one
 Classes
 Classifying a command does not allow it to run.
@@ -98,6 +88,7 @@ Cloning the repository
 Cloning the repository…
 Close
 Close the log
+Code
 Code from the sign-in page
 Codex
 Coding where the way is clear.
@@ -109,16 +100,12 @@ Complex coding that needs invention.
 Complex work
 Configure a gateway
 Confirm
-Confirm folder
-Confirm the folder and the updater will add it. The agent daemon restarts, so agents may be unavailable for a moment.
-Confirm the folder to link it from {{ attempt.hostMachineName }} as a project of its own.
 Connect GitHub to see your repositories
 Connect a GitHub repository
 Connect a project
 Connect a project on your machine
 Connect again
 Connect an account
-Connect another project
 Connect to GitHub
 Connect using CLI
 Connect your local project
@@ -169,15 +156,14 @@ Dropped compared with the rule in use: {{ revision.removedClasses.join(", ") || 
 Duration
 Edit
 Effort
-Email
 Engine
 Enter a JSON list of argument lists.
+Enter a backup code
 Enter this code on {{ service }}.
 Enter this code there when it asks.
+Enter your code
 Every agent works in this project.
-Every profile reads it
 Every request the journal serves shows here as it arrives, newest first.
-Every skill is added
 Evidence permit
 Exact commands
 Exact operation
@@ -203,6 +189,7 @@ Global
 Go to Integrations
 Headers
 Health
+Hi, who are you?
 Hide pop-ups for now
 Hide this notice
 How to sign in
@@ -219,7 +206,6 @@ It is
 It waits until it expires. Resume it from the Accounts header, or cancel it now.
 Its sign-in is deleted; agents can no longer start on it.
 Journal operation
-Keep me signed in
 Keep the sign-in waiting?
 Keep waiting
 Kept in the account's own folder and never shown again.
@@ -243,11 +229,9 @@ Log lines
 Machine CPU
 Machine CPU usage
 Main project
-Make a new command
 Make a token
 Make default
 Make it the default once it is ready
-Making the command…
 Making the line…
 Mandatory
 Mark all read
@@ -263,7 +247,6 @@ More actions
 More pages
 Most bytes
 Most seconds
-NOT
 Name
 Name this account
 Network
@@ -294,7 +277,6 @@ No sessions yet.
 No share matches these filters.
 No share uses this gateway.
 No shares yet.
-No skills yet
 No sources are available to search.
 Not filled in yet: {{ revision.missingFields.join(", ") }}
 Not reporting
@@ -318,13 +300,13 @@ Only when you ask for it.
 Open
 Open ${item.label}
 Open full run
-Open it on Skills
 Open keyboard help
 Open the draft
 Open the {{ label }} sign-in page and sign in.
 Open {{ service }}
 Open ↗
 Opening it as a project
+Opening your journal
 Operation
 Ordinary
 Other agents
@@ -339,7 +321,6 @@ Own worktree
 Package install
 Page {{ page }} of {{ lastPage }}
 Pages
-Password
 Paste a token from ${props.service}.
 Paste it below and send it.
 Path
@@ -347,6 +328,7 @@ Path or route
 Payload
 Permission source
 Personal access token
+Please enter your first name.
 Preview saved; it can be confirmed until
 Previous
 Privilege change
@@ -367,8 +349,6 @@ Reached the repository
 Reaching the repository…
 Read
 Read at the start of a session and before using journal records for the first time.
-Read before choosing or changing an agent profile.
-Read before editing or testing a profile script.
 Read before handling a request about access to the journal.
 Read before running a command the user may want to watch, such as a test, build or download.
 Read before running shell commands or reading their output.
@@ -386,7 +366,6 @@ Reading the questions
 Reading the request log
 Reading your repositories
 Reading, sorting and small chores.
-Ready to add on this machine
 Ready to connect
 Reason
 Reason to retire it
@@ -403,7 +382,6 @@ Remove
 Remove account
 Remove from project
 Remove stored output ({{ storedBytes }} bytes)
-Remove {{ target.template.name }} from your saved templates?
 Removed
 Removed, branch kept
 Rename
@@ -452,8 +430,9 @@ Save gateway
 Save name
 Save preview
 Save rule revision
+Save your backup codes
+Scan this code with your phone
 Scenario replay
-Scripts
 Search
 Search again
 Search all records
@@ -486,7 +465,6 @@ Show the account
 Showing {{ count(page.matching) }} of {{ count(page.total) }}
 Shown in the account list and the agent bar.
 Sidebar
-Sign in
 Sign in again
 Sign in with ${props.service}
 Sign out
@@ -505,7 +483,6 @@ Start it on the machine with
 Start refused
 Started by
 Starting
-Starting the clone…
 Starting the sign-in…
 State
 Status
@@ -516,7 +493,6 @@ Step {{ progress.step }} of 3
 Still to do: {{ data.steps.join("; ") }}
 Stop
 Stop leftover processes
-Stop the clone
 Stopping
 Stops after {{ sample.byteCap }} bytes or {{ sample.secondsCap }} seconds
 Subagents
@@ -531,23 +507,28 @@ That session ran on another driver; start a new session instead.
 That session was for other work; start a new session instead.
 The address is not available.
 The agent daemon is not reporting
+The connection to the provider was lost
 The desk
 The draft is ready. Drafted by {{ draft.agent }}.
 The folder did not pass the write check, so {{ agent.name }} reads it without changing it.
 The gateway provider can see the public address and everything a share shows.
 The journal
+The journal could not tell whether the turn ran
 The journal did not answer. Requests are still recorded.
 The journal did not confirm the review.
+The journal refused to start the turn
 The log could not be read
 The project has no rule of its own yet.
+The provider failed the turn
+The provider refused to open the session
 The rule in use
 The search could not be completed.
 The states and logs are from {{ timeOfDayToTheSecond(lastObserved) }}.
+The turn ran out of time
 The updater is not reporting
 The updater reports the engine. Agent containers are read from the agent daemon.
 The updater status is invalid.
 This cannot be shown here.
-This command stopped working
 This driver cannot run in a container.
 This item is unavailable
 This request carried no payload.
@@ -582,6 +563,8 @@ Waiting for the updater
 Waiting for you to finish on the {{ label }} sign-in page…
 Waiting for you to run the command
 Waiting for {{ service }}…
+Want extra security?
+Welcome back
 Welcome to your journal
 What
 What it says
@@ -593,7 +576,6 @@ Why
 Working
 Working folder
 Write
-Wrong folder? Choose again
 You can approve once the request is ready for review; a check first needs a checked reader.
 You can change it later from the list.
 You can close this dialog and see the clone’s progress in Projects.
