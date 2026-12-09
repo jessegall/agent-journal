@@ -11,7 +11,6 @@ use Domain\Tasks\Data\TaskProofsData;
 use Domain\Tasks\Http\Requests\TaskRequest;
 use Illuminate\Container\Attributes\Scoped;
 use Inertia\ScrollMetadata;
-use Spatie\LaravelData\Optional;
 
 /**
  * A page of the proofs on a task's Proofs tab, the first with the tab and each older one added below it.
@@ -45,8 +44,6 @@ final class TaskProofsDataResolver extends PageDataResolver implements ScrollPag
 
     public function pagesAround(mixed $page): ScrollMetadata
     {
-        $next = $page->nextAfter instanceof Optional ? null : $page->nextAfter;
-
-        return new ScrollMetadata(TaskRequest::PROOFS_AFTER, null, $next, $page->after ?? 1);
+        return new ScrollMetadata(TaskRequest::PROOFS_AFTER, null, $page->nextAfter, $page->after ?? 1);
     }
 }

@@ -43,14 +43,14 @@ interface LiveValueMarker
     /**
      * A prop Inertia reads again on exactly these events of the viewer's channel; a guest gets the value read at once.
      *
-     * @param  list<class-string|PageData|string>  $events
+     * @param  list<class-string|LivePageData|string>  $events
      */
     public function on(Closure $read, array $events): mixed;
 
     /**
      * The viewer's listeners for exactly these events on its own channel; none for a guest.
      *
-     * @param  list<class-string|PageData|string>  $events
+     * @param  list<class-string|LivePageData|string>  $events
      * @return Option<LiveListenerList>
      */
     public function listenersOn(array $events): Option;
@@ -61,7 +61,7 @@ interface LiveValueMarker
      * @template T of SupportsLiveUpdates
      *
      * @param  T  $value
-     * @param  list<class-string|PageData|string>  $events
+     * @param  list<class-string|LivePageData|string>  $events
      * @return T
      */
     public function markOn(SupportsLiveUpdates $value, array $events): SupportsLiveUpdates;

@@ -10,21 +10,18 @@ use App\Http\Contracts\LivePageData;
 use App\Http\Contracts\LiveSubject;
 use App\Http\Contracts\LiveValueMarker;
 use App\Http\Contracts\ScrollPageResolver;
+use App\Http\DelayedResolver;
 use App\Http\Dtos\LiveListenerList;
 use App\Http\Dtos\PageEntry;
 use App\Http\Pages\Attributes\Exceptions\ResolverRefused;
 use App\Http\Pages\PageDataResolver;
-use App\Http\ReadOnce;
 use App\Http\Responses\ScrolledList;
 use App\Http\Responses\SelectedLiveProp;
 use App\Projects\CurrentProject;
 use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Attributes\Resolver as ResolverBase;
-use App\Support\Resolver\Contracts\Resolver as ResolverContract;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ResolverContext;
-use App\Support\Resolver\ResolverContextStack;
-use App\Support\Resolver\ResolverFactory;
 use Attribute;
 use Closure;
 use Illuminate\Container\Container;
@@ -107,14 +104,14 @@ final class DataResolver extends ResolverBase implements InjectsPropertyValue
             return parent::resolve();
         }
 
-        $within = $this->withinReader($this->contextFactory());
+        $reader = $this->delayedResolver();
         $lazyType = $property->type->lazyType;
 
         if ($lazyType !== null) {
-            return $this->lazyOf($lazyType, $within);
+            return $this->lazyOf($lazyType, $reader);
         }
 
-        return $this->resolvedProperty($property, $within);
+        return $this->resolvedProperty($property, $reader);
     }
 
     public function shouldBeReplacedWhenPresentInPayload(): bool
@@ -124,27 +121,15 @@ final class DataResolver extends ResolverBase implements InjectsPropertyValue
 
     protected function resolveValue(): mixed
     {
-        return $this->read($this->withinReader($this->contextFactory()));
+        return $this->delayedResolver()->resolve();
     }
 
     /**
-     * Runs an operation on the prop's resolver inside its context: the context and the resolver are each made once, the
-     * first time an operation runs, so a value Inertia never selects makes neither.
-     *
-     * @param  Closure(): ResolverContext  $makeContext
-     * @return Closure(Closure(ResolverContract<mixed>): mixed): mixed
+     * The prop's resolver, made in its context the first time it is read.
      */
-    private function withinReader(Closure $makeContext): Closure
+    private function delayedResolver(): DelayedResolver
     {
-        $class = $this->resolver;
-        $context = new ReadOnce($makeContext);
-        $reader = new ReadOnce(fn (): object => ResolverFactory::build($class, $context()));
-
-        return function (Closure $operation) use ($context, $reader): mixed {
-            $contexts = Container::getInstance()->make(ResolverContextStack::class);
-
-            return $contexts->within($context(), fn (): mixed => $operation($reader()));
-        };
+        return DelayedResolver::of($this->resolver, $this->contextFactory());
     }
 
     /**
@@ -174,22 +159,12 @@ final class DataResolver extends ResolverBase implements InjectsPropertyValue
     }
 
     /**
-     * @param  Closure(Closure(ResolverContract<mixed>): mixed): mixed  $within
-     */
-    private function read(Closure $within): mixed
-    {
-        return $within(fn (ResolverContract $reader): mixed => $reader->resolve());
-    }
-
-    /**
      * What the resolver resolves, read when the prop is sent; a lazy prop is already named in the page, so a value
      * that is not there is sent as null.
-     *
-     * @param  Closure(Closure(ResolverContract<mixed>): mixed): mixed  $within
      */
-    private function readOrNull(Closure $within): mixed
+    private function readOrNull(DelayedResolver $reader): mixed
     {
-        $value = $this->read($within);
+        $value = $reader->resolve();
 
         if ($this->isOptional($value)) {
             return null;
@@ -199,75 +174,77 @@ final class DataResolver extends ResolverBase implements InjectsPropertyValue
     }
 
     /**
-     * The Spatie lazy of the type the property declares, which makes the resolver only when the prop is sent.
+     * The read of a lazy prop, made when the prop is sent.
      *
-     * @param  class-string  $lazyType
-     * @param  Closure(Closure(ResolverContract<mixed>): mixed): mixed  $within
+     * @return Closure(): mixed
      */
-    private function lazyOf(string $lazyType, Closure $within): mixed
+    private function readOrNullOf(DelayedResolver $reader): Closure
     {
-        $readOrNull = fn (): mixed => $this->readOrNull($within);
-
-        return match ($lazyType) {
-            ClosureLazy::class => Lazy::closure($readOrNull),
-            InertiaLazy::class => Lazy::inertia($readOrNull),
-            InertiaDeferred::class => Lazy::inertiaDeferred($readOrNull),
-            default => $this->read($within),
-        };
+        return fn (): mixed => $this->readOrNull($reader);
     }
 
     /**
-     * @param  Closure(Closure(ResolverContract<mixed>): mixed): mixed  $within
+     * The Spatie lazy of the type the property declares, which makes the resolver only when the prop is sent.
+     *
+     * @param  class-string  $lazyType
      */
-    private function resolvedProperty(DataProperty $property, Closure $within): mixed
+    private function lazyOf(string $lazyType, DelayedResolver $reader): mixed
+    {
+        return match ($lazyType) {
+            ClosureLazy::class => Lazy::closure($this->readOrNullOf($reader)),
+            InertiaLazy::class => Lazy::inertia($this->readOrNullOf($reader)),
+            InertiaDeferred::class => Lazy::inertiaDeferred($this->readOrNullOf($reader)),
+            default => $reader->resolve(),
+        };
+    }
+
+    private function resolvedProperty(DataProperty $property, DelayedResolver $reader): mixed
     {
         $valueType = $this->declaredValueType($property);
 
         if ($valueType === null) {
-            return $this->read($within);
+            return $reader->resolve();
         }
 
         if ($valueType === ScrollProp::class) {
-            return $this->scrolled($property, $within);
+            return $this->scrolled($property, $reader);
         }
 
-        return $this->inertiaValueOf($valueType, $within);
+        return $this->inertiaValueOf($valueType, $reader);
     }
 
     /**
      * The native prop of the declared type over a read made only when Inertia selects it.
      *
      * @param  class-string  $valueType
-     * @param  Closure(Closure(ResolverContract<mixed>): mixed): mixed  $within
      */
-    private function inertiaValueOf(string $valueType, Closure $within): mixed
+    private function inertiaValueOf(string $valueType, DelayedResolver $reader): mixed
     {
-        $read = fn (): mixed => $this->read($within);
-
         return match ($valueType) {
-            LiveProp::class => new SelectedLiveProp(fn (): mixed => $this->selectedLive($read, $within)),
-            OptionalProp::class => $this->markedLive(Inertia::optional($read), $within),
-            DeferProp::class => $this->deferredOn($read, $this->deferGroup(), $this->listeners($within)),
-            default => $this->markedLive(new $valueType($read), $within),
+            LiveProp::class => new SelectedLiveProp(fn (): mixed => $this->selectedLive($reader)),
+            OptionalProp::class => $this->markedLive(Inertia::optional($reader->resolve(...)), $reader),
+            DeferProp::class => $this->deferredOn(
+                $reader->resolve(...),
+                $this->deferGroup(),
+                $this->listeners($reader),
+            ),
+            default => $this->markedLive(new $valueType($reader->resolve(...)), $reader),
         };
     }
 
     /**
      * The live prop as Inertia selects it: the native live prop on the viewer's listeners, or the plain value for a
      * guest or while the prop follows no subject.
-     *
-     * @param  Closure(): mixed  $read
-     * @param  Closure(Closure(ResolverContract<mixed>): mixed): mixed  $within
      */
-    private function selectedLive(Closure $read, Closure $within): mixed
+    private function selectedLive(DelayedResolver $reader): mixed
     {
-        $events = $this->liveEvents($within);
+        $events = $this->liveEvents($reader);
 
         if ($events === []) {
-            return $read();
+            return $reader->resolve();
         }
 
-        return $this->marker()->on($read, $events);
+        return $this->marker()->on($reader->resolve(...), $events);
     }
 
     /**
@@ -286,16 +263,14 @@ final class DataResolver extends ResolverBase implements InjectsPropertyValue
 
     /**
      * The prop marked live on its events when it has any and can be live; as it is otherwise.
-     *
-     * @param  Closure(Closure(ResolverContract<mixed>): mixed): mixed  $within
      */
-    private function markedLive(object $prop, Closure $within): object
+    private function markedLive(object $prop, DelayedResolver $reader): object
     {
         if (! $this->canBeLive($prop)) {
             return $prop;
         }
 
-        return $this->listeners($within)
+        return $this->listeners($reader)
             ->map(fn (LiveListenerList $list): SupportsLiveUpdates => $list->mark($prop))
             ->getOrElse($prop);
     }
@@ -303,16 +278,15 @@ final class DataResolver extends ResolverBase implements InjectsPropertyValue
     /**
      * The viewer's listeners for the prop's events; none for a guest or a prop with no events.
      *
-     * @param  Closure(Closure(ResolverContract<mixed>): mixed): mixed  $within
      * @return Option<LiveListenerList>
      */
-    private function listeners(Closure $within): Option
+    private function listeners(DelayedResolver $reader): Option
     {
         if ($this->invalidatedBy === []) {
             return None::create();
         }
 
-        $events = $this->liveEvents($within);
+        $events = $this->liveEvents($reader);
 
         if ($events === []) {
             return None::create();
@@ -325,10 +299,9 @@ final class DataResolver extends ResolverBase implements InjectsPropertyValue
      * The prop as one page of a list Inertia's infinite scroll grows, its items and place given by its resolver, made
      * only when the value is selected; deferred in its group when the property also names DeferProp.
      *
-     * @param  Closure(Closure(ResolverContract<mixed>): mixed): mixed  $within
      * @return ScrollProp<mixed>
      */
-    private function scrolled(DataProperty $property, Closure $within): ScrollProp
+    private function scrolled(DataProperty $property, DelayedResolver $reader): ScrollProp
     {
         if (! Reflector::extendsType($this->resolver, ScrollPageResolver::class)) {
             throw ResolverRefused::notScrolled($this->resolver);
@@ -336,7 +309,7 @@ final class DataResolver extends ResolverBase implements InjectsPropertyValue
 
         /** @var class-string<ScrollPageResolver<mixed>> $class extendsType has just checked it */
         $class = $this->resolver;
-        $prop = ScrolledList::delayed($class, $within, $this->scrollIdentity);
+        $prop = ScrolledList::delayed($class, $reader, $this->scrollIdentity);
 
         if (! $this->declares($property, DeferProp::class)) {
             return $prop;
@@ -349,42 +322,39 @@ final class DataResolver extends ResolverBase implements InjectsPropertyValue
      * The events the prop is read again on: for a prop that follows one subject, its page data of that subject; none
      * while it follows no subject, so the prop is read once.
      *
-     * @param  Closure(Closure(ResolverContract<mixed>): mixed): mixed  $within
      * @return list<class-string|LivePageData|string>
      */
-    private function liveEvents(Closure $within): array
+    private function liveEvents(DelayedResolver $reader): array
     {
         if (! $this->followsSubject()) {
             return $this->invalidatedBy;
         }
 
-        $subject = $this->subject($within);
+        $subject = $this->subject($reader);
 
         if ($subject === null) {
             return [];
         }
 
-        return array_map(fn (string|LivePageData $event): string => $this->eventOfSubject($event, $subject), $this->invalidatedBy);
+        return array_map(
+            fn (string|LivePageData $event): string => $this->eventOfSubject($event, $subject),
+            $this->invalidatedBy,
+        );
     }
 
     /**
      * The subject the prop follows now: named by its subject request when it has one, or else by its resolver.
-     *
-     * @param  Closure(Closure(ResolverContract<mixed>): mixed): mixed  $within
      */
-    private function subject(Closure $within): string|null
+    private function subject(DelayedResolver $reader): string|null
     {
         if ($this->subjectRequest !== null) {
             return Container::getInstance()->make($this->subjectRequest)->liveSubject();
         }
 
-        return $within(fn (ResolverContract $reader): string|null => $this->subjectOf($reader));
+        return $reader->run($this->subjectOf(...));
     }
 
-    /**
-     * @param  ResolverContract<mixed>  $reader
-     */
-    private function subjectOf(ResolverContract $reader): string|null
+    private function subjectOf(object $reader): string|null
     {
         if (! $this->isLiveSubject($reader)) {
             return null;
@@ -456,11 +426,9 @@ final class DataResolver extends ResolverBase implements InjectsPropertyValue
     }
 
     /**
-     * @param  ResolverContract<mixed>  $reader
-     *
      * @phpstan-assert-if-true LiveSubject $reader
      */
-    private function isLiveSubject(ResolverContract $reader): bool
+    private function isLiveSubject(object $reader): bool
     {
         return $reader instanceof LiveSubject;
     }

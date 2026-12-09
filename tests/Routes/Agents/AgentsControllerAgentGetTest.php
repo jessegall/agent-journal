@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Agents;
 
-use App\Http\ChildPages\ChildPageVisit;
 use App\Http\Layouts\Agents\AgentsPageLayout;
 use App\Resolvers\Agents\AgentResolver;
 use Inertia\Testing\AssertableInertia;
@@ -37,6 +36,8 @@ final class AgentsControllerAgentGetTest extends GuardedRouteEntryTestCase
                 ->where('target.tabs.0.href', route('agents.agent', ['agent' => $writer->id], false))
                 ->where('target.tabs.2.key', 'subagents')
                 ->where('target.tabs.2.count', 1)
+                ->where('target.tabs.2.only', fn ($only) => in_array('subagentItems', [...$only], true)
+                    && ! in_array('target', [...$only], true))
                 ->has('target.actions')
                 ->where('facts.sessionModel', $session?->model)
                 ->where('layout.selectedKey', $writer->id)
@@ -46,22 +47,6 @@ final class AgentsControllerAgentGetTest extends GuardedRouteEntryTestCase
                 ->missing('sessionItems')
                 ->missing('subagentItems')
                 ->etc(),
-        );
-    }
-
-    public function test_a_visit_from_another_agent_with_the_child_page_placeholder_gets_the_whole_page_of_the_agent_it_opens(): void
-    {
-        $this->journal->owner()->installProfiles()->installInboxes()->agent('Writer')->agent('Reader');
-        $writer = $this->journal->agentCalled('Writer');
-        $reader = $this->journal->agentCalled('Reader');
-        $shownAddress = route('agents.agent', ['agent' => $writer->id], false);
-        $placeholder = ChildPageVisit::PROPERTIES_PLACEHOLDER.':'.$shownAddress;
-
-        $this->actingAs($this->journal->ownerUser())->get(route('agents.agent', ['agent' => $reader->id]))->assertInertia(
-            fn (AssertableInertia $page) => $page->reload(
-                fn (AssertableInertia $whole) => $whole->where('target.id', $reader->id)->has('layout')->etc(),
-                only: $placeholder,
-            ),
         );
     }
 

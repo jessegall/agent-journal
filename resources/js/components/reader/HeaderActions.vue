@@ -20,6 +20,11 @@ function run(action: PageActionData): void {
     if (action.dialog !== null) emit("dialog", action);
 }
 
+/** The props a visit to another page of the same record selects there; a visit elsewhere loads its page whole. */
+function selectionOf(action: PageActionData): string[] | undefined {
+    return action.only.length > 0 ? action.only : undefined;
+}
+
 /** The main half of a split action: a dialog it names, or else its address. */
 function runPrimary(action: PageActionData): void {
     if (action.dialog !== null) emit("dialog", action);
@@ -43,21 +48,30 @@ function runPrimary(action: PageActionData): void {
             @create="runPrimary(actions.primary)"
         >
             <template v-for="option in actions.primary.options" :key="option.label">
-                <MenuItem :href="option.href ?? undefined" @click="run(option)">{{ option.label }}</MenuItem>
+                <MenuItem :href="option.href ?? undefined" :only="selectionOf(option)" @click="run(option)">{{
+                    option.label
+                }}</MenuItem>
             </template>
         </SplitButton>
     </template>
     <template v-else-if="actions.primary">
-        <Button size="small" :variant="isCallToAction ? 'primary' : 'bordered'" :href="actions.primary.href ?? undefined"
+        <Button
+            size="small"
+            :variant="isCallToAction ? 'primary' : 'bordered'"
+            :href="actions.primary.href ?? undefined"
             data-page-primary
-            @click="run(actions.primary)">
-            <template v-if="actions.primary.icon"><Icon :name="actions.primary.icon" :size="12" /></template>{{ actions.primary.label }}
+            @click="run(actions.primary)"
+        >
+            <template v-if="actions.primary.icon"><Icon :name="actions.primary.icon" :size="12" /></template
+            >{{ actions.primary.label }}
         </Button>
     </template>
     <template v-if="actions.menu.length > 0">
         <Menu :label="actions.menuLabel" data-page-menu>
             <template v-for="action in actions.menu" :key="action.label">
-                <MenuItem :href="action.href ?? undefined" @click="run(action)">{{ action.label }}</MenuItem>
+                <MenuItem :href="action.href ?? undefined" :only="selectionOf(action)" @click="run(action)">{{
+                    action.label
+                }}</MenuItem>
             </template>
         </Menu>
     </template>

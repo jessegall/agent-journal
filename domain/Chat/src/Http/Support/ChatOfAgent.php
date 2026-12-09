@@ -7,6 +7,7 @@ namespace Domain\Chat\Http\Support;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Models\Agent;
+use App\Http\ChildPages\ChildPagePropertyReader;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\ChildPages\Contracts\PageActionSource;
 use App\Http\Pages\ListPage\Data\PageActionData;
@@ -29,7 +30,7 @@ final readonly class ChatOfAgent implements PageActionSource
 
     public const string OPTIONS = 'More ways to open the chat';
 
-    public function __construct(private CurrentActor $actors) {}
+    public function __construct(private CurrentActor $actors, private ChildPagePropertyReader $properties) {}
 
     public function actionsFor(string $targetId): array
     {
@@ -52,8 +53,18 @@ final readonly class ChatOfAgent implements PageActionSource
         $activity = route(AgentActivitySheetPage::ROUTE, ['agent' => $targetId], false);
 
         $options = [
-            PageActionData::visit(self::TERMINAL, $terminal, Icon::Terminal),
-            PageActionData::visit(self::ACTIVITY, $activity, Icon::Activity),
+            PageActionData::visitSibling(
+                self::TERMINAL,
+                $terminal,
+                $this->properties->selectedBySibling(AgentTerminalSheetPage::class),
+                Icon::Terminal,
+            ),
+            PageActionData::visitSibling(
+                self::ACTIVITY,
+                $activity,
+                $this->properties->selectedBySibling(AgentActivitySheetPage::class),
+                Icon::Activity,
+            ),
         ];
 
         return [PageActionData::visit(self::OPEN, $address, Icon::Speech)->withOptions($options, self::OPTIONS)];

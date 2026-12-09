@@ -123,7 +123,7 @@ function mountProjects({ props: { projects, ...props }, global }: ProjectMount) 
                 items: rows,
                 actions: {
                     menuLabel: "More actions",
-                    primary: { label: "Add project", icon: null, href: null, dialog: "add-project", options: [], isDrafted: false, optionsLabel: null },
+                    primary: { label: "Add project", icon: null, href: null, dialog: "add-project", options: [], isDrafted: false, optionsLabel: null, only: [] },
                     secondary: [],
                     menu: [],
                 },

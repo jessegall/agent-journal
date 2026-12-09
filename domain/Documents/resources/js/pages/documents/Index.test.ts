@@ -21,8 +21,8 @@ const rows = [
     { key: "doc-3", label: "doc 3 · Design", line: "Global", href: "/documents/docs/3", icon: "document", mark: null, markLabel: null },
     { key: "report-8", label: "report 8 · Review", line: "Shop", href: "/documents/reports/8", icon: "file", mark: null, markLabel: null },
 ] as const;
-const newReport = { label: "New report", icon: null, href: null, dialog: "report", options: [], isDrafted: false, optionsLabel: null };
-const newDocument = { label: "New document", icon: null, href: null, dialog: "document", options: [], isDrafted: false, optionsLabel: null };
+const newReport = { label: "New report", icon: null, href: null, dialog: "report", options: [], isDrafted: false, optionsLabel: null, only: [] };
+const newDocument = { label: "New document", icon: null, href: null, dialog: "document", options: [], isDrafted: false, optionsLabel: null, only: [] };
 const actions = { primary: newDocument, secondary: [newReport], menu: [], menuLabel: "More actions" };
 const field = { name: "title", label: "Title", isMultiline: false, options: [] };
 const reportForm = {

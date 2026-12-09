@@ -5,7 +5,6 @@ import { journalEcho } from "@/echo";
 import { pressedButtons } from "@/framework/pressedButtons";
 import { watchRequestBursts } from "@/framework/requestBursts";
 import { watchBrowserErrors } from "@/framework/browserErrors";
-import { childPageVisit } from "@/framework/childPageVisits";
 import AppSidebarLayout from "@layouts/AppSidebarLayout.vue";
 import SetupLayout from "@layouts/SetupLayout.vue";
 import { followProjectChoice } from "@/composables/useProject";
@@ -67,9 +66,4 @@ void createInertiaApp({
     },
     // Live props listen through Inertia's own Echo transport, on the tab's one connection.
     live: echoLive({ echo: journalEcho, echoIsConfigured: () => true }),
-    // A read of a sibling child page selects only that child's props; the server renders no window, so it passes the
-    // options on unchanged.
-    defaults: {
-        visitOptions: (href, options) => (import.meta.env.SSR ? options : childPageVisit(href, options)),
-    },
 });

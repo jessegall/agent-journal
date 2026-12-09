@@ -428,6 +428,7 @@ readonly key: string,
 readonly label: string,
 readonly count?: number,
 readonly href: string,
+readonly only: string[],
 };
 export type ClassificationRuleResource = {
 readonly projectId: string,
@@ -958,6 +959,7 @@ readonly dialog: string | null,
 readonly options: PageActionData[],
 readonly isDrafted: boolean,
 readonly optionsLabel: string | null,
+readonly only: string[],
 };
 export type PageActionSetData = {
 readonly primary?: PageActionData,

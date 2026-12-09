@@ -32,7 +32,6 @@ provide(tabsKey, {
     hasLeastWidth: computed(() => props.variant === "toolbar"),
     keepsPageState: computed(() => props.keepsPageState),
 });
-
 </script>
 
 <template>
@@ -47,6 +46,7 @@ provide(tabsKey, {
                         :count="tab.count"
                         :closable="tab.closable"
                         :href="tab.href"
+                        :only="tab.only"
                     />
                 </template>
             </slot>

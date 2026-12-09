@@ -7,7 +7,6 @@ namespace Domain\Tasks\Data;
 use Domain\Tasks\Dtos\TaskProofPage;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
-use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -24,18 +23,18 @@ final class TaskProofsData extends Data
         public readonly string|null $after,
         #[DataCollectionOf(TaskProofData::class)]
         public readonly array $proofs,
-        public readonly string|Optional $nextAfter = new Optional(),
+        public readonly string|null $nextAfter = null,
     ) {}
 
     /**
      * The proofs of one page read after the proof it names, with the next cursor while older proofs remain.
      */
-    public static function fromPage(TaskProofPage $page, string|null $after): self
+    public static function fromPage(TaskProofPage $page, string|null $after = null): self
     {
         return self::from([
             'after' => $after,
             'proofs' => $page->proofs,
-            'nextAfter' => $page->nextAfter ?? Optional::create(),
+            'nextAfter' => $page->nextAfter,
         ]);
     }
 }

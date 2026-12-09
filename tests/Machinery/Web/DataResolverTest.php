@@ -20,6 +20,7 @@ use Tests\Fixtures\ResolverProps\NoteLinesResolver;
 use Tests\Fixtures\ResolverProps\NotePage;
 use Tests\Fixtures\ResolverProps\ResolverCallCounter;
 use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
@@ -29,6 +30,8 @@ use Tests\TestCase;
 #[TestsMachinery(DataResolver::class)]
 final class DataResolverTest extends TestCase
 {
+    use RefreshHookDatabase;
+
     public function test_only_the_plain_property_resolves_when_the_page_is_made(): void
     {
         $page = NotePage::from([]);
@@ -124,6 +127,7 @@ final class DataResolverTest extends TestCase
         $this->actingAs($owner);
         $page = NotePage::from([]);
 
+        $this->assertInstanceOf(LiveProp::class, $page->followedTitle);
         $selected = ($page->followedTitle)();
 
         $this->assertInstanceOf(LiveProp::class, $selected);
@@ -137,6 +141,7 @@ final class DataResolverTest extends TestCase
     {
         $page = NotePage::from([]);
 
+        $this->assertInstanceOf(LiveProp::class, $page->followedTitle);
         $this->assertSame('Groceries', ($page->followedTitle)());
     }
 
@@ -156,6 +161,7 @@ final class DataResolverTest extends TestCase
     {
         $page = NotePage::from([]);
 
+        $this->assertInstanceOf(DeferProp::class, $page->followedDeferredTitle);
         $this->assertTrue($page->followedDeferredTitle->shouldRescue());
         $this->assertFalse($page->followedDeferredTitle->isLive());
     }

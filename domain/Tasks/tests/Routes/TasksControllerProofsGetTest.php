@@ -27,6 +27,12 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsRoute('GET', 'tasks.proofs')]
 final class TasksControllerProofsGetTest extends GuardedRouteEntryTestCase
 {
+    /**
+     * The task reads of a proofs selection: the route number turned into its id, then the task read under the viewer's
+     * visibility.
+     */
+    private const int TASK_READS_OF_PROOFS = 2;
+
     public function test_the_task_opens_at_its_proofs_tab_with_only_that_tab_read(): void
     {
         $journal = $this->journal->owner()->installProfiles();
@@ -63,7 +69,7 @@ final class TasksControllerProofsGetTest extends GuardedRouteEntryTestCase
             });
     }
 
-    public function test_selecting_the_proofs_reads_the_task_once_and_one_bounded_page(): void
+    public function test_selecting_the_proofs_reads_the_task_by_number_and_visibility_and_one_bounded_page(): void
     {
         $journal = $this->journal->owner()->installProfiles();
         $task = $journal->fixtures(TaskFixtureBuilder::class)->createTask('Ship the dock');
@@ -78,18 +84,18 @@ final class TasksControllerProofsGetTest extends GuardedRouteEntryTestCase
                     ->etc());
 
                 $this->assertSame(1, $reads[self::proofTable()] - $before[self::proofTable()]);
-                $this->assertSame(1, $reads[self::taskTable()] - $before[self::taskTable()]);
+                $this->assertSame(self::TASK_READS_OF_PROOFS, $reads[self::taskTable()] - $before[self::taskTable()]);
             });
     }
 
     private static function proofTable(): string
     {
-        return (new TaskVerification())->getTable();
+        return new TaskVerification()->getTable();
     }
 
     private static function taskTable(): string
     {
-        return (new Task())->getTable();
+        return new Task()->getTable();
     }
 
     /**

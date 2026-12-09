@@ -12,13 +12,14 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One action of a page: it visits an address, or opens a dialog the page holds, named, either to fill in or for an
  * agent to draft into; a primary action may offer options behind a caret, such as writing a record yourself or with an
- * agent.
+ * agent. A visit to another page of the same record names the props it selects there.
  */
 #[TypeScript]
 final class PageActionData extends Data
 {
     /**
      * @param  list<PageActionData>  $options
+     * @param  list<string>  $only
      */
     public function __construct(
         public readonly string $label,
@@ -29,11 +30,22 @@ final class PageActionData extends Data
         public readonly array $options = [],
         public readonly bool $isDrafted = false,
         public readonly string|null $optionsLabel = null,
+        public readonly array $only = [],
     ) {}
 
     public static function visit(string $label, string $href, Icon|null $icon = null): self
     {
         return new self($label, $icon, href: $href);
+    }
+
+    /**
+     * Visits another page of the same record, selecting only the props it sends there.
+     *
+     * @param  list<string>  $only
+     */
+    public static function visitSibling(string $label, string $href, array $only, Icon|null $icon = null): self
+    {
+        return new self($label, $icon, href: $href, only: $only);
     }
 
     public static function dialog(string $label, string $dialog, Icon|null $icon = null): self

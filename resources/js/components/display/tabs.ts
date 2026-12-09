@@ -10,6 +10,8 @@ export interface TabItem {
     closable?: boolean;
     /** The address of a tab that is a page of its own: the tab is a link to it, prefetched on hover. */
     href?: string;
+    /** The props a visit from another tab of the same record selects on this tab's page. */
+    only?: string[];
 }
 
 /** What a Tabs list shares with its tabs: the chosen tab, how to choose or close one, their ids and their look. */

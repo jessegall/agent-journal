@@ -9,7 +9,7 @@ use App\Http\Pages\PageDataResolver;
 use Inertia\ScrollMetadata;
 
 /**
- * Resolves the first page of a note's lines, with the line the next page starts after.
+ * Resolves the first page of a note's lines, with the line the next page starts after, counting each time it is made.
  *
  * @extends PageDataResolver<array{lines: list<string>, next: string}>
  *
@@ -18,6 +18,11 @@ use Inertia\ScrollMetadata;
 final class NoteLinesResolver extends PageDataResolver implements ScrollPageResolver
 {
     public const string PAGE_NAME = 'linesAfter';
+
+    public function __construct(ResolverCallCounter $calls)
+    {
+        $calls->count++;
+    }
 
     protected function resolveValue(): array
     {

@@ -81,7 +81,9 @@ final class IntegrationsControllerIntegrationGetTest extends GuardedRouteEntryTe
                 fn (AssertableInertia $deferred) => $deferred->has('repositories.repositories', 2),
             ),
         );
-        Http::assertSentCount(1);
+        $this->assertCount(1, Http::recorded(
+            fn (Request $request) => str_starts_with($request->url(), 'https://api.github.com/'),
+        ));
     }
 
     protected static function bootedDomains(): array

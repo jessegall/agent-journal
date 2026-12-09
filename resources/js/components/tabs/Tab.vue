@@ -10,7 +10,8 @@ import { tabsKey } from "@components/display/tabs";
 /**
  * One tab of a Tabs list; a long label shrinks to an ellipsis, and the chosen tab is marked by a bottom line and is the
  * only tab stop. A closable tab shows a close button on hover, selection or focus, and closes on Delete, Backspace or a
- * middle click. A tab that is a page of its own is Inertia's Link to its address, prefetched on hover.
+ * middle click. A tab that is a page of its own is Inertia's Link to its address, prefetched on hover; a tab of the same
+ * record selects only the props its page sends, for the visit and its prefetch alike.
  */
 defineOptions({ inheritAttrs: false });
 const props = defineProps<{
@@ -23,6 +24,7 @@ const props = defineProps<{
     closable?: boolean;
     bare?: boolean;
     href?: string;
+    only?: string[];
 }>();
 const group = inject(tabsKey);
 const look = computed(() => {
@@ -52,18 +54,26 @@ const buttonClass = computed(() => {
     }
 
     // The tab fills the whole strip, so a click anywhere its hover shows opens it, not only on its name.
-    return ["flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 self-stretch pl-2.5 whitespace-nowrap", props.closable ? "" : "pr-2.5"];
+    return [
+        "flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 self-stretch pl-2.5 whitespace-nowrap",
+        props.closable ? "" : "pr-2.5",
+    ];
 });
 
 /**
  * A page's tab is a link that prefetches its page on hover; any other tab is a plain element that chooses itself.
  */
-const linkOptions = computed(() => (props.href === undefined ? {} : {
-    href: props.href,
-    prefetch: true,
-    preserveScroll: true,
-    preserveState: group?.keepsPageState.value ?? false,
-}));
+const linkOptions = computed(() =>
+    props.href === undefined
+        ? {}
+        : {
+              href: props.href,
+              prefetch: true,
+              only: props.only,
+              preserveScroll: true,
+              preserveState: group?.keepsPageState.value ?? false,
+          },
+);
 
 function press(event: KeyboardEvent): void {
     if (props.closable && (event.key === "Delete" || event.key === "Backspace")) {
@@ -101,12 +111,14 @@ function middleClick(event: MouseEvent): void {
     <div
         class="group/tab inline-flex"
         :class="
-            strip ? [
-                'max-w-[220px] shrink-0 items-stretch border-r border-line text-small',
-                group?.active.value === value
-                    ? 'bg-bg text-text shadow-[inset_0_-2px_0_var(--brand)]'
-                    : 'text-text-2 hover:bg-hover',
-            ] : 'items-center'
+            strip
+                ? [
+                      'max-w-[220px] shrink-0 items-stretch border-r border-line text-small',
+                      group?.active.value === value
+                          ? 'bg-bg text-text shadow-[inset_0_-2px_0_var(--brand)]'
+                          : 'text-text-2 hover:bg-hover',
+                  ]
+                : 'items-center'
         "
     >
         <component

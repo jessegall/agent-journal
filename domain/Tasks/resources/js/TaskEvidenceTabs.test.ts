@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { TaskLogsData, TaskProofsData, TaskStreamEntryData } from "@generated/types/tasks";
+import type { TaskLogsData, TaskPageTargetData, TaskProofsData, TaskStreamEntryData } from "@generated/types/tasks";
 
 type Callbacks = { onNetworkError: () => boolean; onHttpException: (response: { status: number }) => boolean };
 
@@ -28,7 +28,8 @@ vi.mock("@inertiajs/vue3", async () => {
         InfiniteScroll: {
             props: ["data", "as"],
             setup: (props: { data: string }) => ({ fetch: () => scrollFetches.push(props.data) }),
-            template: '<component :is="as ?? \'div\'"><slot /><slot name="next" :fetch="fetch" :has-more="true" :loading="false" /><slot name="previous" :fetch="fetch" :has-more="true" :loading="false" /></component>',
+            template:
+                '<component :is="as ?? \'div\'"><slot /><slot name="next" :fetch="fetch" :has-more="true" :loading="false" /><slot name="previous" :fetch="fetch" :has-more="true" :loading="false" /></component>',
         },
         router: {
             on: vi.fn(),
@@ -117,7 +118,7 @@ describe("TaskProofsTab", () => {
         proofsProp.state.loaded = !loading;
     }
 
-    const target = { number: "12" };
+    const target = { number: "12" } as TaskPageTargetData;
 
     beforeEach(() => {
         replaced.length = 0;
@@ -140,7 +141,7 @@ describe("TaskProofsTab", () => {
     });
 
     it("says No proofs yet for a task with none, apart from a read that came back empty", () => {
-        proofsRead({ after: null, proofs: [] } as TaskProofsData);
+        proofsRead({ after: null, proofs: [], nextAfter: null } as TaskProofsData);
         const empty = mount(TaskProofsTab, { props: { target } });
         proofsRead(null);
         const unavailable = mount(TaskProofsTab, { props: { target } });
@@ -154,7 +155,10 @@ describe("TaskProofsTab", () => {
         proofsRead(null);
         const view = mount(TaskProofsTab, { props: { target } });
 
-        await view.findAll("button").find((button) => button.text() === "Try again")?.trigger("click");
+        await view
+            .findAll("button")
+            .find((button) => button.text() === "Try again")
+            ?.trigger("click");
         reloads[0].callbacks.onHttpException({ status: 403 });
 
         expect(replaced).toEqual([["proofs", null]]);
@@ -164,18 +168,24 @@ describe("TaskProofsTab", () => {
         proofsRead(null);
         const view = mount(TaskProofsTab, { props: { target } });
 
-        await view.findAll("button").find((button) => button.text() === "Try again")?.trigger("click");
-        await view.setProps({ target: { number: "13" } });
+        await view
+            .findAll("button")
+            .find((button) => button.text() === "Try again")
+            ?.trigger("click");
+        await view.setProps({ target: { ...target, number: "13" } });
         reloads[0].callbacks.onHttpException({ status: 403 });
 
         expect(replaced).toEqual([]);
     });
 
     it("asks Inertia's scroll for the older proofs on request", async () => {
-        proofsRead({ after: null, proofs: [] } as TaskProofsData);
+        proofsRead({ after: null, proofs: [], nextAfter: null } as TaskProofsData);
         const view = mount(TaskProofsTab, { props: { target } });
 
-        await view.findAll("button").find((button) => button.text() === "Show older proofs")?.trigger("click");
+        await view
+            .findAll("button")
+            .find((button) => button.text() === "Show older proofs")
+            ?.trigger("click");
 
         expect(scrollFetches).toEqual(["proofs"]);
     });
@@ -194,6 +204,7 @@ describe("TaskProofsTab", () => {
                     registeredAt: "2026-11-22T10:00:00+00:00",
                 },
             ],
+            nextAfter: null,
         } as TaskProofsData);
         const view = mount(TaskProofsTab, { props: { target } });
 

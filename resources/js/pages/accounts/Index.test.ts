@@ -70,6 +70,7 @@ const addAccount = {
     options: [],
     isDrafted: false,
     optionsLabel: null,
+    only: [],
 };
 const actions = { primary: addAccount, secondary: [], menu: [], menuLabel: "More actions" };
 const empty = { icon: "accounts", title: "No accounts yet", text: "Add one." } as const;

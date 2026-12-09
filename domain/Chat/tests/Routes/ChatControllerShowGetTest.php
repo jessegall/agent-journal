@@ -7,7 +7,6 @@ namespace Domain\Chat\Tests\Routes;
 use App\Agents\Commands\FailTurn\FailTurnCommand;
 use App\Agents\Commands\StartTurn\StartTurnCommand;
 use App\Agents\Exceptions\StartRefused;
-use App\Http\ChildPages\ChildPageVisit;
 use App\Sessions\Commands\BeginDriverTurn\BeginDriverTurnCommand;
 use App\Sessions\Commands\MarkSessionDriverReady\MarkSessionDriverReadyCommand;
 use App\Sessions\Commands\RecordTurnThinking\RecordTurnThinkingCommand;
@@ -105,21 +104,6 @@ final class ChatControllerShowGetTest extends GuardedRouteEntryTestCase
                 ->where($main['dock'].'.status', 'expired')
                 ->missing($main['dock'].'.cards')
                 ->etc()));
-    }
-
-    public function test_a_visit_from_another_chat_with_the_child_page_placeholder_gets_the_whole_page(): void
-    {
-        $this->journal->owner()->installProfiles()->idleAgent('Agent 2', 'agent');
-        $inbox = $this->journal->fixtures(ChatFixtureBuilder::class)->pairChatBetween('Owner', 'Agent 2')
-            ->pairChatOf('Owner', 'Agent 2');
-        $placeholder = ChildPageVisit::PROPERTIES_PLACEHOLDER.':/chats/01JCHATS00000000000000002';
-
-        $this->actingAs($this->journal->ownerUser())
-            ->get(route('chat.show', ['chat' => $inbox->id]))
-            ->assertInertia(fn (AssertableInertia $page) => $page->reload(
-                fn (AssertableInertia $whole) => $whole->where('chat.selectedInboxId', $inbox->id)->etc(),
-                only: $placeholder,
-            ));
     }
 
     public function test_the_chat_offers_the_account_wizard_while_no_account_is_signed_in(): void

@@ -1,6 +1,5 @@
 import { router, usePage } from "@inertiajs/vue3";
 import { useAppContext } from "@/framework/appContext";
-import { CHILD_PAGE_PROPERTIES } from "@/framework/childPageVisits";
 import type { ActiveVisit, PendingVisit } from "@inertiajs/core";
 import { HttpCancelledError, interceptors } from "@inertiajs/core";
 import { ref } from "vue";
@@ -38,11 +37,7 @@ export function protectVisitResponses(): void {
         const scope = started.get(visit.id);
         const beforeUpdate = visit.onBeforeUpdate;
         const refuseStale = () => {
-            if (
-                scope !== undefined &&
-                !scope.props.includes(EVERY_KEY) &&
-                (!hasSameScope(scope) || !isLatest(scope))
-            ) {
+            if (scope !== undefined && !scope.props.includes(EVERY_KEY) && (!hasSameScope(scope) || !isLatest(scope))) {
                 discarded.add(visit.id);
                 throw new HttpCancelledError();
             }
@@ -90,15 +85,11 @@ function pageAddressOf(url: string): string {
 }
 
 /**
- * Whether a visit asks for the whole page at its address: it names no props, or it is a child page visit, which the
- * server answers with the page whole or with what differs from the same record's page shown.
+ * Whether a visit asks for the whole page at its address: it names no props, or it goes to another address, such as
+ * another tab of the same record, which shows a page of its own.
  */
 function requestsWholePage(visit: PendingVisit): boolean {
-    return visit.only.length === 0 || visit.only.some(isChildPagePlaceholder);
-}
-
-function isChildPagePlaceholder(key: string): boolean {
-    return key.startsWith(`${CHILD_PAGE_PROPERTIES}:`);
+    return visit.only.length === 0 || pageAddressOf(visit.url.href) !== pageAddressOf(usePage().url);
 }
 
 function hasSameScope(scope: VisitScope): boolean {

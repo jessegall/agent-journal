@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Http\Responses;
 
 use App\Http\Contracts\ScrollPageResolver;
+use App\Http\DelayedResolver;
 use Closure;
 use Inertia\Inertia;
+use Inertia\ProvidesScrollMetadata;
 use Inertia\ScrollProp;
 
 /**
@@ -17,28 +19,37 @@ final class ScrolledList
     /**
      * A scroll over a reader that already exists.
      *
+     * @param  ScrollPageResolver<mixed>  $reader
      * @return ScrollProp<mixed>
      */
     public static function selected(ScrollPageResolver $reader, string|null $identity = null): ScrollProp
     {
-        return self::delayed($reader::class, fn (Closure $use) => $use($reader), $identity);
+        return self::scroll($reader::itemsField(), $reader->resolve(...), $reader->pagesAround(...), $identity);
     }
 
     /**
-     * A scroll whose reader is made only when Inertia reads the value: $within hands the reader to the operation.
+     * A scroll whose reader is made only when Inertia reads the value.
      *
      * @param  class-string<ScrollPageResolver<mixed>>  $class
-     * @param  Closure(Closure(ScrollPageResolver<mixed>): mixed): mixed  $within
      * @return ScrollProp<mixed>
      */
-    public static function delayed(string $class, Closure $within, string|null $identity = null): ScrollProp
+    public static function delayed(string $class, DelayedResolver $reader, string|null $identity = null): ScrollProp
     {
-        $field = $class::itemsField();
-        $prop = Inertia::scroll(
-            fn () => $within(fn (ScrollPageResolver $reader) => $reader->resolve()),
-            wrapper: $field,
-            metadata: fn (mixed $page) => $within(fn (ScrollPageResolver $reader) => $reader->pagesAround($page)),
-        );
+        return self::scroll($class::itemsField(), $reader->resolve(...), $reader->pagesAround(...), $identity);
+    }
+
+    /**
+     * @param  Closure(): mixed  $items
+     * @param  Closure(mixed): ProvidesScrollMetadata  $metadata
+     * @return ScrollProp<mixed>
+     */
+    private static function scroll(
+        string $field,
+        Closure $items,
+        Closure $metadata,
+        string|null $identity = null,
+    ): ScrollProp {
+        $prop = Inertia::scroll($items, wrapper: $field, metadata: $metadata);
 
         if ($identity === null) {
             return $prop;

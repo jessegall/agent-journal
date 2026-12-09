@@ -53,6 +53,20 @@ final readonly class ChildPagePropertyReader
     }
 
     /**
+     * What a visit from another page of the same record selects: the props the child page sends, less the lazy ones
+     * every page of its record already holds, such as the agent page's target.
+     *
+     * @param  class-string<ChildPage>  $page
+     * @return list<string>
+     */
+    public function selectedBySibling(string $page): array
+    {
+        $selected = array_diff($this->sentBy($page), $this->loadedBy($page));
+
+        return array_values($selected);
+    }
+
+    /**
      * @param  class-string<ChildPageProvider>  $page
      * @return list<string>
      */

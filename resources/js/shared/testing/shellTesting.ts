@@ -32,5 +32,5 @@ export const shell: ShellData = {
     leaveFocusModeLabel: "Leave focus mode",
     reconnecting: "Reconnecting…",
     retry: "Retry",
-    signOut: { label: "Sign out", href: "/logout", icon: null, dialog: null, isDrafted: false, options: [], optionsLabel: null },
+    signOut: { label: "Sign out", href: "/logout", icon: null, dialog: null, isDrafted: false, options: [], optionsLabel: null, only: [] },
 };

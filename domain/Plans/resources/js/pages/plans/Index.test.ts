@@ -45,7 +45,7 @@ const planForm = {
     guidedWay: "Plan it with an agent",
     allowsGlobal: false,
 };
-const newPlan = { label: "New plan", icon: null, href: null, dialog: "plan", options: [], isDrafted: false, optionsLabel: null };
+const newPlan = { label: "New plan", icon: null, href: null, dialog: "plan", options: [], isDrafted: false, optionsLabel: null, only: [] };
 
 describe("the Plans page", () => {
     it("draws the plans its page object lays out, and opens New plan as a dialog", async () => {

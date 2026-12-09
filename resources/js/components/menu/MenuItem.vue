@@ -9,14 +9,16 @@ import SwitchMark from "@components/form/SwitchMark.vue";
 
 /**
  * One row of a Menu: a leading slot, the label and subline, and a trailing slot. It is a link with an href, else a
- * button; a ticked item is a menuitemcheckbox or menuitemradio, shown with a tick or, as a switch, with a switch; a
- * pending item shows a spinner, and in a ListBox it is an option with the active look.
+ * button; a link to another page of the same record selects only the props it names. A ticked item is a
+ * menuitemcheckbox or menuitemradio, shown with a tick or, as a switch, with a switch; a pending item shows a
+ * spinner, and in a ListBox it is an option with the active look.
  */
 const props = withDefaults(
     defineProps<{
         id?: string;
         option?: boolean;
         href?: string | UrlMethodPair;
+        only?: string[];
         type?: "button" | "submit";
         checked?: boolean;
         switch?: boolean;
@@ -29,6 +31,7 @@ const props = withDefaults(
         id: undefined,
         option: false,
         href: undefined,
+        only: undefined,
         type: "button",
         checked: undefined,
         switch: false,
@@ -69,6 +72,7 @@ function clickLinkOnSpace(event: KeyboardEvent): void {
     <component
         :is="isLink ? Link : 'button'"
         :href="isLink ? href : undefined"
+        :only="isLink ? only : undefined"
         :type="isLink ? undefined : type"
         :disabled="isLink ? undefined : disabled || pending"
         :id="id"

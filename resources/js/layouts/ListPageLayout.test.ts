@@ -35,12 +35,13 @@ describe("ListPageLayout", () => {
                     icon: null,
                     href: null,
                     dialog: "profile",
-                    options: [{ label: "Write it yourself", icon: null, href: "/profiles/new", dialog: null, options: [], isDrafted: false, optionsLabel: null }],
+                    options: [{ label: "Write it yourself", icon: null, href: "/profiles/new", dialog: null, options: [], isDrafted: false, optionsLabel: null, only: [] }],
                     isDrafted: false,
                     optionsLabel: "More ways to add a profile",
+                    only: [],
                 },
                 secondary: [],
-                menu: [{ label: "Export", icon: null, href: "/profiles/export", dialog: null, options: [], isDrafted: false, optionsLabel: null }],
+                menu: [{ label: "Export", icon: null, href: "/profiles/export", dialog: null, options: [], isDrafted: false, optionsLabel: null, only: [] }],
                 menuLabel: "More actions",
             },
             views: [{ label: "Profiles", href: "/profiles", isCurrent: true }],
@@ -67,8 +68,8 @@ describe("ListPageLayout", () => {
     });
 
     it("draws only the centered empty state, with its one primary action, while the list holds nothing at all", () => {
-        const option = { label: "Write it yourself", icon: null, href: "/profiles/new", dialog: null, options: [], isDrafted: false, optionsLabel: null };
-        const primary = { label: "Add profile", icon: null, href: "/profiles/new", dialog: null, options: [option], isDrafted: false, optionsLabel: "More ways" };
+        const option = { label: "Write it yourself", icon: null, href: "/profiles/new", dialog: null, options: [], isDrafted: false, optionsLabel: null, only: [] };
+        const primary = { label: "Add profile", icon: null, href: "/profiles/new", dialog: null, options: [option], isDrafted: false, optionsLabel: "More ways", only: [] };
         const actions = { primary, secondary: [], menu: [], menuLabel: "More actions" };
         const filters = [{ label: "Mine", href: "/profiles?filter=mine", isCurrent: true }];
         const view = mount(ListPage, { props: { layout: listPageLayout({ ...notices, actions, filters, isBlank: true }) } });
@@ -92,7 +93,7 @@ describe("ListPageLayout", () => {
     });
 
     it("leads the empty state's call to action with a plus when the action brings no icon", () => {
-        const primary = { label: "Add profile", icon: null, href: "/profiles/new", dialog: null, options: [], isDrafted: false, optionsLabel: null };
+        const primary = { label: "Add profile", icon: null, href: "/profiles/new", dialog: null, options: [], isDrafted: false, optionsLabel: null, only: [] };
         const actions = { primary, secondary: [], menu: [], menuLabel: "More actions" };
         const view = mount(ListPage, { props: { layout: listPageLayout({ ...notices, actions, isBlank: true }) } });
 

@@ -26,15 +26,13 @@ const { clearProtectedViews, isRevealed, onPurge, protectVisitResponses, purge, 
     "./protectedView"
 );
 
-const { CHILD_PAGE_PROPERTIES } = await import("@/framework/childPageVisits");
-
 let visitCount = 0;
 
 /** An active Inertia visit holding only the fields the response guard reads; it sends no header unless given. */
 function activeVisit(
     fields: Pick<InternalActiveVisit, "id" | "only" | "onBeforeUpdate"> & Partial<Pick<InternalActiveVisit, "headers">>,
 ): InternalActiveVisit {
-    return { headers: {}, ...fields } as unknown as InternalActiveVisit;
+    return { headers: {}, url: new URL(page.url, "http://journal.local"), ...fields } as unknown as InternalActiveVisit;
 }
 
 function fire(name: string, visit: object): void {
@@ -42,13 +40,25 @@ function fire(name: string, visit: object): void {
 }
 
 /**
- * Runs one visit that asked for these props and ended as given.
+ * Runs one visit that asked for these props and ended as given, at the page shown unless it names another address.
  */
-function visit(only: string[], ending: { completed: boolean; cancelled?: boolean } = { completed: true }): void {
+function visit(
+    only: string[],
+    ending: { completed: boolean; cancelled?: boolean } = { completed: true },
+    address: string = page.url,
+): void {
     const id = `visit-${++visitCount}`;
-    fire("before", { id, only });
-    fire("start", { id, only });
-    fire("finish", { id, only, completed: ending.completed, cancelled: ending.cancelled ?? false, interrupted: false });
+    const url = new URL(address, "http://journal.local");
+    fire("before", { id, only, url });
+    fire("start", { id, only, url });
+    fire("finish", {
+        id,
+        only,
+        url,
+        completed: ending.completed,
+        cancelled: ending.cancelled ?? false,
+        interrupted: false,
+    });
 }
 
 describe("protected views", () => {
@@ -74,11 +84,11 @@ describe("protected views", () => {
         expect(isRevealed("inspector")).toBe(false);
     });
 
-    it("reveals every prop of the page a child page visit opens, which the server answers whole or as what differs", () => {
+    it("reveals every prop of the page a visit to another tab of the same record opens", () => {
         visit([]);
         page.url = "/agents/2";
 
-        visit([`${CHILD_PAGE_PROPERTIES}:/agents/1`]);
+        visit(["tab", "tabComponent", "sessionItems"], { completed: true }, "/agents/2/sessions");
 
         expect(isRevealed("agent")).toBe(true);
     });

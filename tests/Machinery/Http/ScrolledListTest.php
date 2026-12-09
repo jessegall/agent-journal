@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Tests\Machinery\Http;
 
 use App\Http\Contracts\ScrollPageResolver;
+use App\Http\DelayedResolver;
 use App\Http\Responses\ScrolledList;
-use Closure;
+use App\Support\Resolver\ResolverContext;
 use Inertia\ScrollMetadata;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
@@ -42,18 +43,22 @@ final class ScrolledListTest extends TestCase
     {
         $made = 0;
         $reader = $this->reader();
-        $within = function (Closure $operation) use (&$made, $reader): mixed {
-            $made++;
+        $delayed = new DelayedResolver(
+            fn (): ResolverContext => ResolverContext::of([]),
+            function () use (&$made, $reader): ScrollPageResolver {
+                $made++;
 
-            return $operation($reader);
-        };
+                return $reader;
+            },
+        );
 
-        $prop = ScrolledList::delayed($reader::class, $within, 'id');
+        $prop = ScrolledList::delayed($reader::class, $delayed, 'id');
 
         $this->assertSame(0, $made);
         $this->assertSame(['Milk', 'Bread'], $prop()['lines']);
         $this->assertSame('Bread', $prop->metadata()['nextPage']);
         $this->assertSame(['lines.id'], $prop->matchesOn());
+        $this->assertSame(1, $made);
     }
 
     /**
@@ -63,6 +68,9 @@ final class ScrolledListTest extends TestCase
     {
         return new class implements ScrollPageResolver
         {
+            /**
+             * @return array{lines: list<string>, next: string}
+             */
             public function resolve(): array
             {
                 return ['lines' => ['Milk', 'Bread'], 'next' => 'Bread'];

@@ -247,7 +247,7 @@ readonly boundAt?: string,
 export type TaskProofsData = {
 readonly after: string | null,
 readonly proofs: TaskProofData[],
-readonly nextAfter?: string,
+readonly nextAfter: string | null,
 };
 export type TaskProofsPage = {
 proofs: TaskProofsData,

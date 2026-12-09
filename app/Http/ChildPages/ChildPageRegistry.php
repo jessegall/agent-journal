@@ -192,6 +192,8 @@ final class ChildPageRegistry
     public function tabsOf(string $parent, array $routeValues, string $targetId): array
     {
         $children = $this->childrenOf($parent);
+        /** @var ChildPagePropertyReader $properties */
+        $properties = ($this->make)(ChildPagePropertyReader::class);
 
         return array_map(
             fn (string $page) => ChildPageTabData::from([
@@ -199,6 +201,7 @@ final class ChildPageRegistry
                 'label' => $page::label(),
                 'count' => $this->countFor($page, $targetId),
                 'href' => route($page::route(), $routeValues, false),
+                'only' => $properties->selectedBySibling($page),
             ]),
             $children,
         );

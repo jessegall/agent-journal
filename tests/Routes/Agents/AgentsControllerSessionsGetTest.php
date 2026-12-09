@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Agents;
 
-use App\Http\ChildPages\ChildPageVisit;
+use App\Http\ChildPages\ChildPagePropertyReader;
 use App\Http\Layouts\Agents\AgentsPageLayout;
+use App\Http\Pages\Agents\AgentSessionsPage;
 use App\Resolvers\Agents\AgentResolver;
 use Inertia\Testing\AssertableInertia;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
@@ -46,8 +47,7 @@ final class AgentsControllerSessionsGetTest extends GuardedRouteEntryTestCase
         $writer = $this->journal->agentCalled('Writer');
         $address = route('agents.sessions', ['agent' => $writer->id]);
 
-        $shownAddress = route('agents.subagents', ['agent' => $writer->id], false);
-        $placeholder = ChildPageVisit::PROPERTIES_PLACEHOLDER.':'.$shownAddress;
+        $only = $this->app->make(ChildPagePropertyReader::class)->selectedBySibling(AgentSessionsPage::class);
 
         $this->actingAs($this->journal->ownerUser())->get($address)->assertInertia(
             fn (AssertableInertia $page) => $page->reload(
@@ -56,7 +56,7 @@ final class AgentsControllerSessionsGetTest extends GuardedRouteEntryTestCase
                     ->missing('target')
                     ->missing('layout')
                     ->etc(),
-                only: $placeholder,
+                only: $only,
             ),
         );
     }

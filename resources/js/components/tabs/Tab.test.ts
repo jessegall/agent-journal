@@ -26,3 +26,34 @@ describe("Tab in a strip", () => {
         expect(view.emitted("update:modelValue")).toEqual([["two"]]);
     });
 });
+
+describe("Tab that is a page of its own", () => {
+    it("hands its Link the props a visit from another tab of the same record selects", () => {
+        const view = mount(Tabs, {
+            props: {
+                label: "Task",
+                modelValue: "logs",
+                tabs: [
+                    { key: "logs", label: "Logs", href: "/tasks/12/logs", only: ["tab", "tabComponent", "logs"] },
+                    {
+                        key: "proofs",
+                        label: "Proofs",
+                        href: "/tasks/12/proofs",
+                        only: ["tab", "tabComponent", "proofs"],
+                    },
+                ],
+            },
+            global: {
+                stubs: { Link: { props: ["href", "only", "prefetch"], template: '<a :href="href"><slot /></a>' } },
+            },
+        });
+
+        const links = view.findAllComponents({ name: "Link" });
+
+        expect(links.map((link) => link.props("only"))).toEqual([
+            ["tab", "tabComponent", "logs"],
+            ["tab", "tabComponent", "proofs"],
+        ]);
+        expect(links[1].props("prefetch")).toBe(true);
+    });
+});

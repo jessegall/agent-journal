@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Routes;
 
-use App\Http\ChildPages\ChildPageVisit;
+use App\Http\ChildPages\ChildPagePropertyReader;
 use App\Http\Enums\PageData;
 use App\Http\Layouts\Agents\AgentsPageLayout;
 use Domain\Chat\ChatDomain;
+use Domain\Chat\Http\Pages\Agents\Sheets\AgentActivitySheetPage;
 use Inertia\Testing\AssertableInertia;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\DomainBoot;
@@ -46,8 +47,7 @@ final class AgentSheetsControllerActivityGetTest extends GuardedRouteEntryTestCa
         $this->journal->owner()->installProfiles()->idleAgent('Agent 2', 'agent');
         $agent = $this->journal->agentCalled('Agent 2');
 
-        $shownAddress = route('agents.agent', ['agent' => $agent->id], false);
-        $placeholder = ChildPageVisit::PROPERTIES_PLACEHOLDER.':'.$shownAddress;
+        $only = $this->app->make(ChildPagePropertyReader::class)->selectedBySibling(AgentActivitySheetPage::class);
 
         $this->actingAs($this->journal->ownerUser())
             ->get(route('agents.activity', ['agent' => $agent->id]))
@@ -59,7 +59,7 @@ final class AgentSheetsControllerActivityGetTest extends GuardedRouteEntryTestCa
                     ->missing('target')
                     ->missing('layout')
                     ->etc(),
-                only: $placeholder,
+                only: $only,
             ));
     }
 

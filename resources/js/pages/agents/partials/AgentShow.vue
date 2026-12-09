@@ -52,7 +52,10 @@ function closeSheet(): void {
 
     closeRequested.value = true;
     const route = agentPage(props.target.id);
+    // The agent's own tab is a page of the same record: the visit selects only what that tab sends, and the sheet.
+    const ownTab = props.target.tabs.find((tab) => tab.href === route.url);
     router.visit(route.url, {
+        only: ownTab === undefined ? undefined : [...ownTab.only, "sheet"],
         preserveScroll: true,
         preserveState: true,
         onFinish: () => (closeRequested.value = false),
