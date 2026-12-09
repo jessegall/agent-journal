@@ -37,7 +37,7 @@ final class ShareAuditDataResolver extends PageDataResolver implements ScrollPag
         return ShareAuditData::from($this->auditPage($this->share->resolve(), $this->request->auditAfter()));
     }
 
-    public function itemsField(): string
+    public static function itemsField(): string
     {
         return 'entries';
     }

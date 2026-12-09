@@ -58,7 +58,7 @@ final class DockCardsDataResolver extends PageDataResolver implements ScrollPage
         ]);
     }
 
-    public function itemsField(): string
+    public static function itemsField(): string
     {
         return 'cards';
     }

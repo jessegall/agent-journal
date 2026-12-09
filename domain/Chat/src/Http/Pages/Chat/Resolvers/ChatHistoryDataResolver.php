@@ -80,7 +80,7 @@ final class ChatHistoryDataResolver extends PageDataResolver implements ScrollPa
         return $this->reader->entriesBefore($this->inboxId, $this->position?->entryId);
     }
 
-    public function itemsField(): string
+    public static function itemsField(): string
     {
         return 'entries';
     }

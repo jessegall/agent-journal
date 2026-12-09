@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Machinery\Web;
 
 use App\Http\Attributes\DataResolver;
+use App\Http\Enums\PageData;
 use Inertia\AlwaysProp;
 use Inertia\DeferProp;
 use Inertia\LiveProp;
@@ -101,6 +102,62 @@ final class DataResolverTest extends TestCase
             ['pageName' => NoteLinesResolver::PAGE_NAME, 'previousPage' => null, 'nextPage' => 'Bread', 'currentPage' => 1],
             $page->lines->metadata(),
         );
+    }
+
+    public function test_an_unselected_live_or_scrolled_value_makes_no_resolver(): void
+    {
+        $page = NotePage::from([]);
+
+        $this->assertInstanceOf(LiveProp::class, $page->followedTitle);
+        $this->assertFalse($page->followedTitle->isLive());
+        $this->assertInstanceOf(ScrollProp::class, $page->lines);
+        $this->assertSame(1, $this->resolverCount());
+
+        ($page->lines)();
+
+        $this->assertSame(2, $this->resolverCount());
+    }
+
+    public function test_a_selected_live_value_finds_the_viewers_listeners_only_then(): void
+    {
+        $owner = $this->journal->owner()->ownerUser();
+        $this->actingAs($owner);
+        $page = NotePage::from([]);
+
+        $selected = ($page->followedTitle)();
+
+        $this->assertInstanceOf(LiveProp::class, $selected);
+        $this->assertTrue($selected->isLive());
+        $this->assertSame([PageData::Services->eventName()], $selected->liveListeners()[0]['events']);
+        $this->assertSame('Groceries', $selected());
+        $this->assertSame(2, $this->resolverCount());
+    }
+
+    public function test_a_guest_gets_the_plain_value_of_a_live_prop(): void
+    {
+        $page = NotePage::from([]);
+
+        $this->assertSame('Groceries', ($page->followedTitle)());
+    }
+
+    public function test_a_followed_deferred_value_keeps_its_group_rescue_and_listeners(): void
+    {
+        $this->actingAs($this->journal->owner()->ownerUser());
+        $page = NotePage::from([]);
+
+        $this->assertInstanceOf(DeferProp::class, $page->followedDeferredTitle);
+        $this->assertSame('notes', $page->followedDeferredTitle->group());
+        $this->assertTrue($page->followedDeferredTitle->shouldRescue());
+        $this->assertTrue($page->followedDeferredTitle->isLive());
+        $this->assertSame(1, $this->resolverCount());
+    }
+
+    public function test_a_guests_deferred_value_keeps_its_rescue_with_no_channel(): void
+    {
+        $page = NotePage::from([]);
+
+        $this->assertTrue($page->followedDeferredTitle->shouldRescue());
+        $this->assertFalse($page->followedDeferredTitle->isLive());
     }
 
     private function resolverCount(): int

@@ -10,8 +10,6 @@ use Domain\Tasks\Data\TaskStreamPageData;
 use Domain\Tasks\Dtos\TaskLogLine;
 use Domain\Tasks\Dtos\TaskLogPage;
 use Domain\Tasks\Dtos\TaskTransition;
-use Domain\Tasks\Models\Task;
-use Domain\Tasks\Resolvers\TaskResolver;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -131,7 +129,7 @@ final readonly class TaskLogStream
             ];
         }
 
-        $page = $this->visibleTask($taskId)->historyPage($before, self::PAGE);
+        $page = $this->visibility->visibleTask($taskId)->historyPage($before, self::PAGE);
 
         return [
             'entries' => $page->entries,
@@ -221,23 +219,13 @@ final readonly class TaskLogStream
 
     private function logPage(int|null $before, string $taskId): TaskLogPage
     {
-        $task = $this->visibleTask($taskId);
+        $task = $this->visibility->visibleTask($taskId);
 
         if ($before === null) {
             return $task->newestLogPage(self::PAGE);
         }
 
         return $task->logPageBefore($before, self::PAGE);
-    }
-
-    /**
-     * The task, once the caller may see it.
-     */
-    private function visibleTask(string $taskId): Task
-    {
-        $this->visibility->requireVisible($taskId);
-
-        return TaskResolver::one($taskId)->resolve();
     }
 
     /**

@@ -9,7 +9,6 @@ use App\Http\Pages\PageDataResolver;
 use Domain\Tasks\Contracts\TaskVisibility;
 use Domain\Tasks\Data\TaskProofsData;
 use Domain\Tasks\Http\Requests\TaskRequest;
-use Domain\Tasks\Resolvers\TaskResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Inertia\ScrollMetadata;
 use Spatie\LaravelData\Optional;
@@ -33,10 +32,13 @@ final class TaskProofsDataResolver extends PageDataResolver implements ScrollPag
 
     protected function resolveValue(): TaskProofsData
     {
-        return $this->proofsOf($this->request, $this->request->targetId());
+        $task = $this->visibility->visibleTask($this->request->targetId());
+        $after = $this->request->proofsAfter();
+
+        return TaskProofsData::fromPage($task->proofPage($after, self::PROOFS_PER_PAGE), $after);
     }
 
-    public function itemsField(): string
+    public static function itemsField(): string
     {
         return 'proofs';
     }
@@ -46,23 +48,5 @@ final class TaskProofsDataResolver extends PageDataResolver implements ScrollPag
         $next = $page->nextAfter instanceof Optional ? null : $page->nextAfter;
 
         return new ScrollMetadata(TaskRequest::PROOFS_AFTER, null, $next, $page->after ?? 1);
-    }
-
-    private function proofsOf(TaskRequest $input, string $taskId): TaskProofsData
-    {
-        $after = $input->proofsAfter();
-        $this->visibility->requireVisible($taskId);
-        $page = TaskResolver::one($taskId)->resolve()->proofPage($after, self::PROOFS_PER_PAGE);
-
-        $fields = [
-            'after' => $after,
-            'proofs' => $page->proofs,
-        ];
-
-        if ($page->nextAfter !== null) {
-            $fields['nextAfter'] = $page->nextAfter;
-        }
-
-        return TaskProofsData::from($fields);
     }
 }

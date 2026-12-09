@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Accounts;
 
+use App\Http\Contracts\LiveSubject;
 use App\Http\Requests\Concerns\ParsesOptionalInput;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
@@ -13,7 +14,7 @@ use Illuminate\Foundation\Http\FormRequest;
  * the driver a new account's start names or the account a renewal names.
  */
 #[Scoped]
-final class SignInReceiptRequest extends FormRequest
+final class SignInReceiptRequest extends FormRequest implements LiveSubject
 {
     use ParsesOptionalInput;
 
@@ -44,6 +45,14 @@ final class SignInReceiptRequest extends FormRequest
     public function receiptKey(): string|null
     {
         return $this->optionalString('receiptKey');
+    }
+
+    /**
+     * The sign-in start the page follows, by its request key; none while it follows none.
+     */
+    public function liveSubject(): string|null
+    {
+        return $this->receiptKey();
     }
 
     /**

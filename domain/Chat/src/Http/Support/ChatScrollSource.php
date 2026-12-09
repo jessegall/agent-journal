@@ -175,7 +175,7 @@ final readonly class ChatScrollSource
             $historyAnchor,
         );
 
-        return new ScrolledList($history, 'id');
+        return ScrolledList::selected($history, 'id');
     }
 
     private function review(ChatScrollScopeData $scope): ChatItemsPageData
@@ -210,7 +210,7 @@ final readonly class ChatScrollSource
         $requestId = $this->request->requestId();
         $cards = DockCardsDataResolver::forInbox($inbox, $scope, $token, $requestId);
 
-        return new ScrolledList($cards, 'entryId');
+        return ScrolledList::selected($cards, 'entryId');
     }
 
     private function authorizedScope(): ChatScrollScopeData|null

@@ -62,7 +62,7 @@ final class AgentChoicesDataResolver extends PageDataResolver implements ScrollP
         ]);
     }
 
-    public function itemsField(): string
+    public static function itemsField(): string
     {
         return 'agents';
     }

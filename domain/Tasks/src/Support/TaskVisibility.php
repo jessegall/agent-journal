@@ -32,6 +32,11 @@ final readonly class TaskVisibility implements TaskVisibilityContract
         $this->requireAllVisible($taskId);
     }
 
+    public function visibleTask(string $taskId): Task
+    {
+        return $this->foundTasks($taskId)->get($taskId);
+    }
+
     /**
      * @param  string|list<string>  ...$ids
      */

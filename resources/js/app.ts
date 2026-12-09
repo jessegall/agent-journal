@@ -5,7 +5,6 @@ import { journalEcho } from "@/echo";
 import { pressedButtons } from "@/framework/pressedButtons";
 import { watchRequestBursts } from "@/framework/requestBursts";
 import { watchBrowserErrors } from "@/framework/browserErrors";
-import { registerInertiaMiddleware } from "@/framework/inertiaMiddleware";
 import { childPageVisit } from "@/framework/childPageVisits";
 import AppSidebarLayout from "@layouts/AppSidebarLayout.vue";
 import SetupLayout from "@layouts/SetupLayout.vue";
@@ -39,7 +38,6 @@ if (browserErrors !== null) import.meta.hot?.dispose(browserErrors.stop);
 // The same entry renders pages on the server, where there is no page to watch: these run only in the browser.
 if (!import.meta.env.SSR) {
     pressedButtons.watch();
-    registerInertiaMiddleware(childPageVisit);
 
     if (import.meta.env.DEV) {
         watchRequestBursts();
@@ -69,4 +67,9 @@ void createInertiaApp({
     },
     // Live props listen through Inertia's own Echo transport, on the tab's one connection.
     live: echoLive({ echo: journalEcho, echoIsConfigured: () => true }),
+    // A read of a sibling child page selects only that child's props; the server renders no window, so it passes the
+    // options on unchanged.
+    defaults: {
+        visitOptions: (href, options) => (import.meta.env.SSR ? options : childPageVisit(href, options)),
+    },
 });

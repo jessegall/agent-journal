@@ -11,6 +11,7 @@ use App\Http\Enums\PageData;
 use App\Http\LiveEventList;
 use App\Http\Pages\Accounts\Resolvers\AccountAddFormDataResolver;
 use App\Http\Pages\Accounts\Resolvers\SignInReceiptDataResolver;
+use App\Http\Requests\Accounts\SignInReceiptRequest;
 use App\Http\Pages\PageObject;
 use App\Http\Pages\Projects\Resolvers\ProjectChoicesDataResolver;
 use App\Projects\Data\ProjectChoiceData;
@@ -64,7 +65,11 @@ final class NewChatPage extends PageObject
         public readonly ProjectDialogProvider $dialog,
         #[DataResolver(AccountAddFormDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
         public readonly OptionalProp|AccountListData $addAccountForm,
-        #[DataResolver(SignInReceiptDataResolver::class, invalidatedBy: [PageData::SignInReceipts])]
+        #[DataResolver(
+            SignInReceiptDataResolver::class,
+            invalidatedBy: [PageData::SignInReceipts],
+            subjectRequest: SignInReceiptRequest::class,
+        )]
         public readonly LiveProp|SignInReceiptData|null $signInReceipt = null,
     ) {}
 

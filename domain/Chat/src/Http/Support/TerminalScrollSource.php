@@ -164,7 +164,7 @@ final readonly class TerminalScrollSource
             $anchor,
         );
 
-        return new ScrolledList($resolver, 'fragmentKey');
+        return ScrolledList::selected($resolver, 'fragmentKey');
     }
 
     private function terminalAnchor(): StreamPositionData|null

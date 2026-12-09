@@ -24,7 +24,7 @@ final class NoteLinesResolver extends PageDataResolver implements ScrollPageReso
         return ['lines' => ['Milk', 'Bread'], 'next' => 'Bread'];
     }
 
-    public function itemsField(): string
+    public static function itemsField(): string
     {
         return 'lines';
     }

@@ -47,7 +47,7 @@ final class SharesDataResolver extends PageDataResolver implements ScrollPageRes
         ]);
     }
 
-    public function itemsField(): string
+    public static function itemsField(): string
     {
         return 'items';
     }

@@ -29,7 +29,7 @@ final readonly class PhaseTaskPageReader
             return [$key => $page];
         }
 
-        return [$key => new ScrolledList(new PhaseTaskScroll($page), 'number')];
+        return [$key => ScrolledList::selected(new PhaseTaskScroll($page), 'number')];
     }
 
     private function hasRevisionChanged(PhaseTaskPageData $page): bool

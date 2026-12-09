@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Contracts;
 
+use App\Http\Dtos\LiveListenerList;
 use App\Http\Enums\PageData;
 use Closure;
 use Inertia\LiveProp;
 use Inertia\SupportsLiveUpdates;
+use PhpOption\Option;
 
 /**
  * What the domains use of the Web area's live props: page props read again over Reverb whenever the viewer's page
@@ -44,6 +46,14 @@ interface LiveValueMarker
      * @param  list<class-string|PageData|string>  $events
      */
     public function on(Closure $read, array $events): mixed;
+
+    /**
+     * The viewer's listeners for exactly these events on its own channel; none for a guest.
+     *
+     * @param  list<class-string|PageData|string>  $events
+     * @return Option<LiveListenerList>
+     */
+    public function listenersOn(array $events): Option;
 
     /**
      * The prop marked live on exactly these events of the viewer's channel; a guest's as it is.

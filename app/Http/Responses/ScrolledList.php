@@ -5,28 +5,45 @@ declare(strict_types=1);
 namespace App\Http\Responses;
 
 use App\Http\Contracts\ScrollPageResolver;
+use Closure;
+use Inertia\Inertia;
 use Inertia\ScrollProp;
 
 /**
- * An Inertia scroll over the pages a reader resolves.
- *
- * @template TPage
- *
- * @extends ScrollProp<TPage>
+ * Builds the Inertia scroll over the pages a reader resolves: its items field, its metadata and its match identity.
  */
-final class ScrolledList extends ScrollProp
+final class ScrolledList
 {
     /**
-     * @param  ScrollPageResolver<TPage>  $reader
+     * A scroll over a reader that already exists.
+     *
+     * @return ScrollProp<mixed>
      */
-    public function __construct(ScrollPageResolver $reader, string|null $identity = null)
+    public static function selected(ScrollPageResolver $reader, string|null $identity = null): ScrollProp
     {
-        $items = $reader->itemsField();
+        return self::delayed($reader::class, fn (Closure $use) => $use($reader), $identity);
+    }
 
-        parent::__construct($reader->resolve(...), $items, $reader->pagesAround(...));
+    /**
+     * A scroll whose reader is made only when Inertia reads the value: $within hands the reader to the operation.
+     *
+     * @param  class-string<ScrollPageResolver<mixed>>  $class
+     * @param  Closure(Closure(ScrollPageResolver<mixed>): mixed): mixed  $within
+     * @return ScrollProp<mixed>
+     */
+    public static function delayed(string $class, Closure $within, string|null $identity = null): ScrollProp
+    {
+        $field = $class::itemsField();
+        $prop = Inertia::scroll(
+            fn () => $within(fn (ScrollPageResolver $reader) => $reader->resolve()),
+            wrapper: $field,
+            metadata: fn (mixed $page) => $within(fn (ScrollPageResolver $reader) => $reader->pagesAround($page)),
+        );
 
-        if ($identity !== null) {
-            $this->matchOn($items.'.'.$identity);
+        if ($identity === null) {
+            return $prop;
         }
+
+        return $prop->matchOn($field.'.'.$identity);
     }
 }

@@ -51,7 +51,7 @@ final readonly class AgentChoiceSource
 
         $choices = AgentChoicesDataResolver::forScope($scope, $after, $token, $requestId);
 
-        return new ScrolledList($choices, 'id');
+        return ScrolledList::selected($choices, 'id');
     }
 
     private function cursor(AgentChoiceScopeData $scope, string|null $token, int $requestId): AgentPageCursorData|null

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Connections\CancelProjectExportAttemptController::__invoke
-* @see Http/Controllers/Connections/CancelProjectExportAttemptController.php:19
+* @see app/Http/Controllers/Connections/CancelProjectExportAttemptController.php:19
 * @route '/connections/projects/folder-attempts/{attempt}/cancel'
 */
 const CancelProjectExportAttemptController = (args: { attempt: string | number } | [attempt: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ CancelProjectExportAttemptController.definition = {
 
 /**
 * @see \App\Http\Controllers\Connections\CancelProjectExportAttemptController::__invoke
-* @see Http/Controllers/Connections/CancelProjectExportAttemptController.php:19
+* @see app/Http/Controllers/Connections/CancelProjectExportAttemptController.php:19
 * @route '/connections/projects/folder-attempts/{attempt}/cancel'
 */
 CancelProjectExportAttemptController.url = (args: { attempt: string | number } | [attempt: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ CancelProjectExportAttemptController.url = (args: { attempt: string | number } |
 
 /**
 * @see \App\Http\Controllers\Connections\CancelProjectExportAttemptController::__invoke
-* @see Http/Controllers/Connections/CancelProjectExportAttemptController.php:19
+* @see app/Http/Controllers/Connections/CancelProjectExportAttemptController.php:19
 * @route '/connections/projects/folder-attempts/{attempt}/cancel'
 */
 CancelProjectExportAttemptController.post = (args: { attempt: string | number } | [attempt: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ CancelProjectExportAttemptController.post = (args: { attempt: string | number } 
 
 /**
 * @see \App\Http\Controllers\Connections\CancelProjectExportAttemptController::__invoke
-* @see Http/Controllers/Connections/CancelProjectExportAttemptController.php:19
+* @see app/Http/Controllers/Connections/CancelProjectExportAttemptController.php:19
 * @route '/connections/projects/folder-attempts/{attempt}/cancel'
 */
 const CancelProjectExportAttemptControllerForm = (args: { attempt: string | number } | [attempt: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const CancelProjectExportAttemptControllerForm = (args: { attempt: string | numb
 
 /**
 * @see \App\Http\Controllers\Connections\CancelProjectExportAttemptController::__invoke
-* @see Http/Controllers/Connections/CancelProjectExportAttemptController.php:19
+* @see app/Http/Controllers/Connections/CancelProjectExportAttemptController.php:19
 * @route '/connections/projects/folder-attempts/{attempt}/cancel'
 */
 CancelProjectExportAttemptControllerForm.post = (args: { attempt: string | number } | [attempt: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

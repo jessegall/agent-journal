@@ -14,6 +14,7 @@ use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\LiveEventList;
 use App\Http\Pages\Accounts\Resolvers\AccountAddFormDataResolver;
 use App\Http\Pages\Accounts\Resolvers\SignInReceiptDataResolver;
+use App\Http\Requests\Accounts\SignInReceiptRequest;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Http\Pages\Setups\Data\SetupDriverChoiceData;
@@ -66,7 +67,11 @@ final class AccountsPage extends SetupStepPageLayout
     #[DataResolver(AccountAddFormDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
     public LiveProp|AccountListData $addForm;
 
-    #[DataResolver(SignInReceiptDataResolver::class, invalidatedBy: [PageData::SignInReceipts])]
+    #[DataResolver(
+        SignInReceiptDataResolver::class,
+        invalidatedBy: [PageData::SignInReceipts],
+        subjectRequest: SignInReceiptRequest::class,
+    )]
     public LiveProp|SignInReceiptData|null $signInReceipt;
 
     #[Hidden, FromContainer(AccountItemsDataResolver::class)]

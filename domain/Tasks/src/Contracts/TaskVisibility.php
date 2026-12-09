@@ -8,6 +8,7 @@ use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Exceptions\CrossProjectEdge;
 use Domain\Tasks\Dtos\TaskSummary;
 use Domain\Tasks\Exceptions\TaskMissing;
+use Domain\Tasks\Models\Task;
 
 /**
  * Checks that tasks named by id exist and may be read by whoever acts in this request. It changes nothing; a check
@@ -19,6 +20,13 @@ interface TaskVisibility
      * @throws TaskMissing
      */
     public function requireVisible(string $taskId): void;
+
+    /**
+     * The task, once whoever acts in this request may read it.
+     *
+     * @throws TaskMissing
+     */
+    public function visibleTask(string $taskId): Task;
 
     /**
      * Every id must be there, or the whole check fails; it never passes for some of them.

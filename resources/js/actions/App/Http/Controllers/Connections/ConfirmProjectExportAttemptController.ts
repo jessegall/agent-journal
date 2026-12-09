@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Connections\ConfirmProjectExportAttemptController::__invoke
-* @see Http/Controllers/Connections/ConfirmProjectExportAttemptController.php:19
+* @see app/Http/Controllers/Connections/ConfirmProjectExportAttemptController.php:19
 * @route '/connections/projects/folder-attempts/{attempt}/confirm'
 */
 const ConfirmProjectExportAttemptController = (args: { attempt: string | number } | [attempt: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ ConfirmProjectExportAttemptController.definition = {
 
 /**
 * @see \App\Http\Controllers\Connections\ConfirmProjectExportAttemptController::__invoke
-* @see Http/Controllers/Connections/ConfirmProjectExportAttemptController.php:19
+* @see app/Http/Controllers/Connections/ConfirmProjectExportAttemptController.php:19
 * @route '/connections/projects/folder-attempts/{attempt}/confirm'
 */
 ConfirmProjectExportAttemptController.url = (args: { attempt: string | number } | [attempt: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ ConfirmProjectExportAttemptController.url = (args: { attempt: string | number } 
 
 /**
 * @see \App\Http\Controllers\Connections\ConfirmProjectExportAttemptController::__invoke
-* @see Http/Controllers/Connections/ConfirmProjectExportAttemptController.php:19
+* @see app/Http/Controllers/Connections/ConfirmProjectExportAttemptController.php:19
 * @route '/connections/projects/folder-attempts/{attempt}/confirm'
 */
 ConfirmProjectExportAttemptController.post = (args: { attempt: string | number } | [attempt: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ ConfirmProjectExportAttemptController.post = (args: { attempt: string | number }
 
 /**
 * @see \App\Http\Controllers\Connections\ConfirmProjectExportAttemptController::__invoke
-* @see Http/Controllers/Connections/ConfirmProjectExportAttemptController.php:19
+* @see app/Http/Controllers/Connections/ConfirmProjectExportAttemptController.php:19
 * @route '/connections/projects/folder-attempts/{attempt}/confirm'
 */
 const ConfirmProjectExportAttemptControllerForm = (args: { attempt: string | number } | [attempt: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const ConfirmProjectExportAttemptControllerForm = (args: { attempt: string | num
 
 /**
 * @see \App\Http\Controllers\Connections\ConfirmProjectExportAttemptController::__invoke
-* @see Http/Controllers/Connections/ConfirmProjectExportAttemptController.php:19
+* @see app/Http/Controllers/Connections/ConfirmProjectExportAttemptController.php:19
 * @route '/connections/projects/folder-attempts/{attempt}/confirm'
 */
 ConfirmProjectExportAttemptControllerForm.post = (args: { attempt: string | number } | [attempt: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

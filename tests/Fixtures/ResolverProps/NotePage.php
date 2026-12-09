@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\ResolverProps;
 
 use App\Http\Attributes\DataResolver;
+use App\Http\Enums\PageData;
 use Inertia\AlwaysProp;
 use Inertia\DeferProp;
 use Inertia\LiveProp;
@@ -45,6 +46,10 @@ final class NotePage extends Data
         public readonly LiveProp|string $liveTitle,
         #[DataResolver(NoteTitleResolver::class)]
         public readonly DeferProp|string $deferredMergeTitle,
+        #[DataResolver(NoteTitleResolver::class, invalidatedBy: [PageData::Services])]
+        public readonly LiveProp|string $followedTitle,
+        #[DataResolver(NoteTitleResolver::class, invalidatedBy: [PageData::Services], deferGroup: 'notes')]
+        public readonly DeferProp|string $followedDeferredTitle,
         /** @var ScrollProp<array{lines: list<string>, next: string}>|array{lines: list<string>, next: string} */
         #[DataResolver(NoteLinesResolver::class)]
         public readonly ScrollProp|array $lines,

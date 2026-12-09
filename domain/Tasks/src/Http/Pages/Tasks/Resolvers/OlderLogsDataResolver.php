@@ -41,7 +41,7 @@ final class OlderLogsDataResolver extends PageDataResolver implements ScrollPage
         return $this->stream->page($this->request->targetId(), $before);
     }
 
-    public function itemsField(): string
+    public static function itemsField(): string
     {
         return 'entries';
     }

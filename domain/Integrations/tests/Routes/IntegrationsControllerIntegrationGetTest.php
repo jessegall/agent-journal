@@ -68,6 +68,22 @@ final class IntegrationsControllerIntegrationGetTest extends GuardedRouteEntryTe
         Http::assertSent(fn (Request $request) => $request->hasHeader('Authorization', 'Bearer '.IntegrationFixtureBuilder::TOKEN));
     }
 
+    public function test_the_repositories_load_in_their_own_deferred_group(): void
+    {
+        $journal = $this->journal->owner();
+        $journal->fixtures(IntegrationFixtureBuilder::class)->githubAccount('Owner', 'octo-owner');
+        $listed = (string) file_get_contents(dirname(__DIR__).'/Fixtures/Github/repositories.json');
+        Http::fake(['api.github.com/user/repos*' => Http::response($listed, 200, ['Content-Type' => 'application/json'])]);
+
+        $journal->get('integrations.integration', ['integration' => 'github', 'q' => 'octo-owner/'])->assertInertia(
+            fn (AssertableInertia $page) => $page->missing('repositories')->loadDeferredProps(
+                'repositories',
+                fn (AssertableInertia $deferred) => $deferred->has('repositories.repositories', 2),
+            ),
+        );
+        Http::assertSentCount(1);
+    }
+
     protected static function bootedDomains(): array
     {
         return DomainBoot::withRequirements(IntegrationsDomain::class);

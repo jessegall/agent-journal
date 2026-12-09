@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Hooks\TerminalWakeController::__invoke
-* @see Http/Controllers/Hooks/TerminalWakeController.php:12
+* @see app/Http/Controllers/Hooks/TerminalWakeController.php:12
 * @route '/hooks/journal/terminal-wake'
 */
 const TerminalWakeController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ TerminalWakeController.definition = {
 
 /**
 * @see \App\Http\Controllers\Hooks\TerminalWakeController::__invoke
-* @see Http/Controllers/Hooks/TerminalWakeController.php:12
+* @see app/Http/Controllers/Hooks/TerminalWakeController.php:12
 * @route '/hooks/journal/terminal-wake'
 */
 TerminalWakeController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ TerminalWakeController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Hooks\TerminalWakeController::__invoke
-* @see Http/Controllers/Hooks/TerminalWakeController.php:12
+* @see app/Http/Controllers/Hooks/TerminalWakeController.php:12
 * @route '/hooks/journal/terminal-wake'
 */
 TerminalWakeController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ TerminalWakeController.post = (options?: RouteQueryOptions): RouteDefinition<'po
 
 /**
 * @see \App\Http\Controllers\Hooks\TerminalWakeController::__invoke
-* @see Http/Controllers/Hooks/TerminalWakeController.php:12
+* @see app/Http/Controllers/Hooks/TerminalWakeController.php:12
 * @route '/hooks/journal/terminal-wake'
 */
 const TerminalWakeControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const TerminalWakeControllerForm = (options?: RouteQueryOptions): RouteFormDefin
 
 /**
 * @see \App\Http\Controllers\Hooks\TerminalWakeController::__invoke
-* @see Http/Controllers/Hooks/TerminalWakeController.php:12
+* @see app/Http/Controllers/Hooks/TerminalWakeController.php:12
 * @route '/hooks/journal/terminal-wake'
 */
 TerminalWakeControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

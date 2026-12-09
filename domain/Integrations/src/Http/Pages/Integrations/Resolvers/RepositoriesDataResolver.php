@@ -44,7 +44,7 @@ final class RepositoriesDataResolver extends PageDataResolver implements ScrollP
         return $this->repositories->page($this->actors->actor(), $page, $words);
     }
 
-    public function itemsField(): string
+    public static function itemsField(): string
     {
         return 'repositories';
     }

@@ -9,7 +9,6 @@ use App\Accounts\Data\SignInReceiptInput;
 use App\Accounts\Enums\SignInReceiptStatus;
 use App\Accounts\Exceptions\SignInReceiptMalformed;
 use App\Bus\Dtos\ReceiptResult;
-use App\Http\Contracts\LiveSubject;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Accounts\SignInReceiptRequest;
 use App\Http\Resolvers\CallerReceiptResolver;
@@ -28,7 +27,7 @@ use Illuminate\Container\Attributes\Scoped;
  * @extends PageDataResolver<SignInReceiptData|null>
  */
 #[Scoped]
-final class SignInReceiptDataResolver extends PageDataResolver implements LiveSubject
+final class SignInReceiptDataResolver extends PageDataResolver
 {
     public function __construct(
         private readonly SignInReceiptRequest $request,
@@ -45,11 +44,6 @@ final class SignInReceiptDataResolver extends PageDataResolver implements LiveSu
         $input = SignInReceiptInput::validateAndCreate($fields);
 
         return $this->of($input);
-    }
-
-    public function liveSubject(): string|null
-    {
-        return $this->request->receiptKey();
     }
 
     private function of(SignInReceiptInput $input): SignInReceiptData

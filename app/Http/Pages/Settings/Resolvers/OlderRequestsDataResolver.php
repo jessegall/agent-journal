@@ -46,7 +46,7 @@ final class OlderRequestsDataResolver extends PageDataResolver implements Scroll
         return OlderRequestsData::from(['items' => $page->items, 'nextBeforeId' => $page->nextBeforeId]);
     }
 
-    public function itemsField(): string
+    public static function itemsField(): string
     {
         return 'items';
     }

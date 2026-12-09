@@ -22,7 +22,7 @@ final class TaskProofsPage extends TaskShowPageLayout
     /**
      * @var ScrollProp<TaskProofsData>|TaskProofsData
      */
-    #[DataResolver(TaskProofsDataResolver::class)]
+    #[DataResolver(TaskProofsDataResolver::class, scrollIdentity: 'id')]
     public ScrollProp|TaskProofsData $proofs;
 
     public static function key(): string

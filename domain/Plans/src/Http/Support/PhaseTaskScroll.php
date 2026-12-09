@@ -20,7 +20,7 @@ final readonly class PhaseTaskScroll implements ScrollPageResolver
         return $this->page;
     }
 
-    public function itemsField(): string
+    public static function itemsField(): string
     {
         return 'records';
     }

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Agents\ReleaseStopHoldController::__invoke
-* @see Http/Controllers/Agents/ReleaseStopHoldController.php:17
+* @see app/Http/Controllers/Agents/ReleaseStopHoldController.php:17
 * @route '/agents/{agent}/stop-holds/{hold}/release'
 */
 const ReleaseStopHoldController = (args: { agent: string | number, hold: string | number } | [agent: string | number, hold: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ ReleaseStopHoldController.definition = {
 
 /**
 * @see \App\Http\Controllers\Agents\ReleaseStopHoldController::__invoke
-* @see Http/Controllers/Agents/ReleaseStopHoldController.php:17
+* @see app/Http/Controllers/Agents/ReleaseStopHoldController.php:17
 * @route '/agents/{agent}/stop-holds/{hold}/release'
 */
 ReleaseStopHoldController.url = (args: { agent: string | number, hold: string | number } | [agent: string | number, hold: string | number ], options?: RouteQueryOptions) => {
@@ -42,7 +42,7 @@ ReleaseStopHoldController.url = (args: { agent: string | number, hold: string | 
 
 /**
 * @see \App\Http\Controllers\Agents\ReleaseStopHoldController::__invoke
-* @see Http/Controllers/Agents/ReleaseStopHoldController.php:17
+* @see app/Http/Controllers/Agents/ReleaseStopHoldController.php:17
 * @route '/agents/{agent}/stop-holds/{hold}/release'
 */
 ReleaseStopHoldController.post = (args: { agent: string | number, hold: string | number } | [agent: string | number, hold: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -52,7 +52,7 @@ ReleaseStopHoldController.post = (args: { agent: string | number, hold: string |
 
 /**
 * @see \App\Http\Controllers\Agents\ReleaseStopHoldController::__invoke
-* @see Http/Controllers/Agents/ReleaseStopHoldController.php:17
+* @see app/Http/Controllers/Agents/ReleaseStopHoldController.php:17
 * @route '/agents/{agent}/stop-holds/{hold}/release'
 */
 const ReleaseStopHoldControllerForm = (args: { agent: string | number, hold: string | number } | [agent: string | number, hold: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -62,7 +62,7 @@ const ReleaseStopHoldControllerForm = (args: { agent: string | number, hold: str
 
 /**
 * @see \App\Http\Controllers\Agents\ReleaseStopHoldController::__invoke
-* @see Http/Controllers/Agents/ReleaseStopHoldController.php:17
+* @see app/Http/Controllers/Agents/ReleaseStopHoldController.php:17
 * @route '/agents/{agent}/stop-holds/{hold}/release'
 */
 ReleaseStopHoldControllerForm.post = (args: { agent: string | number, hold: string | number } | [agent: string | number, hold: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

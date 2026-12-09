@@ -82,9 +82,18 @@ final readonly class LiveValueMarker implements LivePagePropsContract
      */
     public function markOn(SupportsLiveUpdates $value, array $events): SupportsLiveUpdates
     {
-        return $this->users->resolve()
-            ->map(fn (CurrentUser $user) => LiveListenerList::of($user->id, $events)->mark($value))
+        return $this->listenersOn($events)
+            ->map(fn (LiveListenerList $listeners) => $listeners->mark($value))
             ->getOrElse($value);
+    }
+
+    /**
+     * @param  list<class-string|LivePageData|string>  $events
+     * @return Option<LiveListenerList>
+     */
+    public function listenersOn(array $events): Option
+    {
+        return $this->users->resolve()->map(fn (CurrentUser $user) => LiveListenerList::of($user->id, $events));
     }
 
     /**

@@ -97,7 +97,7 @@ final class TerminalOutputDataResolver extends PageDataResolver implements Scrol
         ]);
     }
 
-    public function itemsField(): string
+    public static function itemsField(): string
     {
         return 'fragments';
     }

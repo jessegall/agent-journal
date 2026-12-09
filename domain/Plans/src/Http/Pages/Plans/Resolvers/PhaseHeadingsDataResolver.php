@@ -33,7 +33,7 @@ final class PhaseHeadingsDataResolver extends PageDataResolver implements Scroll
         return PlanOutlineData::ofHeadings($headings, $current, $after);
     }
 
-    public function itemsField(): string
+    public static function itemsField(): string
     {
         return 'phases';
     }

@@ -22,7 +22,7 @@ interface ScrollPageResolver
     /**
      * The field of the page that holds its items, the one each further page is added to.
      */
-    public function itemsField(): string;
+    public static function itemsField(): string;
 
     /**
      * @param  TPage  $page

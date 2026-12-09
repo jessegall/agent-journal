@@ -35,7 +35,7 @@ final class TaskCommentsDataResolver extends PageDataResolver implements ScrollP
         return $this->comments->list($this->record(), $this->page());
     }
 
-    public function itemsField(): string
+    public static function itemsField(): string
     {
         return 'items';
     }

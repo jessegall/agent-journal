@@ -43,7 +43,7 @@ final class IntegrationsPage extends ListPageLayout
     public function __construct(
         #[DataResolver(GithubDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
         public readonly LiveProp|GithubConnectionData|null $github,
-        #[DataResolver(RepositoriesDataResolver::class)]
+        #[DataResolver(RepositoriesDataResolver::class, deferGroup: 'repositories')]
         public readonly DeferProp|ScrollProp|RepositoryPageData $repositories,
         #[Hidden, FromContainer(IntegrationsRequest::class)]
         public readonly IntegrationsRequest $request,

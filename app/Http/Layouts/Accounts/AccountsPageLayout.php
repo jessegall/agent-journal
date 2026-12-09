@@ -15,6 +15,7 @@ use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\Accounts\AccountShowPage;
 use App\Http\Pages\Accounts\Resolvers\AccountsBackDataResolver;
 use App\Http\Pages\Accounts\Resolvers\SignInReceiptDataResolver;
+use App\Http\Requests\Accounts\SignInReceiptRequest;
 use App\Http\Pages\ListPage\Data\PageActionData;
 use App\Http\Pages\ListPage\Data\PageActionSetData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
@@ -39,7 +40,11 @@ abstract class AccountsPageLayout extends ListPageLayout
 {
     public const string COMPONENT = 'accounts/Index';
 
-    #[DataResolver(SignInReceiptDataResolver::class, invalidatedBy: [PageData::SignInReceipts])]
+    #[DataResolver(
+        SignInReceiptDataResolver::class,
+        invalidatedBy: [PageData::SignInReceipts],
+        subjectRequest: SignInReceiptRequest::class,
+    )]
     public LiveProp|SignInReceiptData|null $signInReceipt;
 
     /**
