@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Data;
 
 use Carbon\CarbonImmutable;
+use Domain\Plans\Models\PlanReviewEdition;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
@@ -26,4 +27,20 @@ final class PlanReviewReceiptData extends Data
         public readonly bool $isHistorical,
         public readonly string|Optional $reason = new Optional(),
     ) {}
+
+    public static function receiptOf(PlanReviewEdition $edition): self
+    {
+        $editionResource = $edition->asResource();
+
+        $payloads = array_filter([
+            'editionNumber' => $editionResource->number,
+            'decidedByType' => $editionResource->decidedByType,
+            'decidedById' => $editionResource->decidedById,
+            'decidedAt' => $editionResource->decidedAt,
+            'isHistorical' => $editionResource->isHistorical,
+            'reason' => $editionResource->decisionReason,
+        ], fn (mixed $receiptValue) => $receiptValue !== null);
+
+        return self::from($payloads);
+    }
 }

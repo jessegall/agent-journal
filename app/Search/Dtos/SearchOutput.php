@@ -7,6 +7,7 @@ namespace App\Search\Dtos;
 use App\Search\Data\EmittedHit;
 use App\Search\Enums\ScopeOutput;
 use App\Search\Enums\SearchStatus;
+use App\Search\SearchProgress;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -16,6 +17,10 @@ use Spatie\LaravelData\Dto;
  */
 final class SearchOutput extends Dto
 {
+    private const string SOURCE_STALLED = 'A source did not answer in time; search one of the other sources instead.';
+
+    private const string LIMIT_REACHED = 'The search reached its work limit before it found more; search again with other words.';
+
     /**
      * @param  list<EmittedHit>  $hits
      * @param  list<string>  $sourceChoices  qualified keys of the sources that recognized the reference
@@ -91,5 +96,38 @@ final class SearchOutput extends Dto
     public function withContinuation(string|null $continuation = null): self
     {
         return clone ($this, ['continuation' => $continuation]);
+    }
+
+    /**
+     * Ends this attempt with no cursor, offering each other source as a fresh scope only when narrowing avoids the
+     * source that stalled.
+     *
+     * @param  array<string, DeclaredSearchable>  $sources
+     * @param  list<EmittedHit>  $emitted
+     */
+    public static function incomplete(
+        SearchProgress $progress,
+        array $sources,
+        array $emitted,
+        string|null $stalledKey = null,
+    ): self {
+        $keys = array_keys($sources);
+
+        $unfinished = array_filter(
+            $keys,
+            fn (string $key) => $key !== $stalledKey && ! $progress->sources[$key]->isDone(),
+        );
+
+        $others = array_values($unfinished);
+
+        $narrower = count($sources) > 1 && $progress->within === null ? $others : [];
+
+        return new self(
+            SearchStatus::Incomplete,
+            $emitted,
+            narrowerScopes: $narrower,
+            words: $narrower === [] ? null : $progress->words->text,
+            reason: $narrower === [] ? self::LIMIT_REACHED : self::SOURCE_STALLED,
+        );
     }
 }

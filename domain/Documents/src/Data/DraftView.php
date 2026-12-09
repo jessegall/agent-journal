@@ -7,6 +7,8 @@ namespace Domain\Documents\Data;
 use Carbon\CarbonImmutable;
 use Domain\Documents\Data\Concerns\IncludesPublicationText;
 use Domain\Documents\Dtos\PublicationText;
+use Domain\Documents\Models\Document;
+use Domain\Documents\Models\DocumentDraft;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -28,4 +30,22 @@ final class DraftView extends Data
         public readonly PublicationText $publicationText,
         public readonly CarbonImmutable $savedAt,
     ) {}
+
+    /**
+     * A document's draft as its writer sees it.
+     */
+    public static function ofDraft(DocumentDraft $draft, Document $document): self
+    {
+        $draftResource = $draft->asResource();
+        $documentResource = $document->asResource();
+
+        return self::from([
+            'documentNumber' => (string) $documentResource->number,
+            'token' => $draft->token,
+            'version' => $draftResource->version,
+            'baseRevisionNumber' => (string) $draftResource->baseRevisionNumber,
+            'publicationText' => $draftResource->publicationText,
+            'savedAt' => $draftResource->updatedAt,
+        ]);
+    }
 }

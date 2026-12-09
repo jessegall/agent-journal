@@ -10,7 +10,6 @@ use App\Processes\Declarations\Data\VerificationContract;
 use App\Processes\Dtos\ProofSample;
 use App\Processes\Dtos\ReaderResult;
 use App\Processes\Resources\ReaderRevisionResource;
-use App\Processes\Resources\SegmentRunResource;
 use App\Shell\Data\ExitBranch;
 use App\Shell\Exceptions\ReaderProofFailed;
 
@@ -46,7 +45,7 @@ final readonly class ReaderProofValidator
             $isCleanSample = $sampleFailures === [] && $sample->segment !== null;
 
             if ($isCleanSample) {
-                $proven[] = $this->branchOf($contract, $sample->segment, $sample->manifestDigests);
+                $proven[] = ProvenBranch::branchOf($contract, $sample->segment, $sample->manifestDigests);
             }
 
             array_push($failures, ...$sampleFailures);
@@ -80,19 +79,6 @@ final readonly class ReaderProofValidator
         $replayFailures = $this->replayFailures($reader, $contract, $sample);
 
         return array_map(static fn (string $failure) => "run {$sample->runId}: {$failure}", $replayFailures);
-    }
-
-    /**
-     * @param  array<string, string>  $manifests
-     */
-    private function branchOf(
-        VerificationContract $contract,
-        SegmentRunResource $segment,
-        array $manifests,
-    ): ProvenBranch {
-        $outcome = $contract->exits->outcomeOf($segment->endCode);
-
-        return new ProvenBranch($segment->endCode, $outcome, $segment->processRunId, $segment->id, $manifests);
     }
 
     /**

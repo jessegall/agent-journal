@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace App\Bus\Dtos;
 
+use App\Processes\Data\RecoveryCall;
+use App\Sharing\Contracts\Refusals\CodedRefusal;
 use App\States\Engine\Enums\RefusalCode;
 use JsonSerializable;
 use Spatie\LaravelData\Dto;
+use Throwable;
 
 /**
  * A failure as a caller is shown it: its refusal code, its safe message and the details that help it act, such as the
@@ -35,5 +38,10 @@ final class MappedRefusal extends Dto implements JsonSerializable
             'message' => $this->message,
             'details' => (object) $this->details,
         ];
+    }
+
+    public static function codedRefusalOf(CodedRefusal&Throwable $failure, RecoveryCall|null $recovery = null): self
+    {
+        return new self($failure->refusalCode(), $failure->getMessage(), RecoveryCall::detailsOf($recovery));
     }
 }

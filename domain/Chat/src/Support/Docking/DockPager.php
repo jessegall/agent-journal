@@ -15,7 +15,6 @@ use Domain\Chat\Data\DockedSourceData;
 use Domain\Chat\Data\DockListData;
 use Domain\Chat\Data\DockPageData;
 use Domain\Chat\Data\OversizedDockCardData;
-use Domain\Chat\Enums\DockedStatus;
 use Domain\Chat\Models\Chat;
 use Domain\Chat\Models\DockEntry;
 use Domain\Chat\Support\Cards\DockIdentity;
@@ -115,7 +114,7 @@ final readonly class DockPager
         $entries = Chat::createForInbox($inbox)->dockEntriesByAssignedAt($limit + 1);
 
         $listed = $entries->take($limit)->map(
-            fn (DockEntry $entry) => self::listed($entry, $shown[$entry->id] ?? null),
+            fn (DockEntry $entry) => DockedSourceData::listed($entry, $shown[$entry->id] ?? null),
         );
 
         return DockListData::from([
@@ -178,19 +177,6 @@ final readonly class DockPager
         }
 
         return $cards;
-    }
-
-    private static function listed(DockEntry $entry, EncodedCard|null $card = null): DockedSourceData
-    {
-        $entryResource = $entry->asResource();
-
-        return DockedSourceData::from([
-            'entryId' => $entryResource->id,
-            'type' => $entryResource->dockableType,
-            'sourceId' => $entryResource->dockableId,
-            'title' => $card === null ? '' : $card->accessibleName,
-            'status' => $card === null ? DockedStatus::Unavailable : DockedStatus::Shown,
-        ]);
     }
 
     private function start(string|null $token, string $viewer, string $inboxKey): DockCursor

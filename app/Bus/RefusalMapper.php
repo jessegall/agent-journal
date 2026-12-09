@@ -8,7 +8,6 @@ use App\Bus\Contracts\CommandRefusal;
 use App\Bus\Contracts\Refusals\RefusalMapper as RefusalMapperContract;
 use App\Bus\Dtos\MappedRefusal;
 use App\Bus\Exceptions\ApiFailedUnexpectedly;
-use App\Processes\Data\RecoveryCall;
 use App\Sharing\Contracts\Refusals\CodedRefusal;
 use App\States\Engine\Enums\RefusalCode;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -37,7 +36,7 @@ final readonly class RefusalMapper implements RefusalMapperContract
         $recovery = new OptionalRefusalRecovery($failure)->recovery();
 
         return match (true) {
-            $failure instanceof CodedRefusal => self::codedRefusalOf($failure, $recovery),
+            $failure instanceof CodedRefusal => MappedRefusal::codedRefusalOf($failure, $recovery),
             $failure instanceof CommandRefusal => new MappedRefusal(RefusalCode::Forbidden, $failure->getMessage()),
             $failure instanceof ValidationException => new MappedRefusal(
                 RefusalCode::InvalidInput,
@@ -59,11 +58,6 @@ final readonly class RefusalMapper implements RefusalMapperContract
             $failure instanceof HttpExceptionInterface => $this->ofStatus($failure, $subject, $correlationId),
             default => $this->unexpected($failure, $subject, $correlationId),
         };
-    }
-
-    private static function codedRefusalOf(CodedRefusal&Throwable $failure, RecoveryCall|null $recovery = null): MappedRefusal
-    {
-        return new MappedRefusal($failure->refusalCode(), $failure->getMessage(), RecoveryCall::detailsOf($recovery));
     }
 
     private function ofStatus(HttpExceptionInterface $failure, string $subject, string $correlationId): MappedRefusal

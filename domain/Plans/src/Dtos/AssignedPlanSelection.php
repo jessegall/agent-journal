@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Dtos;
 
+use App\Mcp\Support\ToolArgumentSet;
 use App\Support\NumberedPage;
 use Domain\Plans\Enums\PlanStatus;
 use Spatie\LaravelData\Dto;
@@ -22,4 +23,13 @@ final class AssignedPlanSelection extends Dto
         public readonly array $states = [],
         public readonly NumberedPage $page = new NumberedPage(),
     ) {}
+
+    public static function filtersOf(ToolArgumentSet $filters): self
+    {
+        $search = $filters->optionalString('search');
+        $states = array_map(PlanStatus::from(...), $filters->list('states'));
+        $page = new NumberedPage($filters->positiveInteger('page'), $filters->positiveInteger('per_page'));
+
+        return new self(search: $search, states: $states, page: $page);
+    }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Dtos;
 
+use App\Mcp\Support\ToolArgumentSet;
 use Domain\Rules\Enums\RuleStatus;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Dto;
@@ -24,4 +25,12 @@ final class RuleListSelection extends Dto
         public readonly RuleStatus|null $status = null,
         public readonly int $perPage = self::PAGE_SIZE,
     ) {}
+
+    public static function filtersOf(ToolArgumentSet $filters): self
+    {
+        $page = $filters->positiveInteger('page');
+        $status = $filters->enum('state', RuleStatus::class);
+
+        return new self(page: $page, status: $status);
+    }
 }

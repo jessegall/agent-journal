@@ -27,4 +27,23 @@ final class ServicesPageData extends Data
         public readonly array $items,
         public readonly MachineUsage|null $machine = null,
     ) {}
+
+    /**
+     * @param  list<ServiceListItemData>  $items
+     */
+    public static function page(
+        ServiceGroup $group,
+        bool $isAvailable,
+        string|null $observedAt,
+        array $items,
+        MachineUsage|null $machine = null,
+    ): self {
+        return self::from([
+            'group' => $group,
+            'isAvailable' => $isAvailable,
+            'observedAt' => $observedAt,
+            'items' => $items,
+            'machine' => $machine,
+        ]);
+    }
 }

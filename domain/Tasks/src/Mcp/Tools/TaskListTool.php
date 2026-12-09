@@ -49,17 +49,8 @@ abstract class TaskListTool extends JournalReadTool
                 'page' => $initialArguments->positiveIntegerOr('page', 1),
                 'per_page' => $initialArguments->positiveIntegerOr('per_page', 20, NumberedPage::LARGEST_SIZE),
             ],
-            fn (ToolArgumentSet $filters) => $this->page(self::filtersOf($filters)),
+            fn (ToolArgumentSet $filters) => $this->page(TaskListSelection::filtersOf($filters)),
         );
-    }
-
-    private static function filtersOf(ToolArgumentSet $filters): TaskListSelection
-    {
-        $search = $filters->optionalString('search');
-        $states = array_map(TaskStatus::from(...), $filters->list('states'));
-        $page = new NumberedPage($filters->positiveInteger('page'), $filters->positiveInteger('per_page'));
-
-        return new TaskListSelection(search: $search, states: $states, page: $page);
     }
 
     /**

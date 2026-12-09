@@ -8,14 +8,11 @@ use App\Docker\Contracts\DockerService;
 use App\Docker\Data\ContainerUsage;
 use App\Docker\Dtos\ContainerSummary;
 use App\Drivers\AgentContainerService;
-use App\Http\Requests\Services\Data\MachineUsage;
 use App\Http\Requests\Services\Data\ServiceListItemData;
 use App\Http\Requests\Services\Data\ServicesPageData;
-use App\Http\Requests\Services\Dtos\EngineUsageSnapshot;
 use App\Http\Requests\Services\Enums\ServiceGroup;
 use App\Installation\Contracts\AppContext;
 use App\Installation\Dtos\InstallationService;
-use App\Installation\Enums\InstallationServiceType;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
@@ -49,26 +46,19 @@ final readonly class ServiceReport
     {
         $snapshot = $this->faults->read(CarbonImmutable::now());
         $usage = $this->usage->read();
-        $items = array_map(fn (InstallationService $service) => $this->engineItem($service, $usage), $snapshot->services());
+        $items = array_map(
+            static fn (InstallationService $service) => ServiceListItemData::engineItem($service, $usage),
+            $snapshot->services(),
+        );
         $machine = $this->installation->isHosted() ? $usage->machine : null;
 
-        return $this->page(ServiceGroup::Engine, $snapshot->isAvailable, $snapshot->observedAt, $items, $machine);
-    }
-
-    private function engineItem(InstallationService $service, EngineUsageSnapshot $usage): ServiceListItemData
-    {
-        $isStep = $service->type === InstallationServiceType::Step;
-        $state = $service->failure?->code->value ?? ($isStep ? 'done' : 'running');
-        $running = $service->failure === null && ! $isStep;
-        $measurement = $usage->usageOf($service->name);
-
-        return ServiceListItemData::from([
-            'status' => $service->status,
-            'isRunning' => $running,
-            'state' => $state,
-            'detail' => null,
-            'usage' => $running ? $measurement : null,
-        ]);
+        return ServicesPageData::page(
+            ServiceGroup::Engine,
+            $snapshot->isAvailable,
+            $snapshot->observedAt,
+            $items,
+            $machine,
+        );
     }
 
     private function agents(): ServicesPageData
@@ -76,31 +66,12 @@ final readonly class ServiceReport
         try {
             $containers = $this->docker->containers();
         } catch (ConnectionException|RequestException) {
-            return $this->page(ServiceGroup::Agents, false, null, []);
+            return ServicesPageData::page(ServiceGroup::Agents, false, null, []);
         }
 
         $items = array_map($this->agentItem(...), $containers);
 
-        return $this->page(ServiceGroup::Agents, true, null, $items);
-    }
-
-    /**
-     * @param  list<ServiceListItemData>  $items
-     */
-    private function page(
-        ServiceGroup $group,
-        bool $isAvailable,
-        string|null $observedAt,
-        array $items,
-        MachineUsage|null $machine = null,
-    ): ServicesPageData {
-        return ServicesPageData::from([
-            'group' => $group,
-            'isAvailable' => $isAvailable,
-            'observedAt' => $observedAt,
-            'items' => $items,
-            'machine' => $machine,
-        ]);
+        return ServicesPageData::page(ServiceGroup::Agents, true, null, $items);
     }
 
     private function agentItem(ContainerSummary $container): ServiceListItemData

@@ -81,7 +81,6 @@ final class DriverWordTest extends TestCase
         'app/States/ClassifyShellCommandState.php',
         'app/States/ToolWorkRootState.php',
         'database/migrations/2026_12_04_020000_create_shell_command_classifications_table.php',
-        'app/Bus/Classification/WrapperChildFact.php',
         'app/Bus/Classification/CommandClassifier.php',
         'app/Shell/ShellRuleRegistry.php',
         'app/Processes/ExecutableCheck.php',

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Dtos;
 
+use App\Mcp\Support\ToolArgumentSet;
 use App\Support\NumberedPage;
 use Domain\Tasks\Enums\TaskHolderChoice;
 use Domain\Tasks\Enums\TaskStatus;
@@ -23,4 +24,13 @@ final class TaskListSelection extends Dto
         public readonly NumberedPage $page = new NumberedPage(),
         public readonly TaskHolderChoice $holder = TaskHolderChoice::Any,
     ) {}
+
+    public static function filtersOf(ToolArgumentSet $filters): self
+    {
+        $search = $filters->optionalString('search');
+        $states = array_map(TaskStatus::from(...), $filters->list('states'));
+        $page = new NumberedPage($filters->positiveInteger('page'), $filters->positiveInteger('per_page'));
+
+        return new self(search: $search, states: $states, page: $page);
+    }
 }

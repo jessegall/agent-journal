@@ -135,21 +135,6 @@ final readonly class GithubRepositoryClient
     }
 
     /**
-     * @param  list<GithubRepository>  $repositories
-     */
-    private function pageOf(array $repositories, int $page, string $words, bool $hasNextPage): RepositoryPageData
-    {
-        $records = array_map(fn (GithubRepository $repository) => $repository->repository, $repositories);
-
-        return RepositoryPageData::from([
-            'repositories' => $records,
-            'words' => $words,
-            'page' => $page,
-            'hasNextPage' => $hasNextPage,
-        ]);
-    }
-
-    /**
      * The owner's connected GitHub account.
      *
      * @throws IntegrationNotConnected when the owner connected none
@@ -186,5 +171,20 @@ final readonly class GithubRepositoryClient
         array $matching,
     ): bool {
         return ! $listed->hasNextPage || count($matching) >= self::PAGE_SIZE;
+    }
+
+    /**
+     * @param  list<GithubRepository>  $repositories
+     */
+    private function pageOf(array $repositories, int $page, string $words, bool $hasNextPage): RepositoryPageData
+    {
+        $records = array_map(fn (GithubRepository $repository) => $repository->repository, $repositories);
+
+        return RepositoryPageData::from([
+            'repositories' => $records,
+            'words' => $words,
+            'page' => $page,
+            'hasNextPage' => $hasNextPage,
+        ]);
     }
 }

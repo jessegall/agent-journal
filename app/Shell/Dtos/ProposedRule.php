@@ -7,6 +7,7 @@ namespace App\Shell\Dtos;
 use App\Processes\Declarations\Data\VerificationContract;
 use App\Shell\Data\RuleExample;
 use App\Shell\Data\ShellRule;
+use App\Shell\Models\ClassificationRule;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -92,5 +93,14 @@ final class ProposedRule extends Dto
     private function hasNoExitBranches(VerificationContract $contract): bool
     {
         return $contract->exits->branches === [];
+    }
+
+    public static function proposalForRevision(ClassificationRule $rule, int $revision): self
+    {
+        $restoredRevision = $rule->revisionNumbered($revision)->firstOrFail();
+        $declaration = $restoredRevision->proposalRevision;
+        $evidence = "Restore of approved revision {$restoredRevision->revision}: {$declaration->evidence}";
+
+        return new self($declaration->payload, $evidence, $declaration->examples->items());
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Data;
 
+use App\Support\MarkdownText;
 use Domain\Documents\Enums\DocumentBlockType;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -23,4 +24,9 @@ final class DocumentBlockData extends Data
         public readonly int $firstLine,
         public readonly int $lastLine,
     ) {}
+
+    public static function inlineBlock(DocumentBlockType $type, string $text, int $number): self
+    {
+        return new self($type, $text, MarkdownText::inlineHtmlOf($text), $number, $number);
+    }
 }

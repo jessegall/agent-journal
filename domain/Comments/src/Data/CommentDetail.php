@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Data;
 
+use App\Support\MarkdownText;
 use Carbon\CarbonImmutable;
+use Domain\Comments\Resources\CommentResource;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -27,4 +29,23 @@ final class CommentDetail extends Data
         public readonly string $body,
         public readonly string $bodyHtml,
     ) {}
+
+    /**
+     * A comment as it is shown, named by its author's label, its text also as safe HTML.
+     */
+    public static function ofComment(CommentResource $comment, string $authorLabel): self
+    {
+        $createdAt = $comment->createdAt;
+        $bodyHtml = MarkdownText::safeHtmlOf($comment->body);
+
+        return new self(
+            $comment->id,
+            $comment->authorType,
+            $comment->authorId,
+            $authorLabel,
+            $createdAt,
+            $comment->body,
+            $bodyHtml,
+        );
+    }
 }

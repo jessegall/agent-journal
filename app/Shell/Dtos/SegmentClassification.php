@@ -6,6 +6,7 @@ namespace App\Shell\Dtos;
 
 use App\Access\Dtos\ClassFact;
 use App\Access\Dtos\ShellNode;
+use App\Agents\Dtos\AgentText;
 use App\Processes\Declarations\Data\VerificationContract;
 use App\Processes\Dtos\ProgramIdentity;
 use App\Processes\Dtos\ShellTree;
@@ -13,6 +14,7 @@ use App\Shell\Data\SegmentSummaryData;
 use App\Shell\Data\ShellClassSet;
 use App\Shell\Enums\OutputRequirement;
 use App\Shell\Enums\ShellType;
+use App\Shell\Enums\UnresolvedType;
 use App\Shell\Enums\WaitPolicy;
 use Spatie\LaravelData\Dto;
 
@@ -124,5 +126,77 @@ final class SegmentClassification extends Dto
     private function hasFacts(): bool
     {
         return $this->facts !== [];
+    }
+
+    public static function unknown(
+        int $node,
+        ProgramIdentity $program,
+        UnresolvedType $type,
+        AgentText $reason,
+    ): self {
+        return new self(
+            $node,
+            [],
+            [new UnresolvedFact($type, $node, $reason)],
+            ShellType::Unknown,
+            $program,
+        );
+    }
+
+    /**
+     * @param  list<ClassFact>  $ownedFacts
+     * @param  list<UnresolvedFact>  $declaredUnresolved
+     * @param  list<SegmentClassification>  $children
+     */
+    public static function ofWrapperChild(
+        int $node,
+        ProgramIdentity $wrapper,
+        array $ownedFacts,
+        array $declaredUnresolved,
+        array $children,
+    ): self {
+        $facts = $ownedFacts;
+        $unresolved = $declaredUnresolved;
+        $purpose = ShellType::Ordinary;
+        $contracts = [];
+
+        foreach ($children as $child) {
+            $contracts = [
+                ...$contracts,
+                ...$child->contracts,
+            ];
+
+            $facts = [
+                ...$facts,
+                ...array_map(
+                    fn (ClassFact $fact) => new ClassFact(
+                        $fact->class,
+                        $node,
+                        $fact->origin,
+                        "Its child {$child->program?->family}: {$fact->reason}",
+                    ),
+                    $child->facts,
+                ),
+            ];
+
+            $unresolved = [
+                ...$unresolved,
+                ...array_map(
+                    fn (UnresolvedFact $fact) => new UnresolvedFact($fact->type, $node, $fact->reason),
+                    $child->unresolved,
+                ),
+            ];
+
+            $purpose = $purpose === ShellType::Ordinary ? $child->purpose : $purpose;
+        }
+
+        return new self(
+            $node,
+            $facts,
+            $unresolved,
+            $unresolved === [] ? $purpose : ShellType::Unknown,
+            $wrapper,
+            $contracts,
+        );
     }
 }

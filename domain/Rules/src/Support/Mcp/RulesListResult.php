@@ -27,16 +27,8 @@ final readonly class RulesListResult
                 'state' => $initialArguments->enumOr('state', RuleStatus::Active)->value,
                 'page' => $initialArguments->positiveIntegerOr('page', 1),
             ],
-            fn (ToolArgumentSet $filters) => $this->page(self::filtersOf($filters)),
+            fn (ToolArgumentSet $filters) => $this->page(RuleListSelection::filtersOf($filters)),
         );
-    }
-
-    private static function filtersOf(ToolArgumentSet $filters): RuleListSelection
-    {
-        $page = $filters->positiveInteger('page');
-        $status = $filters->enum('state', RuleStatus::class);
-
-        return new RuleListSelection(page: $page, status: $status);
     }
 
     private function page(RuleListSelection $filters): ListedPage

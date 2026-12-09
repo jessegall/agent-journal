@@ -31,7 +31,9 @@ final class ChatSubagentsDataResolver extends PageDataResolver
 
     protected function resolveValue(): SubagentsData
     {
-        return $this->request->selectedInbox()->map($this->subagentsInChat(...))->getOrCall($this->noSubagents(...));
+        $subagents = $this->request->selectedInbox()->map($this->subagentsInChat(...));
+
+        return $subagents->getOrCall(SubagentsData::noSubagents(...));
     }
 
     private function subagentsInChat(string $inboxId): SubagentsData
@@ -41,15 +43,10 @@ final class ChatSubagentsDataResolver extends PageDataResolver
         $agents = $chat->activeActorsOfType(Agent::class);
 
         if ($this->hasNoSingleAgent($agents)) {
-            return $this->noSubagents();
+            return SubagentsData::noSubagents();
         }
 
         return $this->subagents->of($agents[0]->id);
-    }
-
-    private function noSubagents(): SubagentsData
-    {
-        return SubagentsData::from(['children' => []]);
     }
 
     /**

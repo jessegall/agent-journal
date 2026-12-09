@@ -41,6 +41,15 @@ final class ExecutionPolicy extends Data
     ) {}
 
     /**
+     * Where a profile base runs before its owner changes anything: its mode and contained budgets, no image of its
+     * own and no network capability.
+     */
+    public static function defaultOf(ProfileBase $base): self
+    {
+        return new self($base->executionMode, null, $base->containedBudgets, [], $base->isAttachable());
+    }
+
+    /**
      * Whether the session runs in a container of its own: where its driver and the lines it runs are.
      */
     public function isSeparateContainer(): bool

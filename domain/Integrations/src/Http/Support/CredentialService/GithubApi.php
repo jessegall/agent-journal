@@ -69,7 +69,7 @@ final readonly class GithubApi
 
         $response = $this->get($token, GithubTokenUse::Kept, self::REPOSITORIES_ADDRESS, $query);
         $listed = $response->json();
-        $mapped = array_map($this->repositoryOf(...), is_array($listed) ? $listed : []);
+        $mapped = array_map(GithubRepository::repositoryOf(...), is_array($listed) ? $listed : []);
         $repositories = array_values($mapped);
         $hasNextPage = str_contains($response->header('Link'), 'rel="next"');
 
@@ -87,7 +87,7 @@ final readonly class GithubApi
         $response = $this->get($token, GithubTokenUse::Kept, $address);
         $listed = $response->json();
 
-        return $this->repositoryOf(is_array($listed) ? $listed : []);
+        return GithubRepository::repositoryOf(is_array($listed) ? $listed : []);
     }
 
     /**
@@ -139,28 +139,6 @@ final readonly class GithubApi
             ->withHeaders(['Accept' => $read->accepts()])
             ->withOptions(['stream' => true, 'allow_redirects' => false])
             ->timeout(self::GIT_SECOND_LIMIT);
-    }
-
-    /**
-     * @param  array<string, mixed>  $listed
-     */
-    private function repositoryOf(array $listed): GithubRepository
-    {
-        $description = $listed['description'] ?? null;
-        $updatedAt = $listed['updated_at'] ?? null;
-        $description = is_string($description) ? $description : null;
-        $updatedAt = is_string($updatedAt) ? $updatedAt : null;
-
-        return GithubRepository::from([
-            'repository' => [
-                'id' => (string) $listed['id'],
-                'fullName' => (string) $listed['full_name'],
-                'isPrivate' => (bool) $listed['private'],
-                'description' => $description,
-                'updatedAt' => $updatedAt,
-            ],
-            'defaultBranch' => (string) $listed['default_branch'],
-        ]);
     }
 
     /**

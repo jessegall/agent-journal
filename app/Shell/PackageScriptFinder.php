@@ -10,10 +10,7 @@ use App\Shell\Data\ScriptBinding;
 use App\Shell\Dtos\Images\PackageFile;
 use App\Shell\Dtos\ScriptBody;
 use App\Support\Files\Enums\RootFolderExemption;
-use JsonException;
 use PhpOption\Option;
-use Spatie\LaravelData\Exceptions\CannotCreateData;
-use TypeError;
 
 /**
  * Finds the package script a composer, npm or pnpm command runs in the trusted
@@ -110,18 +107,6 @@ final readonly class PackageScriptFinder
     }
 
     /**
-     * The package file its text reads as, with no scripts when it is not a JSON object of that shape.
-     */
-    private static function packageOf(string $text): PackageFile
-    {
-        try {
-            return PackageFile::from(json_decode($text, true, 512, JSON_THROW_ON_ERROR));
-        } catch (JsonException|CannotCreateData|TypeError $invalidPackage) {
-            return new PackageFile();
-        }
-    }
-
-    /**
      * @return list<string>
      */
     #[OutsideTheRootFolder(RootFolderExemption::CommandFileSystem)]
@@ -131,7 +116,7 @@ final readonly class PackageScriptFinder
             return [];
         }
 
-        return self::packageOf((string) file_get_contents($path))->linesOf($name);
+        return PackageFile::packageOf((string) file_get_contents($path))->linesOf($name);
     }
 
     /** @param list<Word> $words */

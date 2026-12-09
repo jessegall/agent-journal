@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Pages\Chat\Resolvers;
 
 use App\Http\Pages\PageDataResolver;
-use App\Processes\Models\ProcessRun;
 use Domain\Chat\Data\AgentTerminalData;
 use Domain\Chat\Data\TerminalCommandData;
 use Domain\Chat\Http\Requests\ChatAgentPageRequest;
@@ -31,19 +30,8 @@ final class AgentTerminalDataResolver extends PageDataResolver
         $agentId = $this->request->targetId();
         $agent = $this->agents->visibleAgent($agentId);
         $runs = TerminalRunResolver::ofAgent($agentId)->resolve();
-        $commands = [...$runs->reverse()->map($this->commandOf(...))];
+        $commands = [...$runs->reverse()->map(TerminalCommandData::commandOf(...))];
 
         return AgentTerminalData::from(['agentName' => $agent->name, 'commands' => $commands]);
-    }
-
-    private function commandOf(ProcessRun $run): TerminalCommandData
-    {
-        $pieces = $run->segments->sortBy(['syntax_node', 'attempt']);
-        $last = $pieces->last();
-        $isEnded = $run->areLoadedSegmentsFinal();
-        $exitCode = $isEnded ? $last?->end_code : null;
-        $startedAt = $pieces->first()?->started_at?->toIso8601String();
-
-        return new TerminalCommandData($run->id, $run->command_line, ! $isEnded, $exitCode, $startedAt);
     }
 }

@@ -26,4 +26,9 @@ final class BuildStep extends Dto
             throw ImageBuildFailed::of($image->name(), $this->error);
         }
     }
+
+    public static function stepOf(string $line): self
+    {
+        return self::from(json_decode($line, true, flags: JSON_THROW_ON_ERROR));
+    }
 }

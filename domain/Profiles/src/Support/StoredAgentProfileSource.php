@@ -150,16 +150,6 @@ final readonly class StoredAgentProfileSource implements AgentProfileReader, Pro
     }
 
     /**
-     * The profile as one an agent can be started on, without its driver defaults.
-     */
-    private static function startableOf(Profile $profile): StartableProfileData
-    {
-        $resource = $profile->asResource();
-
-        return new StartableProfileData($resource->key, $resource->label, $resource->description);
-    }
-
-    /**
      * One numbered revision of a profile, retired or not.
      */
     private function revisionAt(StartProfileKey $key, int $revision): ProfileRevision
@@ -186,5 +176,15 @@ final readonly class StoredAgentProfileSource implements AgentProfileReader, Pro
     private function hasUnavailableProfile(ProfileSnapshot $snapshot): bool
     {
         return ! $snapshot->isAttachable() || $snapshot->base->isScriptEditor();
+    }
+
+    /**
+     * The profile as one an agent can be started on, without its driver defaults.
+     */
+    private static function startableOf(Profile $profile): StartableProfileData
+    {
+        $resource = $profile->asResource();
+
+        return new StartableProfileData($resource->key, $resource->label, $resource->description);
     }
 }

@@ -1,0 +1,200 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Support;
+
+use App\Support\Reflection\Reflector;
+use PhpParser\Node;
+use PhpParser\Node\Expr;
+use PhpParser\Node\Name;
+use PhpParser\Node\Stmt;
+use PhpParser\NodeFinder;
+use Tests\Support\ScanCache\FileScan;
+use Tests\Support\ScanCache\ParsedFile;
+
+/**
+ * Finds a method outside a value class that builds the value class it returns from its parameters alone, so it belongs
+ * on that class as a named constructor. Left out: a method a parent or contract sets, an object handing out its values
+ * as one, and one its value's module could not hold without naming another module.
+ *
+ * @implements FileScan<string>
+ */
+final readonly class ValueConstructorScan implements FileScan
+{
+    /**
+     * The folders a Data, Dto or Resource lives in.
+     */
+    private const array VALUE_FOLDERS = ['Data', 'Dtos', 'Resources'];
+
+    /**
+     * Methods whose answer a contract outside the class sets: a model's own resource (rule 182), a command handler's
+     * result and an invokable entry such as a controller or a loader.
+     */
+    private const array CONTRACT_METHODS = ['asResource', 'handle', '__invoke'];
+
+    public function key(): string
+    {
+        return 'value-constructors-1';
+    }
+
+    public function resultsIn(ParsedFile $file): array
+    {
+        $finder = new NodeFinder();
+        $findings = [];
+
+        foreach ($finder->findInstanceOf($file->statements, Stmt\Class_::class) as $class) {
+            if ($class->namespacedName === null || self::isValueClass($class->namespacedName)) {
+                continue;
+            }
+
+            $className = $class->namespacedName->toString();
+
+            foreach ($class->getMethods() as $method) {
+                if (self::isSetByContract($className, $method) || self::crossesModules($class->namespacedName, $method)) {
+                    continue;
+                }
+
+                $built = self::builtValueOf($method);
+
+                if ($built !== null) {
+                    $findings[] = "{$method->getStartLine()} {$class->name}::{$method->name} builds {$built}";
+                }
+            }
+        }
+
+        return $findings;
+    }
+
+    /**
+     * The short name of the value class the method returns and builds itself, null when it builds none.
+     */
+    private static function builtValueOf(Stmt\ClassMethod $method): string|null
+    {
+        $returned = $method->returnType;
+
+        if (! $returned instanceof Name || ! self::isValueClass($returned)) {
+            return null;
+        }
+
+        $finder = new NodeFinder();
+
+        if ($finder->findFirst($method->stmts ?? [], self::usesThisClass(...)) !== null) {
+            return null;
+        }
+
+        $returns = $finder->findInstanceOf($method->stmts ?? [], Stmt\Return_::class);
+
+        foreach ($returns as $return) {
+            if (self::buildsClass($return->expr, $returned)) {
+                return $returned->getLast();
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Whether a parent class or an interface declares the method, or a contract outside the class sets its answer.
+     */
+    private static function isSetByContract(string $className, Stmt\ClassMethod $method): bool
+    {
+        $name = $method->name->toString();
+
+        if (in_array($name, self::CONTRACT_METHODS, true)) {
+            return true;
+        }
+
+        if (! Reflector::isExistingClass($className)) {
+            return false;
+        }
+
+        $class = Reflector::of($className);
+        $parents = array_slice($class->lineage(), 1);
+        $declarers = [...$parents, ...$class->interfaces()];
+
+        return array_any($declarers, static fn (Reflector $declarer) => $declarer->hasMethod($name));
+    }
+
+    /**
+     * Whether the node uses the method's own object or class: $this, or a call of self::, static:: or parent::. Such
+     * a method hands out its object's values, such as $switch->options(), or does work of its class.
+     */
+    private static function usesThisClass(Node $node): bool
+    {
+        if ($node instanceof Expr\Variable) {
+            return $node->name === 'this';
+        }
+
+        if ($node instanceof Expr\StaticCall && $node->class instanceof Name) {
+            return in_array($node->class->toLowerString(), ['self', 'static', 'parent'], true);
+        }
+
+        return false;
+    }
+
+    /**
+     * Whether the method builds a value class of another module from types that module may not name: moved there, the
+     * value class would name a domain from core, or another domain from a domain.
+     */
+    private static function crossesModules(Name $class, Stmt\ClassMethod $method): bool
+    {
+        $returned = $method->returnType;
+        $classModule = self::moduleOf($class);
+
+        if (! $returned instanceof Name || self::moduleOf($returned) === $classModule) {
+            return false;
+        }
+
+        $finder = new NodeFinder();
+        $names = $finder->findInstanceOf([$method], Name\FullyQualified::class);
+        $valueModule = self::moduleOf($returned);
+
+        return array_any($names, static fn (Name $name) => self::isOutOfReach(self::moduleOf($name), $valueModule));
+    }
+
+    /**
+     * Whether a class of the value's module may not name a class of this module: core names no domain, and a domain
+     * names no other domain unless it requires it, which a syntax tree does not show.
+     */
+    private static function isOutOfReach(string $module, string $valueModule): bool
+    {
+        return $module !== $valueModule && $module !== 'App';
+    }
+
+    /**
+     * Core, or the one domain a class belongs to: App, or Domain\Tasks for every class of the Tasks domain.
+     */
+    private static function moduleOf(Name $name): string
+    {
+        $segments = $name->getParts();
+
+        if ($segments[0] === 'Domain' && isset($segments[1])) {
+            return "Domain\\{$segments[1]}";
+        }
+
+        return $segments[0];
+    }
+
+    private static function buildsClass(Expr|null $expression, Name $class): bool
+    {
+        if ($expression instanceof Expr\New_ && $expression->class instanceof Name) {
+            return $expression->class->toString() === $class->toString();
+        }
+
+        if ($expression instanceof Expr\StaticCall && $expression->class instanceof Name) {
+            $isFrom = $expression->name instanceof Node\Identifier && $expression->name->toString() === 'from';
+
+            return $isFrom && $expression->class->toString() === $class->toString();
+        }
+
+        return false;
+    }
+
+    private static function isValueClass(Name $name): bool
+    {
+        $folders = array_intersect($name->getParts(), self::VALUE_FOLDERS);
+
+        return $folders !== [];
+    }
+}

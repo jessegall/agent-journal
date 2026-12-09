@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace App\Http\Requests\Services\Data;
 
 use App\Docker\Data\ContainerUsage;
+use App\Http\Requests\Services\Dtos\EngineUsageSnapshot;
+use App\Installation\Dtos\InstallationService;
 use App\Installation\Dtos\ServiceStatus;
+use App\Installation\Enums\InstallationServiceType;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Data;
@@ -52,4 +55,20 @@ final class ServiceListItemData extends Data
         public readonly string|null $detail = null,
         public readonly Optional|ContainerUsage|null $usage = null,
     ) {}
+
+    public static function engineItem(InstallationService $service, EngineUsageSnapshot $usage): self
+    {
+        $isStep = $service->type === InstallationServiceType::Step;
+        $state = $service->failure?->code->value ?? ($isStep ? 'done' : 'running');
+        $running = $service->failure === null && ! $isStep;
+        $measurement = $usage->usageOf($service->name);
+
+        return self::from([
+            'status' => $service->status,
+            'isRunning' => $running,
+            'state' => $state,
+            'detail' => null,
+            'usage' => $running ? $measurement : null,
+        ]);
+    }
 }

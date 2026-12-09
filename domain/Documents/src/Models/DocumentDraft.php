@@ -22,7 +22,6 @@ use Domain\Documents\Events\DocumentOpened;
 use Domain\Documents\Models\Concerns\HasPublicationText;
 use Domain\Documents\Resources\DocumentDraftResource;
 use Domain\Documents\Support\DraftText;
-use Domain\Documents\Support\RecordViewFactory;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -145,7 +144,7 @@ final class DocumentDraft extends JournalModel
 
     public function view(Document $document): DraftView
     {
-        return RecordViewFactory::draftView($this, $document);
+        return DraftView::ofDraft($this, $document);
     }
 
     public function reference(Document $document): DraftReference

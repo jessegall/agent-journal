@@ -27,7 +27,6 @@ use App\Http\Pages\Settings\Resolvers\SettingsSectionDataResolver;
 use App\Http\Pages\Settings\Resolvers\SettingsServiceDataResolver;
 use App\Http\Pages\Settings\Resolvers\SettingsServiceGroupDataResolver;
 use App\Http\Pages\Settings\Resolvers\SetupRequiredDataResolver;
-use App\Http\Pages\Setups\SetupsPage;
 use App\Http\Requests\Log\Data\OlderRequestsData;
 use App\Http\Requests\Log\Data\RequestLogEntryData;
 use App\Http\Requests\Log\Data\RequestLogPageData;
@@ -247,13 +246,13 @@ final class SettingsPage extends ListPageLayout
         if ($this->hasGroups($groups)) {
             $requestLog = route('settings.request-log', absolute: false);
             $requestLogLine = 'The newest requests the journal served';
-            $records[] = $this->item('request-log', 'Request log', $requestLogLine, 'Diagnostics', $requestLog);
+            $records[] = ListPageItemData::item('request-log', 'Request log', $requestLogLine, 'Diagnostics', $requestLog);
             $services = route('settings.services', absolute: false);
             $servicesLine = 'Engine services and agent containers';
-            $records[] = $this->item('services', 'Services', $servicesLine, 'Diagnostics', $services);
-            $records[] = $this->setupsItem();
+            $records[] = ListPageItemData::item('services', 'Services', $servicesLine, 'Diagnostics', $services);
+            $records[] = ListPageItemData::setupsItem();
             $system = route('settings.system', absolute: false);
-            $records[] = $this->item('system', 'System', 'Resources and factory reset', 'This journal', $system);
+            $records[] = ListPageItemData::item('system', 'System', 'Resources and factory reset', 'This journal', $system);
         }
 
         return $records;
@@ -312,41 +311,7 @@ final class SettingsPage extends ListPageLayout
 
         $href = route(SettingsPage::GROUP_ROUTE, ['settingGroup' => $group->key], false);
 
-        return $this->item($group->key, $group->label, $line, $heading, $href, $mark);
-    }
-
-    /**
-     * The row that opens Settings › Setups, a page of its own.
-     */
-    private function setupsItem(): ListPageItemData
-    {
-        $href = route(SetupsPage::ROUTE, absolute: false);
-
-        return ListPageItemData::from([
-            'key' => 'setups',
-            'label' => 'Setups',
-            'line' => 'Welcome and feature setups',
-            'href' => $href,
-            'groupLabel' => 'This journal',
-        ]);
-    }
-
-    private function item(
-        string $key,
-        string $label,
-        string|null $line,
-        string $heading,
-        string $href,
-        string|null $mark = null,
-    ): ListPageItemData {
-        return ListPageItemData::from([
-            'key' => $key,
-            'label' => $label,
-            'line' => $line,
-            'href' => $href,
-            'markLabel' => $mark,
-            'groupLabel' => $heading,
-        ]);
+        return ListPageItemData::item($group->key, $group->label, $line, $heading, $href, $mark);
     }
 
     private function serviceListLabels(): ServiceListLabel

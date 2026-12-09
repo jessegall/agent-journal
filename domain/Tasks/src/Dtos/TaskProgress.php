@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Dtos;
 
+use Domain\Tasks\Enums\TaskStatus;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -46,5 +47,25 @@ final class TaskProgress extends Dto
     public function isComplete(): bool
     {
         return $this->done === $this->total;
+    }
+
+    /**
+     * @param  array<array-key, int>  $byState  Counts by state value, omitting states with no tasks.
+     */
+    public static function progressOfStates(array $byState): self
+    {
+        $states = array_column(TaskStatus::cases(), 'value');
+        $noTasks = array_fill_keys($states, 0);
+        $taskCounts = [...$noTasks, ...$byState];
+
+        $total = array_sum($taskCounts);
+
+        return new self(
+            done: $taskCounts[TaskStatus::Finished->value],
+            started: $taskCounts[TaskStatus::Started->value],
+            blocked: $taskCounts[TaskStatus::Blocked->value],
+            total: $total,
+            cancelled: $taskCounts[TaskStatus::Cancelled->value],
+        );
     }
 }

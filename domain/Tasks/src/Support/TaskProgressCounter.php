@@ -38,7 +38,7 @@ final readonly class TaskProgressCounter implements TaskProgressCounterContract
 
         $countByState = array_count_values($states);
 
-        return self::progressOfStates($countByState);
+        return TaskProgress::progressOfStates($countByState);
     }
 
     /**
@@ -72,27 +72,6 @@ final readonly class TaskProgressCounter implements TaskProgressCounterContract
         $known = array_values(array_filter($flatIds, fn (string $taskId) => isset($stateOfTask[$taskId])));
         $stateValues = array_map(fn (string $taskId) => $stateOfTask[$taskId]->value, $known);
 
-        return self::progressOfStates(array_count_values($stateValues));
-    }
-
-    /**
-     * @param  array<array-key, int>  $byState  Counts by state value, omitting states with no tasks.
-     */
-    private static function progressOfStates(array $byState): TaskProgress
-    {
-        $taskCounts = [
-            ...array_fill_keys(array_column(TaskStatus::cases(), 'value'), 0),
-            ...$byState,
-        ];
-
-        $total = array_sum($taskCounts);
-
-        return new TaskProgress(
-            done: $taskCounts[TaskStatus::Finished->value],
-            started: $taskCounts[TaskStatus::Started->value],
-            blocked: $taskCounts[TaskStatus::Blocked->value],
-            total: $total,
-            cancelled: $taskCounts[TaskStatus::Cancelled->value],
-        );
+        return TaskProgress::progressOfStates(array_count_values($stateValues));
     }
 }

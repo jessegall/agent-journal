@@ -44,7 +44,6 @@ use Domain\Documents\Models\Concerns\Settles;
 use Domain\Documents\Models\Concerns\SharedWithComments;
 use Domain\Documents\Policies\DocumentPolicy;
 use Domain\Documents\Resources\DocumentResource;
-use Domain\Documents\Support\RecordViewFactory;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
@@ -255,7 +254,7 @@ final class Document extends JournalModel implements
      */
     protected function card(): Attribute
     {
-        return Accessor::get(fn () => RecordViewFactory::documentCard($this));
+        return Accessor::get(fn () => PublicationCard::ofDocument($this));
     }
 
     /**
@@ -263,7 +262,7 @@ final class Document extends JournalModel implements
      */
     protected function dockCard(): Attribute
     {
-        return Accessor::get(fn () => RecordViewFactory::documentSuggestion($this));
+        return Accessor::get(fn () => DockSuggestion::ofDocument($this));
     }
 
     /**
@@ -271,7 +270,7 @@ final class Document extends JournalModel implements
      */
     protected function view(): Attribute
     {
-        return Accessor::get(fn () => RecordViewFactory::documentView($this));
+        return Accessor::get(fn () => DocumentView::ofDocument($this));
     }
 
     /**

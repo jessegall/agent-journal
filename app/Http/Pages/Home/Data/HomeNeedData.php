@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Home\Data;
 
+use App\Agents\Models\AgentSession;
 use App\Http\Data\RecordPanelData;
 use App\Processes\Enums\Tone;
 use Spatie\LaravelData\Data;
@@ -25,4 +26,22 @@ final class HomeNeedData extends Data
         public readonly Tone $tone,
         public readonly RecordPanelData|Optional $panel = new Optional(),
     ) {}
+
+    /**
+     * @param  array<string, string>  $names  each agent's name by its id
+     */
+    public static function needOf(AgentSession $session, array $names): self
+    {
+        $resource = $session->asResource();
+        $name = $names[$resource->agentId];
+        $address = route('agents.agent', ['agent' => $resource->agentId], false);
+
+        return new self(
+            "{$name} stopped on an error",
+            "{$resource->turnFailure}",
+            'Open',
+            $address,
+            Tone::Danger,
+        );
+    }
 }

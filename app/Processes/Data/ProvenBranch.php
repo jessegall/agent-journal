@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Processes\Data;
 
+use App\Processes\Declarations\Data\VerificationContract;
+use App\Processes\Resources\SegmentRunResource;
 use App\Shell\Enums\Outcome;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -30,4 +32,16 @@ final class ProvenBranch extends Data
         public readonly array $manifests,
     ) {}
 
+    /**
+     * @param  array<string, string>  $manifests
+     */
+    public static function branchOf(
+        VerificationContract $contract,
+        SegmentRunResource $segment,
+        array $manifests,
+    ): self {
+        $outcome = $contract->exits->outcomeOf($segment->endCode);
+
+        return new self($segment->endCode, $outcome, $segment->processRunId, $segment->id, $manifests);
+    }
 }

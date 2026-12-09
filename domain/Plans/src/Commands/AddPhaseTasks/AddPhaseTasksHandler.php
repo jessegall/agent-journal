@@ -12,10 +12,10 @@ use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Commands\Support\ResolvesTasks;
+use Domain\Plans\Dtos\PlanProgress;
 use Domain\Plans\Exceptions\TaskAlreadyInAPhase;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Resolvers\PhaseResolver;
-use Domain\Plans\Support\Plan\PlanProgressCount;
 use Domain\Tasks\Contracts\TaskProgressCounter;
 use Domain\Tasks\Models\Task;
 use Illuminate\Database\Eloquent\Collection;
@@ -90,7 +90,7 @@ final readonly class AddPhaseTasksHandler extends PlanCommandHandler
         }
 
         $count = $this->taskCounts->progressOf($tasks->map->asResource());
-        $added = PlanProgressCount::of($count);
+        $added = PlanProgress::ofTasks($count);
         $phaseProgress = $phase->progress->plus($added);
         $phase->recordProgress($phaseProgress);
         $phase->advanceRevision();

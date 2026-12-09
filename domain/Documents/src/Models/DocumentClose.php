@@ -16,7 +16,6 @@ use Domain\Documents\Enums\CloseCause;
 use Domain\Documents\Events\DocumentClosed;
 use Domain\Documents\Exceptions\RecordImmutable;
 use Domain\Documents\Resources\DocumentCloseResource;
-use Domain\Documents\Support\RecordViewFactory;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -110,7 +109,7 @@ final class DocumentClose extends JournalModel
      */
     protected function card(): Attribute
     {
-        return Accessor::get(fn () => RecordViewFactory::closeCard($this));
+        return Accessor::get(fn () => CloseCard::ofClose($this));
     }
 
     // ----------[ Asserts ]----------

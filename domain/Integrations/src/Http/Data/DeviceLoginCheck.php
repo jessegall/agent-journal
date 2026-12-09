@@ -15,4 +15,9 @@ final class DeviceLoginCheck extends Data
         public readonly int $waitSeconds,
         public readonly string|null $error = null,
     ) {}
+
+    public static function waiting(int $seconds): self
+    {
+        return self::from(['isConnected' => false, 'waitSeconds' => $seconds, 'error' => null]);
+    }
 }

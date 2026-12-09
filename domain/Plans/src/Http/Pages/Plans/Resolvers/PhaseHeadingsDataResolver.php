@@ -8,7 +8,6 @@ use App\Http\Contracts\ScrollPageResolver;
 use App\Http\Pages\PageDataResolver;
 use Domain\Plans\Data\PlanOutlineData;
 use Domain\Plans\Http\Requests\PlanRequest;
-use Domain\Plans\Http\Support\PlanOutline;
 use Domain\Plans\Resolvers\PhaseResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Inertia\ScrollMetadata;
@@ -21,19 +20,16 @@ use Inertia\ScrollMetadata;
 #[Scoped]
 final class PhaseHeadingsDataResolver extends PageDataResolver implements ScrollPageResolver
 {
-    public function __construct(
-        private readonly PlanRequest $request,
-        private readonly PlanOutline $outline,
-    ) {}
+    public function __construct(private readonly PlanRequest $request) {}
 
     protected function resolveValue(): PlanOutlineData
     {
         $plan = $this->request->targetId();
         $current = PhaseResolver::currentNumbersFor($plan)->resolve()[$plan] ?? null;
         $after = $this->request->outlinePageRequest()->phasesAfter;
-        $headings = PhaseResolver::headingsIn($plan, $after, PlanOutline::PHASES_PER_PAGE + 1)->resolve();
+        $headings = PhaseResolver::headingsIn($plan, $after, PlanOutlineData::PHASES_PER_PAGE + 1)->resolve();
 
-        return $this->outline->headingsOf($headings, $current, $after);
+        return PlanOutlineData::ofHeadings($headings, $current, $after);
     }
 
     public function itemsField(): string

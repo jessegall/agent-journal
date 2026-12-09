@@ -354,7 +354,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
             } else {
                 $agentText = AgentText::of('core.shell.git_option', ['option' => $option]);
 
-                return $this->unknown(
+                return SegmentClassification::unknown(
                     $node,
                     $program,
                     UnresolvedType::UnknownOption,
@@ -393,7 +393,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
                     ['callback' => $line, 'binding' => $script->binding->reference()],
                 );
 
-                $children[] = $this->unknown(
+                $children[] = SegmentClassification::unknown(
                     $node,
                     $program,
                     UnresolvedType::UnknownProgram,
@@ -434,7 +434,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
             );
         }
 
-        return WrapperChildFact::join($node, $program, [], [], $children);
+        return SegmentClassification::ofWrapperChild($node, $program, [], [], $children);
     }
 
     /**
@@ -535,7 +535,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
                     'option' => $text,
                 ]);
 
-                return $this->unknown(
+                return SegmentClassification::unknown(
                     $node,
                     $program,
                     UnresolvedType::UnknownWrapperOption,
@@ -562,7 +562,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
         }
 
         if ($this->isXargsShellInvocation($wrapper, $child)) {
-            return $this->unknown(
+            return SegmentClassification::unknown(
                 $node,
                 $program,
                 UnresolvedType::InterpretedSource,
@@ -570,7 +570,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
             );
         }
 
-        return WrapperChildFact::join(
+        return SegmentClassification::ofWrapperChild(
             $node,
             $program,
             $wrapperFacts,
@@ -596,12 +596,12 @@ final readonly class CommandClassifier implements CommandClassifierContract
         ExecutionContext $context,
     ): SegmentClassification {
         if ($this->isNotXargsWrapper($wrapper)) {
-            return WrapperChildFact::join($node, $program, $wrapperFacts, $unresolved, []);
+            return SegmentClassification::ofWrapperChild($node, $program, $wrapperFacts, $unresolved, []);
         }
 
         $echo = new Word([new WordSegment(WordSegmentType::Literal, 'echo', $programWord->range)], $programWord->range);
 
-        return WrapperChildFact::join(
+        return SegmentClassification::ofWrapperChild(
             $node,
             $program,
             $wrapperFacts,
@@ -632,7 +632,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
         if ($this->hasNoShellCommandFlag($words, $index)) {
             $agentText = AgentText::of('core.shell.script_unread', ['program' => $program->family]);
 
-            return $this->unknown(
+            return SegmentClassification::unknown(
                 $node,
                 $program,
                 UnresolvedType::InterpretedSource,
@@ -645,7 +645,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
         if ($source === null) {
             $agentText = AgentText::of('core.shell.inline_source_dynamic', ['program' => $program->family]);
 
-            return $this->unknown(
+            return SegmentClassification::unknown(
                 $node,
                 $program,
                 UnresolvedType::DynamicWord,
@@ -673,7 +673,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
             $program,
         );
 
-        return WrapperChildFact::join($node, $program, [], [], [$source]);
+        return SegmentClassification::ofWrapperChild($node, $program, [], [], [$source]);
     }
 
     /**
@@ -704,7 +704,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
                 if (! $hasCompleteChild) {
                     $agentText = AgentText::of('core.shell.find_without_end', ['option' => $text]);
 
-                    return $this->unknown(
+                    return SegmentClassification::unknown(
                         $node,
                         $program,
                         UnresolvedType::UnknownWrapperOption,
@@ -732,7 +732,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
             ];
         }
 
-        return WrapperChildFact::join($node, $program, $wrapperFacts, [], $children);
+        return SegmentClassification::ofWrapperChild($node, $program, $wrapperFacts, [], $children);
     }
 
     /**
@@ -773,22 +773,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
     {
         $agentText = AgentText::of('core.shell.source_unseen', ['program' => $program->family]);
 
-        return $this->unknown($node, $program, UnresolvedType::InterpretedSource, $agentText);
-    }
-
-    private function unknown(
-        int $node,
-        ProgramIdentity $program,
-        UnresolvedType $type,
-        AgentText $reason,
-    ): SegmentClassification {
-        return new SegmentClassification(
-            $node,
-            [],
-            [new UnresolvedFact($type, $node, $reason)],
-            ShellType::Unknown,
-            $program,
-        );
+        return SegmentClassification::unknown($node, $program, UnresolvedType::InterpretedSource, $agentText);
     }
 
     /**

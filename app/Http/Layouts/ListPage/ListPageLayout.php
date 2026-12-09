@@ -101,7 +101,7 @@ abstract class ListPageLayout extends PageObject implements ChildPageProvider
      */
     protected function actions(): PageActionSetData
     {
-        return PageActionSetData::from([]);
+        return PageActionSetData::none();
     }
 
     /**

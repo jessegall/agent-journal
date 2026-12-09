@@ -471,6 +471,16 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     }
 
     /**
+     * The segments it was read with, in the order they ran: by syntax node, then attempt.
+     *
+     * @return Collection<int, SegmentRun>
+     */
+    public function segmentsInOrder(): Collection
+    {
+        return $this->segments->sortBy(['syntax_node', 'attempt'])->values();
+    }
+
+    /**
      * Whether someone asked the run to stop, from its page or as its agent's stop.
      */
     public function isStopRequested(): bool

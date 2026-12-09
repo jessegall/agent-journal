@@ -89,4 +89,26 @@ final class GithubRepository extends Data
     {
         return $words !== '';
     }
+
+    /**
+     * @param  array<string, mixed>  $listed
+     */
+    public static function repositoryOf(array $listed): self
+    {
+        $description = $listed['description'] ?? null;
+        $updatedAt = $listed['updated_at'] ?? null;
+        $description = is_string($description) ? $description : null;
+        $updatedAt = is_string($updatedAt) ? $updatedAt : null;
+
+        return self::from([
+            'repository' => [
+                'id' => (string) $listed['id'],
+                'fullName' => (string) $listed['full_name'],
+                'isPrivate' => (bool) $listed['private'],
+                'description' => $description,
+                'updatedAt' => $updatedAt,
+            ],
+            'defaultBranch' => (string) $listed['default_branch'],
+        ]);
+    }
 }

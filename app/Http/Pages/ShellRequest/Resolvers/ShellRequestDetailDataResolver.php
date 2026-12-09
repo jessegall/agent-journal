@@ -13,14 +13,12 @@ use App\Processes\Data\SampleData;
 use App\Processes\Models\ReaderProof;
 use App\Processes\Models\ReaderRevision;
 use App\Processes\Models\SegmentRun;
-use App\Shell\Data\Pages\DeclarationData;
 use App\Shell\Data\ProposalData;
 use App\Shell\Data\ShellClassSet;
 use App\Shell\Data\ShellRule;
 use App\Shell\Models\ClassificationRule;
 use App\Shell\Models\EvidencePermit;
 use App\Shell\Models\RuleProposal;
-use App\Shell\Models\RuleProposalRevision;
 use App\Shell\Models\ShellRequest;
 use Illuminate\Container\Attributes\Scoped;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -110,22 +108,10 @@ final class ShellRequestDetailDataResolver extends PageDataResolver
 
     private function proposalOf(RuleProposal $proposal, ClassificationRule|null $active = null): ProposalData
     {
-        $proposalResource = $proposal->asResource();
-
         $classes = $active === null ? ShellClassSet::none() : $active->active_classes;
         $revisions = $proposal->revisions()->newestRevisionFirst()->limit(self::REVISIONS)->get();
 
-        $declarations = $revisions->map(
-            fn (RuleProposalRevision $revision) => DeclarationData::fromRevision($revision, $classes),
-        );
-
-        return ProposalData::from([
-            'id' => $proposalResource->id,
-            'state' => $proposalResource->status->value,
-            'currentRevision' => $proposalResource->currentRevision,
-            'author' => "{$proposalResource->authorType}:{$proposalResource->authorId}",
-            'revisions' => array_values($declarations->all()),
-        ]);
+        return ProposalData::ofProposal($proposal, $classes, $revisions);
     }
 
     /**

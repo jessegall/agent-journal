@@ -67,6 +67,11 @@ final readonly class TaskSummaryProvider implements SummaryProvider
         return array_values($summaries->all());
     }
 
+    private function isReadable(Task $task): bool
+    {
+        return $this->gate->allows(AccessType::Read->ability(), $task);
+    }
+
     private function summaryOf(Task $task, AssignmentHolderReader $holders): RecordSummary
     {
         $holder = $holders->forRecord($task->assignmentIdentity())
@@ -74,10 +79,5 @@ final readonly class TaskSummaryProvider implements SummaryProvider
             ->getOrElse([]);
 
         return new RecordSummary($task->id, $task->title, $task->status->standing(), $holder);
-    }
-
-    private function isReadable(Task $task): bool
-    {
-        return $this->gate->allows(AccessType::Read->ability(), $task);
     }
 }

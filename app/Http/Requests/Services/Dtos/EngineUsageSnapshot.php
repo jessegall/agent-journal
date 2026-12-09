@@ -76,4 +76,9 @@ final class EngineUsageSnapshot extends Dto
     {
         return ! isset($this->services[$name]) || $this->services[$name] === [];
     }
+
+    public static function decode(string $bytes): self
+    {
+        return self::from(json_decode($bytes, true, flags: JSON_THROW_ON_ERROR));
+    }
 }

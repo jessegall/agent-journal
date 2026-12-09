@@ -38,7 +38,7 @@ final class SequenceEditorDataResolver extends PageDataResolver
             return $this->newEditor();
         }
 
-        return $this->stepsEditor($sequence);
+        return SequenceEditorSectionData::stepsEditor($sequence);
     }
 
     private function newEditor(): SequenceEditorSectionData
@@ -55,20 +55,6 @@ final class SequenceEditorDataResolver extends PageDataResolver
             'method' => 'POST',
             'cancelAddress' => route('sequences.index', [], false),
             'draftedBy' => $this->request->draftedBy(),
-        ]);
-    }
-
-    private function stepsEditor(Sequence $sequence): SequenceEditorSectionData
-    {
-        $sequenceResource = $sequence->asResource();
-
-        return SequenceEditorSectionData::from([
-            'name' => $sequenceResource->name,
-            'steps' => $sequence->stepList(),
-            'saveAddress' => route('sequences.change-sequence', ['sequence' => $sequenceResource->id], false),
-            'method' => 'PATCH',
-            'cancelAddress' => route('sequences.sequence', ['sequence' => $sequenceResource->id], false),
-            'version' => (string) $sequenceResource->version,
         ]);
     }
 }

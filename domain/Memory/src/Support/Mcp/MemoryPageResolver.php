@@ -54,13 +54,8 @@ final class MemoryPageResolver extends AbstractResolver
     {
         $page = $this->memories->resolve();
         $memories = collect($page->items());
-        $cards = [...$memories->map(self::cardOf(...))->values()];
+        $cards = [...$memories->map(MemoryCard::cardOf(...))->values()];
 
         return new MemoryPage($cards, $page->currentPage(), $page->perPage(), $page->total());
-    }
-
-    private static function cardOf(Memory $memory): MemoryCard
-    {
-        return new MemoryCard($memory->asResource());
     }
 }

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Chat\Data;
 
 use Domain\Chat\Enums\DockedStatus;
+use Domain\Chat\Models\DockEntry;
+use Domain\Chat\Support\Wire\EncodedCard;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 
@@ -22,4 +24,17 @@ final class DockedSourceData extends Data
         public readonly string $title,
         public readonly DockedStatus $status,
     ) {}
+
+    public static function listed(DockEntry $entry, EncodedCard|null $card = null): self
+    {
+        $entryResource = $entry->asResource();
+
+        return self::from([
+            'entryId' => $entryResource->id,
+            'type' => $entryResource->dockableType,
+            'sourceId' => $entryResource->dockableId,
+            'title' => $card === null ? '' : $card->accessibleName,
+            'status' => $card === null ? DockedStatus::Unavailable : DockedStatus::Shown,
+        ]);
+    }
 }

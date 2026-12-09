@@ -13,8 +13,21 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ServiceLogData extends Data
 {
+    /**
+     * The most lines a service log shows.
+     */
+    public const int LINE_LIMIT = 1000;
+
     public function __construct(
         public readonly string|null $text,
         public readonly int $lineLimit,
     ) {}
+
+    /**
+     * The log's last lines, or none when the service has no readable log.
+     */
+    public static function ofText(string|null $text): self
+    {
+        return self::from(['text' => $text, 'lineLimit' => self::LINE_LIMIT]);
+    }
 }

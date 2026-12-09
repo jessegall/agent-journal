@@ -9,7 +9,6 @@ use App\Records\Contracts\Commentable;
 use App\Records\Contracts\RecordRegistry;
 use App\Records\Exceptions\TargetHasNoText;
 use App\Records\Reads\Contracts\TextContent;
-use App\Support\MarkdownText;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use Domain\Comments\Commands\Support\CommentCommandHandler;
@@ -45,7 +44,7 @@ final readonly class PostCommentHandler extends CommentCommandHandler
 
     public function handle(PostCommentCommand $command): Comment
     {
-        $submission = $this->submissionOf($command);
+        $submission = CommentSubmission::submissionOf($command);
 
         $submitted = $this->comment->resolve();
 
@@ -59,13 +58,6 @@ final readonly class PostCommentHandler extends CommentCommandHandler
         $this->anchor($comment, $target, $command);
 
         return $comment;
-    }
-
-    private function submissionOf(PostCommentCommand $command): CommentSubmission
-    {
-        $body = MarkdownText::comment($command->body);
-
-        return new CommentSubmission($command->target, $command->position, $body);
     }
 
     /**

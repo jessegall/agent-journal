@@ -103,22 +103,6 @@ final readonly class PlanReviewView
             return Optional::create();
         }
 
-        return self::receiptOf($edition->get());
-    }
-
-    private static function receiptOf(PlanReviewEdition $edition): PlanReviewReceiptData
-    {
-        $editionResource = $edition->asResource();
-
-        $payloads = array_filter([
-            'editionNumber' => $editionResource->number,
-            'decidedByType' => $editionResource->decidedByType,
-            'decidedById' => $editionResource->decidedById,
-            'decidedAt' => $editionResource->decidedAt,
-            'isHistorical' => $editionResource->isHistorical,
-            'reason' => $editionResource->decisionReason,
-        ], fn (mixed $receiptValue) => $receiptValue !== null);
-
-        return PlanReviewReceiptData::from($payloads);
+        return PlanReviewReceiptData::receiptOf($edition->get());
     }
 }

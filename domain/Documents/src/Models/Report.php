@@ -45,7 +45,6 @@ use Domain\Documents\Models\Concerns\Settles;
 use Domain\Documents\Models\Concerns\SharedWithComments;
 use Domain\Documents\Policies\ReportPolicy;
 use Domain\Documents\Resources\ReportResource;
-use Domain\Documents\Support\RecordViewFactory;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
@@ -177,7 +176,7 @@ final class Report extends JournalModel implements
      */
     protected function card(): Attribute
     {
-        return Accessor::get(fn () => RecordViewFactory::reportCard($this));
+        return Accessor::get(fn () => PublicationCard::ofReport($this));
     }
 
     /**
@@ -185,7 +184,7 @@ final class Report extends JournalModel implements
      */
     protected function dockCard(): Attribute
     {
-        return Accessor::get(fn () => RecordViewFactory::reportSuggestion($this));
+        return Accessor::get(fn () => DockSuggestion::ofReport($this));
     }
 
     /**
@@ -193,7 +192,7 @@ final class Report extends JournalModel implements
      */
     protected function view(): Attribute
     {
-        return Accessor::get(fn () => RecordViewFactory::reportView($this));
+        return Accessor::get(fn () => ReportView::ofReport($this));
     }
 
     /**

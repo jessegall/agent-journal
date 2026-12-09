@@ -86,26 +86,6 @@ final readonly class CleanProcessOutputHandler implements CommandHandler
     }
 
     /**
-     * @param  Collection<int, ProcessRun>  $runs
-     * @param  Collection<int, SegmentRun>  $segments
-     * @param  Collection<int, OutputChunk>  $chunks
-     */
-    private function preview(Collection $runs, Collection $segments, Collection $chunks, bool $isRemoved): CleanPreview
-    {
-        $runIds = array_values($runs->map(static fn (ProcessRun $run) => $run->id)->all());
-        $segmentRunIds = array_values($segments->map(static fn (SegmentRun $segment) => $segment->id)->all());
-
-        $bytes = (int) $chunks->sum('length');
-
-        return new CleanPreview(
-            $runIds,
-            $segmentRunIds,
-            $bytes,
-            $isRemoved,
-        );
-    }
-
-    /**
      * @param  Collection<int, SegmentRun>  $segments
      * @param  Collection<int, OutputChunk>  $chunks
      */
@@ -134,7 +114,7 @@ final readonly class CleanProcessOutputHandler implements CommandHandler
         Collection $chunks,
     ): CleanPreview {
         $isPreview = $command->isPreview;
-        $preview = $this->preview($runs, $segments, $chunks, ! $isPreview);
+        $preview = CleanPreview::preview($runs, $segments, $chunks, ! $isPreview);
 
         if ($isPreview) {
             return $preview;

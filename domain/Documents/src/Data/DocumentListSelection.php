@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Data;
 
+use App\Mcp\Support\McpReadContinuation;
 use App\Support\Reads\Dtos\PageSize;
 use Domain\Documents\Enums\AttentionFilter;
 use PhpOption\Option;
@@ -54,5 +55,15 @@ final class DocumentListSelection extends Data
     public function pageSize(): PageSize
     {
         return PageSize::of($this->perPage);
+    }
+
+    public static function filters(McpReadContinuation $position, AttentionFilter $attention): self
+    {
+        return self::from([
+            'attention' => $attention,
+            'query' => $position->filters['search'],
+            'page' => $position->offset,
+            'perPage' => 8,
+        ]);
     }
 }

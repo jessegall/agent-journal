@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Dtos;
 
+use Domain\Tasks\Dtos\TaskProgress;
+use Domain\Tasks\Enums\TaskStatus;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -23,6 +25,30 @@ final class PlanProgress extends Dto
     public static function none(): self
     {
         return new self(finished: 0, cancelled: 0, blocked: 0, started: 0, total: 0);
+    }
+
+    /**
+     * The progress Tasks counted for a set of tasks, such as the tasks just placed in a phase.
+     */
+    public static function ofTasks(TaskProgress $progress): self
+    {
+        return new self(
+            $progress->done,
+            $progress->cancelled,
+            $progress->blocked,
+            $progress->started,
+            $progress->total,
+        );
+    }
+
+    /**
+     * The same tasks after one of them moved from one state to another.
+     */
+    public function afterMove(TaskStatus $from, TaskStatus $to): self
+    {
+        $left = $this->withChange($from, -1);
+
+        return $left->withChange($to, 1);
     }
 
     public function plus(self $other): self
@@ -51,5 +77,40 @@ final class PlanProgress extends Dto
     public function isComplete(): bool
     {
         return $this->finished >= $this->total;
+    }
+
+    private function withChange(TaskStatus $status, int $change): self
+    {
+        return match ($status) {
+            TaskStatus::Open => $this,
+            TaskStatus::Started => new self(
+                $this->finished,
+                $this->cancelled,
+                $this->blocked,
+                $this->started + $change,
+                $this->total,
+            ),
+            TaskStatus::Blocked => new self(
+                $this->finished,
+                $this->cancelled,
+                $this->blocked + $change,
+                $this->started,
+                $this->total,
+            ),
+            TaskStatus::Finished => new self(
+                $this->finished + $change,
+                $this->cancelled,
+                $this->blocked,
+                $this->started,
+                $this->total,
+            ),
+            TaskStatus::Cancelled => new self(
+                $this->finished,
+                $this->cancelled + $change,
+                $this->blocked,
+                $this->started,
+                $this->total,
+            ),
+        };
     }
 }

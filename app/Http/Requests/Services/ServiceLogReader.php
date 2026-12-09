@@ -24,8 +24,6 @@ use Illuminate\Http\Client\RequestException;
  */
 final readonly class ServiceLogReader
 {
-    public const int LINE_LIMIT = 1000;
-
     /**
      * The most bytes of a log the page is sent.
      */
@@ -53,34 +51,31 @@ final readonly class ServiceLogReader
         $isListed = $this->faults->read(CarbonImmutable::now())->configures($name);
 
         if ($this->hasNoReadableLog($isListed, $log)) {
-            return $this->noLog();
+            return ServiceLogData::ofText(null);
         }
 
         $text = $this->files->readAtMost($log, self::BYTE_LIMIT);
 
-        return ServiceLogData::from(['text' => $text, 'lineLimit' => self::LINE_LIMIT]);
+        return ServiceLogData::ofText($text);
     }
 
     private function agentLog(string $name): ServiceLogData
     {
+        $noLog = ServiceLogData::ofText(null);
+
         try {
             $container = $this->containerNamed($name);
         } catch (ConnectionException|RequestException) {
-            return $this->noLog();
+            return $noLog;
         }
 
         if ($container === null) {
-            return $this->noLog();
+            return $noLog;
         }
 
-        $text = $this->docker->recentLogsOf($container->id, self::LINE_LIMIT);
+        $text = $this->docker->recentLogsOf($container->id, ServiceLogData::LINE_LIMIT);
 
-        return ServiceLogData::from(['text' => $text, 'lineLimit' => self::LINE_LIMIT]);
-    }
-
-    private function noLog(): ServiceLogData
-    {
-        return ServiceLogData::from(['text' => null, 'lineLimit' => self::LINE_LIMIT]);
+        return ServiceLogData::ofText($text);
     }
 
     private function containerNamed(string $name): ContainerSummary|null

@@ -96,12 +96,7 @@ final readonly class DockerClient
     {
         $lines = explode("\n", trim($response->body()));
 
-        return array_map(self::stepOf(...), $lines);
-    }
-
-    private static function stepOf(string $line): BuildStep
-    {
-        return BuildStep::from(json_decode($line, true, flags: JSON_THROW_ON_ERROR));
+        return array_map(BuildStep::stepOf(...), $lines);
     }
 
     /**

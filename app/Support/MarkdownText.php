@@ -9,7 +9,6 @@ use App\Skills\Exceptions\ContentTooLarge;
 use App\Skills\Exceptions\MarkdownInvalid;
 use App\Support\Data\TextExcerpt;
 use App\Support\Data\TextSelection;
-use App\Support\Exceptions\TextLineTooLong;
 use App\Support\Exceptions\TextMatchInvalid;
 use App\Support\Text\Data\Section;
 use App\Support\Text\Exceptions\SectionMissing;
@@ -202,36 +201,7 @@ final readonly class MarkdownText
         $last = min($length, $section->lastLine ?? $selection->lastLine ?? $length);
         $numbered = $this->excerptLines($lines, $first, $last, $selection);
 
-        return self::bounded($numbered, $first, $last, $selection->isWholeText);
-    }
-
-    /**
-     * @param  array<int, string>  $numbered
-     */
-    private static function bounded(array $numbered, int $first, int $last, bool $isWholeText): TextExcerpt
-    {
-        $taken = [];
-        $bytes = 0;
-
-        foreach ($numbered as $number => $line) {
-            $full = ! $isWholeText
-                && (count($taken) >= TextExcerpt::LINES || $bytes + strlen($line) + 1 > TextExcerpt::BYTES);
-
-            $cannotFitFirstLine = $full && $taken === [];
-
-            if ($cannotFitFirstLine) {
-                throw TextLineTooLong::at($number, TextExcerpt::BYTES);
-            }
-
-            if ($full) {
-                return new TextExcerpt(implode("\n", $taken), $first, $number - 1, $number);
-            }
-
-            $taken[] = $line;
-            $bytes += strlen($line) + 1;
-        }
-
-        return new TextExcerpt(implode("\n", $taken), $first, $last);
+        return TextExcerpt::bounded($numbered, $first, $last, $selection->isWholeText);
     }
 
     /**

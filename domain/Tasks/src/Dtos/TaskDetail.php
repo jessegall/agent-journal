@@ -7,6 +7,7 @@ namespace Domain\Tasks\Dtos;
 use App\Support\Assign\AssignmentHolder;
 use App\Support\Assign\Data\AssignmentData;
 use Domain\Tasks\Enums\TaskStatus;
+use Domain\Tasks\Models\Task;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -87,5 +88,17 @@ final class TaskDetail extends Dto
     private function holderFields(AssignmentHolder $holder): array
     {
         return AssignmentData::ofHolder($holder)->toArray();
+    }
+
+    /**
+     * A task as a read shows it, without its long texts, with who holds it and how it runs.
+     *
+     * @param  Option<AssignmentHolder>  $holder
+     */
+    public static function ofTask(Task $task, Option $holder, TaskExecution|null $execution = null): self
+    {
+        $taskResource = $task->asResource();
+
+        return self::from(['revision' => $taskResource->revision, 'card' => $task->card($holder, $execution)]);
     }
 }

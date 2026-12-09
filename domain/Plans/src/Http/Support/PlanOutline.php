@@ -5,15 +5,12 @@ declare(strict_types=1);
 namespace Domain\Plans\Http\Support;
 
 use App\Support\IdList;
-use Domain\Plans\Data\PhaseHeadingData;
 use Domain\Plans\Data\PhaseTaskData;
 use Domain\Plans\Data\PhaseTaskPageData;
-use Domain\Plans\Data\PlanOutlineData;
 use Domain\Plans\Models\Phase;
 use Domain\Tasks\Contracts\TaskVisibility;
 use Domain\Tasks\Dtos\TaskSummary;
 use Domain\Tasks\Http\Support\TaskDependencySource;
-use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -23,37 +20,12 @@ use Spatie\LaravelData\Optional;
  */
 final readonly class PlanOutline
 {
-    public const int PHASES_PER_PAGE = 50;
-
     public const int TASKS_PER_PAGE = 50;
 
     public function __construct(
         private TaskVisibility $tasks,
         private TaskDependencySource $waits,
     ) {}
-
-    /**
-     * One page of phase headings from the headings read after the page's start, one more than a page to know of a next.
-     *
-     * @param  EloquentCollection<int, Phase>  $headings
-     */
-    public function headingsOf(EloquentCollection $headings, int|null $currentPhase, int $after): PlanOutlineData
-    {
-        $shown = $headings->take(self::PHASES_PER_PAGE);
-
-        $phaseHeadings = $shown->map(fn (Phase $phase) => PhaseHeadingData::ofPhase($phase, $currentPhase));
-
-        $fields = [
-            'phases' => array_values($phaseHeadings->all()),
-            'phasesAfter' => (string) $after,
-        ];
-
-        if ($headings->count() > self::PHASES_PER_PAGE) {
-            $fields['nextPhasesAfter'] = (string) $headings[self::PHASES_PER_PAGE - 1]->number;
-        }
-
-        return PlanOutlineData::from($fields);
-    }
 
     /**
      * The page of the phase's tasks after the position; when the phase is no longer at the revision the reader holds,

@@ -284,7 +284,7 @@ final readonly class ConversationPager
         $flatIds = IdList::flatten($ids);
 
         if ($record->type === ChatMessageType::Question) {
-            return ['question' => $this->questionEntryOf($questions[$record->source_id], $viewer)];
+            return ['question' => QuestionEntryData::questionEntryOf($questions[$record->source_id], $viewer)];
         }
 
         $message = $record->source;
@@ -336,24 +336,6 @@ final readonly class ConversationPager
         }
 
         return new RecordMenuTargetData(ChatDomain::MESSAGE_MENU, Message::linkType(), $message->id);
-    }
-
-    /**
-     * A question's card: only its target may answer it, and only while it has no answer.
-     */
-    private function questionEntryOf(ShownQuestion $question, ActorReference $viewer): QuestionEntryData
-    {
-        $target = ActorReference::fromStored($question->targetType, $question->targetId);
-
-        return QuestionEntryData::from([
-            'id' => $question->id,
-            'text' => $question->text,
-            'type' => $question->type,
-            'options' => $question->options,
-            'target' => $target->text(),
-            'answer' => $question->answer,
-            'canAnswer' => $question->answer === null && $target->isSameAs($viewer),
-        ]);
     }
 
     /**
@@ -429,23 +411,6 @@ final readonly class ConversationPager
         return array_values(array_unique([...$read, ...$replied]));
     }
 
-    /**
-     * Any chat's members may be managed by a viewer holding the permission, and any member may hand its place over or
-     * leave; the number of members and the title decide nothing.
-     */
-    private function capabilitiesOf(ActorReference $viewer, int $memberCount): ChatCapabilitiesData
-    {
-        $edits = $this->access->isOwner($viewer);
-
-        return ChatCapabilitiesData::from([
-            'canAdd' => $edits,
-            'canRemove' => $edits && $memberCount > 1,
-            'canTransfer' => true,
-            'canLeave' => true,
-            'canClose' => $edits,
-        ]);
-    }
-
     private function viewerModel(): MessageSender&MessageReceiver
     {
         return $this->participants->reader($this->actors->actor());
@@ -513,5 +478,22 @@ final readonly class ConversationPager
         EncodedCard|null $event = null,
     ): bool {
         return $resource->type === ChatMessageType::Event && $event !== null;
+    }
+
+    /**
+     * Any chat's members may be managed by a viewer holding the permission, and any member may hand its place over or
+     * leave; the number of members and the title decide nothing.
+     */
+    private function capabilitiesOf(ActorReference $viewer, int $memberCount): ChatCapabilitiesData
+    {
+        $edits = $this->access->isOwner($viewer);
+
+        return ChatCapabilitiesData::from([
+            'canAdd' => $edits,
+            'canRemove' => $edits && $memberCount > 1,
+            'canTransfer' => true,
+            'canLeave' => true,
+            'canClose' => $edits,
+        ]);
     }
 }

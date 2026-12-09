@@ -21,7 +21,6 @@ use Domain\Documents\Models\Concerns\HasPublicationText;
 use Domain\Documents\Models\Concerns\MeasuresBody;
 use Domain\Documents\Models\Concerns\SearchesText;
 use Domain\Documents\Resources\DocumentRevisionResource;
-use Domain\Documents\Support\RecordViewFactory;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -94,7 +93,7 @@ final class DocumentRevision extends JournalModel implements Numbered
      */
     public function view(Document $document): RevisionView
     {
-        return RecordViewFactory::revisionView($this, $document);
+        return RevisionView::ofRevision($this, $document);
     }
 
     /**
@@ -126,7 +125,7 @@ final class DocumentRevision extends JournalModel implements Numbered
      */
     protected function card(): Attribute
     {
-        return Accessor::get(fn () => RecordViewFactory::revisionCard($this));
+        return Accessor::get(fn () => RevisionCard::ofRevision($this));
     }
 
     // ----------[ Relations ]----------

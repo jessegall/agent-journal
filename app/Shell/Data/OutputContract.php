@@ -73,4 +73,17 @@ final class OutputContract extends Data
     {
         return $this->empty->policy === EmptyPolicy::Invalid;
     }
+
+    public static function contract(EmptyRunPolicy|null $empty = null): self
+    {
+        return self::from([
+            'encoding' => OutputEncoding::Utf8,
+            'framing' => FramingType::Lines,
+            'schema_versions' => '*',
+            'streams' => StreamUse::MergeAllowed,
+            'summary' => SummaryRule::NotRequired,
+            'empty' => $empty ?? EmptyRunPolicy::invalid(),
+            'empty_selection' => EmptySelection::ConfigurationProblem,
+        ]);
+    }
 }

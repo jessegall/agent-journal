@@ -11,12 +11,8 @@ use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 use Illuminate\Container\Attributes\Config;
-use JsonException;
 use PhpOption\Option;
-use Spatie\LaravelData\Exceptions\CannotCreateData;
 use Spatie\LaravelData\Optional;
-use TypeError;
-use ValueError;
 
 /**
  * Reads the updater's last update for the update bar, storage/installation/update.json, which the updater replaces
@@ -38,7 +34,7 @@ final readonly class InstallationUpdateReader
     public function last(): Option
     {
         return $this->files->readWhenPresent(FilePath::in(RootFolder::Project, $this->update))
-            ->map($this->updateOf(...));
+            ->map(InstallationUpdateData::updateOf(...));
     }
 
     public function notice(): InstallationUpdateNoticeData
@@ -57,14 +53,5 @@ final readonly class InstallationUpdateReader
             'isAvailable' => $last->isDefined(),
             'current' => $last->getOrElse(Optional::create()),
         ]);
-    }
-
-    private function updateOf(string $text): InstallationUpdateData
-    {
-        try {
-            return InstallationUpdateData::from(json_decode($text, true, flags: JSON_THROW_ON_ERROR));
-        } catch (JsonException|CannotCreateData|TypeError|ValueError $cause) {
-            throw InstallationUpdateInvalid::because($cause);
-        }
     }
 }

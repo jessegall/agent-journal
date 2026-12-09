@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Dtos;
 
+use App\Mcp\Support\ToolArgumentSet;
 use Domain\Plans\Enums\PlanStatus;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Dto;
@@ -27,4 +28,13 @@ final class PlanListSelection extends Dto
         public readonly array $states = [],
         public readonly int $perPage = self::PAGE_SIZE,
     ) {}
+
+    public static function filtersOf(ToolArgumentSet $filters): self
+    {
+        $search = $filters->optionalString('search');
+        $page = $filters->positiveInteger('page');
+        $states = array_map(PlanStatus::from(...), $filters->list('states'));
+
+        return new self(search: $search, page: $page, states: $states);
+    }
 }

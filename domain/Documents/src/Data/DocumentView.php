@@ -7,6 +7,7 @@ namespace Domain\Documents\Data;
 use Carbon\CarbonImmutable;
 use Domain\Documents\Data\Concerns\IncludesPublication;
 use Domain\Documents\Dtos\Publication;
+use Domain\Documents\Models\Document;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -25,4 +26,26 @@ final class DocumentView extends Data
         public readonly string $revision,
         public readonly CarbonImmutable $createdAt,
     ) {}
+
+    /**
+     * A document as its page shows it: its current revision's text, who made it and its attention.
+     */
+    public static function ofDocument(Document $document): self
+    {
+        $document->assertHasCurrentRevision();
+        $documentResource = $document->asResource();
+        $revision = $documentResource->currentRevision->resolve();
+
+        return new self(
+            new Publication(
+                $documentResource->id,
+                (string) $documentResource->number,
+                $revision->publicationText,
+                $documentResource->creator,
+                $documentResource->attention,
+            ),
+            (string) $revision->number,
+            $documentResource->createdAt,
+        );
+    }
 }

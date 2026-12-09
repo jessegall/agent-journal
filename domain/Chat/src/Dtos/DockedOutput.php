@@ -6,6 +6,8 @@ namespace Domain\Chat\Dtos;
 
 use App\Http\Navigation\Enums\Icon;
 use App\Processes\Enums\OutputStream;
+use App\Processes\Models\ProcessRun;
+use App\Processes\Models\SegmentRun;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
 use Domain\Chat\Data\TerminalSelectorData;
@@ -52,5 +54,10 @@ final class DockedOutput extends Dto implements Dockable
         ]);
 
         return DockCard::ofElements(new DockHeader($label, Icon::Terminal), new ConsoleOutput('output', $selector));
+    }
+
+    public static function docked(ProcessRun $run, SegmentRun $attempt, OutputStream $stream): self
+    {
+        return new self($run->id, $attempt->syntax_node, $stream, $attempt->attempt);
     }
 }

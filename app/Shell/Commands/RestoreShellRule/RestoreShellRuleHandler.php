@@ -53,7 +53,7 @@ final readonly class RestoreShellRuleHandler implements CommandHandler
 
         $this->assertCurrent($rule, $command);
 
-        $proposed = $this->proposalForRevision($rule, $command->fromRevision);
+        $proposed = ProposedRule::proposalForRevision($rule, $command->fromRevision);
 
         $owner = $command->actor();
 
@@ -67,15 +67,6 @@ final readonly class RestoreShellRuleHandler implements CommandHandler
             $proposal,
             $proposed,
         );
-    }
-
-    private function proposalForRevision(ClassificationRule $rule, int $revision): ProposedRule
-    {
-        $restoredRevision = $rule->revisionNumbered($revision)->firstOrFail();
-        $declaration = $restoredRevision->proposalRevision;
-        $evidence = "Restore of approved revision {$restoredRevision->revision}: {$declaration->evidence}";
-
-        return new ProposedRule($declaration->payload, $evidence, $declaration->examples->items());
     }
 
     /**

@@ -7,13 +7,10 @@ namespace App\Sessions;
 use App\Access\BuiltInAuthorizationCatalogue;
 use App\Access\Contracts\PolicyCatalogue;
 use App\Sessions\Contracts\AgentProfileReader;
-use App\Sessions\Data\ExecutionPolicy;
 use App\Sessions\Data\ProfileBase;
-use App\Sessions\Data\ProfileProvenance;
 use App\Sessions\Data\ProfileSnapshot;
 use App\Sessions\Data\ProfileStartPolicy;
 use App\Sessions\Data\StartableProfileData;
-use App\Sessions\Data\StopConditionList;
 use App\Sessions\Dtos\ProfileContent;
 use App\Sessions\Exceptions\ProfileMissing;
 use App\Sessions\Support\StartProfileKey;
@@ -39,21 +36,11 @@ final readonly class DefaultAgentProfile implements AgentProfileReader
 
         $base = ProfileBase::of($key);
 
-        $start = $this->defaultStart($base);
+        $start = ProfileStartPolicy::defaultStart($base);
         $authority = BuiltInAuthorizationCatalogue::for($base, $this->policies->grantable());
         $content = new ProfileContent($base, '', $base->tier, $start, $authority);
 
         return new ProfileSnapshot($key, self::REVISION, $content);
-    }
-
-    private function defaultStart(ProfileBase $base): ProfileStartPolicy
-    {
-        $runtime = new ExecutionPolicy($base->executionMode, null, $base->containedBudgets, [], $base->isAttachable());
-        $origin = new ProfileProvenance(hash('sha256', $base->key->key), []);
-        $access = $base->defaultAccess();
-        $conditions = new StopConditionList($base->defaultStopConditions());
-
-        return new ProfileStartPolicy(null, $access, $conditions, $runtime, $origin);
     }
 
     public function admittedPin(StartProfileKey $key, int $revision): ProfileSnapshot

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Data;
 
+use Domain\Sequences\Models\Sequence;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
@@ -31,4 +32,18 @@ final class SequenceEditorSectionData extends Data
         public readonly string|Optional $version = new Optional(),
         public readonly string|Optional $draftedBy = new Optional(),
     ) {}
+
+    public static function stepsEditor(Sequence $sequence): self
+    {
+        $sequenceResource = $sequence->asResource();
+
+        return self::from([
+            'name' => $sequenceResource->name,
+            'steps' => $sequence->stepList(),
+            'saveAddress' => route('sequences.change-sequence', ['sequence' => $sequenceResource->id], false),
+            'method' => 'PATCH',
+            'cancelAddress' => route('sequences.sequence', ['sequence' => $sequenceResource->id], false),
+            'version' => (string) $sequenceResource->version,
+        ]);
+    }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Dtos;
 
+use Domain\Memory\Models\Memory;
 use Domain\Memory\Resources\MemoryResource;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -44,4 +45,9 @@ final class MemoryCard extends Dto
         #[Hidden]
         public readonly MemoryResource $memory,
     ) {}
+
+    public static function cardOf(Memory $memory): self
+    {
+        return new self($memory->asResource());
+    }
 }

@@ -342,7 +342,9 @@ final class ProfileBase extends Data
         ];
     }
 
-    /** @return list<AccessType> */
+    /**
+     * @return list<AccessType>
+     */
     private static function agentAccess(): array
     {
         return [
@@ -353,7 +355,9 @@ final class ProfileBase extends Data
         ];
     }
 
-    /** @return list<AccessType> */
+    /**
+     * @return list<AccessType>
+     */
     private static function workerAccess(): array
     {
         return [

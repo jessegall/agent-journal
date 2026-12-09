@@ -42,13 +42,10 @@ final class UpdateReportsSetupPage extends SetupStepPageLayout
         #[ResolvedBy(ReporterSwitchDataResolver::class)]
         public readonly ClosureLazy|ReporterSwitchData $reporter,
     ) {
-        $this->intervalItem = Lazy::closure($this->intervalItemData(...));
+        $this->intervalItem = Lazy::closure(
+            static fn () => ListPageItemData::from(['key' => 'interval', 'label' => 'How often']),
+        );
         $this->intervalOptions = Lazy::closure($this->intervalOptionList(...));
-    }
-
-    private function intervalItemData(): ListPageItemData
-    {
-        return ListPageItemData::from(['key' => 'interval', 'label' => 'How often']);
     }
 
     /**
@@ -59,11 +56,6 @@ final class UpdateReportsSetupPage extends SetupStepPageLayout
         $intervals = array_keys(ReporterConfiguration::INTERVALS);
 
         return array_map($this->intervalOptionOf(...), $intervals);
-    }
-
-    private function intervalOptionOf(int $hours): IntegerChoiceOptionData
-    {
-        return IntegerChoiceOptionData::from(['value' => $hours, 'label' => ReporterConfiguration::INTERVALS[$hours]]);
     }
 
     public function component(): string
@@ -94,5 +86,10 @@ final class UpdateReportsSetupPage extends SetupStepPageLayout
     protected function isCentred(): bool
     {
         return true;
+    }
+
+    private function intervalOptionOf(int $hours): IntegerChoiceOptionData
+    {
+        return IntegerChoiceOptionData::from(['value' => $hours, 'label' => ReporterConfiguration::INTERVALS[$hours]]);
     }
 }

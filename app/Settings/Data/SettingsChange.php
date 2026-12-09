@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Settings\Data;
 
+use App\Records\Models\SettingsRecord;
 use App\Settings\Enums\SettingsOutcome;
 use Spatie\LaravelData\Data;
 
@@ -17,4 +18,11 @@ final class SettingsChange extends Data
         public readonly int $revision,
         public readonly SettingsOutcome $outcome,
     ) {}
+
+    public static function changeOf(SettingsRecord $record, SettingsOutcome $outcome): self
+    {
+        $recordResource = $record->asResource();
+
+        return new self($recordResource->owner, $recordResource->revision, $outcome);
+    }
 }

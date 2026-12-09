@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Comments\Dtos\Support;
 
 use App\Support\Data\RecordIdentity;
+use App\Support\MarkdownText;
+use Domain\Comments\Commands\PostComment\PostCommentCommand;
 
 /**
  * What one submission of a comment says: the record, the place in it and the exact body. Its digest sets a retry
@@ -29,5 +31,12 @@ final readonly class CommentSubmission
         ];
 
         return hash('sha256', (string) json_encode($fields));
+    }
+
+    public static function submissionOf(PostCommentCommand $command): self
+    {
+        $body = MarkdownText::comment($command->body);
+
+        return new self($command->target, $command->position, $body);
     }
 }

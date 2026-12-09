@@ -47,6 +47,7 @@ use Domain\Tasks\Dtos\TaskCard;
 use Domain\Tasks\Dtos\TaskDetail;
 use Domain\Tasks\Dtos\TaskExecution;
 use Domain\Tasks\Dtos\TaskSummary;
+use Domain\Tasks\Dtos\TaskText;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Enums\TaskTextLimit;
 use Domain\Tasks\Events\TaskBlocked;
@@ -61,7 +62,6 @@ use Domain\Tasks\Models\Concerns\PagesTaskActivity;
 use Domain\Tasks\Policies\TaskPolicy;
 use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\Support\OrderedRecordIdList;
-use Domain\Tasks\Support\TaskDetailsFactory;
 use Illuminate\Contracts\Database\Query\Builder as QueryBuilder;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
@@ -396,7 +396,7 @@ final class Task extends JournalModel implements
      */
     public function details(Option $holder, TaskExecution|null $execution = null): TaskDetail
     {
-        return TaskDetailsFactory::details($this, $holder, $execution);
+        return TaskDetail::ofTask($this, $holder, $execution);
     }
 
     /**
@@ -406,7 +406,7 @@ final class Task extends JournalModel implements
      */
     public function detailsWithText(Option $holder, TaskExecution|null $execution = null): TaskDetail
     {
-        return $this->details($holder, $execution)->withText(TaskDetailsFactory::text($this));
+        return $this->details($holder, $execution)->withText(TaskText::ofTask($this));
     }
 
     /**

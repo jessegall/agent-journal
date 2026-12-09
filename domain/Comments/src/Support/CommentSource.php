@@ -20,6 +20,7 @@ use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Resolver\ScopedRecordSelection;
 use App\Support\Text\Dtos\TextVersion;
 use Domain\Comments\Contracts\CommentSource as CommentSourceContract;
+use Domain\Comments\Data\CommentDetail;
 use Domain\Comments\Data\CommentList;
 use Domain\Comments\Data\RecordCommentLocation;
 use Domain\Comments\Data\RecordCommentView;
@@ -101,27 +102,10 @@ final readonly class CommentSource implements CommentSourceContract
         $card = $this->records->card($target);
 
         if ($anchor === null) {
-            return self::wholeRecordLocation($card, $selection, $commentId);
+            return RecordCommentLocation::wholeRecordLocation($card, $selection, $commentId);
         }
 
         return $this->textLocation($record, $anchor, $target, $card, $selection);
-    }
-
-    /**
-     * Where a comment on the whole record stands: the record itself, which has no part to select.
-     *
-     * @throws CommentUnavailable when a part is selected
-     */
-    private static function wholeRecordLocation(
-        RecordCard $card,
-        TextSelection $selection,
-        string $commentId,
-    ): RecordCommentLocation {
-        if (! $selection->isOutlineOnly()) {
-            throw CommentUnavailable::selectionOnWholeRecord($commentId);
-        }
-
-        return new RecordCommentLocation($card);
     }
 
     /**
@@ -178,7 +162,7 @@ final readonly class CommentSource implements CommentSourceContract
         // An author the journal no longer knows, such as a removed user, is still a comment's author.
         $resource = $comment->asResource();
         $author = $names->nameOf($resource->author) ?? 'Someone who is gone';
-        $details = CommentDetailsFactory::details($resource, $author);
+        $details = CommentDetail::ofComment($resource, $author);
 
         $anchor = Option::fromValue($comment->anchor);
 
@@ -189,15 +173,6 @@ final readonly class CommentSource implements CommentSourceContract
         $anchorText = $anchor->get()->asResource()->anchorText;
 
         return new TextCommentView($card, $details, $anchorText);
-    }
-
-    private function selected(TextSelection $selection, TextAnchor $anchor): TextSelection
-    {
-        if (! $selection->isOutlineOnly()) {
-            return $selection;
-        }
-
-        return TextSelection::from(['firstLine' => $anchor->firstLine, 'lastLine' => $anchor->lastLine]);
     }
 
     private function text(mixed $record, TextAnchor $anchor, RecordIdentity $target): TextVersion
@@ -226,5 +201,14 @@ final readonly class CommentSource implements CommentSourceContract
     private function isTextContent(mixed $record): bool
     {
         return $record instanceof TextContent;
+    }
+
+    private function selected(TextSelection $selection, TextAnchor $anchor): TextSelection
+    {
+        if (! $selection->isOutlineOnly()) {
+            return $selection;
+        }
+
+        return TextSelection::from(['firstLine' => $anchor->firstLine, 'lastLine' => $anchor->lastLine]);
     }
 }

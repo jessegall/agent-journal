@@ -7,6 +7,7 @@ namespace App\Http\Pages\ListPage\Data;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Navigation\Layout\Data\RecordMenuTargetData;
 use App\Http\Pages\ListPage\Enums\ItemMark;
+use App\Http\Pages\Setups\SetupsPage;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -41,5 +42,39 @@ class ListPageItemData extends Data
         Icon|null $icon = null,
     ): self {
         return self::from(['key' => $key, 'label' => $label, 'line' => $line, 'href' => $href, 'icon' => $icon]);
+    }
+
+    /**
+     * The row that opens Settings › Setups, a page of its own.
+     */
+    public static function setupsItem(): self
+    {
+        $href = route(SetupsPage::ROUTE, absolute: false);
+
+        return self::from([
+            'key' => 'setups',
+            'label' => 'Setups',
+            'line' => 'Welcome and feature setups',
+            'href' => $href,
+            'groupLabel' => 'This journal',
+        ]);
+    }
+
+    public static function item(
+        string $key,
+        string $label,
+        string|null $line,
+        string $heading,
+        string $href,
+        string|null $mark = null,
+    ): self {
+        return self::from([
+            'key' => $key,
+            'label' => $label,
+            'line' => $line,
+            'href' => $href,
+            'markLabel' => $mark,
+            'groupLabel' => $heading,
+        ]);
     }
 }

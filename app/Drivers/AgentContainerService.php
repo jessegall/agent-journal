@@ -61,16 +61,6 @@ final readonly class AgentContainerService
     public const string WORK_LABEL = 'journal.work';
 
     /**
-     * The home folder of the agent's user in every agent image.
-     */
-    private const string HOME = '/home/agent';
-
-    /**
-     * The temporary folder of every agent image.
-     */
-    private const string TEMPORARY = '/tmp';
-
-    /**
      * What a work container runs: nothing but waiting, so the processes started in it keep a container to live in.
      */
     private const array WAITING_COMMAND = [
@@ -323,11 +313,11 @@ final readonly class AgentContainerService
         $command = $driver->command($run);
 
         $mounts = [
-            $this->homeOf($driver, $run->agent),
-            $this->credentialsOf($driver, $run),
-            $this->accountOf($run),
-            $this->skillsOf($driver, $run),
-            $this->temporaryOf($run->session),
+            Mount::homeOf($driver, $run->agent),
+            Mount::credentialsOf($driver, $run, $this->accounts),
+            Mount::accountOf($run, $this->accounts),
+            Mount::skillsOf($driver, $run, $this->sessionSkills),
+            Mount::temporaryOf($run->session),
             ...$this->workspaceMountsOf($projects, $run->session),
         ];
 
@@ -358,15 +348,6 @@ final readonly class AgentContainerService
     }
 
     /**
-     * The agent's home folder under its driver, a volume that outlives each run, so the next run continues its
-     * native session; a volume per driver is filled from that driver's own image, so a switched driver owns its home.
-     */
-    private function homeOf(ContainerDriver $driver, string $agentId): Mount
-    {
-        return new Mount("journal-agent-home-{$agentId}-{$driver->key()}", self::HOME, false);
-    }
-
-    /**
      * Every project's mounts, or the session's scratch folder when it has no project.
      *
      * @param  list<ProjectMountConfiguration>  $projects
@@ -377,53 +358,10 @@ final readonly class AgentContainerService
         $hasProjects = $projects !== [];
 
         if (! $hasProjects) {
-            return [$this->scratchOf($sessionId)];
+            return [Mount::scratchOf($sessionId)];
         }
 
         return array_merge(...array_map(fn (ProjectMountConfiguration $project) => $project->mounts(), $projects));
-    }
-
-    /**
-     * The session's temporary folder, one volume shared by its turns and its work container, so a file a turn writes
-     * there is found by the process it starts.
-     */
-    private function temporaryOf(string $sessionId): Mount
-    {
-        return new Mount("journal-tmp-{$sessionId}", self::TEMPORARY, false);
-    }
-
-    /**
-     * The scratch folder a session in no project works in, a volume of its own session that outlives each run.
-     */
-    private function scratchOf(string $sessionId): Mount
-    {
-        return new Mount("journal-scratch-{$sessionId}", ExecutionPolicy::SCRATCH_FOLDER, false);
-    }
-
-    /**
-     * The account's login file, named as the driver names it, mounted read-only where the driver reads it.
-     */
-    private function credentialsOf(ContainerDriver $driver, AgentRun $run): Mount
-    {
-        $file = basename($driver->credentialsFile());
-
-        return new Mount("{$this->accounts}/{$run->account}/{$file}", $driver->credentialsFile(), true);
-    }
-
-    /**
-     * The account's whole folder, read-only, for a login the driver reads beside its credentials, such as an API key.
-     */
-    private function accountOf(AgentRun $run): Mount
-    {
-        return new Mount("{$this->accounts}/{$run->account}", ContainerDriver::ACCOUNT_FOLDER, true);
-    }
-
-    /**
-     * The skills the session was handed, mounted read-only where the driver reads skills.
-     */
-    private function skillsOf(ContainerDriver $driver, AgentRun $run): Mount
-    {
-        return new Mount("{$this->sessionSkills}/{$run->session}", $driver->skillsFolder(), true);
     }
 
     /**
@@ -541,8 +479,8 @@ final readonly class AgentContainerService
         $projects = $this->projectMountsOf($session);
 
         $mounts = [
-            $this->homeOf($driver, $session->agent_id),
-            $this->temporaryOf($session->id),
+            Mount::homeOf($driver, $session->agent_id),
+            Mount::temporaryOf($session->id),
             ...$this->workspaceMountsOf($projects, $session->id),
         ];
 

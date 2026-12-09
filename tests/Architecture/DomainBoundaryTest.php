@@ -6,7 +6,7 @@ namespace Tests\Architecture;
 
 use App\Domains\Domain;
 use App\Domains\DomainRegistry;
-use Domain\Plans\Support\Plan\PlanProgressCount;
+use Domain\Plans\Support\PhaseTiming;
 use Tests\Architecture\Support\BoundaryChecker;
 use Tests\Architecture\Support\BoundaryReport;
 use Tests\Architecture\Support\BoundaryRootList;
@@ -41,7 +41,7 @@ final class DomainBoundaryTest extends TestCase
         $roots = ProjectRootList::fromComposer(base_path('composer.json'));
         $seeder = base_path(CompositionSite::Seeders->value);
         $original = (string) file_get_contents($seeder);
-        $planted = PlanProgressCount::class;
+        $planted = PhaseTiming::class;
 
         try {
             $namespace = 'namespace Database\\Seeders;';
@@ -60,7 +60,7 @@ final class DomainBoundaryTest extends TestCase
         $registry = $this->app->make(DomainRegistry::class);
         $route = base_path('domain/Tasks/routes/boundary-probe.php');
         $seeder = base_path('database/seeders/BoundaryProbeSeeder.php');
-        $private = PlanProgressCount::class;
+        $private = PhaseTiming::class;
         $routeFolderExisted = is_dir(dirname($route));
         $routeFolderExisted || mkdir(dirname($route), 0777, true);
         file_put_contents($route, "<?php\n\nuse {$private};\n");

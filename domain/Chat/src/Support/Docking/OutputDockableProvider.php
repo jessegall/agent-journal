@@ -7,7 +7,6 @@ namespace Domain\Chat\Support\Docking;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Resources\InboxResource;
 use App\Processes\Enums\OutputStream;
-use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Support\IdList;
@@ -92,15 +91,10 @@ final readonly class OutputDockableProvider implements DockableProvider
                 continue;
             }
 
-            $outputs[$flatIds[$id]] = $this->docked($run, $attempt, $stream);
+            $outputs[$flatIds[$id]] = DockedOutput::docked($run, $attempt, $stream);
         }
 
         return $outputs;
-    }
-
-    private function docked(ProcessRun $run, SegmentRun $attempt, OutputStream $stream): DockedOutput
-    {
-        return new DockedOutput($run->id, $attempt->syntax_node, $stream, $attempt->attempt);
     }
 
     /**

@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Shell\Data;
 
+use App\Processes\Resources\ReaderRevisionResource;
+use App\Shell\Models\ShellRequest;
+use App\Shell\Resources\RuleProposalResource;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
@@ -30,4 +33,50 @@ final class ShellRequestShown extends Data
         public readonly array $proposals,
         public readonly array $readers,
     ) {}
+
+    /**
+     * The request as a call and a tool show it, read with its proposals, and its readers with their proofs, loaded.
+     */
+    public static function ofRequest(ShellRequest $request): self
+    {
+        $resource = $request->asResource();
+        $next = $request->next_step;
+        $proposals = $resource->ruleProposals->map(self::proposalFieldsOf(...));
+        $readers = $resource->readerRevisions->map(self::readerFieldsOf(...));
+
+        return self::from([
+            'requestId' => $resource->id,
+            'operation' => $resource->operation,
+            'line' => $resource->sourceExcerpt,
+            'state' => $resource->status->value,
+            'steps' => $next->steps,
+            'next' => $next->command,
+            'proposals' => $proposals->all(),
+            'readers' => $readers->all(),
+        ]);
+    }
+
+    /**
+     * @return array{proposal_id: string, state: string, revision: int}
+     */
+    private static function proposalFieldsOf(RuleProposalResource $proposal): array
+    {
+        return [
+            'proposal_id' => $proposal->id,
+            'state' => $proposal->status->value,
+            'revision' => $proposal->currentRevision,
+        ];
+    }
+
+    /**
+     * @return array{reader_revision_id: string, declaration_revision: int, proven: bool}
+     */
+    private static function readerFieldsOf(ReaderRevisionResource $reader): array
+    {
+        return [
+            'reader_revision_id' => $reader->id,
+            'declaration_revision' => $reader->declarationRevision,
+            'proven' => $reader->proofs->isNotEmpty(),
+        ];
+    }
 }

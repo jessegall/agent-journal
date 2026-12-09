@@ -20,12 +20,7 @@ final readonly class EngineUsageReader
         $file = FilePath::in(RootFolder::Project, self::PATH);
 
         return $this->files->readWhenPresent($file)
-            ->map($this->decode(...))
+            ->map(EngineUsageSnapshot::decode(...))
             ->getOrCall(EngineUsageSnapshot::none(...));
-    }
-
-    private function decode(string $bytes): EngineUsageSnapshot
-    {
-        return EngineUsageSnapshot::from(json_decode($bytes, true, flags: JSON_THROW_ON_ERROR));
     }
 }

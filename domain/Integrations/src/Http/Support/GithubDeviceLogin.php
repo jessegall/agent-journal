@@ -110,7 +110,7 @@ final readonly class GithubDeviceLogin
         $untilCheck = $attempt->checkAt - $now;
 
         if ($this->mustWaitToPoll($untilCheck)) {
-            return $this->waiting($untilCheck);
+            return DeviceLoginCheck::waiting($untilCheck);
         }
 
         $report = $this->requestToken($attempt);
@@ -140,7 +140,7 @@ final readonly class GithubDeviceLogin
 
             $this->save($attempt->withCheckAt($now, $wait));
 
-            return $this->waiting($wait);
+            return DeviceLoginCheck::waiting($wait);
         }
 
         $token = $report->string('access_token')->toString();
@@ -182,11 +182,6 @@ final readonly class GithubDeviceLogin
     private function save(GithubDeviceAttempt $attempt): void
     {
         $this->session->put(self::SESSION_KEY, $this->encryption->encrypt($attempt->toArray()));
-    }
-
-    private function waiting(int $seconds): DeviceLoginCheck
-    {
-        return DeviceLoginCheck::from(['isConnected' => false, 'waitSeconds' => $seconds, 'error' => null]);
     }
 
     private function finish(string|null $error = null): DeviceLoginCheck

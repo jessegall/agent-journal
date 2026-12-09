@@ -59,10 +59,6 @@ final readonly class RecordSearch implements RecordSearchContract
 
     public const int RESPONSE_BYTE_LIMIT = 49_152;
 
-    private const string SOURCE_STALLED = 'A source did not answer in time; search one of the other sources instead.';
-
-    private const string LIMIT_REACHED = 'The search reached its work limit before it found more; search again with other words.';
-
     public const int STALL_LIMIT = 2;
 
     public const int IDLE_CALL_LIMIT = 16;
@@ -224,7 +220,7 @@ final readonly class RecordSearch implements RecordSearchContract
                 $source->stalls++;
 
                 if ($source->stalls >= self::STALL_LIMIT) {
-                    return $this->incomplete($progress, $sources, $emitted, $key)
+                    return SearchOutput::incomplete($progress, $sources, $emitted, $key)
                         ->withFailedSources($progress->failedSourceKeys());
                 }
 
@@ -623,43 +619,10 @@ final readonly class RecordSearch implements RecordSearchContract
         $progress->idleCalls++;
 
         if ($progress->idleCalls >= self::IDLE_CALL_LIMIT) {
-            return $this->incomplete($progress, $sources, $emitted);
+            return SearchOutput::incomplete($progress, $sources, $emitted);
         }
 
         return new SearchOutput($isTimedOut ? SearchStatus::Retryable : SearchStatus::Pending);
-    }
-
-    /**
-     * Ends this attempt with no cursor, offering each other source as a fresh scope only when narrowing avoids the
-     * source that stalled.
-     *
-     * @param  array<string, DeclaredSearchable>  $sources
-     * @param  list<EmittedHit>  $emitted
-     */
-    private function incomplete(
-        SearchProgress $progress,
-        array $sources,
-        array $emitted,
-        string|null $stalledKey = null,
-    ): SearchOutput {
-        $keys = array_keys($sources);
-
-        $unfinished = array_filter(
-            $keys,
-            fn (string $key) => $key !== $stalledKey && ! $progress->sources[$key]->isDone(),
-        );
-
-        $others = array_values($unfinished);
-
-        $narrower = count($sources) > 1 && $progress->within === null ? $others : [];
-
-        return new SearchOutput(
-            SearchStatus::Incomplete,
-            $emitted,
-            narrowerScopes: $narrower,
-            words: $narrower === [] ? null : $progress->words->text,
-            reason: $narrower === [] ? self::LIMIT_REACHED : self::SOURCE_STALLED,
-        );
     }
 
     /**

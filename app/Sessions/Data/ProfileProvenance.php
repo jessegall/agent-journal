@@ -28,6 +28,16 @@ final class ProfileProvenance extends Data
     ) {}
 
     /**
+     * Where a profile base's own start comes from: the digest of its key, with no origin of its own.
+     */
+    public static function ofBase(ProfileBase $base): self
+    {
+        $digest = hash('sha256', $base->key->key);
+
+        return new self($digest, []);
+    }
+
+    /**
      * Where the named field came from.
      *
      * @throws ProfileFieldUnknown

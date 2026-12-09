@@ -69,7 +69,7 @@ final readonly class ReviseSettingsHandler implements CommandHandler
         $this->assertRevisable($record, $command);
 
         if ($this->isStored($record, $command)) {
-            return $this->changeOf($record, SettingsOutcome::Unchanged);
+            return SettingsChange::changeOf($record, SettingsOutcome::Unchanged);
         }
 
         $this->revise($record, $command);
@@ -81,7 +81,7 @@ final readonly class ReviseSettingsHandler implements CommandHandler
             $record->revision,
         ));
 
-        return $this->changeOf($record, SettingsOutcome::Changed);
+        return SettingsChange::changeOf($record, SettingsOutcome::Changed);
     }
 
     /**
@@ -223,12 +223,5 @@ final readonly class ReviseSettingsHandler implements CommandHandler
         }
 
         return $document->withToggle($entry);
-    }
-
-    private function changeOf(SettingsRecord $record, SettingsOutcome $outcome): SettingsChange
-    {
-        $recordResource = $record->asResource();
-
-        return new SettingsChange($recordResource->owner, $recordResource->revision, $outcome);
     }
 }

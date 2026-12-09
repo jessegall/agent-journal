@@ -246,6 +246,11 @@ final readonly class PrepareProfileStopHandler extends ProfileCommandHandler
         $run->finish(ProfileRunStatus::Held, $this->texts->render($reason), $unchangedReturns);
     }
 
+    private function hasReachedScriptEnd(string $next, ScriptHandler $handler): bool
+    {
+        return $next === $handler->policy->fallthrough;
+    }
+
     private function context(ProfileRun $run, StopPreparationRequest $request, string $read): ScriptContext
     {
         return new ScriptContext(
@@ -254,10 +259,5 @@ final readonly class PrepareProfileStopHandler extends ProfileCommandHandler
             $run->trigger_reference,
             new WorkspaceReadReference("{$run->id}:{$read}"),
         );
-    }
-
-    private function hasReachedScriptEnd(string $next, ScriptHandler $handler): bool
-    {
-        return $next === $handler->policy->fallthrough;
     }
 }

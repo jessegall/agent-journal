@@ -30,6 +30,14 @@ final class PageActionSetData extends Data
     ) {}
 
     /**
+     * A page with no actions.
+     */
+    public static function none(): self
+    {
+        return new self();
+    }
+
+    /**
      * A page's actions led by its primary action, with the secondary ones beside it.
      *
      * @param  list<PageActionData>  $secondary

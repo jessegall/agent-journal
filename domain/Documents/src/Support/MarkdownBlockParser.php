@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Support;
 
-use App\Support\MarkdownText;
 use Domain\Documents\Data\DocumentBlockData;
 use Domain\Documents\Enums\DocumentBlockType;
 
@@ -48,19 +47,14 @@ final readonly class MarkdownBlockParser
         $hasHeading = preg_match('/^#{1,3} (.*)$/', $line, $heading) === 1;
 
         if ($hasHeading) {
-            return self::inlineBlock(DocumentBlockType::Heading, $heading[1], $number);
+            return DocumentBlockData::inlineBlock(DocumentBlockType::Heading, $heading[1], $number);
         }
 
         if (self::isListItem($line)) {
-            return self::inlineBlock(DocumentBlockType::Item, substr($line, 2), $number);
+            return DocumentBlockData::inlineBlock(DocumentBlockType::Item, substr($line, 2), $number);
         }
 
-        return self::inlineBlock(DocumentBlockType::Paragraph, $line, $number);
-    }
-
-    private static function inlineBlock(DocumentBlockType $type, string $text, int $number): DocumentBlockData
-    {
-        return new DocumentBlockData($type, $text, MarkdownText::inlineHtmlOf($text), $number, $number);
+        return DocumentBlockData::inlineBlock(DocumentBlockType::Paragraph, $line, $number);
     }
 
     /**

@@ -19,4 +19,9 @@ final class StringChoiceOptionData extends Data
         public readonly string $optionKey,
         public readonly string $label,
     ) {}
+
+    public static function textOption(IntegerChoiceOptionData $option): self
+    {
+        return self::from(['value' => (string) $option->optionKey, 'label' => $option->label]);
+    }
 }

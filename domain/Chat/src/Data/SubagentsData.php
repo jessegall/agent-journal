@@ -21,4 +21,9 @@ final class SubagentsData extends Data
         #[DataCollectionOf(SubagentData::class)]
         public readonly array $children,
     ) {}
+
+    public static function noSubagents(): self
+    {
+        return self::from(['children' => []]);
+    }
 }

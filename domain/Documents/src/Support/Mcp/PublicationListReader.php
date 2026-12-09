@@ -33,7 +33,7 @@ final readonly class PublicationListReader
     public function documents(ToolArgumentSet $arguments): ToolResult
     {
         $position = $this->position('documents_list', $arguments);
-        $page = $this->documents->list($this->filters($position, AttentionFilter::All));
+        $page = $this->documents->list(DocumentListSelection::filters($position, AttentionFilter::All));
 
         return $this->page($page->records, $page->hasNextPage, $position);
     }
@@ -42,19 +42,9 @@ final readonly class PublicationListReader
     {
         $position = $this->position('reports_list', $arguments, $arguments->enumOr('state', AttentionFilter::Active));
         $state = AttentionFilter::from($position->filters['state']);
-        $page = $this->reports->list($this->filters($position, $state));
+        $page = $this->reports->list(DocumentListSelection::filters($position, $state));
 
         return $this->page($page->records, $page->hasNextPage, $position);
-    }
-
-    private function filters(McpReadContinuation $position, AttentionFilter $attention): DocumentListSelection
-    {
-        return DocumentListSelection::from([
-            'attention' => $attention,
-            'query' => $position->filters['search'],
-            'page' => $position->offset,
-            'perPage' => 8,
-        ]);
     }
 
     private function position(

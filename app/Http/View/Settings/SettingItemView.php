@@ -6,7 +6,6 @@ namespace App\Http\View\Settings;
 
 use App\Settings\Contracts\CatalogueConstraint;
 use App\Settings\Data\IntegerChoiceConstraintsData;
-use App\Settings\Data\IntegerChoiceOptionData;
 use App\Settings\Data\IntegerChoiceValueData;
 use App\Settings\Data\SettingData;
 use App\Settings\Data\StringChoiceConstraintsData;
@@ -79,7 +78,7 @@ final class SettingItemView extends Data
     private static function choiceOptions(CatalogueConstraint|Optional $constraints): array
     {
         if (self::isIntegerChoiceConstraintsData($constraints)) {
-            return array_map(self::textOption(...), $constraints->options);
+            return array_map(StringChoiceOptionData::textOption(...), $constraints->options);
         }
 
         if (self::isStringChoiceConstraintsData($constraints)) {
@@ -87,11 +86,6 @@ final class SettingItemView extends Data
         }
 
         return [];
-    }
-
-    private static function textOption(IntegerChoiceOptionData $option): StringChoiceOptionData
-    {
-        return StringChoiceOptionData::from(['value' => (string) $option->optionKey, 'label' => $option->label]);
     }
 
     /** @phpstan-assert-if-true IntegerChoiceConstraintsData $constraints */

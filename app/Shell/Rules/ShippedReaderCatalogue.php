@@ -12,12 +12,7 @@ use App\Shell\Data\OutputContract;
 use App\Shell\Data\ReaderDefinition;
 use App\Shell\Data\RecordRule;
 use App\Shell\Dtos\ShippedReader;
-use App\Shell\Enums\EmptySelection;
-use App\Shell\Enums\FramingType;
 use App\Shell\Enums\Outcome;
-use App\Shell\Enums\OutputEncoding;
-use App\Shell\Enums\StreamUse;
-use App\Shell\Enums\SummaryRule;
 
 /**
  * The readers Core ships for the checks, tests and builds it knows, each bound to the tool version its stored samples
@@ -58,7 +53,7 @@ final readonly class ShippedReaderCatalogue
                 )],
                 'failure_field' => 'file_errors',
             ]),
-            self::contract(),
+            OutputContract::contract(),
             ExitPolicy::of(self::passed(), self::results(1)),
         );
     }
@@ -72,7 +67,7 @@ final readonly class ShippedReaderCatalogue
             'composer.lock: laravel/pint',
             'vendor/bin/pint --test --format=junit',
             ReaderDefinition::from(['rules' => self::junitRules(), 'failure_field' => 'failures']),
-            self::contract(),
+            OutputContract::contract(),
             ExitPolicy::of(self::passed(), self::results(1)),
         );
     }
@@ -86,7 +81,7 @@ final readonly class ShippedReaderCatalogue
             'composer.lock: laravel/pint',
             'vendor/bin/pint --format=junit',
             ReaderDefinition::from(['rules' => self::junitRules(), 'failure_field' => 'errors']),
-            self::contract(),
+            OutputContract::contract(),
             ExitPolicy::of(self::passed()),
         );
     }
@@ -123,7 +118,7 @@ final readonly class ShippedReaderCatalogue
                 ],
                 'failure_field' => 'failures',
             ]),
-            self::contract(),
+            OutputContract::contract(),
             ExitPolicy::of(self::passed(), self::results(1)),
         );
     }
@@ -156,7 +151,7 @@ final readonly class ShippedReaderCatalogue
                 ],
                 'failure_field' => 'sins',
             ]),
-            self::contract(),
+            OutputContract::contract(),
             ExitPolicy::of(self::passed(), self::results(1)),
         );
     }
@@ -177,7 +172,7 @@ final readonly class ShippedReaderCatalogue
                     ),
                 ],
             ]),
-            self::contract(EmptyRunPolicy::allowedSuccess('no type errors')),
+            OutputContract::contract(EmptyRunPolicy::allowedSuccess('no type errors')),
             ExitPolicy::of(self::passed(), self::results(2)),
         );
     }
@@ -198,7 +193,7 @@ final readonly class ShippedReaderCatalogue
                     RecordRule::of(RecordRole::AllowedNoise, 'Found formatting issues in {rest:rest}'),
                 ],
             ]),
-            self::contract(),
+            OutputContract::contract(),
             ExitPolicy::of(self::passed(), self::results(1)),
         );
     }
@@ -222,7 +217,7 @@ final readonly class ShippedReaderCatalogue
                     RecordRule::of(RecordRole::Diagnostic, '{file:word} {size:rest}'),
                 ],
             ]),
-            self::contract(),
+            OutputContract::contract(),
             ExitPolicy::of(self::passed()),
         );
     }
@@ -247,7 +242,7 @@ final readonly class ShippedReaderCatalogue
                     ),
                 ],
             ]),
-            self::contract(EmptyRunPolicy::allowedSuccess('nothing to report')),
+            OutputContract::contract(EmptyRunPolicy::allowedSuccess('nothing to report')),
             ExitPolicy::of(self::passed(), self::results(1)),
         );
     }
@@ -277,19 +272,6 @@ final readonly class ShippedReaderCatalogue
             ),
             RecordRule::of(RecordRole::Diagnostic, '      <failure type="{type:word}"><![CDATA[{message:rest}'),
         ];
-    }
-
-    private static function contract(EmptyRunPolicy|null $empty = null): OutputContract
-    {
-        return OutputContract::from([
-            'encoding' => OutputEncoding::Utf8,
-            'framing' => FramingType::Lines,
-            'schema_versions' => '*',
-            'streams' => StreamUse::MergeAllowed,
-            'summary' => SummaryRule::NotRequired,
-            'empty' => $empty ?? EmptyRunPolicy::invalid(),
-            'empty_selection' => EmptySelection::ConfigurationProblem,
-        ]);
     }
 
     private static function passed(): ExitBranch

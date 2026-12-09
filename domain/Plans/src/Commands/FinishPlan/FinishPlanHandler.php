@@ -8,11 +8,11 @@ use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
+use Domain\Plans\Dtos\PlanProgress;
 use Domain\Plans\Exceptions\PlanRevisionChanged;
 use Domain\Plans\Exceptions\PlanUnfinishedTaskRefusal;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Resolvers\PlanResolver;
-use Domain\Plans\Support\Plan\PlanProgressCount;
 use Domain\Tasks\Contracts\TaskProgressCounter;
 use Domain\Tasks\Resolvers\TaskResolver;
 
@@ -49,7 +49,7 @@ final readonly class FinishPlanHandler extends PlanCommandHandler
 
         $progress = $this->progress->progressOf($tasks->map->asResource());
 
-        $plan->assertTasksFinished(PlanProgressCount::of($progress));
+        $plan->assertTasksFinished(PlanProgress::ofTasks($progress));
         $plan->finish($command->note, $command->actor());
     }
 }

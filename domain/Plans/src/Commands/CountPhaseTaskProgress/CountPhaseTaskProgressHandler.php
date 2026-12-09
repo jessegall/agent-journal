@@ -11,7 +11,6 @@ use App\Support\Resolver\Attributes\Scoped;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Resolvers\PhaseResolver;
-use Domain\Plans\Support\Plan\PlanProgressCount;
 use PhpOption\Option;
 
 /**
@@ -45,8 +44,8 @@ final readonly class CountPhaseTaskProgressHandler extends PlanCommandHandler
 
         $phase = $holder->get();
         $plan = $phase->plan;
-        $phaseProgress = PlanProgressCount::afterMove($phase->progress, $previousStatus, $enteredStatus);
-        $planProgress = PlanProgressCount::afterMove($plan->progress, $previousStatus, $enteredStatus);
+        $phaseProgress = $phase->progress->afterMove($previousStatus, $enteredStatus);
+        $planProgress = $plan->progress->afterMove($previousStatus, $enteredStatus);
 
         $phase->recordProgress($phaseProgress);
         $plan->recordProgress($planProgress);

@@ -22,16 +22,21 @@ final readonly class RequestServiceScan implements FileScan
 {
     private const array SERVICE_ENDINGS = ['Repository', 'Service', 'Secrets', 'Directory', 'Reader', 'Registry', 'Finder'];
 
+    /**
+     * The folders of the value classes a request folder may hold beside its requests, which are no requests.
+     */
+    private const array VALUE_FOLDERS = ['/Data/', '/Dtos/', '/Resources/'];
+
     private const array VALIDATION_HOOKS = ['after', 'withValidator', 'authorize', 'rules', 'prepareForValidation'];
 
     public function key(): string
     {
-        return 'request-services-2';
+        return 'request-services-3';
     }
 
     public function resultsIn(ParsedFile $file): array
     {
-        if (! str_contains($file->path, '/Http/Requests/')) {
+        if (! str_contains($file->path, '/Http/Requests/') || self::isValueFile($file->path)) {
             return [];
         }
 
@@ -73,5 +78,10 @@ final readonly class RequestServiceScan implements FileScan
     private static function isService(string $class): bool
     {
         return array_any(self::SERVICE_ENDINGS, fn (string $ending): bool => str_ends_with($class, $ending));
+    }
+
+    private static function isValueFile(string $path): bool
+    {
+        return array_any(self::VALUE_FOLDERS, static fn (string $folder) => str_contains($path, $folder));
     }
 }

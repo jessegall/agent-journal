@@ -12,7 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ProfileDriverChoice extends Data
 {
-    /** @param list<string> $models
+    /**
+     * @param  list<string>  $models
      * @param  list<string>  $efforts
      */
     public function __construct(
