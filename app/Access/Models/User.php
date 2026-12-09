@@ -63,6 +63,7 @@ use Override;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property string|null $default_inbox_id
+ * @property bool $is_setup_owner
  * @property-read Collection<int, ActivityEntry> $activityEntries
  * @property-read int|null $activity_entries_count
  * @property-read Inbox|null $defaultInbox
@@ -122,6 +123,7 @@ class User extends Authenticatable implements
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
             'disabled_at' => 'immutable_datetime',
+            'is_setup_owner' => 'boolean',
         ];
     }
 
@@ -136,6 +138,19 @@ class User extends Authenticatable implements
         $user->save();
 
         return $user;
+    }
+
+    /**
+     * The owner account setup makes on a journal that configures no owner email. The caller has asked that the
+     * journal has no account yet.
+     */
+    public static function createSetupOwner(string $name, string $email, string $password): self
+    {
+        $owner = self::unsavedWith($name, $email, $password);
+        $owner->is_setup_owner = true;
+        $owner->save();
+
+        return $owner;
     }
 
     /**
@@ -338,6 +353,17 @@ class User extends Authenticatable implements
     protected function firstMade(Builder $query): void
     {
         $query->orderBy('id')->limit(1);
+    }
+
+    /**
+     * The owner account setup made.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function setupOwner(Builder $query): void
+    {
+        $query->where('is_setup_owner', true);
     }
 
     /**

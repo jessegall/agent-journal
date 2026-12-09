@@ -606,6 +606,12 @@
         "module": "generated/types/core/index.ts"
     },
     {
+        "class": "App\\Http\\Data\\ProjectConnectionDialogText",
+        "owner": "core",
+        "symbol": "ProjectConnectionDialogText",
+        "module": "generated/types/core/index.ts"
+    },
+    {
         "class": "App\\Http\\Data\\ProjectConnectionText",
         "owner": "core",
         "symbol": "ProjectConnectionText",
@@ -1132,6 +1138,12 @@
         "owner": "setups",
         "symbol": "SetupCursorData",
         "module": "generated/types/setups/index.ts"
+    },
+    {
+        "class": "App\\Http\\Pages\\Setups\\Data\\SetupDriverChoiceData",
+        "owner": "core",
+        "symbol": "SetupDriverChoiceData",
+        "module": "generated/types/core/index.ts"
     },
     {
         "class": "App\\Http\\Pages\\Setups\\Data\\SetupHeaderData",

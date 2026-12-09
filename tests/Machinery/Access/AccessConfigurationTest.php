@@ -59,14 +59,23 @@ final class AccessConfigurationTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_a_journal_without_an_owner_email_is_owned_by_its_first_account(): void
+    public function test_a_journal_without_an_owner_email_is_owned_by_the_account_setup_made(): void
     {
         config(['journal.access.owner_email' => null]);
-        User::factory()->create(['email' => 'later@journal.local']);
+        $setupOwner = User::createSetupOwner('Ada', 'ada@journal.local', 'Engine-Notes-1843');
         $this->app->forgetInstance(AccessConfiguration::class);
         $this->app->forgetScopedInstances();
 
-        $this->assertSame($this->owner->id, $this->app->make(AccessConfiguration::class)->ownerId);
+        $this->assertSame($setupOwner->id, $this->app->make(AccessConfiguration::class)->ownerId);
+    }
+
+    public function test_a_journal_without_an_owner_email_or_a_setup_owner_has_no_owner(): void
+    {
+        config(['journal.access.owner_email' => null]);
+        $this->app->forgetInstance(AccessConfiguration::class);
+        $this->app->forgetScopedInstances();
+
+        $this->assertNull($this->app->make(AccessConfiguration::class)->ownerId);
     }
 
     public function test_registration_is_off_and_two_step_sign_in_needs_a_signed_in_account(): void

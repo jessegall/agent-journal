@@ -44,7 +44,7 @@ final readonly class CreateFirstAccountHandler extends AccessCommandHandler
             throw FirstAccountRefused::accountExists();
         }
 
-        $account = User::create($command->name, $command->email, $command->password);
+        $account = User::createSetupOwner($command->name, $command->email, $command->password);
 
         yield new ProvisionActorInboxCommand(ActorReference::of($account), $account->name);
 

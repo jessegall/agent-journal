@@ -6,6 +6,7 @@ namespace Tests\Routes\Setups;
 
 use App\Http\Pages\ListPage\Enums\ItemMark;
 use App\Http\Pages\Setups\AccountsPage;
+use App\Http\Pages\Setups\ConnectPage;
 use App\Http\Pages\Setups\LocalCommandPage;
 use App\Http\Pages\Setups\RepositoryPage;
 use App\Http\Pages\Setups\WelcomePage;
@@ -57,6 +58,23 @@ final class ShowSetupControllerShowGetTest extends GuardedRouteEntryTestCase
                 ->where('accountItems.0.key', $work->id)
                 ->where('accountItems.0.mark', ItemMark::Done->value)
                 ->has('addForm.methods')
+                ->has('driverChoices.0.line')
+                ->where('projectNotes', [])
+                ->etc(),
+        );
+    }
+
+    public function test_the_connect_step_asks_for_another_project_once_the_journal_has_one(): void
+    {
+        $journal = $this->journal;
+        $journal->project('website');
+        $run = $journal->welcomeRunAt('connect');
+
+        $address = route('setups.show', ['run' => $run->id]);
+
+        $this->actingAs($journal->ownerUser())->get($address)->assertInertia(
+            fn (AssertableInertia $page) => $page->component(ConnectPage::COMPONENT)
+                ->where('layout.title', ConnectPage::ANOTHER_TITLE)
                 ->etc(),
         );
     }

@@ -10,6 +10,7 @@ use App\Http\Navigation\Enums\Icon;
 use App\Http\Navigation\Layout\Data\RecordMenuTargetData;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
+use App\Http\Pages\ListPage\Enums\ItemMark;
 use App\Setups\Enums\SetupStatus;
 use App\Setups\Models\SetupRun;
 use App\Setups\Resources\SetupRunResource;
@@ -78,7 +79,36 @@ final class SetupsPage extends ListPageLayout
         $menu = new RecordMenuTargetData(SetupPageCatalogue::SETUP_ACTIONS, SetupRun::linkType(), $run->id);
         $line = $this->lineOf($run, $setup->positionOf($run->stepKey), count($setup->steps));
 
-        return new ListPageItemData($run->id, $setup->title, $line, icon: Icon::Settings, contextMenu: $menu);
+        return new ListPageItemData(
+            $run->id,
+            $setup->title,
+            $line,
+            mark: self::markOf($run),
+            markLabel: self::markLabelOf($run),
+            contextMenu: $menu,
+        );
+    }
+
+    /**
+     * The dot a row leads with: done once completed, busy while in progress, none once skipped.
+     */
+    private static function markOf(SetupRunResource $run): ItemMark|null
+    {
+        return match ($run->status) {
+            SetupStatus::Completed => ItemMark::Done,
+            SetupStatus::Dismissed => null,
+            SetupStatus::Open => ItemMark::Busy,
+        };
+    }
+
+    private static function markLabelOf(SetupRunResource $run): string
+    {
+        return match (true) {
+            $run->status === SetupStatus::Completed => 'Completed',
+            $run->status === SetupStatus::Dismissed => 'Skipped',
+            $run->restartedAt !== null => 'Restarted',
+            default => 'In progress',
+        };
     }
 
     /**

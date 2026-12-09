@@ -30,6 +30,7 @@ trait UserResolverScopes
     public const Closure BY_NAME = self::scopeByName(...);
     public const Closure BY_ID = self::scopeById(...);
     public const Closure FIRST_MADE = self::scopeFirstMade(...);
+    public const Closure SETUP_OWNER = self::scopeSetupOwner(...);
     /**
      * Reads inboxId (string) from the handler's input.
      * Give other properties right after the constant, in this order.
@@ -65,6 +66,10 @@ trait UserResolverScopes
     public static function scopeFirstMade(): ClosureScope
     {
         return new ClosureScope(static fn(JournalBuilder $query) => $query->firstMade());
+    }
+    public static function scopeSetupOwner(): ClosureScope
+    {
+        return new ClosureScope(static fn(JournalBuilder $query) => $query->setupOwner());
     }
     /**
      * @param  PropertyTarget<object>  $input

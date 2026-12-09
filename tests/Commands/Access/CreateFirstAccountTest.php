@@ -39,6 +39,7 @@ final class CreateFirstAccountTest extends TestCase
         $account = UserResolver::one($accountId)->resolve();
         $this->assertSame([self::NAME, self::EMAIL], [$account->name, $account->email]);
         $this->assertTrue(Hash::check(self::PASSWORD, $account->password));
+        $this->assertTrue($account->is_setup_owner);
         $this->assertTrue(InboxResolver::one($account->defaultInboxId())->resolve()->exists);
     }
 

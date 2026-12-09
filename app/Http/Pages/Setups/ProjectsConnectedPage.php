@@ -26,6 +26,8 @@ final class ProjectsConnectedPage extends SetupStepPageLayout
 
     public string $anotherLabel;
 
+    public string $connectedLabel;
+
     /**
      * @var list<ProjectChoiceData>
      */
@@ -36,6 +38,7 @@ final class ProjectsConnectedPage extends SetupStepPageLayout
     {
         $this->anotherChoice = 'another';
         $this->anotherLabel = 'Connect another project';
+        $this->connectedLabel = 'Connected';
     }
 
     public function component(): string

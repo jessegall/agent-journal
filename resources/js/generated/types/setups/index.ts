@@ -1,10 +1,11 @@
-import { ListPageItemData, SetupStepLayoutData, ProjectExportAttemptData, ProjectChoiceData, ListPageLayoutData, Icon, RepositoryAccountData } from '../core';
+import { SetupDriverChoiceData, ListPageItemData, SetupStepLayoutData, ProjectExportAttemptData, ProjectChoiceData, ListPageLayoutData, Icon, RepositoryAccountData } from '../core';
 import { AccountListData, SignInReceiptData } from '../accounts';
 export type AccountsPage = {
-signInLine: string,
 anotherLabel: string,
 continueChoice: string,
 skipLabel: string,
+driverChoices: SetupDriverChoiceData[],
+projectNotes: string[],
 accountItems: ListPageItemData[],
 addForm: AccountListData,
 signInReceipt: SignInReceiptData | null,
@@ -32,6 +33,7 @@ title?: string | null,
 export type ProjectsConnectedPage = {
 anotherChoice: string,
 anotherLabel: string,
+connectedLabel: string,
 projectChoices: ProjectChoiceData[],
 cursor: SetupCursorData,
 layout: SetupStepLayoutData,

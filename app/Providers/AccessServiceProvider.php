@@ -28,7 +28,7 @@ use App\Actors\Contracts\CurrentActor;
 use App\Agents\Enums\AccessType;
 use App\Assignments\AssigneeDefinition;
 use App\Assignments\Contracts\AssignmentRegistration;
-use App\Http\Resolvers\Access\FirstAccountResolver;
+use App\Http\Resolvers\Access\SetupOwnerResolver;
 use App\Http\Resolvers\Access\UserByEmailResolver;
 use App\Http\Responses\Access\SignedInResponse;
 use App\Http\Responses\Access\TooManyTriesResponse;
@@ -211,14 +211,14 @@ class AccessServiceProvider extends ServiceProvider
     }
 
     /**
-     * The owner: the account of the configured owner email, or, on a journal that configures none, the first account,
-     * which setup makes.
+     * The owner: the account of the configured owner email, or, on a journal that configures none, the owner account
+     * setup made.
      */
     private function ownerId(mixed $email): string|null
     {
         $owner = $this->isEmailText($email)
             ? UserByEmailResolver::withEmail($email)->resolve()
-            : FirstAccountResolver::now()->resolve();
+            : SetupOwnerResolver::now()->resolve();
 
         return $owner->map(static fn (User $user) => $user->id)->getOrElse(null);
     }

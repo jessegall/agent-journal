@@ -32,6 +32,11 @@ interface AgentDriver
     public function label(): string;
 
     /**
+     * Whose account the owner signs in to the driver with, as in Sign in with your Claude account.
+     */
+    public function accountProvider(): string;
+
+    /**
      * The address of the driver's mark, its product's own logo.
      */
     public function markUrl(): string;

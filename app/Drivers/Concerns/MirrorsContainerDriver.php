@@ -24,6 +24,11 @@ trait MirrorsContainerDriver
         return $this->containerDriver()->label();
     }
 
+    public function accountProvider(): string
+    {
+        return $this->containerDriver()->accountProvider();
+    }
+
     public function markUrl(): string
     {
         return $this->containerDriver()->markUrl();

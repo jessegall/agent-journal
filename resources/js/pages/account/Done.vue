@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { router } from "@inertiajs/vue3";
-import OutcomeMark from "@components/feedback/OutcomeMark.vue";
-import Icon from "@components/icon/Icon.vue";
+import FinishedMark from "@components/feedback/FinishedMark.vue";
 import SetupPageLayout from "@/layouts/SetupPageLayout.vue";
 import { home } from "@/routes";
 import type { AccountDonePage } from "@generated/types/core";
@@ -16,7 +15,7 @@ defineProps<AccountDonePage>();
 <template>
     <SetupPageLayout :header="header" :layout="layout" @primary="router.visit(home().url)">
         <template #mark>
-            <OutcomeMark tone="good" large><Icon name="tick" :size="22" /></OutcomeMark>
+            <FinishedMark />
         </template>
     </SetupPageLayout>
 </template>

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Setups;
 
+use App\Http\Pages\ListPage\Enums\ItemMark;
 use App\Http\Pages\Setups\SetupsPage;
 use App\Setups\Commands\EnterSetups\EnterSetupsCommand;
 use App\Setups\Data\SetupEntryData;
@@ -28,6 +29,8 @@ final class SetupsControllerSetupsGetTest extends GuardedRouteEntryTestCase
             fn (AssertableInertia $page) => $page->component(SetupsPage::COMPONENT)
                 ->has('layout.items', 1)
                 ->has('layout.items.0.contextMenu')
+                ->where('layout.items.0.mark', ItemMark::Busy->value)
+                ->where('layout.items.0.icon', null)
                 ->etc(),
         );
     }

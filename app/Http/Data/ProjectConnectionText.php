@@ -19,5 +19,6 @@ final class ProjectConnectionText extends Data
         public readonly ProjectConnectionChoice $folder,
         public readonly ProjectConnectionChoice $cli,
         public readonly array $instructions,
+        public readonly ProjectConnectionDialogText $dialog,
     ) {}
 }

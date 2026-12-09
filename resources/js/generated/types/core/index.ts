@@ -1159,6 +1159,36 @@ readonly description: string,
 readonly icon: Icon,
 readonly heading: string,
 };
+export type ProjectConnectionDialogText = {
+readonly connectedTitle: string,
+readonly connectedLine: string,
+readonly connectedMark: string,
+readonly clonedLine: string,
+readonly addingTitle: string,
+readonly repositoryWord: string,
+readonly chooseRepositoryTitle: string,
+readonly commandRefused: string,
+readonly cloneStarting: string,
+readonly reportedFolder: string,
+readonly confirmRemoteHint: string,
+readonly confirmHint: string,
+readonly endedTitle: string,
+readonly endedLine: string,
+readonly commandMaking: string,
+readonly waysLine: string,
+readonly listedLabel: string,
+readonly connectAnother: string,
+readonly openProject: string,
+readonly chooseAnotherRepository: string,
+readonly tryAgain: string,
+readonly stopClone: string,
+readonly close: string,
+readonly chooseAgain: string,
+readonly confirmFolder: string,
+readonly newCommand: string,
+readonly cancel: string,
+readonly back: string,
+};
 export type ProjectConnectionText = {
 readonly heading: string,
 readonly question: string,
@@ -1167,6 +1197,7 @@ readonly repository: ProjectConnectionChoice,
 readonly folder: ProjectConnectionChoice,
 readonly cli: ProjectConnectionChoice,
 readonly instructions: string[],
+readonly dialog: ProjectConnectionDialogText,
 };
 export type ProjectData = {
 readonly id: string,
@@ -1747,6 +1778,11 @@ readonly updatedAt: string | null,
 export type SetupActionData = {
 readonly label: string,
 readonly choice: string | null,
+};
+export type SetupDriverChoiceData = {
+readonly driver: string,
+readonly title: string,
+readonly line: string,
 };
 export type SetupHeaderData = {
 readonly title: string,

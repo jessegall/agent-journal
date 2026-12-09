@@ -13,4 +13,11 @@ describe("StateBadge", () => {
         expect(waiting.get('[aria-hidden="true"]').classes()).toContain("bg-transparent");
         expect(good.get('[aria-hidden="true"]').classes()).toContain("bg-current");
     });
+
+    it("keeps a hidden word for assistive technology only", () => {
+        const view = mount(StateBadge, { props: { label: "Skipped", isWordHidden: true } });
+
+        expect(view.text()).toBe("Skipped");
+        expect(view.get("span > span:last-child").classes()).toContain("sr-only");
+    });
 });

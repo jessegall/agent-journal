@@ -5,7 +5,7 @@ import type { IconName } from "@components/icon/Icon.vue";
 /**
  * A short state beside a record, such as Signed in: a dot or the state's icon and the caller's word in its tone,
  * outlined when asked; a state that has not started or is absent has a hollow dot. A busy dot pulses, but not under
- * reduced motion.
+ * reduced motion. A row that shows only the dot keeps the word for assistive technology.
  */
 withDefaults(
     defineProps<{
@@ -13,8 +13,9 @@ withDefaults(
         tone?: StateTone;
         outlined?: boolean;
         icon?: IconName;
+        isWordHidden?: boolean;
     }>(),
-    { tone: "quiet", outlined: false, icon: undefined },
+    { tone: "quiet", outlined: false, icon: undefined, isWordHidden: false },
 );
 
 export type StateTone = "good" | "warn" | "danger" | "busy" | "quiet" | "sequence" | "paused" | "waiting";
@@ -50,6 +51,6 @@ const tones: Record<StateTone, string> = {
                 aria-hidden="true"
             />
         </template>
-        <span>{{ label }}</span>
+        <span :class="{ 'sr-only': isWordHidden }">{{ label }}</span>
     </span>
 </template>

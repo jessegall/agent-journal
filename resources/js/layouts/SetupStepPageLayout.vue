@@ -64,6 +64,9 @@ function goBack(): void {
         <template v-if="isDismissable" #header>
             <Button variant="ghost" size="sm" data-setup-dismiss @click="setAside">{{ cursor.dismissLabel }}</Button>
         </template>
+        <template v-if="$slots.mark" #mark>
+            <slot name="mark" />
+        </template>
         <slot />
         <template v-if="$slots.actions" #actions>
             <slot name="actions" />
