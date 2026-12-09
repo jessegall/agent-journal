@@ -236,7 +236,7 @@ readonly agentRestarts: AgentRestartResource[],
 readonly authorizedStack?: AgentStackRecordResource,
 readonly hostMachineFolder?: HostMachineFolderResource,
 readonly liveTurn?: SessionTurnResource,
-readonly passedUncertifiedStopChecks: StopCheckResource[],
+readonly passedUncertifiedStopVerifications: StopVerificationResource[],
 readonly policy?: SessionPolicyResource,
 readonly projects: SessionProjectResource[],
 readonly retainedPages: RetainedPageResource[],
@@ -244,7 +244,7 @@ readonly sessionToken?: SessionTokenResource,
 readonly skillGeneration?: SkillGenerationResource,
 readonly skillReadEntries: SkillReadEntryResource[],
 readonly stack?: AgentStackRecordResource,
-readonly stopChecks: StopCheckResource[],
+readonly stopVerifications: StopVerificationResource[],
 readonly switch?: SessionSwitchResource,
 readonly turns: SessionTurnResource[],
 readonly unwatchedTurns: SessionTurnResource[],
@@ -1321,7 +1321,7 @@ readonly handoverAddress?: string,
 readonly importAddress?: string,
 readonly latestImport?: RepositoryImportData,
 readonly signInAddress?: string,
-readonly signInCheckAddress?: string,
+readonly signInPollAddress?: string,
 readonly localCliAddress?: string,
 };
 export type RequestLogEntryResource = {
@@ -1995,20 +1995,9 @@ readonly description: string,
 readonly driverDefaults?: ProfileDriverDefaultSet,
 };
 export type StateEventStage = 'collection' | 'effects';
-export type StopCheckResource = {
-readonly id: string,
-readonly agentId: string,
-readonly workspaceGeneration: number,
-readonly status: StopCheckStatus,
-readonly certifiedAt: string | null,
-readonly createdAt: string | null,
-readonly updatedAt: string | null,
-readonly results: StopConditionResultResource[],
-};
-export type StopCheckStatus = 'pending' | 'passed' | 'failed' | 'unresolved';
 export type StopConditionResultResource = {
 readonly id: string,
-readonly stopCheckId: string,
+readonly stopVerificationId: string,
 readonly conditionKey: string,
 readonly status: StopConditionResultType,
 readonly startedAt: string,
@@ -2020,10 +2009,21 @@ readonly output: string | null,
 readonly isTruncated: boolean,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
-readonly attempt?: StopCheckResource,
+readonly attempt?: StopVerificationResource,
 };
 export type StopConditionResultType = 'passed' | 'failed' | 'timed_out' | 'failed_to_start' | 'cancelled' | 'unknown' | 'not_run';
 export type StopPreparationStatus = 'preparing' | 'final_checks' | 'return_to_actor' | 'held';
+export type StopVerificationResource = {
+readonly id: string,
+readonly agentId: string,
+readonly workspaceGeneration: number,
+readonly status: StopVerificationStatus,
+readonly certifiedAt: string | null,
+readonly createdAt: string | null,
+readonly updatedAt: string | null,
+readonly results: StopConditionResultResource[],
+};
+export type StopVerificationStatus = 'pending' | 'passed' | 'failed' | 'unresolved';
 export type TextExcerpt = {
 readonly text: string,
 readonly firstLine: number,

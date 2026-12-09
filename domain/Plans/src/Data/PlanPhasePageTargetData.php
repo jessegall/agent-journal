@@ -29,7 +29,7 @@ final class PlanPhasePageTargetData extends Data
         #[Hidden]
         public readonly PlanProgress $progress,
         public readonly bool $isCurrent,
-        public readonly bool $canRunChecks,
-        public readonly PhaseCheckData|Optional $checkReceipt = new Optional(),
+        public readonly bool $canRunVerifications,
+        public readonly PhaseVerificationData|Optional $verificationReceipt = new Optional(),
     ) {}
 }

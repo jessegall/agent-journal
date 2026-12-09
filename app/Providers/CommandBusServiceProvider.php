@@ -7,7 +7,7 @@ namespace App\Providers;
 use App\Bus\AcceptedReceipt;
 use App\Bus\AdvisoryLock;
 use App\Bus\CommandEnd;
-use App\Bus\CommandOriginCheckSupplier;
+use App\Bus\CommandOriginValidatorSupplier;
 use App\Bus\CommandTransaction;
 use App\Bus\CommittedListenerFailureReporter;
 use App\Bus\Contracts\AdvisoryLock as AdvisoryLockContract;
@@ -104,7 +104,7 @@ final class CommandBusServiceProvider extends ServiceProvider
     private function commandBus(Container $app): LaravelCommandBus
     {
         $registry = $app->make(CommandRegistry::class);
-        $origins = $app->make(CommandOriginCheckSupplier::class);
+        $origins = $app->make(CommandOriginValidatorSupplier::class);
         $middleware = $app->make(MiddlewareRunner::class);
 
         return LaravelCommandBus::forRequest($app, $registry, $origins, $middleware);

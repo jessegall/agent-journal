@@ -348,60 +348,60 @@ githubSignInForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post
 githubSignIn.form = githubSignInForm
 
 /**
-* @see \Domain\Integrations\Http\Controllers\CheckGithubDeviceLoginController::__invoke
-* @see domain/Integrations/src/Http/Controllers/CheckGithubDeviceLoginController.php:18
-* @route '/integrations/github/sign-in/check'
+* @see \Domain\Integrations\Http\Controllers\PollGithubDeviceLoginController::__invoke
+* @see domain/Integrations/src/Http/Controllers/PollGithubDeviceLoginController.php:18
+* @route '/integrations/github/sign-in/poll'
 */
-export const githubSignInCheck = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: githubSignInCheck.url(options),
+export const githubSignInPoll = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: githubSignInPoll.url(options),
     method: 'post',
 })
 
-githubSignInCheck.definition = {
+githubSignInPoll.definition = {
     methods: ["post"],
-    url: '/integrations/github/sign-in/check',
+    url: '/integrations/github/sign-in/poll',
 } satisfies RouteDefinition<["post"]>
 
 /**
-* @see \Domain\Integrations\Http\Controllers\CheckGithubDeviceLoginController::__invoke
-* @see domain/Integrations/src/Http/Controllers/CheckGithubDeviceLoginController.php:18
-* @route '/integrations/github/sign-in/check'
+* @see \Domain\Integrations\Http\Controllers\PollGithubDeviceLoginController::__invoke
+* @see domain/Integrations/src/Http/Controllers/PollGithubDeviceLoginController.php:18
+* @route '/integrations/github/sign-in/poll'
 */
-githubSignInCheck.url = (options?: RouteQueryOptions) => {
-    return githubSignInCheck.definition.url + queryParams(options)
+githubSignInPoll.url = (options?: RouteQueryOptions) => {
+    return githubSignInPoll.definition.url + queryParams(options)
 }
 
 /**
-* @see \Domain\Integrations\Http\Controllers\CheckGithubDeviceLoginController::__invoke
-* @see domain/Integrations/src/Http/Controllers/CheckGithubDeviceLoginController.php:18
-* @route '/integrations/github/sign-in/check'
+* @see \Domain\Integrations\Http\Controllers\PollGithubDeviceLoginController::__invoke
+* @see domain/Integrations/src/Http/Controllers/PollGithubDeviceLoginController.php:18
+* @route '/integrations/github/sign-in/poll'
 */
-githubSignInCheck.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: githubSignInCheck.url(options),
+githubSignInPoll.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: githubSignInPoll.url(options),
     method: 'post',
 })
 
 /**
-* @see \Domain\Integrations\Http\Controllers\CheckGithubDeviceLoginController::__invoke
-* @see domain/Integrations/src/Http/Controllers/CheckGithubDeviceLoginController.php:18
-* @route '/integrations/github/sign-in/check'
+* @see \Domain\Integrations\Http\Controllers\PollGithubDeviceLoginController::__invoke
+* @see domain/Integrations/src/Http/Controllers/PollGithubDeviceLoginController.php:18
+* @route '/integrations/github/sign-in/poll'
 */
-const githubSignInCheckForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: githubSignInCheck.url(options),
+const githubSignInPollForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: githubSignInPoll.url(options),
     method: 'post',
 })
 
 /**
-* @see \Domain\Integrations\Http\Controllers\CheckGithubDeviceLoginController::__invoke
-* @see domain/Integrations/src/Http/Controllers/CheckGithubDeviceLoginController.php:18
-* @route '/integrations/github/sign-in/check'
+* @see \Domain\Integrations\Http\Controllers\PollGithubDeviceLoginController::__invoke
+* @see domain/Integrations/src/Http/Controllers/PollGithubDeviceLoginController.php:18
+* @route '/integrations/github/sign-in/poll'
 */
-githubSignInCheckForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: githubSignInCheck.url(options),
+githubSignInPollForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: githubSignInPoll.url(options),
     method: 'post',
 })
 
-githubSignInCheck.form = githubSignInCheckForm
+githubSignInPoll.form = githubSignInPollForm
 
 /**
 * @see \Domain\Integrations\Http\Controllers\IssueGithubHandoverController::__invoke
@@ -979,7 +979,7 @@ const integrations = {
     githubToken: Object.assign(githubToken, githubToken),
     githubLocalCli: Object.assign(githubLocalCli, githubLocalCli),
     githubSignIn: Object.assign(githubSignIn, githubSignIn),
-    githubSignInCheck: Object.assign(githubSignInCheck, githubSignInCheck),
+    githubSignInPoll: Object.assign(githubSignInPoll, githubSignInPoll),
     githubHandovers: Object.assign(githubHandovers, githubHandovers),
     githubImports: Object.assign(githubImports, githubImports),
     githubCancelImport: Object.assign(githubCancelImport, githubCancelImport),

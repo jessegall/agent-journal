@@ -96,7 +96,7 @@ use PhpOption\Option;
  * @property CarbonImmutable|null $updated_at
  * @property string $project_id
  * @property-read AssignmentRecord|null $assignment
- * @property-read Collection<int, TaskCheck> $checks
+ * @property-read Collection<int, TaskVerification> $verifications
  * @property-read int|null $checks_count
  * @property-read ActorReference $creator
  * @property-read Option<TaskRun> $current_run
@@ -418,11 +418,11 @@ final class Task extends JournalModel implements
     }
 
     /**
-     * @return Option<TaskCheck>
+     * @return Option<TaskVerification>
      */
-    public function checkOfProcessRun(string $runId): Option
+    public function verificationOfProcessRun(string $runId): Option
     {
-        return Option::fromValue($this->checks()->ofRun($runId)->first());
+        return Option::fromValue($this->verifications()->ofRun($runId)->first());
     }
 
     /**
@@ -545,11 +545,11 @@ final class Task extends JournalModel implements
     }
 
     /**
-     * @return HasMany<TaskCheck, $this>
+     * @return HasMany<TaskVerification, $this>
      */
-    public function checks(): HasMany
+    public function verifications(): HasMany
     {
-        return $this->hasMany(TaskCheck::class);
+        return $this->hasMany(TaskVerification::class);
     }
 
     /**
@@ -668,7 +668,7 @@ final class Task extends JournalModel implements
     #[Scope]
     protected function checkedByProcessRun(Builder $query, string $runId): void
     {
-        $query->whereHas('checks', static fn (Builder $checks) => $checks->ofRun($runId));
+        $query->whereHas('verifications', static fn (Builder $verifications) => $verifications->ofRun($runId));
     }
 
     /**

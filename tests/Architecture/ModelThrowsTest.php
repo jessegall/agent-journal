@@ -19,17 +19,17 @@ final class ModelThrowsTest extends TestCase
 
     public function test_every_model_throws_only_from_an_assert_method(): void
     {
-        $output = $this->checkOutput(...self::modelPaths());
+        $output = $this->validateOutput(...self::modelPaths());
 
         $this->assertNoResults(trim($output), self::HOW_TO_FIX.$output);
     }
 
     public function test_a_throw_outside_an_assert_method_is_listed(): void
     {
-        $this->assertStringContainsString(self::FIXTURE.':20', $this->checkOutput(self::FIXTURE));
+        $this->assertStringContainsString(self::FIXTURE.':20', $this->validateOutput(self::FIXTURE));
     }
 
-    private function checkOutput(string ...$paths): string
+    private function validateOutput(string ...$paths): string
     {
         return self::toolFaults('model-throws.php', 'modelThrowFaultsIn', ...$paths);
     }

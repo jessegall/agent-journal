@@ -32,7 +32,7 @@ use App\Processes\Readers\WorkProgress;
 use App\Projects\Contracts\Work\StackTransaction as StackTransactionContract;
 use App\Providers\Concerns\LoadsCoreRoutes;
 use App\Sessions\Exceptions\InvalidBaseState;
-use App\Sessions\Models\StopCheck;
+use App\Sessions\Models\StopVerification;
 use App\Sessions\States\Support\SessionBaseStateFactory;
 use App\Skills\Contracts\Work\StackTransactionRunner;
 use App\States\ActorStackSessionProvider;
@@ -109,7 +109,7 @@ final class HooksServiceProvider extends ServiceProvider
         foreach ([
             AgentStackRecord::class,
             HookCall::class,
-            StopCheck::class,
+            StopVerification::class,
         ] as $model) {
             $events->listen("eloquent.booted: {$model}", fn () => $model::addGlobalScope($scope));
         }

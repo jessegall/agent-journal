@@ -18,7 +18,7 @@ use App\Http\Navigation\Layout\Data\MenuCopyData;
 use App\Http\Navigation\Layout\Data\MenuDialogData;
 use App\Http\Navigation\Layout\Data\MenuRouteData;
 use App\Http\Navigation\Layout\Data\RecordMenuTargetData;
-use App\Http\Navigation\VisibilityCheckRunner;
+use App\Http\Navigation\VisibilityAuthorizer;
 use App\Inboxes\Contracts\InboxMemberRouteRegistry;
 use App\Settings\Enums\ActionMethod;
 use App\Support\ClientDeclarationSet;
@@ -40,7 +40,7 @@ final readonly class RecordMenuBuilder implements RecordMenusContract
 {
     public function __construct(
         private ClientDeclarationSet $declarations,
-        private VisibilityCheckRunner $visibility,
+        private VisibilityAuthorizer $visibility,
         private ClientOwnerAvailability $owners,
         private UrlGenerator $urls,
         private Router $router,
@@ -258,7 +258,7 @@ final readonly class RecordMenuBuilder implements RecordMenusContract
         return $isForMember
             && $this->owners->isAvailable($item->owner)
             && $this->owners->isAvailable($item->menu->owner)
-            && $this->visibility->allow($item->visibilityChecks());
+            && $this->visibility->allow($item->visibilityValidations());
     }
 
     private function isMember(): bool

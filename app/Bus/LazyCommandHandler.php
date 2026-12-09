@@ -11,11 +11,11 @@ use App\Bus\Contracts\CommandFactCollector;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Contracts\ContinuesGracefully;
 use App\Bus\Exceptions\CommandDeclarationInvalid;
-use App\Bus\Pipes\CheckCommandHandler;
+use App\Bus\Pipes\ValidateCommandHandler;
 use App\Bus\Results\HandlerResult;
 use App\Bus\Results\ResultFrame;
 use App\Bus\Results\ResultFrameFactory;
-use App\Domains\DependedDomainCheck;
+use App\Domains\DependedDomainValidator;
 use App\Models\Support\Contracts\Identifiable;
 use App\Support\CommandRegistry;
 use App\Support\Data\RecordIdentity;
@@ -75,7 +75,7 @@ final readonly class LazyCommandHandler
         $handlerClass = $handler::class;
 
         if ($this->isMadeByFactory($handler)) {
-            if (! $this->container->make(DependedDomainCheck::class)->isRunnable($handlerClass)) {
+            if (! $this->container->make(DependedDomainValidator::class)->isRunnable($handlerClass)) {
                 return None::create();
             }
 
@@ -182,7 +182,8 @@ final readonly class LazyCommandHandler
         }
 
         $authorize = $this->container->make(CommandRegistry::class)->authorizeOf($command::class);
-        $this->container->make(CheckCommandHandler::class)->checkHandler($command::class, $resolved::class, $authorize);
+        $validator = $this->container->make(ValidateCommandHandler::class);
+        $validator->validateHandler($command::class, $resolved::class, $authorize);
 
         return $resolved;
     }

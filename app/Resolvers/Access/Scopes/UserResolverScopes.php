@@ -1,7 +1,6 @@
 <?php
 
-declare(strict_types=1);
-
+declare (strict_types=1);
 namespace App\Resolvers\Access\Scopes;
 
 use App\Actors\PresenceWindow;
@@ -10,7 +9,6 @@ use App\Support\Resolver\PropertyTarget;
 use App\Support\Resolver\Scopes\ClosureScope;
 use Carbon\CarbonImmutable;
 use Closure;
-
 /**
  * The scopes of UserResolver by name, written by tools/refactoring/resolver-scopes.php.
  *
@@ -23,68 +21,55 @@ trait UserResolverScopes
      * Give other properties right after the constant, in this order.
      */
     public const Closure PRESENT_AT = self::scopePresentAt(...);
-
     /**
      * Reads email (string) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
     public const Closure WITH_EMAIL = self::scopeWithEmail(...);
-
     public const Closure ENABLED = self::scopeEnabled(...);
-
     public const Closure BY_NAME = self::scopeByName(...);
-
     public const Closure BY_ID = self::scopeById(...);
-
     /**
      * Reads inboxId (string) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
     public const Closure HOLDING_DEFAULT_INBOX = self::scopeHoldingDefaultInbox(...);
-
     public const Closure DEFAULT_INBOX_IDS = self::scopeDefaultInboxIds(...);
-
     /**
      * @param  PropertyTarget<object>  $input
      */
     public static function scopePresentAt(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $observedAt, PresenceWindow $window) => $query->presentAt($observedAt, $window), $input->observedAt, $input->window);
+        return new ClosureScope(static fn(JournalBuilder $query, CarbonImmutable $observedAt, PresenceWindow $window) => $query->presentAt($observedAt, $window), $input->observedAt, $input->window);
     }
-
     /**
      * @param  PropertyTarget<object>  $input
      */
     public static function scopeWithEmail(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, string $email) => $query->withEmail($email), $input->email);
+        return new ClosureScope(static fn(JournalBuilder $query, string $email) => $query->withEmail($email), $input->email);
     }
-
     public static function scopeEnabled(): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query) => $query->enabled());
+        return new ClosureScope(static fn(JournalBuilder $query) => $query->enabled());
     }
-
     public static function scopeByName(): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query) => $query->byName());
+        return new ClosureScope(static fn(JournalBuilder $query) => $query->byName());
     }
-
     public static function scopeById(): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query) => $query->byId());
+        return new ClosureScope(static fn(JournalBuilder $query) => $query->byId());
     }
-
     /**
      * @param  PropertyTarget<object>  $input
      */
     public static function scopeHoldingDefaultInbox(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, string $inboxId) => $query->holdingDefaultInbox($inboxId), $input->inboxId);
+        return new ClosureScope(static fn(JournalBuilder $query, string $inboxId) => $query->holdingDefaultInbox($inboxId), $input->inboxId);
     }
-
     public static function scopeDefaultInboxIds(): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query) => $query->defaultInboxIds());
+        return new ClosureScope(static fn(JournalBuilder $query) => $query->defaultInboxIds());
     }
 }

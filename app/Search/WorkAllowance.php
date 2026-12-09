@@ -19,7 +19,7 @@ final class WorkAllowance implements WorkAllowanceContract
 
     public const int RELATIONSHIP_LIMIT = 64;
 
-    public const int POLICY_CHECK_LIMIT = 64;
+    public const int POLICY_VALIDATION_LIMIT = 64;
 
     public const int BYTE_LIMIT = 65_536;
 
@@ -27,7 +27,7 @@ final class WorkAllowance implements WorkAllowanceContract
 
     private int $spentRelationships = 0;
 
-    private int $spentPolicyChecks = 0;
+    private int $spentPolicyValidations = 0;
 
     private int $spentBytes = 0;
 
@@ -38,7 +38,7 @@ final class WorkAllowance implements WorkAllowanceContract
         public readonly int $bytes,
         public readonly int $deadlineNanoseconds,
         public readonly int $relationships = self::RELATIONSHIP_LIMIT,
-        public readonly int $policyChecks = self::POLICY_CHECK_LIMIT,
+        public readonly int $policyValidations = self::POLICY_VALIDATION_LIMIT,
     ) {
         $this->startedNanoseconds = hrtime(true);
     }
@@ -63,7 +63,7 @@ final class WorkAllowance implements WorkAllowanceContract
             $this->bytes,
             hrtime(true) + $duration,
             $this->relationships,
-            $this->policyChecks,
+            $this->policyValidations,
         );
     }
 
@@ -93,17 +93,17 @@ final class WorkAllowance implements WorkAllowanceContract
      *
      * @throws WorkBudgetSpent
      */
-    public function chargePolicyChecks(array|string ...$recordIds): void
+    public function chargePolicyValidations(array|string ...$recordIds): void
     {
         $flatRecordIds = IdList::flatten($recordIds);
 
         $count = count($flatRecordIds);
 
-        $this->spentPolicyChecks = self::charged(
+        $this->spentPolicyValidations = self::charged(
             'policy checks',
-            $this->spentPolicyChecks,
+            $this->spentPolicyValidations,
             $count,
-            $this->policyChecks,
+            $this->policyValidations,
         );
     }
 

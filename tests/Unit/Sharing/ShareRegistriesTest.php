@@ -36,7 +36,7 @@ final class ShareRegistriesTest extends SharingTestCase
     {
         $this->registerShareDomain(ShareRegistrationDomain::class);
         $records = $this->app->make(ShareRecordRegistry::class);
-        $records->checkRelations();
+        $records->validateRelations();
 
         $this->assertSame(SharedRecord::class, $records->get('share-registration.record')->modelClass);
         $this->assertInstanceOf(FixtureShareProvider::class, $records->provider('share-registration.record'));
@@ -58,7 +58,7 @@ final class ShareRegistriesTest extends SharingTestCase
         $this->registerShareDomain(MissingShareCapabilityDomain::class);
         $records = $this->app->make(ShareRecordRegistry::class);
 
-        $records->checkRelations();
+        $records->validateRelations();
 
         $this->assertTrue($records->has('missing-share-capability.record'));
     }
@@ -100,7 +100,7 @@ final class ShareRegistriesTest extends SharingTestCase
     {
         $this->registerShareDomain(ShareRegistrationDomain::class);
         $records = $this->app->make(ShareRecordRegistry::class);
-        $records->checkRelations();
+        $records->validateRelations();
 
         $this->assertFalse($records->has('Tests\\Fixtures\\Domains\\ShareRegistration\\SharedRecord'));
 

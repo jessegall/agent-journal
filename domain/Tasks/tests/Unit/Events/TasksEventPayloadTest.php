@@ -6,12 +6,12 @@ namespace Domain\Tasks\Tests\Unit\Events;
 
 use Domain\Tasks\Events\TaskBlocked;
 use Domain\Tasks\Events\TaskCancelled;
-use Domain\Tasks\Events\TaskCheckRecorded;
 use Domain\Tasks\Events\TaskDependencyChanged;
 use Domain\Tasks\Events\TaskDescribed;
 use Domain\Tasks\Events\TaskFinished;
 use Domain\Tasks\Events\TaskLogged;
 use Domain\Tasks\Events\TaskStarted;
+use Domain\Tasks\Events\TaskVerificationRecorded;
 use Domain\Tasks\Tests\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Assertions\AssertsEventPayloads;
@@ -47,11 +47,11 @@ final class TasksEventPayloadTest extends TestCase
             ],
         ];
 
-        yield 'TaskCheckRecorded' => [
-            TaskCheckRecorded::class,
+        yield 'TaskVerificationRecorded' => [
+            TaskVerificationRecorded::class,
             [
                 'taskId' => 'string',
-                'checkId' => 'string',
+                'verificationId' => 'string',
             ],
         ];
 

@@ -10,7 +10,7 @@ use App\Agents\Enums\AccessType as Access;
 final readonly class AccessQuestion
 {
     /** @param list<Access> $allowed */
-    public function checks(array $allowed): bool
+    public function validations(array $allowed): bool
     {
         return in_array(Access::Edit, $allowed, true);
     }

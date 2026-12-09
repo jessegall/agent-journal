@@ -27,12 +27,12 @@ final readonly class ShippedReaderCatalogue
     {
         return [
             $this->phpstan(),
-            $this->pintCheck(),
+            $this->pintInspection(),
             $this->pintFix(),
             $this->phpunit(),
             $this->judge(),
             $this->vueTsc(),
-            $this->vpCheck(),
+            $this->vpInspection(),
             $this->vpBuild(),
             $this->goBuild(),
         ];
@@ -58,7 +58,7 @@ final readonly class ShippedReaderCatalogue
         );
     }
 
-    private function pintCheck(): ShippedReader
+    private function pintInspection(): ShippedReader
     {
         return new ShippedReader(
             'pint-test',
@@ -177,7 +177,7 @@ final readonly class ShippedReaderCatalogue
         );
     }
 
-    private function vpCheck(): ShippedReader
+    private function vpInspection(): ShippedReader
     {
         return new ShippedReader(
             'vp-check',

@@ -1134,7 +1134,7 @@
                 "outputSchema": null,
                 "title": "Phase Read Tool"
             },
-            "phases_record_check": {
+            "phases_record_verification": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -1158,7 +1158,7 @@
                     ],
                     "type": "object"
                 },
-                "name": "phases_record_check",
+                "name": "phases_record_verification",
                 "outputSchema": null,
                 "title": "Record Phase Check Tool"
             },
@@ -2360,7 +2360,7 @@
                 "outputSchema": null,
                 "title": "Rule Read Tool"
             },
-            "script_drafts_check": {
+            "script_drafts_validate": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -2383,7 +2383,7 @@
                     ],
                     "type": "object"
                 },
-                "name": "script_drafts_check",
+                "name": "script_drafts_validate",
                 "outputSchema": null,
                 "title": "Check Script Draft Tool"
             },
@@ -3273,7 +3273,7 @@
                 "outputSchema": null,
                 "title": "Resume Task Run Tool"
             },
-            "tasks_run_check": {
+            "tasks_run_verification": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -3306,7 +3306,7 @@
                     ],
                     "type": "object"
                 },
-                "name": "tasks_run_check",
+                "name": "tasks_run_verification",
                 "outputSchema": null,
                 "title": "Run Task Check Tool"
             },
@@ -4592,7 +4592,7 @@
                 "outputSchema": null,
                 "title": "Phase Read Tool"
             },
-            "phases_record_check": {
+            "phases_record_verification": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -4616,7 +4616,7 @@
                     ],
                     "type": "object"
                 },
-                "name": "phases_record_check",
+                "name": "phases_record_verification",
                 "outputSchema": null,
                 "title": "Record Phase Check Tool"
             },
@@ -5818,7 +5818,7 @@
                 "outputSchema": null,
                 "title": "Rule Read Tool"
             },
-            "script_drafts_check": {
+            "script_drafts_validate": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -5841,7 +5841,7 @@
                     ],
                     "type": "object"
                 },
-                "name": "script_drafts_check",
+                "name": "script_drafts_validate",
                 "outputSchema": null,
                 "title": "Check Script Draft Tool"
             },
@@ -6731,7 +6731,7 @@
                 "outputSchema": null,
                 "title": "Resume Task Run Tool"
             },
-            "tasks_run_check": {
+            "tasks_run_verification": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -6764,7 +6764,7 @@
                     ],
                     "type": "object"
                 },
-                "name": "tasks_run_check",
+                "name": "tasks_run_verification",
                 "outputSchema": null,
                 "title": "Run Task Check Tool"
             },
@@ -7010,7 +7010,7 @@
                 },
                 "title": "Overview Read Tool"
             },
-            "script_drafts_check": {
+            "script_drafts_validate": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -7033,7 +7033,7 @@
                     ],
                     "type": "object"
                 },
-                "name": "script_drafts_check",
+                "name": "script_drafts_validate",
                 "outputSchema": null,
                 "title": "Check Script Draft Tool"
             },
@@ -8297,7 +8297,7 @@
                 "outputSchema": null,
                 "title": "Phase Read Tool"
             },
-            "phases_record_check": {
+            "phases_record_verification": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -8321,7 +8321,7 @@
                     ],
                     "type": "object"
                 },
-                "name": "phases_record_check",
+                "name": "phases_record_verification",
                 "outputSchema": null,
                 "title": "Record Phase Check Tool"
             },
@@ -9523,7 +9523,7 @@
                 "outputSchema": null,
                 "title": "Rule Read Tool"
             },
-            "script_drafts_check": {
+            "script_drafts_validate": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -9546,7 +9546,7 @@
                     ],
                     "type": "object"
                 },
-                "name": "script_drafts_check",
+                "name": "script_drafts_validate",
                 "outputSchema": null,
                 "title": "Check Script Draft Tool"
             },
@@ -10436,7 +10436,7 @@
                 "outputSchema": null,
                 "title": "Resume Task Run Tool"
             },
-            "tasks_run_check": {
+            "tasks_run_verification": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -10469,7 +10469,7 @@
                     ],
                     "type": "object"
                 },
-                "name": "tasks_run_check",
+                "name": "tasks_run_verification",
                 "outputSchema": null,
                 "title": "Run Task Check Tool"
             },

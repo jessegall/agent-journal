@@ -7,7 +7,7 @@ namespace App\Providers;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
 use App\Data\Validation\BuiltValueRuleResolver;
-use App\Domains\Bootstrap\TraitRequirementCheck;
+use App\Domains\Bootstrap\TraitRequirementValidator;
 use App\Http\ChildPages\ChildPageRegistry;
 use App\Http\Home\HomeSourceList;
 use App\Http\Home\HomeSourceRegistry;
@@ -250,7 +250,7 @@ class AppServiceProvider extends ServiceProvider
 
     private function bindGuards(): void
     {
-        $this->app->singleton(TraitRequirementCheck::class);
+        $this->app->singleton(TraitRequirementValidator::class);
         $this->app->singleton(ChildChangeGuard::class, $this->childChangeGuard(...));
         $this->app->singleton(HandlerQueryGuard::class, $this->handlerQueryGuard(...));
         $this->app->singleton(LoadUsageLog::class, $this->loadUsageLog(...));
@@ -265,7 +265,7 @@ class AppServiceProvider extends ServiceProvider
 
         $this->app->resolving(function (mixed $resolved): void {
             if ($this->isResolvedObject($resolved)) {
-                $this->app->make(TraitRequirementCheck::class)->assertMetBy($resolved::class);
+                $this->app->make(TraitRequirementValidator::class)->assertMetBy($resolved::class);
             }
         });
     }

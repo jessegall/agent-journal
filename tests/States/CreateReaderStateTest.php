@@ -46,7 +46,7 @@ final class CreateReaderStateTest extends TestCase
         $this->journal->runAs('Builder', $line);
         $this->journal->runAs(
             'Builder',
-            new ClassifyShellCommandCommand(program: 'acme-check', group: ShellCommandGroup::Check),
+            new ClassifyShellCommandCommand(program: 'acme-check', group: ShellCommandGroup::Inspection),
         );
     }
 

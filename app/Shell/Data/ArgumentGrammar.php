@@ -108,7 +108,7 @@ final class ArgumentGrammar extends Data
      * @param  list<Word>  $words
      * @return list<UnresolvedFact>
      */
-    public function check(array $words, int $node): array
+    public function validateWords(array $words, int $node): array
     {
         return $this->unresolvedArguments($words, $node);
     }

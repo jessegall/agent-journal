@@ -46,7 +46,7 @@ const { installation } = useAppContext();
             <AccountConnectChoices service="GitHub"
                 token-help-address="https://github.com/settings/personal-access-tokens/new" :token-address="account.tokenAddress"
                 :handover-address="account.handoverAddress" :sign-in-address="account.signInAddress"
-                :sign-in-check-address="account.signInCheckAddress" :local-cli-address="account.localCliAddress" />
+                :sign-in-poll-address="account.signInPollAddress" :local-cli-address="account.localCliAddress" />
         </Stack>
     </template>
     <template v-else>

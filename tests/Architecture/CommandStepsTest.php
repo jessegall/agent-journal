@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\CommandStepCheck;
+use Tests\Architecture\Support\CommandStepValidator;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -26,27 +26,27 @@ final class CommandStepsTest extends TestCase
 
     public function test_a_change_two_commands_reach_is_found_and_a_yielded_one_is_not(): void
     {
-        $check = new CommandStepCheck([base_path(self::FIXTURES)]);
+        $validation = new CommandStepValidator([base_path(self::FIXTURES)]);
 
         $this->assertSame([
-            CommandStepCheck::changeFindingOf('Order::ship', ['HandOverOrder', 'ShipOrder']),
-            CommandStepCheck::changeFindingOf('Order::unpack', ['HandOverOrder', 'PackOrder']),
-        ], $check->findings());
+            CommandStepValidator::changeFindingOf('Order::ship', ['HandOverOrder', 'ShipOrder']),
+            CommandStepValidator::changeFindingOf('Order::unpack', ['HandOverOrder', 'PackOrder']),
+        ], $validation->findings());
         $this->assertSame([
-            CommandStepCheck::unknownReceiverOf('GuessOrderHandler::handle', 'ship'),
-        ], $check->unknownReceivers());
+            CommandStepValidator::unknownReceiverOf('GuessOrderHandler::handle', 'ship'),
+        ], $validation->unknownReceivers());
     }
 
     public function test_no_change_is_made_by_two_commands(): void
     {
-        $findings = new CommandStepCheck([app_path(), ...DomainFileReader::domainCode()])->findings();
+        $findings = new CommandStepValidator([app_path(), ...DomainFileReader::domainCode()])->findings();
 
         $this->assertNoResults($findings, self::FIX."\n".implode("\n", $findings));
     }
 
     public function test_every_call_a_command_makes_shows_its_receivers_class(): void
     {
-        $unknowns = new CommandStepCheck([app_path(), ...DomainFileReader::domainCode()])->unknownReceivers();
+        $unknowns = new CommandStepValidator([app_path(), ...DomainFileReader::domainCode()])->unknownReceivers();
 
         $this->assertNoResults($unknowns, self::UNKNOWN."\n".implode("\n", $unknowns));
     }

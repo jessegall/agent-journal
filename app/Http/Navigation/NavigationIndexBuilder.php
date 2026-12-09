@@ -20,7 +20,7 @@ final readonly class NavigationIndexBuilder
 {
     public function __construct(
         private ClientDeclarationSet $declarations,
-        private VisibilityCheckRunner $visibility,
+        private VisibilityAuthorizer $visibility,
         private Container $container,
         private LoggerInterface $log,
         private ClientOwnerAvailability $owners,

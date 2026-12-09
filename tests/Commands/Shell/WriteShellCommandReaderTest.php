@@ -28,7 +28,7 @@ final class WriteShellCommandReaderTest extends TestCase
     {
         $this->journal->runAsAgentId(
             $this->journal->localAgentId('agent-1'),
-            new ClassifyShellCommandCommand(program: 'acme-check', group: ShellCommandGroup::Check),
+            new ClassifyShellCommandCommand(program: 'acme-check', group: ShellCommandGroup::Inspection),
         );
 
         $this->journal->runAsAgentId(

@@ -241,7 +241,7 @@
         "app/Bus/Middleware/AuthorizeCommand.php": "2bfb6c4c8f3d253197b001f99aa1373a5fc22d0c",
         "app/Bus/Middleware/BindDispatcher.php": "d80f6b9fd14f17b305bb829a1222a358ffbfc30e",
         "app/Bus/Middleware/CheckEntry.php": "2f6a965de7ae34d7c70d852523292d08256abedd",
-        "app/Bus/Middleware/CheckJobGrant.php": "56c1b2c510dd79418003db4d9bba0026168afb07",
+        "app/Bus/Middleware/ValidateJobGrant.php": "56c1b2c510dd79418003db4d9bba0026168afb07",
         "app/Bus/Middleware/GuardCommandOrigin.php": "7b0af4ff3e15484d6cc415dca40985c4e74dbe55",
         "app/Bus/Middleware/LogCommand.php": "d61300c0889f4eef661b0b9309e334c5ddcd01e1",
         "app/Bus/Middleware/RecordReceipt.php": "7f062adc0cb190910ab9940cd17f36de6e531e66",

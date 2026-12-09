@@ -89,7 +89,7 @@ final class ModelResolverTest extends TestCase
         $this->assertNotEmpty(array_filter($statements, self::locksRecords(...)));
     }
 
-    public function test_an_existence_check_reads_no_record(): void
+    public function test_an_existence_validation_reads_no_record(): void
     {
         [$first] = $this->usersInKeyOrder();
         $missingId = Str::lower((string) Str::ulid());

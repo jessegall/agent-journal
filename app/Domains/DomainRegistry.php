@@ -121,7 +121,7 @@ final readonly class DomainRegistry
      */
     public function clientDeclarations(DomainClient ...$coreDeclarations): ClientDeclarationSet
     {
-        return ClientDeclarationSet::check($this->clientOwners(...$coreDeclarations));
+        return ClientDeclarationSet::validate($this->clientOwners(...$coreDeclarations));
     }
 
     /**

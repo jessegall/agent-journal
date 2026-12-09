@@ -49,7 +49,7 @@ final readonly class ShellRuleRegistry
         );
 
         $standing = self::withoutReplaced($rules);
-        self::checkIds($standing);
+        self::validateIds($standing);
         self::assertDisjoint($standing);
 
         return self::partitionRules($standing, $approved);
@@ -176,7 +176,7 @@ final readonly class ShellRuleRegistry
     /**
      * Whether an active rule with a verification contract already covers the same program and subcommands.
      */
-    public function coversAsCheck(ShellRule $rule): bool
+    public function coversAsInspection(ShellRule $rule): bool
     {
         $known = Option::fromArraysValue($this->active, $rule->program->family)->getOrElse([]);
 
@@ -236,7 +236,7 @@ final readonly class ShellRuleRegistry
      *
      * @throws ShellRuleConflict
      */
-    private static function checkIds(array $rules): void
+    private static function validateIds(array $rules): void
     {
         $byId = [];
 
@@ -323,7 +323,7 @@ final readonly class ShellRuleRegistry
                 continue;
             }
 
-            $refusals = $rule->arguments->check(array_slice($words, $length), $node);
+            $refusals = $rule->arguments->validateWords(array_slice($words, $length), $node);
 
             if ($this->hasNoRefusals($refusals)) {
                 return $rule;

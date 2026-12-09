@@ -21,6 +21,6 @@ final readonly class BindingDefinitionScan implements FileScan
 
     public function resultsIn(ParsedFile $file): array
     {
-        return BindingRuleCheck::definitionsIn($file);
+        return BindingRuleValidator::definitionsIn($file);
     }
 }

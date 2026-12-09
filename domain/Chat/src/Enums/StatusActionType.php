@@ -16,7 +16,7 @@ enum StatusActionType: string
 {
     case Retry = 'retry';
     case Switch = 'switch';
-    case CheckStatus = 'check-status';
+    case RefreshStatus = 'check-status';
     case SignIn = 'sign-in';
     case Dismiss = 'dismiss';
     case CancelStart = 'cancel-start';
@@ -32,7 +32,7 @@ enum StatusActionType: string
         return match ($this) {
             self::Retry => 'Retry',
             self::Switch => 'Switch',
-            self::CheckStatus => 'Check status',
+            self::RefreshStatus => 'Check status',
             self::SignIn => 'Sign in',
             self::Dismiss => 'Dismiss',
             self::CancelStart => 'Cancel start',

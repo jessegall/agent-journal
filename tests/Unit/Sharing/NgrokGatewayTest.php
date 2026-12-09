@@ -109,16 +109,16 @@ final class NgrokGatewayTest extends SharingTestCase
         );
     }
 
-    public function test_the_setup_check_refuses_a_missing_fixed_address_and_authtoken(): void
+    public function test_the_setup_validation_refuses_a_missing_fixed_address_and_authtoken(): void
     {
-        $this->assertTrue($this->gateway()->setupCheck($this->operation(self::ORIGIN)->configuration)->isComplete());
+        $this->assertTrue($this->gateway()->setupValidation($this->operation(self::ORIGIN)->configuration)->isComplete());
 
         unlink($this->folder.'/secrets/ngrok-authtoken');
 
         $this->assertSame([
             NgrokGateway::NO_FIXED_ADDRESS,
             NgrokGateway::NO_AUTHTOKEN,
-        ], $this->gateway()->setupCheck($this->operation('http://docs.example.org')->configuration)->problems);
+        ], $this->gateway()->setupValidation($this->operation('http://docs.example.org')->configuration)->problems);
     }
 
     /**

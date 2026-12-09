@@ -6,8 +6,8 @@ set -u
 
 main() {
     local root="$1" environment="$2" agent="$3"
-    check_id "$environment"
-    check_id "$agent"
+    verify_id "$environment"
+    verify_id "$agent"
     check_root "$root"
 
     local branch="journal/$environment/$agent"
@@ -41,7 +41,7 @@ git_in() {
     git -c core.hooksPath=/dev/null -c core.fsmonitor=false -C "$folder" "$@"
 }
 
-check_id() {
+verify_id() {
     case "$1" in '' | *[!A-Za-z0-9]*) refuse unsafe-id ;; esac
 }
 

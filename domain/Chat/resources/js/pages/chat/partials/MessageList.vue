@@ -60,7 +60,7 @@ const emit = defineEmits<{
     position: [position?: ChatReadingPosition];
     older: [];
     latest: [];
-    checkAgain: [intent: ConversationIntent];
+    confirmAgain: [intent: ConversationIntent];
     restore: [intentKey: string];
     discard: [intentKey: string];
     openRecord: [card: DockCardEnvelope];
@@ -384,7 +384,7 @@ const isEmpty = computed(
                 <PendingMessage
                     :intent="intent"
                     :data-scroll-key="intent.key"
-                    @check-again="(shown) => emit('checkAgain', shown)"
+                    @confirm-again="(shown) => emit('confirmAgain', shown)"
                 />
             </template>
             <template v-for="item in refused" :key="item.entry.intentKey">

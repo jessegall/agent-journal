@@ -17,7 +17,7 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsRoute('GET', 'writes.receipt')]
 final class WriteReceiptControllerReceiptGetTest extends GuardedRouteEntryTestCase
 {
-    public function test_the_viewer_can_check_its_receipt_before_retrying(): void
+    public function test_the_viewer_can_validation_its_receipt_before_retrying(): void
     {
         $key = strtolower((string) Str::ulid());
         $this->journal->owner();

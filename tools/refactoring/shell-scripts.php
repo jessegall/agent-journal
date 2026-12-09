@@ -492,9 +492,9 @@ function shellFaults(array $arguments): int
 function runShellScripts(array $argv): int
 {
     $arguments = array_slice($argv, 1);
-    $check = array_shift($arguments);
+    $validation = array_shift($arguments);
 
-    return match ($check) {
+    return match ($validation) {
         'faults' => shellFaults($arguments),
         default => 2,
     };

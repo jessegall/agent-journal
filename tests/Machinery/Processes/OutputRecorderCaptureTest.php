@@ -9,7 +9,7 @@ use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\CaptureStatus;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Exceptions\OutputStorageFailed;
-use App\Processes\ManifestCheck;
+use App\Processes\ManifestValidator;
 use App\Processes\Models\OutputChunk;
 use App\Processes\Models\SegmentRun;
 use App\Processes\OutputRecorder;
@@ -48,7 +48,7 @@ final class OutputRecorderCaptureTest extends TestCase
         );
 
         $resource = $segment->refresh()->load('chunks')->asResource();
-        $state = $this->app->make(ManifestCheck::class)->stateOf($resource, $resource->chunks);
+        $state = $this->app->make(ManifestValidator::class)->stateOf($resource, $resource->chunks);
 
         $this->assertSame(CaptureStatus::Incomplete, $state);
     }

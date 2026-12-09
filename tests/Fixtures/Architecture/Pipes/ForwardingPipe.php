@@ -15,7 +15,7 @@ final readonly class ForwardingPipe implements Pipe
 
     public function handle(object $value): object
     {
-        $this->service->check($value);
+        $this->service->validate($value);
 
         return $value;
     }

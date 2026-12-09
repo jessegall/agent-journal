@@ -25,12 +25,12 @@ final readonly class RefusingCommandBus implements CommandBus, GuardedCommandBus
         throw BusUsedInUnitTest::by($this->testClass);
     }
 
-    public function guardedReply(Command $command, Closure $check): GuardedReply
+    public function guardedReply(Command $command, Closure $validation): GuardedReply
     {
         throw BusUsedInUnitTest::by($this->testClass);
     }
 
-    public function runGuarded(Command $command, Closure $check): CommandOriginStatus
+    public function runGuarded(Command $command, Closure $validation): CommandOriginStatus
     {
         throw BusUsedInUnitTest::by($this->testClass);
     }

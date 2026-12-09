@@ -12,7 +12,7 @@ use Tests\Architecture\TestCase;
 final class ResultsJudge extends TestCase
 {
     /** @param  string|array<array-key, mixed>  $findings */
-    public function check(string|array $findings): void
+    public function validate(string|array $findings): void
     {
         $this->assertNoResults($findings);
     }

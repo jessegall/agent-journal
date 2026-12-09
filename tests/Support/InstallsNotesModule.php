@@ -33,7 +33,7 @@ trait InstallsNotesModule
     {
         DomainEntry::fromClass(NotesDomain::class)->boot($this->app);
         $this->app->register(NotesServiceProvider::class);
-        $this->app->make(NumberedTypeRegistry::class)->checkDeclarations();
+        $this->app->make(NumberedTypeRegistry::class)->validateDeclarations();
     }
 
     /**

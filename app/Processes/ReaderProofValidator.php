@@ -22,7 +22,7 @@ final readonly class ReaderProofValidator
 {
     public function __construct(
         private ReaderReplay $replays,
-        private ManifestCheck $manifests,
+        private ManifestValidator $manifests,
     ) {}
 
     /**

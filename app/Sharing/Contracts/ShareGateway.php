@@ -8,7 +8,7 @@ use App\Sharing\Support\Gateways\GatewayConfiguration;
 use App\Sharing\Support\Gateways\GatewayEndpoint;
 use App\Sharing\Support\Gateways\GatewayHealth;
 use App\Sharing\Support\Gateways\GatewayOperation;
-use App\Sharing\Support\Gateways\GatewaySetupCheck;
+use App\Sharing\Support\Gateways\GatewaySetupValidator;
 
 /**
  * A tunnel program that makes the sharing listener reachable on a fixed public origin, registered under a key such
@@ -19,7 +19,7 @@ interface ShareGateway
     /**
      * Whether the gateway is set up well enough to open endpoints, and what is missing when it is not.
      */
-    public function setupCheck(GatewayConfiguration $configuration): GatewaySetupCheck;
+    public function setupValidation(GatewayConfiguration $configuration): GatewaySetupValidator;
 
     /**
      * Brings up an endpoint for the operation, and gives its address.

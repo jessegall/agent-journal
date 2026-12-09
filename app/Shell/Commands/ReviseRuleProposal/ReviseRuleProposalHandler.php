@@ -13,7 +13,7 @@ use App\Shell\Data\ProposalReceipt;
 use App\Shell\Exceptions\RequestTransitionRefused;
 use App\Shell\Exceptions\RuleProposalRefused;
 use App\Shell\Models\RuleProposal;
-use App\Shell\ProposalCheck;
+use App\Shell\ProposalValidator;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
@@ -39,7 +39,7 @@ final readonly class ReviseRuleProposalHandler implements CommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private ProposalCheck $checks,
+        private ProposalValidator $validations,
 
     ) {}
 
@@ -75,7 +75,7 @@ final readonly class ReviseRuleProposalHandler implements CommandHandler
         $request = $proposal->shellRequest;
         $needsReader = $request !== null && $request->pause_reason->needsReader();
 
-        $this->checks->assertCanBeProposed($command->proposed->rule, $needsReader);
+        $this->validations->assertCanBeProposed($command->proposed->rule, $needsReader);
         $proposal->assertRevisableAt($command->expectedRevision);
     }
 }

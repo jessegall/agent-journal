@@ -19,20 +19,20 @@ final class ModelClausesTest extends TestCase
 
     public function test_every_model_writes_its_clauses_only_in_scopes_and_relations(): void
     {
-        $output = $this->checkOutput(...self::modelPaths());
+        $output = $this->validateOutput(...self::modelPaths());
 
         $this->assertNoResults(trim($output), self::HOW_TO_FIX.$output);
     }
 
     public function test_a_clause_outside_a_scope_is_listed_and_the_scope_is_not(): void
     {
-        $output = $this->checkOutput(self::FIXTURE);
+        $output = $this->validateOutput(self::FIXTURE);
 
         $this->assertStringContainsString(self::FIXTURE.':20', $output);
         $this->assertStringNotContainsString(self::FIXTURE.':31', $output);
     }
 
-    private function checkOutput(string ...$paths): string
+    private function validateOutput(string ...$paths): string
     {
         return self::toolFaults('model-clauses.php', 'modelClauseFaultsIn', ...$paths);
     }

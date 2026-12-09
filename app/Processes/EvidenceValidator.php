@@ -27,7 +27,7 @@ use App\Shell\Enums\Outcome;
 final readonly class EvidenceValidator
 {
     public function __construct(
-        private ManifestCheck $manifests,
+        private ManifestValidator $manifests,
     ) {}
 
     public function validate(

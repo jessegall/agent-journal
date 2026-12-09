@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Bus\Middleware;
 
 use App\Bus\CommandCall;
-use App\Bus\CommandOriginCheckSupplier;
+use App\Bus\CommandOriginValidatorSupplier;
 use App\Bus\Contracts\CommandMiddleware;
 use Closure;
 
@@ -14,11 +14,11 @@ use Closure;
  */
 final readonly class GuardCommandOrigin implements CommandMiddleware
 {
-    public function __construct(private CommandOriginCheckSupplier $checks) {}
+    public function __construct(private CommandOriginValidatorSupplier $validations) {}
 
     public function handle(CommandCall $call, Closure $next): mixed
     {
-        if (! $this->checks->permits($call->original())) {
+        if (! $this->validations->permits($call->original())) {
             return null;
         }
 

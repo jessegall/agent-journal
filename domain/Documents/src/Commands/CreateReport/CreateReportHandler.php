@@ -15,7 +15,7 @@ use Domain\Documents\Commands\Support\ResolvesUploads;
 use Domain\Documents\Data\CreatedRecord;
 use Domain\Documents\Enums\UploadType;
 use Domain\Documents\Models\Report;
-use Domain\Documents\Support\MarkdownCheck;
+use Domain\Documents\Support\MarkdownValidator;
 use Generator;
 
 /**
@@ -40,7 +40,7 @@ final readonly class CreateReportHandler extends DocumentCommandHandler
         $actor = $command->actor();
 
         $body = $this->bodyOf($command->body, $command->uploadId, UploadType::ReportBody);
-        $publication = MarkdownCheck::publication($body);
+        $publication = MarkdownValidator::publication($body);
         $report = Report::create(
             $command->title,
             $command->abstract,

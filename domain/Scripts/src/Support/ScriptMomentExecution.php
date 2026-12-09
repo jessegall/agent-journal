@@ -156,7 +156,7 @@ final readonly class ScriptMomentExecution implements ScriptMomentRunner
         $condition = $instruction->condition();
 
         if ($this->hasPassedSuccessor($instruction)) {
-            return $condition->check($reader->read(...));
+            return $condition->requirementOutcome($reader->read(...));
         }
 
         return $condition->branch($reader->read(...));

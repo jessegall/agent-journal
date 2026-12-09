@@ -9,8 +9,8 @@ use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use Domain\Problems\Commands\Support\ProblemCommandHandler;
 use Domain\Problems\Data\ProblemObservation;
-use Domain\Problems\Dtos\ProblemCheck;
-use Domain\Problems\Enums\ProblemCheckType;
+use Domain\Problems\Dtos\ProblemFinding;
+use Domain\Problems\Enums\ProblemFindingType;
 use Domain\Problems\Enums\ProblemStatus;
 use Domain\Problems\Models\Problem;
 use Domain\Problems\Resolvers\ProblemResolver;
@@ -43,21 +43,21 @@ final readonly class ReconcileProblemHandler extends ProblemCommandHandler
 
     public function handle(ReconcileProblemCommand $command): void
     {
-        $check = $this->installation->lockSubject($command->subject, $command->scan);
+        $validation = $this->installation->lockSubject($command->subject, $command->scan);
 
         $problem = $this->problem->resolve();
 
-        if ($check->type === ProblemCheckType::Unavailable) {
+        if ($validation->type === ProblemFindingType::Unavailable) {
             return;
         }
 
-        if ($check->type === ProblemCheckType::Present) {
-            $this->recordObservation($problem, $check->observed());
+        if ($validation->type === ProblemFindingType::Present) {
+            $this->recordObservation($problem, $validation->observed());
 
             return;
         }
 
-        $this->clearProblem($problem, $check, $command);
+        $this->clearProblem($problem, $validation, $command);
     }
 
     /** @param Option<Problem> $problem */
@@ -67,11 +67,13 @@ final readonly class ReconcileProblemHandler extends ProblemCommandHandler
         $current->recordObservation($observation);
     }
 
-    /** @param Option<Problem> $problem */
-    private function clearProblem(Option $problem, ProblemCheck $check, ReconcileProblemCommand $command): void
+    /**
+     * @param Option<Problem> $problem
+     */
+    private function clearProblem(Option $problem, ProblemFinding $validation, ReconcileProblemCommand $command): void
     {
         if ($problem->isDefined()) {
-            $problem->get()->close(ProblemStatus::Cleared, $check->clearedBecause(), $command->scan->now());
+            $problem->get()->close(ProblemStatus::Cleared, $validation->clearedBecause(), $command->scan->now());
         }
     }
 }

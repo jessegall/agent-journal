@@ -9,7 +9,7 @@ use App\Bus\Contracts\CommandBus;
 use App\Http\Responses\PageActionResponder;
 use Domain\Profiles\Commands\SaveProfileDraft\SaveProfileDraftCommand;
 use Domain\Profiles\Dtos\SaveProfileDraftPayload;
-use Domain\Profiles\Support\ProfileDraftChecker;
+use Domain\Profiles\Support\ProfileDraftValidator;
 use Illuminate\Http\RedirectResponse;
 
 /**
@@ -27,7 +27,7 @@ final readonly class SaveDraftPageController
     public function __invoke(
         SaveProfileDraftPayload $call,
         CommandBus $commands,
-        ProfileDraftChecker $drafts,
+        ProfileDraftValidator $drafts,
         PageActionResponder $responses,
     ): RedirectResponse {
         $revision = $commands->run(new SaveProfileDraftCommand(

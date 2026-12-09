@@ -18,7 +18,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property string $id
- * @property string $stop_check_id
+ * @property string $stop_verification_id
  * @property string $condition_key
  * @property string $definition_hash
  * @property StopConditionResultType $status
@@ -31,7 +31,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property bool $truncated
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property-read StopCheck $attempt
+ * @property-read StopVerification $attempt
  * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
@@ -58,11 +58,11 @@ final class StopConditionResult extends JournalModel
     // ----------[ Constructors ]----------
 
     /**
-     * @return BelongsTo<StopCheck, $this>
+     * @return BelongsTo<StopVerification, $this>
      */
     public function attempt(): BelongsTo
     {
-        return $this->belongsTo(StopCheck::class, 'stop_check_id');
+        return $this->belongsTo(StopVerification::class, 'stop_verification_id');
     }
 
     // ----------[ Getters ]----------

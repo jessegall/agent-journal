@@ -49,9 +49,9 @@ prepare_fresh_release() (
     require_private_file "$lock"
     private_write "$instance/flock" "$flock"
     configured=$(runtime_compose config --services)
-    check_list_member app "$configured" && check_list_member web "$configured" ||
+    verify_list_member app "$configured" && verify_list_member web "$configured" ||
         refuse 'The initial release needs the app and public front door.'
-    if check_list_member agent-docker "$configured"; then
+    if verify_list_member agent-docker "$configured"; then
         private_write "$state/session-starts-pending" 0
         require_idle_daemon || refuse 'The initial release needs an empty contained engine.'
     fi
@@ -63,7 +63,7 @@ detach_updater() {
     local containers id service
     containers=$(list_project_containers) || return
     for id in $containers; do
-        check_container_id "$id" || refuse 'The engine returned an ambiguous container identity.'
+        verify_container_id "$id" || refuse 'The engine returned an ambiguous container identity.'
         service=$(call_engine inspect --type container --format '{{index .Config.Labels "com.docker.compose.service"}}' "$id") || return
         [ "$service" = updater ] || continue
         [ "$(call_engine inspect --type container --format '{{.State.Running}} {{.HostConfig.RestartPolicy.Name}}' "$id")" = 'false no' ] ||

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\ModelChangeCallerCheck;
+use Tests\Architecture\Support\ModelChangeCallerValidator;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -24,12 +24,12 @@ final class ModelChangeCallersTest extends TestCase
         $this->assertSame([
             'Tests\\Fixtures\\CompositeSteps\\Commands\\OrderPacker::discard calls Model::delete',
             'Tests\\Fixtures\\CompositeSteps\\Commands\\OrderPacker::repack calls Order::unpack',
-        ], new ModelChangeCallerCheck([base_path(self::FIXTURES)])->findings());
+        ], new ModelChangeCallerValidator([base_path(self::FIXTURES)])->findings());
     }
 
     public function test_only_handlers_and_models_change_records(): void
     {
-        $findings = new ModelChangeCallerCheck([app_path(), ...DomainFileReader::domainCode()])->findings();
+        $findings = new ModelChangeCallerValidator([app_path(), ...DomainFileReader::domainCode()])->findings();
 
         $this->assertNoResults($findings, self::FIX."\n".implode("\n", $findings));
     }

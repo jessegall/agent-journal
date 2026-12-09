@@ -23,9 +23,9 @@ final class TaskRunResource extends Resource
 {
     /**
      * @param  RelatedResource<TaskResource>  $task
-     * @param  Collection<int, TaskCheckResource>  $taskChecks
      * @param  Collection<int, TaskHistoryEntryResource>  $taskHistoryEntries
      * @param  Collection<int, TaskLogEntryResource>  $taskLogEntries
+     * @param  Collection<int, TaskVerificationResource>  $taskVerifications
      */
     public function __construct(
         #[Ulid]
@@ -42,11 +42,11 @@ final class TaskRunResource extends Resource
         public readonly CarbonImmutable|null $updatedAt = null,
         #[RelatedResourceOf(Task::class)]
         public readonly RelatedResource $task = new RelatedResource(),
-        #[DataCollectionOf(TaskCheckResource::class)]
-        public readonly Collection $taskChecks = new Collection(),
         #[DataCollectionOf(TaskHistoryEntryResource::class)]
         public readonly Collection $taskHistoryEntries = new Collection(),
         #[DataCollectionOf(TaskLogEntryResource::class)]
         public readonly Collection $taskLogEntries = new Collection(),
+        #[DataCollectionOf(TaskVerificationResource::class)]
+        public readonly Collection $taskVerifications = new Collection(),
     ) {}
 }

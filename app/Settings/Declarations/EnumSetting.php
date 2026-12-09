@@ -66,7 +66,7 @@ final readonly class EnumSetting implements OptionSetting
 
         $options = array_map(fn (BackedEnum $case) => self::choiceOf($case), $enum::cases());
 
-        $check = ChoiceOptionList::check($key, $options, $default->value);
+        $validation = ChoiceOptionList::validate($key, $options, $default->value);
 
         return new self(
             $key,
@@ -74,7 +74,7 @@ final readonly class EnumSetting implements OptionSetting
             $enum,
             $default,
             $backing,
-            $check,
+            $validation,
             $description,
         );
     }

@@ -13,7 +13,7 @@ enum ShellCommandGroup: string
     case Tool = 'tool';
     case Script = 'script';
     case Test = 'test';
-    case Check = 'check';
+    case Inspection = 'check';
     case Build = 'build';
 
     /**
@@ -23,7 +23,7 @@ enum ShellCommandGroup: string
     {
         return match ($this) {
             self::Tool, self::Script => ShellType::Ordinary,
-            self::Test, self::Check => ShellType::Verification,
+            self::Test, self::Inspection => ShellType::Verification,
             self::Build => ShellType::Build,
         };
     }

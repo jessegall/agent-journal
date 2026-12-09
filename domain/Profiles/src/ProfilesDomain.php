@@ -27,11 +27,11 @@ use Domain\Profiles\Data\ProfileSkillChange;
 use Domain\Profiles\Data\ProfileSkillList;
 use Domain\Profiles\Enums\ProfileChangeType;
 use Domain\Profiles\Enums\ProfileRunStatus;
-use Domain\Profiles\Mcp\Tools\CheckScriptDraftTool;
 use Domain\Profiles\Mcp\Tools\EditScriptDraftTool;
 use Domain\Profiles\Mcp\Tools\ReadScriptDraftTool;
 use Domain\Profiles\Mcp\Tools\RunScriptTestTool;
 use Domain\Profiles\Mcp\Tools\SaveScriptRevisionTool;
+use Domain\Profiles\Mcp\Tools\ValidateScriptDraftTool;
 use Domain\Profiles\Policies\ProfilePolicy;
 use Domain\Profiles\Support\Skills\ProfilesSkill;
 use Domain\Profiles\Support\Skills\ScriptEditorSkill;
@@ -53,7 +53,7 @@ final class ProfilesDomain extends Domain implements McpToolProvider, Navigation
     public function mcpTools(): array
     {
         return [
-            CheckScriptDraftTool::class,
+            ValidateScriptDraftTool::class,
             EditScriptDraftTool::class,
             ReadScriptDraftTool::class,
             RunScriptTestTool::class,

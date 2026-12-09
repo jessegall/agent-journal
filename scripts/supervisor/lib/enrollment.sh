@@ -1,9 +1,9 @@
 #!/bin/sh
 # Reserves one installation by host engine identity and Compose project.
 
-check_request() {
+verify_request() {
     require_trusted_ancestors "$home"
-    check_installation_folder
+    verify_installation_folder
     require_private_folder "$registry"
     require_trusted_ancestors "$registry"
     require_private_folder "$policy"
@@ -25,7 +25,7 @@ check_request() {
     require_executable "$docker"
 }
 
-check_installation_folder() {
+verify_installation_folder() {
     local parent
     case "$installation" in /*/?*) ;; *) refuse 'The installation folder must be an absolute path.' ;; esac
     if [ -e "$installation" ] || [ -L "$installation" ]; then
@@ -230,7 +230,7 @@ copy_policy_file() {
     case "$2" in *.sh) chmod 700 "$2" ;; *) chmod 600 "$2" ;; esac
 }
 
-check_service_registration() {
+verify_service_registration() {
     case "$service_registration" in
         foreground) ;;
         systemd)

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Sharing;
 
+use App\Access\Exceptions\ActorNotAllowed;
 use App\Bus\Contracts\CommandBus;
-use App\Bus\Exceptions\CommandNotRegistered;
 use App\Projects\Dtos\ProjectOwner;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Records\Models\Link;
@@ -57,7 +57,7 @@ final class SaveSharePreviewTest extends SharingTestCase
         parent::setUp();
 
         $this->registerShareDomain(BindersDomain::class);
-        $this->app->make(ShareRecordRegistry::class)->checkRelations();
+        $this->app->make(ShareRecordRegistry::class)->validateRelations();
         $this->journal->owner();
         $this->publications = new BinderPublication();
         $this->app->instance(BinderPublication::class, $this->publications);
@@ -116,7 +116,7 @@ final class SaveSharePreviewTest extends SharingTestCase
     {
         $this->journal->user('Guest')->admitInboxMember('Guest')->actAsInboxMember('Guest');
 
-        $this->expectException(CommandNotRegistered::class);
+        $this->expectException(ActorNotAllowed::class);
 
         $this->app->make(CommandBus::class)->run(
             new SaveSharePreviewCommand($this->root, [], $this->configuration->id),

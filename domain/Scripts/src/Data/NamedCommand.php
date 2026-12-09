@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Scripts\Data;
 
 use App\Agents\Enums\AccessType;
-use Domain\Scripts\Contracts\InstructionRefusalCheck;
+use Domain\Scripts\Contracts\InstructionRefusalValidator;
 use Domain\Scripts\Enums\CommandFolder;
 use Domain\Scripts\Enums\ScriptOperandType;
 use Domain\Scripts\Exceptions\ScriptInputRefused;
@@ -61,7 +61,7 @@ final class NamedCommand extends ScriptOperand
     }
 
     public function refusalFor(
-        InstructionRefusalCheck $refusals,
+        InstructionRefusalValidator $refusals,
         string $keyword,
     ): string|null {
         return $refusals->ofHostAction('profile.command:'.$this->key, $this->effects);

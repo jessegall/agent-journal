@@ -40,7 +40,7 @@ use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 use App\Support\PageChangeBroadcastLog;
-use App\Support\PageComponentCheck;
+use App\Support\PageComponentValidator;
 use App\Support\RefusalReason;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Broadcasting\BroadcastManager;
@@ -241,14 +241,14 @@ final class WebServiceProvider extends ServiceProvider
         return new InstallationFaultReader($files, $path, $logger);
     }
 
-    private function pageComponents(Application $app): PageComponentCheck
+    private function pageComponents(Application $app): PageComponentValidator
     {
         $declarations = $app->make(ClientDeclarationSet::class);
         $paths = $app['config']->get('inertia.pages.paths');
         $extensions = $app['config']->get('inertia.pages.extensions');
         $finder = new FileViewFinder($app['files'], $paths, $extensions);
 
-        return new PageComponentCheck($declarations, $finder, $app->make(FileService::class), $app->basePath());
+        return new PageComponentValidator($declarations, $finder, $app->make(FileService::class), $app->basePath());
     }
 
     /**

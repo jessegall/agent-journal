@@ -40,7 +40,7 @@ main() {
     if [ "$service_registration" = systemd ] && [ "$linger" = yes ]; then
         login_service=$(read_setting "$request/login-service")
     fi
-    check_request
+    verify_request
     engine=$(read_engine)
     identity=$(hash_reservation)
     reservation=$registry/$identity
@@ -65,7 +65,7 @@ main() {
     docker_config=$instance/docker-config
     [ "$(read_engine)" = "$engine" ] || refuse 'The enrolled endpoint changed.'
     install_policy
-    check_service_registration
+    verify_service_registration
     resume_enrollment
     if [ "$mode" = activate ]; then
         . "$base/lib/cutover.sh"

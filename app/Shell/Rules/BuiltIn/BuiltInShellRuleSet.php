@@ -19,7 +19,7 @@ final readonly class BuiltInShellRuleSet
         private NetworkShellRuleSet $network = new NetworkShellRuleSet(),
         private ProcessShellRuleSet $processes = new ProcessShellRuleSet(),
         private PackageShellRuleSet $packages = new PackageShellRuleSet(),
-        private CheckShellRuleSet $checks = new CheckShellRuleSet(),
+        private ValidateShellRuleSet $validations = new ValidateShellRuleSet(),
         private BuildShellRuleSet $builds = new BuildShellRuleSet(),
         private GitShellRuleSet $git = new GitShellRuleSet(),
         private ToolShellRuleSet $tools = new ToolShellRuleSet(),
@@ -55,7 +55,7 @@ final readonly class BuiltInShellRuleSet
     {
         return [
             ...$this->packages->rules(),
-            ...$this->checks->rules(),
+            ...$this->validations->rules(),
             ...$this->builds->rules(),
             ...$this->git->rules(),
             ...$this->tools->rules(),

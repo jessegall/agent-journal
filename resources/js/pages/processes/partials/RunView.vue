@@ -52,7 +52,7 @@ function revokeOutcomeAccess(): void {
 
 const isOutputMissing = computed(() => data.snapshot.segments.some((segment) => segment.isOutputLost));
 
-function checkRestoredOutput(): void {
+function confirmRestoredOutput(): void {
     router.post(
         verifyRestoredOutput.url({ run: data.snapshot.runId }),
         {},
@@ -97,7 +97,7 @@ function stop(): void {
         <template v-else>
             <Button variant="bordered" @click="clean"> Remove stored output ({{ storedBytes }} bytes) </Button>
             <template v-if="isOutputMissing">
-                <Button variant="bordered" @click="checkRestoredOutput"> Check output restored to the disk </Button>
+                <Button variant="bordered" @click="confirmRestoredOutput"> Check output restored to the disk </Button>
             </template>
         </template>
         <Form v-if="data.snapshot.lifecycle === 'lost'" v-bind="stopLeftovers.form({ run: data.snapshot.runId })"

@@ -25,7 +25,7 @@ use App\Sessions\Resources\SessionProjectResource;
 use App\Sessions\Resources\SessionSwitchResource;
 use App\Sessions\Resources\SessionTokenResource;
 use App\Sessions\Resources\SessionTurnResource;
-use App\Sessions\Resources\StopCheckResource;
+use App\Sessions\Resources\StopVerificationResource;
 use App\Sessions\Support\StartProfileKey;
 use App\Skills\Models\SkillGeneration;
 use App\Skills\Resources\SkillGenerationResource;
@@ -48,21 +48,21 @@ final class AgentSessionResource extends Resource
     use IncludesRecordMetadata;
 
     /**
+     * @param  list<string>  $skillKeys
      * @param  RelatedResource<AgentResource>  $agent
      * @param  Collection<int, AgentRestartResource>  $agentRestarts
      * @param  RelatedResource<AgentStackRecordResource>  $authorizedStack
      * @param  RelatedResource<HostMachineFolderResource>  $hostMachineFolder
      * @param  RelatedResource<SessionTurnResource>  $liveTurn
-     * @param  Collection<int, StopCheckResource>  $passedUncertifiedStopChecks
+     * @param  Collection<int, StopVerificationResource>  $passedUncertifiedStopVerifications
      * @param  RelatedResource<SessionPolicyResource>  $policy
      * @param  Collection<int, SessionProjectResource>  $projects
      * @param  Collection<int, RetainedPageResource>  $retainedPages
      * @param  RelatedResource<SessionTokenResource>  $sessionToken
      * @param  RelatedResource<SkillGenerationResource>  $skillGeneration
      * @param  Collection<int, SkillReadEntryResource>  $skillReadEntries
-     * @param  list<string>  $skillKeys
      * @param  RelatedResource<AgentStackRecordResource>  $stack
-     * @param  Collection<int, StopCheckResource>  $stopChecks
+     * @param  Collection<int, StopVerificationResource>  $stopVerifications
      * @param  RelatedResource<SessionSwitchResource>  $switch
      * @param  Collection<int, SessionTurnResource>  $turns
      * @param  Collection<int, SessionTurnResource>  $unwatchedTurns
@@ -102,8 +102,8 @@ final class AgentSessionResource extends Resource
         public readonly RelatedResource $hostMachineFolder = new RelatedResource(),
         #[RelatedResourceOf(SessionTurn::class)]
         public readonly RelatedResource $liveTurn = new RelatedResource(),
-        #[DataCollectionOf(StopCheckResource::class)]
-        public readonly Collection $passedUncertifiedStopChecks = new Collection(),
+        #[DataCollectionOf(StopVerificationResource::class)]
+        public readonly Collection $passedUncertifiedStopVerifications = new Collection(),
         #[RelatedResourceOf(SessionPolicy::class)]
         public readonly RelatedResource $policy = new RelatedResource(),
         #[DataCollectionOf(SessionProjectResource::class)]
@@ -118,8 +118,8 @@ final class AgentSessionResource extends Resource
         public readonly Collection $skillReadEntries = new Collection(),
         #[RelatedResourceOf(AgentStackRecord::class)]
         public readonly RelatedResource $stack = new RelatedResource(),
-        #[DataCollectionOf(StopCheckResource::class)]
-        public readonly Collection $stopChecks = new Collection(),
+        #[DataCollectionOf(StopVerificationResource::class)]
+        public readonly Collection $stopVerifications = new Collection(),
         #[RelatedResourceOf(SessionSwitch::class)]
         public readonly RelatedResource $switch = new RelatedResource(),
         #[DataCollectionOf(SessionTurnResource::class)]

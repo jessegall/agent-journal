@@ -102,7 +102,7 @@ final readonly class CompileContext
         ]);
     }
 
-    public function check(ParsedStatement $statement): Instruction
+    public function requirement(ParsedStatement $statement): Instruction
     {
         $condition = $statement->operand;
 
@@ -240,7 +240,7 @@ final readonly class CompileContext
             throw ScriptSyntaxError::at(
                 DiagnosticCode::InvalidForm,
                 $statement->source,
-                'Expected IF, CHECK, YIELD or DISPATCH in a typed handler.',
+                'Expected IF, REQUIRE, YIELD or DISPATCH in a typed handler.',
             );
         }
     }

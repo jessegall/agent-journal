@@ -2214,15 +2214,15 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Sessions\\Enums\\StopCheckStatus",
-        "owner": "core",
-        "symbol": "StopCheckStatus",
-        "module": "generated/types/core/index.ts"
-    },
-    {
         "class": "App\\Sessions\\Enums\\StopConditionResultType",
         "owner": "core",
         "symbol": "StopConditionResultType",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Sessions\\Enums\\StopVerificationStatus",
+        "owner": "core",
+        "symbol": "StopVerificationStatus",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -2274,15 +2274,15 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Sessions\\Resources\\StopCheckResource",
-        "owner": "core",
-        "symbol": "StopCheckResource",
-        "module": "generated/types/core/index.ts"
-    },
-    {
         "class": "App\\Sessions\\Resources\\StopConditionResultResource",
         "owner": "core",
         "symbol": "StopConditionResultResource",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Sessions\\Resources\\StopVerificationResource",
+        "owner": "core",
+        "symbol": "StopVerificationResource",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -4218,15 +4218,15 @@
         "module": "generated/types/integrations/index.ts"
     },
     {
-        "class": "Domain\\Integrations\\Http\\Data\\DeviceLoginCheck",
-        "owner": "integrations",
-        "symbol": "DeviceLoginCheck",
-        "module": "generated/types/integrations/index.ts"
-    },
-    {
         "class": "Domain\\Integrations\\Http\\Data\\DeviceLoginCode",
         "owner": "integrations",
         "symbol": "DeviceLoginCode",
+        "module": "generated/types/integrations/index.ts"
+    },
+    {
+        "class": "Domain\\Integrations\\Http\\Data\\DeviceLoginStatus",
+        "owner": "integrations",
+        "symbol": "DeviceLoginStatus",
         "module": "generated/types/integrations/index.ts"
     },
     {
@@ -4266,12 +4266,6 @@
         "module": "generated/types/memory/index.ts"
     },
     {
-        "class": "Domain\\Plans\\Data\\PhaseCheckData",
-        "owner": "plans",
-        "symbol": "PhaseCheckData",
-        "module": "generated/types/plans/index.ts"
-    },
-    {
         "class": "Domain\\Plans\\Data\\PhaseHeadingData",
         "owner": "plans",
         "symbol": "PhaseHeadingData",
@@ -4287,6 +4281,12 @@
         "class": "Domain\\Plans\\Data\\PhaseTaskPageData",
         "owner": "plans",
         "symbol": "PhaseTaskPageData",
+        "module": "generated/types/plans/index.ts"
+    },
+    {
+        "class": "Domain\\Plans\\Data\\PhaseVerificationData",
+        "owner": "plans",
+        "symbol": "PhaseVerificationData",
         "module": "generated/types/plans/index.ts"
     },
     {
@@ -4434,15 +4434,15 @@
         "module": "generated/types/plans/index.ts"
     },
     {
-        "class": "Domain\\Plans\\Resources\\PhaseCheckResource",
-        "owner": "plans",
-        "symbol": "PhaseCheckResource",
-        "module": "generated/types/plans/index.ts"
-    },
-    {
         "class": "Domain\\Plans\\Resources\\PhaseResource",
         "owner": "plans",
         "symbol": "PhaseResource",
+        "module": "generated/types/plans/index.ts"
+    },
+    {
+        "class": "Domain\\Plans\\Resources\\PhaseVerificationResource",
+        "owner": "plans",
+        "symbol": "PhaseVerificationResource",
         "module": "generated/types/plans/index.ts"
     },
     {
@@ -5394,12 +5394,6 @@
         "module": "generated/types/tasks/index.ts"
     },
     {
-        "class": "Domain\\Tasks\\Resources\\TaskCheckResource",
-        "owner": "tasks",
-        "symbol": "TaskCheckResource",
-        "module": "generated/types/tasks/index.ts"
-    },
-    {
         "class": "Domain\\Tasks\\Resources\\TaskDependencyHistoryResource",
         "owner": "tasks",
         "symbol": "TaskDependencyHistoryResource",
@@ -5439,6 +5433,12 @@
         "class": "Domain\\Tasks\\Resources\\TaskStartWaitResource",
         "owner": "tasks",
         "symbol": "TaskStartWaitResource",
+        "module": "generated/types/tasks/index.ts"
+    },
+    {
+        "class": "Domain\\Tasks\\Resources\\TaskVerificationResource",
+        "owner": "tasks",
+        "symbol": "TaskVerificationResource",
         "module": "generated/types/tasks/index.ts"
     },
     {

@@ -44,8 +44,8 @@ final class ProfileScriptPage extends PageObject
     private const string LOAD_TEMPLATE_LABEL = 'Load template';
 
     #[Computed]
-    public ClosureLazy|FormData $checkForm {
-        get => Lazy::closure(fn () => $this->draftForm('check', 'Check draft', 'scripts.check-draft'));
+    public ClosureLazy|FormData $validationForm {
+        get => Lazy::closure(fn () => $this->draftForm('check', 'Check draft', 'scripts.validate-draft'));
     }
 
     #[Computed]

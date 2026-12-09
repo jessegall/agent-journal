@@ -78,7 +78,7 @@ describe("notificationStore", () => {
 
         await store.refresh();
         time = LEASE_MILLISECONDS;
-        store.checkLease();
+        store.confirmLease();
 
         expect(store.state.value).toBe("expired");
         expect(store.shown.value).toBeNull();
@@ -95,12 +95,12 @@ describe("notificationStore", () => {
         await store.refresh();
         store.followConnection();
         time = 2 * LEASE_MILLISECONDS;
-        store.checkLease();
+        store.confirmLease();
         expect(store.shown.value?.unread).toBe(1);
 
         store.loseConnection();
         time += LEASE_MILLISECONDS;
-        store.checkLease();
+        store.confirmLease();
         expect(store.shown.value).toBeNull();
     });
 

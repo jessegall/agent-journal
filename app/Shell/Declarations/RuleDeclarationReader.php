@@ -107,7 +107,7 @@ final readonly class RuleDeclarationReader
         }
 
         $declared = RuleDeclarationFile::from($validator->validated())->toProposals();
-        $this->checkPurposes($declared);
+        $this->validatePurposes($declared);
 
         return $declared;
     }
@@ -119,7 +119,7 @@ final readonly class RuleDeclarationReader
      *
      * @throws DeclarationInvalid
      */
-    private function checkPurposes(array $declared): void
+    private function validatePurposes(array $declared): void
     {
         $wrong = [];
 

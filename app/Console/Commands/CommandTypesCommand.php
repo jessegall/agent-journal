@@ -57,7 +57,7 @@ final class CommandTypesCommand extends Command
      * @param  class-string  $command
      * @param  class-string  $handler
      */
-    private function writeResultOf(FileService $files, string $command, string $handler, bool $isCheckOnly): bool
+    private function writeResultOf(FileService $files, string $command, string $handler, bool $isValidationOnly): bool
     {
         $file = self::projectFileOf($command);
         $source = $files->read($file);
@@ -81,7 +81,7 @@ final class CommandTypesCommand extends Command
             return false;
         }
 
-        if (! $isCheckOnly) {
+        if (! $isValidationOnly) {
             $updated = str_replace($tag[0], $tag[1].$written.$tag[3], $source);
             $namespace = Reflector::of($command)->namespaceName();
             $files->write($file, self::withImports($updated, $types, $namespace));

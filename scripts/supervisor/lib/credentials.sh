@@ -22,7 +22,7 @@ read_credential_image() {
     local image
     image=$(read_setting "$base/credential-image")
     case "$image" in
-        sha256:*) check_container_id "${image#sha256:}" || return 1 ;;
+        sha256:*) verify_container_id "${image#sha256:}" || return 1 ;;
         *) return 1 ;;
     esac
     [ "$(call_engine image inspect --format '{{.Id}}' "$image")" = "$image" ] ||
@@ -40,7 +40,7 @@ verify_existing_credentials() {
     [ "$layout" = existing ] || return 0
     credential_volume=$(read_setting "$reservation/credential-store")
     available=$(call_engine volume ls --format '{{.Name}}') || return
-    if ! check_list_member "$credential_volume" "$available"; then
+    if ! verify_list_member "$credential_volume" "$available"; then
         private_write "$state/credential-verification" recovery-required
         return
     fi
@@ -71,9 +71,9 @@ record_credential_volume() {
 
 read_credential_volume() {
     local volume=$1 available identity
-    check_service_name "$volume" || return
+    verify_service_name "$volume" || return
     available=$(call_engine volume ls --format '{{.Name}}') || return
-    if ! check_list_member "$volume" "$available"; then
+    if ! verify_list_member "$volume" "$available"; then
         printf '%s\n' missing
         return
     fi
@@ -170,7 +170,7 @@ assemble_migration_keys() {
     copy_installation_key "$installation/.credentials.env" "$installation/.env" "$migration/original.env" || {
         [ ! -s "$migration/original.env" ] &&
             [ ! -e "$installation/.credentials.env" ] &&
-            { [ ! -e "$installation/.env" ] || check_settings_without_key "$installation/.env"; } || return 1
+            { [ ! -e "$installation/.env" ] || verify_settings_without_key "$installation/.env"; } || return 1
     }
     sed 's/^INTEGRATION_CREDENTIALS_KEY=/SOURCE_CREDENTIALS_KEY=/' "$migration/original.env" || return
     if [ -e "$installation/.env" ]; then

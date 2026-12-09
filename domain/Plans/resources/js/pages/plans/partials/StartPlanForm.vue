@@ -38,7 +38,7 @@ function submit(): void {
     });
 }
 
-function checkPlan(): void {
+function confirmPlan(): void {
     router.reload({
         only: refresh,
         onSuccess: () => {
@@ -51,11 +51,11 @@ function checkPlan(): void {
 <template>
     <form class="flex flex-col gap-2" @submit.prevent="submit">
         <template v-if="isOutcomeUnknown">
-            <slot name="unknown" :check="checkPlan">
+            <slot name="unknown" :confirm="confirmPlan">
                 <p role="status" class="text-small text-text-2">
                     Outcome unknown. Check the plan to see whether it started.
                 </p>
-                <Button type="button" variant="bordered" @click="checkPlan">Check plan</Button>
+                <Button type="button" variant="bordered" @click="confirmPlan">Check plan</Button>
             </slot>
         </template>
         <template v-else>

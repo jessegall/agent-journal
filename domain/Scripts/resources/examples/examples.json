@@ -164,7 +164,7 @@
     "group": "Workspace checks",
     "level": "Beginner",
     "title": "Check a clean workspace",
-    "source": "# Use the rehearsal’s recorded answer for the workspace member.\nON STOP\n  CHECK NOT workspace.dirty\nEND\n",
+    "source": "# Use the rehearsal’s recorded answer for the workspace member.\nON STOP\n  REQUIRE NOT workspace.dirty\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -260,7 +260,7 @@
     "group": "Workspace checks",
     "level": "Beginner",
     "title": "Require local evidence",
-    "source": "# Use the rehearsal’s recorded answer for the workspace member.\nON STOP\n  CHECK workspace.dirty\nEND\n",
+    "source": "# Use the rehearsal’s recorded answer for the workspace member.\nON STOP\n  REQUIRE workspace.dirty\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -308,7 +308,7 @@
     "group": "Workspace checks",
     "level": "Beginner",
     "title": "Use boolean equality",
-    "source": "# Use the rehearsal’s recorded answer for the workspace member.\nON STOP\n  CHECK workspace.dirty == false\nEND\n",
+    "source": "# Use the rehearsal’s recorded answer for the workspace member.\nON STOP\n  REQUIRE workspace.dirty == false\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -332,7 +332,7 @@
     "group": "Workspace checks",
     "level": "Beginner",
     "title": "Use boolean inequality",
-    "source": "# Use the rehearsal’s recorded answer for the workspace member.\nON STOP\n  CHECK workspace.dirty != true\nEND\n",
+    "source": "# Use the rehearsal’s recorded answer for the workspace member.\nON STOP\n  REQUIRE workspace.dirty != true\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -380,7 +380,7 @@
     "group": "Workspace checks",
     "level": "Beginner",
     "title": "Check before offering review guidance",
-    "source": "# Use the rehearsal’s recorded answer for the workspace member.\nON STOP\n  CHECK workspace.dirty\n  YIELD \"Summarize the changes you made.\"\nEND\n",
+    "source": "# Use the rehearsal’s recorded answer for the workspace member.\nON STOP\n  REQUIRE workspace.dirty\n  YIELD \"Summarize the changes you made.\"\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -404,7 +404,7 @@
     "group": "Stop hook data",
     "level": "Beginner",
     "title": "Check a final answer",
-    "source": "# A failed CHECK ends this handler without another action.\nON StopRequested\n  CHECK hook.stop.closingWords == \"done\"\nEND\n",
+    "source": "# A failed REQUIRE ends this handler without another action.\nON StopRequested\n  REQUIRE hook.stop.closingWords == \"done\"\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -420,7 +420,7 @@
     "group": "Stop hook data",
     "level": "Beginner",
     "title": "Accept a short handover",
-    "source": "# A failed CHECK ends this handler without another action.\nON StopRequested\n  CHECK hook.stop.closingWords == \"ready\"\nEND\n",
+    "source": "# A failed REQUIRE ends this handler without another action.\nON StopRequested\n  REQUIRE hook.stop.closingWords == \"ready\"\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -436,7 +436,7 @@
     "group": "Stop hook data",
     "level": "Beginner",
     "title": "Refuse an empty reply",
-    "source": "# A failed CHECK ends this handler without another action.\nON StopRequested\n  CHECK hook.stop.closingWords != \"\"\nEND\n",
+    "source": "# A failed REQUIRE ends this handler without another action.\nON StopRequested\n  REQUIRE hook.stop.closingWords != \"\"\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -452,7 +452,7 @@
     "group": "Stop hook data",
     "level": "Beginner",
     "title": "Allow an explanation to continue",
-    "source": "# A failed CHECK ends this handler without another action.\nON StopRequested\n  CHECK hook.stop.closingWords != \"abandoned\"\nEND\n",
+    "source": "# A failed REQUIRE ends this handler without another action.\nON StopRequested\n  REQUIRE hook.stop.closingWords != \"abandoned\"\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -468,7 +468,7 @@
     "group": "Stop hook data",
     "level": "Beginner",
     "title": "Recognize a review marker",
-    "source": "# A failed CHECK ends this handler without another action.\nON StopRequested\n  CHECK hook.stop.closingWords == \"reviewed\"\nEND\n",
+    "source": "# A failed REQUIRE ends this handler without another action.\nON StopRequested\n  REQUIRE hook.stop.closingWords == \"reviewed\"\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -484,7 +484,7 @@
     "group": "Stop hook data",
     "level": "Beginner",
     "title": "Recognize a repair marker",
-    "source": "# A failed CHECK ends this handler without another action.\nON StopRequested\n  CHECK hook.stop.closingWords == \"repaired\"\nEND\n",
+    "source": "# A failed REQUIRE ends this handler without another action.\nON StopRequested\n  REQUIRE hook.stop.closingWords == \"repaired\"\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -500,7 +500,7 @@
     "group": "Stop hook data",
     "level": "Beginner",
     "title": "Check the original stop",
-    "source": "# A failed CHECK ends this handler without another action.\nON StopRequested\n  CHECK hook.stop.isAfterRefusedStop == false\nEND\n",
+    "source": "# A failed REQUIRE ends this handler without another action.\nON StopRequested\n  REQUIRE hook.stop.isAfterRefusedStop == false\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -516,7 +516,7 @@
     "group": "Stop hook data",
     "level": "Beginner",
     "title": "Detect a repeated stop",
-    "source": "# A failed CHECK ends this handler without another action.\nON StopRequested\n  CHECK hook.stop.isAfterRefusedStop == true\nEND\n",
+    "source": "# A failed REQUIRE ends this handler without another action.\nON StopRequested\n  REQUIRE hook.stop.isAfterRefusedStop == true\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -532,7 +532,7 @@
     "group": "Stop hook data",
     "level": "Beginner",
     "title": "Filter a known refusal word",
-    "source": "# A failed CHECK ends this handler without another action.\nON StopRequested\n  CHECK hook.stop.closingWords != \"blocked\"\nEND\n",
+    "source": "# A failed REQUIRE ends this handler without another action.\nON StopRequested\n  REQUIRE hook.stop.closingWords != \"blocked\"\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -548,7 +548,7 @@
     "group": "Stop hook data",
     "level": "Beginner",
     "title": "Filter an incomplete report",
-    "source": "# A failed CHECK ends this handler without another action.\nON StopRequested\n  CHECK hook.stop.closingWords != \"incomplete\"\nEND\n",
+    "source": "# A failed REQUIRE ends this handler without another action.\nON StopRequested\n  REQUIRE hook.stop.closingWords != \"incomplete\"\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -884,7 +884,7 @@
     "group": "Message dispatch",
     "level": "Intermediate",
     "title": "Confirm a handover",
-    "source": "# Rehearsal captures the message and its inbox without sending it.\nON EVENT Core.Messages.Events.MessageRead\n  CHECK event.inboxId == \"handover\"\n  DISPATCH Core.Messages.Commands.SendMessage.SendMessageCommand(inboxId: event.inboxId, body: \"The handover was seen.\")\nEND\n",
+    "source": "# Rehearsal captures the message and its inbox without sending it.\nON EVENT Core.Messages.Events.MessageRead\n  REQUIRE event.inboxId == \"handover\"\n  DISPATCH Core.Messages.Commands.SendMessage.SendMessageCommand(inboxId: event.inboxId, body: \"The handover was seen.\")\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -909,7 +909,7 @@
     "group": "Message dispatch",
     "level": "Intermediate",
     "title": "Confirm a review request",
-    "source": "# Rehearsal captures the message and its inbox without sending it.\nON EVENT Core.Messages.Events.MessageRead\n  CHECK event.inboxId == \"review\"\n  DISPATCH Core.Messages.Commands.SendMessage.SendMessageCommand(inboxId: event.inboxId, body: \"The review request was read.\")\nEND\n",
+    "source": "# Rehearsal captures the message and its inbox without sending it.\nON EVENT Core.Messages.Events.MessageRead\n  REQUIRE event.inboxId == \"review\"\n  DISPATCH Core.Messages.Commands.SendMessage.SendMessageCommand(inboxId: event.inboxId, body: \"The review request was read.\")\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -934,7 +934,7 @@
     "group": "Message dispatch",
     "level": "Intermediate",
     "title": "Send an incident receipt",
-    "source": "# Rehearsal captures the message and its inbox without sending it.\nON EVENT Core.Messages.Events.MessageRead\n  CHECK event.inboxId == \"incident\"\n  DISPATCH Core.Messages.Commands.SendMessage.SendMessageCommand(inboxId: \"coordination\", body: \"The incident handover was read.\")\nEND\n",
+    "source": "# Rehearsal captures the message and its inbox without sending it.\nON EVENT Core.Messages.Events.MessageRead\n  REQUIRE event.inboxId == \"incident\"\n  DISPATCH Core.Messages.Commands.SendMessage.SendMessageCommand(inboxId: \"coordination\", body: \"The incident handover was read.\")\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -959,7 +959,7 @@
     "group": "Message dispatch",
     "level": "Intermediate",
     "title": "Notify a release reader",
-    "source": "# Rehearsal captures the message and its inbox without sending it.\nON EVENT Core.Messages.Events.MessageRead\n  CHECK event.inboxId == \"release\"\n  DISPATCH Core.Messages.Commands.SendMessage.SendMessageCommand(inboxId: event.inboxId, body: \"The latest release note was opened.\")\nEND\n",
+    "source": "# Rehearsal captures the message and its inbox without sending it.\nON EVENT Core.Messages.Events.MessageRead\n  REQUIRE event.inboxId == \"release\"\n  DISPATCH Core.Messages.Commands.SendMessage.SendMessageCommand(inboxId: event.inboxId, body: \"The latest release note was opened.\")\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -984,7 +984,7 @@
     "group": "Message dispatch",
     "level": "Intermediate",
     "title": "Acknowledge a design note",
-    "source": "# Rehearsal captures the message and its inbox without sending it.\nON EVENT Core.Messages.Events.MessageRead\n  CHECK event.inboxId == \"design\"\n  DISPATCH Core.Messages.Commands.SendMessage.SendMessageCommand(inboxId: event.inboxId, body: \"The design note reached a reader.\")\nEND\n",
+    "source": "# Rehearsal captures the message and its inbox without sending it.\nON EVENT Core.Messages.Events.MessageRead\n  REQUIRE event.inboxId == \"design\"\n  DISPATCH Core.Messages.Commands.SendMessage.SendMessageCommand(inboxId: event.inboxId, body: \"The design note reached a reader.\")\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1009,7 +1009,7 @@
     "group": "Message dispatch",
     "level": "Intermediate",
     "title": "Route completed triage",
-    "source": "# Rehearsal captures the message and its inbox without sending it.\nON EVENT Core.Messages.Events.MessageRead\n  CHECK event.inboxId == \"triage\"\n  DISPATCH Core.Messages.Commands.SendMessage.SendMessageCommand(inboxId: \"support\", body: \"The triage summary is ready for follow-up.\")\nEND\n",
+    "source": "# Rehearsal captures the message and its inbox without sending it.\nON EVENT Core.Messages.Events.MessageRead\n  REQUIRE event.inboxId == \"triage\"\n  DISPATCH Core.Messages.Commands.SendMessage.SendMessageCommand(inboxId: \"support\", body: \"The triage summary is ready for follow-up.\")\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1034,7 +1034,7 @@
     "group": "Message dispatch",
     "level": "Intermediate",
     "title": "Hand off a test report",
-    "source": "# Rehearsal captures the message and its inbox without sending it.\nON EVENT Core.Messages.Events.MessageRead\n  CHECK event.inboxId == \"tests\"\n  DISPATCH Core.Messages.Commands.SendMessage.SendMessageCommand(inboxId: \"engineering\", body: \"The test report was opened.\")\nEND\n",
+    "source": "# Rehearsal captures the message and its inbox without sending it.\nON EVENT Core.Messages.Events.MessageRead\n  REQUIRE event.inboxId == \"tests\"\n  DISPATCH Core.Messages.Commands.SendMessage.SendMessageCommand(inboxId: \"engineering\", body: \"The test report was opened.\")\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1059,7 +1059,7 @@
     "group": "Message dispatch",
     "level": "Intermediate",
     "title": "Confirm a deployment note",
-    "source": "# Rehearsal captures the message and its inbox without sending it.\nON EVENT Core.Messages.Events.MessageRead\n  CHECK event.inboxId == \"deployment\"\n  DISPATCH Core.Messages.Commands.SendMessage.SendMessageCommand(inboxId: \"operations\", body: \"The deployment note was reviewed.\")\nEND\n",
+    "source": "# Rehearsal captures the message and its inbox without sending it.\nON EVENT Core.Messages.Events.MessageRead\n  REQUIRE event.inboxId == \"deployment\"\n  DISPATCH Core.Messages.Commands.SendMessage.SendMessageCommand(inboxId: \"operations\", body: \"The deployment note was reviewed.\")\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1084,7 +1084,7 @@
     "group": "Message dispatch",
     "level": "Intermediate",
     "title": "Acknowledge the documentation check",
-    "source": "# Rehearsal captures the message and its inbox without sending it.\nON EVENT Core.Messages.Events.MessageRead\n  CHECK event.inboxId == \"docs\"\n  DISPATCH Core.Messages.Commands.SendMessage.SendMessageCommand(inboxId: event.inboxId, body: \"The documentation note was read.\")\nEND\n",
+    "source": "# Rehearsal captures the message and its inbox without sending it.\nON EVENT Core.Messages.Events.MessageRead\n  REQUIRE event.inboxId == \"docs\"\n  DISPATCH Core.Messages.Commands.SendMessage.SendMessageCommand(inboxId: event.inboxId, body: \"The documentation note was read.\")\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1109,7 +1109,7 @@
     "group": "Message dispatch",
     "level": "Intermediate",
     "title": "Forward a support update",
-    "source": "# Rehearsal captures the message and its inbox without sending it.\nON EVENT Core.Messages.Events.MessageRead\n  CHECK event.inboxId == \"support\"\n  DISPATCH Core.Messages.Commands.SendMessage.SendMessageCommand(inboxId: \"coordination\", body: \"The latest support update was seen.\")\nEND\n",
+    "source": "# Rehearsal captures the message and its inbox without sending it.\nON EVENT Core.Messages.Events.MessageRead\n  REQUIRE event.inboxId == \"support\"\n  DISPATCH Core.Messages.Commands.SendMessage.SendMessageCommand(inboxId: \"coordination\", body: \"The latest support update was seen.\")\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1614,7 +1614,7 @@
     "group": "Several handlers",
     "level": "Expert",
     "title": "Review across two triggers",
-    "source": "# The same workflow can start from an explicit prompt or a message receipt.\nON PromptSubmitted\n  IF hook.prompt.text == \"review\"\n    YIELD \"Check open review comments.\"\n  END\nEND\n\n# The second trigger reads its own event fields.\nON EVENT Core.Messages.Events.MessageRead\n  CHECK event.inboxId == \"review\"\n  IF event.reader.type == \"agent\"\n    YIELD \"Check open review comments.\"\n  END\nEND\n",
+    "source": "# The same workflow can start from an explicit prompt or a message receipt.\nON PromptSubmitted\n  IF hook.prompt.text == \"review\"\n    YIELD \"Check open review comments.\"\n  END\nEND\n\n# The second trigger reads its own event fields.\nON EVENT Core.Messages.Events.MessageRead\n  REQUIRE event.inboxId == \"review\"\n  IF event.reader.type == \"agent\"\n    YIELD \"Check open review comments.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1634,7 +1634,7 @@
     "group": "Several handlers",
     "level": "Expert",
     "title": "Work through an incident",
-    "source": "# The same workflow can start from an explicit prompt or a message receipt.\nON PromptSubmitted\n  IF hook.prompt.text == \"incident\"\n    YIELD \"Check the incident timeline.\"\n  END\nEND\n\n# The second trigger reads its own event fields.\nON EVENT Core.Messages.Events.MessageRead\n  CHECK event.inboxId == \"incident\"\n  IF event.reader.type == \"agent\"\n    YIELD \"Check the incident timeline.\"\n  END\nEND\n",
+    "source": "# The same workflow can start from an explicit prompt or a message receipt.\nON PromptSubmitted\n  IF hook.prompt.text == \"incident\"\n    YIELD \"Check the incident timeline.\"\n  END\nEND\n\n# The second trigger reads its own event fields.\nON EVENT Core.Messages.Events.MessageRead\n  REQUIRE event.inboxId == \"incident\"\n  IF event.reader.type == \"agent\"\n    YIELD \"Check the incident timeline.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1654,7 +1654,7 @@
     "group": "Several handlers",
     "level": "Expert",
     "title": "Coordinate a deployment",
-    "source": "# The same workflow can start from an explicit prompt or a message receipt.\nON PromptSubmitted\n  IF hook.prompt.text == \"deploy\"\n    YIELD \"Review the rollout checklist.\"\n  END\nEND\n\n# The second trigger reads its own event fields.\nON EVENT Core.Messages.Events.MessageRead\n  CHECK event.inboxId == \"deployment\"\n  IF event.reader.type == \"agent\"\n    YIELD \"Review the rollout checklist.\"\n  END\nEND\n",
+    "source": "# The same workflow can start from an explicit prompt or a message receipt.\nON PromptSubmitted\n  IF hook.prompt.text == \"deploy\"\n    YIELD \"Review the rollout checklist.\"\n  END\nEND\n\n# The second trigger reads its own event fields.\nON EVENT Core.Messages.Events.MessageRead\n  REQUIRE event.inboxId == \"deployment\"\n  IF event.reader.type == \"agent\"\n    YIELD \"Review the rollout checklist.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1674,7 +1674,7 @@
     "group": "Several handlers",
     "level": "Expert",
     "title": "Triage a report",
-    "source": "# The same workflow can start from an explicit prompt or a message receipt.\nON PromptSubmitted\n  IF hook.prompt.text == \"triage\"\n    YIELD \"Reproduce the reported issue.\"\n  END\nEND\n\n# The second trigger reads its own event fields.\nON EVENT Core.Messages.Events.MessageRead\n  CHECK event.inboxId == \"triage\"\n  IF event.reader.type == \"agent\"\n    YIELD \"Reproduce the reported issue.\"\n  END\nEND\n",
+    "source": "# The same workflow can start from an explicit prompt or a message receipt.\nON PromptSubmitted\n  IF hook.prompt.text == \"triage\"\n    YIELD \"Reproduce the reported issue.\"\n  END\nEND\n\n# The second trigger reads its own event fields.\nON EVENT Core.Messages.Events.MessageRead\n  REQUIRE event.inboxId == \"triage\"\n  IF event.reader.type == \"agent\"\n    YIELD \"Reproduce the reported issue.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1694,7 +1694,7 @@
     "group": "Several handlers",
     "level": "Expert",
     "title": "Handle a support request",
-    "source": "# The same workflow can start from an explicit prompt or a message receipt.\nON PromptSubmitted\n  IF hook.prompt.text == \"support\"\n    YIELD \"Confirm the requested outcome.\"\n  END\nEND\n\n# The second trigger reads its own event fields.\nON EVENT Core.Messages.Events.MessageRead\n  CHECK event.inboxId == \"support\"\n  IF event.reader.type == \"agent\"\n    YIELD \"Confirm the requested outcome.\"\n  END\nEND\n",
+    "source": "# The same workflow can start from an explicit prompt or a message receipt.\nON PromptSubmitted\n  IF hook.prompt.text == \"support\"\n    YIELD \"Confirm the requested outcome.\"\n  END\nEND\n\n# The second trigger reads its own event fields.\nON EVENT Core.Messages.Events.MessageRead\n  REQUIRE event.inboxId == \"support\"\n  IF event.reader.type == \"agent\"\n    YIELD \"Confirm the requested outcome.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1714,7 +1714,7 @@
     "group": "Several handlers",
     "level": "Expert",
     "title": "Prepare release updates",
-    "source": "# The same workflow can start from an explicit prompt or a message receipt.\nON PromptSubmitted\n  IF hook.prompt.text == \"release\"\n    YIELD \"Check the latest release milestone.\"\n  END\nEND\n\n# The second trigger reads its own event fields.\nON EVENT Core.Messages.Events.MessageRead\n  CHECK event.inboxId == \"release\"\n  IF event.reader.type == \"agent\"\n    YIELD \"Check the latest release milestone.\"\n  END\nEND\n",
+    "source": "# The same workflow can start from an explicit prompt or a message receipt.\nON PromptSubmitted\n  IF hook.prompt.text == \"release\"\n    YIELD \"Check the latest release milestone.\"\n  END\nEND\n\n# The second trigger reads its own event fields.\nON EVENT Core.Messages.Events.MessageRead\n  REQUIRE event.inboxId == \"release\"\n  IF event.reader.type == \"agent\"\n    YIELD \"Check the latest release milestone.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1734,7 +1734,7 @@
     "group": "Several handlers",
     "level": "Expert",
     "title": "Track integration failures",
-    "source": "# The same workflow can start from an explicit prompt or a message receipt.\nON PromptSubmitted\n  IF hook.prompt.text == \"integration\"\n    YIELD \"Find the first failing integration step.\"\n  END\nEND\n\n# The second trigger reads its own event fields.\nON EVENT Core.Messages.Events.MessageRead\n  CHECK event.inboxId == \"integration\"\n  IF event.reader.type == \"agent\"\n    YIELD \"Find the first failing integration step.\"\n  END\nEND\n",
+    "source": "# The same workflow can start from an explicit prompt or a message receipt.\nON PromptSubmitted\n  IF hook.prompt.text == \"integration\"\n    YIELD \"Find the first failing integration step.\"\n  END\nEND\n\n# The second trigger reads its own event fields.\nON EVENT Core.Messages.Events.MessageRead\n  REQUIRE event.inboxId == \"integration\"\n  IF event.reader.type == \"agent\"\n    YIELD \"Find the first failing integration step.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1754,7 +1754,7 @@
     "group": "Several handlers",
     "level": "Expert",
     "title": "Review a migration handover",
-    "source": "# The same workflow can start from an explicit prompt or a message receipt.\nON PromptSubmitted\n  IF hook.prompt.text == \"migration\"\n    YIELD \"Check what ran against existing rows.\"\n  END\nEND\n\n# The second trigger reads its own event fields.\nON EVENT Core.Messages.Events.MessageRead\n  CHECK event.inboxId == \"migration\"\n  IF event.reader.type == \"agent\"\n    YIELD \"Check what ran against existing rows.\"\n  END\nEND\n",
+    "source": "# The same workflow can start from an explicit prompt or a message receipt.\nON PromptSubmitted\n  IF hook.prompt.text == \"migration\"\n    YIELD \"Check what ran against existing rows.\"\n  END\nEND\n\n# The second trigger reads its own event fields.\nON EVENT Core.Messages.Events.MessageRead\n  REQUIRE event.inboxId == \"migration\"\n  IF event.reader.type == \"agent\"\n    YIELD \"Check what ran against existing rows.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1774,7 +1774,7 @@
     "group": "Several handlers",
     "level": "Expert",
     "title": "Validate a documentation change",
-    "source": "# The same workflow can start from an explicit prompt or a message receipt.\nON PromptSubmitted\n  IF hook.prompt.text == \"docs\"\n    YIELD \"Read the changed documentation.\"\n  END\nEND\n\n# The second trigger reads its own event fields.\nON EVENT Core.Messages.Events.MessageRead\n  CHECK event.inboxId == \"docs\"\n  IF event.reader.type == \"agent\"\n    YIELD \"Read the changed documentation.\"\n  END\nEND\n",
+    "source": "# The same workflow can start from an explicit prompt or a message receipt.\nON PromptSubmitted\n  IF hook.prompt.text == \"docs\"\n    YIELD \"Read the changed documentation.\"\n  END\nEND\n\n# The second trigger reads its own event fields.\nON EVENT Core.Messages.Events.MessageRead\n  REQUIRE event.inboxId == \"docs\"\n  IF event.reader.type == \"agent\"\n    YIELD \"Read the changed documentation.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [
@@ -1794,7 +1794,7 @@
     "group": "Several handlers",
     "level": "Expert",
     "title": "Coordinate a design handover",
-    "source": "# The same workflow can start from an explicit prompt or a message receipt.\nON PromptSubmitted\n  IF hook.prompt.text == \"design\"\n    YIELD \"Review the accepted design before building.\"\n  END\nEND\n\n# The second trigger reads its own event fields.\nON EVENT Core.Messages.Events.MessageRead\n  CHECK event.inboxId == \"design\"\n  IF event.reader.type == \"agent\"\n    YIELD \"Review the accepted design before building.\"\n  END\nEND\n",
+    "source": "# The same workflow can start from an explicit prompt or a message receipt.\nON PromptSubmitted\n  IF hook.prompt.text == \"design\"\n    YIELD \"Review the accepted design before building.\"\n  END\nEND\n\n# The second trigger reads its own event fields.\nON EVENT Core.Messages.Events.MessageRead\n  REQUIRE event.inboxId == \"design\"\n  IF event.reader.type == \"agent\"\n    YIELD \"Review the accepted design before building.\"\n  END\nEND\n",
     "scenario": {
       "protocol": "claude-code",
       "steps": [

@@ -1,21 +1,5 @@
 import { NumberGroupResource, ProjectResource, ListPageLayoutData, PageComponentData, ChildPageTabData, ReaderPage, AssignmentData } from '../core';
 import { TaskGraphSuggestion, TaskGraph, TaskStatus, TaskDependencyPair } from '../tasks';
-export type PhaseCheckData = {
-readonly operation: string,
-readonly outcome: string,
-readonly recordedAt: string,
-readonly isAfterLastChange: boolean,
-};
-export type PhaseCheckResource = {
-readonly id: string,
-readonly phaseId: string,
-readonly operation: string,
-readonly outcome: string,
-readonly actorType: string,
-readonly actorId: string,
-readonly recordedAt: string,
-readonly phase?: PhaseResource,
-};
 export type PhaseHeadingData = {
 readonly number: string,
 readonly title: string,
@@ -29,10 +13,10 @@ export type PhaseResource = {
 readonly planId: string,
 readonly title: string,
 readonly revision: number,
-readonly checks: PhaseCheckResource[],
 readonly numberGroup?: NumberGroupResource,
 readonly plan?: PlanResource,
 readonly project?: ProjectResource,
+readonly verifications: PhaseVerificationResource[],
 blockedTasks: number,
 startedTasks: number,
 projectId: string,
@@ -60,6 +44,22 @@ readonly isRevisionChanged: boolean,
 readonly after: string,
 readonly records: PhaseTaskData[],
 readonly nextAfter?: string,
+};
+export type PhaseVerificationData = {
+readonly operation: string,
+readonly outcome: string,
+readonly recordedAt: string,
+readonly isAfterLastChange: boolean,
+};
+export type PhaseVerificationResource = {
+readonly id: string,
+readonly phaseId: string,
+readonly operation: string,
+readonly outcome: string,
+readonly actorType: string,
+readonly actorId: string,
+readonly recordedAt: string,
+readonly phase?: PhaseResource,
 };
 export type PlanCardData = {
 id: string,
@@ -126,8 +126,8 @@ readonly planTitle: string,
 readonly number: string,
 readonly title: string,
 readonly isCurrent: boolean,
-readonly canRunChecks: boolean,
-readonly checkReceipt?: PhaseCheckData,
+readonly canRunVerifications: boolean,
+readonly verificationReceipt?: PhaseVerificationData,
 finishedTasks: number,
 cancelledTasks: number,
 totalTasks: number,

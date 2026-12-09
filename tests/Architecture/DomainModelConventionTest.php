@@ -7,7 +7,7 @@ namespace Tests\Architecture;
 use App\Domains\DomainEntry;
 use App\Domains\DomainRegistry;
 use Tests\Architecture\Support\BoundaryReport;
-use Tests\Architecture\Support\ModelConventionCheck;
+use Tests\Architecture\Support\ModelConventionValidator;
 use Tests\Architecture\Support\Violation;
 use Tests\Fixtures\Models\ModelConvention\ModelConventionDomain;
 use Tests\Support\ScanCache\DomainFileReader;
@@ -22,7 +22,7 @@ final class DomainModelConventionTest extends TestCase
 {
     public function test_each_model_is_judged_by_what_laravel_really_does_with_it(): void
     {
-        $violations = ModelConventionCheck::modelViolations(DomainFileReader::in([$this->fixtureFolder().'/Models']));
+        $violations = ModelConventionValidator::modelViolations(DomainFileReader::in([$this->fixtureFolder().'/Models']));
 
         $this->assertSame([
             'AttributeAndPropertyModel' => 'fillable-declared',
@@ -38,7 +38,7 @@ final class DomainModelConventionTest extends TestCase
 
     public function test_every_call_that_opens_a_model_fails(): void
     {
-        $violations = ModelConventionCheck::openingCalls(DomainFileReader::in([$this->fixtureFolder().'/Calls']));
+        $violations = ModelConventionValidator::openingCalls(DomainFileReader::in([$this->fixtureFolder().'/Calls']));
 
         $this->assertSame(
             ['forceCreate()', 'forceFill()', 'guard()', 'mergeFillable()', 'fillable()', 'unguard()', 'unguarded()'],
@@ -48,7 +48,7 @@ final class DomainModelConventionTest extends TestCase
 
     public function test_a_model_without_a_ulid_key_or_links_fails(): void
     {
-        $violations = ModelConventionCheck::identityViolations(DomainFileReader::in([$this->fixtureFolder().'/Identity']));
+        $violations = ModelConventionValidator::identityViolations(DomainFileReader::in([$this->fixtureFolder().'/Identity']));
 
         $this->assertSame(
             ['IntegerKeyModel' => 'key-not-ulid', 'UnlinkedModel' => 'model-not-linkable'],
@@ -64,9 +64,9 @@ final class DomainModelConventionTest extends TestCase
             app_path(),
         ]);
         $violations = [
-            ...ModelConventionCheck::modelViolations($files),
-            ...ModelConventionCheck::openingCalls($files),
-            ...ModelConventionCheck::identityViolations($files),
+            ...ModelConventionValidator::modelViolations($files),
+            ...ModelConventionValidator::openingCalls($files),
+            ...ModelConventionValidator::identityViolations($files),
         ];
 
         $this->assertNoResults($violations, BoundaryReport::of($violations, base_path()));

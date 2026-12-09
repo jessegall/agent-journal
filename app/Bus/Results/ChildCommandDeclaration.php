@@ -45,14 +45,14 @@ final readonly class ChildCommandDeclaration
      * The producer's child run only while its origin stays eligible under the child's locks; a dropped origin throws.
      *
      * @param  Command<mixed>  $command
-     * @param  Closure(): CommandOriginStatus  $check
+     * @param  Closure(): CommandOriginStatus  $validation
      */
-    public function declareGuarded(Command $command, Closure $check): ChildCommand
+    public function declareGuarded(Command $command, Closure $validation): ChildCommand
     {
         return new ChildCommand(
             $command,
             $this->scopeNow(),
-            fn (Command $child): mixed => $this->guardedValue($child, $check),
+            fn (Command $child): mixed => $this->guardedValue($child, $validation),
             $this,
         );
     }
@@ -115,11 +115,11 @@ final readonly class ChildCommandDeclaration
      * The child's result when its origin is still eligible; a dropped origin throws.
      *
      * @param  Command<mixed>  $child
-     * @param  Closure(): CommandOriginStatus  $check
+     * @param  Closure(): CommandOriginStatus  $validation
      */
-    private function guardedValue(Command $child, Closure $check): mixed
+    private function guardedValue(Command $child, Closure $validation): mixed
     {
-        $reply = $this->guarded->guardedReply($child, $check);
+        $reply = $this->guarded->guardedReply($child, $validation);
 
         if ($reply->status !== CommandOriginStatus::Eligible) {
             throw DroppedResultOrigin::forStatus($reply->status);

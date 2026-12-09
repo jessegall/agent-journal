@@ -88,7 +88,7 @@ final readonly class ConditionTree
      */
     public function hydrate(mixed $wire): SkillCondition
     {
-        $this->checkLimits($wire);
+        $this->validateLimits($wire);
 
         return $this->node($wire, 'condition');
     }
@@ -98,7 +98,7 @@ final readonly class ConditionTree
      *
      * @throws SkillConditionInvalid
      */
-    public function check(SkillCondition $condition): SkillCondition
+    public function validate(SkillCondition $condition): SkillCondition
     {
         return $this->hydrate($condition->toArray());
     }
@@ -106,7 +106,7 @@ final readonly class ConditionTree
     /**
      * @throws SkillConditionInvalid
      */
-    private function checkLimits(mixed $wire): void
+    private function validateLimits(mixed $wire): void
     {
         $depth = 0;
         $nodes = 0;

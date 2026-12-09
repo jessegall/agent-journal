@@ -9,16 +9,16 @@ use App\Sharing\Support\Gateways\GatewayConfiguration;
 use App\Sharing\Support\Gateways\GatewayEndpoint;
 use App\Sharing\Support\Gateways\GatewayHealth;
 use App\Sharing\Support\Gateways\GatewayOperation;
-use App\Sharing\Support\Gateways\GatewaySetupCheck;
+use App\Sharing\Support\Gateways\GatewaySetupValidator;
 
 /**
  * A gateway that is always ready and healthy and opens an endpoint on its configured origin.
  */
 final class FixtureShareGateway implements ShareGateway
 {
-    public function setupCheck(GatewayConfiguration $configuration): GatewaySetupCheck
+    public function setupValidation(GatewayConfiguration $configuration): GatewaySetupValidator
     {
-        return GatewaySetupCheck::passed();
+        return GatewaySetupValidator::passed();
     }
 
     public function open(GatewayOperation $operation): GatewayEndpoint

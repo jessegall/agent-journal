@@ -32,7 +32,7 @@ final readonly class HandlerQueryGuard
     /**
      * @throws HandlerStartedQuery
      */
-    public function check(Model $model): void
+    public function validate(Model $model): void
     {
         if (! $this->isEnabled()) {
             return;

@@ -7,7 +7,7 @@ namespace Domain\Tasks\Models\Concerns;
 use Domain\Tasks\Dtos\TaskHistoryPage;
 use Domain\Tasks\Dtos\TaskLogPage;
 use Domain\Tasks\Dtos\TaskProofPage;
-use Domain\Tasks\Models\TaskCheck;
+use Domain\Tasks\Models\TaskVerification;
 use Domain\Tasks\Models\TaskHistoryEntry;
 use Domain\Tasks\Models\TaskLogEntry;
 use Illuminate\Support\Collection;
@@ -65,9 +65,10 @@ trait PagesTaskActivity
     public function proofPage(string|null $afterId, int $limit): TaskProofPage
     {
         $size = self::activityPageSize($limit);
-        $checks = $this->checks()->olderThan($afterId)->newestFirst()->limit($size + 1)->get();
-        $proofs = [...$checks->take($size)->map(static fn (TaskCheck $check) => $check->proof)];
-        $nextAfter = $checks->count() > $size ? $checks[$size - 1]->id : null;
+        $verifications = $this->verifications()->olderThan($afterId)->newestFirst()->limit($size + 1)->get();
+        $shown = $verifications->take($size);
+        $proofs = [...$shown->map(static fn (TaskVerification $verification) => $verification->proof)];
+        $nextAfter = $verifications->count() > $size ? $verifications[$size - 1]->id : null;
 
         return new TaskProofPage($proofs, $nextAfter);
     }

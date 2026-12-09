@@ -171,7 +171,7 @@ trait InstallsCommandModules
             DomainEntry::fromClass($moduleClass)->boot($this->app);
         }
 
-        $this->app->make(NumberedTypeRegistry::class)->checkDeclarations();
+        $this->app->make(NumberedTypeRegistry::class)->validateDeclarations();
         $this->app->forgetScopedInstances();
     }
 

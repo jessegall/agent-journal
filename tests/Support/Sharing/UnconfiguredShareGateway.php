@@ -9,7 +9,7 @@ use App\Sharing\Support\Gateways\GatewayConfiguration;
 use App\Sharing\Support\Gateways\GatewayEndpoint;
 use App\Sharing\Support\Gateways\GatewayHealth;
 use App\Sharing\Support\Gateways\GatewayOperation;
-use App\Sharing\Support\Gateways\GatewaySetupCheck;
+use App\Sharing\Support\Gateways\GatewaySetupValidator;
 
 /**
  * A gateway that is never ready, for the rule that only a ready gateway becomes the default.
@@ -18,9 +18,9 @@ final class UnconfiguredShareGateway implements ShareGateway
 {
     public const string KEY = 'unconfigured';
 
-    public function setupCheck(GatewayConfiguration $configuration): GatewaySetupCheck
+    public function setupValidation(GatewayConfiguration $configuration): GatewaySetupValidator
     {
-        return new GatewaySetupCheck(['The journal is not logged in to this provider.']);
+        return new GatewaySetupValidator(['The journal is not logged in to this provider.']);
     }
 
     public function open(GatewayOperation $operation): GatewayEndpoint

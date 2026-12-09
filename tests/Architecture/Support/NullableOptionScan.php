@@ -77,7 +77,7 @@ final readonly class NullableOptionScan implements FileScan
 
         $value = $expression->getArgs()[0]->value;
 
-        return self::checksNull($condition, new Standard()->prettyPrintExpr($value), $isNull);
+        return self::validatesNull($condition, new Standard()->prettyPrintExpr($value), $isNull);
     }
 
     /** @phpstan-assert-if-true StaticCall|New_ $expression */
@@ -99,12 +99,12 @@ final readonly class NullableOptionScan implements FileScan
             && ! $expression->isFirstClassCallable();
     }
 
-    private static function checksNull(Expr $condition, string $value, bool $isNull): bool
+    private static function validatesNull(Expr $condition, string $value, bool $isNull): bool
     {
         if (($isNull && $condition instanceof BinaryOp\BooleanOr)
             || (! $isNull && $condition instanceof BinaryOp\BooleanAnd)) {
-            return self::checksNull($condition->left, $value, $isNull)
-                || self::checksNull($condition->right, $value, $isNull);
+            return self::validatesNull($condition->left, $value, $isNull)
+                || self::validatesNull($condition->right, $value, $isNull);
         }
 
         if (($isNull && $condition instanceof BinaryOp\Identical)

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Support\Storage\Data;
 
-use App\Drivers\Concerns\ChecksStoredVersion;
+use App\Drivers\Concerns\ValidatesStoredVersion;
 use App\Drivers\Hooks\Enums\ReplyType;
 use Spatie\LaravelData\Data;
 
@@ -13,7 +13,7 @@ use Spatie\LaravelData\Data;
  */
 final class RecordedReply extends Data
 {
-    use ChecksStoredVersion;
+    use ValidatesStoredVersion;
 
     public const int CURRENT_VERSION = 1;
 

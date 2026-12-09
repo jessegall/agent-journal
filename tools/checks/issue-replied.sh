@@ -13,7 +13,7 @@ main() {
     fi
     show_reply "$issue" "$reply"
     mark_replied "$marker"
-    remove_check_after_grace "$marker" "$check"
+    retire_after_grace "$marker" "$check"
     exit 1
 }
 
@@ -37,7 +37,7 @@ mark_replied() {
     [ -f "$1" ] || date +%s > "$1"
 }
 
-remove_check_after_grace() {
+retire_after_grace() {
     local replied_at
     replied_at=$(cat "$1")
     [ $(( $(date +%s) - replied_at )) -ge 1800 ] || return 0

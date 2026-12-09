@@ -83,9 +83,9 @@ final readonly class InboxPolicy implements Policy
             return Response::deny('Only the journal opens an inbox it is in.');
         }
 
-        $isOwnInbox = count($members) === 1;
+        $isSoleMemberInbox = count($members) === 1;
 
-        $isOutsider = ! $isOwnInbox && ! self::hasMember($members, $opener);
+        $isOutsider = ! $isSoleMemberInbox && ! self::hasMember($members, $opener);
 
         if ($isOutsider) {
             return Response::deny('The opener is not among the members.');
@@ -171,11 +171,10 @@ final readonly class InboxPolicy implements Policy
     {
         $members = $inbox->activeActorsOfType(Agent::class);
         $agentIds = array_map(static fn (ActorReference $member): string => $member->id, $members);
-        $agents = AgentResolver::collection($agentIds)->resolve()->all();
+        $agents = AgentResolver::collection($agentIds)->resolve();
+        $holders = $agents->filter(static fn (Agent $agent): bool => $agent->default_inbox_id === $inbox->id);
 
-        $holders = array_filter($agents, static fn (Agent $agent): bool => $agent->default_inbox_id === $inbox->id);
-
-        return array_values($holders);
+        return $holders->values()->all();
     }
 
     private function membership(Actor $caller, Inbox $inbox): Response

@@ -40,7 +40,7 @@ final class HostSupervisorEnrollmentTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_fresh_enrollment_reuses_infrastructure_after_an_interrupted_health_check(): void
+    public function test_fresh_enrollment_reuses_infrastructure_after_an_interrupted_health_validation(): void
     {
         $this->infrastructure();
         $this->host->setMockFile('queue-unhealthy');
@@ -303,11 +303,11 @@ final class HostSupervisorEnrollmentTest extends TestCase
             $this->assertSame($commit, $published['commit']);
             $this->assertSame('done', $published['step']);
             $calls = $this->installation->docker->calls();
-            $healthCheck = array_find_key($calls, fn (string $call) => str_contains($call, '54700/login'));
+            $healthProbe = array_find_key($calls, fn (string $call) => str_contains($call, '54700/login'));
             $provisioning = array_find_key($calls, fn (string $call) => str_contains($call, 'access:owner-provision'));
-            $this->assertNotNull($healthCheck);
+            $this->assertNotNull($healthProbe);
             $this->assertNotNull($provisioning);
-            $this->assertGreaterThan($healthCheck, $provisioning);
+            $this->assertGreaterThan($healthProbe, $provisioning);
             $this->assertSame($commit."\n", File::get($instance.'/state/owner-provisioned'));
             $this->assertSame($password."\n", File::get($this->installation->docker->folder.'/owner-provisioning-input'));
             $this->assertStringNotContainsString($password, $status);

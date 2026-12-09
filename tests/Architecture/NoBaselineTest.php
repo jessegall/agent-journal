@@ -19,7 +19,7 @@ final class NoBaselineTest extends TestCase
     public function test_a_string_that_names_a_baseline_is_found_and_another_string_is_not(): void
     {
         $this->assertSame(
-            ['tests/Fixtures/Baselines/BaselineReadingCheck.php:12'],
+            ['tests/Fixtures/Baselines/BaselineReadingValidator.php:12'],
             self::baselinesIn([base_path(self::FIXTURES)]),
         );
     }

@@ -20,6 +20,6 @@ While working on a plan, check these questions in order and stop at the first ye
 
 1. Did the phase check fail? Fix the failures and rerun the failed tests.
 2. Is an assigned change unfinished? Work on the next one in order.
-3. Do the completed changes still need testing? Run the phase tests together and record the result with `phases_record_check`.
+3. Do the completed changes still need testing? Run the phase tests together and record the result with `phases_record_verification`.
 4. Does the phase require review? Report that it is ready and wait.
 5. Is another phase ready? Start it. Otherwise finish with `plans_finish`.

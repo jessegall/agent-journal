@@ -20,19 +20,19 @@ final class SingleImplementationsTest extends TestCase
     #[TimeLimit(seconds: 10, reason: 'It parses every class of app and the domains, in a PHP process of its own.')]
     public function test_every_only_implementation_carries_its_contracts_name(): void
     {
-        $output = $this->checkOutput('app', 'domain');
+        $output = $this->validateOutput('app', 'domain');
 
         $this->assertNoResults(trim($output), self::HOW_TO_FIX.$output);
     }
 
     public function test_an_only_implementation_of_another_name_is_listed_and_named_shared_or_other_owners_ones_are_not(): void
     {
-        preg_match_all('/\tclass (\w+) is the only implementation/', $this->checkOutput(self::FIXTURE), $listed);
+        preg_match_all('/\tclass (\w+) is the only implementation/', $this->validateOutput(self::FIXTURE), $listed);
 
         $this->assertSame(['DatabaseClock'], $listed[1]);
     }
 
-    private function checkOutput(string ...$paths): string
+    private function validateOutput(string ...$paths): string
     {
         $declarationsByFile = self::toolFindings('single-implementations.php', 'declarationsIn', array_values($paths));
         $declarations = [];

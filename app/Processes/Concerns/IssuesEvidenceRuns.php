@@ -188,7 +188,7 @@ trait IssuesEvidenceRuns
             throw PhaseTimingRefused::by($timing, $this->texts);
         }
 
-        $verdict = $this->outputPolicy->check($classification);
+        $verdict = $this->outputPolicy->validate($classification);
 
         if (! $verdict->isAllowed()) {
             throw EvidencePermitRefused::changed();
@@ -215,7 +215,7 @@ trait IssuesEvidenceRuns
             ShellDialect::Bash,
             WaitDecision::outsideAgentCall(),
             0,
-            RunRequestIntent::ScheduledCheck,
+            RunRequestIntent::ScheduledVerification,
         ));
 
         $permit->consume($requestId, $run);

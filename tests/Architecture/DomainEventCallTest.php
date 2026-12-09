@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use App\Domains\DomainRegistry;
-use Tests\Architecture\Support\BoundaryChecker;
 use Tests\Architecture\Support\BoundaryReport;
+use Tests\Architecture\Support\BoundaryValidator;
 use Tests\Architecture\Support\EventCallScan;
 use Tests\Architecture\Support\ProjectRootList;
 use Tests\Architecture\Support\Violation;
@@ -90,7 +90,7 @@ final class DomainEventCallTest extends TestCase
         $folders = [app_path(), ...DomainFileReader::domainCode()];
         $calls = ScanCache::findings(new EventCallScan(), DomainFileReader::in($folders));
 
-        $violations = $this->checker($registry)->eventCallViolations($calls);
+        $violations = $this->validator($registry)->eventCallViolations($calls);
 
         $this->assertNoResults($violations, BoundaryReport::of($violations, base_path()));
     }
@@ -109,13 +109,13 @@ final class DomainEventCallTest extends TestCase
             fn (Violation $violation) => $violation->type === ViolationType::ReRaisedEvent
                 ? $violation->key()
                 : [$violation->line, $violation->type, $violation->subject],
-            $this->checker($registry)->eventCallViolations(ScanCache::findings(new EventCallScan(), [$file])),
+            $this->validator($registry)->eventCallViolations(ScanCache::findings(new EventCallScan(), [$file])),
         );
     }
 
-    private function checker(DomainRegistry $registry): BoundaryChecker
+    private function validator(DomainRegistry $registry): BoundaryValidator
     {
-        return new BoundaryChecker(
+        return new BoundaryValidator(
             $registry->all(),
             ProjectRootList::fromComposer(base_path('composer.json')),
         );

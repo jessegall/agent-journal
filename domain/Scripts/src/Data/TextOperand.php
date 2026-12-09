@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Data;
 
-use Domain\Scripts\Contracts\InstructionRefusalCheck;
+use Domain\Scripts\Contracts\InstructionRefusalValidator;
 use Domain\Scripts\Enums\ScriptOperandType;
 
 /**
@@ -23,7 +23,7 @@ final class TextOperand extends ScriptOperand
     }
 
     public function refusalFor(
-        InstructionRefusalCheck $refusals,
+        InstructionRefusalValidator $refusals,
         string $keyword,
     ): string|null {
         return $refusals->ofKeyword($keyword);

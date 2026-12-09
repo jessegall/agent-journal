@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Support\Storage\Data;
 
-use App\Drivers\Concerns\ChecksStoredVersion;
+use App\Drivers\Concerns\ValidatesStoredVersion;
 use App\Support\Storage\Data\WalkStep;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
@@ -14,7 +14,7 @@ use Spatie\LaravelData\Data;
  */
 final class RecordedStepList extends Data
 {
-    use ChecksStoredVersion;
+    use ValidatesStoredVersion;
 
     public const int CURRENT_VERSION = 2;
 

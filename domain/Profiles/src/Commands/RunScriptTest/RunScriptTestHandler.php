@@ -18,7 +18,7 @@ use Domain\Profiles\Models\ProfileDraft;
 use Domain\Profiles\Resolvers\ProfileDraftResolver;
 use Domain\Profiles\Resolvers\ProfileResolver;
 use Domain\Profiles\Resolvers\Scopes\ProfileDraftScope;
-use Domain\Scripts\Contracts\ScriptChecker;
+use Domain\Scripts\Contracts\ScriptValidator;
 use Domain\Scripts\Data\ScriptScenarioStep;
 use Domain\Scripts\Data\ScriptSource;
 use Domain\Scripts\Data\ScriptTestRunReceipt;
@@ -50,7 +50,7 @@ final readonly class RunScriptTestHandler extends ProfileCommandHandler
         // ----------[ Dependencies ]----------
 
         private AgentProfileReader $profiles,
-        private ScriptChecker $checks,
+        private ScriptValidator $validations,
         private ScriptEventFactory $events,
         private ScriptRecordingStore $recordings,
         private ScriptExampleLibrary $examples,
@@ -96,8 +96,8 @@ final readonly class RunScriptTestHandler extends ProfileCommandHandler
         RunScriptTestCommand $command,
         ScriptSource $source,
     ): ScriptTestRunReceipt {
-        $check = $this->checks->check($source);
-        $compiled = $check->compiled ?? throw ProfileDraftRefused::invalidScript($command->profile);
+        $validation = $this->validations->validate($source);
+        $compiled = $validation->compiled ?? throw ProfileDraftRefused::invalidScript($command->profile);
         $scenario = $this->recordings->pin($command->scenario);
 
         foreach ($scenario->steps as $step) {

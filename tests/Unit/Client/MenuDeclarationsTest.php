@@ -33,7 +33,7 @@ final class MenuDeclarationsTest extends TestCase
             ->allowMemberItems(['client-declaration.edit']);
         $item = MenuItem::fromSubject('edit', 'Edit', 'client-declaration.record', MenuActionResolver::class);
 
-        $declarations = ClientDeclarationSet::check([$this->owner([$menu], [$item])]);
+        $declarations = ClientDeclarationSet::validate([$this->owner([$menu], [$item])]);
         $registered = $declarations->menu('client-declaration.record');
 
         $this->assertSame(MenuRecordResolver::class, $registered->subject?->resolver);
@@ -49,7 +49,7 @@ final class MenuDeclarationsTest extends TestCase
 
         $this->expectExceptionObject(ClientResolverInvalid::notA('client-declaration.record', MenuRecordFixture::class, Resolver::class));
 
-        ClientDeclarationSet::check([$this->owner([$menu], [])]);
+        ClientDeclarationSet::validate([$this->owner([$menu], [])]);
     }
 
     public function test_a_subject_item_on_a_menu_without_a_subject_is_refused(): void
@@ -59,7 +59,7 @@ final class MenuDeclarationsTest extends TestCase
 
         $this->expectExceptionObject(InvalidMenuDeclaration::subjectMissing('ClientDeclaration', 'client-declaration.edit', 'client-declaration.record'));
 
-        ClientDeclarationSet::check([$this->owner([$menu], [$item])]);
+        ClientDeclarationSet::validate([$this->owner([$menu], [$item])]);
     }
 
     public function test_an_item_for_an_unknown_menu_is_refused(): void
@@ -68,7 +68,7 @@ final class MenuDeclarationsTest extends TestCase
 
         $this->expectExceptionObject(InvalidMenuDeclaration::menuMissing('ClientDeclaration', 'client-declaration.archive', 'client-declaration.missing'));
 
-        ClientDeclarationSet::check([$this->owner([], [$unknown])]);
+        ClientDeclarationSet::validate([$this->owner([], [$unknown])]);
     }
 
     /**

@@ -10,7 +10,7 @@ use App\Installation\Dtos\InstallationService;
 use App\Installation\Enums\InstallationFaultCode;
 use Domain\Problems\Data\ProblemObservation;
 use Domain\Problems\Data\ProblemSubject;
-use Domain\Problems\Dtos\ProblemCheck;
+use Domain\Problems\Dtos\ProblemFinding;
 use Domain\Problems\Enums\ProblemReason;
 use Domain\Problems\Enums\ProblemSeverity;
 use Domain\Problems\Enums\ProblemType;
@@ -61,38 +61,38 @@ final readonly class InstallationProblemScanner
         }
     }
 
-    public function lockSubject(ProblemSubject $subject, ProblemScanContext $scan): ProblemCheck
+    public function lockSubject(ProblemSubject $subject, ProblemScanContext $scan): ProblemFinding
     {
-        return $this->check($subject, $scan);
+        return $this->validate($subject, $scan);
     }
 
-    private function check(ProblemSubject $subject, ProblemScanContext $scan): ProblemCheck
+    private function validate(ProblemSubject $subject, ProblemScanContext $scan): ProblemFinding
     {
         $snapshot = $scan->installation;
 
         // A subject the scan does not read, such as a browser error, stays as recorded; the owner may ignore it.
         if (! self::canReadSubject($subject, $snapshot)) {
-            return ProblemCheck::unavailable();
+            return ProblemFinding::unavailable();
         }
 
         $service = $snapshot->service($subject->id);
 
         if ($service === null) {
-            return ProblemCheck::absent('It is no longer part of the installation.');
+            return ProblemFinding::absent('It is no longer part of the installation.');
         }
 
         $failure = $service->failure;
 
         if ($failure === null) {
-            return ProblemCheck::absent(self::RUNNING_AGAIN);
+            return ProblemFinding::absent(self::RUNNING_AGAIN);
         }
 
         // A service the supervisor still tries keeps what was recorded: it opens nothing and closes nothing.
         if (! self::hasGivenUp($failure)) {
-            return ProblemCheck::unavailable();
+            return ProblemFinding::unavailable();
         }
 
-        return ProblemCheck::present($this->observation($subject, $service->name, $failure));
+        return ProblemFinding::present($this->observation($subject, $service->name, $failure));
     }
 
     private function observation(

@@ -749,26 +749,26 @@ profileScriptForm.head = (args: { profile: string | number } | [profile: string 
 profileScript.form = profileScriptForm
 
 /**
-* @see \Domain\Profiles\Http\Controllers\Pages\CheckDraftPageController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/CheckDraftPageController.php:24
-* @route '/scripts/{profile}/draft/check'
+* @see \Domain\Profiles\Http\Controllers\Pages\ValidateDraftPageController::__invoke
+* @see domain/Profiles/src/Http/Controllers/Pages/ValidateDraftPageController.php:24
+* @route '/scripts/{profile}/draft/validate'
 */
-export const checkDraft = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: checkDraft.url(args, options),
+export const validateDraft = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: validateDraft.url(args, options),
     method: 'post',
 })
 
-checkDraft.definition = {
+validateDraft.definition = {
     methods: ["post"],
-    url: '/scripts/{profile}/draft/check',
+    url: '/scripts/{profile}/draft/validate',
 } satisfies RouteDefinition<["post"]>
 
 /**
-* @see \Domain\Profiles\Http\Controllers\Pages\CheckDraftPageController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/CheckDraftPageController.php:24
-* @route '/scripts/{profile}/draft/check'
+* @see \Domain\Profiles\Http\Controllers\Pages\ValidateDraftPageController::__invoke
+* @see domain/Profiles/src/Http/Controllers/Pages/ValidateDraftPageController.php:24
+* @route '/scripts/{profile}/draft/validate'
 */
-checkDraft.url = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions) => {
+validateDraft.url = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { profile: args }
     }
@@ -785,42 +785,42 @@ checkDraft.url = (args: { profile: string | number } | [profile: string | number
         profile: args.profile,
     }
 
-    return checkDraft.definition.url
+    return validateDraft.definition.url
             .replace('{profile}', parsedArgs.profile.toString())
             .replace(/\/+$/, '') + queryParams(options)
 }
 
 /**
-* @see \Domain\Profiles\Http\Controllers\Pages\CheckDraftPageController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/CheckDraftPageController.php:24
-* @route '/scripts/{profile}/draft/check'
+* @see \Domain\Profiles\Http\Controllers\Pages\ValidateDraftPageController::__invoke
+* @see domain/Profiles/src/Http/Controllers/Pages/ValidateDraftPageController.php:24
+* @route '/scripts/{profile}/draft/validate'
 */
-checkDraft.post = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: checkDraft.url(args, options),
+validateDraft.post = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: validateDraft.url(args, options),
     method: 'post',
 })
 
 /**
-* @see \Domain\Profiles\Http\Controllers\Pages\CheckDraftPageController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/CheckDraftPageController.php:24
-* @route '/scripts/{profile}/draft/check'
+* @see \Domain\Profiles\Http\Controllers\Pages\ValidateDraftPageController::__invoke
+* @see domain/Profiles/src/Http/Controllers/Pages/ValidateDraftPageController.php:24
+* @route '/scripts/{profile}/draft/validate'
 */
-const checkDraftForm = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: checkDraft.url(args, options),
+const validateDraftForm = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: validateDraft.url(args, options),
     method: 'post',
 })
 
 /**
-* @see \Domain\Profiles\Http\Controllers\Pages\CheckDraftPageController::__invoke
-* @see domain/Profiles/src/Http/Controllers/Pages/CheckDraftPageController.php:24
-* @route '/scripts/{profile}/draft/check'
+* @see \Domain\Profiles\Http\Controllers\Pages\ValidateDraftPageController::__invoke
+* @see domain/Profiles/src/Http/Controllers/Pages/ValidateDraftPageController.php:24
+* @route '/scripts/{profile}/draft/validate'
 */
-checkDraftForm.post = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: checkDraft.url(args, options),
+validateDraftForm.post = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: validateDraft.url(args, options),
     method: 'post',
 })
 
-checkDraft.form = checkDraftForm
+validateDraft.form = validateDraftForm
 
 /**
 * @see \Domain\Profiles\Http\Controllers\Pages\EditDraftPageController::__invoke
@@ -1257,7 +1257,7 @@ const scripts = {
     removeTemplate: Object.assign(removeTemplate, removeTemplate),
     loadTemplate: Object.assign(loadTemplate, loadTemplate),
     profileScript: Object.assign(profileScript, profileScript),
-    checkDraft: Object.assign(checkDraft, checkDraft),
+    validateDraft: Object.assign(validateDraft, validateDraft),
     editDraft: Object.assign(editDraft, editDraft),
     saveRevision: Object.assign(saveRevision, saveRevision),
     testDraft: Object.assign(testDraft, testDraft),

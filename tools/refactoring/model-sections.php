@@ -379,12 +379,12 @@ function assertFaultsOf(Class_ $class): array
             }
 
             // An assert of what a call returned checks that call, not a precondition.
-            $checksACall = isModelAssertion($statement) && array_any(
+            $validatesACall = isModelAssertion($statement) && array_any(
                 $statement->expr->getArgs(),
                 fn (Node\Arg $argument) => $argument->value instanceof Node\Expr\CallLike,
             );
 
-            if (isModelAssertion($statement) && ! $checksACall && $hasWorked) {
+            if (isModelAssertion($statement) && ! $validatesACall && $hasWorked) {
                 $faults[] = "{$statement->getStartLine()}\tmethod {$name} calls an assert after its work: call each assert first";
             }
 
@@ -393,7 +393,7 @@ function assertFaultsOf(Class_ $class): array
             // A leave-early guard (if (...) { return ...; }) decides that nothing is to be done, which is no work.
             $isGuard = $statement instanceof Node\Stmt\If_ && $statement->else === null && $statement->elseifs === []
                 && array_all($statement->stmts, fn (Node $node) => $node instanceof Node\Stmt\Return_);
-            $hasWorked = $hasWorked || ! isModelAssertion($statement) && ! $isBinding && ! $isGuard || $checksACall;
+            $hasWorked = $hasWorked || ! isModelAssertion($statement) && ! $isBinding && ! $isGuard || $validatesACall;
         }
     }
 
@@ -589,7 +589,7 @@ function faultsOf(string $source, Class_ $class): array
     $constructorCount = count(constructorsOf($source, $class)) + inheritedConstructorCount($class);
     $model = $class->name?->toString() ?? '';
 
-    $check = function (ClassMethod $method, string|null $section) use ($constructorCount, $model, $source): string|null {
+    $validation = function (ClassMethod $method, string|null $section) use ($constructorCount, $model, $source): string|null {
         $name = $method->name->toString();
 
         if (isPreamble($method)) {
@@ -645,7 +645,7 @@ function faultsOf(string $source, Class_ $class): array
     };
 
     return [
-        ...sectionFaults($source, $class, SECTIONS, $check),
+        ...sectionFaults($source, $class, SECTIONS, $validation),
         ...inlineFaultsOf($source, $class),
         ...assertFaultsOf($class),
     ];

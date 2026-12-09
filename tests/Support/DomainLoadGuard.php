@@ -34,7 +34,7 @@ final class DomainLoadGuard
         self::$booted = array_map(DomainEntry::nameOf(...), $domainClasses);
 
         if (! self::$isRegistered) {
-            spl_autoload_register(self::check(...), prepend: true);
+            spl_autoload_register(self::validate(...), prepend: true);
             self::$isRegistered = true;
         }
     }
@@ -47,7 +47,7 @@ final class DomainLoadGuard
         self::$booted = null;
     }
 
-    private static function check(string $class): void
+    private static function validate(string $class): void
     {
         if (self::$booted === null || ! str_starts_with($class, self::DOMAIN_ROOT)) {
             return;

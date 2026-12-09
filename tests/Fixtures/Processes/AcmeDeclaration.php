@@ -36,7 +36,7 @@ final class AcmeDeclaration
 {
     public static function verify(): ShellRule
     {
-        $rule = ShellRule::forCheck(
+        $rule = ShellRule::forInspection(
             'project.acme.verify',
             new ProgramSpelling('acme', ['acme-cli']),
             ['verify'],

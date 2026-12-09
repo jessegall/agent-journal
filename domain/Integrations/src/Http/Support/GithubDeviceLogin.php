@@ -11,8 +11,8 @@ use Domain\Integrations\Data\GithubDeviceRequest;
 use Domain\Integrations\Data\GithubDeviceTokenRequest;
 use Domain\Integrations\Dtos\VerifiedCredential;
 use Domain\Integrations\Enums\CredentialSource;
-use Domain\Integrations\Http\Data\DeviceLoginCheck;
 use Domain\Integrations\Http\Data\DeviceLoginCode;
+use Domain\Integrations\Http\Data\DeviceLoginStatus;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Encryption\Encrypter;
 use Illuminate\Contracts\Session\Session;
@@ -68,7 +68,7 @@ final readonly class GithubDeviceLogin
         $attempt = GithubDeviceAttempt::from([
             'deviceCode' => $code,
             'expiresAt' => $now + $expires,
-            'checkAt' => $now + $seconds,
+            'pollAt' => $now + $seconds,
             'waitSeconds' => $seconds,
         ]);
 
@@ -81,8 +81,10 @@ final readonly class GithubDeviceLogin
         ]);
     }
 
-    /** @param callable(VerifiedCredential): mixed $connect */
-    public function check(ActorReference $owner, callable $connect): DeviceLoginCheck
+    /**
+     * @param callable(VerifiedCredential): mixed $connect
+     */
+    public function validate(ActorReference $owner, callable $connect): DeviceLoginStatus
     {
         $sealed = $this->session->get(self::SESSION_KEY);
 
@@ -97,38 +99,40 @@ final readonly class GithubDeviceLogin
             return $this->finish('Your GitHub code expired. Start a new sign-in.');
         }
 
-        return $this->checkWhenDue($attempt, $owner, $connect, $now);
+        return $this->pollWhenDue($attempt, $owner, $connect, $now);
     }
 
-    /** @param callable(VerifiedCredential): mixed $connect */
-    private function checkWhenDue(
+    /**
+     * @param callable(VerifiedCredential): mixed $connect
+     */
+    private function pollWhenDue(
         GithubDeviceAttempt $attempt,
         ActorReference $owner,
         callable $connect,
         int $now,
-    ): DeviceLoginCheck {
-        $untilCheck = $attempt->checkAt - $now;
+    ): DeviceLoginStatus {
+        $untilValidation = $attempt->pollAt - $now;
 
-        if ($this->mustWaitToPoll($untilCheck)) {
-            return DeviceLoginCheck::waiting($untilCheck);
+        if ($this->mustWaitToPoll($untilValidation)) {
+            return DeviceLoginStatus::waiting($untilValidation);
         }
 
         $report = $this->requestToken($attempt);
 
-        return $this->finishCheck($report, $attempt, $owner, $connect, $now);
+        return $this->finishPoll($report, $attempt, $owner, $connect, $now);
     }
 
     /**
      * @param  Fluent<string, mixed>  $report
      * @param  callable(VerifiedCredential): mixed  $connect
      */
-    private function finishCheck(
+    private function finishPoll(
         Fluent $report,
         GithubDeviceAttempt $attempt,
         ActorReference $owner,
         callable $connect,
         int $now,
-    ): DeviceLoginCheck {
+    ): DeviceLoginStatus {
         $error = $report->string('error')->toString();
 
         if ($this->shouldPollAgain($error)) {
@@ -138,9 +142,9 @@ final readonly class GithubDeviceLogin
                 $wait = max($wait + 5, $report->integer('interval'));
             }
 
-            $this->save($attempt->withCheckAt($now, $wait));
+            $this->save($attempt->withPollAt($now, $wait));
 
-            return DeviceLoginCheck::waiting($wait);
+            return DeviceLoginStatus::waiting($wait);
         }
 
         $token = $report->string('access_token')->toString();
@@ -184,11 +188,11 @@ final readonly class GithubDeviceLogin
         $this->session->put(self::SESSION_KEY, $this->encryption->encrypt($attempt->toArray()));
     }
 
-    private function finish(string|null $error = null): DeviceLoginCheck
+    private function finish(string|null $error = null): DeviceLoginStatus
     {
         $this->session->forget(self::SESSION_KEY);
 
-        return DeviceLoginCheck::from(['isConnected' => $error === null, 'waitSeconds' => 0, 'error' => $error]);
+        return DeviceLoginStatus::from(['isConnected' => $error === null, 'waitSeconds' => 0, 'error' => $error]);
     }
 
     /** @phpstan-assert-if-true !'' $token */
@@ -217,9 +221,9 @@ final readonly class GithubDeviceLogin
         return ! is_string($sealed) || ! $this->isAvailable();
     }
 
-    private function mustWaitToPoll(int $untilCheck): bool
+    private function mustWaitToPoll(int $untilValidation): bool
     {
-        return $untilCheck > 0;
+        return $untilValidation > 0;
     }
 
     private function shouldPollAgain(string $error): bool

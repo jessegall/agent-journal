@@ -56,9 +56,9 @@ final readonly class ScriptExecution implements ScriptExecutionContract
         ], [], 1);
     }
 
-    public function check(ScriptCondition $condition): StepOutcome
+    public function requireCondition(ScriptCondition $condition): StepOutcome
     {
-        return $condition->check($this->read(...));
+        return $condition->requirementOutcome($this->read(...));
     }
 
     public function branch(ScriptCondition $condition): StepOutcome

@@ -48,7 +48,7 @@ final class RuleProposalRefused extends RuntimeException implements CodedRefusal
         );
     }
 
-    public static function checkRenamed(string $operation): self
+    public static function validateRenamed(string $operation): self
     {
         return new self(
             "{$operation} is known as a test, check or build, so it is declared with its contract and proven reader.",

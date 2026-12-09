@@ -12,7 +12,7 @@ trait TaskRelationApi
     use TaskAgentFocusesApi;
     use TaskAssignmentApi;
     use TaskRunsApi;
-    use TaskChecksApi;
+    use TaskVerificationsApi;
     use TaskLogEntriesApi;
     use TaskHistoryEntriesApi;
     use TaskWaitsApi;

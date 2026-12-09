@@ -71,7 +71,7 @@ final class ShareRecordRegistry
      * @throws ShareRecordInvalid
      * @throws ShareRelationInvalid
      */
-    public function checkRelations(): void
+    public function validateRelations(): void
     {
 
         foreach ($this->definitions->all() as $alias => $definition) {

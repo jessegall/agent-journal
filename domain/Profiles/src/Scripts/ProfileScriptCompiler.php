@@ -26,7 +26,13 @@ final readonly class ProfileScriptCompiler
 
     public function compile(ScriptSource $source, ProfileDefinition $profile): CompiledScript
     {
-        $refusals = new ProfileInstructionChecker($profile, $this->keywords, $this->objects, $this->reads, $this->texts);
+        $refusals = new ProfileInstructionValidator(
+            $profile,
+            $this->keywords,
+            $this->objects,
+            $this->reads,
+            $this->texts,
+        );
 
         return $this->scripts->compileChecked($source, $refusals);
     }

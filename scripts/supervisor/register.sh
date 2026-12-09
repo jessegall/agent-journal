@@ -46,7 +46,7 @@ register_systemd() {
     service=journal-supervisor-$instance_id.service
     folder=$owner_home/.config/systemd/user
     destination=$folder/$service
-    check_linger
+    verify_linger
     inspection=$("$init_system" --user show "$service" \
         --property=LoadState,ActiveState,UnitFileState,FragmentPath,DropInPaths) || refuse 'The systemd user bus is unavailable.'
     if printf '%s\n' "$inspection" | awk '/^DropInPaths=.+/ { found=1 } END { exit !found }'; then
@@ -77,7 +77,7 @@ register_systemd() {
     "$init_system" --user is-active --quiet "$service"
 }
 
-check_linger() {
+verify_linger() {
     local linger login_service
     linger=$(read_setting "$instance/linger")
     case "$linger" in
@@ -107,21 +107,21 @@ register_launchd() {
     prepare_folder "$folder"
     if inspection=$("$init_system" print "$domain/$label" 2>/dev/null); then
         [ -f "$destination" ] || refuse 'The loaded launch agent has no installed definition.'
-        check_launchd_job "$inspection" "$destination"
+        verify_launchd_job "$inspection" "$destination"
         install_definition launchd "$destination"
     else
         install_definition launchd "$destination"
         "$init_system" bootstrap "$domain" "$destination"
         inspection=$("$init_system" print "$domain/$label")
-        check_launchd_job "$inspection" "$destination"
+        verify_launchd_job "$inspection" "$destination"
     fi
 }
 
-check_launchd_job() {
+verify_launchd_job() {
     local EXPECTED_PLIST="$2" EXPECTED_EXECUTABLE="$base/run.sh" EXPECTED_RESERVATION="$reservation"
     export EXPECTED_PLIST EXPECTED_EXECUTABLE EXPECTED_RESERVATION
-    require_private_file "$base/lib/check-launchd-job.awk"
-    printf '%s\n' "$1" | awk -f "$base/lib/check-launchd-job.awk" ||
+    require_private_file "$base/lib/verify-launchd-job.awk"
+    printf '%s\n' "$1" | awk -f "$base/lib/verify-launchd-job.awk" ||
         refuse 'The loaded launch agent does not match the installed executable and reservation.'
 }
 
@@ -181,14 +181,14 @@ escape_xml() {
 
 wait_heartbeat() {
     local attempt=0
-    until check_heartbeat; do
+    until verify_heartbeat; do
         [ "$attempt" -lt 20 ] || refuse 'The registered supervisor did not publish its heartbeat.'
         sleep 1
         attempt=$((attempt + 1))
     done
 }
 
-check_heartbeat() {
+verify_heartbeat() {
     local now
     [ -f "$state/heartbeat" ] || return 1
     local status

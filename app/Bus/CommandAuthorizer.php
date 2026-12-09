@@ -30,7 +30,7 @@ final readonly class CommandAuthorizer
     public function __construct(
         private CommandRegistry $registry,
         private Gate $gate,
-        private CreationAccessCheck $creationAccesses,
+        private CreationAccessValidator $creationAccesses,
     ) {}
 
     /**

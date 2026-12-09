@@ -66,7 +66,7 @@ export type NotificationStore = {
     markAll(): Promise<void>;
     // Reads the changes since the held cursor and answers the new, still visible, unread arrivals among them.
     catchUp(): Promise<NotificationItem[]>;
-    checkLease(): void;
+    confirmLease(): void;
     followConnection(): void;
     loseConnection(): void;
     purge(): void;
@@ -321,7 +321,7 @@ export function notificationStore(client: NotificationClient, now: () => number 
         }
     }
 
-    function checkLease(): void {
+    function confirmLease(): void {
         if (!isConnected && snapshot.value !== null && now() - authorizedAt >= LEASE_MILLISECONDS) {
             state.value = "expired";
         }
@@ -383,7 +383,7 @@ export function notificationStore(client: NotificationClient, now: () => number 
                 () => !isTargetRead(targetKey, targetId),
             ),
         catchUp,
-        checkLease,
+        confirmLease,
         followConnection() {
             isConnected = true;
         },

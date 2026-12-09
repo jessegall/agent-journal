@@ -19,7 +19,7 @@ const props = defineProps<{
     tokenAddress: string;
     handoverAddress?: string;
     signInAddress?: string;
-    signInCheckAddress?: string;
+    signInPollAddress?: string;
     localCliAddress?: string;
     tokenHelpAddress?: string;
 }>();
@@ -35,31 +35,35 @@ const issuing = useHttp({});
 const local = useForm({});
 
 const options = computed(() => [
-    ...(props.localCliAddress ? [{
+    {
         value: "local-cli" as const,
         title: `Use this machine’s ${props.service} CLI login`,
         description: "Use the login the journal found on this machine.",
         icon: "term" as const,
-    }] : []),
-    ...(props.signInAddress && props.signInCheckAddress ? [{
+        isOffered: Boolean(props.localCliAddress),
+    },
+    {
         value: "sign-in" as const,
         title: `Sign in with ${props.service}`,
         description: `Authorize the journal on ${props.service}.`,
         icon: "github" as const,
-    }] : []),
+        isOffered: Boolean(props.signInAddress && props.signInPollAddress),
+    },
     {
         value: "token" as const,
         title: "Personal access token",
         description: `Paste a token from ${props.service}.`,
         icon: "lock" as const,
+        isOffered: true,
     },
-    ...(props.handoverAddress ? [{
+    {
         value: "cli" as const,
         title: `${props.service} CLI on your machine`,
         description: "Connect your own machine’s login to this hosted journal.",
         icon: "term" as const,
-    }] : []),
-]);
+        isOffered: Boolean(props.handoverAddress),
+    },
+].filter((option) => option.isOffered));
 
 async function choose(selected: Way | null): Promise<void> {
     way.value = selected;
@@ -126,8 +130,10 @@ function goBack(): void {
                 <Button size="small" variant="bare" @click="goBack">Other ways to connect</Button>
             </template>
             <template #sign-in>
-                <DeviceLoginForm v-if="signInAddress && signInCheckAddress" :service="service"
-                    :address="signInAddress" :check-address="signInCheckAddress" @back="goBack" @connected="connected" />
+                <template v-if="signInAddress && signInPollAddress">
+                    <DeviceLoginForm :service="service" :address="signInAddress" :poll-address="signInPollAddress"
+                        @back="goBack" @connected="connected" />
+                </template>
             </template>
             <template #cli>
                 <template v-if="issued !== null">

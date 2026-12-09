@@ -15,14 +15,14 @@ use App\Processes\Contracts\StopPlanner;
 use App\Processes\Dtos\StopPreparation;
 use App\Processes\Dtos\StopPreparationRequest;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Sessions\Commands\CertifyStopCheck\CertifyStopCheckCommand;
-use App\Sessions\Commands\OpenStopCheck\OpenStopCheckCommand;
+use App\Sessions\Commands\CertifyStopVerification\CertifyStopVerificationCommand;
+use App\Sessions\Commands\OpenStopVerification\OpenStopVerificationCommand;
 use App\Sessions\Contracts\SessionFact;
 use App\Sessions\Contracts\SessionRevisionRevoked;
 use App\Sessions\Dtos\StartPolicy;
-use App\Sessions\Enums\StopCheckStatus;
+use App\Sessions\Enums\StopVerificationStatus;
 use App\Sessions\Events\StopHoldReleased;
-use App\Sessions\Models\StopCheck;
+use App\Sessions\Models\StopVerification;
 use App\Sessions\States\Data\UnchangedFailureRun;
 use App\Sessions\Support\StartProfileKey;
 use App\States\AgentState;
@@ -135,8 +135,8 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
 
         $preparation = yield from $this->prepare($input->hook, $policy);
 
-        if ($preparation->status === StopPreparationStatus::FinalChecks) {
-            foreach ($this->finalChecks($input->hook, $policy) as $reply) {
+        if ($preparation->status === StopPreparationStatus::FinalVerifications) {
+            foreach ($this->finalVerifications($input->hook, $policy) as $reply) {
                 yield $reply;
             }
 
@@ -262,9 +262,9 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
      *
      * @return list<StateReplyDecision|MessageLine|StopHoldState|Command<mixed>|Event>
      */
-    private function finalChecks(HookIdentity $stop, StartPolicy $policy): array
+    private function finalVerifications(HookIdentity $stop, StartPolicy $policy): array
     {
-        $open = new OpenStopCheckCommand($this->sessionId, $stop->hookId);
+        $open = new OpenStopVerificationCommand($this->sessionId, $stop->hookId);
 
         if ($policy->stopConditions->isEmpty()) {
             return [$open];
@@ -272,8 +272,8 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
 
         $session = AgentSessionResolver::one($stop->sessionId)->resolve();
 
-        return $session->stopCheckOf($stop->hookId)
-            ->map(fn (StopCheck $attempt) => $this->checkedReplies($attempt, $stop))
+        return $session->stopVerificationOf($stop->hookId)
+            ->map(fn (StopVerification $attempt) => $this->checkedReplies($attempt, $stop))
             ->getOrElse([$open, new MessageLine('core.stop.checks_running')]);
     }
 
@@ -282,20 +282,20 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
      *
      * @return list<StateReplyDecision|MessageLine|StopHoldState|Command<mixed>|Event>
      */
-    private function checkedReplies(StopCheck $attempt, HookIdentity $stop): array
+    private function checkedReplies(StopVerification $attempt, HookIdentity $stop): array
     {
         $stopOutcome = $attempt->result;
 
         return match ($stopOutcome->status) {
-            StopCheckStatus::Pending => [
+            StopVerificationStatus::Pending => [
                 new MessageLine('core.stop.checks_running'),
             ],
-            StopCheckStatus::Passed => [
+            StopVerificationStatus::Passed => [
                 $this->passed(),
-                new CertifyStopCheckCommand($this->sessionId, $stop->hookId),
+                new CertifyStopVerificationCommand($this->sessionId, $stop->hookId),
             ],
-            StopCheckStatus::Failed => $this->refuseOrHold($attempt, $stopOutcome->failureSummary()),
-            StopCheckStatus::Unresolved => [
+            StopVerificationStatus::Failed => $this->refuseOrHold($attempt, $stopOutcome->failureSummary()),
+            StopVerificationStatus::Unresolved => [
                 StateReplyDecision::deny('core.stop.checks_unresolved'),
             ],
         };
@@ -316,7 +316,7 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
      *
      * @return list<StateReplyDecision|MessageLine|StopHoldState|Command<mixed>>
      */
-    private function refuseOrHold(StopCheck $attempt, string $failureSummary): array
+    private function refuseOrHold(StopVerification $attempt, string $failureSummary): array
     {
         $failure = $attempt->outcomeOf($failureSummary);
 

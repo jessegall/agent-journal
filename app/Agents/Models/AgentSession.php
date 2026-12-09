@@ -27,7 +27,7 @@ use App\Sessions\Dtos\SessionOptions;
 use App\Sessions\Dtos\StartPolicy;
 use App\Sessions\Dtos\StopIdentity;
 use App\Sessions\Enums\SessionStatus;
-use App\Sessions\Enums\StopCheckStatus;
+use App\Sessions\Enums\StopVerificationStatus;
 use App\Sessions\Enums\TurnStatus;
 use App\Sessions\Events\AgentSessionEnded;
 use App\Sessions\Events\AgentSessionHeartbeatRecorded;
@@ -42,7 +42,7 @@ use App\Sessions\Models\SessionProject;
 use App\Sessions\Models\SessionSwitch;
 use App\Sessions\Models\SessionToken;
 use App\Sessions\Models\SessionTurn;
-use App\Sessions\Models\StopCheck;
+use App\Sessions\Models\StopVerification;
 use App\Sessions\Support\StartProfileKey;
 use App\Sessions\Support\StartProfilePin;
 use App\Skills\Data\StartProfile;
@@ -89,8 +89,8 @@ use PhpOption\Option;
  * @property-read SkillGeneration|null $skillGeneration
  * @property-read Collection<int, AgentRestart> $agentRestarts
  * @property-read Collection<int, RetainedPage> $retainedPages
- * @property-read Collection<int, StopCheck> $stopChecks
- * @property-read Collection<int, StopCheck> $passedUncertifiedStopChecks
+ * @property-read Collection<int, StopVerification> $stopVerifications
+ * @property-read Collection<int, StopVerification> $passedUncertifiedStopVerifications
  * @property-read int|null $agent_restarts_count
  * @property-read Option<StartPolicy> $frozen_policy
  * @property-read HostMachineFolder|null $hostMachineFolder
@@ -414,13 +414,13 @@ final class AgentSession extends JournalModel implements RootModel
     /**
      * The attempt of the session's stop with this id, none before the stop opened one.
      *
-     * @return Option<StopCheck>
+     * @return Option<StopVerification>
      */
-    public function stopCheckOf(string $stopId): Option
+    public function stopVerificationOf(string $stopId): Option
     {
         $stop = new StopIdentity($this->id, $stopId);
 
-        return Option::fromValue($this->stopChecks()->ofStopInAnySession($stop)->first());
+        return Option::fromValue($this->stopVerifications()->ofStopInAnySession($stop)->first());
     }
 
     /**
@@ -789,7 +789,7 @@ final class AgentSession extends JournalModel implements RootModel
     #[Scope]
     protected function holdingPassedUncertifiedStops(Builder $query): void
     {
-        $query->whereHas('passedUncertifiedStopChecks')->limit(StopCheck::CERTIFICATION_BATCH);
+        $query->whereHas('passedUncertifiedStopVerifications')->limit(StopVerification::CERTIFICATION_BATCH_LIMIT);
     }
 
     /**
@@ -1132,23 +1132,23 @@ final class AgentSession extends JournalModel implements RootModel
     /**
      * The attempts of the session's stops.
      *
-     * @return HasMany<StopCheck, $this>
+     * @return HasMany<StopVerification, $this>
      */
-    public function stopChecks(): HasMany
+    public function stopVerifications(): HasMany
     {
-        return $this->hasMany(StopCheck::class, 'session_id');
+        return $this->hasMany(StopVerification::class, 'session_id');
     }
 
     /**
      * The session's attempts that passed and are not certified yet, oldest first.
      *
-     * @return HasMany<StopCheck, $this>
+     * @return HasMany<StopVerification, $this>
      */
-    public function passedUncertifiedStopChecks(): HasMany
+    public function passedUncertifiedStopVerifications(): HasMany
     {
-        return $this->hasMany(StopCheck::class, 'session_id')
+        return $this->hasMany(StopVerification::class, 'session_id')
             ->withoutGlobalScope(AgentSessionScope::class)
-            ->inState(StopCheckStatus::Passed)
+            ->inState(StopVerificationStatus::Passed)
             ->uncertified()
             ->oldestFirst();
     }

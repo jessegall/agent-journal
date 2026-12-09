@@ -9,5 +9,5 @@ namespace Tests\Fixtures\Architecture\Pipes;
  */
 interface ForwardedService
 {
-    public function check(object $value): void;
+    public function validate(object $value): void;
 }

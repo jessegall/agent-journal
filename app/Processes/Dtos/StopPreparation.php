@@ -23,9 +23,9 @@ final class StopPreparation extends Dto
         return new self(StopPreparationStatus::Preparing, AgentText::of('core.stop.script_waits'));
     }
 
-    public static function finalChecks(): self
+    public static function finalVerifications(): self
     {
-        return new self(StopPreparationStatus::FinalChecks, AgentText::of('core.stop.checks_running'));
+        return new self(StopPreparationStatus::FinalVerifications, AgentText::of('core.stop.checks_running'));
     }
 
     /**

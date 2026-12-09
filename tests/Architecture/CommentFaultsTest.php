@@ -15,11 +15,11 @@ final class CommentFaultsTest extends TestCase
 {
     public function test_each_rule_refuses_its_sample_and_the_near_misses_pass(): void
     {
-        $check = new Process(['php', 'tools/refactoring/comment-faults.php', 'tests/Fixtures/Comments'], base_path());
-        $check->run();
+        $validation = new Process(['php', 'tools/refactoring/comment-faults.php', 'tests/Fixtures/Comments'], base_path());
+        $validation->run();
         $types = [];
 
-        foreach (explode("\n", trim($check->getOutput())) as $line) {
+        foreach (explode("\n", trim($validation->getOutput())) as $line) {
             if (preg_match('/:(\d+)  (\w+)/', $line, $match) === 1) {
                 $types[(int) $match[1]] = $match[2];
             }
@@ -30,9 +30,9 @@ final class CommentFaultsTest extends TestCase
 
     public function test_every_comment_of_the_project_passes(): void
     {
-        $check = new Process(['php', 'tools/refactoring/comment-faults.php'], base_path());
-        $check->run();
+        $validation = new Process(['php', 'tools/refactoring/comment-faults.php'], base_path());
+        $validation->run();
 
-        $this->assertSame(0, $check->getExitCode(), $check->getOutput());
+        $this->assertSame(0, $validation->getExitCode(), $validation->getOutput());
     }
 }

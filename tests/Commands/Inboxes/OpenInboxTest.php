@@ -77,7 +77,7 @@ final class OpenInboxTest extends TestCase
         );
     }
 
-    public function test_an_agent_opens_another_actors_own_inbox_without_joining_it(): void
+    public function test_an_agent_opens_a_sole_members_inbox_without_joining_it(): void
     {
         $builder = $this->journal->actorCalled('Builder');
 

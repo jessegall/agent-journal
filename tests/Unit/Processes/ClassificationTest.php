@@ -77,7 +77,7 @@ final class ClassificationTest extends TestCase
         $this->assertTrue($classification->changesFiles());
     }
 
-    public function test_class_sets_hold_exact_members_and_a_check_keeps_its_whole_output(): void
+    public function test_class_sets_hold_exact_members_and_a_validation_keeps_its_whole_output(): void
     {
         $granted = ShellClassSet::of(ShellClass::Edit, ShellClass::Read);
         $wanted = ShellClassSet::of(ShellClass::Write, ShellClass::Read);

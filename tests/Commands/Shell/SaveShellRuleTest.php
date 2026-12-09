@@ -65,7 +65,7 @@ final class SaveShellRuleTest extends TestCase
         $this->assertSame(2, $this->saveOrdinary('save-3', 1)->revision);
     }
 
-    public function test_saving_a_check_without_a_request_is_refused(): void
+    public function test_saving_a_validation_without_a_request_is_refused(): void
     {
         $save = new SaveShellRuleCommand('save-1', AcmeDeclaration::proposedVerify(), 0, 'trusted');
 

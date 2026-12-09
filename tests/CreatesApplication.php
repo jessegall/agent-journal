@@ -21,7 +21,7 @@ trait CreatesApplication
         $app->make(Kernel::class)->bootstrap();
         $app->make('config')->set(RootFolder::IntegrationCredentials->rootSetting(), null);
 
-        HookDatabase::checkBase($app);
+        HookDatabase::validateBase($app);
 
         return $app;
     }

@@ -30,7 +30,7 @@ use App\Drivers\Hooks\Enums\RewriteSupport;
 use App\Drivers\Hooks\Enums\ToolAllowance;
 use App\Drivers\Hooks\Enums\ToolOutcome;
 use App\Drivers\Hooks\GuardedCall;
-use App\Drivers\Hooks\GuardedFileCheck;
+use App\Drivers\Hooks\GuardedFileValidator;
 use App\Drivers\Hooks\JournalToolCall;
 use App\Drivers\Hooks\JournalToolRecognizer;
 use App\Drivers\Hooks\UnguardedCall;
@@ -78,7 +78,7 @@ final readonly class ClaudeAdapter implements DriverAdapter
     public function __construct(
         private ShellCommandParser $parser,
         private JournalToolRecognizer $journalTools,
-        private GuardedFileCheck $files,
+        private GuardedFileValidator $files,
     ) {}
 
     public static function hookProtocol(): string
@@ -138,7 +138,7 @@ final readonly class ClaudeAdapter implements DriverAdapter
         );
     }
 
-    public function withFileGuard(GuardedFileCheck $files): self
+    public function withFileGuard(GuardedFileValidator $files): self
     {
         return clone ($this, ['files' => $files]);
     }

@@ -12,7 +12,7 @@ use Domain\Chat\Commands\UndockSource\UndockSourceCommand;
 use Domain\Chat\Data\DockReplyData;
 use Domain\Chat\Data\DockResult;
 use Domain\Chat\Support\Cards\DockIdentity;
-use Domain\Chat\Support\DockRequestCheck;
+use Domain\Chat\Support\DockRequestValidator;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -27,7 +27,7 @@ use PhpOption\Option;
 #[Description('Undock a entry from your conversation, named with the type and source id dock_list gave it; the record itself stays. Answers removed, or unavailable when nothing was there.')]
 final class DockRemoveTool extends JournalWriteTool
 {
-    public function __construct(private readonly DockRequestCheck $requests) {}
+    public function __construct(private readonly DockRequestValidator $requests) {}
 
     protected function writeSchema(JsonSchema $schema): array
     {

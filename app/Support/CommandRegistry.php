@@ -11,11 +11,11 @@ use App\Bus\CommandDeclarationSet;
 use App\Bus\CommandOwner;
 use App\Bus\Contracts\PipelineRunner;
 use App\Bus\Dtos\EffectiveCommand;
-use App\Bus\Pipes\CheckCommandHandler;
-use App\Bus\Pipes\CheckCommandMiddleware;
-use App\Bus\Pipes\CheckHandlerScope;
 use App\Bus\Pipes\ReadCommandHandler;
 use App\Bus\Pipes\RegisterCommand;
+use App\Bus\Pipes\ValidateCommandHandler;
+use App\Bus\Pipes\ValidateCommandMiddleware;
+use App\Bus\Pipes\ValidateHandlerScope;
 use App\Bus\RegisteredCommand;
 use App\Bus\RegisteredMiddleware;
 use App\States\Engine\Enums\CommandAdmissionStage;
@@ -44,9 +44,9 @@ final readonly class CommandRegistry
         return $runner->runSteps(
             [
                 ReadCommandHandler::class,
-                CheckCommandHandler::class,
-                CheckHandlerScope::class,
-                CheckCommandMiddleware::class,
+                ValidateCommandHandler::class,
+                ValidateHandlerScope::class,
+                ValidateCommandMiddleware::class,
                 RegisterCommand::class,
             ],
             new CommandDeclarationSet($owners),

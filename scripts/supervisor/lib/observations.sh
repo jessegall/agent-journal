@@ -15,7 +15,7 @@ publish_runtime_faults() (
     fields='{{index .Config.Labels "com.docker.compose.service"}} {{.RestartCount}} {{.State.StartedAt}}'
     : > "$inspected"
     for id in $ids; do
-        check_container_id "$id" || return 1
+        verify_container_id "$id" || return 1
         run_docker inspect --type container --format "$fields" "$id" >> "$inspected" || return
     done
     time=$(date -u +%FT%TZ)
@@ -43,7 +43,7 @@ write_observation() (
     require_trusted_ancestors "$status"
     require_private_file "$base/tools/installation-observation.php"
     image=$(read_setting "$base/tools-image") || return
-    case "$image" in sha256:*) check_container_id "${image#sha256:}" || return 1 ;; *) return 1 ;; esac
+    case "$image" in sha256:*) verify_container_id "${image#sha256:}" || return 1 ;; *) return 1 ;; esac
     tools_mount=$(printf 'source=%s/tools' "$base" | sed 's/"/""/g') || return
     observation_mount=$(printf 'source=%s' "$observations" | sed 's/"/""/g') || return
     pending=$(mktemp "$status/.$action.XXXXXXXX") || return

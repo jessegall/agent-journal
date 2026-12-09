@@ -205,7 +205,7 @@ function createOwner(draftKey: string) {
             {
                 onAccepted: (flash) => confirmBy(intent, flash.chatSendReceipt),
                 onRefused: (reason) => refuse(intent, reason),
-                onUncertain: () => checkByRead(intent),
+                onUncertain: () => confirmByRead(intent),
                 onFinish: () => finishTransport(intent),
             },
             [conversationKey],
@@ -217,7 +217,7 @@ function createOwner(draftKey: string) {
 
         if (typeof receipt !== "object" || receipt === null || !("key" in receipt)
             || receipt.key !== intent.key || !("messageId" in receipt) || typeof receipt.messageId !== "string") {
-            checkByRead(intent);
+            confirmByRead(intent);
             return;
         }
 
@@ -227,12 +227,12 @@ function createOwner(draftKey: string) {
         announcement.value = "Sent";
     }
 
-    function checkByRead(intent: ConversationIntent): void {
+    function confirmByRead(intent: ConversationIntent): void {
         if (!isPurged && intent.status !== "confirmed") intent.status = "unknown";
     }
 
-    function checkAgain(intent: ConversationIntent): void {
-        checkByRead(intent);
+    function confirmAgain(intent: ConversationIntent): void {
+        confirmByRead(intent);
     }
 
     /**
@@ -312,7 +312,7 @@ function createOwner(draftKey: string) {
         beginSend,
         beginReply,
         submit,
-        checkAgain,
+        confirmAgain,
         retry,
         finishTransport,
         rows: items,

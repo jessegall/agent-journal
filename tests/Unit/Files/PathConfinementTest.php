@@ -127,7 +127,7 @@ final class PathConfinementTest extends TestCase
         $this->confinement()->resolved(FilePath::in(RootFolder::Project, 'sneaky/config'));
     }
 
-    public function test_a_file_swapped_for_a_link_between_check_and_open_is_refused(): void
+    public function test_a_file_swapped_for_a_link_between_validation_and_open_is_refused(): void
     {
         $file = FilePath::in(RootFolder::Project, 'notes.md');
         $real = $this->confinement()->resolved($file);

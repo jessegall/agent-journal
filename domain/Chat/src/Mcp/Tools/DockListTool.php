@@ -8,7 +8,7 @@ use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArgumentSet;
 use App\Mcp\Tools\JournalReadTool;
 use Domain\Chat\Support\Docking\DockPager;
-use Domain\Chat\Support\DockRequestCheck;
+use Domain\Chat\Support\DockRequestValidator;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -22,7 +22,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[Description('The records docked above your conversation: placement id, type, source id, title and state, never a card body. Give chat (the inbox id of the chat) when you are in several chats.')]
 final class DockListTool extends JournalReadTool
 {
-    public function __construct(private readonly DockRequestCheck $requests, private readonly DockPager $listing) {}
+    public function __construct(private readonly DockRequestValidator $requests, private readonly DockPager $listing) {}
 
     public function schema(JsonSchema $schema): array
     {

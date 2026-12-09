@@ -1,0 +1,138 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Tasks\Tests\Middleware;
+
+use App\Access\AccessConfiguration;
+use App\Access\Contracts\ReadAdmission;
+use App\Access\Dtos\AccessDecision;
+use App\Access\Enums\AccessRuleType;
+use App\Access\ReadGrant;
+use App\Agents\Commands\RecordHeartbeat\RecordHeartbeatCommand;
+use App\Agents\Dtos\AgentText;
+use App\Assignments\Commands\Assign\AssignCommand;
+use App\Bus\Middleware\ValidateJobGrant;
+use App\Records\Models\AssignmentRecord;
+use App\States\Engine\Enums\CommandEffectType;
+use App\Support\CommandRegistry;
+use App\Support\Reads\Data\ReadRequest;
+use Domain\Tasks\Commands\StartTask\StartTaskCommand;
+use Domain\Tasks\Models\Task;
+use Domain\Tasks\TasksDomain;
+use Illuminate\Testing\TestResponse;
+use Tests\Fixtures\Agents\TestStart;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
+use Tests\Support\CommitsHookRecords;
+use Tests\Support\DomainBoot;
+use Tests\Support\Entries\Attributes\TestsMiddleware;
+use Tests\Support\TestActorFactory;
+use Tests\TestCase;
+
+/**
+ * A command runs inside a job only under the grant the job holds.
+ */
+#[TestsMiddleware(ValidateJobGrant::class)]
+final class ValidateJobGrantTest extends TestCase
+{
+    use CommitsHookRecords;
+
+    /**
+     * The tables these tests commit to, emptied around each test.
+     */
+    private const array TABLES = [
+        'agents',
+        'agent_sessions',
+        'session_tokens',
+        'agent_stacks',
+        'tasks',
+        'assignments',
+        'shell_receipts',
+    ];
+
+    private const string KEY = 'assignment-job-guard';
+
+    /**
+     * The domains these tests use beside core.
+     */
+    protected static function bootedDomains(): array
+    {
+        return ProfileFixtureBoot::alongside(...DomainBoot::withRequirements(TasksDomain::class));
+    }
+
+    public function test_command_effect_is_read_at_registration_and_defaults_to_state_change(): void
+    {
+        $this->prepareJobGrantGuard();
+        $registry = $this->app->make(CommandRegistry::class);
+
+        $this->assertSame(CommandEffectType::Recovery, $registry->effectOf(RecordHeartbeatCommand::class));
+        $this->assertSame(CommandEffectType::AssignmentChange, $registry->effectOf(AssignCommand::class));
+        $this->assertSame(CommandEffectType::StateChange, $registry->effectOf(StartTaskCommand::class));
+    }
+
+    public function test_a_reviewer_cannot_discover_or_call_hidden_writes_and_cannot_dispatch_work(): void
+    {
+        $this->prepareJobGrantGuard();
+        $start = $this->journal->signedStart('Reader', 'read-only-subagent');
+        $tools = $this->journal->mcpRequest($start, 'tools/list')->assertOk()->json('result.tools');
+
+        $this->assertContains('overview_read', array_column($tools, 'name'));
+        $this->assertNotContains('skills_edit', array_column($tools, 'name'));
+
+        $this->journal->mcpRequest($start, 'tools/call', ['name' => 'skills_edit', 'arguments' => (object) []])
+            ->assertBadRequest()
+            ->assertJsonPath('error.code', -32602);
+
+        $this->assign($start, $this->journal->signedStart('Main agent', 'agent'), Task::factory()->create())
+            ->assertOk()
+            ->assertJsonPath('result.isError', true);
+
+        $this->assertSame(0, AssignmentRecord::query()->count());
+    }
+
+    public function test_a_read_the_admission_refuses_is_refused_even_when_it_is_an_orientation_read(): void
+    {
+        $this->prepareJobGrantGuard();
+        $admission = $this->createStub(ReadAdmission::class);
+
+        $admission->method('assess')->willReturn(
+            AccessDecision::refused(
+                AccessRuleType::NotGranted,
+                AgentText::of('core.access.profile_does_not_grant_pair'),
+            ),
+        );
+
+        $this->app->instance(ReadAdmission::class, $admission);
+        $reads = $this->app->make(ReadGrant::class);
+
+        foreach ([
+            'overview_read',
+            'operations_read',
+            'capabilities_read',
+            'rules_list',
+            'rules_read',
+        ] as $name) {
+            $this->assertFalse($reads->allows(new ReadRequest($name)));
+        }
+
+        $this->assertFalse($reads->allows(new ReadRequest('plans_list')));
+    }
+
+    private function assign(TestStart $start, TestStart $recipient, Task $task): TestResponse
+    {
+        return $this->journal->mcpRequest($start, 'tools/call', ['name' => 'records_assign', 'arguments' => [
+            'record_type' => 'tasks.task',
+            'record_id' => $task->id,
+            'recipient' => ['type' => 'agent', 'id' => $recipient->agent->id],
+            'request_key' => self::KEY,
+        ]]);
+    }
+
+    /**
+     * The setup the JobGrantGuard cases share.
+     */
+    private function prepareJobGrantGuard(): void
+    {
+        $this->app->instance(AccessConfiguration::class, TestActorFactory::accessSettings(7));
+    }
+}

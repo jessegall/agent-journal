@@ -20,14 +20,14 @@ final class ColumnJsonTest extends TestCase
 
     public function test_no_model_or_cast_writes_a_column_as_json_by_hand(): void
     {
-        $output = $this->checkOutput('app', 'domain');
+        $output = $this->validateOutput('app', 'domain');
 
         $this->assertNoResults(trim($output), self::HOW_TO_FIX.$output);
     }
 
     public function test_hand_json_is_listed_and_digests_and_plain_classes_are_not(): void
     {
-        preg_match_all('#ColumnJson/(\w+)\.php:(\d+)\t#', $this->checkOutput(self::FIXTURE), $found, PREG_SET_ORDER);
+        preg_match_all('#ColumnJson/(\w+)\.php:(\d+)\t#', $this->validateOutput(self::FIXTURE), $found, PREG_SET_ORDER);
 
         $this->assertSame(
             ['Receipt:22', 'ReceiptLinesCast:23'],
@@ -35,7 +35,7 @@ final class ColumnJsonTest extends TestCase
         );
     }
 
-    private function checkOutput(string ...$paths): string
+    private function validateOutput(string ...$paths): string
     {
         return self::toolFaults('column-json.php', 'columnJsonFaultsIn', ...$paths);
     }

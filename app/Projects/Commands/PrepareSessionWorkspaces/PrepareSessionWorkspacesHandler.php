@@ -57,7 +57,7 @@ final readonly class PrepareSessionWorkspacesHandler implements CommandHandler
             $this->recordGitStartOf($record, $folder);
 
             if ($record->mode === WorkspaceMode::Worktree) {
-                $this->checkOut($session, $record, $folder);
+                $this->checkout($session, $record, $folder);
             }
         }
     }
@@ -98,7 +98,7 @@ final readonly class PrepareSessionWorkspacesHandler implements CommandHandler
      *
      * @throws ProjectFolderRefused when the start commit is missing
      */
-    private function checkOut(AgentSession $session, SessionProject $record, ProjectFolder $folder): void
+    private function checkout(AgentSession $session, SessionProject $record, ProjectFolder $folder): void
     {
         $startCommit = $record->start_commit ?? throw ProjectFolderRefused::noStartCommit($record->project_id);
         $tree = $this->worktreeOf($session->agent_id, $folder);

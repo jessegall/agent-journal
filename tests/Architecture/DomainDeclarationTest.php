@@ -7,7 +7,7 @@ namespace Tests\Architecture;
 use App\Domains\Domain;
 use App\Domains\DomainRegistry;
 use Tests\Architecture\Support\BoundaryReport;
-use Tests\Architecture\Support\DeclarationRuleCheck;
+use Tests\Architecture\Support\DeclarationRuleValidator;
 use Tests\Architecture\Support\ProjectRootList;
 use Tests\Architecture\Support\Violation;
 use Tests\Fixtures\Declarations\Good\GoodDomain;
@@ -107,9 +107,9 @@ final class DomainDeclarationTest extends TestCase
         return array_map(fn (Violation $violation) => $violation->reason(), $violations);
     }
 
-    private function rules(DomainRegistry $registry): DeclarationRuleCheck
+    private function rules(DomainRegistry $registry): DeclarationRuleValidator
     {
-        return new DeclarationRuleCheck($registry->all(), ProjectRootList::fromComposer(base_path('composer.json')));
+        return new DeclarationRuleValidator($registry->all(), ProjectRootList::fromComposer(base_path('composer.json')));
     }
 
     private function registry(): DomainRegistry

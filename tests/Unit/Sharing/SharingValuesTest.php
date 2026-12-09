@@ -16,7 +16,7 @@ use App\Sharing\Support\Gateways\GatewayConfiguration;
 use App\Sharing\Support\Gateways\GatewayEndpoint;
 use App\Sharing\Support\Gateways\GatewayHealth;
 use App\Sharing\Support\Gateways\GatewayOperation;
-use App\Sharing\Support\Gateways\GatewaySetupCheck;
+use App\Sharing\Support\Gateways\GatewaySetupValidator;
 use App\Sharing\Support\Share\Data\ShareSelectedTarget;
 use App\Sharing\Support\Share\ShareCandidateReader;
 use App\Sharing\Support\Share\ShareLinkedCandidate;
@@ -80,8 +80,8 @@ final class SharingValuesTest extends TestCase
     {
         $this->assertTrue(new ShareRecordPage([], [], 'next')->hasMore());
         $this->assertFalse(new ShareRecordPage([], [])->hasMore());
-        $this->assertTrue(GatewaySetupCheck::passed()->isComplete());
-        $this->assertFalse(new GatewaySetupCheck(['The tunler program is not installed.'])->isComplete());
+        $this->assertTrue(GatewaySetupValidator::passed()->isComplete());
+        $this->assertFalse(new GatewaySetupValidator(['The tunler program is not installed.'])->isComplete());
         $this->assertTrue(GatewayHealth::healthy()->isHealthy());
         $this->assertFalse(new GatewayHealth(['The probe was redirected.'])->isHealthy());
     }
@@ -107,7 +107,7 @@ final class SharingValuesTest extends TestCase
             GatewayConfiguration::class,
             GatewayOperation::class,
             GatewayEndpoint::class,
-            GatewaySetupCheck::class,
+            GatewaySetupValidator::class,
             GatewayHealth::class,
             GatewayConfigurationPin::class,
             ShareSelectedTarget::class,

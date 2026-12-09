@@ -16,7 +16,7 @@ use App\Bus\Contracts\CommandMiddlewareProvider;
 use App\Bus\Contracts\CommandProvider;
 use App\Bus\Contracts\CommandRuleProvider;
 use App\Bus\MiddlewareDeclaration;
-use App\Domains\Bootstrap\TraitRequirementCheck;
+use App\Domains\Bootstrap\TraitRequirementValidator;
 use App\Domains\Exceptions\DomainRequiresItself;
 use App\Domains\Exceptions\NotADomain;
 use App\Domains\Exceptions\RequiredDomainTwice;
@@ -513,7 +513,7 @@ final readonly class DomainEntry
      */
     public function boot(Container $container): void
     {
-        $container->make(TraitRequirementCheck::class)->assertMetBy($this->domain::class);
+        $container->make(TraitRequirementValidator::class)->assertMetBy($this->domain::class);
 
         foreach ($this->domain->bootSteps() as $bootstrapper) {
             $container->make($bootstrapper)($this);

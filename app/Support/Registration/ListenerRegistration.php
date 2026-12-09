@@ -8,10 +8,10 @@ use App\Bus\Contracts\PipelineRunner;
 use App\Bus\ListenerDeclarationSet;
 use App\Bus\ListenerOwnership;
 use App\Bus\ListenerRegistry;
-use App\Bus\Pipes\CheckListenerPair;
 use App\Bus\Pipes\ExpandGroupListener;
 use App\Bus\Pipes\GateListenersByDomain;
 use App\Bus\Pipes\SeparateTransactionListener;
+use App\Bus\Pipes\ValidateListenerPair;
 
 /**
  * Runs the steps for discovering, checking and registering event listeners: the dispatcher's ordinary ones and the
@@ -30,7 +30,7 @@ final readonly class ListenerRegistration
     public function discover(array $events): array
     {
         $declarations = $this->runner->runSteps(
-            [ExpandGroupListener::class, CheckListenerPair::class, SeparateTransactionListener::class],
+            [ExpandGroupListener::class, ValidateListenerPair::class, SeparateTransactionListener::class],
             new ListenerDeclarationSet($events, $this->ownership),
             ListenerDeclarationSet::class,
         );
@@ -44,7 +44,7 @@ final readonly class ListenerRegistration
     public function registerCached(array $events): ListenerRegistry
     {
         return $this->runner->runSteps(
-            [CheckListenerPair::class, SeparateTransactionListener::class, GateListenersByDomain::class],
+            [ValidateListenerPair::class, SeparateTransactionListener::class, GateListenersByDomain::class],
             new ListenerDeclarationSet($events, $this->ownership),
             ListenerRegistry::class,
         );

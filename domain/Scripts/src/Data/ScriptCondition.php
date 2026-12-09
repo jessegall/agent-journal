@@ -24,7 +24,7 @@ abstract class ScriptCondition extends ScriptOperand
     /**
      * @param  callable(BooleanOperand): ObjectRead  $read
      */
-    public function check(callable $read): StepOutcome
+    public function requirementOutcome(callable $read): StepOutcome
     {
         $result = $this->evaluate($read);
 
@@ -36,7 +36,7 @@ abstract class ScriptCondition extends ScriptOperand
             return StepOutcome::completed('passed');
         }
 
-        return StepOutcome::failed("CHECK {$this->label()} does not hold.");
+        return StepOutcome::failed("REQUIRE {$this->label()} does not hold.");
     }
 
     /**

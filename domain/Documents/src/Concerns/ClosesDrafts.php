@@ -16,7 +16,7 @@ use Domain\Documents\Exceptions\DraftMissing;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\DocumentDraft;
 use Domain\Documents\Resolvers\DocumentResolver;
-use Domain\Documents\Support\MarkdownCheck;
+use Domain\Documents\Support\MarkdownValidator;
 use Domain\Documents\Support\RequestEditor;
 
 /**
@@ -105,7 +105,7 @@ trait ClosesDrafts
         Actor|null $closer = null,
         string|null $reason = null,
     ): CloseResult {
-        MarkdownCheck::publication($draft->body);
+        MarkdownValidator::publication($draft->body);
         $document->assertHasCurrentRevision();
         $base = $document->currentRevision;
 

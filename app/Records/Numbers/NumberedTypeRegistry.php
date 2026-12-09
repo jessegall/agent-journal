@@ -29,7 +29,7 @@ final class NumberedTypeRegistry
         $this->modelOfLinkType = Registry::replacing(NumberedModelUndeclared::for(...));
     }
 
-    public function checkDeclarations(): void
+    public function validateDeclarations(): void
     {
         $tables = Registry::once(NumberedModelInvalid::tableTwice(...), NumberedModelInvalid::tableTwice(...));
         $this->modelOfLinkType = Registry::replacing(NumberedModelUndeclared::for(...));

@@ -34,10 +34,10 @@ final class PhaseResource extends Resource
     use IncludesTaskCounts;
 
     /**
-     * @param  Collection<int, PhaseCheckResource>  $checks
      * @param  RelatedResource<NumberGroupResource>  $numberGroup
      * @param  RelatedResource<PlanResource>  $plan
      * @param  RelatedResource<ProjectResource>  $project
+     * @param  Collection<int, PhaseVerificationResource>  $verifications
      */
     public function __construct(
         #[Hidden]
@@ -48,13 +48,13 @@ final class PhaseResource extends Resource
         public readonly int $revision,
         #[Hidden]
         public readonly PlanProgress $progress,
-        #[DataCollectionOf(PhaseCheckResource::class)]
-        public readonly Collection $checks = new Collection(),
         #[RelatedResourceOf(NumberGroup::class)]
         public readonly RelatedResource $numberGroup = new RelatedResource(),
         #[RelatedResourceOf(Plan::class)]
         public readonly RelatedResource $plan = new RelatedResource(),
         #[RelatedResourceOf(Project::class)]
         public readonly RelatedResource $project = new RelatedResource(),
+        #[DataCollectionOf(PhaseVerificationResource::class)]
+        public readonly Collection $verifications = new Collection(),
     ) {}
 }

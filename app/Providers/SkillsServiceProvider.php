@@ -21,7 +21,7 @@ use App\Skills\FileAccessPolicy;
 use App\Skills\FileMarkdownExcerptReader;
 use App\Skills\Policies\SkillPolicy;
 use App\Skills\SkillRegistry;
-use App\Skills\SkillTablesExistenceCheck;
+use App\Skills\SkillTablesProbe;
 use App\Skills\Support\LazySkillCatalogue;
 use App\Skills\Support\Reads\Contracts\MarkdownExcerptReader;
 use App\Skills\Support\SkillCatalogue;
@@ -50,7 +50,7 @@ final class SkillsServiceProvider extends ServiceProvider
             $this->authenticatedSkillRecipient(...),
         );
 
-        $this->app->bind(SkillTablesExistenceCheck::class, $this->skillTables(...));
+        $this->app->bind(SkillTablesProbe::class, $this->skillTables(...));
 
         $this->app->scoped(SkillCatalogueContract::class, $this->skillRepository(...));
     }
@@ -99,11 +99,11 @@ final class SkillsServiceProvider extends ServiceProvider
         return SkillRecipientResolver::forSession($session)->resolve();
     }
 
-    private function skillTables(Application $app): SkillTablesExistenceCheck
+    private function skillTables(Application $app): SkillTablesProbe
     {
         $schema = $app->make(DatabaseManager::class)->connection()->getSchemaBuilder();
 
-        return new SkillTablesExistenceCheck(
+        return new SkillTablesProbe(
             $schema,
             [
                 'skills',

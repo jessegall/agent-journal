@@ -25,8 +25,8 @@ final class CoreTextRulesTest extends TestCase
         $broken = [];
 
         foreach ($this->files() as $path => $source) {
-            foreach (self::RULES as $rule => $check) {
-                foreach ($this->{$check}($source) as $line) {
+            foreach (self::RULES as $rule => $validation) {
+                foreach ($this->{$validation}($source) as $line) {
                     $broken[] = "{$path}:{$line} {$rule}";
                 }
             }
@@ -40,11 +40,11 @@ final class CoreTextRulesTest extends TestCase
      */
     #[DataProvider('plantedFiles')]
     public function test_each_rule_catches_a_planted_counterexample(
-        string $check,
+        string $validation,
         string $source,
         array $expectedLines,
     ): void {
-        $this->assertSame($expectedLines, $this->{$check}($source));
+        $this->assertSame($expectedLines, $this->{$validation}($source));
     }
 
     /**

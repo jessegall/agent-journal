@@ -9,7 +9,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Processes\Commands\MarkSegmentRunCapture\MarkSegmentRunCaptureCommand;
 use App\Processes\Data\RestoredCaptureState;
 use App\Processes\Data\SegmentCapture;
-use App\Processes\ManifestCheck;
+use App\Processes\ManifestValidator;
 use App\Processes\Models\ProcessRun;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Support\Resolver\Attributes\Bind;
@@ -36,7 +36,7 @@ final readonly class VerifyRestoredOutputHandler implements CommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private ManifestCheck $manifests,
+        private ManifestValidator $manifests,
 
     ) {}
 

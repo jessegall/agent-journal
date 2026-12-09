@@ -141,7 +141,7 @@ final readonly class TaskLogSearchProvider implements SearchProvider
     private function refresh(RefreshCandidateQuery $query, AdmittedConstraint $constraints): SearchBatch
     {
         $entryIds = array_values(array_filter(array_map(fn ($held) => $held->locationId, $query->candidates)));
-        $query->budget()->chargePolicyChecks($entryIds);
+        $query->budget()->chargePolicyValidations($entryIds);
 
         $milliseconds = $query->budget()->remainingMilliseconds();
 

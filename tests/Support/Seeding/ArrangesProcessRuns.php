@@ -18,7 +18,7 @@ use App\Processes\Enums\RunEventType;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\Events\ProcessRunConsumed;
 use App\Processes\Events\ProcessRunSpawned;
-use App\Processes\ManifestCheck;
+use App\Processes\ManifestValidator;
 use App\Processes\Models\ProcessOutput;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
@@ -121,7 +121,7 @@ trait ArrangesProcessRuns
     public function segmentCaptureMarked(SegmentRun $segment): self
     {
         $resource = $segment->refresh()->load('chunks')->asResource();
-        $state = $this->app->make(ManifestCheck::class)->stateOf($resource, $resource->chunks);
+        $state = $this->app->make(ManifestValidator::class)->stateOf($resource, $resource->chunks);
 
         $this->asRunRequester($segment, new MarkSegmentRunCaptureCommand($segment->process_run_id, $segment->id, $state));
 

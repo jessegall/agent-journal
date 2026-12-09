@@ -56,7 +56,7 @@ final readonly class ChoiceSetting implements OptionSetting
     ): self {
         SettingKey::assertValidDeclaration($key, $label);
 
-        return new self($key, $label, $default, ChoiceOptionList::check($key, $options, $default), $description);
+        return new self($key, $label, $default, ChoiceOptionList::validate($key, $options, $default), $description);
     }
 
     public function key(): string

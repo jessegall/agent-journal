@@ -12,7 +12,7 @@ import Spinner from "@components/feedback/Spinner.vue";
  */
 defineProps<{ intent: ConversationIntent }>();
 
-const emit = defineEmits<{ checkAgain: [intent: ConversationIntent] }>();
+const emit = defineEmits<{ confirmAgain: [intent: ConversationIntent] }>();
 
 const statusLabels: Record<ConversationIntent["status"], string> = {
     sending: "Sending…",
@@ -35,7 +35,7 @@ const statusLabels: Record<ConversationIntent["status"], string> = {
                 {{ statusLabels[intent.status] }}
             </span>
             <template v-if="intent.status === 'unknown'">
-                <Button size="small" variant="ghost" @click="emit('checkAgain', intent)">Check again</Button>
+                <Button size="small" variant="ghost" @click="emit('confirmAgain', intent)">Check again</Button>
             </template>
         </DeliveryStrip>
     </div>

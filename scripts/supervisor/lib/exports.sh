@@ -1,7 +1,7 @@
 #!/bin/sh
 # Accepts only project grants recorded by the host.
 
-check_exports() (
+verify_exports() (
     local request project_id grant_id grant source destination identity expected descriptor
     request=$state/export-request
     [ -e "$request" ] || return 0
@@ -42,7 +42,7 @@ require_export_source() {
     [ "$(printf '%s' "$source" | LC_ALL=C tr -d '[:cntrl:]')" = "$source" ] || return 1
     installed=$(read_setting "$instance/installation") || return
     for protected in "$instance" "$reservation" "$installed" /etc /var /run /tmp /System; do
-        check_path_overlap "$source" "$protected" && return 1
+        verify_path_overlap "$source" "$protected" && return 1
     done
     [ -s "$instance/export-mounts" ] || return 1
     require_private_file "$instance/export-mounts"
@@ -52,7 +52,7 @@ require_export_source() {
     return 0
 }
 
-check_path_overlap() {
+verify_path_overlap() {
     case "$1/" in "$2/"*) return 0 ;; esac
     case "$2/" in "$1/"*) return 0 ;; esac
     return 1
@@ -76,7 +76,7 @@ apply_export() (
     require_idle_daemon || return
     [ "$(read_file_identity "$source")" = "$identity" ] || return 1
     daemon_id=$(runtime_compose ps --all -q agent-docker) || return
-    check_container_id "$daemon_id" || return 1
+    verify_container_id "$daemon_id" || return 1
     before=$(inspect_container "$daemon_id") || return
     previous=$(read_setting "$state/runtime-config") || return
     candidate=$state/.export-trial
@@ -92,7 +92,7 @@ apply_export() (
 accept_export() {
     local before=$1 rendered=$2 candidate=$3 daemon_id after actual
     daemon_id=$(runtime_compose_file "$specification" "$candidate" ps --all -q agent-docker) || return
-    check_container_id "$daemon_id" || return 1
+    verify_container_id "$daemon_id" || return 1
     after=$(inspect_container "$daemon_id") || return
     printf '%s\000' "$before" "$after" "$source" "$destination" | runtime_tool verify-mount || return
     actual=$(read_container_identity "$daemon_id") || return
@@ -134,7 +134,7 @@ recover_export() (
     require_idle_daemon && verify_rendered_runtime || return
     runtime_compose up -d --no-deps --wait agent-docker >/dev/null || return
     daemon_id=$(runtime_compose ps --all -q agent-docker) || return
-    check_container_id "$daemon_id" && verify_container_specification agent-docker "$daemon_id" && await_health "$daemon_id" || return
+    verify_container_id "$daemon_id" && verify_container_specification agent-docker "$daemon_id" && await_health "$daemon_id" || return
     record_service_identity agent-docker "$daemon_id" || return
     rm -f "$state/.export-trial" || return
     reopen_exports

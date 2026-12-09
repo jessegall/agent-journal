@@ -77,10 +77,10 @@ final readonly class SilentMutationScan implements FileScan
      * Whether the method, or a method of its own class it calls on $this, holds a call the check accepts.
      *
      * @param  array<string, ClassMethod>  $methods
-     * @param  callable(Node): bool  $check
+     * @param  callable(Node): bool  $validation
      * @param  list<string>  $seen
      */
-    private function reaches(string $name, array $methods, callable $check, array $seen = []): bool
+    private function reaches(string $name, array $methods, callable $validation, array $seen = []): bool
     {
         if (in_array($name, $seen, true) || ! isset($methods[$name])) {
             return false;
@@ -89,14 +89,14 @@ final readonly class SilentMutationScan implements FileScan
         $calls = new NodeFinder()->find($methods[$name]->stmts ?? [], fn (Node $node) => $this->isSelfCall($node));
 
         foreach ($calls as $call) {
-            if ($check($call)) {
+            if ($validation($call)) {
                 return true;
             }
         }
 
         foreach ($calls as $call) {
             if ($call instanceof MethodCall && $call->name instanceof Identifier
-                && $this->reaches($call->name->toString(), $methods, $check, [...$seen, $name])) {
+                && $this->reaches($call->name->toString(), $methods, $validation, [...$seen, $name])) {
                 return true;
             }
         }

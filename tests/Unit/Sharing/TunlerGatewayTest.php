@@ -11,7 +11,7 @@ use App\Sharing\Support\Gateways\GatewayConfiguration;
 use App\Sharing\Support\Gateways\GatewayEndpoint;
 use App\Sharing\Support\Gateways\GatewayOperation;
 use App\Sharing\Support\Gateways\TunlerGateway;
-use App\Sharing\Support\PublicHostCheck;
+use App\Sharing\Support\PublicHostValidator;
 use Illuminate\Http\Client\Factory as HttpClient;
 use Illuminate\Http\Client\Request;
 use Illuminate\Process\Factory as Processes;
@@ -54,7 +54,7 @@ final class TunlerGatewayTest extends SharingTestCase
         $this->http = new HttpClient();
         $this->app->instance(HttpClient::class, $this->http);
 
-        $this->app->instance(PublicHostCheck::class, new class extends PublicHostCheck
+        $this->app->instance(PublicHostValidator::class, new class extends PublicHostValidator
         {
             public function isPublic(string $host): bool
             {
@@ -63,7 +63,7 @@ final class TunlerGatewayTest extends SharingTestCase
         });
     }
 
-    public function test_the_setup_check_names_each_missing_excerpt_and_passes_when_all_are_there(): void
+    public function test_the_setup_validation_names_each_missing_excerpt_and_passes_when_all_are_there(): void
     {
         $this->processes->fake(
             [
@@ -72,7 +72,7 @@ final class TunlerGatewayTest extends SharingTestCase
             ],
         );
 
-        $this->assertTrue($this->gateway()->setupCheck($this->configuration())->isComplete());
+        $this->assertTrue($this->gateway()->setupValidation($this->configuration())->isComplete());
 
         $this->processes->fake(
             ['*version*' => 'tunler 1.3.9', '*status*' => '{"logged_in": false, "host": "other.test"}'],
@@ -85,13 +85,13 @@ final class TunlerGatewayTest extends SharingTestCase
             TunlerGateway::otherVersion('1.4.0'),
             TunlerGateway::NOT_LOGGED_IN,
             TunlerGateway::otherHost('example.test'),
-        ], $this->gateway()->setupCheck($this->configuration())->problems);
+        ], $this->gateway()->setupValidation($this->configuration())->problems);
 
         config(['journal.sharing.tunler.binary' => $this->folder.'/missing']);
 
         $this->assertSame(
             [TunlerGateway::NOT_INSTALLED],
-            $this->gateway()->setupCheck($this->configuration())->problems,
+            $this->gateway()->setupValidation($this->configuration())->problems,
         );
     }
 

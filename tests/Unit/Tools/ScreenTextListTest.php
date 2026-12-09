@@ -51,25 +51,25 @@ final class ScreenTextListTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_the_check_names_each_text_not_reviewed_yet(): void
+    public function test_the_validation_names_each_text_not_reviewed_yet(): void
     {
-        $check = $this->texts('--check');
+        $validation = $this->texts('--check');
 
-        $this->assertSame(1, $check->exitCode());
-        $this->assertStringContainsString($this->listed(self::EXPIRY_TEXT), $check->output());
-        $this->assertStringContainsString($this->listed(self::ACCOUNT_STATE_TEXT), $check->output());
-        $this->assertStringContainsString($this->listed(self::SIGN_IN_TEXT), $check->output());
-        $this->assertStringNotContainsString($this->listed(self::COUNT_TEXT), $check->output());
+        $this->assertSame(1, $validation->exitCode());
+        $this->assertStringContainsString($this->listed(self::EXPIRY_TEXT), $validation->output());
+        $this->assertStringContainsString($this->listed(self::ACCOUNT_STATE_TEXT), $validation->output());
+        $this->assertStringContainsString($this->listed(self::SIGN_IN_TEXT), $validation->output());
+        $this->assertStringNotContainsString($this->listed(self::COUNT_TEXT), $validation->output());
     }
 
-    public function test_the_check_passes_once_the_texts_are_accepted(): void
+    public function test_the_validation_passes_once_the_texts_are_accepted(): void
     {
         $this->texts('--accept');
 
-        $check = $this->texts('--check');
+        $validation = $this->texts('--check');
 
-        $this->assertSame(0, $check->exitCode());
-        $this->assertStringContainsString(self::ALL_REVIEWED_TEXT, $check->output());
+        $this->assertSame(0, $validation->exitCode());
+        $this->assertStringContainsString(self::ALL_REVIEWED_TEXT, $validation->output());
     }
 
     private function listed(string $text): string

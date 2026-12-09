@@ -11,7 +11,7 @@ use App\Assignments\Contracts\AssignmentRegistration;
 use App\Domains\DomainRegistry;
 use App\Processes\Contracts\ShellCommandParser as ShellCommandParserContract;
 use App\Processes\ShellCommandParser;
-use Tests\Architecture\Support\BindingRuleCheck;
+use Tests\Architecture\Support\BindingRuleValidator;
 use Tests\Architecture\Support\BoundaryReport;
 use Tests\Architecture\Support\NamesUsedAnywhere;
 use Tests\Architecture\Support\NameUse;
@@ -73,7 +73,7 @@ final class BindingRulesTest extends TestCase
             ...array_map(PublicOwner::fromDomain(...), $this->app->make(DomainRegistry::class)->all()),
         ];
 
-        $violations = new BindingRuleCheck(
+        $violations = new BindingRuleValidator(
             $owners,
             DomainFileReader::in([app_path(), ...DomainFileReader::domainCode()]),
         )->violations();
@@ -90,7 +90,7 @@ final class BindingRulesTest extends TestCase
             new PublicOwner('Tasks', 'Tests\Fixtures\Bindings\Tasks'),
         ];
 
-        $violations = new BindingRuleCheck($owners, DomainFileReader::in([$fixtures]))->violations();
+        $violations = new BindingRuleValidator($owners, DomainFileReader::in([$fixtures]))->violations();
 
         $this->assertSame([
             ['PlanResolver.php', 10, 'Tests\\Fixtures\\Bindings\\Plans\\Contracts\\PlanResolver'],

@@ -95,6 +95,6 @@ final class SharingServiceProvider extends ServiceProvider
             }
         }
 
-        $records->checkRelations();
+        $records->validateRelations();
     }
 }

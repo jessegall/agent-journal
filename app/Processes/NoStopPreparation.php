@@ -22,6 +22,6 @@ final readonly class NoStopPreparation implements StopPlanner
 
     public function preparationOf(Option $prepared): StopPreparation
     {
-        return StopPreparation::finalChecks();
+        return StopPreparation::finalVerifications();
     }
 }

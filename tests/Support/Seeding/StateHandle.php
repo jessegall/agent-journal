@@ -38,9 +38,9 @@ final class StateHandle
      * Gives the steps in order and runs the check on the state after the last of them; no steps checks it as it is.
      *
      * @param  list<SessionHook|HookInput|Event|ScenarioTick>  $steps
-     * @param  Closure(StateAssert): mixed  $check
+     * @param  Closure(StateAssert): mixed  $validation
      */
-    public function steps(array $steps, Closure $check): self
+    public function steps(array $steps, Closure $validation): self
     {
         $before = $this->stack->stack();
         $reply = null;
@@ -51,7 +51,7 @@ final class StateHandle
             $lastStep = class_basename($step);
         }
 
-        $check(new StateAssert($this->state, $this->frameId, $before, $this->stack->stack(), $reply, $lastStep));
+        $validation(new StateAssert($this->state, $this->frameId, $before, $this->stack->stack(), $reply, $lastStep));
 
         return $this;
     }
@@ -60,95 +60,95 @@ final class StateHandle
      * The session wants to edit the files at these paths.
      *
      * @param  string|list<string>  $paths
-     * @param  Closure(StateAssert): mixed  $check
+     * @param  Closure(StateAssert): mixed  $validation
      */
-    public function fileEdit(string|array $paths, Closure $check): self
+    public function fileEdit(string|array $paths, Closure $validation): self
     {
-        return $this->steps([SessionHook::fileEdit(...(array) $paths)], $check);
+        return $this->steps([SessionHook::fileEdit(...(array) $paths)], $validation);
     }
 
     /**
      * The session wants to run the shell line, as the test's listed parser reads it.
      *
-     * @param  Closure(StateAssert): mixed  $check
+     * @param  Closure(StateAssert): mixed  $validation
      */
-    public function shell(string $line, Closure $check): self
+    public function shell(string $line, Closure $validation): self
     {
-        return $this->steps([SessionHook::shell($line)], $check);
+        return $this->steps([SessionHook::shell($line)], $validation);
     }
 
     /**
      * The session's context starts, and the reply to its hook is rendered and saved as the journal saves it.
      *
-     * @param  Closure(StateAssert): mixed  $check
+     * @param  Closure(StateAssert): mixed  $validation
      */
-    public function sessionStarted(Closure $check): self
+    public function sessionStarted(Closure $validation): self
     {
-        return $this->steps([SessionHook::sessionStarted()], $check);
+        return $this->steps([SessionHook::sessionStarted()], $validation);
     }
 
     /**
-     * @param  Closure(StateAssert): mixed  $check
+     * @param  Closure(StateAssert): mixed  $validation
      */
-    public function contextCompacted(Closure $check): self
+    public function contextCompacted(Closure $validation): self
     {
-        return $this->steps([SessionHook::contextCompacted()], $check);
+        return $this->steps([SessionHook::contextCompacted()], $validation);
     }
 
     /**
      * A prompt reaches the agent, and the reply to its hook is rendered and saved as the journal saves it.
      *
-     * @param  Closure(StateAssert): mixed  $check
+     * @param  Closure(StateAssert): mixed  $validation
      */
-    public function prompt(Closure $check): self
+    public function prompt(Closure $validation): self
     {
-        return $this->steps([SessionHook::prompt()], $check);
+        return $this->steps([SessionHook::prompt()], $validation);
     }
 
     /**
-     * @param  Closure(StateAssert): mixed  $check
+     * @param  Closure(StateAssert): mixed  $validation
      */
-    public function toolFinished(string $command, Closure $check): self
+    public function toolFinished(string $command, Closure $validation): self
     {
-        return $this->steps([SessionHook::toolFinished($command)], $check);
+        return $this->steps([SessionHook::toolFinished($command)], $validation);
     }
 
     /**
      * The session stops at the end of its first turn.
      *
-     * @param  Closure(StateAssert): mixed  $check
+     * @param  Closure(StateAssert): mixed  $validation
      */
-    public function stop(Closure $check): self
+    public function stop(Closure $validation): self
     {
-        return $this->steps([SessionHook::stop()], $check);
+        return $this->steps([SessionHook::stop()], $validation);
     }
 
     /**
-     * @param  Closure(StateAssert): mixed  $check
+     * @param  Closure(StateAssert): mixed  $validation
      */
-    public function stopAfterRefusal(Closure $check): self
+    public function stopAfterRefusal(Closure $validation): self
     {
-        return $this->steps([SessionHook::stopAfterRefusal()], $check);
+        return $this->steps([SessionHook::stopAfterRefusal()], $validation);
     }
 
     /**
      * The fact happens, sent through the dispatcher to its listeners as the journal sends it.
      *
-     * @param  Closure(StateAssert): mixed  $check
+     * @param  Closure(StateAssert): mixed  $validation
      */
-    public function event(Event $event, Closure $check): self
+    public function event(Event $event, Closure $validation): self
     {
-        return $this->steps([$event], $check);
+        return $this->steps([$event], $validation);
     }
 
     /**
      * One engine pass delivers a tick.
      *
-     * @param  Closure(StateAssert): mixed  $check
+     * @param  Closure(StateAssert): mixed  $validation
      */
-    public function tick(Closure $check): self
+    public function tick(Closure $validation): self
     {
-        return $this->steps([new ScenarioTick()], $check);
+        return $this->steps([new ScenarioTick()], $validation);
     }
 
     /**

@@ -3,15 +3,15 @@ import { ListPageLayoutData } from '../core';
 export type CredentialServiceOperation = 'seal' | 'erase' | 'repositories' | 'verify-repository' | 'advertisement' | 'upload-pack';
 export type CredentialServiceRefusal = 'token_refused' | 'token_unanswered' | 'unreadable';
 export type CredentialSource = 'pasted-token' | 'device-login' | 'cli-handover';
-export type DeviceLoginCheck = {
-readonly isConnected: boolean,
-readonly waitSeconds: number,
-readonly error: string | null,
-};
 export type DeviceLoginCode = {
 readonly userCode: string,
 readonly verificationAddress: string,
 readonly waitSeconds: number,
+};
+export type DeviceLoginStatus = {
+readonly isConnected: boolean,
+readonly waitSeconds: number,
+readonly error: string | null,
 };
 export type GitBodyEncoding = '' | 'gzip';
 export type GitRead = 'info/refs' | 'git-upload-pack';

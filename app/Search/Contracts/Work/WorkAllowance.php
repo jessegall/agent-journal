@@ -34,7 +34,7 @@ interface WorkAllowance
      *
      * @throws WorkBudgetSpent
      */
-    public function chargePolicyChecks(array|string ...$recordIds): void;
+    public function chargePolicyValidations(array|string ...$recordIds): void;
 
     /**
      * @throws WorkBudgetSpent

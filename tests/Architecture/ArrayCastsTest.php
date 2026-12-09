@@ -22,14 +22,14 @@ final class ArrayCastsTest extends TestCase
 
     public function test_no_model_casts_structured_values_to_an_array(): void
     {
-        $output = $this->checkOutput(...self::modelPaths());
+        $output = $this->validateOutput(...self::modelPaths());
 
         $this->assertNoResults(trim($output), self::HOW_TO_FIX.$output);
     }
 
     public function test_an_array_of_shapes_is_listed_and_scalar_arrays_are_not(): void
     {
-        $output = $this->checkOutput(self::FIXTURE);
+        $output = $this->validateOutput(self::FIXTURE);
 
         $entries = 'column entries is cast to an array of list<array{name:string,size:int}>';
 
@@ -39,7 +39,7 @@ final class ArrayCastsTest extends TestCase
         $this->assertStringNotContainsString(self::COUNTS, $output);
     }
 
-    private function checkOutput(string ...$paths): string
+    private function validateOutput(string ...$paths): string
     {
         return self::toolFaults('array-casts.php', 'arrayCastFaultsIn', ...$paths);
     }

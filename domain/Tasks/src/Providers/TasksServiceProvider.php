@@ -32,7 +32,7 @@ use Domain\Tasks\Http\Pages\Tasks\TaskLogsPage;
 use Domain\Tasks\Http\Pages\Tasks\TaskProofsPage;
 use Domain\Tasks\Http\Support\TasksHomeSource;
 use Domain\Tasks\Http\TaskPanelReader;
-use Domain\Tasks\Listeners\BindTaskCheckResult;
+use Domain\Tasks\Listeners\BindTaskVerificationResult;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Policies\TaskPolicy;
 use Domain\Tasks\Support\TaskChangeSource;
@@ -78,7 +78,11 @@ final class TasksServiceProvider extends ServiceProvider
         $changes->register(TaskChangeSource::class);
 
         $this->registerRecordReads($reads, $summaries);
-        $systemEntries->allowAccesses(BindTaskCheckResult::ENTRY, TaskPolicy::class, TaskPolicy::AUTHOR_ACCESSES);
+        $systemEntries->allowAccesses(
+            BindTaskVerificationResult::ENTRY,
+            TaskPolicy::class,
+            TaskPolicy::AUTHOR_ACCESSES,
+        );
         $homeSources->add(TasksHomeSource::class);
         $this->registerChildPages($children);
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');

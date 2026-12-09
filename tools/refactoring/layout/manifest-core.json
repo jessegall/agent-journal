@@ -6337,10 +6337,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "19303ff038861f1f1d80ffa0bc2be4f8ad00f6fa",
-        "old_path": "app/Bus/Middleware/CheckJobGrant.php",
-        "old_class": "App\\Bus\\Middleware\\CheckJobGrant",
-        "final_path": "app/Bus/Middleware/CheckJobGrant.php",
-        "final_class": "App\\Bus\\Middleware\\CheckJobGrant",
+        "old_path": "app/Bus/Middleware/ValidateJobGrant.php",
+        "old_class": "App\\Bus\\Middleware\\ValidateJobGrant",
+        "final_path": "app/Bus/Middleware/ValidateJobGrant.php",
+        "final_class": "App\\Bus\\Middleware\\ValidateJobGrant",
         "status": "move",
         "kind": "class",
         "generator": {
@@ -54614,10 +54614,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "25eb67b9298dbce0f484821c286f4e55281aecbb",
-        "old_path": "app/Bus/Pipes/CheckCommandHandler.php",
-        "old_class": "App\\Bus\\Pipes\\CheckCommandHandler",
-        "final_path": "app/Bus/Pipes/CheckCommandHandler.php",
-        "final_class": "App\\Bus\\Pipes\\CheckCommandHandler",
+        "old_path": "app/Bus/Pipes/ValidateCommandHandler.php",
+        "old_class": "App\\Bus\\Pipes\\ValidateCommandHandler",
+        "final_path": "app/Bus/Pipes/ValidateCommandHandler.php",
+        "final_class": "App\\Bus\\Pipes\\ValidateCommandHandler",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -54633,10 +54633,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "4fb3cf0c4097019cfedb2c622c47d4071feb8ec5",
-        "old_path": "app/Bus/Pipes/CheckCommandMiddleware.php",
-        "old_class": "App\\Bus\\Pipes\\CheckCommandMiddleware",
-        "final_path": "app/Bus/Pipes/CheckCommandMiddleware.php",
-        "final_class": "App\\Bus\\Pipes\\CheckCommandMiddleware",
+        "old_path": "app/Bus/Pipes/ValidateCommandMiddleware.php",
+        "old_class": "App\\Bus\\Pipes\\ValidateCommandMiddleware",
+        "final_path": "app/Bus/Pipes/ValidateCommandMiddleware.php",
+        "final_class": "App\\Bus\\Pipes\\ValidateCommandMiddleware",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -54671,10 +54671,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "1b7f8360a3f6aae6d0cda240bfb4c13d2e3b3fad",
-        "old_path": "app/Bus/Pipes/CheckListenerPair.php",
-        "old_class": "App\\Bus\\Pipes\\CheckListenerPair",
-        "final_path": "app/Bus/Pipes/CheckListenerPair.php",
-        "final_class": "App\\Bus\\Pipes\\CheckListenerPair",
+        "old_path": "app/Bus/Pipes/ValidateListenerPair.php",
+        "old_class": "App\\Bus\\Pipes\\ValidateListenerPair",
+        "final_path": "app/Bus/Pipes/ValidateListenerPair.php",
+        "final_class": "App\\Bus\\Pipes\\ValidateListenerPair",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -54842,10 +54842,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "df390bab2e3e97f4cbaa5644b4359c3d7ccd11f8",
-        "old_path": "app/Processes/Grammar/Pipes/CheckCommandStart.php",
-        "old_class": "App\\Processes\\Grammar\\Pipes\\CheckCommandStart",
-        "final_path": "app/Processes/Grammar/Pipes/CheckCommandStart.php",
-        "final_class": "App\\Processes\\Grammar\\Pipes\\CheckCommandStart",
+        "old_path": "app/Processes/Grammar/Pipes/ValidateCommandStart.php",
+        "old_class": "App\\Processes\\Grammar\\Pipes\\ValidateCommandStart",
+        "final_path": "app/Processes/Grammar/Pipes/ValidateCommandStart.php",
+        "final_class": "App\\Processes\\Grammar\\Pipes\\ValidateCommandStart",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -55507,10 +55507,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "e495db5502f99cf10ca7d691e94fe20862ee52f4",
-        "old_path": "app/Processes/Grammar/Pipes/Lexing/CheckLexerBudget.php",
-        "old_class": "App\\Processes\\Grammar\\Pipes\\Lexing\\CheckLexerBudget",
-        "final_path": "app/Processes/Grammar/Pipes/Lexing/CheckLexerBudget.php",
-        "final_class": "App\\Processes\\Grammar\\Pipes\\Lexing\\CheckLexerBudget",
+        "old_path": "app/Processes/Grammar/Pipes/Lexing/ValidateLexerBudget.php",
+        "old_class": "App\\Processes\\Grammar\\Pipes\\Lexing\\ValidateLexerBudget",
+        "final_path": "app/Processes/Grammar/Pipes/Lexing/ValidateLexerBudget.php",
+        "final_class": "App\\Processes\\Grammar\\Pipes\\Lexing\\ValidateLexerBudget",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -75636,10 +75636,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "34a4815dbec87dfd0c3e33023f930ca3640ffc83",
-        "old_path": "app/Bus/CommandOriginCheck.php",
-        "old_class": "App\\Bus\\CommandOriginCheck",
-        "final_path": "app/Bus/CommandOriginCheck.php",
-        "final_class": "App\\Bus\\CommandOriginCheck",
+        "old_path": "app/Bus/CommandOriginValidator.php",
+        "old_class": "App\\Bus\\CommandOriginValidator",
+        "final_path": "app/Bus/CommandOriginValidator.php",
+        "final_class": "App\\Bus\\CommandOriginValidator",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -75655,10 +75655,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "c79a0cf6ae5df844b188e6ccf4b90a29be97b07e",
-        "old_path": "app/Bus/CommandOriginCheckSupplier.php",
-        "old_class": "App\\Bus\\CommandOriginCheckSupplier",
-        "final_path": "app/Bus/CommandOriginCheckSupplier.php",
-        "final_class": "App\\Bus\\CommandOriginCheckSupplier",
+        "old_path": "app/Bus/CommandOriginValidatorSupplier.php",
+        "old_class": "App\\Bus\\CommandOriginValidatorSupplier",
+        "final_path": "app/Bus/CommandOriginValidatorSupplier.php",
+        "final_class": "App\\Bus\\CommandOriginValidatorSupplier",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -83122,10 +83122,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "290dbc5eb1ff861f03cf1b79f2207f604b4970d1",
-        "old_path": "app/Processes/ManifestCheck.php",
-        "old_class": "App\\Processes\\ManifestCheck",
-        "final_path": "app/Processes/ManifestCheck.php",
-        "final_class": "App\\Processes\\ManifestCheck",
+        "old_path": "app/Processes/ManifestValidator.php",
+        "old_class": "App\\Processes\\ManifestValidator",
+        "final_path": "app/Processes/ManifestValidator.php",
+        "final_class": "App\\Processes\\ManifestValidator",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -85668,10 +85668,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "f5b151d41392134e9c1c57ddbcb99e178ad25d3d",
-        "old_path": "app/Shell/ProposalCheck.php",
-        "old_class": "App\\Shell\\ProposalCheck",
-        "final_path": "app/Shell/ProposalCheck.php",
-        "final_class": "App\\Shell\\ProposalCheck",
+        "old_path": "app/Shell/ProposalValidator.php",
+        "old_class": "App\\Shell\\ProposalValidator",
+        "final_path": "app/Shell/ProposalValidator.php",
+        "final_class": "App\\Shell\\ProposalValidator",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -87720,10 +87720,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "2a4d35a39c66c442d8f51a76fe661192986a42aa",
-        "old_path": "app/Shell/Rules/BuiltIn/CheckShellRuleSet.php",
-        "old_class": "App\\Shell\\Rules\\BuiltIn\\CheckShellRuleSet",
-        "final_path": "app/Shell/Rules/BuiltIn/CheckShellRuleSet.php",
-        "final_class": "App\\Shell\\Rules\\BuiltIn\\CheckShellRuleSet",
+        "old_path": "app/Shell/Rules/BuiltIn/ValidateShellRuleSet.php",
+        "old_class": "App\\Shell\\Rules\\BuiltIn\\ValidateShellRuleSet",
+        "final_path": "app/Shell/Rules/BuiltIn/ValidateShellRuleSet.php",
+        "final_class": "App\\Shell\\Rules\\BuiltIn\\ValidateShellRuleSet",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -89734,10 +89734,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "17e83a4caf46a99f7d3acf30596f5226059c98ec",
-        "old_path": "app/Bus/Support/Bootstrap/SharedBindingCheck.php",
-        "old_class": "App\\Bus\\Support\\Bootstrap\\SharedBindingCheck",
-        "final_path": "app/Bus/Support/Bootstrap/SharedBindingCheck.php",
-        "final_class": "App\\Bus\\Support\\Bootstrap\\SharedBindingCheck",
+        "old_path": "app/Bus/Support/Bootstrap/SharedBindingValidator.php",
+        "old_class": "App\\Bus\\Support\\Bootstrap\\SharedBindingValidator",
+        "final_path": "app/Bus/Support/Bootstrap/SharedBindingValidator.php",
+        "final_class": "App\\Bus\\Support\\Bootstrap\\SharedBindingValidator",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -90304,10 +90304,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "9e52b0f565dd4f6cc9c37dd24187b843fe34cc09",
-        "old_path": "app/Skills/SkillTablesExistenceCheck.php",
-        "old_class": "App\\Skills\\SkillTablesExistenceCheck",
-        "final_path": "app/Skills/SkillTablesExistenceCheck.php",
-        "final_class": "App\\Skills\\SkillTablesExistenceCheck",
+        "old_path": "app/Skills/SkillTablesProbe.php",
+        "old_class": "App\\Skills\\SkillTablesProbe",
+        "final_path": "app/Skills/SkillTablesProbe.php",
+        "final_class": "App\\Skills\\SkillTablesProbe",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -90361,10 +90361,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "b676b4b1fd39e6193f974c16ec2629a1ee35ff6e",
-        "old_path": "app/Support/Reflection/SourceNodeAttributeCheck.php",
-        "old_class": "App\\Support\\Reflection\\SourceNodeAttributeCheck",
-        "final_path": "app/Support/Reflection/SourceNodeAttributeCheck.php",
-        "final_class": "App\\Support\\Reflection\\SourceNodeAttributeCheck",
+        "old_path": "app/Support/Reflection/SourceNodeAttributeValidator.php",
+        "old_class": "App\\Support\\Reflection\\SourceNodeAttributeValidator",
+        "final_path": "app/Support/Reflection/SourceNodeAttributeValidator.php",
+        "final_class": "App\\Support\\Reflection\\SourceNodeAttributeValidator",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -94750,10 +94750,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "c702053f2fd2e16532c95923dc7ba975e07dad12",
-        "old_path": "app/Http/Navigation/VisibilityCheckRunner.php",
-        "old_class": "App\\Http\\Navigation\\VisibilityCheckRunner",
-        "final_path": "app/Http/Navigation/VisibilityCheckRunner.php",
-        "final_class": "App\\Http\\Navigation\\VisibilityCheckRunner",
+        "old_path": "app/Http/Navigation/VisibilityAuthorizer.php",
+        "old_class": "App\\Http\\Navigation\\VisibilityAuthorizer",
+        "final_path": "app/Http/Navigation/VisibilityAuthorizer.php",
+        "final_class": "App\\Http\\Navigation\\VisibilityAuthorizer",
         "status": "stay",
         "kind": "class",
         "generator": {

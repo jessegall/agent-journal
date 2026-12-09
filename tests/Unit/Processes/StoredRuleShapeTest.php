@@ -19,7 +19,7 @@ final class StoredRuleShapeTest extends TestCase
 {
     private const string REPLACED_LABEL = 'core core.php.artisan-test@1';
 
-    private const string CHECK_RULE = 'core.php.artisan-test';
+    private const string VALIDATION_RULE = 'core.php.artisan-test';
 
     private const string RULE_DIGEST = '5fadf476c752f9a7fd3e7b46b58e954c9f207f4e666856cb87dca87e3d796d10';
 
@@ -27,9 +27,9 @@ final class StoredRuleShapeTest extends TestCase
 
     private const string REPLACING_DIGEST = '304ee3da4dd255f1767386546436812ddb6f303f1f40a0d5b3e8bcad6f3ea10d';
 
-    public function test_a_check_rule_and_its_contract_keep_their_stored_digests(): void
+    public function test_a_validation_rule_and_its_contract_keep_their_stored_digests(): void
     {
-        $rule = $this->checkRule();
+        $rule = $this->validateRule();
 
         $this->assertSame(self::RULE_DIGEST, $rule->digest());
         $this->assertSame(self::CONTRACT_DIGEST, $rule->contracts[0]->digest());
@@ -38,7 +38,7 @@ final class StoredRuleShapeTest extends TestCase
 
     public function test_a_project_rule_replacing_a_core_rule_keeps_its_stored_digest(): void
     {
-        $core = $this->checkRule();
+        $core = $this->validateRule();
         $replacing = $core->ownedBy(RuleScope::project(), 2)
             ->replacing(new RuleReference($core->scope, $core->id, $core->revision));
 
@@ -49,7 +49,7 @@ final class StoredRuleShapeTest extends TestCase
 
     public function test_a_stored_rule_reads_back_through_its_cast_to_the_same_json_and_digest(): void
     {
-        $core = $this->checkRule();
+        $core = $this->validateRule();
         $replacing = $core->ownedBy(RuleScope::project(), 2)
             ->replacing(new RuleReference($core->scope, $core->id, $core->revision));
         $stored = json_encode($core->toArray(), JSON_THROW_ON_ERROR);
@@ -69,11 +69,11 @@ final class StoredRuleShapeTest extends TestCase
         );
     }
 
-    private function checkRule(): ShellRule
+    private function validateRule(): ShellRule
     {
         $rules = array_filter(
             $this->app->make(BuiltInShellRuleSet::class)->rules(),
-            fn (ShellRule $rule): bool => $rule->id === self::CHECK_RULE,
+            fn (ShellRule $rule): bool => $rule->id === self::VALIDATION_RULE,
         );
 
         return array_values($rules)[0];

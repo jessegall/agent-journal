@@ -141,7 +141,7 @@ final readonly class BuildShellRuleSet
         ShellClassSet $classes,
         ToolType $tool = ToolType::Other,
     ): ShellRule {
-        return ShellRule::forCheck(
+        return ShellRule::forInspection(
             $id,
             $program,
             $subcommands,

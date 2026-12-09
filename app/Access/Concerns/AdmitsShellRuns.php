@@ -102,7 +102,7 @@ trait AdmitsShellRuns
             return $unknown;
         }
 
-        if (! $this->outputs->check($classification)->isAllowed()) {
+        if (! $this->outputs->validate($classification)->isAllowed()) {
             return $this->refusal(
                 AdmissionRefusalCode::OutputHidden,
                 $tree,

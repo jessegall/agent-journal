@@ -21,7 +21,7 @@ final class PageComponentsTest extends TestCase
     {
         parent::setUp();
 
-        $this->app->instance(ClientDeclarationSet::class, ClientDeclarationSet::check([
+        $this->app->instance(ClientDeclarationSet::class, ClientDeclarationSet::validate([
             DomainEntry::fromClass(ClientDeclarationDomain::class)->declaring(),
         ]));
     }

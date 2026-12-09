@@ -21,19 +21,19 @@ final class OutsideQueriesTest extends TestCase
     #[TimeLimit(seconds: 20, reason: 'A cold scan cache parses every PHP file of app and domain.')]
     public function test_no_query_filters_or_orders_outside_its_model(): void
     {
-        $output = $this->checkOutput('app', 'domain');
+        $output = $this->validateOutput('app', 'domain');
 
         $this->assertNoResults(trim($output), self::HOW_TO_FIX.$output);
     }
 
     public function test_a_raw_filter_or_order_from_outside_is_listed_and_scopes_key_reads_and_the_models_are_not(): void
     {
-        preg_match_all('/\tquery of \S+ calls (\w+)/', $this->checkOutput(self::FIXTURE), $listed);
+        preg_match_all('/\tquery of \S+ calls (\w+)/', $this->validateOutput(self::FIXTURE), $listed);
 
         $this->assertSame(['where', 'orderBy'], $listed[1]);
     }
 
-    private function checkOutput(string ...$paths): string
+    private function validateOutput(string ...$paths): string
     {
         ToolFileScan::load('outside-queries.php');
         $absolute = DomainFileReader::in(array_map(base_path(...), array_values($paths)));

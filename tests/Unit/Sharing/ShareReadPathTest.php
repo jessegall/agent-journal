@@ -36,7 +36,7 @@ final class ShareReadPathTest extends SharingTestCase
 
         $this->registerShareDomain(ShareRegistrationDomain::class);
         $this->records = $this->app->make(ShareRecordRegistry::class);
-        $this->records->checkRelations();
+        $this->records->validateRelations();
         $this->root = TestActorFactory::record('share-registration.record', 1);
     }
 

@@ -33,7 +33,7 @@ final readonly class CanonicalRenderer
     {
         $key = SkillKey::fromString($skill->key());
         $sections = $skill->sections()->resolve($this->pieces, $owner, $skill->name());
-        $this->checkSections($key, $sections);
+        $this->validateSections($key, $sections);
         $this->assertValidDescription($key, $skill->description());
 
         $markdown = $this->markdown($skill, $key, $sections, $owner);
@@ -47,7 +47,7 @@ final readonly class CanonicalRenderer
     /**
      * @param  list<SkillSection>  $sections
      */
-    private function checkSections(SkillKey $key, array $sections): void
+    private function validateSections(SkillKey $key, array $sections): void
     {
         if ($this->hasInvalidSectionCount($sections)) {
             throw SkillDeclarationInvalid::sectionCount($key->key, count($sections), self::MOST_SECTIONS);

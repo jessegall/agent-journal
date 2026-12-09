@@ -110,7 +110,7 @@ final class ClientManifestTest extends TestCase
      */
     private function manifest(array $domains): ClientManifest
     {
-        $declarations = ClientDeclarationSet::check($domains);
+        $declarations = ClientDeclarationSet::validate($domains);
 
         return new ClientManifest(
             $declarations,

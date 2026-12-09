@@ -40,10 +40,10 @@ final class VerifyRestoredOutputTest extends TestCase
         $path = OutputChunk::query()->where('segment_run_id', $this->segment->id)->sole()->storage_path;
         Storage::disk(OutputRecorder::DISK)->put($path, 'X'.substr(self::PASSED_OUTPUT, 1));
 
-        $check = new VerifyRestoredOutputCommand($this->segment->process_run_id);
-        $this->assertSame([CaptureStatus::Corrupt], $this->journal->actAsUserId(TestId::of(7))->runUnkeyed($check)->get()->states());
+        $validation = new VerifyRestoredOutputCommand($this->segment->process_run_id);
+        $this->assertSame([CaptureStatus::Corrupt], $this->journal->actAsUserId(TestId::of(7))->runUnkeyed($validation)->get()->states());
 
         Storage::disk(OutputRecorder::DISK)->put($path, self::PASSED_OUTPUT);
-        $this->assertSame([CaptureStatus::Complete], $this->journal->actAsUserId(TestId::of(7))->runUnkeyed($check)->get()->states());
+        $this->assertSame([CaptureStatus::Complete], $this->journal->actAsUserId(TestId::of(7))->runUnkeyed($validation)->get()->states());
     }
 }

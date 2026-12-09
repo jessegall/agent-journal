@@ -11,7 +11,7 @@ namespace App\Agents\Enums;
 enum StopPreparationStatus: string
 {
     case Preparing = 'preparing';
-    case FinalChecks = 'final_checks';
+    case FinalVerifications = 'final_checks';
     case ReturnToActor = 'return_to_actor';
     case Held = 'held';
 }

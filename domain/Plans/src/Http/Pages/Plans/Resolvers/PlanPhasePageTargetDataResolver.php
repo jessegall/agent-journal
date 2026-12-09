@@ -6,11 +6,11 @@ namespace Domain\Plans\Http\Pages\Plans\Resolvers;
 
 use App\Http\Pages\PageDataResolver;
 use App\Support\Time\Contracts\VerificationTiming;
-use Domain\Plans\Data\PhaseCheckData;
+use Domain\Plans\Data\PhaseVerificationData;
 use Domain\Plans\Data\PlanPhasePageTargetData;
 use Domain\Plans\Http\Requests\PhaseRequest;
 use Domain\Plans\Models\Phase;
-use Domain\Plans\Models\PhaseCheck;
+use Domain\Plans\Models\PhaseVerification;
 use Domain\Plans\Resolvers\PhaseResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Spatie\LaravelData\Optional;
@@ -41,7 +41,7 @@ final class PlanPhasePageTargetDataResolver extends PageDataResolver
             'progress' => $phase->progress,
             'isCurrent' => $currentNumber === $phase->number,
             'canRunChecks' => $this->timing->forCaller()->isAllowed(),
-            'checkReceipt' => self::checkReceiptOf($phase),
+            'checkReceipt' => self::verificationReceiptOf($phase),
         ]);
     }
 
@@ -49,22 +49,22 @@ final class PlanPhasePageTargetDataResolver extends PageDataResolver
      * The phase's latest check receipt, and whether it came after the phase's tallies last moved, which a placed or
      * changed task does.
      */
-    private static function checkReceiptOf(Phase $phase): PhaseCheckData|Optional
+    private static function verificationReceiptOf(Phase $phase): PhaseVerificationData|Optional
     {
         $phaseResource = $phase->asResource();
 
-        $check = PhaseCheck::query()->ofPhase($phase)->newestRecordedFirst()->first();
+        $verification = PhaseVerification::query()->ofPhase($phase)->newestRecordedFirst()->first();
 
-        if ($check === null) {
+        if ($verification === null) {
             return Optional::create();
         }
 
-        return PhaseCheckData::from([
-            'operation' => $check->operation,
-            'outcome' => $check->outcome,
-            'recordedAt' => $check->recorded_at,
+        return PhaseVerificationData::from([
+            'operation' => $verification->operation,
+            'outcome' => $verification->outcome,
+            'recordedAt' => $verification->recorded_at,
             'isAfterLastChange' => $phaseResource->updatedAt === null
-                || $check->recorded_at->greaterThanOrEqualTo($phaseResource->updatedAt),
+                || $verification->recorded_at->greaterThanOrEqualTo($phaseResource->updatedAt),
         ]);
     }
 }

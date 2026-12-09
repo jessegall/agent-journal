@@ -15,11 +15,11 @@ use App\Inboxes\Models\Inbox;
 use App\Shell\Enums\SyntaxForm;
 use App\States\Contracts\ScriptMomentRunner;
 use App\States\NoScriptMomentRunner;
-use Domain\Scripts\Contracts\ScriptChecker as ScriptCheckerContract;
 use Domain\Scripts\Contracts\ScriptCompilation as ScriptCompilationContract;
 use Domain\Scripts\Contracts\ScriptKeywordRegistry as ScriptKeywordRegistryContract;
 use Domain\Scripts\Contracts\ScriptObjectRegistry as ScriptObjectRegistryContract;
 use Domain\Scripts\Contracts\ScriptRevisionStatus;
+use Domain\Scripts\Contracts\ScriptValidator as ScriptValidatorContract;
 use Domain\Scripts\Contracts\SessionScriptReader;
 use Domain\Scripts\Dtos\ScriptKeywordDefinition;
 use Domain\Scripts\Jobs\StopIdleScriptEditor;
@@ -28,19 +28,19 @@ use Domain\Scripts\Models\ScriptEditorBinding;
 use Domain\Scripts\Providers\Support\ScriptDefinitionsBootstrapper;
 use Domain\Scripts\ScriptsDomain;
 use Domain\Scripts\Support\EmptySessionScriptReader;
-use Domain\Scripts\Support\Keywords\CheckKeyword;
 use Domain\Scripts\Support\Keywords\ConditionalKeyword;
 use Domain\Scripts\Support\Keywords\DispatchKeyword;
+use Domain\Scripts\Support\Keywords\RequireKeyword;
 use Domain\Scripts\Support\Keywords\RunKeyword;
 use Domain\Scripts\Support\Keywords\ScriptTrigger;
 use Domain\Scripts\Support\Keywords\YieldKeyword;
 use Domain\Scripts\Support\Objects\WorkspaceScriptObject;
-use Domain\Scripts\Support\ScriptChecker;
 use Domain\Scripts\Support\ScriptCompilation;
 use Domain\Scripts\Support\ScriptEditorInboxSource;
 use Domain\Scripts\Support\ScriptKeywordRegistry;
 use Domain\Scripts\Support\ScriptMomentExecution;
 use Domain\Scripts\Support\ScriptObjectRegistry;
+use Domain\Scripts\Support\ScriptValidator;
 use Domain\Scripts\Support\UnretiredScriptStatus;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Container\Container;
@@ -55,7 +55,7 @@ final class ScriptsServiceProvider extends ServiceProvider
         $this->app->alias(ScriptObjectRegistry::class, ScriptObjectRegistryContract::class);
         $this->app->alias(ScriptKeywordRegistry::class, ScriptKeywordRegistryContract::class);
         $this->app->bind(ScriptCompilationContract::class, ScriptCompilation::class);
-        $this->app->bind(ScriptCheckerContract::class, ScriptChecker::class);
+        $this->app->bind(ScriptValidatorContract::class, ScriptValidator::class);
         $this->registerRuntime();
     }
 
@@ -131,7 +131,7 @@ final class ScriptsServiceProvider extends ServiceProvider
         $keywords->register(ScriptKeywordDefinition::negation());
         $keywords->register(RunKeyword::definition());
         $keywords->register(DispatchKeyword::definition());
-        $keywords->register(CheckKeyword::definition());
+        $keywords->register(RequireKeyword::definition());
         $keywords->register(ConditionalKeyword::definition());
         $keywords->register(YieldKeyword::definition());
     }

@@ -17,5 +17,5 @@ interface ScriptCompilation
     /**
      * The script source compiled and checked against the supplied access rules.
      */
-    public function compileChecked(ScriptSource $source, InstructionRefusalCheck $refusals): CompiledScript;
+    public function compileChecked(ScriptSource $source, InstructionRefusalValidator $refusals): CompiledScript;
 }

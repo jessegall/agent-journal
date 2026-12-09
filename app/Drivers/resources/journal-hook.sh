@@ -21,7 +21,7 @@ main() {
     cat > "$folder/payload"
     add_context_usage "$folder/payload"
     status=$(relay_hook "$origin" "$protocol" "$folder" "$limit") || explain_curl_exit "$?" "$failure"
-    check_status "$status" "$failure"
+    verify_status "$status" "$failure"
     code=$(read_exit_code "$folder/reply") || fail "the journal's reply was unreadable" "$failure"
     play_reply "$folder/reply" "$code"
 }
@@ -77,7 +77,7 @@ explain_curl_exit() {
     esac
 }
 
-check_status() {
+verify_status() {
     case "$1" in
         200) ;;
         401) fail "this session was closed, taken over, or its folder removed" "$2" ;;

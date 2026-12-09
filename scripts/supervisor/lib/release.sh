@@ -1,7 +1,7 @@
 #!/bin/sh
 # Fetches only the enrolled branch and stages its ordinary build inputs.
 
-check_release() (
+verify_release() (
     local repository branch git_binary commit installed staging
     [ -e "$base/repository" ] || return 0
     require_private_script "$base/lib/release.sh"
@@ -106,7 +106,7 @@ build_runtime() {
         else
             image=$(build_image "$service" "$recipe" "$files") || return
         fi
-        case "$image" in sha256:*) check_container_id "${image#sha256:}" || return 1 ;; *) return 1 ;; esac
+        case "$image" in sha256:*) verify_container_id "${image#sha256:}" || return 1 ;; *) return 1 ;; esac
         printf '%s\n%s\n' "$image" "$input" > "$staging/images/$service" || return
     done
 }
@@ -308,10 +308,10 @@ drain_runtime() {
     local service id status clients reserved configured
     configured=$(runtime_compose config --services) || return
     for service in web dispatcher scheduler ticker queue app reverb share; do
-        check_list_member "$service" "$configured" || continue
+        verify_list_member "$service" "$configured" || continue
         id=$(runtime_compose ps --all -q "$service") || return
         [ -n "$id" ] || continue
-        check_container_id "$id" && verify_container "$service" "$id" || return 1
+        verify_container_id "$id" && verify_container "$service" "$id" || return 1
         status=$(read_container_status "$id") || return
         case "$status" in exited | created) continue ;; esac
         run_docker stop --time 120 "$id" >/dev/null || return
@@ -374,10 +374,10 @@ promote_runtime() (
     runtime_compose run --rm --no-deps -T app php artisan projects:local-provision || return
     runtime_compose run --rm --no-deps -T app php artisan profile:activate || return
     for service in app share reverb queue dispatcher scheduler ticker web; do
-        check_list_member "$service" "$configured" || continue
+        verify_list_member "$service" "$configured" || continue
         runtime_compose up -d --no-deps --wait "$service" >/dev/null || return
         id=$(runtime_compose ps --all -q "$service") || return
-        check_container_id "$id" && await_health "$id" || return
+        verify_container_id "$id" && await_health "$id" || return
         image=$(run_docker inspect --type container --format '{{.Image}}' "$id") || return
         case "$service" in
             web | share) [ "$image" = "$(sed -n '1p' "$version/$service")" ] || return 1 ;;
@@ -387,13 +387,13 @@ promote_runtime() (
         printf '%s\n' "$identity" > "$version/services/$service" || return
         printf '%s\n' "$id" > "$version/services/$service-id" || return
     done
-    if check_list_member web "$configured"; then
-        check_front_door || return
+    if verify_list_member web "$configured"; then
+        verify_front_door || return
     fi
     write_checkpoint release-pending promoted
 )
 
-check_front_door() {
+verify_front_door() {
     local service_path
     for service_path in up login; do
         runtime_compose exec -T web wget -q -O /dev/null "http://127.0.0.1:54700/$service_path" || return
@@ -425,10 +425,10 @@ restore_runtime() {
     local service id baseline actual expected configured
     configured=$(runtime_compose config --services) || return
     for service in web dispatcher scheduler ticker queue app reverb share; do
-        check_list_member "$service" "$configured" || continue
+        verify_list_member "$service" "$configured" || continue
         id=$(runtime_compose_file "$version/runtime.yaml" '' ps --all -q "$service") || return
         [ -n "$id" ] || continue
-        check_container_id "$id" || return 1
+        verify_container_id "$id" || return 1
         run_docker stop --time 120 "$id" >/dev/null || return
         [ "$(read_container_status "$id")" = exited ] || return 1
     done
@@ -445,14 +445,14 @@ restore_runtime() {
     [ "$actual" = "$expected" ] || return 1
     verify_queue || return
     for service in app share reverb queue dispatcher scheduler ticker web; do
-        check_list_member "$service" "$configured" || continue
+        verify_list_member "$service" "$configured" || continue
         runtime_compose up -d --no-deps --wait "$service" >/dev/null || return
         id=$(runtime_compose ps --all -q "$service") || return
-        check_container_id "$id" && verify_container_specification "$service" "$id" && await_health "$id" || return 1
+        verify_container_id "$id" && verify_container_specification "$service" "$id" && await_health "$id" || return 1
         record_service_identity "$service" "$id" || return
     done
-    if check_list_member web "$configured"; then
-        check_front_door || return
+    if verify_list_member web "$configured"; then
+        verify_front_door || return
     fi
     verify_database || return
     write_state database-baseline "$baseline" || return

@@ -14,7 +14,7 @@ use Domain\Chat\Enums\DockOutcome;
 use Domain\Chat\Models\Chat;
 use Domain\Chat\Resolvers\ChatResolver;
 use Domain\Chat\Resolvers\Scopes\AttachedToScope;
-use Domain\Chat\Support\DockRequestCheck;
+use Domain\Chat\Support\DockRequestValidator;
 
 // ----------[ Scopes ]----------
 
@@ -38,7 +38,7 @@ final readonly class DockSourceHandler extends ChatCommandHandler implements Act
 
         // ----------[ Dependencies ]----------
 
-        private DockRequestCheck $requests,
+        private DockRequestValidator $requests,
 
     ) {}
 

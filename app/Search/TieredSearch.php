@@ -318,7 +318,7 @@ final readonly class TieredSearch implements TieredSearchContract
     private function refresh(RefreshCandidateQuery $query, TieredSearchSource $source): SearchBatch
     {
         $ids = $query->recordIds();
-        $query->budget()->chargePolicyChecks($ids);
+        $query->budget()->chargePolicyValidations($ids);
         $reference = $source->referenceHit($query->original);
 
         $models = $this->read($query->original, fn () => $this->recordsWithText($source, $ids));

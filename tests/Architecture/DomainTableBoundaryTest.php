@@ -10,9 +10,9 @@ use Symfony\Component\Finder\Finder;
 use Tests\Architecture\Support\BoundaryReport;
 use Tests\Architecture\Support\ModelTableReader;
 use Tests\Architecture\Support\RawRecordAccess;
-use Tests\Architecture\Support\TableChecker;
 use Tests\Architecture\Support\TableOwner;
 use Tests\Architecture\Support\TableScan;
+use Tests\Architecture\Support\TableValidator;
 use Tests\Architecture\Support\Violation;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
@@ -33,13 +33,13 @@ final class DomainTableBoundaryTest extends TestCase
     {
         $registry = $this->app->make(DomainRegistry::class);
         $owners = [TableOwner::core(app_path()), ...array_map(TableOwner::fromDomain(...), $registry->all())];
-        $checker = TableChecker::for($owners, database_path('migrations'));
+        $validator = TableValidator::for($owners, database_path('migrations'));
         $files = DomainFileReader::in(
             [app_path(), ...array_map(fn (DomainEntry $entry) => $entry->folder, $registry->all())],
         );
         $uses = [...ModelTableReader::in($files), ...ScanCache::findings(new TableScan(), $files)];
 
-        $violations = [...$checker->violations($uses), ...$checker->migrationViolations()];
+        $violations = [...$validator->violations($uses), ...$validator->migrationViolations()];
 
         $this->assertNoResults($violations, BoundaryReport::of($violations, base_path()));
     }

@@ -17,7 +17,7 @@ use App\Shell\Dtos\OwnerApproval;
 use App\Shell\Enums\ProposalStatus;
 use App\Shell\Exceptions\ApprovalRefused;
 use App\Shell\Models\RuleProposal;
-use App\Shell\ProposalCheck;
+use App\Shell\ProposalValidator;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\SelectedProjectScope;
 use Generator;
@@ -39,7 +39,7 @@ final readonly class SaveShellRuleHandler implements CommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private ProposalCheck $checks,
+        private ProposalValidator $validations,
 
     ) {}
 
@@ -84,10 +84,10 @@ final readonly class SaveShellRuleHandler implements CommandHandler
         $rule = $proposed->rule;
 
         if ($rule->hasContract()) {
-            throw ApprovalRefused::checkWithoutRequest($rule->id);
+            throw ApprovalRefused::validateWithoutRequest($rule->id);
         }
 
-        $this->checks->assertCanBeProposed($rule, false);
+        $this->validations->assertCanBeProposed($rule, false);
         $project = $this->project->resolve();
 
         return new OpenRuleProposalCommand($project->id, $command->requestId, $command->actor(), $proposed);

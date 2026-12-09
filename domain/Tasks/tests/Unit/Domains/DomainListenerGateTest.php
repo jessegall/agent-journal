@@ -9,7 +9,7 @@ use App\Bus\ListenerRegistry;
 use App\Domains\Contracts\DomainAvailability;
 use App\Providers\DomainEventServiceProvider;
 use App\States\Engine\Enums\ListenerLane;
-use Domain\Tasks\Listeners\BindTaskCheckResult;
+use Domain\Tasks\Listeners\BindTaskVerificationResult;
 use Domain\Tasks\TasksDomain;
 use stdClass;
 use Tests\Fixtures\Listeners\CountingListener;
@@ -88,7 +88,7 @@ final class DomainListenerGateTest extends TestCase
             }
         }
 
-        $this->assertSame('Tasks', $owners[BindTaskCheckResult::class]);
+        $this->assertSame('Tasks', $owners[BindTaskVerificationResult::class]);
         $this->assertNotEmpty(array_filter($coreListeners, fn (string $class) => str_starts_with($class, 'App\\')));
         $this->assertSame([], array_filter($coreListeners, fn (string $class) => str_starts_with($class, 'Domain\\')));
     }

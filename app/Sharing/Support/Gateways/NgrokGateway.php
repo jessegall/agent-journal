@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Sharing\Support\Gateways;
 
 use App\Sharing\Contracts\ShareGateway;
-use App\Sharing\Enums\GatewayAddressCheck;
+use App\Sharing\Enums\GatewayAddressObservation;
 use App\Sharing\Exceptions\GatewayOpenFailed;
 use App\Sharing\Support\Gateways\Data\GatewayConfigurationPin;
 use App\Shell\Attributes\OutsideTheRootFolder;
@@ -44,7 +44,7 @@ final readonly class NgrokGateway implements ShareGateway
         private GatewayChildren $children,
         private GatewayStarter $starts,
         private GatewaySecretStore $secrets,
-        private PublicOriginCheck $origins,
+        private PublicOriginValidator $origins,
         private ChallengeProbe $probe,
         #[Config('journal.sharing.ngrok.binary')]
         private string $binary,
@@ -55,15 +55,15 @@ final readonly class NgrokGateway implements ShareGateway
         private FileService $files,
     ) {}
 
-    public function setupCheck(GatewayConfiguration $configuration): GatewaySetupCheck
+    public function setupValidation(GatewayConfiguration $configuration): GatewaySetupValidator
     {
         if ($this->hasNoExecutableBinary()) {
-            return new GatewaySetupCheck(['The ngrok program is not installed at its pinned path.']);
+            return new GatewaySetupValidator(['The ngrok program is not installed at its pinned path.']);
         }
 
         $problems = $this->configurationProblems($configuration);
 
-        return new GatewaySetupCheck($problems);
+        return new GatewaySetupValidator($problems);
     }
 
     /**
@@ -97,12 +97,12 @@ final readonly class NgrokGateway implements ShareGateway
      * the listener, unexpected when the listener or the origin is forwarded otherwise, and waiting while neither is
      * there yet.
      */
-    private function endpointFor(string $upstream, string $publicOrigin): GatewayAddressCheck
+    private function endpointFor(string $upstream, string $publicOrigin): GatewayAddressObservation
     {
         try {
             $response = $this->fetchTunnels();
         } catch (ConnectionException) {
-            return GatewayAddressCheck::Waiting;
+            return GatewayAddressObservation::Waiting;
         }
 
         foreach ($response->collect('tunnels') as $tunnel) {
@@ -114,13 +114,13 @@ final readonly class NgrokGateway implements ShareGateway
             }
 
             if ($this->isMatchingTunnel($forwardsHere, $claimsOrigin)) {
-                return GatewayAddressCheck::Confirmed;
+                return GatewayAddressObservation::Confirmed;
             }
 
-            return GatewayAddressCheck::Unexpected;
+            return GatewayAddressObservation::Unexpected;
         }
 
-        return GatewayAddressCheck::Waiting;
+        return GatewayAddressObservation::Waiting;
     }
 
     /**

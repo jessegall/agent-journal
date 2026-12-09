@@ -20,14 +20,14 @@ final class AccessorQueriesTest extends TestCase
 
     public function test_no_accessor_is_read_by_its_camel_case_name(): void
     {
-        $output = $this->checkOutput('app', 'domain');
+        $output = $this->validateOutput('app', 'domain');
 
         $this->assertNoResults(trim($output), self::HOW_TO_FIX.$output);
     }
 
     public function test_camel_case_reads_are_listed_and_snake_case_reads_are_not(): void
     {
-        preg_match_all('#AccessorReads/(\w+)\.php:(\d+)\t#', $this->checkOutput(self::FIXTURE), $found, PREG_SET_ORDER);
+        preg_match_all('#AccessorReads/(\w+)\.php:(\d+)\t#', $this->validateOutput(self::FIXTURE), $found, PREG_SET_ORDER);
 
         $this->assertSame(
             ['Package:20', 'PackageService:15'],
@@ -35,7 +35,7 @@ final class AccessorQueriesTest extends TestCase
         );
     }
 
-    private function checkOutput(string ...$paths): string
+    private function validateOutput(string ...$paths): string
     {
         $facts = self::toolFindings('accessor-reads.php', 'accessorReadFactsIn', array_values($paths));
 

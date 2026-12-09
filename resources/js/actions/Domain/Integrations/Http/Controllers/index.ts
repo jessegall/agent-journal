@@ -2,7 +2,7 @@ import IntegrationsController from './IntegrationsController'
 import ConnectGithubTokenController from './ConnectGithubTokenController'
 import ConnectLocalGithubController from './ConnectLocalGithubController'
 import StartGithubDeviceLoginController from './StartGithubDeviceLoginController'
-import CheckGithubDeviceLoginController from './CheckGithubDeviceLoginController'
+import PollGithubDeviceLoginController from './PollGithubDeviceLoginController'
 import IssueGithubHandoverController from './IssueGithubHandoverController'
 import ImportGithubRepositoryController from './ImportGithubRepositoryController'
 import CancelGithubCloneController from './CancelGithubCloneController'
@@ -16,7 +16,7 @@ const Controllers = {
     ConnectGithubTokenController: Object.assign(ConnectGithubTokenController, ConnectGithubTokenController),
     ConnectLocalGithubController: Object.assign(ConnectLocalGithubController, ConnectLocalGithubController),
     StartGithubDeviceLoginController: Object.assign(StartGithubDeviceLoginController, StartGithubDeviceLoginController),
-    CheckGithubDeviceLoginController: Object.assign(CheckGithubDeviceLoginController, CheckGithubDeviceLoginController),
+    PollGithubDeviceLoginController: Object.assign(PollGithubDeviceLoginController, PollGithubDeviceLoginController),
     IssueGithubHandoverController: Object.assign(IssueGithubHandoverController, IssueGithubHandoverController),
     ImportGithubRepositoryController: Object.assign(ImportGithubRepositoryController, ImportGithubRepositoryController),
     CancelGithubCloneController: Object.assign(CancelGithubCloneController, CancelGithubCloneController),

@@ -217,3 +217,8 @@ fenced	vague: a scope declared on a class is a scope; Markdown speaks of a code 
 name:earlier	vague: a resolver property is named after its record, a value after what it holds (owner 59339)
 name:barred	vague: say what an actor can do, such as canUseInboxes, never that it is barred (owner 64355)
 type:reads	a type is named for what it does to its records: a trait that reads records through resolvers resolves them (ResolvesTasks), never Reads (owner 65292)
+name:check	vague: a class that refuses bad input is a Validator with validate(); a record the user sees as a check gets the plain noun for what it is (owner 64820, 65104)
+name:checks	vague: say what they are, as for check (owner 64820, 65104)
+name:checker	vague: a class that refuses bad input is a Validator with validate() (owner 64820, 65104)
+name:checkers	vague: a class that refuses bad input is a Validator with validate() (owner 64820, 65104)
+verb:check	an action that refuses bad input validates: say validate, or say what it asserts (owner 64820, 65104)

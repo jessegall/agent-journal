@@ -26,9 +26,9 @@ final class HandlerStaticMethodsTest extends TestCase
         $this->assertSame(
             [
                 "{$prefix}ArchiveNoteHandler::isArchivable",
-                "{$prefix}ChecksNotes::isChecked",
                 "{$prefix}NoteCommandHandler::noteKeyOf",
                 "{$prefix}ResolvesNotes::notesOf",
+                "{$prefix}ValidatesNotes::isChecked",
             ],
             self::findingsIn([base_path(self::FIXTURES)]),
         );

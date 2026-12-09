@@ -26,7 +26,7 @@ final class StateBehaviourScan implements FileScan
 
     public const string MUTABLE_PROGRESS = 'a behavior cannot keep mutable progress';
 
-    public const string FINISH_CHECK = 'only the stack asks a state if it is finished';
+    public const string FINISH_VALIDATION = 'only the stack asks a state if it is finished';
 
     public function key(): string
     {
@@ -101,8 +101,8 @@ final class StateBehaviourScan implements FileScan
             }
 
             foreach ($finder->findInstanceOf($method->getStmts() ?? [], Expr\MethodCall::class) as $call) {
-                if ($this->checksStateCompletion($call, $isBehaviour)) {
-                    $findings[] = "{$call->getStartLine()} ".self::FINISH_CHECK;
+                if ($this->validatesStateCompletion($call, $isBehaviour)) {
+                    $findings[] = "{$call->getStartLine()} ".self::FINISH_VALIDATION;
                 }
             }
         }
@@ -120,7 +120,7 @@ final class StateBehaviourScan implements FileScan
         };
     }
 
-    private function checksStateCompletion(Expr\MethodCall $call, bool $isBehaviour): bool
+    private function validatesStateCompletion(Expr\MethodCall $call, bool $isBehaviour): bool
     {
         if (! $call->name instanceof Identifier || strtolower($call->name->toString()) !== 'isfinished') {
             return false;

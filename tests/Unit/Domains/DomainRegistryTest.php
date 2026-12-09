@@ -188,7 +188,7 @@ final class DomainRegistryTest extends TestCase
         DomainRegistry::from([OptionalChainStartDomain::class, OptionalChainMiddleDomain::class, OptionalChainEndDomain::class]);
     }
 
-    public function test_an_optional_requirement_that_is_not_installed_breaks_no_cycle_check(): void
+    public function test_an_optional_requirement_that_is_not_installed_breaks_no_cycle_validation(): void
     {
         $registry = DomainRegistry::from([OptionalCycleStartDomain::class]);
 

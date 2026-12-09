@@ -16,6 +16,7 @@ use App\Assignments\Exceptions\AssignmentTypeRepeated;
 use App\Assignments\Exceptions\AssignmentTypeUnavailable;
 use App\Records\Exceptions\UnknownLinkType;
 use App\Records\LinkTypeRegistry;
+use App\Sessions\Models\SessionTurn;
 use App\Sharing\Exceptions\InvalidRecordIdentity;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\PlansDomain;
@@ -122,19 +123,19 @@ final class AssignmentRegistryTest extends TestCase
         $this->registry->registerRecord('tests.late-record', $provider);
 
         $this->assertThrows(
-            fn () => $this->registry->checkRecordModels($this->app->make(LinkTypeRegistry::class)),
+            fn () => $this->registry->validateRecordModels($this->app->make(LinkTypeRegistry::class)),
             UnknownLinkType::class,
         );
 
-        Relation::morphMap(['tests.late-record' => User::class]);
+        Relation::morphMap(['tests.late-record' => SessionTurn::class]);
 
         $this->expectException(AssignmentProviderInvalid::class);
 
         $this->expectExceptionMessage(
-            AssignmentProviderInvalid::forModel('tests.late-record', User::class)->getMessage(),
+            AssignmentProviderInvalid::forModel('tests.late-record', SessionTurn::class)->getMessage(),
         );
 
-        $this->registry->checkRecordModels($this->app->make(LinkTypeRegistry::class));
+        $this->registry->validateRecordModels($this->app->make(LinkTypeRegistry::class));
     }
 
     public function test_the_application_boots_with_the_registry_bound_and_its_types_checked(): void

@@ -90,7 +90,7 @@ trait StoresAssignments
     private function releaseAssignmentsWhere(AssigneeIdentity $holder, Closure $choose): AssignmentResult
     {
         $records = RetiringHolderAssignmentResolver::of($holder)->resolve();
-        $held = self::assignmentsOf($records);
+        $held = $this->assignmentsOf($records);
         $released = $choose($held);
         $endedIds = array_map(static fn (Assignment $assignment) => $assignment->reference->id, $released);
 
@@ -170,7 +170,7 @@ trait StoresAssignments
      * @param  Collection<string, AssignmentRecord>  $records
      * @return list<Assignment>
      */
-    private static function assignmentsOf(Collection $records): array
+    private function assignmentsOf(Collection $records): array
     {
         $assignments = $records->map(static fn (AssignmentRecord $record) => $record->to_assignment);
 

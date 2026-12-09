@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Data;
 
-use Domain\Scripts\Contracts\InstructionRefusalCheck;
+use Domain\Scripts\Contracts\InstructionRefusalValidator;
 use Domain\Scripts\Dtos\ObjectRead;
 use Domain\Scripts\Enums\LogicOperator;
 use Domain\Scripts\Enums\ScriptOperandType;
@@ -48,7 +48,7 @@ final class LogicalOperand extends ScriptCondition
         return $this->evaluateTerms($read, $isOr);
     }
 
-    public function refusalFor(InstructionRefusalCheck $refusals, string $keyword): string|null
+    public function refusalFor(InstructionRefusalValidator $refusals, string $keyword): string|null
     {
         foreach ($this->terms as $term) {
             $refusal = $term->refusalFor($refusals, $keyword);

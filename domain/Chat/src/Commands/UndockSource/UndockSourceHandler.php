@@ -14,7 +14,7 @@ use Domain\Chat\Models\Chat;
 use Domain\Chat\Models\DockEntry;
 use Domain\Chat\Resolvers\ChatResolver;
 use Domain\Chat\Resolvers\Scopes\AttachedToScope;
-use Domain\Chat\Support\DockRequestCheck;
+use Domain\Chat\Support\DockRequestValidator;
 use PhpOption\Option;
 
 // ----------[ Scopes ]----------
@@ -39,7 +39,7 @@ final readonly class UndockSourceHandler extends ChatCommandHandler implements A
 
         // ----------[ Dependencies ]----------
 
-        private DockRequestCheck $requests,
+        private DockRequestValidator $requests,
 
     ) {}
 

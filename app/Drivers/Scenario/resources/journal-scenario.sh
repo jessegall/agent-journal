@@ -66,7 +66,7 @@ load_skills() {
     done
 }
 
-check_native_command() {
+verify_native_command() {
     local changes permission text finished
     changes=$(jq -cn --arg command "$native_line" --arg id "$turn-shell" \
         '{tool_input:{command:$command,description:"Replay a sample command"},tool_use_id:$id}')
@@ -82,7 +82,7 @@ check_native_command() {
     send_hook 'tool finished' "$finished" >/dev/null
 }
 
-check_watched_process() {
+verify_watched_process() {
     local arguments started number reply reading attempt
     arguments=$(jq -cn --arg command "$sample_line" \
         '{command:$command,name:"Scenario output check",group:"tool"}')
@@ -165,8 +165,8 @@ main() {
     jq -e '.decision != "block"' <<< "$(read_reply_json "$prompt_reply")" >/dev/null || fail 'the prompt was refused'
 
     load_skills
-    check_native_command
-    check_watched_process
+    verify_native_command
+    verify_watched_process
     finish_turn
     send_hook 'session end' '{}' >/dev/null
 }

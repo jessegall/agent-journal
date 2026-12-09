@@ -69,10 +69,10 @@ final class EngineAccessTest extends TestCase
         return new EngineAccess($this->currentProject(new ActorStore()));
     }
 
-    private function assertRefused(callable $check): void
+    private function assertRefused(callable $validation): void
     {
         try {
-            $check();
+            $validation();
             $this->fail('The engine was not refused.');
         } catch (EngineAccessRefused) {
             $this->addToAssertionCount(1);

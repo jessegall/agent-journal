@@ -22,7 +22,7 @@ final class RouteNamesTest extends TestCase
         $this->assertSame([], $faults, implode("\n", $faults));
     }
 
-    public function test_the_route_name_check_finds_forbidden_words(): void
+    public function test_the_route_name_validation_finds_forbidden_words(): void
     {
         $name = 'documents.ask-feedback';
         $route = new Route(['POST'], 'documents/feedback', fn () => null)->name($name);

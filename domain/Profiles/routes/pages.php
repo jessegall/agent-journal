@@ -7,13 +7,13 @@ use App\Http\Navigation\DeclaredPageCatalogue;
 use App\Support\Text\StableKey;
 use Domain\Profiles\Http\Controllers\Pages\ApplyProfileSettingsController;
 use Domain\Profiles\Http\Controllers\Pages\CancelScriptTestController;
-use Domain\Profiles\Http\Controllers\Pages\CheckDraftPageController;
 use Domain\Profiles\Http\Controllers\Pages\EditDraftPageController;
 use Domain\Profiles\Http\Controllers\Pages\LoadScriptTemplateController;
 use Domain\Profiles\Http\Controllers\Pages\RunScriptTestController;
 use Domain\Profiles\Http\Controllers\Pages\SaveDraftPageController;
 use Domain\Profiles\Http\Controllers\Pages\SaveProfileSettingsController;
 use Domain\Profiles\Http\Controllers\Pages\SaveScriptRevisionPageController;
+use Domain\Profiles\Http\Controllers\Pages\ValidateDraftPageController;
 use Domain\Profiles\Http\Controllers\ProfilesController;
 use Domain\Profiles\Http\Controllers\ProfileScriptController;
 use Domain\Profiles\Http\Controllers\RemoveScriptEditorController;
@@ -55,8 +55,8 @@ Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Profiles'])->g
         ->middleware('can:read,'.Account::class)
         ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
 
-    Route::post('scripts/{profile}/draft/check', CheckDraftPageController::class)
-        ->name('scripts.check-draft')
+    Route::post('scripts/{profile}/draft/validate', ValidateDraftPageController::class)
+        ->name('scripts.validate-draft')
         ->middleware('can:read,'.Account::class);
 
     Route::post('scripts/{profile}/draft/edit', EditDraftPageController::class)

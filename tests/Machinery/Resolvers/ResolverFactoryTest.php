@@ -102,7 +102,7 @@ final class ResolverFactoryTest extends TestCase
     public function test_a_generated_scope_reading_a_field_its_command_lacks_is_refused_when_checked(): void
     {
         $this->assertThrows(
-            fn () => ResolverFactory::checkScopes(EmailUserReader::class, ['command' => UserPick::class]),
+            fn () => ResolverFactory::validateScopes(EmailUserReader::class, ['command' => UserPick::class]),
             ResolverInjectionRefused::class,
         );
     }
@@ -114,11 +114,11 @@ final class ResolverFactoryTest extends TestCase
         $entry = ResolverContext::of(['command' => new UserPick($ada->id)]);
 
         $reader = ResolverFactory::build(BoundUserReader::class, $entry);
-        ResolverFactory::checkScopes(BoundUserReader::class, ['command' => UserPick::class]);
+        ResolverFactory::validateScopes(BoundUserReader::class, ['command' => UserPick::class]);
 
         $this->assertSame($ada->id, $reader->pickedId());
         $this->assertThrows(
-            fn () => ResolverFactory::checkScopes(BoundUserReader::class, ['command' => BoundUserReader::class]),
+            fn () => ResolverFactory::validateScopes(BoundUserReader::class, ['command' => BoundUserReader::class]),
             EntryValueRefused::class,
         );
     }
@@ -140,7 +140,7 @@ final class ResolverFactoryTest extends TestCase
     public function test_a_relationship_the_model_does_not_declare_is_refused_when_the_class_is_checked(): void
     {
         $this->assertThrows(
-            fn () => ResolverFactory::checkScopes(MisloadedAgentReader::class, ['command' => AgentPick::class]),
+            fn () => ResolverFactory::validateScopes(MisloadedAgentReader::class, ['command' => AgentPick::class]),
             ResolverInjectionRefused::class,
         );
     }
@@ -156,10 +156,10 @@ final class ResolverFactoryTest extends TestCase
 
     public function test_the_scopes_a_class_declares_pass_when_its_entry_holds_every_value_they_take(): void
     {
-        ResolverFactory::checkScopes(PickedUserReader::class, ['command' => UserPick::class]);
+        ResolverFactory::validateScopes(PickedUserReader::class, ['command' => UserPick::class]);
 
         $this->assertThrows(
-            fn () => ResolverFactory::checkScopes(PickedUserReader::class, ['command' => AgentPick::class]),
+            fn () => ResolverFactory::validateScopes(PickedUserReader::class, ['command' => AgentPick::class]),
             EntryValueRefused::class,
         );
     }

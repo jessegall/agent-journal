@@ -11,6 +11,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Models\Support\JournalModel;
 use App\Records\RecordMetadata;
 use App\Sessions\Concerns\BelongsToSession;
+use App\Sessions\Concerns\FiltersBySessions;
 use App\Sessions\Contracts\SessionRecord;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
@@ -21,7 +22,6 @@ use App\Sessions\Events\SessionTurnStartClaimed;
 use App\Sessions\Events\SessionTurnWatched;
 use App\Sessions\Models\Concerns\Api\SessionTurnRelationApi;
 use App\Sessions\Resources\SessionTurnResource;
-use App\Support\IdList;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -64,6 +64,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 final class SessionTurn extends JournalModel implements SessionRecord
 {
     use BelongsToSession;
+    use FiltersBySessions;
     use Linkable;
     use SessionTurnRelationApi;
 
@@ -350,18 +351,6 @@ final class SessionTurn extends JournalModel implements SessionRecord
         $query->where('status', SessionTurnStatus::Running)
             ->whereNotNull('container_id')
             ->where(fn (Builder $watch) => $watch->whereNull('last_watched_at')->orWhere('last_watched_at', '<', $before));
-    }
-
-    /**
-     * @param  Builder<self>  $query
-     * @param  string|list<string>  ...$ids
-     */
-    #[Scope]
-    protected function ofSessions(Builder $query, array|string ...$ids): void
-    {
-        $flatIds = IdList::flatten($ids);
-
-        $query->whereIn('session_id', $flatIds);
     }
 
     /**

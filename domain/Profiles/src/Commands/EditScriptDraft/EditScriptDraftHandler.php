@@ -16,7 +16,7 @@ use Domain\Profiles\Models\ProfileDraft;
 use Domain\Profiles\Resolvers\ProfileDraftResolver;
 use Domain\Profiles\Resolvers\ProfileResolver;
 use Domain\Profiles\Resolvers\Scopes\ProfileDraftScope;
-use Domain\Profiles\Support\ProfileDraftChecker;
+use Domain\Profiles\Support\ProfileDraftValidator;
 use Generator;
 
 #[Atomic]
@@ -39,7 +39,7 @@ final readonly class EditScriptDraftHandler extends ProfileCommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private ProfileDraftChecker $drafts,
+        private ProfileDraftValidator $drafts,
 
     ) {}
 

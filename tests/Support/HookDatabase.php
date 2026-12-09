@@ -28,7 +28,7 @@ final class HookDatabase
 
     private const string WORKTREE_BASE_PATTERN = '/^journal_hooks_test_wt_[a-z0-9]+$/';
 
-    private const string BASE_CHECK_CONNECTION = 'hook_database_base_check';
+    private const string BASE_VALIDATION_CONNECTION = 'hook_database_base_check';
 
     /**
      * The worktree databases this process has already made sure exist.
@@ -63,7 +63,7 @@ final class HookDatabase
      * Refuses a run whose base database is not a test database, before Laravel copies it, and creates a worktree's own
      * test database on its first run; a missing shared one is refused, since its script also prepares it.
      */
-    public static function checkBase(Application $app): void
+    public static function validateBase(Application $app): void
     {
         if (! $app->environment('testing')) {
             throw HookDatabaseRefused::outsideTesting();
@@ -77,17 +77,17 @@ final class HookDatabase
         }
 
         $server = $database->connectUsing(
-            self::BASE_CHECK_CONNECTION,
+            self::BASE_VALIDATION_CONNECTION,
             [...$database->connection()->getConfig(), 'database' => 'postgres'],
         );
-        $exists = PostgresDatabase::existsOn(self::BASE_CHECK_CONNECTION, $selected);
+        $exists = PostgresDatabase::existsOn(self::BASE_VALIDATION_CONNECTION, $selected);
 
         if (! $exists && self::isWorktreeBase($selected)) {
             $server->statement("CREATE DATABASE \"{$selected}\"");
             $exists = true;
         }
 
-        $database->purge(self::BASE_CHECK_CONNECTION);
+        $database->purge(self::BASE_VALIDATION_CONNECTION);
 
         if (! $exists) {
             throw HookDatabaseRefused::baseDatabaseMissing($selected);
@@ -155,15 +155,15 @@ final class HookDatabase
 
         $database = $app->make(DatabaseManager::class);
         $server = $database->connectUsing(
-            self::BASE_CHECK_CONNECTION,
+            self::BASE_VALIDATION_CONNECTION,
             [...$database->connection()->getConfig(), 'database' => 'postgres'],
         );
 
-        if (! PostgresDatabase::existsOn(self::BASE_CHECK_CONNECTION, $name)) {
+        if (! PostgresDatabase::existsOn(self::BASE_VALIDATION_CONNECTION, $name)) {
             $server->statement("CREATE DATABASE \"{$name}\"");
         }
 
-        $database->purge(self::BASE_CHECK_CONNECTION);
+        $database->purge(self::BASE_VALIDATION_CONNECTION);
         self::$worktreeBasesSeen[] = $name;
     }
 

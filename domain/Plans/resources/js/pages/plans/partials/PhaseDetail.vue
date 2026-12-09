@@ -34,7 +34,7 @@ provideHostKey("target");
         <TextLink :href="planUrl">{{ phase.planTitle }}</TextLink>
         <FactList class="mt-3">
             <FactItem term="Can run checks">{{
-                phase.canRunChecks ? "Yes" : "Not yet: open or started tasks hold them"
+                phase.canRunVerifications ? "Yes" : "Not yet: open or started tasks hold them"
             }}</FactItem>
         </FactList>
         <template v-if="phase.isCurrent">
@@ -50,10 +50,10 @@ provideHostKey("target");
             />
         </div>
         <p class="mt-3 text-small text-text-3" data-phase-receipt>
-            <template v-if="phase.checkReceipt">
-                Check receipt: {{ phase.checkReceipt.operation }}, {{ phase.checkReceipt.outcome }},
-                {{ phase.checkReceipt.isAfterLastChange ? "after the last task change" : "before a later task change" }}
-                (<time :datetime="phase.checkReceipt.recordedAt">{{ dateTime(phase.checkReceipt.recordedAt) }}</time
+            <template v-if="phase.verificationReceipt">
+                Check receipt: {{ phase.verificationReceipt.operation }}, {{ phase.verificationReceipt.outcome }},
+                {{ phase.verificationReceipt.isAfterLastChange ? "after the last task change" : "before a later task change" }}
+                (<time :datetime="phase.verificationReceipt.recordedAt">{{ dateTime(phase.verificationReceipt.recordedAt) }}</time
                 >)
             </template>
             <template v-else>Check receipt: None yet</template>

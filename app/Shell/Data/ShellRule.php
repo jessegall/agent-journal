@@ -100,7 +100,7 @@ final class ShellRule extends Data
      *
      * @throws ShellRuleInvalid
      */
-    public static function forCheck(
+    public static function forInspection(
         string $id,
         ProgramSpelling $program,
         array $subcommands,
@@ -114,7 +114,7 @@ final class ShellRule extends Data
         }
 
         if ($purpose->outputRequirement() !== OutputRequirement::Full) {
-            throw ShellRuleInvalid::contractWithoutCheck($id);
+            throw ShellRuleInvalid::contractWithoutInspection($id);
         }
 
         $binding = self::usualBinding($program);

@@ -23,7 +23,7 @@ use App\Shell\Enums\StreamUse;
  */
 final readonly class OutputPolicy
 {
-    public function check(Classification $classification): OutputVerdict
+    public function validate(Classification $classification): OutputVerdict
     {
         $hidden = [];
 

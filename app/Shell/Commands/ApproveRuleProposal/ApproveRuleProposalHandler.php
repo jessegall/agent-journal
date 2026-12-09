@@ -114,7 +114,7 @@ final readonly class ApproveRuleProposalHandler implements CommandHandler
      *
      * @throws ApprovalRefused
      */
-    private function checkConflicts(ShellRule $rule): void
+    private function validateConflicts(ShellRule $rule): void
     {
         $revisions = $this->activeRuleRevisions();
         $active = array_map(fn (RuleRevision $revision) => $revision->payload, $revisions);
@@ -190,7 +190,7 @@ final readonly class ApproveRuleProposalHandler implements CommandHandler
         $proposal->assertReviewable($approval->expectedRevision);
         $declaration = $proposal->revisions()->numbered($proposal->current_revision)->sole();
         $rule = $declaration->payload;
-        $this->checkConflicts($rule);
+        $this->validateConflicts($rule);
         $this->assertReaders($proposal, $rule, $declaration, $approval->readers);
 
         return $declaration;

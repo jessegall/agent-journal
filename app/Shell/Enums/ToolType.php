@@ -12,7 +12,7 @@ enum ToolType: string
     case Pest = 'pest';
     case PhpUnit = 'phpunit';
     case Phpstan = 'phpstan';
-    case PintCheck = 'pint_check';
+    case PintInspection = 'pint_check';
     case PintFix = 'pint_fix';
     case CommandmentsJudge = 'commandments_judge';
     case VueTsc = 'vue_tsc';

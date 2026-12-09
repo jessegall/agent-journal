@@ -8,7 +8,7 @@ use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Commands\EditScriptDraft\EditScriptDraftCommand;
 use Domain\Profiles\Data\ProfileDraftData;
 use Domain\Scripts\Data\ScriptSource;
-use Domain\Scripts\Dtos\ScriptCheck;
+use Domain\Scripts\Dtos\ScriptValidation;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -28,8 +28,8 @@ final class EditDraftPageControllerEditDraftPostTest extends GuardedRouteEntryTe
     {
         $journal->owner()->installProfiles()->user('Member');
 
-        $check = new ScriptCheck([], [], null, '', '');
-        $draft = ProfileDraftData::fromCheck(StartProfileKey::fromString('agent'), 0, ScriptSource::none(), $check, 1);
+        $validation = new ScriptValidation([], [], null, '', '');
+        $draft = ProfileDraftData::fromValidation(StartProfileKey::fromString('agent'), 0, ScriptSource::none(), $validation, 1);
 
         return RouteCall::as(Caller::User)
             ->parameters(['profile' => 'agent'])

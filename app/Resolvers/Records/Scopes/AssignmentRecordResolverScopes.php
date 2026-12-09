@@ -1,7 +1,6 @@
 <?php
 
-declare(strict_types=1);
-
+declare (strict_types=1);
 namespace App\Resolvers\Records\Scopes;
 
 use App\Models\Support\JournalBuilder;
@@ -11,7 +10,6 @@ use App\Support\Resolver\PropertyTarget;
 use App\Support\Resolver\Scopes\ClosureScope;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
-
 /**
  * The scopes of AssignmentRecordResolver by name, written by tools/refactoring/resolver-scopes.php.
  *
@@ -24,243 +22,204 @@ trait AssignmentRecordResolverScopes
      * Give other properties right after the constant, in this order.
      */
     public const Closure FOR_RECORD = self::scopeForRecord(...);
-
     /**
      * Reads records (array) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
     public const Closure FOR_RECORDS = self::scopeForRecords(...);
-
     /**
      * Reads type (string) and holder (AssigneeIdentity) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
     public const Closure HELD_RECORD_IDS = self::scopeHeldRecordIds(...);
-
     /**
      * Reads type (string) and ids (Builder) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
     public const Closure ASSIGNED_AMONG = self::scopeAssignedAmong(...);
-
     /**
      * Reads holder (AssigneeIdentity) and shared (array) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
     public const Closure HELD_OR_SHARED = self::scopeHeldOrShared(...);
-
     /**
      * Reads holder (AssigneeIdentity) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
     public const Closure HELD_BY = self::scopeHeldBy(...);
-
     /**
      * Reads type (string) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
     public const Closure ASSIGNED_RECORD_IDS = self::scopeAssignedRecordIds(...);
-
     /**
      * Reads holder (AssigneeIdentity) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
     public const Closure HELD_FOR_RETIREMENT = self::scopeHeldForRetirement(...);
-
     /**
      * Reads type (string) and ids (array|string) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
     public const Closure OF_RECORD_IDS = self::scopeOfRecordIds(...);
-
     /**
      * Reads idsByType (array) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
     public const Closure OF_ANY_RECORDS = self::scopeOfAnyRecords(...);
-
     /**
      * Reads recordId (string) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
     public const Closure RECORD_AFTER = self::scopeRecordAfter(...);
-
     public const Closure BY_RECORD_ID = self::scopeByRecordId(...);
-
     /**
      * Reads recordType (string) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
     public const Closure WITH_RECORD_TYPE = self::scopeWithRecordType(...);
-
     public const Closure ACROSS_SIGN_INS = self::scopeAcrossSignIns(...);
-
     public const Closure RECORD_IDS = self::scopeRecordIds(...);
-
     /**
      * Reads records (array) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
     public const Closure FOR_ANY_RECORD = self::scopeForAnyRecord(...);
-
     /**
      * Reads holder (AssigneeIdentity) and shared (array) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
     public const Closure HELD_OR_SHARED_BY = self::scopeHeldOrSharedBy(...);
-
     /**
      * Reads byType (array) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
     public const Closure OF_ANY_RECORD_IDS = self::scopeOfAnyRecordIds(...);
-
     public const Closure OLDEST_FIRST = self::scopeOldestFirst(...);
-
     public const Closure NEWEST_FIRST = self::scopeNewestFirst(...);
-
     /**
      * @param  PropertyTarget<object>  $input
      */
     public static function scopeForRecord(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, RecordIdentity $record) => $query->forRecord($record), $input->record);
+        return new ClosureScope(static fn(JournalBuilder $query, RecordIdentity $record) => $query->forRecord($record), $input->record);
     }
-
     /**
      * @param  PropertyTarget<object>  $input
      */
     public static function scopeForRecords(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, array $records) => $query->forRecords($records), $input->records);
+        return new ClosureScope(static fn(JournalBuilder $query, array $records) => $query->forRecords($records), $input->records);
     }
-
     /**
      * @param  PropertyTarget<object>  $input
      */
     public static function scopeHeldRecordIds(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, string $type, AssigneeIdentity $holder) => $query->heldRecordIds($type, $holder), $input->type, $input->holder);
+        return new ClosureScope(static fn(JournalBuilder $query, string $type, AssigneeIdentity $holder) => $query->heldRecordIds($type, $holder), $input->type, $input->holder);
     }
-
     /**
      * @param  PropertyTarget<object>  $input
      */
     public static function scopeAssignedAmong(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, string $type, Builder $ids) => $query->assignedAmong($type, $ids), $input->type, $input->ids);
+        return new ClosureScope(static fn(JournalBuilder $query, string $type, Builder $ids) => $query->assignedAmong($type, $ids), $input->type, $input->ids);
     }
-
     /**
      * @param  PropertyTarget<object>  $input
      */
     public static function scopeHeldOrShared(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, AssigneeIdentity $holder, array $shared) => $query->heldOrShared($holder, $shared), $input->holder, $input->shared);
+        return new ClosureScope(static fn(JournalBuilder $query, AssigneeIdentity $holder, array $shared) => $query->heldOrShared($holder, $shared), $input->holder, $input->shared);
     }
-
     /**
      * @param  PropertyTarget<object>  $input
      */
     public static function scopeHeldBy(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, AssigneeIdentity $holder) => $query->heldBy($holder), $input->holder);
+        return new ClosureScope(static fn(JournalBuilder $query, AssigneeIdentity $holder) => $query->heldBy($holder), $input->holder);
     }
-
     /**
      * @param  PropertyTarget<object>  $input
      */
     public static function scopeAssignedRecordIds(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, string $type) => $query->assignedRecordIds($type), $input->type);
+        return new ClosureScope(static fn(JournalBuilder $query, string $type) => $query->assignedRecordIds($type), $input->type);
     }
-
     /**
      * @param  PropertyTarget<object>  $input
      */
     public static function scopeHeldForRetirement(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, AssigneeIdentity $holder) => $query->heldForRetirement($holder), $input->holder);
+        return new ClosureScope(static fn(JournalBuilder $query, AssigneeIdentity $holder) => $query->heldForRetirement($holder), $input->holder);
     }
-
     /**
      * @param  PropertyTarget<object>  $input
      */
     public static function scopeOfRecordIds(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, string $type, array|string ...$ids) => $query->ofRecordIds($type, $ids), $input->type, $input->ids);
+        return new ClosureScope(static fn(JournalBuilder $query, string $type, array|string ...$ids) => $query->ofRecordIds($type, $ids), $input->type, $input->ids);
     }
-
     /**
      * @param  PropertyTarget<object>  $input
      */
     public static function scopeOfAnyRecords(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, array $idsByType) => $query->ofAnyRecords($idsByType), $input->idsByType);
+        return new ClosureScope(static fn(JournalBuilder $query, array $idsByType) => $query->ofAnyRecords($idsByType), $input->idsByType);
     }
-
     /**
      * @param  PropertyTarget<object>  $input
      */
     public static function scopeRecordAfter(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, string $recordId) => $query->recordAfter($recordId), $input->recordId);
+        return new ClosureScope(static fn(JournalBuilder $query, string $recordId) => $query->recordAfter($recordId), $input->recordId);
     }
-
     public static function scopeByRecordId(): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query) => $query->byRecordId());
+        return new ClosureScope(static fn(JournalBuilder $query) => $query->byRecordId());
     }
-
     /**
      * @param  PropertyTarget<object>  $input
      */
     public static function scopeWithRecordType(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, string $recordType) => $query->withRecordType($recordType), $input->recordType);
+        return new ClosureScope(static fn(JournalBuilder $query, string $recordType) => $query->withRecordType($recordType), $input->recordType);
     }
-
     public static function scopeAcrossSignIns(): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query) => $query->acrossSignIns());
+        return new ClosureScope(static fn(JournalBuilder $query) => $query->acrossSignIns());
     }
-
     public static function scopeRecordIds(): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query) => $query->recordIds());
+        return new ClosureScope(static fn(JournalBuilder $query) => $query->recordIds());
     }
-
     /**
      * @param  PropertyTarget<object>  $input
      */
     public static function scopeForAnyRecord(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, array $records) => $query->forAnyRecord($records), $input->records);
+        return new ClosureScope(static fn(JournalBuilder $query, array $records) => $query->forAnyRecord($records), $input->records);
     }
-
     /**
      * @param  PropertyTarget<object>  $input
      */
     public static function scopeHeldOrSharedBy(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, AssigneeIdentity $holder, array $shared) => $query->heldOrSharedBy($holder, $shared), $input->holder, $input->shared);
+        return new ClosureScope(static fn(JournalBuilder $query, AssigneeIdentity $holder, array $shared) => $query->heldOrSharedBy($holder, $shared), $input->holder, $input->shared);
     }
-
     /**
      * @param  PropertyTarget<object>  $input
      */
     public static function scopeOfAnyRecordIds(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, array $byType) => $query->ofAnyRecordIds($byType), $input->byType);
+        return new ClosureScope(static fn(JournalBuilder $query, array $byType) => $query->ofAnyRecordIds($byType), $input->byType);
     }
-
     public static function scopeOldestFirst(): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query) => $query->oldestFirst());
+        return new ClosureScope(static fn(JournalBuilder $query) => $query->oldestFirst());
     }
-
     public static function scopeNewestFirst(): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query) => $query->newestFirst());
+        return new ClosureScope(static fn(JournalBuilder $query) => $query->newestFirst());
     }
 }

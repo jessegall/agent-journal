@@ -100,7 +100,7 @@ function refuse(response: { status: number }): boolean {
     return props.thread === undefined;
 }
 
-function check(): void {
+function confirmComment(): void {
     const thread = props.thread;
     const attempt = thread?.attempt;
 
@@ -164,7 +164,7 @@ function send(): void {
     <template v-if="thread?.attempt">
         <p role="status" class="flex flex-wrap items-center gap-2 text-small text-text-2">
             <span>Outcome unknown: your comment may or may not have been posted.</span>
-            <Button variant="bordered" @click="check">Check comment</Button>
+            <Button variant="bordered" @click="confirmComment">Check comment</Button>
         </p>
     </template>
     <TextComposer

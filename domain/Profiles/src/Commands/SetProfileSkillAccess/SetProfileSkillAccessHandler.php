@@ -6,7 +6,7 @@ namespace Domain\Profiles\Commands\SetProfileSkillAccess;
 
 use App\Skills\Contracts\SkillCatalogue;
 use App\Skills\Dtos\SkillKey;
-use App\Skills\SwitchableSkillCheck;
+use App\Skills\SwitchableSkillValidator;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
 use Domain\Profiles\Commands\Support\ProfileCommandHandler;
@@ -43,6 +43,6 @@ final readonly class SetProfileSkillAccessHandler extends ProfileCommandHandler
     {
         $key = SkillKey::fromString($command->skill);
 
-        return SwitchableSkillCheck::switchable($this->skills, $key);
+        return SwitchableSkillValidator::switchable($this->skills, $key);
     }
 }

@@ -78,7 +78,7 @@ final readonly class DeclarativeReader
     {
         $checkpoint = $builder->build();
         $summaries = $checkpoint->recordsOf(RecordRole::Summary);
-        $this->checkSummaries($builder, $summaries);
+        $this->validateSummaries($builder, $summaries);
         $summary = $this->summary($summaries);
         $counts = $this->countsOf($builder, $summary);
         $progress = $this->progressOf($builder, $checkpoint, $summary);
@@ -259,7 +259,7 @@ final readonly class DeclarativeReader
     /**
      * @param  list<OutputRecord>  $summaries
      */
-    private function checkSummaries(CheckpointBuilder $builder, array $summaries): void
+    private function validateSummaries(CheckpointBuilder $builder, array $summaries): void
     {
         if ($this->isMissingRequiredSummary($summaries)) {
             $builder->problemOfWholeOutput(ProblemCode::SummaryMissing, 'The output has no terminal summary.');

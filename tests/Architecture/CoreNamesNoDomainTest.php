@@ -35,14 +35,14 @@ final class CoreNamesNoDomainTest extends TestCase
     #[TimeLimit(seconds: 10, reason: 'It scans PHP and frontend references across the whole application.')]
     public function test_core_names_no_domain(): void
     {
-        $output = $this->checkOutput(base_path());
+        $output = $this->validateOutput(base_path());
 
         $this->assertNoResults(trim($output), self::HOW_TO_FIX.$output);
     }
 
     public function test_a_domain_name_is_reported_in_core_and_its_relation_api_and_skipped_in_composition_and_generated_caches(): void
     {
-        preg_match_all('/^(\S+):(\d+)\t/m', $this->checkOutput(base_path(self::FIXTURE)), $found, PREG_SET_ORDER);
+        preg_match_all('/^(\S+):(\d+)\t/m', $this->validateOutput(base_path(self::FIXTURE)), $found, PREG_SET_ORDER);
 
         $this->assertSame(
             [
@@ -163,7 +163,7 @@ final class CoreNamesNoDomainTest extends TestCase
         return false;
     }
 
-    private function checkOutput(string $root): string
+    private function validateOutput(string $root): string
     {
         ToolFileScan::load('core-domain-text.php');
         $context = ['domains' => installedDomains($root)];

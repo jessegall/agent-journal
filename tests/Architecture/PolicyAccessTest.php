@@ -20,7 +20,7 @@ final class PolicyAccessTest extends TestCase
 
     public function test_access_questions_go_through_the_gate(): void
     {
-        $this->assertNoResults($this->accessChecks($this->codeFolders()));
+        $this->assertNoResults($this->accessValidations($this->codeFolders()));
     }
 
     public function test_a_model_has_one_policy(): void
@@ -28,18 +28,18 @@ final class PolicyAccessTest extends TestCase
         $this->assertNoResults($this->repeatedPolicies($this->codeFolders()));
     }
 
-    public function test_the_scan_finds_access_case_needles_and_ignores_other_membership_checks(): void
+    public function test_the_scan_finds_access_case_needles_and_ignores_other_membership_validations(): void
     {
-        $checks = $this->accessChecks([base_path(self::FIXTURES)]);
+        $validations = $this->accessValidations([base_path(self::FIXTURES)]);
 
-        $this->assertSame([self::FIXTURES.'/AccessQuestion.php:15', self::FIXTURES.'/AccessQuestion.php:21'], $checks);
+        $this->assertSame([self::FIXTURES.'/AccessQuestion.php:15', self::FIXTURES.'/AccessQuestion.php:21'], $validations);
     }
 
     public function test_the_scan_finds_two_policies_for_one_model(): void
     {
-        $checks = $this->repeatedPolicies([base_path(self::FIXTURES)]);
+        $validations = $this->repeatedPolicies([base_path(self::FIXTURES)]);
 
-        $this->assertSame([ArchivePolicy::class.':'.NotebookPolicy::class], $checks);
+        $this->assertSame([ArchivePolicy::class.':'.NotebookPolicy::class], $validations);
     }
 
     /** @return list<string> */
@@ -54,17 +54,17 @@ final class PolicyAccessTest extends TestCase
      * @param  list<string>  $folders
      * @return list<string>
      */
-    private function accessChecks(array $folders): array
+    private function accessValidations(array $folders): array
     {
-        $checks = [];
+        $validations = [];
 
         foreach (ScanCache::findingsInFolders(new AccessNeedleScan(), $folders) as $path => $lines) {
             foreach ($lines as $line) {
-                $checks[] = str_replace(base_path().'/', '', $path).":{$line}";
+                $validations[] = str_replace(base_path().'/', '', $path).":{$line}";
             }
         }
 
-        return $checks;
+        return $validations;
     }
 
     /**
@@ -74,7 +74,7 @@ final class PolicyAccessTest extends TestCase
     private function repeatedPolicies(array $folders): array
     {
         $models = [];
-        $checks = [];
+        $validations = [];
 
         foreach (ScanCache::findingsInFolders(new PolicyModelScan(), $folders) as $policies) {
             foreach ($policies as $policy) {
@@ -82,13 +82,13 @@ final class PolicyAccessTest extends TestCase
                 $class = $policy['policy'];
 
                 if (isset($models[$model])) {
-                    $checks[] = $models[$model].':'.$class;
+                    $validations[] = $models[$model].':'.$class;
                 }
 
                 $models[$model] = $class;
             }
         }
 
-        return $checks;
+        return $validations;
     }
 }

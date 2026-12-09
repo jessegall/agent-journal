@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use App\Console\Commands\CheckPipelinesCommand;
+use App\Console\Commands\ValidatePipelinesCommand;
 use App\Processes\Queries\RunNotificationTargetQuery;
 use App\Records\Support\RecordRegistry;
 use App\Support\Reflection\Reflector;
 use Tests\Architecture\Support\FolderType;
 use Tests\Architecture\Support\LayoutRootList;
 use Tests\Architecture\Support\TypesDeclared;
-use Tests\Fixtures\Bus\Layouts\Commands\CheckLayout\CheckLayoutCommand;
+use Tests\Fixtures\Bus\Layouts\Commands\ValidateLayout\ValidateLayoutCommand;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
@@ -132,10 +132,10 @@ final class FolderLayoutTest extends TestCase
 
         $this->assertSame(FolderType::ArtisanCommands, $adapterFolder);
         $this->assertSame(FolderType::Commands, $pairFolder);
-        $this->assertNull($adapterFolder->requirementNotMetBy(Reflector::of(CheckPipelinesCommand::class)));
-        $this->assertNull($pairFolder->requirementNotMetBy(Reflector::of(CheckLayoutCommand::class)));
-        $this->assertNotNull($adapterFolder->requirementNotMetBy(Reflector::of(CheckLayoutCommand::class)));
-        $this->assertNotNull($pairFolder->requirementNotMetBy(Reflector::of(CheckPipelinesCommand::class)));
+        $this->assertNull($adapterFolder->requirementNotMetBy(Reflector::of(ValidatePipelinesCommand::class)));
+        $this->assertNull($pairFolder->requirementNotMetBy(Reflector::of(ValidateLayoutCommand::class)));
+        $this->assertNotNull($adapterFolder->requirementNotMetBy(Reflector::of(ValidateLayoutCommand::class)));
+        $this->assertNotNull($pairFolder->requirementNotMetBy(Reflector::of(ValidatePipelinesCommand::class)));
     }
 
     public function test_query_folders_require_a_query(): void

@@ -9,7 +9,7 @@ namespace Tests\Fixtures\HandlerStaticMethods;
  */
 trait ResolvesNotes
 {
-    use ChecksNotes;
+    use ValidatesNotes;
 
     /**
      * @param  list<string>  $ids

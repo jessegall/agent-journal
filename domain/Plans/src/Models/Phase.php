@@ -53,7 +53,7 @@ use PhpOption\Option;
  * @property int $started_tasks
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property-read Collection<int, PhaseCheck> $checks
+ * @property-read Collection<int, PhaseVerification> $verifications
  * @property-read int|null $checks_count
  * @property-read NumberGroup $numberGroup
  * @property-read Collection<int, PhaseTask> $phaseTasks
@@ -218,11 +218,11 @@ final class Phase extends JournalModel implements Assignable, Numbered, ProjectO
     }
 
     /**
-     * @return Option<PhaseCheck>
+     * @return Option<PhaseVerification>
      */
-    public function checkFromReceipt(string $receiptId): Option
+    public function verificationFromReceipt(string $receiptId): Option
     {
-        return $this->checks()->ofReceipt($receiptId)->option();
+        return $this->verifications()->ofReceipt($receiptId)->option();
     }
 
     // ----------[ Accessors ]----------
@@ -262,11 +262,11 @@ final class Phase extends JournalModel implements Assignable, Numbered, ProjectO
     }
 
     /**
-     * @return HasMany<PhaseCheck, $this>
+     * @return HasMany<PhaseVerification, $this>
      */
-    public function checks(): HasMany
+    public function verifications(): HasMany
     {
-        return $this->hasMany(PhaseCheck::class);
+        return $this->hasMany(PhaseVerification::class);
     }
 
     // ----------[ Asserts ]----------

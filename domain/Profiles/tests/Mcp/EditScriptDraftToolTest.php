@@ -9,7 +9,7 @@ use Domain\Profiles\Commands\EditScriptDraft\EditScriptDraftCommand;
 use Domain\Profiles\Data\ProfileDraftData;
 use Domain\Profiles\Mcp\Tools\EditScriptDraftTool;
 use Domain\Scripts\Data\ScriptSource;
-use Domain\Scripts\Dtos\ScriptCheck;
+use Domain\Scripts\Dtos\ScriptValidation;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Support\Entries\McpToolEntryTestCase;
@@ -30,7 +30,7 @@ final class EditScriptDraftToolTest extends McpToolEntryTestCase
 
         return ToolCall::by($start)
             ->arguments(['profile' => 'agent', 'request_key' => 'script-one', 'working_version' => 0, 'start' => 0, 'before' => '', 'after' => 'example'])
-            ->reply(EditScriptDraftCommand::class, ProfileDraftData::fromCheck(StartProfileKey::fromString('agent'), 0, ScriptSource::none(), new ScriptCheck([], [], null, '', ''), 1))
+            ->reply(EditScriptDraftCommand::class, ProfileDraftData::fromValidation(StartProfileKey::fromString('agent'), 0, ScriptSource::none(), new ScriptValidation([], [], null, '', ''), 1))
             ->expects(EditScriptDraftCommand::class);
     }
 }

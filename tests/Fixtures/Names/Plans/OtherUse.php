@@ -18,7 +18,7 @@ final class OtherUse extends Message implements Notifier
         Formatting::format insteadof Escaping;
     }
 
-    public function check(object $value): bool
+    public function validate(object $value): bool
     {
         try {
             if (! $value instanceof Message) {

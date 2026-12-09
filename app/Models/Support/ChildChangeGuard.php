@@ -106,7 +106,7 @@ final class ChildChangeGuard
      */
     private function assertChangedByParent(JournalModel $child, ChildChange $change): void
     {
-        if ($this->shouldSkipChildCheck($child)) {
+        if ($this->shouldSkipChildValidation($child)) {
             return;
         }
 
@@ -243,7 +243,7 @@ final class ChildChangeGuard
         return ! $relation instanceof HasMany || $relation->getRelated()::class !== $child::class;
     }
 
-    private function shouldSkipChildCheck(JournalModel $child): bool
+    private function shouldSkipChildValidation(JournalModel $child): bool
     {
         return ! $this->isEnabled || $child->isRoot() || $this->pointsAtNoParent($child);
     }

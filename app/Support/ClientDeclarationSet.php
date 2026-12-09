@@ -43,7 +43,7 @@ final readonly class ClientDeclarationSet
     /**
      * @param  list<DomainClient>  $domains
      */
-    public static function check(array $domains): self
+    public static function validate(array $domains): self
     {
         $sidebarGroups = [];
         $menus = [];

@@ -60,7 +60,7 @@ final readonly class StateEventEffectRunner
         foreach ($origin->effects() as $position => $replied) {
             $effect = $replied instanceof Event
                 ? function () use ($replied, $origin): CommandOriginStatus {
-                    $status = $this->guard->check($origin);
+                    $status = $this->guard->validate($origin);
 
                     if ($status === CommandOriginStatus::Eligible) {
                         $this->events->dispatch($replied);
@@ -140,7 +140,7 @@ final readonly class StateEventEffectRunner
      */
     private function runGuarded(Command $replied, StateEventOrigin $origin): CommandOriginStatus
     {
-        return $this->bus->runGuarded($replied, fn () => $this->guard->check($origin));
+        return $this->bus->runGuarded($replied, fn () => $this->guard->validate($origin));
     }
 
     /**

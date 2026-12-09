@@ -91,7 +91,7 @@ final readonly class SkillCatalogue implements SkillCatalogueContract
                 }
 
                 try {
-                    $condition = $conditions->check($skill->condition());
+                    $condition = $conditions->validate($skill->condition());
                     $rendered = $renderer->render($skill, $owner);
 
                     $skillsByKey[$key->key] = new SkillEntry(

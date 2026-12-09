@@ -54,7 +54,7 @@ enum TaskStatus: string
     /**
      * Whether a task in this state holds its phase's checks back: open or started, not blocked or ended.
      */
-    public function isHoldingChecks(): bool
+    public function isHoldingVerifications(): bool
     {
         return match ($this) {
             self::Open, self::Started => true,

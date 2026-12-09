@@ -7,7 +7,7 @@ namespace Tests\Architecture;
 use App\Domains\DomainEntry;
 use App\Domains\DomainRegistry;
 use Tests\Architecture\Support\DependsOnResultScan;
-use Tests\Architecture\Support\DomainSwitchCheckScan;
+use Tests\Architecture\Support\DomainSwitchQuestionScan;
 use Tests\Architecture\Support\OptionalDomainUseScan;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
@@ -68,15 +68,15 @@ final class OptionalDomainsTest extends TestCase
 
     public function test_no_domain_code_reads_whether_a_domain_is_on(): void
     {
-        $findings = ScanCache::findings(new DomainSwitchCheckScan(), DomainFileReader::in(DomainFileReader::domainCode()));
+        $findings = ScanCache::findings(new DomainSwitchQuestionScan(), DomainFileReader::in(DomainFileReader::domainCode()));
 
         $this->assertNoResults($findings, implode("\n", $findings));
     }
 
     public function test_code_that_reads_whether_a_domain_is_on_is_found(): void
     {
-        $fixture = dirname(__DIR__).'/'.self::FIXTURES.'/Reports/SwitchCheck.php';
-        $findings = ScanCache::findings(new DomainSwitchCheckScan(), [$fixture]);
+        $fixture = dirname(__DIR__).'/'.self::FIXTURES.'/Reports/SwitchValidator.php';
+        $findings = ScanCache::findings(new DomainSwitchQuestionScan(), [$fixture]);
 
         $this->assertSame(["{$fixture}:7", "{$fixture}:11"], self::locationsOf($findings));
     }

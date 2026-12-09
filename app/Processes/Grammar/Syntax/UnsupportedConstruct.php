@@ -75,7 +75,7 @@ final class UnsupportedConstruct
             return;
         }
 
-        $this->checkReservedWord($wasAtCommandStart, $literal);
+        $this->validateReservedWord($wasAtCommandStart, $literal);
     }
 
     public function isClosed(): bool
@@ -118,7 +118,7 @@ final class UnsupportedConstruct
         };
     }
 
-    private function checkReservedWord(bool $wasAtCommandStart, string|null $literal = null): void
+    private function validateReservedWord(bool $wasAtCommandStart, string|null $literal = null): void
     {
         if ($this->canStartTerminatedCommand($wasAtCommandStart, $literal)) {
             $this->readReservedWord($literal);

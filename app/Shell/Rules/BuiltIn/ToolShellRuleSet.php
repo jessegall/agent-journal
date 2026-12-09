@@ -212,7 +212,7 @@ final readonly class ToolShellRuleSet
         $read = ShellClassSet::of(ShellClass::Read);
 
         return [
-            ShellRule::forCheck('core.go.vet', $go, ['vet'], $paths, $vet, ShellType::Verification, ToolType::Other),
+            ShellRule::forInspection('core.go.vet', $go, ['vet'], $paths, $vet, ShellType::Verification, ToolType::Other),
             ShellRule::forProgram('core.go.mod-tidy', $go, ['mod', 'tidy'], ArgumentGrammar::none(), $tidy),
             ShellRule::forProgram('core.go.mod-download', $go, ['mod', 'download'], $paths, $download),
             ShellRule::forProgram('core.go.version', $go, ['version'], ArgumentGrammar::none(), $read),
@@ -286,7 +286,7 @@ final readonly class ToolShellRuleSet
             OptionGrammar::flag('--coverage'),
         );
 
-        $check = ShellClassSet::of(ShellClass::Verification, ShellClass::Read);
+        $validation = ShellClassSet::of(ShellClass::Verification, ShellClass::Read);
 
         return [
             ShellRule::forProgram('core.npm.outdated', $npm, ['outdated'], $names, $networkRead),
@@ -294,12 +294,12 @@ final readonly class ToolShellRuleSet
             ShellRule::forProgram('core.npm.ls', $npm, ['ls'], $names, $read),
             ShellRule::forProgram('core.composer.outdated', $composer, ['outdated'], $names, $networkRead),
             ShellRule::forProgram('core.composer.show', $composer, ['show'], $names, $read),
-            ShellRule::forCheck(
+            ShellRule::forInspection(
                 'core.vitest.run',
                 new ProgramSpelling('vitest'),
                 ['run'],
                 $vitest,
-                $check,
+                $validation,
                 ShellType::Verification,
                 ToolType::Other,
             ),

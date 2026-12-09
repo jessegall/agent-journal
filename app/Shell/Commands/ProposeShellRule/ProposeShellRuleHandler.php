@@ -14,7 +14,7 @@ use App\Shell\Data\ProposalReceipt;
 use App\Shell\Exceptions\RequestTransitionRefused;
 use App\Shell\Exceptions\RuleProposalRefused;
 use App\Shell\Models\ShellRequest;
-use App\Shell\ProposalCheck;
+use App\Shell\ProposalValidator;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Generator;
@@ -41,7 +41,7 @@ final readonly class ProposeShellRuleHandler implements CommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private ProposalCheck $checks,
+        private ProposalValidator $validations,
 
     ) {}
 
@@ -59,7 +59,7 @@ final readonly class ProposeShellRuleHandler implements CommandHandler
 
         $needsReader = $request->pause_reason->needsReader();
 
-        $this->checks->assertCanBeProposed($proposed->rule, $needsReader);
+        $this->validations->assertCanBeProposed($proposed->rule, $needsReader);
 
         $open = new OpenRuleProposalCommand(
             $request->project_id,

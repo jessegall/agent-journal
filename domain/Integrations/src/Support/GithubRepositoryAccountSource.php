@@ -62,7 +62,7 @@ final readonly class GithubRepositoryAccountSource implements RepositoryAccountS
         $tokenAddress = route('integrations.github-token', absolute: false);
         $handoverAddress = Optional::create();
         $signInAddress = Optional::create();
-        $checkAddress = Optional::create();
+        $pollAddress = Optional::create();
         $localAddress = Optional::create();
 
         if ($this->installation->isHosted()) {
@@ -71,7 +71,7 @@ final readonly class GithubRepositoryAccountSource implements RepositoryAccountS
 
         if ($this->device->isAvailable()) {
             $signInAddress = route('integrations.github-sign-in', absolute: false);
-            $checkAddress = route('integrations.github-sign-in-check', absolute: false);
+            $pollAddress = route('integrations.github-sign-in-poll', absolute: false);
         }
 
         if ($this->local->isAvailable()) {
@@ -83,7 +83,7 @@ final readonly class GithubRepositoryAccountSource implements RepositoryAccountS
             $tokenAddress,
             $handoverAddress,
             $signInAddress,
-            $checkAddress,
+            $pollAddress,
             $localAddress,
         );
     }

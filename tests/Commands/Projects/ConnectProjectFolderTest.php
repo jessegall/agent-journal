@@ -63,7 +63,7 @@ final class ConnectProjectFolderTest extends TestCase
         $this->journal->asOwner(new ConnectProjectFolderCommand('elsewhere', 'Elsewhere'));
     }
 
-    public function test_connecting_a_ready_folder_again_checks_it_again(): void
+    public function test_connecting_a_ready_folder_again_validations_it_again(): void
     {
         $this->journal->asOwner(new ConnectProjectFolderCommand('orchard', 'Orchard'));
         $folder = ProjectFolder::query()->ofExport('orchard')->first();

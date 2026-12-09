@@ -50,7 +50,7 @@ final class SuperviseSharingCommand extends Command
         $this->beginSupervision($supervisor, $host, $port);
 
         $timers = [
-            new SupervisorTimer($healthSeconds, $supervisor->checkHealth(...)),
+            new SupervisorTimer($healthSeconds, $supervisor->probeHealth(...)),
             new SupervisorTimer($expirySeconds, $supervisor->expire(...)),
             new SupervisorTimer($auditPruneSeconds, $supervisor->pruneAudit(...)),
         ];

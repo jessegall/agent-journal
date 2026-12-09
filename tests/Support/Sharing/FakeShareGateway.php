@@ -11,7 +11,7 @@ use App\Sharing\Support\Gateways\GatewayConfiguration;
 use App\Sharing\Support\Gateways\GatewayEndpoint;
 use App\Sharing\Support\Gateways\GatewayHealth;
 use App\Sharing\Support\Gateways\GatewayOperation;
-use App\Sharing\Support\Gateways\GatewaySetupCheck;
+use App\Sharing\Support\Gateways\GatewaySetupValidator;
 
 /**
  * A gateway for sharing lifecycle tests: it opens on its configuration's public origin with no process, remembers
@@ -58,9 +58,9 @@ final class FakeShareGateway implements ShareGateway
         $this->healthProblems[] = $problem;
     }
 
-    public function setupCheck(GatewayConfiguration $configuration): GatewaySetupCheck
+    public function setupValidation(GatewayConfiguration $configuration): GatewaySetupValidator
     {
-        return GatewaySetupCheck::passed();
+        return GatewaySetupValidator::passed();
     }
 
     public function open(GatewayOperation $operation): GatewayEndpoint

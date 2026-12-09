@@ -36,8 +36,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property-read RecordMetadata $record_metadata
  * @property-read ActorReference $starter
  * @property-read Task $task
- * @property-read Collection<int, TaskCheck> $taskChecks
- * @property-read int|null $task_checks_count
+ * @property-read Collection<int, TaskVerification> $taskVerifications
+ * @property-read int|null $task_verifications_count
  * @property-read Collection<int, TaskHistoryEntry> $taskHistoryEntries
  * @property-read int|null $task_history_entries_count
  * @property-read Collection<int, TaskLogEntry> $taskLogEntries
@@ -197,11 +197,11 @@ final class TaskRun extends JournalModel
     /**
      * The task checks of the record.
      *
-     * @return HasMany<TaskCheck, $this>
+     * @return HasMany<TaskVerification, $this>
      */
-    public function taskChecks(): HasMany
+    public function taskVerifications(): HasMany
     {
-        return $this->hasMany(TaskCheck::class, 'task_run_id');
+        return $this->hasMany(TaskVerification::class, 'task_run_id');
     }
 
     /**

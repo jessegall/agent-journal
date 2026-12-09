@@ -76,7 +76,7 @@ final class PipelineChain
         if ($this->reflectors->is($step, PipelineDefinition::class)) {
             $inner = $this->container->make($step);
             assert($inner instanceof PipelineDefinition);
-            $this->checkTaken($step, [$inner->input], $carried);
+            $this->validateTaken($step, [$inner->input], $carried);
 
             return [$inner->output];
         }
@@ -84,7 +84,7 @@ final class PipelineChain
         $signature = PipeSignature::of($step);
 
         if (! $this->takesPipeContext($signature)) {
-            $this->checkTaken($step, self::typeNames($signature->takes), $carried);
+            $this->validateTaken($step, self::typeNames($signature->takes), $carried);
         }
 
         if (! $this->takesContinuation($signature)) {
@@ -106,7 +106,7 @@ final class PipelineChain
      * @param  list<string>  $taken
      * @param  list<string>  $carried
      */
-    private function checkTaken(string $step, array $taken, array $carried): void
+    private function validateTaken(string $step, array $taken, array $carried): void
     {
         foreach (collect($carried)->reject(fn (string $type) => self::accepts($taken, $type))->all() as $type) {
             $this->faults[] = $this->definition::class.": {$step} takes ".implode('|', $taken).", not {$type}";

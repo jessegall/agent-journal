@@ -24,7 +24,7 @@ final class PackageScriptFinderTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    public function test_composer_lint_is_the_pint_fix_as_tests_and_checks_with_edit(): void
+    public function test_composer_lint_is_the_pint_fix_as_tests_and_validations_with_edit(): void
     {
         $classification = $this->classify('composer lint', base_path());
 
@@ -49,7 +49,7 @@ final class PackageScriptFinderTest extends TestCase
         );
     }
 
-    public function test_a_script_named_check_that_deletes_is_a_delete_and_no_check(): void
+    public function test_a_script_named_validation_that_deletes_is_a_delete_and_no_validation(): void
     {
         $root = $this->project(['check' => 'rm -rf build']);
 

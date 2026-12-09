@@ -19,21 +19,21 @@ final class SingleKeySpreadsTest extends TestCase
 
     public function test_no_caller_spreads_a_method_of_one_fixed_key(): void
     {
-        $output = $this->checkOutput('app', 'domain', 'tools');
+        $output = $this->validateOutput('app', 'domain', 'tools');
 
         $this->assertNoResults(trim($output), self::HOW_TO_FIX.$output);
     }
 
     public function test_a_literal_and_a_filled_one_key_array_are_listed_and_several_keys_are_not(): void
     {
-        $output = $this->checkOutput(self::FIXTURE);
+        $output = $this->validateOutput(self::FIXTURE);
 
         $this->assertStringContainsString(self::FIXTURE.':15', $output);
         $this->assertStringContainsString(self::FIXTURE.':16', $output);
         $this->assertStringNotContainsString(self::FIXTURE.':17', $output);
     }
 
-    private function checkOutput(string ...$paths): string
+    private function validateOutput(string ...$paths): string
     {
         $facts = self::toolFindings('single-key-spreads.php', 'singleKeySpreadFactsIn', array_values($paths));
 

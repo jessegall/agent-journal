@@ -108,11 +108,11 @@ trait RefreshHookDatabase
             fn (object $table) => (string) $table->tablename,
             $connection->select("select tablename from pg_tables where schemaname = current_schema() and tablename <> 'migrations'"),
         );
-        $checks = array_map(fn (string $table) => "select '{$table}' as name where exists (select 1 from \"{$table}\")", $tables);
+        $validations = array_map(fn (string $table) => "select '{$table}' as name where exists (select 1 from \"{$table}\")", $tables);
 
-        return $checks === [] ? [] : array_map(
+        return $validations === [] ? [] : array_map(
             fn (object $holding) => (string) $holding->name,
-            $connection->select(implode(' union all ', $checks)),
+            $connection->select(implode(' union all ', $validations)),
         );
     }
 

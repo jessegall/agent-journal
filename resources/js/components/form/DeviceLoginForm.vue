@@ -4,9 +4,9 @@ import { onMounted, onScopeDispose, ref } from "vue";
 import Button from "@components/button/Button.vue";
 import InlineLoading from "@components/feedback/InlineLoading.vue";
 import TextLink from "@components/Text/TextLink.vue";
-import type { DeviceLoginCheck, DeviceLoginCode } from "@/generated/types/all";
+import type { DeviceLoginStatus, DeviceLoginCode } from "@/generated/types/all";
 
-const props = defineProps<{ service: string; address: string; checkAddress: string }>();
+const props = defineProps<{ service: string; address: string; pollAddress: string }>();
 const emit = defineEmits<{ back: []; connected: [] }>();
 const code = ref<DeviceLoginCode>();
 const error = ref<string>();
@@ -17,7 +17,7 @@ let closed = false;
 function schedule(waitSeconds: number): void {
     if (closed) return;
 
-    timer = setTimeout(() => { void check(); }, waitSeconds * 1_000);
+    timer = setTimeout(() => { void poll(); }, waitSeconds * 1_000);
 }
 
 async function begin(): Promise<void> {
@@ -31,10 +31,10 @@ async function begin(): Promise<void> {
     }
 }
 
-async function check(): Promise<void> {
+async function poll(): Promise<void> {
     try {
-        await request.post(props.checkAddress, { onSuccess: (reply) => {
-            const result = reply as DeviceLoginCheck;
+        await request.post(props.pollAddress, { onSuccess: (reply) => {
+            const result = reply as DeviceLoginStatus;
             if (closed) return;
             if (result.isConnected) {
                 emit("connected");

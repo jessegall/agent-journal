@@ -7,7 +7,7 @@ namespace App\Processes\Grammar\Pipelines;
 use App\Bus\Contracts\PipelineDefinition;
 use App\Bus\Pipelines\Support\Step;
 use App\Processes\Grammar\NodeRead;
-use App\Processes\Grammar\Pipes\CheckCommandStart;
+use App\Processes\Grammar\Pipes\ValidateCommandStart;
 use App\Processes\Grammar\Syntax\Queries\CommandReaderQuery;
 use App\Processes\Grammar\Unparsed\UnparsedCommand;
 
@@ -25,7 +25,7 @@ final readonly class ReadCommandPipeline implements PipelineDefinition
     public function pipes(): array
     {
         return [
-            CheckCommandStart::class,
+            ValidateCommandStart::class,
             Step::resolvedBy(fn (UnparsedCommand $toParse) => CommandReaderQuery::readerAt($toParse->cursor())),
         ];
     }

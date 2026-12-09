@@ -25,7 +25,7 @@ use PhpOption\Option;
  */
 trait RunsInTerminals
 {
-    use ChecksOfferedSettings;
+    use ValidatesOfferedSettings;
 
     public function assertStartableByJournal(): void
     {

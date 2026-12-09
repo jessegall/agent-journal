@@ -38,7 +38,7 @@ final readonly class ProfileStopPreparation implements StopPlanner
 
     public function preparationOf(Option $prepared): StopPreparation
     {
-        return $prepared->map($this->preparationOfRun(...))->getOrCall(StopPreparation::finalChecks(...));
+        return $prepared->map($this->preparationOfRun(...))->getOrCall(StopPreparation::finalVerifications(...));
     }
 
     private function preparationOfRun(RecordIdentity $prepared): StopPreparation
@@ -47,7 +47,7 @@ final readonly class ProfileStopPreparation implements StopPlanner
 
         return match ($run->status) {
             ProfileRunStatus::Running, ProfileRunStatus::Suspended => StopPreparation::preparing(),
-            ProfileRunStatus::FinalChecks => StopPreparation::finalChecks(),
+            ProfileRunStatus::FinalVerifications => StopPreparation::finalVerifications(),
             ProfileRunStatus::Returned => StopPreparation::returnToActor((string) $run->message),
             ProfileRunStatus::Held => StopPreparation::held((string) $run->message),
         };

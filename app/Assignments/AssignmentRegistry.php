@@ -106,7 +106,7 @@ final class AssignmentRegistry implements AssignmentProviderRegistry, Assignment
      *
      * @throws AssignmentProviderInvalid
      */
-    public function checkRecordModels(LinkTypeRegistry $links): void
+    public function validateRecordModels(LinkTypeRegistry $links): void
     {
         foreach ($this->recordProviders->keys() as $type) {
             $model = $links->modelFor($type);

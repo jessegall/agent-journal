@@ -9,7 +9,7 @@ use App\Drivers\Hooks\DriverCapability;
 use App\Drivers\Hooks\DriverReply;
 use App\Drivers\Hooks\Dtos\HookPayload;
 use App\Drivers\Hooks\Enums\HookEvent;
-use App\Drivers\Hooks\GuardedFileCheck;
+use App\Drivers\Hooks\GuardedFileValidator;
 use App\States\HookReply;
 use App\Support\Inputs\Data\DriverToolInput;
 use App\Support\Inputs\Data\HookIdentity;
@@ -69,7 +69,7 @@ interface DriverAdapter
     /**
      * The adapter with the guard that checks the files the driver writes.
      */
-    public function withFileGuard(GuardedFileCheck $files): self;
+    public function withFileGuard(GuardedFileValidator $files): self;
 
     /**
      * The reply to the driver's shell hook, from the answer and the input the agent sent.

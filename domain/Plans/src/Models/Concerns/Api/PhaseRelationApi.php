@@ -10,5 +10,5 @@ namespace Domain\Plans\Models\Concerns\Api;
 trait PhaseRelationApi
 {
     use PhasePhaseTasksApi;
-    use PhaseChecksApi;
+    use PhaseVerificationsApi;
 }

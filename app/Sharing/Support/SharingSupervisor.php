@@ -105,7 +105,7 @@ final class SharingSupervisor
     /**
      * Asks every endpoint this run opened whether it answers, and records each answer.
      */
-    public function checkHealth(): void
+    public function probeHealth(): void
     {
         foreach ($this->openEndpoints() as $endpoint) {
             $this->assertNoTransaction();

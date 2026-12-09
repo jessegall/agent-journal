@@ -62,7 +62,7 @@ final class AssignmentsServiceProvider extends ServiceProvider
 
         $this->loadCoreRoutes('assignments/assignments.php');
 
-        $this->app->booted($this->checkRecordModels(...));
+        $this->app->booted($this->validateRecordModels(...));
     }
 
     private function bindRegistration(): void
@@ -84,9 +84,9 @@ final class AssignmentsServiceProvider extends ServiceProvider
         $this->app->scoped(AssignedIdSourceContract::class, AssignedIdSource::class);
     }
 
-    private function checkRecordModels(): void
+    private function validateRecordModels(): void
     {
         $registry = $this->app->make(AssignmentRegistry::class);
-        $registry->checkRecordModels($this->app->make(LinkTypeRegistry::class));
+        $registry->validateRecordModels($this->app->make(LinkTypeRegistry::class));
     }
 }

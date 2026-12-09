@@ -32,6 +32,7 @@ final class SegmentRunResource extends Resource
     use IncludesRunStatus;
 
     /**
+     * @param  array<string, int>  $streamOffsets
      * @param  Collection<int, OutputAssessmentResource>  $assessments
      * @param  Collection<int, OutputChunkResource>  $chunks
      * @param  Collection<int, EvidenceReadResource>  $evidenceReads
@@ -40,7 +41,6 @@ final class SegmentRunResource extends Resource
      * @param  Collection<int, ReaderPositionResource>  $positions
      * @param  Collection<int, ResultReceiptResource>  $resultReceipts
      * @param  RelatedResource<ProcessRunResource>  $run
-     * @param  array<string, int>  $streamOffsets
      */
     public function __construct(
         #[Hidden]

@@ -6,20 +6,20 @@ namespace Tests\Architecture;
 
 use App\Domains\Bootstrappers\MorphAliasesBootstrapper;
 use App\Domains\DomainRegistry;
-use Tests\Architecture\Support\BindingRuleCheck;
-use Tests\Architecture\Support\BoundaryChecker;
+use Tests\Architecture\Support\BindingRuleValidator;
 use Tests\Architecture\Support\BoundaryReport;
+use Tests\Architecture\Support\BoundaryValidator;
 use Tests\Architecture\Support\ModelTableReader;
 use Tests\Architecture\Support\NamesUsedAnywhere;
 use Tests\Architecture\Support\NameType;
 use Tests\Architecture\Support\NameUse;
 use Tests\Architecture\Support\ProjectRootList;
 use Tests\Architecture\Support\PublicOwner;
-use Tests\Architecture\Support\TableChecker;
 use Tests\Architecture\Support\TableOwner;
 use Tests\Architecture\Support\TableScan;
 use Tests\Architecture\Support\TableType;
 use Tests\Architecture\Support\TableUse;
+use Tests\Architecture\Support\TableValidator;
 use Tests\Architecture\Support\Violation;
 use Tests\Architecture\Support\ViolationType;
 use Tests\Fixtures\Modules\DispatchFixture\DispatchFixtureDomain;
@@ -52,16 +52,16 @@ final class RegisteredModuleTest extends TestCase
         $this->assertInstanceOf(NoteRecordReader::class, $this->app->make(NoteResolver::class));
     }
 
-    public function test_the_module_passes_every_boundary_check(): void
+    public function test_the_module_passes_every_boundary_validation(): void
     {
         $roots = $this->roots();
         $files = DomainFileReader::in([$this->registry()->get('Notes')->folder]);
         $tableUses = [...ModelTableReader::in($files), ...ScanCache::findings(new TableScan(), $files)];
 
         $violations = [
-            ...$this->boundaryChecker()->violations(NamesUsedAnywhere::usesIn($files, $roots)),
-            ...$this->tableChecker()->violations($tableUses),
-            ...new BindingRuleCheck($this->publicOwners(), $files)->violations(),
+            ...$this->boundaryValidator()->violations(NamesUsedAnywhere::usesIn($files, $roots)),
+            ...$this->tableValidator()->violations($tableUses),
+            ...new BindingRuleValidator($this->publicOwners(), $files)->violations(),
         ];
 
         $this->assertNoResults($violations, BoundaryReport::of($violations, base_path()));
@@ -72,11 +72,11 @@ final class RegisteredModuleTest extends TestCase
         $plansFile = base_path('domain/Plans/src/UsesNoteList.php');
         $notesFile = $this->registry()->get('Notes')->folder.'/UsesTasks.php';
 
-        $names = $this->boundaryChecker()->violations([
+        $names = $this->boundaryValidator()->violations([
             new NameUse($plansFile, 3, NoteValue::class, NameType::Type),
             new NameUse($notesFile, 4, 'Domain\Tasks\Models\Task', NameType::Type),
         ]);
-        $tables = $this->tableChecker()->violations([
+        $tables = $this->tableValidator()->violations([
             new TableUse($plansFile, 6, 'module_notes', TableType::Read),
             new TableUse($notesFile, 7, 'tasks', TableType::Read),
         ]);
@@ -101,16 +101,16 @@ final class RegisteredModuleTest extends TestCase
         return ProjectRootList::fromComposer(base_path('composer.json'));
     }
 
-    private function boundaryChecker(): BoundaryChecker
+    private function boundaryValidator(): BoundaryValidator
     {
-        return new BoundaryChecker($this->registry()->all(), $this->roots());
+        return new BoundaryValidator($this->registry()->all(), $this->roots());
     }
 
-    private function tableChecker(): TableChecker
+    private function tableValidator(): TableValidator
     {
         $owners = [TableOwner::core(app_path()), ...array_map(TableOwner::fromDomain(...), $this->registry()->all())];
 
-        return TableChecker::for($owners, database_path('migrations'));
+        return TableValidator::for($owners, database_path('migrations'));
     }
 
     /**

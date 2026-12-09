@@ -121,7 +121,7 @@ final class HookDatabaseTest extends TestCase
 
         $this->assertSame(
             HookDatabaseRefused::otherDatabase('journal', 'journal_hooks_test')->getMessage(),
-            $this->refusalOf(fn () => HookDatabase::checkBase($this->app))->getMessage(),
+            $this->refusalOf(fn () => HookDatabase::validateBase($this->app))->getMessage(),
         );
 
         $this->assertNothingWasTouched();
@@ -131,7 +131,7 @@ final class HookDatabaseTest extends TestCase
     {
         $this->runAs('journal_hooks_test_wt_Not-Plain', false);
 
-        $refusal = $this->refusalOf(fn () => HookDatabase::checkBase($this->app));
+        $refusal = $this->refusalOf(fn () => HookDatabase::validateBase($this->app));
 
         $this->assertSame(
             HookDatabaseRefused::otherDatabase('journal_hooks_test_wt_Not-Plain', 'journal_hooks_test')->getMessage(),
@@ -149,10 +149,10 @@ final class HookDatabaseTest extends TestCase
         $this->app->make(ParallelTesting::class)->resolveTokenUsing(fn () => $token);
     }
 
-    private function refusalOf(callable $check): HookDatabaseRefused
+    private function refusalOf(callable $validation): HookDatabaseRefused
     {
         try {
-            $check();
+            $validation();
         } catch (HookDatabaseRefused $refusal) {
             return $refusal;
         }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Sharing;
 
-use App\Sharing\Enums\GatewayAddressCheck;
+use App\Sharing\Enums\GatewayAddressObservation;
 use App\Sharing\Exceptions\GatewayOpenFailed;
 use App\Sharing\Support\Gateways\GatewayChildren;
 use App\Sharing\Support\Gateways\GatewayConfiguration;
@@ -41,12 +41,12 @@ final class GatewayStartsTest extends SharingTestCase
 
         $endpoint = $this->app->make(
             GatewayStarter::class,
-        )->open('fake', $this->operation(), $child, function () use (&$styles): GatewayAddressCheck {
+        )->open('fake', $this->operation(), $child, function () use (&$styles): GatewayAddressObservation {
             if (++$styles < 2) {
-                return GatewayAddressCheck::Waiting;
+                return GatewayAddressObservation::Waiting;
             }
 
-            return GatewayAddressCheck::Confirmed;
+            return GatewayAddressObservation::Confirmed;
         });
 
         $this->assertSame(
@@ -70,7 +70,7 @@ final class GatewayStartsTest extends SharingTestCase
                 'fake',
                 $this->operation(),
                 $child,
-                fn () => GatewayAddressCheck::Unexpected,
+                fn () => GatewayAddressObservation::Unexpected,
             ),
             GatewayOpenFailed::class,
             GatewayOpenFailed::unexpectedAddress('fake')->getMessage(),
@@ -88,7 +88,7 @@ final class GatewayStartsTest extends SharingTestCase
                 'fake',
                 $this->operation(),
                 $child,
-                fn () => GatewayAddressCheck::Waiting,
+                fn () => GatewayAddressObservation::Waiting,
             ),
             GatewayOpenFailed::class,
             self::NO_ADDRESS,

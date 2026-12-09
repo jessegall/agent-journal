@@ -13,7 +13,7 @@ use App\Sharing\Models\ShareGatewayEndpoint;
 use App\Sharing\Support\Gateways\GatewayConfiguration;
 use App\Sharing\Support\Gateways\GatewayHealth;
 use App\Sharing\Support\Gateways\GatewayOperation;
-use App\Sharing\Support\Gateways\GatewaySetupCheck;
+use App\Sharing\Support\Gateways\GatewaySetupValidator;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use Illuminate\Contracts\Container\Container;
 
@@ -70,9 +70,9 @@ final class ShareGatewayRegistry
      *
      * @throws UnknownShareGateway
      */
-    public function setupCheckOf(string $gatewayKey, GatewayConfiguration $configuration): GatewaySetupCheck
+    public function setupValidationOf(string $gatewayKey, GatewayConfiguration $configuration): GatewaySetupValidator
     {
-        return $this->get($gatewayKey)->setupCheck($configuration);
+        return $this->get($gatewayKey)->setupValidation($configuration);
     }
 
     /**
@@ -87,9 +87,9 @@ final class ShareGatewayRegistry
             return [];
         }
 
-        $check = $this->setupCheckOf($configuration->gateway_key, $configuration->to_configuration);
+        $validation = $this->setupValidationOf($configuration->gateway_key, $configuration->to_configuration);
 
-        return $check->problems;
+        return $validation->problems;
     }
 
     /**

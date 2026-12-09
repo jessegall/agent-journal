@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Sharing\Support\Gateways;
 
 use App\Sharing\Contracts\ShareGateway;
-use App\Sharing\Enums\GatewayAddressCheck;
+use App\Sharing\Enums\GatewayAddressObservation;
 use App\Sharing\Exceptions\GatewayOpenFailed;
 use App\Sharing\Exceptions\TunlerStatusUnreadable;
 use App\Shell\Attributes\OutsideTheRootFolder;
@@ -39,7 +39,7 @@ final readonly class TunlerGateway implements ShareGateway
         private Processes $processes,
         private GatewayChildren $children,
         private GatewayStarter $starts,
-        private PublicOriginCheck $origins,
+        private PublicOriginValidator $origins,
         private ChallengeProbe $probe,
         #[Config('journal.sharing.tunler.binary')]
         private string $binary,
@@ -50,15 +50,15 @@ final readonly class TunlerGateway implements ShareGateway
         private FileService $files,
     ) {}
 
-    public function setupCheck(GatewayConfiguration $configuration): GatewaySetupCheck
+    public function setupValidation(GatewayConfiguration $configuration): GatewaySetupValidator
     {
         if ($this->hasNoExecutableBinary()) {
-            return new GatewaySetupCheck([self::NOT_INSTALLED]);
+            return new GatewaySetupValidator([self::NOT_INSTALLED]);
         }
 
         $problems = $this->configurationProblems($configuration);
 
-        return $this->checkLogin($configuration, $problems);
+        return $this->validateLogin($configuration, $problems);
     }
 
     /**
@@ -116,12 +116,12 @@ final readonly class TunlerGateway implements ShareGateway
     /**
      * What the start's newest output says: nothing yet, the configured origin, or another address.
      */
-    private function lookAt(string $output, string $publicOrigin, string $providerHost): GatewayAddressCheck
+    private function lookAt(string $output, string $publicOrigin, string $providerHost): GatewayAddressObservation
     {
         $address = $this->addressIn($output);
 
         if ($address === null) {
-            return GatewayAddressCheck::Waiting;
+            return GatewayAddressObservation::Waiting;
         }
 
         if ($this->isExpectedOrigin(
@@ -129,10 +129,10 @@ final readonly class TunlerGateway implements ShareGateway
             $publicOrigin,
             $providerHost,
         )) {
-            return GatewayAddressCheck::Confirmed;
+            return GatewayAddressObservation::Confirmed;
         }
 
-        return GatewayAddressCheck::Unexpected;
+        return GatewayAddressObservation::Unexpected;
     }
 
     /**
@@ -192,13 +192,15 @@ final readonly class TunlerGateway implements ShareGateway
         return $this->subdomain !== null && $this->subdomain !== '';
     }
 
-    /** @param list<string> $problems */
-    private function checkLogin(GatewayConfiguration $configuration, array $problems): GatewaySetupCheck
+    /**
+     * @param list<string> $problems
+     */
+    private function validateLogin(GatewayConfiguration $configuration, array $problems): GatewaySetupValidator
     {
         try {
             $status = TunlerStatus::fromOutput($this->run(['status', '--json']));
         } catch (TunlerStatusUnreadable) {
-            return new GatewaySetupCheck([...$problems, 'Tunler did not report its login status.']);
+            return new GatewaySetupValidator([...$problems, 'Tunler did not report its login status.']);
         }
 
         if (! $this->isLoggedIn($status)) {
@@ -209,7 +211,7 @@ final readonly class TunlerGateway implements ShareGateway
             $problems[] = self::otherHost($configuration->settings->providerHost);
         }
 
-        return new GatewaySetupCheck($problems);
+        return new GatewaySetupValidator($problems);
     }
 
     /** @return list<string> */

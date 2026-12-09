@@ -9,7 +9,6 @@ use Domain\Tasks\Events\StartWaitRecorded;
 use Domain\Tasks\Events\StartWaitReviewed;
 use Domain\Tasks\Events\TaskBlocked;
 use Domain\Tasks\Events\TaskCancelled;
-use Domain\Tasks\Events\TaskCheckRecorded;
 use Domain\Tasks\Events\TaskDependencyChanged;
 use Domain\Tasks\Events\TaskDescribed;
 use Domain\Tasks\Events\TaskFinished;
@@ -20,6 +19,7 @@ use Domain\Tasks\Events\TaskRunEnded;
 use Domain\Tasks\Events\TaskRunResumeRequested;
 use Domain\Tasks\Events\TaskStartCommitted;
 use Domain\Tasks\Events\TaskStarted;
+use Domain\Tasks\Events\TaskVerificationRecorded;
 use Domain\Tasks\Events\TaskWorkAccepted;
 use Tests\Architecture\Support\EventRole;
 
@@ -71,12 +71,12 @@ return [
         'builders' => [],
         'sample' => fn () => new TaskCancelled('task', TaskStatus::Open, 'entry'),
     ],
-    TaskCheckRecorded::class => [
+    TaskVerificationRecorded::class => [
         'role' => EventRole::RecordFact,
-        'owner' => 'TaskCheck::bind',
+        'owner' => 'TaskVerification::bind',
         'migrated' => true,
         'builders' => [],
-        'sample' => fn () => new TaskCheckRecorded('task', 'check'),
+        'sample' => fn () => new TaskVerificationRecorded('task', 'check'),
     ],
     TaskFinished::class => [
         'role' => EventRole::RecordFact,

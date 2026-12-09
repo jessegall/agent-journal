@@ -36,7 +36,7 @@ use Spatie\LaravelData\Data;
 use Tests\Architecture\Support\CallGraphScan;
 use Tests\Architecture\Support\MethodEffectScan;
 use Tests\Architecture\Support\ModelQueryOwnershipScan;
-use Tests\Architecture\Support\QueryStartCheck;
+use Tests\Architecture\Support\QueryStartValidator;
 use Tests\Fixtures\HandlerDependencies\DatabaseReminderStore;
 use Tests\Fixtures\HandlerDependencies\FireReminderHandler;
 use Tests\Fixtures\HandlerDependencies\ReminderArchiver;
@@ -250,7 +250,7 @@ final class HandlerDependenciesTest extends TestCase
 
         foreach (ScanCache::findingsInFolders(new ModelQueryOwnershipScan(), $folders) as $starts) {
             foreach ($starts as $start) {
-                $signature = QueryStartCheck::signatureOf($start);
+                $signature = QueryStartValidator::signatureOf($start);
 
                 if ($signature !== null && $start['kind'] !== 'declares') {
                     $direct[$start['location']][self::READS_RECORDS] ??= "{$signature}:{$start['line']}";

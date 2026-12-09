@@ -107,7 +107,7 @@ final readonly class PhaseTiming implements VerificationTiming
 
         $holding = array_filter(
             $summaries,
-            fn (TaskSummary $task) => $task->status->isHoldingChecks(),
+            fn (TaskSummary $task) => $task->status->isHoldingVerifications(),
         );
 
         if (! $this->hasWaitingSessions($holding)) {

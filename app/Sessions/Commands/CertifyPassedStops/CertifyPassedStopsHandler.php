@@ -25,7 +25,8 @@ final readonly class CertifyPassedStopsHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Load('passedUncertifiedStopChecks'), Scoped(AgentSessionResolver::HOLDING_PASSED_UNCERTIFIED_STOPS)]
+        #[Many, Load('passedUncertifiedStopVerifications')]
+        #[Scoped(AgentSessionResolver::HOLDING_PASSED_UNCERTIFIED_STOPS)]
         private AgentSessionResolver $sessions,
 
         // ----------[ Dependencies ]----------
@@ -45,7 +46,7 @@ final readonly class CertifyPassedStopsHandler implements CommandHandler
 
     private function certifyPassedStops(AgentSession $session): void
     {
-        foreach ($session->passedUncertifiedStopChecks as $attempt) {
+        foreach ($session->passedUncertifiedStopVerifications as $attempt) {
             $attempt->certify();
         }
     }

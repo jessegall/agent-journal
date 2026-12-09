@@ -54,7 +54,7 @@ final class SharedPageLinkedShareViewsTest extends TestCase
         parent::setUp();
 
         $this->registerShareDomain(BindersDomain::class);
-        $this->app->make(ShareRecordRegistry::class)->checkRelations();
+        $this->app->make(ShareRecordRegistry::class)->validateRelations();
         $this->app->instance(BinderPublication::class, new BinderPublication());
         $this->journal->owner();
         $this->configuration = $this->journal->gatewayRevision(

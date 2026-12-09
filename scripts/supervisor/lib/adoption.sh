@@ -79,8 +79,8 @@ classify_installation() {
         expected="$expected $(read_setting "$base/accounts-volume")"
     fi
     for volume in $expected; do
-        check_service_name "$volume" || refuse 'The storage name is invalid.'
-        if check_list_member "$volume" "$volumes"; then
+        verify_service_name "$volume" || refuse 'The storage name is invalid.'
+        if verify_list_member "$volume" "$volumes"; then
             matched=$((matched + 1))
         fi
     done
@@ -90,12 +90,12 @@ classify_installation() {
     fi
     [ ! -e "$installation/.installed-commit" ] || refuse 'The installed commit has no matching engine resources.'
     [ ! -e "$installation/.credentials.env" ] || refuse 'An existing credential file requires recovery evidence.'
-    [ ! -s "$installation/.env" ] || check_settings_without_key "$installation/.env" ||
+    [ ! -s "$installation/.env" ] || verify_settings_without_key "$installation/.env" ||
         refuse 'An existing credential setting requires recovery evidence.'
     printf '%s\n' fresh
 }
 
-check_settings_without_key() {
+verify_settings_without_key() {
     awk '/^INTEGRATION_CREDENTIALS_KEY=/ { found=1 } END { exit found }' "$1"
 }
 
@@ -116,16 +116,16 @@ create_infrastructure() {
     done
     runtime_compose up -d --no-deps --wait postgres redis >/dev/null
     configured=$(runtime_compose config --services)
-    if check_list_member agent-docker "$configured"; then
+    if verify_list_member agent-docker "$configured"; then
         runtime_compose up -d --no-deps --wait agent-docker >/dev/null
     fi
 }
 
 ensure_resource() {
     local type=$1 name=$2 found belongs
-    check_service_name "$name" || refuse 'The infrastructure name is invalid.'
+    verify_service_name "$name" || refuse 'The infrastructure name is invalid.'
     found=$(call_engine "$type" ls --format '{{.Name}}') || return
-    if ! check_list_member "$name" "$found"; then
+    if ! verify_list_member "$name" "$found"; then
         call_engine "$type" create --label "org.agent-journal.installation=$instance_id" "$name" >/dev/null || return
     fi
     belongs=$(call_engine "$type" inspect --format '{{index .Labels "org.agent-journal.installation"}}' "$name") || return
@@ -136,7 +136,7 @@ stop_adopted_services() {
     local containers id service policy_value status
     containers=$(list_project_containers) || return
     for id in $containers; do
-        check_container_id "$id" || refuse 'The engine returned an ambiguous container identity.'
+        verify_container_id "$id" || refuse 'The engine returned an ambiguous container identity.'
         service=$(call_engine inspect --type container --format '{{index .Config.Labels "com.docker.compose.service"}}' "$id") || return
         case "$service" in
             updater | credentials)
@@ -158,7 +158,7 @@ verify_stopped_services() {
     local containers id service
     containers=$(list_project_containers) || return
     for id in $containers; do
-        check_container_id "$id" || refuse 'The engine returned an ambiguous container identity.'
+        verify_container_id "$id" || refuse 'The engine returned an ambiguous container identity.'
         service=$(call_engine inspect --type container --format '{{index .Config.Labels "com.docker.compose.service"}}' "$id") || return
         case "$service" in
             updater | credentials)
@@ -177,12 +177,12 @@ verify_infrastructure() {
     [ "$queue" = PONG ] || refuse 'The enrolled queue did not answer PING.'
     db_id=$(runtime_compose ps --all -q postgres) || return
     queue_id=$(runtime_compose ps --all -q redis) || return
-    check_container_id "$db_id" && check_container_id "$queue_id" || refuse 'Database and queue identities are ambiguous.'
+    verify_container_id "$db_id" && verify_container_id "$queue_id" || refuse 'Database and queue identities are ambiguous.'
     storage=$(call_engine inspect --type container --format '{{json .Mounts}}' "$db_id") || return
     [ -n "$storage" ] || refuse 'The database storage identity is unknown.'
     configured=$(runtime_compose config --services) || return
     daemon=
-    if check_list_member agent-docker "$configured"; then
+    if verify_list_member agent-docker "$configured"; then
         daemon=$(runtime_compose exec -T agent-docker docker info --format '{{.ID}}') || return
         [ -n "$daemon" ] && [ "$daemon" != "$engine" ] || refuse 'The contained daemon is not isolated from the host engine.'
     fi
@@ -208,7 +208,7 @@ verify_adoption_boundary() {
         case "$service" in credentials | updater) continue ;; esac
         id=$(runtime_compose ps --all -q "$service") || return
         [ -n "$id" ] || continue
-        check_container_id "$id" || refuse 'The service identity is ambiguous.'
+        verify_container_id "$id" || refuse 'The service identity is ambiguous.'
         inspection=$(call_engine inspect --type container --format '{{json .}}' "$id") || return
         printf '%s\000' "$inspection" "${endpoint#unix://}" "$instance" "$recovery" "$credential_volume" |
             runtime_tool verify-boundary || refuse 'A running service can reach protected host resources.'
@@ -303,10 +303,10 @@ record_runtime() {
     local configured service id commit
     configured=$(runtime_compose config --services)
     for service in $configured; do
-        check_service_name "$service" || refuse 'The reviewed service list contains an invalid name.'
+        verify_service_name "$service" || refuse 'The reviewed service list contains an invalid name.'
         id=$(runtime_compose ps --all -q "$service") || return
         [ -n "$id" ] || continue
-        check_container_id "$id" || refuse 'The service identity is ambiguous.'
+        verify_container_id "$id" || refuse 'The service identity is ambiguous.'
         private_write "$inventory/$service" "$(read_container_identity "$id")"
         private_write "$inventory/$service-id" "$id"
     done

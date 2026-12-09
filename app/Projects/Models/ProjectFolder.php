@@ -127,7 +127,7 @@ final class ProjectFolder extends JournalModel implements RootModel
      * A ready folder is checked again under a new generation and operation, such as after its owner gave the agents'
      * user write access; until the new check answers, no agent is granted it.
      */
-    public function checkAgain(): void
+    public function validateAgain(): void
     {
         $this->prepareAgainFrom(ProjectFolderStatus::Ready);
     }

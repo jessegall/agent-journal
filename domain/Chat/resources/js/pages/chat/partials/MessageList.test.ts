@@ -205,7 +205,7 @@ describe("MessageList", () => {
 
         expect(list.text()).toContain("We couldn't confirm whether this was sent.");
         await list.get("button").trigger("click");
-        expect(list.emitted("checkAgain")).toHaveLength(1);
+        expect(list.emitted("confirmAgain")).toHaveLength(1);
     });
 
     it("shows a refused send with the server reason and its text, to restore or discard", async () => {

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Tests\Architecture\Support\ModelQueryOwnershipScan;
-use Tests\Architecture\Support\QueryStartCheck;
+use Tests\Architecture\Support\QueryStartValidator;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
@@ -63,7 +63,7 @@ final class ModelQueryOwnershipTest extends TestCase
             }
 
             foreach ($findings as $finding) {
-                $signature = QueryStartCheck::signatureOf($finding);
+                $signature = QueryStartValidator::signatureOf($finding);
 
                 if ($signature !== null) {
                     $grouped[$relative][$signature] = ($grouped[$relative][$signature] ?? 0) + 1;

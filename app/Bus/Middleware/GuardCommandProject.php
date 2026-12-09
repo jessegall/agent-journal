@@ -89,7 +89,7 @@ final readonly class GuardCommandProject implements CommandMiddleware
      */
     private function assertUnassignedWrite(ProjectSelection $selection, ProjectOwner $owner): void
     {
-        if ($this->needsNoAgentProjectCheck($selection, $owner)) {
+        if ($this->needsNoAgentProjectValidation($selection, $owner)) {
             throw CrossProjectWrite::forOwner();
         }
 
@@ -135,7 +135,7 @@ final readonly class GuardCommandProject implements CommandMiddleware
         return $owner->projectId() !== $selection->projectId();
     }
 
-    private function needsNoAgentProjectCheck(
+    private function needsNoAgentProjectValidation(
         ProjectSelection $selection,
         ProjectOwner $owner,
     ): bool {

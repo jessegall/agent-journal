@@ -17,7 +17,7 @@ use App\Shell\Declarations\RuleDeclarationReader;
 use App\Shell\Dtos\DeclaredProposal;
 use App\Shell\Exceptions\DeclarationInvalid;
 use App\Shell\Exceptions\RuleProposalRefused;
-use App\Shell\ProposalCheck;
+use App\Shell\ProposalValidator;
 use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\SelectedProjectScope;
@@ -45,7 +45,7 @@ final readonly class ImportRuleProposalsHandler implements CommandHandler
         // ----------[ Dependencies ]----------
 
         private RuleDeclarationReader $declarations,
-        private ProposalCheck $checks,
+        private ProposalValidator $validations,
 
     ) {}
 
@@ -84,7 +84,7 @@ final readonly class ImportRuleProposalsHandler implements CommandHandler
     private function assertAllCanBeProposed(array $declared): void
     {
         foreach ($declared as $declaration) {
-            $this->checks->assertCanBeProposed($declaration->proposed->rule, false);
+            $this->validations->assertCanBeProposed($declaration->proposed->rule, false);
         }
     }
 

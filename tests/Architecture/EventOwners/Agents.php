@@ -25,7 +25,7 @@ use App\Agents\Events\PendingAgentMessageDelivered;
 use App\Agents\Events\SessionDepartureRequested;
 use App\Sessions\Data\SessionProjectVersion;
 use App\Sessions\Enums\SessionTurnStatus;
-use App\Sessions\Enums\StopCheckStatus;
+use App\Sessions\Enums\StopVerificationStatus;
 use App\Sessions\Enums\TurnStatus;
 use App\Sessions\Events\AgentContainerReserved;
 use App\Sessions\Events\AgentSessionEnded;
@@ -47,10 +47,10 @@ use App\Sessions\Events\SessionTurnPromptAccepted;
 use App\Sessions\Events\SessionTurnRecorded;
 use App\Sessions\Events\SessionTurnStartClaimed;
 use App\Sessions\Events\SessionTurnWatched;
-use App\Sessions\Events\StopCheckCertified;
-use App\Sessions\Events\StopCheckOpened;
-use App\Sessions\Events\StopCheckSettled;
 use App\Sessions\Events\StopHoldReleased;
+use App\Sessions\Events\StopVerificationCertified;
+use App\Sessions\Events\StopVerificationOpened;
+use App\Sessions\Events\StopVerificationSettled;
 use App\Sessions\Events\TerminalSessionRegistered;
 use App\Sessions\Events\TurnDispatchClaimed;
 use App\Sessions\Events\TurnDispatchFinished;
@@ -284,26 +284,26 @@ return [
         'builders' => [],
         'sample' => fn () => new AgentSessionHeartbeatRecorded('session'),
     ],
-    StopCheckSettled::class => [
+    StopVerificationSettled::class => [
         'role' => EventRole::RecordFact,
-        'owner' => 'StopCheck::settle',
+        'owner' => 'StopVerification::settle',
         'migrated' => true,
         'builders' => [],
-        'sample' => fn () => new StopCheckSettled('attempt', 'session', StopCheckStatus::cases()[0], 'outcome'),
+        'sample' => fn () => new StopVerificationSettled('attempt', 'session', StopVerificationStatus::cases()[0], 'outcome'),
     ],
-    StopCheckOpened::class => [
+    StopVerificationOpened::class => [
         'role' => EventRole::RecordFact,
-        'owner' => 'StopCheck::create',
+        'owner' => 'StopVerification::create',
         'migrated' => true,
         'builders' => [],
-        'sample' => fn () => new StopCheckOpened('attempt', 'session'),
+        'sample' => fn () => new StopVerificationOpened('attempt', 'session'),
     ],
-    StopCheckCertified::class => [
+    StopVerificationCertified::class => [
         'role' => EventRole::RecordFact,
-        'owner' => 'StopCheck::certify',
+        'owner' => 'StopVerification::certify',
         'migrated' => true,
         'builders' => [],
-        'sample' => fn () => new StopCheckCertified('attempt'),
+        'sample' => fn () => new StopVerificationCertified('attempt'),
     ],
     AgentStartChoiceMade::class => [
         'role' => EventRole::RecordFact,

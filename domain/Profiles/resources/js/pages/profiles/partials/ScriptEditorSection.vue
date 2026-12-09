@@ -20,7 +20,7 @@ import ToastSurface from "@components/feedback/ToastSurface.vue";
 import Icon from "@components/icon/Icon.vue";
 import PageHeader from "@components/reader/PageHeader.vue";
 import { router } from "@inertiajs/vue3";
-import ScriptCheckPanel from "./ScriptCheckPanel.vue";
+import ScriptValidationPanel from "./ScriptValidationPanel.vue";
 import { ScriptTemplatePicker } from "@domain/scripts/exports/components";
 import { scriptEditorKeys } from "./scriptEditorKeys";
 import { SaveScriptTemplateDialog } from "@domain/scripts/exports/components";
@@ -38,7 +38,7 @@ import Tabs from "@components/tabs/Tabs.vue";
 const props = defineProps<{
     script: ProfileScriptData;
     title: string;
-    checkForm: FormData;
+    validationForm: FormData;
     editForm: FormData;
     editorPanels: PagePanelData[];
     testForm: FormData;
@@ -79,7 +79,7 @@ const notice = ref("");
 const saved = ref<number>();
 const isSaving = computed(() => saving.form.processing);
 const isChecking = ref(false);
-const checkFailed = ref(false);
+const validationFailed = ref(false);
 const languageChanged = ref(false);
 const isChecked = ref(initial.catalogueDigest === props.script.language.catalogueDigest);
 const isStarting = ref(initial.source === "");
@@ -90,7 +90,7 @@ const templateError = ref("");
 const highlighting = new Compartment();
 const showsShared = ref(false);
 const cursor = ref({ line: 1, column: 1 });
-let sentCheck = 0;
+let sentValidation = 0;
 let editWaits = false;
 let saveRequested = false;
 const isWindowStale = useIsStale();
@@ -116,7 +116,7 @@ const sharedDraft = computed(() => props.script.draft);
 const languageEvents = computed(() => props.script.language.events);
 const statusLabel = computed(() => {
     if (isChecking.value) return say("checking");
-    if (checkFailed.value) return say("checkFailed");
+    if (validationFailed.value) return say("checkFailed");
     if (!isChecked.value) return say("waiting");
     if (problemCount.value === 0) return say("clean");
     if (problemCount.value === 1) return say("problem");
@@ -124,7 +124,7 @@ const statusLabel = computed(() => {
 });
 const statusTone = computed(() => {
     if (isChecking.value) return "busy";
-    if (checkFailed.value || problemCount.value > 0) return "danger";
+    if (validationFailed.value || problemCount.value > 0) return "danger";
     return isChecked.value ? "good" : "waiting";
 });
 const tab = ref("check");
@@ -212,24 +212,24 @@ function text(): string {
  * Checks the text through the page's own action; the answer's one-time flash holds what checking found, and one
  * answered for older text is dropped.
  */
-function check(): Promise<void> {
+function validate(): Promise<void> {
     const source = text();
     if (isStarting.value || languageChanged.value) return Promise.resolve();
 
-    const request = ++sentCheck;
+    const request = ++sentValidation;
     isChecking.value = true;
-    checkFailed.value = false;
-    const isCurrent = () => request === sentCheck && source === text();
+    validationFailed.value = false;
+    const isCurrent = () => request === sentValidation && source === text();
     const failed = () => {
         if (!isCurrent()) return;
 
         isChecked.value = false;
-        checkFailed.value = true;
+        validationFailed.value = true;
     };
     const commands = commandDefinitions();
 
     return new Promise((done) => {
-        keyedPost(props.checkForm.url, { profile: draft.value.profile, source, commands }, crypto.randomUUID(), {
+        keyedPost(props.validationForm.url, { profile: draft.value.profile, source, commands }, crypto.randomUUID(), {
             onAccepted: (flash) => {
                 const checked = flash.checkedDraft as ProfileDraftData | undefined;
 
@@ -247,7 +247,7 @@ function check(): Promise<void> {
             onRefused: failed,
             onUncertain: failed,
             onFinish: () => {
-                if (request === sentCheck) isChecking.value = false;
+                if (request === sentValidation) isChecking.value = false;
                 done();
             },
         });
@@ -614,7 +614,7 @@ onMounted(() => {
                 editorSource.value = change.state.doc.toString();
                 isStarting.value = false;
                 isChecked.value = false;
-                checkFailed.value = false;
+                validationFailed.value = false;
                 saved.value = undefined;
                 if (!isApplying) scheduleEdit();
             }),
@@ -626,7 +626,7 @@ onMounted(() => {
             }),
             linter(
                 async () => {
-                    await check();
+                    await validate();
                     return editor.value === null ? [] : editorDiagnostics(editor.value.state.doc, diagnostics.value);
                 },
                 { delay: 400 },
@@ -693,7 +693,7 @@ onBeforeUnmount(() => {
             <Button
                 variant="primary"
                 :pending="isSaving"
-                :disabled="isStarting || isStale || isWriting || hasConflict || languageChanged || checkFailed"
+                :disabled="isStarting || isStale || isWriting || hasConflict || languageChanged || validationFailed"
                 @click="save"
                 >{{ isSaving ? say("saving") : saveForm.sendLabel }}</Button
             >
@@ -792,13 +792,13 @@ onBeforeUnmount(() => {
         <aside class="flex min-h-0 min-w-0 flex-col border-l border-line bg-bg-2" :aria-label="say('panel')">
             <Tabs v-model="tab" fill variant="filters" :tabs="tabs" :label="say('panel')">
                 <template #check>
-                    <ScriptCheckPanel
+                    <ScriptValidationPanel
                         :draft="draft"
                         :diagnostics="diagnostics"
                         :texts="texts"
                         :status="statusLabel"
                         :is-checked="isChecked"
-                        :is-failed="checkFailed"
+                        :is-failed="validationFailed"
                         :selected-line="cursor.line"
                         @select-line="selectLine"
                         @retry="editor && forceLinting(editor)"

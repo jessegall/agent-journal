@@ -9,7 +9,7 @@ namespace Domain\Tasks\Models\Concerns\Api;
  */
 trait TaskRunRelationApi
 {
-    use TaskRunTaskChecksApi;
+    use TaskRunTaskVerificationsApi;
     use TaskRunTaskHistoryEntriesApi;
     use TaskRunTaskLogEntriesApi;
 }

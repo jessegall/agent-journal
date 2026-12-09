@@ -67,7 +67,7 @@ final class RelationApiWatcherTest extends TestCase
         }
     }
 
-    public function test_check_detects_stale_traits_and_write_repairs_them_without_touching_current_files(): void
+    public function test_validation_detects_stale_traits_and_write_repairs_them_without_touching_current_files(): void
     {
         $this->generate('--write')->mustRun();
         $path = $this->path(self::API.'/ArticleRemarksApi.php');

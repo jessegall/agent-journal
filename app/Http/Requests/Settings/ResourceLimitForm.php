@@ -30,7 +30,7 @@ final readonly class ResourceLimitForm
         $capacity = $this->docker->machineCapacity();
 
         foreach ($limits as $key => $text) {
-            $this->check($validation, (string) $key, $text, $capacity);
+            $this->validateLimit($validation, (string) $key, $text, $capacity);
         }
     }
 
@@ -43,7 +43,7 @@ final readonly class ResourceLimitForm
         return $this->catalogue->resources->isCpu($key) || $this->catalogue->resources->isMemory($key);
     }
 
-    private function check(Validator $validation, string $key, mixed $text, MachineCapacity $capacity): void
+    private function validateLimit(Validator $validation, string $key, mixed $text, MachineCapacity $capacity): void
     {
         $cpu = $this->catalogue->resources->isCpu($key);
         $maximum = $cpu ? $capacity->cores : $capacity->memoryBytes / ResourceLimitCatalogue::BYTES_PER_GIGABYTE;

@@ -35,7 +35,7 @@ final class TestJournalAssertionsTest extends TestCase
         $this->journal->owner()->agent('Writer');
     }
 
-    public function test_where_passes_on_the_value_and_on_a_check_that_holds(): void
+    public function test_where_passes_on_the_value_and_on_a_validation_that_holds(): void
     {
         $this->journal->assertJournal(fn (Assert $journal) => $journal
             ->where('agents.Writer.name', 'Writer')

@@ -9,7 +9,7 @@ use App\Domains\DomainRegistry;
 use App\Drivers\DriverKey;
 use App\Sessions\Support\StartProfileKey;
 use App\Support\ClientDeclarationSet;
-use App\Support\Reflection\SourceNodeAttributeCheck;
+use App\Support\Reflection\SourceNodeAttributeValidator;
 use App\Support\Types\DomainTypeWriter;
 use App\Support\Types\HiddenAwareDataTransformer;
 use App\Support\Types\TypeOwnerMap;
@@ -42,7 +42,7 @@ final class TypeScriptServiceProvider extends TypeScriptTransformerApplicationSe
             ->extension(new LaravelDataTypeScriptTransformerExtension())
             ->replaceTransformer(
                 DataClassTransformer::class,
-                new HiddenAwareDataTransformer(new SourceNodeAttributeCheck()),
+                new HiddenAwareDataTransformer(new SourceNodeAttributeValidator()),
             )
             ->replaceType(DriverKey::class, 'string')
             ->replaceType(StartProfileKey::class, 'string')

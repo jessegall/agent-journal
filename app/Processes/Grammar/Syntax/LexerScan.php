@@ -8,13 +8,13 @@ use App\Bus\Contracts\Pipe;
 use App\Bus\Contracts\PipelineRunner;
 use App\Bus\Pipelines\Support\Step;
 use App\Processes\Enums\ShellDialect;
-use App\Processes\Grammar\Pipes\Lexing\CheckLexerBudget;
 use App\Processes\Grammar\Pipes\Lexing\ReadHereDocumentBody;
 use App\Processes\Grammar\Pipes\Lexing\ReadLexerComment;
 use App\Processes\Grammar\Pipes\Lexing\ReadLexerNewline;
 use App\Processes\Grammar\Pipes\Lexing\ReadOperatorOrWord;
 use App\Processes\Grammar\Pipes\Lexing\SkipLexerSpace;
 use App\Processes\Grammar\Pipes\Lexing\SkipLineContinuation;
+use App\Processes\Grammar\Pipes\Lexing\ValidateLexerBudget;
 
 /**
  * Scans one source in token order, then reads any here-document bodies waiting at the end.
@@ -31,7 +31,7 @@ final readonly class LexerScan
         return $this->runner->runSteps(
             [
                 Step::repeated(
-                    [CheckLexerBudget::class, Step::resolvedBy(self::nextPipe(...))],
+                    [ValidateLexerBudget::class, Step::resolvedBy(self::nextPipe(...))],
                     while: fn (LexerCursor $cursor) => $cursor->hasBytes(),
                 ),
                 ReadHereDocumentBody::class,

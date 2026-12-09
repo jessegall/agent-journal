@@ -13,9 +13,9 @@ use Domain\Scripts\Data\ScriptObjectData;
 use Domain\Scripts\Dtos\ObjectDefinition;
 use Domain\Scripts\Dtos\RegisteredKeyword;
 use Domain\Scripts\Dtos\ScriptKeywordDefinition;
-use Domain\Scripts\Support\ScriptChecker;
 use Domain\Scripts\Support\ScriptKeywordRegistry;
 use Domain\Scripts\Support\ScriptObjectRegistry;
+use Domain\Scripts\Support\ScriptValidator;
 
 /**
  * Reads the script language from the registered keywords and objects, so a new keyword or object reaches every
@@ -26,7 +26,7 @@ final readonly class ProfileLanguage
     public function __construct(
         private ScriptKeywordRegistry $keywords,
         private ScriptObjectRegistry $objects,
-        private ScriptChecker $checker,
+        private ScriptValidator $validator,
         private ScriptCatalogue $catalogue,
         private ReflectorFactory $reflectors,
     ) {}
@@ -42,7 +42,7 @@ final readonly class ProfileLanguage
         return ProfileLanguageData::from([
             'keywords' => $keywords,
             'objects' => $objects,
-            'catalogueDigest' => $this->checker->catalogueDigest(),
+            'catalogueDigest' => $this->validator->catalogueDigest(),
             'events' => array_map($this->catalogue->fieldsOf(...), $this->catalogue->eventTriggers()),
             'hooks' => array_map($this->catalogue->fieldsOf(...), $this->catalogue->hooks()),
             'commands' => array_map($this->argumentsOf(...), $this->catalogue->commands()),

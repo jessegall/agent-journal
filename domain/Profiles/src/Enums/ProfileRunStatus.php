@@ -12,7 +12,7 @@ enum ProfileRunStatus: string
 {
     case Running = 'running';
     case Suspended = 'suspended';
-    case FinalChecks = 'final_checks';
+    case FinalVerifications = 'final_checks';
     case Returned = 'returned';
     case Held = 'held';
 

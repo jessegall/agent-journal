@@ -20,19 +20,19 @@ final class ModelAccessorsTest extends TestCase
 
     public function test_every_parameterless_model_reply_is_an_accessor_and_no_accessor_has_a_side_effect(): void
     {
-        $output = $this->checkOutput(...self::modelPaths());
+        $output = $this->validateOutput(...self::modelPaths());
 
         $this->assertNoResults(trim($output), self::HOW_TO_FIX.$output);
     }
 
     public function test_replies_that_belong_in_an_accessor_and_accessors_with_side_effects_or_laravels_attribute_are_flagged(): void
     {
-        preg_match_all('/\t(?:answer|accessor) (\w+)/', $this->checkOutput(self::FIXTURE), $flagged);
+        preg_match_all('/\t(?:answer|accessor) (\w+)/', $this->validateOutput(self::FIXTURE), $flagged);
 
         $this->assertSame(['heading', 'titleWords', 'savedTitle', 'checkedTitle', 'shoutedTitle', 'plainTitle'], $flagged[1]);
     }
 
-    private function checkOutput(string ...$paths): string
+    private function validateOutput(string ...$paths): string
     {
         return self::toolFaults('model-accessors.php', 'modelAccessorFaultsIn', ...$paths);
     }

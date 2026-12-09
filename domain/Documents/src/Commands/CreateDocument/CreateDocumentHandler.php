@@ -16,7 +16,7 @@ use Domain\Documents\Commands\Support\ResolvesUploads;
 use Domain\Documents\Data\CreatedRecord;
 use Domain\Documents\Enums\UploadType;
 use Domain\Documents\Models\Document;
-use Domain\Documents\Support\MarkdownCheck;
+use Domain\Documents\Support\MarkdownValidator;
 use Generator;
 
 /**
@@ -64,7 +64,7 @@ final readonly class CreateDocumentHandler extends DocumentCommandHandler
         $title = trim($command->title);
         $abstract = trim($command->abstract);
 
-        $publishedBody = MarkdownCheck::publication($body)->text;
+        $publishedBody = MarkdownValidator::publication($body)->text;
 
         $documentRevision = $document->createDocumentRevision($title,
             $abstract,

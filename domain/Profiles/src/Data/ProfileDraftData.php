@@ -9,7 +9,7 @@ use Domain\Scripts\Data\Flows\FlowGraphData;
 use Domain\Scripts\Data\NamedCommand;
 use Domain\Scripts\Data\ScriptDiagnostic;
 use Domain\Scripts\Data\ScriptSource;
-use Domain\Scripts\Dtos\ScriptCheck;
+use Domain\Scripts\Dtos\ScriptValidation;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -42,17 +42,17 @@ final class ProfileDraftData extends Data
     /**
      * The draft at a revision with what one check of its source found; a source that compiles has a flowchart.
      */
-    public static function fromCheck(
+    public static function fromValidation(
         StartProfileKey $profile,
         int $revision,
         ScriptSource $source,
-        ScriptCheck $check,
+        ScriptValidation $validation,
         int $workingVersion = 0,
     ): self {
         $flowchart = null;
 
-        if ($check->compiled !== null) {
-            $flowchart = FlowGraphData::fromCompiled($check->compiled);
+        if ($validation->compiled !== null) {
+            $flowchart = FlowGraphData::fromCompiled($validation->compiled);
         }
 
         return new self(
@@ -60,9 +60,9 @@ final class ProfileDraftData extends Data
             $revision,
             $source->text,
             $source->commands,
-            $check->diagnostics,
-            $check->compiled?->definitionDigest,
-            $check->catalogueDigest,
+            $validation->diagnostics,
+            $validation->compiled?->definitionDigest,
+            $validation->catalogueDigest,
             $flowchart,
             $workingVersion,
         );

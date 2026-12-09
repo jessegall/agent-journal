@@ -10,7 +10,7 @@ use App\Skills\Contracts\SkillCatalogue;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Enums\SkillSwitch;
 use App\Skills\Models\DisabledSkill;
-use App\Skills\SwitchableSkillCheck;
+use App\Skills\SwitchableSkillValidator;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
@@ -66,7 +66,7 @@ final readonly class SwitchSkillHandler implements CommandHandler
      */
     private function switchOff(SkillKey $key, SwitchSkillCommand $command): void
     {
-        $switchable = SwitchableSkillCheck::switchable($this->skills, $key);
+        $switchable = SwitchableSkillValidator::switchable($this->skills, $key);
 
         if ($this->skill->resolve()->isEmpty()) {
             DisabledSkill::create($switchable, $command->actor());

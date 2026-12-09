@@ -7,7 +7,7 @@ namespace Domain\Problems\Providers;
 use App\Http\Sharing\ShellPropsRegistry;
 use App\Inboxes\Contracts\ProblemHandoff;
 use App\Records\Contracts\RecordProviderRegistration;
-use Domain\Problems\Http\Middleware\Support\CheckProblemOwner;
+use Domain\Problems\Http\Middleware\Support\ValidateProblemOwner;
 use Domain\Problems\Http\ProblemPillReader;
 use Domain\Problems\Models\Problem;
 use Domain\Problems\Support\ProblemLinkSource;
@@ -32,7 +32,7 @@ final class ProblemsServiceProvider extends ServiceProvider
     {
         $shellProps->add(ProblemPillReader::class);
         $records->register(Problem::linkType(), ProblemLinkSource::class);
-        $router->aliasMiddleware('journal.problem-owner', CheckProblemOwner::class);
+        $router->aliasMiddleware('journal.problem-owner', ValidateProblemOwner::class);
         $this->callAfterResolving(Schedule::class, $this->scheduleProblemWork(...));
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');
     }

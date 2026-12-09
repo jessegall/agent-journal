@@ -16,7 +16,7 @@ use App\Processes\Enums\CaptureStatus;
 use App\Processes\Enums\RunEventType;
 use App\Processes\Enums\RunLogicalResult;
 use App\Processes\Enums\RunResultSource;
-use App\Processes\ManifestCheck;
+use App\Processes\ManifestValidator;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Resolvers\Processes\ProcessRunResolver;
@@ -46,7 +46,7 @@ final readonly class RecordRunEventsHandler implements CommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private ManifestCheck $manifests,
+        private ManifestValidator $manifests,
 
     ) {}
 

@@ -65,7 +65,7 @@ final class ModelSectionsTest extends TestCase
 
     public function test_an_accessor_outside_accessors_and_a_plain_method_inside_it_are_flagged(): void
     {
-        $output = $this->checkOutput('tests/Fixtures/ModelSections/AccessorOutsideAccessorSection.php');
+        $output = $this->validateOutput('tests/Fixtures/ModelSections/AccessorOutsideAccessorSection.php');
 
         $this->assertStringContainsString(self::MISPLACED_ACCESSOR, $output);
         $this->assertStringContainsString(self::PLAIN_METHOD_IN_ACCESSORS, $output);
@@ -73,7 +73,7 @@ final class ModelSectionsTest extends TestCase
 
     public function test_misplaced_predicates_transformers_and_calculations_are_flagged(): void
     {
-        $output = $this->checkOutput('tests/Fixtures/ModelSections/RepliesInTheWrongSection.php');
+        $output = $this->validateOutput('tests/Fixtures/ModelSections/RepliesInTheWrongSection.php');
 
         $this->assertStringContainsString(self::VALUE_IN_PREDICATES, $output);
         $this->assertStringContainsString(self::QUESTION_IN_GETTERS, $output);
@@ -81,7 +81,7 @@ final class ModelSectionsTest extends TestCase
 
     public function test_an_assert_outside_asserts_and_a_plain_method_inside_it_are_flagged(): void
     {
-        $output = $this->checkOutput('tests/Fixtures/ModelSections/AssertOutsideAssertSection.php');
+        $output = $this->validateOutput('tests/Fixtures/ModelSections/AssertOutsideAssertSection.php');
 
         $this->assertStringContainsString(self::MISPLACED_ASSERT, $output);
         $this->assertStringContainsString(self::PLAIN_METHOD_IN_ASSERTS, $output);
@@ -89,7 +89,7 @@ final class ModelSectionsTest extends TestCase
 
     public function test_a_constructor_named_otherwise_beside_create_and_a_builder_one_constructor_uses_are_flagged(): void
     {
-        $output = $this->checkOutput('tests/Fixtures/ModelSections/ConstructorsNamedOtherwise.php');
+        $output = $this->validateOutput('tests/Fixtures/ModelSections/ConstructorsNamedOtherwise.php');
 
         $this->assertStringContainsString(self::CONSTRUCTOR_NAMED_OTHERWISE, $output);
         $this->assertStringContainsString(self::BUILDER_OF_ONE_CONSTRUCTOR, $output);
@@ -97,14 +97,14 @@ final class ModelSectionsTest extends TestCase
 
     public function test_a_batch_constructor_that_gives_no_ids_is_flagged(): void
     {
-        $output = $this->checkOutput('tests/Fixtures/ModelSections/BatchNamedCreate.php');
+        $output = $this->validateOutput('tests/Fixtures/ModelSections/BatchNamedCreate.php');
 
         $this->assertStringContainsString(self::BATCH_WITHOUT_IDS, $output);
     }
 
     public function test_an_assert_judging_a_read_and_an_assert_after_the_work_are_flagged(): void
     {
-        $output = $this->checkOutput('tests/Fixtures/ModelSections/AssertThatJudgesRead.php');
+        $output = $this->validateOutput('tests/Fixtures/ModelSections/AssertThatJudgesRead.php');
 
         $this->assertStringContainsString(self::NULLABLE_ASSERT, $output);
         $this->assertStringContainsString(self::JUDGED_READ, $output);
@@ -114,7 +114,7 @@ final class ModelSectionsTest extends TestCase
 
     public function test_a_query_named_against_what_it_hands_back_or_making_a_record_is_flagged(): void
     {
-        $output = $this->checkOutput('tests/Fixtures/ModelSections/QueriesNamedOtherwise.php');
+        $output = $this->validateOutput('tests/Fixtures/ModelSections/QueriesNamedOtherwise.php');
 
         $this->assertStringContainsString(self::QUERY_NAMED_OTHERWISE, $output);
         $this->assertStringContainsString(self::RESOLVE_OF_THE_MODEL, $output);
@@ -126,17 +126,17 @@ final class ModelSectionsTest extends TestCase
 
     public function test_a_constructor_that_ends_a_query_itself_is_flagged(): void
     {
-        $output = $this->checkOutput('tests/Fixtures/ModelSections/ConstructorResolvesItself.php');
+        $output = $this->validateOutput('tests/Fixtures/ModelSections/ConstructorResolvesItself.php');
 
         $this->assertStringContainsString(self::CONSTRUCTOR_READING_ITSELF, $output);
     }
 
     public function test_an_accessor_in_accessors_is_clean(): void
     {
-        $this->assertNoResults(trim($this->checkOutput('tests/Fixtures/ModelSections/AccessorInAccessorSection.php')));
+        $this->assertNoResults(trim($this->validateOutput('tests/Fixtures/ModelSections/AccessorInAccessorSection.php')));
     }
 
-    private function checkOutput(string $path): string
+    private function validateOutput(string $path): string
     {
         return self::toolFaults('model-sections.php', 'modelSectionFaultsIn', $path);
     }

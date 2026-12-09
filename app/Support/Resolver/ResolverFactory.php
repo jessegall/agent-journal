@@ -194,7 +194,7 @@ final class ResolverFactory
      * @throws ScopeRefused when a scope does not fit its target
      * @throws EntryValueRefused at the first path word the entry cannot hold
      */
-    public static function checkScopes(string $class, array $entries): void
+    public static function validateScopes(string $class, array $entries): void
     {
         $declaration = Reflector::of($class);
         $constructor = $declaration->constructor();
@@ -206,7 +206,7 @@ final class ResolverFactory
         $scopes = ClassScopeDeclaration::of($declaration);
 
         foreach ($constructor->get()->parameters() as $parameter) {
-            self::checkParameterScopes($parameter, $scopes, $entries);
+            self::validateParameterScopes($parameter, $scopes, $entries);
         }
     }
 
@@ -434,7 +434,7 @@ final class ResolverFactory
     /**
      * @param  array<string, class-string>  $entries
      */
-    private static function checkParameterScopes(
+    private static function validateParameterScopes(
         ReflectedParameter $parameter,
         ClassScopeDeclaration $scopes,
         array $entries,

@@ -185,7 +185,7 @@ final class ShellLexerTest extends TestCase
         ));
     }
 
-    public function test_end_of_source_checks_the_body_waiting_without_a_newline(): void
+    public function test_end_of_source_validations_the_body_waiting_without_a_newline(): void
     {
         $line = $this->lex('cat <<EOF');
 

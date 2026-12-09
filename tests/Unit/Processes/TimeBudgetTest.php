@@ -14,7 +14,7 @@ use PHPUnit\Framework\TestCase;
  */
 final class TimeBudgetTest extends TestCase
 {
-    public function test_processor_time_spent_before_the_first_check_is_not_charged(): void
+    public function test_processor_time_spent_before_the_first_validation_is_not_charged(): void
     {
         $budget = new TimeBudget();
         $this->spendProcessorTime(AnalysisLimit::Milliseconds->value * 2);
@@ -22,7 +22,7 @@ final class TimeBudgetTest extends TestCase
         $this->assertFalse($budget->isSpent());
     }
 
-    public function test_processor_time_spent_after_the_first_check_is_charged(): void
+    public function test_processor_time_spent_after_the_first_validation_is_charged(): void
     {
         $budget = new TimeBudget();
         $budget->isSpent();

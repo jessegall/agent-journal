@@ -10,7 +10,7 @@ namespace App\Processes\Enums;
 enum RunRequestIntent: string
 {
     case ExplicitRequest = 'explicit_request';
-    case ScheduledCheck = 'scheduled_check';
+    case ScheduledVerification = 'scheduled_check';
     case Retry = 'retry';
 
     /**
@@ -18,6 +18,6 @@ enum RunRequestIntent: string
      */
     public function isRequested(): bool
     {
-        return $this !== self::ScheduledCheck;
+        return $this !== self::ScheduledVerification;
     }
 }

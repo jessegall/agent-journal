@@ -198,7 +198,7 @@
     "App\\Events\\Sessions\\StartRefusedWithoutAccount => App\\Http\\Listeners\\BroadcastPageChange@handle",
     "App\\Events\\Sessions\\StartRefusedWithoutAccount => App\\Listeners\\ShowAccountsNotice@handle",
     "App\\Sessions\\Events\\StartSettingsRequested => App\\Listeners\\SupplyHookSettings@handle",
-    "App\\Sessions\\Events\\StopCheckOpened => App\\Listeners\\RunConditionsOfOpenedStop@handle",
+    "App\\Sessions\\Events\\StopVerificationOpened => App\\Listeners\\RunConditionsOfOpenedStop@handle",
     "App\\Settings\\Events\\SettingsChanged => App\\Listeners\\Problems\\NotifyProblemSetting@handle",
     "App\\Sharing\\Events\\ShareActivated => App\\Http\\Listeners\\BroadcastPageChange@handle",
     "App\\Sharing\\Events\\ShareCreated => App\\Http\\Listeners\\BroadcastPageChange@handle",

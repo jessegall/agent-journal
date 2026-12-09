@@ -74,7 +74,7 @@ final readonly class ConnectProjectFolderHandler implements CommandHandler
 
         $this->assertNotRemoved($folder, $exportId);
         $folder->retry();
-        $folder->checkAgain();
+        $folder->validateAgain();
 
         yield new PrepareProjectFolder($folder->id);
     }

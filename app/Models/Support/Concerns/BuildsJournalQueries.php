@@ -57,7 +57,7 @@ trait BuildsJournalQueries
      */
     public function newEloquentBuilder($query): JournalBuilder
     {
-        app(HandlerQueryGuard::class)->check($this);
+        app(HandlerQueryGuard::class)->validate($this);
 
         $builder = new JournalBuilder($query, $this->lock(...));
 

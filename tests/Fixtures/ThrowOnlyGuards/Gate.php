@@ -36,7 +36,7 @@ final class Gate
         }
     }
 
-    public function checkStarted(): bool
+    public function validateStarted(): bool
     {
         return $this->isStarted;
     }

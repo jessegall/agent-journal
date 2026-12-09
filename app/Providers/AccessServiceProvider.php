@@ -92,7 +92,7 @@ class AccessServiceProvider extends ServiceProvider
         $access = AccessType::ofAbility($ability);
         $subject = $arguments[0] ?? null;
 
-        if ($this->hasIncompleteAccessCheck($caller, $access, $subject)) {
+        if ($this->hasIncompleteAccessValidation($caller, $access, $subject)) {
             return null;
         }
 
@@ -265,7 +265,7 @@ class AccessServiceProvider extends ServiceProvider
      * @phpstan-assert-if-false =\App\Actors\Contracts\Actor $caller
      * @phpstan-assert-if-false !=null $subject
      */
-    private function hasIncompleteAccessCheck(mixed $caller, Option $access, mixed $subject): bool
+    private function hasIncompleteAccessValidation(mixed $caller, Option $access, mixed $subject): bool
     {
         return ! $caller instanceof Actor || $access->isEmpty() || $subject === null;
     }

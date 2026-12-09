@@ -32,6 +32,6 @@ final class StateBehavioursTest extends TestCase
         self::assertStringContainsString(StateBehaviourScan::STORED_RECEIVER, $findings[$stored][0]);
         self::assertStringContainsString(StateBehaviourScan::FRESH_DECLARATION, $findings[$stored][1]);
         self::assertStringContainsString(StateBehaviourScan::MUTABLE_PROGRESS, $findings[$finishes][0]);
-        self::assertStringContainsString(StateBehaviourScan::FINISH_CHECK, $findings[$finishes][1]);
+        self::assertStringContainsString(StateBehaviourScan::FINISH_VALIDATION, $findings[$finishes][1]);
     }
 }

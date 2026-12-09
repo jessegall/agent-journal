@@ -41,7 +41,7 @@ final readonly class ChoiceOptionList
      *
      * @throws SettingDeclarationInvalid
      */
-    public static function check(string $key, array $options, string|int $default): self
+    public static function validate(string $key, array $options, string|int $default): self
     {
         if (self::hasInvalidOptionCount($options)) {
             throw SettingDeclarationInvalid::badOptionCount($key, self::MOST);

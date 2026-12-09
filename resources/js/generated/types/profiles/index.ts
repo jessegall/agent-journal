@@ -124,7 +124,7 @@ readonly draft: ProfileDraftData,
 readonly language: ProfileLanguageData,
 };
 export type ProfileScriptPage = {
-checkForm: FormData,
+validationForm: FormData,
 editForm: FormData,
 saveForm: FormData,
 testForm: FormData,

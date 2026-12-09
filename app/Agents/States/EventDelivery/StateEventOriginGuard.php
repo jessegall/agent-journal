@@ -24,12 +24,12 @@ final readonly class StateEventOriginGuard
         private StateMethodRegistry $methods,
     ) {}
 
-    public function check(StateEventOrigin $origin): CommandOriginStatus
+    public function validate(StateEventOrigin $origin): CommandOriginStatus
     {
-        return $this->activity->evaluate($origin->target, fn () => $this->checkFromSnapshot($origin));
+        return $this->activity->evaluate($origin->target, fn () => $this->validateFromSnapshot($origin));
     }
 
-    private function checkFromSnapshot(StateEventOrigin $origin): CommandOriginStatus
+    private function validateFromSnapshot(StateEventOrigin $origin): CommandOriginStatus
     {
         $stack = $this->stacks->restoreActive($origin->dispatch, $origin->target);
 
@@ -57,7 +57,7 @@ final readonly class StateEventOriginGuard
         }
 
         if ($frame->isFinished()) {
-            return $this->checkSettled($frame, $origin);
+            return $this->validateSettled($frame, $origin);
         }
 
         $selected = $this->selector->stateEvent($frame, $origin->dispatch->event);
@@ -69,7 +69,7 @@ final readonly class StateEventOriginGuard
         return CommandOriginStatus::Stale;
     }
 
-    private function checkSettled(Frame $frame, StateEventOrigin $origin): CommandOriginStatus
+    private function validateSettled(Frame $frame, StateEventOrigin $origin): CommandOriginStatus
     {
         $retained = $this->methods->methodFor($frame->state::class, $origin->dispatch->event)
             ->map(fn (StateMethod $method) => new SelectedStateMethod($frame, $method, $frame->state, 0))

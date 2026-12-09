@@ -54,7 +54,7 @@ final class ClientDeclarationsTest extends TestCase
     {
         $this->expectExceptionObject(ClientKeyInvalid::notLocal('ClientDeclaration', 'navigation', 'client-declaration.records'));
 
-        $this->check(navigation: [NavigationItem::link('client-declaration.records', 'Books', 'client-declaration.records')]);
+        $this->validate(navigation: [NavigationItem::link('client-declaration.records', 'Books', 'client-declaration.records')]);
     }
 
     public function test_a_root_joining_a_sidebar_group_nobody_declares_is_refused_until_its_owner_declares_it(): void
@@ -62,13 +62,13 @@ final class ClientDeclarationsTest extends TestCase
         $records = NavigationItem::link('records', 'Books', 'client-declaration.records', group: 'client-declaration.work');
 
         try {
-            $this->check(navigation: [$records]);
+            $this->validate(navigation: [$records]);
             $this->fail('A root joining an undeclared group was accepted.');
         } catch (InvalidNavigationDeclaration $refusal) {
             $this->assertEquals(InvalidNavigationDeclaration::groupMissing('client-declaration.records', 'client-declaration.work'), $refusal);
         }
 
-        $declarations = ClientDeclarationSet::check([
+        $declarations = ClientDeclarationSet::validate([
             DomainEntry::fromClass(ClientDeclarationDomain::class)->declaring(
                 navigation: [$records],
                 sidebarGroups: [SidebarGroup::make('work', 'Work')],
@@ -81,8 +81,8 @@ final class ClientDeclarationsTest extends TestCase
     /**
      * @param  list<NavigationItem>  $navigation
      */
-    private function check(array $navigation = []): ClientDeclarationSet
+    private function validate(array $navigation = []): ClientDeclarationSet
     {
-        return ClientDeclarationSet::check([DomainEntry::fromClass(ClientDeclarationDomain::class)->declaring(navigation: $navigation)]);
+        return ClientDeclarationSet::validate([DomainEntry::fromClass(ClientDeclarationDomain::class)->declaring(navigation: $navigation)]);
     }
 }

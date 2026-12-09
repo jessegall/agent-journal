@@ -12,7 +12,7 @@ use App\Support\ProjectCode;
 use App\Support\Reflection\CatalogueReflectorFactory;
 use App\Support\Reflection\Reflector;
 use Illuminate\Contracts\Events\Dispatcher;
-use Tests\Architecture\Support\EventGroupCheck;
+use Tests\Architecture\Support\EventGroupValidator;
 use Tests\Fixtures\EventGroups\Contracts\LonelyGroup;
 use Tests\Fixtures\EventGroups\Empty\Events\ItemHappened;
 use Tests\Fixtures\EventGroups\ForeignBase\Events\ForeignRecordRecorded;
@@ -43,14 +43,14 @@ final class EventGroupTest extends TestCase
             array_map(fn (string $code) => "{$code}/Events", DomainFileReader::domainCode()),
             is_dir(...),
         ));
-        $groups = new EventGroupCheck($ownership->eventClasses(), $domainFolders, self::groupsIn([app_path(), ...DomainFileReader::domainCode()]));
+        $groups = new EventGroupValidator($ownership->eventClasses(), $domainFolders, self::groupsIn([app_path(), ...DomainFileReader::domainCode()]));
 
         $this->assertNoResults($groups->baseFaults());
         $this->assertNoResults($groups->domainBaseFaults());
         $this->assertNoResults($groups->emptyGroupFaults());
         $this->assertNoResults($groups->stemFaults());
         $this->assertNoResults($groups->sharedPropertyFaults());
-        $this->assertNoResults(EventGroupCheck::wiringFaults(self::wiring()));
+        $this->assertNoResults(EventGroupValidator::wiringFaults(self::wiring()));
     }
 
     public function test_each_fault_of_a_group_is_pointed_out(): void
@@ -58,7 +58,7 @@ final class EventGroupTest extends TestCase
         $root = base_path('tests/Fixtures/EventGroups');
         $folders = ["{$root}/Membership/Events", "{$root}/ForeignBase/Events", "{$root}/Empty/Events"];
         $events = array_merge(...array_map(fn (string $folder) => ProjectCode::in($folder, Event::class), $folders));
-        $groups = new EventGroupCheck($events, $folders, self::groupsIn([$root]));
+        $groups = new EventGroupValidator($events, $folders, self::groupsIn([$root]));
 
         $this->assertSame(
             [RecordAddedWithoutBase::class, WrongBaseAttached::class, ItemHappened::class],
@@ -70,7 +70,7 @@ final class EventGroupTest extends TestCase
         $this->assertSame([MembershipEvent::class.':'], self::locationsOf($groups->sharedPropertyFaults()));
         $this->assertSame(
             [ForeignRecordRecorded::class],
-            self::named(EventGroupCheck::wiringFaults([ForeignRecordRecorded::class => [RecordEvent::class.'@handle']]), [ForeignRecordRecorded::class]),
+            self::named(EventGroupValidator::wiringFaults([ForeignRecordRecorded::class => [RecordEvent::class.'@handle']]), [ForeignRecordRecorded::class]),
         );
     }
 

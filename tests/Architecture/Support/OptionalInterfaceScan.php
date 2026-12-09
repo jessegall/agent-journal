@@ -45,13 +45,13 @@ final readonly class OptionalInterfaceScan implements FileScan
     private static function hasDefault(Expr\Ternary|Stmt\If_ $node, Standard $printer): bool
     {
         $condition = $node->cond;
-        $check = $condition instanceof Expr\BooleanNot ? $condition->expr : $condition;
+        $validation = $condition instanceof Expr\BooleanNot ? $condition->expr : $condition;
 
-        if (! $check instanceof Expr\Instanceof_ || ! $check->class instanceof Name) {
+        if (! $validation instanceof Expr\Instanceof_ || ! $validation->class instanceof Name) {
             return false;
         }
 
-        $type = $check->class->toString();
+        $type = $validation->class->toString();
 
         if (! Reflector::exists($type) || ! Reflector::of($type)->isInterface()) {
             return false;
@@ -61,7 +61,7 @@ final readonly class OptionalInterfaceScan implements FileScan
         [$call, $default] = $condition instanceof Expr\BooleanNot ? [$no, $yes] : [$yes, $no];
 
         return self::isDefault($default) && $call instanceof Expr\MethodCall && ! $call->isFirstClassCallable()
-            && $printer->prettyPrintExpr($check->expr) === $printer->prettyPrintExpr($call->var);
+            && $printer->prettyPrintExpr($validation->expr) === $printer->prettyPrintExpr($call->var);
     }
 
     /** @return array{Expr|null, Expr|null} */

@@ -59,7 +59,7 @@ final class ProposeShellRuleTest extends TestCase
     public function test_a_proposal_without_its_exit_policy_stays_a_draft_naming_the_field(): void
     {
         $request = $this->openRequest($this->journal->localAgentId('agent-1'), RequestPauseReason::UnknownCommand);
-        $unproven = ShellRule::forCheck(
+        $unproven = ShellRule::forInspection(
             'project.acme.verify',
             new ProgramSpelling('acme'),
             ['verify'],
@@ -76,7 +76,7 @@ final class ProposeShellRuleTest extends TestCase
         $this->assertSame(RequestStatus::CollectingDeclaration, ShellRequest::query()->findOrFail($request)->status);
     }
 
-    public function test_a_command_known_as_a_check_cannot_be_relabelled_as_ordinary(): void
+    public function test_a_command_known_as_a_validation_cannot_be_relabelled_as_ordinary(): void
     {
         $ordinary = AcmeDeclaration::proposed($this->ordinary());
         $readerRequest = $this->openRequest($this->journal->localAgentId('agent-1'), RequestPauseReason::ReaderRequired);

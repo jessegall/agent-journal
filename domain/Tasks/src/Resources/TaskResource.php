@@ -37,7 +37,6 @@ final class TaskResource extends Resource
 
     /**
      * @param  Collection<int, AgentFocusResource>  $agentFocuses
-     * @param  Collection<int, TaskCheckResource>  $checks
      * @param  Collection<int, TaskDependencyResource>  $dependentWaits
      * @param  Collection<int, TaskHistoryEntryResource>  $historyEntries
      * @param  Collection<int, TaskLogEntryResource>  $logEntries
@@ -47,6 +46,7 @@ final class TaskResource extends Resource
      * @param  Collection<int, TaskRunResource>  $runs
      * @param  Collection<int, TaskStartWaitResource>  $startWaits
      * @param  Collection<int, TaskStartWaitResource>  $startWaitsForReview
+     * @param  Collection<int, TaskVerificationResource>  $verifications
      * @param  Collection<int, TaskDependencyResource>  $waits
      */
     public function __construct(
@@ -63,8 +63,6 @@ final class TaskResource extends Resource
         public readonly string|null $cancelReason = null,
         #[DataCollectionOf(AgentFocusResource::class)]
         public readonly Collection $agentFocuses = new Collection(),
-        #[DataCollectionOf(TaskCheckResource::class)]
-        public readonly Collection $checks = new Collection(),
         #[DataCollectionOf(TaskDependencyResource::class)]
         public readonly Collection $dependentWaits = new Collection(),
         #[DataCollectionOf(TaskHistoryEntryResource::class)]
@@ -83,6 +81,8 @@ final class TaskResource extends Resource
         public readonly Collection $startWaits = new Collection(),
         #[DataCollectionOf(TaskStartWaitResource::class)]
         public readonly Collection $startWaitsForReview = new Collection(),
+        #[DataCollectionOf(TaskVerificationResource::class)]
+        public readonly Collection $verifications = new Collection(),
         #[DataCollectionOf(TaskDependencyResource::class)]
         public readonly Collection $waits = new Collection(),
     ) {}

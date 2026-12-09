@@ -451,7 +451,7 @@ watch(() => conversation.value?.inboxId, () => (replyingTo.value = null));
                                 @position="timeline.keepPosition"
                                 @older="timeline.older"
                                 @latest="timeline.latest"
-                                @check-again="(intent) => owner?.retry(intent, protectedProp)"
+                                @confirm-again="(intent) => owner?.retry(intent, protectedProp)"
                                 @restore="(intentKey) => owner?.restore(intentKey)"
                                 @discard="(intentKey) => owner?.discardRecovery(intentKey)"
                                 @open-record="openRecord"

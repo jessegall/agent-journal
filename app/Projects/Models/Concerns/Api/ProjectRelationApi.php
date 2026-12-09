@@ -50,6 +50,6 @@ trait ProjectRelationApi
     use ProjectAgentSessionSessionTurnsApi;
     use ProjectAgentSessionUnwatchedSessionTurnsApi;
     use ProjectAgentSessionRetainedPagesApi;
-    use ProjectAgentSessionStopChecksApi;
-    use ProjectAgentSessionPassedUncertifiedStopChecksApi;
+    use ProjectAgentSessionStopVerificationsApi;
+    use ProjectAgentSessionPassedUncertifiedStopVerificationsApi;
 }

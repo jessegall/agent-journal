@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Support\Types;
 
 use App\Http\Attributes\ResolvedBy;
-use App\Support\Reflection\SourceNodeAttributeCheck;
+use App\Support\Reflection\SourceNodeAttributeValidator;
 use PHPStan\PhpDocParser\Ast\Type\GenericTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\IdentifierTypeNode;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -24,7 +24,7 @@ use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptProperty;
  */
 final class HiddenAwareDataTransformer extends DataClassTransformer
 {
-    public function __construct(private readonly SourceNodeAttributeCheck $attributes)
+    public function __construct(private readonly SourceNodeAttributeValidator $attributes)
     {
         $valueTypes = array_diff(ResolvedBy::VALUE_TYPES, SentValueTypeProcessor::SENT_TYPES);
         $lazyTypes = array_values($valueTypes);

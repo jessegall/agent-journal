@@ -47,7 +47,7 @@ final class ApprovalRefused extends RuntimeException implements CodedRefusal, Co
         return new self("Proof {$proofId} does not cover every exit branch the contract admits.");
     }
 
-    public static function checkWithoutRequest(string $ruleId): self
+    public static function validateWithoutRequest(string $ruleId): self
     {
         return new self("The rule {$ruleId} is a check: propose it for a request so its reader is proven.");
     }

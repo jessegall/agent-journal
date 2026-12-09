@@ -18,7 +18,7 @@ use Tests\TestCase;
  */
 final class ShellPermissionsTest extends TestCase
 {
-    public function test_a_read_only_subagent_reads_and_uses_git_but_never_writes_or_checks(): void
+    public function test_a_read_only_subagent_reads_and_uses_git_but_never_writes_or_validations(): void
     {
         $permissions = ShellPermission::granted('role:read-only', ProcessGrant::readingOnly());
 

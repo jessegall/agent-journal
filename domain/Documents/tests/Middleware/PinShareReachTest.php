@@ -46,7 +46,7 @@ final class PinShareReachTest extends TestCase
     public function test_a_preview_of_a_global_root_keeps_to_global_records_whatever_the_owner_selected(): void
     {
         $this->registerShareDomain(BindersDomain::class);
-        $this->app->make(ShareRecordRegistry::class)->checkRelations();
+        $this->app->make(ShareRecordRegistry::class)->validateRelations();
         $this->app->instance(BinderPublication::class, new BinderPublication());
         $this->journal->owner();
         $work = $this->journal->createProject('Work');

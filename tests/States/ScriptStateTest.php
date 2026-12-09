@@ -49,7 +49,7 @@ final class ScriptStateTest extends TestCase
                 END
             END
             ON AgentNarrated
-                CHECK hook.text != ""
+                REQUIRE hook.text != ""
                 DISPATCH Core.Messages.Commands.SendMessage.SendMessageCommand(inboxId: "{$inbox->id}", body: hook.text)
             END
             SCRIPT;

@@ -11,7 +11,7 @@ use Domain\Profiles\Data\ProfileDraftData;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resolvers\ProfileResolver;
 use Domain\Profiles\Resolvers\WorkingDraftResolver;
-use Domain\Profiles\Support\ProfileDraftChecker;
+use Domain\Profiles\Support\ProfileDraftValidator;
 
 final readonly class ReadScriptDraftHandler extends ProfileCommandHandler
 {
@@ -27,7 +27,7 @@ final readonly class ReadScriptDraftHandler extends ProfileCommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private ProfileDraftChecker $drafts,
+        private ProfileDraftValidator $drafts,
 
     ) {}
 

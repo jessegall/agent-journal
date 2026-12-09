@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Data;
 
-use Domain\Scripts\Contracts\InstructionRefusalCheck;
+use Domain\Scripts\Contracts\InstructionRefusalValidator;
 use Domain\Scripts\Dtos\ObjectRead;
 use Domain\Scripts\Enums\LogicOperator;
 use Domain\Scripts\Enums\ScriptOperandType;
@@ -63,7 +63,7 @@ final class BooleanOperand extends ScriptCondition
     }
 
     public function refusalFor(
-        InstructionRefusalCheck $refusals,
+        InstructionRefusalValidator $refusals,
         string $keyword,
     ): string|null {
         if ($this->isTriggerField()) {

@@ -12,7 +12,7 @@ use Spatie\LaravelData\Dto;
  */
 final class SignInCard extends Dto
 {
-    public const string CHECK_SENDS_A_REQUEST = ' Checking it may send one small request with it.';
+    public const string POLL_SENDS_A_REQUEST = ' Checking it may send one small request with it.';
 
     public function __construct(
         public readonly string $title,

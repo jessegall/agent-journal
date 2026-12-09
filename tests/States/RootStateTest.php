@@ -73,7 +73,7 @@ final class RootStateTest extends TestCase
             ->shell('git status && php artisan test', fn (StateAssert $state) => $state->replies(ReplyType::Deny)));
     }
 
-    public function test_a_check_a_custom_command_ordinary_work_and_a_line_with_an_unknown_segment_pass_on(): void
+    public function test_a_validation_a_custom_command_ordinary_work_and_a_line_with_an_unknown_segment_pass_on(): void
     {
         $this->journal->stateOn('Writer', $this->rootState(), fn (StateHandle $root) => $root
             ->shell('phpstan analyse', fn (StateAssert $state) => $state->replies(ReplyType::Delegate))

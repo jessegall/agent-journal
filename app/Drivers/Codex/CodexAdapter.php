@@ -26,7 +26,7 @@ use App\Drivers\Hooks\Enums\RewriteSupport;
 use App\Drivers\Hooks\Enums\ToolAllowance;
 use App\Drivers\Hooks\Enums\ToolOutcome;
 use App\Drivers\Hooks\GuardedCall;
-use App\Drivers\Hooks\GuardedFileCheck;
+use App\Drivers\Hooks\GuardedFileValidator;
 use App\Drivers\Hooks\JournalToolCall;
 use App\Drivers\Hooks\JournalToolRecognizer;
 use App\Drivers\Inputs\Dtos\PromptDetail;
@@ -36,7 +36,7 @@ use App\Mcp\Servers\BoostDocumentationServer;
 use App\Processes\Contracts\ShellCommandParser;
 use App\Processes\Enums\ShellDialect;
 use App\Skills\Enums\ReadEvidence;
-use App\Skills\SkillFileReadCheck;
+use App\Skills\SkillFileReadValidator;
 use App\States\HookReply;
 use App\Support\Files\Enums\FileAccess;
 use App\Support\Inputs\Data\DriverToolInput;
@@ -73,8 +73,8 @@ final readonly class CodexAdapter implements DriverAdapter
     public function __construct(
         private ShellCommandParser $parser,
         private JournalToolRecognizer $journalTools,
-        private GuardedFileCheck $files,
-        private SkillFileReadCheck $skillReads,
+        private GuardedFileValidator $files,
+        private SkillFileReadValidator $skillReads,
     ) {}
 
     public static function hookProtocol(): string
@@ -134,7 +134,7 @@ final readonly class CodexAdapter implements DriverAdapter
         );
     }
 
-    public function withFileGuard(GuardedFileCheck $files): self
+    public function withFileGuard(GuardedFileValidator $files): self
     {
         return clone ($this, ['files' => $files]);
     }

@@ -9,7 +9,7 @@ use Domain\Profiles\Commands\ReadScriptDraft\ReadScriptDraftCommand;
 use Domain\Profiles\Data\ProfileDraftData;
 use Domain\Profiles\Mcp\Tools\ReadScriptDraftTool;
 use Domain\Scripts\Data\ScriptSource;
-use Domain\Scripts\Dtos\ScriptCheck;
+use Domain\Scripts\Dtos\ScriptValidation;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Support\Entries\McpToolEntryTestCase;
@@ -30,7 +30,7 @@ final class ReadScriptDraftToolTest extends McpToolEntryTestCase
 
         return ToolCall::by($start)
             ->arguments(['profile' => 'agent', 'request_key' => 'script-one'])
-            ->reply(ReadScriptDraftCommand::class, ProfileDraftData::fromCheck(StartProfileKey::fromString('agent'), 0, ScriptSource::none(), new ScriptCheck([], [], null, '', '')))
+            ->reply(ReadScriptDraftCommand::class, ProfileDraftData::fromValidation(StartProfileKey::fromString('agent'), 0, ScriptSource::none(), new ScriptValidation([], [], null, '', '')))
             ->expects(ReadScriptDraftCommand::class);
     }
 }

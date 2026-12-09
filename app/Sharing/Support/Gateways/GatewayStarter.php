@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Support\Gateways;
 
-use App\Sharing\Enums\GatewayAddressCheck;
+use App\Sharing\Enums\GatewayAddressObservation;
 use App\Sharing\Exceptions\GatewayOpenFailed;
 use Closure;
 use Illuminate\Contracts\Process\InvokedProcess;
@@ -23,7 +23,7 @@ final readonly class GatewayStarter
     public function __construct(private GatewayChildren $children) {}
 
     /**
-     * @param  Closure(InvokedProcess): GatewayAddressCheck  $checkAddress
+     * @param  Closure(InvokedProcess): GatewayAddressObservation  $pollAddress
      *
      * @throws GatewayOpenFailed
      */
@@ -31,11 +31,11 @@ final readonly class GatewayStarter
         string $gatewayKey,
         GatewayOperation $operation,
         InvokedProcess $child,
-        Closure $checkAddress,
+        Closure $pollAddress,
     ): GatewayEndpoint {
-        $seen = $this->awaitAddress($child, $checkAddress);
+        $seen = $this->awaitAddress($child, $pollAddress);
 
-        if ($seen !== GatewayAddressCheck::Confirmed) {
+        if ($seen !== GatewayAddressObservation::Confirmed) {
             $this->children->end($child);
 
             throw $this->openFailure($seen, $gatewayKey);
@@ -47,9 +47,9 @@ final readonly class GatewayStarter
         return $endpoint;
     }
 
-    private function openFailure(GatewayAddressCheck $seen, string $gatewayKey): GatewayOpenFailed
+    private function openFailure(GatewayAddressObservation $seen, string $gatewayKey): GatewayOpenFailed
     {
-        if ($seen === GatewayAddressCheck::Unexpected) {
+        if ($seen === GatewayAddressObservation::Unexpected) {
             return GatewayOpenFailed::unexpectedAddress($gatewayKey);
         }
 
@@ -59,19 +59,21 @@ final readonly class GatewayStarter
         );
     }
 
-    /** @param Closure(InvokedProcess): GatewayAddressCheck $checkAddress */
-    private function awaitAddress(InvokedProcess $child, Closure $checkAddress): GatewayAddressCheck
+    /**
+     * @param Closure(InvokedProcess): GatewayAddressObservation $pollAddress
+     */
+    private function awaitAddress(InvokedProcess $child, Closure $pollAddress): GatewayAddressObservation
     {
         $deadline = time() + self::CONNECT_SECONDS;
-        $seen = $checkAddress($child);
+        $seen = $pollAddress($child);
 
-        while ($seen === GatewayAddressCheck::Waiting && $child->running() && time() < $deadline) {
+        while ($seen === GatewayAddressObservation::Waiting && $child->running() && time() < $deadline) {
             usleep(self::LOOK_MICROSECONDS);
-            $seen = $checkAddress($child);
+            $seen = $pollAddress($child);
         }
 
-        if ($seen === GatewayAddressCheck::Waiting) {
-            $seen = $checkAddress($child);
+        if ($seen === GatewayAddressObservation::Waiting) {
+            $seen = $pollAddress($child);
         }
 
         return $seen;

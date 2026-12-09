@@ -27,7 +27,7 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class OptionalInputReadScan implements FileScan
 {
-    private const array PRESENCE_CHECKS = ['filled', 'has'];
+    private const array PRESENCE_VALIDATIONS = ['filled', 'has'];
 
     private const array INPUT_READS = ['string', 'input', 'query', 'str'];
 
@@ -50,9 +50,9 @@ final readonly class OptionalInputReadScan implements FileScan
         foreach ($finder->findInstanceOf($file->statements, ClassMethod::class) as $method) {
             $inputVariables = self::inputVariablesOf($method);
 
-            foreach ($finder->findInstanceOf($method->stmts ?? [], If_::class) as $check) {
-                if (self::givesNullOnMissingInput($check, $inputVariables)) {
-                    $results[] = ['line' => $check->getStartLine(), 'fault' => self::FAULT];
+            foreach ($finder->findInstanceOf($method->stmts ?? [], If_::class) as $validation) {
+                if (self::givesNullOnMissingInput($validation, $inputVariables)) {
+                    $results[] = ['line' => $validation->getStartLine(), 'fault' => self::FAULT];
                 }
             }
         }
@@ -63,32 +63,32 @@ final readonly class OptionalInputReadScan implements FileScan
     /**
      * @param  list<string>  $inputVariables
      */
-    private static function givesNullOnMissingInput(If_ $check, array $inputVariables): bool
+    private static function givesNullOnMissingInput(If_ $validation, array $inputVariables): bool
     {
-        if (! self::returnsOnlyNull($check)) {
+        if (! self::returnsOnlyNull($validation)) {
             return false;
         }
 
-        return self::isPresenceCheck($check->cond) || self::isEmptyInputCheck($check->cond, $inputVariables);
+        return self::isPresenceValidation($validation->cond) || self::isEmptyInputValidation($validation->cond, $inputVariables);
     }
 
-    private static function returnsOnlyNull(If_ $check): bool
+    private static function returnsOnlyNull(If_ $validation): bool
     {
-        if ($check->else !== null || $check->elseifs !== [] || count($check->stmts) !== 1) {
+        if ($validation->else !== null || $validation->elseifs !== [] || count($validation->stmts) !== 1) {
             return false;
         }
 
-        $statement = $check->stmts[0];
+        $statement = $validation->stmts[0];
 
         return $statement instanceof Return_
             && $statement->expr instanceof ConstFetch
             && $statement->expr->name->toLowerString() === 'null';
     }
 
-    private static function isPresenceCheck(Node $condition): bool
+    private static function isPresenceValidation(Node $condition): bool
     {
         if ($condition instanceof BooleanNot) {
-            return self::isThisCall($condition->expr, self::PRESENCE_CHECKS);
+            return self::isThisCall($condition->expr, self::PRESENCE_VALIDATIONS);
         }
 
         return self::isThisCall($condition, ['missing']);
@@ -97,7 +97,7 @@ final readonly class OptionalInputReadScan implements FileScan
     /**
      * @param  list<string>  $inputVariables
      */
-    private static function isEmptyInputCheck(Node $condition, array $inputVariables): bool
+    private static function isEmptyInputValidation(Node $condition, array $inputVariables): bool
     {
         if (! $condition instanceof Identical) {
             return false;

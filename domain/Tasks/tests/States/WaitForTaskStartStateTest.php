@@ -76,15 +76,15 @@ final class WaitForTaskStartStateTest extends TestCase
         $this->journal->stateOn('Ada', $this->waiting(), fn (StateHandle $state) => $state
             ->event(
                 new StartWaitReviewed('another-wait', $wait->task_id, $ada, 99, [], true),
-                fn (StateAssert $check) => $check->isLive(),
+                fn (StateAssert $verification) => $verification->isLive(),
             )
             ->event(
                 new StartWaitReviewed($wait->id, $wait->task_id, $ada, 0, [], true),
-                fn (StateAssert $check) => $check->isLive(),
+                fn (StateAssert $verification) => $verification->isLive(),
             )
             ->event(
                 new StartWaitReviewed($wait->id, $wait->task_id, $ada, 99, [], true),
-                fn (StateAssert $check) => $check->isFinished(),
+                fn (StateAssert $verification) => $verification->isFinished(),
             ));
     }
 

@@ -154,7 +154,7 @@ final class CommandClassifierBuiltInRulesTest extends TestCase
     /**
      * @return iterable<string, array{string}>
      */
-    public static function checks(): iterable
+    public static function validations(): iterable
     {
         yield 'artisan test' => ['php artisan test --compact --filter Foo'];
 
@@ -169,8 +169,8 @@ final class CommandClassifierBuiltInRulesTest extends TestCase
         yield 'php8.3 spelling' => ['php8.3 artisan test'];
     }
 
-    #[DataProvider('checks')]
-    public function test_checks_are_tests_and_checks_with_their_whole_output(string $line): void
+    #[DataProvider('validations')]
+    public function test_validations_are_tests_and_validations_with_their_whole_output(string $line): void
     {
         $classification = $this->classify($line);
         $segments = $classification->segments;
@@ -183,7 +183,7 @@ final class CommandClassifierBuiltInRulesTest extends TestCase
     /**
      * @return iterable<string, array{string, bool}>
      */
-    public static function runnersBuildsAndChecks(): iterable
+    public static function runnersBuildsAndInspections(): iterable
     {
         yield 'artisan test runs tests' => ['php artisan test --compact --filter Foo', true];
 
@@ -198,13 +198,13 @@ final class CommandClassifierBuiltInRulesTest extends TestCase
         yield 'git status is ordinary' => ['git status --short', false];
     }
 
-    #[DataProvider('runnersBuildsAndChecks')]
-    public function test_a_test_runner_or_a_build_is_notified_apart_from_a_check(string $line, bool $isTestOrBuild): void
+    #[DataProvider('runnersBuildsAndInspections')]
+    public function test_a_test_runner_or_a_build_is_notified_apart_from_a_validation(string $line, bool $isTestOrBuild): void
     {
         $this->assertSame($isTestOrBuild, $this->classify($line)->segments[0]->isTestOrBuild(), $line);
     }
 
-    public function test_an_unknown_option_on_a_check_never_runs_it_as_ordinary(): void
+    public function test_an_unknown_option_on_a_validation_never_runs_it_as_ordinary(): void
     {
         $unknown = $this->classify('vendor/bin/phpstan analyse --frobnicate')->unresolved()[0];
 

@@ -53,7 +53,7 @@ final class RefreshShareScopeTest extends SharingTestCase
         parent::setUp();
 
         $this->registerShareDomain(BindersDomain::class);
-        $this->app->make(ShareRecordRegistry::class)->checkRelations();
+        $this->app->make(ShareRecordRegistry::class)->validateRelations();
         $this->journal->owner();
         $this->app->instance(BinderPublication::class, new BinderPublication());
         $this->configuration = $this->journal->gatewayRevision(FakeShareGateway::settings());

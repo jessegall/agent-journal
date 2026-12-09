@@ -11,7 +11,7 @@ import { onPurge } from "./protectedView";
 /**
  * How often a visible tab checks whether its snapshot outlived its lease.
  */
-const LEASE_CHECK_MILLISECONDS = 1_000;
+const LEASE_RENEWAL_MILLISECONDS = 1_000;
 
 /**
  * The tab's one notification snapshot, cleared by every protected purge, including sign-out and a change of user.
@@ -53,7 +53,7 @@ class NotificationFollowing {
             return;
         }
 
-        this.snapshot.checkLease();
+        this.snapshot.confirmLease();
         this.startTimers();
     };
 
@@ -113,7 +113,7 @@ class NotificationFollowing {
 
     private startTimers(): void {
         this.stopTimers();
-        this.leaseTimer = setInterval(this.snapshot.checkLease, LEASE_CHECK_MILLISECONDS);
+        this.leaseTimer = setInterval(this.snapshot.confirmLease, LEASE_RENEWAL_MILLISECONDS);
     }
 }
 

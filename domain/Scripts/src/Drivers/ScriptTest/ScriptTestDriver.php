@@ -15,7 +15,7 @@ use App\Drivers\Contracts\DriverAdapterRegistry;
 use App\Drivers\Hooks\Contracts\HookResponder;
 use App\Drivers\Hooks\DriverReply;
 use App\Drivers\Hooks\Dtos\HookPayload;
-use App\Drivers\Hooks\GuardedFileCheck;
+use App\Drivers\Hooks\GuardedFileValidator;
 use App\Drivers\Hooks\NativeHookObservation;
 use App\States\AgentStack;
 use App\States\Contracts\FrameFactory;
@@ -97,7 +97,8 @@ final readonly class ScriptTestDriver implements HookResponder
                 $reply = DriverReply::withOutput($rehearsal->guidance);
             }
         } else {
-            $adapter = $this->adapters->for($protocol)->withFileGuard(new GuardedFileCheck($this->files, $this->texts));
+            $guard = new GuardedFileValidator($this->files, $this->texts);
+            $adapter = $this->adapters->for($protocol)->withFileGuard($guard);
             $fields = $step->payloadFields();
             $payload = HookPayload::from($fields);
             $body = json_encode($fields, JSON_THROW_ON_ERROR);

@@ -110,7 +110,7 @@ function send(): void {
     );
 }
 
-function checkTask(): void {
+function confirmTask(): void {
     reload({}, { onNetworkError: () => false, onHttpException: () => false });
     emit("close");
 }
@@ -151,7 +151,7 @@ function checkTask(): void {
         <template #footer>
             <Button @click="emit('close')">Cancel</Button>
             <template v-if="status === 'unknown'">
-                <Button variant="bordered" @click="checkTask">Check task</Button>
+                <Button variant="bordered" @click="confirmTask">Check task</Button>
             </template>
             <template v-else>
                 <Button variant="primary" :pending="status === 'sending'" :disabled="selected === ''" @click="send">{{

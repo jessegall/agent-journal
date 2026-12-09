@@ -12,7 +12,7 @@ use App\Processes\Commands\MarkSegmentRunCapture\MarkSegmentRunCaptureCommand;
 use App\Processes\Concerns\AppendsOutput;
 use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\OutputStream;
-use App\Processes\ManifestCheck;
+use App\Processes\ManifestValidator;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Processes\OutputRecorder;
@@ -50,7 +50,7 @@ final readonly class RecordShippedSampleHandler implements CommandHandler
         // ----------[ Dependencies ]----------
 
         private OutputRecorder $recorder,
-        private ManifestCheck $manifests,
+        private ManifestValidator $manifests,
 
     ) {}
 

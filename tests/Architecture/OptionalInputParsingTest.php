@@ -22,7 +22,7 @@ final class OptionalInputParsingTest extends TestCase
         $this->assertNoResults($this->faultsIn($folders), 'Read each through ParsesOptionalInput: ');
     }
 
-    public function test_a_presence_guard_and_an_empty_input_check_are_listed_and_a_default_and_a_plain_value_are_not(): void
+    public function test_a_presence_guard_and_an_empty_input_validation_are_listed_and_a_default_and_a_plain_value_are_not(): void
     {
         $faults = $this->faultsIn([base_path('tests/Fixtures/OptionalInputReads')]);
         $locations = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);

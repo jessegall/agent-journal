@@ -17,7 +17,7 @@ use Domain\Profiles\Models\ProfileRun;
 use Domain\Profiles\Resolvers\ContinuedRunResolver;
 use Domain\Profiles\Resolvers\NextRunSequenceResolver;
 use Domain\Profiles\Resolvers\ProfileResolver;
-use Domain\Scripts\Contracts\ScriptChecker as ScriptCheckerContract;
+use Domain\Scripts\Contracts\ScriptValidator as ScriptValidatorContract;
 use Domain\Scripts\Data\CompiledScript;
 use Domain\Scripts\Data\Instruction;
 use Domain\Scripts\Data\ScriptHandler;
@@ -57,7 +57,7 @@ final readonly class PrepareProfileStopHandler extends ProfileCommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private ScriptCheckerContract $checks,
+        private ScriptValidatorContract $validations,
         private ScriptKeywordRegistry $keywords,
         private ObjectReader $reader,
         private AgentTextRenderer $texts,
@@ -117,7 +117,7 @@ final readonly class PrepareProfileStopHandler extends ProfileCommandHandler
      */
     private function currentDriver(CompiledSource $script): Option
     {
-        $current = $this->checks->check($script->source)->compiled;
+        $current = $this->validations->validate($script->source)->compiled;
 
         return Option::fromValue($current)->filter(
             fn (CompiledScript $driver) => $driver->definitionDigest === $script->compiled->definitionDigest,
@@ -200,7 +200,7 @@ final readonly class PrepareProfileStopHandler extends ProfileCommandHandler
         Option $unchanged,
     ): void {
         if ($this->hasReachedScriptEnd($next, $handler)) {
-            $run->finish(ProfileRunStatus::FinalChecks, '', 0);
+            $run->finish(ProfileRunStatus::FinalVerifications, '', 0);
 
             return;
         }

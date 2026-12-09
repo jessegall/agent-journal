@@ -154,7 +154,7 @@ export function scriptCompletion(vocabulary: ScriptVocabulary) {
             };
         }
 
-        const condition = /^(IF|CHECK)\s+/.test(before);
+        const condition = /^(IF|REQUIRE)\s+/.test(before);
         const handler = enclosingTrigger(context.state.doc.sliceString(0, line.from));
         const hookHandler = handler !== undefined && handler[2] !== "STOP";
         const sourceName = handler?.[1] === "EVENT" ? "event" : "hook";
@@ -191,7 +191,7 @@ export function scriptCompletion(vocabulary: ScriptVocabulary) {
             }
 
             const operator = /(?:[\w.)]|")\s+([A-Z!=]*)$/.exec(before);
-            if (operator !== null && !/(?:IF|CHECK|AND|OR|NOT)\s+$/.test(before)) {
+            if (operator !== null && !/(?:IF|REQUIRE|AND|OR|NOT)\s+$/.test(before)) {
                 return {
                     from: context.pos - operator[1].length,
                     options: [...comparisonOperators, "AND", "OR"].map((label) => ({ label, type: "keyword" })),

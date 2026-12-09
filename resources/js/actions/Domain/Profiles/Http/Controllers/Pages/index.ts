@@ -1,7 +1,7 @@
 import SaveProfileSettingsController from './SaveProfileSettingsController'
 import ApplyProfileSettingsController from './ApplyProfileSettingsController'
 import LoadScriptTemplateController from './LoadScriptTemplateController'
-import CheckDraftPageController from './CheckDraftPageController'
+import ValidateDraftPageController from './ValidateDraftPageController'
 import EditDraftPageController from './EditDraftPageController'
 import SaveScriptRevisionPageController from './SaveScriptRevisionPageController'
 import RunScriptTestController from './RunScriptTestController'
@@ -12,7 +12,7 @@ const Pages = {
     SaveProfileSettingsController: Object.assign(SaveProfileSettingsController, SaveProfileSettingsController),
     ApplyProfileSettingsController: Object.assign(ApplyProfileSettingsController, ApplyProfileSettingsController),
     LoadScriptTemplateController: Object.assign(LoadScriptTemplateController, LoadScriptTemplateController),
-    CheckDraftPageController: Object.assign(CheckDraftPageController, CheckDraftPageController),
+    ValidateDraftPageController: Object.assign(ValidateDraftPageController, ValidateDraftPageController),
     EditDraftPageController: Object.assign(EditDraftPageController, EditDraftPageController),
     SaveScriptRevisionPageController: Object.assign(SaveScriptRevisionPageController, SaveScriptRevisionPageController),
     RunScriptTestController: Object.assign(RunScriptTestController, RunScriptTestController),

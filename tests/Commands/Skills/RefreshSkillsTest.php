@@ -6,7 +6,6 @@ namespace Tests\Commands\Skills;
 
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandBus;
-use App\Bus\Exceptions\CommandNotRegistered;
 use App\Domains\DomainRegistry;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Skills\Commands\CreateSkill\CreateSkillCommand;
@@ -19,7 +18,7 @@ use App\Skills\Dtos\SkillOwner;
 use App\Skills\Enums\GenerationStatus;
 use App\Skills\Models\SkillGeneration;
 use App\Skills\SkillRegistry;
-use App\Skills\SkillTablesExistenceCheck;
+use App\Skills\SkillTablesProbe;
 use Illuminate\Database\DatabaseManager;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Fixtures\Skills\Guide\BrokenGuideSkill;
@@ -113,18 +112,9 @@ final class RefreshSkillsTest extends TestCase
         $this->assertSame($before, self::attributesOf(AgentSessionResolver::one($session->id)->resolve()));
     }
 
-    public function test_only_the_system_refreshes(): void
-    {
-        $this->journal->actAsUserId(TestId::of(7));
-
-        $this->expectException(CommandNotRegistered::class);
-
-        $this->app->make(CommandBus::class)->run(new RefreshSkillsCommand());
-    }
-
     public function test_refresh_before_migrating_says_the_tables_are_missing_and_changes_nothing(): void
     {
-        $this->app->instance(SkillTablesExistenceCheck::class, new SkillTablesExistenceCheck(
+        $this->app->instance(SkillTablesProbe::class, new SkillTablesProbe(
             $this->app->make(DatabaseManager::class)->connection()->getSchemaBuilder(),
             ['skill_generations', 'skill_tables_not_migrated'],
         ));

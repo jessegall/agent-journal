@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Data;
 
-use Domain\Scripts\Contracts\InstructionRefusalCheck;
+use Domain\Scripts\Contracts\InstructionRefusalValidator;
 use Domain\Scripts\Enums\ScriptOperandType;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 
@@ -26,7 +26,7 @@ final class DispatchOperand extends ScriptOperand
         return $this->command;
     }
 
-    public function refusalFor(InstructionRefusalCheck $refusals, string $keyword): null
+    public function refusalFor(InstructionRefusalValidator $refusals, string $keyword): null
     {
         return null;
     }

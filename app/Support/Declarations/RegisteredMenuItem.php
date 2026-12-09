@@ -63,7 +63,7 @@ final readonly class RegisteredMenuItem
      *
      * @return list<Ability>
      */
-    public function visibilityChecks(): array
+    public function visibilityValidations(): array
     {
         return array_filter([$this->menuItem->visibility]);
     }

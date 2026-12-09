@@ -23,6 +23,6 @@ final class NumbersServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->commands([InstallNumbersCommand::class]);
-        $this->app->booted(fn () => $this->app->make(NumberedTypeRegistry::class)->checkDeclarations());
+        $this->app->booted(fn () => $this->app->make(NumberedTypeRegistry::class)->validateDeclarations());
     }
 }

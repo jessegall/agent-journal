@@ -23,7 +23,7 @@ final class ShellRuleInvalid extends LogicException
         );
     }
 
-    public static function contractWithoutCheck(string $id): self
+    public static function contractWithoutInspection(string $id): self
     {
         return new self("The command rule {$id} is no test, check or build, so it carries no verification contract.");
     }

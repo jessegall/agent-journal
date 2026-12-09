@@ -6,7 +6,7 @@ namespace Tests\Commands\Sessions;
 
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Commands\CertifyPassedStops\CertifyPassedStopsCommand;
-use App\Sessions\Enums\StopCheckStatus;
+use App\Sessions\Enums\StopVerificationStatus;
 use App\States\Engine\Engine\EngineAccess;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Engine\RunsEnginePasses;
@@ -26,7 +26,7 @@ final class CertifyPassedStopsTest extends TestCase
     /**
      * An engine pass reads on a fresh scope, so the rows it certifies are committed and emptied around each test.
      */
-    private const array TABLES = ['agents', 'agent_sessions', 'session_tokens', 'agent_stacks', 'hook_calls', 'stop_checks'];
+    private const array TABLES = ['agents', 'agent_sessions', 'session_tokens', 'agent_stacks', 'hook_calls', 'stop_verifications'];
 
     private const string TRUSTED_ENTRY = 'stop certification sweep';
 
@@ -37,17 +37,17 @@ final class CertifyPassedStopsTest extends TestCase
         $this->journal->owner()->idleAgent('Writer')->startSession('Writer', 'Writer');
     }
 
-    public function test_only_the_passed_checks_are_certified(): void
+    public function test_only_the_passed_verifications_are_certified(): void
     {
-        $this->checkOf('stop-passed', StopCheckStatus::Passed);
-        $this->checkOf('stop-failed', StopCheckStatus::Failed);
-        $this->checkOf('stop-pending', StopCheckStatus::Pending);
+        $this->verificationOf('stop-passed', StopVerificationStatus::Passed);
+        $this->verificationOf('stop-failed', StopVerificationStatus::Failed);
+        $this->verificationOf('stop-pending', StopVerificationStatus::Pending);
 
         $this->pass($this->sweep(...));
 
-        $this->assertTrue($this->journal->sessionCalled('Writer')->stopCheckOf('stop-passed')->get()->isCertified());
-        $this->assertFalse($this->journal->sessionCalled('Writer')->stopCheckOf('stop-failed')->get()->isCertified());
-        $this->assertFalse($this->journal->sessionCalled('Writer')->stopCheckOf('stop-pending')->get()->isCertified());
+        $this->assertTrue($this->journal->sessionCalled('Writer')->stopVerificationOf('stop-passed')->get()->isCertified());
+        $this->assertFalse($this->journal->sessionCalled('Writer')->stopVerificationOf('stop-failed')->get()->isCertified());
+        $this->assertFalse($this->journal->sessionCalled('Writer')->stopVerificationOf('stop-pending')->get()->isCertified());
     }
 
     private function sweep(): void
@@ -60,15 +60,15 @@ final class CertifyPassedStopsTest extends TestCase
         );
     }
 
-    private function checkOf(string $stopId, StopCheckStatus $status): void
+    private function verificationOf(string $stopId, StopVerificationStatus $status): void
     {
         $session = $this->journal->sessionCalled('Writer');
         $record = AgentSessionResolver::one($session->id)->resolve();
-        $record->createStopCheck($stopId, $record->frozen_policy->get());
-        $check = $this->journal->sessionCalled('Writer')->stopCheckOf($stopId)->get();
+        $record->createStopVerification($stopId, $record->frozen_policy->get());
+        $verification = $this->journal->sessionCalled('Writer')->stopVerificationOf($stopId)->get();
 
-        if ($status !== StopCheckStatus::Pending) {
-            $check->settle($status, 'submission', '');
+        if ($status !== StopVerificationStatus::Pending) {
+            $verification->settle($status, 'submission', '');
         }
     }
 }

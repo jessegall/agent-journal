@@ -13,7 +13,7 @@ use App\Agents\Dtos\AgentText;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandAdmission;
-use App\Bus\CreationAccessCheck;
+use App\Bus\CreationAccessValidator;
 use App\Bus\Dtos\CommandDecision;
 use App\Bus\Dtos\EffectiveCommand;
 use App\Sessions\Contracts\CurrentSession;
@@ -31,7 +31,7 @@ final readonly class CommandAdmissionService implements CommandAdmission
         private CommandRegistry $commands,
         private CurrentSession $session,
         private AgentTextRenderer $texts,
-        private CreationAccessCheck $creationAccesses,
+        private CreationAccessValidator $creationAccesses,
     ) {}
 
     /**

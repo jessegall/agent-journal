@@ -320,7 +320,7 @@ class Component extends DCLogic {
   }
 
   source(scenario) {
-    const good = ['# Before an agent stops, make sure its work is tested.', 'ON STOP', '  IF workspace.dirty', '    RUN tests', '    YIELD "Check the results before committing."', '  ELSE', '    CHECK workspace.clean', '  END', 'END'];
+    const good = ['# Before an agent stops, make sure its work is tested.', 'ON STOP', '  IF workspace.dirty', '    RUN tests', '    YIELD "Check the results before committing."', '  ELSE', '    REQUIRE workspace.clean', '  END', 'END'];
     const broken = good.slice(); broken[2] = '  IF workspace.dirtty'; broken[3] = '    RUN lint';
     if (scenario === 'errors' || scenario === 'save-refused') { return broken; }
     if (scenario === 'checking') { const s = good.slice(); s[3] = '    RUN lint'; return s; }
@@ -341,7 +341,7 @@ class Component extends DCLogic {
   }
 
   tokenize(text, problems) {
-    const keywords = ['ON', 'IF', 'ELSE', 'END', 'CHECK', 'RUN', 'YIELD', 'NOT'];
+    const keywords = ['ON', 'IF', 'ELSE', 'END', 'REQUIRE', 'RUN', 'YIELD', 'NOT'];
     const out = [];
     let rest = text; let col = 1; let previous = '';
     while (rest.length > 0) {
@@ -382,7 +382,7 @@ class Component extends DCLogic {
         { title: 'Other members', items: [item('M', '', 'available', 'yes or no', false, 'var(--syn-object)'), item('M', '', 'clean', 'yes or no', false, 'var(--syn-object)')], isEmpty: false }],
         doc: ['workspace.dirty', 'The agent’s workspace has changes that are not committed.', 'IF workspace.dirty\n  …\nEND'] };
     }
-    return { at: [6, 5], groups: [{ title: 'Statements', items: [item('K', '', 'IF', 'block', true, 'var(--syn-kw)'), item('K', '', 'CHECK', 'statement', false, 'var(--syn-kw)'), item('K', '', 'RUN', 'statement', false, 'var(--syn-kw)'), item('K', '', 'YIELD', 'statement', false, 'var(--syn-kw)')], isEmpty: false },
+    return { at: [6, 5], groups: [{ title: 'Statements', items: [item('K', '', 'IF', 'block', true, 'var(--syn-kw)'), item('K', '', 'REQUIRE', 'statement', false, 'var(--syn-kw)'), item('K', '', 'RUN', 'statement', false, 'var(--syn-kw)'), item('K', '', 'YIELD', 'statement', false, 'var(--syn-kw)')], isEmpty: false },
       { title: 'Blocks', items: [item('K', '', 'ELSE', 'block', false, 'var(--syn-kw)'), item('K', '', 'END', 'block', false, 'var(--syn-kw)')], isEmpty: false }],
       doc: ['IF', 'Branch on a boolean member.', 'IF workspace.dirty\n  …\nELSE\n  …\nEND'] };
   }
@@ -393,7 +393,7 @@ class Component extends DCLogic {
     const h = (x1, x2, y) => ({ style: 'position: absolute; left: ' + x1 + 'px; top: ' + y + 'px; height: 1px; width: ' + (x2 - x1) + 'px; background: var(--text-4)' });
     return {
       box: 'position: relative; height: 330px; ' + (dim ? 'opacity: .45' : ''),
-      nodes: [node(134, 0, 140, 'ON', 'STOP', 2, 'var(--syn-kw)', true), node(104, 60, 200, 'IF', 'workspace.dirty', 3, 'var(--syn-kw)', false), node(14, 140, 182, 'RUN', 'tests', 4, 'var(--syn-kw)', false), node(14, 200, 182, 'YIELD', '"Check the results…"', 5, 'var(--syn-kw)', false), node(212, 140, 182, 'CHECK', 'workspace.clean', 7, 'var(--syn-kw)', false), node(134, 290, 140, 'END', '', 9, 'var(--text-3)', true)],
+      nodes: [node(134, 0, 140, 'ON', 'STOP', 2, 'var(--syn-kw)', true), node(104, 60, 200, 'IF', 'workspace.dirty', 3, 'var(--syn-kw)', false), node(14, 140, 182, 'RUN', 'tests', 4, 'var(--syn-kw)', false), node(14, 200, 182, 'YIELD', '"Check the results…"', 5, 'var(--syn-kw)', false), node(212, 140, 182, 'REQUIRE', 'workspace.clean', 7, 'var(--syn-kw)', false), node(134, 290, 140, 'END', '', 9, 'var(--text-3)', true)],
       lines: [v(204, 32, 60), v(204, 92, 116), h(105, 304, 116), v(105, 116, 140), v(304, 116, 140), v(105, 172, 200), v(105, 232, 268), v(304, 172, 268), h(105, 304, 268), v(204, 268, 290)],
       labels: [{ text: 'yes', style: 'position: absolute; left: 112px; top: 120px; font-size: 10.5px; color: var(--text-3)' }, { text: 'no', style: 'position: absolute; left: 311px; top: 120px; font-size: 10.5px; color: var(--text-3)' }]
     };
@@ -521,13 +521,13 @@ class Component extends DCLogic {
       rowStyle: 'display: flex; flex-direction: column; gap: 4px; ' + (isOwner ? 'align-items: flex-end' : 'align-items: stretch'),
       bubbleStyle: 'font-size: 12.5px; line-height: 1.45; ' + (isOwner ? 'max-width: 85%; padding: 8px 10px; border-radius: 10px; background: var(--sel); color: var(--text)' : 'color: var(--text)') });
     const ask = msg(true, 'You', '14:02', 'When the workspace is clean, tell the agent it may stop instead of checking again.', '');
-    const helper = [ask, msg(false, 'Script editor agent', '14:02', 'I read the draft. I will replace the CHECK on line 7 with a YIELD that says the agent may stop.', '')];
+    const helper = [ask, msg(false, 'Script editor agent', '14:02', 'I read the draft. I will replace the REQUIRE on line 7 with a YIELD that says the agent may stop.', '')];
     if (s === 'chat-writing') {
       return { name: 'Script editor agent', subline: 'Writing the draft of reviewer', chip: 'Only here', hint: 'Ask the helper to change the script', messages: helper };
     }
     if (s === 'chat-helper' || s === 'chat-later') {
       const done = helper.concat([msg(false, 'Script editor agent', '14:03', 'Done. I ran the check on the new text: no problems.', 'Changed line 7 of the draft'),
-        msg(false, 'Script editor agent', '14:05', 'I tested it with the fake driver: a session start, a prompt, a commit and three stops. One fails: when the workspace is not read yet, the script lets the agent stop. Shall I add CHECK workspace.available first?', 'Test run 3: 6 passed, 1 failed')]);
+        msg(false, 'Script editor agent', '14:05', 'I tested it with the fake driver: a session start, a prompt, a commit and three stops. One fails: when the workspace is not read yet, the script lets the agent stop. Shall I add REQUIRE workspace.available first?', 'Test run 3: 6 passed, 1 failed')]);
       return { name: 'Script editor agent', subline: s === 'chat-later' ? 'Stopped at 14:34 · beside reviewer only' : 'Ready · beside reviewer only', chip: 'Only here', hint: s === 'chat-later' ? 'Write to start it again' : 'Ask the helper to change the script', messages: done };
     }
     return { name: '', subline: '', chip: '', hint: '', messages: [] };

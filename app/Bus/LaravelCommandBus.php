@@ -28,7 +28,7 @@ final readonly class LaravelCommandBus implements CommandBus, GuardedCommandBus
         private Dispatcher $dispatcher,
         private CommandRegistry $registry,
         private Container $container,
-        private CommandOriginCheckSupplier $origins,
+        private CommandOriginValidatorSupplier $origins,
     ) {}
 
     /**
@@ -37,7 +37,7 @@ final readonly class LaravelCommandBus implements CommandBus, GuardedCommandBus
     public static function forRequest(
         Container $container,
         CommandRegistry $registry,
-        CommandOriginCheckSupplier $origins,
+        CommandOriginValidatorSupplier $origins,
         MiddlewareRunner $middleware,
     ): self {
         $dispatcher = new Dispatcher($container);
@@ -75,14 +75,14 @@ final readonly class LaravelCommandBus implements CommandBus, GuardedCommandBus
         return Option::fromValue($result);
     }
 
-    public function guardedReply(Command $command, Closure $check): GuardedReply
+    public function guardedReply(Command $command, Closure $validation): GuardedReply
     {
-        return $this->origins->during(new CommandOriginCheck($command, $check), fn () => $this->run($command));
+        return $this->origins->during(new CommandOriginValidator($command, $validation), fn () => $this->run($command));
     }
 
-    public function runGuarded(Command $command, Closure $check): CommandOriginStatus
+    public function runGuarded(Command $command, Closure $validation): CommandOriginStatus
     {
-        return $this->guardedReply($command, $check)->status;
+        return $this->guardedReply($command, $validation)->status;
     }
 
     /** @phpstan-assert-if-true Option<mixed> $result */

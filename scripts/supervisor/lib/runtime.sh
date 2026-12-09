@@ -61,10 +61,10 @@ run_runtime() (
         repair_services || { block_runtime inventory-unavailable; return; }
     fi
     publish_runtime_faults || write_state observation-status unavailable
-    check_exports || write_state export-status deferred
+    verify_exports || write_state export-status deferred
     collect_disposable_containers || { block_runtime inventory-unavailable; return; }
     collect_disposable_images || { block_runtime inventory-unavailable; return; }
-    check_release || { write_state status release-deferred; printf '%s\n' release-deferred; return; }
+    verify_release || { write_state status release-deferred; printf '%s\n' release-deferred; return; }
     write_state status reconciled
     printf '%s\n' reconciled
 )
@@ -103,7 +103,7 @@ runtime_compose_file() {
 runtime_tool() {
     local action=$1 image mount_source
     image=$(read_setting "$base/tools-image") || return
-    case "$image" in sha256:*) check_container_id "${image#sha256:}" || return 1 ;; *) return 1 ;; esac
+    case "$image" in sha256:*) verify_container_id "${image#sha256:}" || return 1 ;; *) return 1 ;; esac
     require_private_folder "$base/tools"
     require_private_file "$base/tools/compose-spec.php"
     mount_source=$(printf 'source=%s/tools' "$base" | sed 's/"/""/g') || return
@@ -129,18 +129,18 @@ verify_live_runtime() {
     services=$(runtime_compose config --services) || return
     [ -n "$services" ] || return 1
     for service in $services; do
-        check_service_name "$service" || return 1
+        verify_service_name "$service" || return 1
         ids=$(runtime_compose ps --all -q "$service") || return
         [ -n "$ids" ] || continue
-        check_container_id "$ids" && verify_container "$service" "$ids" || return 1
+        verify_container_id "$ids" && verify_container "$service" "$ids" || return 1
     done
 }
 
-check_service_name() {
+verify_service_name() {
     case "$1" in '' | [!a-z0-9]* | *[!a-z0-9_-]*) return 1 ;; esac
 }
 
-check_container_id() {
+verify_container_id() {
     case "$1" in '' | *[!0-9a-f]*) return 1 ;; esac
     [ "${#1}" -eq 64 ]
 }
@@ -191,11 +191,11 @@ repair_service() {
         read_setting "$inventory/$service" >/dev/null || return
         runtime_compose up -d --no-deps --wait "$service" >/dev/null || return
         id=$(runtime_compose ps --all -q "$service") || return
-        check_container_id "$id" && verify_container_specification "$service" "$id" || return 1
+        verify_container_id "$id" && verify_container_specification "$service" "$id" || return 1
         record_service_identity "$service" "$id" || return
     fi
 
-    check_container_id "$id" && verify_container "$service" "$id" || return 1
+    verify_container_id "$id" && verify_container "$service" "$id" || return 1
     status=$(read_container_status "$id") || return
     case "$status" in
         exited | created) run_docker start "$id" >/dev/null || return ;;
@@ -220,7 +220,7 @@ observe_protected_service() {
     status=missing
 
     if [ -n "$id" ]; then
-        check_container_id "$id" || return 1
+        verify_container_id "$id" || return 1
         status=$(read_container_status "$id") || return
     fi
 
@@ -270,9 +270,9 @@ collect_disposable_containers() {
     for receipt in "$state/candidates/"*; do
         [ -f "$receipt" ] || continue
         id=${receipt##*/}
-        check_container_id "$id" || continue
-        check_list_member "$id" "$retained" && continue
-        check_list_member "$id" "$registered" && continue
+        verify_container_id "$id" || continue
+        verify_list_member "$id" "$retained" && continue
+        verify_list_member "$id" "$registered" && continue
         expected=$(read_setting "$receipt") || return
         actual=$(read_container_identity "$id") || continue
         [ "$actual" = "$expected" ] || continue
@@ -291,9 +291,9 @@ collect_disposable_images() {
     for receipt in "$state/retired-images/"*; do
         [ -f "$receipt" ] || continue
         id=${receipt##*/}
-        check_container_id "$id" || continue
+        verify_container_id "$id" || continue
         image=sha256:$id
-        check_list_member "$image" "$retained" && continue
+        verify_list_member "$image" "$retained" && continue
         expected=$(read_setting "$receipt") || return
         actual=$(run_docker image inspect --format '{{json .Config.Labels}}' "$image") || continue
         [ "$actual" = "$expected" ] || continue
@@ -304,7 +304,7 @@ collect_disposable_images() {
     return 0
 }
 
-check_list_member() {
+verify_list_member() {
     local candidate
     for candidate in $2; do
         [ "$candidate" = "$1" ] && return 0

@@ -42,7 +42,7 @@ final class OutputPolicyTest extends TestCase
         $this->assertStringContainsString(self::THE_PIPE, $verdict->hidden[0]->reason());
     }
 
-    public function test_a_piped_check_loses_its_status_and_pipefail_waives_nothing(): void
+    public function test_a_piped_validation_loses_its_status_and_pipefail_waives_nothing(): void
     {
         $this->assertStringContainsString(
             self::EXIT_STATUS,
@@ -51,7 +51,7 @@ final class OutputPolicyTest extends TestCase
         $this->assertFalse($this->verdict('set -o pipefail; vue-tsc --noEmit | cut -c1-80')->isAllowed());
     }
 
-    public function test_redirects_around_a_check_are_refused_and_name_the_stream(): void
+    public function test_redirects_around_a_validation_are_refused_and_name_the_stream(): void
     {
         $this->assertSame(
             self::TEST_COMMAND,
@@ -76,6 +76,6 @@ final class OutputPolicyTest extends TestCase
             new ExecutionContext(ShellDialect::Bash, base_path(), base_path()),
         );
 
-        return $this->app->make(OutputPolicy::class)->check($classification);
+        return $this->app->make(OutputPolicy::class)->validate($classification);
     }
 }

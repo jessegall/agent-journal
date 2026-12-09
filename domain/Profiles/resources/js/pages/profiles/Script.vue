@@ -30,7 +30,7 @@ function readScript(): void {
                 :key="profile"
                 :script="script"
                 :title="title"
-                :check-form="checkForm"
+                :validation-form="validationForm"
                 :edit-form="editForm"
                 :save-form="saveForm"
                 :editor-panels="editorPanels"

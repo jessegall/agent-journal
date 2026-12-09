@@ -18,7 +18,7 @@ interface ScriptExecution
     /**
      * Evaluates the condition the script requires, and stops the run when it does not hold.
      */
-    public function check(ScriptCondition $condition): StepOutcome;
+    public function requireCondition(ScriptCondition $condition): StepOutcome;
 
     /**
      * Evaluates the condition so the script takes one of its branches.

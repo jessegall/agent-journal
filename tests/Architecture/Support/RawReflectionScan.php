@@ -38,7 +38,7 @@ final readonly class RawReflectionScan implements FileScan
         'app/Support/Reflection/ReflectedParameter.php',
         'app/Support/Reflection/ReflectedProperty.php',
         'app/Support/Reflection/ReflectionCatalogue.php',
-        'app/Support/Reflection/SourceNodeAttributeCheck.php',
+        'app/Support/Reflection/SourceNodeAttributeValidator.php',
         'app/Support/Reflection/Reflector.php',
     ];
 

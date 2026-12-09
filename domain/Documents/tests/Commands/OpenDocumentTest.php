@@ -97,7 +97,7 @@ final class OpenDocumentTest extends TestCase
         $editing = $this->app->make(StateBuilder::class)->make(new DocumentEditStart($draft->id, 1, 1));
 
         $this->journal->stateOn('Writer', $editing, fn (StateHandle $state) => $state
-            ->stop(fn (StateAssert $check) => $check->replies(ReplyType::Deny)));
+            ->stop(fn (StateAssert $validation) => $validation->replies(ReplyType::Deny)));
     }
 
     public function test_another_user_is_refused_naming_the_holder_who_cannot_open_a_second_document(): void

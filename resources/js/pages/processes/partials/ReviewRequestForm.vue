@@ -27,9 +27,9 @@ const { form, send, retry, uncertain, checkingReceipt } = useKeyedForm();
 const failure = computed(() => Object.values(form.errors)[0]);
 const alert = useTemplateRef<HTMLElement>("alert");
 const state = computed(() => props.data.request.state);
-const isCheck = computed(() => props.proposal.revisions[0]?.contract.length > 0);
+const hasContract = computed(() => props.proposal.revisions[0]?.contract.length > 0);
 const canApprove = computed(
-    () => props.proposal.state === "pending" && (state.value === "awaiting_approval" || !isCheck.value),
+    () => props.proposal.state === "pending" && (state.value === "awaiting_approval" || !hasContract.value),
 );
 
 function post(path: string, body: RequestPayload): void {
@@ -77,7 +77,7 @@ function refuse(): void {
         <template v-if="state === 'awaiting_sample_approval' || state === 'awaiting_proof'">
             <Button variant="bordered" :disabled="form.processing || !!uncertain" @click="approveSample"> Allow one sample run of this exact line </Button>
         </template>
-        <template v-if="isCheck">
+        <template v-if="hasContract">
             <label class="flex flex-col">
                 <span>Checked reader revision</span>
                 <Input v-model="readerRevision" />
