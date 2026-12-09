@@ -15,12 +15,12 @@ use App\Docker\Dtos\Mount;
 use App\Docker\Exceptions\ImageBuildFailed;
 use App\Docker\Exceptions\MountsRefused;
 use App\Drivers\Contracts\ContainerDriver;
+use App\Drivers\Contracts\DriverProtocol;
 use App\Drivers\Dtos\AgentRun;
 use App\Drivers\Dtos\RunExit;
 use App\Projects\Concerns\ResolvesProjectMounts;
 use App\Projects\Dtos\ProjectMountConfiguration;
 use App\Projects\Exceptions\ProjectFolderRefused;
-use App\Projects\Project\ProjectExportCatalogue;
 use App\Sessions\Data\ExecutionPolicy;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\Resources\SessionTurnResource;
@@ -56,9 +56,24 @@ final readonly class AgentContainerService
     public const string SESSION_LABEL = 'journal.session';
 
     /**
+     * Marks a kept driver's container with the generation it runs.
+     */
+    public const string GENERATION_LABEL = 'journal.generation';
+
+    /**
      * Marks a session's work container, the one its watched processes run in.
      */
     public const string WORK_LABEL = 'journal.work';
+
+    /**
+     * What a kept driver's container runs: socat serves the provider's stdin and stdout on the socket of its stdio
+     * folder, and starts the provider once the driver owner connects.
+     */
+    private const array KEPT_COMMAND = [
+        'socat',
+        'UNIX-LISTEN:'.Mount::DRIVER_STDIO_FOLDER.'/stdio.sock,unlink-early,mode=0666',
+        'EXEC:/usr/local/bin/journal-provider',
+    ];
 
     /**
      * What a work container runs: nothing but waiting, so the processes started in it keep a container to live in.
@@ -72,7 +87,6 @@ final readonly class AgentContainerService
         private Docker $docker,
         private AgentImageService $images,
         private TurnTokenFactory $tokens,
-        private ProjectExportCatalogue $exports,
         private FileService $files,
         #[Config('journal.docker.journal_address')]
         private string $journalAddress,
@@ -80,6 +94,8 @@ final readonly class AgentContainerService
         private string $accounts,
         #[Config('journal.accounts.session_skills_root')]
         private string $sessionSkills,
+        #[Config('journal.accounts.driver_stdio_root')]
+        private string $driverStdio,
     ) {}
 
     /**
@@ -96,6 +112,27 @@ final readonly class AgentContainerService
         $container = $this->files->sharedLocked($exportLock, fn () => $this->containerOf($driver, $session, $turn));
 
         return $container->id;
+    }
+
+    /**
+     * Starts a generation of a kept driver for the turn: the turn's start under the generation's name, with the
+     * provider served on the socket of the generation's own stdio folder, which the driver owner made first.
+     *
+     * @throws ImageBuildFailed when the driver's image cannot be built
+     * @throws MountsRefused when Docker refuses the container's mounts
+     */
+    public function startKept(
+        DriverProtocol $driver,
+        AgentSession $session,
+        SessionTurn $turn,
+        string $generation,
+    ): Container {
+        $exportLock = FilePath::in(RootFolder::Project, 'project-exports/start.lock');
+
+        return $this->files->sharedLocked(
+            $exportLock,
+            fn () => $this->newKeptRun($driver, $session, $turn, $generation),
+        );
     }
 
     /**
@@ -273,7 +310,8 @@ final readonly class AgentContainerService
         $image = $this->images->prepare($driver);
         $this->docker->buildImage($image);
 
-        $start = $this->startOf($driver, $run, $turnId, $name, $journalToken, $projects);
+        $plan = $this->startOf($driver, $run, $turnId, $name, $projects);
+        $start = $plan->withEnvironmentEntry('JOURNAL_TOKEN', $journalToken);
 
         return $this->docker->startContainer($start);
     }
@@ -294,7 +332,7 @@ final readonly class AgentContainerService
 
         return $this->files->sharedLocked(
             $exportLock,
-            fn () => $this->startOf($driver, $run, $turnId, $containerName, '', $projects)->digest(),
+            fn () => $this->startOf($driver, $run, $turnId, $containerName, $projects)->digest(),
         );
     }
 
@@ -306,8 +344,6 @@ final readonly class AgentContainerService
         AgentRun $run,
         string $turnId,
         string $name,
-        #[SensitiveParameter]
-        string $journalToken,
         array $projects,
     ): ContainerStart {
         $command = $driver->command($run);
@@ -339,7 +375,7 @@ final readonly class AgentContainerService
             $driver->name(),
             $name,
             $command,
-            ['JOURNAL_URL' => self::JOURNAL_URL, 'JOURNAL_TOKEN' => $journalToken],
+            ['JOURNAL_URL' => self::JOURNAL_URL],
             [self::JOURNAL_HOST => $this->journalAddress],
             $mounts,
             $labels,
@@ -406,7 +442,7 @@ final readonly class AgentContainerService
 
         if ($found->state->isCreatedOnly()) {
             try {
-                $current = $this->plannedStart($driver, $session, $turn, '')->digest();
+                $current = $this->plannedStart($driver, $session, $turn)->digest();
             } catch (ProjectFolderRefused $refusal) {
                 $this->docker->removeContainer($found->id);
 
@@ -444,7 +480,7 @@ final readonly class AgentContainerService
      */
     private function newRun(ContainerDriver $driver, AgentSession $session, SessionTurn $turn): Container
     {
-        $plan = $this->plannedStart($driver, $session, $turn, '');
+        $plan = $this->plannedStart($driver, $session, $turn);
         $turn->assertContainerStart($plan->digest());
 
         $image = $this->images->prepare($driver);
@@ -456,17 +492,35 @@ final readonly class AgentContainerService
         return $this->docker->startContainer($start);
     }
 
+    private function newKeptRun(
+        DriverProtocol $driver,
+        AgentSession $session,
+        SessionTurn $turn,
+        string $generation,
+    ): Container {
+        $plan = $this->plannedStart($driver, $session, $turn);
+
+        $image = $this->images->prepare($driver);
+        $this->docker->buildImage($image);
+
+        $token = $this->tokens->make($turn->asResource());
+        $stdio = Mount::driverStdioOf($this->driverStdio, $session->id, $generation);
+        $name = "journal-driver-{$session->id}-{$generation}";
+        $kept = $plan->withEnvironmentEntry('JOURNAL_TOKEN', $token)->asKeptDriver($name, self::KEPT_COMMAND, $stdio);
+        $start = $kept->withLabels([self::GENERATION_LABEL => $generation]);
+
+        return $this->docker->startContainer($start);
+    }
+
     private function plannedStart(
         ContainerDriver $driver,
         AgentSession $session,
         SessionTurn $turn,
-        #[SensitiveParameter]
-        string $token,
     ): ContainerStart {
         $run = $session->runFor($turn);
         $projects = $this->projectMountsOf($session);
 
-        return $this->startOf($driver, $run, $turn->id, $turn->container_name, $token, $projects);
+        return $this->startOf($driver, $run, $turn->id, $turn->container_name, $projects);
     }
 
     private static function workContainerName(AgentSession $session): string

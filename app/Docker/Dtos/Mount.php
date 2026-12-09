@@ -27,6 +27,11 @@ final class Mount extends Dto
      */
     private const string TEMPORARY = '/tmp';
 
+    /**
+     * Where a provider container sees its own stdio folder.
+     */
+    public const string DRIVER_STDIO_FOLDER = '/run/journal-driver';
+
     public readonly MountType $type;
 
     public function __construct(
@@ -58,6 +63,15 @@ final class Mount extends Dto
             && ($reported['RW'] ?? null) === ! $this->isReadOnly;
 
         return $isSameMount && $this->type->sourceIn($reported) === $this->source;
+    }
+
+    /**
+     * The folder of one generation of a session's kept driver, where the provider's stdio is served on a socket: a
+     * folder of its own under the root every generation shares, so no agent sees another session's socket.
+     */
+    public static function driverStdioOf(string $root, string $sessionId, string $generation): self
+    {
+        return new self("{$root}/{$sessionId}/{$generation}", self::DRIVER_STDIO_FOLDER, false);
     }
 
     /**

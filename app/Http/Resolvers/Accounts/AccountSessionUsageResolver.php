@@ -47,11 +47,11 @@ final class AccountSessionUsageResolver extends AbstractResolver
     /**
      * The resolver of the sessions of these accounts.
      *
-     * @param  string|list<string>  ...$accountIds
+     * @param  string|list<string>  ...$ids
      */
-    public static function of(array|string ...$accountIds): self
+    public static function of(array|string ...$ids): self
     {
-        $flatAccountIds = IdList::flatten($accountIds);
+        $flatAccountIds = IdList::flatten($ids);
 
         $selection = new AccountSessionSelection($flatAccountIds, self::RECENT_LIMIT);
         $context = ResolverContext::of(['page' => $selection]);

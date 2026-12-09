@@ -34,6 +34,16 @@ final class StartRefused extends RuntimeException implements CodedRefusal, Comma
         return new self($failure->getMessage(), previous: $failure);
     }
 
+    public static function keptDriverUnavailable(string $reason): self
+    {
+        return new self("The kept driver could not take the turn: {$reason}.");
+    }
+
+    public static function keptDriverLost(Throwable $lost): self
+    {
+        return new self("The kept driver could not take the turn: {$lost->getMessage()}.", previous: $lost);
+    }
+
     public static function foreignContainer(string $name): self
     {
         $message = "Another container holds the name {$name} that this turn reserved: it is left as it is, remove it, then retry.";

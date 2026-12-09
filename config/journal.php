@@ -94,6 +94,19 @@ return [
         */
 
         'session_skills_root' => env('SESSION_SKILLS_ROOT', '/srv/journal/session-skills'),
+
+        /*
+        |--------------------------------------------------------------------------
+        | Driver stdio root
+        |--------------------------------------------------------------------------
+        |
+        | The folder of the driver stdio volume, the same path in the driver owner
+        | and in the agent daemon: one folder per session and generation, where a
+        | kept provider's stdio is served on a socket.
+        |
+        */
+
+        'driver_stdio_root' => env('DRIVER_STDIO_ROOT', '/srv/journal/driver-stdio'),
     ],
 
     'actors' => [

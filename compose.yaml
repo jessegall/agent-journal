@@ -167,6 +167,9 @@ services:
         pull_policy: never
         command: ["php", "artisan", "agents:dispatch-turns"]
         volumes:
+            # The kept drivers' stdio folders, whose root holds the driver owner's control socket, where turns of kept
+            # drivers are handed over (journal.accounts.driver_stdio_root).
+            - driver-stdio-data:/srv/journal/driver-stdio
             - ./storage/installation:/app/storage/installation:ro
             # The folders of the machine the owner approved (config/project-exports.php).
             - ./project-exports:/app/project-exports
@@ -175,6 +178,38 @@ services:
             - accounts-data:/srv/journal/accounts
             - session-skills-data:/srv/journal/session-skills
             - uploads-data:/app/storage/app/uploads
+        tmpfs: ["/tmp/journal-worker"]
+        healthcheck: *worker-health
+        depends_on:
+            postgres:
+                condition: service_healthy
+            redis:
+                condition: service_healthy
+
+    # Keeps the drivers that run between turns: the one process that holds each kept provider's stdio, starts its
+    # container, hands it the turns the dispatcher gives it and settles them from what the provider writes.
+    drivers:
+        labels:
+            journal.role: Driver owner
+        restart: unless-stopped
+        stop_grace_period: 2m
+        env_file:
+            - path: .env
+              required: false
+        environment: *worker-environment
+        image: ${COMPOSE_PROJECT_NAME}-app
+        pull_policy: never
+        command: ["php", "artisan", "agents:serve-drivers"]
+        volumes:
+            - ./storage/installation:/app/storage/installation:ro
+            # The folders of the machine the owner approved (config/project-exports.php).
+            - ./project-exports:/app/project-exports
+            - agent-docker-socket:/run/agent-docker
+            - accounts-data:/srv/journal/accounts
+            - session-skills-data:/srv/journal/session-skills
+            # The kept drivers' stdio folders, and the control socket it listens on in their root
+            # (journal.accounts.driver_stdio_root).
+            - driver-stdio-data:/srv/journal/driver-stdio
         tmpfs: ["/tmp/journal-worker"]
         healthcheck: *worker-health
         depends_on:
@@ -371,6 +406,8 @@ services:
             - accounts-data:/srv/journal/accounts
             # The sessions' skill folders, at the path the journal names when it mounts a session's skills.
             - session-skills-data:/srv/journal/session-skills
+            # The kept drivers' stdio folders, at the path the journal names when it mounts a generation's socket folder.
+            - driver-stdio-data:/srv/journal/driver-stdio
         networks:
             - agent-egress
         healthcheck:
@@ -386,6 +423,7 @@ volumes:
     agent-docker-data:
     accounts-data:
     session-skills-data:
+    driver-stdio-data:
     process-output-data:
     uploads-data:
     credentials-data:

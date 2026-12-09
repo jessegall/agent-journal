@@ -14,6 +14,7 @@ use App\Agents\Exceptions\StartRefused;
 use App\Bus\Contracts\AdvisoryLock;
 use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Drivers\Commands\ReserveContainerStart\ReserveContainerStartCommand;
+use App\Drivers\DriverControlClient;
 use App\Drivers\DriverService;
 use App\Drivers\Exceptions\TerminalStartRefused;
 use App\Projects\Exceptions\ProjectFolderRefused;
@@ -38,6 +39,7 @@ final readonly class TurnStartService
         private JournalCommandDispatcher $commands,
         private DriverService $drivers,
         private AdvisoryLock $requestLocks,
+        private DriverControlClient $keptDrivers,
 
     ) {}
 
@@ -86,15 +88,35 @@ final readonly class TurnStartService
 
             $this->commands->run('container start reservation', new ReserveContainerStartCommand($sessionId, $turnId));
 
-            $session = AgentSessionResolver::one($sessionId)->resolve();
-            $turn = $session->turnOf($turnId)->get();
-            $containerId = $this->drivers->get($session->driver_key)->start($session, $turn);
+            $confirm = $this->startedRun($sessionId, $turnId);
         } catch (ProfileRefused|ProjectFolderRefused|StartRefused|TerminalStartRefused) {
             $this->commands->run('turn failure', new FailTurnCommand($sessionId, $turnId));
 
             return;
         }
 
-        $this->commands->run('confirm reserved turn', new ConfirmTurnStartCommand($sessionId, $turnId, $containerId));
+        $this->commands->run('confirm reserved turn', $confirm);
+    }
+
+    /**
+     * Runs the reserved turn: a kept driver takes it in its running generation through the driver owner, any other
+     * driver starts a container of its own for it.
+     *
+     * @throws ProfileRefused|ProjectFolderRefused|StartRefused|TerminalStartRefused
+     */
+    private function startedRun(string $sessionId, string $turnId): ConfirmTurnStartCommand
+    {
+        $session = AgentSessionResolver::one($sessionId)->resolve();
+
+        if ($this->drivers->keptProtocolOf($session->driver_key)->isDefined()) {
+            $submission = $this->keptDrivers->submit($sessionId, $turnId);
+
+            return new ConfirmTurnStartCommand($sessionId, $turnId, $submission->containerId, $submission->generation);
+        }
+
+        $turn = $session->turnOf($turnId)->get();
+        $containerId = $this->drivers->get($session->driver_key)->start($session, $turn);
+
+        return new ConfirmTurnStartCommand($sessionId, $turnId, $containerId);
     }
 }

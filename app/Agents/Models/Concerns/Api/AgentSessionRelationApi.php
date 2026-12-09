@@ -11,6 +11,7 @@ trait AgentSessionRelationApi
 {
     use AgentSessionSessionTokenApi;
     use AgentSessionSwitchApi;
+    use AgentSessionDriverApi;
     use AgentSessionProjectsApi;
     use AgentSessionTurnsApi;
     use AgentSessionPolicyApi;

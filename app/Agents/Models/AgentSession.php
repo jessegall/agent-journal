@@ -37,6 +37,7 @@ use App\Sessions\Events\SessionSettingsChanged;
 use App\Sessions\Events\SessionSkillsHanded;
 use App\Sessions\Events\SessionTurnChanged;
 use App\Sessions\Events\TerminalSessionRegistered;
+use App\Sessions\Models\SessionDriver;
 use App\Sessions\Models\SessionPolicy;
 use App\Sessions\Models\SessionProject;
 use App\Sessions\Models\SessionSwitch;
@@ -104,6 +105,7 @@ use PhpOption\Option;
  * @property-read Collection<int, SkillReadEntry> $skillReadEntries
  * @property-read int|null $skill_read_entries_count
  * @property-read SessionSwitch|null $switch
+ * @property-read SessionDriver|null $driver
  * @property-read StackTarget $target
  * @property-read Collection<int, SessionTurn> $turns
  * @property-read int|null $turns_count
@@ -493,6 +495,16 @@ final class AgentSession extends JournalModel implements RootModel
     }
 
     /**
+     * The session's kept driver, when its turns run on one.
+     *
+     * @return HasOne<SessionDriver, $this>
+     */
+    public function driver(): HasOne
+    {
+        return $this->hasOne(SessionDriver::class, 'session_id');
+    }
+
+    /**
      * The projects the session works in.
      *
      * @return HasMany<SessionProject, $this>
@@ -563,6 +575,54 @@ final class AgentSession extends JournalModel implements RootModel
         $before = CarbonImmutable::now()->subMinute();
 
         return $this->turns()->unwatchedSince($before);
+    }
+
+    /**
+     * The session's kept driver while this generation of it runs, from the loaded driver.
+     *
+     * @return Option<SessionDriver>
+     */
+    public function driverIn(string $generation): Option
+    {
+        $driver = Option::fromValue($this->driver);
+
+        return $driver->filter(static fn (SessionDriver $found) => $found->generation === $generation);
+    }
+
+    /**
+     * The session's kept driver while this generation of it is starting.
+     *
+     * @return Option<SessionDriver>
+     */
+    public function startingDriverIn(string $generation): Option
+    {
+        $driver = Option::fromValue($this->driver);
+
+        return $driver->filter(static fn (SessionDriver $found) => $found->isStartingIn($generation));
+    }
+
+    /**
+     * The session's kept driver while this generation of it is ready for a turn.
+     *
+     * @return Option<SessionDriver>
+     */
+    public function readyDriverIn(string $generation): Option
+    {
+        $driver = Option::fromValue($this->driver);
+
+        return $driver->filter(static fn (SessionDriver $found) => $found->isReadyIn($generation));
+    }
+
+    /**
+     * The session's kept driver while this generation of it runs the turn.
+     *
+     * @return Option<SessionDriver>
+     */
+    public function driverRunning(string $generation, string $turnId): Option
+    {
+        $driver = Option::fromValue($this->driver);
+
+        return $driver->filter(static fn (SessionDriver $found) => $found->runsTurn($generation, $turnId));
     }
 
     /**
@@ -864,9 +924,8 @@ final class AgentSession extends JournalModel implements RootModel
     #[Scope]
     protected function countingTurnsSince(Builder $query, CarbonImmutable $moment): void
     {
-        $sinceMoment = static fn (Builder $turns) => $turns->createdSince($moment);
-
-        $query->whereHas('turns', $sinceMoment)->withCount(['turns as turns_since' => $sinceMoment]);
+        $query->whereHas('turns', static fn (Builder $turns) => $turns->createdSince($moment))
+            ->withCount(['turns as turns_since' => static fn (Builder $turns) => $turns->createdSince($moment)]);
     }
 
     /**

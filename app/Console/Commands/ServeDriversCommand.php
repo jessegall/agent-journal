@@ -1,0 +1,26 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Console\Commands;
+
+use App\Drivers\KeptDriverOwner;
+use Illuminate\Console\Command;
+
+final class ServeDriversCommand extends Command
+{
+    protected $signature = 'agents:serve-drivers';
+
+    protected $description = 'Run the driver owner: keep each kept driver running between turns and hand it its turns';
+
+    public function handle(KeptDriverOwner $owner): int
+    {
+        pcntl_async_signals(true);
+        pcntl_signal(SIGTERM, fn () => $owner->stop());
+        pcntl_signal(SIGINT, fn () => $owner->stop());
+
+        $owner->serve();
+
+        return self::SUCCESS;
+    }
+}

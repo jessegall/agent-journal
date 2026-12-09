@@ -1,0 +1,18 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Drivers\Data;
+
+use Spatie\LaravelData\Data;
+
+/**
+ * A reserved turn the dispatcher hands to the driver owner, as one line on the owner's control socket.
+ */
+final class KeptHandOver extends Data
+{
+    public function __construct(
+        public readonly string $sessionId,
+        public readonly string $turnId,
+    ) {}
+}

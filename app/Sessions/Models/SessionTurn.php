@@ -54,6 +54,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property CarbonImmutable|null $launch_claimed_at
  * @property CarbonImmutable|null $last_watched_at
  * @property string|null $credential_folder
+ * @property string|null $driver_generation
  * @property CarbonImmutable|null $container_up_at
  * @property CarbonImmutable|null $driver_ready_at
  * @property CarbonImmutable|null $provider_completed_at
@@ -154,9 +155,9 @@ final class SessionTurn extends JournalModel implements SessionRecord
     }
 
     /**
-     * The attempt's container started under the reserved name.
+     * The attempt's container started under the reserved name, or the kept driver generation took the turn.
      */
-    public function run(string $containerId): void
+    public function run(string $containerId, string|null $driverGeneration = null): void
     {
         if ($this->status !== SessionTurnStatus::Reserved) {
             return;
@@ -165,6 +166,7 @@ final class SessionTurn extends JournalModel implements SessionRecord
         $now = CarbonImmutable::now();
 
         $this->container_id = $containerId;
+        $this->driver_generation = $driverGeneration;
         $this->container_up_at = $now;
         $this->last_watched_at = $now;
         $this->settleAs(SessionTurnStatus::Running);

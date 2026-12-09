@@ -71,7 +71,7 @@ final class FilePathTest extends TestCase
         $this->assertSame(0o700, RootFolder::SharingSecrets->folderMode());
         $this->assertSame(0o755, RootFolder::Temporary->folderMode());
         $this->assertSame(
-            [RootFolder::Project, RootFolder::SessionSkills, RootFolder::Temporary, RootFolder::ProcessOutput, RootFolder::Uploads],
+            [RootFolder::Project, RootFolder::SessionSkills, RootFolder::DriverStdio, RootFolder::Temporary, RootFolder::ProcessOutput, RootFolder::Uploads],
             RootFolder::notPrivate(),
         );
     }

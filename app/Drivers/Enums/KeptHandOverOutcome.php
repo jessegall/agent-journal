@@ -1,0 +1,14 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Drivers\Enums;
+
+/**
+ * Whether the driver owner took a handed-over turn or refused it.
+ */
+enum KeptHandOverOutcome: string
+{
+    case Taken = 'taken';
+    case Refused = 'refused';
+}

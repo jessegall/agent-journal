@@ -24,6 +24,7 @@ use App\Agents\Events\AgentToolCallDropped;
 use App\Agents\Events\PendingAgentMessageDelivered;
 use App\Agents\Events\SessionDepartureRequested;
 use App\Sessions\Data\SessionProjectVersion;
+use App\Sessions\Enums\DriverLifecycle;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Enums\StopVerificationStatus;
 use App\Sessions\Enums\TurnStage;
@@ -32,6 +33,7 @@ use App\Sessions\Events\AgentContainerReserved;
 use App\Sessions\Events\AgentSessionEnded;
 use App\Sessions\Events\AgentSessionHeartbeatRecorded;
 use App\Sessions\Events\SessionClosed;
+use App\Sessions\Events\SessionDriverRecorded;
 use App\Sessions\Events\SessionGitStartRecorded;
 use App\Sessions\Events\SessionOpened;
 use App\Sessions\Events\SessionProjectAdmitted;
@@ -243,6 +245,13 @@ return [
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new SessionTurnPromptAccepted('turn', 'session'),
+    ],
+    SessionDriverRecorded::class => [
+        'role' => EventRole::RecordFact,
+        'owner' => ['SessionDriver::settleAs'],
+        'migrated' => true,
+        'builders' => [],
+        'sample' => fn () => new SessionDriverRecorded('session', 'generation', DriverLifecycle::Ready),
     ],
     SessionTurnStageRecorded::class => [
         'role' => EventRole::RecordFact,

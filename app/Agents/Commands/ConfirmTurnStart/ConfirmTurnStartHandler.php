@@ -49,7 +49,7 @@ final readonly class ConfirmTurnStartHandler implements CommandHandler
 
         $containerId = $command->containerId;
 
-        $turn->run($containerId);
+        $turn->run($containerId, $command->driverGeneration);
         $session->runIn($containerId);
 
         yield new WatchTurn($turn->session_id, $turn->id);

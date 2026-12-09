@@ -16,10 +16,12 @@ use App\Records\Concerns\IncludesRecordMetadata;
 use App\Records\RecordMetadata;
 use App\Sessions\Enums\SessionStatus;
 use App\Sessions\Enums\TurnStatus;
+use App\Sessions\Models\SessionDriver;
 use App\Sessions\Models\SessionPolicy;
 use App\Sessions\Models\SessionSwitch;
 use App\Sessions\Models\SessionToken;
 use App\Sessions\Models\SessionTurn;
+use App\Sessions\Resources\SessionDriverResource;
 use App\Sessions\Resources\SessionPolicyResource;
 use App\Sessions\Resources\SessionProjectResource;
 use App\Sessions\Resources\SessionSwitchResource;
@@ -52,6 +54,7 @@ final class AgentSessionResource extends Resource
      * @param  RelatedResource<AgentResource>  $agent
      * @param  Collection<int, AgentRestartResource>  $agentRestarts
      * @param  RelatedResource<AgentStackRecordResource>  $authorizedStack
+     * @param  RelatedResource<SessionDriverResource>  $driver
      * @param  RelatedResource<HostMachineFolderResource>  $hostMachineFolder
      * @param  RelatedResource<SessionTurnResource>  $liveTurn
      * @param  Collection<int, StopVerificationResource>  $passedUncertifiedStopVerifications
@@ -98,6 +101,8 @@ final class AgentSessionResource extends Resource
         public readonly Collection $agentRestarts = new Collection(),
         #[RelatedResourceOf(AgentStackRecord::class)]
         public readonly RelatedResource $authorizedStack = new RelatedResource(),
+        #[RelatedResourceOf(SessionDriver::class)]
+        public readonly RelatedResource $driver = new RelatedResource(),
         #[RelatedResourceOf(HostMachineFolder::class)]
         public readonly RelatedResource $hostMachineFolder = new RelatedResource(),
         #[RelatedResourceOf(SessionTurn::class)]
