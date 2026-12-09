@@ -190,13 +190,13 @@ final class ScanCache
 
             foreach ($indexes as $index) {
                 $fingerprint = self::fingerprintOf($scans[$index], $path, $code);
-                $keys[$path][$index] = sha1("{$identities[$index]}\0{$path}\0{$fingerprint}");
+                $checkoutPath = FactCache::checkoutPathOf($path);
+                $keys[$path][$index] = sha1("{$identities[$index]}\0{$checkoutPath}\0{$fingerprint}");
             }
         }
 
-        $cache = FactCache::repository();
         $allKeys = array_merge([], ...array_map(array_values(...), array_values($keys)));
-        $cached = $cache->many($allKeys);
+        $cached = FactCache::many($allKeys);
         $missing = array_filter($cached, self::isMissing(...));
 
         if ($missing === []) {
@@ -214,7 +214,7 @@ final class ScanCache
             }
 
             $lock->block(self::BATCH_LOCK_SECONDS);
-            $cached = $cache->many($allKeys);
+            $cached = FactCache::many($allKeys);
         }
 
         $made = [];
@@ -237,7 +237,7 @@ final class ScanCache
         }
 
         if ($made !== []) {
-            $cache->putMany($made, FactCache::KEEP_SECONDS);
+            FactCache::putMany($made);
         }
 
         $lock->release();
@@ -284,8 +284,9 @@ final class ScanCache
 
         $dependencies = array_values(array_filter($scan->dependenciesOf($path), is_file(...)));
         $contents = array_map(self::contentsOf(...), $dependencies);
+        $checkoutPaths = array_map(FactCache::checkoutPathOf(...), $dependencies);
 
-        return sha1(implode("\0", [$code, ...$dependencies, ...$contents]));
+        return sha1(implode("\0", [$code, ...$checkoutPaths, ...$contents]));
     }
 
     /**

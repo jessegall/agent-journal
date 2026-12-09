@@ -8,6 +8,7 @@ use DeclaredName;
 use FrontendNameScan;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
+use Tests\Support\ScanCache\FactCache;
 use Tests\Support\ScanCache\FileScan;
 use Tests\Support\ScanCache\ParsedFile;
 use Tests\Support\ScanCache\ScanCache;
@@ -121,6 +122,44 @@ final class ScanCacheTest extends TestCase
 
         $this->assertSame([self::ONE], ScanCache::findings($this->scan(), [$first]));
         $this->assertSame($parsedBefore, ScanCache::parsedFiles());
+    }
+
+    public function test_a_kept_fact_holding_a_path_reads_back_in_this_checkouts_folder(): void
+    {
+        $path = "{$this->folder}/note.php";
+        file_put_contents($path, '<?php '.self::ONE);
+        $pathScan = $this->pathScan();
+
+        ScanCache::findings($pathScan, [$path]);
+        ScanCache::forget();
+        $parsedBefore = ScanCache::parsedFiles();
+
+        $this->assertSame([$path], ScanCache::findings($pathScan, [$path]));
+        $this->assertSame($parsedBefore, ScanCache::parsedFiles());
+        $this->assertSame('tests/Unit/Support/ScanCacheTest.php', FactCache::checkoutPathOf(__FILE__));
+    }
+
+    /**
+     * A scan whose one finding is the file's own path.
+     *
+     * @return FileScan<string>
+     */
+    private function pathScan(): FileScan
+    {
+        return new readonly class("{$this->key}-path") implements FileScan
+        {
+            public function __construct(private string $key) {}
+
+            public function key(): string
+            {
+                return $this->key;
+            }
+
+            public function collect(ParsedFile $file): array
+            {
+                return [$file->path];
+            }
+        };
     }
 
     /**
