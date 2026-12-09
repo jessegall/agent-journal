@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Pages\Integrations;
 
-use App\Http\Attributes\ResolvedBy;
+use App\Http\Attributes\DataResolver;
 use App\Http\Layouts\ListPage\ListPageLayout;
 use App\Http\ListPage\ItemQuery;
 use App\Http\LiveEventList;
@@ -41,9 +41,9 @@ final class IntegrationsPage extends ListPageLayout
      * @param  DeferProp|ScrollProp<RepositoryPageData>|RepositoryPageData  $repositories
      */
     public function __construct(
-        #[ResolvedBy(GithubDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
+        #[DataResolver(GithubDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
         public readonly LiveProp|GithubConnectionData|null $github,
-        #[ResolvedBy(RepositoriesDataResolver::class)]
+        #[DataResolver(RepositoriesDataResolver::class)]
         public readonly DeferProp|ScrollProp|RepositoryPageData $repositories,
         #[Hidden, FromContainer(IntegrationsRequest::class)]
         public readonly IntegrationsRequest $request,

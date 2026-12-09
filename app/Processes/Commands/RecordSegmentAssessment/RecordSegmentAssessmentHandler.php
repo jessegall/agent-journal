@@ -103,12 +103,14 @@ final readonly class RecordSegmentAssessmentHandler implements CommandHandler
     {
         $replayed = $this->replay($segment, $pair);
         $segment->loadMissing('chunks');
+
         $validation = $this->validator->validate(
             $segment->captured,
             $replayed->result,
             $replayed->consumed,
             $pair->contract,
         );
+
         $result = $this->newAssessment($segment, $pair, $replayed, $validation);
         $segment->run->countUpdateOf($segment->id);
 
@@ -155,6 +157,7 @@ final readonly class RecordSegmentAssessmentHandler implements CommandHandler
             $segment->recordedOutputs(),
             $segment->end,
         );
+
         $this->rewindReader($segment, $pair, $replayed->consumed);
 
         return $replayed;

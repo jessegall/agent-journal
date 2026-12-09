@@ -6,7 +6,7 @@ namespace App\Http\Pages\Setups;
 
 use App\Accounts\Data\AccountListData;
 use App\Accounts\Data\SignInReceiptData;
-use App\Http\Attributes\ResolvedBy;
+use App\Http\Attributes\DataResolver;
 use App\Http\Enums\PageData;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\LiveEventList;
@@ -43,13 +43,13 @@ final class AccountsPage extends SetupStepPageLayout
     /**
      * @var list<ListPageItemData>
      */
-    #[DataCollectionOf(ListPageItemData::class), ResolvedBy(AccountItemsDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
+    #[DataCollectionOf(ListPageItemData::class), DataResolver(AccountItemsDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
     public LiveProp|array $accountItems;
 
-    #[ResolvedBy(AccountAddFormDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
+    #[DataResolver(AccountAddFormDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
     public LiveProp|AccountListData $addForm;
 
-    #[ResolvedBy(SignInReceiptDataResolver::class, invalidatedBy: [PageData::SignInReceipts])]
+    #[DataResolver(SignInReceiptDataResolver::class, invalidatedBy: [PageData::SignInReceipts])]
     public LiveProp|SignInReceiptData|null $signInReceipt;
 
     #[Hidden, FromContainer(AccountItemsDataResolver::class)]

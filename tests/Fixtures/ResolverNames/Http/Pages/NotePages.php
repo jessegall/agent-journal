@@ -4,23 +4,25 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ResolverNames\Http\Pages;
 
+use App\Http\Attributes\DataResolver;
+
 final class NotePage extends Data
 {
-    #[ResolvedBy(NoteTextDataResolver::class)]
+    #[DataResolver(NoteTextDataResolver::class)]
     public NoteTextData $text;
 
-    #[ResolvedBy(RecordsDataResolver::class)]
+    #[DataResolver(RecordsDataResolver::class)]
     public array $records;
 
-    #[ResolvedBy(ChatNoteHistoryDataResolver::class)]
+    #[DataResolver(ChatNoteHistoryDataResolver::class)]
     public NoteHistoryData $history;
 
-    #[ResolvedBy(SharedCountDataResolver::class)]
+    #[DataResolver(SharedCountDataResolver::class)]
     public int $count;
 }
 
 final class OtherNotePage extends Data
 {
-    #[ResolvedBy(SharedCountDataResolver::class)]
+    #[DataResolver(SharedCountDataResolver::class)]
     public int $total;
 }

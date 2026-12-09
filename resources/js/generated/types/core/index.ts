@@ -2081,7 +2081,7 @@ readonly createdAt: string | null,
 readonly updatedAt: string | null,
 readonly turn?: SessionTurnResource,
 };
-export type TurnStage = 'driver ready' | 'reply delivered';
+export type TurnStage = 'driver ready' | 'reply delivered' | 'reply unrouted';
 export type TurnStatus = 'idle' | 'starting' | 'working' | 'failed';
 export type TurnThinkingStatus = 'active' | 'completed' | 'interrupted';
 export type TypeShape = 'named' | 'union' | 'intersection';

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages\Agents\Sheets;
 
-use App\Http\Attributes\ResolvedBy;
+use App\Http\Attributes\DataResolver;
 use App\Http\Pages\ListPage\Data\PageComponentData;
 use Domain\Chat\Data\AgentTerminalData;
 use Domain\Chat\Http\Layouts\Agents\AgentSheetPageLayout;
@@ -23,7 +23,7 @@ final class AgentTerminalSheetPage extends AgentSheetPageLayout
 
     public const string ROUTE = 'agents.terminal';
 
-    #[ResolvedBy(AgentTerminalDataResolver::class)]
+    #[DataResolver(AgentTerminalDataResolver::class)]
     public ClosureLazy|AgentTerminalData $terminal;
 
     public static function key(): string

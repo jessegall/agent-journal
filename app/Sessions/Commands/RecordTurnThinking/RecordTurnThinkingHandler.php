@@ -35,7 +35,6 @@ final readonly class RecordTurnThinkingHandler implements CommandHandler
 
         $runsTheTurn = $session->driverRunning($command->generation, $command->turnId)->isDefined();
         $turn = $session->turnOf($command->turnId);
-
         $hasNoTurnToChange = ! $runsTheTurn || $turn->isEmpty();
 
         if ($hasNoTurnToChange) {

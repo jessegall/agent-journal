@@ -46,10 +46,12 @@ final readonly class ServiceReport
     {
         $snapshot = $this->faults->read(CarbonImmutable::now());
         $usage = $this->usage->read();
+
         $items = array_map(
             static fn (InstallationService $service) => ServiceListItemData::engineItem($service, $usage),
             $snapshot->services(),
         );
+
         $machine = $this->installation->isHosted() ? $usage->machine : null;
 
         return ServicesPageData::page(

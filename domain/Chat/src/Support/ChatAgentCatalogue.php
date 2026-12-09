@@ -131,7 +131,10 @@ final readonly class ChatAgentCatalogue
         $started = $agents->filter(static fn (Agent $agent) => $agent->latestSession !== null);
 
         $latest = $started->mapWithKeys(static fn (Agent $agent) => [
-            $agent->id => [$agent->latestSession->model, $agent->latestSession->effort],
+            $agent->id => [
+                $agent->latestSession->model,
+                $agent->latestSession->effort,
+            ],
         ])->all();
 
         $selected = array_map(fn (AgentStartChoice $choice) => [

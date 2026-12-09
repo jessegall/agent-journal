@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\ChildPages;
 
-use App\Http\Attributes\ResolvedBy;
+use App\Http\Attributes\DataResolver;
 use App\Http\Pages\ChildPages\Contracts\ChildPage;
 use App\Http\Pages\ChildPages\Contracts\ChildPageProvider;
 use App\Support\Reflection\Contracts\ReflectorFactory;
@@ -123,7 +123,7 @@ final readonly class ChildPagePropertyReader
     {
         $isLazy = in_array(ClosureLazy::class, $this->typeNames($property), true);
 
-        return $this->isPageValue($property) && $isLazy && $property->isMarkedWith(ResolvedBy::class);
+        return $this->isPageValue($property) && $isLazy && $property->isMarkedWith(DataResolver::class);
     }
 
     private function isPageValue(ReflectedProperty $property): bool

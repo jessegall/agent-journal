@@ -60,7 +60,7 @@ final readonly class GatewayStarter
     }
 
     /**
-     * @param Closure(InvokedProcess): GatewayAddressObservation $pollAddress
+     * @param  Closure(InvokedProcess): GatewayAddressObservation  $pollAddress
      */
     private function awaitAddress(InvokedProcess $child, Closure $pollAddress): GatewayAddressObservation
     {

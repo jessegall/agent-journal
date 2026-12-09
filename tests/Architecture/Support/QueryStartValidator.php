@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Http\Layouts\ListPage\ListPageLayout;
 use App\Models\Support\Concerns\BuildsJournalQueries;
 use App\Models\Support\JournalBuilder;
 use App\Support\Reflection\Reflector;
@@ -58,7 +59,7 @@ final class QueryStartValidator
 
     /**
      * A resolver may start a query, and so may its generated makers, the builder and the trait that make every model's
-     * query.
+     * query, and a list page's query(), which names every record the page may list for the base to search and page.
      */
     private static function isAdmitted(string $location): bool
     {
@@ -67,7 +68,22 @@ final class QueryStartValidator
         return in_array($class, self::BASE_FILES, true)
             || Reflector::extendsType($class, Resolver::class)
             || self::isResolverMakers($class)
-            || self::isModelCode($class);
+            || self::isModelCode($class)
+            || self::isListPageQuery($location);
+    }
+
+    /**
+     * Whether the place is the query() of a list page.
+     */
+    private static function isListPageQuery(string $location): bool
+    {
+        [$class, $method] = explode('::', $location) + [1 => ''];
+
+        if ($method !== 'query') {
+            return false;
+        }
+
+        return Reflector::extendsType($class, ListPageLayout::class);
     }
 
     /**

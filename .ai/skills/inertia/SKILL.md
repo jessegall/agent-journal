@@ -31,7 +31,7 @@ The answer is usually an Inertia feature that already does the job.
 ## The rules
 
 **1. A page reads only what it shows.** Include the visible props on the initial visit. For data belonging to
-one page that appears on demand, declare an `OptionalProp|T` property with `#[ResolvedBy(Reader::class)]`.
+one page that appears on demand, declare an `OptionalProp|T` property with `#[DataResolver(Reader::class)]`.
 When the user opens it, call `router.reload({ only: ["propName"], preserveErrors: true })`. Pass input in
 the reload's `data` option when the resolver needs it. Use a loader for reads that must work from any page.
 
@@ -45,7 +45,7 @@ the reload's `data` option when the resolver needs it. Use a loader for reads th
 | After the page shows | `DeferProp|T` with its resolver | `<Deferred data="...">` with `#fallback` |
 | Added to what is there | `Inertia::merge(...)`, `->append('data', matchOn: 'id')` | `router.reload({ only, reset })` |
 | Once per client, across pages | `Inertia::once(...)`, `->until(...)` | — |
-| Kept current by events | `LiveProp|T` with `#[ResolvedBy(Reader::class, invalidatedBy: LiveEvents::PAGE_CHANGES)]` | `useProp("propName")` |
+| Kept current by events | `LiveProp|T` with `#[DataResolver(Reader::class, invalidatedBy: LiveEvents::PAGE_CHANGES)]` | `useProp("propName")` |
 
 `Inertia::lazy()` is gone in v3; use `optional`. A deferred prop without `rescue: true` turns its exception into an
 error response; with it, the prop is left out and the `#rescue` slot offers a reload.
@@ -87,7 +87,7 @@ neither interface (https://inertiajs.com/docs/v3/the-basics/responses).
 ## Live props
 
 - Declare the live value on the page with a `LiveProp|T` type and a
-  `#[ResolvedBy(Reader::class, invalidatedBy: LiveEvents::PAGE_CHANGES)]` attribute. Select the events that affect the value.
+  `#[DataResolver(Reader::class, invalidatedBy: LiveEvents::PAGE_CHANGES)]` attribute. Select the events that affect the value.
 - Configure Echo once using `configureEcho` with Laravel's Vue Echo package and wire
   `createInertiaApp({ live: echo() })` with Inertia's Echo adapter. If the bootstrap already has an Echo instance,
   pass that instance to the built-in adapter. Inertia manages subscriptions and refreshes.

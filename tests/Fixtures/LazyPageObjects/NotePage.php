@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\LazyPageObjects;
 
-use App\Http\Attributes\ResolvedBy;
+use App\Http\Attributes\DataResolver;
 use App\Http\Pages\PageObject;
 use Illuminate\Http\Request;
 use Inertia\OptionalProp;
@@ -15,21 +15,21 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 
 final class NotePage extends PageObject
 {
-    #[ResolvedBy(NoteResolver::class)]
+    #[DataResolver(NoteResolver::class)]
     public NoteData $note;
 
     /** @var Lazy|list<NoteData> */
-    #[ResolvedBy(NoteResolver::class)]
+    #[DataResolver(NoteResolver::class)]
     public Lazy|array $notes;
 
     /** @var list<string> */
-    #[ResolvedBy(NoteResolver::class)]
+    #[DataResolver(NoteResolver::class)]
     public array $tags;
 
-    #[ResolvedBy(NoteResolver::class)]
+    #[DataResolver(NoteResolver::class)]
     public ClosureLazy|NoteData $shownNote;
 
-    #[ResolvedBy(NoteResolver::class)]
+    #[DataResolver(NoteResolver::class)]
     public OptionalProp|NoteData|null $draft;
 
     public string $title;

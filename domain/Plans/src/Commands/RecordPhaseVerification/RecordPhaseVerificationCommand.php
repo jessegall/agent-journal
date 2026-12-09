@@ -17,8 +17,8 @@ use Domain\Plans\Policies\PlanPolicy;
  *
  * @extends PlanCommand<RecordIdentity>
  */
-#[HandledBy(RecordPhaseVerificationHandler::class)]
 #[Authorize(PlanPolicy::class, AccessType::Edit)]
+#[HandledBy(RecordPhaseVerificationHandler::class)]
 final readonly class RecordPhaseVerificationCommand extends PlanCommand
 {
     public function __construct(public string $phaseId, public string $runId, public string $receiptId) {}

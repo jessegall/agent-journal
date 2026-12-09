@@ -52,7 +52,12 @@ final readonly class StopLeftBehindDriversHandler implements CommandHandler
             if ($driver->active_turn_id !== null) {
                 $end = $this->lostEndOf($session, $driver->active_turn_id);
 
-                yield new FinishDriverTurnCommand($session->id, $driver->active_turn_id, $end, $driver->generation);
+                yield new FinishDriverTurnCommand(
+                    $session->id,
+                    $driver->active_turn_id,
+                    $end,
+                    $driver->generation,
+                );
             }
 
             yield new StopSessionDriverCommand($session->id, $driver->generation);
@@ -68,7 +73,11 @@ final readonly class StopLeftBehindDriversHandler implements CommandHandler
     {
         $isAccepted = $session->turnOf($turnId)->filter(self::isRunning(...))->isDefined();
 
-        return $isAccepted ? TurnEnd::Failed : TurnEnd::Unknown;
+        if ($isAccepted) {
+            return TurnEnd::Failed;
+        }
+
+        return TurnEnd::Unknown;
     }
 
     private static function isRunning(SessionTurn $turn): bool

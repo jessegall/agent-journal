@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Setups;
 
-use App\Http\Attributes\ResolvedBy;
+use App\Http\Attributes\DataResolver;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\LiveEventList;
 use App\Http\Pages\Setups\Data\SetupActionData;
@@ -28,7 +28,7 @@ final class RepositoryPage extends SetupStepPageLayout
 
     public string $commandChoice;
 
-    #[ResolvedBy(GithubAccountDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
+    #[DataResolver(GithubAccountDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
     public LiveProp|RepositoryAccountData $githubAccount;
 
     #[Hidden, FromContainer(GithubAccountDataResolver::class)]

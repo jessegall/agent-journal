@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ResolverValues;
 
+use App\Http\Attributes\DataResolver;
 use Inertia\MergeProp;
 use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Support\Lazy\InertiaLazy;
@@ -38,9 +39,9 @@ final class NoteTagsResolver extends Resolver
 final class NotePage
 {
     public function __construct(
-        #[ResolvedBy(NoteTitleResolver::class)]
+        #[DataResolver(NoteTitleResolver::class)]
         public Lazy|string $title,
-        #[ResolvedBy(NoteBodyResolver::class)]
+        #[DataResolver(NoteBodyResolver::class)]
         public InertiaLazy|string $body,
     ) {}
 }

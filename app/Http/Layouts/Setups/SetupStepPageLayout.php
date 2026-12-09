@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Layouts\Setups;
 
-use App\Http\Attributes\ResolvedBy;
+use App\Http\Attributes\DataResolver;
 use App\Http\Contracts\LiveValueMarker;
 use App\Http\LiveEventList;
 use App\Http\Pages\PageObject;
@@ -25,7 +25,7 @@ use Spatie\LaravelData\Optional;
  */
 abstract class SetupStepPageLayout extends PageObject
 {
-    #[ResolvedBy(SetupCursorDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
+    #[DataResolver(SetupCursorDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
     public LiveProp|SetupCursorData $cursor;
 
     #[Hidden, FromContainer(LiveValueMarker::class)]

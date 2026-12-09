@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Http\Attributes\DataResolver;
 use PhpParser\Node\Attribute;
 use PhpParser\Node\ComplexType;
 use PhpParser\Node\Expr\ClassConstFetch;
@@ -152,7 +153,7 @@ final readonly class ResolverNameScan implements FileScan
     private static function resolverClassOf(Attribute $attribute): string
     {
         $argument = $attribute->args[0]->value ?? null;
-        $isResolver = $attribute->name->getLast() === 'ResolvedBy';
+        $isResolver = $attribute->name->getLast() === class_basename(DataResolver::class);
 
         if (! $isResolver || ! $argument instanceof ClassConstFetch || ! $argument->class instanceof Name) {
             return '';

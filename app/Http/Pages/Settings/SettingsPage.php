@@ -6,7 +6,7 @@ namespace App\Http\Pages\Settings;
 
 use App\Docker\Data\MachineCapacity;
 use App\Domains\DomainRegistry;
-use App\Http\Attributes\ResolvedBy;
+use App\Http\Attributes\DataResolver;
 use App\Http\Enums\PageData;
 use App\Http\Layouts\ListPage\ListPageLayout;
 use App\Http\ListPage\ItemQuery;
@@ -133,33 +133,33 @@ final class SettingsPage extends ListPageLayout
      *                                                                open
      */
     public function __construct(
-        #[ResolvedBy(SettingsSectionDataResolver::class)]
+        #[DataResolver(SettingsSectionDataResolver::class)]
         public readonly string $section,
-        #[ResolvedBy(SettingsServiceGroupDataResolver::class)]
+        #[DataResolver(SettingsServiceGroupDataResolver::class)]
         public readonly ClosureLazy|ServiceGroup $serviceGroup,
-        #[ResolvedBy(SettingsServiceDataResolver::class)]
+        #[DataResolver(SettingsServiceDataResolver::class)]
         public readonly string $service,
-        #[ResolvedBy(ServiceLogDataResolver::class)]
+        #[DataResolver(ServiceLogDataResolver::class)]
         public readonly OptionalProp|ServiceLogData|null $serviceLog,
-        #[ResolvedBy(SetupRequiredDataResolver::class)]
+        #[DataResolver(SetupRequiredDataResolver::class)]
         public readonly bool $isSetupRequired,
-        #[DataCollectionOf(SettingsGroupView::class), ResolvedBy(SettingsGroupsDataResolver::class)]
+        #[DataCollectionOf(SettingsGroupView::class), DataResolver(SettingsGroupsDataResolver::class)]
         public readonly ClosureLazy|array $groups,
-        #[DataCollectionOf(ServicesPageData::class), ResolvedBy(ServiceReportsDataResolver::class, invalidatedBy: [PageData::Services])]
+        #[DataCollectionOf(ServicesPageData::class), DataResolver(ServiceReportsDataResolver::class, invalidatedBy: [PageData::Services])]
         public readonly LiveProp|array|null $serviceReports,
-        #[ResolvedBy(RequestLogDataResolver::class, invalidatedBy: [PageData::RequestLog])]
+        #[DataResolver(RequestLogDataResolver::class, invalidatedBy: [PageData::RequestLog])]
         public readonly LiveProp|RequestLogPageData|null $requestLog,
-        #[ResolvedBy(RequestLogFiltersDataResolver::class)]
+        #[DataResolver(RequestLogFiltersDataResolver::class)]
         public readonly ClosureLazy|RequestLogPageInput|null $requestLogFilters,
-        #[ResolvedBy(OlderRequestsDataResolver::class, scrollIdentity: 'id')]
+        #[DataResolver(OlderRequestsDataResolver::class, scrollIdentity: 'id')]
         public readonly ScrollProp|OlderRequestsData|null $olderRequests,
-        #[ResolvedBy(OpenedRequestDataResolver::class)]
+        #[DataResolver(OpenedRequestDataResolver::class)]
         public readonly OptionalProp|RequestLogEntryData|null $openedRequest,
         #[Hidden, FromContainer(SettingsRequest::class)]
         public readonly SettingsRequest $request,
         #[Hidden, FromContainer(SettingsGroupsDataResolver::class)]
         public readonly SettingsGroupsDataResolver $groupReader,
-        #[ResolvedBy(FactoryResetPendingDataResolver::class, invalidatedBy: [
+        #[DataResolver(FactoryResetPendingDataResolver::class, invalidatedBy: [
             PageData::InstallationUpdate,
             PageData::Services,
         ])]

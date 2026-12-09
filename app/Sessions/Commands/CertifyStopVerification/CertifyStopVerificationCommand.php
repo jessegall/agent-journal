@@ -16,8 +16,8 @@ use App\Sessions\SessionCommand;
  *
  * @extends SessionCommand<null>
  */
-#[HandledBy(CertifyStopVerificationHandler::class)]
 #[Authorize(AgentPolicy::class, AccessType::Edit)]
+#[HandledBy(CertifyStopVerificationHandler::class)]
 final readonly class CertifyStopVerificationCommand extends SessionCommand
 {
     public function __construct(

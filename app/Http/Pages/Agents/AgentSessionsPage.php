@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Pages\Agents;
 
 use App\Agents\Data\AgentSessionListItemData;
-use App\Http\Attributes\ResolvedBy;
+use App\Http\Attributes\DataResolver;
 use App\Http\Layouts\Agents\AgentShowPageLayout;
 use App\Http\Pages\Agents\Resolvers\AgentSessionItemsDataResolver;
 use App\Http\Pages\Agents\Resolvers\SessionHistoryResolver;
@@ -25,7 +25,7 @@ final class AgentSessionsPage extends AgentShowPageLayout
     /**
      * @var ClosureLazy|list<AgentSessionListItemData>
      */
-    #[ResolvedBy(AgentSessionItemsDataResolver::class), DataCollectionOf(AgentSessionListItemData::class)]
+    #[DataResolver(AgentSessionItemsDataResolver::class), DataCollectionOf(AgentSessionListItemData::class)]
     public ClosureLazy|array $sessionItems;
 
     public static function key(): string

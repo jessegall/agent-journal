@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Http\Pages\Sequences;
 
-use App\Http\Attributes\ResolvedBy;
+use App\Http\Attributes\DataResolver;
 use App\Http\Layouts\ListPage\ListPageLayout;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\ListPage\Concerns\MakesItemsOneByOne;
@@ -44,16 +44,16 @@ final class SequencesPage extends ListPageLayout
     public const string NEW_SEQUENCE = 'sequence';
 
     public function __construct(
-        #[ResolvedBy(SequenceDetailDataResolver::class)]
+        #[DataResolver(SequenceDetailDataResolver::class)]
         public readonly ClosureLazy|SequenceDetail|Optional $selected,
-        #[ResolvedBy(SequenceEditorDataResolver::class)]
+        #[DataResolver(SequenceEditorDataResolver::class)]
         public readonly ClosureLazy|SequenceEditorSectionData|Optional $editor,
-        #[Hidden, ResolvedBy(SequenceCanDraftDataResolver::class)]
+        #[Hidden, DataResolver(SequenceCanDraftDataResolver::class)]
         public readonly bool $canDraft,
-        #[Hidden, ResolvedBy(SequenceCanReadRunsDataResolver::class)]
+        #[Hidden, DataResolver(SequenceCanReadRunsDataResolver::class)]
         public readonly bool $canReadRuns,
         #[Ulid]
-        #[Hidden, ResolvedBy(SequenceIdDataResolver::class)]
+        #[Hidden, DataResolver(SequenceIdDataResolver::class)]
         public readonly string|null $sequenceId = null,
     ) {}
 

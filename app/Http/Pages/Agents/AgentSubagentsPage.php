@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Pages\Agents;
 
 use App\Agents\Models\Agent;
-use App\Http\Attributes\ResolvedBy;
+use App\Http\Attributes\DataResolver;
 use App\Http\Layouts\Agents\AgentShowPageLayout;
 use App\Http\Pages\Agents\Resolvers\AgentSubagentItemsDataResolver;
 use App\Http\Pages\Agents\Resolvers\SubagentListResolver;
@@ -26,7 +26,7 @@ final class AgentSubagentsPage extends AgentShowPageLayout
     /**
      * @var ClosureLazy|list<ListPageItemData>
      */
-    #[ResolvedBy(AgentSubagentItemsDataResolver::class), DataCollectionOf(ListPageItemData::class)]
+    #[DataResolver(AgentSubagentItemsDataResolver::class), DataCollectionOf(ListPageItemData::class)]
     public ClosureLazy|array $subagentItems;
 
     public static function key(): string

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ResolverProps;
 
-use App\Http\Attributes\ResolvedBy;
+use App\Http\Attributes\DataResolver;
 use Inertia\AlwaysProp;
 use Inertia\DeferProp;
 use Inertia\LiveProp;
@@ -23,30 +23,30 @@ use Spatie\LaravelData\Support\Lazy\InertiaLazy;
 final class NotePage extends Data
 {
     public function __construct(
-        #[ResolvedBy(NoteTitleResolver::class)]
+        #[DataResolver(NoteTitleResolver::class)]
         public readonly string $title,
-        #[ResolvedBy(NoteTitleResolver::class)]
+        #[DataResolver(NoteTitleResolver::class)]
         public readonly ClosureLazy|string $closureTitle,
-        #[ResolvedBy(NoteTitleResolver::class)]
+        #[DataResolver(NoteTitleResolver::class)]
         public readonly InertiaLazy|string $inertiaTitle,
-        #[ResolvedBy(NoteTitleResolver::class)]
+        #[DataResolver(NoteTitleResolver::class)]
         public readonly InertiaDeferred|string $deferredTitle,
-        #[ResolvedBy(NoteTitleResolver::class)]
+        #[DataResolver(NoteTitleResolver::class)]
         public readonly OptionalProp|string $optionalTitle,
-        #[ResolvedBy(NoteTitleResolver::class)]
+        #[DataResolver(NoteTitleResolver::class)]
         public readonly DeferProp|string $deferValueTitle,
-        #[ResolvedBy(NoteTitleResolver::class)]
+        #[DataResolver(NoteTitleResolver::class)]
         public readonly OnceProp|string $onceTitle,
-        #[ResolvedBy(NoteTitleResolver::class)]
+        #[DataResolver(NoteTitleResolver::class)]
         public readonly MergeProp|string $mergeTitle,
-        #[ResolvedBy(NoteTitleResolver::class)]
+        #[DataResolver(NoteTitleResolver::class)]
         public readonly AlwaysProp|string $alwaysTitle,
-        #[ResolvedBy(NoteTitleResolver::class)]
+        #[DataResolver(NoteTitleResolver::class)]
         public readonly LiveProp|string $liveTitle,
-        #[ResolvedBy(NoteTitleResolver::class)]
+        #[DataResolver(NoteTitleResolver::class)]
         public readonly DeferProp|string $deferredMergeTitle,
         /** @var ScrollProp<array{lines: list<string>, next: string}>|array{lines: list<string>, next: string} */
-        #[ResolvedBy(NoteLinesResolver::class)]
+        #[DataResolver(NoteLinesResolver::class)]
         public readonly ScrollProp|array $lines,
     ) {}
 }

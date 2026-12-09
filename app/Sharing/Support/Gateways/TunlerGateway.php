@@ -193,7 +193,7 @@ final readonly class TunlerGateway implements ShareGateway
     }
 
     /**
-     * @param list<string> $problems
+     * @param  list<string>  $problems
      */
     private function validateLogin(GatewayConfiguration $configuration, array $problems): GatewaySetupValidator
     {

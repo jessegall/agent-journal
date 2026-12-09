@@ -26,7 +26,7 @@ final class HttpContainerAccessScan implements FileScan
 
     public function resultsIn(ParsedFile $file): array
     {
-        if (str_contains($file->path, '/Providers/') || str_ends_with($file->path, '/app/Http/Attributes/ResolvedBy.php')) {
+        if (str_contains($file->path, '/Providers/') || str_ends_with($file->path, '/app/Http/Attributes/DataResolver.php')) {
             return [];
         }
 

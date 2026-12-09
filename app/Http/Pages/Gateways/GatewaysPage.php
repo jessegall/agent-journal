@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Gateways;
 
-use App\Http\Attributes\ResolvedBy;
+use App\Http\Attributes\DataResolver;
 use App\Http\Pages\Gateways\Resolvers\GatewayConfigureDataResolver;
 use App\Http\Pages\Gateways\Resolvers\GatewayRevisionsDataResolver;
 use App\Http\Pages\Gateways\Resolvers\SharingRunningDataResolver;
@@ -28,11 +28,11 @@ final class GatewaysPage extends PageObject
      * @param  list<GatewayRevisionData>  $revisions
      */
     public function __construct(
-        #[ResolvedBy(SharingRunningDataResolver::class)]
+        #[DataResolver(SharingRunningDataResolver::class)]
         public readonly bool $isSharingRunning,
-        #[DataCollectionOf(GatewayRevisionData::class), ResolvedBy(GatewayRevisionsDataResolver::class)]
+        #[DataCollectionOf(GatewayRevisionData::class), DataResolver(GatewayRevisionsDataResolver::class)]
         public readonly ClosureLazy|array $revisions,
-        #[ResolvedBy(GatewayConfigureDataResolver::class)]
+        #[DataResolver(GatewayConfigureDataResolver::class)]
         public readonly ClosureLazy|GatewayConfigureSectionData $configure,
     ) {}
 

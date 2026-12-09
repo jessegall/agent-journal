@@ -30,6 +30,10 @@ enum DriverFrameType: string
      */
     public function turnEnd(): TurnEnd
     {
-        return $this === self::Completed ? TurnEnd::Completed : TurnEnd::Failed;
+        if ($this === self::Completed) {
+            return TurnEnd::Completed;
+        }
+
+        return TurnEnd::Failed;
     }
 }

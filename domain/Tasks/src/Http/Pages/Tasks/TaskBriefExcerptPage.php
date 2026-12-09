@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\Pages\Tasks;
 
-use App\Http\Attributes\ResolvedBy;
+use App\Http\Attributes\DataResolver;
 use Domain\Tasks\Http\Pages\Tasks\Resolvers\TaskBriefExcerptDataResolver;
 use Domain\Tasks\Http\View\TaskBriefExcerpt;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
@@ -21,6 +21,6 @@ final class TaskBriefExcerptPage extends TaskBriefPage
     /**
      * The part of the brief at the place the address names, read from the task the page is about.
      */
-    #[ResolvedBy(TaskBriefExcerptDataResolver::class)]
+    #[DataResolver(TaskBriefExcerptDataResolver::class)]
     public ClosureLazy|TaskBriefExcerpt $excerpt;
 }

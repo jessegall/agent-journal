@@ -56,7 +56,11 @@ final class TaskProgress extends Dto
     {
         $states = array_column(TaskStatus::cases(), 'value');
         $noTasks = array_fill_keys($states, 0);
-        $taskCounts = [...$noTasks, ...$byState];
+
+        $taskCounts = [
+            ...$noTasks,
+            ...$byState,
+        ];
 
         $total = array_sum($taskCounts);
 

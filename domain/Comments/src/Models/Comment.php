@@ -85,6 +85,16 @@ final class Comment extends JournalModel implements RootModel, Shareable
         return $comment;
     }
 
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the comment was written on the record.
+     */
+    public function isOn(RecordIdentity $record): bool
+    {
+        return $this->target_type === $record->type && $this->target_id === $record->id;
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -205,14 +215,6 @@ final class Comment extends JournalModel implements RootModel, Shareable
     public static function shareRelations(): ShareRelationSet
     {
         return ShareRelationSet::none();
-    }
-
-    /**
-     * Whether the comment was written on the record.
-     */
-    public function isOn(RecordIdentity $record): bool
-    {
-        return $this->target_type === $record->type && $this->target_id === $record->id;
     }
 
     // ----------[ Scopes ]----------

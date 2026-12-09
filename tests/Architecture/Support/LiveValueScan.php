@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Http\Attributes\DataResolver;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr\MethodCall;
@@ -126,7 +127,9 @@ final readonly class LiveValueScan implements FileScan
                     return true;
                 }
 
-                if ($name === 'ResolvedBy' && array_any($attribute->args, self::isLiveArgument(...))) {
+                $isDataResolver = $name === class_basename(DataResolver::class);
+
+                if ($isDataResolver && array_any($attribute->args, self::isLiveArgument(...))) {
                     return true;
                 }
             }

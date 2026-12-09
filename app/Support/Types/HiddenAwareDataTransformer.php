@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Types;
 
-use App\Http\Attributes\ResolvedBy;
+use App\Http\Attributes\DataResolver;
 use App\Support\Reflection\SourceNodeAttributeValidator;
 use PHPStan\PhpDocParser\Ast\Type\GenericTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\IdentifierTypeNode;
@@ -26,7 +26,7 @@ final class HiddenAwareDataTransformer extends DataClassTransformer
 {
     public function __construct(private readonly SourceNodeAttributeValidator $attributes)
     {
-        $valueTypes = array_diff(ResolvedBy::VALUE_TYPES, SentValueTypeProcessor::SENT_TYPES);
+        $valueTypes = array_diff(DataResolver::VALUE_TYPES, SentValueTypeProcessor::SENT_TYPES);
         $lazyTypes = array_values($valueTypes);
 
         parent::__construct(customLazyTypes: $lazyTypes);

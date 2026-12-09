@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\Pages\Tasks;
 
-use App\Http\Attributes\ResolvedBy;
+use App\Http\Attributes\DataResolver;
 use Domain\Tasks\Data\TaskDependencyActionsData;
 use Domain\Tasks\Http\Layouts\Tasks\TaskShowPageLayout;
 use Domain\Tasks\Http\Pages\Tasks\Resolvers\TaskDependencyActionsDataResolver;
@@ -19,7 +19,7 @@ final class TaskDependenciesPage extends TaskShowPageLayout
 {
     public const string ROUTE = 'tasks.task';
 
-    #[ResolvedBy(TaskDependencyActionsDataResolver::class)]
+    #[DataResolver(TaskDependencyActionsDataResolver::class)]
     public ClosureLazy|TaskDependencyActionsData $waitActions;
 
     public static function key(): string

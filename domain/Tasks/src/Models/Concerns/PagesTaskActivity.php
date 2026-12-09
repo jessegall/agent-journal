@@ -7,9 +7,9 @@ namespace Domain\Tasks\Models\Concerns;
 use Domain\Tasks\Dtos\TaskHistoryPage;
 use Domain\Tasks\Dtos\TaskLogPage;
 use Domain\Tasks\Dtos\TaskProofPage;
-use Domain\Tasks\Models\TaskVerification;
 use Domain\Tasks\Models\TaskHistoryEntry;
 use Domain\Tasks\Models\TaskLogEntry;
+use Domain\Tasks\Models\TaskVerification;
 use Illuminate\Support\Collection;
 
 /**

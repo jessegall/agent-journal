@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\Pages\Tasks;
 
-use App\Http\Attributes\ResolvedBy;
+use App\Http\Attributes\DataResolver;
 use Domain\Tasks\Data\TaskProofsData;
 use Domain\Tasks\Http\Layouts\Tasks\TaskShowPageLayout;
 use Domain\Tasks\Http\Pages\Tasks\Resolvers\TaskProofsDataResolver;
@@ -22,7 +22,7 @@ final class TaskProofsPage extends TaskShowPageLayout
     /**
      * @var ScrollProp<TaskProofsData>|TaskProofsData
      */
-    #[ResolvedBy(TaskProofsDataResolver::class)]
+    #[DataResolver(TaskProofsDataResolver::class)]
     public ScrollProp|TaskProofsData $proofs;
 
     public static function key(): string

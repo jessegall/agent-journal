@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Concerns;
 
-use App\Support\Resolver\Attributes\Lock;
 use Domain\Documents\Data\DraftReference;
 use Domain\Documents\Dtos\DraftTarget;
 use Domain\Documents\Exceptions\DraftConflict;

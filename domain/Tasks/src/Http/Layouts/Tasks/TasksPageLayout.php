@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\Layouts\Tasks;
 
-use App\Http\Attributes\ResolvedBy;
+use App\Http\Attributes\DataResolver;
 use App\Http\Layouts\ListPage\ListPageLayout;
 use App\Http\ListPage\ProjectItemLabel;
 use App\Http\ListPage\Search\TitleSearch;
@@ -50,7 +50,7 @@ abstract class TasksPageLayout extends ListPageLayout
      * @param  bool  $canDraft  Whether an agent can plan a new task after asking a few questions.
      */
     public function __construct(
-        #[Hidden, ResolvedBy(TaskCanDraftDataResolver::class)]
+        #[Hidden, DataResolver(TaskCanDraftDataResolver::class)]
         public readonly bool $canDraft,
         #[Hidden, FromContainer(TaskSource::class)]
         public readonly TaskSource $tasks,

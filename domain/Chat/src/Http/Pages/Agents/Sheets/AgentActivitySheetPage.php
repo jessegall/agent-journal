@@ -6,7 +6,7 @@ namespace Domain\Chat\Http\Pages\Agents\Sheets;
 
 use App\Agents\Data\AgentToolCallDetailData;
 use App\Agents\Data\AgentToolCallsData;
-use App\Http\Attributes\ResolvedBy;
+use App\Http\Attributes\DataResolver;
 use App\Http\Enums\PageData;
 use App\Http\Pages\ListPage\Data\PageComponentData;
 use Domain\Chat\Http\Layouts\Agents\AgentSheetPageLayout;
@@ -24,13 +24,13 @@ final class AgentActivitySheetPage extends AgentSheetPageLayout
 {
     public const string ROUTE = 'agents.activity';
 
-    #[ResolvedBy(AgentToolCallsDataResolver::class, invalidatedBy: [PageData::ToolCalls])]
+    #[DataResolver(AgentToolCallsDataResolver::class, invalidatedBy: [PageData::ToolCalls])]
     public LiveProp|AgentToolCallsData $activity;
 
     /**
      * The tool call a line opens, read only by the reload that opens it.
      */
-    #[ResolvedBy(ToolCallDataResolver::class)]
+    #[DataResolver(ToolCallDataResolver::class)]
     public OptionalProp|AgentToolCallDetailData $toolCall;
 
     public static function key(): string

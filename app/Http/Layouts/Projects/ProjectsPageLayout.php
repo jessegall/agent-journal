@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Layouts\Projects;
 
-use App\Http\Attributes\ResolvedBy;
+use App\Http\Attributes\DataResolver;
 use App\Http\Layouts\ListPage\ListPageLayout;
 use App\Http\ListPage\ItemQuery;
 use App\Http\LiveEventList;
@@ -69,17 +69,17 @@ abstract class ProjectsPageLayout extends ListPageLayout
      * @param  list<HostMachineFolderResource>  $machineFolders
      */
     public function __construct(
-        #[DataCollectionOf(ProjectData::class), ResolvedBy(ProjectsDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
+        #[DataCollectionOf(ProjectData::class), DataResolver(ProjectsDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
         public readonly LiveProp|array $projects,
-        #[DataCollectionOf(ProjectExportListItemData::class), ResolvedBy(ProjectExportItemsDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
+        #[DataCollectionOf(ProjectExportListItemData::class), DataResolver(ProjectExportItemsDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
         public readonly LiveProp|array $exportItems,
-        #[ResolvedBy(ProjectExportRefusalDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
+        #[DataResolver(ProjectExportRefusalDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
         public readonly LiveProp|string|null $exportRefusal,
-        #[ResolvedBy(ProjectExportAttemptDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
+        #[DataResolver(ProjectExportAttemptDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
         public readonly LiveProp|ProjectExportAttemptData|null $exportAttempt,
-        #[ResolvedBy(GithubAccountDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
+        #[DataResolver(GithubAccountDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
         public readonly LiveProp|RepositoryAccountData $githubAccount,
-        #[DataCollectionOf(HostMachineFolderResource::class), ResolvedBy(MachineFoldersDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
+        #[DataCollectionOf(HostMachineFolderResource::class), DataResolver(MachineFoldersDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
         public readonly LiveProp|array $machineFolders,
     ) {}
 

@@ -84,7 +84,10 @@ final class VariadicIdsFixer extends RefactoringTool
             $name = $method->name->toString();
 
             if (count($faults) === 1 && isset($this->moves[$name])) {
-                $edits = $this->isMoving ? [...$edits, ...$this->movedMethodEdits($file, $method, $parameter)] : $edits;
+                $edits = $this->isMoving ? [
+                    ...$edits,
+                    ...$this->movedMethodEdits($file, $method, $parameter),
+                ] : $edits;
 
                 continue;
             }
@@ -101,13 +104,19 @@ final class VariadicIdsFixer extends RefactoringTool
                 continue;
             }
 
-            $edits = [...$edits, ...$this->methodEdits($file, $method, $parameter)];
+            $edits = [
+                ...$edits,
+                ...$this->methodEdits($file, $method, $parameter),
+            ];
         }
 
         $isFlattening = array_any($edits, static fn (SourceEdit $edit) => str_contains($edit->text, 'IdList::flatten('));
 
         if ($isFlattening) {
-            $edits = [...$edits, ...$this->importEdits($file, IdList::class)];
+            $edits = [
+                ...$edits,
+                ...$this->importEdits($file, IdList::class),
+            ];
         }
 
         return $edits;
@@ -131,7 +140,10 @@ final class VariadicIdsFixer extends RefactoringTool
 
         $index = array_search($faults[0], $method->params, true);
 
-        return ['index' => (int) $index, 'count' => count($method->params)];
+        return [
+            'index' => (int) $index,
+            'count' => count($method->params),
+        ];
     }
 
     /**
@@ -207,7 +219,10 @@ final class VariadicIdsFixer extends RefactoringTool
 
         $texts = array_map(static fn (Node\Arg $argument) => self::codeOf($file, $argument), $arguments);
         $ids = array_splice($texts, $move['index'], 1);
-        $ordered = [...$texts, ...$ids];
+        $ordered = [
+            ...$texts,
+            ...$ids,
+        ];
 
         return SourceEdit::between(
             $arguments[0]->getStartFilePos(),
@@ -296,7 +311,10 @@ final class VariadicIdsFixer extends RefactoringTool
         $name = VariadicIdParameter::nameOf($parameter);
         $edits = [SourceEdit::replacing($parameter, "array|string ...\${$name}")];
 
-        return [...$edits, ...$this->bodyAndCommentEdits($file, $method, $name)];
+        return [
+            ...$edits,
+            ...$this->bodyAndCommentEdits($file, $method, $name),
+        ];
     }
 
     /**
@@ -388,7 +406,11 @@ final class VariadicIdsFixer extends RefactoringTool
         $position = $comments === [] ? $statement->getStartFilePos() : $comments[0]->getStartFilePos();
         $lineStart = strrpos(substr($code, 0, $position), "\n");
 
-        return $lineStart === false ? 0 : $lineStart + 1;
+        if ($lineStart === false) {
+            return 0;
+        }
+
+        return $lineStart + 1;
     }
 
     private static function isMethod(Node $node): bool

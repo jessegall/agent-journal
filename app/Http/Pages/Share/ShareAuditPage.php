@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Share;
 
-use App\Http\Attributes\ResolvedBy;
+use App\Http\Attributes\DataResolver;
 use App\Http\Layouts\Share\SharePageLayout;
 use App\Http\Pages\ChildPages\Contracts\ChildPage;
 use App\Http\Pages\Share\Resolvers\ShareAuditDataResolver;
@@ -24,7 +24,7 @@ final class ShareAuditPage extends SharePageLayout implements ChildPage
     /**
      * @var ScrollProp<ShareAuditData>|ShareAuditData
      */
-    #[ResolvedBy(ShareAuditDataResolver::class, scrollIdentity: 'id')]
+    #[DataResolver(ShareAuditDataResolver::class, scrollIdentity: 'id')]
     public ScrollProp|ShareAuditData $audit;
 
     public static function key(): string

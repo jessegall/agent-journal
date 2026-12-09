@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http\Pages\Plans;
 
-use App\Http\Attributes\ResolvedBy;
+use App\Http\Attributes\DataResolver;
 use App\Http\Pages\ListPage\Data\PageComponentData;
 use Domain\Plans\Http\Layouts\Plans\PlansPageLayout;
 use Domain\Plans\Http\Pages\Plans\Data\PlanTaskPageTargetData;
@@ -21,7 +21,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class PlanTaskPage extends PlansPageLayout
 {
-    #[ResolvedBy(PlanTaskPageTargetDataResolver::class)]
+    #[DataResolver(PlanTaskPageTargetDataResolver::class)]
     public ClosureLazy|PlanTaskPageTargetData $target;
 
     #[Hidden, FromContainer(PlanTaskRequest::class)]

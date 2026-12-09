@@ -13,7 +13,7 @@ use App\Agents\Enums\AccessType;
 use App\Drivers\Data\DriverLookData;
 use App\Drivers\DriverService;
 use App\Http\Actors\CurrentUser;
-use App\Http\Attributes\ResolvedBy;
+use App\Http\Attributes\DataResolver;
 use App\Http\ContextLazy;
 use App\Http\Data\InstallationData;
 use App\Http\Data\InstallationUpdateNoticeData;
@@ -111,7 +111,7 @@ final class AppContextData extends Data
         public readonly SettingsSource $settings,
         #[Hidden, FromContainer(CoreSettingCatalogue::class)]
         public readonly CoreSettingCatalogue $core,
-        #[Hidden, ResolvedBy(UserDataResolver::class)]
+        #[Hidden, DataResolver(UserDataResolver::class)]
         public readonly Option $user,
         #[Hidden, FromContainer(CurrentActor::class)]
         public readonly CurrentActor $actors,

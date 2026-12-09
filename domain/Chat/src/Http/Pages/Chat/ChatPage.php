@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages\Chat;
 
-use App\Http\Attributes\ResolvedBy;
+use App\Http\Attributes\DataResolver;
 use App\Http\LiveEventList;
 use App\Http\Pages\ChildPages\Contracts\ChildPageProvider;
 use App\Http\Pages\PageObject;
@@ -45,13 +45,13 @@ class ChatPage extends PageObject implements ChildPageProvider
      * @param  LiveProp|list<TurnThinkingData>  $thinking
      */
     public function __construct(
-        #[ResolvedBy(ChatWindowDataResolver::class, invalidatedBy: LiveEventList::AGENT_ACTIVITY)]
+        #[DataResolver(ChatWindowDataResolver::class, invalidatedBy: LiveEventList::AGENT_ACTIVITY)]
         public readonly LiveProp|ChatData $chat,
-        #[ResolvedBy(ChatSubagentsDataResolver::class, invalidatedBy: LiveEventList::AGENT_ACTIVITY)]
+        #[DataResolver(ChatSubagentsDataResolver::class, invalidatedBy: LiveEventList::AGENT_ACTIVITY)]
         public readonly LiveProp|SubagentsData $subagents,
-        #[DataCollectionOf(TurnThinkingData::class), ResolvedBy(ThinkingDataResolver::class, invalidatedBy: LiveEventList::TURN_THINKING)]
+        #[DataCollectionOf(TurnThinkingData::class), DataResolver(ThinkingDataResolver::class, invalidatedBy: LiveEventList::TURN_THINKING)]
         public readonly LiveProp|array $thinking,
-        #[ResolvedBy(LatestChatMessageIdDataResolver::class, invalidatedBy: ChatLiveEventList::CHAT_MESSAGES)]
+        #[DataResolver(LatestChatMessageIdDataResolver::class, invalidatedBy: ChatLiveEventList::CHAT_MESSAGES)]
         public readonly LiveProp|string|null $latestChatMessageId = null,
     ) {}
 

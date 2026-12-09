@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\LivePageProps;
 
-use App\Http\Attributes\ResolvedBy;
+use App\Http\Attributes\DataResolver;
 use App\Http\Pages\PageObject;
 use Inertia\LiveProp;
 
 final class UnnamedEventsPage extends PageObject
 {
     public function __construct(
-        #[ResolvedBy(NoteResolver::class)]
+        #[DataResolver(NoteResolver::class)]
         public readonly LiveProp|string $note,
     ) {}
 

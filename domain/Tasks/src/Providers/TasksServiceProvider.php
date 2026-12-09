@@ -78,11 +78,13 @@ final class TasksServiceProvider extends ServiceProvider
         $changes->register(TaskChangeSource::class);
 
         $this->registerRecordReads($reads, $summaries);
+
         $systemEntries->allowAccesses(
             BindTaskVerificationResult::ENTRY,
             TaskPolicy::class,
             TaskPolicy::AUTHOR_ACCESSES,
         );
+
         $homeSources->add(TasksHomeSource::class);
         $this->registerChildPages($children);
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');

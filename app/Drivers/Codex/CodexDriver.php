@@ -41,7 +41,10 @@ final readonly class CodexDriver implements ContainerDriver
     /**
      * A kept Codex asks no approval and runs unsandboxed, as exec does: the container is its sandbox.
      */
-    private const array UNGUARDED = ['approvalPolicy' => 'never', 'sandbox' => 'danger-full-access'];
+    private const array UNGUARDED = [
+        'approvalPolicy' => 'never',
+        'sandbox' => 'danger-full-access',
+    ];
 
     /**
      * The name of Codex's login file, in its folder and in an account's.

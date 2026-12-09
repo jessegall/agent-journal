@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Http\Pages\Profiles\Script;
 
-use App\Http\Attributes\ResolvedBy;
+use App\Http\Attributes\DataResolver;
 use App\Http\ChildPages\ChildPageRegistry;
 use App\Http\Contracts\LiveValueMarker;
 use App\Http\Enums\PageData;
@@ -92,17 +92,17 @@ final class ProfileScriptPage extends PageObject
      * @param  InertiaDeferred|list<ScriptExample>  $examples
      */
     public function __construct(
-        #[ResolvedBy(ScriptProfileDataResolver::class)]
+        #[DataResolver(ScriptProfileDataResolver::class)]
         public readonly string $profile,
-        #[ResolvedBy(ProfileScriptDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
+        #[DataResolver(ProfileScriptDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
         public readonly LiveProp|InertiaDeferred|ProfileScriptData $script,
         #[TypeScriptOptional]
-        #[ResolvedBy(ScriptExamplesDataResolver::class)]
+        #[DataResolver(ScriptExamplesDataResolver::class)]
         #[LiteralTypeScriptType('import("@generated/types/scripts").ScriptExample[]')]
         public readonly InertiaDeferred|array $examples,
-        #[ResolvedBy(ScriptTemplateChoiceListDataResolver::class)]
+        #[DataResolver(ScriptTemplateChoiceListDataResolver::class)]
         public readonly InertiaLazy|ScriptTemplateChoiceList $templates,
-        #[ResolvedBy(ScriptTestPanelDataResolver::class)]
+        #[DataResolver(ScriptTestPanelDataResolver::class)]
         public readonly ClosureLazy|ScriptTestPanelData $tests,
         #[Hidden, FromContainer(ChildPageRegistry::class)]
         public readonly ChildPageRegistry $children,

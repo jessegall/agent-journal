@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Agents;
 
-use App\Http\Attributes\ResolvedBy;
+use App\Http\Attributes\DataResolver;
 use App\Http\Layouts\Agents\AgentShowPageLayout;
 use App\Http\Pages\Agents\Data\AgentRunFactList;
 use App\Http\Pages\Agents\Resolvers\AgentRunFactListDataResolver;
@@ -21,7 +21,7 @@ class AgentGeneralPage extends AgentShowPageLayout
 {
     public const string ROUTE = 'agents.agent';
 
-    #[ResolvedBy(AgentRunFactListDataResolver::class)]
+    #[DataResolver(AgentRunFactListDataResolver::class)]
     public ClosureLazy|AgentRunFactList $facts;
 
     public static function key(): string

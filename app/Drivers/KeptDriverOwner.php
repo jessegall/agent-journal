@@ -422,6 +422,7 @@ final class KeptDriverOwner
 
         $context = $generation->context;
         $thinking = $batch->get();
+
         $record = new RecordTurnThinkingCommand(
             $context->sessionId,
             $turnId,
@@ -441,7 +442,10 @@ final class KeptDriverOwner
      */
     private function knownSecretsOf(string $accountId, string $sessionToken): Option
     {
-        return $this->accounts->knownSecretsOf($accountId)->map(fn (array $secrets) => [...$secrets, $sessionToken]);
+        return $this->accounts->knownSecretsOf($accountId)->map(fn (array $secrets) => [
+            ...$secrets,
+            $sessionToken,
+        ]);
     }
 
     private function stopGeneration(string $sessionId, KeptGeneration $generation): void

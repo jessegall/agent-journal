@@ -4,17 +4,22 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Http\Controllers;
 
+use App\Bus\Attributes\DispatchesCommand;
+use App\Bus\Contracts\CommandBus;
+use Domain\Profiles\Commands\ReadScriptDraft\ReadScriptDraftCommand;
 use Domain\Profiles\Data\ProfileDraftData;
 use Domain\Profiles\Dtos\ShowProfileDraftPayload;
-use Domain\Profiles\Support\ProfileDraftValidator;
 
 /**
  * Answers a profile's shared draft with what checking it finds now.
  */
 final readonly class ShowProfileDraftController
 {
-    public function __invoke(ShowProfileDraftPayload $call, ProfileDraftValidator $drafts): ProfileDraftData
+    #[DispatchesCommand(ReadScriptDraftCommand::class)]
+    public function __invoke(ShowProfileDraftPayload $call, CommandBus $commands): ProfileDraftData
     {
-        return $drafts->draft($call->profile);
+        $read = $commands->run(new ReadScriptDraftCommand($call->profile));
+
+        return $read->get();
     }
 }

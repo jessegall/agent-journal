@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Support;
 
+use App\Models\Support\JournalBuilder;
 use App\Records\Contracts\RecordProvider;
 use App\Records\Contracts\RecordRegistry;
 use App\Records\Exceptions\RecordUnavailable;
@@ -65,9 +66,10 @@ final readonly class CommentRecordProvider implements RecordProvider
 
     public function visibleCards(array $records): array
     {
-        $requestedIds = array_map(fn (RecordIdentity $record) => $record->id, $records);
-        $found = array_map(self::commentOf(...), $requestedIds);
-        $targets = EloquentCollection::make(array_filter($found))->load('target');
+        $ids = array_map(fn (RecordIdentity $record) => $record->id, $records);
+        $targets = CommentResolver::withScope(static fn (JournalBuilder $query) => self::amongIds($query, $ids))
+            ->many()
+            ->resolve();
 
         $visibleTargets = $this->visibleTargets($targets);
         $comments = $this->shownCommentsOf($targets, $visibleTargets);
@@ -160,10 +162,14 @@ final readonly class CommentRecordProvider implements RecordProvider
     }
 
     /**
-     * The comment of the id, when there is one.
+     * The comments of these ids that exist; an id with no comment is left out.
+     *
+     * @param  JournalBuilder<Comment>  $query
+     * @param  list<string>  $ids
+     * @return JournalBuilder<Comment>
      */
-    private static function commentOf(string $id): Comment|false
+    private static function amongIds(JournalBuilder $query, array $ids): JournalBuilder
     {
-        return CommentResolver::option($id)->resolve()->getOrElse(false);
+        return $query->withId(...$ids);
     }
 }

@@ -68,7 +68,7 @@ final readonly class ReconcileProblemHandler extends ProblemCommandHandler
     }
 
     /**
-     * @param Option<Problem> $problem
+     * @param  Option<Problem>  $problem
      */
     private function clearProblem(Option $problem, ProblemFinding $validation, ReconcileProblemCommand $command): void
     {

@@ -25,7 +25,6 @@ use Tests\Support\ScanCache\ParsedFile;
  *     conditionStart: int,
  *     conditionEnd: int,
  * }
- *
  * @phpstan-type StatementHolder Stmt\If_|Stmt\ElseIf_|Stmt\Else_|Stmt\Foreach_|Stmt\For_|Stmt\While_|Stmt\Do_
  *     |Stmt\TryCatch|Stmt\Catch_|Stmt\Finally_|Stmt\Case_|Stmt\Block
  *

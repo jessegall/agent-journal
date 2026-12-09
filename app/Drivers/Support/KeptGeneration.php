@@ -86,7 +86,11 @@ final class KeptGeneration
      */
     public function lostTurnEnd(): TurnEnd
     {
-        return $this->providerTurnId === '' ? TurnEnd::Unknown : TurnEnd::Failed;
+        if ($this->providerTurnId === '') {
+            return TurnEnd::Unknown;
+        }
+
+        return TurnEnd::Failed;
     }
 
     /**

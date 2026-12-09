@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Layouts\Documents;
 
-use App\Http\Attributes\ResolvedBy;
+use App\Http\Attributes\DataResolver;
 use App\Http\Layouts\ListPage\ListPageLayout;
 use App\Http\ListPage\ProjectItemLabel;
 use App\Http\Navigation\Enums\Icon;
@@ -57,7 +57,7 @@ abstract class DocumentsPageLayout extends ListPageLayout
      * @param  bool  $canDraft  Whether an agent can draft a new document after asking a few questions.
      */
     public function __construct(
-        #[Hidden, ResolvedBy(DocumentCanDraftDataResolver::class)]
+        #[Hidden, DataResolver(DocumentCanDraftDataResolver::class)]
         public readonly bool $canDraft,
         #[Hidden, FromContainer(DocumentSource::class)]
         public readonly DocumentSource $documents,

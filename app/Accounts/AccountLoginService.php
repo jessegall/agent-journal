@@ -66,7 +66,11 @@ final readonly class AccountLoginService
         try {
             $secrets = $this->secretsInFolder($folder);
         } catch (FileUnreadable $unreadable) {
-            $context = ['account' => $accountId, 'failure' => $unreadable->getMessage()];
+            $context = [
+                'account' => $accountId,
+                'failure' => $unreadable->getMessage(),
+            ];
+
             $this->log->warning('An account login could not be read, so its secrets are not known.', $context);
 
             return None::create();
@@ -217,6 +221,7 @@ final readonly class AccountLoginService
 
         if (is_array($decoded)) {
             $strings = [];
+
             array_walk_recursive($decoded, function (mixed $value) use (&$strings): void {
                 $strings[] = $value;
             });

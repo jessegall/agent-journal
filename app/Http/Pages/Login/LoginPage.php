@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Login;
 
-use App\Http\Attributes\ResolvedBy;
+use App\Http\Attributes\DataResolver;
 use App\Http\Data\LoginInput;
 use App\Http\Pages\Login\Resolvers\LoginFormDataResolver;
 use App\Http\Pages\PageObject;
@@ -20,7 +20,7 @@ final class LoginPage extends PageObject
     public const string COMPONENT = 'login/Index';
 
     public function __construct(
-        #[ResolvedBy(LoginFormDataResolver::class)]
+        #[DataResolver(LoginFormDataResolver::class)]
         public readonly ClosureLazy|LoginInput $form,
     ) {}
 

@@ -8,6 +8,7 @@ use App\Http\Pages\PageDataResolver;
 use Domain\Profiles\Data\ProfileScriptData;
 use Domain\Profiles\Http\Profiles\Script\ProfileLanguage;
 use Domain\Profiles\Http\Requests\Scripts\ProfileScriptRequest;
+use Domain\Profiles\Resolvers\WorkingDraftResolver;
 use Domain\Profiles\Support\ProfileDraftValidator;
 use Illuminate\Container\Attributes\Scoped;
 
@@ -28,8 +29,12 @@ final class ProfileScriptDataResolver extends PageDataResolver
 
     protected function resolveValue(): ProfileScriptData
     {
+        $draft = WorkingDraftResolver::of($this->request->profileKey())->resolve();
+        $source = $draft->workingSource();
+        $checked = $this->drafts->checked($draft->profile_key, $draft->revision, $source, $draft->working_version);
+
         return ProfileScriptData::from([
-            'draft' => $this->drafts->draft($this->request->profileKey()),
+            'draft' => $checked,
             'language' => $this->language->language(),
         ]);
     }

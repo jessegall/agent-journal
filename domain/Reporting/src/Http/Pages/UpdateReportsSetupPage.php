@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Reporting\Http\Pages;
 
-use App\Http\Attributes\ResolvedBy;
+use App\Http\Attributes\DataResolver;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\Setups\Data\SetupActionData;
@@ -27,7 +27,7 @@ final class UpdateReportsSetupPage extends SetupStepPageLayout
 {
     public const string COMPONENT = 'reporting/UpdateReportsSetup';
 
-    #[ResolvedBy(SwitchItemDataResolver::class)]
+    #[DataResolver(SwitchItemDataResolver::class)]
     public ClosureLazy|ListPageItemData $switchItem;
 
     public ClosureLazy|ListPageItemData $intervalItem;
@@ -39,12 +39,13 @@ final class UpdateReportsSetupPage extends SetupStepPageLayout
     public ClosureLazy|array $intervalOptions;
 
     public function __construct(
-        #[ResolvedBy(ReporterSwitchDataResolver::class)]
+        #[DataResolver(ReporterSwitchDataResolver::class)]
         public readonly ClosureLazy|ReporterSwitchData $reporter,
     ) {
         $this->intervalItem = Lazy::closure(
             static fn () => ListPageItemData::from(['key' => 'interval', 'label' => 'How often']),
         );
+
         $this->intervalOptions = Lazy::closure($this->intervalOptionList(...));
     }
 

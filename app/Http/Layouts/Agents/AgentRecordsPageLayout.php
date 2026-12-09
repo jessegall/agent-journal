@@ -7,7 +7,7 @@ namespace App\Http\Layouts\Agents;
 use App\Agents\Contracts\AgentRecordList;
 use App\Agents\Data\AgentItemPageData;
 use App\Agents\Data\AgentRecordListData;
-use App\Http\Attributes\ResolvedBy;
+use App\Http\Attributes\DataResolver;
 use App\Http\ChildPages\ChildPageRegistry;
 use App\Http\Pages\Agents\Resolvers\AgentRecordsDataResolver;
 use App\Http\Pages\ListPage\Data\PageComponentData;
@@ -42,7 +42,7 @@ abstract class AgentRecordsPageLayout extends AgentShowPageLayout
      *
      * @var ScrollProp<mixed>|AgentItemPageData
      */
-    #[ResolvedBy(AgentRecordsDataResolver::class, scrollIdentity: 'key')]
+    #[DataResolver(AgentRecordsDataResolver::class, scrollIdentity: 'key')]
     public ScrollProp|AgentItemPageData $records;
 
     /** @return class-string<AgentRecordList> */
