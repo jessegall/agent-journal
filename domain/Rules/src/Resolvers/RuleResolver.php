@@ -68,24 +68,6 @@ class RuleResolver extends ModelResolver
     }
 
     /**
-     * Whether any rule waits for review.
-     *
-     * @return RuleResolver<bool>
-     */
-    public static function isAnyAwaitingReview(): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readIsAnyAwaitingReview($query));
-    }
-
-    /**
-     * @param  JournalBuilder<Rule>  $query
-     */
-    private static function readIsAnyAwaitingReview(JournalBuilder $query): bool
-    {
-        return $query->awaitingReview()->exists();
-    }
-
-    /**
      * How many rules are active.
      *
      * @return RuleResolver<int>

@@ -10,9 +10,9 @@ use App\Http\Pages\Home\Data\HomeNeedData;
 use App\Http\Pages\Home\Data\HomeUnreadData;
 use App\Messages\Contracts\MessageParticipantSource;
 use App\Processes\Enums\Tone;
+use Domain\Chat\Http\Resolvers\WaitingQuestionResolver;
 use Domain\Questions\Dtos\QuestionSummary;
 use Domain\Questions\Models\Question;
-use Domain\Questions\Resolvers\QuestionResolver;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -30,7 +30,7 @@ final readonly class ChatHomeSource implements HomeUnreadSource
 
     public function needs(): array
     {
-        $waiting = QuestionResolver::unansweredNewestFirst(self::QUESTIONS_SHOWN_LIMIT)->many()->resolve();
+        $waiting = WaitingQuestionResolver::newest(self::QUESTIONS_SHOWN_LIMIT)->resolve();
 
         return [...$waiting->map(static fn (Question $question) => $question->summary)->map($this->needOf(...))];
     }

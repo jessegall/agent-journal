@@ -8,7 +8,6 @@ use App\Models\Support\JournalBuilder;
 use App\Support\IdList;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
-use Carbon\CarbonImmutable;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Models\Task;
@@ -33,24 +32,6 @@ class TaskResolver extends ModelResolver
     protected static function missing(string $id): Exception
     {
         return TaskMissing::forId($id);
-    }
-
-    /**
-     * How many tasks finished since the moment.
-     *
-     * @return TaskResolver<int>
-     */
-    public static function finishedCountSince(CarbonImmutable $since): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readFinishedCountSince($query, $since));
-    }
-
-    /**
-     * @param  JournalBuilder<Task>  $query
-     */
-    private static function readFinishedCountSince(JournalBuilder $query, CarbonImmutable $since): int
-    {
-        return $query->finishedSince($since)->count();
     }
 
     /**

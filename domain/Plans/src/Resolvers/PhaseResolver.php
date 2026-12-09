@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Plans\Resolvers;
 
 use App\Models\Support\JournalBuilder;
-use App\Records\Contracts\Numbered;
 use App\Support\IdList;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
@@ -107,16 +106,6 @@ class PhaseResolver extends ModelResolver
         $flatIds = IdList::flatten($ids);
 
         return self::withScope(static fn (JournalBuilder $query) => $query->holdingAnyTask($flatIds)->with('phaseTasks'));
-    }
-
-    /**
-     * The phase that holds the task, with its plan.
-     *
-     * @return ScopedRecordSelection<Phase>
-     */
-    public static function holdingTask(string $taskId): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->holdingTask($taskId)->with('plan'));
     }
 
     /**

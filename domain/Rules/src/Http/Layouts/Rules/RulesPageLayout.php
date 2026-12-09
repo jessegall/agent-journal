@@ -9,9 +9,9 @@ use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\ListPage\Concerns\MakesItemsOneByOne;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
+use Domain\Rules\Http\Resolvers\RuleReviewWaitResolver;
 use Domain\Rules\Http\View\RuleListSearch;
 use Domain\Rules\Models\Rule;
-use Domain\Rules\Resolvers\RuleResolver;
 use Illuminate\Database\Eloquent\Builder;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -72,7 +72,7 @@ abstract class RulesPageLayout extends ListPageLayout
 
     protected function note(): string|null
     {
-        if (RuleResolver::isAnyAwaitingReview()->resolve()) {
+        if (RuleReviewWaitResolver::now()->resolve()) {
             return null;
         }
 
