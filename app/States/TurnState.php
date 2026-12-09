@@ -28,6 +28,7 @@ use App\Sessions\Contracts\SessionFact;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Enums\TurnStage;
+use App\Sessions\Events\ProviderSessionRecoveryChosen;
 use App\Sessions\Events\SessionTurnPromptAccepted;
 use App\Sessions\Events\SessionTurnRecorded;
 use App\Sessions\Events\TerminalSessionRegistered;
@@ -48,9 +49,9 @@ use Illuminate\Support\Str;
 use PhpOption\Option;
 
 /**
- * The session's turns, for its whole life: it keeps waiting work by its origin until a turn's prompt reached the driver,
- * claims one turn at a time, and puts back a turn's undelivered work at most twice, then parks it. While a restart of
- * the session is open it claims no turn, and it starts the restart's state when a turn runs.
+ * The session's turns: it keeps waiting work by origin until a prompt reached the driver, claims one turn at a time,
+ * and puts back undelivered work at most twice, then holds it until the owner chooses how the session goes on. While
+ * a restart is open it claims no turn, and it starts the restart's state when a turn runs.
  */
 #[StateType('core.sessions.turn', schemaVersion: 1)]
 final class TurnState extends AgentState implements BaseState, SubjectState, UniqueState
@@ -85,7 +86,9 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
     private array $retries = [];
 
     /**
-     * @var array<string, true>
+     * The work held back for the owner's decision, by origin, with its text.
+     *
+     * @var array<string, string>
      */
     private array $held = [];
 
@@ -331,6 +334,27 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
         return $this->releaseFor($event->sessionId);
     }
 
+    /**
+     * The owner chose how the session its provider refused goes on: the work held back is offered again, with its
+     * tries counted afresh.
+     *
+     * @return Generator<int, QueueTurnCommand>
+     */
+    public function onProviderSessionRecoveryChosen(ProviderSessionRecoveryChosen $event): Generator
+    {
+        foreach ($this->held as $originKey => $text) {
+            $this->pending[$originKey] = $text;
+            unset($this->retries[$originKey]);
+        }
+
+        $this->held = [];
+        $queued = $this->claim();
+
+        if ($queued !== null) {
+            yield $queued;
+        }
+    }
+
     public function onTerminalSessionRegistered(TerminalSessionRegistered $event): void
     {
         $this->isTerminalSession = true;
@@ -440,8 +464,8 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
 
     private function hold(ClaimedTurn $claimed): void
     {
-        foreach (array_keys($claimed->texts) as $originKey) {
-            $this->held[$originKey] = true;
+        foreach ($claimed->texts as $originKey => $text) {
+            $this->held[$originKey] = $text;
         }
     }
 
@@ -451,7 +475,7 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
             $tries = Option::fromArraysValue($this->retries, $originKey)->getOrElse(0);
 
             if ($tries >= self::RETRY_LIMIT) {
-                $this->held[$originKey] = true;
+                $this->held[$originKey] = $text;
 
                 continue;
             }

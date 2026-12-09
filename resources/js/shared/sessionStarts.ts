@@ -4,6 +4,8 @@ export {
     model as changeAgentModel,
     effort as changeAgentEffort,
     switchMethod as switchAgent,
+    retryProviderSession,
+    newProviderSession,
 } from "@/routes/agents";
 export { accounts as accountsPage } from "@/routes/accounts";
 export { home as homePage } from "@/routes";

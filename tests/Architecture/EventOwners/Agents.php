@@ -32,6 +32,7 @@ use App\Sessions\Enums\TurnStatus;
 use App\Sessions\Events\AgentContainerReserved;
 use App\Sessions\Events\AgentSessionEnded;
 use App\Sessions\Events\AgentSessionHeartbeatRecorded;
+use App\Sessions\Events\ProviderSessionRecoveryChosen;
 use App\Sessions\Events\SessionClosed;
 use App\Sessions\Events\SessionDriverRecorded;
 use App\Sessions\Events\SessionGitStartRecorded;
@@ -246,6 +247,13 @@ return [
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new SessionTurnPromptAccepted('turn', 'session'),
+    ],
+    ProviderSessionRecoveryChosen::class => [
+        'role' => EventRole::RecordFact,
+        'owner' => ['SessionDriver::chooseRecovery'],
+        'migrated' => true,
+        'builders' => [],
+        'sample' => fn () => new ProviderSessionRecoveryChosen('session', false),
     ],
     SessionDriverRecorded::class => [
         'role' => EventRole::RecordFact,

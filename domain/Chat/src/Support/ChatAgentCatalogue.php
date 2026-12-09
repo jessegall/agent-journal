@@ -220,13 +220,27 @@ final readonly class ChatAgentCatalogue
 
         if ($recovery->isDefined()) {
             $reason = $recovery->get()->reason;
+            $recoveryActions = [...$actions, ...self::recoveryActions()];
 
-            return new AgentStatus($activity, self::RECOVERY_LABEL, $reason, null, null, null, null, $actions);
+            return new AgentStatus($activity, self::RECOVERY_LABEL, $reason, null, null, null, null, $recoveryActions);
         }
 
         $label = $session === null ? $presence->label() : $activity->label();
 
         return new AgentStatus($activity, $label, $session?->turn_failure, null, null, null, null, $actions);
+    }
+
+    /**
+     * What the owner may choose for a session its provider refused: the same provider session once more, or a new one.
+     *
+     * @return list<StatusAction>
+     */
+    private static function recoveryActions(): array
+    {
+        return [
+            StatusAction::of(StatusActionType::RetryProviderSession),
+            StatusAction::of(StatusActionType::StartNewProviderSession),
+        ];
     }
 
     private static function isRecoveryRequired(TurnFailure $failure): bool

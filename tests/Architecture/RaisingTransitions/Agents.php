@@ -50,6 +50,8 @@ return [
     'SessionDriver::beginTurn',
     'SessionDriver::finishTurn',
     'SessionDriver::stop',
+    'SessionDriver::retryProviderSession',
+    'SessionDriver::startNewProviderSession',
     'SessionTurn::fail',
     'AgentSession::recordHeartbeatAt',
     'StopVerification::settle',

@@ -25,6 +25,7 @@ import { keyedPost } from "@shared/keyedPost";
 import Composer from "./partials/Composer.vue";
 import AgentItem from "./partials/AgentItem.vue";
 import ChatStarting from "./partials/ChatStarting.vue";
+import ProviderSessionRecovery from "./partials/ProviderSessionRecovery.vue";
 import ChatSkeleton from "../../components/chat/ChatSkeleton.vue";
 import { chatRuns } from "../../chatRuns";
 import RecordPanel from "./partials/RecordPanel.vue";
@@ -495,6 +496,9 @@ watch(
                         </template>
                         <template v-for="turn in thinkingInChat" :key="turn.turnId">
                             <TurnThinking :thinking="turn" />
+                        </template>
+                        <template v-if="selected">
+                            <ProviderSessionRecovery :agent="selected" />
                         </template>
                         <Button v-if="timeline.failed.value" variant="bordered" @click="timeline.retry">
                             Retry messages

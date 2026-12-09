@@ -23,6 +23,8 @@ enum StatusActionType: string
     case RecheckSwitch = 'recheck-switch';
     case Stop = 'stop';
     case Interrupt = 'interrupt';
+    case RetryProviderSession = 'retry-provider-session';
+    case StartNewProviderSession = 'new-provider-session';
 
     /**
      * The button's words; a retry names the operation it repeats.
@@ -39,6 +41,8 @@ enum StatusActionType: string
             self::RecheckSwitch => 'Check and switch',
             self::Stop => 'End session',
             self::Interrupt => 'Interrupt',
+            self::RetryProviderSession => 'Resume the same session',
+            self::StartNewProviderSession => 'Start a new session',
         };
     }
 }

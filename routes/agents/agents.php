@@ -11,6 +11,8 @@ use App\Http\Controllers\Agents\DeleteAgentController;
 use App\Http\Controllers\Agents\ReleaseStopHoldController;
 use App\Http\Controllers\Agents\RenameAgentController;
 use App\Http\Controllers\Agents\RetireAgentController;
+use App\Http\Controllers\Agents\RetryProviderSessionController;
+use App\Http\Controllers\Agents\StartNewProviderSessionController;
 use App\Http\Controllers\Agents\StopAgentController;
 use App\Http\Controllers\Agents\SwitchAgentController;
 use App\Http\Navigation\DeclaredPageCatalogue;
@@ -47,6 +49,10 @@ Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
         ->middleware('can:read,'.Account::class);
     Route::post('/agents/{agent}/rename', RenameAgentController::class)->whereUlid('agent')->name('agents.rename');
     Route::post('/agents/{agent}/stop', StopAgentController::class)->whereUlid('agent')->name('agents.stop');
+    Route::post('/agents/{agent}/provider-session/retry', RetryProviderSessionController::class)
+        ->whereUlid('agent')->name('agents.retry-provider-session');
+    Route::post('/agents/{agent}/provider-session/new', StartNewProviderSessionController::class)
+        ->whereUlid('agent')->name('agents.new-provider-session');
     Route::post('/agents/{agent}/model', ChangeAgentModelController::class)->whereUlid('agent')->name('agents.model');
     Route::post('/agents/{agent}/effort', ChangeAgentEffortController::class)->whereUlid('agent')->name('agents.effort');
     Route::post('/agents/{agent}/switch', SwitchAgentController::class)->whereUlid('agent')->name('agents.switch');

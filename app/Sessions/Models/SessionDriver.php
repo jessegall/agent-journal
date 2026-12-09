@@ -11,6 +11,7 @@ use App\Records\RecordMetadata;
 use App\Sessions\Concerns\BelongsToSession;
 use App\Sessions\Contracts\SessionRecord;
 use App\Sessions\Enums\DriverLifecycle;
+use App\Sessions\Events\ProviderSessionRecoveryChosen;
 use App\Sessions\Events\SessionDriverRecorded;
 use App\Sessions\Resources\SessionDriverResource;
 use Carbon\CarbonImmutable;
@@ -29,6 +30,7 @@ use Illuminate\Database\Eloquent\Builder;
  * @property string|null $resume_id
  * @property string|null $active_turn_id
  * @property CarbonImmutable|null $idle_due_at
+ * @property CarbonImmutable|null $recovery_chosen_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read RecordMetadata $record_metadata
@@ -54,6 +56,7 @@ final class SessionDriver extends JournalModel implements SessionRecord
         return [
             'lifecycle' => DriverLifecycle::class,
             'idle_due_at' => 'immutable_datetime',
+            'recovery_chosen_at' => 'immutable_datetime',
         ];
     }
 
@@ -125,6 +128,24 @@ final class SessionDriver extends JournalModel implements SessionRecord
         $this->settleAs(DriverLifecycle::Stopped);
     }
 
+    /**
+     * The owner chose to resume the same provider session once more, after the provider refused it.
+     */
+    public function retryProviderSession(): void
+    {
+        $this->chooseRecovery(false);
+    }
+
+    /**
+     * The owner chose a new provider session in place of the one the provider refused: the next generation starts
+     * one instead of resuming.
+     */
+    public function startNewProviderSession(): void
+    {
+        $this->resume_id = null;
+        $this->chooseRecovery(true);
+    }
+
     // ----------[ Predicates ]----------
 
     /**
@@ -170,6 +191,13 @@ final class SessionDriver extends JournalModel implements SessionRecord
     }
 
     // ----------[ Internals ]----------
+
+    private function chooseRecovery(bool $isNewProviderSession): void
+    {
+        $this->recovery_chosen_at = CarbonImmutable::now();
+        $this->saveAndAssert();
+        $this->raise(new ProviderSessionRecoveryChosen($this->session_id, $isNewProviderSession));
+    }
 
     private function settleAs(DriverLifecycle $lifecycle): void
     {

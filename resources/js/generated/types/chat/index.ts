@@ -452,7 +452,7 @@ export type StatusActionData = {
 readonly type: StatusActionType,
 readonly label: string,
 };
-export type StatusActionType = 'retry' | 'switch' | 'check-status' | 'sign-in' | 'dismiss' | 'cancel-start' | 'recheck-switch' | 'stop' | 'interrupt';
+export type StatusActionType = 'retry' | 'switch' | 'check-status' | 'sign-in' | 'dismiss' | 'cancel-start' | 'recheck-switch' | 'stop' | 'interrupt' | 'retry-provider-session' | 'new-provider-session';
 export type StatusOperationData = {
 readonly id: string,
 readonly type: string,

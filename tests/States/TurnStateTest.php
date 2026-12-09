@@ -17,6 +17,7 @@ use App\Messages\Models\Message;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Enums\TurnStatus;
+use App\Sessions\Events\ProviderSessionRecoveryChosen;
 use App\Sessions\Events\SessionTurnPromptAccepted;
 use App\Sessions\Events\SessionTurnRecorded;
 use App\Sessions\Events\TerminalSessionRegistered;
@@ -97,6 +98,23 @@ final class TurnStateTest extends TestCase
             ->event($this->work('message:1'), fn (StateAssert $state) => $state->isLive()));
 
         $this->assertSame(1, TurnDispatch::query()->count());
+    }
+
+    public function test_work_held_after_its_last_try_runs_again_once_the_owner_chooses_how_the_session_goes_on(): void
+    {
+        $this->journal->stateOn('Writer', $this->turnState(), fn (StateHandle $turns) => $turns
+            ->event($this->work('message:1'), fn (StateAssert $state) => $state->isLive()));
+
+        foreach (range(1, TurnState::RETRY_LIMIT + 1) as $failure) {
+            $this->journal->stateOn('Writer', $this->turnState(), fn (StateHandle $turns) => $turns
+                ->event($this->failed($this->lastRequestId()), fn (StateAssert $state) => $state->isLive()));
+        }
+
+        $chosen = new ProviderSessionRecoveryChosen($this->journal->sessionCalled('Writer')->id, true);
+        $this->journal->stateOn('Writer', $this->turnState(), fn (StateHandle $turns) => $turns
+            ->event($chosen, fn (StateAssert $state) => $state->isLive()));
+
+        $this->assertSame(TurnState::RETRY_LIMIT + 2, TurnDispatch::query()->count());
     }
 
     public function test_a_turn_that_exits_without_its_prompt_handed_in_tries_its_work_again(): void
