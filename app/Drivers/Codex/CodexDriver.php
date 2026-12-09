@@ -113,7 +113,6 @@ final readonly class CodexDriver implements DriverProtocol
             '--config',
             "model_reasoning_effort=\"{$run->effort}\"",
             '--dangerously-bypass-approvals-and-sandbox',
-            '--dangerously-bypass-hook-trust',
             '--skip-git-repo-check',
             ...$boost,
             $run->prompt,

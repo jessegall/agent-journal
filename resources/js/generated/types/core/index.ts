@@ -234,6 +234,7 @@ readonly startBranch: string | null,
 readonly agent?: AgentResource,
 readonly agentRestarts: AgentRestartResource[],
 readonly authorizedStack?: AgentStackRecordResource,
+readonly driver?: SessionDriverResource,
 readonly hostMachineFolder?: HostMachineFolderResource,
 readonly liveTurn?: SessionTurnResource,
 readonly passedUncertifiedStopVerifications: StopVerificationResource[],
@@ -403,6 +404,8 @@ export type DraftQuestionData = {
 readonly prompt: string,
 readonly suggestions: string[],
 };
+export type DriverFrameType = 'ready' | 'prompt accepted' | 'completed' | 'failed' | 'thinking';
+export type DriverLifecycle = 'starting' | 'ready' | 'busy' | 'stopped';
 export type DriverLookData = {
 readonly family: string,
 readonly label: string,
@@ -587,6 +590,7 @@ readonly uploads: UploadResource[],
 export type InstallationFaultCode = 'missing' | 'stopped' | 'unhealthy' | 'failed-step';
 export type InstallationServiceType = 'service' | 'step';
 export type ItemMark = 'locked' | 'busy' | 'done' | 'failed';
+export type KeptHandOverOutcome = 'taken' | 'refused';
 export type LayoutMenuData = {
 readonly key: string,
 readonly label: string,
@@ -1375,7 +1379,7 @@ readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
 export type RewriteSupport = 'without_approval' | 'needs_approval';
-export type RootFolder = 'project' | 'accounts' | 'session-skills' | 'sharing-secrets' | 'integration-credentials' | 'sharing-tunnels' | 'temporary' | 'process-output' | 'uploads';
+export type RootFolder = 'project' | 'accounts' | 'session-skills' | 'driver-stdio' | 'sharing-secrets' | 'integration-credentials' | 'sharing-tunnels' | 'temporary' | 'process-output' | 'uploads';
 export type RootFolderExemption = 'command-file-system' | 'user-named-file' | 'gateway-binary' | 'host-secret-file' | 'host-account-folder';
 export type RuleProposalResource = {
 readonly projectId: string,
@@ -1513,6 +1517,18 @@ readonly down: string,
 readonly running: string,
 };
 export type SessionActivityStatus = 'stopped' | 'starting' | 'working' | 'idle' | 'stopping' | 'interrupting' | 'failed' | 'refused' | 'waiting-for-sign-in' | 'unknown' | 'retired';
+export type SessionDriverResource = {
+readonly id: string,
+readonly sessionId: string,
+readonly generation: string,
+readonly lifecycle: DriverLifecycle,
+readonly resumeId: string | null,
+readonly activeTurnId: string | null,
+readonly idleDueAt: string | null,
+readonly createdAt: string | null,
+readonly updatedAt: string | null,
+readonly session?: AgentSessionResource,
+};
 export type SessionEndReason = 'exit' | 'clear' | 'logout' | 'other';
 export type SessionPolicyResource = {
 readonly id: string,
@@ -2060,6 +2076,7 @@ readonly createdAt: string | null,
 readonly updatedAt: string | null,
 readonly turn?: SessionTurnResource,
 };
+export type TurnStage = 'driver ready' | 'reply delivered';
 export type TurnStatus = 'idle' | 'starting' | 'working' | 'failed';
 export type TypeShape = 'named' | 'union' | 'intersection';
 export type UploadResource = {

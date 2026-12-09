@@ -480,6 +480,18 @@
         "module": "generated/types/core/index.ts"
     },
     {
+        "class": "App\\Drivers\\Enums\\DriverFrameType",
+        "owner": "core",
+        "symbol": "DriverFrameType",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Drivers\\Enums\\KeptHandOverOutcome",
+        "owner": "core",
+        "symbol": "KeptHandOverOutcome",
+        "module": "generated/types/core/index.ts"
+    },
+    {
         "class": "App\\Drivers\\Enums\\MarkTone",
         "owner": "core",
         "symbol": "MarkTone",
@@ -2148,6 +2160,12 @@
         "module": "generated/types/core/index.ts"
     },
     {
+        "class": "App\\Sessions\\Enums\\DriverLifecycle",
+        "owner": "core",
+        "symbol": "DriverLifecycle",
+        "module": "generated/types/core/index.ts"
+    },
+    {
         "class": "App\\Sessions\\Enums\\OfflineReplyMode",
         "owner": "core",
         "symbol": "OfflineReplyMode",
@@ -2238,9 +2256,21 @@
         "module": "generated/types/core/index.ts"
     },
     {
+        "class": "App\\Sessions\\Enums\\TurnStage",
+        "owner": "core",
+        "symbol": "TurnStage",
+        "module": "generated/types/core/index.ts"
+    },
+    {
         "class": "App\\Sessions\\Enums\\TurnStatus",
         "owner": "core",
         "symbol": "TurnStatus",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Sessions\\Resources\\SessionDriverResource",
+        "owner": "core",
+        "symbol": "SessionDriverResource",
         "module": "generated/types/core/index.ts"
     },
     {

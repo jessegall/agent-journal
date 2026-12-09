@@ -8,7 +8,6 @@ use App\Docker\Contracts\DockerImage;
 use App\Docker\Dtos\DockerfileImage;
 use App\Drivers\Contracts\ContainerDriver;
 use App\Support\Files\Contracts\FileService;
-use App\Support\Files\Dtos\Depth;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 use Illuminate\Container\Attributes\Config;
@@ -31,31 +30,66 @@ final readonly class AgentImageService
 
     /**
      * Writes the driver's build folder, the base's and the driver's own files and the combined Dockerfile, and returns
-     * the image to build.
+     * the image to build. The folder is named by what it holds, so builds of the same files share it and none deletes
+     * what another is building from.
      */
     public function prepare(ContainerDriver $driver): DockerImage
     {
-        $folder = FilePath::in(RootFolder::Temporary, "agent-images/{$driver->name()}");
-        $this->files->deleteFolder($folder, Depth::one());
-        $this->copyFolderOf($this->base, $folder);
-        $this->copyFolderOf($driver->dockerfile(), $folder);
+        $contents = $this->contentsOf($driver);
+        $folder = FilePath::in(RootFolder::Temporary, "agent-images/{$driver->name()}/{$this->digestOf($contents)}");
 
-        $dockerfile = $folder->child('Dockerfile');
-        $this->files->write($dockerfile, $this->dockerfileOf($driver));
+        foreach ($contents as $name => $bytes) {
+            $this->files->write($folder->child($name), $bytes);
+        }
 
-        return new DockerfileImage($driver->name(), $this->files->realPath($dockerfile));
+        return new DockerfileImage($driver->name(), $this->files->realPath($folder->child('Dockerfile')));
     }
 
     /**
-     * Copies each file of the Dockerfile's code folder into the build folder.
+     * The build folder's files by name: the base's, the driver's own and the combined Dockerfile.
+     *
+     * @return array<string, string>
      */
-    private function copyFolderOf(string $dockerfile, FilePath $target): void
+    private function contentsOf(ContainerDriver $driver): array
+    {
+        return [
+            ...$this->filesBeside($this->base),
+            ...$this->filesBeside($driver->dockerfile()),
+            'Dockerfile' => $this->dockerfileOf($driver),
+        ];
+    }
+
+    /**
+     * Each file of the Dockerfile's code folder, by its name.
+     *
+     * @return array<string, string>
+     */
+    private function filesBeside(string $dockerfile): array
     {
         $source = dirname($dockerfile);
+        $contents = [];
 
         foreach ($this->files->codeFolder($this->files->filePathOf("{$source}/*"))->paths() as $file) {
-            $this->files->write($target->child($file->name()), $this->files->codeFile($file));
+            $contents[$file->name()] = $this->files->codeFile($file);
         }
+
+        return $contents;
+    }
+
+    /**
+     * A digest of the build folder's file names and contents.
+     *
+     * @param  array<string, string>  $contents
+     */
+    private function digestOf(array $contents): string
+    {
+        $lines = [];
+
+        foreach ($contents as $name => $bytes) {
+            $lines[] = $name.' '.hash('sha256', $bytes);
+        }
+
+        return hash('sha256', implode("\n", $lines));
     }
 
     private function dockerfileOf(ContainerDriver $driver): string
