@@ -43,6 +43,7 @@ return [
     'SessionTurn::run',
     'SessionTurn::exit',
     'SessionTurn::recordStage',
+    'SessionTurn::recordThinking',
     'SessionDriver::begin',
     'SessionDriver::startGeneration',
     'SessionDriver::markReady',

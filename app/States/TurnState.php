@@ -65,6 +65,13 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
      */
     private array $pending = [];
 
+    /**
+     * The inbox each pending origin is answered in, for origins that name one.
+     *
+     * @var array<string, string>
+     */
+    private array $replyInboxes = [];
+
     private ClaimedTurn|null $claimed = null;
 
     /**
@@ -226,6 +233,7 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
         }
 
         $this->pending[$event->originKey] = $event->prompt;
+        $this->rememberReplyInbox($event->originKey, $event->replyInboxId);
         $queued = $this->claim();
 
         if ($queued !== null) {
@@ -330,6 +338,29 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
 
     // ----------[ Internals ]----------
 
+    private function rememberReplyInbox(string $originKey, string|null $inboxId = null): void
+    {
+        if ($inboxId !== null) {
+            $this->replyInboxes[$originKey] = $inboxId;
+        }
+    }
+
+    /**
+     * The one inbox every pending origin is answered in; none when an origin names no inbox or they name several.
+     */
+    private function sharedReplyInbox(): string|null
+    {
+        $named = array_intersect_key($this->replyInboxes, $this->pending);
+        $inboxes = array_unique($named);
+        $isShared = count($named) === count($this->pending) && count($inboxes) === 1;
+
+        if (! $isShared) {
+            return null;
+        }
+
+        return reset($inboxes);
+    }
+
     /**
      * The turn the terminal opens: its prompt is the agent's already, and it carries the work offered with it.
      *
@@ -375,7 +406,9 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
         $id = strtolower((string) Str::ulid());
         $prompt = $this->promptFor($this->pending);
         $originKeys = array_keys($this->pending);
-        $request = new TurnRequest($id, $this->agentId, $this->sessionId, $prompt, $originKeys);
+        $replyInbox = $this->sharedReplyInbox();
+        $request = new TurnRequest($id, $this->agentId, $this->sessionId, $prompt, $originKeys, $replyInbox);
+        $this->replyInboxes = [];
         $this->claimed = ClaimedTurn::queued($request, $this->pending);
         $this->pending = [];
 

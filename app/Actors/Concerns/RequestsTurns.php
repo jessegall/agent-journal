@@ -47,15 +47,30 @@ trait RequestsTurns
         $session = $resumable->get();
         $prompt = $this->attentionPromptFor($session, $origin);
         $key = $origin->keyFor($actor);
+        $replyInbox = $this->replyInboxOf($session, $origin);
 
         if ($session->isTakingTurns()) {
-            return new Some(new TurnWorkArrived($actor->id, $session->id, $key, $prompt));
+            return new Some(new TurnWorkArrived($actor->id, $session->id, $key, $prompt, $replyInbox));
         }
 
-        $request = TurnRequest::forSession($session, $prompt, [$key]);
+        $request = TurnRequest::forSession($session, $prompt, [$key], $replyInbox);
         TurnDispatch::create($request);
 
         return None::create();
+    }
+
+    /**
+     * The inbox of the message the agent's attention is asked for, where its answer goes; none for other origins.
+     */
+    private function replyInboxOf(AgentSession $session, AttentionOrigin $origin): string|null
+    {
+        if ($origin->type !== AttentionOrigin::MESSAGE) {
+            return null;
+        }
+
+        $message = $session->agent->getInboxMessage($origin->id);
+
+        return $message->inbox_id;
     }
 
     private function attentionPromptFor(AgentSession $session, AttentionOrigin $origin): string

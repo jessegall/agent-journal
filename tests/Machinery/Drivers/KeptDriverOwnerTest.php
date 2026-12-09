@@ -17,6 +17,7 @@ use App\Sessions\Exceptions\DriverNotReady;
 use App\Sessions\Models\SessionToken;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\TurnTokenFactory;
+use App\Support\Secrets\SecretStreamMask;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
@@ -40,6 +41,16 @@ final class KeptDriverOwnerTest extends TestCase
 
     private const string RECORDING = __DIR__.'/../../Fixtures/Drivers/claude-code-stream.jsonl';
 
+    private const string THINKING_RECORDING = __DIR__.'/../../Fixtures/Drivers/claude-code-thinking.jsonl';
+
+    private const string THINKING_PROMPT = 'A train leaves at 9:47 and the trip takes 2 hours 38 minutes. '
+        .'Think it through step by step, then reply with only the arrival time.';
+
+    /**
+     * A sentence of the recorded thinking, written into the account's login so the owner masks it as a secret.
+     */
+    private const string ACCOUNT_SECRET = 'The user only wants the arrival time';
+
     private const string RESUMED_PROMPT = 'Which fruit word did you reply with first? Reply with that one word only.';
 
     private const string PROVIDER = __DIR__.'/../../Support/Drivers/provider-replay.php';
@@ -50,6 +61,10 @@ final class KeptDriverOwnerTest extends TestCase
     private const int SETTLE_PASSES = 500;
 
     private string $stdioRoot;
+
+    private string $accountsRoot;
+
+    private string $recording = self::RECORDING;
 
     private AgentContainerRecording $docker;
 
@@ -73,9 +88,11 @@ final class KeptDriverOwnerTest extends TestCase
         // A Unix socket's path holds at most 108 bytes, so the stdio root stays short.
         $folder = sys_get_temp_dir().'/k'.Str::random(6);
         $this->stdioRoot = "{$folder}/s";
+        $this->accountsRoot = "{$folder}/a";
         $drivers = array_map($this->keptClaude(...), config('journal.drivers'));
         config([
             'journal.accounts.driver_stdio_root' => $this->stdioRoot,
+            'journal.accounts.root' => $this->accountsRoot,
             'journal.files.root_folders.temporary' => "{$folder}/temporary",
             'journal.drivers' => $drivers,
         ]);
@@ -119,6 +136,23 @@ final class KeptDriverOwnerTest extends TestCase
             [SessionTurnStatus::Exited, SessionTurnStatus::Exited],
             [$first->refresh()->status, $second->refresh()->status],
         );
+    }
+
+    public function test_a_turn_s_thinking_is_recorded_with_its_account_s_secrets_masked(): void
+    {
+        $this->recording = self::THINKING_RECORDING;
+        $this->recordedGenerations = ['thinking'];
+        $session = $this->journal->owner()->agent('Writer')->sessionOf('Writer');
+        $this->writeAccountSecret($session);
+        $owner = $this->app->make(KeptDriverOwner::class);
+
+        $this->runTurn($owner, $session, self::THINKING_PROMPT);
+
+        $turn = $session->turns()->firstOrFail();
+        $this->assertStringContainsString('12:25', $turn->thinking_text);
+        $this->assertStringContainsString(SecretStreamMask::MASKED, $turn->thinking_text);
+        $this->assertStringNotContainsString(self::ACCOUNT_SECRET, $turn->thinking_text);
+        $this->assertSame(SessionTurnStatus::Exited, $turn->status);
     }
 
     public function test_an_idle_generation_takes_a_turn_until_its_deadline_and_stops_at_it(): void
@@ -192,6 +226,16 @@ final class KeptDriverOwnerTest extends TestCase
     /**
      * The driver class the journal runs, with Claude Code replaced by one that takes kept turns.
      */
+    /**
+     * Writes a login file into the folder of the account the session runs on, holding the secret.
+     */
+    private function writeAccountSecret(AgentSession $session): void
+    {
+        $folder = "{$this->accountsRoot}/{$session->account_id}";
+        mkdir($folder, 0700, true);
+        file_put_contents("{$folder}/api-key", self::ACCOUNT_SECRET);
+    }
+
     private function keptClaude(string $driver): string
     {
         return $driver === ClaudeDriver::class ? KeptClaudeDriver::class : $driver;
@@ -205,7 +249,7 @@ final class KeptDriverOwnerTest extends TestCase
         $folders = array_filter(glob("{$this->stdioRoot}/*/*", GLOB_ONLYDIR), self::isUnserved(...));
         $socket = reset($folders).'/stdio.sock';
         $generation = array_shift($this->recordedGenerations);
-        $command = [PHP_BINARY, self::PROVIDER, $socket, self::RECORDING, $generation];
+        $command = [PHP_BINARY, self::PROVIDER, $socket, $this->recording, $generation];
         $pipes = [];
         $this->provider = proc_open($command, [], $pipes);
     }

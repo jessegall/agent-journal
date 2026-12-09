@@ -12,6 +12,7 @@ enum PageData: string
     case ToolCalls = 'toolCalls';
     case SignInReceipts = 'signInReceipt';
     case ScriptTests = 'tests';
+    case TurnThinking = 'turnThinking';
 
     public function eventName(): string
     {

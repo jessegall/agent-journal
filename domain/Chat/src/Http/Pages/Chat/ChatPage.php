@@ -12,11 +12,14 @@ use Domain\Chat\Data\ChatData;
 use Domain\Chat\Data\ChatPanelData;
 use Domain\Chat\Data\ScriptEditorChatData;
 use Domain\Chat\Data\SubagentsData;
+use Domain\Chat\Data\TurnThinkingData;
 use Domain\Chat\Http\Pages\Chat\Resolvers\ChatSubagentsDataResolver;
 use Domain\Chat\Http\Pages\Chat\Resolvers\ChatWindowDataResolver;
+use Domain\Chat\Http\Pages\Chat\Resolvers\ThinkingDataResolver;
 use Inertia\LiveProp;
 use Inertia\OptionalProp;
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\Optional as TypeScriptOptional;
@@ -49,6 +52,8 @@ class ChatPage extends PageObject implements ChildPageProvider
         public readonly LiveProp|ChatData $chat,
         #[ResolvedBy(ChatSubagentsDataResolver::class, invalidatedBy: LiveEventList::AGENT_ACTIVITY)]
         public readonly LiveProp|SubagentsData $subagents,
+        #[DataCollectionOf(TurnThinkingData::class), ResolvedBy(ThinkingDataResolver::class, invalidatedBy: LiveEventList::TURN_THINKING)]
+        public readonly LiveProp|array $thinking,
     ) {}
 
     public function component(): string

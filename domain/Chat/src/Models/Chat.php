@@ -13,9 +13,11 @@ use App\Inboxes\Models\InboxMemberSet;
 use App\Inboxes\Policies\InboxPolicy;
 use App\Messages\Models\Message;
 use App\Messages\Models\Upload;
+use App\Models\Support\Attributes\ReadOnlyRelation;
 use App\Models\Support\Concerns\IsReadOnly;
 use App\Models\Support\Contracts\RootModel;
 use App\Records\RecordMetadata;
+use App\Sessions\Models\SessionTurn;
 use App\Support\Data\RecordIdentity;
 use App\Support\IdList;
 use Carbon\CarbonImmutable;
@@ -77,6 +79,11 @@ final class Chat extends Inbox implements RootModel
     use ChatRelationApi;
     use HoldsChatEntries;
     use IsReadOnly;
+
+    /**
+     * The most turns whose thinking a chat shows.
+     */
+    public const int THINKING_TURN_LIMIT = 20;
 
     protected $table = 'inboxes';
 
@@ -190,6 +197,17 @@ final class Chat extends Inbox implements RootModel
     public function inbox(): HasOne
     {
         return $this->hasOne(Inbox::class, 'id', 'id');
+    }
+
+    /**
+     * The turns that answer in this chat and showed thinking, newest first.
+     *
+     * @return HasMany<SessionTurn, $this>
+     */
+    #[ReadOnlyRelation]
+    public function thinkingTurns(): HasMany
+    {
+        return $this->hasMany(SessionTurn::class, 'reply_inbox_id')->showingThinking()->limit(self::THINKING_TURN_LIMIT);
     }
 
     /**

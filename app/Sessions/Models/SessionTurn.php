@@ -22,6 +22,7 @@ use App\Sessions\Events\SessionTurnRecorded;
 use App\Sessions\Events\SessionTurnStageRecorded;
 use App\Sessions\Events\SessionTurnStartClaimed;
 use App\Sessions\Events\SessionTurnWatched;
+use App\Sessions\Events\TurnThinkingChanged;
 use App\Sessions\Models\Concerns\Api\SessionTurnRelationApi;
 use App\Sessions\Resources\SessionTurnResource;
 use Carbon\CarbonImmutable;
@@ -59,6 +60,11 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property CarbonImmutable|null $driver_ready_at
  * @property CarbonImmutable|null $provider_completed_at
  * @property CarbonImmutable|null $reply_delivered_at
+ * @property string|null $reply_inbox_id
+ * @property string $thinking_text
+ * @property int $thinking_sequence
+ * @property int $thinking_revision
+ * @property bool $is_thinking_truncated
  * @property-read AgentRestart|null $killingRestart
  * @property-read Collection<int, TurnOriginReceipt> $originReceipts
  * @property-read int|null $origin_receipts_count
@@ -74,6 +80,11 @@ final class SessionTurn extends JournalModel implements SessionRecord
     use FiltersBySessions;
     use Linkable;
     use SessionTurnRelationApi;
+
+    /**
+     * The most bytes of thinking a turn keeps to show.
+     */
+    public const int THINKING_BYTE_LIMIT = 65536;
 
     /**
      * The runtime generation a new turn runs under.
@@ -96,6 +107,9 @@ final class SessionTurn extends JournalModel implements SessionRecord
             'driver_ready_at' => 'immutable_datetime',
             'provider_completed_at' => 'immutable_datetime',
             'reply_delivered_at' => 'immutable_datetime',
+            'thinking_sequence' => 'integer',
+            'thinking_revision' => 'integer',
+            'is_thinking_truncated' => 'boolean',
         ];
     }
 
@@ -245,6 +259,27 @@ final class SessionTurn extends JournalModel implements SessionRecord
         return hash('sha256', trim($prompt));
     }
 
+    /**
+     * Adds a batch of the thinking the provider shows, the first time its sequence comes. Past the display limit the
+     * thinking keeps only whole characters and is marked truncated, and later batches only move the sequence on.
+     */
+    public function recordThinking(int $sequence, string $text): void
+    {
+        $isRecorded = $sequence <= $this->thinking_sequence;
+
+        if ($isRecorded) {
+            return;
+        }
+
+        $isChanged = $this->keepThinking($text);
+        $this->thinking_sequence = $sequence;
+        $this->saveAndAssert();
+
+        if ($isChanged) {
+            $this->raise($this->thinkingChanged());
+        }
+    }
+
     // ----------[ Predicates ]----------
 
     /**
@@ -336,6 +371,42 @@ final class SessionTurn extends JournalModel implements SessionRecord
     // ----------[ Internals ]----------
 
     /**
+     * Adds what fits of the text to the thinking, marks it truncated when some did not fit, and moves its revision on
+     * when either changed; answers whether it changed.
+     */
+    private function keepThinking(string $text): bool
+    {
+        $kept = mb_strcut($text, 0, $this->thinkingCapacity(), 'UTF-8');
+        $isNewlyTruncated = ! $this->is_thinking_truncated && strlen($kept) < strlen($text);
+        $isChanged = $kept !== '' || $isNewlyTruncated;
+
+        $this->thinking_text .= $kept;
+        $this->is_thinking_truncated = $this->is_thinking_truncated || $isNewlyTruncated;
+        $this->thinking_revision += $isChanged ? 1 : 0;
+
+        return $isChanged;
+    }
+
+    private function thinkingChanged(): TurnThinkingChanged
+    {
+        return new TurnThinkingChanged($this->id, $this->session_id, $this->thinking_revision, $this->reply_inbox_id);
+    }
+
+    /**
+     * The bytes of thinking the turn can still keep; none once its thinking was cut at the limit.
+     */
+    private function thinkingCapacity(): int
+    {
+        $isFull = $this->is_thinking_truncated;
+
+        if ($isFull) {
+            return 0;
+        }
+
+        return max(0, self::THINKING_BYTE_LIMIT - strlen($this->thinking_text));
+    }
+
+    /**
      * Ends a live turn as exited or failed and frees the session's claim.
      */
     private function closeAs(SessionTurnStatus $status): void
@@ -364,9 +435,21 @@ final class SessionTurn extends JournalModel implements SessionRecord
         $this->status = SessionTurnStatus::Reserved;
         $this->prompt = $request->prompt;
         $this->prompt_digest = self::digestOf($request->prompt);
+        $this->reply_inbox_id = $request->replyInboxId;
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Turns that showed thinking, newest first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function showingThinking(Builder $query): void
+    {
+        $query->where('thinking_revision', '>', 0)->latest();
+    }
 
     /**
      * @param  Builder<self>  $query

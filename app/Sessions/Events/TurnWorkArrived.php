@@ -17,5 +17,6 @@ final readonly class TurnWorkArrived implements SessionEvent, SessionFact
         public string $sessionId,
         public string $originKey,
         public string $prompt,
+        public string|null $replyInboxId = null,
     ) {}
 }

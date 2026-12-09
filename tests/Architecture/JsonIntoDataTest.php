@@ -34,6 +34,7 @@ final class JsonIntoDataTest extends TestCase
      * the page wrote it, a route's JSON answer kept in the request log, or a script's literal of any JSON type.
      */
     private const array ANY_JSON_METHODS = [
+        'App\\Accounts\\AccountLoginService::secretsIn',
         'App\\Settings\\Storage\\EncodedValue::jsonSerialize',
         'App\\Records\\Support\\Casts\\SettingsDocumentCast::get',
         'App\\Processes\\DeclarativeReader::lineOf',

@@ -27,6 +27,7 @@ return [
             'app/Agents/Commands/RecordToolCall/RecordToolCallHandler.php',
             'app/Http/InstallationChangePublisher.php',
             'app/Http/Middleware/Support/RecordRequest.php',
+            'app/Sessions/Listeners/NotifyTurnThinking.php',
         ],
     ],
     LiveValueInvalidated::class => [

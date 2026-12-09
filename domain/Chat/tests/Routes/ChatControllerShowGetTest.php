@@ -4,10 +4,19 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Routes;
 
+use App\Agents\Commands\StartTurn\StartTurnCommand;
 use App\Http\ChildPages\ChildPageVisit;
+use App\Sessions\Commands\BeginDriverTurn\BeginDriverTurnCommand;
+use App\Sessions\Commands\MarkSessionDriverReady\MarkSessionDriverReadyCommand;
+use App\Sessions\Commands\RecordTurnThinking\RecordTurnThinkingCommand;
+use App\Sessions\Commands\StartSessionDriver\StartSessionDriverCommand;
+use App\Sessions\Data\TurnRequest;
+use App\Sessions\Enums\TurnThinkingStatus;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Http\Pages\Chat\ChatPage;
 use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\DomainBoot;
@@ -132,6 +141,43 @@ final class ChatControllerShowGetTest extends GuardedRouteEntryTestCase
             ->assertInertia(fn (AssertableInertia $page) => $page->component(ChatPage::COMPONENT)
                 ->missing('chat.addAccountAddress')
                 ->etc());
+    }
+
+    public function test_the_owner_sees_the_thinking_of_a_turn_that_replies_in_the_chat(): void
+    {
+        $this->journal->owner()->installProfiles()->agent('Agent 2');
+        $inbox = $this->journal->fixtures(ChatFixtureBuilder::class)->pairChatBetween('Owner', 'Agent 2')
+            ->pairChatOf('Owner', 'Agent 2');
+        $turnId = $this->thinkIn($inbox->id, 'Agent 2', 'Weighing the train times.');
+
+        $this->actingAs($this->journal->ownerUser())
+            ->get(route('chat.show', ['chat' => $inbox->id]))
+            ->assertInertia(fn (AssertableInertia $page) => $page->component(ChatPage::COMPONENT)
+                ->has('thinking', 1)
+                ->where('thinking.0.turnId', $turnId)
+                ->where('thinking.0.agentId', $this->journal->agentCalled('Agent 2')->id)
+                ->where('thinking.0.status', TurnThinkingStatus::Active->value)
+                ->where('thinking.0.isTruncated', false)
+                ->etc());
+    }
+
+    /**
+     * Runs a turn of the agent's kept driver that replies in the inbox and shows this thinking; gives the turn's id.
+     */
+    private function thinkIn(string $inboxId, string $agent, string $thinking): string
+    {
+        Queue::fake();
+        $session = $this->journal->sessionOf($agent);
+        $generation = (string) Str::uuid();
+        $request = TurnRequest::forSession($session, 'Think it over.', [], $inboxId);
+        $this->journal->asSystem(new StartTurnCommand($request));
+        $this->journal->asSystem(new StartSessionDriverCommand($session->id, $generation));
+        $this->journal->asSystem(new MarkSessionDriverReadyCommand($session->id, 'resume', $generation));
+        $this->journal->asSystem(new BeginDriverTurnCommand($session->id, $request->id, $generation));
+        $batch = new RecordTurnThinkingCommand($session->id, $request->id, $generation, 1, $thinking);
+        $this->journal->asSystem($batch);
+
+        return $request->id;
     }
 
     protected static function bootedDomains(): array

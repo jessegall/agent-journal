@@ -23,15 +23,21 @@ final class TurnRequest extends Data
         public readonly string $sessionId,
         public readonly string $prompt,
         public readonly array $originKeys,
+        public readonly string|null $replyInboxId = null,
     ) {}
 
     /**
-     * A new request to run a turn of the session with the prompt, answering the origins.
+     * A new request to run a turn of the session with the prompt, answering the origins, and replying in the inbox
+     * when the origins name one.
      *
      * @param  list<string>  $originKeys
      */
-    public static function forSession(AgentSession $session, string $prompt, array $originKeys): self
-    {
+    public static function forSession(
+        AgentSession $session,
+        string $prompt,
+        array $originKeys,
+        string|null $replyInboxId = null,
+    ): self {
         $sessionResource = $session->asResource();
 
         $requestId = strtolower((string) Str::ulid());
@@ -42,6 +48,7 @@ final class TurnRequest extends Data
             $sessionResource->id,
             $prompt,
             $originKeys,
+            $replyInboxId,
         );
     }
 

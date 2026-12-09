@@ -31,7 +31,7 @@ final class ChildPageVisitChatTest extends TestCase
         $this->app->make(ChildPageVisit::class)->restrictTo($request, ChatPage::ROUTE);
 
         $requested = explode(',', (string) $request->headers->get(Header::PARTIAL_ONLY));
-        $this->assertEqualsCanonicalizing(['chat', 'panel', 'subagents'], $requested);
+        $this->assertEqualsCanonicalizing(['chat', 'panel', 'subagents', 'thinking'], $requested);
     }
 
     public function test_closing_an_agent_sheet_keeps_the_loaded_header_and_facts(): void

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http;
 
+use App\Http\Enums\PageData;
 use App\Http\Events\AgentActivityChanged;
 use App\Http\Events\InboxAccessEnded;
 use App\Http\Events\PageChanged;
@@ -28,5 +29,14 @@ final readonly class LiveEventList
         AgentActivityChanged::class,
         PageChanged::class,
         InboxAccessEnded::class,
+    ];
+
+    /**
+     * What a turn's thinking on an open page is read again on: the agents' activity, which ends a turn, and a batch of
+     * the thinking itself.
+     */
+    public const array TURN_THINKING = [
+        ...self::AGENT_ACTIVITY,
+        PageData::TurnThinking,
     ];
 }

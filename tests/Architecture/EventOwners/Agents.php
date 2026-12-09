@@ -59,6 +59,7 @@ use App\Sessions\Events\TerminalSessionRegistered;
 use App\Sessions\Events\TurnDispatchClaimed;
 use App\Sessions\Events\TurnDispatchFinished;
 use App\Sessions\Events\TurnDispatchPostponed;
+use App\Sessions\Events\TurnThinkingChanged;
 use App\Sessions\Events\TurnWorkArrived;
 use App\Support\Data\RecordIdentity;
 use Carbon\CarbonImmutable;
@@ -259,6 +260,13 @@ return [
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new SessionTurnStageRecorded('turn', 'session', TurnStage::DriverReady),
+    ],
+    TurnThinkingChanged::class => [
+        'role' => EventRole::RecordFact,
+        'owner' => ['SessionTurn::recordThinking'],
+        'migrated' => true,
+        'builders' => [],
+        'sample' => fn () => new TurnThinkingChanged('turn', 'session', 1, 'inbox'),
     ],
     SessionTurnRecorded::class => [
         'role' => EventRole::RecordFact,

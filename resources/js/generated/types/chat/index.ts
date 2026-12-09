@@ -1,4 +1,4 @@
-import { InboxMemberResource, InboxMemberSetResource, MessageResource, UploadResource, InboxResource, AgentSheetData, AgentRunFactList, AgentPageTargetData, PageComponentData, ListPageLayoutData, StartableProfileData, ProjectChoiceData, SessionActivityStatus, DispatchSetting, AgentPresence, RestartSetting, AgentProjectResource, RunningCommandData } from '../core';
+import { InboxMemberResource, InboxMemberSetResource, MessageResource, UploadResource, InboxResource, AgentSheetData, AgentRunFactList, AgentPageTargetData, PageComponentData, ListPageLayoutData, StartableProfileData, ProjectChoiceData, SessionActivityStatus, DispatchSetting, AgentPresence, RestartSetting, AgentProjectResource, TurnThinkingStatus, RunningCommandData } from '../core';
 import { AgentToolCallsData, AgentToolCallDetailData } from '../web';
 import { AgentRecordListData, AgentItemPageData } from '../agents';
 import { AccountListData, SignInReceiptData } from '../accounts';
@@ -151,6 +151,7 @@ panel: ChatPanelData | null,
 scriptEditorChat?: ScriptEditorChatData | null,
 readonly chat: ChatData,
 readonly subagents: SubagentsData,
+readonly thinking: Array<any>,
 agentChoices?: AgentPageData | ScrollReadFailureData,
 chatTabAgents?: AgentOptionData[],
 chatScrollScopes: ChatScrollScopesData,
@@ -214,6 +215,7 @@ panel: ChatPanelData | null,
 scriptEditorChat?: ScriptEditorChatData | null,
 readonly chat: ChatData,
 readonly subagents: SubagentsData,
+readonly thinking: Array<any>,
 agentChoices?: AgentPageData | ScrollReadFailureData,
 chatTabAgents?: AgentOptionData[],
 chatScrollScopes: ChatScrollScopesData,
@@ -272,6 +274,7 @@ panel: ChatPanelData | null,
 scriptEditorChat?: ScriptEditorChatData | null,
 readonly chat: ChatData,
 readonly subagents: SubagentsData,
+readonly thinking: Array<any>,
 agentChoices?: AgentPageData | ScrollReadFailureData,
 chatTabAgents?: AgentOptionData[],
 chatScrollScopes: ChatScrollScopesData,
@@ -523,6 +526,14 @@ readonly isFinished: boolean,
 readonly isIncomplete: boolean,
 readonly isDrained: boolean,
 readonly ends: StreamPositionData[],
+};
+export type TurnThinkingData = {
+readonly agentId: string,
+readonly turnId: string,
+readonly revision: number,
+readonly text: string,
+readonly isTruncated: boolean,
+readonly status: TurnThinkingStatus,
 };
 export type UndockInput = {
 readonly inboxId: string,

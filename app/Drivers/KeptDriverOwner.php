@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
+use App\Accounts\AccountLoginService;
 use App\Agents\Models\AgentSession;
 use App\Bus\JournalCommandDispatcher;
 use App\Drivers\Contracts\DriverProtocol;
@@ -20,6 +21,7 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Commands\BeginDriverTurn\BeginDriverTurnCommand;
 use App\Sessions\Commands\FinishDriverTurn\FinishDriverTurnCommand;
 use App\Sessions\Commands\MarkSessionDriverReady\MarkSessionDriverReadyCommand;
+use App\Sessions\Commands\RecordTurnThinking\RecordTurnThinkingCommand;
 use App\Sessions\Commands\ReplaceSessionToken\ReplaceSessionTokenCommand;
 use App\Sessions\Commands\StartSessionDriver\StartSessionDriverCommand;
 use App\Sessions\Commands\StopLeftBehindDrivers\StopLeftBehindDriversCommand;
@@ -35,6 +37,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Str;
+use PhpOption\Option;
 
 /**
  * The one process that holds every kept provider's stdio: it starts a session's generation when a turn arrives and none
@@ -91,6 +94,7 @@ final class KeptDriverOwner
         private readonly AgentContainerService $containers,
         private readonly FileService $files,
         private readonly TurnTokenFactory $tokens,
+        private readonly AccountLoginService $accounts,
         #[Config('journal.accounts.driver_stdio_root')]
         private readonly string $driverStdio,
     ) {}
@@ -275,7 +279,8 @@ final class KeptDriverOwner
         $generationId = (string) Str::uuid();
 
         $start = new StartSessionDriverCommand($session->id, $generationId);
-        $digest = SessionToken::digestOf($this->tokens->make($turn->asResource()));
+        $sessionToken = $this->tokens->make($turn->asResource());
+        $digest = SessionToken::digestOf($sessionToken);
         $token = new ReplaceSessionTokenCommand($session->id, $digest);
         $this->commands->run('kept driver start', $start);
         $this->commands->run('kept driver token', $token);
@@ -290,7 +295,15 @@ final class KeptDriverOwner
         $ready = new MarkSessionDriverReadyCommand($session->id, $context->resumeId, $generationId);
         $this->commands->run('kept driver ready', $ready);
 
-        return $this->generations[$session->id] = new KeptGeneration($protocol, $context, $stdio, $container->id);
+        $secrets = $this->knownSecretsOf($session, $turn, $sessionToken);
+
+        return $this->generations[$session->id] = new KeptGeneration(
+            $protocol,
+            $context,
+            $stdio,
+            $container->id,
+            $secrets,
+        );
     }
 
     /**
@@ -313,6 +326,12 @@ final class KeptDriverOwner
     {
         foreach ($generation->stdio->readLines(self::READ_WAIT_SECONDS) as $line) {
             $this->settle($generation, $line);
+        }
+
+        $isThinkingDue = $generation->thinking()->isDue(hrtime(true) / 1e9);
+
+        if ($isThinkingDue) {
+            $this->recordThinking($generation);
         }
     }
 
@@ -338,6 +357,10 @@ final class KeptDriverOwner
             $generation->accept($frame->text);
         }
 
+        if ($frame->type === DriverFrameType::Thinking) {
+            $generation->thinking()->take($frame->text);
+        }
+
         if ($frame->type->endsTurn()) {
             $this->finish($generation, $turnId, $frame->type->isCompletion());
             $generation->release();
@@ -346,10 +369,68 @@ final class KeptDriverOwner
 
     private function finish(KeptGeneration $generation, string $turnId, bool $isCompleted): void
     {
+        $this->endThinking($generation, $isCompleted);
+
         $context = $generation->context;
         $finish = new FinishDriverTurnCommand($context->sessionId, $turnId, $context->generation, $isCompleted);
 
         $this->commands->run('kept driver turn end', $finish);
+    }
+
+    /**
+     * Hands the turn's held thinking over as it ends: all of it when the turn completed, only what the mask already
+     * proved safe when it broke off.
+     */
+    private function endThinking(KeptGeneration $generation, bool $isCompleted): void
+    {
+        $thinking = $generation->thinking();
+
+        if ($isCompleted) {
+            $thinking->finish();
+        } else {
+            $thinking->discard();
+        }
+
+        $this->recordThinking($generation);
+    }
+
+    /**
+     * Records the thinking the generation's turn holds as its next batch.
+     */
+    private function recordThinking(KeptGeneration $generation): void
+    {
+        $batch = $generation->thinking()->drain();
+        $turnId = $generation->turnId();
+        $hasNothingToRecord = $batch->isEmpty() || $turnId === null;
+
+        if ($hasNothingToRecord) {
+            return;
+        }
+
+        $context = $generation->context;
+        $thinking = $batch->get();
+        $record = new RecordTurnThinkingCommand(
+            $context->sessionId,
+            $turnId,
+            $context->generation,
+            $thinking->sequence,
+            $thinking->text,
+        );
+
+        $this->commands->run('kept driver thinking', $record);
+    }
+
+    /**
+     * Every secret the generation's container holds: its session token and its account's login; none when the
+     * login cannot be read.
+     *
+     * @return Option<list<string>>
+     */
+    private function knownSecretsOf(AgentSession $session, SessionTurn $turn, string $sessionToken): Option
+    {
+        $account = $session->runFor($turn)->account;
+
+        return $this->accounts->knownSecretsOf($account)->map(fn (array $secrets) => [...$secrets, $sessionToken]);
     }
 
     private function stopGeneration(string $sessionId, KeptGeneration $generation): void

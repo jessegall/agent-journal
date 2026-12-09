@@ -873,7 +873,7 @@ export type PageComponentData = {
 readonly owner: string | null,
 readonly path: string,
 };
-export type PageData = 'update' | 'services' | 'requestLog' | 'toolCalls' | 'signInReceipt' | 'tests';
+export type PageData = 'update' | 'services' | 'requestLog' | 'toolCalls' | 'signInReceipt' | 'tests' | 'turnThinking';
 export type PageLinkData = {
 readonly label: string,
 readonly href: string,
@@ -1586,6 +1586,10 @@ readonly liveSessionClaim: string | null,
 readonly status: SessionTurnStatus,
 readonly prompt: string,
 readonly promptAcceptedAt: string | null,
+readonly replyInboxId: string | null,
+readonly thinkingText: string,
+readonly thinkingRevision: number,
+readonly isThinkingTruncated: boolean,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
 readonly killingRestart?: AgentRestartResource,
@@ -2078,6 +2082,7 @@ readonly turn?: SessionTurnResource,
 };
 export type TurnStage = 'driver ready' | 'reply delivered';
 export type TurnStatus = 'idle' | 'starting' | 'working' | 'failed';
+export type TurnThinkingStatus = 'active' | 'completed' | 'interrupted';
 export type TypeShape = 'named' | 'union' | 'intersection';
 export type UploadResource = {
 readonly id: string,

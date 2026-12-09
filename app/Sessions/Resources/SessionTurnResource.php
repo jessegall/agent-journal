@@ -42,6 +42,11 @@ final class SessionTurnResource extends Resource
         public readonly SessionTurnStatus $status,
         public readonly string $prompt,
         public readonly CarbonImmutable|null $promptAcceptedAt = null,
+        #[Ulid]
+        public readonly string|null $replyInboxId = null,
+        public readonly string $thinkingText = '',
+        public readonly int $thinkingRevision = 0,
+        public readonly bool $isThinkingTruncated = false,
         public readonly CarbonImmutable|null $createdAt = null,
         public readonly CarbonImmutable|null $updatedAt = null,
         #[RelatedResourceOf(AgentRestart::class)]

@@ -18,4 +18,16 @@ enum SessionTurnStatus: string
     {
         return $this === self::Reserved || $this === self::Running;
     }
+
+    /**
+     * How a turn in this status shows its thinking: still coming, ended with the turn, or cut off.
+     */
+    public function thinkingStatus(): TurnThinkingStatus
+    {
+        return match ($this) {
+            self::Reserved, self::Running => TurnThinkingStatus::Active,
+            self::Exited => TurnThinkingStatus::Completed,
+            self::Failed => TurnThinkingStatus::Interrupted,
+        };
+    }
 }

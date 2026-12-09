@@ -7,6 +7,9 @@ namespace App\Drivers\Support;
 use App\Drivers\Contracts\DriverProtocol;
 use App\Drivers\Dtos\DriverContext;
 use App\Drivers\Exceptions\LineSocketLost;
+use PhpOption\None;
+use PhpOption\Option;
+use SensitiveParameter;
 
 /**
  * One running generation the driver owner holds: the provider's stdio, its protocol and context, its container, and the
@@ -21,12 +24,21 @@ final class KeptGeneration
      */
     private string $providerTurnId = '';
 
+    private TurnThinkingBuffer $thinking;
+
+    /**
+     * @param  Option<list<string>>  $secrets  every secret the provider's container holds, none when they are unknown
+     */
     public function __construct(
         public readonly DriverProtocol $protocol,
         public readonly DriverContext $context,
         public readonly LineSocket $stdio,
         public readonly string $containerId,
-    ) {}
+        #[SensitiveParameter]
+        private readonly Option $secrets,
+    ) {
+        $this->thinking = TurnThinkingBuffer::of(None::create());
+    }
 
     /**
      * The generation takes the turn: its prompt is written to the provider.
@@ -34,6 +46,7 @@ final class KeptGeneration
     public function take(string $turnId, string $prompt): void
     {
         $this->turnId = $turnId;
+        $this->thinking = TurnThinkingBuffer::of($this->secrets);
         $input = $this->protocol->prompt($prompt, $this->context);
         $this->stdio->writeLine($input->line);
     }
@@ -64,6 +77,14 @@ final class KeptGeneration
     {
         $this->turnId = null;
         $this->providerTurnId = '';
+    }
+
+    /**
+     * The thinking of the turn it runs now.
+     */
+    public function thinking(): TurnThinkingBuffer
+    {
+        return $this->thinking;
     }
 
     /**

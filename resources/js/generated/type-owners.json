@@ -2268,6 +2268,12 @@
         "module": "generated/types/core/index.ts"
     },
     {
+        "class": "App\\Sessions\\Enums\\TurnThinkingStatus",
+        "owner": "core",
+        "symbol": "TurnThinkingStatus",
+        "module": "generated/types/core/index.ts"
+    },
+    {
         "class": "App\\Sessions\\Resources\\SessionDriverResource",
         "owner": "core",
         "symbol": "SessionDriverResource",
@@ -3543,6 +3549,12 @@
         "class": "Domain\\Chat\\Data\\TerminalStatusData",
         "owner": "chat",
         "symbol": "TerminalStatusData",
+        "module": "generated/types/chat/index.ts"
+    },
+    {
+        "class": "Domain\\Chat\\Data\\TurnThinkingData",
+        "owner": "chat",
+        "symbol": "TurnThinkingData",
         "module": "generated/types/chat/index.ts"
     },
     {

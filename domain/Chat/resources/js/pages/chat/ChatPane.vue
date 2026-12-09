@@ -13,10 +13,11 @@ import { panelContentOf } from "@shared/panelContents";
 import { useChatSplit } from "../../composables/useChatSplit";
 import { useHandOver } from "../../composables/useHandOver";
 import { draftKey } from "../../composables/useMessageDrafts";
-import type { AgentOptionData, ChatData, ChatEntryData } from "@generated/types/chat";
+import type { AgentOptionData, ChatData, ChatEntryData, TurnThinkingData } from "@generated/types/chat";
 import type { DockCardEnvelope } from "@generated/types/chat";
 import type { ReplyTarget } from "../../composables/useConversationIntents";
 import Button from "@components/button/Button.vue";
+import TurnThinking from "./partials/TurnThinking.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
 import { isRevealed } from "@shared/protectedView";
 import { read as readRoute, newChat as newChatPage } from "@generated/routes/chat";
@@ -39,12 +40,16 @@ import SessionForm from "./partials/SessionForm.vue";
 const props = defineProps<{
     chat: ChatData;
     protectedProp: string;
+    thinking?: TurnThinkingData[];
     editorWorkingVersion?: number;
     editorPlacement?: string;
     editorRecord?: string;
 }>();
 
 const { viewer } = useAppContext();
+
+// The thinking of this chat's turns, oldest first, so the newest thinks just above the composer.
+const thinkingInChat = computed(() => [...(props.thinking ?? [])].reverse());
 const conversation = computed(() => props.chat.conversation);
 
 /**
@@ -141,7 +146,10 @@ const timeline = useChatTimeline(
 );
 
 const messageList = useTemplateRef<InstanceType<typeof MessageList>>("messageList");
-watch(() => messageList.value?.historyScroll, (scroll) => (timeline.scroller.value = scroll ?? null));
+watch(
+    () => messageList.value?.historyScroll,
+    (scroll) => (timeline.scroller.value = scroll ?? null),
+);
 
 const paneElement = useTemplateRef<HTMLElement>("paneElement");
 
@@ -190,9 +198,7 @@ const startsChat = computed(() => {
     const state = selected.value?.status.sessionStatus;
 
     return (
-        isEmptyChat.value &&
-        timeline.ready.value &&
-        (state === "starting" || state === "failed" || state === "refused")
+        isEmptyChat.value && timeline.ready.value && (state === "starting" || state === "failed" || state === "refused")
     );
 });
 const runs = computed(() =>
@@ -259,7 +265,10 @@ const panelCards = computed(() =>
 );
 const openedRecord = computed(() => openedRecordOf(panelCards.value, selectedRecord.value));
 const openedEntry = computed(
-    () => timeline.entries.value.findLast((entry) => entry.event !== undefined && recordKey(entry.event) === selectedRecord.value) ?? null,
+    () =>
+        timeline.entries.value.findLast(
+            (entry) => entry.event !== undefined && recordKey(entry.event) === selectedRecord.value,
+        ) ?? null,
 );
 
 const split = useChatSplit();
@@ -284,7 +293,10 @@ function closeRecord(): void {
 
 // A read that returned the user's own sends settles them.
 watch(timeline.entries, (entries) => owner.value?.settle(entries));
-watch(() => owner.value?.confirmedIds(), (ids) => (timeline.receiptIds.value = ids ?? []));
+watch(
+    () => owner.value?.confirmedIds(),
+    (ids) => (timeline.receiptIds.value = ids ?? []),
+);
 
 // A message waiting for this chat's agent, a handed record or a new chat's first message, is sent once the chat opens.
 const handOver = useHandOver();
@@ -322,7 +334,10 @@ watch(
  */
 const arrival = ref<string | null>(null);
 function freshAnnouncer(): ReturnType<typeof arrivalAnnouncement> {
-    return arrivalAnnouncement(() => conversation.value?.viewer ?? "", () => conversation.value?.inboxId);
+    return arrivalAnnouncement(
+        () => conversation.value?.viewer ?? "",
+        () => conversation.value?.inboxId,
+    );
 }
 
 let announceArrivals = freshAnnouncer();
@@ -377,9 +392,11 @@ function readShown(): void {
 /**
  * Whether an authorized read that included this chat's prop answered; until then the conversation stays hidden.
  */
-const isShown = computed(() =>
-    !timeline.accessEnded.value && isRevealed(props.protectedProp)
-    && (props.protectedProp !== "scriptEditorChat" || props.editorPlacement !== undefined),
+const isShown = computed(
+    () =>
+        !timeline.accessEnded.value &&
+        isRevealed(props.protectedProp) &&
+        (props.protectedProp !== "scriptEditorChat" || props.editorPlacement !== undefined),
 );
 
 function observeUnread(ids: string[]): void {
@@ -387,7 +404,10 @@ function observeUnread(ids: string[]): void {
     if (isShown.value && document.visibilityState === "visible") readShown();
 }
 
-watch(() => conversation.value?.inboxId, () => (replyingTo.value = null));
+watch(
+    () => conversation.value?.inboxId,
+    () => (replyingTo.value = null),
+);
 </script>
 
 <template>
@@ -427,7 +447,9 @@ watch(() => conversation.value?.inboxId, () => (replyingTo.value = null));
                         :class="isEmptyChat ? 'mt-auto' : 'flex-1'"
                         data-chat-shown
                     >
-                        <template v-if="timeline.scope.value && timeline.ready.value && (!isEmptyChat || runs.length > 0)">
+                        <template
+                            v-if="timeline.scope.value && timeline.ready.value && (!isEmptyChat || runs.length > 0)"
+                        >
                             <MessageList
                                 ref="messageList"
                                 :render-key="owner?.renderKey"
@@ -457,11 +479,19 @@ watch(() => conversation.value?.inboxId, () => (replyingTo.value = null));
                                 @open-record="openRecord"
                             />
                         </template>
+                        <template v-for="turn in thinkingInChat" :key="turn.turnId">
+                            <TurnThinking :thinking="turn" />
+                        </template>
                         <Button v-if="timeline.failed.value" variant="bordered" @click="timeline.retry">
                             Retry messages
                         </Button>
                         <template v-if="openedRecord !== null">
-                            <RecordPanel :card="openedRecord" :at="openedEntry?.createdAt" :by="openedEntry?.authorLabel" @close="closeRecord" />
+                            <RecordPanel
+                                :card="openedRecord"
+                                :at="openedEntry?.createdAt"
+                                :by="openedEntry?.authorLabel"
+                                @close="closeRecord"
+                            />
                         </template>
                         <p role="status" aria-live="polite" class="sr-only">
                             {{ owner?.announcement.value }} {{ arrival }}
