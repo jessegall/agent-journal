@@ -73,9 +73,9 @@ final readonly class ReserveContainerStartHandler implements CommandHandler
 
         $this->reserve($driver, $session, $turn);
 
-        $digest = $this->tokenDigestOf($turn);
-
-        yield new ReplaceSessionTokenCommand($session->id, $digest);
+        if (! $this->keepsItsToken($session)) {
+            yield new ReplaceSessionTokenCommand($session->id, $this->tokenDigestOf($turn));
+        }
     }
 
     /**
@@ -91,6 +91,15 @@ final readonly class ReserveContainerStartHandler implements CommandHandler
     }
 
     /**
+     * Whether the session's driver keeps its provider across turns, so its container keeps the token its generation
+     * started with; the driver owner hands each new generation its own.
+     */
+    private function keepsItsToken(AgentSession $session): bool
+    {
+        return $this->drivers->keptProtocolOf($session->driver_key)->isDefined();
+    }
+
+    /**
      * The digest of the token the turn's container is given.
      */
     private function tokenDigestOf(SessionTurn $turn): string
@@ -100,7 +109,9 @@ final readonly class ReserveContainerStartHandler implements CommandHandler
         return SessionToken::digestOf($token);
     }
 
-    /** @phpstan-assert-if-true ContainerDriver $driver */
+    /**
+     * @phpstan-assert-if-true ContainerDriver $driver
+     */
     private function takesContainerStarts(AgentSession $session, AgentDriver $driver): bool
     {
         return $driver instanceof ContainerDriver && $session->isActive() && $session->departure_requested_at === null;

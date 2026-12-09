@@ -14,6 +14,7 @@ use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\DriverLifecycle;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Exceptions\DriverNotReady;
+use App\Sessions\Models\SessionToken;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\TurnTokenFactory;
 use Carbon\CarbonImmutable;
@@ -109,9 +110,8 @@ final class KeptDriverOwnerTest extends TestCase
 
         $driver = $session->driver()->firstOrFail();
         $argv = $this->argvOf($session, $taken->generation);
-        $token = file_get_contents("{$this->stdioRoot}/{$session->id}/{$again->generation}/token");
-        $secondToken = $this->app->make(TurnTokenFactory::class)->make($second->refresh()->asResource());
-        $this->assertSame($secondToken, $token);
+        $firstToken = $this->app->make(TurnTokenFactory::class)->make($first->refresh()->asResource());
+        $this->assertSame(SessionToken::digestOf($firstToken), $session->refresh()->sessionToken?->token_hash);
         $this->assertSame([1, $taken->generation], [$this->docker->starts, $again->generation]);
         $this->assertSame(DriverLifecycle::Ready, $driver->lifecycle);
         $this->assertSame(['--session-id', $driver->resume_id], array_slice($argv, -2));
