@@ -7,9 +7,9 @@ import type { ProblemAction, ProblemListItemData, ProblemSection } from "@genera
 import CopyButton from "@components/button/CopyButton.vue";
 
 /**
- * One problem in the console, by interpolation only: its title, source and since; an open one with why, what to do, its
- * command, where it was handed for help, and its actions (copy, ask for help, ignore); a closed one with how it ended
- * and when.
+ * One problem in the console, by interpolation only: its title, source and since, with a copy of the whole error; an
+ * open one with why, what to do, its command, where it was handed for help, and its actions (copy, ask for help,
+ * ignore); a closed one with how it ended and when.
  */
 const props = defineProps<{
     problem: ProblemListItemData;
@@ -38,6 +38,14 @@ const clock = new Intl.DateTimeFormat(undefined, {
     dateStyle: "short",
     timeStyle: "short",
 });
+// The error as plain text to paste elsewhere: its title, where and since when, why, and its command.
+const errorText = computed(() => {
+    const problem = props.problem;
+    const since = `Since ${clock.format(new Date(problem.since))}`;
+    const lines = [problem.title, problem.source, since, problem.reason, problem.command ?? ""];
+
+    return lines.filter((line) => line !== "").join("\n");
+});
 
 </script>
 
@@ -55,6 +63,7 @@ const clock = new Intl.DateTimeFormat(undefined, {
             <p class="m-0 flex flex-wrap items-center gap-2 text-meta text-text-3">
                 <span class="rounded-badge bg-chip px-1.5 text-text-2">{{ problem.source }}</span>
                 <span>Since {{ clock.format(new Date(problem.since)) }}</span>
+                <CopyButton :text="errorText" label="Copy the error" caption="Copy" data-copy-error />
                 <template v-if="section === 'ignored'">
                     <Button size="sm" :disabled="busy" @click="emit('act', 'show')">Show again</Button>
                 </template>

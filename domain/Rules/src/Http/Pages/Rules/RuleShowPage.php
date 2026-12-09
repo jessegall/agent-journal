@@ -34,7 +34,7 @@ final class RuleShowPage extends RulesPageLayout
 
     protected function slotComponent(): PageComponentData
     {
-        return new PageComponentData('Rules', 'pages/rules/partials/RuleReader');
+        return $this->relativeComponent('pages/rules/partials/RuleReader');
     }
 
     protected function startNotice(): PageNoticeData

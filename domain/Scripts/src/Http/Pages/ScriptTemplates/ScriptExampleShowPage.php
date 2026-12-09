@@ -34,6 +34,6 @@ final class ScriptExampleShowPage extends ScriptTemplatesPageLayout
 
     protected function slotComponent(): PageComponentData
     {
-        return new PageComponentData(null, 'pages/scripts/partials/ScriptTemplateReader');
+        return $this->relativeComponent('pages/scripts/partials/ScriptTemplateReader');
     }
 }

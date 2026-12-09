@@ -61,6 +61,26 @@ describe("a problem row", () => {
         );
     });
 
+    it("copies the whole error as plain text, whatever its section", async () => {
+        const writeText = vi.fn(async (_text: string) => undefined);
+        vi.stubGlobal("navigator", { clipboard: { writeText } });
+
+        for (const section of ["open", "ignored"]) {
+            await row({ command: "journal host upgrade build-2" }, section).find("[data-copy-error]").trigger("click");
+        }
+
+        const copied = writeText.mock.calls.map(([text]) => text.split("\n"));
+        const expected = [
+            "The host build-2 runs release 6.1.4",
+            "Host build-2",
+            expect.stringMatching(/^Since /),
+            "It runs 6.1.4.",
+            "journal host upgrade build-2",
+        ];
+        expect(copied).toEqual([expected, expected]);
+        vi.unstubAllGlobals();
+    });
+
     it("offers Show again for a hidden problem", async () => {
         const view = row({}, "ignored");
         await view
