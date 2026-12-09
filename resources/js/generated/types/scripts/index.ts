@@ -184,11 +184,6 @@ export type ScriptTemplatesPageLayout = {
 layout: ListPageLayoutData,
 title?: string | null,
 };
-export type ScriptTestPanelData = {
-readonly recordings: Record<string, string[]>,
-readonly runs: ScriptTestRunData[],
-readonly hookInputs: Record<string, Record<string, string>>,
-};
 export type ScriptTestReceipt = {
 readonly command: string,
 readonly arguments: string,
@@ -237,6 +232,10 @@ readonly runId: string,
 readonly ordinal: number,
 readonly result: ScriptTestResult,
 readonly run?: ScriptTestRunResource,
+};
+export type ScriptTestSummaryData = {
+readonly id: string,
+readonly failedSteps: number,
 };
 export type ScriptTraceStep = {
 readonly node: string,

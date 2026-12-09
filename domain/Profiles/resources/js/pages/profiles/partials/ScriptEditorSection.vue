@@ -9,7 +9,8 @@ import type { ProfileDraftData, ProfileScriptData } from "@generated/types/profi
 import type {
     ScriptExample,
     ScriptTemplateChoiceList,
-    ScriptTestPanelData,
+    ScriptTestRunData,
+    ScriptTestSummaryData,
     TemplateInsertion,
 } from "@domain/scripts/exports/types";
 import Button from "@components/button/Button.vue";
@@ -42,7 +43,10 @@ const props = defineProps<{
     editForm: FormData;
     editorPanels: PagePanelData[];
     testForm: FormData;
-    tests: ScriptTestPanelData;
+    latestTest: ScriptTestSummaryData | null;
+    testRuns?: ScriptTestRunData[];
+    testInputs?: Record<string, Record<string, string>>;
+    playSetup?: Record<string, string[]>;
     examples?: ScriptExample[];
     templates?: ScriptTemplateChoiceList;
     loadTemplateForm: FormData;
@@ -102,8 +106,7 @@ const panels = computed(() => props.editorPanels.flatMap((panel) => {
 }));
 const diagnostics = computed(() => (isChecked.value ? draft.value.diagnostics : []));
 const problemCount = computed(() => diagnostics.value.length);
-const newestRun = computed(() => props.tests.runs[0]);
-const testFailures = computed(() => newestRun.value?.results.filter((result) => !result.matches).length);
+const testFailures = computed(() => props.latestTest?.failedSteps);
 const tabs = computed(() => {
     const shown = [
         { key: "check", label: say("check"), count: problemCount.value || undefined },
@@ -128,6 +131,24 @@ const statusTone = computed(() => {
     return isChecked.value ? "good" : "waiting";
 });
 const tab = ref("check");
+
+/**
+ * Opening the test tab loads its runs, inputs and play setup together, and the example library the first time; none of
+ * them waits on or delays the script.
+ */
+function openTest(opened: string): void {
+    if (opened !== "test") return;
+
+    const examples = props.examples === undefined ? ["examples"] : [];
+    router.reload({ only: ["testRuns", "testInputs", "playSetup", ...examples] });
+}
+
+/**
+ * The run list follows the newest run only while the test tab shows it.
+ */
+function followRuns(): void {
+    if (tab.value === "test") router.reload({ only: ["testRuns"] });
+}
 const host = ref<HTMLElement | null>(null);
 const editor = shallowRef<EditorView | null>(null);
 const editorSource = ref(draft.value.source);
@@ -345,6 +366,8 @@ function receiveSharedDraft(): void {
 }
 
 watch(() => props.script.draft, receiveSharedDraft);
+watch(tab, openTest);
+watch(() => props.latestTest, followRuns);
 watch(vocabulary, (current) => {
     editor.value?.dispatch({ effects: highlighting.reconfigure(scriptHighlighting(current)) });
 });
@@ -806,7 +829,9 @@ onBeforeUnmount(() => {
                 </template>
                 <template #test>
                     <ScriptTestPanel
-                        :panel="tests"
+                        :runs="testRuns"
+                        :recordings="playSetup"
+                        :hook-inputs="testInputs"
                         :form="testForm"
                         :examples="examples"
                         :events="languageEvents"
@@ -825,7 +850,7 @@ onBeforeUnmount(() => {
                             :is="panel.view"
                             :working-version="working.workingVersion"
                             :texts="texts"
-                            :has-tests="Boolean(newestRun)"
+                            :has-tests="latestTest !== null"
                             @show-tests="tab = 'test'"
                         />
                     </template>

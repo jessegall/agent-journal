@@ -17,5 +17,6 @@ enum PageData: string implements LivePageData
     case ToolCalls = 'toolCalls';
     case SignInReceipts = 'signInReceipt';
     case ScriptTests = 'tests';
+    case ProfileScript = 'script';
     case TurnThinking = 'turnThinking';
 }

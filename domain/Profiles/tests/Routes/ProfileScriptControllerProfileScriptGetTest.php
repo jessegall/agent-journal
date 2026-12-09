@@ -4,7 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Routes;
 
+use App\Sessions\Support\StartProfileKey;
+use ArrayObject;
+use Domain\Profiles\Commands\RunScriptTest\RunScriptTestCommand;
 use Domain\Profiles\Http\Pages\Profiles\Script\ProfileScriptPage;
+use Domain\Scripts\Data\ScriptScenario;
+use Domain\Scripts\Data\ScriptScenarioStep;
+use Domain\Scripts\Jobs\AdvanceScriptTest;
+use Domain\Scripts\Models\ScriptTestStep;
+use Illuminate\Database\DatabaseManager;
+use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -19,6 +29,13 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsRoute('GET', 'scripts.profile-script')]
 final class ProfileScriptControllerProfileScriptGetTest extends GuardedRouteEntryTestCase
 {
+    private const string PROFILE = 'draft-test';
+
+    /**
+     * What opening the test controls selects.
+     */
+    private const array TEST_CONTROLS = ['testRuns', 'testInputs', 'playSetup'];
+
     protected static function bootedDomains(): array
     {
         return ProfileFixtureBoot::alongside();
@@ -44,6 +61,64 @@ final class ProfileScriptControllerProfileScriptGetTest extends GuardedRouteEntr
                     ->has('script.language')));
     }
 
+    public function test_the_examples_load_only_when_asked_for_and_without_the_script(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+
+        $journal->get('scripts.profile-script', ['profile' => 'draft-test'])
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->missing('examples')
+                ->missing('script')
+                ->reloadOnly('examples', fn (AssertableInertia $opened) => $opened
+                    ->has('examples.0.key')
+                    ->missing('script'))
+                ->loadDeferredProps('script', fn (AssertableInertia $loaded) => $loaded
+                    ->where('script.draft.profile', 'draft-test')
+                    ->missing('examples')));
+    }
+
+    public function test_the_test_badge_reloads_alone_from_the_newest_run(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+        $this->runScriptTests(1);
+
+        $journal->get('scripts.profile-script', ['profile' => self::PROFILE])
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->where('latestTest.failedSteps', 0)
+                ->missing('testRuns')
+                ->reloadOnly('latestTest', fn (AssertableInertia $badge) => $badge
+                    ->has('latestTest.id')
+                    ->missing('script')
+                    ->missing('testRuns')
+                    ->missing('testInputs')));
+    }
+
+    public function test_opening_the_test_controls_loads_runs_inputs_and_setup_together(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+        $this->runScriptTests(1);
+
+        $journal->get('scripts.profile-script', ['profile' => self::PROFILE])
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->missing('testInputs')
+                ->missing('playSetup')
+                ->reloadOnly(self::TEST_CONTROLS, fn (AssertableInertia $opened) => $opened
+                    ->has('testRuns', 1)
+                    ->has('testInputs')
+                    ->has('playSetup')
+                    ->missing('script')));
+    }
+
+    public function test_twelve_runs_read_their_steps_in_one_query_as_one_run_does(): void
+    {
+        $this->journal->owner()->installProfiles();
+        $this->runScriptTests(1);
+        $this->assertSame(1, $this->stepReadsOfTheRunList());
+
+        $this->runScriptTests(11);
+        $this->assertSame(1, $this->stepReadsOfTheRunList());
+    }
+
     protected function arrange(TestJournal $journal): RouteCall
     {
         $journal->owner()->installProfiles()->user('Member');
@@ -53,5 +128,37 @@ final class ProfileScriptControllerProfileScriptGetTest extends GuardedRouteEntr
                 'profile' => 'draft-test',
             ])
             ->hiddenFrom('Member');
+    }
+
+    private function runScriptTests(int $count): void
+    {
+        Queue::fake([AdvanceScriptTest::class]);
+        $scenario = new ScriptScenario('claude-code', [new ScriptScenarioStep('stop')]);
+        $profile = StartProfileKey::fromString(self::PROFILE);
+
+        for ($made = 0; $made < $count; $made++) {
+            $this->journal->asOwner(new RunScriptTestCommand($profile, workingVersion: 0, scenario: $scenario));
+        }
+    }
+
+    /**
+     * The queries that read run steps while the run list reloads alone.
+     */
+    private function stepReadsOfTheRunList(): int
+    {
+        $stepTable = new ScriptTestStep()->getTable();
+        $readsSteps = '/from ["`]?'.$stepTable.'["`]?(\s|$)/i';
+        $reads = new ArrayObject(['steps' => 0]);
+        $response = $this->actingAs($this->journal->ownerUser())
+            ->get(route('scripts.profile-script', ['profile' => self::PROFILE]));
+
+        $response->assertInertia(function (AssertableInertia $page) use ($reads, $readsSteps): void {
+            $this->app->make(DatabaseManager::class)->listen(
+                fn (QueryExecuted $query) => $reads['steps'] += preg_match($readsSteps, $query->sql),
+            );
+            $page->reloadOnly('testRuns', fn (AssertableInertia $runs) => $runs->has('testRuns'));
+        });
+
+        return $reads['steps'];
     }
 }

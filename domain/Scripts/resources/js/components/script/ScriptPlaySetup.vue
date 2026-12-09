@@ -2,11 +2,12 @@
 import Textarea from "@components/form/Textarea.vue";
 import Button from "@components/button/Button.vue";
 import Select from "@components/form/Select.vue";
-import type { ScriptExample, ScriptScenario, ScriptTestPanelData } from "@generated/types/scripts";
+import type { ScriptExample, ScriptScenario } from "@generated/types/scripts";
 import { computed, ref, watch } from "vue";
 
 const props = defineProps<{
-    panel: ScriptTestPanelData;
+    recordings?: Record<string, string[]>;
+    hookInputs?: Record<string, Record<string, string>>;
     examples?: ScriptExample[];
     events: Record<string, string[]>;
     canRun: boolean;
@@ -17,7 +18,7 @@ const props = defineProps<{
 const emit = defineEmits<{ play: [scenario: ScriptScenario]; useExample: [source: string] }>();
 
 const options = (values: string[]) => values.map((value) => ({ value, label: value }));
-const protocols = computed(() => options(Object.keys(props.panel.recordings)));
+const protocols = computed(() => options(Object.keys(props.recordings ?? {})));
 const protocol = ref(protocols.value[0]?.value ?? null);
 const trigger = ref<string | null>(null);
 const payload = ref("{}");
@@ -34,14 +35,17 @@ const choices = computed(() =>
 );
 const triggers = computed(() => [
     ...options(Object.keys(props.events).map((name) => "EVENT " + name)),
-    ...options(props.panel.recordings[protocol.value ?? ""] ?? []),
+    ...options(props.recordings?.[protocol.value ?? ""] ?? []),
 ]);
 const fieldList = computed(() => props.events[trigger.value?.slice(6) ?? ""] ?? []);
-const input = computed(() => props.panel.hookInputs[protocol.value ?? ""]?.[trigger.value ?? ""]);
+const input = computed(() => props.hookInputs?.[protocol.value ?? ""]?.[trigger.value ?? ""]);
 const sample = computed(() =>
     (props.examples ?? []).flatMap((entry) => entry.scenario.steps).find((step) => step.trigger === trigger.value),
 );
 
+watch(protocols, (choices) => {
+    if (protocol.value === null) protocol.value = choices[0]?.value ?? null;
+});
 watch(group, () => {
     exampleId.value = null;
 });

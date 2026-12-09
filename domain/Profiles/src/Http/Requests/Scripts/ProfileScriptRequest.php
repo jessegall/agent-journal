@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Http\Requests\Scripts;
 
+use App\Http\Contracts\LiveSubject;
 use App\Http\Requests\Web\Concerns\ParsesRouteValue;
 use App\Sessions\Support\StartProfileKey;
 use Illuminate\Container\Attributes\Scoped;
@@ -13,7 +14,7 @@ use Illuminate\Foundation\Http\FormRequest;
  * The profile whose script page is read, by its key in the address.
  */
 #[Scoped]
-final class ProfileScriptRequest extends FormRequest
+final class ProfileScriptRequest extends FormRequest implements LiveSubject
 {
     use ParsesRouteValue;
 
@@ -28,6 +29,14 @@ final class ProfileScriptRequest extends FormRequest
     public function profileKey(): StartProfileKey
     {
         return StartProfileKey::fromString($this->routeText('profile'));
+    }
+
+    /**
+     * The profile whose script the page follows, by its key.
+     */
+    public function liveSubject(): string
+    {
+        return $this->profileKey()->key;
     }
 
     public function templateSearch(): string

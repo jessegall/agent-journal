@@ -54,6 +54,7 @@ use PhpOption\Option;
  * @property-read RecordMetadata $record_metadata
  * @property-read Collection<int, ScriptTestStep> $steps
  * @property-read int|null $steps_count
+ * @property-read int $failed_steps_count read only after withFailedStepCount
  *
  * @mixin \Eloquent
  */
@@ -220,6 +221,17 @@ final class ScriptTestRun extends JournalModel implements RootModel
     protected function newestFirst(Builder $query): void
     {
         $query->latest('id');
+    }
+
+    /**
+     * Counts the steps whose result did not match, read in the same query as the run.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withFailedStepCount(Builder $query): void
+    {
+        $query->withCount(['steps as failed_steps_count' => fn (Builder $steps) => $steps->where('result->matches', false)]);
     }
 
     private function hasEnded(): bool

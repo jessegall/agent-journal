@@ -1,6 +1,7 @@
 export type {
     ScriptExample,
     ScriptTemplateChoiceList,
-    ScriptTestPanelData,
+    ScriptTestRunData,
+    ScriptTestSummaryData,
     TemplateInsertion,
 } from "@generated/types/scripts";

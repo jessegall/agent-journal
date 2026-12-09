@@ -9,10 +9,12 @@ import { useKeyedForm } from "@shared/keyedPost";
 import { computed, ref } from "vue";
 import ScriptPlaySetup from "./ScriptPlaySetup.vue";
 import ScriptPlaybackPanel from "./ScriptPlaybackPanel.vue";
-import type { ScriptExample, ScriptScenario, ScriptTestPanelData } from "@generated/types/scripts";
+import type { ScriptExample, ScriptScenario, ScriptTestRunData } from "@generated/types/scripts";
 
 const props = defineProps<{
-    panel: ScriptTestPanelData;
+    runs?: ScriptTestRunData[];
+    recordings?: Record<string, string[]>;
+    hookInputs?: Record<string, Record<string, string>>;
     form: FormData;
     workingVersion: number;
     canRun: boolean;
@@ -23,20 +25,21 @@ const props = defineProps<{
     texts: Record<string, string>;
 }>();
 const emit = defineEmits<{ selectLine: [line: number]; useExample: [source: string] }>();
+const shownRuns = computed(() => props.runs ?? []);
 const runId = ref<string | null>(null);
 const requestedRun = ref<string | null>(null);
 const run = computed(() =>
-    runId.value === null ? props.panel.runs[0] : props.panel.runs.find((run) => run.id === runId.value),
+    runId.value === null ? shownRuns.value[0] : shownRuns.value.find((run) => run.id === runId.value),
 );
 const say = (key: string, fields: Record<string, number> = {}) => fillText(props.texts[key], fields);
 const previousRuns = computed(() =>
-    props.panel.runs.map((run, index) => ({
+    shownRuns.value.map((run, index) => ({
         value: run.id,
-        label: say(index === 0 ? "runNewest" : "runOption", { run: props.panel.runs.length - index }),
+        label: say(index === 0 ? "runNewest" : "runOption", { run: shownRuns.value.length - index }),
     })),
 );
 const runNumber = computed(
-    () => props.panel.runs.length - props.panel.runs.findIndex((entry) => entry.id === run.value?.id),
+    () => shownRuns.value.length - shownRuns.value.findIndex((entry) => entry.id === run.value?.id),
 );
 const passes = computed(() => run.value?.results.filter((result) => result.matches).length ?? 0);
 const fails = computed(() => (run.value?.results.length ?? 0) - passes.value);
@@ -67,7 +70,7 @@ function runTest(scenario: ScriptScenario): void {
             onRefused: (reason) => (notice.value = reason ?? say("testStartFailed")),
             onUncertain: () => (notice.value = say("noAnswer")),
         },
-        ["tests"],
+        ["latestTest", "testRuns"],
     );
 }
 
@@ -83,7 +86,7 @@ function cancel(address: string): void {
             onRefused: (reason) => (notice.value = reason ?? say("testCancelFailed")),
             onUncertain: () => (notice.value = say("noAnswer")),
         },
-        ["tests"],
+        ["latestTest", "testRuns"],
     );
 }
 
@@ -123,7 +126,8 @@ function receiptStatus(admitted: boolean, response: boolean | null): string {
                 </p>
             </template>
             <ScriptPlaySetup
-                :panel="panel"
+                :recordings="recordings"
+                :hook-inputs="hookInputs"
                 :examples="examples"
                 :events="events"
                 :texts="texts"

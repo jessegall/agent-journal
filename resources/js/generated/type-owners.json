@@ -5070,12 +5070,6 @@
         "module": "generated/types/scripts/index.ts"
     },
     {
-        "class": "Domain\\Scripts\\Data\\ScriptTestPanelData",
-        "owner": "scripts",
-        "symbol": "ScriptTestPanelData",
-        "module": "generated/types/scripts/index.ts"
-    },
-    {
         "class": "Domain\\Scripts\\Data\\ScriptTestReceipt",
         "owner": "scripts",
         "symbol": "ScriptTestReceipt",
@@ -5091,6 +5085,12 @@
         "class": "Domain\\Scripts\\Data\\ScriptTestRunData",
         "owner": "scripts",
         "symbol": "ScriptTestRunData",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Data\\ScriptTestSummaryData",
+        "owner": "scripts",
+        "symbol": "ScriptTestSummaryData",
         "module": "generated/types/scripts/index.ts"
     },
     {

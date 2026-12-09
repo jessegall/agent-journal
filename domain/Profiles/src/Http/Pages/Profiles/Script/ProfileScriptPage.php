@@ -6,28 +6,32 @@ namespace Domain\Profiles\Http\Pages\Profiles\Script;
 
 use App\Http\Attributes\DataResolver;
 use App\Http\ChildPages\ChildPageRegistry;
-use App\Http\Contracts\LiveValueMarker;
 use App\Http\Enums\PageData;
-use App\Http\LiveEventList;
 use App\Http\Pages\ChildPages\Data\PagePanelData;
 use App\Http\Pages\ListPage\Data\FormData;
 use App\Http\Pages\PageObject;
 use Domain\Profiles\Data\ProfileScriptData;
+use Domain\Profiles\Http\Pages\Profiles\Script\Resolvers\LatestScriptTestDataResolver;
 use Domain\Profiles\Http\Pages\Profiles\Script\Resolvers\ProfileScriptDataResolver;
 use Domain\Profiles\Http\Pages\Profiles\Script\Resolvers\ScriptExamplesDataResolver;
+use Domain\Profiles\Http\Pages\Profiles\Script\Resolvers\ScriptPlaySetupDataResolver;
 use Domain\Profiles\Http\Pages\Profiles\Script\Resolvers\ScriptProfileDataResolver;
 use Domain\Profiles\Http\Pages\Profiles\Script\Resolvers\ScriptTemplateChoiceListDataResolver;
-use Domain\Profiles\Http\Pages\Profiles\Script\Resolvers\ScriptTestPanelDataResolver;
+use Domain\Profiles\Http\Pages\Profiles\Script\Resolvers\ScriptTestInputsDataResolver;
+use Domain\Profiles\Http\Pages\Profiles\Script\Resolvers\ScriptTestRunsDataResolver;
+use Domain\Profiles\Http\Requests\Scripts\ProfileScriptRequest;
 use Domain\Scripts\Data\ScriptExample;
 use Domain\Scripts\Data\ScriptTemplateChoiceList;
-use Domain\Scripts\Data\ScriptTestPanelData;
+use Domain\Scripts\Data\ScriptTestRunData;
+use Domain\Scripts\Data\ScriptTestSummaryData;
+use Inertia\DeferProp;
 use Inertia\LiveProp;
+use Inertia\OptionalProp;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
-use Spatie\LaravelData\Support\Lazy\InertiaDeferred;
 use Spatie\LaravelData\Support\Lazy\InertiaLazy;
 use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 use Spatie\TypeScriptTransformer\Attributes\Optional as TypeScriptOptional;
@@ -89,25 +93,44 @@ final class ProfileScriptPage extends PageObject
     }
 
     /**
-     * @param  InertiaDeferred|list<ScriptExample>  $examples
+     * @param  OptionalProp|list<ScriptExample>  $examples
+     * @param  OptionalProp|list<ScriptTestRunData>  $testRuns
+     * @param  OptionalProp|array<string, array<string, string>>  $testInputs
+     * @param  OptionalProp|array<string, list<string>>  $playSetup
      */
     public function __construct(
         #[DataResolver(ScriptProfileDataResolver::class)]
         public readonly string $profile,
-        #[DataResolver(ProfileScriptDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
-        public readonly LiveProp|InertiaDeferred|ProfileScriptData $script,
         #[TypeScriptOptional]
-        #[DataResolver(ScriptExamplesDataResolver::class)]
+        #[DataResolver(
+            ProfileScriptDataResolver::class,
+            invalidatedBy: [PageData::ProfileScript],
+            deferGroup: 'script',
+            subjectRequest: ProfileScriptRequest::class,
+        )]
+        public readonly DeferProp|ProfileScriptData $script,
+        #[TypeScriptOptional, DataResolver(ScriptExamplesDataResolver::class)]
         #[LiteralTypeScriptType('import("@generated/types/scripts").ScriptExample[]')]
-        public readonly InertiaDeferred|array $examples,
+        public readonly OptionalProp|array $examples,
         #[DataResolver(ScriptTemplateChoiceListDataResolver::class)]
         public readonly InertiaLazy|ScriptTemplateChoiceList $templates,
-        #[DataResolver(ScriptTestPanelDataResolver::class)]
-        public readonly ClosureLazy|ScriptTestPanelData $tests,
+        #[DataResolver(
+            LatestScriptTestDataResolver::class,
+            invalidatedBy: [PageData::ScriptTests],
+            subjectRequest: ProfileScriptRequest::class,
+        )]
+        public readonly LiveProp|ScriptTestSummaryData|null $latestTest,
+        #[TypeScriptOptional, DataResolver(ScriptTestRunsDataResolver::class)]
+        #[LiteralTypeScriptType('import("@generated/types/scripts").ScriptTestRunData[]')]
+        public readonly OptionalProp|array $testRuns,
+        #[TypeScriptOptional, DataResolver(ScriptTestInputsDataResolver::class)]
+        #[LiteralTypeScriptType('Record<string, Record<string, string>>')]
+        public readonly OptionalProp|array $testInputs,
+        #[TypeScriptOptional, DataResolver(ScriptPlaySetupDataResolver::class)]
+        #[LiteralTypeScriptType('Record<string, string[]>')]
+        public readonly OptionalProp|array $playSetup,
         #[Hidden, FromContainer(ChildPageRegistry::class)]
         public readonly ChildPageRegistry $children,
-        #[Hidden, FromContainer(LiveValueMarker::class)]
-        public readonly LiveValueMarker $live,
     ) {}
 
     public function title(): string
@@ -121,25 +144,11 @@ final class ProfileScriptPage extends PageObject
     }
 
     /**
-     * The test panel, read again whenever a test run of the script changes.
+     * The page's values and those the editor's panels add.
      *
      * @return array<string, mixed>
      */
     public function with(): array
-    {
-        return [
-            ...$this->propertiesWithPanels(),
-            'tests' => $this->live->readOn(PageData::ScriptTests, fn () => $this->tests),
-        ];
-    }
-
-    protected function tabTitle(): string
-    {
-        return $this->title();
-    }
-
-    /** @return array<string, mixed> */
-    private function propertiesWithPanels(): array
     {
         $base = parent::with();
         $panels = $this->children->panelPropertiesOf('script-editor');
@@ -148,6 +157,11 @@ final class ProfileScriptPage extends PageObject
             ...$base,
             ...$panels,
         ];
+    }
+
+    protected function tabTitle(): string
+    {
+        return $this->title();
     }
 
     private function draftForm(string $action, string $label, string $route): FormData
