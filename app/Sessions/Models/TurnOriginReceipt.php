@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Sessions\Models;
 
 use App\Mcp\Concerns\Linkable;
+use App\Messages\Models\Message;
 use App\Models\Support\JournalModel;
 use App\Records\RecordMetadata;
 use App\Sessions\Resources\TurnOriginReceiptResource;
@@ -21,6 +22,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $id
  * @property string $turn_id
  * @property string $origin_key
+ * @property string|null $message_id
+ * @property string|null $inbox_id
+ * @property int|null $message_number
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read RecordMetadata $record_metadata
@@ -44,6 +48,19 @@ final class TurnOriginReceipt extends JournalModel
         $receipt->turn_id = $turn->id;
         $receipt->origin_key = $originKey;
         $receipt->saveAndAssert();
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * The origin is this message: the turn answers it, in its inbox, under its number.
+     */
+    public function recordMessage(Message $message): void
+    {
+        $this->message_id = $message->id;
+        $this->inbox_id = $message->inbox_id;
+        $this->message_number = $message->number;
+        $this->saveAndAssert();
     }
 
     // ----------[ Getters ]----------

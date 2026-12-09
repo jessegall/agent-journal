@@ -6,10 +6,15 @@ namespace Tests\Commands\Agents;
 
 use App\Access\Exceptions\ActorNotAllowed;
 use App\Actors\ActorReference;
+use App\Actors\AttentionOrigin;
+use App\Agents\Commands\AcceptTurnPrompt\AcceptTurnPromptCommand;
 use App\Agents\Commands\DeliverClosingWords\DeliverClosingWordsCommand;
+use App\Agents\Commands\StartTurn\StartTurnCommand;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\Models\Message;
 use App\Resolvers\Agents\AgentResolver;
+use App\Sessions\Data\TurnRequest;
+use App\Sessions\Models\SessionTurn;
 use App\States\Data\StackTarget;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\CommitsHookRecords;
@@ -26,6 +31,10 @@ final class DeliverClosingWordsTest extends TestCase
     use CommitsHookRecords;
 
     private const string BRIEF = 'Read the code.';
+
+    private const string PROMPT = 'Read your new messages.';
+
+    private const string REPLY = 'Yes, go ahead.';
 
     private const array TABLES = ['agent_stacks', 'shell_receipts'];
 
@@ -90,6 +99,53 @@ final class DeliverClosingWordsTest extends TestCase
         $this->expectException(ActorNotAllowed::class);
 
         $this->journal->runAs('Reader', $this->sharing('Reader', $this->replyIn($inboxId, 'Done.')));
+    }
+
+    public function test_an_untagged_final_replies_in_the_one_inbox_its_turn_carried(): void
+    {
+        $inbox = $this->journal->agentCalled('Reader')->parentInbox()->get();
+        $inboxId = $inbox->id;
+        $question = $this->journal->postMessage('Reader', $inbox, 'Is the plan right?');
+        $this->startTurnCarrying('Lead', [$question->id]);
+
+        $this->journal->runAs('Lead', $this->sharing('Lead', self::REPLY));
+
+        $reply = array_last($this->messagesIn($inboxId));
+        $this->assertSame([self::REPLY, $question->id], [$reply->body, $reply->target_message_id]);
+    }
+
+    public function test_an_untagged_final_of_a_turn_carrying_two_inboxes_is_kept_back_and_marked(): void
+    {
+        $this->journal->agent('Critic')->sharedInbox('Lead', 'Critic');
+        $readerInbox = $this->journal->agentCalled('Reader')->parentInbox()->get();
+        $criticInbox = $this->journal->sharedInboxOf('Lead', 'Critic');
+        $first = $this->journal->postMessage('Reader', $readerInbox, 'Is the plan right?');
+        $second = $this->journal->postMessage('Critic', $criticInbox, 'And the tests?');
+        $turn = $this->startTurnCarrying('Lead', [$first->id, $second->id]);
+
+        $this->journal->runAs('Lead', $this->sharing('Lead', self::REPLY));
+
+        $shown = [...$this->messagesIn($readerInbox->id), ...$this->messagesIn($criticInbox->id)];
+        $bodies = array_column($shown, 'body');
+        $this->assertNotContains(self::REPLY, $bodies);
+        $this->assertNotNull($turn->refresh()->reply_unrouted_at);
+    }
+
+    /**
+     * Starts a turn of the agent that carries these messages and hands its prompt in, as the driver's prompt hook does.
+     *
+     * @param  list<string>  $messageIds
+     */
+    private function startTurnCarrying(string $agent, array $messageIds): SessionTurn
+    {
+        $actor = $this->journal->actorCalled($agent);
+        $session = AgentResolver::one($actor->id)->resolve()->latestSession;
+        $keys = array_map(fn (string $id) => AttentionOrigin::message($id)->keyFor($actor), $messageIds);
+        $request = TurnRequest::forSession($session, self::PROMPT, $keys);
+        $this->journal->runAsJournal('turn start', new StartTurnCommand($request));
+        $this->journal->runAs($agent, new AcceptTurnPromptCommand($session->id, $request->id, self::PROMPT));
+
+        return $session->refresh()->turnOf($request->id)->get();
     }
 
     private function sharing(string $agent, string $closingWords): DeliverClosingWordsCommand

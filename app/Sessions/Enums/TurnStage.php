@@ -11,6 +11,7 @@ enum TurnStage: string
 {
     case DriverReady = 'driver ready';
     case ReplyDelivered = 'reply delivered';
+    case ReplyUnrouted = 'reply unrouted';
 
     /**
      * The turn's column that keeps the moment of this stage.
@@ -20,6 +21,7 @@ enum TurnStage: string
         return match ($this) {
             self::DriverReady => 'driver_ready_at',
             self::ReplyDelivered => 'reply_delivered_at',
+            self::ReplyUnrouted => 'reply_unrouted_at',
         };
     }
 }

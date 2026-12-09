@@ -48,7 +48,10 @@ final class TaggedReply extends Dto
     /**
      * The parameters a reply takes, each exactly once, in either order.
      */
-    private const array PARAMETERS = ['inbox', 'message'];
+    private const array PARAMETERS = [
+        'inbox',
+        'message',
+    ];
 
     private function __construct(
         #[Ulid]

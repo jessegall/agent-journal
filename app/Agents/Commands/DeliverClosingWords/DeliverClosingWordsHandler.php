@@ -5,18 +5,23 @@ declare(strict_types=1);
 namespace App\Agents\Commands\DeliverClosingWords;
 
 use App\Actors\ActorReference;
+use App\Agents\Commands\RecordTurnStage\RecordTurnStageCommand;
 use App\Agents\Contracts\EditorBinding;
 use App\Agents\Contracts\EditorInboxReader;
 use App\Agents\Dtos\TaggedReply;
 use App\Agents\Models\Agent;
+use App\Agents\Models\AgentSession;
 use App\Agents\Support\ClosingWordsReply;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Command;
 use App\Bus\Contracts\CommandHandler;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
-use App\Resolvers\Agents\AgentResolver;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Inboxes\InboxResolver;
+use App\Sessions\Enums\TurnStage;
+use App\Sessions\Models\TurnOriginReceipt;
 use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Load;
 use Generator;
 use PhpOption\None;
 use PhpOption\Option;
@@ -25,14 +30,14 @@ use PhpOption\Option;
 final readonly class DeliverClosingWordsHandler implements CommandHandler
 {
     /**
-     * @param  AgentResolver<Agent>  $agent
+     * @param  AgentSessionResolver<AgentSession>  $session
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('stack.agentId')]
-        private AgentResolver $agent,
+        #[Bind('stack.sessionId'), Load('agent', 'liveTurn')]
+        private AgentSessionResolver $session,
 
         // ----------[ Dependencies ]----------
 
@@ -40,12 +45,25 @@ final readonly class DeliverClosingWordsHandler implements CommandHandler
 
     ) {}
 
-    /** @return Generator<int, SendMessageCommand|Command<null>> */
+    /**
+     * A tagged final goes where its tag points; an untagged one to the one inbox its turn answers, as a reply to the
+     * newest message there, and stays undelivered, its turn marked, when the turn answers several inboxes.
+     *
+     * @return Generator<int, SendMessageCommand|RecordTurnStageCommand|Command<null>>
+     */
     public function handle(DeliverClosingWordsCommand $command): Generator
     {
-        $agent = $this->agent->resolve();
+        $session = $this->session->resolve();
 
-        $reply = $this->closingReply($agent, $command->closingWords);
+        $words = $command->closingWords;
+
+        if ($this->isUnroutable($words, $session)) {
+            yield new RecordTurnStageCommand($session->id, $session->liveTurn->id, TurnStage::ReplyUnrouted);
+
+            return;
+        }
+
+        $reply = $this->closingReply($session, $words);
 
         if ($reply === null) {
             return;
@@ -58,12 +76,20 @@ final readonly class DeliverClosingWordsHandler implements CommandHandler
         }
     }
 
-    private function closingReply(Agent $agent, string $words): ClosingWordsReply|null
+    private function closingReply(AgentSession $session, string $words): ClosingWordsReply|null
     {
+        $agent = $session->agent;
+
         if (TaggedReply::isWrittenIn($words)) {
             $reply = TaggedReply::readFrom($words);
 
             return $this->replyInInbox($agent, $reply);
+        }
+
+        $newestReceipt = Option::fromValue($session->liveTurn?->newestCarriedMessage);
+
+        if ($newestReceipt->isDefined()) {
+            return $this->replyToCarried($agent, $newestReceipt->get(), $words);
         }
 
         $inbox = $agent->parentInbox();
@@ -94,6 +120,45 @@ final readonly class DeliverClosingWordsHandler implements CommandHandler
         $admission = $binding->flatMap($this->admissionOf(...));
 
         return new ClosingWordsReply($message, $admission);
+    }
+
+    /**
+     * The untagged final as a reply to the newest message its turn carried; none when the agent already replied there.
+     */
+    private function replyToCarried(
+        Agent $agent,
+        TurnOriginReceipt $newestReceipt,
+        string $words,
+    ): ClosingWordsReply|null {
+        $inbox = InboxResolver::one($newestReceipt->inbox_id)->resolve();
+
+        if ($inbox->isMessageRepliedBy($newestReceipt->message_number, $agent)) {
+            return null;
+        }
+
+        $message = new SendMessageCommand($inbox->id, $words, $newestReceipt->message_number);
+
+        return new ClosingWordsReply($message, None::create());
+    }
+
+    /**
+     * Whether the final names no inbox while its turn carried messages of more than one.
+     *
+     * @phpstan-assert-if-true !null $session->liveTurn
+     */
+    private function isUnroutable(string $words, AgentSession $session): bool
+    {
+        $turn = $session->liveTurn;
+
+        if ($turn === null) {
+            return false;
+        }
+
+        if (TaggedReply::isWrittenIn($words)) {
+            return false;
+        }
+
+        return count($turn->carriedInboxIds()) > 1;
     }
 
     /**

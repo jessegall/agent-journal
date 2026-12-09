@@ -31,6 +31,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use PhpOption\Option;
 
 /**
  * One turn of a session, reserved under its request's id: a session holds one live turn at a time through its live
@@ -59,6 +60,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property CarbonImmutable|null $driver_ready_at
  * @property CarbonImmutable|null $provider_completed_at
  * @property CarbonImmutable|null $reply_delivered_at
+ * @property CarbonImmutable|null $reply_unrouted_at
  * @property string|null $reply_inbox_id
  * @property string $thinking_text
  * @property int $thinking_sequence
@@ -106,6 +108,7 @@ final class SessionTurn extends JournalModel implements SessionRecord
             'driver_ready_at' => 'immutable_datetime',
             'provider_completed_at' => 'immutable_datetime',
             'reply_delivered_at' => 'immutable_datetime',
+            'reply_unrouted_at' => 'immutable_datetime',
             'thinking_sequence' => 'integer',
             'thinking_revision' => 'integer',
             'is_thinking_truncated' => 'boolean',
@@ -329,6 +332,30 @@ final class SessionTurn extends JournalModel implements SessionRecord
         return array_values($kept);
     }
 
+    /**
+     * The receipt of this origin, none when the turn does not answer it.
+     *
+     * @return Option<TurnOriginReceipt>
+     */
+    public function receiptOfOrigin(string $originKey): Option
+    {
+        $receipt = $this->originReceipts->firstWhere('origin_key', $originKey);
+
+        return Option::fromValue($receipt);
+    }
+
+    /**
+     * The inboxes of the messages the turn carried, each once.
+     *
+     * @return list<string>
+     */
+    public function carriedInboxIds(): array
+    {
+        $inboxIds = $this->originReceipts->pluck('inbox_id')->filter()->unique();
+
+        return array_values($inboxIds->all());
+    }
+
     public function asResource(): SessionTurnResource
     {
         return SessionTurnResource::from($this);
@@ -347,6 +374,16 @@ final class SessionTurn extends JournalModel implements SessionRecord
     public function originReceipts(): HasMany
     {
         return $this->hasMany(TurnOriginReceipt::class, 'turn_id');
+    }
+
+    /**
+     * The receipt of the newest message the turn carried.
+     *
+     * @return HasOne<TurnOriginReceipt, $this>
+     */
+    public function newestCarriedMessage(): HasOne
+    {
+        return $this->hasOne(TurnOriginReceipt::class, 'turn_id')->ofMany('message_number', 'max');
     }
 
     /**
@@ -507,9 +544,24 @@ final class SessionTurn extends JournalModel implements SessionRecord
         $query->where('live_session_claim', $sessionId);
     }
 
-    /** @phpstan-assert-if-false =null $this->prompt_accepted_at */
+    /**
+     * Whether these are exactly the words of the prompt the turn was admitted with.
+     */
+    public function isPromptOf(string $submitted): bool
+    {
+        return $this->prompt_digest === self::digestOf($submitted);
+    }
+
+    /**
+     * @phpstan-assert-if-false =null $this->prompt_accepted_at
+     */
+    public function hasAcceptedPrompt(): bool
+    {
+        return $this->prompt_accepted_at !== null;
+    }
+
     private function hasUnacceptablePrompt(string $submitted): bool
     {
-        return $this->prompt_accepted_at !== null || $this->prompt_digest !== self::digestOf($submitted);
+        return $this->hasAcceptedPrompt() || ! $this->isPromptOf($submitted);
     }
 }

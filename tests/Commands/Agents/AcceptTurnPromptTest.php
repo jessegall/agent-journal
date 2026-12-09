@@ -15,7 +15,8 @@ use Tests\TestCase;
 
 /**
  * A turn counts as delivered only when the driver hands in exactly the prompt the turn was decided with; another
- * prompt leaves it undelivered. A delivered prompt reads the chat messages it carried whole.
+ * prompt leaves it undelivered. A delivered prompt reads the chat messages it carried whole, and the turn keeps
+ * which messages it answers.
  */
 #[TestsCommand(AcceptTurnPromptCommand::class)]
 final class AcceptTurnPromptTest extends TestCase
@@ -55,5 +56,9 @@ final class AcceptTurnPromptTest extends TestCase
 
         $writer = $this->journal->agentCalled('Writer');
         $this->assertSame([false, true], [$writer->hasUnreadMessage($carried), $writer->hasUnreadMessage($other)]);
+
+        $turn = $session->refresh()->turnOf($request->id)->get();
+        $newestReceipt = $turn->newestCarriedMessage;
+        $this->assertSame([[$inbox->id], $carried], [$turn->carriedInboxIds(), $newestReceipt->message_id]);
     }
 }
