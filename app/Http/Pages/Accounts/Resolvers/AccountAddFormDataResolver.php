@@ -14,7 +14,7 @@ use App\Resolvers\Accounts\AccountResolver;
 use App\Resolvers\Accounts\SignInAttemptResolver;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
-use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Container\Attributes\Scoped as ContainerScoped;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
@@ -22,7 +22,7 @@ use Illuminate\Database\Eloquent\Collection;
  *
  * @extends PageDataResolver<AccountListData>
  */
-#[Scoped]
+#[ContainerScoped]
 final class AccountAddFormDataResolver extends PageDataResolver
 {
     /**
