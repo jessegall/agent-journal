@@ -9,6 +9,7 @@ use App\Http\Pages\PageDataResolver;
 use Domain\Plans\Data\PlanOutlineData;
 use Domain\Plans\Http\Requests\PlanRequest;
 use Domain\Plans\Resolvers\PhaseResolver;
+use Domain\Plans\Resolvers\PlanResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Inertia\ScrollMetadata;
 
@@ -25,7 +26,7 @@ final class PhaseHeadingsDataResolver extends PageDataResolver implements Scroll
     protected function resolveValue(): PlanOutlineData
     {
         $plan = $this->request->targetId();
-        $current = PhaseResolver::currentNumbersFor($plan)->resolve()[$plan] ?? null;
+        $current = PlanResolver::one($plan)->resolve()->currentPhaseNumber();
         $after = $this->request->outlinePageRequest()->phasesAfter;
         $headings = PhaseResolver::headingsIn($plan, $after, PlanOutlineData::PHASES_PER_PAGE + 1)->resolve();
 

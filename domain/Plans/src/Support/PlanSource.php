@@ -13,7 +13,7 @@ use App\States\Contracts\Work\CurrentState;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Data\RecordIdentity;
 use App\Support\NumberedPage;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\RecordPage;
 use Domain\Plans\Contracts\PlanSource as PlanSourceContract;
 use Domain\Plans\Dtos\AssignedPlanList;
 use Domain\Plans\Dtos\AssignedPlanSelection;
@@ -23,15 +23,18 @@ use Domain\Plans\Dtos\PlanDetail;
 use Domain\Plans\Dtos\PlanList;
 use Domain\Plans\Dtos\PlanListSelection;
 use Domain\Plans\Dtos\PlanSelection;
+use Domain\Plans\Dtos\Support\PlanListQuery;
 use Domain\Plans\Exceptions\PlanMissing;
+use Domain\Plans\Http\Resolvers\PlanListPageResolver;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
-use Domain\Plans\Resolvers\PhaseResolver;
 use Domain\Plans\Resolvers\PlanResolver;
 use Domain\Plans\Support\States\WorkOnPlansState;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
+use PhpOption\None;
 use PhpOption\Option;
 
 /**
@@ -44,16 +47,6 @@ final readonly class PlanSource implements PlanSourceContract
 {
     public function __construct(
 
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private PlanResolver $plan,
-
-        #[Resolver]
-        private PhaseResolver $phase,
-
-        // ----------[ Dependencies ]----------
-
         private CurrentActor $actors,
         private AssignmentSource $assignments,
         private AssigneeSource $assignees,
@@ -65,20 +58,19 @@ final readonly class PlanSource implements PlanSourceContract
     public function list(PlanListSelection $filters): PlanList
     {
         $focused = $this->focusedPlanId();
-        $total = $this->plan->countListed($filters->search, $filters->states)->resolve();
+        $list = new PlanListQuery($filters->search, $filters->states, $focused);
         $size = min(max(1, $filters->perPage), NumberedPage::LARGEST_SIZE);
-        $lastPage = max(1, (int) ceil($total / $size));
-        $page = min(max(1, $filters->page), $lastPage);
-        $cards = $this->listedCards($filters, $focused, $page, $size);
+        $listed = $this->listedPage($list, $filters->page, $size);
+        $cards = $this->cardsOf($listed->getCollection(), $focused);
         $selection = $this->selection($filters, $focused);
 
         return new PlanList(
             $cards,
             $filters,
-            $page,
+            $listed->currentPage(),
             $size,
-            $lastPage,
-            $total,
+            $listed->lastPage(),
+            $listed->total(),
             $selection,
         );
     }
@@ -122,8 +114,8 @@ final readonly class PlanSource implements PlanSourceContract
     {
         $this->actors->actor();
         $missing = PlanMissing::withId($planId);
-        $found = $this->plan->ofId($planId)->refusing($missing);
-        $plan = $found->one()->resolve();
+        $found = PlanResolver::option($planId)->resolve();
+        $plan = $found->getOrThrow($missing);
         $card = $this->cardOf($plan);
         [$phases, $nextTaskOffset] = $this->phaseWindow($plan, $taskOffset);
 
@@ -158,7 +150,7 @@ final readonly class PlanSource implements PlanSourceContract
 
         $plan = $selected->get();
 
-        $isInsideFilter = $this->plan->isListed($plan->id, $filters->search)->resolve();
+        $isInsideFilter = $this->isListed($plan, $filters->search);
 
         $card = $this->cardsOf($plan->newCollection([$plan]), $focused)[0];
 
@@ -180,17 +172,14 @@ final readonly class PlanSource implements PlanSourceContract
      */
     private function cardsOf(Collection $plans, Option $focused): array
     {
-        $planIds = array_values($plans->map(static fn (Plan $plan) => $plan->id)->all());
-        $currentPhaseOf = $this->phase->currentNumbersFor($planIds)->resolve();
-
         $holders = $this->assignees->holdersOfRecords(
             array_values($plans->map(fn (Plan $plan) => $plan->assignmentIdentity())->all()),
         );
 
-        $cards = $plans->map(function (Plan $plan) use ($currentPhaseOf, $holders, $focused): PlanCard {
+        $cards = $plans->map(function (Plan $plan) use ($holders, $focused): PlanCard {
             $holder = $holders->forRecord($plan->assignmentIdentity());
 
-            return $plan->card($currentPhaseOf[$plan->id] ?? null, $holder, $focused->getOrElse(null) === $plan->id);
+            return $plan->card($plan->currentPhaseNumber(), $holder, $focused->getOrElse(null) === $plan->id);
         });
 
         return array_values($cards->all());
@@ -235,15 +224,35 @@ final readonly class PlanSource implements PlanSourceContract
     }
 
     /**
-     * @param  Option<string>  $focused
-     * @return list<PlanCard>
+     * The page of the list, the last page when the number asked for lies past it.
+     *
+     * @return LengthAwarePaginator<int, Plan>
      */
-    private function listedCards(PlanListSelection $filters, Option $focused, int $page, int $size): array
+    private function listedPage(PlanListQuery $list, int $number, int $size): LengthAwarePaginator
     {
-        $listed = $this->plan->listedPage($filters->search, $filters->states, $focused, $page, $size);
-        $plans = $listed->many()->resolve();
+        $asked = new RecordPage(max(1, $number), $size);
+        $listed = PlanListPageResolver::of($list, $asked)->resolve();
 
-        return $this->cardsOf($plans, $focused);
+        if ($listed->currentPage() <= $listed->lastPage()) {
+            return $listed;
+        }
+
+        $last = new RecordPage($listed->lastPage(), $size);
+
+        return PlanListPageResolver::of($list, $last)->resolve();
+    }
+
+    /**
+     * Whether the plan is among those the search lists.
+     */
+    private function isListed(Plan $plan, string|null $search): bool
+    {
+        $none = None::create();
+        $list = new PlanListQuery($search, [], $none);
+        $first = new RecordPage(1, 1);
+        $listed = PlanListPageResolver::of($list->among([$plan->id]), $first)->resolve();
+
+        return $listed->total() > 0;
     }
 
     /**
@@ -255,15 +264,12 @@ final readonly class PlanSource implements PlanSourceContract
         Option $focused,
     ): AssignedPlanList {
         $heldIds = $this->assignments->allRecordIdsFor(Plan::linkType(), $holder);
-        $total = $this->plan->countHeld($filters->search, $filters->states, $heldIds)->resolve();
-        $number = $filters->page->number;
-        $size = $filters->page->size;
-        $search = $filters->search;
-        $states = $filters->states;
-        $held = $this->plan->heldPage($search, $states, $focused, $number, $size, $heldIds);
-        $plans = $held->many()->resolve();
+        $list = new PlanListQuery($filters->search, $filters->states, $focused);
+        $page = new RecordPage($filters->page->number, $filters->page->size);
+        $held = PlanListPageResolver::of($list->among($heldIds), $page)->resolve();
+        $cards = $this->cardsOf($held->getCollection(), $focused);
 
-        return new AssignedPlanList($this->cardsOf($plans, $focused), $filters->page, $total);
+        return new AssignedPlanList($cards, $filters->page, $held->total());
     }
 
     private function hasNoSelectedPlan(PlanListSelection $filters): bool

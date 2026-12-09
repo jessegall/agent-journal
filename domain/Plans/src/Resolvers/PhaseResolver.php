@@ -13,7 +13,6 @@ use Domain\Plans\Models\Phase;
 use Domain\Plans\Resolvers\Concerns\PhaseResolverIdeSupport;
 use Domain\Plans\Resolvers\Scopes\PhaseResolverScopes;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
-use Illuminate\Support\Collection;
 
 /**
  * The Phase records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -31,34 +30,6 @@ class PhaseResolver extends ModelResolver
     protected static function missing(string $id): PhaseMissing
     {
         return PhaseMissing::withId($id);
-    }
-
-    /**
-     * The current phase's number of each plan that has phases, read from the phase tallies in one grouped query: the
-     * first phase with fewer finished tasks than tasks, else the last; zero of zero counts as complete.
-     *
-     * @param  string|list<string>  ...$planIds
-     * @return PhaseResolver<array<string, int>>
-     */
-    public static function currentNumbersFor(array|string ...$planIds): self
-    {
-        $flatPlanIds = IdList::flatten($planIds);
-
-        return self::reading(static fn (JournalBuilder $query) => self::readCurrentNumbersFor($query, $flatPlanIds));
-    }
-
-    /**
-     * @param  JournalBuilder<Phase>  $query
-     * @param  string|list<string>  ...$planIds
-     * @return array<string, int>
-     */
-    private static function readCurrentNumbersFor(JournalBuilder $query, array|string ...$planIds): array
-    {
-        $flatPlanIds = IdList::flatten($planIds);
-
-        $phases = $query->ofPlans($flatPlanIds)->get(['plan_id', 'number', 'finished_tasks', 'total_tasks']);
-
-        return $phases->groupBy('plan_id')->map(self::currentNumberOf(...))->all();
     }
 
     /**
@@ -95,21 +66,5 @@ class PhaseResolver extends ModelResolver
         $flatIds = IdList::flatten($ids);
 
         return self::withScope(static fn (JournalBuilder $query) => $query->holdingAnyTask($flatIds)->with('phaseTasks'));
-    }
-
-    /**
-     * The number of a plan's first unfinished phase, or of its last phase when every one is finished.
-     *
-     * @param  Collection<int, Phase>  $phases
-     */
-    private static function currentNumberOf(Collection $phases): int
-    {
-        $unfinished = $phases->filter(static fn (Phase $phase) => $phase->finished_tasks < $phase->total_tasks);
-
-        if ($unfinished->isNotEmpty()) {
-            return (int) $unfinished->min('number');
-        }
-
-        return (int) $phases->max('number');
     }
 }

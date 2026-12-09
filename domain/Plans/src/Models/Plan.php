@@ -37,6 +37,7 @@ use Domain\Plans\Dtos\PhaseDetail;
 use Domain\Plans\Dtos\PlanCard;
 use Domain\Plans\Dtos\PlanDetail;
 use Domain\Plans\Dtos\PlanProgress;
+use Domain\Plans\Dtos\Support\PlanListQuery;
 use Domain\Plans\Enums\PlanReviewStatus;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Enums\PlanTextLimit;
@@ -336,6 +337,27 @@ final class Plan extends JournalModel implements Assignable, Numbered, ProjectOw
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The number of the plan's first unfinished phase, or of its last phase when every one is finished; none for a
+     * plan with no phases.
+     */
+    public function currentPhaseNumber(): int|null
+    {
+        $phases = $this->phases;
+
+        if ($phases->isEmpty()) {
+            return null;
+        }
+
+        $unfinished = $phases->filter(static fn (Phase $phase) => $phase->finished_tasks < $phase->total_tasks);
+
+        if ($unfinished->isNotEmpty()) {
+            return (int) $unfinished->min('number');
+        }
+
+        return (int) $phases->max('number');
+    }
 
     /**
      * @return list<string>
@@ -652,6 +674,22 @@ final class Plan extends JournalModel implements Assignable, Numbered, ProjectOw
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * The plans of a list, in its order: those matching its search and states, and only its held plans when it keeps
+     * to them.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function listedBy(Builder $query, PlanListQuery $list): void
+    {
+        $query->matching($list->search)->inStates($list->states)->listOrder($list->focused);
+
+        if ($list->heldIds->isDefined()) {
+            $query->amongIds($list->heldIds->get());
+        }
+    }
 
     /**
      * The caller's current plan first when it has one, then the newest.

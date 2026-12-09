@@ -9,6 +9,7 @@ use App\Support\Resolver\PropertyTarget;
 use App\Support\Resolver\Scopes\ClosureScope;
 use Carbon\CarbonImmutable;
 use Closure;
+use Domain\Plans\Dtos\Support\PlanListQuery;
 use PhpOption\Option;
 
 /**
@@ -18,6 +19,12 @@ use PhpOption\Option;
  */
 trait PlanResolverScopes
 {
+    /**
+     * Reads list (PlanListQuery) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
+    public const Closure LISTED_BY = self::scopeListedBy(...);
+
     /**
      * Reads focusedPlanId (Option) from the handler's input.
      * Give other properties right after the constant, in this order.
@@ -107,6 +114,14 @@ trait PlanResolverScopes
      * Give other properties right after the constant, in this order.
      */
     public const Closure UPDATED_SINCE = self::scopeUpdatedSince(...);
+
+    /**
+     * @param  PropertyTarget<object>  $input
+     */
+    public static function scopeListedBy(PropertyTarget $input): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query, PlanListQuery $list) => $query->listedBy($list), $input->list);
+    }
 
     /**
      * @param  PropertyTarget<object>  $input

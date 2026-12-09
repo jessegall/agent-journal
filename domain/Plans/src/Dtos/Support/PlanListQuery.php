@@ -1,0 +1,40 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Plans\Dtos\Support;
+
+use Domain\Plans\Enums\PlanStatus;
+use PhpOption\None;
+use PhpOption\Option;
+
+/**
+ * Which plans a list holds and in what order: a title search, the states to keep (none keeps every state), the plan
+ * the caller works on first, and the plans it may hold when the list keeps only those.
+ */
+final readonly class PlanListQuery
+{
+    /**
+     * @param  list<PlanStatus>  $states
+     * @param  Option<string>  $focused
+     * @param  Option<list<string>>  $heldIds
+     */
+    public function __construct(
+        public string|null $search,
+        public array $states,
+        public Option $focused,
+        public Option $heldIds = new None(),
+    ) {}
+
+    /**
+     * The same list kept to the plans of these ids.
+     *
+     * @param  list<string>  $ids
+     */
+    public function among(array $ids): self
+    {
+        $heldIds = Option::fromValue($ids);
+
+        return new self($this->search, $this->states, $this->focused, $heldIds);
+    }
+}
