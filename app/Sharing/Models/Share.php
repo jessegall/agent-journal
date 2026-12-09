@@ -292,6 +292,14 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, RootMo
     // ----------[ Predicates ]----------
 
     /**
+     * Whether the share is a proposal still open: proposed and not past its deadline.
+     */
+    public function isProposedNow(): bool
+    {
+        return $this->status === ShareStatus::Proposed && $this->expires_at->isFuture();
+    }
+
+    /**
      * Whether a public read may proceed: the share is active and its deadline has not passed, whatever the state
      * column has caught up with.
      */

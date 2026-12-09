@@ -7,6 +7,7 @@ namespace App\Records\Commands\DeliverDueFacts;
 use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Jobs\DeliverPendingFact;
+use App\Bus\Results\AfterCommit;
 use App\Records\Models\PendingFactDelivery;
 use App\Resolvers\Records\PendingFactDeliveryResolver;
 use App\Support\Resolver\Attributes\Many;
@@ -34,7 +35,7 @@ final readonly class DeliverDueFactsHandler implements CommandHandler
     ) {}
 
     /**
-     * @return Generator<int, mixed, mixed, void>
+     * @return Generator<int, AfterCommit, mixed, void>
      */
     public function handle(DeliverDueFactsCommand $command): Generator
     {

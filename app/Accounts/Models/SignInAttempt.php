@@ -165,6 +165,18 @@ final class SignInAttempt extends JournalModel implements EventSource, RootModel
 
     // ----------[ Predicates ]----------
 
+    /**
+     * Whether the attempt signs in the same place: the account when one is named, else a new account by the method.
+     */
+    public function isSameSignIn(SignInMethod $method, string|null $accountId): bool
+    {
+        if ($accountId !== null) {
+            return $this->account_id === $accountId;
+        }
+
+        return $this->account_id === null && $this->method === $method;
+    }
+
     public function isLive(): bool
     {
         return $this->status->isLive();
@@ -273,6 +285,26 @@ final class SignInAttempt extends JournalModel implements EventSource, RootModel
     protected function live(Builder $query): void
     {
         $query->whereIn('status', SignInStatus::live());
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function unwatched(Builder $query, int $limit): void
+    {
+        $before = CarbonImmutable::now()->subMinute();
+
+        $query->live()->lastSeenBefore($before)->limit($limit);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function liveOfDriver(Builder $query, DriverKey $driver): void
+    {
+        $query->live()->where('driver', $driver->key)->newestFirst();
     }
 
     /**

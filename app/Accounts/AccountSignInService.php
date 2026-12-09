@@ -6,12 +6,10 @@ namespace App\Accounts;
 
 use App\Accounts\Concerns\RunsSignIns;
 use App\Accounts\Jobs\CleanSignIn;
-use App\Accounts\Jobs\WatchSignIn;
 use App\Bus\Contracts\AdvisoryLock;
 use App\Docker\Contracts\DockerService as Docker;
 use App\Drivers\AgentImageService;
 use App\Drivers\DriverService;
-use App\Resolvers\Accounts\SignInAttemptResolver;
 use App\Support\Files\Contracts\FileService;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Bus\Dispatcher;
@@ -41,10 +39,6 @@ final readonly class AccountSignInService
 
     public function queuePending(): void
     {
-        foreach (SignInAttemptResolver::watchIds()->resolve() as $attemptId) {
-            $this->jobs->dispatch(new WatchSignIn($attemptId));
-        }
-
         foreach ($this->cleanupAttemptIds() as $attemptId) {
             $this->jobs->dispatch(new CleanSignIn($attemptId));
         }

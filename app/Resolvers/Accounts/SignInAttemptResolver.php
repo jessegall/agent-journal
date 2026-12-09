@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Accounts;
 
-use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Models\SignInAttempt;
-use App\Drivers\DriverKey;
 use App\Models\Support\JournalBuilder;
 use App\Resolvers\Accounts\Concerns\SignInAttemptResolverIdeSupport;
 use App\Resolvers\Accounts\Scopes\SignInAttemptResolverScopes;
@@ -26,44 +24,6 @@ class SignInAttemptResolver extends ModelResolver
 {
     use SignInAttemptResolverIdeSupport;
     use SignInAttemptResolverScopes;
-
-    /**
-     * The sign-in of the driver by the method, for the account or a new one, that still runs; none when there is none.
-     *
-     * @return ScopedRecordSelection<SignInAttempt>
-     */
-    public static function liveFor(
-        DriverKey $driver,
-        SignInMethod $method,
-        string|null $accountId = null,
-    ): ScopedRecordSelection {
-        return self::withScope(static fn (JournalBuilder $query) => $query
-            ->live()
-            ->ofSignIn($driver, $method, $accountId)
-            ->newestFirst());
-    }
-
-    /**
-     * The live sign-in attempts no one has seen for a minute, at most a hundred.
-     *
-     * @return SignInAttemptResolver<list<string>>
-     */
-    public static function watchIds(): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readWatchIds($query));
-    }
-
-    /**
-     * @param  JournalBuilder<SignInAttempt>  $query
-     * @return list<string>
-     */
-    private static function readWatchIds(JournalBuilder $query): array
-    {
-        $before = CarbonImmutable::now()->subMinute();
-        $attempts = $query->live()->lastSeenBefore($before)->limit(100)->pluck('id');
-
-        return array_values($attempts->all());
-    }
 
     /**
      * The sign-in attempts that need cleaning up, oldest first, at most a hundred.
@@ -105,19 +65,6 @@ class SignInAttemptResolver extends ModelResolver
         $attempts = $query->orphanedGeneration()->oldestFirst()->limit(100)->pluck('id');
 
         return array_values($attempts->all());
-    }
-
-    /**
-     * The SignInAttempt records named liveOfAccount.
-     *
-     * @return ScopedRecordSelection<SignInAttempt>
-     */
-    public static function liveForAccount(string $accountId): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query
-            ->live()
-            ->ofAccount($accountId)
-            ->newestFirst());
     }
 
     /**

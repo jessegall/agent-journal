@@ -10,6 +10,7 @@ use App\Access\Contracts\ReadGrant as ReadGrantContract;
 use App\Access\Dtos\PolicyDefinition;
 use App\Access\ReadGrant;
 use App\Accounts\AccountSignInService;
+use App\Accounts\Commands\WatchUnwatchedSignIns\WatchUnwatchedSignInsCommand;
 use App\Accounts\Policies\AccountPolicy;
 use App\Actors\ActorAttention;
 use App\Actors\Contracts\ActorAttention as ActorAttentionContract;
@@ -137,6 +138,10 @@ final class AgentsServiceProvider extends ServiceProvider
     private function scheduleActivityPruning(Schedule $schedule): void
     {
         $schedule->call(fn (AccountSignInService $signIns) => $signIns->queuePending())->everyMinute();
+
+        $schedule->call(
+            fn (JournalCommandDispatcher $commands) => $commands->run('sign-in watch', new WatchUnwatchedSignInsCommand()),
+        )->everyMinute();
 
         $schedule->call(
             fn (JournalCommandDispatcher $commands) => $commands->run('turn watch', new WatchUnwatchedTurnsCommand()),

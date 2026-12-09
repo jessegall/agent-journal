@@ -17,13 +17,26 @@ use App\Sharing\Support\Share\ShareRecordRegistry;
 use App\Sharing\Support\Share\ShareToken;
 use App\Sharing\Support\ShareSummary;
 use App\Support\Reads\Contracts\ReadMeter;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Lock;
 use Carbon\CarbonImmutable;
 
 final readonly class ApproveShareRequestHandler extends SharingCommandHandler
 {
     use GrantsShares;
 
+    /**
+     * @param  ShareResolver<Share>  $share
+     */
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Bind, Lock]
+        private ShareResolver $share,
+
+        // ----------[ Dependencies ]----------
+
         private ShareRecordRegistry $shareRecords,
         private ReadMeter $meter,
     ) {}
@@ -41,7 +54,11 @@ final readonly class ApproveShareRequestHandler extends SharingCommandHandler
 
         $this->assertLiveSlotFree();
 
-        $proposal = $this->lockedProposal($proposalId);
+        $proposal = $this->share->resolve();
+
+        if (! $proposal->isProposedNow()) {
+            throw ShareProposalUnavailable::for($proposalId);
+        }
 
         if (! $proposal->root->isSameAs($consumed->root)) {
             throw ShareProposalUnavailable::forOtherRoot($proposalId);
@@ -54,10 +71,5 @@ final readonly class ApproveShareRequestHandler extends SharingCommandHandler
         $this->publishShare($owner, $proposal, $consumed, ShareAuditType::Approved);
 
         return $proposal->summary;
-    }
-
-    private function lockedProposal(string $proposalId): Share
-    {
-        return ShareResolver::proposedWithId($proposalId)->locked()->one()->resolve();
     }
 }

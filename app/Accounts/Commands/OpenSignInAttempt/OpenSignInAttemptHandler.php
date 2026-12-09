@@ -10,7 +10,10 @@ use App\Accounts\Models\SignInAttempt;
 use App\Bus\Contracts\AdvisoryLock;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Accounts\SignInAttemptResolver;
+use App\Support\Resolver\Attributes\Many;
+use App\Support\Resolver\Attributes\Scoped;
 use Generator;
+use Illuminate\Database\Eloquent\Collection;
 use PhpOption\Option;
 
 /**
@@ -19,7 +22,21 @@ use PhpOption\Option;
  */
 final readonly class OpenSignInAttemptHandler implements CommandHandler
 {
-    public function __construct(private AdvisoryLock $lock) {}
+    /**
+     * @param  SignInAttemptResolver<Collection<int, SignInAttempt>>  $attempts
+     */
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Many, Scoped(SignInAttemptResolver::LIVE_OF_DRIVER)]
+        private SignInAttemptResolver $attempts,
+
+        // ----------[ Dependencies ]----------
+
+        private AdvisoryLock $lock,
+
+    ) {}
 
     /**
      * @return Generator<int, WatchSignIn, mixed, SignInAttempt>
@@ -77,16 +94,18 @@ final readonly class OpenSignInAttemptHandler implements CommandHandler
     }
 
     /**
+     * The newest live attempt of the same sign-in, or none.
+     *
      * @return Option<SignInAttempt>
      */
     private function liveAttempt(OpenSignInAttemptCommand $command): Option
     {
+        $method = $command->method;
         $accountId = $command->accountId;
 
-        if ($accountId === null) {
-            return SignInAttemptResolver::liveFor($command->driver, $command->method)->optional()->resolve();
-        }
+        $attempts = $this->attempts->resolve();
+        $same = $attempts->first(static fn (SignInAttempt $attempt) => $attempt->isSameSignIn($method, $accountId));
 
-        return SignInAttemptResolver::liveForAccount($accountId)->optional()->resolve();
+        return Option::fromValue($same);
     }
 }

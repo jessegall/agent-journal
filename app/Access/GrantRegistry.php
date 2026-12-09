@@ -43,6 +43,7 @@ final class GrantRegistry implements GrantRegistryContract
         'turn failure' => [],
         'turn preparation' => [],
         'turn watch' => [],
+        'sign-in watch' => [],
         'end agent session' => [],
         'continue marking notifications read' => [],
         'folder preparation' => [],
