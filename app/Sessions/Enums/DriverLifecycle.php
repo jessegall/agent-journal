@@ -23,9 +23,7 @@ enum DriverLifecycle: string
     {
         $running = array_filter(self::cases(), static fn (self $lifecycle) => $lifecycle->isRunning());
 
-        $values = array_column($running, 'value');
-
-        return array_values($values);
+        return array_column($running, 'value');
     }
 
     public function isRunning(): bool

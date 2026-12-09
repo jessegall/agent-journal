@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace App\Sessions\Enums;
 
 /**
- * Where one turn's physical attempt stands: reserved before its container starts, running, exited, or failed.
+ * Where one turn's physical attempt stands: reserved before its container starts, running, exited, failed, or ended
+ * with no way to know whether its prompt ran.
  */
 enum SessionTurnStatus: string
 {
@@ -13,6 +14,7 @@ enum SessionTurnStatus: string
     case Running = 'running';
     case Exited = 'exited';
     case Failed = 'failed';
+    case OutcomeUnknown = 'outcome-unknown';
 
     public function isLive(): bool
     {
@@ -27,7 +29,7 @@ enum SessionTurnStatus: string
         return match ($this) {
             self::Reserved, self::Running => TurnThinkingStatus::Active,
             self::Exited => TurnThinkingStatus::Completed,
-            self::Failed => TurnThinkingStatus::Interrupted,
+            self::Failed, self::OutcomeUnknown => TurnThinkingStatus::Interrupted,
         };
     }
 }

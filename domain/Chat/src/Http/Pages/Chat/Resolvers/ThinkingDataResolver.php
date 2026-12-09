@@ -41,8 +41,9 @@ final class ThinkingDataResolver extends PageDataResolver implements LiveSubject
         $chat = ChatResolver::one($inbox->get())->resolve()->load('thinkingTurns.session');
 
         $turns = $chat->thinkingTurns->map->asResource()->all();
+        $thinking = array_map(TurnThinkingData::ofTurn(...), $turns);
 
-        return array_map(TurnThinkingData::ofTurn(...), $turns);
+        return array_values($thinking);
     }
 
     public function liveSubject(): string|null

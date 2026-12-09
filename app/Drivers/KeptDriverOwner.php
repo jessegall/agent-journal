@@ -26,6 +26,7 @@ use App\Sessions\Commands\ReplaceSessionToken\ReplaceSessionTokenCommand;
 use App\Sessions\Commands\StartSessionDriver\StartSessionDriverCommand;
 use App\Sessions\Commands\StopLeftBehindDrivers\StopLeftBehindDriversCommand;
 use App\Sessions\Commands\StopSessionDriver\StopSessionDriverCommand;
+use App\Sessions\Enums\TurnEnd;
 use App\Sessions\Models\SessionToken;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\TurnTokenFactory;
@@ -196,7 +197,7 @@ final class KeptDriverOwner
      * Stops the held generation of each session that keeps no driver now: a session that ended or departs, or whose
      * driver idled past its deadline; at the deadline itself the generation takes no more turns.
      *
-     * @param  list<AgentSession>  $sessions  read with their drivers
+     * @param  array<int, AgentSession>  $sessions  read with their drivers
      */
     private function release(array $sessions): void
     {
@@ -245,7 +246,7 @@ final class KeptDriverOwner
         $turnId = $generation->turnId();
 
         if ($turnId !== null) {
-            $this->finish($generation, $turnId, false);
+            $this->finish($generation, $turnId, $generation->lostTurnEnd());
             $generation->release();
         }
     }
@@ -295,7 +296,8 @@ final class KeptDriverOwner
         $ready = new MarkSessionDriverReadyCommand($session->id, $context->resumeId, $generationId);
         $this->commands->run('kept driver ready', $ready);
 
-        $secrets = $this->knownSecretsOf($session, $turn, $sessionToken);
+        $run = $session->runFor($turn);
+        $secrets = $this->knownSecretsOf($run->account, $sessionToken);
 
         return $this->generations[$session->id] = new KeptGeneration(
             $protocol,
@@ -362,17 +364,17 @@ final class KeptDriverOwner
         }
 
         if ($frame->type->endsTurn()) {
-            $this->finish($generation, $turnId, $frame->type->isCompletion());
+            $this->finish($generation, $turnId, $frame->type->turnEnd());
             $generation->release();
         }
     }
 
-    private function finish(KeptGeneration $generation, string $turnId, bool $isCompleted): void
+    private function finish(KeptGeneration $generation, string $turnId, TurnEnd $end): void
     {
-        $this->endThinking($generation, $isCompleted);
+        $this->endThinking($generation, $end);
 
         $context = $generation->context;
-        $finish = new FinishDriverTurnCommand($context->sessionId, $turnId, $context->generation, $isCompleted);
+        $finish = new FinishDriverTurnCommand($context->sessionId, $turnId, $end, $context->generation);
 
         $this->commands->run('kept driver turn end', $finish);
     }
@@ -381,11 +383,11 @@ final class KeptDriverOwner
      * Hands the turn's held thinking over as it ends: all of it when the turn completed, only what the mask already
      * proved safe when it broke off.
      */
-    private function endThinking(KeptGeneration $generation, bool $isCompleted): void
+    private function endThinking(KeptGeneration $generation, TurnEnd $end): void
     {
         $thinking = $generation->thinking();
 
-        if ($isCompleted) {
+        if ($end === TurnEnd::Completed) {
             $thinking->finish();
         } else {
             $thinking->discard();
@@ -421,16 +423,14 @@ final class KeptDriverOwner
     }
 
     /**
-     * Every secret the generation's container holds: its session token and its account's login; none when the
-     * login cannot be read.
+     * Every secret the generation's container holds: its session token and the account's login; none when the login
+     * cannot be read.
      *
      * @return Option<list<string>>
      */
-    private function knownSecretsOf(AgentSession $session, SessionTurn $turn, string $sessionToken): Option
+    private function knownSecretsOf(string $accountId, string $sessionToken): Option
     {
-        $account = $session->runFor($turn)->account;
-
-        return $this->accounts->knownSecretsOf($account)->map(fn (array $secrets) => [...$secrets, $sessionToken]);
+        return $this->accounts->knownSecretsOf($accountId)->map(fn (array $secrets) => [...$secrets, $sessionToken]);
     }
 
     private function stopGeneration(string $sessionId, KeptGeneration $generation): void

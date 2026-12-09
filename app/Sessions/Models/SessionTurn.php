@@ -252,6 +252,14 @@ final class SessionTurn extends JournalModel implements SessionRecord
     }
 
     /**
+     * The turn ended with no way to know whether its prompt ran: its work is not offered again by itself.
+     */
+    public function markOutcomeUnknown(): void
+    {
+        $this->closeAs(SessionTurnStatus::OutcomeUnknown);
+    }
+
+    /**
      * The digest a prompt is compared by: its text without the line breaks a driver may add around it.
      */
     private static function digestOf(string $prompt): string

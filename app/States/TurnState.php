@@ -276,7 +276,7 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
         }
 
         if (! $this->isClaimedTurnDelivered()) {
-            $this->putBack($this->claimed);
+            $this->returnWork($this->claimed, $event->status);
         }
 
         $stack = new StackTarget($this->agentId, $event->sessionId);
@@ -421,6 +421,28 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
     private function promptFor(array $work): string
     {
         return implode("\n\n", array_unique($work));
+    }
+
+    /**
+     * Work that never reached the driver goes back to wait, unless its turn ended with no way to know whether it
+     * ran: then it is held, for an explicit new decision to offer again.
+     */
+    private function returnWork(ClaimedTurn $claimed, SessionTurnStatus $status): void
+    {
+        if ($status === SessionTurnStatus::OutcomeUnknown) {
+            $this->hold($claimed);
+
+            return;
+        }
+
+        $this->putBack($claimed);
+    }
+
+    private function hold(ClaimedTurn $claimed): void
+    {
+        foreach (array_keys($claimed->texts) as $originKey) {
+            $this->held[$originKey] = true;
+        }
     }
 
     private function putBack(ClaimedTurn $claimed): void

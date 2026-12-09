@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Drivers\Enums;
 
+use App\Sessions\Enums\TurnEnd;
+
 /**
  * What a line a kept provider wrote means to the journal.
  */
@@ -24,10 +26,10 @@ enum DriverFrameType: string
     }
 
     /**
-     * Whether the frame ends the turn cleanly.
+     * How a frame that ends the turn ended it: completed, or failed after the provider took the prompt.
      */
-    public function isCompletion(): bool
+    public function turnEnd(): TurnEnd
     {
-        return $this === self::Completed;
+        return $this === self::Completed ? TurnEnd::Completed : TurnEnd::Failed;
     }
 }

@@ -47,6 +47,9 @@ class ChatPage extends PageObject implements ChildPageProvider
         get => $this->scroll->editorPanel();
     }
 
+    /**
+     * @param  LiveProp|list<TurnThinkingData>  $thinking
+     */
     public function __construct(
         #[ResolvedBy(ChatWindowDataResolver::class, invalidatedBy: LiveEventList::AGENT_ACTIVITY)]
         public readonly LiveProp|ChatData $chat,

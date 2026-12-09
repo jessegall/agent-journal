@@ -7,6 +7,7 @@ namespace App\Drivers\Support;
 use App\Drivers\Contracts\DriverProtocol;
 use App\Drivers\Dtos\DriverContext;
 use App\Drivers\Exceptions\LineSocketLost;
+use App\Sessions\Enums\TurnEnd;
 use PhpOption\None;
 use PhpOption\Option;
 use SensitiveParameter;
@@ -77,6 +78,15 @@ final class KeptGeneration
     {
         $this->turnId = null;
         $this->providerTurnId = '';
+    }
+
+    /**
+     * How the turn it runs ended when the provider was lost: failed once the provider took its prompt, unknown
+     * before, as the prompt was written but may never have run.
+     */
+    public function lostTurnEnd(): TurnEnd
+    {
+        return $this->providerTurnId === '' ? TurnEnd::Unknown : TurnEnd::Failed;
     }
 
     /**

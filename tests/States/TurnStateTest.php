@@ -89,6 +89,16 @@ final class TurnStateTest extends TestCase
         $this->assertSame(TurnState::RETRY_LIMIT + 1, TurnDispatch::query()->count());
     }
 
+    public function test_a_turn_whose_outcome_is_unknown_holds_its_work_and_the_same_work_is_not_taken_again(): void
+    {
+        $this->journal->stateOn('Writer', $this->turnState(), fn (StateHandle $turns) => $turns
+            ->event($this->work('message:1'), fn (StateAssert $state) => $state->isLive())
+            ->event($this->outcomeUnknown($this->lastRequestId()), fn (StateAssert $state) => $state->isLive())
+            ->event($this->work('message:1'), fn (StateAssert $state) => $state->isLive()));
+
+        $this->assertSame(1, TurnDispatch::query()->count());
+    }
+
     public function test_a_turn_that_exits_without_its_prompt_handed_in_tries_its_work_again(): void
     {
         $this->journal->stateOn('Writer', $this->turnState(), fn (StateHandle $turns) => $turns
@@ -298,6 +308,13 @@ final class TurnStateTest extends TestCase
     private function failed(string $turnId): SessionTurnRecorded
     {
         return new SessionTurnRecorded($turnId, $this->journal->sessionCalled('Writer')->id, SessionTurnStatus::Failed);
+    }
+
+    private function outcomeUnknown(string $turnId): SessionTurnRecorded
+    {
+        $sessionId = $this->journal->sessionCalled('Writer')->id;
+
+        return new SessionTurnRecorded($turnId, $sessionId, SessionTurnStatus::OutcomeUnknown);
     }
 
     private function lastRequestId(): string

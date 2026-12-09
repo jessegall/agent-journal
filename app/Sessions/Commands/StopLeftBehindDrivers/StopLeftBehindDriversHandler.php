@@ -11,6 +11,9 @@ use App\Drivers\AgentContainerService;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Commands\FinishDriverTurn\FinishDriverTurnCommand;
 use App\Sessions\Commands\StopSessionDriver\StopSessionDriverCommand;
+use App\Sessions\Enums\SessionTurnStatus;
+use App\Sessions\Enums\TurnEnd;
+use App\Sessions\Models\SessionTurn;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
 use Generator;
@@ -47,12 +50,29 @@ final readonly class StopLeftBehindDriversHandler implements CommandHandler
             $driver = $session->getSessionDriver();
 
             if ($driver->active_turn_id !== null) {
-                yield new FinishDriverTurnCommand($session->id, $driver->active_turn_id, $driver->generation, false);
+                $end = $this->lostEndOf($session, $driver->active_turn_id);
+
+                yield new FinishDriverTurnCommand($session->id, $driver->active_turn_id, $end, $driver->generation);
             }
 
             yield new StopSessionDriverCommand($session->id, $driver->generation);
 
             $this->containers->removeKept($session->id, $driver->generation);
         }
+    }
+
+    /**
+     * How a turn a previous owner left running ended: failed once its prompt was accepted, unknown before.
+     */
+    private function lostEndOf(AgentSession $session, string $turnId): TurnEnd
+    {
+        $isAccepted = $session->turnOf($turnId)->filter(self::isRunning(...))->isDefined();
+
+        return $isAccepted ? TurnEnd::Failed : TurnEnd::Unknown;
+    }
+
+    private static function isRunning(SessionTurn $turn): bool
+    {
+        return $turn->status === SessionTurnStatus::Running;
     }
 }

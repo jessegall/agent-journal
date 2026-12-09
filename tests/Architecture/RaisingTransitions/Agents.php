@@ -51,6 +51,7 @@ return [
     'SessionDriver::finishTurn',
     'SessionDriver::stop',
     'SessionTurn::fail',
+    'SessionTurn::markOutcomeUnknown',
     'AgentSession::recordHeartbeatAt',
     'StopVerification::settle',
     'StopVerification::certify',
