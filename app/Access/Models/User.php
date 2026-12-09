@@ -42,7 +42,9 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Notifications\DatabaseNotificationCollection;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
 use Laravel\Fortify\Contracts\PasskeyUser;
+use Laravel\Fortify\Fortify;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Override;
@@ -197,6 +199,14 @@ class User extends Authenticatable implements
         return $this->disabled_at !== null;
     }
 
+    /**
+     * Whether two-step sign-in has a key, made when it was turned on and kept until it is turned off.
+     */
+    public function hasTwoFactorKey(): bool
+    {
+        return $this->two_factor_secret !== null;
+    }
+
     // ----------[ Getters ]----------
 
     public function assigneeIdentity(): AssigneeIdentity
@@ -221,6 +231,22 @@ class User extends Authenticatable implements
     public function displayName(): string
     {
         return $this->name;
+    }
+
+    /**
+     * The first word of the name, which setup greets the person by.
+     */
+    public function firstName(): string
+    {
+        return Str::before($this->name, ' ');
+    }
+
+    /**
+     * The key of two-step sign-in an authenticator app takes when it cannot scan the code.
+     */
+    public function twoFactorKey(): string
+    {
+        return Fortify::currentEncrypter()->decrypt((string) $this->two_factor_secret);
     }
 
     // ----------[ Relations ]----------
@@ -301,6 +327,17 @@ class User extends Authenticatable implements
     protected function byId(Builder $query): void
     {
         $query->orderBy('id');
+    }
+
+    /**
+     * The account made first: ids grow with time, so it holds the smallest.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function firstMade(Builder $query): void
+    {
+        $query->orderBy('id')->limit(1);
     }
 
     /**

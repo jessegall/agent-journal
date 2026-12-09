@@ -1,0 +1,67 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Pages\AccountSetup;
+
+use App\Http\Attributes\ResolvedBy;
+use App\Http\Layouts\Setups\AccountSetupPageLayout;
+use App\Http\Pages\AccountSetup\Resolvers\BackupCodesResolver;
+use App\Http\Pages\Setups\Data\SetupActionData;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * The backup codes of the two-step sign-in just turned on, to copy or download before going on.
+ */
+#[TypeScript]
+final class AccountBackupCodesPage extends AccountSetupPageLayout
+{
+    public const string COMPONENT = 'account/BackupCodes';
+
+    public string $codesLabel;
+
+    public string $copyLabel;
+
+    public string $downloadLabel;
+
+    public string $fileName;
+
+    /**
+     * @param  list<string>  $codes
+     */
+    public function __construct(
+        #[ResolvedBy(BackupCodesResolver::class)]
+        public readonly ClosureLazy|array $codes,
+    ) {
+        $this->codesLabel = 'Backup codes';
+        $this->copyLabel = 'Copy';
+        $this->downloadLabel = 'Download';
+        $this->fileName = 'journal-backup-codes.txt';
+    }
+
+    public function component(): string
+    {
+        return self::COMPONENT;
+    }
+
+    protected function title(): string
+    {
+        return 'Save your backup codes';
+    }
+
+    protected function line(): string
+    {
+        return 'If you lose your phone, each code lets you sign in once.';
+    }
+
+    protected function primary(): SetupActionData
+    {
+        return new SetupActionData("I've saved them");
+    }
+
+    protected function stage(): int
+    {
+        return 4;
+    }
+}

@@ -207,26 +207,26 @@ final class AppContextData extends Data
                 'connectingFolder' => 'Connecting the folder',
                 'repository' => [
                     'title' => 'Connect a GitHub repository',
-                    'description' => 'Clone a repository into a new project',
+                    'description' => 'Clone a repository into a new project.',
                     'icon' => Icon::Github,
                     'heading' => 'Connect to GitHub',
                 ],
                 'folder' => [
                     'title' => 'Choose a folder',
-                    'description' => 'Select a project from your files',
+                    'description' => 'Select a project from your files.',
                     'icon' => Icon::Project,
                     'heading' => 'Choose a folder',
                 ],
                 'cli' => [
                     'title' => 'Connect your local project',
-                    'description' => 'Connect a project on your machine',
+                    'description' => 'Connect a project on your machine.',
                     'icon' => Icon::Laptop,
                     'heading' => 'Connect your local project',
                 ],
                 'instructions' => [
-                    'Connect a folder on your machine',
-                    'Agents use your local Claude Code or Codex',
-                    'The journal directs the agents while they work on your machine',
+                    "Agents run in your project's folder on your machine.",
+                    'They use your Claude Code or Codex login.',
+                    'Push it later to also run it on the server.',
                 ],
             ],
         ]);

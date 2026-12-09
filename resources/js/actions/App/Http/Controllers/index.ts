@@ -6,6 +6,7 @@ import Communication from './Communication'
 import Text from './Text'
 import Hooks from './Hooks'
 import Web from './Web'
+import AccountSetup from './AccountSetup'
 import Drafts from './Drafts'
 import Receipts from './Receipts'
 import Records from './Records'
@@ -61,6 +62,7 @@ const Controllers = {
     Text: Object.assign(Text, Text),
     Hooks: Object.assign(Hooks, Hooks),
     Web: Object.assign(Web, Web),
+    AccountSetup: Object.assign(AccountSetup, AccountSetup),
     Drafts: Object.assign(Drafts, Drafts),
     Receipts: Object.assign(Receipts, Receipts),
     Records: Object.assign(Records, Records),

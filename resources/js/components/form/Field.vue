@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, useId } from "vue";
+import { computed, useId, useTemplateRef } from "vue";
 import FieldError from "@components/form/FieldError.vue";
 import FieldHint from "@components/form/FieldHint.vue";
 import FieldLabel from "@components/form/FieldLabel.vue";
@@ -9,7 +9,8 @@ import Textarea from "@components/form/Textarea.vue";
 /**
  * Typed input: its label above, an Input, a Textarea or the slot's control, and the hint and error below, named by
  * aria-describedby. A code field is never filled in by the browser and a secret field hides what is typed; Enter, or
- * Command or Control with Enter in a textarea, emits submit.
+ * Command or Control with Enter in a textarea, emits submit; an email field takes an email address. A parent holding it
+ * by ref can focus() its input.
  */
 const props = withDefaults(
     defineProps<{
@@ -25,6 +26,7 @@ const props = withDefaults(
         maxlength?: number;
         code?: boolean;
         secret?: boolean;
+        email?: boolean;
         autocomplete?: string;
         disabled?: boolean;
         readonly?: boolean;
@@ -40,6 +42,7 @@ const props = withDefaults(
         maxlength: undefined,
         code: false,
         secret: false,
+        email: false,
         autocomplete: "off",
         disabled: false,
         readonly: false,
@@ -48,6 +51,9 @@ const props = withDefaults(
 
 const value = defineModel<string>({ default: "" });
 const emit = defineEmits<{ submit: [] }>();
+const input = useTemplateRef<InstanceType<typeof Input>>("input");
+
+defineExpose({ focus: (): void => input.value?.focus() });
 
 const fallbackId = useId();
 const inputId = computed(() => props.id ?? fallbackId);
@@ -57,14 +63,26 @@ const describedBy = computed(
     () => [props.hint && hintId.value, props.error && errorId.value].filter(Boolean).join(" ") || undefined,
 );
 const invalid = computed(() => (props.error ? true : undefined));
+const inputType = computed(() => {
+    if (props.secret) return "password";
 
-/** What the browser may fill in: nothing it keeps for a code or a secret, else what the field asks for. */
+    return props.email ? "email" : "text";
+});
+
+/**
+ * What the browser may fill in: nothing it keeps for a code, a new password for a secret unless the field asks for the
+ * current one (signing in), else what the field asks for.
+ */
 const autocompleteValue = computed(() => {
     if (props.code) {
         return "one-time-code";
     }
 
-    return props.secret ? "new-password" : props.autocomplete;
+    if (props.secret && props.autocomplete !== "current-password") {
+        return "new-password";
+    }
+
+    return props.autocomplete;
 });
 
 function submitFromKeys(event: KeyboardEvent): void {
@@ -105,9 +123,10 @@ function submitFromKeys(event: KeyboardEvent): void {
                 </template>
                 <template v-else>
                     <Input
+                        ref="input"
                         :id="inputId"
                         v-model="value"
-                        :type="secret ? 'password' : 'text'"
+                        :type="inputType"
                         :size="size"
                         :maxlength="maxlength"
                         :disabled="disabled"

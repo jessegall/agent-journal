@@ -15,7 +15,9 @@ import { protectVisitResponses } from "@/composables/protectedView";
 /**
  * The pages that sit outside the app shell: signing in.
  */
-const pagesWithoutShell = new Set(["login/Index"]);
+// Sign-in and the first account's steps come before anyone has signed in: they draw the setup frame alone, with no
+// shell and no live connection.
+const PAGE_PREFIXES_WITHOUT_SHELL = ["login/", "account/"];
 
 // A setup's steps fill the whole window in their own frame, without the sidebar, but keep the live connection.
 const SETUP_STEP_PREFIX = "setups/";
@@ -47,7 +49,7 @@ if (!import.meta.env.SSR) {
 }
 
 function layoutOf(name: string): DefineComponent | null {
-    if (pagesWithoutShell.has(name)) return null;
+    if (PAGE_PREFIXES_WITHOUT_SHELL.some((prefix) => name.startsWith(prefix))) return null;
 
     return name.startsWith(SETUP_STEP_PREFIX)
         ? (SetupLayout as DefineComponent)

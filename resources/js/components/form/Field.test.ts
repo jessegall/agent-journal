@@ -91,4 +91,18 @@ describe("Field", () => {
         expect(secret.attributes("autocomplete")).toBe("new-password");
         expect(code.attributes("autocomplete")).toBe("one-time-code");
     });
+
+    it("lets a secret field of a sign-in ask for the current password", () => {
+        const password = mount(Field, {
+            props: { label: "Password", modelValue: "", secret: true, autocomplete: "current-password" },
+        }).get("input");
+
+        expect(password.attributes("autocomplete")).toBe("current-password");
+    });
+
+    it("takes an email address in an email field", () => {
+        const address = mount(Field, { props: { label: "Email", modelValue: "", email: true } }).get("input");
+
+        expect(address.attributes("type")).toBe("email");
+    });
 });

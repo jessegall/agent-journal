@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use App\Http\Layouts\ListPage\ListPageLayout;
+use App\Http\Layouts\Setups\SetupPageLayout;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Support\Reflection\Reflector;
 use PHPUnit\Framework\TestCase;
@@ -26,6 +27,7 @@ final class PageLayoutBaseTest extends TestCase
     private const array BASE_OF_LAYOUT = [
         'ListPageLayout' => ListPageLayout::class,
         'SetupStepPageLayout' => SetupStepPageLayout::class,
+        'SetupPageLayout' => SetupPageLayout::class,
     ];
 
     public function test_a_page_drawn_on_a_layout_without_its_base_page_is_found(): void

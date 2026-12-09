@@ -1,0 +1,39 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Routes\AccountSetup;
+
+use App\Http\Data\AccountDraftData;
+use Tests\Support\Entries\Attributes\TestsRoute;
+use Tests\Support\Entries\Caller;
+use Tests\Support\Entries\GuardedRouteEntryTestCase;
+use Tests\Support\Entries\RouteCall;
+use Tests\Support\Seeding\TestJournal;
+
+/**
+ * The email step keeps the email beside the name and goes on to the password; one that is no email is refused.
+ */
+#[TestsRoute('POST', 'account-setup.email.save')]
+final class SaveAccountEmailControllerEmailPostTest extends GuardedRouteEntryTestCase
+{
+    public function test_the_email_is_kept_beside_the_name(): void
+    {
+        $named = AccountDraftData::blank()->withName('Ada', 'Lovelace');
+
+        $this->withSession([AccountDraftData::SESSION_KEY => $named->toArray()])
+            ->post(route('account-setup.email.save'), ['email' => 'Ada@Example.test'])
+            ->assertRedirect(route('account-setup.password'))
+            ->assertSessionHas(AccountDraftData::SESSION_KEY, $named->withEmail('ada@example.test')->toArray());
+    }
+
+    public function test_an_address_that_is_no_email_is_refused(): void
+    {
+        $this->post(route('account-setup.email.save'), ['email' => 'ada@example'])->assertSessionHasErrors('email');
+    }
+
+    protected function arrange(TestJournal $journal): RouteCall
+    {
+        return RouteCall::as(Caller::Guest)->payload(['email' => 'ada@example.test']);
+    }
+}

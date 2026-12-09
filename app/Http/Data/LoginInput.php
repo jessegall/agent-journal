@@ -8,7 +8,7 @@ use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * What the sign-in form sends to Fortify's login action.
+ * What the sign-in form sends to Fortify's login action; Keep me signed in starts on.
  */
 #[TypeScript]
 final class LoginInput extends Data
@@ -21,7 +21,7 @@ final class LoginInput extends Data
 
     public static function blank(): self
     {
-        return new self(email: '', password: '', shouldRemember: false);
+        return new self(email: '', password: '', shouldRemember: true);
     }
 
     /**
@@ -29,6 +29,6 @@ final class LoginInput extends Data
      */
     public static function filledWith(string $email, string $password): self
     {
-        return new self(email: $email, password: $password, shouldRemember: false);
+        return new self(email: $email, password: $password, shouldRemember: true);
     }
 }

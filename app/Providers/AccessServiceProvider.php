@@ -28,7 +28,13 @@ use App\Actors\Contracts\CurrentActor;
 use App\Agents\Enums\AccessType;
 use App\Assignments\AssigneeDefinition;
 use App\Assignments\Contracts\AssignmentRegistration;
+use App\Http\Resolvers\Access\FirstAccountResolver;
 use App\Http\Resolvers\Access\UserByEmailResolver;
+use App\Http\Responses\Access\SignedInResponse;
+use App\Http\Responses\Access\TooManyTriesResponse;
+use App\Http\Responses\Access\TwoFactorCheckedResponse;
+use App\Http\Responses\Access\TwoFactorTurnedOnResponse;
+use App\Http\Responses\Access\WrongCodeResponse;
 use App\Http\Responses\SignOutResponse;
 use App\Inboxes\Contracts\InboxMemberRouteRegistry as InboxMemberRoutesContract;
 use App\Messages\Contracts\AdmittedAudience as AdmittedRecipientsContract;
@@ -41,8 +47,13 @@ use Illuminate\Contracts\Auth\Access\Gate as GateContract;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
-use Illuminate\Support\Str;
+use Laravel\Fortify\Contracts\FailedTwoFactorLoginResponse;
+use Laravel\Fortify\Contracts\LockoutResponse;
+use Laravel\Fortify\Contracts\LoginResponse;
 use Laravel\Fortify\Contracts\LogoutResponse;
+use Laravel\Fortify\Contracts\TwoFactorConfirmedResponse;
+use Laravel\Fortify\Contracts\TwoFactorEnabledResponse;
+use Laravel\Fortify\Contracts\TwoFactorLoginResponse;
 use Laravel\Fortify\Fortify;
 use Laravel\Passkeys\Passkeys;
 use PhpOption\Option;
@@ -58,6 +69,12 @@ class AccessServiceProvider extends ServiceProvider
         $this->app->bind(AdmittedRecipientsContract::class, AdmittedAudience::class);
         $this->app->singleton(InboxMemberRoutesContract::class, InboxMemberRouteRegistry::class);
         $this->app->bind(LogoutResponse::class, SignOutResponse::class);
+        $this->app->bind(LoginResponse::class, SignedInResponse::class);
+        $this->app->bind(TwoFactorLoginResponse::class, SignedInResponse::class);
+        $this->app->bind(LockoutResponse::class, TooManyTriesResponse::class);
+        $this->app->bind(FailedTwoFactorLoginResponse::class, WrongCodeResponse::class);
+        $this->app->bind(TwoFactorEnabledResponse::class, TwoFactorTurnedOnResponse::class);
+        $this->app->bind(TwoFactorConfirmedResponse::class, TwoFactorCheckedResponse::class);
 
         // The owner's row is read on the first use of the settings, never while a service that holds them is built.
         $this->app->scoped(AccessConfiguration::class, $this->lazyAccessSettings(...));
@@ -190,22 +207,18 @@ class AccessServiceProvider extends ServiceProvider
             return Limit::perMinute(5)->by($loginId);
         });
 
-        RateLimiter::for('login', function (Request $request) {
-            $throttleKey = Str::transliterate($request->string(Fortify::username())->lower().'|'.$request->ip());
-
-            return Limit::perMinute(5)->by($throttleKey);
-        });
-
         RateLimiter::for('passkeys', $this->passkeyLimit(...));
     }
 
+    /**
+     * The owner: the account of the configured owner email, or, on a journal that configures none, the first account,
+     * which setup makes.
+     */
     private function ownerId(mixed $email): string|null
     {
-        if (! $this->isEmailText($email)) {
-            return null;
-        }
-
-        $owner = UserByEmailResolver::withEmail($email)->resolve();
+        $owner = $this->isEmailText($email)
+            ? UserByEmailResolver::withEmail($email)->resolve()
+            : FirstAccountResolver::now()->resolve();
 
         return $owner->map(static fn (User $user) => $user->id)->getOrElse(null);
     }

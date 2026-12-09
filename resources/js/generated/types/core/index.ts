@@ -8,6 +8,33 @@ import { SetupOptionData } from '../setups';
 import { LoginInput } from '../web';
 export type AccessRuleType = 'explicit_denial' | 'protected_path' | 'unclassified' | 'operation_grant' | 'scope_grant' | 'not_granted';
 export type AccessType = 'read' | 'search' | 'create' | 'edit' | 'delete' | 'execute' | 'test' | 'build' | 'network' | 'publish' | 'delegate' | 'admin' | 'inspect_agent_cleanup' | 'create_agent_cleanup' | 'change_agent_cleanup' | 'run_agent_cleanup' | 'control_agent_terminal' | 'configure_agent_dispatch' | 'take_assignment' | 'administer_documents' | 'recover_drafts' | 'read_messages' | 'send_messages' | 'mark_messages_read' | 'pin_messages' | 'change_dock' | 'record_presence' | 'change_start_waits' | 'read_all_messages' | 'administer_messages' | 'configure_agent_start' | 'administer_profiles' | 'request_share' | 'create_shares' | 'edit_shares' | 'configure_processes' | 'administer_processes' | 'verify_restored_output' | 'create_skills' | 'edit_skills' | 'start_task_run' | 'change_task_run' | 'change_shell_request' | 'answer_question' | 'approve_rule' | 'retire_skills';
+export type AccountBackupCodesPage = {
+codesLabel: string,
+copyLabel: string,
+downloadLabel: string,
+fileName: string,
+readonly codes: string[],
+header: SetupHeaderData,
+layout: SetupStepLayoutData,
+title?: string | null,
+};
+export type AccountDonePage = {
+header: SetupHeaderData,
+layout: SetupStepLayoutData,
+title?: string | null,
+};
+export type AccountDraftData = {
+readonly firstName: string,
+readonly lastName: string,
+readonly email: string,
+};
+export type AccountEmailPage = {
+emailLabel: string,
+email: string,
+header: SetupHeaderData,
+layout: SetupStepLayoutData,
+title?: string | null,
+};
 export type AccountListItemData = {
 readonly account: AccountSummaryData,
 readonly key: string,
@@ -20,12 +47,28 @@ readonly markLabel: string | null,
 readonly groupLabel?: string,
 readonly contextMenu?: RecordMenuTargetData,
 };
+export type AccountNamePage = {
+firstNameLabel: string,
+lastNameLabel: string,
+readonly draft: AccountDraftData,
+header: SetupHeaderData,
+layout: SetupStepLayoutData,
+title?: string | null,
+};
 export type AccountPageTargetData = {
 rename: FormData,
 readonly account: AccountSummaryData,
 readonly startAccountId: string | null,
 readonly startAccountLabel: string | null,
 readonly hasStartDefault: boolean,
+};
+export type AccountPasswordPage = {
+passwordLabel: string,
+passwordHint: string,
+creatingLabel: string,
+header: SetupHeaderData,
+layout: SetupStepLayoutData,
+title?: string | null,
 };
 export type AccountRenewalPage = {
 renewed: string,
@@ -48,11 +91,34 @@ readonly createdAt: string,
 readonly updatedAt: string,
 readonly sessionSwitches: SessionSwitchResource[],
 };
+export type AccountScanPage = {
+qrCodeLabel: string,
+keyLine: string,
+codeLabel: string,
+refusedCode: string,
+checkingLabel: string,
+readonly qrCode: string,
+readonly key: string,
+header: SetupHeaderData,
+layout: SetupStepLayoutData,
+title?: string | null,
+};
 export type AccountShowPage = {
 target: AccountPageTargetData,
 signInReceipt: SignInReceiptData | null,
 readonly back: string | null,
 layout: ListPageLayoutData,
+title?: string | null,
+};
+export type AccountTwoStepPage = {
+notNowLabel: string,
+header: SetupHeaderData,
+layout: SetupStepLayoutData,
+title?: string | null,
+};
+export type AccountWelcomePage = {
+header: SetupHeaderData,
+layout: SetupStepLayoutData,
 title?: string | null,
 };
 export type AccountsIndexPage = {
@@ -330,6 +396,14 @@ export type AgentsPageLayout = {
 layout: ListPageLayoutData,
 title?: string | null,
 };
+export type AppCodeChallengePage = {
+codeLabel: string,
+switchLabel: string,
+refusedCode: string,
+header: SetupHeaderData,
+layout: SetupStepLayoutData,
+title?: string | null,
+};
 export type AssignmentData = {
 readonly type: string,
 readonly id: string,
@@ -339,6 +413,14 @@ readonly reference: string,
 export type AssignmentOutcomeType = 'changed' | 'unchanged' | 'skipped_finished';
 export type AssignmentReason = 'assigned' | 'reassigned' | 'unassigned' | 'retired' | 'project_changed';
 export type AttributeMatch = 'exact' | 'implementing';
+export type BackupCodeChallengePage = {
+codeLabel: string,
+switchLabel: string,
+refusedCode: string,
+header: SetupHeaderData,
+layout: SetupStepLayoutData,
+title?: string | null,
+};
 export type BuiltinCommand = 'cd' | 'pwd' | 'true' | ':' | 'false' | 'export' | 'unset' | 'echo' | 'printf';
 export type ChildChange = 'creates' | 'updates' | 'deletes';
 export type ChildPageTabData = {
@@ -661,7 +743,15 @@ readonly clearLabel: string,
 };
 export type ListenerLane = 'in-command-transaction' | 'after-commit' | 'durable';
 export type LoginPage = {
+emailLabel: string,
+passwordLabel: string,
+rememberLabel: string,
+signingInLabel: string,
+wrongNote: string,
+throttledNote: string,
 readonly form: LoginInput,
+header: SetupHeaderData,
+layout: SetupStepLayoutData,
 title?: string | null,
 };
 export type MachineCapacity = {
@@ -825,6 +915,12 @@ export type OfflineReplyMode = 'neutral' | 'refuse';
 export type OlderRequestsData = {
 readonly items: RequestLogListItemData[],
 readonly nextBeforeId: string | null,
+};
+export type OpeningJournalPage = {
+readonly address: string,
+header: SetupHeaderData,
+layout: SetupStepLayoutData,
+title?: string | null,
 };
 export type OutputAssessmentResource = {
 readonly id: string,
@@ -1651,6 +1747,11 @@ readonly updatedAt: string | null,
 export type SetupActionData = {
 readonly label: string,
 readonly choice: string | null,
+};
+export type SetupHeaderData = {
+readonly title: string,
+readonly stage: number | null,
+readonly stageCount: number,
 };
 export type SetupStepLayoutData = {
 readonly title: string,

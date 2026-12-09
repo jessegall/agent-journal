@@ -1,0 +1,63 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Routes\AccountSetup;
+
+use App\Access\Commands\CreateFirstAccount\CreateFirstAccountCommand;
+use App\Http\Data\AccountDraftData;
+use Tests\Support\Entries\Attributes\TestsRoute;
+use Tests\Support\Entries\Caller;
+use Tests\Support\Entries\GuardedRouteEntryTestCase;
+use Tests\Support\Entries\RouteCall;
+use Tests\Support\Seeding\TestJournal;
+
+/**
+ * Create account makes the first account from the name and email kept and the password sent; a password too easy to
+ * guess and a browser that lost its name are turned away before anything is made.
+ */
+#[TestsRoute('POST', 'account-setup.create')]
+final class CreateFirstAccountControllerPasswordPostTest extends GuardedRouteEntryTestCase
+{
+    private const string PASSWORD = 'Engine-Notes-1843';
+
+    public function test_a_password_too_easy_to_guess_is_refused_and_nothing_is_made(): void
+    {
+        $this->journal->recordCommands();
+
+        $this->withSession([AccountDraftData::SESSION_KEY => $this->draft()->toArray()])
+            ->post(route('account-setup.create'), ['password' => 'lovelace'])
+            ->assertSessionHasErrors('password');
+
+        $this->journal->assertNothingDispatched();
+    }
+
+    public function test_a_browser_without_the_name_starts_at_the_name_step(): void
+    {
+        $this->journal->recordCommands();
+
+        $this->post(route('account-setup.create'), ['password' => self::PASSWORD])
+            ->assertRedirect(route('account-setup.name'));
+
+        $this->journal->assertNothingDispatched();
+    }
+
+    private function draft(): AccountDraftData
+    {
+        return AccountDraftData::blank()->withName('Ada', 'Lovelace')->withEmail('ada@example.test');
+    }
+
+    protected function arrange(TestJournal $journal): RouteCall
+    {
+        $this->withSession([AccountDraftData::SESSION_KEY => $this->draft()->toArray()]);
+
+        return RouteCall::as(Caller::Guest)
+            ->payload(['password' => self::PASSWORD])
+            ->reply(CreateFirstAccountCommand::class, '01J00000000000000000000000')
+            ->expects(CreateFirstAccountCommand::class, [
+                'name' => 'Ada Lovelace',
+                'email' => 'ada@example.test',
+                'password' => self::PASSWORD,
+            ]);
+    }
+}
