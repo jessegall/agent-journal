@@ -6,9 +6,7 @@ namespace Domain\Rules\Http\Requests;
 
 use App\Http\Requests\Concerns\ParsesSelectedProject;
 use App\Http\Requests\Web\Concerns\ParsesRouteNumber;
-use App\Support\Resolver\Attributes\Resolver;
-use Domain\Rules\Models\Rule;
-use Domain\Rules\Resolvers\RuleResolver;
+use Domain\Rules\Http\Resolvers\NumberedRuleResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -23,15 +21,6 @@ final class ReviewRuleRequest extends FormRequest
     use ParsesRouteNumber;
     use ParsesSelectedProject;
 
-    public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private readonly RuleResolver $rule,
-
-    ) {}
-
     /**
      * @return array<string, list<string>>
      */
@@ -42,6 +31,9 @@ final class ReviewRuleRequest extends FormRequest
 
     public function ruleId(): string
     {
-        return $this->rule->numbered($this->routeNumber('rule'))->resolveOrThrow(new NotFoundHttpException())->id;
+        $number = $this->routeNumber('rule');
+        $rule = NumberedRuleResolver::withNumber($number)->resolve();
+
+        return $rule->getOrThrow(new NotFoundHttpException())->id;
     }
 }

@@ -5,9 +5,8 @@ declare(strict_types=1);
 namespace Domain\Tasks\Http\Requests;
 
 use App\Http\Requests\Web\Concerns\ParsesRouteNumber;
-use App\Support\Resolver\Attributes\Resolver;
+use Domain\Tasks\Http\Resolvers\NumberedTaskResolver;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Resolvers\TaskResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -20,15 +19,6 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 final class TaskActionRequest extends FormRequest
 {
     use ParsesRouteNumber;
-
-    public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private readonly TaskResolver $task,
-
-    ) {}
 
     /**
      * @return array<string, list<string>>
@@ -56,7 +46,10 @@ final class TaskActionRequest extends FormRequest
 
     public function taskId(): string
     {
-        return $this->task->numbered($this->routeNumber('task'))->resolveOrThrow(new NotFoundHttpException())->id;
+        $number = $this->routeNumber('task');
+        $task = NumberedTaskResolver::withNumber($number)->resolve();
+
+        return $task->getOrThrow(new NotFoundHttpException())->id;
     }
 
     public function reason(): string

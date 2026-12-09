@@ -132,14 +132,4 @@ class RuleResolver extends ModelResolver
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->newestFirst());
     }
-
-    /**
-     * The rule with this journal number.
-     *
-     * @return ScopedRecordSelection<Rule>
-     */
-    public static function numbered(int $number): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->numberedInJournal($number));
-    }
 }

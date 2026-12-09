@@ -136,14 +136,4 @@ class TaskResolver extends ModelResolver
             ->inStates($states)
             ->orderBy('id'));
     }
-
-    /**
-     * The task with this journal number.
-     *
-     * @return ScopedRecordSelection<Task>
-     */
-    public static function numbered(int $number): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->numberedInJournal($number));
-    }
 }

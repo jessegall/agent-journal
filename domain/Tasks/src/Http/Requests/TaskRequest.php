@@ -9,12 +9,10 @@ use App\Http\Requests\Web\Concerns\ParsesCommentsPage;
 use App\Http\Requests\Web\Concerns\ParsesRouteValue;
 use App\Http\Requests\Web\TargetFormRequest;
 use App\Http\RouteNumber;
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Tasks\Dtos\TaskBriefLocation;
 use Domain\Tasks\Exceptions\TaskLocationUnavailable;
 use Domain\Tasks\Http\Requests\Concerns\ParsesTaskFilters;
-use Domain\Tasks\Models\Task;
-use Domain\Tasks\Resolvers\TaskResolver;
+use Domain\Tasks\Http\Resolvers\NumberedTaskResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -36,15 +34,6 @@ final class TaskRequest extends TargetFormRequest
     public const string PROOFS_AFTER = 'proofs_after';
 
     public const string LOGS_BEFORE = 'logs_before';
-
-    public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private readonly TaskResolver $task,
-
-    ) {}
 
     protected function targetParameter(): string
     {
@@ -138,6 +127,6 @@ final class TaskRequest extends TargetFormRequest
     {
         $number = RouteNumber::of($value);
 
-        return $this->task->numbered($number)->resolveOrThrow(new NotFoundHttpException())->id;
+        return NumberedTaskResolver::withNumber($number)->resolve()->getOrThrow(new NotFoundHttpException())->id;
     }
 }
