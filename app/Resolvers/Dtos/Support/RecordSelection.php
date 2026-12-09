@@ -1,0 +1,15 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Dtos\Support;
+
+use Illuminate\Database\Eloquent\Model;
+
+/**
+ * The record a caller asks about the links of.
+ */
+final readonly class RecordSelection
+{
+    public function __construct(public Model $record) {}
+}

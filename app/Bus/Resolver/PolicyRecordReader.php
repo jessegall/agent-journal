@@ -1,0 +1,105 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Bus\Resolver;
+
+use App\Bus\Contracts\Command;
+use App\Support\ProjectCode;
+use App\Support\Reflection\Reflector;
+use Illuminate\Database\Eloquent\Model;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
+use App\Support\Resolver\ModelResolver;
+
+/**
+ * Reads the record a command's policy decides on when its handler reads none: the model's own resolver reads it by
+ * the command's id of that model, such as inboxId for an inbox.
+ */
+final class PolicyRecordReader
+{
+    /**
+     * Whether a command of the class names a record of the model that its model's resolver can read.
+     *
+     * @param  class-string  $command
+     * @param  class-string<Model>  $model
+     */
+    public static function canRead(string $command, string $model): bool
+    {
+        $namesRecord = Reflector::of($command)->hasProperty(self::idNameOf($model));
+
+        return $namesRecord && self::resolverOf($model)->isDefined();
+    }
+
+    /**
+     * The record of the model the command names, read by the model's resolver.
+     *
+     * @param  Command<mixed>  $command
+     * @param  class-string<Model>  $model
+     */
+    public static function recordOf(Command $command, string $model): Model
+    {
+        $resolver = self::resolverOf($model)->get();
+        $id = (string) $command->{self::idNameOf($model)};
+
+        return $resolver::one($id)->resolve();
+    }
+
+    /**
+     * @param  class-string<Model>  $model
+     */
+    private static function idNameOf(string $model): string
+    {
+        return lcfirst(class_basename($model)).'Id';
+    }
+
+    /**
+     * The one resolver of the model, from the resolver folder of the model's owner: its domain, or core.
+     *
+     * @param  class-string<Model>  $model
+     * @return Option<class-string<ModelResolver<mixed, Model>>>
+     */
+    private static function resolverOf(string $model): Option
+    {
+        $folder = self::resolverFolderOf($model);
+
+        /**
+         * @var list<class-string<ModelResolver<mixed, Model>>> $resolvers every model resolver reads with these types
+         */
+        $resolvers = ProjectCode::in($folder, ModelResolver::class);
+
+        foreach ($resolvers as $resolver) {
+            if (self::reads($resolver, $model)) {
+                return Some::create($resolver);
+            }
+        }
+
+        return None::create();
+    }
+
+    /**
+     * The resolver folder of the model's owner, so a read never reaches a domain the model does not belong to.
+     *
+     * @param  class-string<Model>  $model
+     */
+    private static function resolverFolderOf(string $model): string
+    {
+        $isDomainModel = preg_match('/^Domain\\\\([^\\\\]+)\\\\/', $model, $match) === 1;
+
+        if ($isDomainModel) {
+            return base_path("domain/{$match[1]}/src/Resolvers");
+        }
+
+        return app_path('Resolvers/*');
+    }
+
+    /**
+     * @param  class-string<ModelResolver<mixed, Model>>  $resolver
+     * @param  class-string<Model>  $model
+     */
+    private static function reads(string $resolver, string $model): bool
+    {
+        return ! Reflector::of($resolver)->isAbstract() && $resolver::modelClass() === $model;
+    }
+}

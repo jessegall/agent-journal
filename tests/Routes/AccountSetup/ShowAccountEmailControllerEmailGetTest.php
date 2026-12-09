@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Routes\AccountSetup;
 
 use App\Http\Data\AccountDraftData;
-use App\Http\Pages\AccountSetup\AccountEmailPage;
+use App\Http\Pages\Accounts\Setup\AccountEmailPage;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;

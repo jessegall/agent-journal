@@ -67,7 +67,7 @@ final readonly class CommentRecordProvider implements RecordProvider
     public function visibleCards(array $records): array
     {
         $ids = array_map(fn (RecordIdentity $record) => $record->id, $records);
-        $targets = CommentResolver::withScope(static fn (JournalBuilder $query) => self::amongIds($query, $ids))
+        $targets = CommentResolver::withScope(static fn (JournalBuilder $query) => $query->withId(...$ids))
             ->many()
             ->resolve();
 
@@ -159,17 +159,5 @@ final readonly class CommentRecordProvider implements RecordProvider
     private static function isComment(mixed $record): bool
     {
         return $record instanceof Comment;
-    }
-
-    /**
-     * The comments of these ids that exist; an id with no comment is left out.
-     *
-     * @param  JournalBuilder<Comment>  $query
-     * @param  list<string>  $ids
-     * @return JournalBuilder<Comment>
-     */
-    private static function amongIds(JournalBuilder $query, array $ids): JournalBuilder
-    {
-        return $query->withId(...$ids);
     }
 }

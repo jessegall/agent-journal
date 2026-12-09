@@ -47,7 +47,7 @@ final readonly class Scoped implements ContextualAttribute
     public function __construct(mixed ...$given)
     {
         $arguments = new ScopedArgumentList($given);
-        $arguments->refuseNamedValues();
+        $arguments->assertNoNamedValues();
 
         $this->resets = $arguments->resets();
         $this->models = $arguments->models();

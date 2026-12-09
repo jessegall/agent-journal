@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Chat\Commands\LeaveDepartingChats;
 
 use App\Bus\Attributes\Atomic;
-use App\Bus\Contracts\CommandHandler;
 use App\Inboxes\Commands\RemoveInboxMembers\RemoveInboxMembersCommand;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
+use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Models\Chat;
 use Domain\Chat\Resolvers\ChatResolver;
 use Generator;
@@ -18,7 +18,7 @@ use Illuminate\Support\Collection;
  * Leaves each chat the actor is attached to, editor chats and named ones too, as a leave does, in id order.
  */
 #[Atomic]
-final readonly class LeaveDepartingChatsHandler implements CommandHandler
+final readonly class LeaveDepartingChatsHandler extends ChatCommandHandler
 {
     /**
      * @param  ChatResolver<Collection<int, Chat>>  $chats
@@ -27,7 +27,7 @@ final readonly class LeaveDepartingChatsHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Scoped(ChatResolver::ATTACHED_TO, 'departingActor')]
+        #[Many, Scoped(ChatResolver::ATTACHED_TO, 'departingActor', reset: true)]
         private ChatResolver $chats,
 
     ) {}

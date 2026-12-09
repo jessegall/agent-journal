@@ -6,7 +6,7 @@ namespace App\Records\Models;
 
 use App\Actors\Contracts\ActorVisibility;
 use App\Actors\Contracts\CurrentActor;
-use App\Assignments\Events\AssignmentsEnded;
+use App\Records\Events\AssignmentsEnded;
 use App\Assignments\Policies\AssignmentPolicy;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;

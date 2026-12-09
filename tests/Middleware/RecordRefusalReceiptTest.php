@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Middleware;
 
-use App\Access\Exceptions\OperationUnavailable;
+use App\Mcp\Exceptions\OperationUnavailable;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\EventUnitRefused;
 use App\Bus\Middleware\RecordRefusalReceipt;

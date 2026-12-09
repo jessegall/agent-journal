@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Agents;
 
-use App\Agents\Dtos\Support\StateTypeSelection;
+use App\Resolvers\Dtos\Support\StateTypeSelection;
 use App\Agents\Models\AgentStackRecord;
 use App\States\Data\StackTarget;
 use App\Support\Resolver\AbstractResolver;

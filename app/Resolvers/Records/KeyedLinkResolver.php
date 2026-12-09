@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Records;
 
-use App\Records\Dtos\Support\RecordKeySelection;
+use App\Resolvers\Dtos\Support\RecordKeySelection;
 use App\Records\Models\Link;
 use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\AbstractResolver;

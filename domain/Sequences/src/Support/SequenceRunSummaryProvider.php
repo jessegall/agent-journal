@@ -33,9 +33,7 @@ final readonly class SequenceRunSummaryProvider implements SummaryProvider
     {
         $summaries = $this->visibleSummaries($id);
 
-        $isUnavailable = $summaries === [];
-
-        if ($isUnavailable) {
+        if ($summaries === []) {
             throw RecordUnavailable::forModel(SequenceRun::class, $id);
         }
 

@@ -28,7 +28,7 @@ final readonly class ValueConstructorScan extends ArchitectureValidator
     private const array VALUE_FOLDERS = ['Data', 'Dtos', 'Resources'];
 
     /**
-     * Methods whose answer a contract outside the class sets: a model's own resource (rule 182), a command handler's
+     * Methods whose answer a contract outside the class sets: a model's own resource, a command handler's
      * result and an invokable entry such as a controller or a loader.
      */
     private const array CONTRACT_METHODS = ['asResource', 'handle', '__invoke'];

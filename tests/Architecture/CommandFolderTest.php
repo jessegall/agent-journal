@@ -123,7 +123,7 @@ final class CommandFolderTest extends TestCase
 
         foreach (array_unique($classes) as $class) {
             try {
-                $this->app->makeWith($class, self::standInReadersOf($class));
+                $this->app->makeWith($class, self::unboundReadersOf($class));
             } catch (Throwable $failure) {
                 $broken[] = "{$class}: {$failure->getMessage()}";
             }
@@ -178,18 +178,18 @@ final class CommandFolderTest extends TestCase
      * @param  class-string  $class
      * @return array<string, mixed>
      */
-    private static function standInReadersOf(string $class): array
+    private static function unboundReadersOf(string $class): array
     {
         $constructor = Reflector::of($class)->constructor();
         $parameters = $constructor->map(static fn (ReflectedMethod $method) => $method->parameters())->getOrElse([]);
         $readers = array_filter($parameters, ResolverFactory::isReaderParameter(...));
-        $standIns = [];
+        $unboundReaders = [];
 
         foreach ($readers as $reader) {
             $target = $reader->type()->get()->name();
-            $standIns[$reader->name()] = $target::injected(ModelResolverConfiguration::unlocked());
+            $unboundReaders[$reader->name()] = $target::injected(ModelResolverConfiguration::unlocked());
         }
 
-        return $standIns;
+        return $unboundReaders;
     }
 }

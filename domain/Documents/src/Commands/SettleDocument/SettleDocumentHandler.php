@@ -53,7 +53,7 @@ final readonly class SettleDocumentHandler extends DocumentCommandHandler
             throw SettlementRefused::beingEdited($document->number);
         }
 
-        $this->changes->requireChangeOf($document);
+        $this->changes->assertChangeOf($document);
 
         $reason = trim($command->reason);
 

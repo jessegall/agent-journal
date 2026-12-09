@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use App\Assignments\Events\AssignmentsChanged;
-use App\Assignments\Events\AssignmentsEnded;
+use App\Records\Events\AssignmentsEnded;
 use Tests\Architecture\Support\EventRole;
 
 /**

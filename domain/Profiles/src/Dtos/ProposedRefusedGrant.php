@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Dtos;
 
-use App\Access\Casts\PolicyNameCast;
+use App\Data\Casts\PolicyNameCast;
 use App\Access\Contracts\Policy;
 use App\Access\Dtos\RefusedGrant;
 use App\Access\StoredPolicyGrant;

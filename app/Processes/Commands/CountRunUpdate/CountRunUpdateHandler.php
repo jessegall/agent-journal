@@ -7,7 +7,6 @@ namespace App\Processes\Commands\CountRunUpdate;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
-use App\Processes\RunUpdateThrottle;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Optional;
@@ -15,7 +14,7 @@ use App\Support\Resolver\Attributes\Scoped;
 use PhpOption\Option;
 
 /**
- * Counts the segment's update on its run, when the run is there and its live update is due.
+ * Counts the segment's update on its run, when the run and the segment are there.
  */
 final readonly class CountRunUpdateHandler implements CommandHandler
 {
@@ -29,33 +28,17 @@ final readonly class CountRunUpdateHandler implements CommandHandler
         #[Optional, Bind, Scoped(ProcessRunResolver::ACROSS_ACTORS, ProcessRunResolver::ACROSS_PROJECTS)]
         private ProcessRunResolver $run,
 
-        // ----------[ Dependencies ]----------
-
-        private RunUpdateThrottle $updateThrottle,
-
     ) {}
 
     public function handle(CountRunUpdateCommand $command): void
     {
-        $run = $this->run->resolve();
+        $segment = $this->run->resolve()->flatMap(static fn (ProcessRun $run) => $run->segmentOf($command->segmentId));
 
-        if ($this->isRefreshNotDue($run)) {
-            return;
-        }
-
-        $run->get()->segmentOf($command->segmentId)->forAll($this->countUpdate(...));
+        $segment->forAll($this->countUpdate(...));
     }
 
     private function countUpdate(SegmentRun $segment): void
     {
         $segment->run->countUpdateOf($segment->id);
-    }
-
-    /**
-     * @param  Option<ProcessRun>  $run
-     */
-    private function isRefreshNotDue(Option $run): bool
-    {
-        return $run->isEmpty() || ! $this->updateThrottle->isDue($run->get()->id);
     }
 }

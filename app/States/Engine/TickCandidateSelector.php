@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\States\Engine;
 
 use App\Agents\Models\AgentStackRecord;
-use App\Http\Resolvers\States\TickingStacksResolver;
+use App\Http\Resolvers\Stacks\TickingStacksResolver;
 use App\States\AgentState;
 use App\States\Concerns\ResolvesTargetStacks;
 use App\States\Contracts\StateTypeCatalogue;

@@ -27,7 +27,7 @@ use App\Sessions\Models\SessionDriver;
 use App\Sessions\Models\SessionToken;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\TurnTokenFactory;
-use App\Support\Secrets\SecretStreamMask;
+use App\Drivers\Secrets\SecretStreamMask;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Support\Facades\Queue;

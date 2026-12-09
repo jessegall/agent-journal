@@ -1,0 +1,15 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Dtos\Support;
+
+use App\Support\Data\RecordIdentity;
+
+/**
+ * The record a caller asks about, by its identity.
+ */
+final readonly class IdentitySelection
+{
+    public function __construct(public RecordIdentity $record) {}
+}

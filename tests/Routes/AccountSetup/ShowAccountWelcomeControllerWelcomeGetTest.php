@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Routes\AccountSetup;
 
 use App\Access\Exceptions\FirstAccountRefused;
-use App\Http\Pages\AccountSetup\AccountWelcomePage;
+use App\Http\Pages\Accounts\Setup\AccountWelcomePage;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;

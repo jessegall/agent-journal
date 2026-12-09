@@ -12,21 +12,19 @@ use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * A captured chunk counts its run's next live update, at most one a second, and a run that is gone counts nothing.
+ * A captured chunk counts its run's next live update, and a run that is gone counts nothing.
  */
 #[TestsCommand(CountRunUpdateCommand::class)]
 final class CountRunUpdateTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    public function test_an_update_is_counted_once_a_second(): void
+    public function test_each_update_takes_the_next_number(): void
     {
         $run = $this->runWithSegment();
         $segmentId = $run->segments()->sole()->id;
 
         $this->countUpdate($run->id, $segmentId);
-        $this->countUpdate($run->id, $segmentId);
-        $this->travel(2)->seconds();
         $this->countUpdate($run->id, $segmentId);
 
         $this->assertSame(2, ProcessRun::query()->findOrFail($run->id)->update_sequence);

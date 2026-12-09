@@ -8,8 +8,8 @@ use App\Bus\Attributes\HandledBy;
 use App\Processes\ProcessCommand;
 
 /**
- * A committed chunk counts one more update of its segment, so the pages that show the run get a live update, at most
- * one a second; only the capture of a chunk runs it, inside its transaction.
+ * A committed chunk counts one more update of its segment, so the pages that show the run get a live update; only the
+ * capture of a chunk runs it, at most once a second, inside its transaction.
  *
  * @extends ProcessCommand<null>
  */

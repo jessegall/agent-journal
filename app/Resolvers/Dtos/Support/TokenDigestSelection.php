@@ -1,0 +1,13 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Dtos\Support;
+
+/**
+ * The share a caller asks for, by the digest of its link token.
+ */
+final readonly class TokenDigestSelection
+{
+    public function __construct(public string $digest) {}
+}

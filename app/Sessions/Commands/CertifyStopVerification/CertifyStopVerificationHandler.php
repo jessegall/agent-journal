@@ -6,7 +6,7 @@ namespace App\Sessions\Commands\CertifyStopVerification;
 
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
-use App\Processes\Support\Exceptions\StopVerificationMissing;
+use App\Sessions\Support\Exceptions\StopVerificationMissing;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Support\Resolver\Attributes\Bind;
 

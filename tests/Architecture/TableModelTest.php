@@ -59,19 +59,22 @@ final class TableModelTest extends TestCase
     private function migratedTables(): array
     {
         $tables = [];
-        $renamedAway = [];
+        $goneTables = [];
 
         foreach (DomainFileReader::in(
             [...(DomainFileReader::foldersMatching(app_path('*/Database/Migrations'))), ...(DomainFileReader::domainFolders('database/migrations'))],
         ) as $migration) {
             $text = (string) file_get_contents($migration);
+            // Only what the migration does going up removes a table for good; its down() undoes it.
+            $upward = strstr($text, 'function down', true) ?: $text;
             preg_match_all("/Schema::create\\('([a-z_]+)'/", $text, $created);
             preg_match_all("/Schema::rename\\('([a-z_]+)', '([a-z_]+)'\\)/", $text, $renamed);
+            preg_match_all("/Schema::drop(?:IfExists)?\\('([a-z_]+)'\\)/", $upward, $dropped);
             array_push($tables, ...$created[1], ...$renamed[2]);
-            array_push($renamedAway, ...$renamed[1]);
+            array_push($goneTables, ...$renamed[1], ...$dropped[1]);
         }
 
-        return array_values(array_unique(array_diff($tables, $renamedAway)));
+        return array_values(array_unique(array_diff($tables, $goneTables)));
     }
 
     /**

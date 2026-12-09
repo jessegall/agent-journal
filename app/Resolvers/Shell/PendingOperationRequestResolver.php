@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Shell;
 
-use App\Shell\Dtos\Support\OperationSelection;
+use App\Resolvers\Dtos\Support\OperationSelection;
 use App\Shell\Models\ShellRequest;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Optional;

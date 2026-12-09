@@ -30,9 +30,7 @@ final readonly class DocumentSummaryProvider implements SummaryProvider
     {
         $summaries = $this->visibleSummaries($id);
 
-        $isUnavailable = $summaries === [];
-
-        if ($isUnavailable) {
+        if ($summaries === []) {
             throw RecordUnavailable::forModel(Document::class, $id);
         }
 

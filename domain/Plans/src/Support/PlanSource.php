@@ -236,13 +236,23 @@ final readonly class PlanSource implements PlanSourceContract
         $requestedPage = new RecordPage(max(1, $number), $size);
         $listed = PlanListPageResolver::of($list, $requestedPage)->resolve();
 
-        if ($listed->currentPage() <= $listed->lastPage()) {
+        if (self::isWithinLastPage($listed)) {
             return $listed;
         }
 
         $last = new RecordPage($listed->lastPage(), $size);
 
         return PlanListPageResolver::of($list, $last)->resolve();
+    }
+
+    /**
+     * Whether the page lies at or before the list's last page.
+     *
+     * @param  LengthAwarePaginator<int, Plan>  $page
+     */
+    private static function isWithinLastPage(LengthAwarePaginator $page): bool
+    {
+        return $page->currentPage() <= $page->lastPage();
     }
 
     /**

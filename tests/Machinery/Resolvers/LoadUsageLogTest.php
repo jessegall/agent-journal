@@ -6,7 +6,7 @@ namespace Tests\Machinery\Resolvers;
 
 use App\Support\Files\Contracts\FileService;
 use App\Support\Resolver\Contracts\Resolver;
-use App\Support\Resolver\LoadUsageLog;
+use App\Bus\Resolver\LoadUsageLog;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Illuminate\Support\Facades\File;

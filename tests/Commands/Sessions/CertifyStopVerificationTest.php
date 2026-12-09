@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Sessions;
 
-use App\Processes\Support\Exceptions\StopVerificationMissing;
+use App\Sessions\Support\Exceptions\StopVerificationMissing;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Commands\CertifyStopVerification\CertifyStopVerificationCommand;
 use App\Sessions\Enums\StopVerificationStatus;

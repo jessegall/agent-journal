@@ -36,7 +36,7 @@ use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Resolver as ResolverBase;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Contracts\Resolver;
-use App\Support\Resolver\LoadUsageLog;
+use App\Bus\Resolver\LoadUsageLog;
 use App\Support\Resolver\ResolverContextStack;
 use App\Support\Resolver\ResolverFactory;
 use App\Support\WorkerHeartbeat;

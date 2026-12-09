@@ -46,7 +46,7 @@ final readonly class CloseReportHandler extends DocumentCommandHandler
         $reason = trim($command->reason);
         $last = Option::fromValue($report->lastSettlement);
 
-        $this->changes->requireChangeOf($report);
+        $this->changes->assertChangeOf($report);
 
         if ($report->settle($reason, $last)) {
             yield new AddRecordSettlementCommand($report->id, Report::linkType(), $reason);

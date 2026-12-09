@@ -7,7 +7,7 @@ namespace Domain\Tasks\Support\States;
 use App\Agents\Dtos\AgentText;
 use App\Agents\Inputs\StopRequested;
 use App\Agents\Inputs\ToolFinished;
-use App\Assignments\Events\AssignmentsEnded;
+use App\Records\Events\AssignmentsEnded;
 use App\States\AgentState;
 use App\States\Attributes\StateType;
 use App\States\Contracts\StateBuilder;

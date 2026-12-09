@@ -39656,10 +39656,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "05fcd67d87d4b51f01bc08549d41c5c5599d6a6e",
-        "old_path": "app/Access/Exceptions/OperationUnavailable.php",
-        "old_class": "App\\Access\\Exceptions\\OperationUnavailable",
-        "final_path": "app/Access/Exceptions/OperationUnavailable.php",
-        "final_class": "App\\Access\\Exceptions\\OperationUnavailable",
+        "old_path": "app/Mcp/Exceptions/OperationUnavailable.php",
+        "old_class": "App\\Mcp\\Exceptions\\OperationUnavailable",
+        "final_path": "app/Mcp/Exceptions/OperationUnavailable.php",
+        "final_class": "App\\Mcp\\Exceptions\\OperationUnavailable",
         "status": "stay",
         "kind": "class",
         "generator": {

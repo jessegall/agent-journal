@@ -19,7 +19,7 @@ use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\ReflectedMethod;
 use App\Support\Reflection\ReflectedParameter;
 use App\Support\Reflection\Reflector;
-use App\Support\Resolver\PolicyRecordReader;
+use App\Bus\Resolver\PolicyRecordReader;
 use App\Support\Resolver\ResolverFactory;
 use Illuminate\Auth\Access\Response;
 use PhpOption\Option;

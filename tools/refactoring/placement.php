@@ -7,7 +7,8 @@ declare(strict_types=1);
  * meet: a class used by one subject alone belongs in that subject. --list prints move.php lines. --folders lists the
  * top folders that own no model: one most subjects use belongs in Support, one only one subject uses joins it.
  *
- *   php tools/refactoring/placement.php [--list] [--folders|--groups|--nested] [<root>]
+ *   php tools/refactoring/placement.php [--list|--apply] [--folders|--groups|--nested] [<root>]
+ *       --apply moves every class it lists through move.php, with every reference.
  */
 
 ini_set('memory_limit', '1G');
@@ -54,6 +55,8 @@ const GROUP_FOLDER_MINIMUM = 8;
 const FIXED_HOMES = [
     'App\\Data\\Validation\\Rules',
     'App\\Data\\Attributes\\Rules',
+    // The scopes every reader picks from, which the reading-records guideline keeps together.
+    'App\\Support\\Resolver\\Scopes',
 ];
 
 // These folders already group classes by their architectural role.
@@ -307,14 +310,44 @@ function runPlacement(array $arguments): int
     $modes = array_values(array_filter($arguments, fn (string $argument) => str_starts_with($argument, '--')));
     $roots = array_values(array_filter($arguments, fn (string $argument) => ! str_starts_with($argument, '--')));
     $root = $roots[0] ?? dirname(__DIR__, 2);
-    $result = placementLines(placementFactsUnder(placementCodeRoots($root)), $root, $modes);
+    $isApplying = in_array('--apply', $modes, true);
+    $listingModes = $isApplying ? [...array_diff($modes, ['--apply']), '--list'] : $modes;
+    $result = placementLines(placementFactsUnder(placementCodeRoots($root)), $root, $listingModes);
     echo implode("\n", $result['lines']), $result['lines'] === [] ? '' : "\n";
+
+    if ($isApplying && $result['lines'] !== []) {
+        return movePlacedClasses($result['lines']);
+    }
 
     if ($result['passes']) {
         return 0;
     }
 
     return 1;
+}
+
+/**
+ * Moves the listed classes through move.php, which moves every reference with them, and answers its exit code.
+ *
+ * @param  list<string>  $moveLines  lines `Old New` or `Old New # why`
+ */
+function movePlacedClasses(array $moveLines): int
+{
+    $moves = [];
+
+    // A class may be listed for two reasons; it moves once.
+    foreach ($moveLines as $line) {
+        [$class, $target] = explode(' ', $line);
+        $moves[$class] = "{$class} {$target}";
+    }
+
+    $listFile = tempnam(sys_get_temp_dir(), 'placement-moves-');
+    file_put_contents($listFile, implode("\n", $moves)."\n");
+    $moveTool = __DIR__.'/move.php';
+    passthru(escapeshellarg(PHP_BINARY).' '.escapeshellarg($moveTool).' --list='.escapeshellarg($listFile), $exitCode);
+    unlink($listFile);
+
+    return $exitCode;
 }
 
 // Run as a command, not when another tool loads these functions.

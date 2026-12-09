@@ -13,7 +13,7 @@ use App\Messages\Commands\ReadMessage\ReadMessageCommand;
 use App\Messages\Models\Message;
 use App\Messages\ShownMessage;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Sessions\Exceptions\TurnPromptRefused;
+use App\Agents\Exceptions\TurnPromptRefused;
 use App\Sessions\Models\SessionTurn;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;

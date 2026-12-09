@@ -11,7 +11,6 @@ use App\Processes\Models\ProcessRun;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Scoped;
-use Generator;
 
 /**
  * Notifies the live pages of a run of what changed in a segment, once the update that numbered it is saved.
@@ -30,13 +29,10 @@ final readonly class PublishRunChange implements Listener
 
     ) {}
 
-    /**
-     * @return Generator<int, RunChanged, mixed, void>
-     */
-    public function handle(ProcessRunUpdateCounted $fact): Generator
+    public function handle(ProcessRunUpdateCounted $fact): RunChanged
     {
         $segment = $this->run->resolve()->getSegmentRun($fact->segmentRunId);
 
-        yield new RunChanged($fact->runId, $fact->sequence, [$segment->projection()]);
+        return new RunChanged($fact->runId, $fact->sequence, [$segment->projection()]);
     }
 }

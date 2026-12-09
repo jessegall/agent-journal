@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers\Support;
 
 use App\Drivers\Dtos\ThinkingBatch;
-use App\Support\Secrets\SecretStreamMask;
+use App\Drivers\Secrets\SecretStreamMask;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;

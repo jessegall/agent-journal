@@ -20,7 +20,7 @@ final class LocationTest extends TestCase
     {
         $faults = $this->locationOutput(base_path());
 
-        $this->assertNoResults($faults, 'Move each with php tools/refactoring/placement.php --list: ');
+        $this->assertNoResults($faults, 'Move them all with php tools/refactoring/placement.php --apply: ');
     }
 
     public function test_a_value_one_other_subject_alone_uses_is_named_with_its_home(): void

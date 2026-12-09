@@ -7,8 +7,8 @@ namespace App\Http\Controllers\AccountSetup;
 use App\Access\Commands\CreateFirstAccount\CreateFirstAccountCommand;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\JournalCommandDispatcher;
-use App\Http\Pages\AccountSetup\Resolvers\AccountDraftDataResolver;
-use App\Http\Requests\AccountSetup\CreateFirstAccountRequest;
+use App\Http\Pages\Accounts\Setup\Resolvers\AccountDraftDataResolver;
+use App\Http\Requests\Accounts\Setup\CreateFirstAccountRequest;
 use App\Http\Responses\Access\FirstAccountCreatedResponse;
 use Illuminate\Http\RedirectResponse;
 

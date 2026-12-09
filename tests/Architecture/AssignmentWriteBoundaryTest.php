@@ -10,7 +10,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * An assignment's holder and record are written only by its model, and no state reaches Assignments. The commands
- * that allocate, delegate and take a task change it through the model's own transitions (rule 181).
+ * that allocate, delegate and take a task change it through the model's own transitions.
  */
 #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
 final class AssignmentWriteBoundaryTest extends TestCase

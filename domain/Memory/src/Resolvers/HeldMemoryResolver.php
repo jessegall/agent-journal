@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Memory\Resolvers;
 
 use App\Actors\ActorReference;
-use App\Actors\Dtos\Support\ActorSelection;
+use App\Resolvers\Dtos\Support\ActorSelection;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;

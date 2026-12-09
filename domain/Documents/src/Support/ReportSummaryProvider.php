@@ -34,9 +34,7 @@ final readonly class ReportSummaryProvider implements SummaryProvider
     {
         $summaries = $this->visibleSummaries($id);
 
-        $isUnavailable = $summaries === [];
-
-        if ($isUnavailable) {
+        if ($summaries === []) {
             throw RecordUnavailable::forModel(Report::class, $id);
         }
 

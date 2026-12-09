@@ -115,9 +115,7 @@ final readonly class AddPhaseTasksHandler extends PlanCommandHandler
         $placedIds = $holders->flatMap($this->taskIdsOf(...))->intersect($flatTaskIds);
         $placed = Option::fromValue($placedIds->first());
 
-        $hasDuplicates = $duplicates !== [];
-
-        if ($hasDuplicates) {
+        if ($duplicates !== []) {
             throw TaskAlreadyInAPhase::forTask((string) $duplicates[0]);
         }
 

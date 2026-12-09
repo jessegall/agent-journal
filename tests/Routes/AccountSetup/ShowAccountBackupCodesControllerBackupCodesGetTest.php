@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\AccountSetup;
 
-use App\Http\Pages\AccountSetup\AccountBackupCodesPage;
+use App\Http\Pages\Accounts\Setup\AccountBackupCodesPage;
 use Inertia\Testing\AssertableInertia;
 use Laravel\Fortify\Actions\EnableTwoFactorAuthentication;
 use Tests\Support\Entries\Attributes\TestsRoute;

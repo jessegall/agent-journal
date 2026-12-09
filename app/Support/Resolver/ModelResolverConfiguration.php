@@ -113,10 +113,16 @@ final readonly class ModelResolverConfiguration
 
     private function pageBinding(Scope $scope): Bind|null
     {
-        if ($scope instanceof PageScope && $scope->source instanceof Bind) {
+        if ($this->isBoundPageScope($scope)) {
             return $scope->source;
         }
 
         return null;
+    }
+
+    /** @phpstan-assert-if-true =\App\Support\Resolver\Scopes\PageScope $scope */
+    private function isBoundPageScope(\App\Support\Resolver\Contracts\Scope $scope): bool
+    {
+        return $scope instanceof PageScope && $scope->source instanceof Bind;
     }
 }

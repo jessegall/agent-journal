@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Routes\AccountSetup;
 
-use App\Http\Pages\AccountSetup\AccountPasswordPage;
-use App\Http\Requests\AccountSetup\CreateFirstAccountRequest;
+use App\Http\Pages\Accounts\Setup\AccountPasswordPage;
+use App\Http\Requests\Accounts\Setup\CreateFirstAccountRequest;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;

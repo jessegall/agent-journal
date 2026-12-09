@@ -26,7 +26,7 @@ final readonly class RecordChangeGuard
     /**
      * @throws ActorNotAllowed
      */
-    public function requireChangeOf(Model $record): void
+    public function assertChangeOf(Model $record): void
     {
         if (! $this->canChange($record)) {
             throw ActorNotAllowed::to(AccessType::AdministerDocuments, 'document');

@@ -5,58 +5,46 @@ declare(strict_types=1);
 namespace Domain\Documents\Commands\CloseEndedSessionDraft;
 
 use App\Sessions\Contracts\CurrentSession;
-use App\Sessions\Contracts\SessionProvenance;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
-use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
 use Domain\Documents\Concerns\ClosesDrafts;
-use Domain\Documents\Support\RequestEditor;
-use PhpOption\Option;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Resolvers\DocumentResolver;
+use Domain\Documents\Support\RequestEditor;
 
 /**
- * Closes the draft the agent held in the session that ended, when it held one.
+ * Closes the document's open draft, when it still has one.
  */
 final readonly class CloseEndedSessionDraftHandler extends DocumentCommandHandler
 {
     use ClosesDrafts;
 
     /**
-     * @param  DocumentResolver<Option<Document>>  $held
+     * @param  DocumentResolver<Document>  $document
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Load('draft'), Scoped(DocumentResolver::WITH_DRAFT_HELD_BY, 'author', reset: true)]
-        private DocumentResolver $held,
+        #[Bind, Load('draft')]
+        private DocumentResolver $document,
 
         // ----------[ Dependencies ]----------
 
         private RequestEditor $editors,
         private CurrentSession $currentSession,
-        private SessionProvenance $provenance,
 
     ) {}
 
     public function handle(CloseEndedSessionDraftCommand $command): void
     {
-        $held = $this->held->resolve()->filter(fn (Document $document) => $this->isHeldIn($document, $command->sessionId));
+        $draft = $this->document->resolve()->draft;
 
-        if ($held->isEmpty()) {
+        if ($draft === null) {
             return;
         }
 
-        $this->closeEndedDraft($held->get()->draft);
-    }
-
-    /**
-     * Whether the document's draft was opened in the session; an agent holds one draft at a time.
-     */
-    private function isHeldIn(Document $document, string $sessionId): bool
-    {
-        return $this->provenance->fromSession($document->draft()->getQuery(), $sessionId)->exists();
+        $this->closeEndedDraft($draft);
     }
 }

@@ -9,7 +9,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
 use App\Models\Support\AgentSessionScope;
 use App\Models\Support\JournalModel;
-use App\Processes\Dtos\StopVerificationResult;
+use App\Sessions\Dtos\StopVerificationResult;
 use App\Records\RecordMetadata;
 use App\Sessions\Concerns\FiltersBySessions;
 use App\Sessions\Dtos\StartPolicy;

@@ -780,54 +780,6 @@
         "module": "generated/types/shell/index.ts"
     },
     {
-        "class": "App\\Http\\Pages\\AccountSetup\\AccountBackupCodesPage",
-        "owner": "core",
-        "symbol": "AccountBackupCodesPage",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Http\\Pages\\AccountSetup\\AccountDonePage",
-        "owner": "core",
-        "symbol": "AccountDonePage",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Http\\Pages\\AccountSetup\\AccountEmailPage",
-        "owner": "core",
-        "symbol": "AccountEmailPage",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Http\\Pages\\AccountSetup\\AccountNamePage",
-        "owner": "core",
-        "symbol": "AccountNamePage",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Http\\Pages\\AccountSetup\\AccountPasswordPage",
-        "owner": "core",
-        "symbol": "AccountPasswordPage",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Http\\Pages\\AccountSetup\\AccountScanPage",
-        "owner": "core",
-        "symbol": "AccountScanPage",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Http\\Pages\\AccountSetup\\AccountTwoStepPage",
-        "owner": "core",
-        "symbol": "AccountTwoStepPage",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Http\\Pages\\AccountSetup\\AccountWelcomePage",
-        "owner": "core",
-        "symbol": "AccountWelcomePage",
-        "module": "generated/types/core/index.ts"
-    },
-    {
         "class": "App\\Http\\Pages\\Accounts\\AccountRenewalPage",
         "owner": "core",
         "symbol": "AccountRenewalPage",
@@ -849,6 +801,54 @@
         "class": "App\\Http\\Pages\\Accounts\\AccountsNewPage",
         "owner": "core",
         "symbol": "AccountsNewPage",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Http\\Pages\\Accounts\\Setup\\AccountBackupCodesPage",
+        "owner": "core",
+        "symbol": "AccountBackupCodesPage",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Http\\Pages\\Accounts\\Setup\\AccountDonePage",
+        "owner": "core",
+        "symbol": "AccountDonePage",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Http\\Pages\\Accounts\\Setup\\AccountEmailPage",
+        "owner": "core",
+        "symbol": "AccountEmailPage",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Http\\Pages\\Accounts\\Setup\\AccountNamePage",
+        "owner": "core",
+        "symbol": "AccountNamePage",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Http\\Pages\\Accounts\\Setup\\AccountPasswordPage",
+        "owner": "core",
+        "symbol": "AccountPasswordPage",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Http\\Pages\\Accounts\\Setup\\AccountScanPage",
+        "owner": "core",
+        "symbol": "AccountScanPage",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Http\\Pages\\Accounts\\Setup\\AccountTwoStepPage",
+        "owner": "core",
+        "symbol": "AccountTwoStepPage",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Http\\Pages\\Accounts\\Setup\\AccountWelcomePage",
+        "owner": "core",
+        "symbol": "AccountWelcomePage",
         "module": "generated/types/core/index.ts"
     },
     {

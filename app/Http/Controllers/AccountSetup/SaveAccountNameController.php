@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers\AccountSetup;
 
 use App\Http\Data\AccountDraftData;
-use App\Http\Pages\AccountSetup\Resolvers\AccountDraftDataResolver;
-use App\Http\Requests\AccountSetup\AccountNameRequest;
+use App\Http\Pages\Accounts\Setup\Resolvers\AccountDraftDataResolver;
+use App\Http\Requests\Accounts\Setup\AccountNameRequest;
 use App\Http\Responses\PageActionResponder;
 use Illuminate\Contracts\Session\Session;
 use Illuminate\Http\RedirectResponse;

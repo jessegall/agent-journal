@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Sharing;
 
-use App\Sharing\Dtos\Support\TokenDigestSelection;
+use App\Resolvers\Dtos\Support\TokenDigestSelection;
 use App\Sharing\Models\Share;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Optional;

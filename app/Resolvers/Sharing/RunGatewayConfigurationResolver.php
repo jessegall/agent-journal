@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Sharing;
 
-use App\Sharing\Dtos\Support\SupervisorRunSelection;
+use App\Resolvers\Dtos\Support\SupervisorRunSelection;
 use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Load;

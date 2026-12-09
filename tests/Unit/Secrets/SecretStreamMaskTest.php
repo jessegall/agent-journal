@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Secrets;
 
-use App\Support\Secrets\SecretStreamMask;
+use App\Drivers\Secrets\SecretStreamMask;
 use PHPUnit\Framework\TestCase;
 
 /**

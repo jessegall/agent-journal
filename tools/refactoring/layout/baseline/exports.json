@@ -882,7 +882,7 @@
     "App\\Api\\Exceptions\\NotAllowed",
     "App\\Api\\Exceptions\\NotAuthenticated",
     "App\\Sessions\\Exceptions\\OfflineReplyModeInvalid",
-    "App\\Access\\Exceptions\\OperationUnavailable",
+    "App\\Mcp\\Exceptions\\OperationUnavailable",
     "App\\Api\\Exceptions\\OutcomeUnknown",
     "Domain\\Chat\\Exceptions\\SegmentMapInvalid",
     "App\\Support\\Files\\Exceptions\\RootFolderUnavailable",

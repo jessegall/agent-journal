@@ -12,7 +12,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 /**
  * A command handler changes records only through each record's own model transition and the child commands it
  * yields: never a bulk change of columns through a query, a column set and saved by hand, or a write after the
- * children of a composing handler. A support class writes no record at all (rule 181).
+ * children of a composing handler. A support class writes no record at all.
  */
 final class HandlerRecordWritesTest extends TestCase
 {

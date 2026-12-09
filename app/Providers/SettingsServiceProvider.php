@@ -56,9 +56,9 @@ final class SettingsServiceProvider extends ServiceProvider
      */
     private static function journalSettings(Application $app): JournalSettings
     {
-        $initialize = static fn (JournalSettings $settings) => self::initializeJournalSettings($app, $settings);
-
-        return $app->make(TypeReflector::class)->of(JournalSettings::class)->newLazyGhost($initialize);
+        return $app->make(TypeReflector::class)->of(JournalSettings::class)->newLazyGhost(
+            static fn (JournalSettings $settings) => self::initializeJournalSettings($app, $settings),
+        );
     }
 
     private static function initializeJournalSettings(Application $app, JournalSettings $settings): void

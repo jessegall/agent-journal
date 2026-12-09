@@ -317,6 +317,14 @@ final class SessionTurn extends JournalModel implements SessionRecord
         return $this->status === SessionTurnStatus::Reserved;
     }
 
+    /**
+     * Whether the turn runs now.
+     */
+    public function isRunning(): bool
+    {
+        return $this->status === SessionTurnStatus::Running;
+    }
+
     // ----------[ Getters ]----------
 
     /**

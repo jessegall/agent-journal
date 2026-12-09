@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\AccountSetup;
 
 use App\Http\Controllers\JournalController;
-use App\Http\Pages\AccountSetup\AccountNamePage;
+use App\Http\Pages\Accounts\Setup\AccountNamePage;
 use Inertia\Response;
 
 /**

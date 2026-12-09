@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Records;
 
-use App\Records\Dtos\Support\IdentitySelection;
+use App\Resolvers\Dtos\Support\IdentitySelection;
 use App\Records\Models\AssignmentRecord;
 use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\AbstractResolver;

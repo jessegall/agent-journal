@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Inboxes;
 
 use App\Actors\ActorReference;
-use App\Actors\Dtos\Support\ActorSelection;
+use App\Resolvers\Dtos\Support\ActorSelection;
 use App\Inboxes\Models\Inbox;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Optional;

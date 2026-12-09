@@ -1,6 +1,6 @@
 [
     "@listener-lanes => required-and-public-1",
-    "@state-events => App\\Assignments\\Events\\AssignmentsEnded|Domain\\Tasks\\Support\\States\\WorkOnTaskState|Domain\\Tasks\\Support\\States\\WorkOnTaskState|onAssignmentsEnded|Tasks",
+    "@state-events => App\\Records\\Events\\AssignmentsEnded|Domain\\Tasks\\Support\\States\\WorkOnTaskState|Domain\\Tasks\\Support\\States\\WorkOnTaskState|onAssignmentsEnded|Tasks",
     "@state-events => App\\Events\\Connections\\HostProcessExited|App\\Sessions\\States\\ReadyState|App\\Sessions\\States\\ReadyState|onHostProcessEndEvent|Core",
     "@state-events => App\\Events\\Connections\\HostProcessLost|App\\Sessions\\States\\ReadyState|App\\Sessions\\States\\ReadyState|onHostProcessEndEvent|Core",
     "@state-events => App\\Events\\Connections\\HostProcessOpened|App\\Sessions\\States\\ReadyState|App\\Sessions\\States\\ReadyState|onHostProcessOpened|Core",

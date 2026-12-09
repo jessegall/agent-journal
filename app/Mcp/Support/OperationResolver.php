@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Support;
 
-use App\Access\Exceptions\OperationUnavailable;
+use App\Mcp\Exceptions\OperationUnavailable;
 use App\Resolvers\Shell\ShellReceiptResolver;
 use App\Shell\Models\ShellReceipt;
 use App\Support\RecordedWrite;

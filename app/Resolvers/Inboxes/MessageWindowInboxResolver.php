@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Inboxes;
 
 use App\Inboxes\Models\Inbox;
-use App\Records\Dtos\Support\TimeWindowSelection;
+use App\Resolvers\Dtos\Support\TimeWindowSelection;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;

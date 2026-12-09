@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware\Web;
 
-use App\Http\Pages\AccountSetup\Resolvers\SignedInAccountResolver;
+use App\Http\Pages\Accounts\Setup\Resolvers\SignedInAccountResolver;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;

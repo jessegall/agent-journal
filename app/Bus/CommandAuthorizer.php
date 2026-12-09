@@ -11,7 +11,7 @@ use App\Bus\Contracts\Command;
 use App\Support\CommandRegistry;
 use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Contracts\Resolver;
-use App\Support\Resolver\PolicyRecordReader;
+use App\Bus\Resolver\PolicyRecordReader;
 use App\Support\Resolver\ResolverFactory;
 use Closure;
 use Illuminate\Auth\Access\AuthorizationException;

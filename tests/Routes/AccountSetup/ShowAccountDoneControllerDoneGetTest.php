@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\AccountSetup;
 
-use App\Http\Pages\AccountSetup\AccountDonePage;
+use App\Http\Pages\Accounts\Setup\AccountDonePage;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;

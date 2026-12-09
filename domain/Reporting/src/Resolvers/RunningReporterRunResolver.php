@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Reporting\Resolvers;
 
 use App\Actors\ActorReference;
-use App\Actors\Dtos\Support\ActorSelection;
+use App\Resolvers\Dtos\Support\ActorSelection;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;

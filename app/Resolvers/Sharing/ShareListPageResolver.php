@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Sharing;
 
-use App\Sharing\Dtos\Support\ShareFilterSelection;
+use App\Resolvers\Dtos\Support\ShareFilterSelection;
 use App\Sharing\Models\Share;
 use App\Sharing\Support\ShareListSelection;
 use App\Support\Resolver\AbstractResolver;

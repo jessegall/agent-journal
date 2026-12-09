@@ -23,9 +23,6 @@ final readonly class CleanSignInHandler implements CommandHandler
     use RunsSignIns;
 
     public function __construct(
-
-        // ----------[ Dependencies ]----------
-
         private DriverService $drivers,
         private AccountLoginService $logins,
         private AgentImageService $images,
@@ -35,7 +32,6 @@ final readonly class CleanSignInHandler implements CommandHandler
         private AdvisoryLock $lock,
         #[Config('journal.accounts.root')]
         private string $accounts,
-
     ) {}
 
     public function handle(CleanSignInCommand $command): void

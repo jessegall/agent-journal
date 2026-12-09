@@ -16,7 +16,7 @@ use PhpParser\Node;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Identifier;
 use PhpParser\NodeFinder;
-use PhpParser\ParserFactory;
+use Tests\Support\ScanCache\ParsedFile;
 
 $options = getopt('', ['method:', 'order:', 'to::', 'apply']);
 $method = (string) ($options['method'] ?? '');
@@ -30,13 +30,13 @@ if ($method === '' || $paths === []) {
     exit(1);
 }
 
-$parser = new ParserFactory()->createForNewestSupportedVersion();
 $finder = new NodeFinder();
 $calls = 0;
 
 foreach (phpFilesUnder($paths) as $file) {
-    $code = (string) file_get_contents($file);
-    $tree = $parser->parse($code) ?? [];
+    $parsed = ParsedFile::fromPath($file);
+    $code = $parsed->code;
+    $tree = $parsed->statements;
     $matches = $finder->find($tree, fn (Node $node) => isCallOf($node, $method, count($order)));
 
     if ($matches === []) {
@@ -80,12 +80,12 @@ function rewritten(string $code, array $calls, array $order, string $newName): s
         $arguments = $call->getArgs();
         $texts = array_map(fn (Node $argument) => textOf($code, $argument), $arguments);
 
-        // Each place takes the text of the argument the order puts there, the last place first, so the layout between
+        // Each position takes the text of the argument the order puts there, the last position first, so the layout between
         // the arguments stays as it was.
-        foreach (array_reverse(array_keys($arguments), true) as $place) {
-            $start = $arguments[$place]->getStartFilePos();
-            $end = $arguments[$place]->getEndFilePos();
-            $code = substr($code, 0, $start).$texts[$order[$place]].substr($code, $end + 1);
+        foreach (array_reverse(array_keys($arguments), true) as $position) {
+            $start = $arguments[$position]->getStartFilePos();
+            $end = $arguments[$position]->getEndFilePos();
+            $code = substr($code, 0, $start).$texts[$order[$position]].substr($code, $end + 1);
         }
 
         $nameStart = $call->name->getStartFilePos();

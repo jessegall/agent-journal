@@ -11,7 +11,6 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Commands\FinishDriverTurn\FinishDriverTurnCommand;
 use App\Sessions\Commands\StopSessionDriver\StopSessionDriverCommand;
 use App\Sessions\Data\TurnFailure;
-use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Models\SessionTurn;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
@@ -67,7 +66,7 @@ final readonly class StopLeftBehindDriversHandler implements CommandHandler
      */
     private function lostFailureOf(AgentSession $session, string $turnId): TurnFailure
     {
-        $isAccepted = $session->turnOf($turnId)->filter(self::isRunning(...))->isDefined();
+        $isAccepted = $session->turnOf($turnId)->filter(static fn (SessionTurn $turn) => $turn->isRunning())->isDefined();
         $lost = TurnFailure::driverLost(self::LEFT_BEHIND_REASON);
 
         if ($isAccepted) {
@@ -75,10 +74,5 @@ final readonly class StopLeftBehindDriversHandler implements CommandHandler
         }
 
         return $lost->asOutcomeUnknown();
-    }
-
-    private static function isRunning(SessionTurn $turn): bool
-    {
-        return $turn->status === SessionTurnStatus::Running;
     }
 }

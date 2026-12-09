@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Records;
 
-use App\Records\Dtos\Support\RecordSelection;
+use App\Resolvers\Dtos\Support\RecordSelection;
 use App\Records\Models\Link;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Many;

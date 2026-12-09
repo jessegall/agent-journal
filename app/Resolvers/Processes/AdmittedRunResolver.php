@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Processes;
 
 use App\Actors\ActorReference;
-use App\Actors\Dtos\Support\ActorRequestSelection;
+use App\Resolvers\Dtos\Support\ActorRequestSelection;
 use App\Processes\Models\ProcessRun;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Optional;

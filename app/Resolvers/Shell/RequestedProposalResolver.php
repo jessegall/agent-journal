@@ -6,7 +6,7 @@ namespace App\Resolvers\Shell;
 
 use App\Actors\ActorReference;
 use App\Projects\Models\Project;
-use App\Shell\Dtos\Support\ProposalRequestSelection;
+use App\Resolvers\Dtos\Support\ProposalRequestSelection;
 use App\Shell\Models\RuleProposal;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Optional;

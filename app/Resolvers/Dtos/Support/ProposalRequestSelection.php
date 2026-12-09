@@ -1,0 +1,19 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Dtos\Support;
+
+use App\Actors\ActorReference;
+
+/**
+ * The rule proposal a caller asks for: the project, and the author and request id that opened it.
+ */
+final readonly class ProposalRequestSelection
+{
+    public function __construct(
+        public string $projectId,
+        public ActorReference $author,
+        public string $requestId,
+    ) {}
+}

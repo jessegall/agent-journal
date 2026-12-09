@@ -38,12 +38,10 @@ final readonly class ScopedArgumentList
      *
      * @throws ResolverInjectionRefused at the first name given beside reset
      */
-    public function refuseNamedValues(): void
+    public function assertNoNamedValues(): void
     {
         $names = $this->namedValues();
-        $hasNamedValues = $names !== [];
-
-        if ($hasNamedValues) {
+        if ($names !== []) {
             throw ResolverInjectionRefused::namedScopeValue($names[0]);
         }
     }
@@ -86,9 +84,7 @@ final readonly class ScopedArgumentList
     private function firstArgument(): array
     {
         $positional = $this->positional();
-        $hasNoArguments = $positional === [];
-
-        if ($hasNoArguments) {
+        if ($positional === []) {
             return [];
         }
 
@@ -204,9 +200,7 @@ final readonly class ScopedArgumentList
      */
     private function scopeArguments(): array
     {
-        $hasNoModels = $this->models() === [];
-
-        if ($hasNoModels) {
+        if ($this->models() === []) {
             return $this->positional();
         }
 
