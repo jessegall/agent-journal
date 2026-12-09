@@ -137,7 +137,7 @@ final class DataResolverTest extends TestCase
         $this->assertSame(2, $this->resolverCount());
     }
 
-    public function test_a_guest_gets_the_plain_value_of_a_live_prop(): void
+    public function test_a_guest_gets_the_plain_value_of_a_live_value(): void
     {
         $page = NotePage::from([]);
 

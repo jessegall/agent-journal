@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Routes;
 
-use App\Http\Events\RunOutputChanged;
 use App\Processes\Dtos\SegmentKey;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Http\Pages\Chat\ChatPage;
 use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
-use Inertia\Support\Header;
 use Inertia\Testing\AssertableInertia;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\DomainBoot;
@@ -80,18 +78,12 @@ final class ChatControllerAgentTerminalGetTest extends GuardedRouteEntryTestCase
                 ->where($one['output'].'.status', 'ready')
                 ->missing($two['output'])
                 ->etc())
-            ->reloadOnly($two['output'], fn (AssertableInertia $output) => $output
-                ->where($two['output'].'.status', 'refused')
+            ->reload(fn (AssertableInertia $output) => $output
+                ->missing($two['output'])
+                ->etc(), only: $two['output'])
+            ->reloadOnly($one['status'], fn (AssertableInertia $status) => $status
+                ->where($one['status'].'.status', 'ready')
                 ->etc()));
-
-        $this->get($read, [
-            Header::INERTIA => 'true',
-            Header::VERSION => $response->inertiaPage()['version'],
-            Header::PARTIAL_COMPONENT => ChatPage::COMPONENT,
-            Header::PARTIAL_ONLY => $one['status'],
-        ])->assertOk()
-            ->assertJsonPath('props.'.$one['status'].'.status', 'ready')
-            ->assertJsonPath('liveProps.'.$one['status'].'.listeners.0.events', [RunOutputChanged::NAME]);
     }
 
     protected static function bootedDomains(): array

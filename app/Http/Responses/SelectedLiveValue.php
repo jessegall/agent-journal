@@ -12,7 +12,7 @@ use Inertia\LiveProp;
  * viewer's listeners, or the plain value for a guest or a missing subject, and Inertia unwraps that once. Until then it
  * declares no listener, so a partial reload that leaves it out looks up nothing.
  */
-final class SelectedLiveProp extends LiveProp
+final class SelectedLiveValue extends LiveProp
 {
     /**
      * @param  Closure(): mixed  $select

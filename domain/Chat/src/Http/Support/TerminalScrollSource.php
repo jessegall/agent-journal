@@ -87,6 +87,24 @@ final readonly class TerminalScrollSource
     }
 
     /**
+     * The scroll props a terminal occurrence token names, its output and its status; none for any other token.
+     *
+     * @return list<string>
+     */
+    public function propertiesOf(string $token): array
+    {
+        $occurrence = $this->occurrence($token);
+
+        if ($occurrence === null) {
+            return [];
+        }
+
+        $scope = $occurrence->descriptor($token);
+
+        return [$scope->output, $scope->status];
+    }
+
+    /**
      * @return ScrollProp<TerminalLinesPageData>|TerminalStatusData|ScrollReadFailureData
      */
     public function read(

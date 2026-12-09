@@ -107,7 +107,7 @@ final readonly class ChatScrollSource
     {
         $props = [];
 
-        foreach ($this->request->requestedScrollProps() as $property) {
+        foreach ($this->propertiesOfOccurrence() as $property) {
             if ($this->isTerminalStatusProperty($property)) {
                 if ($this->hasOccurrence()) {
                     $props[$property] = $this->live->on(fn () => $this->read($property), LiveEventList::RUN_OUTPUT);
@@ -120,6 +120,26 @@ final readonly class ChatScrollSource
         }
 
         return $props;
+    }
+
+    /**
+     * The scroll props the visit's occurrence token names: a chat occurrence's history, review and dock, or a terminal
+     * occurrence's output and status; none for a visit with no token. Inertia selects among them by the visit's only.
+     *
+     * @return list<string>
+     */
+    private function propertiesOfOccurrence(): array
+    {
+        $token = $this->request->occurrence();
+        $chat = $this->previousOccurrence($token);
+
+        if ($chat === null) {
+            return $this->terminals->propertiesOf($token);
+        }
+
+        $scope = $chat->descriptor($token);
+
+        return [$scope->history, $scope->review, $scope->dock];
     }
 
     /**

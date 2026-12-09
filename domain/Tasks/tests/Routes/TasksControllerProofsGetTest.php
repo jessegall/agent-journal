@@ -50,7 +50,7 @@ final class TasksControllerProofsGetTest extends GuardedRouteEntryTestCase
                 ->etc());
     }
 
-    public function test_a_partial_reload_of_another_prop_reads_no_proofs(): void
+    public function test_a_partial_reload_of_another_value_reads_no_proofs(): void
     {
         $journal = $this->journal->owner()->installProfiles();
         $task = $journal->fixtures(TaskFixtureBuilder::class)->createTask('Ship the dock');

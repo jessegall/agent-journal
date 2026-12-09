@@ -124,7 +124,7 @@ final class ScanCacheTest extends TestCase
         $this->assertSame($parsedBefore, ScanCache::parsedFiles());
     }
 
-    public function test_a_kept_fact_holding_a_path_reads_back_in_this_checkouts_folder(): void
+    public function test_a_kept_fact_holding_a_path_reads_back_in_the_asking_checkouts_folder(): void
     {
         $path = "{$this->folder}/note.php";
         file_put_contents($path, '<?php '.self::ONE);

@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { Link } from "@inertiajs/vue3";
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import { h } from "vue";
@@ -43,12 +44,9 @@ describe("Tab that is a page of its own", () => {
                     },
                 ],
             },
-            global: {
-                stubs: { Link: { props: ["href", "only", "prefetch"], template: '<a :href="href"><slot /></a>' } },
-            },
         });
 
-        const links = view.findAllComponents({ name: "Link" });
+        const links = view.findAllComponents(Link);
 
         expect(links.map((link) => link.props("only"))).toEqual([
             ["tab", "tabComponent", "logs"],

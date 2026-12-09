@@ -10,7 +10,6 @@ use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverContextStack;
 use App\Support\Resolver\ResolverFactory;
 use Closure;
-use Illuminate\Container\Container;
 use Inertia\ProvidesScrollMetadata;
 
 /**
@@ -27,8 +26,11 @@ final class DelayedResolver
      * @param  Closure(): ResolverContext  $makeContext
      * @param  Closure(ResolverContext): (Resolver<mixed>|ScrollPageResolver<mixed>)  $makeResolver
      */
-    public function __construct(Closure $makeContext, Closure $makeResolver)
-    {
+    public function __construct(
+        Closure $makeContext,
+        Closure $makeResolver,
+        private readonly ResolverContextStack $contexts,
+    ) {
         $this->context = new ReadOnce($makeContext);
         $this->resolver = new ReadOnce(fn (): object => $makeResolver(($this->context)()));
     }
@@ -39,12 +41,11 @@ final class DelayedResolver
      * @param  class-string<Resolver<mixed>|ScrollPageResolver<mixed>>  $class
      * @param  Closure(): ResolverContext  $makeContext
      */
-    public static function of(string $class, Closure $makeContext): self
+    public static function of(string $class, Closure $makeContext, ResolverContextStack $contexts): self
     {
-        return new self(
-            $makeContext,
-            fn (ResolverContext $context): object => ResolverFactory::build($class, $context),
-        );
+        $makeResolver = fn (ResolverContext $context): object => ResolverFactory::build($class, $context);
+
+        return new self($makeContext, $makeResolver, $contexts);
     }
 
     /**
@@ -57,9 +58,7 @@ final class DelayedResolver
      */
     public function run(Closure $operation): mixed
     {
-        $contexts = Container::getInstance()->make(ResolverContextStack::class);
-
-        return $contexts->within(($this->context)(), fn (): mixed => $operation(($this->resolver)()));
+        return $this->contexts->within(($this->context)(), fn (): mixed => $operation(($this->resolver)()));
     }
 
     public function resolve(): mixed

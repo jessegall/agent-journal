@@ -79,18 +79,20 @@ final readonly class ChildPagePropertyReader
     }
 
     /**
-     * The lazy properties a page has loaded once it is shown, such as the agent page's target.
+     * The lazy properties the pages a child page extends have loaded once it is shown, such as the agent page's
+     * target; the child page's own lazy properties are left out, since a visit to it reads them.
      *
      * @param  class-string<ChildPage>  $page
      * @return list<string>
      */
     public function loadedBy(string $page): array
     {
-        $loaded = array_filter($this->reflectors->make($page)->properties(), $this->isLoadedLazily(...));
-
+        $class = $this->reflectors->make($page);
+        $loaded = array_filter($class->properties(), $this->isLoadedLazily(...));
         $names = array_map($this->nameOf(...), $loaded);
+        $declaredByPage = array_map($this->nameOf(...), $class->declaredProperties());
 
-        return array_values($names);
+        return array_values(array_diff($names, $declaredByPage));
     }
 
     /**

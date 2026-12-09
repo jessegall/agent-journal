@@ -51,20 +51,12 @@ final readonly class ChatOfAgent implements PageActionSource
         $address = route('chat.show', ['chat' => $chat->id], false);
         $terminal = route(AgentTerminalSheetPage::ROUTE, ['agent' => $targetId], false);
         $activity = route(AgentActivitySheetPage::ROUTE, ['agent' => $targetId], false);
+        $terminalSelection = $this->properties->selectedBySibling(AgentTerminalSheetPage::class);
+        $activitySelection = $this->properties->selectedBySibling(AgentActivitySheetPage::class);
 
         $options = [
-            PageActionData::visitSibling(
-                self::TERMINAL,
-                $terminal,
-                $this->properties->selectedBySibling(AgentTerminalSheetPage::class),
-                Icon::Terminal,
-            ),
-            PageActionData::visitSibling(
-                self::ACTIVITY,
-                $activity,
-                $this->properties->selectedBySibling(AgentActivitySheetPage::class),
-                Icon::Activity,
-            ),
+            PageActionData::visitSibling(self::TERMINAL, $terminal, $terminalSelection, Icon::Terminal),
+            PageActionData::visitSibling(self::ACTIVITY, $activity, $activitySelection, Icon::Activity),
         ];
 
         return [PageActionData::visit(self::OPEN, $address, Icon::Speech)->withOptions($options, self::OPTIONS)];

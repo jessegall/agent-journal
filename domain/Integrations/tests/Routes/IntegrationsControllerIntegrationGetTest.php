@@ -68,7 +68,7 @@ final class IntegrationsControllerIntegrationGetTest extends GuardedRouteEntryTe
         Http::assertSent(fn (Request $request) => $request->hasHeader('Authorization', 'Bearer '.IntegrationFixtureBuilder::TOKEN));
     }
 
-    public function test_the_repositories_load_in_their_own_deferred_group(): void
+    public function test_the_repositories_load_in_a_separate_deferred_group(): void
     {
         $journal = $this->journal->owner();
         $journal->fixtures(IntegrationFixtureBuilder::class)->githubAccount('Owner', 'octo-owner');

@@ -8,7 +8,6 @@ use App\Http\Requests\Concerns\ParsesOptionalInput;
 use App\Processes\Enums\OutputStream;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
-use Inertia\Support\Header;
 
 #[Scoped]
 final class ChatScrollRequest extends FormRequest
@@ -222,21 +221,6 @@ final class ChatScrollRequest extends FormRequest
     public function host(): string
     {
         return $this->getPathInfo();
-    }
-
-    /** @return list<string> */
-    public function requestedScrollProps(): array
-    {
-        $only = $this->header(Header::PARTIAL_ONLY, '');
-        $properties = explode(',', $only);
-        $scrollProps = array_filter($properties, ChatScrollRequest::isScrolledList(...));
-
-        return array_values($scrollProps);
-    }
-
-    private static function isScrolledList(string $property): bool
-    {
-        return preg_match('/\A(?:chatHistory|chatReview|dockCards|terminalOutput|terminalStatus)_[a-f0-9]{32}\z/', $property) === 1;
     }
 
     /** @phpstan-assert-if-true string $profile */

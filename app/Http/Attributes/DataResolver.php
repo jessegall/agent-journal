@@ -16,12 +16,13 @@ use App\Http\Dtos\PageEntry;
 use App\Http\Pages\Attributes\Exceptions\ResolverRefused;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Responses\ScrolledList;
-use App\Http\Responses\SelectedLiveProp;
+use App\Http\Responses\SelectedLiveValue;
 use App\Projects\CurrentProject;
 use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Attributes\Resolver as ResolverBase;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ResolverContext;
+use App\Support\Resolver\ResolverContextStack;
 use Attribute;
 use Closure;
 use Illuminate\Container\Container;
@@ -129,7 +130,9 @@ final class DataResolver extends ResolverBase implements InjectsPropertyValue
      */
     private function delayedResolver(): DelayedResolver
     {
-        return DelayedResolver::of($this->resolver, $this->contextFactory());
+        $contexts = Container::getInstance()->make(ResolverContextStack::class);
+
+        return DelayedResolver::of($this->resolver, $this->contextFactory(), $contexts);
     }
 
     /**
@@ -221,13 +224,9 @@ final class DataResolver extends ResolverBase implements InjectsPropertyValue
     private function inertiaValueOf(string $valueType, DelayedResolver $reader): mixed
     {
         return match ($valueType) {
-            LiveProp::class => new SelectedLiveProp(fn (): mixed => $this->selectedLive($reader)),
+            LiveProp::class => new SelectedLiveValue(fn (): mixed => $this->selectedLive($reader)),
             OptionalProp::class => $this->markedLive(Inertia::optional($reader->resolve(...)), $reader),
-            DeferProp::class => $this->deferredOn(
-                $reader->resolve(...),
-                $this->deferGroup(),
-                $this->listeners($reader),
-            ),
+            DeferProp::class => $this->deferredOn($reader),
             default => $this->markedLive(new $valueType($reader->resolve(...)), $reader),
         };
     }
@@ -250,29 +249,28 @@ final class DataResolver extends ResolverBase implements InjectsPropertyValue
     /**
      * A deferred prop in its group, live on the viewer's listeners when there are any; a guest keeps its rescue with
      * no channel.
-     *
-     * @param  Closure(): mixed  $read
-     * @param  Option<LiveListenerList>  $listeners
      */
-    private function deferredOn(Closure $read, string $group, Option $listeners): DeferProp
+    private function deferredOn(DelayedResolver $reader): DeferProp
     {
-        $prop = Inertia::defer($read, $group, rescue: true);
+        $deferred = Inertia::defer($reader->resolve(...), $this->deferGroup(), rescue: true);
 
-        return $listeners->map(fn (LiveListenerList $list): DeferProp => $list->mark($prop))->getOrElse($prop);
+        return $this->listeners($reader)
+            ->map(fn (LiveListenerList $list): DeferProp => $list->mark($deferred))
+            ->getOrElse($deferred);
     }
 
     /**
      * The prop marked live on its events when it has any and can be live; as it is otherwise.
      */
-    private function markedLive(object $prop, DelayedResolver $reader): object
+    private function markedLive(object $value, DelayedResolver $reader): object
     {
-        if (! $this->canBeLive($prop)) {
-            return $prop;
+        if (! $this->canBeLive($value)) {
+            return $value;
         }
 
         return $this->listeners($reader)
-            ->map(fn (LiveListenerList $list): SupportsLiveUpdates => $list->mark($prop))
-            ->getOrElse($prop);
+            ->map(fn (LiveListenerList $list): SupportsLiveUpdates => $list->mark($value))
+            ->getOrElse($value);
     }
 
     /**
@@ -309,13 +307,13 @@ final class DataResolver extends ResolverBase implements InjectsPropertyValue
 
         /** @var class-string<ScrollPageResolver<mixed>> $class extendsType has just checked it */
         $class = $this->resolver;
-        $prop = ScrolledList::delayed($class, $reader, $this->scrollIdentity);
+        $scroll = ScrolledList::delayed($class, $reader, $this->scrollIdentity);
 
         if (! $this->declares($property, DeferProp::class)) {
-            return $prop;
+            return $scroll;
         }
 
-        return $prop->defer($this->deferGroup());
+        return $scroll->defer($this->deferGroup());
     }
 
     /**
@@ -442,10 +440,10 @@ final class DataResolver extends ResolverBase implements InjectsPropertyValue
     }
 
     /**
-     * @phpstan-assert-if-true SupportsLiveUpdates $prop
+     * @phpstan-assert-if-true SupportsLiveUpdates $value
      */
-    private function canBeLive(object $prop): bool
+    private function canBeLive(object $value): bool
     {
-        return $this->invalidatedBy !== [] && $prop instanceof SupportsLiveUpdates;
+        return $this->invalidatedBy !== [] && $value instanceof SupportsLiveUpdates;
     }
 }

@@ -84,10 +84,10 @@ final class ChatControllerShowGetTest extends GuardedRouteEntryTestCase
                 ->where($main['history'].'.status', 'ready')
                 ->missing($beside['history'])
                 ->etc())
-            ->reloadOnly($beside['history'], fn (AssertableInertia $partial) => $partial
-                ->where($beside['history'].'.status', 'refused')
+            ->reload(fn (AssertableInertia $partial) => $partial
+                ->missing($beside['history'])
                 ->missing($main['history'])
-                ->etc())
+                ->etc(), only: $beside['history'])
             ->reloadOnly($main['dock'], fn (AssertableInertia $dock) => $dock
                 ->where($main['dock'].'.status', 'ready')
                 ->has($main['dock'].'.cards', 0)

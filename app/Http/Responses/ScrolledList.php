@@ -49,12 +49,12 @@ final class ScrolledList
         Closure $metadata,
         string|null $identity = null,
     ): ScrollProp {
-        $prop = Inertia::scroll($items, wrapper: $field, metadata: $metadata);
+        $scroll = Inertia::scroll($items, wrapper: $field, metadata: $metadata);
 
         if ($identity === null) {
-            return $prop;
+            return $scroll;
         }
 
-        return $prop->matchOn($field.'.'.$identity);
+        return $scroll->matchOn($field.'.'.$identity);
     }
 }

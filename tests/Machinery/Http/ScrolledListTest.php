@@ -8,6 +8,7 @@ use App\Http\Contracts\ScrollPageResolver;
 use App\Http\DelayedResolver;
 use App\Http\Responses\ScrolledList;
 use App\Support\Resolver\ResolverContext;
+use App\Support\Resolver\ResolverContextStack;
 use Inertia\ScrollMetadata;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
@@ -21,22 +22,22 @@ final class ScrolledListTest extends TestCase
 {
     public function test_a_selected_list_wraps_the_readers_items_and_metadata(): void
     {
-        $prop = ScrolledList::selected($this->reader());
+        $scroll = ScrolledList::selected($this->reader());
 
-        $this->assertSame(['lines' => ['Milk', 'Bread'], 'next' => 'Bread'], $prop());
-        $this->assertSame(['lines'], $prop->configureMergeIntent()->appendsAtPaths());
+        $this->assertSame(['lines' => ['Milk', 'Bread'], 'next' => 'Bread'], $scroll());
+        $this->assertSame(['lines'], $scroll->configureMergeIntent()->appendsAtPaths());
         $this->assertSame(
             ['pageName' => 'linesAfter', 'previousPage' => null, 'nextPage' => 'Bread', 'currentPage' => 1],
-            $prop->metadata(),
+            $scroll->metadata(),
         );
-        $this->assertSame([], $prop->matchesOn());
+        $this->assertSame([], $scroll->matchesOn());
     }
 
     public function test_an_identity_matches_items_on_that_field_of_each_item(): void
     {
-        $prop = ScrolledList::selected($this->reader(), 'id');
+        $scroll = ScrolledList::selected($this->reader(), 'id');
 
-        $this->assertSame(['lines.id'], $prop->matchesOn());
+        $this->assertSame(['lines.id'], $scroll->matchesOn());
     }
 
     public function test_a_delayed_list_makes_its_reader_only_when_its_value_is_read(): void
@@ -50,14 +51,15 @@ final class ScrolledListTest extends TestCase
 
                 return $reader;
             },
+            $this->app->make(ResolverContextStack::class),
         );
 
-        $prop = ScrolledList::delayed($reader::class, $delayed, 'id');
+        $scroll = ScrolledList::delayed($reader::class, $delayed, 'id');
 
         $this->assertSame(0, $made);
-        $this->assertSame(['Milk', 'Bread'], $prop()['lines']);
-        $this->assertSame('Bread', $prop->metadata()['nextPage']);
-        $this->assertSame(['lines.id'], $prop->matchesOn());
+        $this->assertSame(['Milk', 'Bread'], $scroll()['lines']);
+        $this->assertSame('Bread', $scroll->metadata()['nextPage']);
+        $this->assertSame(['lines.id'], $scroll->matchesOn());
         $this->assertSame(1, $made);
     }
 
