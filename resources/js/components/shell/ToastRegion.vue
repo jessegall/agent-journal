@@ -8,7 +8,7 @@ import Button from "@components/button/Button.vue";
 import Icon from "@components/icon/Icon.vue";
 import { flashedNoticeToast } from "@/composables/flashedNotice";
 import { notificationToasts } from "@/composables/notificationToasts";
-import { holdsPresentation } from "@/composables/presentationLease";
+import { LEASE_RENEWAL_MILLISECONDS, holdsPresentation } from "@/composables/presentationLease";
 import { useBellPanel } from "@/composables/useBellPanel";
 import { onNotificationArrivals } from "@/composables/useNotifications";
 import { useToasts } from "@/composables/useToasts";
@@ -39,6 +39,20 @@ onNotificationArrivals((arrivals) => {
 
     notificationToasts(arrivals, page.url).forEach((outcome) => toasts.show(outcome));
 });
+
+/**
+ * The foreground tab renews its presentation claim every second, so another tab takes over soon after it closes.
+ */
+const leaseRenewal = setInterval(() => renewPresentation(), LEASE_RENEWAL_MILLISECONDS);
+onBeforeUnmount(() => clearInterval(leaseRenewal));
+
+function renewPresentation(): void {
+    const userId = viewer.value.id;
+
+    if (userId !== undefined) {
+        holdsPresentation(userId);
+    }
+}
 
 /**
  * A page action's flashed notice shows as a success toast, once, on the page it came back to.
@@ -114,7 +128,8 @@ function quiet(event: Event): void {
                         @mouseenter="toasts.hold(toast.key, 'hover')"
                         @mouseleave="toasts.release(toast.key, 'hover')"
                         @focusin="toasts.hold(toast.key, 'focus')"
-                        @focusout="toasts.release(toast.key, 'focus')">
+                        @focusout="toasts.release(toast.key, 'focus')"
+                    >
                         <template v-if="toast.type === 'failure'" #leading>
                             <Icon name="warn" :size="14" class="shrink-0 text-danger" />
                         </template>
@@ -122,16 +137,16 @@ function quiet(event: Event): void {
                             {{ toast.title }}
                         </p>
                         <template #actions>
-                        <template v-if="toast.href !== null">
-                            <Button
-                                variant="bordered"
-                                size="sm"
-                                :href="toast.href"
-                                :headers="projectHeaders(toast.projectId)"
-                                >Open</Button
-                            >
-                        </template>
-                        <Button variant="bordered" size="sm" @click="dismiss(toast.key, $event)">Dismiss</Button>
+                            <template v-if="toast.href !== null">
+                                <Button
+                                    variant="bordered"
+                                    size="sm"
+                                    :href="toast.href"
+                                    :headers="projectHeaders(toast.projectId)"
+                                    >Open</Button
+                                >
+                            </template>
+                            <Button variant="bordered" size="sm" @click="dismiss(toast.key, $event)">Dismiss</Button>
                         </template>
                     </ToastSurface>
                 </template>
@@ -139,8 +154,8 @@ function quiet(event: Event): void {
                     <ToastSurface>
                         <p class="m-0 min-w-0 flex-1">{{ summary.length }} more outcomes</p>
                         <template #actions>
-                        <Button variant="bordered" size="sm" @click="openBell">Show in notifications</Button>
-                        <Button variant="bordered" size="sm" @click="dismissSummary">Dismiss</Button>
+                            <Button variant="bordered" size="sm" @click="openBell">Show in notifications</Button>
+                            <Button variant="bordered" size="sm" @click="dismissSummary">Dismiss</Button>
                         </template>
                     </ToastSurface>
                 </template>

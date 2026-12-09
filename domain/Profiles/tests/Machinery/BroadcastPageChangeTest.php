@@ -20,7 +20,7 @@ use Tests\Support\RefreshHookDatabase;
 
 /**
  * A script fact reaches only the admitted owner, under the event of its own profile: the editor open on another
- * profile hears a different name, and a member who may not open the editor is never sent it.
+ * profile listens to a different name, and a member who may not open the editor is never sent it.
  */
 #[TestsMachinery(BroadcastPageChange::class)]
 final class BroadcastPageChangeTest extends TestCase

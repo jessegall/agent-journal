@@ -26,6 +26,15 @@ final class ContextLazy extends ConditionalLazy
     }
 
     /**
+     * A prop sent on every visit, partial reloads included, and read again when one of the events arrives: the very
+     * prop a partial visit discovers is the one marked.
+     */
+    public static function liveAlways(Closure $read, LiveListenerList $listeners): self
+    {
+        return new self(fn () => true, fn () => self::markedEveryVisit($read, $listeners));
+    }
+
+    /**
      * A stable prop kept by the browser across visits.
      */
     public static function once(Closure $read, string $key): self
@@ -60,5 +69,13 @@ final class ContextLazy extends ConditionalLazy
     public static function live(Closure $read, LiveListenerList $listeners): self
     {
         return new self(fn () => true, fn () => new LiveProp($read, $listeners->events, $listeners->channel));
+    }
+
+    private static function markedEveryVisit(Closure $read, LiveListenerList $listeners): AlwaysProp
+    {
+        $everyVisit = new AlwaysProp($read);
+        $listeners->mark($everyVisit);
+
+        return $everyVisit;
     }
 }

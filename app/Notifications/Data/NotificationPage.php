@@ -31,4 +31,19 @@ final class NotificationPage extends Data
         #[DataCollectionOf(NotificationItem::class)]
         public readonly array $items,
     ) {}
+
+    /**
+     * The page of an actor that has never received a notification: nothing read, nothing unread, nothing to catch up on.
+     */
+    public static function emptyScope(): self
+    {
+        return self::from([
+            'through' => null,
+            'version' => '0',
+            'unread' => 0,
+            'nextCursor' => null,
+            'changesCursor' => null,
+            'items' => [],
+        ]);
+    }
 }

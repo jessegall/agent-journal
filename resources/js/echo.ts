@@ -137,7 +137,7 @@ export function connectUser(userId: string, handlers: LiveHandlers): UserConnect
         })
         .listen(".agent.running-command", handlers.onRunningCommand)
         .listen(".view.protected-invalidated", handlers.onProtectedViewInvalidated)
-        .listen(".notifications.changed", handlers.onNotificationsChanged);
+        .listen(".page.data.notificationHead", handlers.onNotificationsChanged);
     echo.connector.pusher.connection.bind("state_change", (states: { current: string }) => {
         if (states.current === "connected") {
             isConnected = true;

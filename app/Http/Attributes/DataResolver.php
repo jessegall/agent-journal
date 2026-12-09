@@ -49,10 +49,9 @@ use Spatie\LaravelData\Support\Lazy\InertiaDeferred;
 use Spatie\LaravelData\Support\Lazy\InertiaLazy;
 
 /**
- * Fills a page's data property with what its page data resolver resolves, cast to the property's type. A property
- * typed with a lazy or Inertia type gets it over a closure read only when sent: its context, its resolver and its live
- * listeners are made only then. One typed LiveProp is read again on the events in `invalidatedBy`. Outside a page it
- * resolves what its page data resolver resolves.
+ * Fills a page's data property with what its page data resolver resolves, cast to the property's type. A lazy or
+ * Inertia type reads it in a closure only when sent, making its context, resolver and live listeners only then; a
+ * typed LiveProp is read again on the events in `invalidatedBy`.
  *
  * @extends ResolverBase<mixed>
  */

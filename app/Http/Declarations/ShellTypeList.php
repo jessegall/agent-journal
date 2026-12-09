@@ -12,9 +12,7 @@ use App\Http\Palette\Data\PaletteSourcesData;
 use App\Http\Palette\Data\SearchInput;
 use App\Http\Palette\Data\SearchSourcesInput;
 use App\Notifications\Data\NotificationChangePage;
-use App\Notifications\Data\NotificationChangesInput;
 use App\Notifications\Data\NotificationPage;
-use App\Notifications\Data\NotificationPageInput;
 use App\Records\Contracts\TypeProvider;
 
 /**
@@ -29,9 +27,7 @@ final class ShellTypeList implements TypeProvider
     {
         return [
             NotificationChangePage::class,
-            NotificationChangesInput::class,
             NotificationPage::class,
-            NotificationPageInput::class,
             PaletteSearchData::class,
             PaletteSourcesData::class,
             RecordMenuReplyData::class,

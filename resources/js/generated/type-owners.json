@@ -1578,15 +1578,15 @@
         "module": "generated/types/shell/index.ts"
     },
     {
-        "class": "App\\Notifications\\Data\\NotificationChangesInput",
-        "owner": "shell",
-        "symbol": "NotificationChangesInput",
-        "module": "generated/types/shell/index.ts"
-    },
-    {
         "class": "App\\Notifications\\Data\\NotificationDestination",
         "owner": "core",
         "symbol": "NotificationDestination",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Notifications\\Data\\NotificationHistoryResetData",
+        "owner": "core",
+        "symbol": "NotificationHistoryResetData",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -1599,12 +1599,6 @@
         "class": "App\\Notifications\\Data\\NotificationPage",
         "owner": "shell",
         "symbol": "NotificationPage",
-        "module": "generated/types/shell/index.ts"
-    },
-    {
-        "class": "App\\Notifications\\Data\\NotificationPageInput",
-        "owner": "shell",
-        "symbol": "NotificationPageInput",
         "module": "generated/types/shell/index.ts"
     },
     {

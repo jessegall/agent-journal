@@ -29,7 +29,7 @@ final class AppContextDataTest extends TestCase
             fn (AssertableInertia $page) => $page->where('viewer.type', 'guest')
                 ->has('installation.version')
                 ->missing('navigation')
-                ->missing('notifications')
+                ->missing('notificationHead')
                 ->etc(),
         );
     }
@@ -46,20 +46,20 @@ final class AppContextDataTest extends TestCase
         );
     }
 
-    public function test_notifications_are_read_only_when_requested_on_a_partial_visit(): void
+    public function test_the_notification_head_comes_with_every_visit_partial_ones_included(): void
     {
         $owner = $this->journal->owner()->installProfiles()->ownerUser();
 
         $this->actingAs($owner)->get(route('settings.settings'))->assertInertia(
-            fn (AssertableInertia $page) => $page->has('notifications.items')
-                ->has('notifications.unread')
+            fn (AssertableInertia $page) => $page->has('notificationHead.items')
+                ->where('notificationHead.unread', 0)
+                ->has('notificationHead.version')
+                ->has('notificationHead.changesCursor')
                 ->reloadOnly('groups', fn (AssertableInertia $reload) => $reload
                     ->where('viewer.id', $owner->id)
-                    ->missing('notifications')
-                    ->etc())
-                ->reloadOnly('notifications', fn (AssertableInertia $reload) => $reload
-                    ->has('notifications.items')
-                    ->missingAll(['groups', 'projects', 'drivers', 'navigation'])
+                    ->where('notificationHead.unread', 0)
+                    ->has('notificationHead.items')
+                    ->missingAll(['projects', 'drivers', 'navigation'])
                     ->etc()),
         );
     }

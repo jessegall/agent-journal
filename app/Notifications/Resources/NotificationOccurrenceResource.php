@@ -27,6 +27,7 @@ final class NotificationOccurrenceResource extends Resource
         public readonly string $occurrenceKey,
         public readonly NotificationSourceType $sourceType,
         public readonly string $targetKey,
+        public readonly string $targetId,
         public readonly CarbonImmutable|null $createdAt = null,
         #[DataCollectionOf(NotificationReceiptResource::class)]
         public readonly Collection $notificationReceipts = new Collection(),

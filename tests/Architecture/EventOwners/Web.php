@@ -5,7 +5,6 @@ declare(strict_types=1);
 use App\Http\Events\AgentActivityChanged;
 use App\Http\Events\InboxAccessEnded;
 use App\Http\Events\LiveValueInvalidated;
-use App\Http\Events\NotificationsInvalidated;
 use App\Http\Events\PageChanged;
 use App\Http\Events\PageDataChanged;
 use App\Http\Events\ProtectedViewInvalidated;
@@ -33,7 +32,10 @@ return [
     LiveValueInvalidated::class => [
         'role' => EventRole::Projection,
         'migrated' => false,
-        'builders' => ['app/Http/Listeners/BroadcastPageChange.php'],
+        'builders' => [
+            'app/Http/Listeners/BroadcastPageChange.php',
+            'app/Messages/Listeners/BroadcastNotificationChange.php',
+        ],
     ],
     AgentActivityChanged::class => [
         'role' => EventRole::Projection,
@@ -61,13 +63,6 @@ return [
         'migrated' => false,
         'builders' => [
             'app/Inboxes/Listeners/NotifyInboxAccessEnded.php',
-        ],
-    ],
-    NotificationsInvalidated::class => [
-        'role' => EventRole::Projection,
-        'migrated' => false,
-        'builders' => [
-            'app/Messages/Listeners/BroadcastNotificationChange.php',
         ],
     ],
     ProtectedViewInvalidated::class => [

@@ -5,7 +5,7 @@ import { router, usePage } from "@inertiajs/vue3";
 import { onBeforeUnmount, onMounted } from "vue";
 import { LEASE_MILLISECONDS, notificationStore } from "./notificationStore";
 import type { NotificationStore } from "./notificationStore";
-import { notificationVisits } from "./notificationVisits";
+import { notificationReloads } from "./notificationReloads";
 import { onPurge } from "./protectedView";
 
 /**
@@ -16,7 +16,7 @@ const LEASE_RENEWAL_MILLISECONDS = 1_000;
 /**
  * The tab's one notification snapshot, cleared by every protected purge, including sign-out and a change of user.
  */
-const store = notificationStore(notificationVisits);
+const store = notificationStore(notificationReloads);
 onPurge(store.purge);
 router.on("success", (event) => receiveFrom(event.detail.page));
 
@@ -24,7 +24,7 @@ router.on("success", (event) => receiveFrom(event.detail.page));
  * Every successful visit brings the viewer's newest notifications; the store keeps the newest it has seen.
  */
 function receiveFrom(page: Page): void {
-    const notifications = page.props.notifications as NotificationPage | undefined;
+    const notifications = page.props.notificationHead as NotificationPage | undefined;
 
     if (notifications !== undefined) {
         store.receive(notifications);
@@ -32,15 +32,13 @@ function receiveFrom(page: Page): void {
 }
 
 /**
- * How the tab follows its notifications: who presents new arrivals, how many components show the snapshot, and the
- * lease timer while the tab is visible.
+ * How the tab follows its notifications: how many components show the snapshot, and the lease timer while the tab is
+ * visible.
  */
 class NotificationFollowing {
     private users = 0;
 
     private leaseTimer: ReturnType<typeof setInterval> | undefined;
-
-    private presentArrivals: (arrivals: NotificationItem[]) => void = () => undefined;
 
     /**
      * A tab shown again checks its lease before it paints anything; what changed meanwhile arrived as live changes, and
@@ -58,17 +56,6 @@ class NotificationFollowing {
     };
 
     constructor(private readonly snapshot: NotificationStore) {}
-
-    presentWith(present: (arrivals: NotificationItem[]) => void): void {
-        this.presentArrivals = present;
-    }
-
-    /**
-     * Every tab catches up, and the new arrivals go to the presenter, which decides whether this tab announces them.
-     */
-    catchUp(): void {
-        void this.snapshot.catchUp().then((arrivals) => this.presentArrivals(arrivals));
-    }
 
     /**
      * A component starts showing the snapshot: the first one reads it and starts following the tab's visibility.
@@ -123,14 +110,14 @@ const following = new NotificationFollowing(store);
  * Hands the new arrivals of a live change to whoever presents them; the shell's toasts register here.
  */
 export function onNotificationArrivals(present: (arrivals: NotificationItem[]) => void): void {
-    following.presentWith(present);
+    store.presentWith(present);
 }
 
 /**
  * A live signal reported that the notifications changed.
  */
 export function followNotificationsSignal(): void {
-    following.catchUp();
+    void store.catchUp();
 }
 
 /**

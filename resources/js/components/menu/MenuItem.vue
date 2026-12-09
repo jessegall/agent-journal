@@ -8,10 +8,9 @@ import Spinner from "@components/feedback/Spinner.vue";
 import SwitchMark from "@components/form/SwitchMark.vue";
 
 /**
- * One row of a Menu: a leading slot, the label and subline, and a trailing slot. It is a link with an href, else a
- * button; a link to another page of the same record selects only the props it names. A ticked item is a
- * menuitemcheckbox or menuitemradio, shown with a tick or, as a switch, with a switch; a pending item shows a
- * spinner, and in a ListBox it is an option with the active look.
+ * One row of a Menu: leading slot, label and subline, trailing slot; a link with an href (selecting only the props it
+ * names on the same record), else a button. A ticked item is a menuitemcheckbox or menuitemradio with a tick or switch;
+ * a pending item shows a spinner, and in a ListBox it is an option with the active look.
  */
 const props = withDefaults(
     defineProps<{

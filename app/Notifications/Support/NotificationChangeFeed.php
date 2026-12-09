@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Notifications\Support;
 
-use App\Actors\ActorReference;
 use App\Notifications\Data\NotificationChangeItem;
 use App\Notifications\Data\NotificationChangePage;
 use App\Notifications\Enums\NotificationMutationType;
@@ -12,33 +11,27 @@ use App\Notifications\Exceptions\NotificationCursorInvalid;
 use App\Notifications\Models\NotificationChange;
 use App\Notifications\Models\NotificationScope;
 use App\Notifications\NotificationChangeCursor;
-use App\Notifications\NotificationScopeKeyFactory;
 use App\Notifications\Resources\NotificationScopeResource;
-use App\Resolvers\Notifications\RecipientScopeResolver;
 use PhpOption\Option;
 use Spatie\LaravelData\Optional;
 
 /**
- * Reads the actor's changes after a cursor in pages of twenty, through one upper version pinned when the scan began,
+ * Reads a scope's changes after a cursor in pages of twenty, through one upper version pinned when the scan began,
  * each receipt reauthorized against its current state: a receipt hidden or out of sight now reads as a removal. The
  * cursor moves over every examined version; one older than the kept changes answers reset.
  */
 final readonly class NotificationChangeFeed
 {
-    public function __construct(
-        private NotificationScopeKeyFactory $scopes,
-        private NotificationFeed $feed,
-    ) {}
+    public function __construct(private NotificationFeed $feed) {}
 
     /**
+     * The changes of an already admitted scope after the cursor; a cursor of another scope is invalid.
+     *
      * @throws NotificationCursorInvalid
      */
-    public function since(ActorReference $actor, string $cursor): NotificationChangePage
+    public function sinceInScope(NotificationScope $scope, string $since): NotificationChangePage
     {
-        $scope = RecipientScopeResolver::of($this->scopes->keyFor($actor), $actor)->resolve()
-            ->getOrThrow(NotificationCursorInvalid::create());
-
-        $read = NotificationChangeCursor::read($cursor, $scope->id);
+        $read = NotificationChangeCursor::read($since, $scope->id);
         $upper = $read->isScanning() ? $read->upperVersion : $scope->mutation_version;
 
         if ($this->isOlderThanKept($scope, $read->afterVersion)) {

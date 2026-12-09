@@ -30,10 +30,10 @@ use App\Http\Pages\ListPage\Data\PageActionData;
 use App\Http\Pages\Projects\Resolvers\ProjectsDataResolver;
 use App\Http\Pages\Resolvers\UserDataResolver;
 use App\Http\Resolvers\Accounts\LabelledAccountsResolver;
+use App\Http\Sharing\NotificationSnapshot;
 use App\Http\ViewerScope;
 use App\Installation\Contracts\AppContext;
 use App\Notifications\Data\NotificationPage;
-use App\Notifications\Support\NotificationFeed;
 use App\Projects\Contracts\CurrentProject;
 use App\Projects\Data\ProjectData;
 use App\Projects\Enums\ProjectSelectionType;
@@ -78,9 +78,10 @@ final class AppContextData extends Data
     public Lazy|InstallationUpdateNoticeData|Optional $update;
 
     /**
-     * The newest of the viewer's notifications and how many are unread.
+     * The head of the viewer's notifications on every visit, partial ones included: the exact unread count, the
+     * version, the replay cursor and the newest receipts, read from one snapshot.
      */
-    public Lazy|NotificationPage|Optional $notifications;
+    public Lazy|NotificationPage|Optional $notificationHead;
 
     /**
      * @var Lazy|list<DriverLookData>
@@ -145,8 +146,8 @@ final class AppContextData extends Data
         public readonly ProjectsDataResolver $projectChoices,
         #[Hidden, FromContainer(CurrentProject::class)]
         public readonly CurrentProject $selection,
-        #[Hidden, FromContainer(NotificationFeed::class)]
-        public readonly NotificationFeed $notificationFeed,
+        #[Hidden, FromContainer(NotificationSnapshot::class)]
+        public readonly NotificationSnapshot $notificationSnapshot,
         #[Hidden, FromContainer(ViewerScope::class)]
         public readonly ViewerScope $scope,
     ) {
@@ -295,25 +296,22 @@ final class AppContextData extends Data
     }
 
     /**
-     * The newest notifications of a viewer who acts as an actor; a guest has none.
+     * The notification head of a signed-in viewer who acts as an actor, read again when its notifications change; a
+     * guest has none.
      */
-    private function notificationsOfViewer(): ContextLazy|Optional
+    private function notificationHeadOfViewer(): ContextLazy|Optional
     {
-        if (! $this->actors->hasActor()) {
-            return Optional::create();
-        }
-
-        return ContextLazy::value($this->resolveNotifications(...));
+        return $this->user
+            ->filter(fn () => $this->actors->hasActor())
+            ->map($this->liveNotificationHead(...))
+            ->getOrElse(Optional::create());
     }
 
-    /**
-     * The viewer's newest notifications, read as the actor the request acts as.
-     */
-    private function resolveNotifications(): NotificationPage
+    private function liveNotificationHead(CurrentUser $signedIn): ContextLazy
     {
-        $actor = $this->actors->actor();
+        $listeners = LiveListenerList::forData($signedIn->id, PageData::Notifications);
 
-        return $this->notificationFeed->page($actor);
+        return ContextLazy::liveAlways($this->notificationSnapshot->head(...), $listeners);
     }
 
     /**
@@ -493,7 +491,7 @@ final class AppContextData extends Data
             ->map(fn (CurrentUser $signedIn) => $this->liveInstallationUpdate($signedIn))
             ->getOrElse(Optional::create());
 
-        $this->notifications = $this->notificationsOfViewer();
+        $this->notificationHead = $this->notificationHeadOfViewer();
 
         $this->drivers = ContextLazy::once($this->resolveDrivers(...), $driversKey);
 

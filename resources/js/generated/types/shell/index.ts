@@ -7,9 +7,6 @@ readonly nextCursor: string | null,
 readonly cursor: string,
 readonly changes: NotificationChangeItem[],
 };
-export type NotificationChangesInput = {
-readonly since: string,
-};
 export type NotificationPage = {
 readonly through: string | null,
 readonly version: string,
@@ -17,9 +14,6 @@ readonly unread: number,
 readonly nextCursor: string | null,
 readonly changesCursor: string | null,
 readonly items: NotificationItem[],
-};
-export type NotificationPageInput = {
-readonly cursor: string | null,
 };
 export type PaletteSearchData = {
 readonly status: string,

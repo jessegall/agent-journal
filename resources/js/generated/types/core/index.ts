@@ -858,6 +858,9 @@ readonly id: string,
 readonly url: string,
 readonly projectId: string | null,
 };
+export type NotificationHistoryResetData = {
+readonly isReset: boolean,
+};
 export type NotificationItem = {
 readonly id: string,
 readonly sequence: number,
@@ -871,6 +874,7 @@ readonly id: string,
 readonly occurrenceKey: string,
 readonly sourceType: NotificationSourceType,
 readonly targetKey: string,
+readonly targetId: string,
 readonly createdAt: string | null,
 readonly notificationReceipts: NotificationReceiptResource[],
 };
@@ -971,7 +975,7 @@ export type PageComponentData = {
 readonly owner: string | null,
 readonly path: string,
 };
-export type PageData = 'update' | 'services' | 'requestLog' | 'toolCalls' | 'signInReceipt' | 'tests' | 'script' | 'turnThinking';
+export type PageData = 'update' | 'services' | 'requestLog' | 'toolCalls' | 'signInReceipt' | 'tests' | 'script' | 'turnThinking' | 'notificationHead';
 export type PageLinkData = {
 readonly label: string,
 readonly href: string,

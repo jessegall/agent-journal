@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Notifications\Support;
 
-use App\Actors\ActorReference;
 use App\Notifications\Contracts\NotificationTargetQuery;
 use App\Notifications\Data\NotificationDestination;
 use App\Notifications\Data\NotificationItem;
@@ -14,9 +13,7 @@ use App\Notifications\Exceptions\NotificationCursorInvalid;
 use App\Notifications\Models\NotificationReceipt;
 use App\Notifications\Models\NotificationScope;
 use App\Notifications\NotificationCursor;
-use App\Notifications\NotificationScopeKeyFactory;
 use App\Notifications\NotificationTargetRegistry;
-use App\Resolvers\Notifications\RecipientScopeResolver;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -28,29 +25,15 @@ use Spatie\LaravelData\Optional;
  */
 final readonly class NotificationFeed
 {
-    public function __construct(
-        private NotificationScopeKeyFactory $scopes,
-        private NotificationTargetRegistry $targets,
-    ) {}
+    public function __construct(private NotificationTargetRegistry $targets) {}
 
     /**
+     * A page of an already admitted scope: its count, version and replay cursor from the scope, and the receipts
+     * before the cursor, each target authorized again.
+     *
      * @throws NotificationCursorInvalid
      */
-    public function page(ActorReference $actor, string|null $cursor = null): NotificationPage
-    {
-        return RecipientScopeResolver::of($this->scopes->keyFor($actor), $actor)->resolve()
-            ->map(fn (NotificationScope $scope) => $this->pageOf($scope, $cursor))
-            ->getOrCall(fn () => NotificationPage::from([
-                'through' => null,
-                'version' => '0',
-                'unread' => 0,
-                'nextCursor' => null,
-                'changesCursor' => null,
-                'items' => [],
-            ]));
-    }
-
-    private function pageOf(NotificationScope $scope, string|null $cursor = null): NotificationPage
+    public function pageOf(NotificationScope $scope, string|null $cursor = null): NotificationPage
     {
         $scopeResource = $scope->asResource();
 
@@ -81,10 +64,10 @@ final readonly class NotificationFeed
     {
         $receiptResource = $receipt->asResource();
 
-        $occurrence = $receipt->occurrence;
-        $resolver = $this->targets->resolverFor($occurrence->target_key);
-        $linksOfTarget = Option::fromArraysValue($links, $occurrence->target_key)->getOrElse([]);
-        $link = Option::fromArraysValue($linksOfTarget, $occurrence->target_id);
+        $occurrence = $receiptResource->occurrence->resolve();
+        $resolver = $this->targets->resolverFor($occurrence->targetKey);
+        $linksOfTarget = Option::fromArraysValue($links, $occurrence->targetKey)->getOrElse([]);
+        $link = Option::fromArraysValue($linksOfTarget, $occurrence->targetId);
 
         if ($this->shouldHideReceipt($receipt, $link, $resolver)) {
             return None::create();
@@ -97,8 +80,8 @@ final readonly class NotificationFeed
             'title' => $link->map(fn (NotificationLink $found) => $found->title)
                 ->getOrElse(NotificationItem::UNAVAILABLE_TITLE),
             'target' => $link->map(fn (NotificationLink $found) => new NotificationDestination(
-                $occurrence->target_key,
-                $occurrence->target_id,
+                $occurrence->targetKey,
+                $occurrence->targetId,
                 $found->url,
                 $found->projectId,
             ))->getOrElse(Optional::create()),
@@ -155,7 +138,8 @@ final readonly class NotificationFeed
         $idsByKey = [];
 
         foreach ($receipts as $receipt) {
-            $idsByKey[$receipt->occurrence->target_key][] = $receipt->occurrence->target_id;
+            $occurrence = $receipt->asResource()->occurrence->resolve();
+            $idsByKey[$occurrence->targetKey][] = $occurrence->targetId;
         }
 
         $links = [];

@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import ListSkeleton from "@components/list/ListSkeleton.vue";
 import RetryNotice from "@components/feedback/RetryNotice.vue";
-import type { NotificationItem } from "@/generated/types/core";
+import type { NotificationHistoryResetData, NotificationItem } from "@/generated/types/core";
 import type { NotificationPage } from "@/generated/types/all";
-import { nextTick, onMounted, ref } from "vue";
+import { InfiniteScroll, router, useProp } from "@inertiajs/vue3";
+import { computed, nextTick, onMounted, ref, watch } from "vue";
 import Button from "@components/button/Button.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
@@ -21,11 +22,10 @@ const props = defineProps<{
     id: string;
     state: NotificationLoadState;
     page: NotificationPage | null;
-    // Every row loaded, the first page and the older pages, newest first.
-    items: NotificationItem[];
-    hasOlder: boolean;
-    olderFailed: boolean;
-    hasNewItems: boolean;
+    // The row as the head and this tab's marks know it.
+    shownItem: (item: NotificationItem) => NotificationItem;
+    // Raised whenever the history must start again from the head.
+    historyRestarts: number;
     pending: ReadonlySet<string>;
     canChange: boolean;
     // The row whose Open link was followed last, focused again when the list comes back.
@@ -36,13 +36,35 @@ const emit = defineEmits<{
     read: [receiptId: string];
     open: [receiptId: string];
     retry: [];
-    loadOlder: [];
-    revealNew: [];
     markAll: [];
 }>();
 
 const heading = ref<HTMLElement | null>(null);
 const list = ref<HTMLElement | null>(null);
+
+const { value: receipts } = useProp<NotificationPage | NotificationHistoryResetData | null>("notificationReceipts");
+const history = computed(() => (receipts.value && "items" in receipts.value ? receipts.value : null));
+const isUnavailable = computed(() => receipts.value === null);
+const items = computed(() => (history.value?.items ?? props.page?.items ?? []).map(props.shownItem));
+const hasNewItems = computed(() => {
+    const listed = new Set((history.value?.items ?? []).map((item) => item.id));
+
+    return history.value !== null && (props.page?.items ?? []).some((item) => !listed.has(item.id));
+});
+
+/**
+ * Reads the history again from the head, dropping the older pages and their scroll position.
+ */
+function restartHistory(): void {
+    router.reload({ only: ["notificationReceipts"], reset: ["notificationReceipts"], preserveUrl: true });
+}
+
+watch(() => props.historyRestarts, restartHistory);
+watch(receipts, (received) => {
+    if (received && "isReset" in received && received.isReset) {
+        restartHistory();
+    }
+});
 
 function openLinkOf(receiptId: string): HTMLElement | null {
     return list.value?.querySelector<HTMLElement>(`[data-open="${receiptId}"]`) ?? null;
@@ -65,6 +87,8 @@ async function markRead(item: NotificationItem): Promise<void> {
 }
 
 onMounted(() => {
+    restartHistory();
+
     if (props.lastOpenedId !== undefined) {
         openLinkOf(props.lastOpenedId)?.focus();
     }
@@ -102,20 +126,27 @@ defineExpose({ focusHeading });
             <template #failed>
                 <RetryNotice role="alert" stacked class="px-2 py-3">
                     Couldn't load notifications
-                    <template #action><Button size="small" variant="bordered" @click="emit('retry')">Retry</Button></template>
+                    <template #action
+                        ><Button size="small" variant="bordered" @click="emit('retry')">Retry</Button></template
+                    >
                 </RetryNotice>
             </template>
             <template #expired>
                 <RetryNotice role="status" stacked class="px-2 py-3">
                     Checking your notifications again…
-                    <template #action><Button size="small" variant="bordered" @click="emit('retry')">Retry</Button></template>
+                    <template #action
+                        ><Button size="small" variant="bordered" @click="emit('retry')">Retry</Button></template
+                    >
                 </RetryNotice>
             </template>
             <template #default>
                 <template v-if="hasNewItems">
-                    <Button size="small" variant="bordered" @click="emit('revealNew')">New notifications</Button>
+                    <Button size="small" variant="bordered" @click="restartHistory">New notifications</Button>
                 </template>
-                <template v-if="page === null || items.length === 0">
+                <template v-if="isUnavailable">
+                    <EmptyState icon="bell" title="Notifications are not available" />
+                </template>
+                <template v-else-if="page === null || items.length === 0">
                     <EmptyState icon="bell" title="You're all caught up" />
                 </template>
                 <template v-else>
@@ -144,17 +175,15 @@ defineExpose({ focusHeading });
                             />
                         </template>
                     </ul>
-                    <template v-if="olderFailed">
-                        <RetryNotice class="px-2">
-                            Couldn't refresh notifications
-                            <template #action>
-                                <Button size="small" variant="bordered" @click="emit('loadOlder')">Retry</Button>
+                    <InfiniteScroll v-if="history" data="notificationReceipts" manual only-next preserve-url>
+                        <template #next="{ fetch, hasMore, loading }">
+                            <template v-if="hasMore">
+                                <Button size="small" variant="bordered" :pending="loading" @click="fetch">
+                                    Load older
+                                </Button>
                             </template>
-                        </RetryNotice>
-                    </template>
-                    <template v-else-if="hasOlder">
-                        <Button size="small" variant="bordered" @click="emit('loadOlder')">Load older</Button>
-                    </template>
+                        </template>
+                    </InfiniteScroll>
                 </template>
             </template>
         </SwitchCase>

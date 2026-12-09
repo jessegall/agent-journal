@@ -3,7 +3,12 @@ import { keepStoredJson, readStoredJson } from "./browserStorage";
 /**
  * How long a tab's claim to present new outcomes holds without being renewed.
  */
-const LEASE_MILLISECONDS = 10_000;
+const LEASE_MILLISECONDS = 30_000;
+
+/**
+ * How often the foreground tab renews its claim.
+ */
+export const LEASE_RENEWAL_MILLISECONDS = 1_000;
 
 type Lease = { tabId: string; expiresAt: number };
 

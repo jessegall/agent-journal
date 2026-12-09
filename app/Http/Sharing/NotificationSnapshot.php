@@ -1,0 +1,65 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Sharing;
+
+use App\Actors\Contracts\CurrentActor;
+use App\Bus\Dtos\TransactionSetup;
+use App\Bus\Transaction;
+use App\Http\ReadOnce;
+use App\Notifications\Data\NotificationPage;
+use App\Notifications\Models\NotificationScope;
+use App\Notifications\NotificationScopeKeyFactory;
+use App\Notifications\Support\NotificationFeed;
+use App\Resolvers\Notifications\RecipientScopeResolver;
+use Illuminate\Container\Attributes\Scoped;
+
+/**
+ * The request's one notification head of the effective actor: its scope resolved once, and its count, version, replay
+ * cursor and newest receipts read from one repeatable-read snapshot, the finished page kept for the request.
+ */
+#[Scoped]
+final class NotificationSnapshot
+{
+    private readonly ReadOnce $head;
+
+    public function __construct(
+        private readonly NotificationFeed $feed,
+        private readonly NotificationScopeKeyFactory $scopes,
+        private readonly CurrentActor $actors,
+        private readonly Transaction $transaction,
+    ) {
+        $this->head = new ReadOnce($this->readHead(...));
+    }
+
+    /**
+     * The newest page of the actor's notifications, read at most once a request.
+     */
+    public function head(): NotificationPage
+    {
+        return ($this->head)();
+    }
+
+    /**
+     * Reads the head in a snapshot of its own; inside a transaction already open, such as a command's, it reads there.
+     */
+    private function readHead(): NotificationPage
+    {
+        if ($this->transaction->isOpen()) {
+            return $this->headOfActor();
+        }
+
+        return $this->transaction->run($this->headOfActor(...), TransactionSetup::forReading());
+    }
+
+    private function headOfActor(): NotificationPage
+    {
+        $actor = $this->actors->actor();
+        $key = $this->scopes->keyFor($actor);
+
+        return RecipientScopeResolver::of($key, $actor)->resolve()
+            ->map(fn (NotificationScope $scope) => $this->feed->pageOf($scope))
+            ->getOrCall(NotificationPage::emptyScope(...));
+    }
+}

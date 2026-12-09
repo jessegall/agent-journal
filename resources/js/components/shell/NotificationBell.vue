@@ -16,7 +16,7 @@ import NotificationList from "./NotificationList.vue";
  * Escape and closing return focus to the bell.
  */
 const notifications = useNotifications();
-const { state, shown, items, hasOlder, olderFailed, hasNewItems, pending, canChange } = notifications;
+const { state, shown, historyRestarts, pending, canChange } = notifications;
 const panelId = "notification-panel";
 const { isOpen, registerFocus } = useBellPanel();
 const isCompact = ref(false);
@@ -115,18 +115,14 @@ function followed(receiptId: string): void {
                         :id="panelId"
                         :state="state"
                         :page="shown"
-                        :items="items"
-                        :has-older="hasOlder"
-                        :older-failed="olderFailed"
-                        :has-new-items="hasNewItems"
+                        :shown-item="notifications.shownItem"
+                        :history-restarts="historyRestarts"
                         :pending="pending"
                         :can-change="canChange"
                         :last-opened-id="lastOpenedId"
                         @read="(receiptId) => notifications.markRead(receiptId)"
                         @open="followed"
                         @retry="notifications.refresh()"
-                        @load-older="notifications.loadOlder()"
-                        @reveal-new="notifications.revealNew()"
                         @mark-all="notifications.markAll()"
                     />
                     <template v-if="isQuiet">
@@ -143,18 +139,14 @@ function followed(receiptId: string): void {
                     :id="panelId"
                     :state="state"
                     :page="shown"
-                    :items="items"
-                    :has-older="hasOlder"
-                    :older-failed="olderFailed"
-                    :has-new-items="hasNewItems"
+                    :shown-item="notifications.shownItem"
+                    :history-restarts="historyRestarts"
                     :pending="pending"
                     :can-change="canChange"
                     :last-opened-id="lastOpenedId"
                     @read="(receiptId) => notifications.markRead(receiptId)"
                     @open="followed"
                     @retry="notifications.refresh()"
-                    @load-older="notifications.loadOlder()"
-                    @reveal-new="notifications.revealNew()"
                     @mark-all="notifications.markAll()"
                 />
                 <template v-if="isQuiet">

@@ -8,10 +8,9 @@ import Button from "@components/button/Button.vue";
 import type { TaskPageTargetData, TaskProofsData } from "@generated/types/tasks";
 
 /**
- * A task's Proofs tab: each check with what it checked, its outcome or that it waits for its result, its run, who
- * asked for it and the receipt it was bound to, newest first, each older page added below on request. It reads the
- * page's own proofs prop: pending while it loads, unavailable when the read came back empty, and a task with no proofs
- * says so.
+ * A task's Proofs tab: each check with what it checked, its outcome or pending result, its run, who asked for it
+ * and its receipt, newest first, older pages added below on request. Pending while the proofs prop loads,
+ * unavailable when the read came back empty; a task with no proofs says so.
  */
 defineOptions({ inheritAttrs: false });
 const props = defineProps<{ target?: TaskPageTargetData }>();

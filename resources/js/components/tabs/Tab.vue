@@ -8,10 +8,9 @@ import IconButton from "@components/button/IconButton.vue";
 import { tabsKey } from "@components/display/tabs";
 
 /**
- * One tab of a Tabs list; a long label shrinks to an ellipsis, and the chosen tab is marked by a bottom line and is the
- * only tab stop. A closable tab shows a close button on hover, selection or focus, and closes on Delete, Backspace or a
- * middle click. A tab that is a page of its own is Inertia's Link to its address, prefetched on hover; a tab of the same
- * record selects only the props its page sends, for the visit and its prefetch alike.
+ * One tab of a Tabs list: a long label ellipsized, the chosen tab underlined and the only tab stop; a closable tab
+ * closes on its button, Delete, Backspace or a middle click. A page tab is a prefetched Link; a tab of the same record
+ * selects only the props its page sends.
  */
 defineOptions({ inheritAttrs: false });
 const props = defineProps<{
