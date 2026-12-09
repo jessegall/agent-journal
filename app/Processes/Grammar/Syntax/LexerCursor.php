@@ -296,9 +296,7 @@ final class LexerCursor
             $this->assertWithinBudget();
             $character = $this->source[$index];
 
-            $opensGroup = $character === '(';
-
-            if ($opensGroup) {
+            if ($character === '(') {
                 $depth++;
 
                 continue;

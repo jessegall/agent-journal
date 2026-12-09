@@ -562,9 +562,7 @@ final readonly class RecordSearch implements RecordSearchContract
         $held = [];
 
         foreach ($pageHits as $hit) {
-            $hasSource = isset($sources[$hit->identity->sourceKey]);
-
-            if ($hasSource) {
+            if (isset($sources[$hit->identity->sourceKey])) {
                 $held[$hit->identity->sourceKey][] = $hit;
             }
         }

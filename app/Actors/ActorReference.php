@@ -73,9 +73,7 @@ final readonly class ActorReference implements Actor, MessageParticipant
      */
     public static function fromText(string $text): self
     {
-        $matched = preg_match('/^([a-z-]+):([0-9a-hjkmnp-tv-z]{26})$/i', $text, $pieces);
-
-        if (! $matched) {
+        if (! preg_match('/^([a-z-]+):([0-9a-hjkmnp-tv-z]{26})$/i', $text, $pieces)) {
             throw InvalidActorText::for($text);
         }
 

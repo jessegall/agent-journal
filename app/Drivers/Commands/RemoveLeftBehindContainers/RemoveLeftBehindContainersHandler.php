@@ -29,9 +29,7 @@ final readonly class RemoveLeftBehindContainersHandler implements CommandHandler
         $activeIds = $this->activeSessionIdsAmong($sessionOfContainer);
 
         foreach ($sessionOfContainer as $containerId => $sessionId) {
-            $isActive = in_array($sessionId, $activeIds, true);
-
-            if (! $isActive) {
+            if (! in_array($sessionId, $activeIds, true)) {
                 $this->docker->removeContainer($containerId);
             }
         }

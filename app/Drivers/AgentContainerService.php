@@ -163,9 +163,7 @@ final readonly class AgentContainerService
      */
     private function exitWith(string $containerId, int $code): RunExit
     {
-        $isClean = $code === 0;
-
-        if ($isClean) {
+        if ($code === 0) {
             return RunExit::clean();
         }
 

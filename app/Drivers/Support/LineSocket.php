@@ -164,9 +164,8 @@ final class LineSocket
         $seconds = (int) $waitSeconds;
         $microseconds = (int) (($waitSeconds - $seconds) * 1_000_000);
         $readyCount = stream_select($read, $write, $except, $seconds, $microseconds);
-        $isSilent = $readyCount === 0;
 
-        if ($isSilent) {
+        if ($readyCount === 0) {
             return '';
         }
 

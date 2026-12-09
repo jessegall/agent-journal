@@ -154,9 +154,7 @@ final class PendingAgentMessage extends JournalModel implements RootModel
      */
     public static function resolveIdInReceipt(string $receiptKey): Option
     {
-        $isMessageReceipt = str_starts_with($receiptKey, self::RECEIPT_PREFIX);
-
-        if (! $isMessageReceipt) {
+        if (! str_starts_with($receiptKey, self::RECEIPT_PREFIX)) {
             return None::create();
         }
 

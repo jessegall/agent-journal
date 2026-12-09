@@ -20,7 +20,7 @@ final class NamedIfScan implements FileScan
 {
     public function key(): string
     {
-        return 'named-if';
+        return 'named-if-v3';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -57,24 +57,38 @@ final class NamedIfScan implements FileScan
         return $node instanceof Stmt\If_ || $node instanceof Stmt\ElseIf_;
     }
 
-    private static function isNamedQuestion(Expr $condition): bool
+    public static function isNamedQuestion(Expr $condition): bool
     {
         $question = $condition instanceof Expr\BooleanNot ? $condition->expr : $condition;
 
-        if (self::hasUnnamedQuestion($question)) {
+        if ($question instanceof Expr\FuncCall) {
+            return ! self::hasUnnamedQuestion($question->args);
+        }
+
+        if (self::hasUnnamedQuestion([$question])) {
             return false;
         }
 
         return $question instanceof Expr\Variable
+            || $question instanceof Expr\PropertyFetch
+            || $question instanceof Expr\NullsafePropertyFetch
+            || $question instanceof Expr\StaticPropertyFetch
             || $question instanceof Expr\MethodCall
             || $question instanceof Expr\NullsafeMethodCall
             || $question instanceof Expr\StaticCall
+            || $question instanceof Expr\Isset_
+            || $question instanceof Expr\Instanceof_
             || self::comparesWithConstant($question);
     }
 
-    private static function hasUnnamedQuestion(Expr $expression): bool
+    /**
+     * Whether the nodes hold a call or a joined condition: a question that needs a name of its own.
+     *
+     * @param  array<Node>  $nodes
+     */
+    private static function hasUnnamedQuestion(array $nodes): bool
     {
-        return new NodeFinder()->findFirst([$expression], static fn (Node $node) => $node instanceof Expr\FuncCall
+        return new NodeFinder()->findFirst($nodes, static fn (Node $node) => $node instanceof Expr\FuncCall
             || $node instanceof Expr\BinaryOp\BooleanAnd
             || $node instanceof Expr\BinaryOp\BooleanOr
             || $node instanceof Expr\BinaryOp\LogicalAnd
@@ -96,6 +110,7 @@ final class NamedIfScan implements FileScan
     private static function isConstant(Expr $value): bool
     {
         return $value instanceof Expr\ConstFetch
+            || $value instanceof Node\Scalar
             || ($value instanceof Expr\ClassConstFetch && $value->name instanceof Node\Identifier)
             || ($value instanceof Expr\PropertyFetch && $value->var instanceof Expr\ClassConstFetch
                 && $value->name instanceof Node\Identifier && in_array($value->name->name, ['name', 'value'], true));

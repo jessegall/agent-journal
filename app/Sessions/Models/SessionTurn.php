@@ -405,9 +405,7 @@ final class SessionTurn extends JournalModel implements SessionRecord
      */
     private function thinkingCapacity(): int
     {
-        $isFull = $this->is_thinking_truncated;
-
-        if ($isFull) {
+        if ($this->is_thinking_truncated) {
             return 0;
         }
 

@@ -252,9 +252,7 @@ final readonly class CodexAdapter implements DriverAdapter
     {
         $response = $hookInput->toolResponse;
 
-        $isPrintedResponse = is_string($response);
-
-        if (! $isPrintedResponse) {
+        if (! is_string($response)) {
             return ToolOutcome::Unknown;
         }
 

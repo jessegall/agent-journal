@@ -178,9 +178,8 @@ final readonly class SettingRegistry
 
         foreach ($groups as $group) {
             $groupKey = $group->key();
-            $hasGroupKey = isset($groupKeys[$groupKey]);
 
-            if ($hasGroupKey) {
+            if (isset($groupKeys[$groupKey])) {
                 throw SettingDeclarationInvalid::groupTwice($owner, $groupKey);
             }
 
@@ -189,9 +188,8 @@ final readonly class SettingRegistry
 
             foreach ($group->settings() as $setting) {
                 $settingKey = $setting->key();
-                $hasSettingKey = isset($settingKeys[$settingKey]);
 
-                if ($hasSettingKey) {
+                if (isset($settingKeys[$settingKey])) {
                     throw SettingDeclarationInvalid::settingTwice($owner, $settingKey);
                 }
 
@@ -217,9 +215,8 @@ final readonly class SettingRegistry
 
         foreach ($definitions as $owner => $definition) {
             $ownerKey = strtolower($owner);
-            $hasOwner = isset($ownerNames[$ownerKey]);
 
-            if ($hasOwner) {
+            if (isset($ownerNames[$ownerKey])) {
                 throw SettingDeclarationInvalid::ownerTwice($owner);
             }
 

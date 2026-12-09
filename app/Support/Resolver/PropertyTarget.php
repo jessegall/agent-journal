@@ -38,9 +38,8 @@ final class PropertyTarget
     {
         $this->requestedNames[] = $name;
         $position = count($this->requestedNames) - 1;
-        $isTargeted = array_key_exists($position, $this->targets);
 
-        if ($isTargeted) {
+        if (array_key_exists($position, $this->targets)) {
             return self::bindOf($this->targets[$position]);
         }
 
@@ -56,9 +55,7 @@ final class PropertyTarget
      */
     private function holds(string $name): bool
     {
-        $isUnknownInput = $this->input === '';
-
-        if ($isUnknownInput) {
+        if ($this->input === '') {
             return true;
         }
 

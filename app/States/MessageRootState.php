@@ -54,9 +54,8 @@ final class MessageRootState extends SessionRootState
     private function recoverSent(string $inboxId, string $messageId): Generator
     {
         $agent = AgentResolver::one($this->target->agentId)->resolve();
-        $unread = $agent->hasUnreadMessage($messageId);
 
-        if (! $unread) {
+        if (! $agent->hasUnreadMessage($messageId)) {
             return;
         }
 

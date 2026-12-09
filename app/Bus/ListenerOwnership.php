@@ -89,9 +89,8 @@ final readonly class ListenerOwnership
     public function stateDomain(string $class, string $listener, string $event): DomainEntry|null
     {
         $domain = $this->stateSource($this->reflectors->make($class)->fileName(), $listener, $event);
-        $ownsClass = $this->ownsClass($domain, $class);
 
-        if (! $ownsClass) {
+        if (! $this->ownsClass($domain, $class)) {
             throw InvalidListener::unknownOwner($listener, $event);
         }
 

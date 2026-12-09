@@ -35,9 +35,8 @@ trait ParsesAudienceOptions
     private function textOption(string $name): string|null
     {
         $value = $this->option($name);
-        $isText = is_string($value);
 
-        if (! $isText) {
+        if (! is_string($value)) {
             return null;
         }
 

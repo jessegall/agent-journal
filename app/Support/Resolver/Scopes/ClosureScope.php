@@ -80,9 +80,7 @@ final readonly class ClosureScope implements Scope
      */
     private static function valueOf(mixed $given, ResolverContext $context): mixed
     {
-        $isBind = $given instanceof Bind;
-
-        if ($isBind) {
+        if ($given instanceof Bind) {
             return $context->value($given);
         }
 

@@ -89,9 +89,7 @@ final class TurnThinkingBuffer
      */
     public function drain(): Option
     {
-        $isEmpty = $this->pending === '';
-
-        if ($isEmpty) {
+        if ($this->pending === '') {
             return None::create();
         }
 
@@ -103,9 +101,7 @@ final class TurnThinkingBuffer
 
     private function hold(string $safe): void
     {
-        $isFirst = $this->pending === '';
-
-        if ($isFirst) {
+        if ($this->pending === '') {
             $this->pendingSince = hrtime(true) / 1e9;
         }
 

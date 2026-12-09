@@ -218,9 +218,7 @@ final readonly class ScopedArgumentList
      */
     private static function entriesOf(mixed $argument): array
     {
-        $isList = is_array($argument);
-
-        if ($isList) {
+        if (is_array($argument)) {
             return array_values($argument);
         }
 

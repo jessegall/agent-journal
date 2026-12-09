@@ -223,9 +223,7 @@ final readonly class ScriptMomentExecution implements ScriptMomentRunner
 
                     $operand = $instruction->dispatchCall();
 
-                    $hasDispatchCommand = isset($commands[$operand->command]);
-
-                    if ($hasDispatchCommand) {
+                    if (isset($commands[$operand->command])) {
                         $command = $this->dispatch->command($operand, $input, $instruction->source);
                         $trace?->dispatched($next, $instruction, $command);
 

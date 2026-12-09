@@ -498,9 +498,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
         while ($index < count($words)) {
             $text = $words[$index]->literal();
 
-            $endsOptions = $text === '--';
-
-            if ($endsOptions) {
+            if ($text === '--') {
                 $index++;
 
                 break;

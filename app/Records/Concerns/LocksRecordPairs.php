@@ -34,9 +34,7 @@ trait LocksRecordPairs
             $target->id,
         ];
 
-        $locksSourceFirst = $order <= 0;
-
-        if ($locksSourceFirst) {
+        if ($order <= 0) {
             $from = $this->lockedRecord($source);
 
             return [

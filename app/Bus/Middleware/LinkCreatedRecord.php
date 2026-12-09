@@ -58,9 +58,7 @@ final readonly class LinkCreatedRecord implements CommandMiddleware
             unset($records[$first]);
 
             foreach ($records as $second => $target) {
-                $alreadyLinked = isset($linked[$first][$second]);
-
-                if ($alreadyLinked) {
+                if (isset($linked[$first][$second])) {
                     continue;
                 }
 

@@ -43,9 +43,7 @@ final class ReceiptResultData extends Data
      */
     private static function resultOf(mixed $reply): mixed
     {
-        $isOption = $reply instanceof Option;
-
-        if ($isOption) {
+        if ($reply instanceof Option) {
             return $reply->getOrElse(null);
         }
 

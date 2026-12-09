@@ -302,9 +302,8 @@ final class Project extends JournalModel implements RootModel
     public static function resolveFolderName(string $label): string
     {
         $slug = Str::slug($label);
-        $hasNoLetters = $slug === '';
 
-        if ($hasNoLetters) {
+        if ($slug === '') {
             return self::UNNAMED_FOLDER_NAME;
         }
 

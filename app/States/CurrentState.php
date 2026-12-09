@@ -80,9 +80,7 @@ final readonly class CurrentState implements CurrentStateContract
             $restored = $this->restorer->restore($stack->frames, $stack->target);
 
             foreach (array_reverse($restored->frames()) as $frame) {
-                $matchesFrame = $matches($frame);
-
-                if (! $matchesFrame) {
+                if (! $matches($frame)) {
                     continue;
                 }
 

@@ -214,9 +214,8 @@ final readonly class AccountLoginService
         $decoded = json_decode($contents, true);
 
         $strings = [trim($contents)];
-        $isJson = is_array($decoded);
 
-        if ($isJson) {
+        if (is_array($decoded)) {
             $strings = [];
             array_walk_recursive($decoded, function (mixed $value) use (&$strings): void {
                 $strings[] = $value;

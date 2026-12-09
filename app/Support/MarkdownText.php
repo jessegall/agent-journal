@@ -477,9 +477,7 @@ final readonly class MarkdownText
 
             $level = self::headingLevel($line);
 
-            $hasHeading = $level > 0;
-
-            if ($hasHeading) {
+            if ($level > 0) {
                 $headings[] = [
                     $index + 1,
                     $level,
@@ -520,9 +518,7 @@ final readonly class MarkdownText
         $sections = [];
         $firstHeadingLine = $headings[0][0] ?? $lineCount + 1;
 
-        $hasPreamble = $firstHeadingLine > 1;
-
-        if ($hasPreamble) {
+        if ($firstHeadingLine > 1) {
             $sections[] = Section::preamble($firstHeadingLine - 1);
         }
 

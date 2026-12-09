@@ -202,9 +202,8 @@ final readonly class ShellExpansionScanner
 
             if ($this->endsCase($cursor, $position, $isBareEsac)) {
                 $depth--;
-                $isOutermostCase = $depth === 0;
 
-                if ($isOutermostCase) {
+                if ($depth === 0) {
                     return $position + 4;
                 }
 
