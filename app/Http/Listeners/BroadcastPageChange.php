@@ -20,6 +20,7 @@ use App\Processes\Events\RunChanged;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\IdList;
 use Generator;
+use Inertia\ResponseFactory;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -31,6 +32,7 @@ final readonly class BroadcastPageChange implements Listener
     public function __construct(
         private AdmittedAudience $recipients,
         private LoggerInterface $log,
+        private ResponseFactory $inertia,
     ) {}
 
     public function handle(ClientUpdate $fact): Generator
@@ -44,40 +46,23 @@ final readonly class BroadcastPageChange implements Listener
             return;
         }
 
-        yield from $this->pageFactsOf($fact, $userIds);
-    }
-
-    /**
-     * The facts that notify the users' open pages to read their data again.
-     *
-     * @param  string|list<string>  ...$userIds
-     * @return list<LiveValueInvalidated|RunOutputChanged|AgentActivityChanged|PageChanged>
-     */
-    private function pageFactsOf(ClientUpdate $fact, array|string ...$userIds): array
-    {
-        $flatUserIds = IdList::flatten($userIds);
-
         if ($this->isLiveValueChanged($fact)) {
-            return [new LiveValueInvalidated($fact->eventName(), $flatUserIds)];
+            yield new LiveValueInvalidated($fact->eventName(), $userIds, $this->payloadOf($fact));
+
+            return;
         }
 
-        $facts = [];
-
         if (self::isRunUpdate($fact)) {
-            $facts[] = new RunOutputChanged($fact->runId, $flatUserIds);
+            yield new RunOutputChanged($fact->runId, $userIds);
         }
 
         if (self::isActivityUpdate($fact)) {
-            return [
-                ...$facts,
-                new AgentActivityChanged($flatUserIds),
-            ];
+            yield new AgentActivityChanged($userIds);
+
+            return;
         }
 
-        return [
-            ...$facts,
-            new PageChanged($flatUserIds),
-        ];
+        yield new PageChanged($userIds);
     }
 
     /**
@@ -123,5 +108,21 @@ final readonly class BroadcastPageChange implements Listener
     private static function isActivityUpdate(ClientUpdate $fact): bool
     {
         return $fact instanceof AgentActivityUpdate;
+    }
+
+    /**
+     * Inertia's broadcast payload for the props a change hands over by value; none when the page reads them again.
+     *
+     * @return array<string, mixed>
+     */
+    private function payloadOf(LiveValueChanged $fact): array
+    {
+        $props = $fact->deliveredProps();
+
+        if ($props === []) {
+            return [];
+        }
+
+        return $this->inertia->broadcastProps($props);
     }
 }

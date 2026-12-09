@@ -23,4 +23,12 @@ final readonly class PageDataChanged implements LiveValueChanged, WebEvent
 
         return $this->data->eventNameFor($this->subject);
     }
+
+    /**
+     * @return array<string, never>
+     */
+    public function deliveredProps(): array
+    {
+        return [];
+    }
 }

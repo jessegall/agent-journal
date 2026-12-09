@@ -3384,12 +3384,6 @@
         "module": "generated/types/chat/index.ts"
     },
     {
-        "class": "Domain\\Chat\\Data\\ChatSummaryData",
-        "owner": "chat",
-        "symbol": "ChatSummaryData",
-        "module": "generated/types/chat/index.ts"
-    },
-    {
         "class": "Domain\\Chat\\Data\\ConversationData",
         "owner": "chat",
         "symbol": "ConversationData",
@@ -3699,6 +3693,12 @@
         "class": "Domain\\Chat\\Enums\\TerminalDirection",
         "owner": "chat",
         "symbol": "TerminalDirection",
+        "module": "generated/types/chat/index.ts"
+    },
+    {
+        "class": "Domain\\Chat\\Http\\Enums\\ChatPageData",
+        "owner": "chat",
+        "symbol": "ChatPageData",
         "module": "generated/types/chat/index.ts"
     },
     {

@@ -16,4 +16,12 @@ final readonly class ScriptTestProgressed implements LiveValueChanged, ScriptTes
     {
         return PageData::ScriptTests->eventName();
     }
+
+    /**
+     * @return array<string, never>
+     */
+    public function deliveredProps(): array
+    {
+        return [];
+    }
 }

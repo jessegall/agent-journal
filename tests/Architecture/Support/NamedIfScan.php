@@ -20,7 +20,7 @@ final class NamedIfScan implements FileScan
 {
     public function key(): string
     {
-        return 'named-if-v3';
+        return 'named-if-v4';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -111,6 +111,7 @@ final class NamedIfScan implements FileScan
     {
         return $value instanceof Expr\ConstFetch
             || $value instanceof Node\Scalar
+            || ($value instanceof Expr\Array_ && $value->items === [])
             || ($value instanceof Expr\ClassConstFetch && $value->name instanceof Node\Identifier)
             || ($value instanceof Expr\PropertyFetch && $value->var instanceof Expr\ClassConstFetch
                 && $value->name instanceof Node\Identifier && in_array($value->name->name, ['name', 'value'], true));

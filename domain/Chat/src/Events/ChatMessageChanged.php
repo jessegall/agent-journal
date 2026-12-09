@@ -25,4 +25,14 @@ final readonly class ChatMessageChanged implements ChatEvent, InboxScopedFact, L
     {
         return $this->inboxId;
     }
+
+    /**
+     * The entry that changed is the chat's latest change, so the page takes its id as it is.
+     *
+     * @return array{latestChatMessageId: string}
+     */
+    public function deliveredProps(): array
+    {
+        return ['latestChatMessageId' => $this->chatMessageId];
+    }
 }
