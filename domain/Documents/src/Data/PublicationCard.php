@@ -18,6 +18,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class PublicationCard extends Data
 {
+    /**
+     * @param  string  $ownerKey  The project the record belongs to, or the Global key.
+     */
     public function __construct(
         #[Ulid]
         public readonly string $id,
@@ -25,7 +28,6 @@ final class PublicationCard extends Data
         public readonly string $title,
         public readonly string $abstract,
         public readonly AttentionStatus $attention,
-        // The project the record belongs to, or the Global key.
         public readonly string $ownerKey,
         public readonly string|Optional $excerpt = new Optional(),
         public readonly string|Optional $foundIn = new Optional(),

@@ -53,9 +53,10 @@ abstract class DocumentsPageLayout extends ListPageLayout
 
     /**
      * The documents page, with what it reads the documents and reports from.
+     *
+     * @param  bool  $canDraft  Whether an agent can draft a new document after asking a few questions.
      */
     public function __construct(
-        // Whether an agent can draft a new document after asking a few questions.
         #[Hidden, ResolvedBy(DocumentCanDraftDataResolver::class)]
         public readonly bool $canDraft,
         #[Hidden, FromContainer(DocumentSource::class)]

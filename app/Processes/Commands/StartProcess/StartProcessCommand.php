@@ -29,16 +29,20 @@ use Spatie\LaravelData\Attributes\Validation\Required;
 #[Authorize(ProcessPolicy::class, AccessType::Execute)]
 final readonly class StartProcessCommand extends ProcessCommand
 {
+    /**
+     * @param  ShellCommandGroup  $group  What the command is, which classifies the line's programs no rule knows in the
+     *                                    same action.
+     * @param  string  $name  What the process is, in the words its card shows, such as frontend test suite.
+     * @param  ReaderDefinition|null  $reader  The reader the agent wrote for the line's program, kept with that
+     *                                         program's classification.
+     */
     public function __construct(
-        // What the command is, which classifies the line's programs no rule knows in the same action.
         public ShellCommandGroup $group,
         #[Required]
         public string $line,
-        // What the process is, in the words its card shows, such as frontend test suite.
         #[Required, Max(120)]
         public string $name,
         public string|null $folder = null,
-        // The reader the agent wrote for the line's program, kept with that program's classification.
         public ReaderDefinition|null $reader = null,
     ) {}
 }

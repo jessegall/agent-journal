@@ -19,13 +19,14 @@ final class ReadShownInput extends Data
 {
     /**
      * @param  list<string>  $messageIds
+     * @param  string|null  $agent  The agent the chat was chosen by, or none for a chat chosen by its inbox, such as a
+     *                              group chat.
      */
     public function __construct(
         #[Ulid]
         public readonly string $inboxId,
         #[ArrayType, Min(1), Max(100)]
         public readonly array $messageIds,
-        // The agent the chat was chosen by, or none for a chat chosen by its inbox, such as a group chat.
         #[Ulid]
         public readonly string|null $agent = null,
     ) {}

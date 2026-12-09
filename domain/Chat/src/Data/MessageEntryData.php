@@ -22,25 +22,28 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class MessageEntryData extends Data
 {
     /**
+     * @param  string  $bodyHtml  The text as safe HTML, as an agent's reply is drawn: its Markdown rendered, nothing in
+     *                            it run.
+     * @param  string|null  $driverKey  The driver the writing agent ran on when it wrote; none for a user, or for a
+     *                                  message from before it was kept.
      * @param  list<UploadResource>  $attachments
+     * @param  MessageTargetData|Optional  $target  The message this one answers; left out when it answers none.
+     * @param  RecordMenuTargetData|Optional  $contextMenu  The context menu a right click on the message opens; none on
+     *                                                      a message that has no menu.
      */
     public function __construct(
         #[Ulid]
         public readonly string $id,
         public readonly int $number,
         public readonly string $body,
-        // The text as safe HTML, as an agent's reply is drawn: its Markdown rendered, nothing in it run.
         public readonly string $bodyHtml,
         public readonly bool $isReadByViewer,
         public readonly DeliveryStatus $delivery,
         public readonly string|null $deliveryFailure,
-        // The driver the writing agent ran on when it wrote; none for a user, or for a message from before it was kept.
         public readonly string|null $driverKey,
         #[DataCollectionOf(UploadResource::class)]
         public readonly array $attachments = [],
-        // The message this one answers; left out when it answers none.
         public readonly MessageTargetData|Optional $target = new Optional(),
-        // The context menu a right click on the message opens; none on a message that has no menu.
         public readonly RecordMenuTargetData|Optional $contextMenu = new Optional(),
     ) {}
 }

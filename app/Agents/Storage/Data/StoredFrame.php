@@ -26,6 +26,9 @@ final class StoredFrame extends Data
      */
     public const string TIME_FORMAT = 'Y-m-d\\TH:i:s.uP';
 
+    /**
+     * @param  array<string, mixed>  $values
+     */
     public function __construct(
         #[Ulid]
         public readonly string $id,
@@ -36,9 +39,6 @@ final class StoredFrame extends Data
         #[WithCast(DateTimeInterfaceCast::class, format: self::TIME_FORMAT)]
         #[WithTransformer(DateTimeInterfaceTransformer::class, format: self::TIME_FORMAT)]
         public readonly CarbonImmutable $enteredAt,
-        /**
-         * @var array<string, mixed>
-         */
         public readonly array $values = [],
     ) {}
 

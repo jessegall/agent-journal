@@ -17,13 +17,13 @@ final class ShellCommand extends Dto
 {
     /**
      * @param  list<CommandSegment>  $segments  each simple command of the line, in order
+     * @param  bool  $hasBackgroundJob  Whether the line sends a command to the background with &.
      */
     public function __construct(
         public readonly string $source,
         public readonly ShellDialect $dialect,
         public readonly ParseOutcome $outcome,
         public readonly array $segments,
-        // Whether the line sends a command to the background with &.
         public readonly bool $hasBackgroundJob = false,
     ) {}
 

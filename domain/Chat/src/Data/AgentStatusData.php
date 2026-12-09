@@ -22,6 +22,7 @@ final class AgentStatusData extends Data
 {
     /**
      * @param  list<StatusActionData>  $actions
+     * @param  bool  $isProcessConfirmed  Whether the host confirmed the session's process exists, whatever it does now.
      */
     public function __construct(
         public readonly SessionActivityStatus $sessionStatus,
@@ -34,7 +35,6 @@ final class AgentStatusData extends Data
         public readonly int|null $observationAgeSeconds,
         #[DataCollectionOf(StatusActionData::class)]
         public readonly array $actions,
-        // Whether the host confirmed the session's process exists, whatever it does now.
         public readonly bool $isProcessConfirmed,
     ) {}
 

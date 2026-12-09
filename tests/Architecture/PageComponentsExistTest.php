@@ -25,8 +25,8 @@ final class PageComponentsExistTest extends TestCase
         $missing = $this->missingUnder(base_path('tests/Fixtures/PageComponents'));
 
         $this->assertSame([
-            'domain/Notes/src/NotePages.php: domain/Notes/resources/js/pages/MissingReader.vue',
-            'domain/Notes/src/NotePages.php: domain/notes/resources/js/pages/NoteReader.vue',
+            'domain/Notes/src/NotePage.php: domain/Notes/resources/js/pages/MissingReader.vue',
+            'domain/Notes/src/NotePage.php: domain/notes/resources/js/pages/NoteReader.vue',
         ], $missing);
     }
 

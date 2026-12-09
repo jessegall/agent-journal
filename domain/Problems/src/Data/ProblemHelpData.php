@@ -14,10 +14,10 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ProblemHelpData extends Data
 {
+    /**
+     * @param  list<ProblemRecipientData>  $recipients
+     */
     public function __construct(
-        /**
-         * @var list<ProblemRecipientData>
-         */
         #[DataCollectionOf(ProblemRecipientData::class)]
         public readonly array $recipients,
         public readonly string|null $next = null,

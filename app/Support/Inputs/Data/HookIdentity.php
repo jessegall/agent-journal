@@ -10,6 +10,10 @@ use Spatie\LaravelData\Data;
 
 final class HookIdentity extends Data
 {
+    /**
+     * @param  int|null  $contextPercent  How full the agent's context is, in whole percent, when its driver measured it
+     *                                    with the hook.
+     */
     public function __construct(
         #[Ulid]
         public readonly string $agentId,
@@ -18,7 +22,6 @@ final class HookIdentity extends Data
         #[ExternalId('the driver')]
         public readonly string $hookId,
         public readonly string $inputDigest,
-        // How full the agent's context is, in whole percent, when its driver measured it with the hook.
         public readonly int|null $contextPercent = null,
     ) {}
 

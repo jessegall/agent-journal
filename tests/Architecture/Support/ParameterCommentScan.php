@@ -1,0 +1,62 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Support;
+
+use Tests\Support\ScanCache\FileScan;
+use Tests\Support\ScanCache\ParsedFile;
+
+/**
+ * The lines of a file where a comment stands inside a method's parameter list, by line number; a parameter's meaning
+ * belongs in the method's doc block, and only the divider of a constructor's section is allowed there.
+ *
+ * @implements FileScan<int>
+ */
+final readonly class ParameterCommentScan implements FileScan
+{
+    private const string LIST_START = '/function\s+\w+\(\s*$/';
+
+    private const string LIST_END = '/^\s*\)/';
+
+    private const string COMMENT = '/^\s*(\/\/|\/\*|#(?!\[))/';
+
+    private const string DIVIDER = '----------[';
+
+    public function key(): string
+    {
+        return 'parameter-comments-1';
+    }
+
+    public function resultsIn(ParsedFile $file): array
+    {
+        $lines = explode("\n", $file->code);
+        $isInList = false;
+        $found = [];
+
+        foreach ($lines as $index => $line) {
+            if (preg_match(self::LIST_START, $line) === 1) {
+                $isInList = true;
+
+                continue;
+            }
+
+            if ($isInList && preg_match(self::LIST_END, $line) === 1) {
+                $isInList = false;
+            }
+
+            if ($isInList && $this->isComment($line)) {
+                $found[] = $index + 1;
+            }
+        }
+
+        return $found;
+    }
+
+    private function isComment(string $line): bool
+    {
+        $isComment = preg_match(self::COMMENT, $line) === 1;
+
+        return $isComment && ! str_contains($line, self::DIVIDER);
+    }
+}

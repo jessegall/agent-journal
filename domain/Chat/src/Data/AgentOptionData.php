@@ -29,6 +29,16 @@ final class AgentOptionData extends Data
 
     /**
      * @param  list<AgentAction>  $actions
+     * @param  AgentStatusData  $status  What the agent is doing now, the words for it and what may be done.
+     * @param  string|null  $sessionDriver  The driver, model and effort the live session runs on; none without a
+     *                                      session.
+     * @param  string|null  $inboxId  The viewer's chat with the agent by its inbox, which its tab opens; none before
+     *                                they have one.
+     * @param  int  $unreadCount  The viewer's unread messages in its chat, and when that chat last moved; none while it
+     *                            holds nothing.
+     * @param  bool  $waitsOnYou  Whether a question of it waits for the viewer's answer.
+     * @param  bool  $canDispatch  Whether the agent may dispatch journal subagents and its driver's own, and whether the
+     *                             viewer may set both.
      * @param  list<RestartSetting>  $pendingRestart
      */
     public function __construct(
@@ -42,20 +52,14 @@ final class AgentOptionData extends Data
         public readonly AgentPresence $presence,
         public readonly string $presenceLabel,
         public readonly array $actions,
-        // What the agent is doing now, the words for it and what may be done.
         public readonly AgentStatusData $status,
-        // The driver, model and effort the live session runs on; none without a session.
         public readonly string|null $sessionDriver,
-        // The viewer's chat with the agent by its inbox, which its tab opens; none before they have one.
         #[Ulid]
         public readonly string|null $inboxId,
-        // The viewer's unread messages in its chat, and when that chat last moved; none while it holds nothing.
         public readonly int $unreadCount,
         public readonly CarbonImmutable|null $lastActiveAt,
-        // Whether a question of it waits for the viewer's answer.
         public readonly bool $waitsOnYou,
         public readonly string $scratchFolderDescription,
-        // Whether the agent may dispatch journal subagents and its driver's own, and whether the viewer may set both.
         public readonly bool $canDispatch,
         public readonly bool $canDispatchNative,
         public readonly bool $canEditDispatch,

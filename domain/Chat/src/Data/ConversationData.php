@@ -19,7 +19,10 @@ final class ConversationData extends Data
 {
     /**
      * @param  list<ParticipantData>  $participants
-     * @param  list<AgentLogLineData>  $debugLines
+     * @param  RunningCommandData|Optional  $runningCommand  The tool call the chat's agent runs or ran last, as its line
+     *                                                       above the composer; none before its first call.
+     * @param  list<AgentLogLineData>  $debugLines  What happened around the chat's agent in its newest start, oldest
+     *                                              first, as quiet lines in the chat.
      */
     public function __construct(
         #[Ulid]
@@ -35,9 +38,7 @@ final class ConversationData extends Data
         public readonly bool $canEditParticipants,
         public readonly ChatCapabilitiesData $capabilities,
         public readonly int $unreadCount,
-        // The tool call the chat's agent runs or ran last, as its line above the composer; none before its first call.
         public readonly RunningCommandData|Optional $runningCommand,
-        // What happened around the chat's agent in its newest start, oldest first, as quiet lines in the chat.
         #[DataCollectionOf(AgentLogLineData::class)]
         public readonly array $debugLines = [],
     ) {}

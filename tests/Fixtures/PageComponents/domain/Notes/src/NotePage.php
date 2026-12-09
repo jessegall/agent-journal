@@ -9,7 +9,7 @@ use App\Http\Pages\ListPage\Data\PageComponentData;
 /**
  * Names one component that exists, one under a misspelt owner and one that does not exist.
  */
-final class NotePages
+final class NotePage
 {
     public function components(): array
     {

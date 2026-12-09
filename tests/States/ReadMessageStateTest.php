@@ -87,4 +87,25 @@ final class ReadMessageStateTest extends TestCase
             fn (StateAssert $reply) => $reply->refuses($words),
         ));
     }
+
+    public function test_a_message_that_arrives_while_the_agent_works_is_offered_once_with_its_number(): void
+    {
+        $this->journal->owner()->agent('Planner')->sharedInbox('Owner', 'Planner');
+        $inbox = $this->journal->sharedInboxOf('Owner', 'Planner');
+        $reader = $this->journal->agentCalled('Planner');
+        $reading = $this->app->make(StateBuilder::class)->make(new InboxReading($inbox->id, $reader->id));
+        $id = $this->journal->actAs('Owner')->run(new SendMessageCommand($inbox->id, 'Check the plot.'))->get()->id;
+        $message = $inbox->getMessage($id);
+        $notice = AgentText::of('core.messages.unread_notice', [
+            'number' => $message->number,
+            'inbox' => strtoupper($inbox->id),
+            'message' => $id,
+        ]);
+
+        $this->journal->stateOn('Planner', $reading, fn (StateHandle $state) => $state
+            ->toolFinished('ls', fn (StateAssert $reply) => $reply->notifies($notice))
+            ->toolFinished('ls', fn (StateAssert $reply) => $reply->omitsNotice($notice)));
+
+        $this->assertSame(1, $inbox->refresh()->unreadMessageCountOf($reader));
+    }
 }
