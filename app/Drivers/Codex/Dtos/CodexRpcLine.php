@@ -30,6 +30,7 @@ final class CodexRpcLine extends Dto
         public readonly CodexBody|null $result = null,
         #[MapInputName('params')]
         public readonly CodexBody|null $parameters = null,
+        public readonly CodexError|null $error = null,
     ) {}
 
     /**
@@ -50,6 +51,18 @@ final class CodexRpcLine extends Dto
     public function turnOf(string $requestId): Option
     {
         return $this->responseTo($requestId)->flatMap(static fn (CodexBody $body) => $body->carriedTurn());
+    }
+
+    /**
+     * The reason Codex gave when it refused the request.
+     *
+     * @return Option<string>
+     */
+    public function refusalOf(string $requestId): Option
+    {
+        $error = $this->id === $requestId ? $this->error : null;
+
+        return Option::fromValue($error?->message);
     }
 
     /**

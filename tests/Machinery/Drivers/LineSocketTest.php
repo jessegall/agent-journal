@@ -57,6 +57,19 @@ final class LineSocketTest extends TestCase
         $this->assertSame(["{\"type\":\"user\"}\n", ['{"type":"first"}'], ['{"type":"second"}']], [$received, $first, $second]);
     }
 
+    public function test_lines_that_arrive_together_are_each_read_in_turn(): void
+    {
+        $stdio = LineSocket::connect($this->socket, 1);
+        $provider = stream_socket_accept($this->server, 1);
+
+        fwrite($provider, "{\"type\":\"first\"}\n{\"type\":\"second\"}\n{\"type\":\"third\"}\n");
+        $first = $stdio->readLine(1);
+        $second = $stdio->readLine(1);
+        $rest = $stdio->readLines(1);
+
+        $this->assertSame(['{"type":"first"}', '{"type":"second"}', ['{"type":"third"}']], [$first, $second, $rest]);
+    }
+
     public function test_a_line_past_the_limit_is_refused_and_a_closed_provider_is_lost(): void
     {
         $stdio = LineSocket::connect($this->socket, 1);

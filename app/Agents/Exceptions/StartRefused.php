@@ -34,6 +34,12 @@ final class StartRefused extends RuntimeException implements CodedRefusal, Comma
         return new self("The kept driver could not take the turn: {$reason}.");
     }
 
+    public static function providerSessionRefused(string $reason): self
+    {
+        return new self('The provider refused to open the session, which needs recovery before it runs again: '
+            ."{$reason}.");
+    }
+
     public static function keptDriverLost(Throwable $lost): self
     {
         return new self("The kept driver could not take the turn: {$lost->getMessage()}.", previous: $lost);

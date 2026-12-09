@@ -32,6 +32,13 @@ final class LineSocket
     private string $partial = '';
 
     /**
+     * Whole lines that came in with the one readLine gave and wait for the next read.
+     *
+     * @var list<string>
+     */
+    private array $unread = [];
+
+    /**
      * @param  resource  $connection
      */
     private function __construct(
@@ -89,7 +96,63 @@ final class LineSocket
      */
     public function readLines(float $waitSeconds): array
     {
+        if ($this->unread !== []) {
+            return $this->takeUnread();
+        }
+
         $chunk = $this->readSome($waitSeconds);
+
+        return $this->wholeLinesWith($chunk);
+    }
+
+    /**
+     * The first whole line the other side writes within the seconds.
+     *
+     * @throws LineSocketLost when no line arrives in time or the other side closed its end
+     * @throws LineTooLong
+     */
+    public function readLine(float $waitSeconds): string
+    {
+        $lines = $this->linesWithin($waitSeconds);
+
+        if ($lines === []) {
+            throw LineSocketLost::at($this->socket, 'no line arrived in time');
+        }
+
+        $this->unread = array_slice($lines, 1);
+
+        return $lines[0];
+    }
+
+    /**
+     * The whole lines the next reads bring within the seconds; none when the other side stays silent.
+     *
+     * @return list<string>
+     *
+     * @throws LineSocketLost
+     * @throws LineTooLong
+     */
+    private function linesWithin(float $waitSeconds): array
+    {
+        $deadline = microtime(true) + $waitSeconds;
+        $lines = [];
+
+        while ($lines === [] && microtime(true) < $deadline) {
+            $lines = $this->readLines(self::READ_PASS_SECONDS);
+        }
+
+        return $lines;
+    }
+
+    /**
+     * The whole lines the chunk completes, the partial line after them kept until its end arrives.
+     *
+     * @return list<string>
+     *
+     * @throws LineTooLong
+     */
+    private function wholeLinesWith(string $chunk): array
+    {
         $this->partial .= $chunk;
         $lines = explode("\n", $this->partial);
         $this->partial = (string) array_pop($lines);
@@ -104,27 +167,14 @@ final class LineSocket
     }
 
     /**
-     * The first whole line the other side writes within the seconds.
-     *
-     * @throws LineSocketLost when no line arrives in time or the other side closed its end
-     * @throws LineTooLong
+     * @return list<string>
      */
-    public function readLine(float $waitSeconds): string
+    private function takeUnread(): array
     {
-        $deadline = microtime(true) + $waitSeconds;
-        $lines = [];
+        $lines = $this->unread;
+        $this->unread = [];
 
-        while ($lines === [] && microtime(true) < $deadline) {
-            $lines = $this->readLines(self::READ_PASS_SECONDS);
-        }
-
-        $isSilent = $lines === [];
-
-        if ($isSilent) {
-            throw LineSocketLost::at($this->socket, 'no line arrived in time');
-        }
-
-        return $lines[0];
+        return $lines;
     }
 
     /**

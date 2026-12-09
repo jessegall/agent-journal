@@ -181,10 +181,12 @@ final readonly class CodexDriver implements ContainerDriver
         $turn = $rpcLine->turnOf(self::TURN_REQUEST);
         $ended = $rpcLine->endedTurn();
         $summary = $rpcLine->summaryText();
+        $refusal = $rpcLine->refusalOf(self::THREAD_REQUEST)->orElse($rpcLine->refusalOf(self::TURN_REQUEST));
 
         return match (true) {
             $thread->isDefined() => [new DriverFrame(DriverFrameType::Ready, $thread->get()->id)],
             $turn->isDefined() => [new DriverFrame(DriverFrameType::PromptAccepted, $turn->get()->id)],
+            $refusal->isDefined() => [new DriverFrame(DriverFrameType::Failed, $refusal->get())],
             $summary->isDefined() => [new DriverFrame(DriverFrameType::Thinking, $summary->get())],
             $ended->isDefined() && $ended->get()->isCompleted() => [new DriverFrame(DriverFrameType::Completed)],
             $ended->isDefined() => [new DriverFrame(DriverFrameType::Failed, $ended->get()->status)],

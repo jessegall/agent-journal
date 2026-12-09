@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers;
 
 use App\Accounts\AccountLoginService;
+use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\AgentSession;
 use App\Bus\JournalCommandDispatcher;
 use App\Drivers\Contracts\ContainerDriver;
@@ -140,6 +141,7 @@ final class KeptDriverOwner
      * container and generation that took it.
      *
      * @throws LineSocketLost when a new generation's provider cannot be reached
+     * @throws StartRefused when a new generation's provider refuses to open its session
      */
     public function submit(string $sessionId, string $turnId): KeptSubmission
     {
@@ -273,6 +275,7 @@ final class KeptDriverOwner
 
     /**
      * @throws LineSocketLost
+     * @throws StartRefused when the provider refuses to open its session
      */
     private function startGeneration(AgentSession $session, SessionTurn $turn): KeptGeneration
     {
@@ -291,7 +294,15 @@ final class KeptDriverOwner
         $this->prepareFolder($protocol, $starting);
         $container = $this->containers->startKept($protocol, $session, $turn, $generationId);
         $stdio = LineSocket::connect($this->socketOf($starting), self::SOCKET_WAIT_SECONDS);
-        $context = $starting->resumingAs($this->open($stdio, $protocol, $starting));
+        $opening = $this->open($stdio, $protocol, $starting);
+
+        if ($opening->type === DriverFrameType::Failed) {
+            $this->endGeneration($stdio, $starting);
+
+            throw StartRefused::providerSessionRefused($opening->text);
+        }
+
+        $context = $starting->resumingAs($opening->text);
 
         $ready = new MarkSessionDriverReadyCommand($session->id, $context->resumeId, $generationId);
         $this->commands->run('kept driver ready', $ready);
@@ -438,21 +449,32 @@ final class KeptDriverOwner
         $this->interrupt($generation);
         $this->failTurn($generation);
 
-        $generation->stdio->close();
         unset($this->generations[$sessionId]);
 
-        $stop = new StopSessionDriverCommand($sessionId, $generation->context->generation);
-        $this->commands->run('kept driver stop', $stop);
-        $this->containers->removeKept($sessionId, $generation->context->generation);
+        $this->endGeneration($generation->stdio, $generation->context);
     }
 
     /**
-     * Writes the provider's handshake and waits for its ready frame, which names the provider's session.
+     * Closes the generation's stdio, marks it stopped and removes its container; the provider session it ran or was
+     * asked to resume is kept, never replaced by a blank one behind the owner's back.
+     */
+    private function endGeneration(LineSocket $stdio, DriverContext $context): void
+    {
+        $stdio->close();
+
+        $stop = new StopSessionDriverCommand($context->sessionId, $context->generation);
+        $this->commands->run('kept driver stop', $stop);
+        $this->containers->removeKept($context->sessionId, $context->generation);
+    }
+
+    /**
+     * Writes the provider's handshake and waits for the frame that settles it: ready, naming the provider's session,
+     * or failed, saying why the provider refused it.
      *
-     * @throws LineSocketLost when the provider never becomes ready
+     * @throws LineSocketLost when the provider never answers
      * @throws LineTooLong
      */
-    private function open(LineSocket $stdio, ContainerDriver $protocol, DriverContext $context): string
+    private function open(LineSocket $stdio, ContainerDriver $protocol, DriverContext $context): DriverFrame
     {
         foreach ($protocol->open($context) as $input) {
             $stdio->writeLine($input->line);
@@ -463,19 +485,19 @@ final class KeptDriverOwner
         while (microtime(true) < $deadline) {
             $line = $stdio->readLine(self::READY_WAIT_SECONDS);
             $frames = $protocol->receive($line, $context);
-            $ready = array_find($frames, self::isReady(...));
+            $settling = array_find($frames, self::settlesOpening(...));
 
-            if ($ready !== null) {
-                return $ready->text;
+            if ($settling !== null) {
+                return $settling;
             }
         }
 
         throw LineSocketLost::at($this->socketOf($context), 'the provider never answered its handshake');
     }
 
-    private static function isReady(DriverFrame $frame): bool
+    private static function settlesOpening(DriverFrame $frame): bool
     {
-        return $frame->type === DriverFrameType::Ready;
+        return in_array($frame->type, [DriverFrameType::Ready, DriverFrameType::Failed], true);
     }
 
     /**

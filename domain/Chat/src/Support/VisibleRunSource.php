@@ -34,7 +34,8 @@ final readonly class VisibleRunSource
         $flatIds = IdList::flatten($ids);
 
         $runs = AnyActorRunsResolver::among($flatIds)->resolve();
-        $ownedRunIds = array_values(array_filter($flatIds, self::isOwnedByCaller(...)));
+        $owned = array_filter($flatIds, self::isOwnedByCaller(...));
+        $ownedRunIds = array_values($owned);
 
         return $this->visibleOf($runs, $ownedRunIds);
     }

@@ -7,8 +7,12 @@ namespace Tests\Machinery\Drivers;
 use App\Agents\Commands\ConfirmTurnStart\ConfirmTurnStartCommand;
 use App\Agents\Commands\RequestAgentSessionDeparture\RequestAgentSessionDepartureCommand;
 use App\Agents\Commands\StartTurn\StartTurnCommand;
+use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\AgentSession;
 use App\Drivers\KeptDriverOwner;
+use App\Sessions\Commands\MarkSessionDriverReady\MarkSessionDriverReadyCommand;
+use App\Sessions\Commands\StartSessionDriver\StartSessionDriverCommand;
+use App\Sessions\Commands\StopSessionDriver\StopSessionDriverCommand;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\DriverLifecycle;
 use App\Sessions\Enums\SessionTurnStatus;
@@ -40,6 +44,15 @@ final class KeptDriverOwnerTest extends TestCase
     private const string RECORDING = __DIR__.'/../../Fixtures/Drivers/claude-code-stream.jsonl';
 
     private const string THINKING_RECORDING = __DIR__.'/../../Fixtures/Drivers/claude-code-thinking.jsonl';
+
+    private const string LOST_THREAD_RECORDING = __DIR__.'/../../Fixtures/Drivers/codex-app-server-lost-thread.jsonl';
+
+    /**
+     * The Codex thread the lost-thread recording was asked to resume.
+     */
+    private const string LOST_THREAD = '00000000-0000-4000-8000-000000000002';
+
+    private const string CODEX = 'codex';
 
     private const string THINKING_PROMPT = 'A train leaves at 9:47 and the trip takes 2 hours 38 minutes. '
         .'Think it through step by step, then reply with only the arrival time.';
@@ -104,6 +117,27 @@ final class KeptDriverOwnerTest extends TestCase
         }
 
         parent::tearDown();
+    }
+
+    public function test_a_provider_that_refuses_to_resume_its_session_is_removed_and_its_session_is_kept_for_recovery(): void
+    {
+        $this->recording = self::LOST_THREAD_RECORDING;
+        $this->recordedGenerations = ['lost'];
+        $session = $this->journal->owner()->idleAgent('Writer')
+            ->startSession('Writer', 'Writer', self::CODEX)
+            ->sessionOf('Writer');
+        $firstGeneration = (string) Str::uuid();
+        $this->journal->asSystem(new StartSessionDriverCommand($session->id, $firstGeneration));
+        $this->journal->asSystem(new MarkSessionDriverReadyCommand($session->id, self::LOST_THREAD, $firstGeneration));
+        $this->journal->asSystem(new StopSessionDriverCommand($session->id, $firstGeneration));
+        $owner = $this->app->make(KeptDriverOwner::class);
+        $turn = $this->reservedTurn($session, 'Reply with exactly the word: apple');
+
+        $this->assertThrows(fn () => $owner->submit($session->id, $turn->id), StartRefused::class);
+
+        $driver = $session->driver()->firstOrFail();
+        $this->assertSame([DriverLifecycle::Stopped, self::LOST_THREAD], [$driver->lifecycle, $driver->resume_id]);
+        $this->assertSame([1, 1], [$this->docker->starts, $this->docker->removals]);
     }
 
     public function test_one_provider_takes_two_turns_and_a_busy_one_refuses_a_second_submit(): void

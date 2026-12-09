@@ -137,10 +137,9 @@ return [
     'messages' => [
         'terminal_wake' => "New work from the Journal:\n{work}",
         'terminal_prompt' => "A message arrived in the Journal. Read it with messages_read_unread and reply there.\n\n{body}",
-        'numbered_prompt' => "[inbox={inbox}, message={number}]\n{body}\n\nMessage ID: {message}. It is read for you: "
-            .'answer it with messages_send, or react with message_reactions when it needs nothing more.',
-        'numbered_prompt_with_attachments' => "[inbox={inbox}, message={number}]\n{body}\n\nMessage ID: {message}. It is "
-            .'read for you and holds attachments: open them with messages_read, then answer with messages_send.',
+        'numbered_prompt' => "[inbox={inbox}, message={number}]\n{body}\nMessage ID: {message}.{reply}{attachments}",
+        'numbered_prompt_reply' => ' Reply to message {target}.',
+        'numbered_prompt_attachments' => "\nAttachments: {names}.",
         'attention' => 'Something new waits for you in the journal: read your new messages with messages_read_unread '
             .'and answer them with messages_send',
         'unread' => 'You have {count} new message(s): read them with messages_read_unread within {left} tool uses',

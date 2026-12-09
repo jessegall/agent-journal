@@ -49,7 +49,7 @@ final class RequestMessageAttentionTest extends TestCase
             ->assertNoFrame('Writer', $writerReading);
     }
 
-    public function test_an_agent_whose_session_ended_starts_its_turn_with_the_whole_numbered_message(): void
+    public function test_an_agent_whose_session_ended_starts_its_turn_with_the_whole_message_under_its_canonical_tag(): void
     {
         $this->journal->owner()->agent('Planner')->agent('Writer')->sharedInbox('Writer', 'Planner');
         $inbox = $this->journal->sharedInboxOf('Writer', 'Planner');
@@ -64,11 +64,14 @@ final class RequestMessageAttentionTest extends TestCase
         ));
 
         $sent = $inbox->getMessage($message->id);
+        $canonicalInbox = strtoupper($inbox->id);
         $text = AgentText::of('core.messages.numbered_prompt', [
-            'inbox' => $inbox->id,
+            'inbox' => $canonicalInbox,
             'number' => $sent->number,
-            'message' => $sent->id,
             'body' => 'Build it.',
+            'message' => $sent->id,
+            'reply' => '',
+            'attachments' => '',
         ]);
         $expected = $this->app->make(AgentTextRenderer::class)->render($text);
         $newest = TurnDispatch::query()->latest('id')->firstOrFail();

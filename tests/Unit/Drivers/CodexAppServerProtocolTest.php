@@ -12,9 +12,9 @@ use Tests\Support\Drivers\DriverRecording;
 use Tests\TestCase;
 
 /**
- * A kept Codex, played from a real recording of the Codex 0.172.0 app server on Luna: the thread it opens makes it
- * ready under the thread's id, each started turn is accepted under the turn's id, each ended turn completes or fails
- * as interrupted, one process runs every turn, and the resumed thread remembers the first.
+ * A kept Codex, played from real recordings of its app server: the opened thread makes it ready, each started turn is
+ * accepted and completes or fails as interrupted in one process, a resumed thread remembers the first, and a thread it
+ * cannot resume fails with the reason Codex gives.
  */
 final class CodexAppServerProtocolTest extends TestCase
 {
@@ -89,6 +89,17 @@ final class CodexAppServerProtocolTest extends TestCase
         $this->assertSame($this->methodOf($resumedWritten[2]), $this->methodOf($resumedOpening[2]));
         $this->assertSame(json_decode($written[3], true), json_decode($prompt->line, true));
         $this->assertSame(json_decode($written[6], true), json_decode($interrupt->line, true));
+    }
+
+    public function test_a_thread_it_cannot_resume_fails_with_the_reason_codex_gives(): void
+    {
+        $driver = $this->app->make(CodexDriver::class);
+        $recording = DriverRecording::of('codex-app-server-lost-thread.jsonl');
+
+        $frames = $recording->framesOf($driver, 'lost', $this->context(isResumed: true));
+
+        $refusal = json_decode($recording->linesOf('lost', 'out')[1], true)['error']['message'];
+        $this->assertSame([[DriverFrameType::Failed, $refusal]], $frames);
     }
 
     private function context(bool $isResumed): DriverContext
