@@ -1,0 +1,220 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Machinery\Drivers;
+
+use App\Agents\Commands\ConfirmTurnStart\ConfirmTurnStartCommand;
+use App\Agents\Commands\StartTurn\StartTurnCommand;
+use App\Agents\Models\AgentSession;
+use App\Drivers\Claude\ClaudeDriver;
+use App\Drivers\KeptDriverOwner;
+use App\Sessions\Data\TurnRequest;
+use App\Sessions\Enums\DriverLifecycle;
+use App\Sessions\Enums\SessionTurnStatus;
+use App\Sessions\Exceptions\DriverNotReady;
+use App\Sessions\Models\SessionTurn;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Str;
+use Tests\Support\Docker\AgentContainerRecording;
+use Tests\Support\Drivers\KeptClaudeDriver;
+use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Support\RefreshHookDatabase;
+use Tests\Support\TimeLimits\TimeLimit;
+use Tests\TestCase;
+
+/**
+ * The driver owner starts one container for a session's kept Claude Code, played from a real recording, waits for its
+ * handshake, takes two turns in that one provider and refuses a second submit while a turn runs; a provider that goes
+ * away stops its generation, and the next turn starts a new one that resumes the provider's session.
+ */
+#[TestsMachinery(KeptDriverOwner::class)]
+#[TimeLimit(seconds: 20, reason: 'It starts a provider mock process and waits for it on a socket.')]
+final class KeptDriverOwnerTest extends TestCase
+{
+    use RefreshHookDatabase;
+
+    private const string RECORDING = __DIR__.'/../../Fixtures/Drivers/claude-code-stream.jsonl';
+
+    private const string RESUMED_PROMPT = 'Which fruit word did you reply with first? Reply with that one word only.';
+
+    private const string PROVIDER = __DIR__.'/../../Support/Drivers/provider-replay.php';
+
+    /**
+     * The number of passes a turn is given to end.
+     */
+    private const int SETTLE_PASSES = 500;
+
+    private string $stdioRoot;
+
+    private AgentContainerRecording $docker;
+
+    /**
+     * The recorded generations the provider mock plays, one for each container Docker starts.
+     *
+     * @var list<string>
+     */
+    private array $recordedGenerations = ['first', 'resumed'];
+
+    /**
+     * @var resource|null
+     */
+    private $provider = null;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Queue::fake();
+        // A Unix socket's path holds at most 108 bytes, so the stdio root stays short.
+        $folder = sys_get_temp_dir().'/k'.Str::random(6);
+        $this->stdioRoot = "{$folder}/s";
+        $drivers = array_map($this->keptClaude(...), config('journal.drivers'));
+        config([
+            'journal.accounts.driver_stdio_root' => $this->stdioRoot,
+            'journal.files.root_folders.temporary' => "{$folder}/temporary",
+            'journal.drivers' => $drivers,
+        ]);
+        $this->docker = new AgentContainerRecording(beforeStart: $this->startProvider(...));
+        $this->docker->install();
+    }
+
+    protected function tearDown(): void
+    {
+        if ($this->provider !== null) {
+            proc_terminate($this->provider);
+            proc_close($this->provider);
+        }
+
+        parent::tearDown();
+    }
+
+    public function test_one_provider_takes_two_turns_and_a_busy_one_refuses_a_second_submit(): void
+    {
+        $session = $this->journal->owner()->agent('Writer')->sessionOf('Writer');
+        $owner = $this->app->make(KeptDriverOwner::class);
+        $first = $this->reservedTurn($session, 'Reply with exactly the word: apple');
+
+        $taken = $owner->submit($session->id, $first->id);
+        $this->confirm($session, $first, $taken->containerId, $taken->generation);
+        $this->assertThrows(fn () => $owner->submit($session->id, $first->id), DriverNotReady::class);
+        $this->settle($owner, $first);
+        $second = $this->reservedTurn($session, 'Reply with exactly the word: banana');
+        $again = $owner->submit($session->id, $second->id);
+        $this->confirm($session, $second, $again->containerId, $again->generation);
+        $this->settle($owner, $second);
+
+        $driver = $session->driver()->firstOrFail();
+        $argv = $this->argvOf($session, $taken->generation);
+        $this->assertSame([1, $taken->generation], [$this->docker->starts, $again->generation]);
+        $this->assertSame(DriverLifecycle::Ready, $driver->lifecycle);
+        $this->assertSame(['--session-id', $driver->resume_id], array_slice($argv, -2));
+        $this->assertSame(
+            [SessionTurnStatus::Exited, SessionTurnStatus::Exited],
+            [$first->refresh()->status, $second->refresh()->status],
+        );
+    }
+
+    public function test_a_provider_that_goes_away_stops_its_generation_and_the_next_turn_resumes_its_session(): void
+    {
+        $session = $this->journal->owner()->agent('Writer')->sessionOf('Writer');
+        $owner = $this->app->make(KeptDriverOwner::class);
+        $first = $this->reservedTurn($session, 'Reply with exactly the word: apple');
+        $taken = $owner->submit($session->id, $first->id);
+        $this->confirm($session, $first, $taken->containerId, $taken->generation);
+        $this->settle($owner, $first);
+
+        proc_terminate($this->provider);
+        $this->settleUntilStopped($owner, $session);
+        $isStopped = $session->driver()->firstOrFail()->lifecycle === DriverLifecycle::Stopped;
+        $resumeId = $session->driver()->firstOrFail()->resume_id;
+        $next = $this->reservedTurn($session, self::RESUMED_PROMPT);
+        $resumed = $owner->submit($session->id, $next->id);
+        $this->confirm($session, $next, $resumed->containerId, $resumed->generation);
+        $this->settle($owner, $next);
+
+        $this->assertTrue($isStopped);
+        $this->assertNotSame($taken->generation, $resumed->generation);
+        $this->assertSame(['--resume', $resumeId], array_slice($this->argvOf($session, $resumed->generation), -2));
+        $this->assertSame(SessionTurnStatus::Exited, $next->refresh()->status);
+    }
+
+    /**
+     * The driver class the journal runs, with Claude Code replaced by one that takes kept turns.
+     */
+    private function keptClaude(string $driver): string
+    {
+        return $driver === ClaudeDriver::class ? KeptClaudeDriver::class : $driver;
+    }
+
+    /**
+     * Starts the provider mock on the socket of the generation the owner just made, as Docker starts the container.
+     */
+    private function startProvider(): void
+    {
+        $folders = array_filter(glob("{$this->stdioRoot}/*/*", GLOB_ONLYDIR), self::isUnserved(...));
+        $socket = reset($folders).'/stdio.sock';
+        $generation = array_shift($this->recordedGenerations);
+        $command = [PHP_BINARY, self::PROVIDER, $socket, self::RECORDING, $generation];
+        $pipes = [];
+        $this->provider = proc_open($command, [], $pipes);
+    }
+
+    private static function isUnserved(string $folder): bool
+    {
+        return ! file_exists("{$folder}/stdio.sock");
+    }
+
+    /**
+     * The provider command the generation's stdio folder holds.
+     *
+     * @return list<string>
+     */
+    private function argvOf(AgentSession $session, string $generation): array
+    {
+        $file = "{$this->stdioRoot}/{$session->id}/{$generation}/argv.json";
+
+        return json_decode((string) file_get_contents($file), true);
+    }
+
+    private function reservedTurn(AgentSession $session, string $prompt): SessionTurn
+    {
+        $request = TurnRequest::forSession($session, $prompt, []);
+        $this->journal->asSystem(new StartTurnCommand($request));
+
+        return $session->turns()->findOrFail($request->id);
+    }
+
+    /**
+     * Confirms the turn's start as the dispatcher does once the owner took it.
+     */
+    private function confirm(AgentSession $session, SessionTurn $turn, string $containerId, string $generation): void
+    {
+        $this->journal->asSystem(new ConfirmTurnStartCommand($session->id, $turn->id, $containerId, $generation));
+    }
+
+    /**
+     * Lets the owner read its providers until the turn ends.
+     */
+    private function settle(KeptDriverOwner $owner, SessionTurn $turn): void
+    {
+        for ($pass = 0; $pass < self::SETTLE_PASSES && $turn->refresh()->status->isLive(); $pass++) {
+            $owner->settleTurns();
+        }
+    }
+
+    /**
+     * Lets the owner read its providers until it stopped the session's generation.
+     */
+    private function settleUntilStopped(KeptDriverOwner $owner, AgentSession $session): void
+    {
+        for ($pass = 0; $pass < self::SETTLE_PASSES && $this->isRunning($session); $pass++) {
+            $owner->settleTurns();
+        }
+    }
+
+    private function isRunning(AgentSession $session): bool
+    {
+        return $session->driver()->firstOrFail()->lifecycle->isRunning();
+    }
+}

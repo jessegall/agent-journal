@@ -98,7 +98,7 @@ final class KeptDriverOwner
 
         while (! $this->isStopping) {
             $server->serveNext(self::ACCEPT_WAIT_SECONDS);
-            $this->poll();
+            $this->settleTurns();
         }
 
         $this->stopAll();
@@ -136,7 +136,7 @@ final class KeptDriverOwner
      * Reads what each held generation wrote and settles the turns that ended; a generation whose stdio broke is
      * stopped.
      */
-    private function poll(): void
+    public function settleTurns(): void
     {
         foreach ($this->generations as $sessionId => $generation) {
             try {
