@@ -8,7 +8,6 @@ use App\Accounts\Models\Account;
 use App\Agents\Enums\AccessType;
 use App\Agents\Support\EditorInbox;
 use App\Sessions\Contracts\ProfileSettingsReader;
-use Domain\Chat\Data\ScriptEditorChatData;
 use Illuminate\Contracts\Auth\Access\Gate;
 
 final readonly class EmbeddedEditorChat
@@ -20,17 +19,6 @@ final readonly class EmbeddedEditorChat
         private ProfileSettingsReader $profiles,
 
     ) {}
-
-    public function conversation(string $record): ScriptEditorChatData|null
-    {
-        $profile = $this->profile($record);
-
-        if ($profile === null) {
-            return null;
-        }
-
-        return $this->editor->forProfile($profile);
-    }
 
     public function subject(string $record): ChatScrollSubject|null
     {

@@ -27,7 +27,6 @@ use Domain\Chat\ChatDomain;
 use Domain\Chat\Data\ChatCapabilitiesData;
 use Domain\Chat\Data\ChatEntryData;
 use Domain\Chat\Data\ChatItemsPageData;
-use Domain\Chat\Data\ChatSummaryData;
 use Domain\Chat\Data\ConversationData;
 use Domain\Chat\Data\MessageEntryData;
 use Domain\Chat\Data\MessageTargetData;
@@ -190,26 +189,6 @@ final readonly class ConversationPager
     }
 
     /**
-     * The chats the viewer is attached to, as the chat selector lists them, each with its unread count.
-     *
-     * @param  Collection<int, Chat>  $chats
-     * @return list<ChatSummaryData>
-     */
-    public function summariesOf(Collection $chats): array
-    {
-        $inboxIds = array_values($chats->map(fn (Chat $inbox) => $inbox->id)->all());
-        $unread = $this->viewerModel()->unreadCountsIn($inboxIds);
-
-        $summaries = $chats->map(fn (Chat $inbox) => ChatSummaryData::from([
-            'inboxId' => $inbox->id,
-            'label' => $inbox->asResource()->label,
-            'unread' => Option::fromArraysValue($unread, $inbox->id)->getOrElse(0),
-        ]));
-
-        return array_values($summaries->all());
-    }
-
-    /**
      * @param  Collection<int, ChatMessage>  $records
      * @return list<ChatEntryData>
      */
@@ -315,13 +294,13 @@ final readonly class ConversationPager
      */
     private function targetOf(Message $message): MessageTargetData|Optional
     {
-        $target = $message->target;
+        $target = $message->asResource()->target;
 
-        if ($target === null) {
+        if ($target->doesNotExist()) {
             return Optional::create();
         }
 
-        $resource = $target->asResource();
+        $resource = $target->resolve();
 
         return new MessageTargetData($resource->id, $resource->number);
     }

@@ -153,6 +153,8 @@ function change(address: string): void {
                 <ChatPane
                     :chat="editor.chat"
                     protected-prop="scriptEditorChat"
+                    timeline-slot="editor"
+                    :messages-changed-on="editor"
                     :editor-working-version="workingVersion"
                     :editor-placement="editor.position ?? undefined"
                     :editor-record="recordKey"

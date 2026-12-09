@@ -10,7 +10,6 @@ use App\Http\Pages\ChildPages\Contracts\ChildPageProvider;
 use App\Http\Pages\PageObject;
 use Domain\Chat\Data\ChatData;
 use Domain\Chat\Data\ChatPanelData;
-use Domain\Chat\Data\ScriptEditorChatData;
 use Domain\Chat\Data\SubagentsData;
 use Domain\Chat\Data\TurnThinkingData;
 use Domain\Chat\Http\ChatLiveEventList;
@@ -19,12 +18,10 @@ use Domain\Chat\Http\Pages\Chat\Resolvers\ChatWindowDataResolver;
 use Domain\Chat\Http\Pages\Chat\Resolvers\LatestChatMessageIdDataResolver;
 use Domain\Chat\Http\Pages\Chat\Resolvers\ThinkingDataResolver;
 use Inertia\LiveProp;
-use Inertia\OptionalProp;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
-use Spatie\TypeScriptTransformer\Attributes\Optional as TypeScriptOptional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -42,11 +39,6 @@ class ChatPage extends PageObject implements ChildPageProvider
     #[Computed]
     public ClosureLazy|ChatPanelData|null $panel {
         get => Lazy::closure(fn () => null);
-    }
-
-    #[Computed, TypeScriptOptional]
-    public OptionalProp|ScriptEditorChatData|null $scriptEditorChat {
-        get => $this->scroll->editorPanel();
     }
 
     /**

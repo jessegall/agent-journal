@@ -2,7 +2,6 @@
 import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ref } from "vue";
-import type { Ref } from "vue";
 import type { ChatEntryData, ChatData } from "@generated/types/chat";
 import { notifyRunningCommand, type RunningCommandData } from "@shared/runningCommands";
 import { chatAgent, chatAgentStatus } from "../../../testing/chatAgent";
@@ -115,7 +114,6 @@ function chatWith(
     const chat = {
         selectedAgents: [chatAgent("agent-1", "Main agent", { status: chatAgentStatus("working", "Working") })],
         selectedAgentId: "agent-1",
-        chats: [],
         canCreateChats: false,
         conversation: {
             inboxId,
@@ -184,14 +182,14 @@ enableAutoUnmount(afterEach);
 describe("ChatPane", () => {
     it("reads its messages again when the chat's messages change, and not when the whole chat is read again", () => {
         mountPane();
-        const changes = messageSources.at(-1) as Ref<number>;
+        const changes = messageSources.at(-1) as () => number;
         const live = liveHandler();
 
         live({ detail: { props: ["chat", "subagents", "thinking"] } });
-        const afterChatReload = changes.value;
+        const afterChatReload = changes();
         live({ detail: { props: ["latestChatMessageId"] } });
 
-        expect([afterChatReload, changes.value]).toEqual([0, 1]);
+        expect([afterChatReload, changes()]).toEqual([0, 1]);
     });
 
     beforeEach(() => {

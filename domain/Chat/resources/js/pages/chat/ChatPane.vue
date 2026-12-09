@@ -44,6 +44,10 @@ const props = defineProps<{
     editorWorkingVersion?: number;
     editorPlacement?: string;
     editorRecord?: string;
+    // The chat's own slot of scroll scopes, and what its messages are read again on: by default the page's main chat,
+    // whose messages follow their own live event.
+    timelineSlot?: string;
+    messagesChangedOn?: object;
 }>();
 
 const { viewer } = useAppContext();
@@ -134,7 +138,7 @@ function closeSwitch(): void {
 }
 
 /**
- * How many times the shown chat's messages changed while it was open; the editor's chat follows its own conversation.
+ * How many times the shown chat's messages changed while it was open.
  */
 const messageChanges = ref(0);
 const stopMessageChanges = router.on("live", (event) => {
@@ -147,12 +151,12 @@ onScopeDispose(stopMessageChanges);
  */
 const timeline = useChatTimeline(
     conversation,
-    props.protectedProp === "scriptEditorChat" ? "editor" : "main",
+    props.timelineSlot ?? "main",
     () => props.editorPlacement,
     () => props.editorRecord,
     announceNewEntries,
     (entries) => owner.value?.settle(entries),
-    props.protectedProp === "scriptEditorChat" ? conversation : messageChanges,
+    () => props.messagesChangedOn ?? messageChanges.value,
 );
 
 const messageList = useTemplateRef<InstanceType<typeof MessageList>>("messageList");
@@ -406,7 +410,7 @@ const isShown = computed(
     () =>
         !timeline.accessEnded.value &&
         isRevealed(props.protectedProp) &&
-        (props.protectedProp !== "scriptEditorChat" || props.editorPlacement !== undefined),
+        (props.editorRecord === undefined || props.editorPlacement !== undefined),
 );
 
 function observeUnread(ids: string[]): void {

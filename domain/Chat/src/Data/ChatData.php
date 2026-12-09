@@ -15,7 +15,6 @@ final class ChatData extends Data
 {
     /**
      * @param  list<AgentOptionData>  $selectedAgents
-     * @param  list<ChatSummaryData>  $chats
      */
     public function __construct(
         #[DataCollectionOf(AgentOptionData::class)]
@@ -23,9 +22,7 @@ final class ChatData extends Data
         #[Ulid]
         public readonly string|Optional $selectedAgentId = new Optional(),
         public readonly ConversationData|Optional $conversation = new Optional(),
-        // The chats the viewer is in, for the inbox selector, and whether it may open a new one.
-        #[DataCollectionOf(ChatSummaryData::class)]
-        public readonly array $chats = [],
+        // Whether the viewer may open a new chat.
         public readonly bool $canCreateChats = false,
         #[Ulid]
         public readonly string|Optional $selectedInboxId = new Optional(),

@@ -14,7 +14,6 @@ use Domain\Chat\Data\ChatItemsPageData;
 use Domain\Chat\Data\ChatScrollScopeData;
 use Domain\Chat\Data\ChatScrollScopesData;
 use Domain\Chat\Data\DockPageData;
-use Domain\Chat\Data\ScriptEditorChatData;
 use Domain\Chat\Data\ScrollReadFailureData;
 use Domain\Chat\Data\TerminalLinesPageData;
 use Domain\Chat\Data\TerminalScrollScopeData;
@@ -99,22 +98,6 @@ final readonly class ChatScrollSource
         }
 
         return $scopes;
-    }
-
-    public function editorPanel(): OptionalProp
-    {
-        return new OptionalProp($this->embeddedConversation(...));
-    }
-
-    private function embeddedConversation(): ScriptEditorChatData|null
-    {
-        $record = $this->request->editorRecord();
-
-        if ($this->hasNoChatSubject($record)) {
-            return null;
-        }
-
-        return $this->embeddedEditor->conversation($record);
     }
 
     /**
@@ -394,14 +377,6 @@ final readonly class ChatScrollSource
         ChatOccurrence $current,
     ): bool {
         return $token !== null && $previous !== null && $previous->matches($current);
-    }
-
-    /**
-     * @phpstan-assert-if-false !=null $record
-     */
-    private function hasNoChatSubject(string|null $record = null): bool
-    {
-        return $record === null || $this->subject() === null;
     }
 
     private function isTerminalStatusProperty(string $property): bool

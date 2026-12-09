@@ -66,7 +66,6 @@ const PROP = "window_chat_conversation";
 const chat = {
     selectedAgents: [],
     selectedAgentId: null,
-    chats: [],
     canCreateChats: false,
     conversation: {
         inboxId: RECORDED.inbox,
