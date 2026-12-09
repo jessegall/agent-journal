@@ -9,8 +9,9 @@ use App\Data\Attributes\Rules\MaxByteCount;
 use Domain\Scripts\Exceptions\ScriptInputRefused;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Data;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
-#[ValidationOnRead]
+#[TypeScript, ValidationOnRead]
 final class ScriptSource extends Data
 {
     public const int BYTE_LIMIT = 262144;

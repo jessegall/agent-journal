@@ -58,7 +58,7 @@ final class AdvanceScriptTestStepTest extends TestCase
         $stored = ScriptTestRun::locked()->findOrFail($run->id);
         $this->assertTrue($target->isSameAs($stored->frame->target()));
         $this->assertSame(2, $stored->frame->nextOrdinal);
-        $this->assertCount(1, $stored->asResource()->results);
+        $this->assertCount(1, $stored->load('steps')->asResource()->results());
     }
 
     public function test_a_rehearsal_shows_the_branch_selected_by_event_data(): void
@@ -94,7 +94,7 @@ final class AdvanceScriptTestStepTest extends TestCase
         $this->assertTrue($journal->run($step)->get());
         $this->assertTrue($journal->run($step)->get());
 
-        $results = ScriptTestRun::locked()->findOrFail($run->id)->asResource()->results;
+        $results = ScriptTestRun::locked()->with('steps')->findOrFail($run->id)->asResource()->results();
         $this->assertSame(['matched', 'missed'], array_column($results, 'stdout'));
     }
 

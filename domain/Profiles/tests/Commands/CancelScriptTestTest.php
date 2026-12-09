@@ -36,6 +36,6 @@ final class CancelScriptTestTest extends TestCase
 
         $cancelled = ScriptTestRun::locked()->findOrFail($run->id)->asResource();
         $this->assertTrue($cancelled->isCancelled);
-        $this->assertSame($started->source, $cancelled->source);
+        $this->assertSame($started->scriptSource->text, $cancelled->scriptSource->text);
     }
 }

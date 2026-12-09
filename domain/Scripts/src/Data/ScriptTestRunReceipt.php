@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Data;
 
+use Domain\Scripts\Resources\ScriptTestRunResource;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
@@ -24,4 +25,14 @@ final class ScriptTestRunReceipt extends Data
         #[DataCollectionOf(ScriptTestResult::class)]
         public readonly array $results,
     ) {}
+
+    /**
+     * The receipt of a run, from its resource with whatever steps were loaded.
+     */
+    public static function ofRun(ScriptTestRunResource $run): self
+    {
+        $results = $run->results();
+
+        return new self($run->id, $run->workingVersion, $run->isCancelled, $results);
+    }
 }

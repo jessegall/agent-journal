@@ -44,7 +44,7 @@ final class RunScriptTestTest extends TestCase
         $run = ScriptTestRun::locked()->findOrFail($receipt->id)->asResource();
 
         $this->assertSame(0, $receipt->workingVersion);
-        $this->assertSame(2, $run->stepCount);
+        $this->assertCount(2, $run->scenario->steps);
         $this->assertSame($prompt, $run->scenario->steps[0]->payloadFields()['prompt']);
         $this->assertFalse($run->scenario->steps[1]->responseToCommand('check-workspace'));
     }

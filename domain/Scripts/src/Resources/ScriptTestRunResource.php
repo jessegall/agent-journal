@@ -6,62 +6,54 @@ namespace Domain\Scripts\Resources;
 
 use App\Models\Support\Attributes\RelatedResourceOf;
 use App\Models\Support\RelatedResource;
-use Domain\Scripts\Data\Flows\FlowGraphData;
+use Domain\Scripts\Data\CompiledScript;
 use Domain\Scripts\Data\ScriptScenario;
+use Domain\Scripts\Data\ScriptSource;
 use Domain\Scripts\Data\ScriptTestResult;
 use Domain\Scripts\Models\ScriptEditorBinding;
-use Domain\Scripts\Models\ScriptTestRun;
-use Domain\Scripts\Models\ScriptTestStep;
 use Illuminate\Support\Collection;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
+/**
+ * A test run of a script as it is sent out: what it played, by whom, and its steps when they were loaded.
+ */
 #[TypeScript]
 final class ScriptTestRunResource extends Resource
 {
     /**
-     * @param  list<ScriptTestResult>  $results
      * @param  RelatedResource<ScriptEditorBindingResource>  $authorEditorBinding
      * @param  Collection<int, ScriptTestStepResource>  $steps
      */
     public function __construct(
         #[Ulid]
         public readonly string $id,
+        public readonly string $sourceKey,
         public readonly int $workingVersion,
-        public readonly int $stepCount,
-        public readonly string $source,
-        public readonly string $author,
-        public readonly bool $isCancelled,
+        public readonly ScriptSource $scriptSource,
+        #[Hidden]
+        public readonly CompiledScript $compiled,
         public readonly ScriptScenario $scenario,
-        public readonly string|null $cancelAddress,
-        #[DataCollectionOf(ScriptTestResult::class)]
-        public readonly array $results,
-        public readonly FlowGraphData|null $flow = null,
+        public readonly string $authorId,
+        #[MapInputName('cancelled')]
+        public readonly bool $isCancelled,
         #[RelatedResourceOf(ScriptEditorBinding::class)]
         public readonly RelatedResource $authorEditorBinding = new RelatedResource(),
         #[DataCollectionOf(ScriptTestStepResource::class)]
         public readonly Collection $steps = new Collection(),
     ) {}
 
-    public static function forRun(ScriptTestRun $run, string|null $cancelAddress = null): self
+    /**
+     * What each loaded step of the run came to, in their order.
+     *
+     * @return list<ScriptTestResult>
+     */
+    public function results(): array
     {
-        $stepCount = count($run->scenario->steps);
-        $flow = FlowGraphData::fromCompiled($run->compiled);
-        $results = array_values($run->steps->map(fn (ScriptTestStep $step) => $step->result)->all());
-
-        return new self(
-            $run->id,
-            $run->working_version,
-            $stepCount,
-            $run->script_source->text,
-            $run->author_id,
-            $run->cancelled,
-            $run->scenario,
-            $cancelAddress,
-            $results,
-            $flow,
-        );
+        return array_values($this->steps->map(static fn (ScriptTestStepResource $step) => $step->result)->all());
     }
 }

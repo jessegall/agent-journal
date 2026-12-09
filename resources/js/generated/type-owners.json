@@ -4860,6 +4860,12 @@
         "module": "generated/types/scripts/index.ts"
     },
     {
+        "class": "Domain\\Scripts\\Data\\ScriptSource",
+        "owner": "scripts",
+        "symbol": "ScriptSource",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
         "class": "Domain\\Scripts\\Data\\ScriptStageEffect",
         "owner": "scripts",
         "symbol": "ScriptStageEffect",
@@ -4893,6 +4899,12 @@
         "class": "Domain\\Scripts\\Data\\ScriptTestResult",
         "owner": "scripts",
         "symbol": "ScriptTestResult",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Data\\ScriptTestRunData",
+        "owner": "scripts",
+        "symbol": "ScriptTestRunData",
         "module": "generated/types/scripts/index.ts"
     },
     {

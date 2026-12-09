@@ -7,10 +7,10 @@ namespace Domain\Profiles\Http\Pages\Profiles\Script\Resolvers;
 use App\Http\Pages\PageDataResolver;
 use Domain\Profiles\Http\Requests\Scripts\ProfileScriptRequest;
 use Domain\Scripts\Data\ScriptTestPanelData;
+use Domain\Scripts\Data\ScriptTestRunData;
 use Domain\Scripts\Drivers\ScriptTest\ScriptRecordingStore;
 use Domain\Scripts\Models\ScriptTestRun;
 use Domain\Scripts\Resolvers\ScriptTestRunResolver;
-use Domain\Scripts\Resources\ScriptTestRunResource;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -33,19 +33,21 @@ final class ScriptTestPanelDataResolver extends PageDataResolver
         $profile = $this->request->profileKey();
         $runs = ScriptTestRunResolver::recentFor($profile->key, self::RUN_LIMIT)->resolve();
 
-        $runResources = array_map($this->resource(...), $runs);
+        $panelRuns = array_map($this->panelRunOf(...), $runs);
 
         return ScriptTestPanelData::from([
             'recordings' => $recordings,
-            'runs' => $runResources,
+            'runs' => $panelRuns,
             'hookInputs' => $inputs,
         ]);
     }
 
-    private function resource(ScriptTestRun $run): ScriptTestRunResource
+    private function panelRunOf(ScriptTestRun $run): ScriptTestRunData
     {
-        $cancel = route('scripts.cancel-test', ['profile' => $run->source_key, 'run' => $run->id], false);
+        $run->loadMissing('steps');
+        $resource = $run->asResource();
+        $cancel = route('scripts.cancel-test', ['profile' => $resource->sourceKey, 'run' => $resource->id], false);
 
-        return $run->asResource($cancel);
+        return ScriptTestRunData::ofRun($resource, $cancel);
     }
 }

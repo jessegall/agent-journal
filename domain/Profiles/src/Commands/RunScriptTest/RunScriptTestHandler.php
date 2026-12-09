@@ -124,7 +124,7 @@ final readonly class RunScriptTestHandler extends ProfileCommandHandler
 
         $resource = $run->asResource();
 
-        return ScriptTestRunReceipt::from($resource);
+        return ScriptTestRunReceipt::ofRun($resource);
     }
 
     private function hasEventTrigger(ScriptScenarioStep $step): bool

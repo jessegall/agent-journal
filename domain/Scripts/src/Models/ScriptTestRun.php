@@ -131,11 +131,9 @@ final class ScriptTestRun extends JournalModel implements RootModel
 
     // ----------[ Getters ]----------
 
-    public function asResource(string|null $cancelAddress = null): ScriptTestRunResource
+    public function asResource(): ScriptTestRunResource
     {
-        $this->loadMissing('steps');
-
-        return ScriptTestRunResource::forRun($this, $cancelAddress);
+        return ScriptTestRunResource::from($this);
     }
 
     // ----------[ Relations ]----------

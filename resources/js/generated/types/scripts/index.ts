@@ -133,6 +133,10 @@ readonly commandResults: ScriptScenarioResponse[],
 readonly expectsRefusal: boolean,
 readonly expectsOutcome: boolean,
 };
+export type ScriptSource = {
+readonly text: string,
+readonly commands: NamedCommand[],
+};
 export type ScriptStageEffect = {
 readonly type: ScriptEffectType,
 readonly text: string,
@@ -174,7 +178,7 @@ title?: string | null,
 };
 export type ScriptTestPanelData = {
 readonly recordings: Record<string, string[]>,
-readonly runs: ScriptTestRunResource[],
+readonly runs: ScriptTestRunData[],
 readonly hookInputs: Record<string, Record<string, string>>,
 };
 export type ScriptTestReceipt = {
@@ -196,7 +200,7 @@ readonly line: number | null,
 readonly receipts: ScriptTestReceipt[],
 readonly trace: ScriptTraceStep[],
 };
-export type ScriptTestRunResource = {
+export type ScriptTestRunData = {
 readonly id: string,
 readonly workingVersion: number,
 readonly stepCount: number,
@@ -204,9 +208,18 @@ readonly source: string,
 readonly author: string,
 readonly isCancelled: boolean,
 readonly scenario: ScriptScenario,
-readonly cancelAddress: string | null,
+readonly cancelAddress: string,
 readonly results: ScriptTestResult[],
-readonly flow: FlowGraphData | null,
+readonly flow: FlowGraphData,
+};
+export type ScriptTestRunResource = {
+readonly id: string,
+readonly sourceKey: string,
+readonly workingVersion: number,
+readonly scriptSource: ScriptSource,
+readonly scenario: ScriptScenario,
+readonly authorId: string,
+readonly isCancelled: boolean,
 readonly authorEditorBinding?: ScriptEditorBindingResource,
 readonly steps: ScriptTestStepResource[],
 };

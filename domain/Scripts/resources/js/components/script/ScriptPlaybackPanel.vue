@@ -3,13 +3,13 @@ import Button from "@components/button/Button.vue";
 import Icon from "@components/icon/Icon.vue";
 import Select from "@components/form/Select.vue";
 import { fillText } from "@shared/fillText";
-import type { ScriptTestRunResource } from "@generated/types/scripts";
+import type { ScriptTestRunData } from "@generated/types/scripts";
 import { computed, ref, watch } from "vue";
 import ScriptFlowchart from "./ScriptFlowchart.vue";
 import { useScriptPlayback } from "./scriptPlayback";
 
 const props = defineProps<{
-    run: ScriptTestRunResource;
+    run: ScriptTestRunData;
     texts: Record<string, string>;
     playRequested: boolean;
 }>();
@@ -96,10 +96,8 @@ watch([trace, () => props.playRequested, isFinished], ([steps, requested, finish
                     </template>
                 </Transition>
             </div>
-            <template v-if="run.flow">
-                <ScriptFlowchart :flowchart="run.flow" :line-label="lineLabel" :path="path"
-                    @select-line="emit('selectLine', $event)" />
-            </template>
+            <ScriptFlowchart :flowchart="run.flow" :line-label="lineLabel" :path="path"
+                @select-line="emit('selectLine', $event)" />
         </template>
     </section>
 </template>
