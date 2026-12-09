@@ -8,12 +8,13 @@ use App\Accounts\Dtos\AccountSessions;
 use App\Accounts\Dtos\Support\AccountSessionSelection;
 use App\Agents\Models\AgentSession;
 use App\Resolvers\Agents\AgentSessionResolver;
+use App\Support\IdList;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection;
 
 /**
  * The running and recent sessions of the accounts a list shows.
@@ -46,11 +47,13 @@ final class AccountSessionsResolver extends AbstractResolver
     /**
      * The resolver of the sessions of these accounts.
      *
-     * @param  list<string>  $accountIds
+     * @param  string|list<string>  ...$accountIds
      */
-    public static function of(array $accountIds): self
+    public static function of(array|string ...$accountIds): self
     {
-        $selection = new AccountSessionSelection($accountIds, self::RECENT_LIMIT);
+        $flatAccountIds = IdList::flatten($accountIds);
+
+        $selection = new AccountSessionSelection($flatAccountIds, self::RECENT_LIMIT);
         $context = ResolverContext::of(['page' => $selection]);
 
         return ResolverFactory::build(self::class, $context);

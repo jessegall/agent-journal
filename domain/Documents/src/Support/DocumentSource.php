@@ -26,6 +26,7 @@ use Domain\Documents\Resolvers\DocumentResolver;
 use Domain\Documents\Resolvers\PublishedDocumentResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Relations\HasOneOrMany;
 use Illuminate\Support\Collection;
 
@@ -82,7 +83,8 @@ final readonly class DocumentSource implements DocumentSourceContract
     public function cardsOf(string $words, array|string ...$ids): array
     {
         $flatIds = IdList::flatten($ids);
-        $documents = DocumentResolver::collection($flatIds)->resolve()->load('currentRevision');
+        $found = DocumentResolver::collection($flatIds)->resolve();
+        $documents = EloquentCollection::make($found->all())->load('currentRevision');
 
         if (! $this->hasWords($words)) {
             return $documents->mapWithKeys(fn (Document $document) => [$document->id => $document->card])->all();

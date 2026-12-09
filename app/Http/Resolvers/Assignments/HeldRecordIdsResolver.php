@@ -12,7 +12,7 @@ use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection;
 
 /**
  * The ids of the records of one type an assignee holds or shares, one page of them by record id.
@@ -22,14 +22,14 @@ use Illuminate\Database\Eloquent\Collection;
 final class HeldRecordIdsResolver extends AbstractResolver
 {
     /**
-     * @param  AssignmentRecordResolver<Collection<int, AssignmentRecord>>  $assignments
+     * @param  AssignmentRecordResolver<Collection<int, AssignmentRecord>>  $records
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
         #[Many, Scoped(AssignmentRecordResolver::HELD_OR_SHARED_ON_PAGE)]
-        private readonly AssignmentRecordResolver $assignments,
+        private readonly AssignmentRecordResolver $records,
 
     ) {}
 
@@ -48,7 +48,7 @@ final class HeldRecordIdsResolver extends AbstractResolver
      */
     protected function resolveValue(): array
     {
-        $assignments = $this->assignments->resolve();
+        $assignments = $this->records->resolve();
 
         return array_values($assignments->map(static fn (AssignmentRecord $assignment) => (string) $assignment->record_id)->all());
     }

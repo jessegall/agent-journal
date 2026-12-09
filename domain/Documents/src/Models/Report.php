@@ -25,6 +25,7 @@ use App\Records\Models\NumberGroup;
 use App\Records\Reads\Contracts\TextContent;
 use App\Records\RecordMetadata;
 use App\Support\Concerns\OrdersById;
+use App\Support\IdList;
 use App\Support\MarkdownText;
 use App\Support\ShareRecordCard;
 use App\Support\Text\Dtos\TextVersion;
@@ -251,12 +252,14 @@ final class Report extends JournalModel implements
      * The filed reports among the ids, with only the columns a share card shows.
      *
      * @param  Builder<self>  $query
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      */
     #[Scope]
-    protected function filedShareCards(Builder $query, array $ids): void
+    protected function filedShareCards(Builder $query, array|string ...$ids): void
     {
-        $query->sharedPublished()->whereKey($ids)->select(['id', 'number', 'title', 'filed_at']);
+        $flatIds = IdList::flatten($ids);
+
+        $query->sharedPublished()->whereKey($flatIds)->select(['id', 'number', 'title', 'filed_at']);
     }
 
     /**

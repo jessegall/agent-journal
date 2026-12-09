@@ -39,6 +39,7 @@ final readonly class ApproveShareRequestHandler extends SharingCommandHandler
 
         private ShareRecordRegistry $shareRecords,
         private ReadMeter $meter,
+
     ) {}
 
     /**

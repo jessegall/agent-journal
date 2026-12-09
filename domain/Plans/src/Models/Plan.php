@@ -30,6 +30,7 @@ use App\Records\WorkCard;
 use App\Support\Assign\AssignmentHolder;
 use App\Support\Concerns\OrdersById;
 use App\Support\Data\RecordIdentity;
+use App\Support\IdList;
 use App\Support\ShareRecordCard;
 use Carbon\CarbonImmutable;
 use Domain\Plans\Database\Factories\PlanFactory;
@@ -679,12 +680,14 @@ final class Plan extends JournalModel implements Assignable, Numbered, ProjectOw
      * The plans among the ids, with only the columns a share card shows.
      *
      * @param  Builder<self>  $query
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      */
     #[Scope]
-    protected function shareCardsAmong(Builder $query, array $ids): void
+    protected function shareCardsAmong(Builder $query, array|string ...$ids): void
     {
-        $query->whereKey($ids)->select(['id', 'title', 'state']);
+        $flatIds = IdList::flatten($ids);
+
+        $query->whereKey($flatIds)->select(['id', 'title', 'state']);
     }
 
     /**

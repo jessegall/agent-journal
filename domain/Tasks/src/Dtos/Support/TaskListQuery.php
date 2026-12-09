@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Dtos\Support;
 
+use App\Support\IdList;
 use Domain\Tasks\Enums\TaskStatus;
 use Illuminate\Database\Query\Builder;
 use PhpOption\None;
@@ -32,11 +33,13 @@ final readonly class TaskListQuery
     /**
      * The same list kept to the tasks of these ids.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      */
-    public function among(array $ids): self
+    public function among(array|string ...$ids): self
     {
-        $amongIds = Option::fromValue($ids);
+        $flatIds = IdList::flatten($ids);
+
+        $amongIds = Option::fromValue($flatIds);
 
         return new self($this->search, $this->states, $amongIds);
     }

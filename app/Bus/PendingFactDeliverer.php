@@ -55,12 +55,14 @@ final readonly class PendingFactDeliverer
     /**
      * Locks the deliveries and claims each that is still due.
      *
-     * @param  list<string>  $deliveryIds
+     * @param  string|list<string>  ...$deliveryIds
      * @return list<PendingFactDelivery>
      */
-    private function claim(array $deliveryIds): array
+    private function claim(array|string ...$deliveryIds): array
     {
-        $deliveries = PendingFactDeliveryResolver::collection($deliveryIds)->locked()->resolve();
+        $flatDeliveryIds = IdList::flatten($deliveryIds);
+
+        $deliveries = PendingFactDeliveryResolver::collection($flatDeliveryIds)->locked()->resolve();
         $due = $deliveries->filter->isDueAt(CarbonImmutable::now());
 
         foreach ($due as $delivery) {

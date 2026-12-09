@@ -52,6 +52,7 @@ final readonly class BindTaskVerificationHandler extends TaskCommandHandler
         }
 
         $task = $this->task->resolve();
+
         $verification = $task->flatMap(static fn (Task $found) => $found->verificationOfProcessRun($runId));
 
         if ($verification->isEmpty()) {

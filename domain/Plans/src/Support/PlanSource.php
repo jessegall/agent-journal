@@ -32,6 +32,7 @@ use Domain\Plans\Resolvers\PlanResolver;
 use Domain\Plans\Support\States\WorkOnPlansState;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\None;
@@ -176,9 +177,9 @@ final readonly class PlanSource implements PlanSourceContract
             array_values($plans->map(fn (Plan $plan) => $plan->assignmentIdentity())->all()),
         );
 
-        $plans->load('phases');
+        $withPhases = EloquentCollection::make($plans->all())->load('phases');
 
-        $cards = $plans->map(function (Plan $plan) use ($holders, $focused): PlanCard {
+        $cards = $withPhases->map(function (Plan $plan) use ($holders, $focused): PlanCard {
             $holder = $holders->forRecord($plan->assignmentIdentity());
 
             return $plan->card($plan->currentPhaseNumber(), $holder, $focused->getOrElse(null) === $plan->id);
@@ -247,7 +248,7 @@ final readonly class PlanSource implements PlanSourceContract
     /**
      * Whether the plan is among those the search lists.
      */
-    private function isListed(Plan $plan, string|null $search): bool
+    private function isListed(Plan $plan, string|null $search = null): bool
     {
         $none = None::create();
         $list = new PlanListQuery($search, [], $none);

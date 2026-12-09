@@ -12,7 +12,7 @@ use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection;
 
 /**
  * The assignments of any of these records, oldest first, at most this many.
@@ -22,14 +22,14 @@ use Illuminate\Database\Eloquent\Collection;
 final class RecordAssignmentsResolver extends AbstractResolver
 {
     /**
-     * @param  AssignmentRecordResolver<Collection<int, AssignmentRecord>>  $assignments
+     * @param  AssignmentRecordResolver<Collection<int, AssignmentRecord>>  $records
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
         #[Many, Scoped(AssignmentRecordResolver::OF_ANY_RECORDS_OLDEST)]
-        private readonly AssignmentRecordResolver $assignments,
+        private readonly AssignmentRecordResolver $records,
 
     ) {}
 
@@ -51,6 +51,6 @@ final class RecordAssignmentsResolver extends AbstractResolver
      */
     protected function resolveValue(): Collection
     {
-        return $this->assignments->resolve();
+        return $this->records->resolve();
     }
 }

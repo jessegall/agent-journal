@@ -15,7 +15,7 @@ use App\Support\Resolver\ResolverFactory;
 use Domain\Comments\Dtos\Support\CommentPageSelection;
 use Domain\Comments\Models\Comment;
 use Domain\Comments\Resolvers\CommentResolver;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection;
 
 /**
  * The comments on a record after a cursor, with their anchors, and one more to tell whether a page follows.

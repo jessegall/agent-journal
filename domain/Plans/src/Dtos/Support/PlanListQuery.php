@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Dtos\Support;
 
+use App\Support\IdList;
 use Domain\Plans\Enums\PlanStatus;
 use PhpOption\None;
 use PhpOption\Option;
@@ -29,11 +30,13 @@ final readonly class PlanListQuery
     /**
      * The same list kept to the plans of these ids.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      */
-    public function among(array $ids): self
+    public function among(array|string ...$ids): self
     {
-        $heldIds = Option::fromValue($ids);
+        $flatIds = IdList::flatten($ids);
+
+        $heldIds = Option::fromValue($flatIds);
 
         return new self($this->search, $this->states, $this->focused, $heldIds);
     }

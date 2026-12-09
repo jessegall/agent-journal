@@ -21,7 +21,7 @@ use Illuminate\Database\Eloquent\Builder;
 trait ReportResolverScopes
 {
     /**
-     * Reads ids (array) from the handler's input.
+     * Reads ids (array|string) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
     public const Closure FILED_SHARE_CARDS = self::scopeFiledShareCards(...);
@@ -123,7 +123,7 @@ trait ReportResolverScopes
      */
     public static function scopeFiledShareCards(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, array $ids) => $query->filedShareCards($ids), $input->ids);
+        return new ClosureScope(static fn (JournalBuilder $query, array|string ...$ids) => $query->filedShareCards($ids), $input->ids);
     }
 
     public static function scopeOpenForCaller(): ClosureScope

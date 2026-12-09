@@ -13,7 +13,7 @@ use App\Resolvers\Records\PendingFactDeliveryResolver;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
 use Generator;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection;
 
 /**
  * Hands the due deliveries of the pass to the deliverer once the pass is saved; it claims each that is still due.
@@ -39,11 +39,13 @@ final readonly class DeliverDueFactsHandler implements CommandHandler
      */
     public function handle(DeliverDueFactsCommand $command): Generator
     {
-        $deliveryIds = $this->deliveries->resolve()->modelKeys();
+        $deliveries = $this->deliveries->resolve();
 
-        if ($deliveryIds === []) {
+        if ($deliveries->isEmpty()) {
             return;
         }
+
+        $deliveryIds = $deliveries->pluck('id')->all();
 
         yield $this->afterCommit(new DeliverPendingFact($deliveryIds));
     }

@@ -32,7 +32,7 @@ final class ProblemCountsResolver extends AbstractResolver
      * @param  ProblemResolver<LengthAwarePaginator<int, Problem>>  $cleared
      * @param  ProblemResolver<LengthAwarePaginator<int, Problem>>  $fixed
      * @param  ProblemResolver<LengthAwarePaginator<int, Problem>>  $ignored
-     * @param  ProblemChangeResolver<Option<ProblemChange>>  $newestChange
+     * @param  ProblemChangeResolver<Option<ProblemChange>>  $change
      */
     public function __construct(
 
@@ -48,7 +48,7 @@ final class ProblemCountsResolver extends AbstractResolver
         private readonly ProblemResolver $ignored,
 
         #[Optional, Scoped(ProblemChangeResolver::NEWEST_SEQUENCE_FIRST)]
-        private readonly ProblemChangeResolver $newestChange,
+        private readonly ProblemChangeResolver $change,
 
     ) {}
 
@@ -69,7 +69,7 @@ final class ProblemCountsResolver extends AbstractResolver
      */
     protected function resolveValue(): array
     {
-        $newest = $this->newestChange->resolve();
+        $newest = $this->change->resolve();
 
         return [
             'cleared' => $this->cleared->resolve()->total(),

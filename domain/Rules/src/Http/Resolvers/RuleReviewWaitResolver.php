@@ -11,7 +11,7 @@ use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Domain\Rules\Models\Rule;
 use Domain\Rules\Resolvers\RuleResolver;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection;
 
 /**
  * Whether any rule waits for a user's review.

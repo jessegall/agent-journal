@@ -173,7 +173,7 @@ final class SignInAttempt extends JournalModel implements EventSource, RootModel
     /**
      * Whether the attempt signs in the same place: the account when one is named, else a new account by the method.
      */
-    public function isSameSignIn(SignInMethod $method, string|null $accountId): bool
+    public function isSameSignIn(SignInMethod $method, string|null $accountId = null): bool
     {
         if ($accountId !== null) {
             return $this->account_id === $accountId;
