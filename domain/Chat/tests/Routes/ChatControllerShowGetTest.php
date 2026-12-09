@@ -4,16 +4,21 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Routes;
 
+use App\Agents\Commands\FailTurn\FailTurnCommand;
 use App\Agents\Commands\StartTurn\StartTurnCommand;
+use App\Agents\Exceptions\StartRefused;
 use App\Http\ChildPages\ChildPageVisit;
 use App\Sessions\Commands\BeginDriverTurn\BeginDriverTurnCommand;
 use App\Sessions\Commands\MarkSessionDriverReady\MarkSessionDriverReadyCommand;
 use App\Sessions\Commands\RecordTurnThinking\RecordTurnThinkingCommand;
 use App\Sessions\Commands\StartSessionDriver\StartSessionDriverCommand;
+use App\Sessions\Data\TurnFailure;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\TurnThinkingStatus;
 use Domain\Chat\ChatDomain;
+use Domain\Chat\Enums\AgentLogLineType;
 use Domain\Chat\Http\Pages\Chat\ChatPage;
+use Domain\Chat\Support\ChatAgentCatalogue;
 use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
@@ -159,6 +164,38 @@ final class ChatControllerShowGetTest extends GuardedRouteEntryTestCase
                 ->where('thinking.0.status', TurnThinkingStatus::Active->value)
                 ->where('thinking.0.isTruncated', false)
                 ->etc());
+    }
+
+    public function test_a_turn_the_provider_refused_shows_in_the_log_and_marks_the_agent_for_recovery(): void
+    {
+        $this->journal->owner()->installProfiles()->agent('Agent 2');
+        $inbox = $this->journal->fixtures(ChatFixtureBuilder::class)->pairChatBetween('Owner', 'Agent 2')
+            ->pairChatOf('Owner', 'Agent 2');
+        $failure = $this->refuseTurnOf('Agent 2');
+
+        $this->actingAs($this->journal->ownerUser())
+            ->get(route('chat.show', ['chat' => $inbox->id]))
+            ->assertInertia(fn (AssertableInertia $page) => $page->component(ChatPage::COMPONENT)
+                ->where('chat.conversation.debugLines.0.type', AgentLogLineType::TurnFailed->value)
+                ->where('chat.conversation.debugLines.0.detail', $failure->category->label())
+                ->where('chat.conversation.debugLines.0.reason', $failure->reason)
+                ->where('chat.selectedAgents.0.status.label', ChatAgentCatalogue::RECOVERY_LABEL)
+                ->where('chat.selectedAgents.0.status.reason', $failure->reason)
+                ->etc());
+    }
+
+    /**
+     * Starts a turn of the agent whose provider refuses to open its session; gives the turn's failure.
+     */
+    private function refuseTurnOf(string $agent): TurnFailure
+    {
+        $session = $this->journal->sessionOf($agent);
+        $request = TurnRequest::forSession($session, 'Go on.', []);
+        $this->journal->runAsJournal('turn start', new StartTurnCommand($request));
+        $failure = StartRefused::providerSessionRefused('no conversation found with session id')->failure();
+        $this->journal->runAsJournal('turn failure', new FailTurnCommand($session->id, $request->id, $failure));
+
+        return $failure;
     }
 
     /**

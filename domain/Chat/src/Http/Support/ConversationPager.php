@@ -20,10 +20,12 @@ use App\Messages\Contracts\MessageSender;
 use App\Messages\Models\Message;
 use App\Resolvers\Actors\ActorNameResolver;
 use App\Resolvers\Agents\AgentResolver;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\IdList;
 use App\Support\MarkdownText;
 use Domain\Chat\ChatDomain;
+use Domain\Chat\Data\AgentLogLineData;
 use Domain\Chat\Data\ChatCapabilitiesData;
 use Domain\Chat\Data\ChatEntryData;
 use Domain\Chat\Data\ChatItemsPageData;
@@ -90,7 +92,33 @@ final readonly class ConversationPager
             'capabilities' => $capabilities,
             'unreadCount' => InboxResolver::one($inboxResource->id)->resolve()->unreadMessageCountOf($reader),
             'runningCommand' => $this->runningCommand($agent),
+            'debugLines' => $this->debugLinesOf($agent),
         ]);
+    }
+
+    /**
+     * The log lines of the agent's session: each turn that failed, oldest first; none without a session.
+     *
+     * @return list<AgentLogLineData>
+     */
+    private function debugLinesOf(ChatAgent|null $agent = null): array
+    {
+        $sessionId = $agent?->sessionDetails->sessionId;
+
+        if ($sessionId === null) {
+            return [];
+        }
+
+        $session = AgentSessionResolver::one($sessionId)->resolve();
+        $lines = [];
+
+        foreach ($session->failedTurns as $turn) {
+            if ($turn->failure !== null) {
+                $lines[] = AgentLogLineData::ofFailedTurn($turn->id, $turn->failure);
+            }
+        }
+
+        return $lines;
     }
 
     /**

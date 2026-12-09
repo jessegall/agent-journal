@@ -11,15 +11,14 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('session_turns', function (Blueprint $table): void {
-            $table->string('failure_category', 32)->nullable();
-            $table->string('failure_reason', 500)->nullable();
+            $table->jsonb('failure')->nullable();
         });
     }
 
     public function down(): void
     {
         Schema::table('session_turns', function (Blueprint $table): void {
-            $table->dropColumn(['failure_category', 'failure_reason']);
+            $table->dropColumn('failure');
         });
     }
 };

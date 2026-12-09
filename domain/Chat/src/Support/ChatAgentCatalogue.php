@@ -14,6 +14,7 @@ use App\Drivers\DriverService;
 use App\Sessions\Contracts\AgentCatalogue;
 use App\Sessions\Contracts\AgentProfileReader;
 use App\Sessions\Data\ProfileSnapshot;
+use App\Sessions\Data\TurnFailure;
 use App\Sessions\Enums\SessionActivityStatus;
 use App\Sessions\Support\StartProfileKey;
 use App\States\Exceptions\StackTargetRefused;
@@ -23,6 +24,7 @@ use Domain\Chat\Enums\AgentAction;
 use Domain\Chat\Enums\StatusActionType;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use PhpOption\Option;
 
 /**
  * The agents the actor may see as the chat shows them, each with its live session, read in two queries: the agents,
@@ -34,6 +36,8 @@ final readonly class ChatAgentCatalogue
      * How many agents the chat lists; more agents than this is not a working setup.
      */
     public const int AGENTS_SHOWN = 50;
+
+    public const string RECOVERY_LABEL = 'Recovery required';
 
     public function __construct(
 
@@ -103,7 +107,7 @@ final readonly class ChatAgentCatalogue
      */
     private function optionsOf(EloquentCollection $agents): array
     {
-        $agents->load('liveSession');
+        $agents->load('liveSession.latestTurn');
         $nextStarts = $this->nextStartsOf($agents);
         $read = [];
         $options = [];
@@ -169,16 +173,7 @@ final readonly class ChatAgentCatalogue
             $offered,
         );
 
-        $status = new AgentStatus(
-            $activity,
-            $session === null ? $presence->label() : $activity->label(),
-            $session?->turn_failure,
-            null,
-            null,
-            null,
-            null,
-            $actions,
-        );
+        $status = $this->statusOf($session, $activity, $presence, $actions);
 
         $assignee = $agent->assigneeIdentity();
         $isRetired = $agent->isRetired();
@@ -207,6 +202,36 @@ final readonly class ChatAgentCatalogue
             canDispatch: $canDispatch,
             canDispatchNative: $canDispatchNative,
         );
+    }
+
+    /**
+     * The agent's status: recovery required, in the provider's words, when its newest turn failed so; otherwise its
+     * activity, or its presence with no session, and the last turn failure.
+     *
+     * @param  list<StatusAction>  $actions
+     */
+    private function statusOf(
+        AgentSession|null $session,
+        SessionActivityStatus $activity,
+        AgentPresence $presence,
+        array $actions,
+    ): AgentStatus {
+        $recovery = Option::fromValue($session?->latestTurn?->failure)->filter(self::isRecoveryRequired(...));
+
+        if ($recovery->isDefined()) {
+            $reason = $recovery->get()->reason;
+
+            return new AgentStatus($activity, self::RECOVERY_LABEL, $reason, null, null, null, null, $actions);
+        }
+
+        $label = $session === null ? $presence->label() : $activity->label();
+
+        return new AgentStatus($activity, $label, $session?->turn_failure, null, null, null, null, $actions);
+    }
+
+    private static function isRecoveryRequired(TurnFailure $failure): bool
+    {
+        return $failure->isRecoveryRequired();
     }
 
     /**

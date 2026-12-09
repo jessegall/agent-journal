@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Sessions\Data;
 
 use App\Sessions\Enums\TurnFailureCategory;
+use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Data;
 
 /**
- * Why a turn failed: its category and the reason the provider, the driver or the journal gave, cut to its limit.
+ * Why and when a turn failed: its category and the reason the provider, the driver or the journal gave, cut to its
+ * limit.
  */
 final class TurnFailure extends Data
 {
@@ -17,20 +19,34 @@ final class TurnFailure extends Data
      */
     public const int REASON_CHARACTER_LIMIT = 500;
 
+    /**
+     * @param  string  $failedAt  When the turn failed, as an ISO 8601 time.
+     */
     public function __construct(
         public readonly TurnFailureCategory $category,
         public readonly string $reason,
+        public readonly string $failedAt,
     ) {}
 
     /**
-     * A failure of the category, its reason cut to the limit.
+     * A failure of the category now, its reason cut to the limit.
      */
     public static function of(TurnFailureCategory $category, string $reason): self
     {
         $trimmed = trim($reason);
         $kept = mb_substr($trimmed, 0, self::REASON_CHARACTER_LIMIT);
 
-        return new self($category, $kept);
+        $now = CarbonImmutable::now()->toIso8601String();
+
+        return new self($category, $kept, $now);
+    }
+
+    /**
+     * Whether a turn that failed so leaves its session needing the owner's recovery before it runs again.
+     */
+    public function isRecoveryRequired(): bool
+    {
+        return $this->category->isRecoveryRequired();
     }
 
     /**

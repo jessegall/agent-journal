@@ -14,6 +14,7 @@ trait AccountRelationApi
     use AccountAgentSessionSessionProjectsApi;
     use AccountAgentSessionSessionTurnsApi;
     use AccountAgentSessionUnwatchedSessionTurnsApi;
+    use AccountAgentSessionFailedSessionTurnsApi;
     use AccountAgentSessionAgentRestartsApi;
     use AccountAgentSessionSkillReadEntriesApi;
     use AccountAgentSessionRetainedPagesApi;

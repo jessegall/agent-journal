@@ -44,6 +44,9 @@ function countdownOf(retryAt: string): string {
                     <template v-else-if="line.detail !== ''">
                         <span class="min-w-0">· {{ line.detail }}</span>
                     </template>
+                    <template v-if="line.reason !== null">
+                        <span class="min-w-0" data-debug-reason>· {{ line.reason }}</span>
+                    </template>
                 </Button>
             </li>
         </template>

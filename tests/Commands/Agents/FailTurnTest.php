@@ -43,7 +43,7 @@ final class FailTurnTest extends TestCase
         $turn = $session->turns()->findOrFail($request->id);
         $this->assertSame(
             [SessionTurnStatus::Failed, TurnFailureCategory::ProviderRefused, $refusal->getMessage()],
-            [$turn->status, $turn->failure_category, $turn->failure_reason],
+            [$turn->status, $turn->failure?->category, $turn->failure?->reason],
         );
         $this->assertSame(TurnStatus::Failed, $session->refresh()->turn_status);
         $this->assertNull(AgentSessionResolver::one($session->id)->resolve()->liveTurn);

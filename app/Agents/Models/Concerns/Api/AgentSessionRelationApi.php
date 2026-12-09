@@ -17,6 +17,8 @@ trait AgentSessionRelationApi
     use AgentSessionPolicyApi;
     use AgentSessionUnwatchedTurnsApi;
     use AgentSessionLiveTurnApi;
+    use AgentSessionFailedTurnsApi;
+    use AgentSessionLatestTurnApi;
     use AgentSessionAgentRestartsApi;
     use AgentSessionSkillReadEntriesApi;
     use AgentSessionRetainedPagesApi;

@@ -640,6 +640,26 @@ final class AgentSession extends JournalModel implements RootModel
     }
 
     /**
+     * The session's turns that failed, oldest first.
+     *
+     * @return HasMany<SessionTurn, $this>
+     */
+    public function failedTurns(): HasMany
+    {
+        return $this->hasMany(SessionTurn::class, 'session_id')->whereNotNull('failure')->oldest('id');
+    }
+
+    /**
+     * The session's newest turn.
+     *
+     * @return HasOne<SessionTurn, $this>
+     */
+    public function latestTurn(): HasOne
+    {
+        return $this->hasOne(SessionTurn::class, 'session_id')->latestOfMany('id');
+    }
+
+    /**
      * The linked folder on another machine a terminal session runs in, while it stays linked.
      *
      * @return BelongsTo<HostMachineFolder, $this>

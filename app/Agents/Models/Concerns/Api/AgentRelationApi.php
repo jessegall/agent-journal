@@ -30,6 +30,7 @@ trait AgentRelationApi
     use AgentAgentSessionSessionProjectsApi;
     use AgentAgentSessionSessionTurnsApi;
     use AgentAgentSessionUnwatchedSessionTurnsApi;
+    use AgentAgentSessionFailedSessionTurnsApi;
     use AgentAgentSessionRetainedPagesApi;
     use AgentAgentSessionStopVerificationsApi;
     use AgentAgentSessionPassedUncertifiedStopVerificationsApi;

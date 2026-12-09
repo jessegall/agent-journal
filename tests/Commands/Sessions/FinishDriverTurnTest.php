@@ -74,7 +74,7 @@ final class FinishDriverTurnTest extends TestCase
         $turn = $session->turns()->findOrFail($request->id);
         $this->assertSame(
             [SessionTurnStatus::OutcomeUnknown, TurnFailureCategory::OutcomeUnknown],
-            [$turn->status, $turn->failure_category],
+            [$turn->status, $turn->failure?->category],
         );
         $this->assertFalse($turn->status->isLive());
     }
@@ -98,7 +98,7 @@ final class FinishDriverTurnTest extends TestCase
         $keptReason = str_repeat('x', TurnFailure::REASON_CHARACTER_LIMIT);
         $this->assertSame(
             [SessionTurnStatus::Failed, TurnFailureCategory::ProviderFailed, $keptReason],
-            [$turn->status, $turn->failure_category, $turn->failure_reason],
+            [$turn->status, $turn->failure?->category, $turn->failure?->reason],
         );
     }
 }

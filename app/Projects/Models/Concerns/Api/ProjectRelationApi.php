@@ -49,6 +49,7 @@ trait ProjectRelationApi
     use ProjectAgentSessionApi;
     use ProjectAgentSessionSessionTurnsApi;
     use ProjectAgentSessionUnwatchedSessionTurnsApi;
+    use ProjectAgentSessionFailedSessionTurnsApi;
     use ProjectAgentSessionRetainedPagesApi;
     use ProjectAgentSessionStopVerificationsApi;
     use ProjectAgentSessionPassedUncertifiedStopVerificationsApi;
