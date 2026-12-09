@@ -64,7 +64,7 @@ abstract class AccountsPageLayout extends ListPageLayout
 
     protected function query(): Builder
     {
-        return $this->accounts->query();
+        return Account::query()->byLabel();
     }
 
     protected function itemsOf(Collection $items): array

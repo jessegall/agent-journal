@@ -11,6 +11,7 @@ use App\Docker\Exceptions\MountsRefused;
 use App\Drivers\AgentContainerService;
 use App\Drivers\Contracts\AgentDriver;
 use App\Drivers\Contracts\ContainerDriver;
+use App\Drivers\DriverKey;
 use App\Drivers\Dtos\RunExit;
 use App\Drivers\Enums\WorkAdmission;
 use App\Sessions\Models\SessionTurn;
@@ -25,6 +26,11 @@ use PhpOption\Option;
  */
 trait RunsInContainers
 {
+    public function accountsDriver(): DriverKey
+    {
+        return $this->key();
+    }
+
     use ValidatesOfferedSettings;
 
     public function __construct(private readonly AgentContainerService $containers) {}

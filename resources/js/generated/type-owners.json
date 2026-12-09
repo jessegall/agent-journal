@@ -2256,6 +2256,12 @@
         "module": "generated/types/core/index.ts"
     },
     {
+        "class": "App\\Sessions\\Enums\\TurnEnd",
+        "owner": "core",
+        "symbol": "TurnEnd",
+        "module": "generated/types/core/index.ts"
+    },
+    {
         "class": "App\\Sessions\\Enums\\TurnStage",
         "owner": "core",
         "symbol": "TurnStage",

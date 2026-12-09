@@ -7,7 +7,6 @@ namespace App\Drivers\Codex\Dtos;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Dto;
-use Spatie\LaravelData\Optional;
 
 /**
  * One JSON-RPC line the Codex app server writes, with only the fields the journal reads: a response to a request the
@@ -26,11 +25,11 @@ final class CodexRpcLine extends Dto
     private const string SUMMARY_STREAMED = 'item/reasoning/summaryTextDelta';
 
     public function __construct(
-        public readonly string|Optional $id,
-        public readonly string|Optional $method,
-        public readonly CodexBody|Optional $result,
+        public readonly string|null $id = null,
+        public readonly string|null $method = null,
+        public readonly CodexBody|null $result = null,
         #[MapInputName('params')]
-        public readonly CodexBody|Optional $parameters,
+        public readonly CodexBody|null $parameters = null,
     ) {}
 
     /**
@@ -61,7 +60,7 @@ final class CodexRpcLine extends Dto
     public function endedTurn(): Option
     {
         $parameters = $this->method === self::TURN_ENDED ? $this->parameters : null;
-        $body = Option::fromValue($parameters)->filter(self::isBody(...));
+        $body = Option::fromValue($parameters);
 
         return $body->flatMap(static fn (CodexBody $found) => $found->carriedTurn());
     }
@@ -74,9 +73,9 @@ final class CodexRpcLine extends Dto
     public function summaryText(): Option
     {
         $parameters = $this->method === self::SUMMARY_STREAMED ? $this->parameters : null;
-        $body = Option::fromValue($parameters)->filter(self::isBody(...));
+        $body = Option::fromValue($parameters);
 
-        return $body->map(static fn (CodexBody $found) => $found->delta)->filter(self::isText(...));
+        return $body->flatMap(self::deltaOf(...))->filter(self::isText(...));
     }
 
     /**
@@ -88,16 +87,19 @@ final class CodexRpcLine extends Dto
     {
         $result = $this->id === $requestId ? $this->result : null;
 
-        return Option::fromValue($result)->filter(self::isBody(...));
+        return Option::fromValue($result);
     }
 
-    private static function isText(string|Optional $text): bool
+    /**
+     * @return Option<string>
+     */
+    private static function deltaOf(CodexBody $body): Option
     {
-        return is_string($text) && $text !== '';
+        return Option::fromValue($body->delta);
     }
 
-    private static function isBody(CodexBody|Optional $body): bool
+    private static function isText(string $text): bool
     {
-        return $body instanceof CodexBody;
+        return $text !== '';
     }
 }

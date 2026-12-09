@@ -8,6 +8,7 @@ use App\Accounts\AccountList;
 use App\Accounts\Data\AccountListData;
 use App\Accounts\Models\Account;
 use App\Accounts\Models\SignInAttempt;
+use App\Drivers\DriverService;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Resolvers\Accounts\AccountSessionUsageResolver;
 use App\Resolvers\Accounts\AccountResolver;
@@ -42,6 +43,7 @@ final class AccountAddFormDataResolver extends PageDataResolver
         // ----------[ Dependencies ]----------
 
         private readonly AccountList $list,
+        private readonly DriverService $drivers,
 
     ) {}
 
@@ -52,6 +54,10 @@ final class AccountAddFormDataResolver extends PageDataResolver
         $accountIds = array_column($accounts, 'id');
         $sessions = AccountSessionUsageResolver::of($accountIds)->resolve();
 
-        return $this->list->addFormOf($accounts, $sessions, $attempts);
+        return AccountListData::from([
+            'records' => $this->list->recordsOf($accounts, $sessions),
+            'attempts' => $attempts,
+            'methods' => $this->drivers->accountDrivers(),
+        ]);
     }
 }

@@ -408,6 +408,7 @@ export type DriverFrameType = 'ready' | 'prompt accepted' | 'completed' | 'faile
 export type DriverLifecycle = 'starting' | 'ready' | 'busy' | 'stopped';
 export type DriverLookData = {
 readonly family: string,
+readonly accountsDriver: string,
 readonly label: string,
 readonly aliases: string[],
 readonly markUrl: string,
@@ -1596,7 +1597,7 @@ readonly killingRestart?: AgentRestartResource,
 readonly originReceipts: TurnOriginReceiptResource[],
 readonly session?: AgentSessionResource,
 };
-export type SessionTurnStatus = 'reserved' | 'running' | 'exited' | 'failed';
+export type SessionTurnStatus = 'reserved' | 'running' | 'exited' | 'failed' | 'outcome-unknown';
 export type SettingItemView = {
 readonly key: string,
 readonly label: string,
@@ -2073,6 +2074,7 @@ export type ToolOutcome = 'succeeded' | 'failed' | 'cancelled' | 'unknown';
 export type TransactionIsolation = 'read committed' | 'repeatable read';
 export type TransportProfileType = 'mcp' | 'cli';
 export type TurnAdmission = 'admitted' | 'busy' | 'closed';
+export type TurnEnd = 'completed' | 'failed' | 'unknown';
 export type TurnOriginReceiptResource = {
 readonly id: string,
 readonly originKey: string,

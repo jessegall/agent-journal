@@ -6,7 +6,6 @@ namespace App\Drivers\Claude\Dtos;
 
 use PhpOption\Option;
 use Spatie\LaravelData\Dto;
-use Spatie\LaravelData\Optional;
 
 /**
  * The piece of a content block Claude Code streams, with the thinking text of a thinking block.
@@ -14,8 +13,8 @@ use Spatie\LaravelData\Optional;
 final class ClaudeStreamDelta extends Dto
 {
     public function __construct(
-        public readonly string|Optional $type,
-        public readonly string|Optional $thinking,
+        public readonly string|null $type = null,
+        public readonly string|null $thinking = null,
     ) {}
 
     /**
@@ -30,8 +29,8 @@ final class ClaudeStreamDelta extends Dto
         return Option::fromValue($text)->filter(self::isDisplayable(...));
     }
 
-    private static function isDisplayable(string|Optional $text): bool
+    private static function isDisplayable(string $text): bool
     {
-        return is_string($text) && $text !== '';
+        return $text !== '';
     }
 }

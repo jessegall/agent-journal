@@ -6,8 +6,9 @@ import { accountsPage } from "@shared/sessionStarts";
 import type { DriverChoiceState } from "../../../composables/useDriverChoice";
 
 /**
- * The Driver, Account and Model rows a new chat and a driver switch share. Only a signed-in account can be picked,
- * another shows as needing sign-in; with none of the driver connected the row says so and links to Accounts.
+ * The Account, Driver and Model rows a driver switch shows. Only a signed-in account can be picked, another shows as
+ * needing sign-in; with none of the driver connected the row says so and links to Accounts. The Driver row shows when
+ * more than one driver runs on the chosen account.
  */
 defineProps<{ picker: DriverChoiceState }>();
 </script>
@@ -32,6 +33,18 @@ defineProps<{ picker: DriverChoiceState }>();
                 >
             </template>
         </SettingItem>
+        <template v-if="picker.driverOptions.value.length > 1">
+            <SettingItem compact width="long" title="Driver" v-slot="{ titleId }">
+                <Select
+                    :model-value="picker.family.value"
+                    :options="picker.driverOptions.value"
+                    :aria-labelledby="titleId"
+                    data-driver
+                    class="w-full"
+                    @update:model-value="(key: string | null) => (picker.driverKey.value = key)"
+                />
+            </SettingItem>
+        </template>
         <SettingItem compact width="long" title="Model" v-slot="{ titleId }">
             <Select
                 :model-value="picker.model.value"

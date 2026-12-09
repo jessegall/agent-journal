@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Accounts;
 
-use App\Accounts\Data\AccountListData;
 use App\Accounts\Data\AccountSummaryData;
 use App\Accounts\Data\EligibleAccountData;
 use App\Accounts\Data\EligibleAccountsData;
@@ -12,7 +11,6 @@ use App\Accounts\Data\SignInMethodData;
 use App\Accounts\Dtos\Support\AccountSessionUsage;
 use App\Accounts\Enums\AccountStatus;
 use App\Accounts\Models\Account;
-use App\Accounts\Models\SignInAttempt;
 use App\Accounts\Resources\AccountResource;
 use App\Drivers\Contracts\ContainerDriver;
 use App\Drivers\DriverKey;
@@ -21,7 +19,6 @@ use App\Sessions\Enums\StartUnavailableReason;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
-use Illuminate\Database\Eloquent\Builder;
 use PhpOption\Option;
 use Spatie\LaravelData\Optional;
 
@@ -35,31 +32,6 @@ final readonly class AccountList
         private DriverService $drivers,
         private FileService $files,
     ) {}
-
-    /**
-     * Every account by label, for the Accounts page to page.
-     *
-     * @return Builder<Account>
-     */
-    public function query(): Builder
-    {
-        return Account::query()->byLabel();
-    }
-
-    /**
-     * What the sign-in beside the list shows: the accounts there are, the sign-ins under way and the ways to sign in.
-     *
-     * @param  list<Account>  $accounts
-     * @param  list<SignInAttempt>  $attempts
-     */
-    public function addFormOf(array $accounts, AccountSessionUsage $sessions, array $attempts): AccountListData
-    {
-        return AccountListData::from([
-            'records' => $this->recordsOf($accounts, $sessions),
-            'attempts' => $attempts,
-            'methods' => $this->drivers->containerDrivers(),
-        ]);
-    }
 
     /**
      * The account among these a new agent of the driver starts on: its signed-in start default, else its first
@@ -94,7 +66,7 @@ final readonly class AccountList
      */
     public function forStartsOf(array $accounts): array
     {
-        $drivers = $this->drivers->containerDrivers();
+        $drivers = $this->drivers->accountDrivers();
 
         return array_map(fn (ContainerDriver $driver) => $this->eligibleAccountsFor($driver, $accounts), $drivers);
     }

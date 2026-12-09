@@ -13,7 +13,6 @@ use App\Drivers\Contracts\ContainerDriver;
 use App\Drivers\DriverService;
 use App\Projects\Commands\PrepareSessionWorkspaces\PrepareSessionWorkspacesCommand;
 use App\Projects\Concerns\ResolvesProjectMounts;
-use App\Projects\Project\ProjectExportCatalogue;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Commands\ReplaceSessionToken\ReplaceSessionTokenCommand;
 use App\Sessions\Enums\SessionTurnStatus;
@@ -48,7 +47,6 @@ final readonly class ReserveContainerStartHandler implements CommandHandler
         private DriverService $drivers,
         private AgentContainerService $containers,
         private TurnTokenFactory $tokens,
-        private ProjectExportCatalogue $exports,
 
     ) {}
 

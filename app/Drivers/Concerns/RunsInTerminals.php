@@ -7,6 +7,7 @@ namespace App\Drivers\Concerns;
 use App\Agents\Models\AgentSession;
 use App\Drivers\Contracts\AgentDriver;
 use App\Drivers\Contracts\TerminalDriver;
+use App\Drivers\DriverKey;
 use App\Drivers\Dtos\RunExit;
 use App\Drivers\Enums\WorkAdmission;
 use App\Drivers\Exceptions\TerminalDriverFixed;
@@ -25,6 +26,11 @@ use PhpOption\Option;
  */
 trait RunsInTerminals
 {
+    public function accountsDriver(): DriverKey
+    {
+        return $this->key();
+    }
+
     use ValidatesOfferedSettings;
 
     public function assertStartableByJournal(): void

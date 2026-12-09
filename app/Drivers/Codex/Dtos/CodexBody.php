@@ -6,7 +6,6 @@ namespace App\Drivers\Codex\Dtos;
 
 use PhpOption\Option;
 use Spatie\LaravelData\Dto;
-use Spatie\LaravelData\Optional;
 
 /**
  * The body of a Codex response or notification: the thread or the turn it carries, or the piece of text it streams.
@@ -14,9 +13,9 @@ use Spatie\LaravelData\Optional;
 final class CodexBody extends Dto
 {
     public function __construct(
-        public readonly CodexThread|Optional $thread,
-        public readonly CodexTurn|Optional $turn,
-        public readonly string|Optional $delta = new Optional(),
+        public readonly CodexThread|null $thread = null,
+        public readonly CodexTurn|null $turn = null,
+        public readonly string|null $delta = null,
     ) {}
 
     /**
@@ -26,7 +25,7 @@ final class CodexBody extends Dto
      */
     public function carriedThread(): Option
     {
-        return Option::fromValue($this->thread)->filter(self::isThread(...));
+        return Option::fromValue($this->thread);
     }
 
     /**
@@ -36,16 +35,6 @@ final class CodexBody extends Dto
      */
     public function carriedTurn(): Option
     {
-        return Option::fromValue($this->turn)->filter(self::isTurn(...));
-    }
-
-    private static function isThread(CodexThread|Optional $thread): bool
-    {
-        return $thread instanceof CodexThread;
-    }
-
-    private static function isTurn(CodexTurn|Optional $turn): bool
-    {
-        return $turn instanceof CodexTurn;
+        return Option::fromValue($this->turn);
     }
 }
