@@ -66,8 +66,9 @@ abstract class DockerTestCase extends TestCase
         foreach ($this->sessionIds as $sessionId) {
             $this->engine()->delete("/volumes/journal-scratch-{$sessionId}");
             $this->engine()->delete("/volumes/journal-tmp-{$sessionId}");
-            $this->app->make(FileService::class)->deleteFolder(FilePath::in(RootFolder::SessionSkills, $sessionId), Depth::levels(2));
-            $this->app->make(FileService::class)->deleteFolder(FilePath::in(RootFolder::DriverStdio, $sessionId), Depth::levels(2));
+            $files = $this->app->make(FileService::class);
+            $files->deleteFolder(FilePath::in(RootFolder::SessionSkills, $sessionId), Depth::levels(2));
+            $files->deleteFolder(FilePath::in(RootFolder::DriverStdio, $sessionId), Depth::levels(2));
         }
 
         parent::tearDown();
@@ -126,7 +127,9 @@ abstract class DockerTestCase extends TestCase
     {
         $filters = json_encode(['name' => ["journal-agent-home-{$agentId}-"]], JSON_THROW_ON_ERROR);
 
-        return array_column($this->engine()->get('/volumes', ['filters' => $filters])->throw()->json('Volumes'), 'Name');
+        $volumes = $this->engine()->get('/volumes', ['filters' => $filters])->throw()->json('Volumes');
+
+        return array_column($volumes, 'Name');
     }
 
     /**
@@ -146,7 +149,11 @@ abstract class DockerTestCase extends TestCase
     }
 
     /**
-     * @return array{State: array{Running: bool}, Config: array{Cmd: list<string>, WorkingDir: string}, Mounts: list<array<string, mixed>>}
+     * @return array{
+     *     State: array{Running: bool},
+     *     Config: array{Cmd: list<string>, WorkingDir: string},
+     *     Mounts: list<array<string, mixed>>,
+     * }
      */
     protected function inspect(Container $container): array
     {
@@ -176,7 +183,8 @@ abstract class DockerTestCase extends TestCase
         $turnId = 'turn-'.Str::lower(Str::random(8));
         $containers = $this->app->make(AgentContainerService::class);
 
-        $container = $containers->startGeneration($driver, $run, $turnId, $context->generation, 'no-session', $projects);
+        $generation = $context->generation;
+        $container = $containers->startGeneration($driver, $run, $turnId, $generation, 'no-session', $projects);
         $this->started($container);
 
         return $container;
@@ -205,8 +213,12 @@ abstract class DockerTestCase extends TestCase
     /**
      * Hands the opened provider one prompt and gives the text its turn completed with.
      */
-    protected function replyOf(ContainerDriver $driver, LineSocket $stdio, DriverContext $context, string $prompt): string
-    {
+    protected function replyOf(
+        ContainerDriver $driver,
+        LineSocket $stdio,
+        DriverContext $context,
+        string $prompt,
+    ): string {
         $stdio->writeLine($driver->prompt($prompt, $context)->line);
 
         return $this->frameOf($driver, $stdio, $context, DriverFrameType::Completed)->text;
