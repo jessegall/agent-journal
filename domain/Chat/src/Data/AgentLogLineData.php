@@ -16,6 +16,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class AgentLogLineData extends Data
 {
+    /**
+     * @param  string|null  $retryAt  When a waiting retry runs, so the chat counts down to it; none for any other line.
+     */
     public function __construct(
         #[Ulid]
         public readonly string $id,
@@ -26,9 +29,6 @@ final class AgentLogLineData extends Data
         public readonly bool $isFailure,
         public readonly string|null $reason = null,
         public readonly string|null $evidence = null,
-        /**
-         * When a waiting retry runs, so the chat counts down to it; none for any other line.
-         */
         public readonly string|null $retryAt = null,
     ) {}
 }

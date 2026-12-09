@@ -17,13 +17,15 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class CommentDetail extends Data
 {
+    /**
+     * @param  string  $authorLabel  The author as users read it: a user's or an agent's name.
+     */
     public function __construct(
         #[Ulid]
         public readonly string $id,
         public readonly string $authorType,
         #[Ulid]
         public readonly string $authorId,
-        // The author as users read it: a user's or an agent's name.
         public readonly string $authorLabel,
         public readonly CarbonImmutable $createdAt,
         public readonly string $body,

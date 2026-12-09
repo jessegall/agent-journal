@@ -15,6 +15,9 @@ final class ChatData extends Data
 {
     /**
      * @param  list<AgentOptionData>  $selectedAgents
+     * @param  bool  $canCreateChats  Whether the viewer may open a new chat.
+     * @param  string|Optional  $addAccountAddress  Where the account wizard opens, given only while no account is signed
+     *                                              in: the page then shows No accounts yet in place of the conversation.
      */
     public function __construct(
         #[DataCollectionOf(AgentOptionData::class)]
@@ -22,12 +25,9 @@ final class ChatData extends Data
         #[Ulid]
         public readonly string|Optional $selectedAgentId = new Optional(),
         public readonly ConversationData|Optional $conversation = new Optional(),
-        // Whether the viewer may open a new chat.
         public readonly bool $canCreateChats = false,
         #[Ulid]
         public readonly string|Optional $selectedInboxId = new Optional(),
-        // Where the account wizard opens, given only while no account is signed in: the page then shows No accounts
-        // yet in place of the conversation.
         public readonly string|Optional $addAccountAddress = new Optional(),
     ) {}
 }

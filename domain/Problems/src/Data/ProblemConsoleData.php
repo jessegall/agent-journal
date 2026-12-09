@@ -16,12 +16,12 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ProblemConsoleData extends Data
 {
+    /**
+     * @param  list<ProblemListItemData>  $items
+     */
     public function __construct(
         public readonly ProblemSection $section,
         public readonly ProblemSeverity|null $severity,
-        /**
-         * @var list<ProblemListItemData>
-         */
         #[DataCollectionOf(ProblemListItemData::class)]
         public readonly array $items,
         public readonly string|null $previous = null,

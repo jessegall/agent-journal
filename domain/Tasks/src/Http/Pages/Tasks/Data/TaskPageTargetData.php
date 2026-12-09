@@ -29,6 +29,7 @@ final class TaskPageTargetData extends Data
 {
     /**
      * @param  list<ChildPageTabData>  $tabs
+     * @param  string  $briefHtml  The brief as safe HTML: its Markdown drawn, nothing in it run.
      */
     public function __construct(
         public readonly ReaderPage $page,
@@ -40,7 +41,6 @@ final class TaskPageTargetData extends Data
         public readonly TaskStatus $status,
         public readonly int $revision,
         public readonly string $brief,
-        // The brief as safe HTML: its Markdown drawn, nothing in it run.
         public readonly string $briefHtml,
         public readonly TaskActionsData $actions,
         public readonly string $label,

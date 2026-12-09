@@ -46,9 +46,10 @@ abstract class TasksPageLayout extends ListPageLayout
 
     /**
      * The tasks page, with what it reads the tasks from.
+     *
+     * @param  bool  $canDraft  Whether an agent can plan a new task after asking a few questions.
      */
     public function __construct(
-        // Whether an agent can plan a new task after asking a few questions.
         #[Hidden, ResolvedBy(TaskCanDraftDataResolver::class)]
         public readonly bool $canDraft,
         #[Hidden, FromContainer(TaskSource::class)]

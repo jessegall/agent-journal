@@ -13,6 +13,7 @@ use Spatie\LaravelData\Dto;
 final class ValidateProfileScriptPayload extends Dto
 {
     /**
+     * @param  array  $commands  A profile with no commands sends none, so a form leaves the field out.
      * @param  array<string, mixed>  $commands
      */
     public function __construct(
@@ -20,7 +21,6 @@ final class ValidateProfileScriptPayload extends Dto
         public readonly StartProfileKey $profile,
         #[Max(ScriptSource::BYTE_LIMIT)]
         public readonly string $source,
-        // A profile with no commands sends none, so a form leaves the field out.
         #[Sometimes]
         public readonly array $commands = [],
     ) {}

@@ -16,6 +16,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class EligibleAccountData extends Data
 {
+    /**
+     * @param  bool  $isStartDefault  Whether new agents start on this account, and the model and effort they run there.
+     */
     public function __construct(
         #[Ulid]
         public readonly string $id,
@@ -25,7 +28,6 @@ final class EligibleAccountData extends Data
         public readonly string|null $expiresAt,
         public readonly int $signInRevision,
         public readonly bool $isDefault,
-        // Whether new agents start on this account, and the model and effort they run there.
         public readonly bool $isStartDefault,
         public readonly string $startModel,
         public readonly string $startEffort,

@@ -18,14 +18,16 @@ final class EligibleAccountsData extends Data
 {
     /**
      * @param  list<EligibleAccountData>  $accounts
+     * @param  string|null  $defaultModel  The model a start runs when none is chosen: the family's model at the
+     *                                     profile's preferred tier.
+     * @param  DriverKey|null  $preferredDriver  The driver family the profile prefers, which the Start dialog
+     *                                           preselects; none when it prefers none.
      */
     public function __construct(
         public readonly DriverKey $driver,
         #[DataCollectionOf(EligibleAccountData::class)]
         public readonly array $accounts,
-        // The model a start runs when none is chosen: the family's model at the profile's preferred tier.
         public readonly string|null $defaultModel = null,
-        // The driver family the profile prefers, which the Start dialog preselects; none when it prefers none.
         public readonly DriverKey|null $preferredDriver = null,
     ) {}
 }

@@ -39,11 +39,12 @@ final class SessionAuthorization extends Data
     /**
      * @param  list<PolicyGrant>  $grants
      * @param  list<class-string<Command<mixed>>>  $refusedCommands
-     * @param  list<class-string>|null  $tools
      * @param  list<ScopedRead>  $reads  the named reads the profile holds, each for one target or every target
      * @param  bool|null  $canDispatchSubagents  whether its agents dispatch journal subagents; none on a revision made
      *                                           before the setting, which keeps the right its grants give
      * @param  bool  $canDispatchNativeSubagents  whether its agents may start their driver's own subagents
+     * @param  list<class-string>|null  $tools  The tools the profile sees, as classes or interfaces each covering every
+     *                                          tool that is one; none listed means every tool, its grants alone saying what it may do.
      */
     public function __construct(
         public readonly AuthorizationType $type,
@@ -54,8 +55,6 @@ final class SessionAuthorization extends Data
         public readonly array $reads = [],
         public readonly bool|null $canDispatchSubagents = null,
         public readonly bool $canDispatchNativeSubagents = false,
-        // The tools the profile sees, as classes or interfaces each covering every tool that is one; none listed means
-        // every tool, its grants alone saying what it may do.
         public readonly array|null $tools = null,
     ) {}
 

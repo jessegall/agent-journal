@@ -16,6 +16,9 @@ use Carbon\CarbonImmutable;
  */
 final readonly class FrameRecord
 {
+    /**
+     * @param  array<string, mixed>  $values  the state's own values, none for a state that keeps none
+     */
     public function __construct(
         public string $id,
         public string $typeKey,
@@ -23,9 +26,6 @@ final readonly class FrameRecord
         public bool $isBottom,
         public int $schemaVersion,
         public CarbonImmutable $enteredAt,
-        /**
-         * @var array<string, mixed> the state's own values, none for a state that keeps none
-         */
         public array $values = [],
     ) {}
 

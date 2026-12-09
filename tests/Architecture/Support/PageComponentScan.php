@@ -29,10 +29,10 @@ final readonly class PageComponentScan implements FileScan
         preg_match_all(self::RELATIVE, $file->code, $relative);
         preg_match_all(self::WRITTEN, $file->code, $written, PREG_SET_ORDER);
 
-        $byOwnDomain = array_map(self::ownedByTheFile(...), $relative[1]);
+        $byNamedDomain = array_map(self::ownedByTheFile(...), $relative[1]);
         $byWrittenOwner = array_map(self::ownedAsWritten(...), $written);
 
-        return [...$byOwnDomain, ...$byWrittenOwner];
+        return [...$byNamedDomain, ...$byWrittenOwner];
     }
 
     /**

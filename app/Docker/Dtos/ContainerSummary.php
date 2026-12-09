@@ -16,6 +16,7 @@ final class ContainerSummary extends Dto
 {
     /**
      * @param  list<string>  $names
+     * @param  array<string, string>  $labels
      */
     public function __construct(
         #[MapInputName('Id')]
@@ -31,9 +32,6 @@ final class ContainerSummary extends Dto
         public readonly string $status,
         #[MapInputName('Created')]
         public readonly int $created,
-        /**
-         * @var array<string, string>
-         */
         #[MapInputName('Labels')]
         public readonly array $labels,
     ) {}

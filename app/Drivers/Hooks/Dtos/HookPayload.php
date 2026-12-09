@@ -31,6 +31,10 @@ use Spatie\LaravelData\Optional;
 final class HookPayload extends Dto
 {
     /**
+     * @param  int|Optional  $journalContextTokens  The tokens the agent's context holds, added by the journal's relay
+     *                                              from the transcript's last lines.
+     * @param  int|Optional  $journalContextWindow  The tokens that context holds at most, when the driver's reader found
+     *                                              them beside the usage.
      * @param  array<string, mixed>|Optional  $toolInput
      * @param  array<string, mixed>|string|Optional|null  $toolResponse
      */
@@ -48,9 +52,7 @@ final class HookPayload extends Dto
         public readonly string|Optional $reason = new Optional(),
         #[ExternalId('the driver')]
         public readonly string|Optional $agentId = new Optional(),
-        // The tokens the agent's context holds, added by the journal's relay from the transcript's last lines.
         public readonly int|Optional $journalContextTokens = new Optional(),
-        // The tokens that context holds at most, when the driver's reader found them beside the usage.
         public readonly int|Optional $journalContextWindow = new Optional(),
         #[ExternalId('the driver')]
         public readonly string|Optional $promptId = new Optional(),

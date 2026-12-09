@@ -26,6 +26,12 @@ final class ProfileBase extends Data
      * @param  list<AccessType>  $grants  the accesses its built-in profile may be granted on any policy that accepts them
      * @param  list<HostAccess>  $paths  the roots its profiles work in on the host, with the accesses each permits
      * @param  list<StopCondition>  $stopConditions
+     * @param  ExecutionBudget  $containedBudgets  What its sessions may use in a container on a server; locally every
+     *                                             start keeps the defaults.
+     * @param  bool  $isAttachable  Whether its driver is its container's own terminal process, which the host attaches
+     *                              to, again after a restart: the agent's is; a subagent runs without a terminal.
+     * @param  bool  $isSystem  Whether only the journal itself runs it, such as the script editor: no page or picker
+     *                          lists it.
      */
     private function __construct(
         public readonly StartProfileKey $key,
@@ -39,12 +45,8 @@ final class ProfileBase extends Data
         public readonly array $stopConditions,
         public readonly OfflineReplyMode $offlineReply,
         public readonly bool $isMain,
-        // What its sessions may use in a container on a server; locally every start keeps the defaults.
         public readonly ExecutionBudget $containedBudgets,
-        // Whether its driver is its container's own terminal process, which the host attaches to, again after a
-        // restart: the agent's is; a subagent runs without a terminal.
         public readonly bool $isAttachable,
-        // Whether only the journal itself runs it, such as the script editor: no page or picker lists it.
         public readonly bool $isSystem = false,
     ) {}
 

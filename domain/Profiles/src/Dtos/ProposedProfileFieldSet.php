@@ -19,6 +19,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 final class ProposedProfileFieldSet extends Dto
 {
     /**
+     * @param  int|null  $tier  The tier of work that names the default model; without one the base type's tier.
      * @param  list<ProposedStopCondition>  $stopConditions
      * @param  list<ProposedRefusedGrant>  $refusedGrants  grants of its base this profile does not hold
      * @param  list<string>  $refusedCommands  application command classes the profile refuses outright
@@ -27,7 +28,6 @@ final class ProposedProfileFieldSet extends Dto
      */
     public function __construct(
         public readonly StartProfileKey $base,
-        // The tier of work that names the default model; without one the base type's tier.
         public readonly int|null $tier = null,
         public readonly string|null $label = null,
         public readonly string $description = '',
