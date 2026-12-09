@@ -115,7 +115,7 @@ collect_closing_words() {
     unread=$(call_tool messages_read_unread '{}' unread)
     tag=$(jq -r '
         .messages.messages | map(select(.senderType == "user")) | last
-        | if . == null then "" else "[reply:\(.inboxId):\(.number)] " end
+        | if . == null then "" else "![reply:inbox=\(.inboxId | ascii_upcase),message=\(.number)] " end
     ' <<< "$unread")
     reply="Scenario complete on $model ($effort)."
     printf '%s%s' "$tag" "$reply"

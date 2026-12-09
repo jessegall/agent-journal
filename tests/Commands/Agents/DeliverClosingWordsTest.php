@@ -62,7 +62,7 @@ final class DeliverClosingWordsTest extends TestCase
         $inboxId = $this->journal->agentCalled('Reader')->parentInbox()->get()->id;
 
         $words = 'The code reads well.';
-        $this->journal->runAs('Lead', $this->sharing('Lead', "[reply:{$inboxId}:1] {$words}"));
+        $this->journal->runAs('Lead', $this->sharing('Lead', $this->replyIn($inboxId, $words)));
 
         $messages = $this->messagesIn($inboxId);
         $lead = ActorReference::of($this->journal->agentCalled('Lead'));
@@ -78,7 +78,7 @@ final class DeliverClosingWordsTest extends TestCase
         $words = 'Reading it now.';
         $this->journal->runAs('Reader', new SendMessageCommand($inboxId, $words, 1));
 
-        $this->journal->runAs('Reader', $this->sharing('Reader', "[reply:{$inboxId}:1] {$words}"));
+        $this->journal->runAs('Reader', $this->sharing('Reader', $this->replyIn($inboxId, $words)));
 
         $this->assertSame([self::BRIEF, $words], array_column($this->messagesIn($inboxId), 'body'));
     }
@@ -89,7 +89,7 @@ final class DeliverClosingWordsTest extends TestCase
 
         $this->expectException(ActorNotAllowed::class);
 
-        $this->journal->runAs('Reader', $this->sharing('Reader', "[reply:{$inboxId}:1] Done."));
+        $this->journal->runAs('Reader', $this->sharing('Reader', $this->replyIn($inboxId, 'Done.')));
     }
 
     private function sharing(string $agent, string $closingWords): DeliverClosingWordsCommand
@@ -111,5 +111,15 @@ final class DeliverClosingWordsTest extends TestCase
     protected static function bootedDomains(): array
     {
         return ProfileFixtureBoot::alongside(...parent::bootedDomains());
+    }
+
+    /**
+     * The words as a tagged reply to the first message of the inbox.
+     */
+    private function replyIn(string $inboxId, string $words): string
+    {
+        $inbox = strtoupper($inboxId);
+
+        return "![reply:inbox={$inbox},message=1] {$words}";
     }
 }

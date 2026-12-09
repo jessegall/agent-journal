@@ -12,7 +12,8 @@ Use your shared inbox to talk to the user or another agent.
 ## Answering
 
 - Reply to the original message in the same inbox with `messages_send`.
-- To reply as you finish, begin your final answer with `[reply:INBOX_ID:MESSAGE_NUMBER]`. Send each reply only
+- To reply as you finish, begin your final answer with `![reply:inbox=INBOX_ID,message=NUMBER]` and a space, using
+  the uppercase inbox id and number of the message's `[inbox=…, message=N]` line. Send each reply only
   once.
 - Use `message_reactions` when an emoji is enough.
 - When a message assigns work, acknowledge it and do the work in the same turn.

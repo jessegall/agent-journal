@@ -39,7 +39,7 @@ final class ReplyMessageStateTest extends TestCase
      */
     private const array TABLES = ['agent_stacks', 'shell_receipts'];
 
-    private const string INBOX = 'inbox-1';
+    private const string INBOX = '01arz3ndektsv4rrffq69g5fav';
 
     private const string MESSAGE = 'message-1';
 
@@ -115,7 +115,7 @@ final class ReplyMessageStateTest extends TestCase
 
     public function test_a_stop_whose_closing_words_reply_to_the_message_by_tag_passes(): void
     {
-        $tagged = SessionHook::stop('turn-1', '[reply:'.self::INBOX.':1] Done.');
+        $tagged = SessionHook::stop('turn-1', $this->replyTo(1));
         // This state and then the turn state send the reply into this test's made-up inbox, which the send refuses.
         $this->journal->expectListenerFailure(RunStateCommand::class, 2);
 
@@ -125,7 +125,7 @@ final class ReplyMessageStateTest extends TestCase
 
     public function test_a_stop_tagged_for_another_message_is_refused_and_its_reply_still_sent(): void
     {
-        $tagged = SessionHook::stop('turn-1', '[reply:'.self::INBOX.':2] Done.');
+        $tagged = SessionHook::stop('turn-1', $this->replyTo(2));
         // The reply is sent before the refusal, into this test's made-up inbox, which the send refuses.
         $this->journal->expectListenerFailure(RunStateCommand::class);
 
@@ -184,5 +184,15 @@ final class ReplyMessageStateTest extends TestCase
     private function agent(): ActorReference
     {
         return $this->journal->actorCalled('Writer');
+    }
+
+    /**
+     * Closing words that reply to the message of this number in the state's inbox.
+     */
+    private function replyTo(int $number): string
+    {
+        $inbox = strtoupper(self::INBOX);
+
+        return "![reply:inbox={$inbox},message={$number}] Done.";
     }
 }

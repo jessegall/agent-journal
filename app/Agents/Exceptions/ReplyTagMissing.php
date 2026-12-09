@@ -16,6 +16,7 @@ final class ReplyTagMissing extends RuntimeException
 
     public static function in(string $words): self
     {
-        return new self('These closing words open with no [reply:INBOX_ID:MESSAGE_NUMBER] tag: '.mb_substr($words, 0, 80));
+        return new self('These closing words open with no ![reply:inbox=INBOX_ID,message=NUMBER] command: '
+            .mb_substr($words, 0, 80));
     }
 }

@@ -27,9 +27,11 @@ final readonly class ScriptEditorInboxSource implements EditorInboxReader
 {
     public function promptFor(EditorInbox $editor, Message $message): AgentText
     {
+        $canonicalInbox = strtoupper($message->inbox_id);
+
         return AgentText::of('scripts.owner_request', [
             'profile' => $editor->subjectKey,
-            'inbox' => $message->inbox_id,
+            'inbox' => $canonicalInbox,
             'number' => $message->number,
             'body' => $message->body,
         ]);
