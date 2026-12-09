@@ -24,7 +24,7 @@ final class CreateFirstAccountTest extends TestCase
 {
     use CommitsHookRecords;
 
-    private const array TABLES = ['users', 'inboxes', 'inbox_members', 'assignments', 'shell_receipts'];
+    protected const array TABLES = ['users', 'inboxes', 'inbox_members', 'assignments', 'shell_receipts'];
 
     private const string NAME = 'Ada Lovelace';
 
@@ -56,6 +56,6 @@ final class CreateFirstAccountTest extends TestCase
     {
         $command = new CreateFirstAccountCommand(self::NAME, $email, self::PASSWORD);
 
-        return $this->app->make(JournalCommandDispatcher::class)->run('first account', $command)->get();
+        return $this->app->make(JournalCommandDispatcher::class)->run(CreateFirstAccountCommand::WORK, $command)->get();
     }
 }

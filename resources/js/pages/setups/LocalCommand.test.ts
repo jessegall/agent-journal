@@ -9,6 +9,7 @@ const httpPost = vi.hoisted(() => vi.fn());
 
 vi.mock("@inertiajs/vue3", () => ({
     router: { post, reload, visit: vi.fn() },
+    usePage: () => ({ flash: {} }),
     useHttp: (form: Record<string, unknown>) => ({ ...form, processing: false, post: httpPost }),
 }));
 

@@ -6,8 +6,8 @@ namespace App\Http\Pages\Setups;
 
 use App\Accounts\Data\AccountListData;
 use App\Accounts\Data\AccountSummaryData;
-use App\Drivers\DriverService;
 use App\Accounts\Data\SignInReceiptData;
+use App\Drivers\DriverService;
 use App\Http\Attributes\ResolvedBy;
 use App\Http\Enums\PageData;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
@@ -141,14 +141,17 @@ final class AccountsPage extends SetupStepPageLayout
     private function connectedLine(): string
     {
         $accounts = $this->addFormReader->resolve()->records;
-        $drivers = array_values(array_unique(array_map(
-            fn (AccountSummaryData $account) => $this->drivers->get($account->record->driver)->label(),
-            $accounts,
-        )));
+        $driverLabels = array_map($this->driverLabelOf(...), $accounts);
+        $drivers = array_unique($driverLabels);
         $noun = Str::plural('account', count($accounts));
         $where = $this->installation->isHosted() ? 'Agents on the server' : 'Agents';
 
         return "{$where} use your ".implode(' and ', $drivers)." {$noun}.";
+    }
+
+    private function driverLabelOf(AccountSummaryData $account): string
+    {
+        return $this->drivers->get($account->record->driver)->label();
     }
 
     private function hasAccounts(): bool

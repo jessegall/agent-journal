@@ -216,10 +216,18 @@ class AccessServiceProvider extends ServiceProvider
      */
     private function ownerId(mixed $email): string|null
     {
-        $owner = $this->isEmailText($email)
-            ? UserByEmailResolver::withEmail($email)->resolve()
-            : SetupOwnerResolver::now()->resolve();
+        if ($this->isEmailText($email)) {
+            return self::idOf(UserByEmailResolver::withEmail($email)->resolve());
+        }
 
+        return self::idOf(SetupOwnerResolver::now()->resolve());
+    }
+
+    /**
+     * @param  Option<User>  $owner
+     */
+    private static function idOf(Option $owner): string|null
+    {
         return $owner->map(static fn (User $user) => $user->id)->getOrElse(null);
     }
 

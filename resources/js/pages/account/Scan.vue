@@ -3,7 +3,7 @@ import { router, useForm } from "@inertiajs/vue3";
 import QrCode from "@components/display/QrCode.vue";
 import Field from "@components/form/Field.vue";
 import SetupPageLayout from "@/layouts/SetupPageLayout.vue";
-import { slideBack } from "@/layouts/setupSlide";
+import { SLIDE_BACK_FLASH } from "@/layouts/setupSlide";
 import { twoStep } from "@/routes/account-setup";
 import { confirm } from "@/routes/two-factor";
 import type { AccountScanPage } from "@generated/types/core";
@@ -17,8 +17,7 @@ defineProps<AccountScanPage>();
 const form = useForm({ code: "" });
 
 function goBack(): void {
-    slideBack();
-    router.visit(twoStep().url);
+    router.visit(twoStep().url, { flash: SLIDE_BACK_FLASH });
 }
 
 function check(): void {

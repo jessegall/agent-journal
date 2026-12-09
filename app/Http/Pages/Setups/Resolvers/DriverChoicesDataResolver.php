@@ -29,7 +29,7 @@ final class DriverChoicesDataResolver extends PageDataResolver
      */
     protected function resolveValue(): array
     {
-        return array_values(array_map($this->choiceOf(...), $this->addForm->resolve()->methods));
+        return array_map($this->choiceOf(...), $this->addForm->resolve()->methods);
     }
 
     private function choiceOf(DriverMethodsData $methods): SetupDriverChoiceData

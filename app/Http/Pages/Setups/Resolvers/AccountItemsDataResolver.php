@@ -43,11 +43,12 @@ final class AccountItemsDataResolver extends PageDataResolver
         $mark = self::markOf($account->status);
         $markLabel = self::markLabelOf($account->status);
         $driverLabel = $this->drivers->get($account->record->driver)->label();
+        $line = $driverLabel.' · '.lcfirst($markLabel);
 
         return new ListPageItemData(
             $account->id,
             $account->identity ?? $account->label,
-            $driverLabel.' · '.lcfirst($markLabel),
+            $line,
             null,
             Icon::Accounts,
             $mark,

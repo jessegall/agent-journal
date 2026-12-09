@@ -2,9 +2,8 @@
 import { router } from "@inertiajs/vue3";
 import { computed, watch } from "vue";
 import Button from "@components/button/Button.vue";
-import { chooseSetupStep } from "@components/setups/setupChoice";
+import { chooseSetupStep, goBackInSetup } from "@components/setups/setupChoice";
 import SetupPageLayout from "@/layouts/SetupPageLayout.vue";
-import { slideBack } from "@/layouts/setupSlide";
 import { dismiss, show } from "@/routes/setups";
 import type { SetupActionData, SetupHeaderData, SetupStepLayoutData } from "@generated/types/core";
 import type { SetupCursorData } from "@generated/types/setups";
@@ -48,8 +47,15 @@ function press(action: SetupActionData | undefined): void {
 }
 
 function goBack(): void {
-    slideBack();
-    press(props.layout.back);
+    const choice = props.layout.back?.choice;
+
+    if (choice === undefined || choice === null) {
+        press(props.layout.back);
+
+        return;
+    }
+
+    goBackInSetup(props.cursor, choice);
 }
 </script>
 

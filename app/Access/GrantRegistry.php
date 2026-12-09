@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Access;
 
+use App\Access\Commands\CreateFirstAccount\CreateFirstAccountCommand;
 use App\Access\Contracts\GrantRegistry as GrantRegistryContract;
 use App\Access\Contracts\Policy;
 use App\Accounts\Policies\AccountPolicy;
@@ -34,6 +35,7 @@ final class GrantRegistry implements GrantRegistryContract
         'built-in profiles' => [],
         'number install' => [],
         'installation owner' => [],
+        CreateFirstAccountCommand::WORK => [],
         'scenario account' => [AccountPolicy::class => null],
         'driver switch' => [],
         'account reconciliation' => [],

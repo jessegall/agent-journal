@@ -41,7 +41,7 @@ final readonly class CreateFirstAccountController
         $command = new CreateFirstAccountCommand($draft->name(), $draft->email, $request->password());
 
         try {
-            $accountId = $commands->run('first account', $command)->get();
+            $accountId = $commands->run(CreateFirstAccountCommand::WORK, $command)->get();
         } catch (FirstAccountRefused) {
             $note = FirstAccountRefused::SIGN_IN_NOTE;
 

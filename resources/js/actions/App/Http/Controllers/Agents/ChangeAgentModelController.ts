@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Agents\ChangeAgentModelController::__invoke
-* @see Http/Controllers/Agents/ChangeAgentModelController.php:20
+* @see app/Http/Controllers/Agents/ChangeAgentModelController.php:20
 * @route '/agents/{agent}/model'
 */
 const ChangeAgentModelController = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ ChangeAgentModelController.definition = {
 
 /**
 * @see \App\Http\Controllers\Agents\ChangeAgentModelController::__invoke
-* @see Http/Controllers/Agents/ChangeAgentModelController.php:20
+* @see app/Http/Controllers/Agents/ChangeAgentModelController.php:20
 * @route '/agents/{agent}/model'
 */
 ChangeAgentModelController.url = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ ChangeAgentModelController.url = (args: { agent: string | number } | [agent: str
 
 /**
 * @see \App\Http\Controllers\Agents\ChangeAgentModelController::__invoke
-* @see Http/Controllers/Agents/ChangeAgentModelController.php:20
+* @see app/Http/Controllers/Agents/ChangeAgentModelController.php:20
 * @route '/agents/{agent}/model'
 */
 ChangeAgentModelController.post = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ ChangeAgentModelController.post = (args: { agent: string | number } | [agent: st
 
 /**
 * @see \App\Http\Controllers\Agents\ChangeAgentModelController::__invoke
-* @see Http/Controllers/Agents/ChangeAgentModelController.php:20
+* @see app/Http/Controllers/Agents/ChangeAgentModelController.php:20
 * @route '/agents/{agent}/model'
 */
 const ChangeAgentModelControllerForm = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const ChangeAgentModelControllerForm = (args: { agent: string | number } | [agen
 
 /**
 * @see \App\Http\Controllers\Agents\ChangeAgentModelController::__invoke
-* @see Http/Controllers/Agents/ChangeAgentModelController.php:20
+* @see app/Http/Controllers/Agents/ChangeAgentModelController.php:20
 * @route '/agents/{agent}/model'
 */
 ChangeAgentModelControllerForm.post = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

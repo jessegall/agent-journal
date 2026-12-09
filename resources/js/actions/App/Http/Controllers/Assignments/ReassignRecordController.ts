@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Assignments\ReassignRecordController::__invoke
-* @see Http/Controllers/Assignments/ReassignRecordController.php:22
+* @see app/Http/Controllers/Assignments/ReassignRecordController.php:22
 * @route '/assignments/reassign'
 */
 const ReassignRecordController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ ReassignRecordController.definition = {
 
 /**
 * @see \App\Http\Controllers\Assignments\ReassignRecordController::__invoke
-* @see Http/Controllers/Assignments/ReassignRecordController.php:22
+* @see app/Http/Controllers/Assignments/ReassignRecordController.php:22
 * @route '/assignments/reassign'
 */
 ReassignRecordController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ ReassignRecordController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Assignments\ReassignRecordController::__invoke
-* @see Http/Controllers/Assignments/ReassignRecordController.php:22
+* @see app/Http/Controllers/Assignments/ReassignRecordController.php:22
 * @route '/assignments/reassign'
 */
 ReassignRecordController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ ReassignRecordController.post = (options?: RouteQueryOptions): RouteDefinition<'
 
 /**
 * @see \App\Http\Controllers\Assignments\ReassignRecordController::__invoke
-* @see Http/Controllers/Assignments/ReassignRecordController.php:22
+* @see app/Http/Controllers/Assignments/ReassignRecordController.php:22
 * @route '/assignments/reassign'
 */
 const ReassignRecordControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const ReassignRecordControllerForm = (options?: RouteQueryOptions): RouteFormDef
 
 /**
 * @see \App\Http\Controllers\Assignments\ReassignRecordController::__invoke
-* @see Http/Controllers/Assignments/ReassignRecordController.php:22
+* @see app/Http/Controllers/Assignments/ReassignRecordController.php:22
 * @route '/assignments/reassign'
 */
 ReassignRecordControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

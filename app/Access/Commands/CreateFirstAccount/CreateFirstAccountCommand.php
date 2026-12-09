@@ -19,6 +19,11 @@ use SensitiveParameter;
 #[HandledBy(CreateFirstAccountHandler::class)]
 final readonly class CreateFirstAccountCommand extends AccessCommand
 {
+    /**
+     * The trusted work setup runs the command as, which may open the new account's inbox.
+     */
+    public const string WORK = 'first account';
+
     public function __construct(
         public string $name,
         public string $email,

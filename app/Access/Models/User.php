@@ -146,11 +146,18 @@ class User extends Authenticatable implements
      */
     public static function createSetupOwner(string $name, string $email, string $password): self
     {
-        $owner = self::unsavedWith($name, $email, $password);
-        $owner->is_setup_owner = true;
-        $owner->save();
+        return self::unsavedWith($name, $email, $password)->saveAsSetupOwner();
+    }
 
-        return $owner;
+    /**
+     * Saves this new account marked as the owner setup made.
+     */
+    private function saveAsSetupOwner(): self
+    {
+        $this->is_setup_owner = true;
+        $this->save();
+
+        return $this;
     }
 
     /**

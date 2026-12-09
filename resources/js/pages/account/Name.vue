@@ -3,7 +3,7 @@ import { router, useForm } from "@inertiajs/vue3";
 import Field from "@components/form/Field.vue";
 import FieldPair from "@components/form/FieldPair.vue";
 import SetupPageLayout from "@/layouts/SetupPageLayout.vue";
-import { slideBack } from "@/layouts/setupSlide";
+import { SLIDE_BACK_FLASH } from "@/layouts/setupSlide";
 import { welcome } from "@/routes/account-setup";
 import { save } from "@/routes/account-setup/name";
 import type { AccountNamePage } from "@generated/types/core";
@@ -16,8 +16,7 @@ const props = defineProps<AccountNamePage>();
 const form = useForm({ firstName: props.draft.firstName, lastName: props.draft.lastName });
 
 function goBack(): void {
-    slideBack();
-    router.visit(welcome().url);
+    router.visit(welcome().url, { flash: SLIDE_BACK_FLASH });
 }
 </script>
 

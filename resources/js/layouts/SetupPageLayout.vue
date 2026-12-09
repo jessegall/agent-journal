@@ -4,8 +4,10 @@ import Button from "@components/button/Button.vue";
 import Icon from "@components/icon/Icon.vue";
 import StepBars from "@components/feedback/StepBars.vue";
 import ActionCard from "@components/list/ActionCard.vue";
-import { slideDirection } from "@/layouts/setupSlide";
-import type { SetupHeaderData, SetupOptionData, SetupStepLayoutData } from "@generated/types/core";
+import { usePage } from "@inertiajs/vue3";
+import { slideDirectionOf } from "@/layouts/setupSlide";
+import type { SetupHeaderData, SetupStepLayoutData } from "@generated/types/core";
+import type { SetupOptionData } from "@generated/types/setups";
 
 /**
  * The setup frame as the server configures it: the bar with the setup's name, its stage dots and the header slot (a
@@ -36,7 +38,7 @@ const buttonBarClasses = computed(() => {
 });
 const columnElement = computed(() => (props.isForm ? "form" : "div"));
 const primaryType = computed(() => (props.isForm ? "submit" : "button"));
-const slide = slideDirection();
+const slide = slideDirectionOf(usePage().flash);
 
 function pressPrimary(): void {
     if (props.isForm) return;

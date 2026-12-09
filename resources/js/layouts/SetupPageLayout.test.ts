@@ -1,8 +1,12 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import SetupPageLayout from "./SetupPageLayout.vue";
-import { slideBack } from "./setupSlide";
+import { SLIDE_BACK_FLASH } from "./setupSlide";
+
+const page = vi.hoisted(() => ({ flash: {} as Record<string, unknown> }));
+
+vi.mock("@inertiajs/vue3", () => ({ usePage: () => page }));
 
 const header = { title: "Journal setup", stage: 2, stageCount: 6 };
 const layout = {
@@ -53,7 +57,7 @@ describe("the setup frame", () => {
     });
 
     it("puts the leading buttons before the gap and slides in from the left after a Back", () => {
-        slideBack();
+        page.flash = SLIDE_BACK_FLASH;
         const view = mount(SetupPageLayout, {
             props: { header, layout },
             slots: { leading: "<button data-leading>Copy</button>" },

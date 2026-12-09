@@ -2,7 +2,7 @@
 import { router, useForm } from "@inertiajs/vue3";
 import Field from "@components/form/Field.vue";
 import SetupPageLayout from "@/layouts/SetupPageLayout.vue";
-import { slideBack } from "@/layouts/setupSlide";
+import { SLIDE_BACK_FLASH } from "@/layouts/setupSlide";
 import { name } from "@/routes/account-setup";
 import { save } from "@/routes/account-setup/email";
 import type { AccountEmailPage } from "@generated/types/core";
@@ -15,8 +15,7 @@ const props = defineProps<AccountEmailPage>();
 const form = useForm({ email: props.email });
 
 function goBack(): void {
-    slideBack();
-    router.visit(name().url);
+    router.visit(name().url, { flash: SLIDE_BACK_FLASH });
 }
 </script>
 

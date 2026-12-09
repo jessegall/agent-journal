@@ -1,19 +1,10 @@
 /**
  * Which side the next page of the setup frame slides in from: the right going forward, the left after a Back. A Back
- * button calls slideBack() before it leaves; the next frame to open reads the side once, and forward holds again.
+ * visit carries SLIDE_BACK_FLASH as its one-time flash, so the page it opens reads the side from its own flash.
  */
-type SlideSide = "forward" | "back";
+export const SLIDE_BACK_FLASH = { setupSlide: "back" } as const;
 
-let nextSide: SlideSide = "forward";
-
-export function slideBack(): void {
-    nextSide = "back";
-}
-
-/** The transition name of the frame opening now. */
-export function slideDirection(): `slide-${SlideSide}` {
-    const side = nextSide;
-    nextSide = "forward";
-
-    return `slide-${side}`;
+/** The transition name of the frame a page with this flash opens. */
+export function slideDirectionOf(flash: Record<string, unknown>): "slide-forward" | "slide-back" {
+    return flash.setupSlide === SLIDE_BACK_FLASH.setupSlide ? "slide-back" : "slide-forward";
 }

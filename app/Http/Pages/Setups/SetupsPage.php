@@ -78,13 +78,15 @@ final class SetupsPage extends ListPageLayout
         $setup = $this->setups->find($run->setupKey);
         $menu = new RecordMenuTargetData(SetupPageCatalogue::SETUP_ACTIONS, SetupRun::linkType(), $run->id);
         $line = $this->lineOf($run, $setup->positionOf($run->stepKey), count($setup->steps));
+        $mark = self::markOf($run);
+        $markLabel = self::markLabelOf($run);
 
         return new ListPageItemData(
             $run->id,
             $setup->title,
             $line,
-            mark: self::markOf($run),
-            markLabel: self::markLabelOf($run),
+            mark: $mark,
+            markLabel: $markLabel,
             contextMenu: $menu,
         );
     }

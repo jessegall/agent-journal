@@ -2,7 +2,7 @@
 import { router, useForm } from "@inertiajs/vue3";
 import Field from "@components/form/Field.vue";
 import SetupPageLayout from "@/layouts/SetupPageLayout.vue";
-import { slideBack } from "@/layouts/setupSlide";
+import { SLIDE_BACK_FLASH } from "@/layouts/setupSlide";
 import { create, email } from "@/routes/account-setup";
 import type { AccountPasswordPage } from "@generated/types/core";
 
@@ -15,8 +15,7 @@ defineProps<AccountPasswordPage>();
 const form = useForm({ password: "" });
 
 function goBack(): void {
-    slideBack();
-    router.visit(email().url);
+    router.visit(email().url, { flash: SLIDE_BACK_FLASH });
 }
 </script>
 

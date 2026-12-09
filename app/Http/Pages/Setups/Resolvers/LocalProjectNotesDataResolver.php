@@ -47,10 +47,9 @@ final class LocalProjectNotesDataResolver extends PageDataResolver
             return [];
         }
 
-        return $this->linkedProjects->resolve()
-            ->map(static fn (Project $project) => self::noteOf($project))
-            ->values()
-            ->all();
+        $notes = $this->linkedProjects->resolve()->map(static fn (Project $project) => self::noteOf($project));
+
+        return array_values($notes->all());
     }
 
     private static function noteOf(Project $project): string

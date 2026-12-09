@@ -32,12 +32,12 @@ final class AccountDraftData extends Data
 
     public function withName(string $firstName, string $lastName): self
     {
-        return new self($firstName, $lastName, $this->email);
+        return clone ($this, ['firstName' => $firstName, 'lastName' => $lastName]);
     }
 
     public function withEmail(string $email): self
     {
-        return new self($this->firstName, $this->lastName, $email);
+        return clone ($this, ['email' => $email]);
     }
 
     /**
