@@ -9,13 +9,14 @@ use Spatie\LaravelData\Dto;
 use Spatie\LaravelData\Optional;
 
 /**
- * The body of a Codex response or notification: the thread or the turn it carries.
+ * The body of a Codex response or notification: the thread or the turn it carries, or the piece of text it streams.
  */
 final class CodexBody extends Dto
 {
     public function __construct(
         public readonly CodexThread|Optional $thread,
         public readonly CodexTurn|Optional $turn,
+        public readonly string|Optional $delta = new Optional(),
     ) {}
 
     /**

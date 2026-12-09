@@ -20,6 +20,11 @@ final class CodexRpcLine extends Dto
      */
     private const string TURN_ENDED = 'turn/completed';
 
+    /**
+     * The notification that streams a piece of a reasoning summary.
+     */
+    private const string SUMMARY_STREAMED = 'item/reasoning/summaryTextDelta';
+
     public function __construct(
         public readonly string|Optional $id,
         public readonly string|Optional $method,
@@ -62,6 +67,19 @@ final class CodexRpcLine extends Dto
     }
 
     /**
+     * The reasoning summary text a notification streams; Codex's raw reasoning is never shown.
+     *
+     * @return Option<string>
+     */
+    public function summaryText(): Option
+    {
+        $parameters = $this->method === self::SUMMARY_STREAMED ? $this->parameters : null;
+        $body = Option::fromValue($parameters)->filter(self::isBody(...));
+
+        return $body->map(static fn (CodexBody $found) => $found->delta)->filter(self::isText(...));
+    }
+
+    /**
      * The body of the response to the request.
      *
      * @return Option<CodexBody>
@@ -71,6 +89,11 @@ final class CodexRpcLine extends Dto
         $result = $this->id === $requestId ? $this->result : null;
 
         return Option::fromValue($result)->filter(self::isBody(...));
+    }
+
+    private static function isText(string|Optional $text): bool
+    {
+        return is_string($text) && $text !== '';
     }
 
     private static function isBody(CodexBody|Optional $body): bool

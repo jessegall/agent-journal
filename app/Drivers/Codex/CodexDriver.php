@@ -183,6 +183,8 @@ final readonly class CodexDriver implements DriverProtocol
             '--stdio',
             '--config',
             "model_reasoning_effort=\"{$context->effort}\"",
+            '--config',
+            'model_reasoning_summary="detailed"',
             ...$this->boostSettings(),
         ];
     }
@@ -215,10 +217,12 @@ final readonly class CodexDriver implements DriverProtocol
         $thread = $rpcLine->threadOf(self::THREAD_REQUEST);
         $turn = $rpcLine->turnOf(self::TURN_REQUEST);
         $ended = $rpcLine->endedTurn();
+        $summary = $rpcLine->summaryText();
 
         return match (true) {
             $thread->isDefined() => [new DriverFrame(DriverFrameType::Ready, $thread->get()->id)],
             $turn->isDefined() => [new DriverFrame(DriverFrameType::PromptAccepted, $turn->get()->id)],
+            $summary->isDefined() => [new DriverFrame(DriverFrameType::Thinking, $summary->get())],
             $ended->isDefined() && $ended->get()->isCompleted() => [new DriverFrame(DriverFrameType::Completed)],
             $ended->isDefined() => [new DriverFrame(DriverFrameType::Failed, $ended->get()->status)],
             default => [],

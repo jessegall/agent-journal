@@ -132,6 +132,8 @@ final readonly class ClaudeDriver implements DriverProtocol
             $context->model,
             '--effort',
             $context->effort,
+            '--thinking-display',
+            'summarized',
             $session,
             $context->resumeId,
         ]);
@@ -157,9 +159,11 @@ final readonly class ClaudeDriver implements DriverProtocol
         $streamLine = ClaudeStreamLine::from(json_decode($line, true, flags: JSON_THROW_ON_ERROR));
 
         $isReady = $streamLine->isSuccessOf(self::HANDSHAKE_REQUEST);
+        $thinking = $streamLine->thinkingText();
 
         return match (true) {
             $isReady => [new DriverFrame(DriverFrameType::Ready, $context->resumeId)],
+            $thinking->isDefined() => [new DriverFrame(DriverFrameType::Thinking, $thinking->get())],
             $streamLine->isPromptReplay() => [new DriverFrame(DriverFrameType::PromptAccepted)],
             $streamLine->isSuccess() => [new DriverFrame(DriverFrameType::Completed, (string) $streamLine->result)],
             $streamLine->isResult() => [new DriverFrame(DriverFrameType::Failed, (string) $streamLine->subtype)],

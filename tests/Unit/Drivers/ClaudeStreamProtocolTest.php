@@ -50,6 +50,22 @@ final class ClaudeStreamProtocolTest extends TestCase
         $this->assertCount(1, $recording->linesOf('first', 'pid'));
     }
 
+    public function test_a_turn_streams_its_summarized_thinking_before_its_result(): void
+    {
+        $driver = $this->app->make(ClaudeDriver::class);
+
+        $recording = DriverRecording::of('claude-code-thinking.jsonl');
+
+        $frames = $recording->framesOf($driver, 'thinking', $this->context(false));
+
+        $types = array_column($frames, 0);
+        $thinking = array_keys($types, DriverFrameType::Thinking, true);
+        $this->assertSame([DriverFrameType::Ready, DriverFrameType::PromptAccepted], array_slice($types, 0, 2));
+        $this->assertCount(13, $thinking);
+        $this->assertSame([DriverFrameType::Completed, '12:25'], end($frames));
+        $this->assertSame(range(2, 14), $thinking);
+    }
+
     public function test_the_journal_writes_what_the_recording_wrote(): void
     {
         $driver = $this->app->make(ClaudeDriver::class);

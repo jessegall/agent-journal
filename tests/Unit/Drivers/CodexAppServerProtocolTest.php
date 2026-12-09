@@ -51,6 +51,27 @@ final class CodexAppServerProtocolTest extends TestCase
         $this->assertCount(1, $recording->linesOf('first', 'pid'));
     }
 
+    public function test_a_turn_streams_its_reasoning_summary_before_it_completes(): void
+    {
+        $driver = $this->app->make(CodexDriver::class);
+
+        $recording = DriverRecording::of('codex-app-server-thinking.jsonl');
+
+        $frames = $recording->framesOf($driver, 'thinking', $this->context(false));
+
+        $types = array_column($frames, 0);
+        $this->assertSame(
+            [
+                DriverFrameType::Ready,
+                DriverFrameType::PromptAccepted,
+                DriverFrameType::Thinking,
+                DriverFrameType::Completed,
+            ],
+            $types,
+        );
+        $this->assertNotSame('', $frames[2][1]);
+    }
+
     public function test_the_journal_writes_what_the_recording_wrote(): void
     {
         $driver = $this->app->make(CodexDriver::class);
