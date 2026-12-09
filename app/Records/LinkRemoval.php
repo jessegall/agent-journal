@@ -6,6 +6,7 @@ namespace App\Records;
 
 use App\Bus\Contracts\CommandFactCollector;
 use App\Records\Concerns\RemovesLinks;
+use App\Support\IdList;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -27,18 +28,8 @@ final readonly class LinkRemoval
     {
         $removedIds = $this->removeLinksOf($models);
 
-        if ($this->hasRemovedLinks($removedIds)) {
+        if (IdList::hasAny($removedIds)) {
             $this->facts->runTransactionListeners();
         }
-    }
-
-    /**
-     * @param  array<array-key, mixed>  $ids
-     *
-     * @phpstan-assert-if-true !array{} $ids
-     */
-    private function hasRemovedLinks(array $ids): bool
-    {
-        return $ids !== [];
     }
 }

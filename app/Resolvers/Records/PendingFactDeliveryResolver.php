@@ -8,6 +8,7 @@ use App\Models\Support\JournalBuilder;
 use App\Records\Models\PendingFactDelivery;
 use App\Resolvers\Records\Concerns\PendingFactDeliveryResolverIdeSupport;
 use App\Resolvers\Records\Scopes\PendingFactDeliveryResolverScopes;
+use App\Support\IdList;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
 use Carbon\CarbonImmutable;
@@ -36,29 +37,36 @@ class PendingFactDeliveryResolver extends ModelResolver
     }
 
     /**
-     * The due deliveries, of these ids when given, oldest due first.
+     * The due deliveries, oldest due first.
      *
-     * @param  list<string>|null  $ids
      * @return PendingFactDeliveryResolver<list<PendingFactDelivery>>
      */
-    public static function due(array|null $ids, int $limit): self
+    public static function due(int $limit): self
     {
-        return self::reading(static fn (JournalBuilder $query) => self::readDue($query, $ids, $limit));
+        return self::reading(static fn (JournalBuilder $query) => self::readDue($query, $limit));
+    }
+
+    /**
+     * The due deliveries of these ids, oldest due first.
+     *
+     * @param  string|list<string>  ...$ids
+     * @return PendingFactDeliveryResolver<list<PendingFactDelivery>>
+     */
+    public static function dueAmong(int $limit, array|string ...$ids): self
+    {
+        $flatIds = IdList::flatten($ids);
+
+        return self::reading(static fn (JournalBuilder $query) => self::readDue($query->whereKey($flatIds), $limit));
     }
 
     /**
      * @param  JournalBuilder<PendingFactDelivery>  $query
-     * @param  list<string>|null  $ids
      * @return list<PendingFactDelivery>
      */
-    private static function readDue(JournalBuilder $query, array|null $ids, int $limit): array
+    private static function readDue(JournalBuilder $query, int $limit): array
     {
-        $query = $query->due(CarbonImmutable::now())->oldestDueFirst()->limit($limit);
+        $due = $query->due(CarbonImmutable::now())->oldestDueFirst()->limit($limit);
 
-        if ($ids !== null) {
-            $query->whereKey($ids);
-        }
-
-        return array_values($query->get()->all());
+        return array_values($due->get()->all());
     }
 }

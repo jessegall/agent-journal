@@ -12,6 +12,7 @@ use App\Records\Dtos\RecordSummary;
 use App\Records\Dtos\SummaryLine;
 use App\Records\Dtos\SummaryPeriod;
 use App\Records\Exceptions\RecordUnavailable;
+use App\Support\IdList;
 use Carbon\CarbonImmutable;
 use Domain\Sequences\Enums\SequenceRunStatus;
 use Domain\Sequences\Models\SequenceRun;
@@ -30,7 +31,7 @@ final readonly class SequenceRunSummaryProvider implements SummaryProvider
 
     public function requireReadable(string $id): RecordSummary
     {
-        $summaries = $this->visibleSummaries([$id]);
+        $summaries = $this->visibleSummaries($id);
 
         $isUnavailable = $summaries === [];
 
@@ -41,9 +42,11 @@ final readonly class SequenceRunSummaryProvider implements SummaryProvider
         return $summaries[0];
     }
 
-    public function visibleSummaries(array $ids): array
+    public function visibleSummaries(array|string ...$ids): array
     {
-        $runs = SequenceRunResolver::collection($ids)->acrossActors()->ignoringMissing()->resolve();
+        $flatIds = IdList::flatten($ids);
+
+        $runs = SequenceRunResolver::collection($flatIds)->acrossActors()->ignoringMissing()->resolve();
 
         return [...$runs->map(self::summary(...))];
     }

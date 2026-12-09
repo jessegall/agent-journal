@@ -14,6 +14,7 @@ use App\Messages\Contracts\AdmittedAudience;
 use App\Resolvers\Access\UserResolver;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\AssigneeName;
+use App\Support\IdList;
 use App\Support\IdListPage;
 use Illuminate\Contracts\Auth\Access\Gate;
 use PhpOption\Option;
@@ -87,7 +88,7 @@ final readonly class UserAssigneeProvider implements AssigneeProvider
         $shownIds = array_slice($ids, 0, $page->limit);
 
         $names = $this->names(array_map(fn (string $id) => new AssigneeIdentity(User::storedType(), $id), $shownIds));
-        $nextAfterId = $this->nextAfterId($shownIds, count($ids) > $page->limit);
+        $nextAfterId = $this->nextAfterId(count($ids) > $page->limit, $shownIds);
 
         return new CursorPage(
             $names,
@@ -101,15 +102,17 @@ final readonly class UserAssigneeProvider implements AssigneeProvider
     }
 
     /**
-     * @param  list<string>  $shownIds
+     * @param  string|list<string>  ...$shownIds
      */
-    private function nextAfterId(array $shownIds, bool $hasMore): string|null
+    private function nextAfterId(bool $hasMore, array|string ...$shownIds): string|null
     {
-        if ($this->hasNoNextAssigneePage($hasMore, $shownIds)) {
+        $flatShownIds = IdList::flatten($shownIds);
+
+        if ($this->hasNoNextAssigneePage($hasMore, $flatShownIds)) {
             return null;
         }
 
-        return max($shownIds);
+        return max($flatShownIds);
     }
 
     /**
@@ -143,8 +146,10 @@ final readonly class UserAssigneeProvider implements AssigneeProvider
      *
      * @phpstan-assert-if-false !=array{} $shownIds
      */
-    private function hasNoNextAssigneePage(bool $hasMore, array $shownIds): bool
+    private function hasNoNextAssigneePage(bool $hasMore, array|string ...$shownIds): bool
     {
-        return ! $hasMore || $shownIds === [];
+        $flatShownIds = IdList::flatten($shownIds);
+
+        return ! $hasMore || $flatShownIds === [];
     }
 }

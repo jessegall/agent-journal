@@ -216,7 +216,7 @@ final readonly class PlanSource implements PlanSourceContract
         foreach ($planPhases as $phase) {
             $taskIds = $taskIdsByPhase[$phase->id];
             $sliceStart = max($position, $taskOffset);
-            $phases[] = $phase->withTasks(array_slice($taskIds, $sliceStart - $position, max(0, $end - $sliceStart)));
+            $phases[] = $phase->details(array_slice($taskIds, $sliceStart - $position, max(0, $end - $sliceStart)));
             $position += count($taskIds);
         }
 
@@ -255,12 +255,12 @@ final readonly class PlanSource implements PlanSourceContract
         Option $focused,
     ): AssignedPlanList {
         $heldIds = $this->assignments->allRecordIdsFor(Plan::linkType(), $holder);
-        $total = $this->plan->countHeld($heldIds, $filters->search, $filters->states)->resolve();
+        $total = $this->plan->countHeld($filters->search, $filters->states, $heldIds)->resolve();
         $number = $filters->page->number;
         $size = $filters->page->size;
         $search = $filters->search;
         $states = $filters->states;
-        $held = $this->plan->heldPage($heldIds, $search, $states, $focused, $number, $size);
+        $held = $this->plan->heldPage($search, $states, $focused, $number, $size, $heldIds);
         $plans = $held->many()->resolve();
 
         return new AssignedPlanList($this->cardsOf($plans, $focused), $filters->page, $total);

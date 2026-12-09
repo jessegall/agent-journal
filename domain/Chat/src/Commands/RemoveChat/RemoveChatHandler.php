@@ -13,6 +13,7 @@ use App\Bus\Results\AfterCommit;
 use App\Inboxes\Commands\RemoveInboxMembers\RemoveInboxMembersCommand;
 use App\Inboxes\Models\Inbox;
 use App\Resolvers\Agents\AgentResolver;
+use App\Support\IdList;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
@@ -110,7 +111,7 @@ final readonly class RemoveChatHandler extends ChatCommandHandler
         $agentIds = array_map($this->idOf(...), $agents);
 
         foreach ($agents as $agent) {
-            if (! $this->hasParentInChat($agent, $agentIds)) {
+            if (! IdList::contains($agent->parent_agent_id, $agentIds)) {
                 continue;
             }
 
@@ -137,11 +138,5 @@ final readonly class RemoveChatHandler extends ChatCommandHandler
     private function idOf(Agent $agent): string
     {
         return $agent->id;
-    }
-
-    /** @param  array<array-key, mixed>  $agentIds */
-    private function hasParentInChat(Agent $agent, array $agentIds): bool
-    {
-        return in_array($agent->parent_agent_id, $agentIds, true);
     }
 }

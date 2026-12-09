@@ -67,7 +67,7 @@ final readonly class HideNotificationReceiptsHandler implements CommandHandler
             return [];
         }
 
-        return $scope->get()->visibleReceiptsTargeting($command->targetType, $command->targetIds, $command->limit);
+        return $scope->get()->visibleReceiptsTargeting($command->targetType, $command->limit, $command->targetIds);
     }
 
     private function hasHiddenAny(int $hidden): bool

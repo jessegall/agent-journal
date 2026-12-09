@@ -10,6 +10,7 @@ use App\Assignments\Contracts\AssignableProvider;
 use App\Processes\Data\RecoveryCall;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Support\Data\RecordIdentity;
+use App\Support\IdList;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Resolver\Enums\ReadLock;
@@ -91,7 +92,7 @@ final readonly class PhaseAssignmentProvider implements AssignableProvider
 
         $states = self::taskStatesOf($taskGroups);
 
-        $finished = array_filter($phaseIds, fn (string $phaseId) => self::hasFinished($taskGroups[$phaseId], $states));
+        $finished = array_filter($phaseIds, fn (string $phaseId) => self::hasFinished($states, $taskGroups[$phaseId]));
 
         $identities = array_map(fn (string $phaseId) => new RecordIdentity(Phase::linkType(), $phaseId), $finished);
 
@@ -111,14 +112,16 @@ final readonly class PhaseAssignmentProvider implements AssignableProvider
     }
 
     /**
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return array<string, list<string>>
      */
-    private function taskGroups(array $ids): array
+    private function taskGroups(array|string ...$ids): array
     {
-        $taskGroups = array_fill_keys($ids, []);
+        $flatIds = IdList::flatten($ids);
 
-        foreach (EloquentCollection::make(PhaseResolver::collection($ids)->resolve()->all())->load('phaseTasks') as $phase) {
+        $taskGroups = array_fill_keys($flatIds, []);
+
+        foreach (EloquentCollection::make(PhaseResolver::collection($flatIds)->resolve()->all())->load('phaseTasks') as $phase) {
             $taskGroups[$phase->id] = $phase->taskIds();
         }
 
@@ -144,14 +147,16 @@ final readonly class PhaseAssignmentProvider implements AssignableProvider
     /**
      * Whether a phase with these tasks is finished: it has a task, and every one of them ended.
      *
-     * @param  list<string>  $taskIds
+     * @param  string|list<string>  ...$taskIds
      * @param  array<string, TaskStatus>  $states
      */
-    private static function hasFinished(array $taskIds, array $states): bool
+    private static function hasFinished(array $states, array|string ...$taskIds): bool
     {
-        $ended = array_filter($taskIds, static fn (string $taskId) => $states[$taskId]->hasEnded());
+        $flatTaskIds = IdList::flatten($taskIds);
 
-        return $taskIds !== [] && count($ended) === count($taskIds);
+        $ended = array_filter($flatTaskIds, static fn (string $taskId) => $states[$taskId]->hasEnded());
+
+        return $flatTaskIds !== [] && count($ended) === count($flatTaskIds);
     }
 
     public function finishedRecovery(RecordIdentity $record): Option

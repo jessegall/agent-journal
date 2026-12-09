@@ -24,7 +24,7 @@ trait PhaseResolverScopes
     public const Closure HOLDING_TASK = self::scopeHoldingTask(...);
 
     /**
-     * Reads ids (array) from the handler's input.
+     * Reads ids (array|string) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
     public const Closure HOLDING_ANY_TASK = self::scopeHoldingAnyTask(...);
@@ -36,7 +36,7 @@ trait PhaseResolverScopes
     public const Closure OF_PLAN = self::scopeOfPlan(...);
 
     /**
-     * Reads ids (array) from the handler's input.
+     * Reads ids (array|string) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
     public const Closure OF_PLANS = self::scopeOfPlans(...);
@@ -122,7 +122,7 @@ trait PhaseResolverScopes
      */
     public static function scopeHoldingAnyTask(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, array $ids) => $query->holdingAnyTask($ids), $input->ids);
+        return new ClosureScope(static fn (JournalBuilder $query, array|string ...$ids) => $query->holdingAnyTask($ids), $input->ids);
     }
 
     /**
@@ -138,7 +138,7 @@ trait PhaseResolverScopes
      */
     public static function scopeOfPlans(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, array $ids) => $query->ofPlans($ids), $input->ids);
+        return new ClosureScope(static fn (JournalBuilder $query, array|string ...$ids) => $query->ofPlans($ids), $input->ids);
     }
 
     /**
@@ -230,7 +230,7 @@ trait PhaseResolverScopes
      */
     public static function scopeWithId(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, array|string $ids) => $query->withId($ids), $input->ids);
+        return new ClosureScope(static fn (JournalBuilder $query, array|string ...$ids) => $query->withId($ids), $input->ids);
     }
 
     /**

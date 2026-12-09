@@ -10,6 +10,7 @@ use App\Messages\Contracts\MessageParticipant;
 use App\Messages\Contracts\MessageReceiver;
 use App\Messages\Data\ReplyRecoveryCursor;
 use App\Messages\Models\Message;
+use App\Support\IdList;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
@@ -101,12 +102,18 @@ trait ParticipatesInMessages
     /**
      * The count of unread messages in each of these inboxes that has any.
      *
-     * @param  list<string>  $inboxIds
+     * @param  string|list<string>  ...$inboxIds
      * @return array<string, int>
      */
-    public function unreadCountsIn(array $inboxIds): array
+    public function unreadCountsIn(array|string ...$inboxIds): array
     {
-        $counts = $this->inboxMessages()->unreadBy($this)->inInboxes($inboxIds)->countUnreadPerInbox()->limit(count($inboxIds));
+        $flatInboxIds = IdList::flatten($inboxIds);
+
+        $counts = $this->inboxMessages()
+            ->unreadBy($this)
+            ->inInboxes($flatInboxIds)
+            ->countUnreadPerInbox()
+            ->limit(count($flatInboxIds));
 
         return array_map(intval(...), $counts->pluck('unread_count', 'messages.inbox_id')->all());
     }

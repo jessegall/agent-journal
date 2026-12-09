@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Resolvers;
 
 use App\Models\Support\JournalBuilder;
+use App\Support\IdList;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
 use Carbon\CarbonImmutable;
@@ -55,22 +56,12 @@ class TaskResolver extends ModelResolver
     /**
      * Which of these ids name a task.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return TaskResolver<list<string>>
      */
-    public static function existingIdsAmong(array $ids): self
+    public static function existingIdsAmong(array|string ...$ids): self
     {
-        return self::reading(static fn (JournalBuilder $query) => self::readExistingIdsAmong($query, $ids));
-    }
-
-    /**
-     * @param  JournalBuilder<Task>  $query
-     * @param  list<string>  $ids
-     * @return list<string>
-     */
-    private static function readExistingIdsAmong(JournalBuilder $query, array $ids): array
-    {
-        return array_values(array_map(strval(...), $query->whereKey($ids)->pluck('id')->all()));
+        return self::reading(static fn (JournalBuilder $query) => self::readExistingIdsAmong($query, ...$ids));
     }
 
     /**
@@ -116,14 +107,16 @@ class TaskResolver extends ModelResolver
     /**
      * These held tasks that match the search and states, by id.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @param  list<TaskStatus>  $states
      * @return ScopedRecordSelection<Task>
      */
-    public static function listedHeld(array $ids, string|null $search, array $states): ScopedRecordSelection
+    public static function listedHeld(string|null $search, array $states, array|string ...$ids): ScopedRecordSelection
     {
+        $flatIds = IdList::flatten($ids);
+
         return self::withScope(static fn (JournalBuilder $query) => $query
-            ->amongIds($ids)
+            ->amongIds($flatIds)
             ->matching($search)
             ->inStates($states)
             ->orderBy('id'));

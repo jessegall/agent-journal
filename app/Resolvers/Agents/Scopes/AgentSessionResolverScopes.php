@@ -30,13 +30,13 @@ trait AgentSessionResolverScopes
     public const Closure DEPARTING_BATCH = self::scopeDepartingBatch(...);
 
     /**
-     * Reads ids (array) from the handler's input.
+     * Reads ids (array|string) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
     public const Closure OF_ACCOUNTS = self::scopeOfAccounts(...);
 
     /**
-     * Reads ids (array) and limit (int) from the handler's input.
+     * Reads limit (int) and ids (array|string) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
     public const Closure RECENT_OF_EACH_ACCOUNT = self::scopeRecentOfEachAccount(...);
@@ -104,13 +104,13 @@ trait AgentSessionResolverScopes
     public const Closure OF_AGENTS = self::scopeOfAgents(...);
 
     /**
-     * Reads ids (array) from the handler's input.
+     * Reads ids (array|string) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
     public const Closure OF_INBOX_MEMBERS = self::scopeOfInboxMembers(...);
 
     /**
-     * Reads ids (array) from the handler's input.
+     * Reads ids (array|string) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
     public const Closure NEWEST_OF_EACH = self::scopeNewestOfEach(...);
@@ -240,7 +240,7 @@ trait AgentSessionResolverScopes
      */
     public static function scopeOfAccounts(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, array $ids) => $query->ofAccounts($ids), $input->ids);
+        return new ClosureScope(static fn (JournalBuilder $query, array|string ...$ids) => $query->ofAccounts($ids), $input->ids);
     }
 
     /**
@@ -248,7 +248,7 @@ trait AgentSessionResolverScopes
      */
     public static function scopeRecentOfEachAccount(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, array $ids, int $limit) => $query->recentOfEachAccount($ids, $limit), $input->ids, $input->limit);
+        return new ClosureScope(static fn (JournalBuilder $query, int $limit, array|string ...$ids) => $query->recentOfEachAccount($limit, $ids), $input->limit, $input->ids);
     }
 
     public static function scopeCountedByAccount(): ClosureScope
@@ -362,7 +362,7 @@ trait AgentSessionResolverScopes
      */
     public static function scopeOfInboxMembers(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, array $ids) => $query->ofInboxMembers($ids), $input->ids);
+        return new ClosureScope(static fn (JournalBuilder $query, array|string ...$ids) => $query->ofInboxMembers($ids), $input->ids);
     }
 
     /**
@@ -370,7 +370,7 @@ trait AgentSessionResolverScopes
      */
     public static function scopeNewestOfEach(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, array $ids) => $query->newestOfEach($ids), $input->ids);
+        return new ClosureScope(static fn (JournalBuilder $query, array|string ...$ids) => $query->newestOfEach($ids), $input->ids);
     }
 
     /**
@@ -507,7 +507,7 @@ trait AgentSessionResolverScopes
      */
     public static function scopeWithId(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, array|string $ids) => $query->withId($ids), $input->ids);
+        return new ClosureScope(static fn (JournalBuilder $query, array|string ...$ids) => $query->withId($ids), $input->ids);
     }
 
     /**

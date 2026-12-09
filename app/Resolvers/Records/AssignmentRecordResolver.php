@@ -11,6 +11,7 @@ use App\Resolvers\Records\Concerns\AssignmentRecordResolverIdeSupport;
 use App\Resolvers\Records\Scopes\AssignmentRecordResolverScopes;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\Assignment;
+use App\Support\IdList;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Database\Eloquent\Builder;
@@ -31,24 +32,28 @@ class AssignmentRecordResolver extends ModelResolver
     /**
      * These exact assignments that still exist, keyed by assignment id.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return AssignmentRecordResolver<array<string, Assignment>>
      */
-    public static function assignmentsFor(array $ids): self
+    public static function assignmentsFor(array|string ...$ids): self
     {
-        return self::reading(static fn (JournalBuilder $query) => self::readAssignmentsFor($query, $ids));
+        $flatIds = IdList::flatten($ids);
+
+        return self::reading(static fn (JournalBuilder $query) => self::readAssignmentsFor($query, $flatIds));
     }
 
     /**
      * @param  JournalBuilder<AssignmentRecord>  $query
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return array<string, Assignment>
      */
-    private static function readAssignmentsFor(JournalBuilder $query, array $ids): array
+    private static function readAssignmentsFor(JournalBuilder $query, array|string ...$ids): array
     {
+        $flatIds = IdList::flatten($ids);
+
         return $query
             ->withoutGlobalScope(SignedInScope::class)
-            ->whereKey($ids)
+            ->whereKey($flatIds)
             ->get()
             ->mapWithKeys(fn (AssignmentRecord $assignment) => [$assignment->id => $assignment->to_assignment])
             ->all();
@@ -124,13 +129,15 @@ class AssignmentRecordResolver extends ModelResolver
     /**
      * The current assignments of these records of one type, read by a trusted provider path.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return ScopedRecordSelection<AssignmentRecord>
      */
-    public static function forRecords(string $type, array $ids): ScopedRecordSelection
+    public static function forRecords(string $type, array|string ...$ids): ScopedRecordSelection
     {
+        $flatIds = IdList::flatten($ids);
+
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->withoutGlobalScope(SignedInScope::class)
-            ->ofRecordIds($type, $ids));
+            ->ofRecordIds($type, $flatIds));
     }
 }

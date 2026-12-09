@@ -30,11 +30,11 @@ interface WorkAllowance
     /**
      * Charges one policy check for each record checked.
      *
-     * @param  list<string>  $recordIds
+     * @param  string|list<string>  ...$recordIds
      *
      * @throws WorkBudgetSpent
      */
-    public function chargePolicyChecks(array $recordIds): void;
+    public function chargePolicyChecks(array|string ...$recordIds): void;
 
     /**
      * @throws WorkBudgetSpent

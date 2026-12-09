@@ -20,6 +20,7 @@ use App\Projects\Events\ProjectFolderRemoved;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Resources\ProjectFolderResource;
 use App\Records\RecordMetadata;
+use App\Support\IdList;
 use Carbon\CarbonImmutable;
 use DateTimeImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -297,12 +298,14 @@ final class ProjectFolder extends JournalModel implements RootModel
 
     /**
      * @param  Builder<self>  $query
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      */
     #[Scope]
-    protected function forProjects(Builder $query, array $ids): void
+    protected function forProjects(Builder $query, array|string ...$ids): void
     {
-        $query->whereIn('project_id', $ids);
+        $flatIds = IdList::flatten($ids);
+
+        $query->whereIn('project_id', $flatIds);
     }
 
     /**

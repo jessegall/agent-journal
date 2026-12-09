@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Resolvers;
 
 use App\Records\Dtos\Support\RecordIdSelection;
+use App\Support\IdList;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
@@ -36,11 +37,13 @@ final class QuestionChatResolver extends AbstractResolver
     /**
      * The resolver of these chats with their question entries.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      */
-    public static function among(array $ids): self
+    public static function among(array|string ...$ids): self
     {
-        $selection = new RecordIdSelection($ids);
+        $flatIds = IdList::flatten($ids);
+
+        $selection = new RecordIdSelection($flatIds);
         $context = ResolverContext::of(['page' => $selection]);
 
         return ResolverFactory::build(self::class, $context);

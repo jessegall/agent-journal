@@ -41,7 +41,7 @@ trait AgentResolverScopes
     public const Closure ACTIVE_MEMBER_OF_INBOX = self::scopeActiveMemberOfInbox(...);
 
     /**
-     * Reads parentIds (array) from the handler's input.
+     * Reads parentIds (array|string) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
     public const Closure CHILDREN_OF = self::scopeChildrenOf(...);
@@ -179,7 +179,7 @@ trait AgentResolverScopes
      */
     public static function scopeChildrenOf(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, array $parentIds) => $query->childrenOf($parentIds), $input->parentIds);
+        return new ClosureScope(static fn (JournalBuilder $query, array|string ...$parentIds) => $query->childrenOf($parentIds), $input->parentIds);
     }
 
     /**
@@ -315,7 +315,7 @@ trait AgentResolverScopes
      */
     public static function scopeWithId(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, array|string $ids) => $query->withId($ids), $input->ids);
+        return new ClosureScope(static fn (JournalBuilder $query, array|string ...$ids) => $query->withId($ids), $input->ids);
     }
 
     /**

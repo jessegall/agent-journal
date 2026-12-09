@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Resolvers;
 
 use App\Models\Support\JournalBuilder;
+use App\Support\IdList;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Documents\Enums\AttentionStatus;
@@ -108,15 +109,17 @@ class ReportResolver extends ModelResolver
     /**
      * The shared and published reports among these, with only the columns their cards show.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @param  list<string>  $columns
      * @return ScopedRecordSelection<Report>
      */
-    public static function sharedPublishedAmongWithColumns(array $ids, array $columns): ScopedRecordSelection
+    public static function sharedPublishedAmongWithColumns(array $columns, array|string ...$ids): ScopedRecordSelection
     {
+        $flatIds = IdList::flatten($ids);
+
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->sharedPublished()
-            ->whereKey($ids)
+            ->whereKey($flatIds)
             ->select($columns));
     }
 

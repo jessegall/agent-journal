@@ -6,6 +6,7 @@ namespace App\Sharing\Support\Share;
 
 use App\Sharing\Support\Share\Data\ShareSelectedTarget;
 use App\Support\Data\RecordIdentity;
+use App\Support\IdList;
 use App\Support\ShareRecordCard;
 
 /**
@@ -31,21 +32,21 @@ final readonly class ShareLinkedCandidate
     /**
      * Whether the candidate's record is one of these ids.
      *
-     * @param  list<string>  $recordIds
+     * @param  string|list<string>  ...$recordIds
      */
-    public function isAmong(array $recordIds): bool
+    public function isAmong(array|string ...$recordIds): bool
     {
-        return in_array($this->recordId(), $recordIds, true);
+        return IdList::contains($this->recordId(), ...$recordIds);
     }
 
     /**
      * Whether the candidate's link is one of these approved links.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      */
-    public function isApprovedAmong(array $ids): bool
+    public function isApprovedAmong(array|string ...$ids): bool
     {
-        return in_array($this->linkId, $ids, true);
+        return IdList::contains($this->linkId, ...$ids);
     }
 
     /**

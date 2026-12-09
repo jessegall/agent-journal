@@ -31,7 +31,7 @@ final class PlanPhasePageTargetDataResolver extends PageDataResolver
     protected function resolveValue(): PlanPhasePageTargetData
     {
         $phase = $this->request->phase();
-        $currentNumber = PhaseResolver::currentNumbersFor([$phase->plan_id])->resolve()[$phase->plan_id] ?? null;
+        $currentNumber = PhaseResolver::currentNumbersFor($phase->plan_id)->resolve()[$phase->plan_id] ?? null;
 
         return PlanPhasePageTargetData::from([
             'planNumber' => (string) $phase->plan->number,

@@ -8,6 +8,7 @@ use App\Records\Contracts\ShareBudget;
 use App\Records\Contracts\ShareRecordProvider;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Support\Data\RecordIdentity;
+use App\Support\IdList;
 use App\Support\ShareContentRequest;
 use App\Support\ShareRecordCard;
 use App\Support\ShareRecordPage;
@@ -136,23 +137,25 @@ trait SharesPublishedRecords
     }
 
     /**
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return list<ShareRecordCard>
      */
-    private function cardsAmong(array $ids): array
+    private function cardsAmong(array|string ...$ids): array
     {
-        if (! $this->hasRecordIds($ids)) {
+        $flatIds = IdList::flatten($ids);
+
+        if (! IdList::hasAny($flatIds)) {
             return [];
         }
 
-        return $this->cardsOf($ids);
+        return $this->cardsOf($flatIds);
     }
 
     /**
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return list<ShareRecordCard>
      */
-    abstract private function cardsOf(array $ids): array;
+    abstract private function cardsOf(array|string ...$ids): array;
 
     /**
      * @param  list<PublicComment>  $comments
@@ -192,15 +195,5 @@ trait SharesPublishedRecords
     private function hasQuoted(array $quoted): bool
     {
         return $quoted !== [];
-    }
-
-    /**
-     * @param  array<array-key, mixed>  $ids
-     *
-     * @phpstan-assert-if-true !array{} $ids
-     */
-    private function hasRecordIds(array $ids): bool
-    {
-        return $ids !== [];
     }
 }

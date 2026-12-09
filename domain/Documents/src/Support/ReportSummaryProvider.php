@@ -10,6 +10,7 @@ use App\Records\Dtos\RecordSummary;
 use App\Records\Dtos\SummaryLine;
 use App\Records\Dtos\SummaryPage;
 use App\Records\Exceptions\RecordUnavailable;
+use App\Support\IdList;
 use Domain\Documents\Models\Report;
 use Domain\Documents\Resolvers\ReportResolver;
 
@@ -31,7 +32,7 @@ final readonly class ReportSummaryProvider implements SummaryProvider
 
     public function requireReadable(string $id): RecordSummary
     {
-        $summaries = $this->visibleSummaries([$id]);
+        $summaries = $this->visibleSummaries($id);
 
         $isUnavailable = $summaries === [];
 
@@ -42,9 +43,11 @@ final readonly class ReportSummaryProvider implements SummaryProvider
         return $summaries[0];
     }
 
-    public function visibleSummaries(array $ids): array
+    public function visibleSummaries(array|string ...$ids): array
     {
-        $reports = ReportResolver::collection($ids)->sharedPublished()->ignoringMissing()->resolve();
+        $flatIds = IdList::flatten($ids);
+
+        $reports = ReportResolver::collection($flatIds)->sharedPublished()->ignoringMissing()->resolve();
 
         return [...$reports->map(self::summary(...))];
     }

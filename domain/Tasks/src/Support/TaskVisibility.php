@@ -6,6 +6,7 @@ namespace Domain\Tasks\Support;
 
 use App\Actors\Contracts\CurrentActor;
 use App\Projects\Contracts\ProjectOwned;
+use App\Support\IdList;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Tasks\Contracts\TaskVisibility as TaskVisibilityContract;
 use Domain\Tasks\Dtos\TaskSummary;
@@ -36,51 +37,51 @@ final readonly class TaskVisibility implements TaskVisibilityContract
 
     public function requireVisible(string $taskId): void
     {
-        $this->requireAllVisible([$taskId]);
+        $this->requireAllVisible($taskId);
     }
 
     /**
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      */
-    public function requireAllVisible(array $ids): void
+    public function requireAllVisible(array|string ...$ids): void
     {
-        $this->actors->actor();
-        $unique = array_unique($ids);
-        $requestedTaskIds = array_values($unique);
-
-        $visibleTaskIds = $this->task->existingIdsAmong($requestedTaskIds)->resolve();
-
-        $this->assertAllFound($requestedTaskIds, $visibleTaskIds);
+        $this->foundTasks(...$ids);
     }
 
-    public function requireAllVisibleBeside(array $ids, ProjectOwned $joined): void
+    public function requireAllVisibleBeside(ProjectOwned $joined, array|string ...$ids): void
     {
-        foreach ($this->foundTasks($ids) as $task) {
+        $flatIds = IdList::flatten($ids);
+
+        foreach ($this->foundTasks($flatIds) as $task) {
             $task->assertSameProjectAs($joined);
         }
     }
 
     /**
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return list<TaskSummary>
      */
-    public function summaries(array $ids): array
+    public function summaries(array|string ...$ids): array
     {
-        $tasks = $this->foundTasks($ids);
+        $flatIds = IdList::flatten($ids);
 
-        return array_map(fn (string $taskId) => $tasks[$taskId]->summary, $ids);
+        $tasks = $this->foundTasks($flatIds);
+
+        return array_map(fn (string $taskId) => $tasks[$taskId]->summary, $flatIds);
     }
 
     /**
      * Every task of the ids, keyed by id, read once for the actor of this request; refused when one is missing.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return Collection<string, Task>
      */
-    private function foundTasks(array $ids): Collection
+    private function foundTasks(array|string ...$ids): Collection
     {
+        $flatIds = IdList::flatten($ids);
+
         $this->actors->actor();
-        $requestedTaskIds = array_values(array_unique($ids));
+        $requestedTaskIds = array_values(array_unique($flatIds));
         $found = $this->task->collection(...$requestedTaskIds)->resolve();
         $tasks = $found->keyBy('id');
         $foundIds = [...$tasks->keys()->map(strval(...))];

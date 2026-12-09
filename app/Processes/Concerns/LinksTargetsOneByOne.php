@@ -6,6 +6,7 @@ namespace App\Processes\Concerns;
 
 use App\Notifications\Contracts\NotificationTargetQuery;
 use App\Notifications\Dtos\NotificationLink;
+use App\Support\IdList;
 use PhpOption\Option;
 
 /**
@@ -16,14 +17,16 @@ use PhpOption\Option;
 trait LinksTargetsOneByOne
 {
     /**
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return array<int|string, NotificationLink>
      */
-    public function linksFor(array $ids): array
+    public function linksFor(array|string ...$ids): array
     {
+        $flatIds = IdList::flatten($ids);
+
         $links = [];
 
-        foreach ($ids as $targetId) {
+        foreach ($flatIds as $targetId) {
             $this->linkFor($targetId)->forAll(function (NotificationLink $link) use (&$links, $targetId): void {
                 $links[$targetId] = $link;
             });

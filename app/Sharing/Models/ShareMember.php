@@ -15,6 +15,7 @@ use App\Sharing\Support\Share\Data\ShareSelectedTarget;
 use App\Support\Concerns\InsertsRecordSets;
 use App\Support\Concerns\OrdersById;
 use App\Support\Data\RecordIdentity;
+use App\Support\IdList;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -148,12 +149,14 @@ final class ShareMember extends JournalModel
 
     /**
      * @param  Builder<self>  $query
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      */
     #[Scope]
-    protected function onLinks(Builder $query, array $ids): void
+    protected function onLinks(Builder $query, array|string ...$ids): void
     {
-        $query->whereIn('link_id', $ids);
+        $flatIds = IdList::flatten($ids);
+
+        $query->whereIn('link_id', $flatIds);
     }
 
     /**

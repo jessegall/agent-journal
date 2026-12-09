@@ -6,6 +6,7 @@ namespace Domain\Plans\Resolvers;
 
 use App\Models\Support\JournalBuilder;
 use App\Records\Contracts\Numbered;
+use App\Support\IdList;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Plans\Exceptions\PhaseMissing;
@@ -37,22 +38,26 @@ class PhaseResolver extends ModelResolver
      * The current phase's number of each plan that has phases, read from the phase tallies in one grouped query: the
      * first phase with fewer finished tasks than tasks, else the last; zero of zero counts as complete.
      *
-     * @param  list<string>  $planIds
+     * @param  string|list<string>  ...$planIds
      * @return PhaseResolver<array<string, int>>
      */
-    public static function currentNumbersFor(array $planIds): self
+    public static function currentNumbersFor(array|string ...$planIds): self
     {
-        return self::reading(static fn (JournalBuilder $query) => self::readCurrentNumbersFor($query, $planIds));
+        $flatPlanIds = IdList::flatten($planIds);
+
+        return self::reading(static fn (JournalBuilder $query) => self::readCurrentNumbersFor($query, $flatPlanIds));
     }
 
     /**
      * @param  JournalBuilder<Phase>  $query
-     * @param  list<string>  $planIds
+     * @param  string|list<string>  ...$planIds
      * @return array<string, int>
      */
-    private static function readCurrentNumbersFor(JournalBuilder $query, array $planIds): array
+    private static function readCurrentNumbersFor(JournalBuilder $query, array|string ...$planIds): array
     {
-        $phases = $query->ofPlans($planIds)->get(['plan_id', 'number', 'finished_tasks', 'total_tasks']);
+        $flatPlanIds = IdList::flatten($planIds);
+
+        $phases = $query->ofPlans($flatPlanIds)->get(['plan_id', 'number', 'finished_tasks', 'total_tasks']);
 
         return $phases->groupBy('plan_id')->map(self::currentNumberOf(...))->all();
     }
@@ -83,35 +88,25 @@ class PhaseResolver extends ModelResolver
     /**
      * Which of these ids name a phase.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return PhaseResolver<list<string>>
      */
-    public static function existingIdsAmong(array $ids): self
+    public static function existingIdsAmong(array|string ...$ids): self
     {
-        return self::reading(static fn (JournalBuilder $query) => self::readExistingIdsAmong($query, $ids));
-    }
-
-    /**
-     * @param  JournalBuilder<Phase>  $query
-     * @param  list<string>  $ids
-     * @return list<string>
-     */
-    private static function readExistingIdsAmong(JournalBuilder $query, array $ids): array
-    {
-        $foundIds = $query->whereKey($ids)->pluck('id')->all();
-
-        return self::idsOf($foundIds);
+        return self::reading(static fn (JournalBuilder $query) => self::readExistingIdsAmong($query, ...$ids));
     }
 
     /**
      * The phases that hold any of these tasks, with their tasks.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return ScopedRecordSelection<Phase>
      */
-    public static function holdingAnyTask(array $ids): ScopedRecordSelection
+    public static function holdingAnyTask(array|string ...$ids): ScopedRecordSelection
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->holdingAnyTask($ids)->with('phaseTasks'));
+        $flatIds = IdList::flatten($ids);
+
+        return self::withScope(static fn (JournalBuilder $query) => $query->holdingAnyTask($flatIds)->with('phaseTasks'));
     }
 
     /**

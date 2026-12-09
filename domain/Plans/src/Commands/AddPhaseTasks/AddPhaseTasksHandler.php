@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Commands\AddPhaseTasks;
 
+use App\Support\IdList;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
@@ -68,21 +69,23 @@ final readonly class AddPhaseTasksHandler extends PlanCommandHandler
         }
 
         $this->assertTasksUnplaced($taskIds);
-        $this->insertTasks($phase, $taskIds, $tasks);
+        $this->insertTasks($phase, $tasks, $taskIds);
         $plan->currentApproval?->markHistorical();
     }
 
     /**
      * Places each task after the phase's last one and counts their progress into the phase and its plan.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @param  SupportCollection<string, Task>  $tasks
      */
-    private function insertTasks(Phase $phase, array $ids, SupportCollection $tasks): void
+    private function insertTasks(Phase $phase, SupportCollection $tasks, array|string ...$ids): void
     {
+        $flatIds = IdList::flatten($ids);
+
         $next = $phase->nextTaskPosition();
 
-        foreach ($ids as $offset => $taskId) {
+        foreach ($flatIds as $offset => $taskId) {
             $phase->createPhaseTask($taskId, $next + $offset);
         }
 
@@ -97,17 +100,19 @@ final readonly class AddPhaseTasksHandler extends PlanCommandHandler
     }
 
     /**
-     * @param  list<string>  $taskIds
+     * @param  string|list<string>  ...$taskIds
      *
      * @throws TaskAlreadyInAPhase
      */
-    private function assertTasksUnplaced(array $taskIds): void
+    private function assertTasksUnplaced(array|string ...$taskIds): void
     {
-        $counts = array_count_values($taskIds);
+        $flatTaskIds = IdList::flatten($taskIds);
+
+        $counts = array_count_values($flatTaskIds);
         $repeated = array_filter($counts, $this->isRepeated(...));
         $duplicates = array_keys($repeated);
         $holders = $this->holders->resolve();
-        $placedIds = $holders->flatMap($this->taskIdsOf(...))->intersect($taskIds);
+        $placedIds = $holders->flatMap($this->taskIdsOf(...))->intersect($flatTaskIds);
         $placed = Option::fromValue($placedIds->first());
 
         $hasDuplicates = $duplicates !== [];

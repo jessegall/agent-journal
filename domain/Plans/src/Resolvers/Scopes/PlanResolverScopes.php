@@ -37,7 +37,7 @@ trait PlanResolverScopes
     public const Closure WITH_NUMBER = self::scopeWithNumber(...);
 
     /**
-     * Reads ids (array) from the handler's input.
+     * Reads ids (array|string) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
     public const Closure AMONG_IDS = self::scopeAmongIds(...);
@@ -137,7 +137,7 @@ trait PlanResolverScopes
      */
     public static function scopeAmongIds(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, array $ids) => $query->amongIds($ids), $input->ids);
+        return new ClosureScope(static fn (JournalBuilder $query, array|string ...$ids) => $query->amongIds($ids), $input->ids);
     }
 
     /**
@@ -224,7 +224,7 @@ trait PlanResolverScopes
      */
     public static function scopeWithId(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, array|string $ids) => $query->withId($ids), $input->ids);
+        return new ClosureScope(static fn (JournalBuilder $query, array|string ...$ids) => $query->withId($ids), $input->ids);
     }
 
     /**

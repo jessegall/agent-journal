@@ -24,7 +24,7 @@ trait NotificationOccurrenceResolverScopes
     public const Closure KEYED = self::scopeKeyed(...);
 
     /**
-     * Reads key (string) and ids (array) from the handler's input.
+     * Reads key (string) and ids (array|string) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
     public const Closure TARGETING = self::scopeTargeting(...);
@@ -70,7 +70,7 @@ trait NotificationOccurrenceResolverScopes
      */
     public static function scopeTargeting(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, string $key, array $ids) => $query->targeting($key, $ids), $input->key, $input->ids);
+        return new ClosureScope(static fn (JournalBuilder $query, string $key, array|string ...$ids) => $query->targeting($key, $ids), $input->key, $input->ids);
     }
 
     /**
@@ -112,6 +112,6 @@ trait NotificationOccurrenceResolverScopes
      */
     public static function scopeWithId(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, array|string $ids) => $query->withId($ids), $input->ids);
+        return new ClosureScope(static fn (JournalBuilder $query, array|string ...$ids) => $query->withId($ids), $input->ids);
     }
 }

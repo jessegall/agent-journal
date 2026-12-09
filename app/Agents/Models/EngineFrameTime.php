@@ -9,6 +9,7 @@ use App\Agents\Resources\EngineFrameTimeResource;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\JournalModel;
 use App\Records\RecordMetadata;
+use App\Support\IdList;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -87,12 +88,14 @@ final class EngineFrameTime extends JournalModel
      * The times of the frames.
      *
      * @param  Builder<self>  $query
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      */
     #[Scope]
-    protected function ofFrames(Builder $query, array $ids): void
+    protected function ofFrames(Builder $query, array|string ...$ids): void
     {
-        $query->whereIn('frame_id', $ids);
+        $flatIds = IdList::flatten($ids);
+
+        $query->whereIn('frame_id', $flatIds);
     }
 
     /**

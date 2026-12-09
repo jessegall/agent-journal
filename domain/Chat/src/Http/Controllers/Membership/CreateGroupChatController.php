@@ -9,6 +9,7 @@ use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
+use App\Support\IdList;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Data\CreateGroupInput;
 use Illuminate\Http\RedirectResponse;
@@ -28,19 +29,21 @@ final readonly class CreateGroupChatController
     ): RedirectResponse {
         $viewer = $actors->actor();
 
-        $others = $this->otherUsers($input->userIds, $viewer);
+        $others = $this->otherUsers($viewer, $input->userIds);
         $chat = $commands->run(new StartChatCommand([$viewer, ...$others], $input->title))->get();
 
         return $redirect->route('chat.show', ['chat' => $chat->id], status: 303);
     }
 
     /**
-     * @param  list<string>  $requestedIds
+     * @param  string|list<string>  ...$requestedIds
      * @return list<ActorReference>
      */
-    private function otherUsers(array $requestedIds, ActorReference $viewer): array
+    private function otherUsers(ActorReference $viewer, array|string ...$requestedIds): array
     {
-        $unique = array_unique($requestedIds);
+        $flatRequestedIds = IdList::flatten($requestedIds);
+
+        $unique = array_unique($flatRequestedIds);
         $userIds = array_values($unique);
 
         $users = array_map(

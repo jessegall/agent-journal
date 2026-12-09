@@ -45,6 +45,7 @@ use App\Sharing\Support\ShareProposalStatus;
 use App\Sharing\Support\ShareSummary;
 use App\Support\Concerns\OrdersById;
 use App\Support\Data\RecordIdentity;
+use App\Support\IdList;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -310,11 +311,13 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, RootMo
     /**
      * Whether one of these users granted the share; a proposal was granted by nobody.
      *
-     * @param  list<string>  $userIds
+     * @param  string|list<string>  ...$userIds
      */
-    public function isGrantedByOneOf(array $userIds): bool
+    public function isGrantedByOneOf(array|string ...$userIds): bool
     {
-        return $this->owner_user_id !== null && in_array($this->owner_user_id, $userIds, true);
+        $flatUserIds = IdList::flatten($userIds);
+
+        return $this->owner_user_id !== null && in_array($this->owner_user_id, $flatUserIds, true);
     }
 
     /**
@@ -608,7 +611,7 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, RootMo
     #[Scope]
     protected function withMemberOnLink(Builder $query, string $linkId): void
     {
-        $query->whereHas('members', static fn (Builder $member) => $member->onLinks([$linkId])->stillApproved());
+        $query->whereHas('members', static fn (Builder $member) => $member->onLinks($linkId)->stillApproved());
     }
 
     /**

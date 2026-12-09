@@ -6,6 +6,7 @@ namespace Domain\Documents\Support;
 
 use App\Records\Contracts\RecordRegistry;
 use App\Support\Data\TextSelection;
+use App\Support\IdList;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Documents\Contracts\Documents\DocumentSource as DocumentSourceContract;
 use Domain\Documents\Contracts\Drafts\DraftSource;
@@ -83,20 +84,18 @@ final readonly class DocumentSource implements DocumentSourceContract
     }
 
     /**
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return array<string, PublicationCard>
      */
-    public function cardsOf(array $ids, string $words): array
+    public function cardsOf(string $words, array|string ...$ids): array
     {
-        if (! $this->hasWords($words)) {
-            $withCards = $this->document->amongWithRevisionCards($ids)->many();
-            $documents = $withCards->resolve();
+        $flatIds = IdList::flatten($ids);
+        $withRevision = $this->document->amongWithCurrentRevision($flatIds)->many();
+        $documents = $withRevision->resolve();
 
+        if (! $this->hasWords($words)) {
             return $documents->mapWithKeys(fn (Document $document) => [$document->id => $document->card])->all();
         }
-
-        $withRevision = $this->document->amongWithCurrentRevision($ids)->many();
-        $documents = $withRevision->resolve();
 
         return $documents->mapWithKeys(
             fn (Document $document) => [$document->id => $document->searchResult($words, 'currentRevision')],

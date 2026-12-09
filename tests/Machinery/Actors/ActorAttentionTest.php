@@ -7,7 +7,6 @@ namespace Tests\Machinery\Actors;
 use App\Actors\ActorAttention;
 use App\Actors\ActorReference;
 use App\Actors\AttentionOrigin;
-use App\Actors\AttentionOutcome;
 use App\Agents\Commands\StopAgent\StopAgentCommand;
 use App\Sessions\Models\TurnDispatch;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -28,9 +27,8 @@ final class ActorAttentionTest extends TestCase
         $agent = $this->journal->owner()->createAgent('Main');
         $this->journal->asOwner(new StopAgentCommand($agent->id));
 
-        $outcome = $this->attend($agent->id);
+        $this->attend($agent->id);
 
-        $this->assertNotNull($outcome->requestId);
         $dispatch = TurnDispatch::query()->sole();
         $this->assertSame($agent->id, $dispatch->request?->agentId);
     }
@@ -39,15 +37,14 @@ final class ActorAttentionTest extends TestCase
     {
         $agent = $this->journal->owner()->idleAgent('Main')->agentCalled('Main');
 
-        $outcome = $this->attend($agent->id);
+        $this->attend($agent->id);
 
-        $this->assertNull($outcome->requestId);
         $this->assertSame(0, TurnDispatch::query()->count());
     }
 
-    private function attend(string $agentId): AttentionOutcome
+    private function attend(string $agentId): void
     {
-        return $this->app->make(ActorAttention::class)->request(
+        $this->app->make(ActorAttention::class)->request(
             ActorReference::forAgent($agentId),
             AttentionOrigin::message('01m8message00000000000000a'),
         );

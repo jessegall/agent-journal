@@ -29,8 +29,8 @@ interface SummaryProvider
     /**
      * The summary of each record the actor may read, in one read; one it may not read has none.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return list<RecordSummary>
      */
-    public function visibleSummaries(array $ids): array;
+    public function visibleSummaries(array|string ...$ids): array;
 }

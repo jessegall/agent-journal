@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Commands\Support;
 
 use App\Agents\Enums\AccessType;
+use App\Support\IdList;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Exceptions\TaskDependencyRefused;
 use Domain\Tasks\Exceptions\TaskMissing;
@@ -76,12 +77,14 @@ trait GuardsTaskDependencies
     /**
      * Each task these tasks wait on, once, as many as one step of a walk up the waits reads.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return array<int, string>
      */
-    private function prerequisiteIdsOf(array $ids): array
+    private function prerequisiteIdsOf(array|string ...$ids): array
     {
-        $waits = $this->waitsOfTasks($ids);
+        $flatIds = IdList::flatten($ids);
+
+        $waits = $this->waitsOfTasks($flatIds);
         $prerequisiteIds = $waits->map(static fn (TaskDependency $wait): string => $wait->prerequisite_task_id);
         $walked = $prerequisiteIds->unique()->sort()->take(TaskDependency::MOST_WALKED);
 
@@ -113,7 +116,7 @@ trait GuardsTaskDependencies
     private function walkStep(Task $dependent, Task $prerequisite, array $lastShown, array &$seen): array
     {
         $prerequisiteIds = $this->prerequisiteIdsOf($lastShown);
-        $next = $this->notSeenYet($prerequisiteIds, $seen);
+        $next = $this->notSeenYet($seen, $prerequisiteIds);
 
         $this->assertNotCycling($dependent, $prerequisite, $next);
 
@@ -161,13 +164,15 @@ trait GuardsTaskDependencies
     }
 
     /**
-     * @param  array<int, string>  $prerequisiteIds
      * @param  array<string, true>  $seen
+     * @param  string|list<string>  ...$prerequisiteIds
      * @return list<string>
      */
-    private function notSeenYet(array $prerequisiteIds, array $seen): array
+    private function notSeenYet(array $seen, array|string ...$prerequisiteIds): array
     {
-        $unseen = collect($prerequisiteIds)->reject(fn (string $id) => isset($seen[$id]))->all();
+        $flatPrerequisiteIds = IdList::flatten($prerequisiteIds);
+
+        $unseen = collect($flatPrerequisiteIds)->reject(fn (string $id) => isset($seen[$id]))->all();
 
         return array_values($unseen);
     }

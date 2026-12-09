@@ -10,6 +10,7 @@ use App\Processes\Enums\OutputStream;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Resolvers\Processes\ProcessRunResolver;
+use App\Support\IdList;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
 use Domain\Chat\Contracts\Docking\DockableProvider;
@@ -42,14 +43,20 @@ final readonly class OutputDockableProvider implements DockableProvider
 
     public function requireReadable(DockDefinition $definition, InboxResource $inbox, string $id): Dockable
     {
-        return $this->outputs([$id])[$id] ?? throw DockSourceUnavailable::of($definition->type, $id);
+        return $this->outputs($id)[$id] ?? throw DockSourceUnavailable::of($definition->type, $id);
     }
 
-    public function cardsFor(DockDefinition $definition, Inbox $inbox, array $ids, CardContext $context): array
-    {
+    public function cardsFor(
+        DockDefinition $definition,
+        Inbox $inbox,
+        CardContext $context,
+        array|string ...$ids,
+    ): array {
+        $flatIds = IdList::flatten($ids);
+
         $cards = [];
 
-        foreach ($this->outputs($ids) as $output) {
+        foreach ($this->outputs($flatIds) as $output) {
             $cards[] = new ComposedCard($output->identifyFor($definition), $output->composeDockCard($context));
         }
 
@@ -57,12 +64,14 @@ final readonly class OutputDockableProvider implements DockableProvider
     }
 
     /**
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return array<string, DockedOutput>
      */
-    private function outputs(array $ids): array
+    private function outputs(array|string ...$ids): array
     {
-        $keys = array_filter(array_map(self::parsed(...), $ids), fn (Option $key) => $key->isDefined());
+        $flatIds = IdList::flatten($ids);
+
+        $keys = array_filter(array_map(self::parsed(...), $flatIds), fn (Option $key) => $key->isDefined());
         $runIds = array_values(array_unique(array_map(fn (Option $key) => $key->get()[0], $keys)));
 
         $runs = ProcessRunResolver::collection($runIds)->withAllSegments()->ignoringMissing()->resolve()->keyBy('id');
@@ -83,7 +92,7 @@ final readonly class OutputDockableProvider implements DockableProvider
                 continue;
             }
 
-            $outputs[$ids[$id]] = $this->docked($run, $attempt, $stream);
+            $outputs[$flatIds[$id]] = $this->docked($run, $attempt, $stream);
         }
 
         return $outputs;

@@ -21,7 +21,6 @@ use App\Support\Assign\AssigneeIdentity;
 use App\Support\Data\RecordIdentity;
 use Carbon\CarbonImmutable;
 use Domain\Plans\PlansDomain;
-use Domain\Plans\Support\PlanAssignmentGroup;
 use Domain\Plans\Tests\Fixtures\PlanFixtureBuilder;
 use Domain\Plans\Tests\Fixtures\TestPhase;
 use Domain\Plans\Tests\Fixtures\TestPlan;
@@ -71,6 +70,8 @@ final class AssignTest extends TestCase
     private AssigneeIdentity $builder;
 
     private RecordIdentity $phase;
+
+    private RecordIdentity $openTask;
 
     private const string KEY = '01JD8X0G9M3QZ6V4K2CLIKEY001';
 
@@ -228,11 +229,12 @@ final class AssignTest extends TestCase
             ->withPlan('Release', fn (TestPlan $plan) => $plan->addPhase('Working'))
             ->withPhase('Working', fn (TestPhase $phase) => $phase->withTasks($open));
         $this->phase = $plans->phaseCalled('Working')->assignmentIdentity();
+        $this->openTask = $open;
     }
 
     private function group(): AssignmentGroup
     {
-        return $this->app->make(PlanAssignmentGroup::class)->for($this->phase);
+        return AssignmentGroup::of($this->phase, [$this->openTask]);
     }
 
     /**

@@ -26,7 +26,7 @@ trait UploadResolverScopes
     public const Closure OF_MESSAGES = self::scopeOfMessages(...);
 
     /**
-     * Reads ids (array) from the handler's input.
+     * Reads ids (array|string) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
     public const Closure UNSENT_AMONG = self::scopeUnsentAmong(...);
@@ -94,7 +94,7 @@ trait UploadResolverScopes
      */
     public static function scopeUnsentAmong(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, array $ids) => $query->unsentAmong($ids), $input->ids);
+        return new ClosureScope(static fn (JournalBuilder $query, array|string ...$ids) => $query->unsentAmong($ids), $input->ids);
     }
 
     public static function scopeUnsent(): ClosureScope
@@ -169,7 +169,7 @@ trait UploadResolverScopes
      */
     public static function scopeWithId(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, array|string $ids) => $query->withId($ids), $input->ids);
+        return new ClosureScope(static fn (JournalBuilder $query, array|string ...$ids) => $query->withId($ids), $input->ids);
     }
 
     /**

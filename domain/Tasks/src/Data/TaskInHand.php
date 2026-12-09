@@ -6,6 +6,7 @@ namespace Domain\Tasks\Data;
 
 use App\States\Contracts\Work\HeldItem;
 use App\States\References\SubjectReference;
+use App\Support\IdList;
 use Domain\Tasks\Events\TaskHeld;
 use Domain\Tasks\Models\Task;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -74,11 +75,11 @@ final class TaskInHand extends Data implements HeldItem
     /**
      * Lets the task go when the assignment it is held under is among those that ended.
      *
-     * @param  list<string>  $assignmentIds
+     * @param  string|list<string>  ...$assignmentIds
      */
-    public function releaseWhenEnded(array $assignmentIds): void
+    public function releaseWhenEnded(array|string ...$assignmentIds): void
     {
-        if ($this->hasCurrentAssignment($assignmentIds)) {
+        if (IdList::contains($this->assignmentId, ...$assignmentIds)) {
             $this->isHeld = false;
         }
     }
@@ -96,11 +97,5 @@ final class TaskInHand extends Data implements HeldItem
     public function restartLogCount(): void
     {
         $this->toolUsesSinceLog = 0;
-    }
-
-    /** @param  array<array-key, mixed>  $ids */
-    private function hasCurrentAssignment(array $ids): bool
-    {
-        return in_array($this->assignmentId, $ids, true);
     }
 }

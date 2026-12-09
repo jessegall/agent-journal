@@ -117,7 +117,7 @@ final readonly class TerminalScrollSource
             return $this->failure(ScrollReadStatus::Refused);
         }
 
-        $run = $this->runs->among([$occurrence->runId])[0] ?? null;
+        $run = $this->runs->among($occurrence->runId)[0] ?? null;
 
         if ($run === null) {
             return $this->failure(ScrollReadStatus::Refused);

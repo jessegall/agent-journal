@@ -24,6 +24,7 @@ use App\Support\Assign\Assignment;
 use App\Support\Assign\AssignmentReference;
 use App\Support\Concerns\OrdersById;
 use App\Support\Data\RecordIdentity;
+use App\Support\IdList;
 use Carbon\CarbonImmutable;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -223,12 +224,14 @@ final class AssignmentRecord extends MorphPivot implements EventSource, Identifi
      * The rows of the records of one type.
      *
      * @param  Builder<self>  $query
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      */
     #[Scope]
-    protected function ofRecordIds(Builder $query, string $type, array $ids): void
+    protected function ofRecordIds(Builder $query, string $type, array|string ...$ids): void
     {
-        $query->where('record_type', $type)->whereIn('record_id', $ids);
+        $flatIds = IdList::flatten($ids);
+
+        $query->where('record_type', $type)->whereIn('record_id', $flatIds);
     }
 
     /**

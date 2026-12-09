@@ -26,8 +26,13 @@ interface DockableProvider
     /**
      * The card of each source docked in the inbox that the viewer may read; one it may not read has none.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return list<ComposedCard>
      */
-    public function cardsFor(DockDefinition $definition, Inbox $inbox, array $ids, CardContext $context): array;
+    public function cardsFor(
+        DockDefinition $definition,
+        Inbox $inbox,
+        CardContext $context,
+        array|string ...$ids,
+    ): array;
 }

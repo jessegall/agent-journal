@@ -53,23 +53,12 @@ class DocumentResolver extends ModelResolver
     /**
      * These documents with their current revision.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return ScopedRecordSelection<Document>
      */
-    public static function amongWithCurrentRevision(array $ids): ScopedRecordSelection
+    public static function amongWithCurrentRevision(array|string ...$ids): ScopedRecordSelection
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($ids)->with('currentRevision'));
-    }
-
-    /**
-     * These documents with their current revision's card.
-     *
-     * @param  list<string>  $ids
-     * @return ScopedRecordSelection<Document>
-     */
-    public static function amongWithRevisionCards(array $ids): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($ids)->withCurrentRevisionCard());
+        return self::amongWith('currentRevision', ...$ids);
     }
 
     /**

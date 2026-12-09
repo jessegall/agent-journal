@@ -15,7 +15,6 @@ use App\Projects\Exceptions\CrossProjectEdge;
 use App\Records\Models\AssignmentRecord;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Data\RecordIdentity;
-use Domain\Plans\Support\PlanAssignmentGroup;
 use Domain\Plans\Tests\Fixtures\PlanFixtureBuilder;
 use Domain\Plans\Tests\Fixtures\TestPhase;
 use Domain\Plans\Tests\Fixtures\TestPlan;
@@ -52,6 +51,8 @@ final class ReassignTest extends TestCase
     private AssigneeIdentity $builder;
 
     private RecordIdentity $phase;
+
+    private RecordIdentity $openTask;
 
     public function test_an_agent_and_a_user_are_assigned_and_reassigned_through_the_assign_command(): void
     {
@@ -124,11 +125,12 @@ final class ReassignTest extends TestCase
             ->withPlan('Release', fn (TestPlan $plan) => $plan->addPhase('Working'))
             ->withPhase('Working', fn (TestPhase $phase) => $phase->withTasks($open));
         $this->phase = $plans->phaseCalled('Working')->assignmentIdentity();
+        $this->openTask = $open;
     }
 
     private function group(): AssignmentGroup
     {
-        return $this->app->make(PlanAssignmentGroup::class)->for($this->phase);
+        return AssignmentGroup::of($this->phase, [$this->openTask]);
     }
 
     /**

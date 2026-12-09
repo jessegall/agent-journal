@@ -12,6 +12,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Casts\StringValueCast;
 use App\Models\Support\JournalModel;
 use App\Records\RecordMetadata;
+use App\Support\IdList;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -132,9 +133,11 @@ final class AgentStartChoice extends JournalModel
      * @param  array<int, int|string>  $ids
      */
     #[Scope]
-    protected function ofAgents(Builder $query, array $ids): void
+    protected function ofAgents(Builder $query, array|string ...$ids): void
     {
-        $query->whereIn('agent_id', $ids);
+        $flatIds = IdList::flatten($ids);
+
+        $query->whereIn('agent_id', $flatIds);
     }
 
     /**

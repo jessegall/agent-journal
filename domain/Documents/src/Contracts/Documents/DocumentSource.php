@@ -32,10 +32,10 @@ interface DocumentSource
      * The cards of these published documents by id, or with words given each as a search result that shows where they
      * matched.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return array<string, PublicationCard>
      */
-    public function cardsOf(array $ids, string $words): array;
+    public function cardsOf(string $words, array|string ...$ids): array;
 
     /**
      * @throws DocumentMissing

@@ -39,7 +39,7 @@ final class PlanGraphDataResolver extends PageDataResolver
         $number = (string) $plan->number;
         $address = route(PlanGraphPage::ROUTE, ['plan' => $number], false);
         $taskIds = $plan->taskIds();
-        $graph = $this->graphs->graphOf($plan->id, $taskIds, $this->request->selectedNode(), $address);
+        $graph = $this->graphs->graphOf($plan->id, $this->request->selectedNode(), $address, $taskIds);
 
         return $this->offered($plan, $graph, $number);
     }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Http\Support;
 
 use App\Actors\Contracts\CurrentActor;
+use App\Support\IdList;
 use Domain\Tasks\Commands\Support\ResolvesTaskWaits;
 use Domain\Tasks\Contracts\TaskVisibility;
 use Domain\Tasks\Dtos\TaskDependencyLink;
@@ -47,11 +48,13 @@ final readonly class TaskDependencySource
         );
     }
 
-    public function withWaitsAmong(array $ids): array
+    public function withWaitsAmong(array|string ...$ids): array
     {
+        $flatIds = IdList::flatten($ids);
+
         $this->actors->actor();
 
-        $waits = $this->waitsOfTasks($ids);
+        $waits = $this->waitsOfTasks($flatIds);
         $dependentIds = $waits->pluck('dependent_task_id')->unique();
 
         return array_values($dependentIds->all());

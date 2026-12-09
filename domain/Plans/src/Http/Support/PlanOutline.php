@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http\Support;
 
+use App\Support\IdList;
 use Domain\Plans\Data\PhaseHeadingData;
 use Domain\Plans\Data\PhaseTaskData;
 use Domain\Plans\Data\PhaseTaskPageData;
@@ -80,18 +81,20 @@ final readonly class PlanOutline
     /**
      * The page's rows in their order, with whether each task waits on another, read in one query for the page.
      *
-     * @param  list<string>  $taskIds
+     * @param  string|list<string>  ...$taskIds
      * @return list<PhaseTaskData>
      */
-    private function itemsOf(array $taskIds): array
+    private function itemsOf(array|string ...$taskIds): array
     {
-        $waiting = array_flip($this->waits->withWaitsAmong($taskIds));
+        $flatTaskIds = IdList::flatten($taskIds);
 
-        $summaries = $this->tasks->summaries($taskIds);
+        $waiting = array_flip($this->waits->withWaitsAmong($flatTaskIds));
+
+        $summaries = $this->tasks->summaries($flatTaskIds);
 
         return array_map(
             fn (string $taskId, TaskSummary $summary) => PhaseTaskData::ofSummary($summary, isset($waiting[$taskId])),
-            $taskIds,
+            $flatTaskIds,
             $summaries,
         );
     }

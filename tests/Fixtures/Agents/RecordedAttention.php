@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Agents;
 
 use App\Actors\AttentionOrigin;
-use App\Actors\AttentionOutcome;
 use App\Actors\Contracts\ActorAttention;
 use App\Actors\ActorReference;
 
@@ -19,10 +18,8 @@ final class RecordedAttention implements ActorAttention
      */
     public array $turnRequests = [];
 
-    public function request(ActorReference $actor, AttentionOrigin $origin): AttentionOutcome
+    public function request(ActorReference $actor, AttentionOrigin $origin): void
     {
         $this->turnRequests[] = [$actor, $origin->keyFor($actor)];
-
-        return AttentionOutcome::noRuntime();
     }
 }

@@ -13,6 +13,7 @@ use App\Actors\ActorReference;
 use App\Search\Dtos\SearchReader;
 use App\Search\Enums\SearchSurface;
 use App\Shell\Dtos\AllowedNameList;
+use App\Support\IdList;
 use App\Support\Reads\Data\ReadRequest;
 use Domain\Tasks\Support\Mcp\TaskReadResult;
 use Domain\Tasks\Support\Task\TaskSearchAccess;
@@ -141,15 +142,17 @@ final class TaskSearchAccessTest extends TestCase
     }
 
     /**
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      */
-    private function grantFor(array $ids): ReadGrant
+    private function grantFor(array|string ...$ids): ReadGrant
     {
+        $flatIds = IdList::flatten($ids);
+
         $grant = $this->createStub(ReadGrant::class);
-        $grant->method('allowedTargets')->willReturn(AllowedNameList::only($ids));
+        $grant->method('allowedTargets')->willReturn(AllowedNameList::only($flatIds));
 
         $grant->method('allows')->willReturnCallback(
-            fn (ReadRequest $request): bool => $request->target !== null && in_array($request->target, $ids, true),
+            fn (ReadRequest $request): bool => $request->target !== null && in_array($request->target, $flatIds, true),
         );
 
         return $grant;

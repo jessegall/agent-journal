@@ -31,7 +31,7 @@ final readonly class BindTaskCheckHandler extends TaskCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Bind]
+        #[Optional, Bind, Scoped(ProcessRunResolver::ACROSS_ACTORS, ProcessRunResolver::ACROSS_PROJECTS)]
         private ProcessRunResolver $run,
 
         #[Optional, Lock, Scoped(TaskResolver::ACROSS_PROJECTS, TaskResolver::CHECKED_BY_PROCESS_RUN)]

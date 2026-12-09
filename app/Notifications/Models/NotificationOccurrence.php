@@ -12,6 +12,7 @@ use App\Notifications\Enums\NotificationSourceType;
 use App\Notifications\Models\Concerns\Api\NotificationOccurrenceRelationApi;
 use App\Notifications\Resources\NotificationOccurrenceResource;
 use App\Records\RecordMetadata;
+use App\Support\IdList;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -94,12 +95,14 @@ final class NotificationOccurrence extends JournalModel implements RootModel
      * Occurrences of one target type whose target id is one of these.
      *
      * @param  Builder<self>  $query
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      */
     #[Scope]
-    protected function targeting(Builder $query, string $key, array $ids): void
+    protected function targeting(Builder $query, string $key, array|string ...$ids): void
     {
-        $query->where('target_key', $key)->whereIn('target_id', $ids);
+        $flatIds = IdList::flatten($ids);
+
+        $query->where('target_key', $key)->whereIn('target_id', $flatIds);
     }
 
     /**

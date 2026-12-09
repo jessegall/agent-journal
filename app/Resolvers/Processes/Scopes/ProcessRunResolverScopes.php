@@ -27,7 +27,7 @@ trait ProcessRunResolverScopes
     public const Closure HOLDING_OUTPUT_NUMBERED = self::scopeHoldingOutputNumbered(...);
 
     /**
-     * Reads ids (array) from the handler's input.
+     * Reads ids (array|string) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
     public const Closure CLEANING_BATCH = self::scopeCleaningBatch(...);
@@ -146,7 +146,7 @@ trait ProcessRunResolverScopes
      */
     public static function scopeCleaningBatch(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, array $ids) => $query->cleaningBatch($ids), $input->ids);
+        return new ClosureScope(static fn (JournalBuilder $query, array|string ...$ids) => $query->cleaningBatch($ids), $input->ids);
     }
 
     public static function scopeIds(): ClosureScope
@@ -287,7 +287,7 @@ trait ProcessRunResolverScopes
      */
     public static function scopeWithId(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, array|string $ids) => $query->withId($ids), $input->ids);
+        return new ClosureScope(static fn (JournalBuilder $query, array|string ...$ids) => $query->withId($ids), $input->ids);
     }
 
     /**

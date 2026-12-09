@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Commands\Support;
 
 use App\Bus\Contracts\AdvisoryLock;
+use App\Support\IdList;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resolvers\TaskResolver;
 
@@ -37,19 +38,21 @@ trait LocksTaskGraph
      */
     private function lockTaskForStart(Task $task): Task
     {
-        return $this->lockTasks([$task->id])[$task->id];
+        return $this->lockTasks($task->id)[$task->id];
     }
 
     /**
      * Locks the wait graphs of every project these tasks are in, then each task row by id ascending: the one order
      * every wait change takes, so two changes never wait on each other.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return array<string, Task> the tasks by id, locked
      */
-    private function lockTasks(array $ids): array
+    private function lockTasks(array|string ...$ids): array
     {
-        $distinct = array_unique($ids);
+        $flatIds = IdList::flatten($ids);
+
+        $distinct = array_unique($flatIds);
         $unique = array_values($distinct);
 
         $found = TaskResolver::collection($unique)->resolve();

@@ -29,7 +29,7 @@ final class MessageReadUnreadToolTest extends McpToolEntryTestCase
 
         return ToolCall::by($start)
             ->arguments(['request_key' => 'unread-1'])
-            ->reply(ReadUnreadMessagesCommand::class, new ShownMessageList([ShownMessage::of($message)]))
+            ->reply(ReadUnreadMessagesCommand::class, new ShownMessageList([ShownMessage::of($message->refresh()->asResource())]))
             ->expects(ReadUnreadMessagesCommand::class);
     }
 

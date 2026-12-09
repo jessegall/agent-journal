@@ -167,7 +167,7 @@ final readonly class AccountList
     {
         $ids = array_column($accounts, 'id');
         $running = $this->session->runningCountsFor($ids)->resolve();
-        $recent = $this->session->recentForAccounts($ids, self::RECENT_START_LIMIT)->resolve();
+        $recent = $this->session->recentForAccounts(self::RECENT_START_LIMIT, $ids)->resolve();
 
         return array_map(fn (Account $account) => $this->recordOf($account, $running, $recent), $accounts);
     }

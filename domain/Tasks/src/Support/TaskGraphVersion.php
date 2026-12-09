@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Support;
 
+use App\Support\IdList;
 use Domain\Tasks\Data\TaskGraphEdge;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskDependency;
@@ -57,24 +58,21 @@ final readonly class TaskGraphVersion
     }
 
     /**
-     * The version of these tasks' graph as it is stored now.
-     *
-     * @param  list<string>  $ids
-     */
-    /**
      * The waits whose two tasks are both among these.
      *
      * @param  array<string, Task>  $tasks
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return list<TaskDependency>
      */
-    public static function waitsBetween(array $tasks, array $ids): array
+    public static function waitsBetween(array $tasks, array|string ...$ids): array
     {
+        $flatIds = IdList::flatten($ids);
+
         $listed = array_values($tasks);
         $loaded = new Collection($listed);
         $loaded->load('waits');
 
-        $waits = $loaded->flatMap(static fn (Task $task) => $task->waitsWithin($ids));
+        $waits = $loaded->flatMap(static fn (Task $task) => $task->waitsWithin($flatIds));
 
         return array_values($waits->all());
     }

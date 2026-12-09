@@ -23,6 +23,7 @@ use App\Models\Support\JournalModel;
 use App\Records\Contracts\AuthoredModel;
 use App\Records\RecordMetadata;
 use App\Sessions\Models\TurnOriginReceipt;
+use App\Support\IdList;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -350,19 +351,28 @@ final class Message extends JournalModel implements AuthoredModel
     {
         $reader = ActorReference::forAgent($agentId);
 
-        $query->unreadBy($reader)->awaitingDelivery()->ofTurnOrigins($reader, $turnId)->limit(self::FAILED_DELIVERY_LIMIT);
+        $query->unreadBy($reader)->awaitingDelivery()->ofTurnOrigins(
+            $reader,
+            $turnId,
+        )->limit(self::FAILED_DELIVERY_LIMIT);
     }
 
     /**
      * The messages among these ids in the inbox that the reader has not read, in id order.
      *
      * @param  Builder<self>  $query
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      */
     #[Scope]
-    protected function unreadInInboxAmong(Builder $query, string $inboxId, MessageParticipant $reader, array $ids): void
-    {
-        $query->inInbox($inboxId)->unreadBy($reader)->whereKey($ids)->reorder('messages.id');
+    protected function unreadInInboxAmong(
+        Builder $query,
+        string $inboxId,
+        MessageParticipant $reader,
+        array|string ...$ids,
+    ): void {
+        $flatIds = IdList::flatten($ids);
+
+        $query->inInbox($inboxId)->unreadBy($reader)->whereKey($flatIds)->reorder('messages.id');
     }
 
     /**
@@ -502,24 +512,28 @@ final class Message extends JournalModel implements AuthoredModel
      * The messages that answer any of these.
      *
      * @param  Builder<self>  $query
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      */
     #[Scope]
-    protected function replying(Builder $query, array $ids): void
+    protected function replying(Builder $query, array|string ...$ids): void
     {
-        $query->whereIn('target_message_id', $ids);
+        $flatIds = IdList::flatten($ids);
+
+        $query->whereIn('target_message_id', $flatIds);
     }
 
     /**
      * Messages stored in any of the inboxes.
      *
      * @param  Builder<self>  $query
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      */
     #[Scope]
-    protected function inInboxes(Builder $query, array $ids): void
+    protected function inInboxes(Builder $query, array|string ...$ids): void
     {
-        $query->whereIn('messages.inbox_id', $ids);
+        $flatIds = IdList::flatten($ids);
+
+        $query->whereIn('messages.inbox_id', $flatIds);
     }
 
     /**

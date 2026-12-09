@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Assignments\Events;
 
+use App\Support\IdList;
+
 /**
  * These assignments ended: released, replaced by a new one, or removed. Raised once the change has committed, so a
  * reader holding any of them knows it no longer stands.
@@ -18,10 +20,12 @@ final readonly class AssignmentsEnded implements AssignmentEvent
     /**
      * Whether any of these assignments ended.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      */
-    public function endsAnyOf(array $ids): bool
+    public function endsAnyOf(array|string ...$ids): bool
     {
-        return array_intersect($this->assignmentIds, $ids) !== [];
+        $flatIds = IdList::flatten($ids);
+
+        return array_intersect($this->assignmentIds, $flatIds) !== [];
     }
 }

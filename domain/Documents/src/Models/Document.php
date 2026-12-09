@@ -223,7 +223,7 @@ final class Document extends JournalModel implements
      */
     public function textVersion(string|null $version = null): TextVersion
     {
-        $revision = $this->publishedRevision($version);
+        $revision = $this->publishedRevisionOfVersion($version);
 
         return TextVersion::ofMarkdown((string) $revision->number, "Revision {$revision->number}", $revision->body);
     }
@@ -403,7 +403,7 @@ final class Document extends JournalModel implements
      *
      * @throws TextVersionUnavailable
      */
-    private function publishedRevision(string|null $version = null): DocumentRevision
+    private function publishedRevisionOfVersion(string|null $version = null): DocumentRevision
     {
         self::assertValidVersion($version);
 
@@ -516,14 +516,14 @@ final class Document extends JournalModel implements
     }
 
     /**
-     * The documents with their current revision loaded as much as a card shows.
+     * The documents with the current revision a card shows loaded, whole, so it becomes its resource.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
     protected function withCurrentRevisionCard(Builder $query): void
     {
-        $query->with(['currentRevision' => fn (BelongsTo $revision) => $revision->forCards()]);
+        $query->with('currentRevision');
     }
 
     private function matchingRevision(string $relation): DocumentRevision|null

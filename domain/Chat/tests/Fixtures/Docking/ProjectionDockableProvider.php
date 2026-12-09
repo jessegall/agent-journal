@@ -6,6 +6,7 @@ namespace Domain\Chat\Tests\Fixtures\Docking;
 
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Resources\InboxResource;
+use App\Support\IdList;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
 use Domain\Chat\Contracts\Docking\DockableProvider;
@@ -22,11 +23,13 @@ final readonly class ProjectionDockableProvider implements DockableProvider
         return new ProjectionDockable($id);
     }
 
-    public function cardsFor(DockDefinition $definition, Inbox $inbox, array $ids, CardContext $context): array
+    public function cardsFor(DockDefinition $definition, Inbox $inbox, CardContext $context, array|string ...$ids): array
     {
+        $flatIds = IdList::flatten($ids);
+
         $cards = [];
 
-        foreach ($ids as $id) {
+        foreach ($flatIds as $id) {
             if (str_starts_with($id, 'hidden-')) {
                 continue;
             }

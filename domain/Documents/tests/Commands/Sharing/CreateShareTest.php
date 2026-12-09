@@ -37,6 +37,7 @@ use App\Sharing\Support\ShareSummary;
 use App\Shell\Models\ShellReceipt;
 use App\Skills\Exceptions\RequestKeyConflict;
 use App\Support\Data\RecordIdentity;
+use App\Support\IdList;
 use App\Support\StackOperationDeadline;
 use Carbon\CarbonImmutable;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
@@ -426,12 +427,14 @@ final class CreateShareTest extends SharingTestCase
     }
 
     /**
-     * @param  list<string>  $selectedIds
+     * @param  string|list<string>  ...$selectedIds
      */
-    private function preview(array $selectedIds): SavedSharePreview
+    private function preview(array|string ...$selectedIds): SavedSharePreview
     {
+        $flatSelectedIds = IdList::flatten($selectedIds);
+
         return $this->app->make(CommandBus::class)->run(
-            new SaveSharePreviewCommand($this->root, $selectedIds, $this->configuration->id),
+            new SaveSharePreviewCommand($this->root, $flatSelectedIds, $this->configuration->id),
         )->get();
     }
 

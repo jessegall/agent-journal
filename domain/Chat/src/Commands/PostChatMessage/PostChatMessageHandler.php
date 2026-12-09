@@ -12,6 +12,7 @@ use App\Messages\Commands\AttachUploads\AttachUploadsCommand;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\Commands\StoreUpload\StoreUploadCommand;
 use App\Support\Data\RecordIdentity;
+use App\Support\IdList;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Models\Chat;
 use Domain\Chat\Resolvers\ChatResolver;
@@ -66,7 +67,7 @@ final readonly class PostChatMessageHandler extends ChatCommandHandler
 
         $message = yield from $this->childResult($sent);
 
-        if ($this->hasUploadIds($uploadIds)) {
+        if (IdList::hasAny($uploadIds)) {
             yield new AttachUploadsCommand($inboxId, $message->id, $uploadIds);
         }
 
@@ -80,15 +81,5 @@ final readonly class PostChatMessageHandler extends ChatCommandHandler
         }
 
         return $message;
-    }
-
-    /**
-     * @param  array<array-key, mixed>  $ids
-     *
-     * @phpstan-assert-if-true !array{} $ids
-     */
-    private function hasUploadIds(array $ids): bool
-    {
-        return $ids !== [];
     }
 }

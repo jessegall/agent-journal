@@ -11,6 +11,7 @@ use App\Records\Contracts\ShareRecordProvider;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Skills\Exceptions\ContentTooLarge;
 use App\Support\Data\RecordIdentity;
+use App\Support\IdList;
 use App\Support\MarkdownText;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\ShareContentRequest;
@@ -57,7 +58,7 @@ final readonly class DocumentShareProvider implements ShareRecordProvider
      */
     public function content(ShareContentRequest $read, ShareBudget $budget): SharedContent
     {
-        $document = $this->cardQuery([$read->record->id])->firstOr(
+        $document = $this->cardQuery($read->record->id)->firstOr(
             RecordUnavailable::throwing()->forActor($read->record),
         );
 
@@ -83,21 +84,25 @@ final readonly class DocumentShareProvider implements ShareRecordProvider
         return Document::linkType();
     }
 
-    private function cardsOf(array $ids): array
+    private function cardsOf(array|string ...$ids): array
     {
+        $flatIds = IdList::flatten($ids);
+
         return array_values(
-            $this->cardQuery($ids)->get()->map(fn (Document $document) => $document->shareCard())->all(),
+            $this->cardQuery($flatIds)->get()->map(fn (Document $document) => $document->shareCard())->all(),
         );
     }
 
     /**
      * The published documents of these ids with the card columns of their current closed revision.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return JournalBuilder<Document>
      */
-    private function cardQuery(array $ids): JournalBuilder
+    private function cardQuery(array|string ...$ids): JournalBuilder
     {
-        return Document::query()->sharedPublished()->withCurrentRevisionCard()->whereKey($ids);
+        $flatIds = IdList::flatten($ids);
+
+        return Document::query()->sharedPublished()->withCurrentRevisionCard()->whereKey($flatIds);
     }
 }

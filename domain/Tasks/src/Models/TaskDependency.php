@@ -9,6 +9,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Models\Support\JournalModel;
 use App\Records\RecordMetadata;
 use App\Support\Concerns\OrdersById;
+use App\Support\IdList;
 use Carbon\CarbonImmutable;
 use Domain\Tasks\Data\TaskGraphEdge;
 use Domain\Tasks\Dtos\TaskDependencyLink;
@@ -117,11 +118,11 @@ final class TaskDependency extends JournalModel
     /**
      * Whether this wait is on one of these tasks.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      */
-    public function waitsOnAnyOf(array $ids): bool
+    public function waitsOnAnyOf(array|string ...$ids): bool
     {
-        return in_array($this->prerequisite_task_id, $ids, true);
+        return IdList::contains($this->prerequisite_task_id, ...$ids);
     }
 
     public function isSkipped(): bool

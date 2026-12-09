@@ -6,10 +6,8 @@ namespace Domain\Tasks\Tests\Commands;
 
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\JournalCommandDispatcher;
-use App\Bus\Contracts\ResultReceiptGate;
-use App\Processes\Dtos\PublishedResult;
-use App\Processes\Enums\ResultOutcome;
-use Carbon\CarbonImmutable;
+use App\Processes\Commands\RecordSegmentAssessment\RecordSegmentAssessmentCommand;
+use App\Processes\Models\SegmentRun;
 use Domain\Tasks\Commands\BindTaskCheck\BindTaskCheckCommand;
 use Domain\Tasks\Commands\RunTaskCheck\RunTaskCheckCommand;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
@@ -23,11 +21,9 @@ use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Domain\Tasks\Tests\TestCase;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
-use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Support\Processes\StartsWithApprovedAcmePair;
+use Tests\Support\RefreshHookDatabase;
 
 /**
  * A worker makes a process run it opened a check of its current task run; the run's published result is bound to
@@ -37,23 +33,8 @@ use Tests\Support\Entries\Attributes\TestsCommand;
 #[TestsCommand(BindTaskCheckCommand::class)]
 final class BindTaskCheckTest extends TestCase
 {
-    use CommitsHookRecords;
-
-    private const array TABLES = [
-        'users',
-        'tasks',
-        'task_runs',
-        'task_history',
-        'task_checks',
-        'agents',
-        'agent_sessions',
-        'agent_stacks',
-        'assignments',
-        'shell_receipts',
-        'number_groups',
-        'inboxes',
-        'inbox_members',
-    ];
+    use RefreshHookDatabase;
+    use StartsWithApprovedAcmePair;
 
     protected function setUp(): void
     {
@@ -70,7 +51,8 @@ final class BindTaskCheckTest extends TestCase
         $other = (string) Str::ulid();
 
         $this->journal->actAsUserId($this->journal->ownerUser()->id);
-        $ownerCheckId = $this->journal->createAdmittedProcessRun('check', 'acme verify')->id;
+        $ownerCheck = $this->journal->createAdmittedProcessRun('check', 'acme verify');
+        $ownerCheckId = $ownerCheck->id;
         $this->runCommand(new StartTaskCommand($task->id));
 
         $this->runCommand(
@@ -91,14 +73,10 @@ final class BindTaskCheckTest extends TestCase
             TaskCheckRefused::class,
         );
 
-        $ownedReceipt = strtolower((string) Str::ulid());
-        $looseReceipt = strtolower((string) Str::ulid());
-        $looseRun = (string) Str::ulid();
-
-        $this->assertReceipts([
-            $ownedReceipt => self::passed($ownedReceipt, $ownerCheckId),
-            $looseReceipt => self::passed($looseReceipt, $looseRun),
-        ]);
+        $ownedReceipt = $this->publishedReceiptOf($this->endedSegmentOf($ownerCheck, 0, self::PASSED_OUTPUT));
+        $looseSegment = $this->normalRun(0, self::PASSED_OUTPUT);
+        $looseRun = $looseSegment->process_run_id;
+        $looseReceipt = $this->publishedReceiptOf($looseSegment);
 
         $this->bind($ownerCheckId, $ownedReceipt);
         $this->bind($ownerCheckId, $ownedReceipt);
@@ -125,48 +103,19 @@ final class BindTaskCheckTest extends TestCase
         );
     }
 
-    private static function passed(string $receiptId, string $runId): PublishedResult
+    /**
+     * The id of the receipt the approved acme reader publishes for the ended segment.
+     */
+    private function publishedReceiptOf(SegmentRun $segment): string
     {
-        return new PublishedResult(
-            $receiptId,
-            $runId,
-            'acme verify',
-            ResultOutcome::Passed,
-            CarbonImmutable::now(),
-        );
+        $command = new RecordSegmentAssessmentCommand($segment->process_run_id, $segment->id);
+
+        return $this->journal->asSystem($command)->get()->id;
     }
 
     private function bind(string $runId, string $receiptId): void
     {
         $this->app->make(JournalCommandDispatcher::class)->run(new BindTaskCheckCommand($runId, $receiptId));
-    }
-
-    /**
-     * @param  array<string, PublishedResult>  $receipts
-     */
-    private function assertReceipts(array $receipts): void
-    {
-        $this->app->instance(ResultReceiptGate::class, new readonly class($receipts) implements ResultReceiptGate
-        {
-            /**
-             * @param  array<string, PublishedResult>  $receipts
-             */
-            public function __construct(private array $receipts) {}
-
-            public function find(string $runId, string $receiptId): Option
-            {
-                if (isset($this->receipts[$receiptId]) && $this->receipts[$receiptId]->runId === $runId) {
-                    return Some::create($this->receipts[$receiptId]);
-                }
-
-                return None::create();
-            }
-
-            public function forSegment(string $runId, string $segmentRunId): Option
-            {
-                return None::create();
-            }
-        });
     }
 
     private function runCommand(object $command): void

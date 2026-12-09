@@ -26,7 +26,7 @@ final class MessageReadToolTest extends McpToolEntryTestCase
 
         return ToolCall::by($start)
             ->arguments(['inbox_id' => $message->inbox_id, 'message_id' => $message->id, 'request_key' => 'read-1'])
-            ->reply(ReadMessageCommand::class, ShownMessage::of($message))
+            ->reply(ReadMessageCommand::class, ShownMessage::of($message->refresh()->asResource()))
             ->expects(ReadMessageCommand::class, ['inboxId' => $message->inbox_id, 'messageId' => $message->id]);
     }
 }

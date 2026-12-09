@@ -8,6 +8,7 @@ use App\Assignments\AssignmentGroup;
 use App\Assignments\Exceptions\AssignmentGroupTooLarge;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Support\Data\RecordIdentity;
+use App\Support\IdList;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Resolvers\PhaseResolver;
@@ -63,12 +64,14 @@ trait ResolvesAssignmentGroup
     /**
      * The tasks of these ids as records; a task of no record is refused.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return list<RecordIdentity>
      */
-    private function taskRecordsOf(array $ids): array
+    private function taskRecordsOf(array|string ...$ids): array
     {
-        $taskIds = array_values(array_unique($ids));
+        $flatIds = IdList::flatten($ids);
+
+        $taskIds = array_values(array_unique($flatIds));
         $tasks = TaskResolver::collection($taskIds)->resolve();
 
         $records = [];

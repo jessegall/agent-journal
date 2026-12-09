@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\Support;
 
+use App\Support\IdList;
 use Domain\Tasks\Data\TaskGraphEdge;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resolvers\TaskResolver;
@@ -17,12 +18,14 @@ trait ResolvesTaskGraph
     /**
      * The tasks of the ids with their waits loaded, by id.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return array<string, Task>
      */
-    private function graphTasksOf(array $ids): array
+    private function graphTasksOf(array|string ...$ids): array
     {
-        $found = TaskResolver::collection($ids)->resolve();
+        $flatIds = IdList::flatten($ids);
+
+        $found = TaskResolver::collection($flatIds)->resolve();
         $tasks = new Collection($found->all());
 
         return $tasks->load('waits')->keyBy('id')->all();
@@ -32,15 +35,17 @@ trait ResolvesTaskGraph
      * The waits between the tasks as graph edges.
      *
      * @param  array<string, Task>  $tasks
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return list<TaskGraphEdge>
      */
-    private function graphEdgesOf(array $tasks, array $ids): array
+    private function graphEdgesOf(array $tasks, array|string ...$ids): array
     {
+        $flatIds = IdList::flatten($ids);
+
         $edges = [];
 
         foreach ($tasks as $task) {
-            foreach ($task->waitsWithin($ids) as $wait) {
+            foreach ($task->waitsWithin($flatIds) as $wait) {
                 $edges[] = $wait->graphEdgeAmong($tasks);
             }
         }

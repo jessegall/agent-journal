@@ -10,6 +10,7 @@ use App\Notifications\Contracts\NotificationTargetQuery;
 use App\Notifications\Dtos\NotificationLink;
 use App\Resolvers\Actors\ActorNameResolver;
 use App\Support\ActorNameRegistry;
+use App\Support\IdList;
 use Domain\Documents\Models\Report;
 use Domain\Documents\Resolvers\NumberedReportResolver;
 use Illuminate\Support\Collection;
@@ -28,9 +29,11 @@ final readonly class ReportNotificationTargetSource implements NotificationTarge
         private DeclaredPageCatalogue $pages,
     ) {}
 
-    public function linksFor(array $ids): array
+    public function linksFor(array|string ...$ids): array
     {
-        $numbers = self::reportNumbers($ids);
+        $flatIds = IdList::flatten($ids);
+
+        $numbers = self::reportNumbers($flatIds);
         $reports = NumberedReportResolver::among($numbers)->resolve();
 
         $filers = self::filersOf($reports);
@@ -78,12 +81,14 @@ final readonly class ReportNotificationTargetSource implements NotificationTarge
     }
 
     /**
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return list<int>
      */
-    private static function reportNumbers(array $ids): array
+    private static function reportNumbers(array|string ...$ids): array
     {
-        $numberStrings = array_filter($ids, ctype_digit(...));
+        $flatIds = IdList::flatten($ids);
+
+        $numberStrings = array_filter($flatIds, ctype_digit(...));
         $selected = array_values($numberStrings);
 
         return array_map(intval(...), $selected);

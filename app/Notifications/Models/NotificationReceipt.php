@@ -10,6 +10,7 @@ use App\Notifications\Events\NotificationReceiptHidden;
 use App\Notifications\Events\NotificationReceiptRead;
 use App\Notifications\Resources\NotificationReceiptResource;
 use App\Records\RecordMetadata;
+use App\Support\IdList;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -164,12 +165,14 @@ final class NotificationReceipt extends JournalModel
      * The receipts of occurrences that target any of the ids.
      *
      * @param  Builder<self>  $query
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      */
     #[Scope]
-    protected function ofOccurrencesTargeting(Builder $query, string $targetKey, array $ids): void
+    protected function ofOccurrencesTargeting(Builder $query, string $targetKey, array|string ...$ids): void
     {
-        $query->whereHas('occurrence', static fn (Builder $occurrence) => $occurrence->targeting($targetKey, $ids));
+        $flatIds = IdList::flatten($ids);
+
+        $query->whereHas('occurrence', static fn (Builder $occurrence) => $occurrence->targeting($targetKey, $flatIds));
     }
 
     /**

@@ -21,6 +21,7 @@ use App\Sessions\Events\StopCheckSettled;
 use App\Sessions\Models\Concerns\Api\StopCheckRelationApi;
 use App\Sessions\Resources\StopCheckResource;
 use App\Support\Concerns\OrdersById;
+use App\Support\IdList;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -243,12 +244,14 @@ final class StopCheck extends JournalModel
      * The attempts of the sessions.
      *
      * @param  Builder<self>  $query
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      */
     #[Scope]
-    protected function ofSessions(Builder $query, array $ids): void
+    protected function ofSessions(Builder $query, array|string ...$ids): void
     {
-        $query->whereIn('session_id', $ids);
+        $flatIds = IdList::flatten($ids);
+
+        $query->whereIn('session_id', $flatIds);
     }
 
     /**

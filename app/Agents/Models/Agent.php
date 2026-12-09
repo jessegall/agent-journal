@@ -57,6 +57,7 @@ use App\Support\Assign\AssigneeIdentity;
 use App\Support\Concerns\OrdersByCreation;
 use App\Support\Concerns\OrdersById;
 use App\Support\Concerns\ParticipatesInMessages;
+use App\Support\IdList;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -922,12 +923,14 @@ class Agent extends JournalModel implements
 
     /**
      * @param  Builder<self>  $query
-     * @param  list<string>  $parentIds
+     * @param  string|list<string>  ...$parentIds
      */
     #[Scope]
-    protected function childrenOf(Builder $query, array $parentIds): void
+    protected function childrenOf(Builder $query, array|string ...$parentIds): void
     {
-        $query->whereIn('parent_agent_id', $parentIds);
+        $flatParentIds = IdList::flatten($parentIds);
+
+        $query->whereIn('parent_agent_id', $flatParentIds);
     }
 
     /**
@@ -939,7 +942,7 @@ class Agent extends JournalModel implements
     #[Scope]
     protected function listedChildrenOf(Builder $query, string $agentId): void
     {
-        $query->childrenOf([$agentId])->notDeleted()
+        $query->childrenOf($agentId)->notDeleted()
             ->withCount(['children' => self::countedChildren(...)])
             ->byCreatedAt()
             ->limit(self::SUBAGENT_LIST_MAXIMUM);
@@ -965,7 +968,7 @@ class Agent extends JournalModel implements
     protected function subagentListOf(Builder $query, string $agentId): void
     {
         $query
-            ->childrenOf([$agentId])
+            ->childrenOf($agentId)
             ->notDeleted()
             ->withListItemRelations()
             ->lastWorkedFirst()

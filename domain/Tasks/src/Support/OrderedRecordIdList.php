@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Support;
 
+use App\Support\IdList;
 use Domain\Tasks\Exceptions\InvalidRecordIdList;
 use Illuminate\Support\Str;
 
@@ -37,24 +38,34 @@ final readonly class OrderedRecordIdList
         }
     }
 
-    /** @param list<string> $ids */
-    private static function hasOnlyUlids(array $ids): bool
+    /**
+     * @param  string|list<string>  ...$ids
+     */
+    private static function hasOnlyUlids(array|string ...$ids): bool
     {
-        return array_all($ids, fn (string $id) => Str::isUlid($id));
+        $flatIds = IdList::flatten($ids);
+
+        return array_all($flatIds, fn (string $id) => Str::isUlid($id));
     }
 
-    /** @param  array<array-key, mixed>  $ids */
-    private function exceedsRecordLimit(array $ids): bool
+    /**
+     * @param  string|list<string>  ...$ids
+     */
+    private function exceedsRecordLimit(array|string ...$ids): bool
     {
-        return count($ids) > self::LARGEST;
+        $flatIds = IdList::flatten($ids);
+
+        return count($flatIds) > self::LARGEST;
     }
 
     /**
      * @param  array<array-key, mixed>  $unique
      * @param  array<array-key, mixed>  $ids
      */
-    private function hasDuplicateIds(array $unique, array $ids): bool
+    private function hasDuplicateIds(array $unique, array|string ...$ids): bool
     {
-        return count($unique) !== count($ids);
+        $flatIds = IdList::flatten($ids);
+
+        return count($unique) !== count($flatIds);
     }
 }

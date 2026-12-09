@@ -15,6 +15,7 @@ use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
 use App\Records\RecordMetadata;
 use App\Support\Concerns\OrdersById;
+use App\Support\IdList;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -188,12 +189,14 @@ final class InboxMember extends JournalModel
      * The members of the inboxes.
      *
      * @param  Builder<self>  $query
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      */
     #[Scope]
-    protected function forInboxes(Builder $query, array $ids): void
+    protected function forInboxes(Builder $query, array|string ...$ids): void
     {
-        $query->whereIn('inbox_id', $ids);
+        $flatIds = IdList::flatten($ids);
+
+        $query->whereIn('inbox_id', $flatIds);
     }
 
     /**

@@ -26,6 +26,7 @@ use App\Shell\Models\ClassificationRule;
 use App\Shell\Models\RuleProposalRevision;
 use App\Shell\Models\ShellRequest;
 use App\Shell\ShellRuleRegistry;
+use App\Support\IdList;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
@@ -163,15 +164,17 @@ final readonly class ProveReaderHandler implements CommandHandler
     /**
      * Each run the ids name as a sample, refused already when it is no run of the request's actor.
      *
-     * @param  list<string>  $runIds
+     * @param  string|list<string>  ...$runIds
      * @return list<ProofSample>
      */
-    private function samplesOf(ShellRequest $request, array $runIds): array
+    private function samplesOf(ShellRequest $request, array|string ...$runIds): array
     {
-        $runs = ProcessRunResolver::collection($runIds)->acrossOwners()->ignoringMissing()->resolve()->keyBy('id');
+        $flatRunIds = IdList::flatten($runIds);
+
+        $runs = ProcessRunResolver::collection($flatRunIds)->acrossOwners()->ignoringMissing()->resolve()->keyBy('id');
         $samples = [];
 
-        foreach ($runIds as $runId) {
+        foreach ($flatRunIds as $runId) {
             $samples[] = ProofSample::ofRun($runId, $runs->get($runId), $request);
         }
 

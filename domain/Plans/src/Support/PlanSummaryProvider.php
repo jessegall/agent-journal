@@ -11,6 +11,7 @@ use App\Records\Dtos\SummaryLine;
 use App\Records\Dtos\SummaryPage;
 use App\Records\Dtos\SummaryProgress;
 use App\Records\Exceptions\RecordUnavailable;
+use App\Support\IdList;
 use Domain\Plans\Dtos\PlanCard;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
@@ -41,9 +42,11 @@ final readonly class PlanSummaryProvider implements SummaryProvider
         return $this->summaries($plan->newCollection([$plan]))[0];
     }
 
-    public function visibleSummaries(array $ids): array
+    public function visibleSummaries(array|string ...$ids): array
     {
-        $found = PlanResolver::collection($ids)->resolve();
+        $flatIds = IdList::flatten($ids);
+
+        $found = PlanResolver::collection($flatIds)->resolve();
         $plans = new Collection($found->all());
 
         return $this->summaries($plans);

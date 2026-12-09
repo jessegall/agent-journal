@@ -17,6 +17,7 @@ use App\Models\Support\Concerns\IsReadOnly;
 use App\Models\Support\Contracts\RootModel;
 use App\Records\RecordMetadata;
 use App\Support\Data\RecordIdentity;
+use App\Support\IdList;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Models\Concerns\Api\ChatRelationApi;
@@ -289,12 +290,14 @@ final class Chat extends Inbox implements RootModel
      * These chats, each with its question entries loaded.
      *
      * @param  Builder<self>  $query
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      */
     #[Scope]
-    protected function withQuestionEntries(Builder $query, array $ids): void
+    protected function withQuestionEntries(Builder $query, array|string ...$ids): void
     {
-        $query->whereKey($ids)
+        $flatIds = IdList::flatten($ids);
+
+        $query->whereKey($flatIds)
             ->with(['chatMessages' => static fn (HasMany $entries) => $entries->ofType(ChatMessageType::Question)]);
     }
 

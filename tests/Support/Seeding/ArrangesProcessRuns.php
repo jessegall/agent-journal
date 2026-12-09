@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support\Seeding;
 
+use App\Actors\ActorReference;
 use App\Bus\Command;
 use App\Bus\Contracts\CommandBus;
 use App\Processes\Commands\MarkSegmentRunCapture\MarkSegmentRunCaptureCommand;
@@ -52,7 +53,7 @@ trait ArrangesProcessRuns
     public function scratchStart(string $name): self
     {
         config(['journal.processes.runner' => true]);
-        $start = $this->signedStart($name, project: new NoProject());
+        $start = $this->signedStart($name, 'read-only-subagent', new NoProject());
         $start->startRequest($this->app);
 
         return $this;
@@ -128,15 +129,26 @@ trait ArrangesProcessRuns
     }
 
     /**
-     * Runs the command as the agent that asked for the segment's run, as its runner reports for it.
+     * Runs the command as the agent or user that asked for the segment's run, as its runner reports for it.
      *
      * @param  Command<mixed>  $command
      */
     private function asRunRequester(SegmentRun $segment, Command $command): void
     {
-        $requesterId = $segment->run->actor_id;
+        $requester = $segment->run->author();
 
-        $this->requests->during(fn () => $this->requests->asAgentId($requesterId), fn () => $this->run($command));
+        $this->requests->during(fn () => $this->actAsRequester($requester), fn () => $this->run($command));
+    }
+
+    private function actAsRequester(ActorReference $requester): void
+    {
+        if ($requester->isUser()) {
+            $this->requests->asUserId($requester->id);
+
+            return;
+        }
+
+        $this->requests->asAgentId($requester->id);
     }
 
     /**

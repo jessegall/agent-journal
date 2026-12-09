@@ -20,6 +20,7 @@ use App\Records\Models\NumberGroup;
 use App\Records\RecordMetadata;
 use App\Support\Concerns\OrdersById;
 use App\Support\Data\RecordIdentity;
+use App\Support\IdList;
 use Carbon\CarbonImmutable;
 use Domain\Plans\Dtos\PhaseDetail;
 use Domain\Plans\Dtos\PlanProgress;
@@ -173,29 +174,21 @@ final class Phase extends JournalModel implements Assignable, Numbered, ProjectO
     }
 
     /**
-     * The phase in a plan read, with the window of its tasks that read shows.
+     * The phase as a read shows it, with these of its tasks in their order.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$taskIds
      */
-    public function withTasks(array $ids): PhaseDetail
+    public function details(array|string ...$taskIds): PhaseDetail
     {
-        return new PhaseDetail($this->id, $this->plan_id, $this->number, $this->title, $this->revision, $ids);
-    }
+        $flatTaskIds = IdList::flatten($taskIds);
 
-    /**
-     * The phase as a read shows it, with every task in its order.
-     *
-     * @param  list<string>  $taskIds  the phase's tasks in their order
-     */
-    public function details(array $taskIds): PhaseDetail
-    {
         return new PhaseDetail(
             $this->id,
             $this->plan_id,
             $this->number,
             $this->title,
             $this->revision,
-            $taskIds,
+            $flatTaskIds,
         );
     }
 
@@ -318,12 +311,14 @@ final class Phase extends JournalModel implements Assignable, Numbered, ProjectO
      * The phases that hold any of the tasks.
      *
      * @param  Builder<self>  $query
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      */
     #[Scope]
-    protected function holdingAnyTask(Builder $query, array $ids): void
+    protected function holdingAnyTask(Builder $query, array|string ...$ids): void
     {
-        $query->whereHas('phaseTasks', static fn (Builder $placed) => $placed->ofTasks($ids));
+        $flatIds = IdList::flatten($ids);
+
+        $query->whereHas('phaseTasks', static fn (Builder $placed) => $placed->ofTasks($flatIds));
     }
 
     /**
@@ -344,9 +339,11 @@ final class Phase extends JournalModel implements Assignable, Numbered, ProjectO
      * @param  array<int, int|string>  $ids
      */
     #[Scope]
-    protected function ofPlans(Builder $query, array $ids): void
+    protected function ofPlans(Builder $query, array|string ...$ids): void
     {
-        $query->whereIn('plan_id', $ids);
+        $flatIds = IdList::flatten($ids);
+
+        $query->whereIn('plan_id', $flatIds);
     }
 
     /**

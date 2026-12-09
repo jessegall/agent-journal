@@ -6,6 +6,7 @@ namespace Domain\Chat\Support;
 
 use App\Processes\Models\ProcessRun;
 use App\Resolvers\Processes\ProcessRunResolver;
+use App\Support\IdList;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\Dtos\Support\ChatAgent;
 use Illuminate\Support\Collection;
@@ -32,14 +33,16 @@ final readonly class VisibleRunSource
     /**
      * The visible runs among these ids.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return list<ProcessRun>
      */
-    public function among(array $ids): array
+    public function among(array|string ...$ids): array
     {
-        $withSegments = $this->run->withAllSegmentsAmong($ids);
+        $flatIds = IdList::flatten($ids);
+
+        $withSegments = $this->run->withAllSegmentsAmong($flatIds);
         $runs = $withSegments->many()->resolve();
-        $ownedRunIds = $this->run->callerIdsAmong($ids)->resolve();
+        $ownedRunIds = $this->run->callerIdsAmong($flatIds)->resolve();
 
         return $this->visibleOf($runs, $ownedRunIds);
     }
@@ -51,13 +54,15 @@ final readonly class VisibleRunSource
      * @param  array<array-key, mixed>  $ownedRunIds
      * @return list<ProcessRun>
      */
-    private function visibleOf(Collection $runs, array $ownedRunIds): array
+    private function visibleOf(Collection $runs, array|string ...$ownedRunIds): array
     {
+        $flatOwnedRunIds = IdList::flatten($ownedRunIds);
+
         $seenAgentIds = $this->seenAgentIdsOf($runs);
         $visible = [];
 
         foreach ($runs as $run) {
-            if ($this->includesRun($run, $ownedRunIds, $seenAgentIds)) {
+            if ($this->includesRun($run, $flatOwnedRunIds, $seenAgentIds)) {
                 $visible[] = $run;
             }
         }

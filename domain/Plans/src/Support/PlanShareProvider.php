@@ -125,7 +125,7 @@ final readonly class PlanShareProvider implements ShareRecordProvider
         $planIds = array_map(fn (RecordIdentity $target) => $target->id, $planTargets);
         $ids = array_values($planIds);
 
-        $plans = $this->plan->amongWithColumns($ids, self::SUMMARY_COLUMNS)->many()->resolve();
+        $plans = $this->plan->amongWithColumns(self::SUMMARY_COLUMNS, $ids)->many()->resolve();
 
         return [...$plans->map(fn (Plan $plan) => $plan->share_card)];
     }

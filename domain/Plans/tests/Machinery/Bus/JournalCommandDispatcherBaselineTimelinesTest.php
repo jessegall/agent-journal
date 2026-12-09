@@ -127,7 +127,7 @@ final class JournalCommandDispatcherBaselineTimelinesTest extends TestCase
     }
 
     /**
-     * Task save, run and the task's assignment, TaskStarted's stack push and plan membership inside the
+     * Task save, run and the task's assignment, the start's stack push and plan membership inside the
      * transaction, commit, then the public TaskStarted and plan progress; the assignment sends no AssignmentsChanged. After
      * the commit, the plan frames hearing the progress commit on their own.
      */
@@ -140,8 +140,8 @@ final class JournalCommandDispatcherBaselineTimelinesTest extends TestCase
         $this->assertSame([
             self::saved(Task::class),
             self::saved(TaskRun::class),
-            self::saved(Plan::class),
             self::saved(AgentStackRecord::class),
+            self::saved(Plan::class),
             'commit',
             self::saved(AgentStackRecord::class),
             'commit',
@@ -164,8 +164,8 @@ final class JournalCommandDispatcherBaselineTimelinesTest extends TestCase
         $this->assertSame([
             self::saved(Task::class),
             self::saved(TaskRun::class),
-            self::saved(Plan::class),
             self::saved(AgentStackRecord::class),
+            self::saved(Plan::class),
             'commit',
             self::saved(AgentStackRecord::class),
             'commit',

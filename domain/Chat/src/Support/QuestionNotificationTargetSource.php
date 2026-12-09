@@ -10,6 +10,7 @@ use App\Inboxes\Models\Inbox;
 use App\Notifications\Contracts\NotificationTargetQuery;
 use App\Notifications\Dtos\NotificationLink;
 use App\Resolvers\Inboxes\InboxResolver;
+use App\Support\IdList;
 use Domain\Questions\Dtos\QuestionSummary;
 use Domain\Questions\Models\Question;
 use Domain\Questions\Resolvers\QuestionResolver;
@@ -30,9 +31,11 @@ final readonly class QuestionNotificationTargetSource implements NotificationTar
     /**
      * Links only the questions of inboxes the reader is attached to; any other reads as missing.
      */
-    public function linksFor(array $ids): array
+    public function linksFor(array|string ...$ids): array
     {
-        $found = QuestionResolver::collection($ids)->resolve();
+        $flatIds = IdList::flatten($ids);
+
+        $found = QuestionResolver::collection($flatIds)->resolve();
         $questions = [...$found->map(static fn (Question $question) => $question->summary)->values()];
 
         $attached = $this->attachedInboxIds($questions);

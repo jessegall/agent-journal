@@ -13,6 +13,7 @@ use App\Records\Dtos\SummaryLine;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Support\Assign\AssignmentHolder;
 use App\Support\AssignmentHolderReader;
+use App\Support\IdList;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resolvers\TaskResolver;
 use Illuminate\Contracts\Auth\Access\Gate;
@@ -42,9 +43,11 @@ final readonly class TaskSummaryProvider implements SummaryProvider
         return $this->summaries($task->newCollection([$task]))[0];
     }
 
-    public function visibleSummaries(array $ids): array
+    public function visibleSummaries(array|string ...$ids): array
     {
-        $readable = TaskResolver::collection($ids)->resolve()->filter($this->isReadable(...));
+        $flatIds = IdList::flatten($ids);
+
+        $readable = TaskResolver::collection($flatIds)->resolve()->filter($this->isReadable(...));
 
         return $this->summaries($readable);
     }

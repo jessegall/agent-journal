@@ -6,6 +6,7 @@ namespace App\Support\Resolver;
 
 use App\Models\Support\JournalBuilder;
 use App\Projects\Exceptions\ModelMissing;
+use App\Support\IdList;
 use App\Support\Resolver\Contracts\RecordScope;
 use App\Support\Resolver\Contracts\RecordsResolver;
 use App\Support\Resolver\Contracts\RefusingSourcedScope;
@@ -282,6 +283,35 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     }
 
     /**
+     * These records with the relation loaded.
+     *
+     * @param  string|list<string>  ...$ids
+     * @return ScopedRecordSelection<TModel>
+     */
+    final protected static function amongWith(string $relation, array|string ...$ids): ScopedRecordSelection
+    {
+        $flatIds = IdList::flatten($ids);
+
+        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($flatIds)->with($relation));
+    }
+
+    /**
+     * Which of these ids name a record of the query's model.
+     *
+     * @param  JournalBuilder<TModel>  $query
+     * @param  string|list<string>  ...$ids
+     * @return list<string>
+     */
+    final protected static function readExistingIdsAmong(JournalBuilder $query, array|string ...$ids): array
+    {
+        $flatIds = IdList::flatten($ids);
+        $keyName = $query->getModel()->getKeyName();
+        $foundIds = $query->whereKey($flatIds)->pluck($keyName)->all();
+
+        return IdList::flatten($foundIds);
+    }
+
+    /**
      * Whether any of the records this resolver reads is there, asked with one EXISTS query that reads none of them; a
      * hand-written read cannot be asked and is refused.
      */
@@ -421,17 +451,6 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     protected static function missingInScope(): Exception
     {
         return ScopedModelMissing::for(static::modelClass());
-    }
-
-    /**
-     * The ids a read plucked, as strings in their order.
-     *
-     * @param  array<mixed>  $ids
-     * @return list<string>
-     */
-    final protected static function idsOf(array $ids): array
-    {
-        return array_values(array_map(strval(...), $ids));
     }
 
     /**

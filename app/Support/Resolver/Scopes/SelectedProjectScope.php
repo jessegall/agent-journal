@@ -20,7 +20,7 @@ final readonly class SelectedProjectScope implements ClassScope
 {
     public function predicate(): string
     {
-        return '';
+        return 'withKey';
     }
 
     /**
@@ -31,7 +31,7 @@ final readonly class SelectedProjectScope implements ClassScope
         $selection = Container::getInstance()->make(CurrentProject::class)->selection();
 
         if ($selection->type === ProjectSelectionType::All) {
-            $query->whereKey(Project::localKey());
+            $query->{$this->predicate()}(Project::localKey());
 
             return;
         }

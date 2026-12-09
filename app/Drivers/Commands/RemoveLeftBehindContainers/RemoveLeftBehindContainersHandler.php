@@ -9,6 +9,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Docker\Contracts\DockerService as Docker;
 use App\Drivers\AgentContainerService;
 use App\Resolvers\Agents\AgentSessionResolver;
+use App\Support\IdList;
 use Carbon\CarbonImmutable;
 
 /**
@@ -42,9 +43,11 @@ final readonly class RemoveLeftBehindContainersHandler implements CommandHandler
      * @param  array<string, string>  $sessionIds
      * @return list<string>
      */
-    private function activeSessionIdsAmong(array $sessionIds): array
+    private function activeSessionIdsAmong(array|string ...$sessionIds): array
     {
-        $ids = array_values(array_unique($sessionIds));
+        $flatSessionIds = IdList::flatten($sessionIds);
+
+        $ids = array_values(array_unique($flatSessionIds));
         $found = AgentSessionResolver::collection($ids)->ignoringMissing()->resolve();
         $active = $found->filter(static fn (AgentSession $session) => $session->isActive());
 

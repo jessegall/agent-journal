@@ -15,6 +15,7 @@ use App\Resolvers\Records\AssignmentRecordResolver;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Data\RecordIdentity;
 use App\Support\Exceptions\InvalidAssignmentPage;
+use App\Support\IdList;
 use App\Support\IdListPage;
 use App\Support\Resolver\Attributes\Resolver;
 use Psr\Log\LoggerInterface;
@@ -95,7 +96,7 @@ final readonly class AssignmentSource implements AssignmentSourceContract
                     $ids[] = $candidate;
                 }
 
-                if ($this->fillsPage($ids, $page)) {
+                if ($this->fillsPage($page, $ids)) {
                     return new RecordIdPage($ids, $examinedUpTo);
                 }
             }
@@ -111,7 +112,7 @@ final readonly class AssignmentSource implements AssignmentSourceContract
      *
      * @return list<string>
      */
-    private function candidatesAfter(string $type, AssigneeIdentity $holder, string|null $afterId): array
+    private function candidatesAfter(string $type, AssigneeIdentity $holder, string|null $afterId = null): array
     {
         $shared = $this->shared->sharedWith($holder);
         $heldIds = $this->record->heldOrSharedRecordIds($holder, $shared, $type, $afterId, self::LARGEST_BATCH);
@@ -242,11 +243,13 @@ final readonly class AssignmentSource implements AssignmentSourceContract
     }
 
     /**
-     * @param  array<array-key, mixed>  $ids
+     * @param  string|list<string>  ...$ids
      */
-    private function fillsPage(array $ids, IdListPage $page): bool
+    private function fillsPage(IdListPage $page, array|string ...$ids): bool
     {
-        return count($ids) === $page->limit;
+        $flatIds = IdList::flatten($ids);
+
+        return count($flatIds) === $page->limit;
     }
 
     /**

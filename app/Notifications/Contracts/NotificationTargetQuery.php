@@ -16,10 +16,10 @@ interface NotificationTargetQuery
      * The links of the targets the reader may still see, by target id, read together; a target left out has none.
      * A numeric target id keys the array as PHP keys it, an integer.
      *
-     * @param  list<string>  $targetIds
+     * @param  string|list<string>  ...$targetIds
      * @return array<int|string, NotificationLink>
      */
-    public function linksFor(array $targetIds): array;
+    public function linksFor(array|string ...$targetIds): array;
 
     /**
      * Whether a target this resolver finds no link for may show as a generic unavailable entry; when not, the

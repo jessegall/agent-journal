@@ -8,6 +8,7 @@ use App\Agents\Concerns\HasProjectColumn;
 use App\Projects\Contracts\CurrentProject;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\Dtos\ProjectSelection;
+use App\Support\IdList;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -28,12 +29,14 @@ trait ProjectMembership
     }
 
     /**
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return array<string, ProjectOwner>
      */
-    public static function projectOwnersAmong(array $ids): array
+    public static function projectOwnersAmong(array|string ...$ids): array
     {
-        return static::query()->acrossProjects()->whereKey($ids)->limit(count($ids))
+        $flatIds = IdList::flatten($ids);
+
+        return static::query()->acrossProjects()->whereKey($flatIds)->limit(count($flatIds))
             ->get()->mapWithKeys(fn (self $record) => [$record->id => $record->projectOwner()])->all();
     }
 

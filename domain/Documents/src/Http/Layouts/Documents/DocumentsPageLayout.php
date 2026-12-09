@@ -86,8 +86,8 @@ abstract class DocumentsPageLayout extends ListPageLayout
         $words = $this->searchWords();
         $documentIds = $this->idsOf($items, LibraryEntry::DOCUMENT);
         $reportIds = $this->idsOf($items, LibraryEntry::REPORT);
-        $documents = $this->documents->cardsOf($documentIds, $words);
-        $reports = $this->reports->cardsOf($reportIds, $words);
+        $documents = $this->documents->cardsOf($words, $documentIds);
+        $reports = $this->reports->cardsOf($words, $reportIds);
 
         $pageItems = [];
 

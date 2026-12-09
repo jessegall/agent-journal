@@ -14,6 +14,7 @@ use App\Inboxes\Models\InboxMember;
 use App\Messages\Contracts\MessageParticipantSource;
 use App\Projects\Models\Project;
 use App\Resolvers\Agents\AgentResolver;
+use App\Support\IdList;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Data\AgentOptionData;
 use Domain\Chat\Data\AgentPageCursorData;
@@ -71,14 +72,16 @@ final readonly class AgentList
      * The first page, with each agent named after it that the page does not hold, such as the chosen one, so the chat
      * shown is listed.
      *
-     * @param  list<string>  $targetAgentIds
+     * @param  string|list<string>  ...$targetAgentIds
      */
-    public function firstPageWith(array $targetAgentIds): AgentPageData
+    public function firstPageWith(array|string ...$targetAgentIds): AgentPageData
     {
+        $flatTargetAgentIds = IdList::flatten($targetAgentIds);
+
         $pairChats = $this->pairChats();
         $ranked = $this->ranked(array_keys($pairChats));
         $read = $this->pageItems($ranked, $pairChats);
-        $missing = $this->missingAgents($read, $targetAgentIds);
+        $missing = $this->missingAgents($read, $flatTargetAgentIds);
 
         $extra = $this->extra($missing, $pairChats);
 
@@ -104,24 +107,28 @@ final readonly class AgentList
     }
 
     /**
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return list<AgentOptionData>
      */
-    public function selected(array $ids): array
+    public function selected(array|string ...$ids): array
     {
-        if (! $this->hasRecordIds($ids)) {
+        $flatIds = IdList::flatten($ids);
+
+        if (! IdList::hasAny($flatIds)) {
             return [];
         }
 
-        return $this->optionsOf($this->extra($ids, $this->pairChats()));
+        return $this->optionsOf($this->extra($flatIds, $this->pairChats()));
     }
 
     /**
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      */
-    public function folded(array $ids): AgentPageData
+    public function folded(array|string ...$ids): AgentPageData
     {
-        $agents = $this->selected($ids);
+        $flatIds = IdList::flatten($ids);
+
+        $agents = $this->selected($flatIds);
         $active = array_filter($agents, fn (AgentOptionData $agent) => $agent->sessionId !== null && ! $agent->isRetired);
 
         return AgentPageData::from(['agents' => array_values($active), 'next' => Optional::create()]);
@@ -239,18 +246,20 @@ final readonly class AgentList
      * The agents the viewer may see, each with its chat with the viewer and when that chat last moved, the most
      * recently moved first, those never moved last, and by id within one time.
      *
-     * @param  list<string>  $pairIds
+     * @param  string|list<string>  ...$pairIds
      * @return Builder<Agent>
      */
-    private function ranked(array $pairIds): Builder
+    private function ranked(array|string ...$pairIds): Builder
     {
-        $members = InboxMember::query()->forInboxes($pairIds)->ofActorType(Agent::storedType())->active()
+        $flatPairIds = IdList::flatten($pairIds);
+
+        $members = InboxMember::query()->forInboxes($flatPairIds)->ofActorType(Agent::storedType())->active()
             ->actorInboxIds()
             ->limit(InboxMember::ATTACHED_LIMIT);
 
-        $activity = ChatMessage::query()->forInboxes($pairIds)
+        $activity = ChatMessage::query()->forInboxes($flatPairIds)
             ->latestActivityPerInbox()
-            ->limit(count($pairIds));
+            ->limit(count($flatPairIds));
 
         $agents = $this->agents->visibleQuery()->notDeleted();
         $this->editors->excludeEditors($agents);
@@ -295,27 +304,31 @@ final readonly class AgentList
     }
 
     /**
-     * @param  list<string>  $inboxIds
+     * @param  string|list<string>  ...$inboxIds
      * @return array<string, int>
      */
-    private function unreadIn(array $inboxIds): array
+    private function unreadIn(array|string ...$inboxIds): array
     {
+        $flatInboxIds = IdList::flatten($inboxIds);
+
         $reader = $this->participants->reader($this->actors->actor());
 
-        return $reader->unreadCountsIn($inboxIds);
+        return $reader->unreadCountsIn($flatInboxIds);
     }
 
     /**
      * The chats in which a question to the viewer is still open.
      *
-     * @param  list<string>  $inboxIds
+     * @param  string|list<string>  ...$inboxIds
      * @return list<string>
      */
-    private function waitingIn(array $inboxIds): array
+    private function waitingIn(array|string ...$inboxIds): array
     {
+        $flatInboxIds = IdList::flatten($inboxIds);
+
         $viewer = $this->actors->actor();
 
-        $questionIds = self::newestQuestionIds($inboxIds);
+        $questionIds = self::newestQuestionIds($flatInboxIds);
 
         $questions = QuestionResolver::collection($questionIds)->resolve();
         $shown = $questions->map(static fn (Question $question) => $question->shown);
@@ -372,14 +385,16 @@ final readonly class AgentList
 
     /**
      * @param  list<RankedAgent>  $read
-     * @param  list<string>  $targetAgentIds
+     * @param  string|list<string>  ...$targetAgentIds
      * @return list<string>
      */
-    private function missingAgents(array $read, array $targetAgentIds): array
+    private function missingAgents(array $read, array|string ...$targetAgentIds): array
     {
+        $flatTargetAgentIds = IdList::flatten($targetAgentIds);
+
         $shown = array_slice($read, 0, self::PAGE_SIZE);
         $onPage = array_map(fn (RankedAgent $record) => $record->agentId, $shown);
-        $missing = array_diff($targetAgentIds, $onPage);
+        $missing = array_diff($flatTargetAgentIds, $onPage);
         $unique = array_unique($missing);
 
         return array_values($unique);
@@ -388,12 +403,14 @@ final readonly class AgentList
     /**
      * The open restart of each of these agents that has one, by agent id.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return array<string, AgentRestart>
      */
-    private function openRestartsOf(array $ids): array
+    private function openRestartsOf(array|string ...$ids): array
     {
-        $agents = EloquentCollection::make(AgentResolver::collection($ids)->resolve()->all())->load('openRestart');
+        $flatIds = IdList::flatten($ids);
+
+        $agents = EloquentCollection::make(AgentResolver::collection($flatIds)->resolve()->all())->load('openRestart');
         $holding = $agents->filter(static fn (Agent $agent) => $agent->openRestart !== null);
 
         return $holding->mapWithKeys(static fn (Agent $agent) => [$agent->id => $agent->openRestart])->all();
@@ -410,27 +427,19 @@ final readonly class AgentList
     /**
      * The ids of the newest questions shown in these chats.
      *
-     * @param  list<string>  $inboxIds
+     * @param  string|list<string>  ...$inboxIds
      * @return list<string>
      */
-    private static function newestQuestionIds(array $inboxIds): array
+    private static function newestQuestionIds(array|string ...$inboxIds): array
     {
-        $chats = QuestionChatResolver::among($inboxIds)->resolve();
+        $flatInboxIds = IdList::flatten($inboxIds);
+
+        $chats = QuestionChatResolver::among($flatInboxIds)->resolve();
         $questions = $chats->flatMap(static fn (Chat $chat) => $chat->chatMessages)->sortByDesc('created_at');
 
         $questionIds = $questions->take(self::QUESTIONS_READ)->pluck('source_id')->map(strval(...));
 
         return iterator_to_array($questionIds, false);
-    }
-
-    /**
-     * @param  array<array-key, mixed>  $ids
-     *
-     * @phpstan-assert-if-true !array{} $ids
-     */
-    private function hasRecordIds(array $ids): bool
-    {
-        return $ids !== [];
     }
 
     /**

@@ -10,6 +10,7 @@ use App\Records\Contracts\RecordRegistry;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Records\Pages\Data\RecordCard;
 use App\Support\Data\RecordIdentity;
+use App\Support\IdList;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
 use Domain\Chat\Contracts\Docking\DockableProvider;
@@ -38,9 +39,15 @@ final readonly class LinkCardDockableProvider implements DockableProvider
         }
     }
 
-    public function cardsFor(DockDefinition $definition, Inbox $inbox, array $ids, CardContext $context): array
-    {
-        $identities = array_map(fn (string $id) => new RecordIdentity($definition->type, $id), $ids);
+    public function cardsFor(
+        DockDefinition $definition,
+        Inbox $inbox,
+        CardContext $context,
+        array|string ...$ids,
+    ): array {
+        $flatIds = IdList::flatten($ids);
+
+        $identities = array_map(fn (string $id) => new RecordIdentity($definition->type, $id), $flatIds);
 
         $cards = [];
 

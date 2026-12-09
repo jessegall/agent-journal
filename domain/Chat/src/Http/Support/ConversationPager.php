@@ -21,6 +21,7 @@ use App\Messages\Models\Message;
 use App\Resolvers\Actors\ActorNameResolver;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Inboxes\InboxResolver;
+use App\Support\IdList;
 use App\Support\MarkdownText;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Data\ChatCapabilitiesData;
@@ -249,7 +250,7 @@ final readonly class ConversationPager
                 'authorType' => AuthorType::of($author),
                 'authorLabel' => $names->nameOf($author),
                 'createdAt' => $resource->createdAt,
-                ...$this->sourceFieldsOf($record, $viewer, $readIds, $readByOthers, $questions),
+                ...$this->sourceFieldsOf($record, $viewer, $readByOthers, $questions, $readIds),
             ];
 
             $event = $events[$resource->id] ?? null;
@@ -268,7 +269,7 @@ final readonly class ConversationPager
      * The row's source as its card shows it: a message or a reaction by its message, a question by its question; an
      * event carries its card apart.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @param  list<string>  $byOthers
      * @param  array<string, ShownQuestion>  $questions
      * @return array<string, MessageEntryData|QuestionEntryData>
@@ -276,10 +277,12 @@ final readonly class ConversationPager
     private function sourceFieldsOf(
         ChatMessage $record,
         ActorReference $viewer,
-        array $ids,
         array $byOthers,
         array $questions,
+        array|string ...$ids,
     ): array {
+        $flatIds = IdList::flatten($ids);
+
         if ($record->type === ChatMessageType::Question) {
             return ['question' => $this->questionEntryOf($questions[$record->source_id], $viewer)];
         }
@@ -298,7 +301,7 @@ final readonly class ConversationPager
             'body' => $resource->body,
             'bodyHtml' => MarkdownText::messageHtmlOf($resource->body),
             'target' => $this->targetOf($message),
-            'isReadByViewer' => in_array($message->id, $ids, true),
+            'isReadByViewer' => in_array($message->id, $flatIds, true),
             'delivery' => DeliveryStatus::of($message, in_array($message->id, $byOthers, true)),
             'deliveryFailure' => $resource->deliveryFailure,
             'driverKey' => $resource->driverKey,

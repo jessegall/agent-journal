@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Comments\Resolvers;
 
 use App\Models\Support\JournalBuilder;
+use App\Support\IdList;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Comments\Models\Comment;
@@ -27,24 +28,26 @@ class CommentResolver extends ModelResolver
     /**
      * These comments with their anchors.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return ScopedRecordSelection<Comment>
      */
-    public static function amongWithAnchors(array $ids): ScopedRecordSelection
+    public static function amongWithAnchors(array|string ...$ids): ScopedRecordSelection
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($ids)->with('anchor'));
+        return self::amongWith('anchor', ...$ids);
     }
 
     /**
      * These comments with only the record each is on.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return ScopedRecordSelection<Comment>
      */
-    public static function amongWithTargets(array $ids): ScopedRecordSelection
+    public static function amongWithTargets(array|string ...$ids): ScopedRecordSelection
     {
+        $flatIds = IdList::flatten($ids);
+
         return self::withScope(static fn (JournalBuilder $query) => $query
-            ->whereKey($ids)
+            ->whereKey($flatIds)
             ->select(['id', 'target_type', 'target_id']));
     }
 

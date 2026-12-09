@@ -11,6 +11,7 @@ use App\Projects\Dtos\ProjectOwner;
 use App\Projects\Dtos\ProjectSelection;
 use App\Resolvers\Agents\AgentResolver;
 use App\States\Data\StackTarget;
+use App\Support\IdList;
 use Closure;
 use Illuminate\Container\Attributes\Scoped;
 use PhpOption\None;
@@ -164,12 +165,14 @@ final class CurrentProject implements CurrentProjectContract
     /**
      * The project each of these agents works in, read in one query.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return array<string, ProjectOwner>
      */
-    private static function projectsOfAgents(array $ids): array
+    private static function projectsOfAgents(array|string ...$ids): array
     {
-        $agents = AgentResolver::collection($ids)->resolve();
+        $flatIds = IdList::flatten($ids);
+
+        $agents = AgentResolver::collection($flatIds)->resolve();
 
         return $agents->mapWithKeys(static fn (Agent $agent) => [$agent->id => $agent->projectOwner()])->all();
     }

@@ -172,7 +172,7 @@ final readonly class DockPager
             $provider = $this->container->make($definition->provider);
             $ids = array_values($ofType->map(fn (DockIdentity $source) => $source->id)->all());
 
-            foreach ($provider->cardsFor($definition, $inbox, $ids, $context) as $composed) {
+            foreach ($provider->cardsFor($definition, $inbox, $context, $ids) as $composed) {
                 $cards->add($composed);
             }
         }

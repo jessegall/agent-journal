@@ -7,6 +7,7 @@ namespace App\Sharing\Support\Share;
 use App\Sharing\Exceptions\SharePreviewRefused;
 use App\Sharing\Support\Share\Data\ShareSelectedTarget;
 use App\Support\Data\RecordIdentity;
+use App\Support\IdList;
 use App\Support\ShareRecordCard;
 
 /**
@@ -26,12 +27,17 @@ final readonly class ShareCandidateReader
     /**
      * The linked candidates with these record ids, as selected targets; an id that is no current candidate is left out.
      *
-     * @param  list<string>  $recordIds
+     * @param  string|list<string>  ...$recordIds
      * @return list<ShareSelectedTarget>
      */
-    public function selection(array $recordIds): array
+    public function selection(array|string ...$recordIds): array
     {
-        $selected = array_filter($this->linked, fn (ShareLinkedCandidate $candidate) => $candidate->isAmong($recordIds));
+        $flatRecordIds = IdList::flatten($recordIds);
+
+        $selected = array_filter(
+            $this->linked,
+            fn (ShareLinkedCandidate $candidate) => $candidate->isAmong($flatRecordIds),
+        );
 
         $targets = array_map(fn (ShareLinkedCandidate $candidate) => $candidate->toSelectedTarget(), $selected);
 
@@ -41,12 +47,16 @@ final readonly class ShareCandidateReader
     /**
      * The linked candidates whose link the share does not approve yet, for the owner to see as not shared yet.
      *
-     * @param  list<string>  $approvedLinkIds
+     * @param  string|list<string>  ...$approvedLinkIds
      * @return list<ShareLinkedCandidate>
      */
-    public function notSharedYet(array $approvedLinkIds): array
+    public function notSharedYet(array|string ...$approvedLinkIds): array
     {
-        $linked = collect($this->linked)->reject(fn (ShareLinkedCandidate $candidate) => $candidate->isApprovedAmong($approvedLinkIds))->all();
+        $flatApprovedLinkIds = IdList::flatten($approvedLinkIds);
+
+        $linked = collect($this->linked)
+            ->reject(fn (ShareLinkedCandidate $candidate) => $candidate->isApprovedAmong($flatApprovedLinkIds))
+            ->all();
 
         return array_values($linked);
     }

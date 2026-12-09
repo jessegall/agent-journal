@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models\Support;
 
+use App\Support\IdList;
 use App\Support\TextSearch;
 use BackedEnum;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -19,15 +20,17 @@ trait AssignableListing
      * Only the records with these ids, read in chunks the database can take; no ids means no records.
      *
      * @param  Builder<static>  $query
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      */
     #[Scope]
-    protected function amongIds(Builder $query, array $ids): void
+    protected function amongIds(Builder $query, array|string ...$ids): void
     {
-        $query->where(function (Builder $among) use ($ids): void {
+        $flatIds = IdList::flatten($ids);
+
+        $query->where(function (Builder $among) use ($flatIds): void {
             $among->whereRaw('1 = 0');
 
-            foreach (array_chunk($ids, 10000) as $chunk) {
+            foreach (array_chunk($flatIds, 10000) as $chunk) {
                 $among->orWhereIn($among->qualifyColumn('id'), $chunk);
             }
         });

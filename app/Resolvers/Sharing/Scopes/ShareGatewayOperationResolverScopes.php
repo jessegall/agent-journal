@@ -43,7 +43,7 @@ trait ShareGatewayOperationResolverScopes
     public const Closure CLAIMED_BY_OTHER_THAN = self::scopeClaimedByOtherThan(...);
 
     /**
-     * Reads ids (array) from the handler's input.
+     * Reads ids (array|string) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
     public const Closure OF_CONFIGURATIONS = self::scopeOfConfigurations(...);
@@ -120,7 +120,7 @@ trait ShareGatewayOperationResolverScopes
      */
     public static function scopeOfConfigurations(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, array $ids) => $query->ofConfigurations($ids), $input->ids);
+        return new ClosureScope(static fn (JournalBuilder $query, array|string ...$ids) => $query->ofConfigurations($ids), $input->ids);
     }
 
     public static function scopeOldestFirst(): ClosureScope
@@ -154,7 +154,7 @@ trait ShareGatewayOperationResolverScopes
      */
     public static function scopeWithId(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, array|string $ids) => $query->withId($ids), $input->ids);
+        return new ClosureScope(static fn (JournalBuilder $query, array|string ...$ids) => $query->withId($ids), $input->ids);
     }
 
     /**

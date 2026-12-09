@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\Support;
 
+use App\Support\IdList;
 use Domain\Tasks\Commands\Support\GuardsTaskDependencies;
 use Domain\Tasks\Contracts\TaskVisibility;
 use Domain\Tasks\Data\TaskGraph;
@@ -32,16 +33,18 @@ final readonly class TaskGraphSource
     /**
      * The graph of the plan's tasks, with the chosen task and the graph's own address to return to.
      *
-     * @param  list<string>  $ids  the tasks of the plan
+     * @param  string|list<string>  ...$ids  the tasks of the plan
      */
-    public function graphOf(string $planId, array $ids, string $selectedId, string $returnAddress): TaskGraph
+    public function graphOf(string $planId, string $selectedId, string $returnAddress, array|string ...$ids): TaskGraph
     {
-        $this->visibility->requireAllVisible($ids);
+        $flatIds = IdList::flatten($ids);
 
-        $found = TaskResolver::collection($ids)->resolve();
+        $this->visibility->requireAllVisible($flatIds);
+
+        $found = TaskResolver::collection($flatIds)->resolve();
         $tasks = $found->keyBy('id')->all();
 
-        $waits = TaskGraphVersion::waitsBetween($tasks, $ids);
+        $waits = TaskGraphVersion::waitsBetween($tasks, $flatIds);
 
         $edges = array_map(static fn (TaskDependency $wait) => $wait->graphEdgeAmong($tasks), $waits);
 

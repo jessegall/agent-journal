@@ -6,6 +6,7 @@ namespace Domain\Tasks\Commands\ApplyTaskDependencies;
 
 use App\Actors\ActorReference;
 use App\Bus\Contracts\AdvisoryLock;
+use App\Support\IdList;
 use Domain\Tasks\Commands\Support\GuardsTaskDependencies;
 use Domain\Tasks\Commands\Support\LocksTaskGraph;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
@@ -175,12 +176,14 @@ final readonly class ApplyTaskDependenciesHandler extends TaskCommandHandler
     /**
      * The version of the graph of the tasks as it stands now.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      */
-    private function currentVersionOf(array $ids): string
+    private function currentVersionOf(array|string ...$ids): string
     {
-        $tasks = $this->graphTasksOf($ids);
-        $edges = $this->graphEdgesOf($tasks, $ids);
+        $flatIds = IdList::flatten($ids);
+
+        $tasks = $this->graphTasksOf($flatIds);
+        $edges = $this->graphEdgesOf($tasks, $flatIds);
 
         return $this->graphVersionOf($tasks, $edges);
     }

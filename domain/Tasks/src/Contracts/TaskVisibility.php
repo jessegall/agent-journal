@@ -23,29 +23,29 @@ interface TaskVisibility
     /**
      * Every id must be there, or the whole check fails; it never passes for some of them.
      *
-     * @param  list<string>  $taskIds
+     * @param  string|list<string>  ...$taskIds
      *
      * @throws TaskMissing
      */
-    public function requireAllVisible(array $taskIds): void;
+    public function requireAllVisible(array|string ...$taskIds): void;
 
     /**
      * Every id must be there and each task of the project of the record it joins, or the whole check fails.
      *
-     * @param  list<string>  $taskIds
+     * @param  string|list<string>  ...$taskIds
      *
      * @throws TaskMissing
      * @throws CrossProjectEdge
      */
-    public function requireAllVisibleBeside(array $taskIds, ProjectOwned $joined): void;
+    public function requireAllVisibleBeside(ProjectOwned $joined, array|string ...$taskIds): void;
 
     /**
      * The number and title of each task, in the order of the ids.
      *
-     * @param  list<string>  $taskIds
+     * @param  string|list<string>  ...$taskIds
      * @return list<TaskSummary>
      *
      * @throws TaskMissing
      */
-    public function summaries(array $taskIds): array;
+    public function summaries(array|string ...$taskIds): array;
 }

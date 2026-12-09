@@ -221,7 +221,7 @@ final readonly class ToolArgumentSet implements Arrayable
     {
         $ids = $this->list($name);
 
-        if (! $this->hasRecordIds($ids)) {
+        if ($this->isEmptyList($ids)) {
             throw ToolArgumentInvalid::for($name, 'at least one ULID');
         }
 
@@ -638,16 +638,6 @@ final readonly class ToolArgumentSet implements Arrayable
         return is_string($argument);
     }
 
-    /**
-     * @param  array<array-key, mixed>  $ids
-     *
-     * @phpstan-assert-if-true !array{} $ids
-     */
-    private function hasRecordIds(array $ids): bool
-    {
-        return $ids !== [];
-    }
-
     private function hasArgument(string $name): bool
     {
         return array_key_exists($name, $this->arguments);
@@ -677,5 +667,15 @@ final readonly class ToolArgumentSet implements Arrayable
     private function hasInvalidReference(mixed $argument): bool
     {
         return ! is_string($argument) && ! is_int($argument);
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $values
+     *
+     * @phpstan-assert-if-false !array{} $values
+     */
+    private function isEmptyList(array $values): bool
+    {
+        return $values === [];
     }
 }

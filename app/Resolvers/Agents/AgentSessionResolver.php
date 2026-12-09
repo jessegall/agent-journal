@@ -9,6 +9,7 @@ use App\Models\Support\JournalBuilder;
 use App\Resolvers\Agents\Concerns\AgentSessionResolverIdeSupport;
 use App\Resolvers\Agents\Scopes\AgentSessionResolverScopes;
 use App\Sessions\Models\SessionTurn;
+use App\Support\IdList;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
 use Carbon\CarbonImmutable;
@@ -36,24 +37,24 @@ class AgentSessionResolver extends ModelResolver
     /**
      * Each account's newest sessions, newest first, by account id; at most the limit per account.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return AgentSessionResolver<array<string, list<AgentSession>>>
      */
-    public static function recentForAccounts(array $ids, int $limit): self
+    public static function recentForAccounts(int $limit, array|string ...$ids): self
     {
-        return self::reading(static fn (JournalBuilder $query) => self::readRecentForAccounts($query, $ids, $limit));
+        return self::reading(static fn (JournalBuilder $query) => self::readRecentForAccounts($query, $limit, ...$ids));
     }
 
     /**
      * @param  JournalBuilder<AgentSession>  $query
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return array<string, list<AgentSession>>
      */
-    private static function readRecentForAccounts(JournalBuilder $query, array $ids, int $limit): array
+    private static function readRecentForAccounts(JournalBuilder $query, int $limit, array|string ...$ids): array
     {
         $recent = [];
 
-        foreach ($query->recentOfEachAccount($ids, $limit)->get() as $session) {
+        foreach ($query->recentOfEachAccount($limit, ...$ids)->get() as $session) {
             $recent[$session->account_id][] = $session;
         }
 
@@ -63,22 +64,26 @@ class AgentSessionResolver extends ModelResolver
     /**
      * How many running sessions each account has, by account id; an account with none is left out.
      *
-     * @param  list<string>  $accountIds
+     * @param  string|list<string>  ...$accountIds
      * @return AgentSessionResolver<array<string, int>>
      */
-    public static function runningCountsFor(array $accountIds): self
+    public static function runningCountsFor(array|string ...$accountIds): self
     {
-        return self::reading(static fn (JournalBuilder $query) => self::readRunningCountsFor($query, $accountIds));
+        $flatAccountIds = IdList::flatten($accountIds);
+
+        return self::reading(static fn (JournalBuilder $query) => self::readRunningCountsFor($query, $flatAccountIds));
     }
 
     /**
      * @param  JournalBuilder<AgentSession>  $query
-     * @param  list<string>  $accountIds
+     * @param  string|list<string>  ...$accountIds
      * @return array<string, int>
      */
-    private static function readRunningCountsFor(JournalBuilder $query, array $accountIds): array
+    private static function readRunningCountsFor(JournalBuilder $query, array|string ...$accountIds): array
     {
-        return $query->running()->ofAccounts($accountIds)->countedByAccount()
+        $flatAccountIds = IdList::flatten($accountIds);
+
+        return $query->running()->ofAccounts($flatAccountIds)->countedByAccount()
             ->pluck('running_count', 'account_id')->map(fn (mixed $count) => (int) $count)->all();
     }
 
@@ -88,9 +93,11 @@ class AgentSessionResolver extends ModelResolver
      * @param  array<int, int|string>  $ids
      * @return AgentSessionResolver<array<string, AgentSession>>
      */
-    public static function latestForAgents(array $ids): self
+    public static function latestForAgents(array|string ...$ids): self
     {
-        return self::reading(static fn (JournalBuilder $query) => self::readLatestForAgents($query, $ids));
+        $flatIds = IdList::flatten($ids);
+
+        return self::reading(static fn (JournalBuilder $query) => self::readLatestForAgents($query, $flatIds));
     }
 
     /**
@@ -98,9 +105,11 @@ class AgentSessionResolver extends ModelResolver
      * @param  array<int, int|string>  $ids
      * @return array<string, AgentSession>
      */
-    private static function readLatestForAgents(JournalBuilder $query, array $ids): array
+    private static function readLatestForAgents(JournalBuilder $query, array|string ...$ids): array
     {
-        return $query->newestOfEach($ids)->limit(count($ids))->get()->keyBy('agent_id')->all();
+        $flatIds = IdList::flatten($ids);
+
+        return $query->newestOfEach($flatIds)->limit(count($flatIds))->get()->keyBy('agent_id')->all();
     }
 
     /**
@@ -118,7 +127,7 @@ class AgentSessionResolver extends ModelResolver
      */
     private static function readHasRunningOnAccount(JournalBuilder $query, string $accountId): bool
     {
-        return $query->ofAccounts([$accountId])->running()->exists();
+        return $query->ofAccounts($accountId)->running()->exists();
     }
 
     /**
@@ -149,11 +158,13 @@ class AgentSessionResolver extends ModelResolver
     /**
      * The running sessions of these agents.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return ScopedRecordSelection<AgentSession>
      */
-    public static function runningForAgents(array $ids): ScopedRecordSelection
+    public static function runningForAgents(array|string ...$ids): ScopedRecordSelection
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->ofAgents($ids)->running());
+        $flatIds = IdList::flatten($ids);
+
+        return self::withScope(static fn (JournalBuilder $query) => $query->ofAgents($flatIds)->running());
     }
 }

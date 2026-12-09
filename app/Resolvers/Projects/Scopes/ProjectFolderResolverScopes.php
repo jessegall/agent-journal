@@ -19,7 +19,7 @@ use Closure;
 trait ProjectFolderResolverScopes
 {
     /**
-     * Reads ids (array) from the handler's input.
+     * Reads ids (array|string) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
     public const Closure FOR_PROJECTS = self::scopeForProjects(...);
@@ -87,7 +87,7 @@ trait ProjectFolderResolverScopes
      */
     public static function scopeForProjects(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, array $ids) => $query->forProjects($ids), $input->ids);
+        return new ClosureScope(static fn (JournalBuilder $query, array|string ...$ids) => $query->forProjects($ids), $input->ids);
     }
 
     public static function scopeRemovedProjectIds(): ClosureScope
@@ -168,7 +168,7 @@ trait ProjectFolderResolverScopes
      */
     public static function scopeWithId(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, array|string $ids) => $query->withId($ids), $input->ids);
+        return new ClosureScope(static fn (JournalBuilder $query, array|string ...$ids) => $query->withId($ids), $input->ids);
     }
 
     /**

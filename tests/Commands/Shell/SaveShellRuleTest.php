@@ -9,7 +9,6 @@ use App\Bus\Exceptions\CommandAdmissionRefused;
 use App\Processes\Dtos\ExecutionContext;
 use App\Processes\Enums\ShellDialect;
 use App\Records\Exceptions\RecordUnavailable;
-use App\Shell\ActiveRuleSet;
 use App\Shell\Commands\RefuseRuleProposal\RefuseRuleProposalCommand;
 use App\Shell\Commands\SaveShellRule\SaveShellRuleCommand;
 use App\Shell\Data\ApprovalReceipt;
@@ -22,6 +21,7 @@ use App\Shell\Enums\ProposalStatus;
 use App\Shell\Enums\ShellClass;
 use App\Shell\Exceptions\ApprovalRefused;
 use App\Shell\Exceptions\ClassificationRuleRefused;
+use App\Shell\Models\ClassificationRule;
 use App\Shell\Models\RuleProposal;
 use App\Support\Syntax\TreeParser;
 use Tests\Fixtures\Processes\AcmeDeclaration;
@@ -95,7 +95,7 @@ final class SaveShellRuleTest extends TestCase
         $this->journal->actAsUserId(TestId::of(7))->runUnkeyed(
             new SaveShellRuleCommand('save-1', AcmeDeclaration::proposed($this->tidyRule()), 0, 'reviewed'),
         );
-        $this->assertCount(1, $this->app->make(ActiveRuleSet::class)->approvedFor('tidy list'));
+        $this->assertSame(1, ClassificationRule::query()->count());
 
         $this->assertTrue($this->isKnownTo($this->start->agent->id, 'tidy list'));
         $this->assertFalse($this->isKnownTo($this->journal->agentCalled('Cy')->id, 'tidy list'));

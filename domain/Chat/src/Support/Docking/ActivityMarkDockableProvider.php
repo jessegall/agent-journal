@@ -6,6 +6,7 @@ namespace Domain\Chat\Support\Docking;
 
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Resources\InboxResource;
+use App\Support\IdList;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
 use Domain\Chat\Contracts\Docking\DockableProvider;
@@ -31,13 +32,19 @@ final readonly class ActivityMarkDockableProvider implements DockableProvider
         return new DockedActivityMark($this->markOf($definition, $chat, $id), $this->contents);
     }
 
-    public function cardsFor(DockDefinition $definition, Inbox $inbox, array $ids, CardContext $context): array
-    {
+    public function cardsFor(
+        DockDefinition $definition,
+        Inbox $inbox,
+        CardContext $context,
+        array|string ...$ids,
+    ): array {
+        $flatIds = IdList::flatten($ids);
+
         $chat = ChatResolver::one($inbox->id)->resolve();
 
         $cards = [];
 
-        foreach ($chat->getActivityMarks($ids) as $mark) {
+        foreach ($chat->getActivityMarks($flatIds) as $mark) {
             $docked = new DockedActivityMark($mark, $this->contents);
             $cards[] = new ComposedCard($docked->identifyFor($definition), $docked->composeDockCard($context));
         }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Sharing\Data;
 
 use App\Sharing\Support\Share\ShareLinkedCandidate;
+use App\Support\IdList;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -26,13 +27,15 @@ final class ShareCandidateData extends Data
     ) {}
 
     /**
-     * @param  list<string>  $approvedLinkIds
+     * @param  string|list<string>  ...$approvedLinkIds
      */
-    public static function fromCandidate(ShareLinkedCandidate $candidate, array $approvedLinkIds): self
+    public static function fromCandidate(ShareLinkedCandidate $candidate, array|string ...$approvedLinkIds): self
     {
+        $flatApprovedLinkIds = IdList::flatten($approvedLinkIds);
+
         $card = $candidate->card;
 
-        $isShared = $candidate->isApprovedAmong($approvedLinkIds);
+        $isShared = $candidate->isApprovedAmong($flatApprovedLinkIds);
 
         return new self(
             $card->record->type,

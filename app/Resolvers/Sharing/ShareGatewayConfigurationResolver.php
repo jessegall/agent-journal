@@ -9,6 +9,7 @@ use App\Resolvers\Sharing\Concerns\ShareGatewayConfigurationResolverIdeSupport;
 use App\Resolvers\Sharing\Scopes\ShareGatewayConfigurationResolverScopes;
 use App\Sharing\Exceptions\ShareGatewayUnavailable;
 use App\Sharing\Models\ShareGatewayConfiguration;
+use App\Support\IdList;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
 
@@ -59,22 +60,26 @@ class ShareGatewayConfigurationResolver extends ModelResolver
     /**
      * The gateway key of each of these configurations, by configuration id.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return ShareGatewayConfigurationResolver<array<string, string>>
      */
-    public static function gatewayKeysFor(array $ids): self
+    public static function gatewayKeysFor(array|string ...$ids): self
     {
-        return self::reading(static fn (JournalBuilder $query) => self::readGatewayKeysFor($query, $ids));
+        $flatIds = IdList::flatten($ids);
+
+        return self::reading(static fn (JournalBuilder $query) => self::readGatewayKeysFor($query, $flatIds));
     }
 
     /**
      * @param  JournalBuilder<ShareGatewayConfiguration>  $query
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return array<string, string>
      */
-    private static function readGatewayKeysFor(JournalBuilder $query, array $ids): array
+    private static function readGatewayKeysFor(JournalBuilder $query, array|string ...$ids): array
     {
-        $gatewayKeys = $query->whereKey($ids)->pluck('gateway_key', 'id')->all();
+        $flatIds = IdList::flatten($ids);
+
+        $gatewayKeys = $query->whereKey($flatIds)->pluck('gateway_key', 'id')->all();
 
         return array_map(strval(...), $gatewayKeys);
     }

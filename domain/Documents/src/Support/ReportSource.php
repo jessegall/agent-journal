@@ -64,10 +64,10 @@ final readonly class ReportSource implements ReportSourceContract
     }
 
     /**
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return array<string, PublicationCard>
      */
-    public function cardsOf(array $ids, string $words): array
+    public function cardsOf(string $words, array|string ...$ids): array
     {
         $reports = $this->report->collection(...$ids)->resolve();
 

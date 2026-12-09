@@ -10,6 +10,7 @@ use App\Inboxes\Resources\InboxResource;
 use App\Records\Contracts\RecordSummaryRegistry as RecordSummaryRegistryContract;
 use App\Records\Dtos\RecordSummary;
 use App\Records\Exceptions\RecordUnavailable;
+use App\Support\IdList;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
 use Domain\Chat\Contracts\Docking\DockableProvider;
@@ -36,10 +37,16 @@ final readonly class SummaryDockableProvider implements DockableProvider
         }
     }
 
-    public function cardsFor(DockDefinition $definition, Inbox $inbox, array $ids, CardContext $context): array
-    {
+    public function cardsFor(
+        DockDefinition $definition,
+        Inbox $inbox,
+        CardContext $context,
+        array|string ...$ids,
+    ): array {
+        $flatIds = IdList::flatten($ids);
+
         $provider = $this->summaries->providerOf($definition->type);
-        $visibleSummaries = $provider->visibleSummaries($ids);
+        $visibleSummaries = $provider->visibleSummaries($flatIds);
         $icon = $provider->icon();
 
         return array_map(
@@ -48,8 +55,12 @@ final readonly class SummaryDockableProvider implements DockableProvider
         );
     }
 
-    private static function cardOf(DockDefinition $definition, CardContext $context, Icon $icon, RecordSummary $summary): ComposedCard
-    {
+    private static function cardOf(
+        DockDefinition $definition,
+        CardContext $context,
+        Icon $icon,
+        RecordSummary $summary,
+    ): ComposedCard {
         $dockable = new SummaryDockable($summary, $icon);
 
         return new ComposedCard($dockable->identifyFor($definition), $dockable->composeDockCard($context));

@@ -208,7 +208,7 @@ final readonly class TaskSource implements TaskSourceContract
     {
         $heldIds = $this->heldAssignments->allRecordIdsFor(Task::linkType(), $holder);
 
-        $listed = $this->task->listedHeld($heldIds, $filters->search, $filters->states);
+        $listed = $this->task->listedHeld($filters->search, $filters->states, $heldIds);
         $page = new RecordPage($filters->page->number, $filters->page->size);
         $tasks = $listed->page($page)->resolve();
 

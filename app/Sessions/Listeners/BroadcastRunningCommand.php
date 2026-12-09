@@ -11,6 +11,7 @@ use App\Http\Data\RunningCommandData;
 use App\Http\Events\RunningCommandChanged;
 use App\Inboxes\Models\Inbox;
 use App\Resolvers\Inboxes\InboxResolver;
+use App\Support\IdList;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
@@ -39,7 +40,7 @@ final readonly class BroadcastRunningCommand implements Listener
     {
         $userIds = $this->watchingUserIds();
 
-        if (! $this->hasUserIds($userIds)) {
+        if (! IdList::hasAny($userIds)) {
             return;
         }
 
@@ -64,15 +65,5 @@ final readonly class BroadcastRunningCommand implements Listener
         }
 
         return array_keys($byId);
-    }
-
-    /**
-     * @param  array<array-key, mixed>  $ids
-     *
-     * @phpstan-assert-if-true !array{} $ids
-     */
-    private function hasUserIds(array $ids): bool
-    {
-        return $ids !== [];
     }
 }

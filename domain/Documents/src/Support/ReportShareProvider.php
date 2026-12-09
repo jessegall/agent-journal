@@ -10,6 +10,7 @@ use App\Records\Contracts\ShareRecordProvider;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Skills\Exceptions\ContentTooLarge;
 use App\Support\Data\RecordIdentity;
+use App\Support\IdList;
 use App\Support\MarkdownText;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\ShareContentRequest;
@@ -84,9 +85,11 @@ final readonly class ReportShareProvider implements ShareRecordProvider
         return Report::linkType();
     }
 
-    private function cardsOf(array $ids): array
+    private function cardsOf(array|string ...$ids): array
     {
-        $reports = $this->report->sharedPublishedAmongWithColumns($ids, self::CARD_COLUMNS)->many()->resolve();
+        $flatIds = IdList::flatten($ids);
+
+        $reports = $this->report->sharedPublishedAmongWithColumns(self::CARD_COLUMNS, $flatIds)->many()->resolve();
 
         return [...$reports->map(fn (Report $report) => $report->share_card)];
     }

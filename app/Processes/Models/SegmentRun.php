@@ -35,6 +35,7 @@ use App\Processes\Resources\SegmentRunResource;
 use App\Records\RecordMetadata;
 use App\Shell\Enums\EvidenceSource;
 use App\Shell\Models\EvidenceRead;
+use App\Support\IdList;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -617,21 +618,25 @@ final class SegmentRun extends JournalModel
      * @param  array<array-key, int|string>  $ids  the runs' keys
      */
     #[Scope]
-    protected function ofRuns(Builder $query, array $ids): void
+    protected function ofRuns(Builder $query, array|string ...$ids): void
     {
-        $query->whereIn('process_run_id', $ids);
+        $flatIds = IdList::flatten($ids);
+
+        $query->whereIn('process_run_id', $flatIds);
     }
 
     /**
      * A batch of the segments of the runs among these ids that a cleaning takes.
      *
      * @param  Builder<self>  $query
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      */
     #[Scope]
-    protected function cleaningBatch(Builder $query, array $ids): void
+    protected function cleaningBatch(Builder $query, array|string ...$ids): void
     {
-        $query->whereHas('run', static fn (Builder $runs) => $runs->cleaningBatch($ids))->limit(self::CLEANING_BATCH);
+        $flatIds = IdList::flatten($ids);
+
+        $query->whereHas('run', static fn (Builder $runs) => $runs->cleaningBatch($flatIds))->limit(self::CLEANING_BATCH);
     }
 
     /**

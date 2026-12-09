@@ -39,6 +39,7 @@ use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\AssignmentHolder;
 use App\Support\Concerns\OrdersById;
 use App\Support\Data\RecordIdentity;
+use App\Support\IdList;
 use Carbon\CarbonImmutable;
 use Domain\Tasks\Data\TaskExecutionData;
 use Domain\Tasks\Database\Factories\TaskFactory;
@@ -570,12 +571,14 @@ final class Task extends JournalModel implements
     /**
      * The task's loaded waits on any of these tasks.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return array<int, TaskDependency>
      */
-    public function waitsWithin(array $ids): array
+    public function waitsWithin(array|string ...$ids): array
     {
-        $within = $this->waits->filter(static fn (TaskDependency $wait) => $wait->waitsOnAnyOf($ids));
+        $flatIds = IdList::flatten($ids);
+
+        $within = $this->waits->filter(static fn (TaskDependency $wait) => $wait->waitsOnAnyOf($flatIds));
 
         return $within->values()->all();
     }

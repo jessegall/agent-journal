@@ -18,6 +18,7 @@ use App\Http\Navigation\Support\Contracts\Events\InboxScopedFact;
 use App\Messages\Contracts\AdmittedAudience;
 use App\Processes\Events\RunChanged;
 use App\Resolvers\Inboxes\InboxResolver;
+use App\Support\IdList;
 use Generator;
 use Psr\Log\LoggerInterface;
 
@@ -39,7 +40,7 @@ final readonly class BroadcastPageChange implements Listener
         $userCount = count($userIds);
         $this->log->info('A page fact was committed.', ['fact' => $fact::class, 'users' => $userCount]);
 
-        if (! self::hasAudience($userIds)) {
+        if (! IdList::hasAny($userIds)) {
             return;
         }
 
@@ -49,31 +50,33 @@ final readonly class BroadcastPageChange implements Listener
     /**
      * The facts that notify the users' open pages to read their data again.
      *
-     * @param  list<string>  $userIds
+     * @param  string|list<string>  ...$userIds
      * @return list<LiveValueInvalidated|RunOutputChanged|AgentActivityChanged|PageChanged>
      */
-    private function pageFactsOf(ClientUpdate $fact, array $userIds): array
+    private function pageFactsOf(ClientUpdate $fact, array|string ...$userIds): array
     {
+        $flatUserIds = IdList::flatten($userIds);
+
         if ($this->isLiveValueChanged($fact)) {
-            return [new LiveValueInvalidated($fact->eventName(), $userIds)];
+            return [new LiveValueInvalidated($fact->eventName(), $flatUserIds)];
         }
 
         $facts = [];
 
         if (self::isRunUpdate($fact)) {
-            $facts[] = new RunOutputChanged($fact->runId, $userIds);
+            $facts[] = new RunOutputChanged($fact->runId, $flatUserIds);
         }
 
         if (self::isActivityUpdate($fact)) {
             return [
                 ...$facts,
-                new AgentActivityChanged($userIds),
+                new AgentActivityChanged($flatUserIds),
             ];
         }
 
         return [
             ...$facts,
-            new PageChanged($userIds),
+            new PageChanged($flatUserIds),
         ];
     }
 
@@ -109,12 +112,6 @@ final readonly class BroadcastPageChange implements Listener
     private function isInboxScopedFact(ClientUpdate $fact): bool
     {
         return $fact instanceof InboxScopedFact;
-    }
-
-    /** @param list<string> $userIds */
-    private static function hasAudience(array $userIds): bool
-    {
-        return $userIds !== [];
     }
 
     /** @phpstan-assert-if-true RunChanged $fact */

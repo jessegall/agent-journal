@@ -8,6 +8,7 @@ use App\Actors\Contracts\CurrentActor;
 use App\Assignments\Contracts\AssignmentSource;
 use App\States\Contracts\Work\ActorStackSessionReader;
 use App\Support\Assign\AssigneeIdentity;
+use App\Support\IdList;
 use App\Support\IdListPage;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Time\Contracts\VerificationTiming;
@@ -96,11 +97,13 @@ final readonly class PhaseTiming implements VerificationTiming
     }
 
     /**
-     * @param  list<string>  $taskIds
+     * @param  string|list<string>  ...$taskIds
      */
-    private function verdictForPhase(int $planNumber, int $phaseNumber, array $taskIds): TimingVerdict
+    private function verdictForPhase(int $planNumber, int $phaseNumber, array|string ...$taskIds): TimingVerdict
     {
-        $summaries = $this->tasks->summaries($taskIds);
+        $flatTaskIds = IdList::flatten($taskIds);
+
+        $summaries = $this->tasks->summaries($flatTaskIds);
 
         $holding = array_filter(
             $summaries,
@@ -159,10 +162,14 @@ final readonly class PhaseTiming implements VerificationTiming
         return $progress->unfinished() === $progress->blocked;
     }
 
-    /** @param  array<array-key, mixed>  $ids */
-    private function hasMissingTaskProgress(TaskProgress $progress, array $ids): bool
+    /**
+     * @param  string|list<string>  ...$ids
+     */
+    private function hasMissingTaskProgress(TaskProgress $progress, array|string ...$ids): bool
     {
-        return $progress->total !== count($ids);
+        $flatIds = IdList::flatten($ids);
+
+        return $progress->total !== count($flatIds);
     }
 
     private function hasNoUnfinishedTasks(TaskProgress $progress): bool

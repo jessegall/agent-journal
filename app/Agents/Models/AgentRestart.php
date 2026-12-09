@@ -19,6 +19,7 @@ use App\Models\Support\JournalModel;
 use App\Records\Contracts\AuthoredModel;
 use App\Records\RecordMetadata;
 use App\Sessions\Models\SessionTurn;
+use App\Support\IdList;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -218,12 +219,14 @@ final class AgentRestart extends JournalModel implements AuthoredModel
 
     /**
      * @param  Builder<self>  $query
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      */
     #[Scope]
-    protected function ofAgents(Builder $query, array $ids): void
+    protected function ofAgents(Builder $query, array|string ...$ids): void
     {
-        $query->whereIn('agent_id', $ids);
+        $flatIds = IdList::flatten($ids);
+
+        $query->whereIn('agent_id', $flatIds);
     }
 
     /**

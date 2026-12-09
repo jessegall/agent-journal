@@ -11,6 +11,7 @@ use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Projects\Data\CloneProgressData;
 use App\Records\RecordMetadata;
+use App\Support\IdList;
 use Carbon\CarbonImmutable;
 use Domain\Integrations\Data\GithubCloneOutputData;
 use Domain\Integrations\Enums\GithubImportStatus;
@@ -234,12 +235,14 @@ final class GithubImport extends JournalModel implements RootModel
 
     /**
      * @param  Builder<self>  $query
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      */
     #[Scope]
-    protected function pendingExports(Builder $query, array $ids): void
+    protected function pendingExports(Builder $query, array|string ...$ids): void
     {
-        $query->whereIn('export_id', $ids)->where('status', '<>', GithubImportStatus::Cloned);
+        $flatIds = IdList::flatten($ids);
+
+        $query->whereIn('export_id', $flatIds)->where('status', '<>', GithubImportStatus::Cloned);
     }
 
     /**

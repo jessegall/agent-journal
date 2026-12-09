@@ -21,6 +21,7 @@ use App\Sessions\Events\SessionTurnStartClaimed;
 use App\Sessions\Events\SessionTurnWatched;
 use App\Sessions\Models\Concerns\Api\SessionTurnRelationApi;
 use App\Sessions\Resources\SessionTurnResource;
+use App\Support\IdList;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -353,12 +354,14 @@ final class SessionTurn extends JournalModel implements SessionRecord
 
     /**
      * @param  Builder<self>  $query
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      */
     #[Scope]
-    protected function ofSessions(Builder $query, array $ids): void
+    protected function ofSessions(Builder $query, array|string ...$ids): void
     {
-        $query->whereIn('session_id', $ids);
+        $flatIds = IdList::flatten($ids);
+
+        $query->whereIn('session_id', $flatIds);
     }
 
     /**

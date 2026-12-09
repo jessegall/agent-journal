@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models\Support\Concerns;
 
+use App\Support\IdList;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -16,11 +17,13 @@ trait HasIdScopes
      * The records with one of the ids.
      *
      * @param  Builder<static>  $query
-     * @param  list<string>|string  $ids
+     * @param  string|list<string>  ...$ids
      */
     #[Scope]
-    protected function withId(Builder $query, array|string $ids): void
+    protected function withId(Builder $query, array|string ...$ids): void
     {
-        $query->whereKey($ids);
+        $flatIds = IdList::flatten($ids);
+
+        $query->whereKey($flatIds);
     }
 }

@@ -8,6 +8,7 @@ use App\Models\Support\JournalBuilder;
 use App\Processes\Models\ProcessRun;
 use App\Resolvers\Processes\Concerns\ProcessRunResolverIdeSupport;
 use App\Resolvers\Processes\Scopes\ProcessRunResolverScopes;
+use App\Support\IdList;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
 use Carbon\CarbonImmutable;
@@ -44,24 +45,12 @@ class ProcessRunResolver extends ModelResolver
     /**
      * Which of these runs belong to the caller.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return ProcessRunResolver<list<string>>
      */
-    public static function callerIdsAmong(array $ids): self
+    public static function callerIdsAmong(array|string ...$ids): self
     {
-        return self::reading(static fn (JournalBuilder $query) => self::readCallerIdsAmong($query, $ids));
-    }
-
-    /**
-     * @param  JournalBuilder<ProcessRun>  $query
-     * @param  list<string>  $ids
-     * @return list<string>
-     */
-    private static function readCallerIdsAmong(JournalBuilder $query, array $ids): array
-    {
-        $runIds = $query->whereKey($ids)->limit(count($ids))->pluck('id')->all();
-
-        return self::idsOf($runIds);
+        return self::reading(static fn (JournalBuilder $query) => self::readExistingIdsAmong($query, ...$ids));
     }
 
     /**
@@ -121,15 +110,17 @@ class ProcessRunResolver extends ModelResolver
     /**
      * These runs of any actor, with all their segments.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return ScopedRecordSelection<ProcessRun>
      */
-    public static function withAllSegmentsAmong(array $ids): ScopedRecordSelection
+    public static function withAllSegmentsAmong(array|string ...$ids): ScopedRecordSelection
     {
+        $flatIds = IdList::flatten($ids);
+
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->acrossActors()
             ->withAllSegments()
-            ->whereKey($ids)
-            ->limit(count($ids)));
+            ->whereKey($flatIds)
+            ->limit(count($flatIds)));
     }
 }

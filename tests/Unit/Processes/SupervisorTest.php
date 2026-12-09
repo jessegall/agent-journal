@@ -6,8 +6,6 @@ namespace Tests\Unit\Processes;
 
 use App\Processes\Enums\SegmentEndType;
 use App\Processes\Execution\SpawnedProcess;
-use App\Processes\Models\ProcessRun;
-use Tests\Fixtures\Processes\CollectedOutput;
 use Tests\TestCase;
 
 /**
@@ -15,17 +13,12 @@ use Tests\TestCase;
  */
 final class SupervisorTest extends TestCase
 {
-    private CollectedOutput $output;
-
-    private ProcessRun $processRun;
-
     private string $folder;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->output = new CollectedOutput();
         $this->folder = sys_get_temp_dir().'/supervisor-'.bin2hex(random_bytes(4));
         mkdir($this->folder.'/project', recursive: true);
     }

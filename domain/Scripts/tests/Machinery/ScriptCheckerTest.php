@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Scripts\Tests\Unit;
+namespace Domain\Scripts\Tests\Machinery;
 
 use App\Actors\ActorReference;
 use App\Domains\Contracts\DomainAvailability;
@@ -16,14 +16,20 @@ use Domain\Scripts\Data\ScriptSource;
 use Domain\Scripts\Data\TextOperand;
 use Domain\Scripts\Exceptions\ScriptInputRefused;
 use Domain\Scripts\Support\Rehearsal\ScriptEventFactory;
+use Domain\Scripts\Support\ScriptChecker;
 use Domain\Scripts\Support\ScriptKeywordRegistry;
 use Domain\Scripts\Support\ScriptMomentExecution;
 use Domain\Scripts\Tests\Fixtures\ExampleScriptKeyword;
 use Domain\Scripts\Tests\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Support\RefreshHookDatabase;
 
-final class ScriptChecksTest extends TestCase
+#[TestsMachinery(ScriptChecker::class)]
+final class ScriptCheckerTest extends TestCase
 {
+    use RefreshHookDatabase;
+
     public function test_a_stop_branch_uses_one_compiled_graph_with_named_ports(): void
     {
         $source = ScriptSource::fromDefinitions(<<<'SCRIPT'

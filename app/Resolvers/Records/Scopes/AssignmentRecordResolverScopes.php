@@ -68,7 +68,7 @@ trait AssignmentRecordResolverScopes
     public const Closure HELD_FOR_RETIREMENT = self::scopeHeldForRetirement(...);
 
     /**
-     * Reads type (string) and ids (array) from the handler's input.
+     * Reads type (string) and ids (array|string) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
     public const Closure OF_RECORD_IDS = self::scopeOfRecordIds(...);
@@ -188,7 +188,7 @@ trait AssignmentRecordResolverScopes
      */
     public static function scopeOfRecordIds(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, string $type, array $ids) => $query->ofRecordIds($type, $ids), $input->type, $input->ids);
+        return new ClosureScope(static fn (JournalBuilder $query, string $type, array|string ...$ids) => $query->ofRecordIds($type, $ids), $input->type, $input->ids);
     }
 
     /**

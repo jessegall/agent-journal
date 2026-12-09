@@ -10,6 +10,7 @@ use App\Bus\Exceptions\FactFieldsMissing;
 use App\Records\Enums\FactDeliveryStatus;
 use App\Records\Models\PendingFactDelivery;
 use App\Resolvers\Records\PendingFactDeliveryResolver;
+use App\Support\IdList;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Enums\ReadLock;
 use Throwable;
@@ -43,15 +44,19 @@ final readonly class PendingFactDeliverer
     /**
      * Hands over the deliveries a commit just wrote; one that fails waits for the due scan.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      */
-    public function deliver(array $ids): void
+    public function deliver(array|string ...$ids): void
     {
-        if (! $this->hasRecordIds($ids)) {
+        $flatIds = IdList::flatten($ids);
+
+        if (! IdList::hasAny($flatIds)) {
             return;
         }
 
-        $this->handOverClaimed($ids, count($ids));
+        $due = $this->delivery->dueAmong(count($flatIds), $flatIds);
+
+        $this->handOverDue($due);
     }
 
     /**
@@ -59,32 +64,36 @@ final readonly class PendingFactDeliverer
      */
     public function deliverDue(int $limit): void
     {
-        $this->handOverClaimed(null, $limit);
+        $due = $this->delivery->due($limit);
+
+        $this->handOverDue($due);
     }
 
     /**
-     * @param  list<string>|null  $ids
+     * Claims the due deliveries in a transaction of their own, then hands each over.
+     *
+     * @param  PendingFactDeliveryResolver<list<PendingFactDelivery>>  $due
      */
-    private function handOverClaimed(array|null $ids, int $limit): void
+    private function handOverDue(PendingFactDeliveryResolver $due): void
     {
-        $claimed = $this->transaction->run(fn () => $this->claim($ids, $limit), TransactionSetup::plain());
+        $claimed = $this->transaction->run(fn () => $this->claim($due), TransactionSetup::plain());
 
         array_map($this->handOver(...), $claimed);
     }
 
     /**
-     * @param  list<string>|null  $ids
+     * @param  PendingFactDeliveryResolver<list<PendingFactDelivery>>  $due
      * @return list<PendingFactDelivery>
      */
-    private function claim(array|null $ids, int $limit): array
+    private function claim(PendingFactDeliveryResolver $due): array
     {
-        $due = $this->delivery->due($ids, $limit)->locked(ReadLock::SkipLocked)->resolve();
+        $deliveries = $due->locked(ReadLock::SkipLocked)->resolve();
 
-        foreach ($due as $delivery) {
+        foreach ($deliveries as $delivery) {
             $delivery->claim();
         }
 
-        return $due;
+        return $deliveries;
     }
 
     private function handOver(PendingFactDelivery $delivery): void
@@ -118,15 +127,5 @@ final readonly class PendingFactDeliverer
         foreach ($listener->handle($event) as $command) {
             $this->journal->run($command);
         }
-    }
-
-    /**
-     * @param  array<array-key, mixed>  $ids
-     *
-     * @phpstan-assert-if-true !array{} $ids
-     */
-    private function hasRecordIds(array $ids): bool
-    {
-        return $ids !== [];
     }
 }

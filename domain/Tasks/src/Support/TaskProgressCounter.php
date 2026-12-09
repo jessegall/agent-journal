@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Support;
 
 use App\Actors\Contracts\CurrentActor;
+use App\Support\IdList;
 use Domain\Tasks\Contracts\TaskProgressCounter as TaskProgressCounterContract;
 use Domain\Tasks\Dtos\TaskProgress;
 use Domain\Tasks\Enums\TaskStatus;
@@ -57,16 +58,18 @@ final readonly class TaskProgressCounter implements TaskProgressCounterContract
         $found = TaskResolver::collection($allTaskIds)->resolve();
         $stateOfTask = $found->pluck('status', 'id')->all();
 
-        return array_map(fn (array $taskIds) => self::progressOfTasks($taskIds, $stateOfTask), $idGroups);
+        return array_map(fn (array $taskIds) => self::progressOfTasks($stateOfTask, $taskIds), $idGroups);
     }
 
     /**
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @param  array<string, TaskStatus>  $stateOfTask
      */
-    private static function progressOfTasks(array $ids, array $stateOfTask): TaskProgress
+    private static function progressOfTasks(array $stateOfTask, array|string ...$ids): TaskProgress
     {
-        $known = array_values(array_filter($ids, fn (string $taskId) => isset($stateOfTask[$taskId])));
+        $flatIds = IdList::flatten($ids);
+
+        $known = array_values(array_filter($flatIds, fn (string $taskId) => isset($stateOfTask[$taskId])));
         $stateValues = array_map(fn (string $taskId) => $stateOfTask[$taskId]->value, $known);
 
         return self::progressOfStates(array_count_values($stateValues));

@@ -6,6 +6,7 @@ namespace Domain\Integrations\Resolvers;
 
 use App\Actors\ActorReference;
 use App\Actors\Dtos\Support\ActorRecordSelection;
+use App\Support\IdList;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
@@ -36,11 +37,13 @@ final class ReservedExportResolver extends AbstractResolver
     /**
      * The resolver of the reserved exports among these.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      */
-    public static function among(ActorReference $owner, array $ids): self
+    public static function among(ActorReference $owner, array|string ...$ids): self
     {
-        $selection = new ActorRecordSelection($owner, $ids);
+        $flatIds = IdList::flatten($ids);
+
+        $selection = new ActorRecordSelection($owner, $flatIds);
         $context = ResolverContext::of(['page' => $selection]);
 
         return ResolverFactory::build(self::class, $context);

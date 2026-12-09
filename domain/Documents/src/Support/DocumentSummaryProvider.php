@@ -10,6 +10,7 @@ use App\Records\Dtos\RecordSummary;
 use App\Records\Dtos\SummaryLine;
 use App\Records\Dtos\SummaryPage;
 use App\Records\Exceptions\RecordUnavailable;
+use App\Support\IdList;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Resolvers\DocumentResolver;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
@@ -27,7 +28,7 @@ final readonly class DocumentSummaryProvider implements SummaryProvider
 
     public function requireReadable(string $id): RecordSummary
     {
-        $summaries = $this->visibleSummaries([$id]);
+        $summaries = $this->visibleSummaries($id);
 
         $isUnavailable = $summaries === [];
 
@@ -38,9 +39,11 @@ final readonly class DocumentSummaryProvider implements SummaryProvider
         return $summaries[0];
     }
 
-    public function visibleSummaries(array $ids): array
+    public function visibleSummaries(array|string ...$ids): array
     {
-        $shared = DocumentResolver::collection($ids)->sharedPublished();
+        $flatIds = IdList::flatten($ids);
+
+        $shared = DocumentResolver::collection($flatIds)->sharedPublished();
         $resolved = $shared->ignoringMissing()->resolve();
         $documents = EloquentCollection::make($resolved->all())->load('currentRevision');
 

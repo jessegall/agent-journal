@@ -9,6 +9,7 @@ use App\Records\Contracts\SummaryProvider;
 use App\Records\Dtos\RecordSummary;
 use App\Records\Dtos\SummaryLine;
 use App\Records\Exceptions\RecordUnavailable;
+use App\Support\IdList;
 use Tests\Fixtures\Modules\Notes\Models\Note;
 
 /**
@@ -29,9 +30,11 @@ final readonly class NoteSummaryProvider implements SummaryProvider
         );
     }
 
-    public function visibleSummaries(array $ids): array
+    public function visibleSummaries(array|string ...$ids): array
     {
-        $notes = Note::query()->whereKey($ids)->get();
+        $flatIds = IdList::flatten($ids);
+
+        $notes = Note::query()->whereKey($flatIds)->get();
 
         return array_values($notes->map(self::summary(...))->all());
     }

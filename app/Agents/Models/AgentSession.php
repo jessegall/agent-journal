@@ -50,6 +50,7 @@ use App\Skills\Models\SkillGeneration;
 use App\Skills\Models\SkillReadEntry;
 use App\States\Data\StackTarget;
 use App\Support\Concerns\OrdersById;
+use App\Support\IdList;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -694,24 +695,28 @@ final class AgentSession extends JournalModel implements RootModel
 
     /**
      * @param  Builder<self>  $query
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      */
     #[Scope]
-    protected function ofAccounts(Builder $query, array $ids): void
+    protected function ofAccounts(Builder $query, array|string ...$ids): void
     {
-        $query->whereIn('account_id', $ids);
+        $flatIds = IdList::flatten($ids);
+
+        $query->whereIn('account_id', $flatIds);
     }
 
     /**
      * Each account's newest sessions, at most the limit of each, newest first.
      *
      * @param  Builder<self>  $query
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      */
     #[Scope]
-    protected function recentOfEachAccount(Builder $query, array $ids, int $limit): void
+    protected function recentOfEachAccount(Builder $query, int $limit, array|string ...$ids): void
     {
-        $placed = self::query()->ofAccounts($ids)->select('*')
+        $flatIds = IdList::flatten($ids);
+
+        $placed = self::query()->ofAccounts($flatIds)->select('*')
             ->selectPositionInGroup('account_place', 'account_id', ['created_at' => 'desc', 'id' => 'desc']);
 
         $query->fromSub($placed, $this->getTable())->where('account_place', '<=', $limit)
@@ -901,12 +906,14 @@ final class AgentSession extends JournalModel implements RootModel
      * The sessions of the agents that are or were members of the inboxes.
      *
      * @param  Builder<self>  $query
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      */
     #[Scope]
-    protected function ofInboxMembers(Builder $query, array $ids): void
+    protected function ofInboxMembers(Builder $query, array|string ...$ids): void
     {
-        $query->whereHas('agent.inboxMemberships', static fn (Builder $memberships) => $memberships->forInboxes($ids));
+        $flatIds = IdList::flatten($ids);
+
+        $query->whereHas('agent.inboxMemberships', static fn (Builder $memberships) => $memberships->forInboxes($flatIds));
     }
 
     /**
@@ -916,9 +923,11 @@ final class AgentSession extends JournalModel implements RootModel
      * @param  array<int, int|string>  $ids
      */
     #[Scope]
-    protected function newestOfEach(Builder $query, array $ids): void
+    protected function newestOfEach(Builder $query, array|string ...$ids): void
     {
-        $newest = self::query()->selectMax('id', 'newest_id')->whereIn('agent_id', $ids)->groupBy('agent_id');
+        $flatIds = IdList::flatten($ids);
+
+        $newest = self::query()->selectMax('id', 'newest_id')->whereIn('agent_id', $flatIds)->groupBy('agent_id');
         $query->whereIn('id', $newest);
     }
 

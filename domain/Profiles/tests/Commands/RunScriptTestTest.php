@@ -71,7 +71,7 @@ final class RunScriptTestTest extends TestCase
             $this->assertSame($example->source, $run->script_source->text, $example->key);
 
             foreach (array_keys($scenario->steps) as $index) {
-                $result = $driver->runStep($run, $index);
+                $result = $driver->runStep($run->stepInput($index));
 
                 if (! $result->matches || $result->trace === []) {
                     $failures[] = $example->key.' '.$result->trigger.' '.json_encode($result, JSON_THROW_ON_ERROR);
@@ -102,7 +102,7 @@ final class RunScriptTestTest extends TestCase
             new RunScriptTestCommand($profile, workingVersion: 0, scenario: $scenario),
         )->get();
         $run = ScriptTestRun::locked()->findOrFail($receipt->id);
-        $result = $this->app->make(ScriptTestDriver::class)->runStep($run, 0);
+        $result = $this->app->make(ScriptTestDriver::class)->runStep($run->stepInput(0));
         $stored = ScriptTestResult::from($result->toArray());
 
         $this->assertTrue($stored->matches);

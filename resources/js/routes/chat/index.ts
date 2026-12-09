@@ -925,7 +925,7 @@ undock.form = undockForm
 
 /**
 * @see \Domain\Chat\Http\Controllers\Membership\CreateGroupChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/Membership/CreateGroupChatController.php:23
+* @see domain/Chat/src/Http/Controllers/Membership/CreateGroupChatController.php:24
 * @route '/chat/chats'
 */
 export const createGroup = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -940,7 +940,7 @@ createGroup.definition = {
 
 /**
 * @see \Domain\Chat\Http\Controllers\Membership\CreateGroupChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/Membership/CreateGroupChatController.php:23
+* @see domain/Chat/src/Http/Controllers/Membership/CreateGroupChatController.php:24
 * @route '/chat/chats'
 */
 createGroup.url = (options?: RouteQueryOptions) => {
@@ -949,7 +949,7 @@ createGroup.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Chat\Http\Controllers\Membership\CreateGroupChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/Membership/CreateGroupChatController.php:23
+* @see domain/Chat/src/Http/Controllers/Membership/CreateGroupChatController.php:24
 * @route '/chat/chats'
 */
 createGroup.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -959,7 +959,7 @@ createGroup.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \Domain\Chat\Http\Controllers\Membership\CreateGroupChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/Membership/CreateGroupChatController.php:23
+* @see domain/Chat/src/Http/Controllers/Membership/CreateGroupChatController.php:24
 * @route '/chat/chats'
 */
 const createGroupForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -969,7 +969,7 @@ const createGroupForm = (options?: RouteQueryOptions): RouteFormDefinition<'post
 
 /**
 * @see \Domain\Chat\Http\Controllers\Membership\CreateGroupChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/Membership/CreateGroupChatController.php:23
+* @see domain/Chat/src/Http/Controllers/Membership/CreateGroupChatController.php:24
 * @route '/chat/chats'
 */
 createGroupForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

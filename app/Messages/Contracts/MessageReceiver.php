@@ -35,10 +35,10 @@ interface MessageReceiver extends MessageParticipant
     public function grantedUnansweredMessages(ReplyRecoveryCursor|null $after, int $limit): array;
 
     /**
-     * @param  list<string>  $inboxIds
+     * @param  string|list<string>  ...$inboxIds
      * @return array<string, int>
      */
-    public function unreadCountsIn(array $inboxIds): array;
+    public function unreadCountsIn(array|string ...$inboxIds): array;
 
     /**
      * @return Collection<int, Message>

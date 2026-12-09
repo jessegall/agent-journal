@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Commands\Support;
 
+use App\Support\IdList;
 use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resolvers\TaskResolver;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 
 /**
@@ -23,8 +23,8 @@ trait ResolvesTasks
      */
     private function tasksOf(array|string ...$ids): Collection
     {
-        $flattened = Arr::flatten($ids);
-        $requested = array_values(array_unique($flattened));
+        $flatIds = IdList::flatten($ids);
+        $requested = array_values(array_unique($flatIds));
         $tasks = TaskResolver::collection($requested)->resolve()->keyBy('id');
         $missing = collect($requested)->diff($tasks->keys())->values()->all();
 

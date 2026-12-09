@@ -6,6 +6,7 @@ namespace Domain\Chat\Tests\Routes;
 
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\Models\Message;
+use App\Support\IdList;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Commands\ReadShownMessages\ReadShownMessagesCommand;
 use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
@@ -94,12 +95,14 @@ final class ReadShownControllerReadPostTest extends GuardedRouteEntryTestCase
     /**
      * The recorded call reads the messages.
      *
-     * @param  list<string>  $messageIds
+     * @param  string|list<string>  ...$messageIds
      */
-    private function readOf(RouteCall $call, array $messageIds): RouteCall
+    private function readOf(RouteCall $call, array|string ...$messageIds): RouteCall
     {
+        $flatMessageIds = IdList::flatten($messageIds);
+
         return $call
             ->reply(ReadShownMessagesCommand::class, null)
-            ->expects(ReadShownMessagesCommand::class, ['messageIds' => $messageIds]);
+            ->expects(ReadShownMessagesCommand::class, ['messageIds' => $flatMessageIds]);
     }
 }

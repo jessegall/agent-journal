@@ -82,7 +82,7 @@ final readonly class UpdateReportHomeSource implements HomeSource
     private function reportCard(ReporterRun $run): PublicationCard|null
     {
         $reportId = $run->report_id;
-        $cards = $this->reports->cardsOf([$reportId], '');
+        $cards = $this->reports->cardsOf('', $reportId);
 
         return $cards[$reportId] ?? null;
     }

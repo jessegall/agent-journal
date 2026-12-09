@@ -8,6 +8,7 @@ use App\Bus\Contracts\Events\Listener;
 use App\Http\Events\ProtectedViewInvalidated;
 use App\Messages\Contracts\AdmittedAudience;
 use App\Sharing\Events\ShareRevoked;
+use App\Support\IdList;
 use Generator;
 
 /**
@@ -24,20 +25,10 @@ final readonly class BroadcastProtectedViewInvalidation implements Listener
     {
         $userIds = $this->recipients->userIds();
 
-        if (! $this->hasUserIds($userIds)) {
+        if (! IdList::hasAny($userIds)) {
             return;
         }
 
         yield new ProtectedViewInvalidated($userIds);
-    }
-
-    /**
-     * @param  array<array-key, mixed>  $ids
-     *
-     * @phpstan-assert-if-true !array{} $ids
-     */
-    private function hasUserIds(array $ids): bool
-    {
-        return $ids !== [];
     }
 }

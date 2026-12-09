@@ -12,6 +12,7 @@ use App\Inboxes\Models\Inbox;
 use App\Inboxes\Resources\InboxMemberResource;
 use App\Inboxes\Resources\InboxResource;
 use App\Resolvers\Agents\AgentResolver;
+use App\Support\IdList;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
 use Domain\Chat\Contracts\Docking\DockableProvider;
@@ -39,14 +40,20 @@ final readonly class RestartDockableProvider implements DockableProvider
             }
         }
 
-        return new DockedRestart($this->restartOf($definition, $agentIds, $id));
+        return new DockedRestart($this->restartOf($definition, $id, $agentIds));
     }
 
-    public function cardsFor(DockDefinition $definition, Inbox $inbox, array $ids, CardContext $context): array
-    {
+    public function cardsFor(
+        DockDefinition $definition,
+        Inbox $inbox,
+        CardContext $context,
+        array|string ...$ids,
+    ): array {
+        $flatIds = IdList::flatten($ids);
+
         $cards = [];
 
-        foreach ($this->restartsAmong($inbox, $ids) as $restart) {
+        foreach ($this->restartsAmong($inbox, $flatIds) as $restart) {
             $docked = new DockedRestart($restart);
             $cards[] = new ComposedCard($docked->identifyFor($definition), $docked->composeDockCard($context));
         }
@@ -55,12 +62,12 @@ final readonly class RestartDockableProvider implements DockableProvider
     }
 
     /**
-     * @param  list<string>  $agentIds
+     * @param  string|list<string>  ...$agentIds
      */
-    private function restartOf(DockDefinition $definition, array $agentIds, string $id): AgentRestart
+    private function restartOf(DockDefinition $definition, string $id, array|string ...$agentIds): AgentRestart
     {
         $unavailable = DockSourceUnavailable::of($definition->type, $id);
-        $found = Option::fromValue($this->restartsOf($agentIds)->firstWhere('id', $id));
+        $found = Option::fromValue($this->restartsOf(...$agentIds)->firstWhere('id', $id));
 
         return $found->getOrThrow($unavailable);
     }
@@ -68,14 +75,16 @@ final readonly class RestartDockableProvider implements DockableProvider
     /**
      * The restarts among these ids that belong to an agent of the inbox.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return list<AgentRestart>
      */
-    private function restartsAmong(Inbox $inbox, array $ids): array
+    private function restartsAmong(Inbox $inbox, array|string ...$ids): array
     {
+        $flatIds = IdList::flatten($ids);
+
         $agents = $inbox->activeActorsOfType(Agent::class);
         $agentIds = array_map(static fn (ActorReference $agent) => $agent->id, $agents);
-        $restarts = $this->restartsOf($agentIds)->whereIn('id', $ids);
+        $restarts = $this->restartsOf($agentIds)->whereIn('id', $flatIds);
 
         return array_values($restarts->all());
     }
@@ -83,12 +92,14 @@ final readonly class RestartDockableProvider implements DockableProvider
     /**
      * Every restart of these agents, the members of the inbox.
      *
-     * @param  list<string>  $agentIds
+     * @param  string|list<string>  ...$agentIds
      * @return Collection<int, AgentRestart>
      */
-    private function restartsOf(array $agentIds): Collection
+    private function restartsOf(array|string ...$agentIds): Collection
     {
-        $agents = AgentResolver::collection($agentIds)->resolve();
+        $flatAgentIds = IdList::flatten($agentIds);
+
+        $agents = AgentResolver::collection($flatAgentIds)->resolve();
 
         return $agents->flatMap(static fn (Agent $agent) => $agent->restarts);
     }

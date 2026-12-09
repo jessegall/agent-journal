@@ -24,7 +24,7 @@ use PhpOption\Option;
 trait ChatResolverScopes
 {
     /**
-     * Reads ids (array) from the handler's input.
+     * Reads ids (array|string) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
     public const Closure WITH_QUESTION_ENTRIES = self::scopeWithQuestionEntries(...);
@@ -88,6 +88,12 @@ trait ChatResolverScopes
      * Give other properties right after the constant, in this order.
      */
     public const Closure ADDRESSED_TO_IF_GIVEN = self::scopeAddressedToIfGiven(...);
+
+    /**
+     * Reads memberKey (string) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
+    public const Closure ADDRESSED_BY = self::scopeAddressedBy(...);
 
     /**
      * Reads members (InboxMemberGroup) from the handler's input.
@@ -176,7 +182,7 @@ trait ChatResolverScopes
      */
     public static function scopeWithQuestionEntries(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, array $ids) => $query->withQuestionEntries($ids), $input->ids);
+        return new ClosureScope(static fn (JournalBuilder $query, array|string ...$ids) => $query->withQuestionEntries($ids), $input->ids);
     }
 
     /**
@@ -264,6 +270,14 @@ trait ChatResolverScopes
     public static function scopeAddressedToIfGiven(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, Option $members) => $query->addressedToIfGiven($members), $input->members);
+    }
+
+    /**
+     * @param  PropertyTarget<object>  $input
+     */
+    public static function scopeAddressedBy(PropertyTarget $input): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query, string $memberKey) => $query->addressedBy($memberKey), $input->memberKey);
     }
 
     /**
@@ -376,7 +390,7 @@ trait ChatResolverScopes
      */
     public static function scopeWithId(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, array|string $ids) => $query->withId($ids), $input->ids);
+        return new ClosureScope(static fn (JournalBuilder $query, array|string ...$ids) => $query->withId($ids), $input->ids);
     }
 
     /**

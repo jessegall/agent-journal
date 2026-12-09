@@ -170,6 +170,15 @@ trait RunsAcmeRequests
     {
         $actor = ActorReference::ofClass(Agent::class, $this->start->agent->id);
         $run = ProcessRun::create($actor, TestRunAdmissionFactory::of(mode: $mode));
+
+        return $this->endedSegmentOf($run, $status, $output);
+    }
+
+    /**
+     * The run's acme verify segment, ended with the status after it wrote the output and its capture was marked.
+     */
+    private function endedSegmentOf(ProcessRun $run, int $status, string $output): SegmentRun
+    {
         $segment = $run->createSegmentRun(new SegmentKey(1, 1, 'acme verify'));
         $segment->start('host', 1);
         $this->journal->segmentOutput($segment, OutputStream::Stdout, $output);

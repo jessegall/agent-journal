@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Support\Resolver\Delegates;
 
 use App\Models\Support\JournalBuilder;
+use App\Support\IdList;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Contracts\RecordScope;
 use App\Support\Resolver\Contracts\RefusingScope;
@@ -12,7 +13,6 @@ use App\Support\Resolver\ModelResolver;
 use Closure;
 use Exception;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use PhpOption\None;
 use PhpOption\Option;
@@ -67,11 +67,9 @@ abstract class ModelResolverDelegate extends AbstractResolver
      */
     final public static function byId(string|iterable ...$ids): static
     {
-        $flatIds = Arr::flatten($ids);
-        $mappedIds = array_map(strval(...), $flatIds);
-        $textIds = array_values($mappedIds);
+        $flatIds = IdList::flatten($ids);
 
-        return new static($textIds, None::create());
+        return new static($flatIds, None::create());
     }
 
     /**

@@ -19,6 +19,7 @@ use App\Search\Dtos\TieredSearchSource;
 use App\Search\Enums\ScoreTier;
 use App\Search\Exceptions\StatementTimedOut;
 use App\Search\Exceptions\WorkBudgetSpent;
+use App\Support\IdList;
 use App\Support\TextSearch;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
@@ -339,16 +340,18 @@ final readonly class TieredSearch implements TieredSearchContract
     }
 
     /**
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      *
      * @template TModel of Model
      *
      * @param  TieredSearchSource<TModel>  $source
      * @return Collection<string, TModel>
      */
-    private function recordsWithText(TieredSearchSource $source, array $ids): Collection
+    private function recordsWithText(TieredSearchSource $source, array|string ...$ids): Collection
     {
-        $models = $source->records()->whereIn($source->idColumn, $ids)->select($source->columns);
+        $flatIds = IdList::flatten($ids);
+
+        $models = $source->records()->whereIn($source->idColumn, $flatIds)->select($source->columns);
 
         if ($source->body !== null) {
             $models->addSelect("{$source->body->column} as ".self::TEXT);

@@ -53,6 +53,7 @@ use App\Records\RecordMetadata;
 use App\Shell\Enums\WaitPolicy;
 use App\Shell\Models\EvidencePermit;
 use App\Shell\Models\EvidenceRead;
+use App\Support\IdList;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
@@ -991,12 +992,14 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
      * A batch of the runs among these ids, whoever started them.
      *
      * @param  Builder<self>  $query
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      */
     #[Scope]
-    protected function cleaningBatch(Builder $query, array $ids): void
+    protected function cleaningBatch(Builder $query, array|string ...$ids): void
     {
-        $query->acrossActors()->whereKey($ids)->limit(self::CLEANING_BATCH);
+        $flatIds = IdList::flatten($ids);
+
+        $query->acrossActors()->whereKey($flatIds)->limit(self::CLEANING_BATCH);
     }
 
     /**

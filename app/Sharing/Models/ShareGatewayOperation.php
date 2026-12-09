@@ -18,6 +18,7 @@ use App\Sharing\Support\Gateways\GatewayConfiguration;
 use App\Sharing\Support\Gateways\GatewayOperation;
 use App\Support\Concerns\InsertsRecordSets;
 use App\Support\Concerns\OrdersById;
+use App\Support\IdList;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -282,12 +283,14 @@ final class ShareGatewayOperation extends JournalModel implements RootModel
      * The operations of the configurations.
      *
      * @param  Builder<self>  $query
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      */
     #[Scope]
-    protected function ofConfigurations(Builder $query, array $ids): void
+    protected function ofConfigurations(Builder $query, array|string ...$ids): void
     {
-        $query->whereIn('share_gateway_configuration_id', $ids);
+        $flatIds = IdList::flatten($ids);
+
+        $query->whereIn('share_gateway_configuration_id', $flatIds);
     }
 
     /**

@@ -6,6 +6,7 @@ namespace App\Search;
 
 use App\Search\Contracts\Work\WorkAllowance as WorkAllowanceContract;
 use App\Search\Exceptions\WorkBudgetSpent;
+use App\Support\IdList;
 
 /**
  * The work one provider call may still do: candidates it may examine, related rows and policy checks it may make,
@@ -88,13 +89,15 @@ final class WorkAllowance implements WorkAllowanceContract
     }
 
     /**
-     * @param  list<string>  $recordIds
+     * @param  string|list<string>  ...$recordIds
      *
      * @throws WorkBudgetSpent
      */
-    public function chargePolicyChecks(array $recordIds): void
+    public function chargePolicyChecks(array|string ...$recordIds): void
     {
-        $count = count($recordIds);
+        $flatRecordIds = IdList::flatten($recordIds);
+
+        $count = count($flatRecordIds);
 
         $this->spentPolicyChecks = self::charged(
             'policy checks',

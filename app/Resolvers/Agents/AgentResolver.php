@@ -8,6 +8,7 @@ use App\Agents\Models\Agent;
 use App\Models\Support\JournalBuilder;
 use App\Resolvers\Agents\Concerns\AgentResolverIdeSupport;
 use App\Resolvers\Agents\Scopes\AgentResolverScopes;
+use App\Support\IdList;
 use App\Support\IdListPage;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
@@ -27,33 +28,39 @@ class AgentResolver extends ModelResolver
     /**
      * The names of these agents, by agent id.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return AgentResolver<array<string, string>>
      */
-    public static function namesById(array $ids): self
+    public static function namesById(array|string ...$ids): self
     {
-        return self::reading(static fn (JournalBuilder $query) => self::readNamesById($query, $ids));
+        $flatIds = IdList::flatten($ids);
+
+        return self::reading(static fn (JournalBuilder $query) => self::readNamesById($query, $flatIds));
     }
 
     /**
      * @param  JournalBuilder<Agent>  $query
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return array<string, string>
      */
-    private static function readNamesById(JournalBuilder $query, array $ids): array
+    private static function readNamesById(JournalBuilder $query, array|string ...$ids): array
     {
-        return $query->whereKey($ids)->limit(count($ids))->pluck('name', 'id')->all();
+        $flatIds = IdList::flatten($ids);
+
+        return $query->whereKey($flatIds)->pluck('name', 'id')->all();
     }
 
     /**
      * These agents, oldest first.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return ScopedRecordSelection<Agent>
      */
-    public static function oldestFirstAmong(array $ids): ScopedRecordSelection
+    public static function oldestFirstAmong(array|string ...$ids): ScopedRecordSelection
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($ids)->oldestFirst());
+        $flatIds = IdList::flatten($ids);
+
+        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($flatIds)->oldestFirst());
     }
 
     /**

@@ -18,6 +18,7 @@ use App\Sessions\Data\ProfileSnapshot;
 use App\Sessions\Enums\SessionActivityStatus;
 use App\Sessions\Support\StartProfileKey;
 use App\States\Exceptions\StackTargetRefused;
+use App\Support\IdList;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\Dtos\Support\ChatAgent;
 use Domain\Chat\Enums\AgentAction;
@@ -66,13 +67,15 @@ final readonly class ChatAgentCatalogue
     /**
      * The agents among those ids the actor may see, in the order of the ids; one out of sight is left out.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return list<ChatAgent>
      */
-    public function visibleAmong(array $ids): array
+    public function visibleAmong(array|string ...$ids): array
     {
-        $positions = array_flip($ids);
-        $found = $this->visibleQuery()->whereKey($ids)->limit(count($ids))->get();
+        $flatIds = IdList::flatten($ids);
+
+        $positions = array_flip($flatIds);
+        $found = $this->visibleQuery()->whereKey($flatIds)->limit(count($flatIds))->get();
 
         return $this->optionsOf($found->sortBy(fn (Agent $agent) => $positions[$agent->id])->values());
     }
@@ -84,7 +87,7 @@ final readonly class ChatAgentCatalogue
      */
     public function visibleAgent(string $agentId): ChatAgent
     {
-        $found = $this->visibleAmong([$agentId]);
+        $found = $this->visibleAmong($agentId);
 
         if (! $this->hasMatchingAgents($found)) {
             throw StackTargetRefused::forTarget("agent {$agentId}");

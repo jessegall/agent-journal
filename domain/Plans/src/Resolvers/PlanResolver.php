@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Resolvers;
 
 use App\Models\Support\JournalBuilder;
+use App\Support\IdList;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Plans\Enums\PlanStatus;
@@ -76,21 +77,23 @@ class PlanResolver extends ModelResolver
     /**
      * One page of these held plans that match the search and states, the focused plan first.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @param  list<PlanStatus>  $states
      * @param  Option<string>  $focused
      * @return ScopedRecordSelection<Plan>
      */
     public static function heldPage(
-        array $ids,
         string|null $search,
         array $states,
         Option $focused,
         int $page,
         int $size,
+        array|string ...$ids,
     ): ScopedRecordSelection {
+        $flatIds = IdList::flatten($ids);
+
         return self::withScope(static fn (JournalBuilder $query) => $query
-            ->amongIds($ids)
+            ->amongIds($flatIds)
             ->matching($search)
             ->inStates($states)
             ->listOrder($focused)
@@ -100,23 +103,31 @@ class PlanResolver extends ModelResolver
     /**
      * How many of these held plans match the search and states.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @param  list<PlanStatus>  $states
      * @return PlanResolver<int>
      */
-    public static function countHeld(array $ids, string|null $search, array $states): self
+    public static function countHeld(string|null $search, array $states, array|string ...$ids): self
     {
-        return self::reading(static fn (JournalBuilder $query) => self::readCountHeld($query, $ids, $search, $states));
+        return self::reading(
+            static fn (JournalBuilder $query) => self::readCountHeld($query, $search, $states, ...$ids),
+        );
     }
 
     /**
      * @param  JournalBuilder<Plan>  $query
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @param  list<PlanStatus>  $states
      */
-    private static function readCountHeld(JournalBuilder $query, array $ids, string|null $search, array $states): int
-    {
-        return $query->amongIds($ids)->matching($search)->inStates($states)->count();
+    private static function readCountHeld(
+        JournalBuilder $query,
+        string|null $search,
+        array $states,
+        array|string ...$ids,
+    ): int {
+        $flatIds = IdList::flatten($ids);
+
+        return $query->amongIds($flatIds)->matching($search)->inStates($states)->count();
     }
 
     /**
@@ -140,36 +151,26 @@ class PlanResolver extends ModelResolver
     /**
      * Which of these ids name a plan.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return PlanResolver<list<string>>
      */
-    public static function existingIdsAmong(array $ids): self
+    public static function existingIdsAmong(array|string ...$ids): self
     {
-        return self::reading(static fn (JournalBuilder $query) => self::readExistingIdsAmong($query, $ids));
-    }
-
-    /**
-     * @param  JournalBuilder<Plan>  $query
-     * @param  list<string>  $ids
-     * @return list<string>
-     */
-    private static function readExistingIdsAmong(JournalBuilder $query, array $ids): array
-    {
-        $foundIds = $query->whereKey($ids)->pluck('id')->all();
-
-        return self::idsOf($foundIds);
+        return self::reading(static fn (JournalBuilder $query) => self::readExistingIdsAmong($query, ...$ids));
     }
 
     /**
      * These plans with only the columns their share cards show.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @param  list<string>  $columns
      * @return ScopedRecordSelection<Plan>
      */
-    public static function amongWithColumns(array $ids, array $columns): ScopedRecordSelection
+    public static function amongWithColumns(array $columns, array|string ...$ids): ScopedRecordSelection
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($ids)->select($columns));
+        $flatIds = IdList::flatten($ids);
+
+        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($flatIds)->select($columns));
     }
 
     /**
@@ -185,13 +186,15 @@ class PlanResolver extends ModelResolver
     /**
      * The started plans among these, oldest first.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return ScopedRecordSelection<Plan>
      */
-    public static function startedAmong(array $ids): ScopedRecordSelection
+    public static function startedAmong(array|string ...$ids): ScopedRecordSelection
     {
+        $flatIds = IdList::flatten($ids);
+
         return self::withScope(static fn (JournalBuilder $query) => $query
-            ->amongIds($ids)
+            ->amongIds($flatIds)
             ->inStates([PlanStatus::Started])
             ->oldestFirst());
     }

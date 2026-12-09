@@ -17,6 +17,7 @@ use App\Notifications\Events\NotificationsMarkAllStarted;
 use App\Notifications\Models\Concerns\Api\NotificationScopeRelationApi;
 use App\Notifications\Resources\NotificationScopeResource;
 use App\Records\RecordMetadata;
+use App\Support\IdList;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -230,12 +231,19 @@ final class NotificationScope extends JournalModel implements RootModel
     /**
      * The visible receipts of occurrences that target one of these records, at most this many.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return list<NotificationReceipt>
      */
-    public function visibleReceiptsTargeting(string $targetKey, array $ids, int $limit): array
+    public function visibleReceiptsTargeting(string $targetKey, int $limit, array|string ...$ids): array
     {
-        $receipts = $this->receipts()->visible()->ofOccurrencesTargeting($targetKey, $ids)->limit($limit)->get()->all();
+        $flatIds = IdList::flatten($ids);
+
+        $receipts = $this->receipts()
+            ->visible()
+            ->ofOccurrencesTargeting($targetKey, $flatIds)
+            ->limit($limit)
+            ->get()
+            ->all();
 
         return array_values($receipts);
     }
@@ -243,12 +251,14 @@ final class NotificationScope extends JournalModel implements RootModel
     /**
      * The scope's receipts among these ids, with their occurrences, by id.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return array<string, NotificationReceipt>
      */
-    public function receiptsAmong(array $ids): array
+    public function receiptsAmong(array|string ...$ids): array
     {
-        return $this->receipts()->whereKey($ids)->loadingOccurrence()->get()->keyBy('id')->all();
+        $flatIds = IdList::flatten($ids);
+
+        return $this->receipts()->whereKey($flatIds)->loadingOccurrence()->get()->keyBy('id')->all();
     }
 
     /**

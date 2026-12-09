@@ -7,6 +7,7 @@ namespace App\Resolvers\Inboxes\Scopes;
 use App\Actors\ActorReference;
 use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Models\Support\JournalBuilder;
+use App\Support\Assign\AssigneeIdentity;
 use App\Support\Resolver\PropertyTarget;
 use App\Support\Resolver\Scopes\ClosureScope;
 use Carbon\CarbonImmutable;
@@ -42,6 +43,12 @@ trait InboxResolverScopes
     public const Closure ADDRESSED_TO_IF_GIVEN = self::scopeAddressedToIfGiven(...);
 
     /**
+     * Reads memberKey (string) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
+    public const Closure ADDRESSED_BY = self::scopeAddressedBy(...);
+
+    /**
      * Reads members (InboxMemberGroup) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
@@ -50,6 +57,12 @@ trait InboxResolverScopes
     public const Closure FORWARDING = self::scopeForwarding(...);
 
     public const Closure NAMED = self::scopeNamed(...);
+
+    /**
+     * Reads assignee (AssigneeIdentity) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
+    public const Closure NAMED_FOR = self::scopeNamedFor(...);
 
     public const Closure UNNAMED = self::scopeUnnamed(...);
 
@@ -149,6 +162,14 @@ trait InboxResolverScopes
     /**
      * @param  PropertyTarget<object>  $input
      */
+    public static function scopeAddressedBy(PropertyTarget $input): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query, string $memberKey) => $query->addressedBy($memberKey), $input->memberKey);
+    }
+
+    /**
+     * @param  PropertyTarget<object>  $input
+     */
     public static function scopeWithExactly(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, InboxMemberGroup $members) => $query->withExactly($members), $input->members);
@@ -162,6 +183,14 @@ trait InboxResolverScopes
     public static function scopeNamed(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->named());
+    }
+
+    /**
+     * @param  PropertyTarget<object>  $input
+     */
+    public static function scopeNamedFor(PropertyTarget $input): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query, AssigneeIdentity $assignee) => $query->namedFor($assignee), $input->assignee);
     }
 
     public static function scopeUnnamed(): ClosureScope
@@ -248,7 +277,7 @@ trait InboxResolverScopes
      */
     public static function scopeWithId(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, array|string $ids) => $query->withId($ids), $input->ids);
+        return new ClosureScope(static fn (JournalBuilder $query, array|string ...$ids) => $query->withId($ids), $input->ids);
     }
 
     /**

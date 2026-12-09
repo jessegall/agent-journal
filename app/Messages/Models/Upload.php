@@ -13,6 +13,7 @@ use App\Models\Support\BelongsToOneActor;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Records\RecordMetadata;
+use App\Support\IdList;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -138,12 +139,14 @@ final class Upload extends JournalModel implements RootModel
      * The uploads among these ids that no message carries yet.
      *
      * @param  Builder<self>  $query
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      */
     #[Scope]
-    protected function unsentAmong(Builder $query, array $ids): void
+    protected function unsentAmong(Builder $query, array|string ...$ids): void
     {
-        $query->whereKey($ids)->unsent();
+        $flatIds = IdList::flatten($ids);
+
+        $query->whereKey($flatIds)->unsent();
     }
 
     /**

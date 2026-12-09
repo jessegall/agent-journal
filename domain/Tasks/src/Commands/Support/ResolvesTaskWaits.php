@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\Support;
 
+use App\Support\IdList;
 use Domain\Tasks\Dtos\TaskDependencyLink;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskDependency;
@@ -55,12 +56,14 @@ trait ResolvesTaskWaits
     /**
      * Every wait of the tasks, read with the tasks in one go.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return Collection<int, TaskDependency>
      */
-    private function waitsOfTasks(array $ids): Collection
+    private function waitsOfTasks(array|string ...$ids): Collection
     {
-        $resolved = TaskResolver::collection($ids)->resolve();
+        $flatIds = IdList::flatten($ids);
+
+        $resolved = TaskResolver::collection($flatIds)->resolve();
         $tasks = EloquentCollection::make($resolved->all());
         $tasks->load('waits');
 

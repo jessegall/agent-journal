@@ -7,6 +7,7 @@ namespace App\Inboxes\Models\Concerns;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Contracts\MessageParticipant;
 use App\Messages\Models\Message;
+use App\Support\IdList;
 use Illuminate\Database\Eloquent\Collection;
 use PhpOption\Option;
 
@@ -43,12 +44,14 @@ trait HoldsMessages
     /**
      * The messages among these ids the reader has not read, in id order.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return Collection<int, Message>
      */
-    public function unreadMessagesAmong(MessageParticipant $reader, array $ids): Collection
+    public function unreadMessagesAmong(MessageParticipant $reader, array|string ...$ids): Collection
     {
-        return $this->messages()->unreadBy($reader)->whereKey($ids)->reorder('messages.id')->get();
+        $flatIds = IdList::flatten($ids);
+
+        return $this->messages()->unreadBy($reader)->whereKey($flatIds)->reorder('messages.id')->get();
     }
 
     /**
@@ -87,12 +90,14 @@ trait HoldsMessages
     /**
      * The ids, among these, of the messages the reader read.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return list<string>
      */
-    public function messageIdsReadBy(MessageParticipant $reader, array $ids): array
+    public function messageIdsReadBy(MessageParticipant $reader, array|string ...$ids): array
     {
-        $read = $this->messages()->whereKey($ids)->readBy($reader)->pluck('messages.id');
+        $flatIds = IdList::flatten($ids);
+
+        $read = $this->messages()->whereKey($flatIds)->readBy($reader)->pluck('messages.id');
 
         return iterator_to_array($read->map(strval(...)), false);
     }
@@ -100,12 +105,14 @@ trait HoldsMessages
     /**
      * The ids, among these, of the messages someone other than the reader read.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return list<string>
      */
-    public function messageIdsReadByOthersThan(MessageParticipant $reader, array $ids): array
+    public function messageIdsReadByOthersThan(MessageParticipant $reader, array|string ...$ids): array
     {
-        $read = $this->messages()->whereKey($ids)->readByOthersThan($reader)->pluck('messages.id');
+        $flatIds = IdList::flatten($ids);
+
+        $read = $this->messages()->whereKey($flatIds)->readByOthersThan($reader)->pluck('messages.id');
 
         return iterator_to_array($read->map(strval(...)), false);
     }
@@ -113,12 +120,14 @@ trait HoldsMessages
     /**
      * The ids, among these, of the messages someone other than the reader replied to here.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return list<string>
      */
-    public function messageIdsRepliedToByOthersThan(MessageParticipant $reader, array $ids): array
+    public function messageIdsRepliedToByOthersThan(MessageParticipant $reader, array|string ...$ids): array
     {
-        $replied = $this->messages()->replying($ids)->whereNotSender($reader)->pluck('target_message_id');
+        $flatIds = IdList::flatten($ids);
+
+        $replied = $this->messages()->replying($flatIds)->whereNotSender($reader)->pluck('target_message_id');
 
         return iterator_to_array($replied->map(strval(...))->uniqueStrict(), false);
     }

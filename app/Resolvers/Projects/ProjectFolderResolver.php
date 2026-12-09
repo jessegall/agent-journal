@@ -8,6 +8,7 @@ use App\Models\Support\JournalBuilder;
 use App\Projects\Models\ProjectFolder;
 use App\Resolvers\Projects\Concerns\ProjectFolderResolverIdeSupport;
 use App\Resolvers\Projects\Scopes\ProjectFolderResolverScopes;
+use App\Support\IdList;
 use App\Support\Resolver\ModelResolver;
 
 /**
@@ -47,21 +48,25 @@ class ProjectFolderResolver extends ModelResolver
     /**
      * The ready folders of these projects, by project id; a project with none ready is missing from the answer.
      *
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return ProjectFolderResolver<array<string, ProjectFolder>>
      */
-    public static function readyForProjects(array $ids): self
+    public static function readyForProjects(array|string ...$ids): self
     {
-        return self::reading(static fn (JournalBuilder $query) => self::readReadyForProjects($query, $ids));
+        $flatIds = IdList::flatten($ids);
+
+        return self::reading(static fn (JournalBuilder $query) => self::readReadyForProjects($query, $flatIds));
     }
 
     /**
      * @param  JournalBuilder<ProjectFolder>  $query
-     * @param  list<string>  $ids
+     * @param  string|list<string>  ...$ids
      * @return array<string, ProjectFolder>
      */
-    private static function readReadyForProjects(JournalBuilder $query, array $ids): array
+    private static function readReadyForProjects(JournalBuilder $query, array|string ...$ids): array
     {
-        return $query->forProjects($ids)->ready()->limit(count($ids))->get()->keyBy('project_id')->all();
+        $flatIds = IdList::flatten($ids);
+
+        return $query->forProjects($flatIds)->ready()->limit(count($flatIds))->get()->keyBy('project_id')->all();
     }
 }
