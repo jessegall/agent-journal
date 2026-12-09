@@ -32,34 +32,4 @@ class UserResolver extends ModelResolver
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->withEmail($email));
     }
-
-    /**
-     * The id of the user with this email address, the journal's owner; none when no such user exists yet.
-     *
-     * @return UserResolver<string|null>
-     */
-    public static function ownerIdFor(string $email): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readOwnerIdFor($query, $email));
-    }
-
-    /**
-     * @param  JournalBuilder<User>  $query
-     */
-    private static function readOwnerIdFor(JournalBuilder $query, string $email): string|null
-    {
-        $id = $query->withEmail($email)->value('id');
-
-        if (self::isIdText($id)) {
-            return $id;
-        }
-
-        return null;
-    }
-
-    /** @phpstan-assert-if-true string $id */
-    private static function isIdText(mixed $id): bool
-    {
-        return is_string($id);
-    }
 }

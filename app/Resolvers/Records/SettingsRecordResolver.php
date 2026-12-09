@@ -10,7 +10,6 @@ use App\Resolvers\Records\Concerns\SettingsRecordResolverIdeSupport;
 use App\Resolvers\Records\Scopes\SettingsRecordResolverScopes;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Database\Eloquent\Attributes\Table;
 
 /**
  * The SettingsRecord records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -24,47 +23,6 @@ class SettingsRecordResolver extends ModelResolver
 {
     use SettingsRecordResolverIdeSupport;
     use SettingsRecordResolverScopes;
-
-    /**
-     * Whether the settings table exists yet, which it does not while a fresh journal still migrates.
-     *
-     * @return SettingsRecordResolver<bool>
-     */
-    public static function isStorageReady(): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readIsStorageReady($query));
-    }
-
-    /**
-     * @param  JournalBuilder<SettingsRecord>  $query
-     */
-    private static function readIsStorageReady(JournalBuilder $query): bool
-    {
-        $model = $query->getModel();
-
-        return $model->getConnection()->getSchemaBuilder()->hasTable($model->getTable());
-    }
-
-    /**
-     * The records of the owners that stored an override, by owner, read at once for the whole installation.
-     *
-     * @param  list<string>  $owners
-     * @return SettingsRecordResolver<array<string, SettingsRecord>>
-     */
-    public static function sharedRuntimeForOwners(array $owners): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readSharedRuntimeForOwners($query, $owners));
-    }
-
-    /**
-     * @param  JournalBuilder<SettingsRecord>  $query
-     * @param  list<string>  $owners
-     * @return array<string, SettingsRecord>
-     */
-    private static function readSharedRuntimeForOwners(JournalBuilder $query, array $owners): array
-    {
-        return $query->ofOwners($owners)->limit(count($owners))->get()->keyBy('owner')->all();
-    }
 
     /**
      * The owner's record, read for the runtime of the whole installation and not for any one actor; none while the owner has never stored an override.

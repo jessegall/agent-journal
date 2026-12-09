@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\States\Engine;
 
 use App\Agents\Models\AgentStackRecord;
-use App\Resolvers\Agents\AgentStackRecordResolver;
+use App\Http\Resolvers\States\TickingStacksResolver;
 use App\States\AgentState;
 use App\States\Concerns\ResolvesTargetStacks;
 use App\States\Contracts\StateTypeCatalogue;
@@ -89,7 +89,7 @@ final class TickCandidateSelector
     {
         $ticking = $this->types->ticking();
 
-        $stackRecords = AgentStackRecordResolver::tickingOpenFrom($progress->stackId, $limit)->many()->resolve();
+        $stackRecords = TickingStacksResolver::from($progress->stackId, $limit)->resolve();
 
         $selected = [];
         $last = $progress;

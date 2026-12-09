@@ -242,6 +242,17 @@ final class AgentStackRecord extends JournalModel implements Prunable, RootModel
     }
 
     /**
+     * The next batch of ticking open stacks, oldest first, from this stack id on.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function tickingOpenBatchFrom(Builder $query, string $stackId, int $limit): void
+    {
+        $query->tickingOpen()->fromKey($stackId)->oldestFirst()->limit($limit);
+    }
+
+    /**
      * The engine's read of every active stack that holds a ticking frame and whose session still runs, of any agent.
      *
      * @param  Builder<self>  $query

@@ -63,6 +63,14 @@ final class SettingsRecord extends JournalModel implements RootModel
         return $record;
     }
 
+    /**
+     * Whether the settings table exists, which it does not before the first migration.
+     */
+    public function hasStorage(): bool
+    {
+        return $this->getConnection()->getSchemaBuilder()->hasTable($this->getTable());
+    }
+
     // ----------[ Mutations ]----------
 
     /**

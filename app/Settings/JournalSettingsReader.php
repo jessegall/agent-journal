@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Settings;
 
+use App\Http\Resolvers\Settings\SettingsOfOwnersResolver;
 use App\Records\Models\SettingsRecord;
-use App\Resolvers\Records\SettingsRecordResolver;
 use App\Settings\Exceptions\SettingsUnavailable;
 use App\Settings\Setting\SettingCodec;
 use App\Settings\Setting\SettingRegistry;
@@ -50,12 +50,14 @@ final readonly class JournalSettingsReader
      */
     private function recordsOf(array $owners): array
     {
-        if (! SettingsRecordResolver::isStorageReady()->resolve()) {
+        if (! new SettingsRecord()->hasStorage()) {
             return [];
         }
 
         try {
-            return SettingsRecordResolver::sharedRuntimeForOwners($owners)->resolve();
+            $records = SettingsOfOwnersResolver::of($owners)->resolve();
+
+            return $records->keyBy('owner')->all();
         } catch (QueryException|LostConnectionException $failure) {
             throw SettingsUnavailable::for(implode(', ', $owners), $failure);
         }

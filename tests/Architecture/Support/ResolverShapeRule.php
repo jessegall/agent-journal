@@ -133,7 +133,9 @@ final class ResolverShapeRule
         $faults = [];
 
         $isUnmigrated = in_array(ResolverAttribute::class, $attributes, true);
-        $implied = $isUnmigrated || $fact['place'] !== 'promoted' ? '' : ModelResolver::ONE;
+        $isBoundParameter = $fact['place'] === 'parameter' && in_array(Bind::class, $attributes, true);
+        $isInjected = $fact['place'] === 'promoted' || $isBoundParameter;
+        $implied = $isUnmigrated || ! $isInjected ? '' : ModelResolver::ONE;
         $delegate = $fact['resolvesAs'] === '' ? $implied : $fact['resolvesAs'];
         $expected = self::documentedTypeOf($resolver, $delegate);
 

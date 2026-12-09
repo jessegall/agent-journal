@@ -7,6 +7,7 @@ namespace Tests\Machinery\Resolvers;
 use App\Access\Models\User;
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Access\UserResolver;
+use App\Resolvers\Records\AssignmentRecordResolver;
 use App\Support\Resolver\Exceptions\RecordSelectionRefused;
 use App\Support\Resolver\ModelResolver;
 use Closure;
@@ -105,7 +106,7 @@ final class ModelResolverTest extends TestCase
 
     public function test_a_reader_made_from_a_hand_written_read_refuses_to_say_whether_records_exist(): void
     {
-        $this->assertThrows(fn () => UserResolver::ownerIdFor('owner@example.test')->exists(), RecordSelectionRefused::class);
+        $this->assertThrows(fn () => AssignmentRecordResolver::assignmentsFor('assignment-one')->exists(), RecordSelectionRefused::class);
     }
 
     public function test_a_bare_target_made_for_its_scopes_reads_nothing_and_is_refused(): void

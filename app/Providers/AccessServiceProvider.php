@@ -28,10 +28,10 @@ use App\Actors\Contracts\CurrentActor;
 use App\Agents\Enums\AccessType;
 use App\Assignments\AssigneeDefinition;
 use App\Assignments\Contracts\AssignmentRegistration;
+use App\Http\Resolvers\Access\UserByEmailResolver;
 use App\Http\Responses\SignOutResponse;
 use App\Inboxes\Contracts\InboxMemberRouteRegistry as InboxMemberRoutesContract;
 use App\Messages\Contracts\AdmittedAudience as AdmittedRecipientsContract;
-use App\Resolvers\Access\UserResolver;
 use App\States\Engine\Engine\EngineAccess;
 use App\Support\Reflection\Contracts\TypeReflector;
 use App\Support\Reflection\Reflector;
@@ -205,7 +205,9 @@ class AccessServiceProvider extends ServiceProvider
             return null;
         }
 
-        return UserResolver::ownerIdFor($email)->resolve();
+        $owner = UserByEmailResolver::withEmail($email)->resolve();
+
+        return $owner->map(static fn (User $user) => $user->id)->getOrElse(null);
     }
 
     private function lazyAccessSettings(): AccessConfiguration
