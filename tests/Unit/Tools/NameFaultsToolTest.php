@@ -10,8 +10,9 @@ use Tests\Support\TimeLimits\TimeLimit;
 use Tests\TestCase;
 
 /**
- * The names check on the command line, tools/refactoring/name-faults.php: a staged scan judges only the files staged
- * for a commit, and the rename lists the PHP and frontend names it would change.
+ * The names check on the command line, tools/refactoring/name-faults.php, and the one rename tool,
+ * tools/refactoring/rename.php: a staged scan judges only the files staged for a commit, and one rename run lists every
+ * PHP and frontend name the pairs of its map change.
  */
 #[TimeLimit(seconds: 60, reason: 'It runs the names tool as a program, which reads the words the whole scan learned.')]
 final class NameFaultsToolTest extends TestCase
@@ -19,6 +20,10 @@ final class NameFaultsToolTest extends TestCase
     private const string STAGED_NAME = 'class StepToRun';
 
     private const string FIXTURE = 'tests/Fixtures/Architecture/Names';
+
+    private const string NAMES_TOOL = 'tools/refactoring/name-faults.php';
+
+    private const string RENAME_TOOL = 'tools/refactoring/rename.php';
 
     public function test_a_staged_scan_judges_only_the_staged_files(): void
     {
@@ -34,13 +39,13 @@ final class NameFaultsToolTest extends TestCase
         $this->assertStringNotContainsString('PartToSpawn', $scan->getOutput());
     }
 
-    public function test_rename_lists_php_and_frontend_names(): void
+    public function test_one_rename_run_applies_every_pair_of_its_map_to_php_and_frontend_names(): void
     {
-        $scan = $this->scan(['rename', 'ledger', 'account', '--path='.self::FIXTURE]);
+        $scan = $this->runTool(self::RENAME_TOOL, ['--map=ledger:account,runner:worker', '--path='.self::FIXTURE]);
 
         $this->assertSame(0, $scan->getExitCode(), $scan->getOutput().$scan->getErrorOutput());
         $renames = $this->renamePairsIn($scan->getOutput());
-        $this->assertContains(['LedgerRunner', 'AccountRunner'], $renames);
+        $this->assertContains(['LedgerRunner', 'AccountWorker'], $renames);
         $this->assertContains(['ledgerToCheck', 'accountToCheck'], $renames);
     }
 
@@ -81,7 +86,16 @@ final class NameFaultsToolTest extends TestCase
      */
     private function scan(array $arguments = [], array $environment = []): Process
     {
-        $process = new Process([PHP_BINARY, 'tools/refactoring/name-faults.php', ...$arguments], base_path(), $environment, timeout: 300);
+        return $this->runTool(self::NAMES_TOOL, $arguments, $environment);
+    }
+
+    /**
+     * @param  list<string>  $arguments
+     * @param  array<string, string>  $environment
+     */
+    private function runTool(string $tool, array $arguments, array $environment = []): Process
+    {
+        $process = new Process([PHP_BINARY, $tool, ...$arguments], base_path(), $environment, timeout: 300);
         $process->run();
 
         return $process;

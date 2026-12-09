@@ -3,15 +3,16 @@
 declare(strict_types=1);
 
 /**
- * Renames every name holding one word to hold another, narrowed to a type of name, a namespace or a folder, through the
- * syntax tree renamers: move.php, rename-member.php and rename-frontend.cjs; shell names are renamed by
- * hand. Without --apply it only prints the renames.
+ * Renames every name holding a word or phrase of the map to hold its replacement, all in one run, narrowed to a type
+ * of name, a namespace or a folder, through the syntax tree renamers: move.php, rename-member.php and
+ * rename-frontend.cjs; shell names are renamed by hand. Without --apply it only prints the renames.
  */
 
 require_once __DIR__.'/project-names.php';
+require_once __DIR__.'/name-word-splitting.php';
 
 /**
- * @param  list<string>  $arguments  <word> <replacement> [--type=class,method] [--namespace=App\Pipes] [--path=app] [--apply]
+ * @param  list<string>  $arguments  --map=old:new,old2:new2 [--type=class,method] [--namespace=App\Pipes] [--path=app] [--verb] [--apply]
  */
 function renameNames(array $arguments): int
 {
@@ -51,54 +52,88 @@ function renameNames(array $arguments): int
 
 /**
  * @param  list<string>  $arguments
- * @return array{word: string, replacement: string, types: list<string>, namespace: string, paths: list<string>, apply: bool}
+ * @return array{pairs: list<array{string, string}>, types: list<string>, namespace: string, paths: list<string>, apply: bool, verb: bool}
  */
 function renameOptions(array $arguments): array
 {
     $options = [
-        'word' => '',
-        'replacement' => '',
+        'pairs' => [],
         'types' => [],
         'namespace' => '',
         'paths' => [],
         'apply' => false,
         'verb' => false,
     ];
-    $words = [];
 
     foreach ($arguments as $argument) {
         match (true) {
+            str_starts_with($argument, '--map=') => $options['pairs'] = renamePairsOf(substr($argument, 6)),
             str_starts_with($argument, '--type=') => $options['types'] = explode(',', substr($argument, 7)),
             str_starts_with($argument, '--namespace=') => $options['namespace'] = ltrim(substr($argument, 12), '\\'),
             str_starts_with($argument, '--path=') => $options['paths'][] = substr($argument, 7),
             $argument === '--apply' => $options['apply'] = true,
             $argument === '--verb' => $options['verb'] = true,
-            default => $words[] = $argument,
+            default => null,
         };
     }
 
-    [$options['word'], $options['replacement']] = array_map(strtolower(...), $words + [
-        '',
-        '',
-    ]);
     $options['paths'] = $options['paths'] ?: PROJECT_FOLDERS;
 
     return $options;
 }
 
 /**
- * Whether a name holds the word, or with --verb is an action (a method or function that returns nothing, or an
+ * The map's pairs as phrases of lowercase words: answerMessage:recordMessage and "answer message:record message" are
+ * the same pair.
+ *
+ * @return list<array{string, string}>
+ */
+function renamePairsOf(string $map): array
+{
+    $pairs = [];
+
+    foreach (explode(',', $map) as $pair) {
+        [$old, $new] = explode(':', $pair) + [1 => ''];
+
+        if ($old !== '' && $new !== '') {
+            $pairs[] = [
+                phraseOf($old),
+                phraseOf($new),
+            ];
+        }
+    }
+
+    return $pairs;
+}
+
+/**
+ * A name or a phrase as its lowercase words parted by single spaces.
+ */
+function phraseOf(string $text): string
+{
+    $words = array_merge(...array_map(wordsOf(...), explode(' ', trim($text))));
+
+    return implode(' ', array_map(strtolower(...), $words));
+}
+
+/**
+ * Whether a name holds a word of the map, or with --verb is an action (a method or function that returns nothing, or an
  * action class) that starts with it, where an action keeps its verb.
  *
- * @param  array{word: string, types: list<string>, namespace: string, verb: bool}  $options
+ * @param  array{pairs: list<array{string, string}>, types: list<string>, namespace: string, verb: bool}  $options
  */
 function isChosen(DeclaredName $declared, array $options): bool
 {
     $words = wordsOf($declared->name);
     $isAction = $declared->role === 'action';
-    $holdsWord = $options['verb']
-        ? $isAction && ($words[0] ?? '') === $options['word']
-        : holdsPhrase($words, explode(' ', $options['word']));
+    $holdsWord = false;
+
+    foreach ($options['pairs'] as [$word]) {
+        $holdsWord = $holdsWord || ($options['verb']
+            ? $isAction && ($words[0] ?? '') === $word
+            : holdsPhrase($words, explode(' ', $word)));
+    }
+
     $isType = $options['types'] === [] || in_array($declared->declarationType, $options['types'], true);
     $isInNamespace = $options['namespace'] === '' || str_starts_with($declared->owner, $options['namespace'].'\\');
 
@@ -108,7 +143,7 @@ function isChosen(DeclaredName $declared, array $options): bool
 /**
  * The renamer's line for one name: "Owner NewName" for a type, "<kind> <owner or file> old new" for the rest.
  *
- * @param  array{word: string, replacement: string, verb: bool}  $options
+ * @param  array{pairs: list<array{string, string}>, verb: bool}  $options
  */
 function renameLine(DeclaredName $declared, array $options): string
 {
@@ -125,29 +160,41 @@ function renameLine(DeclaredName $declared, array $options): string
 }
 
 /**
- * The identifier with each whole word equal to the word replaced, or with --verb only its first, in the spelling of
- * the word it replaces (report, Report or REPORT).
+ * The identifier with every pair of the map applied in order.
  *
- * @param  array{word: string, replacement: string, verb: bool}  $options
+ * @param  array{pairs: list<array{string, string}>, verb: bool}  $options
  */
 function replacedWord(string $identifier, array $options): string
 {
+    foreach ($options['pairs'] as [$word, $replacement]) {
+        $identifier = replacedPhrase($identifier, $word, $replacement, $options['verb']);
+    }
+
+    return $identifier;
+}
+
+/**
+ * The identifier with each whole run of the phrase replaced, or with a verb only its first, in the spelling of the
+ * words it replaces (report, Report or REPORT).
+ */
+function replacedPhrase(string $identifier, string $word, string $replacement, bool $isVerb): string
+{
     preg_match_all('/[A-Z]+(?![a-z])|[A-Z]?[a-z0-9]+|[^A-Za-z0-9]+/', $identifier, $segments);
     $segments = $segments[0];
-    $phrase = explode(' ', $options['word']);
-    $replacement = explode(' ', $options['replacement']);
+    $phrase = explode(' ', $word);
+    $replacementWords = explode(' ', $replacement);
     $replaced = [];
 
     for ($at = 0; $at < count($segments); $at++) {
         $run = phraseRunAt($segments, $at, $phrase);
 
-        if ($run === [] || ($options['verb'] && $at !== 0)) {
+        if ($run === [] || ($isVerb && $at !== 0)) {
             $replaced[] = $segments[$at];
 
             continue;
         }
 
-        $replaced[] = spelledLike($segments, $run, $replacement);
+        $replaced[] = spelledLike($segments, $run, $replacementWords);
         $at = end($run);
     }
 
@@ -267,7 +314,7 @@ function applyRenames(array $typeLines, array $memberLines): int
 /**
  * The frontend renamer's line for one name: "<file>:<line> old new", the name without the component it is in.
  *
- * @param  array{word: string, replacement: string, verb: bool}  $options
+ * @param  array{pairs: list<array{string, string}>, verb: bool}  $options
  */
 function frontendRenameLine(DeclaredName $declared, array $options): string
 {
@@ -280,7 +327,7 @@ function frontendRenameLine(DeclaredName $declared, array $options): string
  * Hands every frontend rename to rename-frontend.cjs at once, which renames them on one load of the language service.
  *
  * @param  list<DeclaredName>  $names
- * @param  array{word: string, replacement: string, verb: bool}  $options
+ * @param  array{pairs: list<array{string, string}>, verb: bool}  $options
  */
 function applyFrontendRenames(array $names, array $options): int
 {

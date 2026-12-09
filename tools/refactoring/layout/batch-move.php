@@ -307,6 +307,8 @@ function rewriteFile(string $source, FileTree $tree, array $renames, array $path
         $tree->imports,
     );
 
+    array_push($edits, ...contractAliasEdits($tree, $renames, $shortRenames));
+
     foreach ($tree->imports as ['item' => $use, 'statement' => $statement, 'prefix' => $prefix]) {
         $full = ltrim(($prefix !== '' ? $prefix.'\\' : '').$use->name->toString(), '\\');
         $alias = $use->alias?->toString() ?? shortName($full);
@@ -488,6 +490,61 @@ function rewriteFile(string $source, FileTree $tree, array $renames, array $path
  * @param  array<string, string>  $renames
  * @param  array<string, string>  $paths
  */
+/**
+ * Aliases an import whose short name a renamed import or declaration of the same file comes to hold, as
+ * <Name>Contract, and points its uses at that alias, so a class renamed after its one contract can sit beside it.
+ *
+ * @param  array<string, string>  $renames
+ * @param  array<string, string>  $shortRenames
+ * @return list<array{int, int, string}>
+ */
+function contractAliasEdits(FileTree $tree, array $renames, array &$shortRenames): array
+{
+    $taken = [];
+
+    foreach ($tree->imports as ['item' => $use, 'prefix' => $prefix]) {
+        $full = ltrim(($prefix !== '' ? $prefix.'\\' : '').$use->name->toString(), '\\');
+        $target = $renames[$full] ?? $full;
+
+        if ($target !== $full && $use->alias === null) {
+            $taken[strtolower(shortName($target))] = $target;
+        }
+    }
+
+    $namespace = $tree->namespace?->name?->toString() ?? '';
+
+    foreach ($tree->declarations as $declaration) {
+        $target = $renames[ltrim("{$namespace}\\{$declaration->name}", '\\')] ?? null;
+
+        if ($target !== null) {
+            $taken[strtolower(shortName($target))] = $target;
+        }
+    }
+
+    $edits = [];
+
+    foreach ($tree->imports as ['item' => $use, 'prefix' => $prefix]) {
+        $full = ltrim(($prefix !== '' ? $prefix.'\\' : '').$use->name->toString(), '\\');
+        $local = strtolower($use->alias?->toString() ?? shortName($full));
+        $isRenamed = isset($renames[$full]);
+
+        if ($isRenamed || $use->alias !== null || ! isset($taken[$local])) {
+            continue;
+        }
+
+        // A merge into a class the file imports already keeps that import as it is.
+        if ($taken[$local] === $full) {
+            continue;
+        }
+
+        $contract = shortName($taken[$local]).'Contract';
+        $edits[] = [$use->name->getEndFilePos() + 1, $use->name->getEndFilePos(), " as {$contract}"];
+        $shortRenames[$local] = $contract;
+    }
+
+    return $edits;
+}
+
 function renamedText(string $text, array $renames, array $paths): string
 {
     $replacements = [];

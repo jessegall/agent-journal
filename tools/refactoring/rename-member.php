@@ -29,6 +29,7 @@ use PhpParser\NodeTraverser;
 use PhpParser\NodeVisitor\NameResolver;
 use PhpParser\NodeVisitor\ParentConnectingVisitor;
 use PhpParser\NodeVisitorAbstract;
+use Tests\Support\ScanCache\DomainFileReader;
 
 ini_set('memory_limit', '4G');
 
@@ -404,7 +405,7 @@ function parsedFiles(string $root, array $folders): array
 
         $entries = is_file($path)
             ? new ArrayIterator([new SplFileInfo($path)])
-            : new RecursiveIteratorIterator(new RecursiveDirectoryIterator($path, FilesystemIterator::SKIP_DOTS));
+            : DomainFileReader::filesUnder($path);
 
         foreach ($entries as $file) {
             $name = $file->getPathname();
@@ -530,26 +531,25 @@ function typeIndex(array $files): array
 }
 
 /**
- * The class and every project type joined to it by extends, implements or use, in either direction.
+ * The types whose member of that name is one member: the class, each type above it that declares the member, and
+ * every type below one of those, by extends, implements or use. A base that does not declare it joins nothing.
  *
- * @param  array<string, array{related: list<string>}>  $index
+ * @param  array<string, array{related: list<string>, method: list<string>, property: list<string>, constant: list<string>}>  $index
  * @return list<string>
  */
-function familyOf(array $index, string $class): array
+function familyOf(array $index, string $class, string $what, string $old): array
 {
     $family = [$class];
 
     for ($at = 0; $at < count($family); $at++) {
         $type = $family[$at];
-        $neighbours = [...array_values(array_intersect($index[$type]['related'] ?? [], array_keys($index)))];
+        $declaringAncestors = array_filter(
+            ancestorsOf($index, $type),
+            static fn (string $ancestor) => in_array($old, $index[$ancestor][$what] ?? [], true),
+        );
+        $heirs = array_keys(array_filter($index, static fn (array $entry) => in_array($type, $entry['related'], true)));
 
-        foreach ($index as $other => $entry) {
-            if (in_array($type, $entry['related'], true)) {
-                $neighbours[] = $other;
-            }
-        }
-
-        foreach ($neighbours as $neighbour) {
+        foreach ([...$declaringAncestors, ...$heirs] as $neighbour) {
             if (! in_array($neighbour, $family, true)) {
                 $family[] = $neighbour;
             }
@@ -557,6 +557,31 @@ function familyOf(array $index, string $class): array
     }
 
     return $family;
+}
+
+/**
+ * Every project type above the class: what it extends, implements or uses, and what those do, all the way up.
+ *
+ * @param  array<string, array{related: list<string>}>  $index
+ * @return list<string>
+ */
+function ancestorsOf(array $index, string $class): array
+{
+    $ancestors = [];
+    $open = $index[$class]['related'] ?? [];
+
+    while ($open !== []) {
+        $type = array_shift($open);
+
+        if (! isset($index[$type]) || in_array($type, $ancestors, true)) {
+            continue;
+        }
+
+        $ancestors[] = $type;
+        array_push($open, ...$index[$type]['related']);
+    }
+
+    return $ancestors;
 }
 
 /**
@@ -604,7 +629,7 @@ function memberEdits(array $files, array $named, array $index, string $what, str
         $class,
         ...$with,
     ] as $start) {
-        foreach ($static ? descendantsOf($index, $start) : familyOf($index, $start) as $member) {
+        foreach ($static ? descendantsOf($index, $start) : familyOf($index, $start, $what, $old) as $member) {
             $family[$member] = true;
         }
     }
@@ -1105,7 +1130,7 @@ function parameterScope(array $statements, string $path, int $line, string $para
         $statements,
         static fn (Node $node) => $node instanceof Node\FunctionLike && array_any(
             $node->getParams(),
-            static fn (Node\Param $parameter) => isVariableNamed($parameter->var, $parameter) && $parameter->getStartLine() === $line && $parameter->flags === 0,
+            static fn (Node\Param $candidate) => isVariableNamed($candidate->var, $parameter) && $candidate->getStartLine() === $line && $candidate->flags === 0,
         ),
     );
     $innermost = array_find(
@@ -1394,6 +1419,13 @@ function testCases(): array
             }
 
             PHP,
+    ];
+    $grants = [
+        'app/Base/Model.php' => "<?php\nnamespace App\\Base;\nabstract class Model {}\n",
+        'app/Grants/Grant.php' => "<?php\nnamespace App\\Grants;\ninterface Grant\n{\n    public function holds(): bool;\n}\n",
+        'app/Grants/KeepsGrant.php' => "<?php\nnamespace App\\Grants;\ntrait KeepsGrant\n{\n    public function holds(): bool\n    {\n        return true;\n    }\n}\n",
+        'app/Grants/Share.php' => "<?php\nnamespace App\\Grants;\nuse App\\Base\\Model;\nfinal class Share extends Model implements Grant\n{\n    use KeepsGrant;\n}\n",
+        'app/Focus/Focus.php' => "<?php\nnamespace App\\Focus;\nuse App\\Base\\Model;\nfinal class Focus extends Model\n{\n    public function holds(): bool\n    {\n        return false;\n    }\n}\n",
     ];
     $closures = <<<'PHP'
         <?php
@@ -1750,6 +1782,29 @@ function testCases(): array
             ],
             false,
             ['app/Use/Work.php:15'],
+        ],
+        [
+            'a member reaches no class through a shared base that does not declare it',
+            [
+                'method',
+                'App\\Grants\\Grant',
+                'holds',
+                'isInForce',
+            ],
+            [],
+            $grants,
+            [
+                'app/Grants/Grant.php' => str_replace('function holds', 'function isInForce', $grants['app/Grants/Grant.php']),
+                'app/Grants/KeepsGrant.php' => str_replace(
+                    'function holds',
+                    'function isInForce',
+                    $grants['app/Grants/KeepsGrant.php'],
+                ),
+                'app/Grants/Share.php' => $grants['app/Grants/Share.php'],
+                'app/Focus/Focus.php' => $grants['app/Focus/Focus.php'],
+            ],
+            false,
+            [],
         ],
         [
             'a static method is renamed only at the calls of its own class',

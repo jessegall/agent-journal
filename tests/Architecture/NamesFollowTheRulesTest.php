@@ -19,7 +19,7 @@ final class NamesFollowTheRulesTest extends TestCase
 {
     private const string FIXTURE = 'tests/Fixtures/Architecture/Names';
 
-    private const string FIX = 'Rename each with php tools/refactoring/name-faults.php rename <word> <new word>, then '
+    private const string FIX = 'Rename them all in one run with php tools/refactoring/rename.php --map=<word>:<new word>,..., then '
         .'again with --apply:';
 
     private const string FORBIDDEN_WORDS = 'tools/refactoring/naming/forbidden-words.txt';

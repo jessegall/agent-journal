@@ -12,13 +12,10 @@ declare(strict_types=1);
  *   php tools/refactoring/name-faults.php --staged   only the names in the files staged for a commit (the pre-commit hook)
  *   php tools/refactoring/name-faults.php --vocabulary   only learns the words of the whole code and writes them
  *       A scan of part of the code judges with the vocabulary learned from the cached names of the whole code.
- *   php tools/refactoring/name-faults.php rename report notify --type=class --namespace=App\\Pipes [--path=app] [--apply]
- *       lists every name holding the word with its new name, and with --apply renames each from the syntax tree of
- *       its language, PHP, TypeScript and Vue, each loaded once (name-renames.php). Shell names are renamed by hand.
+ *   A name it refuses is renamed with tools/refactoring/rename.php.
  */
 
 require_once __DIR__.'/project-names.php';
-require_once __DIR__.'/name-renames.php';
 
 $root = dirname(__DIR__, 2);
 chdir($root);
@@ -26,10 +23,6 @@ ini_set('memory_limit', '512M');
 
 if (! isset($argv)) {
     exit(2);
-}
-
-if (($argv[1] ?? '') === 'rename') {
-    exit(renameNames(array_slice($argv, 2)));
 }
 
 const VOCABULARY_FILE = 'storage/names/vocabulary.json';

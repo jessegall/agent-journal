@@ -130,6 +130,32 @@ final class MoveToolTest extends TestCase
         $this->assertSame([0, 'AgentStacks'], [$exit, $type[1]]);
     }
 
+    public function test_a_class_renamed_after_its_contract_imports_the_contract_under_a_contract_alias(): void
+    {
+        file_put_contents($this->tree.'/app/Values/RecordStacks.php', <<<'PHP'
+            <?php
+
+            namespace App\Values;
+
+            use App\Contracts\Stacks;
+
+            final readonly class RecordStacks implements Stacks {}
+
+            PHP);
+        $this->git('add -A');
+        $this->git('-c user.name=test -c user.email=test@example.test commit -q -m driver');
+
+        [$exit] = $this->move('App\\Values\\RecordStacks', 'Stacks');
+
+        $moved = (string) file_get_contents($this->tree.'/app/Values/Stacks.php');
+        preg_match('/^use ([^ ;]+) as (\w+);/m', $moved, $import);
+        preg_match('/class (\w+) implements (\w+)/', $moved, $declaration);
+        $this->assertSame(
+            [0, 'App\\Contracts\\Stacks', 'StacksContract', 'Stacks', 'StacksContract'],
+            [$exit, $import[1], $import[2], $declaration[1], $declaration[2]],
+        );
+    }
+
     public function test_a_merge_repoints_every_reference_and_deletes_the_old_class(): void
     {
         [$exit] = $this->move('--replace', 'App\\Values\\Old', 'App\\Values\\Kept');
