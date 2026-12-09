@@ -167,12 +167,11 @@ final readonly class CodexDriver implements DriverProtocol
     }
 
     /**
-     * Qualified in the Codex agent image: its app server takes unattended turns one after another, under the
-     * journal's managed hooks.
+     * Runs a container per turn under the journal's hooks; the kept Codex driver beside it keeps its app server.
      */
     public function takesKeptTurns(): bool
     {
-        return true;
+        return false;
     }
 
     public function protocolCommand(DriverContext $context): array
