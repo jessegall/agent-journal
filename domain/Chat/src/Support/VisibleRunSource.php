@@ -7,8 +7,8 @@ namespace Domain\Chat\Support;
 use App\Processes\Models\ProcessRun;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Support\IdList;
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\Dtos\Support\ChatAgent;
+use Domain\Chat\Http\Resolvers\AnyActorRunsResolver;
 use Illuminate\Support\Collection;
 
 /**
@@ -18,13 +18,6 @@ use Illuminate\Support\Collection;
 final readonly class VisibleRunSource
 {
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private ProcessRunResolver $run,
-
-        // ----------[ Dependencies ]----------
 
         private ChatAgentCatalogue $agents,
 
@@ -40,9 +33,8 @@ final readonly class VisibleRunSource
     {
         $flatIds = IdList::flatten($ids);
 
-        $withSegments = $this->run->withAllSegmentsAmong($flatIds);
-        $runs = $withSegments->many()->resolve();
-        $ownedRunIds = $this->run->callerIdsAmong($flatIds)->resolve();
+        $runs = AnyActorRunsResolver::among($flatIds)->resolve();
+        $ownedRunIds = array_values(array_filter($flatIds, self::isOwnedByCaller(...)));
 
         return $this->visibleOf($runs, $ownedRunIds);
     }
@@ -106,5 +98,13 @@ final readonly class VisibleRunSource
         array $seenAgentIds,
     ): bool {
         return in_array($run->id, $ownedRunIds, true) || in_array($run->actor_id, $seenAgentIds, true);
+    }
+
+    /**
+     * Whether the caller started the run of this id.
+     */
+    private static function isOwnedByCaller(string $runId): bool
+    {
+        return ProcessRunResolver::option($runId)->exists();
     }
 }

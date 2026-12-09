@@ -82,7 +82,7 @@ final readonly class GithubDeviceLogin
     }
 
     /**
-     * @param callable(VerifiedCredential): mixed $connect
+     * @param  callable(VerifiedCredential): mixed  $connect
      */
     public function validate(ActorReference $owner, callable $connect): DeviceLoginStatus
     {
@@ -103,7 +103,7 @@ final readonly class GithubDeviceLogin
     }
 
     /**
-     * @param callable(VerifiedCredential): mixed $connect
+     * @param  callable(VerifiedCredential): mixed  $connect
      */
     private function pollWhenDue(
         GithubDeviceAttempt $attempt,

@@ -246,6 +246,17 @@ final class GithubImport extends JournalModel implements RootModel
     }
 
     /**
+     * The import of any actor that clones with this credential digest.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function anyCloningWith(Builder $query, string $credentialDigest): void
+    {
+        $query->acrossActors()->cloningWith($credentialDigest);
+    }
+
+    /**
      * @param  Builder<self>  $query
      */
     #[Scope]

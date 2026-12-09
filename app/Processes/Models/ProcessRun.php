@@ -1018,6 +1018,18 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     }
 
     /**
+     * The runs among the ids, whichever actor started them.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $ids
+     */
+    #[Scope]
+    protected function anyActorAmong(Builder $query, array $ids): void
+    {
+        $query->acrossActors()->whereKey($ids);
+    }
+
+    /**
      * Only the id of each run, as a subquery.
      *
      * @param  Builder<self>  $query

@@ -10,7 +10,6 @@ use App\States\Contracts\Work\ActorStackSessionReader;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\IdList;
 use App\Support\IdListPage;
-use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Time\Contracts\VerificationTiming;
 use App\Support\Time\Dtos\TimingVerdict;
 use Domain\Plans\Models\Phase;
@@ -30,13 +29,6 @@ final readonly class PhaseTiming implements VerificationTiming
     private const int PHASE_BATCH_SIZE = 100;
 
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private PlanResolver $plan,
-
-        // ----------[ Dependencies ]----------
 
         private CurrentActor $actors,
         private ActorStackSessionReader $stackSessions,
@@ -130,7 +122,8 @@ final readonly class PhaseTiming implements VerificationTiming
                 new IdListPage($afterId, IdListPage::LARGEST_LIMIT),
             );
 
-            $started = $this->plan->startedAmong($page->ids)->many()->resolve();
+            $plans = PlanResolver::collection($page->ids)->resolve();
+            $started = $plans->filter(static fn (Plan $plan) => $plan->isStarted());
 
             foreach ($started as $plan) {
                 $verdict = $this->verdictOf($plan);

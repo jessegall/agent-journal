@@ -32,6 +32,12 @@ trait ProcessRunResolverScopes
      */
     public const Closure CLEANING_BATCH = self::scopeCleaningBatch(...);
 
+    /**
+     * Reads ids (array) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
+    public const Closure ANY_ACTOR_AMONG = self::scopeAnyActorAmong(...);
+
     public const Closure IDS = self::scopeIds(...);
 
     public const Closure WITH_ALL_SEGMENTS = self::scopeWithAllSegments(...);
@@ -153,6 +159,14 @@ trait ProcessRunResolverScopes
     public static function scopeCleaningBatch(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, array|string ...$ids) => $query->cleaningBatch($ids), $input->ids);
+    }
+
+    /**
+     * @param  PropertyTarget<object>  $input
+     */
+    public static function scopeAnyActorAmong(PropertyTarget $input): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query, array $ids) => $query->anyActorAmong($ids), $input->ids);
     }
 
     public static function scopeIds(): ClosureScope

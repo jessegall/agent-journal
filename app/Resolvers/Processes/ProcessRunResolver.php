@@ -8,7 +8,6 @@ use App\Models\Support\JournalBuilder;
 use App\Processes\Models\ProcessRun;
 use App\Resolvers\Processes\Concerns\ProcessRunResolverIdeSupport;
 use App\Resolvers\Processes\Scopes\ProcessRunResolverScopes;
-use App\Support\IdList;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
 
@@ -42,17 +41,6 @@ class ProcessRunResolver extends ModelResolver
     }
 
     /**
-     * Which of these runs belong to the caller.
-     *
-     * @param  string|list<string>  ...$ids
-     * @return ProcessRunResolver<list<string>>
-     */
-    public static function callerIdsAmong(array|string ...$ids): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readExistingIdsAmong($query, ...$ids));
-    }
-
-    /**
      * Whether the actor-and-project policy lets the reader read the whole run.
      *
      * @return ProcessRunResolver<bool>
@@ -78,22 +66,5 @@ class ProcessRunResolver extends ModelResolver
     public static function forAnyoneInProjectWithId(string $runId): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->acrossActors()->whereKey($runId));
-    }
-
-    /**
-     * These runs of any actor, with all their segments.
-     *
-     * @param  string|list<string>  ...$ids
-     * @return ScopedRecordSelection<ProcessRun>
-     */
-    public static function withAllSegmentsAmong(array|string ...$ids): ScopedRecordSelection
-    {
-        $flatIds = IdList::flatten($ids);
-
-        return self::withScope(static fn (JournalBuilder $query) => $query
-            ->acrossActors()
-            ->withAllSegments()
-            ->whereKey($flatIds)
-            ->limit(count($flatIds)));
     }
 }
