@@ -8,11 +8,9 @@ use App\Agents\Models\AgentSession;
 use App\Models\Support\JournalBuilder;
 use App\Resolvers\Agents\Concerns\AgentSessionResolverIdeSupport;
 use App\Resolvers\Agents\Scopes\AgentSessionResolverScopes;
-use App\Sessions\Models\SessionTurn;
 use App\Support\IdList;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
-use Carbon\CarbonImmutable;
 
 /**
  * The AgentSession records a caller may read: every method reads within them.
@@ -128,31 +126,6 @@ class AgentSessionResolver extends ModelResolver
     private static function readHasRunningOnAccount(JournalBuilder $query, string $accountId): bool
     {
         return $query->ofAccounts($accountId)->running()->exists();
-    }
-
-    /**
-     * How many turns the sessions took since the moment.
-     *
-     * @return AgentSessionResolver<int>
-     */
-    public static function turnCountSince(CarbonImmutable $since): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readTurnCountSince($since));
-    }
-
-    private static function readTurnCountSince(CarbonImmutable $since): int
-    {
-        return SessionTurn::query()->createdSince($since)->count();
-    }
-
-    /**
-     * The failed sessions, the most recent first, at most the limit.
-     *
-     * @return ScopedRecordSelection<AgentSession>
-     */
-    public static function failedRecentFirst(int $limit): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->failedRecentFirst()->limit($limit));
     }
 
     /**

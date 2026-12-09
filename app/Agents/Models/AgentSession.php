@@ -857,6 +857,19 @@ final class AgentSession extends JournalModel implements RootModel
     }
 
     /**
+     * Every session of any actor that took turns since the moment, each with the count of those turns as turns_since.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function countingTurnsSince(Builder $query, CarbonImmutable $moment): void
+    {
+        $sinceMoment = static fn (Builder $turns) => $turns->createdSince($moment);
+
+        $query->whereHas('turns', $sinceMoment)->withCount(['turns as turns_since' => $sinceMoment]);
+    }
+
+    /**
      * The running sessions whose last turn failed, most recently failed first.
      *
      * @param  Builder<self>  $query

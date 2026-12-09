@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Home\Sources;
 
-use App\Agents\Models\AgentSession;
 use App\Http\Pages\Home\Contracts\HomeSource;
 use App\Http\Pages\Home\Data\HomeFigureData;
 use App\Http\Pages\Home\Data\HomeNeedData;
-use App\Resolvers\Agents\AgentResolver;
-use App\Resolvers\Agents\AgentSessionResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Http\Resolvers\Agents\FailedSessionsResolver;
+use App\Http\Resolvers\Agents\TurnCountResolver;
 use Carbon\CarbonImmutable;
 
 /**
@@ -20,27 +18,13 @@ final readonly class AgentsHomeSource implements HomeSource
 {
     private const int FAILED_SHOWN_LIMIT = 3;
 
-    public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private AgentSessionResolver $session,
-
-        #[Resolver]
-        private AgentResolver $agent,
-
-    ) {}
-
     public function needs(): array
     {
-        $failed = $this->session->failedRecentFirst(self::FAILED_SHOWN_LIMIT)->many()->resolve();
-        $agentIds = [...$failed->map(static fn (AgentSession $session) => $session->agent_id)->values()];
-        $names = $this->agent->namesById($agentIds)->resolve();
+        $failed = FailedSessionsResolver::newest(self::FAILED_SHOWN_LIMIT)->resolve();
         $needs = [];
 
         foreach ($failed as $session) {
-            $needs[] = HomeNeedData::needOf($session, $names);
+            $needs[] = HomeNeedData::needOf($session);
         }
 
         return $needs;
@@ -49,7 +33,7 @@ final readonly class AgentsHomeSource implements HomeSource
     public function figures(): array
     {
         $weekStart = CarbonImmutable::now()->startOfWeek();
-        $turns = $this->session->turnCountSince($weekStart)->resolve();
+        $turns = TurnCountResolver::since($weekStart)->resolve();
 
         return [new HomeFigureData((string) $turns, 'agent turns')];
     }

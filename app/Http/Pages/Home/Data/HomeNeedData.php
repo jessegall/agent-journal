@@ -28,12 +28,12 @@ final class HomeNeedData extends Data
     ) {}
 
     /**
-     * @param  array<string, string>  $names  each agent's name by its id
+     * The need a failed session raises: its agent stopped on an error.
      */
-    public static function needOf(AgentSession $session, array $names): self
+    public static function needOf(AgentSession $session): self
     {
         $resource = $session->asResource();
-        $name = $names[$resource->agentId];
+        $name = $session->agent->name;
         $address = route('agents.agent', ['agent' => $resource->agentId], false);
 
         return new self(
