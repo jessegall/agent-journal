@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace App\Projects;
 
-use App\Agents\Models\Agent;
+use App\Http\Resolvers\Projects\ProjectCataloguePageResolver;
 use App\Projects\Dtos\CataloguePage;
 use App\Projects\Models\Project;
 use App\Resolvers\Agents\AgentResolver;
-use App\Resolvers\Projects\ProjectResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\IdListPage;
 
 /**
  * The installation owner's projects as an agent sees them: every project in id order, with the agent's access to
@@ -17,18 +16,10 @@ use App\Support\Resolver\Attributes\Resolver;
  */
 final readonly class ProjectCatalogue
 {
-    public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private ProjectResolver $project,
-
-    ) {}
-
     public function pageFor(string $agentId, string|null $afterId, int $limit): CataloguePage
     {
-        $projects = $this->project->cataloguePage($afterId, $limit + 1)->many()->resolve()->values();
+        $idPage = new IdListPage($afterId, $limit);
+        $projects = ProjectCataloguePageResolver::of($idPage)->resolve()->values();
         $page = $projects->take($limit);
         $agent = AgentResolver::one($agentId)->resolve();
 

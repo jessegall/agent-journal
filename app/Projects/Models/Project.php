@@ -36,6 +36,7 @@ use App\Shell\Models\RuleProposal;
 use App\Shell\Models\RuleRevision;
 use App\Shell\Models\ShellCommandClassification;
 use App\Shell\Models\ShellRequest;
+use App\Support\IdListPage;
 use Carbon\CarbonImmutable;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -311,6 +312,17 @@ final class Project extends JournalModel implements RootModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * The projects on one page after its cursor, in id order.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function catalogueIdPage(Builder $query, IdListPage $page): void
+    {
+        $query->inIdOrder()->onIdPage($page);
+    }
 
     /**
      * The projects holding a worktree waiting to be removed, at most one sweep's worth.

@@ -26,16 +26,6 @@ class ProjectResolver extends ModelResolver
     use ProjectResolverScopes;
 
     /**
-     * The project under the key; none before it is made.
-     *
-     * @return ScopedRecordSelection<Project>
-     */
-    public static function withKey(string $key): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->withKey($key));
-    }
-
-    /**
      * The journal's own project, none before it is made.
      *
      * @return ProjectResolver<Option<Project>>
@@ -52,19 +42,6 @@ class ProjectResolver extends ModelResolver
     private static function readLocalWhenMade(JournalBuilder $query): Option
     {
         return Option::fromValue($query->withKey(Project::localKey())->first());
-    }
-
-    /**
-     * A page of the installation owner's projects in id order, after this id: the catalogue every agent may list, whatever its own project.
-     *
-     * @return ScopedRecordSelection<Project>
-     */
-    public static function cataloguePage(string|null $afterId, int $limit): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query
-            ->inIdOrder()
-            ->afterId($afterId)
-            ->limit($limit));
     }
 
     /**

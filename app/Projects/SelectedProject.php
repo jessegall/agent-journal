@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Projects;
 
+use App\Http\Resolvers\Projects\KeyedProjectResolver;
 use App\Projects\Contracts\CurrentProject;
 use App\Projects\Enums\ProjectSelectionType;
 use App\Projects\Exceptions\ModelMissing;
 use App\Projects\Exceptions\ProjectNotSelected;
 use App\Projects\Models\Project;
 use App\Resolvers\Projects\ProjectResolver;
-use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * The project a write of the journal's own records names: the selected one, or the journal's own project while every
@@ -19,13 +19,6 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class SelectedProject
 {
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private ProjectResolver $project,
-
-        // ----------[ Dependencies ]----------
 
         private CurrentProject $projects,
 
@@ -40,9 +33,9 @@ final readonly class SelectedProject
         $selection = $this->projects->selection();
 
         if ($selection->type === ProjectSelectionType::All) {
-            return $this->project->withKey(Project::localKey())->one()->resolve();
+            return KeyedProjectResolver::withKey(Project::localKey())->resolve();
         }
 
-        return $this->project->one($selection->projectId())->resolve();
+        return ProjectResolver::one($selection->projectId())->resolve();
     }
 }

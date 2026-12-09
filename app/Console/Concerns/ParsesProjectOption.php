@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Console\Concerns;
 
+use App\Http\Resolvers\Projects\KeyedProjectResolver;
 use App\Projects\Models\Project;
-use App\Resolvers\Projects\ProjectResolver;
 
 /**
  * The project a command's --project option names by its key, or the local project when the option is left out.
@@ -17,10 +17,10 @@ trait ParsesProjectOption
         $key = $this->option('project');
 
         if (! $this->isKeyText($key)) {
-            return ProjectResolver::withKey(Project::localKey())->one()->resolve();
+            return KeyedProjectResolver::withKey(Project::localKey())->resolve();
         }
 
-        return ProjectResolver::withKey($key)->one()->resolve();
+        return KeyedProjectResolver::withKey($key)->resolve();
     }
 
     /**
