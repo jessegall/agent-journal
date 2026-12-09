@@ -49,11 +49,11 @@ final readonly class ResolverShapeScan implements FileScan
 
     private const array LOWERCASING = ['strtolower', 'mb_strtolower'];
 
-    private const array READS = ['resolve', 'resolveOrThrow', 'exists'];
+    private const array READS = ['resolve', 'exists'];
 
     public function key(): string
     {
-        return 'resolver-shapes-10';
+        return 'resolver-shapes-11';
     }
 
     public function resultsIn(ParsedFile $file): array
