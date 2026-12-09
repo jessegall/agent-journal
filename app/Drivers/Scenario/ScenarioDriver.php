@@ -6,16 +6,20 @@ namespace App\Drivers\Scenario;
 
 use App\Docker\Concerns\NamesItsDockerfile;
 use App\Drivers\Concerns\RunsInContainers;
-use App\Drivers\Contracts\ContainerDriver;
+use App\Drivers\Contracts\DriverProtocol;
 use App\Drivers\DriverKey;
 use App\Drivers\Dtos\AgentRun;
+use App\Drivers\Dtos\DriverContext;
+use App\Drivers\Dtos\DriverFrame;
+use App\Drivers\Dtos\DriverInput;
 use App\Drivers\Enums\MarkTone;
 use App\Drivers\Enums\SignInCodeDirection;
 
 /**
- * Replays recorded hooks in a normal agent container without using a model provider.
+ * Replays recorded hooks in a normal agent container without using a model provider, kept between turns: its program
+ * reads open and prompt lines and writes the journal's driver frames as they are.
  */
-final readonly class ScenarioDriver implements ContainerDriver
+final readonly class ScenarioDriver implements DriverProtocol
 {
     use NamesItsDockerfile;
     use RunsInContainers;
@@ -101,6 +105,37 @@ final readonly class ScenarioDriver implements ContainerDriver
             $run->continues ? 'resume' : 'startup',
             $run->prompt,
         ];
+    }
+
+    public function protocolCommand(DriverContext $context): array
+    {
+        return [
+            '/usr/local/bin/journal-scenario',
+            $context->resumeId,
+            $context->model,
+            $context->effort,
+            $context->isResumed ? 'resume' : 'startup',
+        ];
+    }
+
+    public function open(DriverContext $context): array
+    {
+        return [DriverInput::json(['type' => 'open'])];
+    }
+
+    public function prompt(string $prompt, DriverContext $context): DriverInput
+    {
+        return DriverInput::json(['type' => 'prompt', 'prompt' => $prompt]);
+    }
+
+    public function receive(string $line, DriverContext $context): array
+    {
+        return [DriverFrame::from(json_decode($line, true, flags: JSON_THROW_ON_ERROR))];
+    }
+
+    public function interrupt(DriverContext $context, string $providerTurnId): DriverInput
+    {
+        return DriverInput::json(['type' => 'interrupt']);
     }
 
     public function credentialsFile(): string

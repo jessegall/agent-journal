@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Wire\Drivers;
 
 use App\Agents\Commands\ChangeAgentRunSettings\ChangeAgentRunSettingsCommand;
-use App\Drivers\Dtos\AgentRun;
+use App\Drivers\Dtos\DriverContext;
 use App\Drivers\Scenario\ScenarioDriver;
 use App\Messages\Models\Message;
 use App\Processes\Enums\LifecycleStatus;
@@ -71,12 +71,12 @@ final class ScenarioDriverTest extends TestCase
         $inbox = $this->journal->sharedInbox('Owner', 'Scenario')->sharedInboxOf('Owner', 'Scenario');
         $message = $this->journal->postMessage('Owner', $inbox, 'Check the scenario');
 
-        $first = $this->replay($start, 'scenario-standard', 'low', continues: false);
+        $first = $this->replay($start, 'scenario-standard', 'low', isResumed: false);
         $this->journal->asOwner(new ChangeAgentRunSettingsCommand($sessionId, 'scenario-detailed', null));
         $this->journal->asOwner(new ChangeAgentRunSettingsCommand($sessionId, null, 'high'));
         $settings = $start->session->refresh();
         $followUp = $this->journal->postMessage('Owner', $inbox, 'Check the resumed scenario');
-        $second = $this->replay($start, $settings->model, $settings->effort, continues: true);
+        $second = $this->replay($start, $settings->model, $settings->effort, isResumed: true);
         $reply = Message::query()->where('target_message_id', $message->id)->sole();
         $secondReply = Message::query()->where('target_message_id', $followUp->id)->sole();
         $latest = $this->journal->runOfOutput($this->number);
@@ -91,25 +91,24 @@ final class ScenarioDriverTest extends TestCase
         self::assertTrue($start->session->skillReadEntries()->exists());
     }
 
-    private function replay(TestStart $start, string $model, string $effort, bool $continues): string
+    /**
+     * One generation of the kept replay program: it opens, takes one prompt and ends with its input.
+     */
+    private function replay(TestStart $start, string $model, string $effort, bool $isResumed): string
     {
         $driver = $this->app->make(ScenarioDriver::class);
-        $native = new AgentRun(
-            $model,
-            $effort,
-            'Check the chat',
-            'scenario',
-            $start->agent->id,
-            $continues,
-            $start->session->id,
-        );
-        $arguments = array_slice($driver->command($native), 1);
+        $context = new DriverContext($start->session->id, 'generation', 'provider-session', $isResumed, $model, $effort);
+        $arguments = array_slice($driver->protocolCommand($context), 1);
+        $open = $driver->open($context)[0];
+        $prompt = $driver->prompt('Check the chat', $context);
+        $input = $open->line."\n".$prompt->line."\n";
         $wire = new ScenarioWire($this->journal, $start);
 
         return $wire->run(
             $arguments,
             ['JOURNAL_SCENARIO_SKILLS' => $this->skills.'/'.$start->session->id],
             $this->superviseWatchedOutput(...),
+            $input,
         );
     }
 

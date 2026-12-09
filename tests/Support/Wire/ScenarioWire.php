@@ -24,9 +24,14 @@ final readonly class ScenarioWire
      * @param  list<string>  $arguments
      * @param  array<string, string>  $environment
      * @param  (Closure(string, string, string): void)|null  $afterRequest
+     * @param  string  $input  the lines written to the program's stdin, closed once written
      */
-    public function run(array $arguments, array $environment = [], Closure|null $afterRequest = null): string
-    {
+    public function run(
+        array $arguments,
+        array $environment = [],
+        Closure|null $afterRequest = null,
+        string $input = '',
+    ): string {
         $folder = sys_get_temp_dir().'/journal-scenario-'.bin2hex(random_bytes(6));
         File::ensureDirectoryExists($folder.'/bin');
         $this->prepare($folder);
@@ -40,7 +45,7 @@ final readonly class ScenarioWire
             'JOURNAL_TOKEN' => $this->start->token,
             ...$environment,
         ];
-        $process = new Process($command, $folder, $variables, timeout: 25);
+        $process = new Process($command, $folder, $variables, $input, 25);
         $process->start();
 
         try {

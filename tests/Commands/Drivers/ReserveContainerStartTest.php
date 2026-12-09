@@ -7,13 +7,13 @@ namespace Tests\Commands\Drivers;
 use App\Agents\Commands\StartTurn\StartTurnCommand;
 use App\Agents\Models\AgentSession;
 use App\Drivers\Commands\ReserveContainerStart\ReserveContainerStartCommand;
-use App\Drivers\Scenario\ScenarioDriver;
 use App\Resolvers\Agents\AgentResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Models\SessionToken;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\TurnTokenFactory;
 use Illuminate\Support\Facades\Queue;
+use Tests\Docker\Fixtures\TestDriver;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -46,8 +46,8 @@ final class ReserveContainerStartTest extends TestCase
     public function test_a_turn_of_a_driver_that_starts_a_container_per_turn_replaces_the_session_s_token(): void
     {
         Queue::fake();
-        config(['journal.drivers' => [...config('journal.drivers'), ScenarioDriver::class]]);
-        $this->journal->owner()->idleAgent('Writer')->startSession('Writer', 'Writer', ScenarioDriver::KEY);
+        config(['journal.drivers' => [...config('journal.drivers'), TestDriver::class]]);
+        $this->journal->owner()->idleAgent('Writer')->startSession('Writer', 'Writer', TestDriver::KEY);
         $session = $this->journal->sessionOf('Writer');
 
         $turn = $this->reserved($session, 'Review the draft.');

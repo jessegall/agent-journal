@@ -1,10 +1,17 @@
 #!/usr/bin/env bash
-# Replay the sanitized Claude hooks in a normal journal-started turn.
+# Replay the sanitized Claude hooks as a kept provider: it reads open and prompt lines on stdin and writes the
+# journal's driver frames, one JSON line each, on stdout.
 set -euo pipefail
 
 fail() {
     printf 'Scenario replay: %s\n' "$1" >&2
+    emit_frame failed "$1"
     exit 1
+}
+
+# Writes one driver frame, its type and its text, to the journal's output even from inside a captured step.
+emit_frame() {
+    jq -cn --arg type "$1" --arg text "${2:-}" '{type:$type,text:$text}' >&3
 }
 
 read_reply_json() {
@@ -141,25 +148,45 @@ main() {
         return
     fi
 
-    session=$1 model=$2 effort=$3 source=$4 prompt=$5
+    exec 3>&1
+    session=$1 model=$2 effort=$3 source=$4
     fixtures=${JOURNAL_SCENARIO_FIXTURES:-/etc/journal/scenario-hooks.json}
     skills=${JOURNAL_SCENARIO_SKILLS:-/home/agent/.scenario/skills}
     protocol=$(jq -er '.protocol' "$fixtures")
     native_line='pwd'
     sample='journal-scenario-output'
     sample_line="/bin/echo $sample"
+    transcript="${TMPDIR:-/tmp}/$session.jsonl"
 
-    local turn_file transcript_path changes prompt_reply
-    turn_file="${TMPDIR:-/tmp}/journal-scenario-turn"
-    if [[ ! -s "$turn_file" ]]; then
-        cat /proc/sys/kernel/random/uuid > "$turn_file"
+    serve_lines
+    send_hook 'session end' '{}' >/dev/null
+}
+
+# Answers each line the journal writes until it closes the input.
+serve_lines() {
+    local line type
+    while IFS= read -r line; do
+        type=$(jq -r '.type' <<< "$line")
+        case "$type" in
+            open) emit_frame ready "$session" ;;
+            prompt) take_turn "$(jq -r '.prompt' <<< "$line")" ;;
+            interrupt) emit_frame failed interrupted ;;
+        esac
+    done
+}
+
+# Replays one turn of the prompt; the session starts with the first.
+take_turn() {
+    local prompt=$1 changes prompt_reply words
+    turn=$(cat /proc/sys/kernel/random/uuid)
+    emit_frame 'prompt accepted'
+
+    if [[ -n "$source" ]]; then
+        changes=$(jq -cn --arg source "$source" '{source:$source}')
+        send_hook 'session start' "$changes" >/dev/null
+        source=''
     fi
-    turn=$(< "$turn_file")
-    transcript_path="${TMPDIR:-/tmp}/$session.jsonl"
-    transcript=$transcript_path
 
-    changes=$(jq -cn --arg source "$source" '{source:$source}')
-    send_hook 'session start' "$changes" >/dev/null
     changes=$(jq -cn --arg prompt "$prompt" '{prompt:$prompt}')
     prompt_reply=$(send_hook prompt "$changes")
     jq -e '.decision != "block"' <<< "$(read_reply_json "$prompt_reply")" >/dev/null || fail 'the prompt was refused'
@@ -167,8 +194,8 @@ main() {
     load_skills
     verify_native_command
     verify_watched_process
-    finish_turn
-    send_hook 'session end' '{}' >/dev/null
+    words=$(finish_turn)
+    emit_frame completed "$words"
 }
 
 main "$@"
