@@ -11,6 +11,11 @@ const liveConnection = vi.hoisted(() => vi.fn());
 vi.mock("@inertiajs/vue3", () => ({ usePage: () => page }));
 vi.mock("@vueuse/core", () => ({ usePreferredReducedMotion: () => motion }));
 vi.mock("@/composables/useLiveConnection", () => ({ useLiveConnection: liveConnection }));
+vi.mock("@/composables/protectedView", async () => {
+    const { ref } = await import("vue");
+
+    return { isProtectedViewOpen: ref(true), useRecoveryGate: vi.fn() };
+});
 
 enableAutoUnmount(afterEach);
 

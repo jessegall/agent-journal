@@ -1,12 +1,11 @@
 import { notifyInboxAccessEnded } from "@shared/inboxAccess";
 import { notifyRunningCommand } from "@shared/runningCommands";
 import { useAppContext } from "@/framework/appContext";
-import { router, usePage } from "@inertiajs/vue3";
 import { onBeforeUnmount, onMounted, readonly, ref, shallowRef, watch } from "vue";
 import type { LiveHandlers, UserConnection } from "@/echo";
 import { connectUser } from "@/echo";
 import { liveTrace } from "./liveTrace";
-import { clearProtectedViews, purge } from "./protectedView";
+import { closeProtectedView, purge, recover, revoke, switchViewer } from "./protectedView";
 import {
     followNotificationsConnection,
     followNotificationsSignal,
@@ -42,11 +41,11 @@ export class LiveConnectionState {
     }
 
     /**
-     * The transport went away: what protected views show is cleared at once, and read again once signed in again.
+     * The transport went away: protected views hide at once, and show again only after a recovery answers.
      */
     lost(): void {
         this.stage.value = "connecting";
-        clearProtectedViews();
+        closeProtectedView();
     }
 
     refused(): void {
@@ -60,17 +59,6 @@ export class LiveConnectionState {
     changeViewer(): void {
         this.hasSubscribed = false;
         this.restart();
-    }
-}
-
-/**
- * Reads the page's deferred props again after a reconnect: the loss cleared them, and Inertia reads only the live ones.
- */
-function readDeferredPropsAgain(deferredProps: Record<string, string[]> | undefined): void {
-    const deferred = Object.values(deferredProps ?? {}).flat();
-
-    if (deferred.length > 0) {
-        router.reload({ only: deferred });
     }
 }
 
@@ -101,7 +89,6 @@ export function retryLiveConnection(): void {
  */
 export function useLiveConnection(): void {
     const { viewer } = useAppContext();
-    const page = usePage();
     let connection: UserConnection | undefined;
 
     function handlersFor(isCurrent: () => boolean): LiveHandlers {
@@ -115,8 +102,8 @@ export function useLiveConnection(): void {
 
         return {
             onProtectedViewInvalidated: whileCurrent(() => {
-                clearProtectedViews();
-                router.reload();
+                revoke();
+                recover(window.location.href);
             }),
             onNotificationsChanged: whileCurrent(followNotificationsSignal),
             onInboxAccessEnded: whileCurrent(notifyInboxAccessEnded),
@@ -126,7 +113,7 @@ export function useLiveConnection(): void {
                 followNotificationsConnection();
 
                 if (isReconnect) {
-                    readDeferredPropsAgain(page.deferredProps);
+                    recover(window.location.href);
                     reconcileNotifications();
                 }
             }),
@@ -155,9 +142,12 @@ export function useLiveConnection(): void {
             return;
         }
 
-        // Another user, or none: what the previous user's views show and keep is purged.
+        // Another user, or none: what the previous user's views show and keep is purged, and a new user's page is
+        // shown only after a recovery read for that user.
         if (connection !== undefined) {
             purge();
+            if (userId === undefined) revoke();
+            else switchViewer();
         }
 
         connection?.leave();

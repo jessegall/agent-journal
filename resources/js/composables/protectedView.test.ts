@@ -1,19 +1,30 @@
+// @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { HttpCancelledError, interceptors } from "@inertiajs/core";
-import type { HttpResponse, InternalActiveVisit } from "@inertiajs/core";
-import { reactive } from "vue";
+import { mount } from "@vue/test-utils";
+import { defineComponent, nextTick, reactive } from "vue";
 
 const listeners = new Map<string, Array<(event: CustomEvent) => void>>();
 const page = reactive({
     url: "/home",
     props: {
         viewer: { type: "owner", id: "user-1", canShare: true } as { type: string; id?: string; canShare: boolean },
+        recoveryId: undefined as string | undefined,
     },
 });
+const router = {
+    cancelAll: vi.fn(),
+    flushAll: vi.fn(),
+    clearHistory: vi.fn(),
+    visit: vi.fn(),
+};
 
 vi.mock("@inertiajs/vue3", () => ({
     usePage: () => page,
     router: {
+        cancelAll: (...values: unknown[]) => router.cancelAll(...values),
+        flushAll: () => router.flushAll(),
+        clearHistory: () => router.clearHistory(),
+        visit: (...values: unknown[]) => router.visit(...values),
         on: (name: string, listener: (event: CustomEvent) => void) => {
             listeners.set(name, [...(listeners.get(name) ?? []), listener]);
 
@@ -22,18 +33,21 @@ vi.mock("@inertiajs/vue3", () => ({
     },
 }));
 
-const { clearProtectedViews, isRevealed, onPurge, protectVisitResponses, purge, trackProtectedRead } = await import(
-    "./protectedView"
-);
+const {
+    RECOVERY_HEADER,
+    clearProtectedViews,
+    closeProtectedView,
+    isProtectedViewOpen,
+    isRevealed,
+    onPurge,
+    purge,
+    recover,
+    revoke,
+    trackProtectedRead,
+    useRecoveryGate,
+} = await import("./protectedView");
 
 let visitCount = 0;
-
-/** An active Inertia visit holding only the fields the response guard reads; it sends no header unless given. */
-function activeVisit(
-    fields: Pick<InternalActiveVisit, "id" | "only" | "onBeforeUpdate"> & Partial<Pick<InternalActiveVisit, "headers">>,
-): InternalActiveVisit {
-    return { headers: {}, url: new URL(page.url, "http://journal.local"), ...fields } as unknown as InternalActiveVisit;
-}
 
 function fire(name: string, visit: object): void {
     listeners.get(name)?.forEach((listener) => listener(new CustomEvent(name, { detail: { visit } })));
@@ -127,20 +141,126 @@ describe("protected views", () => {
         expect(cleanup).toHaveBeenCalledOnce();
         stop();
     });
+});
 
-    it("keeps the answer to an independent panel read", async () => {
-        protectVisitResponses();
-        const only = ["recordPanel.first"];
-        const search = activeVisit({
-            id: "search-call",
-            only,
-            onBeforeUpdate: () => {},
-        });
-        const response = {} as HttpResponse;
-        fire("start", search);
+/**
+ * Mounts a shell that holds the recovery gate, as the layouts do.
+ */
+function mountGate(): ReturnType<typeof mount> {
+    return mount(
+        defineComponent({
+            setup() {
+                useRecoveryGate();
 
-        visit(["recordPanel.second"]);
+                return () => null;
+            },
+        }),
+    );
+}
 
-        await expect(interceptors.processResponse(search, response)).resolves.toBe(response);
+/**
+ * The recoveryId and options of the last recovery visit.
+ */
+function lastRecovery(): { href: string; recoveryId: string; options: Record<string, unknown> } {
+    const [href, options] = router.visit.mock.calls.at(-1) as [string, { headers: Record<string, string> }];
+
+    return { href, recoveryId: options.headers[RECOVERY_HEADER], options };
+}
+
+describe("the recovery gate", () => {
+    beforeEach(() => {
+        vi.clearAllMocks();
+        page.url = "/home";
+        page.props.viewer = { type: "owner", id: "user-1", canShare: true };
+        page.props.recoveryId = undefined;
+    });
+
+    it("trusts the first authorized document and hides at once when the connection is lost", () => {
+        const shell = mountGate();
+        expect(isProtectedViewOpen.value).toBe(true);
+
+        closeProtectedView();
+
+        expect(isProtectedViewOpen.value).toBe(false);
+        shell.unmount();
+    });
+
+    it("shows again only when the answer carrying its own recoveryId is installed at its address", async () => {
+        const shell = mountGate();
+        closeProtectedView();
+        recover("/home");
+        const { href, recoveryId, options } = lastRecovery();
+        expect(href).toBe("/home");
+        expect(options).toMatchObject({ replace: true, preserveState: false });
+
+        page.props.recoveryId = "an-old-recoveryId";
+        await nextTick();
+        expect(isProtectedViewOpen.value).toBe(false);
+
+        page.url = "/elsewhere";
+        page.props.recoveryId = recoveryId;
+        await nextTick();
+        expect(isProtectedViewOpen.value).toBe(false);
+
+        page.url = "/home";
+        await nextTick();
+        expect(isProtectedViewOpen.value).toBe(true);
+        shell.unmount();
+    });
+
+    it("keeps the view closed when the recoveryId comes back for another viewer", async () => {
+        const shell = mountGate();
+        closeProtectedView();
+        recover("/home");
+        page.props.viewer = { type: "owner", id: "user-2", canShare: true };
+        page.props.recoveryId = lastRecovery().recoveryId;
+        await nextTick();
+
+        expect(isProtectedViewOpen.value).toBe(false);
+        shell.unmount();
+    });
+
+    it("hides a page replied for another viewer before it renders", () => {
+        const shell = mountGate();
+
+        page.props.viewer = { type: "member", id: "user-3", canShare: false };
+
+        expect(isProtectedViewOpen.value).toBe(false);
+        shell.unmount();
+    });
+
+    it("cancels prefetches, flushes cached pages and clears the history on a revocation", () => {
+        const shell = mountGate();
+
+        revoke();
+
+        expect(router.cancelAll).toHaveBeenCalledWith({ prefetch: true, async: true, sync: true });
+        expect(router.flushAll).toHaveBeenCalledOnce();
+        expect(router.clearHistory).toHaveBeenCalledOnce();
+        expect(isProtectedViewOpen.value).toBe(false);
+        shell.unmount();
+    });
+
+    it("flushes a prefetched page before the recovery visit, so a clicked link needs a fresh authorization", () => {
+        const shell = mountGate();
+
+        recover("/tasks/1");
+
+        expect(router.flushAll).toHaveBeenCalledOnce();
+        expect(router.flushAll.mock.invocationCallOrder[0]).toBeLessThan(router.visit.mock.invocationCallOrder[0]);
+        shell.unmount();
+    });
+
+    it("asks a Back taken while the view is closed for a fresh authorization, and leaves an open view alone", () => {
+        const shell = mountGate();
+        window.dispatchEvent(new PopStateEvent("popstate"));
+        expect(router.visit).not.toHaveBeenCalled();
+
+        closeProtectedView();
+        window.dispatchEvent(new PopStateEvent("popstate"));
+
+        expect(lastRecovery().href).toBe(window.location.href);
+        expect(isProtectedViewOpen.value).toBe(false);
+        shell.unmount();
     });
 });

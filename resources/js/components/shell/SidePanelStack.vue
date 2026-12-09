@@ -2,6 +2,7 @@
 import { router } from "@inertiajs/vue3";
 import { computed, onBeforeUnmount, onMounted, shallowRef, watch } from "vue";
 import { OVERLAY_LAYER_ID } from "@/composables/overlayLayer";
+import { isProtectedViewOpen } from "@/composables/protectedView";
 import { useSidePanels, type SidePanel } from "@/composables/sidePanels";
 import SidePanelFrame from "./SidePanelFrame.vue";
 
@@ -84,7 +85,7 @@ onBeforeUnmount(() => {
 
 <template>
     <Teleport :to="`#${OVERLAY_LAYER_ID}`" defer>
-        <div class="pointer-events-none fixed inset-0 z-(--z-scrim)" data-side-panels>
+        <div v-show="isProtectedViewOpen" class="pointer-events-none fixed inset-0 z-(--z-scrim)" data-side-panels>
             <template v-for="sheet in shown" :key="sheet.panel.id">
                 <div class="absolute inset-0 isolate" :class="{ 'pointer-events-auto': sheet.isOpen }" data-side-panel-layer>
                     <SidePanelFrame

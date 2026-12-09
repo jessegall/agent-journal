@@ -13,6 +13,7 @@ import ContextMenu from "@components/menu/ContextMenu.vue";
 import ToastRegion from "@components/shell/ToastRegion.vue";
 import SidePanelStack from "@components/shell/SidePanelStack.vue";
 import { useLiveConnection } from "@/composables/useLiveConnection";
+import { isProtectedViewOpen, useRecoveryGate } from "@/composables/protectedView";
 import { useDocumentTitle } from "@/framework/documentTitle";
 import { shellSections } from "@layouts/shellSections";
 import { usePresenceHeartbeat } from "@/composables/usePresenceHeartbeat";
@@ -30,6 +31,7 @@ const page = usePage<{
 }>();
 const { isProblemsOpen, canOpenProblems } = useShellOverlays();
 
+useRecoveryGate();
 useLiveConnection();
 usePresenceHeartbeat();
 useShellShortcuts();
@@ -52,7 +54,7 @@ const documentTitle = useDocumentTitle(() => tabTitle.value);
                 <template v-if="page.props.shell">
                     <FocusModeBar><AppTopbar :title="title" :shell="page.props.shell" /></FocusModeBar>
                 </template>
-                <main class="min-h-0 flex-1 overflow-hidden"><slot /></main>
+                <main v-show="isProtectedViewOpen" class="min-h-0 flex-1 overflow-hidden"><slot /></main>
                 <SidePanelStack />
                 <template v-for="(section, index) in shellSections" :key="index"><component :is="section" /></template>
             </div>

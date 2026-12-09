@@ -42,6 +42,8 @@ use App\Settings\CoreSettingCatalogue;
 use App\Sharing\Models\Share;
 use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use Inertia\Support\Header;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -59,6 +61,11 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class AppContextData extends Data
 {
+    /**
+     * The header a recovery visit sends its id in.
+     */
+    public const string RECOVERY_HEADER = 'X-Journal-Recovery';
+
     public Lazy|InstallationData $installation;
 
     public Lazy|ViewerData $viewer;
@@ -99,6 +106,12 @@ final class AppContextData extends Data
 
     // The chosen project's id; null while All projects are shown.
     public Lazy|string|Optional|null $selectedProject;
+
+    /**
+     * The recoveryId of a full recovery visit by a signed-in viewer, echoed so the shell shows this answer only when it is
+     * the one it asked for; it grants nothing.
+     */
+    public string|Optional $recoveryId;
 
     private ViewerType $type;
 
@@ -381,6 +394,24 @@ final class AppContextData extends Data
         return null;
     }
 
+    /**
+     * The id a recovery visit sent: only a signed-in viewer's full GET of a page carries one back, and only an id
+     * shaped as a UUID.
+     */
+    private function resolveRecoveryId(): string|Optional
+    {
+        $recoveryId = (string) $this->request->headers->get(self::RECOVERY_HEADER);
+        $isFullRead = $this->request->isMethod('GET') && ! $this->request->headers->has(Header::PARTIAL_COMPONENT);
+
+        $isEchoed = $this->user->isDefined() && $isFullRead && Str::isUuid($recoveryId);
+
+        if (! $isEchoed) {
+            return Optional::create();
+        }
+
+        return $recoveryId;
+    }
+
     // ----------[ Internals ]----------
 
     /** @return Lazy|list<EligibleAccountsData> */
@@ -478,5 +509,7 @@ final class AppContextData extends Data
         $this->selectedProject = $this->ownerUser()
             ->map(fn () => ContextLazy::always($this->resolveSelectedProject(...)))
             ->getOrElse(Optional::create());
+
+        $this->recoveryId = $this->resolveRecoveryId();
     }
 }

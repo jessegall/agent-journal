@@ -36,6 +36,7 @@ navigation?: NavigationData,
 navigationCounts?: NavigationCountsData,
 projects?: ProjectData[],
 selectedProject?: string | null,
+recoveryId?: string,
 };
 export type DraftQuestionsData = {
 readonly questions: DraftQuestionData[],

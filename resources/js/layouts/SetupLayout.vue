@@ -2,11 +2,13 @@
 import { usePage } from "@inertiajs/vue3";
 import { usePreferredReducedMotion } from "@vueuse/core";
 import { useLiveConnection } from "@/composables/useLiveConnection";
+import { isProtectedViewOpen, useRecoveryGate } from "@/composables/protectedView";
 
 /**
  * The frame a setup's steps share outside the app shell: it holds the tab's live connection across the steps, so a step
  * that waits on something is told when it happens.
  */
+useRecoveryGate();
 useLiveConnection();
 
 const page = usePage();
@@ -43,7 +45,7 @@ function resizeEnteringStep(step: Element): void {
 </script>
 
 <template>
-    <div class="relative" :style="{ '--setup-step-duration': `${STEP_DURATION}ms` }">
+    <div v-show="isProtectedViewOpen" class="relative" :style="{ '--setup-step-duration': `${STEP_DURATION}ms` }">
         <Transition
             name="setup-change"
             :css="motion !== 'reduce'"

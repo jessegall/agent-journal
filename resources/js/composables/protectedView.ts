@@ -1,8 +1,7 @@
 import { router, usePage } from "@inertiajs/vue3";
 import { useAppContext } from "@/framework/appContext";
 import type { ActiveVisit, PendingVisit } from "@inertiajs/core";
-import { HttpCancelledError, interceptors } from "@inertiajs/core";
-import { ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, watchEffect } from "vue";
 
 /**
  * The generation of what the browser may show from protected sources. It moves on at once when a grant may have been
@@ -30,30 +29,10 @@ const revealed = ref(new Map<string, VisitScope>());
 const EVERY_KEY = "*";
 
 const started = new Map<string, VisitScope>();
-const discarded = new Set<string>();
 const latestVisit = new Map<string, string>();
-export function protectVisitResponses(): void {
-    interceptors.onVisitResponse((visit, response) => {
-        const scope = started.get(visit.id);
-        const beforeUpdate = visit.onBeforeUpdate;
-        const refuseStale = () => {
-            if (scope !== undefined && !scope.props.includes(EVERY_KEY) && (!hasSameScope(scope) || !isLatest(scope))) {
-                discarded.add(visit.id);
-                throw new HttpCancelledError();
-            }
-        };
-        refuseStale();
-        visit.onBeforeUpdate = (page) => {
-            refuseStale();
-            beforeUpdate(page);
-        };
-
-        return response;
-    });
-}
 
 /**
- * The generation the page's last answered visit started in.
+ * The generation the page's last replied visit started in.
  */
 const repliedGeneration = ref(0);
 
@@ -118,7 +97,6 @@ router.on("finish", (event: CustomEvent<{ visit: ActiveVisit }>) => {
     started.delete(visit.id);
 
     if (
-        discarded.delete(visit.id) ||
         scope === undefined ||
         !visit.completed ||
         visit.cancelled ||
@@ -157,7 +135,7 @@ export function trackProtectedRead(token: { cancel: () => void }): () => void {
 }
 
 /**
- * Whether a successful visit that asked for the prop, for this user and page in the current generation, answered;
+ * Whether a successful visit that asked for the prop, for this user and page in the current generation, replied;
  * a visit that asked only for something else, such as the counts, reveals nothing of it.
  */
 export function isRevealed(keyName: string): boolean {
@@ -217,4 +195,138 @@ export function onPurge(cleanup: () => void): () => void {
  */
 export function isReplyCurrent(): boolean {
     return repliedGeneration.value === protectedViewGeneration.value;
+}
+
+/**
+ * Who a page was replied for: the viewer and the authority it signed in with. A page for anyone else closes the view.
+ */
+type RepliedScope = { viewerId: string | undefined; viewerType: string };
+
+/**
+ * A recovery the shell asked for: the recovery id it sent, the address it visits and who it expects the answer for.
+ */
+type ExpectedRecovery = { recoveryId: string; href: string; authority: RepliedScope };
+
+/**
+ * The header a recovery visit sends its id in; the server echoes it as the recoveryId prop.
+ */
+export const RECOVERY_HEADER = "X-Journal-Recovery";
+
+const expected = ref<ExpectedRecovery | null>(null);
+
+/**
+ * The scope the shell last admitted: the first authorized document, or the answer to a matching recovery. Null while
+ * the connection is lost, access was revoked or a recovery waits for its answer.
+ */
+const acceptedScope = ref<RepliedScope | null>(null);
+
+/**
+ * Who the shell expects pages for: the viewer it last admitted, or the one it switched to. A recovery expects it.
+ */
+const intendedAuthority = ref<RepliedScope | null>(null);
+
+let cancelRecovery: (() => void) | undefined;
+
+function repliedScopeOf(props: { viewer?: { id?: string; type: string } }): RepliedScope {
+    return { viewerId: props.viewer?.id, viewerType: props.viewer?.type ?? "guest" };
+}
+
+function isSameScope(first: RepliedScope, second: RepliedScope): boolean {
+    return first.viewerId === second.viewerId && first.viewerType === second.viewerType;
+}
+
+/**
+ * Whether protected content may show: the shell admitted a scope and the page is still replied for it.
+ */
+export const isProtectedViewOpen = computed(() => {
+    const accepted = acceptedScope.value;
+
+    return accepted !== null && isSameScope(accepted, repliedScopeOf(usePage().props));
+});
+
+/**
+ * The connection was lost: protected content hides at once and writes wait, keeping drafts, until a recovery answers.
+ */
+export function closeProtectedView(): void {
+    acceptedScope.value = null;
+    clearProtectedViews();
+}
+
+/**
+ * Access was revoked, the viewer signed out or switched authority: nothing kept may show again. Reads in flight and
+ * prefetches are cancelled, cached pages flushed and the encrypted history cleared.
+ */
+export function revoke(): void {
+    expected.value = null;
+    closeProtectedView();
+    router.cancelAll({ prefetch: true, async: true, sync: true });
+    router.flushAll();
+    router.clearHistory();
+}
+
+/**
+ * Reads the address again in a full authorized visit under a fresh recovery id; the view opens only when the answer
+ * carrying that id is installed for the expected viewer at that address.
+ */
+export function recover(href: string): void {
+    cancelRecovery?.();
+    router.cancelAll({ prefetch: true });
+    router.flushAll();
+    const recoveryId = crypto.randomUUID();
+    const authority = intendedAuthority.value ?? repliedScopeOf(usePage().props);
+    acceptedScope.value = null;
+    expected.value = { recoveryId, href, authority };
+    router.visit(href, {
+        replace: true,
+        preserveState: false,
+        headers: { [RECOVERY_HEADER]: recoveryId },
+        onCancelToken: (token) => {
+            cancelRecovery = () => token.cancel();
+        },
+        onFinish: () => {
+            if (expected.value?.recoveryId === recoveryId) cancelRecovery = undefined;
+        },
+    });
+}
+
+/**
+ * Opens the view when the installed page answers the expected recovery: its id, its address and its viewer.
+ */
+export function acceptRecovery(page: { url: string; props: Record<string, unknown> }): void {
+    const wanted = expected.value;
+    const replied = repliedScopeOf(page.props as { viewer?: { id?: string; type: string } });
+
+    if (wanted === null || page.props.recoveryId !== wanted.recoveryId) return;
+    if (pageAddressOf(page.url) !== pageAddressOf(wanted.href) || !isSameScope(replied, wanted.authority)) return;
+
+    acceptedScope.value = replied;
+    intendedAuthority.value = replied;
+    expected.value = null;
+}
+
+/**
+ * The shell's gate: it trusts the first authorized document, opens again only on a matching recovery, and a Back
+ * while the view is closed asks for a fresh authorization of the restored address.
+ */
+export function useRecoveryGate(): void {
+    const page = usePage();
+    const recoverRestored = () => {
+        if (acceptedScope.value === null) recover(window.location.href);
+    };
+
+    acceptedScope.value = repliedScopeOf(page.props);
+    intendedAuthority.value = acceptedScope.value;
+    watchEffect(() => acceptRecovery(page));
+    onMounted(() => window.addEventListener("popstate", recoverRestored));
+    onBeforeUnmount(() => window.removeEventListener("popstate", recoverRestored));
+}
+
+/**
+ * The shell follows another viewer: what the previous one saw is revoked, and the current address is read again for
+ * the new viewer before anything shows.
+ */
+export function switchViewer(): void {
+    revoke();
+    intendedAuthority.value = repliedScopeOf(usePage().props);
+    recover(window.location.href);
 }

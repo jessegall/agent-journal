@@ -6,7 +6,6 @@ import type { LiveHandlers } from "@/echo";
 
 const opened: Array<{ userId: string; handlers: LiveHandlers; leave: ReturnType<typeof vi.fn> }> = [];
 const page = reactive({
-    deferredProps: { default: ["examples"] } as Record<string, string[]>,
     props: {
         viewer: { type: "owner", id: "user-1", canShare: true } as { type: string; id?: string; canShare: boolean },
     },
@@ -21,7 +20,13 @@ vi.mock("@/echo", () => ({
     },
 }));
 vi.mock("@inertiajs/vue3", () => ({ usePage: () => page, router: { on: vi.fn(), reload: vi.fn() } }));
-vi.mock("./protectedView", () => ({ clearProtectedViews: vi.fn(), purge: vi.fn() }));
+vi.mock("./protectedView", () => ({
+    closeProtectedView: vi.fn(),
+    purge: vi.fn(),
+    recover: vi.fn(),
+    revoke: vi.fn(),
+    switchViewer: vi.fn(),
+}));
 vi.mock("./useNotifications", () => ({
     followNotificationsConnection: vi.fn(),
     followNotificationsSignal: vi.fn(),
@@ -31,7 +36,7 @@ vi.mock("./useNotifications", () => ({
 
 const { liveStage, retryLiveConnection, useLiveConnection } = await import("./useLiveConnection");
 const { router } = await import("@inertiajs/vue3");
-const { clearProtectedViews, purge } = await import("./protectedView");
+const { closeProtectedView, purge, recover, revoke, switchViewer } = await import("./protectedView");
 const { followNotificationsConnection, reconcileNotifications } = await import("./useNotifications");
 
 function mountShell() {
@@ -57,23 +62,24 @@ describe("useLiveConnection", () => {
 
         opened[0].handlers.onSubscribed();
 
-        expect(router.reload).not.toHaveBeenCalled();
+        expect(recover).not.toHaveBeenCalled();
         expect(followNotificationsConnection).toHaveBeenCalledOnce();
         expect(reconcileNotifications).not.toHaveBeenCalled();
         expect(liveStage.value).toBe("subscribed");
         shell.unmount();
     });
 
-    it("clears protected views on loss and reads only the deferred props again on reconnect, leaving live props to Inertia", () => {
+    it("hides protected views on loss and recovers the page in a full authorized visit on reconnect", () => {
         const shell = mountShell();
         opened[0].handlers.onSubscribed();
 
         opened[0].handlers.onLost();
-        expect(clearProtectedViews).toHaveBeenCalledOnce();
+        expect(closeProtectedView).toHaveBeenCalledOnce();
         expect(liveStage.value).toBe("connecting");
         opened[0].handlers.onSubscribed();
 
-        expect(router.reload).toHaveBeenCalledExactlyOnceWith({ only: ["examples"] });
+        expect(recover).toHaveBeenCalledExactlyOnceWith(window.location.href);
+        expect(router.reload).not.toHaveBeenCalled();
         expect(reconcileNotifications).toHaveBeenCalledOnce();
         shell.unmount();
     });
@@ -101,18 +107,19 @@ describe("useLiveConnection", () => {
 
         expect(opened[0].leave).toHaveBeenCalledOnce();
         expect(purge).toHaveBeenCalledOnce();
+        expect(switchViewer).toHaveBeenCalledOnce();
         expect(opened[1].userId).toBe("user-2");
-        expect(router.reload).not.toHaveBeenCalled();
+        expect(recover).not.toHaveBeenCalled();
         shell.unmount();
     });
 
-    it("clears protected views and reads every prop it shows again on an invalidation", () => {
+    it("revokes what was kept and recovers the page in a full authorized visit on an invalidation", () => {
         const shell = mountShell();
 
         opened[0].handlers.onProtectedViewInvalidated();
 
-        expect(clearProtectedViews).toHaveBeenCalledOnce();
-        expect(router.reload).toHaveBeenCalledOnce();
+        expect(revoke).toHaveBeenCalledOnce();
+        expect(recover).toHaveBeenCalledExactlyOnceWith(window.location.href);
         shell.unmount();
     });
 });

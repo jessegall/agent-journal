@@ -8,7 +8,6 @@ import { watchBrowserErrors } from "@/framework/browserErrors";
 import AppSidebarLayout from "@layouts/AppSidebarLayout.vue";
 import SetupLayout from "@layouts/SetupLayout.vue";
 import { followProjectChoice } from "@/composables/useProject";
-import { protectVisitResponses } from "@/composables/protectedView";
 
 /**
  * The pages that sit outside the app shell: signing in.
@@ -42,7 +41,6 @@ if (!import.meta.env.SSR) {
         watchRequestBursts();
     }
     followProjectChoice();
-    protectVisitResponses();
 }
 
 function layoutOf(name: string): DefineComponent | null {
