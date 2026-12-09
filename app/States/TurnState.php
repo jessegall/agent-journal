@@ -13,11 +13,13 @@ use App\Agents\Commands\OfferTurnWork\OfferTurnWorkCommand;
 use App\Agents\Commands\OpenObservedTurn\OpenObservedTurnCommand;
 use App\Agents\Commands\QueueTurn\QueueTurnCommand;
 use App\Agents\Commands\RecordAgentStopped\RecordAgentStoppedCommand;
+use App\Agents\Commands\RecordTurnStage\RecordTurnStageCommand;
 use App\Agents\Dtos\AgentText;
 use App\Agents\Events\AgentRestartApplied;
 use App\Agents\Events\AgentRestartFailed;
 use App\Agents\Events\AgentRestartRequested;
 use App\Agents\Inputs\PromptSubmitted;
+use App\Agents\Inputs\SessionStarted;
 use App\Agents\Inputs\StopRequested;
 use App\Agents\Inputs\TerminalWorkRequested;
 use App\Drivers\Inputs\Dtos\StopDetail;
@@ -25,6 +27,7 @@ use App\Messages\Events\MessageRead;
 use App\Sessions\Contracts\SessionFact;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
+use App\Sessions\Enums\TurnStage;
 use App\Sessions\Events\SessionTurnPromptAccepted;
 use App\Sessions\Events\SessionTurnRecorded;
 use App\Sessions\Events\TerminalSessionRegistered;
@@ -121,6 +124,21 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
     // ----------[ Hooks ]----------
 
     /**
+     * The driver started while a turn runs: the moment it is ready is kept on the turn, so the turn's start can be
+     * measured stage by stage.
+     *
+     * @return Generator<int, RecordTurnStageCommand|StateReplyDecision>
+     */
+    public function onSessionStarted(SessionStarted $input): Generator
+    {
+        if ($this->claimed !== null) {
+            yield new RecordTurnStageCommand($this->sessionId, $this->claimed->turnId(), TurnStage::DriverReady);
+        }
+
+        yield StateReplyDecision::delegate();
+    }
+
+    /**
      * The driver hands in a prompt while a turn runs: whether it is that turn's own is checked against its digest. A
      * prompt typed in a terminal session with no turn running opens the turn it starts.
      *
@@ -163,12 +181,16 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
      * turn, in the agent's own name, which a hook moment carries and a fact does not. A terminal session's turn takes
      * the work waiting for it by refusing the stop with its text, and closes when none waits.
      *
-     * @return Generator<int, DeliverClosingWordsCommand|OfferTurnWorkCommand|CloseTerminalTurnCommand|StateReplyDecision>
+     * @return Generator<int, DeliverClosingWordsCommand|RecordTurnStageCommand|OfferTurnWorkCommand|CloseTerminalTurnCommand|StateReplyDecision>
      */
     public function onStopRequested(StopRequested $input): Generator
     {
         if ($this->hasUnsharedClosingWords($input->stop)) {
             yield $this->prepareClosingWords($input->stop->closingWords);
+        }
+
+        if ($this->hasSharedClaimedReply()) {
+            yield new RecordTurnStageCommand($this->sessionId, $this->claimed->turnId(), TurnStage::ReplyDelivered);
         }
 
         if ($this->hasNoClaimedTerminalTurn()) {
@@ -441,6 +463,16 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
     private function isTerminalSession(): bool
     {
         return (bool) ($this->isTerminalSession);
+    }
+
+    /**
+     * Whether a turn is claimed and its closing words were shared.
+     *
+     * @phpstan-assert-if-true !=null $this->claimed
+     */
+    private function hasSharedClaimedReply(): bool
+    {
+        return $this->claimed !== null && $this->isClosingShared;
     }
 
     private function hasUnsharedClosingWords(StopDetail $stop): bool

@@ -26,6 +26,7 @@ use App\Agents\Events\SessionDepartureRequested;
 use App\Sessions\Data\SessionProjectVersion;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Enums\StopVerificationStatus;
+use App\Sessions\Enums\TurnStage;
 use App\Sessions\Enums\TurnStatus;
 use App\Sessions\Events\AgentContainerReserved;
 use App\Sessions\Events\AgentSessionEnded;
@@ -45,6 +46,7 @@ use App\Sessions\Events\SessionTokenRotated;
 use App\Sessions\Events\SessionTurnChanged;
 use App\Sessions\Events\SessionTurnPromptAccepted;
 use App\Sessions\Events\SessionTurnRecorded;
+use App\Sessions\Events\SessionTurnStageRecorded;
 use App\Sessions\Events\SessionTurnStartClaimed;
 use App\Sessions\Events\SessionTurnWatched;
 use App\Sessions\Events\StopHoldReleased;
@@ -241,6 +243,13 @@ return [
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new SessionTurnPromptAccepted('turn', 'session'),
+    ],
+    SessionTurnStageRecorded::class => [
+        'role' => EventRole::RecordFact,
+        'owner' => ['SessionTurn::recordStage'],
+        'migrated' => true,
+        'builders' => [],
+        'sample' => fn () => new SessionTurnStageRecorded('turn', 'session', TurnStage::DriverReady),
     ],
     SessionTurnRecorded::class => [
         'role' => EventRole::RecordFact,

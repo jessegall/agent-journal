@@ -18,7 +18,7 @@ use Domain\Comments\Resolvers\CommentResolver;
 use Illuminate\Support\Collection;
 
 /**
- * The comments on a record after a cursor, with their anchors, and one more to tell whether a page follows.
+ * The comments on a record after a cursor, with their anchors, and one more to show whether a page follows.
  *
  * @extends AbstractResolver<Collection<int, Comment>>
  */

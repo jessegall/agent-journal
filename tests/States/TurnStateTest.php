@@ -238,6 +238,26 @@ final class TurnStateTest extends TestCase
         $this->assertSame(SessionTurnStatus::Exited, $turn->refresh()->status);
     }
 
+    public function test_a_running_turn_keeps_when_its_driver_was_ready_and_when_its_reply_was_delivered(): void
+    {
+        $session = $this->terminalSession('Chat');
+
+        $this->journal->stateOn('Chat', $this->turnState('Chat'), fn (StateHandle $turns) => $turns
+            ->steps([SessionHook::sessionStarted()], fn (StateAssert $state) => $state->isLive())
+            ->event(new TerminalSessionRegistered($session->id, 'folder'), fn (StateAssert $state) => $state->isLive())
+            ->steps([SessionHook::prompt('Fix the build.')], fn (StateAssert $state) => $state->isLive()));
+        $turn = AgentSessionResolver::one($session->id)->resolve()->liveTurn;
+        $turnId = (string) $turn?->id;
+
+        $this->journal->stateOn('Chat', $this->turnState('Chat'), fn (StateHandle $turns) => $turns
+            ->steps([SessionHook::sessionStarted()], fn (StateAssert $state) => $state->isLive())
+            ->steps([SessionHook::stop($turnId, 'The build passes.')], fn (StateAssert $state) => $state->isLive()));
+
+        $stages = $turn?->refresh();
+        $this->assertNotNull($stages?->driver_ready_at);
+        $this->assertNotNull($stages->reply_delivered_at);
+    }
+
     public function test_work_for_a_terminal_session_is_never_run_by_the_journal_but_offered_once_at_its_stop(): void
     {
         $session = $this->terminalSession('Chat');

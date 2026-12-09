@@ -32,6 +32,7 @@ final class ConfirmTurnStartTest extends TestCase
         $turn = $session->turns()->findOrFail($request->id);
         $this->assertSame(SessionTurnStatus::Running, $turn->status);
         $this->assertSame('verified-container', $turn->container_id);
+        $this->assertNotNull($turn->container_up_at);
         $this->assertSame('verified-container', $session->refresh()->container_id);
         Queue::assertPushed(WatchTurn::class, 1);
     }

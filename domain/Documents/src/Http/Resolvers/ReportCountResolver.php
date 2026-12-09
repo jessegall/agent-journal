@@ -21,7 +21,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
  *
  * @extends AbstractResolver<int>
  */
-final class OpenReportCountResolver extends AbstractResolver
+final class ReportCountResolver extends AbstractResolver
 {
     /**
      * @param  ReportResolver<LengthAwarePaginator<int, Report>>  $reports

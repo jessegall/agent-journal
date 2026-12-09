@@ -15,9 +15,11 @@ use App\Sessions\Concerns\FiltersBySessions;
 use App\Sessions\Contracts\SessionRecord;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
+use App\Sessions\Enums\TurnStage;
 use App\Sessions\Events\AgentContainerReserved;
 use App\Sessions\Events\SessionTurnPromptAccepted;
 use App\Sessions\Events\SessionTurnRecorded;
+use App\Sessions\Events\SessionTurnStageRecorded;
 use App\Sessions\Events\SessionTurnStartClaimed;
 use App\Sessions\Events\SessionTurnWatched;
 use App\Sessions\Models\Concerns\Api\SessionTurnRelationApi;
@@ -52,6 +54,10 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property CarbonImmutable|null $launch_claimed_at
  * @property CarbonImmutable|null $last_watched_at
  * @property string|null $credential_folder
+ * @property CarbonImmutable|null $container_up_at
+ * @property CarbonImmutable|null $driver_ready_at
+ * @property CarbonImmutable|null $provider_completed_at
+ * @property CarbonImmutable|null $reply_delivered_at
  * @property-read AgentRestart|null $killingRestart
  * @property-read Collection<int, TurnOriginReceipt> $originReceipts
  * @property-read int|null $origin_receipts_count
@@ -85,6 +91,10 @@ final class SessionTurn extends JournalModel implements SessionRecord
             'prompt_accepted_at' => 'immutable_datetime',
             'launch_claimed_at' => 'immutable_datetime',
             'last_watched_at' => 'immutable_datetime',
+            'container_up_at' => 'immutable_datetime',
+            'driver_ready_at' => 'immutable_datetime',
+            'provider_completed_at' => 'immutable_datetime',
+            'reply_delivered_at' => 'immutable_datetime',
         ];
     }
 
@@ -152,8 +162,11 @@ final class SessionTurn extends JournalModel implements SessionRecord
             return;
         }
 
+        $now = CarbonImmutable::now();
+
         $this->container_id = $containerId;
-        $this->last_watched_at = CarbonImmutable::now();
+        $this->container_up_at = $now;
+        $this->last_watched_at = $now;
         $this->settleAs(SessionTurnStatus::Running);
     }
 
@@ -191,7 +204,27 @@ final class SessionTurn extends JournalModel implements SessionRecord
      */
     public function exit(): void
     {
+        if ($this->status->isLive()) {
+            $this->provider_completed_at = CarbonImmutable::now();
+        }
+
         $this->closeAs(SessionTurnStatus::Exited);
+    }
+
+    /**
+     * The driver reported a stage of the turn: its moment is kept the first time only.
+     */
+    public function recordStage(TurnStage $stage): void
+    {
+        $column = $stage->column();
+
+        if ($this->getAttribute($column) !== null) {
+            return;
+        }
+
+        $this->setAttribute($column, CarbonImmutable::now());
+        $this->saveAndAssert();
+        $this->raise(new SessionTurnStageRecorded($this->id, $this->session_id, $stage));
     }
 
     /**

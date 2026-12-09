@@ -9,7 +9,7 @@ use App\Accounts\Data\AccountListData;
 use App\Accounts\Models\Account;
 use App\Accounts\Models\SignInAttempt;
 use App\Http\Pages\PageDataResolver;
-use App\Http\Resolvers\Accounts\AccountSessionsResolver;
+use App\Http\Resolvers\Accounts\AccountSessionUsageResolver;
 use App\Resolvers\Accounts\AccountResolver;
 use App\Resolvers\Accounts\SignInAttemptResolver;
 use App\Support\Resolver\Attributes\Many;
@@ -50,7 +50,7 @@ final class AccountAddFormDataResolver extends PageDataResolver
         $accounts = array_values($this->accounts->resolve()->all());
         $attempts = array_values($this->attempts->resolve()->all());
         $accountIds = array_column($accounts, 'id');
-        $sessions = AccountSessionsResolver::of($accountIds)->resolve();
+        $sessions = AccountSessionUsageResolver::of($accountIds)->resolve();
 
         return $this->list->addFormOf($accounts, $sessions, $attempts);
     }

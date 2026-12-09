@@ -233,8 +233,8 @@ final readonly class PlanSource implements PlanSourceContract
      */
     private function listedPage(PlanListQuery $list, int $number, int $size): LengthAwarePaginator
     {
-        $asked = new RecordPage(max(1, $number), $size);
-        $listed = PlanListPageResolver::of($list, $asked)->resolve();
+        $requestedPage = new RecordPage(max(1, $number), $size);
+        $listed = PlanListPageResolver::of($list, $requestedPage)->resolve();
 
         if ($listed->currentPage() <= $listed->lastPage()) {
             return $listed;

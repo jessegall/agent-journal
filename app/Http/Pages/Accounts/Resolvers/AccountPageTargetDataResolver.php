@@ -8,7 +8,7 @@ use App\Accounts\AccountList;
 use App\Accounts\Models\Account;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Profiles\AccountPageRequest;
-use App\Http\Resolvers\Accounts\AccountSessionsResolver;
+use App\Http\Resolvers\Accounts\AccountSessionUsageResolver;
 use App\Http\Resolvers\Accounts\LabelledAccountsResolver;
 use App\Http\View\Accounts\AccountPageTargetData;
 use Illuminate\Container\Attributes\Scoped;
@@ -38,7 +38,7 @@ final class AccountPageTargetDataResolver extends PageDataResolver
             throw new HttpResponseException($this->redirects->route('accounts.accounts'));
         }
 
-        $sessions = AccountSessionsResolver::of([$account->id])->resolve();
+        $sessions = AccountSessionUsageResolver::of([$account->id])->resolve();
         $record = $this->list->recordsOf([$account], $sessions)[0];
 
         $accounts = LabelledAccountsResolver::now()->resolve();

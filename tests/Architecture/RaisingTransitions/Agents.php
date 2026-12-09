@@ -42,6 +42,7 @@ return [
     'SessionTurn::create',
     'SessionTurn::run',
     'SessionTurn::exit',
+    'SessionTurn::recordStage',
     'SessionTurn::fail',
     'AgentSession::recordHeartbeatAt',
     'StopVerification::settle',

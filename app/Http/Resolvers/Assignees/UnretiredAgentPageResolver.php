@@ -16,7 +16,7 @@ use App\Support\Resolver\ResolverFactory;
 use Illuminate\Support\Collection;
 
 /**
- * The agents not retired on one page after a cursor, oldest first, with one more to tell whether a page follows.
+ * The agents not retired on one page after a cursor, oldest first, with one more to show whether a page follows.
  *
  * @extends AbstractResolver<Collection<int, Agent>>
  */

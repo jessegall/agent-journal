@@ -14,7 +14,7 @@ use Domain\Documents\Data\RecordInspection;
 use Domain\Documents\Data\RecordText;
 use Domain\Documents\Data\ReportView;
 use Domain\Documents\Enums\EditingStatus;
-use Domain\Documents\Http\Resolvers\OpenReportCountResolver;
+use Domain\Documents\Http\Resolvers\ReportCountResolver;
 use Domain\Documents\Models\Report;
 use Domain\Documents\Resolvers\PublishedReportResolver;
 use Domain\Documents\Resolvers\ReportResolver;
@@ -91,7 +91,7 @@ final readonly class ReportSource implements ReportSourceContract
 
     public function openCount(): int
     {
-        return OpenReportCountResolver::now()->resolve();
+        return ReportCountResolver::now()->resolve();
     }
 
     public function show(int $number): ReportView

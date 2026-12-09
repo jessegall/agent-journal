@@ -17,7 +17,7 @@ use App\Support\Resolver\ResolverFactory;
 use Illuminate\Support\Collection;
 
 /**
- * The named inboxes on one page after a cursor, oldest first, locked, with one more to tell whether a page follows.
+ * The named inboxes on one page after a cursor, oldest first, locked, with one more to show whether a page follows.
  *
  * @extends AbstractResolver<Collection<int, Inbox>>
  */

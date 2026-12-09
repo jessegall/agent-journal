@@ -9,7 +9,7 @@ use App\Accounts\Data\AccountSummaryData;
 use App\Accounts\Data\EligibleAccountData;
 use App\Accounts\Data\EligibleAccountsData;
 use App\Accounts\Data\SignInMethodData;
-use App\Accounts\Dtos\AccountSessions;
+use App\Accounts\Dtos\Support\AccountSessionUsage;
 use App\Accounts\Enums\AccountStatus;
 use App\Accounts\Models\Account;
 use App\Accounts\Models\SignInAttempt;
@@ -52,7 +52,7 @@ final readonly class AccountList
      * @param  list<Account>  $accounts
      * @param  list<SignInAttempt>  $attempts
      */
-    public function addFormOf(array $accounts, AccountSessions $sessions, array $attempts): AccountListData
+    public function addFormOf(array $accounts, AccountSessionUsage $sessions, array $attempts): AccountListData
     {
         return AccountListData::from([
             'records' => $this->recordsOf($accounts, $sessions),
@@ -126,7 +126,7 @@ final readonly class AccountList
      * @param  list<Account>  $accounts
      * @return list<AccountSummaryData>
      */
-    public function recordsOf(array $accounts, AccountSessions $sessions): array
+    public function recordsOf(array $accounts, AccountSessionUsage $sessions): array
     {
         return array_map(fn (Account $account) => $this->recordOf($account, $sessions), $accounts);
     }
@@ -149,7 +149,7 @@ final readonly class AccountList
         return $this->files->exists($in);
     }
 
-    private function recordOf(Account $account, AccountSessions $sessions): AccountSummaryData
+    private function recordOf(Account $account, AccountSessionUsage $sessions): AccountSummaryData
     {
         $accountResource = $account->asResource();
 

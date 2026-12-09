@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Accounts\Dtos;
+namespace App\Accounts\Dtos\Support;
 
 use App\Agents\Models\AgentSession;
 use Illuminate\Support\Collection;
@@ -10,7 +10,7 @@ use Illuminate\Support\Collection;
 /**
  * The sessions an account list shows of its accounts: the running ones and the recent ones.
  */
-final readonly class AccountSessions
+final readonly class AccountSessionUsage
 {
     /**
      * @param  Collection<int, AgentSession>  $running

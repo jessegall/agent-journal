@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Resolvers\Accounts;
 
-use App\Accounts\Dtos\AccountSessions;
 use App\Accounts\Dtos\Support\AccountSessionSelection;
+use App\Accounts\Dtos\Support\AccountSessionUsage;
 use App\Agents\Models\AgentSession;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Support\IdList;
@@ -19,9 +19,9 @@ use Illuminate\Support\Collection;
 /**
  * The running and recent sessions of the accounts a list shows.
  *
- * @extends AbstractResolver<AccountSessions>
+ * @extends AbstractResolver<AccountSessionUsage>
  */
-final class AccountSessionsResolver extends AbstractResolver
+final class AccountSessionUsageResolver extends AbstractResolver
 {
     /**
      * The most recent sessions a list shows of each account.
@@ -59,11 +59,11 @@ final class AccountSessionsResolver extends AbstractResolver
         return ResolverFactory::build(self::class, $context);
     }
 
-    protected function resolveValue(): AccountSessions
+    protected function resolveValue(): AccountSessionUsage
     {
         $running = $this->running->resolve();
         $recent = $this->recent->resolve();
 
-        return new AccountSessions($running, $recent);
+        return new AccountSessionUsage($running, $recent);
     }
 }

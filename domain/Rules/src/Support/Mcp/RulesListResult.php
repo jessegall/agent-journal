@@ -77,8 +77,8 @@ final readonly class RulesListResult
      */
     private static function listedPage(RuleListQuery $list, int $number): LengthAwarePaginator
     {
-        $asked = new RecordPage(max(1, $number), RuleListSelection::PAGE_SIZE);
-        $listed = RuleListPageResolver::of($list, $asked)->resolve();
+        $requestedPage = new RecordPage(max(1, $number), RuleListSelection::PAGE_SIZE);
+        $listed = RuleListPageResolver::of($list, $requestedPage)->resolve();
 
         if ($listed->currentPage() <= $listed->lastPage()) {
             return $listed;
