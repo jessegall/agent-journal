@@ -43,6 +43,7 @@ use App\Support\IdList;
 use Carbon\CarbonImmutable;
 use Domain\Tasks\Data\TaskExecutionData;
 use Domain\Tasks\Database\Factories\TaskFactory;
+use Domain\Tasks\Dtos\Support\TaskListQuery;
 use Domain\Tasks\Dtos\TaskCard;
 use Domain\Tasks\Dtos\TaskDetail;
 use Domain\Tasks\Dtos\TaskExecution;
@@ -661,6 +662,29 @@ final class Task extends JournalModel implements
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * The tasks of a list in id order: those matching its search and states, kept to or without the ids it names.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function listedBy(Builder $query, TaskListQuery $list): void
+    {
+        $query->matching($list->search)->inStates($list->states)->orderBy('id');
+
+        if ($list->amongIds->isDefined()) {
+            $query->amongIds($list->amongIds->get());
+        }
+
+        if ($list->amongSelected->isDefined()) {
+            $query->amongSelectedIds($list->amongSelected->get());
+        }
+
+        if ($list->outsideSelected->isDefined()) {
+            $query->outsideSelectedIds($list->outsideSelected->get());
+        }
+    }
 
     /**
      * @param  Builder<self>  $query

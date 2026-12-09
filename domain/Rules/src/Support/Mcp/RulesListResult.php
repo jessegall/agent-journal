@@ -8,9 +8,13 @@ use App\Mcp\Contracts\NumberedPageReader as NumberedPageReaderContract;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ListedPage;
 use App\Mcp\Support\ToolArgumentSet;
+use App\Support\Resolver\RecordPage;
 use Domain\Rules\Dtos\RuleListSelection;
+use Domain\Rules\Dtos\Support\RuleListQuery;
 use Domain\Rules\Enums\RuleStatus;
-use Domain\Rules\Resolvers\RuleResolver;
+use Domain\Rules\Http\Resolvers\RuleListPageResolver;
+use Domain\Rules\Models\Rule;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 final readonly class RulesListResult
 {
@@ -34,12 +38,11 @@ final readonly class RulesListResult
     private function page(RuleListSelection $filters): ListedPage
     {
         $statuses = self::statusesOf($filters);
-        $total = RuleResolver::countListed($filters->search, $statuses)->resolve();
-        $page = self::pageWithin($filters, $total);
-        $listed = RuleResolver::listedPage($filters->search, $statuses, $page, RuleListSelection::PAGE_SIZE);
+        $list = new RuleListQuery($filters->search, $statuses);
+        $listed = self::listedPage($list, $filters->page);
         $cards = [];
 
-        foreach ($listed->many()->resolve() as $rule) {
+        foreach ($listed->items() as $rule) {
             $resource = $rule->asResource();
 
             $cards[$resource->id] = [
@@ -50,7 +53,7 @@ final readonly class RulesListResult
             ];
         }
 
-        return new ListedPage($cards, $page, RuleListSelection::PAGE_SIZE, $total);
+        return new ListedPage($cards, $listed->currentPage(), RuleListSelection::PAGE_SIZE, $listed->total());
     }
 
     /**
@@ -68,13 +71,21 @@ final readonly class RulesListResult
     }
 
     /**
-     * The page the filters ask for, kept between the first and the last page of this many rules.
+     * The page of the list the filters ask for, the last page when the number lies past it.
+     *
+     * @return LengthAwarePaginator<int, Rule>
      */
-    private static function pageWithin(RuleListSelection $filters, int $total): int
+    private static function listedPage(RuleListQuery $list, int $number): LengthAwarePaginator
     {
-        $pageCount = (int) ceil($total / RuleListSelection::PAGE_SIZE);
-        $lastPage = max(1, $pageCount);
+        $asked = new RecordPage(max(1, $number), RuleListSelection::PAGE_SIZE);
+        $listed = RuleListPageResolver::of($list, $asked)->resolve();
 
-        return min(max(1, $filters->page), $lastPage);
+        if ($listed->currentPage() <= $listed->lastPage()) {
+            return $listed;
+        }
+
+        $last = new RecordPage($listed->lastPage(), RuleListSelection::PAGE_SIZE);
+
+        return RuleListPageResolver::of($list, $last)->resolve();
     }
 }

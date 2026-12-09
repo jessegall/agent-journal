@@ -7,7 +7,6 @@ namespace Domain\Tasks\Support;
 use App\Actors\Contracts\CurrentActor;
 use App\Projects\Contracts\ProjectOwned;
 use App\Support\IdList;
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Tasks\Contracts\TaskVisibility as TaskVisibilityContract;
 use Domain\Tasks\Dtos\TaskSummary;
 use Domain\Tasks\Exceptions\TaskMissing;
@@ -23,13 +22,6 @@ use Illuminate\Support\Collection;
 final readonly class TaskVisibility implements TaskVisibilityContract
 {
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private TaskResolver $task,
-
-        // ----------[ Dependencies ]----------
 
         private CurrentActor $actors,
 
@@ -82,7 +74,7 @@ final readonly class TaskVisibility implements TaskVisibilityContract
 
         $this->actors->actor();
         $requestedTaskIds = array_values(array_unique($flatIds));
-        $found = $this->task->collection(...$requestedTaskIds)->resolve();
+        $found = TaskResolver::collection($requestedTaskIds)->resolve();
         $tasks = $found->keyBy('id');
         $foundIds = [...$tasks->keys()->map(strval(...))];
         $this->assertAllFound($requestedTaskIds, $foundIds);

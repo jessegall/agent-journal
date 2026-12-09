@@ -11,17 +11,16 @@ use App\Assignments\Contracts\AssignmentSource;
 use App\Assignments\Contracts\AssignmentTransaction;
 use App\Shell\Enums\ReadView;
 use App\Support\Assign\AssigneeIdentity;
-use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Tasks\Contracts\TaskSource as TaskSourceContract;
 use Domain\Tasks\Contracts\TaskVisibility;
+use Domain\Tasks\Dtos\Support\TaskListQuery;
 use Domain\Tasks\Dtos\TaskCard;
 use Domain\Tasks\Dtos\TaskDetail;
 use Domain\Tasks\Dtos\TaskList;
 use Domain\Tasks\Dtos\TaskListSelection;
 use Domain\Tasks\Enums\TaskHolderChoice;
-use Domain\Tasks\Enums\TaskStatus;
+use Domain\Tasks\Http\Resolvers\TaskListPageResolver;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
 use Domain\Tasks\Resolvers\TaskResolver;
@@ -38,13 +37,6 @@ final readonly class TaskSource implements TaskSourceContract
 {
     public function __construct(
 
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private TaskResolver $task,
-
-        // ----------[ Dependencies ]----------
-
         private CurrentActor $actors,
         private AssigneeSource $assignees,
         private AssignedIdSource $assignments,
@@ -58,7 +50,7 @@ final readonly class TaskSource implements TaskSourceContract
     {
         $listed = $this->listed($filters);
         $page = new RecordPage($filters->page->number, $filters->page->size);
-        $tasks = $listed->page($page)->resolve();
+        $tasks = TaskListPageResolver::of($listed, $page)->resolve();
 
         return $this->listOf($tasks->getCollection(), $filters, $tasks->total());
     }
@@ -133,46 +125,37 @@ final readonly class TaskSource implements TaskSourceContract
 
     /**
      * The tasks the filters list, held as the filters choose.
-     *
-     * @return ScopedRecordSelection<Task>
      */
-    private function listed(TaskListSelection $filters): ScopedRecordSelection
+    private function listed(TaskListSelection $filters): TaskListQuery
     {
         $caller = AssigneeIdentity::of($this->actors->actor());
-        $search = $filters->search;
-        $states = $filters->states;
+        $list = new TaskListQuery($filters->search, $filters->states);
 
         return match ($filters->holder) {
-            TaskHolderChoice::Any => $this->task->listed($search, $states),
-            TaskHolderChoice::Unassigned => $this->unassignedListed($search, $states),
-            TaskHolderChoice::Caller => $this->listedHeldBy($caller, $search, $states),
+            TaskHolderChoice::Any => $list,
+            TaskHolderChoice::Unassigned => $this->unassignedListed($list),
+            TaskHolderChoice::Caller => $this->listedHeldBy($caller, $list),
         };
     }
 
     /**
      * The listed tasks nobody holds.
-     *
-     * @param  list<TaskStatus>  $states
-     * @return ScopedRecordSelection<Task>
      */
-    private function unassignedListed(string|null $search, array $states): ScopedRecordSelection
+    private function unassignedListed(TaskListQuery $list): TaskListQuery
     {
         $assignedIds = $this->assignments->assignedIds(TaskType::linkType());
 
-        return $this->task->listedOutside($assignedIds, $search, $states);
+        return $list->outsideSelected($assignedIds);
     }
 
     /**
      * The listed tasks the holder holds.
-     *
-     * @param  list<TaskStatus>  $states
-     * @return ScopedRecordSelection<Task>
      */
-    private function listedHeldBy(AssigneeIdentity $holder, string|null $search, array $states): ScopedRecordSelection
+    private function listedHeldBy(AssigneeIdentity $holder, TaskListQuery $list): TaskListQuery
     {
         $heldIds = $this->assignments->heldIds(TaskType::linkType(), $holder);
 
-        return $this->task->listedAmong($heldIds, $search, $states);
+        return $list->amongSelected($heldIds);
     }
 
     /**
@@ -208,9 +191,9 @@ final readonly class TaskSource implements TaskSourceContract
     {
         $heldIds = $this->heldAssignments->allRecordIdsFor(Task::linkType(), $holder);
 
-        $listed = $this->task->listedHeld($filters->search, $filters->states, $heldIds);
+        $list = new TaskListQuery($filters->search, $filters->states);
         $page = new RecordPage($filters->page->number, $filters->page->size);
-        $tasks = $listed->page($page)->resolve();
+        $tasks = TaskListPageResolver::of($list->among($heldIds), $page)->resolve();
 
         return $this->listOf($tasks->getCollection(), $filters, $tasks->total());
     }

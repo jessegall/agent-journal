@@ -10,6 +10,7 @@ use App\Support\Resolver\PropertyTarget;
 use App\Support\Resolver\Scopes\ClosureScope;
 use Carbon\CarbonImmutable;
 use Closure;
+use Domain\Tasks\Dtos\Support\TaskListQuery;
 use Domain\Tasks\Support\OrderedRecordIdList;
 use Illuminate\Contracts\Database\Query\Builder;
 
@@ -20,6 +21,12 @@ use Illuminate\Contracts\Database\Query\Builder;
  */
 trait TaskResolverScopes
 {
+    /**
+     * Reads list (TaskListQuery) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
+    public const Closure LISTED_BY = self::scopeListedBy(...);
+
     /**
      * Reads runId (string) from the handler's input.
      * Give other properties right after the constant, in this order.
@@ -163,6 +170,14 @@ trait TaskResolverScopes
      * Give other properties right after the constant, in this order.
      */
     public const Closure UPDATED_SINCE = self::scopeUpdatedSince(...);
+
+    /**
+     * @param  PropertyTarget<object>  $input
+     */
+    public static function scopeListedBy(PropertyTarget $input): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query, TaskListQuery $list) => $query->listedBy($list), $input->list);
+    }
 
     /**
      * @param  PropertyTarget<object>  $input

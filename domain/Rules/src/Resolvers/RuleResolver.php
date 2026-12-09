@@ -7,7 +7,6 @@ namespace Domain\Rules\Resolvers;
 use App\Models\Support\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
-use Domain\Rules\Enums\RuleStatus;
 use Domain\Rules\Exceptions\RuleMissing;
 use Domain\Rules\Models\Rule;
 use Domain\Rules\Resolvers\Concerns\RuleResolverIdeSupport;
@@ -48,26 +47,6 @@ class RuleResolver extends ModelResolver
     }
 
     /**
-     * How many rules match the search and statuses.
-     *
-     * @param  list<RuleStatus>  $statuses
-     * @return RuleResolver<int>
-     */
-    public static function countListed(string $search, array $statuses): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readCountListed($query, $search, $statuses));
-    }
-
-    /**
-     * @param  JournalBuilder<Rule>  $query
-     * @param  list<RuleStatus>  $statuses
-     */
-    private static function readCountListed(JournalBuilder $query, string $search, array $statuses): int
-    {
-        return $query->matching($search)->inStatuses($statuses)->count();
-    }
-
-    /**
      * How many rules are active.
      *
      * @return RuleResolver<int>
@@ -88,21 +67,6 @@ class RuleResolver extends ModelResolver
     protected static function missing(string $id): Exception
     {
         return RuleMissing::withId($id);
-    }
-
-    /**
-     * One page of the rules that match the search and statuses, newest first.
-     *
-     * @param  list<RuleStatus>  $statuses
-     * @return ScopedRecordSelection<Rule>
-     */
-    public static function listedPage(string $search, array $statuses, int $page, int $size): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query
-            ->matching($search)
-            ->inStatuses($statuses)
-            ->orderByDesc('id')
-            ->forPage($page, $size));
     }
 
     /**

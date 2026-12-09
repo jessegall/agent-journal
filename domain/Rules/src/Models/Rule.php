@@ -22,6 +22,7 @@ use App\Support\Concerns\OrdersById;
 use App\Support\TextSearch;
 use Carbon\CarbonImmutable;
 use Domain\Rules\Dtos\RuleDetail;
+use Domain\Rules\Dtos\Support\RuleListQuery;
 use Domain\Rules\Enums\RuleStatus;
 use Domain\Rules\Events\RuleApproved;
 use Domain\Rules\Events\RuleRefused;
@@ -250,6 +251,17 @@ final class Rule extends JournalModel implements Numbered, ProjectOwned, RootMod
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * The rules of a list, newest first: those matching its search and statuses.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function listedBy(Builder $query, RuleListQuery $list): void
+    {
+        $query->matching($list->search)->inStatuses($list->statuses)->orderByDesc('id');
+    }
 
     /**
      * @param  Builder<self>  $query
