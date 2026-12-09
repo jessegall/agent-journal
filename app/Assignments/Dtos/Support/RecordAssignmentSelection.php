@@ -1,0 +1,19 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Assignments\Dtos\Support;
+
+/**
+ * The assignments of any of these records, their ids listed by record type, at most this many.
+ */
+final readonly class RecordAssignmentSelection
+{
+    /**
+     * @param  array<string, list<string>>  $idsByType
+     */
+    public function __construct(
+        public array $idsByType,
+        public int $limit,
+    ) {}
+}

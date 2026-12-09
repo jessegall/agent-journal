@@ -25,6 +25,7 @@ use App\Support\Assign\AssignmentReference;
 use App\Support\Concerns\OrdersById;
 use App\Support\Data\RecordIdentity;
 use App\Support\IdList;
+use App\Support\IdListPage;
 use Carbon\CarbonImmutable;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -232,6 +233,39 @@ final class AssignmentRecord extends MorphPivot implements EventSource, Identifi
         $flatIds = IdList::flatten($ids);
 
         $query->where('record_type', $type)->whereIn('record_id', $flatIds);
+    }
+
+    /**
+     * One page of the assignments of one record type the assignee holds or shares, by record id after the page's cursor.
+     *
+     * @param  Builder<self>  $query
+     * @param  array<string, Builder<*>>  $shared
+     */
+    #[Scope]
+    protected function heldOrSharedOnPage(
+        Builder $query,
+        AssigneeIdentity $holder,
+        array $shared,
+        string $recordType,
+        IdListPage $page,
+    ): void {
+        $query->heldOrShared($holder, $shared)->withRecordType($recordType)->byRecordId()->limit($page->limit);
+
+        if ($page->afterId !== null) {
+            $query->recordAfter($page->afterId);
+        }
+    }
+
+    /**
+     * The assignments of any of the records, oldest first, at most this many.
+     *
+     * @param  Builder<self>  $query
+     * @param  array<string, list<string>>  $idsByType
+     */
+    #[Scope]
+    protected function ofAnyRecordsOldest(Builder $query, array $idsByType, int $limit): void
+    {
+        $query->ofAnyRecords($idsByType)->limit($limit)->oldestFirst();
     }
 
     /**

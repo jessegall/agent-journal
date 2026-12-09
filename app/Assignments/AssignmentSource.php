@@ -8,16 +8,17 @@ use App\Actors\Contracts\CurrentActor;
 use App\Assignments\Contracts\AssignmentProviderRegistry;
 use App\Assignments\Contracts\AssignmentSource as AssignmentSourceContract;
 use App\Assignments\Contracts\SharedHolderQuery;
+use App\Assignments\Dtos\Support\HeldRecordSelection;
 use App\Assignments\Exceptions\AssignmentTypeUnavailable;
+use App\Http\Resolvers\Assignments\HeldRecordIdsResolver;
+use App\Http\Resolvers\Assignments\RecordAssignmentsResolver;
 use App\Records\Models\AssignmentRecord;
 use App\Records\RecordIdPage;
-use App\Resolvers\Records\AssignmentRecordResolver;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Data\RecordIdentity;
 use App\Support\Exceptions\InvalidAssignmentPage;
 use App\Support\IdList;
 use App\Support\IdListPage;
-use App\Support\Resolver\Attributes\Resolver;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -30,13 +31,6 @@ final readonly class AssignmentSource implements AssignmentSourceContract
     private const int LARGEST_BATCH = 100;
 
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private AssignmentRecordResolver $record,
-
-        // ----------[ Dependencies ]----------
 
         private CurrentActor $actors,
         private AssignmentProviderRegistry $providers,
@@ -115,9 +109,10 @@ final readonly class AssignmentSource implements AssignmentSourceContract
     private function candidatesAfter(string $type, AssigneeIdentity $holder, string|null $afterId = null): array
     {
         $shared = $this->shared->sharedWith($holder);
-        $heldIds = $this->record->heldOrSharedRecordIds($holder, $shared, $type, $afterId, self::LARGEST_BATCH);
+        $page = new IdListPage($afterId, self::LARGEST_BATCH);
+        $selection = new HeldRecordSelection($holder, $shared, $type, $page);
 
-        return $heldIds->resolve();
+        return HeldRecordIdsResolver::of($selection)->resolve();
     }
 
     /**
@@ -225,8 +220,7 @@ final readonly class AssignmentSource implements AssignmentSourceContract
     private function assignmentSetOf(array $visibleIdsByType): AssignmentSet
     {
         $limit = $this->assignmentLimit($visibleIdsByType);
-        $oldest = $this->record->forAnyRecordsOldest($visibleIdsByType, $limit)->many();
-        $assignments = $oldest->resolve();
+        $assignments = RecordAssignmentsResolver::oldest($visibleIdsByType, $limit)->resolve();
         $held = $assignments->map(fn (AssignmentRecord $assignment) => $assignment->to_assignment)->all();
 
         return new AssignmentSet([...$held]);
