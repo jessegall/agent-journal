@@ -15,7 +15,6 @@ use App\Messages\Models\Message;
 use App\Messages\ShownMessage;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Inboxes\InboxResolver;
 use App\Sessions\Models\SessionTurn;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
@@ -25,7 +24,10 @@ use PhpOption\Option;
 #[Atomic]
 final readonly class AcceptTurnPromptHandler implements CommandHandler
 {
-    private const int EDITOR_MESSAGE_LIMIT = 20;
+    /**
+     * The most unread messages looked through for those the accepted prompt carried.
+     */
+    private const int MESSAGE_LIMIT = 20;
 
     /**
      * @param  AgentSessionResolver<AgentSession>  $session
@@ -57,7 +59,7 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
         $actor = $command->actor();
 
         if ($this->hasAcceptedAsSessionActor($turn, $actor)) {
-            foreach ($this->acceptedEditorMessages($turn, $actor) as $message) {
+            foreach ($this->acceptedMessages($turn, $actor) as $message) {
                 yield new ReadMessageCommand($message->inbox_id, $message->id);
             }
         }
@@ -73,19 +75,14 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
     }
 
     /**
+     * The reader's unread messages whose whole text the accepted prompt carried, so they count as read.
+     *
      * @return list<Message>
      */
-    private function acceptedEditorMessages(SessionTurn $turn, ActorReference $actor): array
+    private function acceptedMessages(SessionTurn $turn, ActorReference $actor): array
     {
         $reader = AgentResolver::one($actor->id)->resolve();
-        $editor = $reader->editor_inbox;
-
-        if ($editor->isEmpty()) {
-            return [];
-        }
-
-        $inbox = InboxResolver::one($editor->get()->inboxId)->resolve();
-        $messages = $inbox->unreadMessagesOf($reader, self::EDITOR_MESSAGE_LIMIT);
+        $messages = $reader->unreadMessages(self::MESSAGE_LIMIT);
         $origins = $messages->mapWithKeys(fn (Message $message) => [AttentionOrigin::message($message->id)->keyFor($actor) => $message]);
         $accepted = $turn->receivedOrigins([...$origins->keys()->values()]);
 

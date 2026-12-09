@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Messages;
 
+use App\Actors\Contracts\AgentTextRenderer;
+use App\Agents\Commands\StopAgent\StopAgentCommand;
+use App\Agents\Dtos\AgentText;
 use App\Messages\Commands\RequestMessageAttention\RequestMessageAttentionCommand;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
+use App\Sessions\Models\TurnDispatch;
 use App\States\StartPayloads\InboxReading;
 use App\States\StateBuilder;
 use Tests\Support\CommitsHookRecords;
@@ -43,5 +47,31 @@ final class RequestMessageAttentionTest extends TestCase
         $writerReading = $states->make(new InboxReading($inbox->id, $this->journal->agentCalled('Writer')->id));
         $this->journal->stateOn('Planner', $plannerReading, fn (StateHandle $reading) => $reading)
             ->assertNoFrame('Writer', $writerReading);
+    }
+
+    public function test_an_agent_whose_session_ended_starts_its_turn_with_the_whole_numbered_message(): void
+    {
+        $this->journal->owner()->agent('Planner')->agent('Writer')->sharedInbox('Writer', 'Planner');
+        $inbox = $this->journal->sharedInboxOf('Writer', 'Planner');
+        $writer = $this->journal->agentCalled('Writer');
+        $this->journal->asOwner(new StopAgentCommand($writer->id));
+        $message = $this->journal->actAs('Planner')->run(new SendMessageCommand($inbox->id, 'Build it.'))->get();
+
+        $this->journal->asSystem(new RequestMessageAttentionCommand(
+            agent: $this->journal->actorCalled('Writer'),
+            inboxId: $inbox->id,
+            messageId: $message->id,
+        ));
+
+        $sent = $inbox->getMessage($message->id);
+        $text = AgentText::of('core.messages.numbered_prompt', [
+            'inbox' => $inbox->id,
+            'number' => $sent->number,
+            'message' => $sent->id,
+            'body' => 'Build it.',
+        ]);
+        $expected = $this->app->make(AgentTextRenderer::class)->render($text);
+        $newest = TurnDispatch::query()->latest('id')->firstOrFail();
+        $this->assertSame($expected, $newest->request?->prompt);
     }
 }

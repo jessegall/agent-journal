@@ -86,20 +86,34 @@ trait RequestsTurns
             return $this->texts->render($text);
         }
 
-        $found = $session->agent->editor_inbox;
-
-        if ($found->isEmpty()) {
-            return $this->texts->render('core.messages.attention');
-        }
-
-        $editor = $found->get();
         $message = $session->agent->getInboxMessage($origin->id);
+        $editor = $session->agent->editor_inbox;
+        $isEditorMessage = $editor->isDefined() && $this->isForEditorInbox($editor->get(), $message);
 
-        if (! $this->isForEditorInbox($editor, $message)) {
-            return $this->texts->render('core.messages.attention');
+        if ($isEditorMessage) {
+            return $this->texts->render($this->editors->promptFor($editor->get(), $message));
         }
 
-        return $this->texts->render($this->editors->promptFor($editor, $message));
+        return $this->texts->render($this->numberedPromptOf($message));
+    }
+
+    /**
+     * The whole numbered message a turn starts with, read for the agent once the driver accepts it.
+     */
+    private function numberedPromptOf(Message $message): AgentText
+    {
+        $values = [
+            'inbox' => $message->inbox_id,
+            'number' => $message->number,
+            'message' => $message->id,
+            'body' => $message->body,
+        ];
+
+        if ($message->uploads->isNotEmpty()) {
+            return AgentText::of('core.messages.numbered_prompt_with_attachments', $values);
+        }
+
+        return AgentText::of('core.messages.numbered_prompt', $values);
     }
 
     /**

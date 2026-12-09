@@ -64,7 +64,7 @@ final class AgentDriversTest extends DockerTestCase
     }
 
     #[Test]
-    public function claude_answers_from_the_conversation_its_new_generation_resumed(): void
+    public function claude_recalls_the_conversation_its_new_generation_resumed(): void
     {
         $driver = $this->signedInDriver(ClaudeDriver::class, 'test-claude');
         $run = new AgentRun('test-claude', $this->newAgentId(), $this->newSessionId());
