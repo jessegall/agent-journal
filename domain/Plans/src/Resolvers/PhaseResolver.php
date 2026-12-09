@@ -85,17 +85,6 @@ class PhaseResolver extends ModelResolver
     }
 
     /**
-     * Which of these ids name a phase.
-     *
-     * @param  string|list<string>  ...$ids
-     * @return PhaseResolver<list<string>>
-     */
-    public static function existingIdsAmong(array|string ...$ids): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readExistingIdsAmong($query, ...$ids));
-    }
-
-    /**
      * The phases that hold any of these tasks, with their tasks.
      *
      * @param  string|list<string>  ...$ids

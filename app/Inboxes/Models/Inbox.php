@@ -29,6 +29,7 @@ use App\Models\Support\JournalModel;
 use App\Records\RecordMetadata;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Concerns\OrdersById;
+use App\Support\IdListPage;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -410,6 +411,17 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
     protected function forwarding(Builder $query): void
     {
         $query->where('forwards_members', true);
+    }
+
+    /**
+     * The named inboxes on one page after its cursor, oldest first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function namedOnIdPage(Builder $query, IdListPage $page): void
+    {
+        $query->named()->oldestFirst()->onIdPage($page);
     }
 
     /**

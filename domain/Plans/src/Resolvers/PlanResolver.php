@@ -149,17 +149,6 @@ class PlanResolver extends ModelResolver
     }
 
     /**
-     * Which of these ids name a plan.
-     *
-     * @param  string|list<string>  ...$ids
-     * @return PlanResolver<list<string>>
-     */
-    public static function existingIdsAmong(array|string ...$ids): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readExistingIdsAmong($query, ...$ids));
-    }
-
-    /**
      * These plans with only the columns their share cards show.
      *
      * @param  string|list<string>  ...$ids

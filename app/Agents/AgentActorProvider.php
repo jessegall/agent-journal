@@ -15,7 +15,6 @@ use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Http\Agents\StartProfileAdmission;
 use App\Resolvers\Agents\AgentResolver;
-use App\Support\Resolver\Attributes\Resolver;
 use PhpOption\Option;
 use PhpOption\Some;
 
@@ -26,13 +25,6 @@ final readonly class AgentActorProvider implements ActorProvider
 {
     public function __construct(
 
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private AgentResolver $agent,
-
-        // ----------[ Dependencies ]----------
-
         private StartProfileAdmission $admission,
 
     ) {}
@@ -41,7 +33,9 @@ final readonly class AgentActorProvider implements ActorProvider
     {
         $unavailable = ActorUnavailable::forIdentity($identity);
 
-        return $this->agent->unretiredWithId($identity->id)->refusing($unavailable)->one()->resolve();
+        $agent = AgentResolver::option($identity->id)->resolve();
+
+        return $agent->filterNot(self::isRetired(...))->getOrThrow($unavailable);
     }
 
     /**
@@ -75,5 +69,10 @@ final readonly class AgentActorProvider implements ActorProvider
         } catch (CredentialRefused $refusal) {
             throw ActorNotAllowed::withoutStoredAuthority('agent whose profile is no longer admitted', $refusal);
         }
+    }
+
+    private static function isRetired(Agent $agent): bool
+    {
+        return $agent->isRetired();
     }
 }

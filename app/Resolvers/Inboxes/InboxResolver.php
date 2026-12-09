@@ -10,11 +10,9 @@ use App\Messages\Exceptions\InboxUnavailable;
 use App\Models\Support\JournalBuilder;
 use App\Resolvers\Inboxes\Concerns\InboxResolverIdeSupport;
 use App\Resolvers\Inboxes\Scopes\InboxResolverScopes;
-use App\Support\IdListPage;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
 use Exception;
-use PhpOption\None;
 
 /**
  * The Inbox records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -42,15 +40,5 @@ class InboxResolver extends ModelResolver
     public static function addressedTo(InboxMemberGroup $members): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->addressedTo($members));
-    }
-
-    /**
-     * The named inboxes on this id page, oldest first.
-     *
-     * @return ScopedRecordSelection<Inbox>
-     */
-    public static function namedOnPage(IdListPage $page): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->named()->oldestFirst()->onIdPage($page));
     }
 }

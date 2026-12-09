@@ -10,12 +10,12 @@ use App\Assignments\Contracts\Assignee;
 use App\Assignments\Contracts\AssigneeProvider;
 use App\Assignments\CursorPage;
 use App\Assignments\Exceptions\AssigneeUnavailable;
+use App\Http\Resolvers\Assignees\UnretiredAgentPageResolver;
 use App\Resolvers\Agents\AgentResolver;
 use App\Sessions\Exceptions\AgentNotAvailable;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\AssigneeName;
 use App\Support\IdListPage;
-use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * Agents as holders of work: any agent that is not retired may receive work, whether or not it runs now, and every
@@ -24,13 +24,6 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class AgentAssigneeProvider implements AssigneeProvider
 {
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private AgentResolver $agent,
-
-        // ----------[ Dependencies ]----------
 
         private CurrentActor $actors,
 
@@ -81,7 +74,7 @@ final readonly class AgentAssigneeProvider implements AssigneeProvider
         $unique = array_unique($actorIds);
         $ids = array_values($unique);
 
-        $agents = $this->agent->oldestFirstAmong($ids)->many()->resolve();
+        $agents = AgentResolver::collection($ids)->resolve();
 
         return [...$agents->map(fn (Agent $agent) => self::nameOf($agent))];
     }
@@ -93,7 +86,7 @@ final readonly class AgentAssigneeProvider implements AssigneeProvider
     {
         $this->actors->actor();
 
-        $agents = $this->agent->unretiredOnPage($page)->many()->resolve();
+        $agents = UnretiredAgentPageResolver::of($page)->resolve();
 
         $shown = $agents->take($page->limit);
 

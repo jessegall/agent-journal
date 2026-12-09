@@ -11,8 +11,6 @@ use App\Processes\Data\RecoveryCall;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Support\Data\RecordIdentity;
 use App\Support\IdList;
-use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Resolver\Enums\ReadLock;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Resolvers\PhaseResolver;
@@ -29,24 +27,7 @@ use PhpOption\Option;
 #[Scoped]
 final readonly class PhaseAssignmentProvider implements AssignableProvider
 {
-    /**
-     * @param  PhaseResolver<Phase>  $assignablePhases
-     */
-    public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private PhaseResolver $phaseResolver,
-
-        #[Lock(ReadLock::KeyShare)]
-        private PhaseResolver $assignablePhases,
-
-        // ----------[ Dependencies ]----------
-
-        private CurrentActor $actors,
-
-    ) {}
+    public function __construct(private CurrentActor $actors) {}
 
     public function requireAssignable(RecordIdentity $record): Assignable
     {
@@ -54,7 +35,7 @@ final readonly class PhaseAssignmentProvider implements AssignableProvider
 
         $unavailable = RecordUnavailable::for($record);
 
-        return $this->assignablePhases->option($record->id)->locked(ReadLock::KeyShare)->resolve()->getOrThrow($unavailable);
+        return PhaseResolver::option($record->id)->locked(ReadLock::KeyShare)->resolve()->getOrThrow($unavailable);
     }
 
     /**
@@ -65,10 +46,7 @@ final readonly class PhaseAssignmentProvider implements AssignableProvider
     {
         $this->actors->actor();
 
-        $requestedIds = array_map(fn (RecordIdentity $record) => $record->id, $records);
-        $visiblePhaseIds = $this->phaseResolver->existingIdsAmong($requestedIds)->resolve();
-
-        $visible = array_filter($records, fn (RecordIdentity $record) => in_array($record->id, $visiblePhaseIds, true));
+        $visible = array_filter($records, self::isVisible(...));
 
         return array_values($visible);
     }
@@ -171,5 +149,13 @@ final readonly class PhaseAssignmentProvider implements AssignableProvider
         $planId = $phase->asResource()->planId;
 
         return new RecoveryCall('plans_read', ['plan_id' => $planId]);
+    }
+
+    /**
+     * Whether the caller may read the record: it exists among the phases the caller sees.
+     */
+    private static function isVisible(RecordIdentity $record): bool
+    {
+        return PhaseResolver::option($record->id)->exists();
     }
 }

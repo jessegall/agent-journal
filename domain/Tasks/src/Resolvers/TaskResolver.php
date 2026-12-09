@@ -35,17 +35,6 @@ class TaskResolver extends ModelResolver
     }
 
     /**
-     * Which of these ids name a task.
-     *
-     * @param  string|list<string>  ...$ids
-     * @return TaskResolver<list<string>>
-     */
-    public static function existingIdsAmong(array|string ...$ids): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readExistingIdsAmong($query, ...$ids));
-    }
-
-    /**
      * The task with this id, unlocked; none is refused as missing.
      *
      * @return ScopedRecordSelection<Task>

@@ -58,6 +58,7 @@ use App\Support\Concerns\OrdersByCreation;
 use App\Support\Concerns\OrdersById;
 use App\Support\Concerns\ParticipatesInMessages;
 use App\Support\IdList;
+use App\Support\IdListPage;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -875,6 +876,17 @@ class Agent extends JournalModel implements
     protected function ofProfile(Builder $query, string $profile): void
     {
         $query->where('profile_key', $profile);
+    }
+
+    /**
+     * The agents not retired on one page after its cursor, oldest first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function unretiredOnIdPage(Builder $query, IdListPage $page): void
+    {
+        $query->unretired()->oldestFirst()->onIdPage($page);
     }
 
     /**

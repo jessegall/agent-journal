@@ -10,8 +10,6 @@ use App\Assignments\Contracts\AssignableProvider;
 use App\Processes\Data\RecoveryCall;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Support\Data\RecordIdentity;
-use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Resolver\Enums\ReadLock;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Resolvers\PlanResolver;
@@ -26,24 +24,7 @@ use PhpOption\Some;
 #[Scoped]
 final readonly class PlanAssignmentProvider implements AssignableProvider
 {
-    /**
-     * @param  PlanResolver<Plan>  $assignablePlans
-     */
-    public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private PlanResolver $planResolver,
-
-        #[Lock(ReadLock::KeyShare)]
-        private PlanResolver $assignablePlans,
-
-        // ----------[ Dependencies ]----------
-
-        private CurrentActor $actors,
-
-    ) {}
+    public function __construct(private CurrentActor $actors) {}
 
     public function requireAssignable(RecordIdentity $record): Assignable
     {
@@ -51,7 +32,7 @@ final readonly class PlanAssignmentProvider implements AssignableProvider
 
         $unavailable = RecordUnavailable::for($record);
 
-        return $this->assignablePlans->option($record->id)->locked(ReadLock::KeyShare)->resolve()->getOrThrow($unavailable);
+        return PlanResolver::option($record->id)->locked(ReadLock::KeyShare)->resolve()->getOrThrow($unavailable);
     }
 
     /**
@@ -62,10 +43,7 @@ final readonly class PlanAssignmentProvider implements AssignableProvider
     {
         $this->actors->actor();
 
-        $requestedIds = array_map(fn (RecordIdentity $record) => $record->id, $records);
-        $visiblePlanIds = $this->planResolver->existingIdsAmong($requestedIds)->resolve();
-
-        $visible = array_filter($records, fn (RecordIdentity $record) => in_array($record->id, $visiblePlanIds, true));
+        $visible = array_filter($records, self::isVisible(...));
 
         return array_values($visible);
     }
@@ -94,5 +72,13 @@ final readonly class PlanAssignmentProvider implements AssignableProvider
     public function finishedRecovery(RecordIdentity $record): Option
     {
         return Some::create(new RecoveryCall('plans_read', ['plan_id' => $record->id]));
+    }
+
+    /**
+     * Whether the caller may read the record: it exists among the plans the caller sees.
+     */
+    private static function isVisible(RecordIdentity $record): bool
+    {
+        return PlanResolver::option($record->id)->exists();
     }
 }

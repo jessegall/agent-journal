@@ -9,8 +9,6 @@ use App\Assignments\Contracts\Assignable;
 use App\Assignments\Contracts\AssignableProvider;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Support\Data\RecordIdentity;
-use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Resolver\Enums\ReadLock;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resolvers\TaskResolver;
@@ -25,24 +23,7 @@ use PhpOption\Option;
 #[Scoped]
 final readonly class TaskAssignmentProvider implements AssignableProvider
 {
-    /**
-     * @param  TaskResolver<Task>  $assignableTasks
-     */
-    public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private TaskResolver $taskResolver,
-
-        #[Lock(ReadLock::KeyShare)]
-        private TaskResolver $assignableTasks,
-
-        // ----------[ Dependencies ]----------
-
-        private CurrentActor $actors,
-
-    ) {}
+    public function __construct(private CurrentActor $actors) {}
 
     public function requireAssignable(RecordIdentity $record): Assignable
     {
@@ -50,7 +31,7 @@ final readonly class TaskAssignmentProvider implements AssignableProvider
 
         $unavailable = RecordUnavailable::for($record);
 
-        $locked = $this->assignableTasks->option($record->id)->locked(ReadLock::KeyShare);
+        $locked = TaskResolver::option($record->id)->locked(ReadLock::KeyShare);
 
         return $locked->resolve()->getOrThrow($unavailable);
     }
@@ -63,10 +44,7 @@ final readonly class TaskAssignmentProvider implements AssignableProvider
     {
         $this->actors->actor();
 
-        $requestedIds = array_map(fn (RecordIdentity $record) => $record->id, $records);
-        $visibleTaskIds = $this->taskResolver->existingIdsAmong($requestedIds)->resolve();
-
-        $visible = array_filter($records, fn (RecordIdentity $record) => in_array($record->id, $visibleTaskIds, true));
+        $visible = array_filter($records, self::isVisible(...));
 
         return array_values($visible);
     }
@@ -95,5 +73,13 @@ final readonly class TaskAssignmentProvider implements AssignableProvider
     public function finishedRecovery(RecordIdentity $record): Option
     {
         return None::create();
+    }
+
+    /**
+     * Whether the caller may read the record: it exists among the tasks the caller sees.
+     */
+    private static function isVisible(RecordIdentity $record): bool
+    {
+        return TaskResolver::option($record->id)->exists();
     }
 }
