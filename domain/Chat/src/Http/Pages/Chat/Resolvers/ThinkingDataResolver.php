@@ -48,8 +48,6 @@ final class ThinkingDataResolver extends PageDataResolver implements LiveSubject
 
     public function liveSubject(): string|null
     {
-        $inbox = $this->request->selectedInbox();
-
-        return $inbox->isDefined() ? $inbox->get() : null;
+        return $this->request->selectedInbox()->getOrElse(null);
     }
 }

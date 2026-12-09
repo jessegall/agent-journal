@@ -4,15 +4,22 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Events;
 
-use App\Http\Navigation\Contracts\AgentActivityUpdate;
+use App\Http\Navigation\Contracts\LiveValueChanged;
 use App\Http\Navigation\Support\Contracts\Events\InboxScopedFact;
+use Domain\Chat\Http\Enums\ChatPageData;
 
 /**
- * An entry of an inbox's chat appeared or changed; the open windows of that inbox read it again.
+ * An entry of an inbox's chat appeared or changed; the open windows of that inbox read their messages again, and
+ * nothing else of the chat.
  */
-final readonly class ChatMessageChanged implements AgentActivityUpdate, ChatEvent, InboxScopedFact
+final readonly class ChatMessageChanged implements ChatEvent, InboxScopedFact, LiveValueChanged
 {
     public function __construct(public string $inboxId, public string $chatMessageId) {}
+
+    public function eventName(): string
+    {
+        return ChatPageData::Messages->eventNameFor($this->inboxId);
+    }
 
     public function scopedInboxId(): string
     {

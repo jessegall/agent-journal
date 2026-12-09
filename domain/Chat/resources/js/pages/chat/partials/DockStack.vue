@@ -21,7 +21,7 @@ import { provideDockFolds } from "../../../dock/dockFolds";
  * folds to the newest, and Show all fans it out. Folds are kept by history entry and part; a dock
  * whose grant may be gone empties at once. A popped-out card floats in its own window until it docks back.
  */
-const props = defineProps<{ scope: ChatScrollScopeData; refreshOn: object; hostProp: string }>();
+const props = defineProps<{ scope: ChatScrollScopeData; refreshOn: object }>();
 const emit = defineEmits<{ refused: []; expired: [] }>();
 const page = usePage();
 const { value: dock } = useProp<DockPageData | ScrollReadFailureData>(props.scope.dock);
@@ -100,11 +100,7 @@ watch(() => dock.value?.status, (status) => {
     if (status === "refused") emit("refused");
     if (status === "expired") emit("expired");
 });
-const stopLive = router.on("live", (event) => {
-    if (event.detail.props.includes(props.hostProp)) refresh();
-});
 onScopeDispose(() => {
-    stopLive();
     dirty = false;
     cancel?.();
 });

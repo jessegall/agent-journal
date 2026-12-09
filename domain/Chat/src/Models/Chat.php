@@ -221,6 +221,16 @@ final class Chat extends Inbox implements RootModel
     }
 
     /**
+     * The entry of the chat that appeared or changed last.
+     *
+     * @return HasOne<ChatMessage, $this>
+     */
+    public function latestChatMessage(): HasOne
+    {
+        return $this->hasOne(ChatMessage::class, 'inbox_id')->latestOfMany(['updated_at', 'id']);
+    }
+
+    /**
      * @return HasMany<MessagePin, $this>
      */
     public function pins(): HasMany

@@ -2,6 +2,7 @@
 import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ref } from "vue";
+import type { Ref } from "vue";
 import type { ChatEntryData, ChatData } from "@generated/types/chat";
 import { notifyRunningCommand, type RunningCommandData } from "@shared/runningCommands";
 import { chatAgent, chatAgentStatus } from "../../../testing/chatAgent";
@@ -9,13 +10,14 @@ import { chatAgent, chatAgentStatus } from "../../../testing/chatAgent";
 const revealedProps = ref(new Set<string>());
 const cleanups: Array<() => void> = [];
 const reads: Array<Record<string, unknown>> = [];
+const messageSources = vi.hoisted((): unknown[] => []);
 
 vi.mock("./AgentsAtWorkButton.vue", () => ({ default: { template: "<div />" } }));
 vi.mock("@inertiajs/vue3", () => ({
     Link: { props: ["href"], template: '<a :href="href?.url ?? href"><slot /></a>' },
     usePage: () => ({ props: { viewer: { type: "owner", id: "user-1", canShare: true }, drivers: [] } }),
     router: {
-        on: vi.fn(),
+        on: vi.fn(() => () => undefined),
         post: (_url: string, body: Record<string, unknown>, options: { onFinish?: () => void }) => {
             reads.push(body);
             options.onFinish?.();
@@ -53,23 +55,28 @@ vi.mock("../../../composables/useChatTimeline", async () => {
     const { computed, ref } = await import("vue");
 
     return {
-        useChatTimeline: (conversation: {
-            value?: { entries?: { message: { id: string; isReadByViewer: boolean } }[] };
-        }) => ({
-            entries: computed(() => conversation.value?.entries ?? []),
-            scope: ref({ history: "chatHistory_test", dock: "dockCards_test" }),
-            scroller: ref(null),
-            ready: ref(true),
-            parameters: ref({}),
-            arrivals: ref([]),
-            receiptIds: ref([]),
-            readReceipts: ref([]),
-            failed: ref(false),
-            anchored: ref(false),
-            restore: ref(undefined),
-            showingNewer: ref(false),
-            accessEnded: ref(false),
-        }),
+        useChatTimeline: (
+            conversation: { value?: { entries?: { message: { id: string; isReadByViewer: boolean } }[] } },
+            ...rest: unknown[]
+        ) => {
+            messageSources.push(rest.at(-1));
+
+            return {
+                entries: computed(() => conversation.value?.entries ?? []),
+                scope: ref({ history: "chatHistory_test", dock: "dockCards_test" }),
+                scroller: ref(null),
+                ready: ref(true),
+                parameters: ref({}),
+                arrivals: ref([]),
+                receiptIds: ref([]),
+                readReceipts: ref([]),
+                failed: ref(false),
+                anchored: ref(false),
+                restore: ref(undefined),
+                showingNewer: ref(false),
+                accessEnded: ref(false),
+            };
+        },
     };
 });
 vi.mock("./MessageList.vue", () => ({
@@ -90,6 +97,13 @@ vi.mock("./AgentSessionActions.vue", () => ({
 }));
 
 const { default: ChatPane } = await import("../ChatPane.vue");
+const { router } = await import("@inertiajs/vue3");
+
+function liveHandler(): (event: { detail: { props: string[] } }) => void {
+    const live = vi.mocked(router.on).mock.calls.filter(([name]) => name === "live").at(-1);
+
+    return live?.[1] as (event: { detail: { props: string[] } }) => void;
+}
 
 function chatWith(
     inboxId: string,
@@ -168,6 +182,18 @@ function runningLine(line: string, changedAt: string): RunningCommandData {
 enableAutoUnmount(afterEach);
 
 describe("ChatPane", () => {
+    it("reads its messages again when the chat's messages change, and not when the whole chat is read again", () => {
+        mountPane();
+        const changes = messageSources.at(-1) as Ref<number>;
+        const live = liveHandler();
+
+        live({ detail: { props: ["chat", "subagents", "thinking"] } });
+        const afterChatReload = changes.value;
+        live({ detail: { props: ["latestChatMessageId"] } });
+
+        expect([afterChatReload, changes.value]).toEqual([0, 1]);
+    });
+
     beforeEach(() => {
         revealedProps.value = new Set();
         reads.length = 0;

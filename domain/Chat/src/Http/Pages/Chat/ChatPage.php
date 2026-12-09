@@ -13,8 +13,10 @@ use Domain\Chat\Data\ChatPanelData;
 use Domain\Chat\Data\ScriptEditorChatData;
 use Domain\Chat\Data\SubagentsData;
 use Domain\Chat\Data\TurnThinkingData;
+use Domain\Chat\Http\ChatLiveEventList;
 use Domain\Chat\Http\Pages\Chat\Resolvers\ChatSubagentsDataResolver;
 use Domain\Chat\Http\Pages\Chat\Resolvers\ChatWindowDataResolver;
+use Domain\Chat\Http\Pages\Chat\Resolvers\LatestChatMessageIdDataResolver;
 use Domain\Chat\Http\Pages\Chat\Resolvers\ThinkingDataResolver;
 use Inertia\LiveProp;
 use Inertia\OptionalProp;
@@ -57,6 +59,8 @@ class ChatPage extends PageObject implements ChildPageProvider
         public readonly LiveProp|SubagentsData $subagents,
         #[DataCollectionOf(TurnThinkingData::class), ResolvedBy(ThinkingDataResolver::class, invalidatedBy: LiveEventList::TURN_THINKING)]
         public readonly LiveProp|array $thinking,
+        #[ResolvedBy(LatestChatMessageIdDataResolver::class, invalidatedBy: ChatLiveEventList::CHAT_MESSAGES)]
+        public readonly LiveProp|string|null $latestChatMessageId = null,
     ) {}
 
     public function component(): string

@@ -20,6 +20,11 @@ final class ImageInstructionsTest extends TestCase
     private const string DRIVER_FOLDERS = '.docker/drivers/';
 
     /**
+     * The folder of the journal's own PHP settings, which the app image copies into PHP's settings folder.
+     */
+    private const string PHP_SETTINGS_FOLDER = '.docker/app/php/';
+
+    /**
      * A step only BuildKit runs: the agents' Docker builds agent images through the Engine API's classic builder.
      */
     private const string BUILDKIT_STEP = '~^\s*(?:(?:COPY|ADD)\b.*--(?:chmod|link)\b|RUN\b.*--mount=)~mi';
@@ -55,7 +60,7 @@ final class ImageInstructionsTest extends TestCase
     {
         $outsideDriverFolders = array_values(array_filter(
             $this->linesMatching(self::CONFIGURATION_COPY, $this->buildFiles()),
-            fn (string $found) => ! $this->isDriverFolderCopy($found),
+            fn (string $found) => ! $this->isDriverFolderCopy($found) && ! $this->isPhpSettingsCopy($found),
         ));
 
         $this->assertNoResults($outsideDriverFolders);
@@ -71,6 +76,20 @@ final class ImageInstructionsTest extends TestCase
                 $this->isDriverFolderCopy($codex.'COPY --chmod=0444 hooks.json config.toml /etc/codex/'),
                 $this->isDriverFolderCopy($codex.'COPY ../claude-code/settings.json /etc/codex/'),
                 $this->isDriverFolderCopy('.docker/agent/Dockerfile:9:COPY config.toml /etc/codex/'),
+            ],
+        );
+    }
+
+    public function test_only_php_settings_from_the_app_folder_pass(): void
+    {
+        $dockerfile = '.docker/app/Dockerfile:39:';
+
+        $this->assertSame(
+            [true, false, false],
+            [
+                $this->isPhpSettingsCopy($dockerfile.'COPY .docker/app/php/opcache.ini $PHP_INI_DIR/conf.d/journal.ini'),
+                $this->isPhpSettingsCopy($dockerfile.'COPY .docker/app/php/../../agent/settings.json /etc/'),
+                $this->isPhpSettingsCopy($dockerfile.'COPY resources/agents/settings.ini /etc/'),
             ],
         );
     }
@@ -150,6 +169,25 @@ final class ImageInstructionsTest extends TestCase
         $isOutside = fn (string $source) => str_contains($source, '..') || str_starts_with($source, '/');
 
         return $isDriverDockerfile && array_filter($sources, $isOutside) === [];
+    }
+
+    /**
+     * Whether a found copy only brings the journal's own PHP settings from their folder, none escaping it.
+     */
+    private function isPhpSettingsCopy(string $found): bool
+    {
+        [, , $line] = explode(':', $found, 3);
+        $sources = array_slice(preg_split('/\s+/', $line) ?: [], 1, -1);
+        $settings = array_filter($sources, $this->isPhpSettingsFile(...));
+
+        return $sources !== [] && count($settings) === count($sources);
+    }
+
+    private function isPhpSettingsFile(string $source): bool
+    {
+        $isInFolder = str_starts_with($source, self::PHP_SETTINGS_FOLDER) && ! str_contains($source, '..');
+
+        return $isInFolder && str_ends_with($source, '.ini');
     }
 
     public function test_a_copied_skill_is_caught(): void

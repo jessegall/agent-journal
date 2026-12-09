@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Dtos;
 
-use App\Http\Enums\PageData;
+use App\Http\Contracts\LivePageData;
 use App\Http\Events\InboxAccessEnded;
 use App\Http\Events\PageChanged;
 use App\Http\Events\ProtectedViewInvalidated;
@@ -36,7 +36,7 @@ final class LiveListenerList extends Dto
      * Exactly these events, on the viewer's own journal.user channel: an event class, or a page's data whose change
      * is broadcast under its own name.
      *
-     * @param  list<class-string|PageData|string>  $events
+     * @param  list<class-string|LivePageData|string>  $events
      */
     public static function of(string $userId, array $events): self
     {
@@ -45,17 +45,17 @@ final class LiveListenerList extends Dto
         return new self($names, new PrivateChannel(UserChannel::nameFor($userId)));
     }
 
-    public static function forData(string $userId, PageData $data): self
+    public static function forData(string $userId, LivePageData $data): self
     {
         return new self([$data->eventName()], new PrivateChannel(UserChannel::nameFor($userId)));
     }
 
     /**
-     * @param  class-string|PageData|string  $event  an event class, page data, or an event's broadcast name
+     * @param  class-string|LivePageData|string  $event  an event class, page data, or an event's broadcast name
      */
-    private static function eventName(string|PageData $event): string
+    private static function eventName(string|LivePageData $event): string
     {
-        if (self::isPageData($event)) {
+        if (self::isLivePageData($event)) {
             return $event->eventName();
         }
 
@@ -81,10 +81,12 @@ final class LiveListenerList extends Dto
         return $value->live($this->events, $this->channel);
     }
 
-    /** @phpstan-assert-if-true PageData $event */
-    private static function isPageData(string|PageData $event): bool
+    /**
+     * @phpstan-assert-if-true LivePageData $event
+     */
+    private static function isLivePageData(string|LivePageData $event): bool
     {
-        return $event instanceof PageData;
+        return $event instanceof LivePageData;
     }
 
     private static function hasDefinedEvent(string $name): bool

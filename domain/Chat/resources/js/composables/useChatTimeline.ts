@@ -5,7 +5,7 @@ import type { ChatItemsPageData, ConversationData } from "@generated/types/chat"
 import type { ScrollReadFailureData } from "@generated/types/chat";
 import { onInboxAccessEnded } from "@shared/inboxAccess";
 import { computed, nextTick, onScopeDispose, ref, watch } from "vue";
-import type { Ref } from "vue";
+import type { Ref, WatchSource } from "vue";
 import { useChatScrollScope } from "./useChatScrollScopes";
 import type { ChatReadingPosition } from "./chatReadingPosition";
 
@@ -18,6 +18,7 @@ export function useChatTimeline(
     record: () => string | undefined,
     onArrivals: (entries: ChatItemsPageData["entries"]) => void,
     onReceipts: (entries: ChatItemsPageData["entries"]) => void,
+    messagesChanged: WatchSource<unknown>,
 ) {
     const reload = useChatReload();
     const page = usePage();
@@ -240,19 +241,15 @@ export function useChatTimeline(
         refused = false;
         accessEnded.value = false;
     });
-    watch(conversation, refresh);
+    watch(messagesChanged, refresh);
     watch(receiptIds, (ids) => {
         if (ids.length > 0) refresh();
-    });
-    const stopLive = router.on("live", (event) => {
-        if (event.detail.props.includes("chat") || event.detail.props.includes("scriptEditorChat")) refresh();
     });
     const stopAccess = onInboxAccessEnded((lost) => {
         if (lost === conversation.value?.inboxId) deny();
     });
     onScopeDispose(() => {
         stopAccess();
-        stopLive();
         cancel?.();
     });
 

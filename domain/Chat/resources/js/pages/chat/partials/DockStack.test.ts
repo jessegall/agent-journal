@@ -33,7 +33,7 @@ const scope: ChatScrollScopeData = {
 describe("DockStack", () => {
     it("allows native continuation when a bounded scan returns no visible cards", async () => {
         answer.value = { cards: [], more: "edge", hasMore: true, status: "ready", scope: scope.dock };
-        const dock = mount(DockStack, { props: { scope, refreshOn: {}, hostProp: "chat" } });
+        const dock = mount(DockStack, { props: { scope, refreshOn: {} } });
 
         expect(read).toHaveBeenCalledWith(expect.objectContaining({
             only: [scope.dock], reset: [scope.dock], data: { occurrence: scope.token },

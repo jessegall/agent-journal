@@ -16,34 +16,31 @@ describe("RequestBurstGuard", () => {
         }
     });
 
-    it("counts every request that makes a burst within the window and reports it once, naming each", () => {
+    it("lets different requests start together and reports the same request started again within the window once", () => {
         const reported: RequestBurst[] = [];
         const bursts = new RequestBurstGuard((burst) => reported.push(burst));
 
         const isBurst = [
             bursts.isBurst("GET /agents/1 agent", 0),
-            bursts.isBurst("GET /agents/1 web.agent-tool-call", 100),
-            bursts.isBurst("GET /agents/1 agent.subagents", 200),
-            bursts.isBurst("GET /agents/1 shell.notifications", 210),
+            bursts.isBurst("GET /agents/1 web.agent-tool-call", 10),
+            bursts.isBurst("GET /agents/1 agent.subagents", 20),
+            bursts.isBurst("GET /agents/1 agent", 50),
+            bursts.isBurst("GET /agents/1 agent", 60),
         ];
 
-        expect(isBurst).toEqual([false, false, true, true]);
+        expect(isBurst).toEqual([false, false, false, true, true]);
         expect(reported).toHaveLength(1);
-        expect(reported[0].requests).toEqual([
-            "GET /agents/1 agent",
-            "GET /agents/1 web.agent-tool-call",
-            "GET /agents/1 agent.subagents",
-        ]);
+        expect(reported[0].requests).toEqual(["GET /agents/1 agent", "GET /agents/1 agent"]);
     });
 
-    it("counts and reports nothing for requests spread over more than the window", () => {
+    it("counts and reports nothing for the same request started again after the window", () => {
         const reported: RequestBurst[] = [];
         const bursts = new RequestBurstGuard((burst) => reported.push(burst));
 
         const isBurst = [
             bursts.isBurst("GET /agents/1 toolCall", 0),
+            bursts.isBurst("GET /agents/1 toolCall", 150),
             bursts.isBurst("GET /agents/1 toolCall", 300),
-            bursts.isBurst("GET /agents/1 toolCall", 600),
         ];
 
         expect(isBurst).toEqual([false, false, false]);

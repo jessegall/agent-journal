@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useAppContext } from "@shared/appContext";
 import { router } from "@inertiajs/vue3";
-import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
+import { computed, nextTick, onScopeDispose, ref, useTemplateRef, watch } from "vue";
 import type { ComponentPublicInstance } from "vue";
 import { visibleChatReads } from "../../composables/chatReadReceipts";
 import { arrivalAnnouncement } from "../../composables/arrivalAnnouncement";
@@ -134,6 +134,15 @@ function closeSwitch(): void {
 }
 
 /**
+ * How many times the shown chat's messages changed while it was open; the editor's chat follows its own conversation.
+ */
+const messageChanges = ref(0);
+const stopMessageChanges = router.on("live", (event) => {
+    if (event.detail.props.includes("latestChatMessageId")) messageChanges.value++;
+});
+onScopeDispose(stopMessageChanges);
+
+/**
  * This view's own entries of the chat, merged by id in order, and paged back on request.
  */
 const timeline = useChatTimeline(
@@ -143,6 +152,7 @@ const timeline = useChatTimeline(
     () => props.editorRecord,
     announceNewEntries,
     (entries) => owner.value?.settle(entries),
+    props.protectedProp === "scriptEditorChat" ? conversation : messageChanges,
 );
 
 const messageList = useTemplateRef<InstanceType<typeof MessageList>>("messageList");
@@ -501,7 +511,6 @@ watch(
                             :key="timeline.scope.value.dock"
                             :scope="timeline.scope.value"
                             :refresh-on="conversation"
-                            :host-prop="protectedProp"
                             @expired="timeline.retire"
                             @refused="timeline.deny"
                         />

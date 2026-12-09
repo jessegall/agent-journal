@@ -2,23 +2,22 @@ import type { PendingVisit } from "@inertiajs/core";
 import { router } from "@inertiajs/vue3";
 
 /**
- * How close together requests must start to count as one burst, and how many requests make one.
+ * How close together the same request must start again to count as a repeat; different requests may start together.
  */
-const BURST_WINDOW_MILLISECONDS = 250;
-const BURST_SIZE = 3;
+const REPEAT_WINDOW_MILLISECONDS = 100;
 
 /**
- * Requests to the journal that started in one burst, which one action should never cause.
+ * The same request to the journal started again within the window, which one action should never cause.
  */
 export class RequestBurst extends Error {
     constructor(readonly requests: string[]) {
-        super(`${requests.length} requests started within ${BURST_WINDOW_MILLISECONDS} ms: ${requests.join("; ")}`);
+        super(`the same request started again within ${REPEAT_WINDOW_MILLISECONDS} ms: ${requests.join("; ")}`);
         this.name = "RequestBurst";
     }
 }
 
 /**
- * The starts of the requests in the current window, reported once when they make a burst.
+ * The starts of the requests in the current window, each repeat reported once.
  */
 export class RequestBurstGuard {
     private starts: Array<{ at: number; request: string }> = [];
@@ -26,17 +25,18 @@ export class RequestBurstGuard {
     constructor(private readonly report: (burst: RequestBurst) => void) {}
 
     /**
-     * Records a request about to start, and answers whether it makes a burst.
+     * Records a request about to start, and answers whether the same request already started within the window.
      */
     isBurst(request: string, at: number): boolean {
-        this.starts = this.starts.filter((start) => at - start.at < BURST_WINDOW_MILLISECONDS);
+        this.starts = this.starts.filter((start) => at - start.at < REPEAT_WINDOW_MILLISECONDS);
+        const repeats = this.starts.filter((start) => start.request === request);
         this.starts.push({ at, request });
 
-        if (this.starts.length === BURST_SIZE) {
-            this.report(new RequestBurst(this.starts.map((start) => start.request)));
+        if (repeats.length === 1) {
+            this.report(new RequestBurst([request, request]));
         }
 
-        return this.starts.length >= BURST_SIZE;
+        return repeats.length > 0;
     }
 }
 

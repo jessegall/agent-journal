@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Http;
 
 use App\Http\Actors\CurrentUser;
+use App\Http\Contracts\LivePageData;
 use App\Http\Contracts\LiveValueMarker as LivePagePropsContract;
 use App\Http\Dtos\LiveListenerList;
-use App\Http\Enums\PageData;
 use App\Http\Pages\Resolvers\UserDataResolver;
 use Closure;
 use Inertia\LiveProp;
@@ -33,7 +33,7 @@ final readonly class LiveValueMarker implements LivePagePropsContract
             ->getOrElse($read);
     }
 
-    public function version(PageData $data): LiveProp|Closure
+    public function version(LivePageData $data): LiveProp|Closure
     {
         return $this->readOn($data, $this->readVersion(...));
     }
@@ -42,7 +42,7 @@ final readonly class LiveValueMarker implements LivePagePropsContract
      * A prop Inertia reads again on exactly these events of the viewer's channel; a guest, who has no channel, gets
      * the value read at once.
      *
-     * @param  list<class-string|PageData|string>  $events
+     * @param  list<class-string|LivePageData|string>  $events
      */
     public function on(Closure $read, array $events): mixed
     {
@@ -64,7 +64,7 @@ final readonly class LiveValueMarker implements LivePagePropsContract
         return $marked->getOrElse($value);
     }
 
-    public function readOn(PageData $data, Closure $read): LiveProp|Closure
+    public function readOn(LivePageData $data, Closure $read): LiveProp|Closure
     {
         return $this->users->resolve()
             ->map(fn (CurrentUser $user) => $this->readFor($user, $data, $read))
@@ -77,7 +77,7 @@ final readonly class LiveValueMarker implements LivePagePropsContract
      * @template T of SupportsLiveUpdates
      *
      * @param  T  $value
-     * @param  list<class-string|PageData|string>  $events
+     * @param  list<class-string|LivePageData|string>  $events
      * @return T
      */
     public function markOn(SupportsLiveUpdates $value, array $events): SupportsLiveUpdates
@@ -88,7 +88,7 @@ final readonly class LiveValueMarker implements LivePagePropsContract
     }
 
     /**
-     * @param  list<class-string|PageData|string>  $events
+     * @param  list<class-string|LivePageData|string>  $events
      */
     private function liveFor(CurrentUser $user, Closure $read, array $events): LiveProp
     {
@@ -97,7 +97,7 @@ final readonly class LiveValueMarker implements LivePagePropsContract
         return $this->inertia->live(new ReadOnce($read), $listeners->events, $listeners->channel);
     }
 
-    private function readFor(CurrentUser $user, PageData $data, Closure $read): LiveProp
+    private function readFor(CurrentUser $user, LivePageData $data, Closure $read): LiveProp
     {
         $listeners = LiveListenerList::forData($user->id, $data);
 

@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Http\Attributes;
 
 use App\Actors\Contracts\CurrentActor;
+use App\Http\Contracts\LivePageData;
 use App\Http\Contracts\LiveSubject;
 use App\Http\Contracts\LiveValueMarker;
 use App\Http\Contracts\ScrollPageResolver;
 use App\Http\Dtos\PageEntry;
-use App\Http\Enums\PageData;
 use App\Http\Pages\Attributes\Exceptions\ResolverRefused;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Responses\ScrolledList;
@@ -68,7 +68,7 @@ final class ResolvedBy extends ResolverBase implements InjectsPropertyValue
 
     /**
      * @param  class-string<PageDataResolver<mixed>>  $resolver
-     * @param  list<class-string|PageData>  $invalidatedBy  the events, or the page data, a live property is read again on
+     * @param  list<class-string|LivePageData>  $invalidatedBy  the events, or the page data, a live property is read again on
      */
     public function __construct(
         public readonly string $resolver,
@@ -239,7 +239,7 @@ final class ResolvedBy extends ResolverBase implements InjectsPropertyValue
      * The events the prop is read again on: for a resolver that follows one subject, its page data of that subject;
      * none while it follows no subject, so the prop is read once.
      *
-     * @return list<class-string|PageData|string>
+     * @return list<class-string|LivePageData|string>
      */
     private function liveEvents(): array
     {
@@ -259,16 +259,22 @@ final class ResolvedBy extends ResolverBase implements InjectsPropertyValue
             return [];
         }
 
-        return array_map(fn (string|PageData $event) => $this->eventOfSubject($event, $subject), $this->invalidatedBy);
+        $events = [];
+
+        foreach ($this->invalidatedBy as $event) {
+            $events[] = $this->eventOfSubject($event, $subject);
+        }
+
+        return $events;
     }
 
     /**
-     * @param  class-string|PageData  $event
+     * @param  class-string|LivePageData  $event
      * @return class-string|string
      */
-    private function eventOfSubject(string|PageData $event, string $subject): string
+    private function eventOfSubject(string|LivePageData $event, string $subject): string
     {
-        if ($this->isPageData($event)) {
+        if ($this->isLivePageData($event)) {
             return $event->eventNameFor($subject);
         }
 
@@ -325,10 +331,12 @@ final class ResolvedBy extends ResolverBase implements InjectsPropertyValue
         return $resolver instanceof LiveSubject;
     }
 
-    /** @phpstan-assert-if-true PageData $event */
-    private function isPageData(string|PageData $event): bool
+    /**
+     * @phpstan-assert-if-true LivePageData $event
+     */
+    private function isLivePageData(string|LivePageData $event): bool
     {
-        return $event instanceof PageData;
+        return $event instanceof LivePageData;
     }
 
     /**
