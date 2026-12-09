@@ -266,6 +266,20 @@ final class TurnStateTest extends TestCase
         $this->assertSame(SessionTurnStatus::Exited, $turn->refresh()->status);
     }
 
+    public function test_a_second_prompt_typed_while_a_terminal_turn_runs_keeps_that_turn_and_its_prompt(): void
+    {
+        $session = $this->terminalSession('Chat');
+
+        $this->journal->stateOn('Chat', $this->turnState('Chat'), fn (StateHandle $turns) => $turns
+            ->event(new TerminalSessionRegistered($session->id, 'folder'), fn (StateAssert $state) => $state->isLive())
+            ->steps([SessionHook::prompt('Fix the build.')], fn (StateAssert $state) => $state->isLive())
+            ->steps([SessionHook::prompt('Also run the tests.')], fn (StateAssert $state) => $state->isLive()));
+        $turn = AgentSessionResolver::one($session->id)->resolve()->liveTurn;
+
+        $this->assertCount(1, $session->turns()->get());
+        $this->assertTrue($turn?->isPromptOf('Fix the build.'));
+    }
+
     public function test_a_running_turn_keeps_when_its_driver_was_ready_and_when_its_reply_was_delivered(): void
     {
         $session = $this->terminalSession('Chat');

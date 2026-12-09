@@ -149,16 +149,16 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
     }
 
     /**
-     * The driver hands in a prompt while a turn runs: whether it is that turn's own is checked against its digest. A
-     * prompt typed in a terminal session with no turn running opens the turn it starts.
+     * The driver hands in a prompt while a journal turn runs: whether it is that turn's own is checked against its
+     * digest. A prompt typed in a terminal session opens the turn it starts, unless an observed turn already runs.
      *
      * @return Generator<int, AcceptTurnPromptCommand|OpenObservedTurnCommand|StateReplyDecision>
      */
     public function onPromptSubmitted(PromptSubmitted $input): Generator
     {
-        if ($this->claimed !== null) {
+        if ($this->hasJournalTurnRunning()) {
             yield new AcceptTurnPromptCommand($this->sessionId, $this->claimed->turnId(), $input->prompt->text);
-        } elseif ($this->isTerminalSession()) {
+        } elseif ($this->isTerminalPromptOpeningTurn()) {
             yield $this->observedTurnOf($input->prompt->text, []);
         }
 
@@ -485,7 +485,9 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
         }
     }
 
-    /** @param array<string, string> $offered */
+    /**
+     * @param  array<string, string>  $offered
+     */
     private function continueWith(ClaimedTurn $claimed, array $offered): OfferTurnWorkCommand
     {
         $this->claimed = $claimed->offering($offered);
@@ -495,7 +497,9 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
         return $this->offerWorkFor($this->claimed->turnId(), $offered);
     }
 
-    /** @param array<string, string> $offered */
+    /**
+     * @param  array<string, string>  $offered
+     */
     private function offerWorkFor(string $turnId, array $offered): OfferTurnWorkCommand
     {
         $originKeys = array_keys($offered);
@@ -518,7 +522,9 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
         return new DeliverClosingWordsCommand($stack, $words);
     }
 
-    /** @param array<string, string> $offered */
+    /**
+     * @param  array<string, string>  $offered
+     */
     private function denyWhileWorkWaits(array $offered): StateReplyDecision
     {
         $work = $this->promptFor($offered);
@@ -528,7 +534,9 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
         return StateReplyDecision::deny($message);
     }
 
-    /** @phpstan-assert-if-true !array{} $this->pending */
+    /**
+     * @phpstan-assert-if-true !array{} $this->pending
+     */
     private function hasPendingActions(): bool
     {
         return $this->pending !== [];
@@ -542,6 +550,32 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
     private function isTerminalSession(): bool
     {
         return (bool) ($this->isTerminalSession);
+    }
+
+    /**
+     * Whether a turn the journal started runs, whose prompt the driver hands in; a terminal session runs none.
+     *
+     * @phpstan-assert-if-true ClaimedTurn $this->claimed
+     */
+    private function hasJournalTurnRunning(): bool
+    {
+        if ($this->isTerminalSession()) {
+            return false;
+        }
+
+        return $this->claimed !== null;
+    }
+
+    /**
+     * Whether a prompt typed in the terminal starts a turn: no observed turn runs yet.
+     */
+    private function isTerminalPromptOpeningTurn(): bool
+    {
+        if (! $this->isTerminalSession()) {
+            return false;
+        }
+
+        return $this->claimed === null;
     }
 
     /**
@@ -571,13 +605,17 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
         return $this->isTerminalSession && $reader->isSameAs($actor);
     }
 
-    /** @phpstan-assert-if-true !=null $this->claimed */
+    /**
+     * @phpstan-assert-if-true !=null $this->claimed
+     */
     private function hasClaimedTurn(string $turnId): bool
     {
         return $this->claimed !== null && $this->claimed->isTurn($turnId);
     }
 
-    /** @phpstan-assert-if-true !=null $this->claimed */
+    /**
+     * @phpstan-assert-if-true !=null $this->claimed
+     */
     private function hasSettledClaimedTurn(string $turnId, SessionTurnStatus $status): bool
     {
         return $this->hasClaimedTurn($turnId) && ! $status->isLive();
@@ -588,7 +626,9 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
         return $status === SessionTurnStatus::Exited && ! $this->isHeldForRestart;
     }
 
-    /** @phpstan-assert-if-false !=null $this->claimed */
+    /**
+     * @phpstan-assert-if-false !=null $this->claimed
+     */
     private function hasNoClaimedTerminalTurn(): bool
     {
         return ! $this->isTerminalSession || $this->claimed === null;
