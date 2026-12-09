@@ -75,6 +75,11 @@ final class ReadMessageState extends AgentState implements AcknowledgesContextLi
     private int $toolUses = 0;
 
     /**
+     * How many messages of this inbox the agent has not read, the ones past the unread page included.
+     */
+    private int $unreadCount = 0;
+
+    /**
      * Whether the state has read the inbox's unread messages on entering; before that it is never finished.
      */
     private bool $hasEntered = false;
@@ -179,15 +184,31 @@ final class ReadMessageState extends AgentState implements AcknowledgesContextLi
     // ----------[ Events ]----------
 
     /**
-     * A message someone else sent into this inbox waits to be read, and has arrived in the agent's session.
+     * A message someone else sent into this inbox waits to be read; while the unread page has room it joins the page
+     * and has arrived in the agent's session.
      *
      * @return Generator<int, RecordInboxDeliveryCommand>
      */
     public function onMessageSent(MessageSent $event): Generator
     {
-        if ($this->isIncomingMessage($event->inboxId, $event->sender)) {
-            yield $this->readUnreadPage();
+        $isOnPage = in_array($event->messageId, $this->unreadIds, true);
+        $isNewIncoming = $this->isIncomingMessage($event->inboxId, $event->sender) && ! $isOnPage;
+
+        if (! $isNewIncoming) {
+            return;
         }
+
+        $this->unreadCount++;
+
+        if ($this->isUnreadPageFull()) {
+            return;
+        }
+
+        $this->unreadIds[] = $event->messageId;
+        $this->unreadNumbers[$event->messageId] = $event->number;
+        $reader = ActorReference::forAgent($this->agentId);
+
+        yield new RecordInboxDeliveryCommand($this->inboxId, reader: $reader, messageIds: [$event->messageId]);
     }
 
     /**
@@ -219,6 +240,7 @@ final class ReadMessageState extends AgentState implements AcknowledgesContextLi
     {
         if ($this->isAgentInInbox($event->inboxId, $event->actor)) {
             $this->unreadIds = [];
+            $this->unreadCount = 0;
         }
     }
 
@@ -231,6 +253,7 @@ final class ReadMessageState extends AgentState implements AcknowledgesContextLi
         $unread = $inbox->unreadMessagesOf($agent, self::UNREAD_PAGE_LIMIT);
         $this->unreadIds = [...$unread->map(fn (Message $message) => $message->id)];
         $this->unreadNumbers = $unread->mapWithKeys(fn (Message $message) => [$message->id => $message->number])->all();
+        $this->unreadCount = $inbox->unreadMessageCountOf($agent);
         $reader = ActorReference::of($agent);
 
         return new RecordInboxDeliveryCommand($this->inboxId, reader: $reader, messageIds: $this->unreadIds);
@@ -275,6 +298,11 @@ final class ReadMessageState extends AgentState implements AcknowledgesContextLi
         return new ContextLine($text, self::NOTICE_RECEIPT_PREFIX.$messageId);
     }
 
+    private function isUnreadPageFull(): bool
+    {
+        return count($this->unreadIds) >= self::UNREAD_PAGE_LIMIT;
+    }
+
     private function hasUnreadMessages(): bool
     {
         return $this->unreadIds !== [];
@@ -308,22 +336,13 @@ final class ReadMessageState extends AgentState implements AcknowledgesContextLi
     private function unreadText(): AgentText
     {
         return AgentText::of('core.messages.unread', [
-            'count' => $this->unreadCount(),
+            'count' => $this->unreadCount,
             'left' => $this->toolsRemaining(),
         ]);
     }
 
     private function actNowText(): AgentText
     {
-        return AgentText::of('core.messages.read_now', ['count' => $this->unreadCount()]);
-    }
-
-    private function unreadCount(): int
-    {
-        $agent = AgentResolver::one($this->agentId)->resolve();
-
-        $inbox = InboxResolver::one($this->inboxId)->resolve();
-
-        return $inbox->unreadMessageCountOf($agent);
+        return AgentText::of('core.messages.read_now', ['count' => $this->unreadCount]);
     }
 }

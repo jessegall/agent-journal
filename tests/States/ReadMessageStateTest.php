@@ -78,8 +78,31 @@ final class ReadMessageStateTest extends TestCase
         $reading = $this->app->make(StateBuilder::class)->make(new InboxReading($inbox->id, $reader->id));
 
         for ($number = 1; $number <= 21; $number++) {
-            $this->journal->actAs('Owner')->run(new SendMessageCommand($inbox->id, "Message {$number}"));
+            $this->journal->postMessage('Owner', $inbox, "Message {$number}");
         }
+
+        $this->journal->pushState('Planner', $reading);
+
+        $text = AgentText::of('core.messages.read_now', ['count' => 21]);
+        $words = $this->app->make(AgentTextRenderer::class)->render($text);
+        $this->journal->stateOn('Planner', $reading, fn (StateHandle $state) => $state->stop(
+            fn (StateAssert $reply) => $reply->refuses($words),
+        ));
+    }
+
+    public function test_a_message_sent_past_a_full_unread_page_still_counts(): void
+    {
+        $this->journal->owner()->agent('Planner')->sharedInbox('Owner', 'Planner');
+        $inbox = $this->journal->sharedInboxOf('Owner', 'Planner');
+        $reader = $this->journal->agentCalled('Planner');
+        $reading = $this->app->make(StateBuilder::class)->make(new InboxReading($inbox->id, $reader->id));
+
+        for ($number = 1; $number <= 20; $number++) {
+            $this->journal->postMessage('Owner', $inbox, "Message {$number}");
+        }
+
+        $this->journal->pushState('Planner', $reading);
+        $this->journal->actAs('Owner')->run(new SendMessageCommand($inbox->id, 'Message 21'));
 
         $text = AgentText::of('core.messages.read_now', ['count' => 21]);
         $words = $this->app->make(AgentTextRenderer::class)->render($text);
