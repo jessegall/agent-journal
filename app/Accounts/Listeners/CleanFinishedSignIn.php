@@ -6,13 +6,16 @@ namespace App\Accounts\Listeners;
 
 use App\Accounts\Events\SignInAttemptChanged;
 use App\Accounts\Jobs\CleanSignIn;
-use App\Bus\Contracts\Events\Listener;
+use App\Bus\Attributes\Listeners\InCommandTransaction;
+use App\Bus\Contracts\TransactionResultListener;
 use Generator;
 
 /**
- * Queues the clean-up of a sign-in once it is no longer live: it completed, failed, was cancelled or ran out of time.
+ * Queues the clean-up of a sign-in once it is no longer live: it completed, failed, was cancelled or ran out of time;
+ * it runs inside the change, so the clean-up is queued only once that change commits.
  */
-final readonly class CleanFinishedSignIn implements Listener
+#[InCommandTransaction]
+final readonly class CleanFinishedSignIn implements TransactionResultListener
 {
     /**
      * @return Generator<int, CleanSignIn, mixed, void>
