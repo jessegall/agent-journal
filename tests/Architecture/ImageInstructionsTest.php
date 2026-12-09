@@ -19,6 +19,11 @@ final class ImageInstructionsTest extends TestCase
      */
     private const string DRIVER_FOLDERS = '.docker/drivers/';
 
+    /**
+     * A step only BuildKit runs: the agents' Docker builds agent images through the Engine API's classic builder.
+     */
+    private const string BUILDKIT_STEP = '~^\s*(?:(?:COPY|ADD)\b.*--(?:chmod|link)\b|RUN\b.*--mount=)~mi';
+
     private const string INSTRUCTION_COPY = '~^\s*(?:COPY|ADD)\b.*(?:SKILL\.md|CLAUDE\.md|AGENTS\.md|/skills\b|instructions)~mi';
 
     /**
@@ -27,15 +32,29 @@ final class ImageInstructionsTest extends TestCase
      */
     private const string CONFIGURATION_COPY = '~^\s*(?:COPY|ADD)\b(?!.*\b(?:composer|package(?:-lock)?)\.(?:json|lock)\b).*(?:\.json|\.toml|\.ya?ml|\.ini|\.conf|\.env|settings)\b~mi';
 
+    public function test_no_agent_image_step_needs_buildkit_which_the_agents_docker_builds_without(): void
+    {
+        $this->assertNoResults($this->linesMatching(self::BUILDKIT_STEP, $this->agentImageFiles()));
+    }
+
+    public function test_a_buildkit_step_is_caught(): void
+    {
+        $chmodCopy = 'COPY --chmod=0444 hooks.json /etc/codex/';
+        $chownCopy = 'COPY --chown=agent:agent config.toml /home/agent/.codex/';
+
+        $this->assertSame(1, preg_match(self::BUILDKIT_STEP, $chmodCopy));
+        $this->assertSame(0, preg_match(self::BUILDKIT_STEP, $chownCopy));
+    }
+
     public function test_no_image_build_copies_an_agents_instructions_or_skills(): void
     {
-        $this->assertNoResults($this->linesMatching(self::INSTRUCTION_COPY));
+        $this->assertNoResults($this->linesMatching(self::INSTRUCTION_COPY, $this->buildFiles()));
     }
 
     public function test_no_image_build_but_a_drivers_copies_a_configuration_file(): void
     {
         $outsideDriverFolders = array_values(array_filter(
-            $this->linesMatching(self::CONFIGURATION_COPY),
+            $this->linesMatching(self::CONFIGURATION_COPY, $this->buildFiles()),
             fn (string $found) => ! $this->isDriverFolderCopy($found),
         ));
 
@@ -70,13 +89,14 @@ final class ImageInstructionsTest extends TestCase
     }
 
     /**
+     * @param  list<string>  $files
      * @return list<string>
      */
-    private function linesMatching(string $pattern): array
+    private function linesMatching(string $pattern, array $files): array
     {
         $found = [];
 
-        foreach ($this->buildFiles() as $file) {
+        foreach ($files as $file) {
             foreach (explode("\n", (string) file_get_contents(base_path($file))) as $index => $line) {
                 if (preg_match($pattern, $line) === 1) {
                     $found[] = $file.':'.($index + 1).':'.trim($line);
@@ -85,6 +105,18 @@ final class ImageInstructionsTest extends TestCase
         }
 
         return $found;
+    }
+
+    /**
+     * Every Dockerfile an agent image is built from: the base and each driver's, as a path from the project.
+     *
+     * @return list<string>
+     */
+    private function agentImageFiles(): array
+    {
+        $dockerfiles = glob(base_path('app/Drivers/{resources,*/resources}/Dockerfile'), GLOB_BRACE) ?: [];
+
+        return array_map(fn (string $file) => substr($file, strlen(base_path()) + 1), $dockerfiles);
     }
 
     /**

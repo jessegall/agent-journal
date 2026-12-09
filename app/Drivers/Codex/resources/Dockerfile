@@ -6,5 +6,6 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/* /root/.npm
 RUN install -d -o agent -g agent /home/agent/.codex
 COPY --chown=agent:agent config.toml /home/agent/.codex/
-COPY --chmod=0444 hooks.json /etc/codex/
+COPY hooks.json /etc/codex/hooks.json
+RUN chmod 0444 /etc/codex/hooks.json
 COPY context-usage.jq /etc/journal/
