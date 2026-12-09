@@ -6,13 +6,13 @@ namespace App\Sessions;
 
 use App\Access\BuiltInAuthorizationCatalogue;
 use App\Access\Contracts\PolicyCatalogue;
-use App\Agents\Resources\ProfileResource;
 use App\Sessions\Contracts\AgentProfileReader;
 use App\Sessions\Data\ExecutionPolicy;
 use App\Sessions\Data\ProfileBase;
 use App\Sessions\Data\ProfileProvenance;
 use App\Sessions\Data\ProfileSnapshot;
 use App\Sessions\Data\ProfileStartPolicy;
+use App\Sessions\Data\StartableProfileData;
 use App\Sessions\Data\StopConditionList;
 use App\Sessions\Dtos\ProfileContent;
 use App\Sessions\Exceptions\ProfileMissing;
@@ -73,15 +73,15 @@ final readonly class DefaultAgentProfile implements AgentProfileReader
         return ! $this->has($key) || $revision !== self::REVISION;
     }
 
-    /** @return list<ProfileResource> */
+    /** @return list<StartableProfileData> */
     public function currentProfiles(): array
     {
         $base = ProfileBase::agent();
 
-        return [new ProfileResource($base->key, $base->label, $base->description)];
+        return [new StartableProfileData($base->key, $base->label, $base->description)];
     }
 
-    /** @return Collection<int, ProfileResource> */
+    /** @return Collection<int, StartableProfileData> */
     public function startableMainProfiles(): Collection
     {
         return new Collection($this->currentProfiles());

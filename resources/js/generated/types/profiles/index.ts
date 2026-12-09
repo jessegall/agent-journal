@@ -1,4 +1,4 @@
-import { ModelTier, ReaderAction, SkillAccess, ListPageLayoutData, FormData, PagePanelData, ProfileDriverChoice, PolicyGrant, ProfileRuleGroupResult, SkillItem, ProfileDriverDefaultSet, ProfileDriverPreference } from '../core';
+import { ModelTier, ReaderAction, ProfileResource, SkillAccess, ListPageLayoutData, FormData, PagePanelData, ProfileDriverChoice, PolicyGrant, ProfileRuleGroupResult, SkillItem, ProfileDriverDefaultSet, ProfileDriverPreference } from '../core';
 import { StepStatus, ScriptTemplateChoiceList, ScriptTestPanelData, ScriptKeywordData, ScriptObjectData, NamedCommand, ScriptDiagnostic, FlowGraphData } from '../scripts';
 export type GivenSkill = {
 readonly skill: SkillItem,
@@ -16,6 +16,15 @@ readonly catalogueDigest: string,
 readonly flowchart: FlowGraphData | null,
 readonly workingVersion: number,
 };
+export type ProfileDraftEditResource = {
+readonly id: string,
+readonly draftId: string,
+readonly version: number,
+readonly byteStart: number,
+readonly before: string,
+readonly after: string,
+readonly draft?: ProfileDraftResource,
+};
 export type ProfileDraftResource = {
 readonly id: string,
 readonly profileKey: string,
@@ -27,12 +36,16 @@ readonly updatedAt: string | null,
 readonly settingsVersion: number,
 readonly baseActiveRevision: number | null,
 readonly settingsDraft: ProfileSettingsData | null,
+readonly currentRevision?: ProfileDraftRevisionResource,
+readonly edits: ProfileDraftEditResource[],
+readonly revisions: ProfileDraftRevisionResource[],
 };
 export type ProfileDraftRevisionResource = {
 readonly id: string,
 readonly profileKey: string,
 readonly revision: number,
 readonly createdAt: string,
+readonly profile?: ProfileDraftResource,
 authorType: string,
 authorId: string,
 };
@@ -66,6 +79,7 @@ readonly messageWork: ReaderAction | null,
 readonly createdAt: string,
 readonly label: string | null,
 readonly description: string | null,
+readonly profile?: ProfileResource,
 authorType: string,
 authorId: string,
 };
@@ -97,6 +111,7 @@ readonly generation: number | null,
 readonly unchangedReturns: number,
 readonly message: string | null,
 readonly sequence: number,
+readonly results: ProfileStepResultResource[],
 actorType: string,
 actorId: string,
 id: string,
@@ -168,6 +183,7 @@ export type ProfileSkillResource = {
 readonly profileId: string,
 readonly skillKey: string,
 readonly access: SkillAccess,
+readonly profile?: ProfileResource,
 actorType: string,
 actorId: string,
 id: string,
@@ -189,6 +205,7 @@ readonly port: string | null,
 readonly evidence: string | null,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
+readonly profileRun?: ProfileRunResource,
 };
 export type ProfilesIndexPage = {
 layout: ListPageLayoutData,

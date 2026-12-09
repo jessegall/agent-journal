@@ -6,6 +6,10 @@ namespace App\Shell\Resources;
 
 use App\Actors\ActorReference;
 use App\Actors\Concerns\IncludesActorFields;
+use App\Models\Support\Attributes\RelatedResourceOf;
+use App\Models\Support\RelatedResource;
+use App\Projects\Models\Project;
+use App\Projects\Resources\ProjectResource;
 use App\Records\Concerns\IncludesRecordMetadata;
 use App\Records\RecordMetadata;
 use App\Shell\Data\ReaderDefinition;
@@ -24,6 +28,9 @@ final class ShellCommandClassificationResource extends Resource
     use IncludesActorFields;
     use IncludesRecordMetadata;
 
+    /**
+     * @param  RelatedResource<ProjectResource>  $project
+     */
     public function __construct(
         #[Ulid]
         public readonly string $projectId,
@@ -34,5 +41,7 @@ final class ShellCommandClassificationResource extends Resource
         public readonly ReaderDefinition|null $reader,
         #[Hidden]
         public readonly RecordMetadata $recordMetadata,
+        #[RelatedResourceOf(Project::class)]
+        public readonly RelatedResource $project = new RelatedResource(),
     ) {}
 }

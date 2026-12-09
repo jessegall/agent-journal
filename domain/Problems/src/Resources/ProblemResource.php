@@ -8,6 +8,8 @@ use App\Records\Concerns\IncludesRecordMetadata;
 use App\Records\RecordMetadata;
 use Carbon\CarbonImmutable;
 use Domain\Problems\Enums\ProblemStatus;
+use Illuminate\Support\Collection;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -22,6 +24,9 @@ final class ProblemResource extends Resource
 {
     use IncludesRecordMetadata;
 
+    /**
+     * @param  Collection<int, ProblemIgnoreResource>  $ignores
+     */
     public function __construct(
         public readonly string|null $activeKey,
         public readonly string $fingerprint,
@@ -40,5 +45,7 @@ final class ProblemResource extends Resource
         public readonly int|null $handoffVersion,
         #[Hidden]
         public readonly RecordMetadata $recordMetadata,
+        #[DataCollectionOf(ProblemIgnoreResource::class)]
+        public readonly Collection $ignores = new Collection(),
     ) {}
 }

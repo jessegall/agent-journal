@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Resources;
 
+use App\Models\Support\Attributes\RelatedResourceOf;
+use App\Models\Support\RelatedResource;
 use Carbon\CarbonImmutable;
+use Domain\Documents\Models\TextUpload;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -15,6 +18,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class TextUploadChunkResource extends Resource
 {
+    /**
+     * @param  RelatedResource<TextUploadResource>  $upload
+     */
     public function __construct(
         #[Ulid]
         public readonly string $id,
@@ -24,5 +30,7 @@ final class TextUploadChunkResource extends Resource
         public readonly string $encodedText,
         public readonly CarbonImmutable|null $createdAt = null,
         public readonly CarbonImmutable|null $updatedAt = null,
+        #[RelatedResourceOf(TextUpload::class)]
+        public readonly RelatedResource $upload = new RelatedResource(),
     ) {}
 }

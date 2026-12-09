@@ -4,11 +4,19 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Resources;
 
+use App\Models\Support\Attributes\RelatedResourceOf;
+use App\Models\Support\RelatedResource;
+use Domain\Profiles\Models\ProfileDraft;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
+#[TypeScript]
 final class ProfileDraftEditResource extends Resource
 {
+    /**
+     * @param  RelatedResource<ProfileDraftResource>  $draft
+     */
     public function __construct(
         #[Ulid]
         public readonly string $id,
@@ -18,5 +26,7 @@ final class ProfileDraftEditResource extends Resource
         public readonly int $byteStart,
         public readonly string $before,
         public readonly string $after,
+        #[RelatedResourceOf(ProfileDraft::class)]
+        public readonly RelatedResource $draft = new RelatedResource(),
     ) {}
 }

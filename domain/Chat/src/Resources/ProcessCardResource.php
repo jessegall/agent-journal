@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Resources;
 
+use App\Inboxes\Models\Inbox;
+use App\Inboxes\Resources\InboxResource;
+use App\Models\Support\Attributes\RelatedResourceOf;
+use App\Models\Support\RelatedResource;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Enums\RunPresentation;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -11,6 +15,9 @@ use Spatie\LaravelData\Resource;
 
 final class ProcessCardResource extends Resource
 {
+    /**
+     * @param  RelatedResource<InboxResource>  $inbox
+     */
     public function __construct(
         #[Ulid]
         public readonly string $id,
@@ -19,5 +26,7 @@ final class ProcessCardResource extends Resource
         public readonly CarbonImmutable|null $firstVisibleAt,
         public readonly RunPresentation|null $presentation,
         public readonly int $revision,
+        #[RelatedResourceOf(Inbox::class)]
+        public readonly RelatedResource $inbox = new RelatedResource(),
     ) {}
 }

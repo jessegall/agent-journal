@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Resources;
 
+use App\Models\Support\Attributes\RelatedResourceOf;
+use App\Models\Support\RelatedResource;
 use Carbon\CarbonImmutable;
+use Domain\Plans\Models\Phase;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -15,6 +18,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class PhaseCheckResource extends Resource
 {
+    /**
+     * @param  RelatedResource<PhaseResource>  $phase
+     */
     public function __construct(
         #[Ulid]
         public readonly string $id,
@@ -26,5 +32,7 @@ final class PhaseCheckResource extends Resource
         #[Ulid]
         public readonly string $actorId,
         public readonly CarbonImmutable $recordedAt,
+        #[RelatedResourceOf(Phase::class)]
+        public readonly RelatedResource $phase = new RelatedResource(),
     ) {}
 }

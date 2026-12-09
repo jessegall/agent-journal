@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Tasks\Resources;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -15,6 +17,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class TaskDependencyResource extends Resource
 {
+    /**
+     * @param  Collection<int, TaskDependencyHistoryResource>  $history
+     */
     public function __construct(
         #[Ulid]
         public readonly string $id,
@@ -28,5 +33,7 @@ final class TaskDependencyResource extends Resource
         public readonly string|null $skipReason = null,
         public readonly CarbonImmutable|null $createdAt = null,
         public readonly CarbonImmutable|null $updatedAt = null,
+        #[DataCollectionOf(TaskDependencyHistoryResource::class)]
+        public readonly Collection $history = new Collection(),
     ) {}
 }

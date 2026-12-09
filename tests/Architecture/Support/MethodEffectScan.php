@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -11,8 +12,6 @@ use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Stmt;
 use PhpParser\NodeFinder;
-use ReflectionMethod;
-use ReflectionNamedType;
 use Tests\Support\ScanCache\FileScan;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -119,16 +118,16 @@ final readonly class MethodEffectScan implements FileScan
         };
 
         if ($node instanceof Stmt\Unset_) {
-            return array_any($node->vars, self::isOwnProperty(...));
+            return array_any($node->vars, self::isObjectProperty(...));
         }
 
-        return $target !== null && self::isOwnProperty($target);
+        return $target !== null && self::isObjectProperty($target);
     }
 
     /**
      * Whether the expression is a property of $this or a static property, or an element inside one.
      */
-    private static function isOwnProperty(Expr $target): bool
+    private static function isObjectProperty(Expr $target): bool
     {
         while ($target instanceof Expr\ArrayDimFetch) {
             $target = $target->var;
@@ -180,8 +179,9 @@ final readonly class MethodEffectScan implements FileScan
             return false;
         }
 
-        $returned = new ReflectionMethod($model, $call->name->toString())->getReturnType();
+        $returned = Reflector::of($model)->method($call->name->toString())->returnType();
+        $classNames = $returned->map(static fn (DeclaredType $type) => $type->classNames())->getOrElse([]);
 
-        return $returned instanceof ReflectionNamedType && is_a($returned->getName(), Relation::class, true);
+        return array_any($classNames, static fn (string $class) => Reflector::matchesType($class, Relation::class));
     }
 }

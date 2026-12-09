@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Resources;
 
+use App\Models\Support\Attributes\RelatedResourceOf;
+use App\Models\Support\RelatedResource;
 use Carbon\CarbonImmutable;
+use Domain\Chat\Models\Chat;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -15,6 +18,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class DockEntryResource extends Resource
 {
+    /**
+     * @param  RelatedResource<ChatResource>  $chat
+     */
     public function __construct(
         #[Ulid]
         public readonly string $id,
@@ -30,5 +36,7 @@ final class DockEntryResource extends Resource
         public readonly CarbonImmutable $assignedAt,
         public readonly CarbonImmutable|null $createdAt = null,
         public readonly CarbonImmutable|null $updatedAt = null,
+        #[RelatedResourceOf(Chat::class)]
+        public readonly RelatedResource $chat = new RelatedResource(),
     ) {}
 }

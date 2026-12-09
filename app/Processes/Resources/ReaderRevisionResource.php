@@ -6,9 +6,17 @@ namespace App\Processes\Resources;
 
 use App\Actors\ActorReference;
 use App\Actors\Concerns\IncludesActorFields;
+use App\Models\Support\Attributes\RelatedResourceOf;
+use App\Models\Support\RelatedResource;
 use App\Processes\Dtos\ReaderRequest;
 use App\Processes\Resources\Concerns\IncludesReaderRequest;
+use App\Projects\Models\Project;
+use App\Projects\Resources\ProjectResource;
+use App\Shell\Models\ShellRequest;
+use App\Shell\Resources\ShellRequestResource;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
@@ -23,6 +31,14 @@ final class ReaderRevisionResource extends Resource
     use IncludesActorFields;
     use IncludesReaderRequest;
 
+    /**
+     * @param  Collection<int, OutputAssessmentResource>  $outputAssessments
+     * @param  RelatedResource<ProjectResource>  $project
+     * @param  Collection<int, ReaderProofResource>  $proofs
+     * @param  Collection<int, ReaderPositionResource>  $readerPositions
+     * @param  Collection<int, ResultReceiptResource>  $resultReceipts
+     * @param  RelatedResource<ShellRequestResource>  $shellRequest
+     */
     public function __construct(
         #[Ulid]
         public readonly string $id,
@@ -34,5 +50,17 @@ final class ReaderRevisionResource extends Resource
         #[Hidden]
         public readonly ActorReference $actor,
         public readonly CarbonImmutable $createdAt,
+        #[DataCollectionOf(OutputAssessmentResource::class)]
+        public readonly Collection $outputAssessments = new Collection(),
+        #[RelatedResourceOf(Project::class)]
+        public readonly RelatedResource $project = new RelatedResource(),
+        #[DataCollectionOf(ReaderProofResource::class)]
+        public readonly Collection $proofs = new Collection(),
+        #[DataCollectionOf(ReaderPositionResource::class)]
+        public readonly Collection $readerPositions = new Collection(),
+        #[DataCollectionOf(ResultReceiptResource::class)]
+        public readonly Collection $resultReceipts = new Collection(),
+        #[RelatedResourceOf(ShellRequest::class)]
+        public readonly RelatedResource $shellRequest = new RelatedResource(),
     ) {}
 }

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Sessions\Contracts;
 
-use App\Agents\Resources\ProfileResource;
 use App\Sessions\Data\ProfileSnapshot;
+use App\Sessions\Data\StartableProfileData;
 use App\Sessions\Exceptions\ProfileMissing;
 use App\Sessions\Exceptions\ProfileRetired;
 use App\Sessions\Support\StartProfileKey;
@@ -37,10 +37,10 @@ interface AgentProfileReader
     /** Whether the named profile revision has been retired. */
     public function isRevisionRetired(StartProfileKey $key, int $revision): bool;
 
-    /** @return list<ProfileResource> */
+    /** @return list<StartableProfileData> */
     public function currentProfiles(): array;
 
-    /** @return Collection<int, ProfileResource> */
+    /** @return Collection<int, StartableProfileData> */
     public function startableMainProfiles(): Collection;
 
     /**

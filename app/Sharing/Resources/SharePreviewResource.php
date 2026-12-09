@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\Sharing\Resources;
 
+use App\Models\Support\Attributes\RelatedResourceOf;
+use App\Models\Support\RelatedResource;
 use App\Records\Concerns\IncludesRecordMetadata;
 use App\Records\RecordMetadata;
+use App\Sharing\Models\ShareGatewayConfiguration;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\MapInputName;
@@ -21,6 +24,9 @@ final class SharePreviewResource extends Resource
 {
     use IncludesRecordMetadata;
 
+    /**
+     * @param  RelatedResource<ShareGatewayConfigurationResource>  $shareGatewayConfiguration
+     */
     public function __construct(
         public readonly string $rootType,
         #[Ulid]
@@ -34,5 +40,7 @@ final class SharePreviewResource extends Resource
         public readonly CarbonImmutable|null $consumedAt,
         #[Hidden]
         public readonly RecordMetadata $recordMetadata,
+        #[RelatedResourceOf(ShareGatewayConfiguration::class)]
+        public readonly RelatedResource $shareGatewayConfiguration = new RelatedResource(),
     ) {}
 }

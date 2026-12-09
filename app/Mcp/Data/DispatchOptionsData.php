@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Mcp\Data;
 
-use App\Agents\Resources\ProfileResource;
 use App\Drivers\DriverKey;
 use App\Resolvers\Agents\AgentSessionResolver;
+use App\Sessions\Data\StartableProfileData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapOutputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -21,10 +21,10 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 final class DispatchOptionsData extends Data
 {
     /**
-     * @param  list<ProfileResource>  $profiles
+     * @param  list<StartableProfileData>  $profiles
      */
     public function __construct(
-        #[DataCollectionOf(ProfileResource::class)]
+        #[DataCollectionOf(StartableProfileData::class)]
         public readonly array $profiles,
         public readonly DriverKey $driver,
         #[Ulid]
@@ -36,7 +36,7 @@ final class DispatchOptionsData extends Data
     /**
      * The options of the agent running this session.
      *
-     * @param  list<ProfileResource>  $profiles
+     * @param  list<StartableProfileData>  $profiles
      */
     public static function ofSession(string $sessionId, array $profiles): self
     {

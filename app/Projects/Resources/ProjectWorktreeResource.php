@@ -4,7 +4,12 @@ declare(strict_types=1);
 
 namespace App\Projects\Resources;
 
+use App\Agents\Models\Agent;
+use App\Agents\Resources\AgentResource;
+use App\Models\Support\Attributes\RelatedResourceOf;
+use App\Models\Support\RelatedResource;
 use App\Projects\Enums\ProjectWorktreeStatus;
+use App\Projects\Models\Project;
 use App\Records\Concerns\IncludesRecordMetadata;
 use App\Records\RecordMetadata;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -20,6 +25,10 @@ final class ProjectWorktreeResource extends Resource
 {
     use IncludesRecordMetadata;
 
+    /**
+     * @param  RelatedResource<AgentResource>  $agent
+     * @param  RelatedResource<ProjectResource>  $project
+     */
     public function __construct(
         #[Ulid]
         public readonly string $projectId,
@@ -33,5 +42,9 @@ final class ProjectWorktreeResource extends Resource
         public readonly string|null $diagnostic,
         #[Hidden]
         public readonly RecordMetadata $recordMetadata,
+        #[RelatedResourceOf(Agent::class)]
+        public readonly RelatedResource $agent = new RelatedResource(),
+        #[RelatedResourceOf(Project::class)]
+        public readonly RelatedResource $project = new RelatedResource(),
     ) {}
 }

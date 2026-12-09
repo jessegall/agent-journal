@@ -6,7 +6,6 @@ namespace Domain\Chat\Http\Pages\NewChat;
 
 use App\Accounts\Data\AccountListData;
 use App\Accounts\Data\SignInReceiptData;
-use App\Agents\Resources\ProfileResource;
 use App\Http\Attributes\ResolvedBy;
 use App\Http\Enums\PageData;
 use App\Http\LiveEventList;
@@ -15,6 +14,7 @@ use App\Http\Pages\Accounts\Resolvers\SignInReceiptDataResolver;
 use App\Http\Pages\PageObject;
 use App\Http\Pages\Projects\Resolvers\ProjectChoicesDataResolver;
 use App\Projects\Data\ProjectChoiceData;
+use App\Sessions\Data\StartableProfileData;
 use App\Sessions\Support\StartProfileKey;
 use Domain\Chat\Data\ChatData;
 use Domain\Chat\Http\Pages\Chat\HasChatScroll;
@@ -44,11 +44,11 @@ final class NewChatPage extends PageObject
     public const string COMPONENT = 'chat/NewChat';
 
     /**
-     * @param  Collection<int, ProfileResource>  $profiles
+     * @param  Collection<int, StartableProfileData>  $profiles
      * @param  list<ProjectChoiceData>  $projectChoices
      */
     public function __construct(
-        #[DataCollectionOf(ProfileResource::class), ResolvedBy(ProfilesDataResolver::class)]
+        #[DataCollectionOf(StartableProfileData::class), ResolvedBy(ProfilesDataResolver::class)]
         public readonly ClosureLazy|Collection $profiles,
         #[ResolvedBy(DefaultProfileKeyDataResolver::class)]
         public readonly ClosureLazy|StartProfileKey $defaultProfileKey,

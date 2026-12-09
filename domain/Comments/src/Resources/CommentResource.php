@@ -6,7 +6,10 @@ namespace Domain\Comments\Resources;
 
 use App\Actors\ActorReference;
 use App\Actors\Concerns\IncludesAuthorFields;
+use App\Models\Support\Attributes\RelatedResourceOf;
+use App\Models\Support\RelatedResource;
 use Carbon\CarbonImmutable;
+use Domain\Comments\Models\CommentAnchor;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
@@ -20,6 +23,9 @@ final class CommentResource extends Resource
 {
     use IncludesAuthorFields;
 
+    /**
+     * @param  RelatedResource<CommentAnchorResource>  $anchor
+     */
     public function __construct(
         #[Ulid]
         public readonly string $id,
@@ -31,5 +37,7 @@ final class CommentResource extends Resource
         public readonly string $body,
         public readonly string $submissionKey,
         public readonly CarbonImmutable $createdAt,
+        #[RelatedResourceOf(CommentAnchor::class)]
+        public readonly RelatedResource $anchor = new RelatedResource(),
     ) {}
 }

@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\Sharing\Resources;
 
+use App\Models\Support\Attributes\RelatedResourceOf;
+use App\Models\Support\RelatedResource;
 use App\Records\Concerns\IncludesRecordMetadata;
 use App\Records\RecordMetadata;
+use App\Sharing\Models\Share;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -20,6 +23,9 @@ final class ShareMemberResource extends Resource
 {
     use IncludesRecordMetadata;
 
+    /**
+     * @param  RelatedResource<ShareResource>  $share
+     */
     public function __construct(
         #[Ulid]
         public readonly string $shareId,
@@ -33,5 +39,7 @@ final class ShareMemberResource extends Resource
         public readonly CarbonImmutable|null $invalidatedAt,
         #[Hidden]
         public readonly RecordMetadata $recordMetadata,
+        #[RelatedResourceOf(Share::class)]
+        public readonly RelatedResource $share = new RelatedResource(),
     ) {}
 }

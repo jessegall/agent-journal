@@ -10,6 +10,7 @@ endOffset: number | null,
 anchorType: string,
 readonly id: string,
 readonly commentId: string,
+readonly comment?: CommentResource,
 };
 export type CommentDetail = {
 readonly id: string,
@@ -32,6 +33,7 @@ readonly targetId: string,
 readonly body: string,
 readonly submissionKey: string,
 readonly createdAt: string,
+readonly anchor?: CommentAnchorResource,
 authorType: string,
 authorId: string,
 };

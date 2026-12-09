@@ -149,12 +149,13 @@ abstract class RefactoringTool
     protected function importEdits(ParsedFile $file, string $class): array
     {
         $imports = new NodeFinder()->findInstanceOf($file->statements, Use_::class);
+        $importedNames = array_map(self::importedName(...), $imports);
+
+        if (in_array($class, $importedNames, true)) {
+            return [];
+        }
 
         foreach ($imports as $import) {
-            if (self::importedName($import) === $class) {
-                return [];
-            }
-
             if (strcmp(self::importedName($import), $class) > 0) {
                 return [SourceEdit::inserting($import->getStartFilePos(), "use {$class};\n")];
             }

@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Resources;
 
+use App\Models\Support\Attributes\RelatedResourceOf;
+use App\Models\Support\RelatedResource;
 use Domain\Scripts\Data\Flows\FlowGraphData;
 use Domain\Scripts\Data\ScriptScenario;
 use Domain\Scripts\Data\ScriptTestResult;
+use Domain\Scripts\Models\ScriptEditorBinding;
 use Domain\Scripts\Models\ScriptTestRun;
 use Domain\Scripts\Models\ScriptTestStep;
+use Illuminate\Support\Collection;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
@@ -19,6 +23,8 @@ final class ScriptTestRunResource extends Resource
 {
     /**
      * @param  list<ScriptTestResult>  $results
+     * @param  RelatedResource<ScriptEditorBindingResource>  $authorEditorBinding
+     * @param  Collection<int, ScriptTestStepResource>  $steps
      */
     public function __construct(
         #[Ulid]
@@ -33,6 +39,10 @@ final class ScriptTestRunResource extends Resource
         #[DataCollectionOf(ScriptTestResult::class)]
         public readonly array $results,
         public readonly FlowGraphData|null $flow = null,
+        #[RelatedResourceOf(ScriptEditorBinding::class)]
+        public readonly RelatedResource $authorEditorBinding = new RelatedResource(),
+        #[DataCollectionOf(ScriptTestStepResource::class)]
+        public readonly Collection $steps = new Collection(),
     ) {}
 
     public static function forRun(ScriptTestRun $run, string|null $cancelAddress = null): self

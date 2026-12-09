@@ -5,8 +5,14 @@ declare(strict_types=1);
 namespace App\Sessions\Resources;
 
 use App\Agents\Data\AgentProjectChoiceData;
+use App\Agents\Models\AgentSession;
+use App\Agents\Resources\AgentSessionResource;
 use App\Data\Concerns\HydratesComputedModelValue;
+use App\Models\Support\Attributes\RelatedResourceOf;
+use App\Models\Support\RelatedResource;
 use App\Projects\Enums\WorkspaceMode;
+use App\Projects\Models\Project;
+use App\Projects\Resources\ProjectResource;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -32,6 +38,10 @@ final class SessionProjectResource extends Resource
         get => $this->projectChoice->mode;
     }
 
+    /**
+     * @param  RelatedResource<ProjectResource>  $project
+     * @param  RelatedResource<AgentSessionResource>  $session
+     */
     public function __construct(
         #[Ulid]
         public readonly string $id,
@@ -48,5 +58,9 @@ final class SessionProjectResource extends Resource
         public readonly string|null $startCommit,
         public readonly string|null $startBranch,
         public readonly CarbonImmutable $createdAt,
+        #[RelatedResourceOf(Project::class)]
+        public readonly RelatedResource $project = new RelatedResource(),
+        #[RelatedResourceOf(AgentSession::class)]
+        public readonly RelatedResource $session = new RelatedResource(),
     ) {}
 }

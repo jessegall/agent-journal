@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace App\Records\Resources;
 
+use App\Sharing\Resources\ShareResource;
+use App\Skills\Resources\SkillResource;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -15,6 +19,10 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class NumberGroupResource extends Resource
 {
+    /**
+     * @param  Collection<int, ShareResource>  $shares
+     * @param  Collection<int, SkillResource>  $skills
+     */
     public function __construct(
         #[Ulid]
         public readonly string $id,
@@ -26,5 +34,9 @@ final class NumberGroupResource extends Resource
         public readonly CarbonImmutable|null $retiredAt = null,
         public readonly CarbonImmutable|null $createdAt = null,
         public readonly CarbonImmutable|null $updatedAt = null,
+        #[DataCollectionOf(ShareResource::class)]
+        public readonly Collection $shares = new Collection(),
+        #[DataCollectionOf(SkillResource::class)]
+        public readonly Collection $skills = new Collection(),
     ) {}
 }

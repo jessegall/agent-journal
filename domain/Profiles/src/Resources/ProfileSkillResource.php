@@ -6,9 +6,13 @@ namespace Domain\Profiles\Resources;
 
 use App\Actors\ActorReference;
 use App\Actors\Concerns\IncludesActorFields;
+use App\Agents\Resources\ProfileResource;
+use App\Models\Support\Attributes\RelatedResourceOf;
+use App\Models\Support\RelatedResource;
 use App\Records\Concerns\IncludesRecordMetadata;
 use App\Records\RecordMetadata;
 use App\Skills\Enums\SkillAccess;
+use Domain\Profiles\Models\Profile;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
@@ -23,6 +27,9 @@ final class ProfileSkillResource extends Resource
     use IncludesActorFields;
     use IncludesRecordMetadata;
 
+    /**
+     * @param  RelatedResource<ProfileResource>  $profile
+     */
     public function __construct(
         #[Ulid]
         public readonly string $profileId,
@@ -32,5 +39,7 @@ final class ProfileSkillResource extends Resource
         public readonly ActorReference $actor,
         #[Hidden]
         public readonly RecordMetadata $recordMetadata,
+        #[RelatedResourceOf(Profile::class)]
+        public readonly RelatedResource $profile = new RelatedResource(),
     ) {}
 }

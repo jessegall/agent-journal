@@ -10,6 +10,8 @@ use App\Records\Concerns\IncludesRecordMetadata;
 use App\Records\RecordMetadata;
 use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Enums\ProfileRunStatus;
+use Illuminate\Support\Collection;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -23,6 +25,9 @@ final class ProfileRunResource extends Resource
     use IncludesActorFields;
     use IncludesRecordMetadata;
 
+    /**
+     * @param  Collection<int, ProfileStepResultResource>  $results
+     */
     public function __construct(
         #[Hidden]
         public readonly ActorReference $actor,
@@ -38,5 +43,7 @@ final class ProfileRunResource extends Resource
         public readonly int $sequence,
         #[Hidden]
         public readonly RecordMetadata $recordMetadata,
+        #[DataCollectionOf(ProfileStepResultResource::class)]
+        public readonly Collection $results = new Collection(),
     ) {}
 }

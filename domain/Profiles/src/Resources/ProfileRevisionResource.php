@@ -7,8 +7,12 @@ namespace Domain\Profiles\Resources;
 use App\Actors\ActorReference;
 use App\Actors\Concerns\IncludesAuthorFields;
 use App\Agents\Enums\ModelTier;
+use App\Agents\Resources\ProfileResource;
 use App\Messages\Enums\ReaderAction;
+use App\Models\Support\Attributes\RelatedResourceOf;
+use App\Models\Support\RelatedResource;
 use Carbon\CarbonImmutable;
+use Domain\Profiles\Models\Profile;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
@@ -22,6 +26,9 @@ final class ProfileRevisionResource extends Resource
 {
     use IncludesAuthorFields;
 
+    /**
+     * @param  RelatedResource<ProfileResource>  $profile
+     */
     public function __construct(
         #[Ulid]
         public readonly string $id,
@@ -36,5 +43,7 @@ final class ProfileRevisionResource extends Resource
         public readonly CarbonImmutable $createdAt,
         public readonly string|null $label = null,
         public readonly string|null $description = null,
+        #[RelatedResourceOf(Profile::class)]
+        public readonly RelatedResource $profile = new RelatedResource(),
     ) {}
 }

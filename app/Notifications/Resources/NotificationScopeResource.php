@@ -6,6 +6,8 @@ namespace App\Notifications\Resources;
 
 use App\Records\Concerns\IncludesRecordMetadata;
 use App\Records\RecordMetadata;
+use Illuminate\Support\Collection;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
@@ -19,6 +21,10 @@ final class NotificationScopeResource extends Resource
 {
     use IncludesRecordMetadata;
 
+    /**
+     * @param  Collection<int, NotificationChangeResource>  $changes
+     * @param  Collection<int, NotificationReceiptResource>  $receipts
+     */
     public function __construct(
         public readonly string $scopeKey,
         public readonly string $recipientType,
@@ -31,5 +37,9 @@ final class NotificationScopeResource extends Resource
         public readonly int $markAllAfter,
         #[Hidden]
         public readonly RecordMetadata $recordMetadata,
+        #[DataCollectionOf(NotificationChangeResource::class)]
+        public readonly Collection $changes = new Collection(),
+        #[DataCollectionOf(NotificationReceiptResource::class)]
+        public readonly Collection $receipts = new Collection(),
     ) {}
 }

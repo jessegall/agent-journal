@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Domain\Comments\Resources;
 
 use App\Data\Concerns\HydratesComputedModelValue;
+use App\Models\Support\Attributes\RelatedResourceOf;
+use App\Models\Support\RelatedResource;
 use Domain\Comments\Data\TextAnchor;
+use Domain\Comments\Models\Comment;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -60,6 +63,9 @@ final class CommentAnchorResource extends Resource
         get => $this->anchorText->type->value;
     }
 
+    /**
+     * @param  RelatedResource<CommentResource>  $comment
+     */
     public function __construct(
         #[Hidden]
         public readonly TextAnchor $anchorText,
@@ -67,5 +73,7 @@ final class CommentAnchorResource extends Resource
         public readonly string $id,
         #[Ulid]
         public readonly string $commentId,
+        #[RelatedResourceOf(Comment::class)]
+        public readonly RelatedResource $comment = new RelatedResource(),
     ) {}
 }

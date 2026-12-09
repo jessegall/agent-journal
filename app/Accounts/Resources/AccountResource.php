@@ -6,7 +6,10 @@ namespace App\Accounts\Resources;
 
 use App\Accounts\Enums\SignInMethod;
 use App\Drivers\DriverKey;
+use App\Sessions\Resources\SessionSwitchResource;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
@@ -18,6 +21,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class AccountResource extends Resource
 {
+    /**
+     * @param  Collection<int, SessionSwitchResource>  $sessionSwitches
+     */
     public function __construct(
         #[Ulid]
         public readonly string $id,
@@ -32,5 +38,7 @@ final class AccountResource extends Resource
         public readonly CarbonImmutable $updatedAt,
         #[Hidden]
         public readonly string $loginFolder,
+        #[DataCollectionOf(SessionSwitchResource::class)]
+        public readonly Collection $sessionSwitches = new Collection(),
     ) {}
 }

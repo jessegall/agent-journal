@@ -32,11 +32,20 @@ final class ModelResourcesTest extends TestCase
         );
     }
 
+    public function test_a_resource_built_outside_its_model_is_listed(): void
+    {
+        $this->assertSame(
+            [self::FIXTURE.'/Support/LampShowcase.php:17', self::FIXTURE.'/Support/LampShowcase.php:22'],
+            ModelResourceRule::builtOutsideModelIn([base_path(self::FIXTURE)]),
+        );
+    }
+
     public function test_every_model_of_the_project_gives_its_resource(): void
     {
         $folders = [app_path(), ...DomainFileReader::domainCode()];
 
         $this->assertNoResults(ModelResourceRule::withoutResourceIn($folders));
         $this->assertNoResults(ModelResourceRule::sharingResourceIn($folders));
+        $this->assertNoResults(ModelResourceRule::builtOutsideModelIn($folders), 'Make the resource through its model: $model->asResource().');
     }
 }

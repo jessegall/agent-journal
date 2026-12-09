@@ -1,5 +1,5 @@
+import { InboxMemberResource, InboxMemberSetResource, MessageResource, UploadResource, InboxResource, AgentSheetData, AgentRunFactList, AgentPageTargetData, PageComponentData, ListPageLayoutData, StartableProfileData, ProjectChoiceData, SessionActivityStatus, DispatchSetting, AgentPresence, RestartSetting, AgentProjectResource, RunningCommandData } from '../core';
 import { AgentToolCallsData, AgentToolCallDetailData } from '../web';
-import { AgentSheetData, AgentRunFactList, AgentPageTargetData, PageComponentData, ListPageLayoutData, ProfileResource, ProjectChoiceData, SessionActivityStatus, DispatchSetting, AgentPresence, RestartSetting, AgentProjectResource, UploadResource, RunningCommandData } from '../core';
 import { AgentRecordListData, AgentItemPageData } from '../agents';
 import { AccountListData, SignInReceiptData } from '../accounts';
 import { OutputStream } from '../processes';
@@ -10,6 +10,7 @@ readonly type: ActivityMarkType | null,
 readonly subject: string | null,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
+readonly chat?: ChatResource,
 actorType: string,
 actorId: string,
 };
@@ -200,6 +201,7 @@ readonly sourceType: string,
 readonly sourceId: string,
 readonly type: ChatMessageType,
 readonly groupNumber: number,
+readonly inbox?: InboxResource,
 authorType: string,
 authorId: string,
 id: string,
@@ -226,6 +228,20 @@ readonly key: string,
 readonly agentId: string,
 readonly label: string,
 readonly component: PageComponentData,
+};
+export type ChatResource = {
+readonly id: string,
+readonly name: string | null,
+readonly label: string,
+readonly forwardsMembers: boolean,
+readonly lastMessageNumber: number,
+readonly createdAt: string | null,
+readonly updatedAt: string | null,
+readonly activeMembers: InboxMemberResource[],
+readonly memberSet?: InboxMemberSetResource,
+readonly members: InboxMemberResource[],
+readonly messages: MessageResource[],
+readonly uploads: UploadResource[],
 };
 export type ChatScrollScopeData = {
 readonly slot: string,
@@ -296,6 +312,7 @@ readonly assignedById: string,
 readonly assignedAt: string,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
+readonly chat?: ChatResource,
 };
 export type DockHeader = {title: string; value: string; icon: DockIcon; state: StateLabelNode | null; details: DockNode[]; width: CardWidth};
 export type DockIcon = 'home' | 'speech' | 'plan' | 'todos' | 'rules' | 'document' | 'report' | 'command' | 'page' | 'sidebar-collapse' | 'sidebar-expand' | 'sign-out' | 'keyboard' | 'activity' | 'accounts' | 'connections' | 'sequence' | 'clock' | 'settings' | 'agents' | 'profiles' | 'skill' | 'folder' | 'github' | 'laptop' | 'file' | 'term' | 'refresh' | 'start' | 'arrow' | 'back' | 'plus' | 'tick' | 'memory' | 'chip' | 'bolt' | 'minimize' | 'records';
@@ -355,12 +372,14 @@ readonly messageId: string,
 readonly pinnedAt: string,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
+readonly chat?: ChatResource,
+readonly message?: MessageResource,
 actorType: string,
 actorId: string,
 };
 export type MessagesExcerptNode = {type: 'messages-excerpt'; key: string; messages: {speaker: string; sentAt: string; preview: string}[]; open: DockLink | null};
 export type NewChatPage = {
-readonly profiles: ProfileResource[],
+readonly profiles: StartableProfileData[],
 readonly defaultProfileKey: string,
 readonly projectChoices: ProjectChoiceData[],
 readonly startProjectId: string | null,

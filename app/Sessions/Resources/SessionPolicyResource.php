@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace App\Sessions\Resources;
 
+use App\Agents\Models\AgentSession;
+use App\Agents\Resources\AgentSessionResource;
+use App\Models\Support\Attributes\RelatedResourceOf;
+use App\Models\Support\RelatedResource;
 use App\Sessions\Support\StartProfileKey;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\MapInputName;
@@ -17,6 +21,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class SessionPolicyResource extends Resource
 {
+    /**
+     * @param  RelatedResource<AgentSessionResource>  $session
+     */
     public function __construct(
         #[Ulid]
         public readonly string $id,
@@ -27,5 +34,7 @@ final class SessionPolicyResource extends Resource
         public readonly int $workspaceGeneration,
         public readonly CarbonImmutable|null $createdAt = null,
         public readonly CarbonImmutable|null $updatedAt = null,
+        #[RelatedResourceOf(AgentSession::class)]
+        public readonly RelatedResource $session = new RelatedResource(),
     ) {}
 }

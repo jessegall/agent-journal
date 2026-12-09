@@ -1,4 +1,4 @@
-import { ListPageLayoutData } from '../core';
+import { NumberGroupResource, ProjectResource, ListPageLayoutData } from '../core';
 export type SequenceDetail = {
 readonly id: string,
 readonly name: string,
@@ -19,6 +19,8 @@ readonly projectId: string | null,
 readonly name: string,
 readonly summary: string,
 readonly version: number,
+readonly project?: ProjectResource,
+readonly runs: SequenceRunResource[],
 id: string,
 createdAt: string | null,
 updatedAt: string | null,
@@ -38,6 +40,8 @@ readonly currentStep: number,
 readonly status: SequenceRunStatus,
 readonly actorType: string | null,
 readonly actorId: string | null,
+readonly numberGroup?: NumberGroupResource,
+readonly sequence?: SequenceResource,
 numberGroupId: string,
 number: number,
 id: string,

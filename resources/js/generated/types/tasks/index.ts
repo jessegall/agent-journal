@@ -1,4 +1,4 @@
-import { ListPageLayoutData, PageComponentData, ReaderPage, ChildPageTabData, AssignmentData, AgentPageTargetData, AgentSheetData } from '../core';
+import { AgentFocusResource, NumberGroupResource, ProjectResource, ListPageLayoutData, PageComponentData, ReaderPage, ChildPageTabData, AssignmentData, AgentPageTargetData, AgentSheetData } from '../core';
 import { CommentList } from '../comments';
 import { AgentRecordListData, AgentItemPageData } from '../agents';
 export type AgentTasksInput = {
@@ -58,6 +58,8 @@ resultReceiptId: string | null,
 createdAt: string,
 readonly taskId: string,
 readonly taskRunId: string,
+readonly task?: TaskResource,
+readonly taskRun?: TaskRunResource,
 };
 export type TaskCommentsPage = {
 comments: CommentList,
@@ -99,6 +101,7 @@ readonly actorType: string,
 readonly actorId: string,
 readonly reason: string | null,
 readonly createdAt: string,
+readonly dependency?: TaskDependencyResource,
 };
 export type TaskDependencyItemData = {
 readonly type: TaskDependencyTargetType,
@@ -120,6 +123,7 @@ readonly skippedById: string | null,
 readonly skipReason: string | null,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
+readonly history: TaskDependencyHistoryResource[],
 };
 export type TaskDependencyTargetType = 'task' | 'removed' | 'hidden';
 export type TaskFiltersData = {
@@ -174,6 +178,8 @@ fromState: TaskStatus,
 toState: TaskStatus,
 readonly taskId: string,
 readonly taskRunId: string | null,
+readonly task?: TaskResource,
+readonly taskRun?: TaskRunResource,
 };
 export type TaskHolderChoice = 'any' | 'unassigned' | 'mine';
 export type TaskItem = {
@@ -201,6 +207,8 @@ runNumber: number,
 createdAt: string,
 readonly taskId: string,
 readonly taskRunId: string,
+readonly task?: TaskResource,
+readonly taskRun?: TaskRunResource,
 };
 export type TaskLogsData = {
 readonly newest: TaskStreamPageData,
@@ -267,6 +275,18 @@ readonly runNumber: number,
 readonly resultNote: string | null,
 readonly blockReason: string | null,
 readonly cancelReason: string | null,
+readonly agentFocuses: AgentFocusResource[],
+readonly checks: TaskCheckResource[],
+readonly dependentWaits: TaskDependencyResource[],
+readonly historyEntries: TaskHistoryEntryResource[],
+readonly logEntries: TaskLogEntryResource[],
+readonly numberGroup?: NumberGroupResource,
+readonly openStartWaits: TaskStartWaitResource[],
+readonly project?: ProjectResource,
+readonly runs: TaskRunResource[],
+readonly startWaits: TaskStartWaitResource[],
+readonly startWaitsForReview: TaskStartWaitResource[],
+readonly waits: TaskDependencyResource[],
 creatorType: string,
 creatorId: string,
 projectId: string,
@@ -289,6 +309,10 @@ readonly status: TaskRunStatus,
 readonly outcome: string | null,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
+readonly task?: TaskResource,
+readonly taskChecks: TaskCheckResource[],
+readonly taskHistoryEntries: TaskHistoryEntryResource[],
+readonly taskLogEntries: TaskLogEntryResource[],
 };
 export type TaskRunStatus = 'running' | 'finished';
 export type TaskRunnerData = {
@@ -303,6 +327,7 @@ readonly taskId: string,
 readonly version: number,
 readonly endReason: TaskStartWaitEnd | null,
 readonly endedAt: string | null,
+readonly task?: TaskResource,
 };
 export type TaskStateGroup = 'open' | 'done';
 export type TaskStatus = 'open' | 'started' | 'blocked' | 'finished' | 'cancelled';

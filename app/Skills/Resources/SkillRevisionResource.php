@@ -6,6 +6,9 @@ namespace App\Skills\Resources;
 
 use App\Actors\ActorReference;
 use App\Actors\Concerns\IncludesAuthorFields;
+use App\Models\Support\Attributes\RelatedResourceOf;
+use App\Models\Support\RelatedResource;
+use App\Skills\Models\Skill;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -20,6 +23,9 @@ final class SkillRevisionResource extends Resource
 {
     use IncludesAuthorFields;
 
+    /**
+     * @param  RelatedResource<SkillResource>  $skill
+     */
     public function __construct(
         #[Ulid]
         public readonly string $id,
@@ -33,5 +39,7 @@ final class SkillRevisionResource extends Resource
         public readonly ActorReference $author,
         public readonly string|null $sourceKey,
         public readonly CarbonImmutable $createdAt,
+        #[RelatedResourceOf(Skill::class)]
+        public readonly RelatedResource $skill = new RelatedResource(),
     ) {}
 }

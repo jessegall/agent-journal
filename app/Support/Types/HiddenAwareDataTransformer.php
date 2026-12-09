@@ -36,6 +36,7 @@ final class HiddenAwareDataTransformer extends DataClassTransformer
     {
         return [
             new SentValueTypeProcessor(),
+            new RelatedResourceTypeProcessor(),
             ...parent::classPropertyProcessors(),
         ];
     }

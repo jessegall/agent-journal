@@ -6,6 +6,8 @@ namespace App\Notifications\Resources;
 
 use App\Notifications\Enums\NotificationSourceType;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -16,6 +18,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class NotificationOccurrenceResource extends Resource
 {
+    /**
+     * @param  Collection<int, NotificationReceiptResource>  $notificationReceipts
+     */
     public function __construct(
         #[Ulid]
         public readonly string $id,
@@ -23,5 +28,7 @@ final class NotificationOccurrenceResource extends Resource
         public readonly NotificationSourceType $sourceType,
         public readonly string $targetKey,
         public readonly CarbonImmutable|null $createdAt = null,
+        #[DataCollectionOf(NotificationReceiptResource::class)]
+        public readonly Collection $notificationReceipts = new Collection(),
     ) {}
 }

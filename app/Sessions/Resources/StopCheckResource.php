@@ -6,6 +6,8 @@ namespace App\Sessions\Resources;
 
 use App\Sessions\Enums\StopCheckStatus;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -16,6 +18,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class StopCheckResource extends Resource
 {
+    /**
+     * @param  Collection<int, StopConditionResultResource>  $results
+     */
     public function __construct(
         #[Ulid]
         public readonly string $id,
@@ -26,5 +31,7 @@ final class StopCheckResource extends Resource
         public readonly CarbonImmutable|null $certifiedAt = null,
         public readonly CarbonImmutable|null $createdAt = null,
         public readonly CarbonImmutable|null $updatedAt = null,
+        #[DataCollectionOf(StopConditionResultResource::class)]
+        public readonly Collection $results = new Collection(),
     ) {}
 }

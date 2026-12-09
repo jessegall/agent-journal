@@ -1,4 +1,4 @@
-import { ListPageLayoutData, ReaderPage } from '../core';
+import { NumberGroupResource, ProjectResource, ListPageLayoutData, ReaderPage } from '../core';
 export type RuleResource = {
 readonly projectId: string | null,
 readonly text: string,
@@ -6,6 +6,9 @@ readonly status: RuleStatus,
 readonly reason: string | null,
 readonly proposerType: string | null,
 readonly proposerId: string | null,
+readonly numberGroup?: NumberGroupResource,
+readonly project?: ProjectResource,
+readonly replacedRule?: RuleResource,
 numberGroupId: string,
 number: number,
 id: string,

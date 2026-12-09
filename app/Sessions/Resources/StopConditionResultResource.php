@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Sessions\Resources;
 
+use App\Models\Support\Attributes\RelatedResourceOf;
+use App\Models\Support\RelatedResource;
 use App\Sessions\Enums\StopConditionResultType;
+use App\Sessions\Models\StopCheck;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -17,6 +20,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class StopConditionResultResource extends Resource
 {
+    /**
+     * @param  RelatedResource<StopCheckResource>  $attempt
+     */
     public function __construct(
         #[Ulid]
         public readonly string $id,
@@ -34,5 +40,7 @@ final class StopConditionResultResource extends Resource
         public readonly bool $isTruncated,
         public readonly CarbonImmutable|null $createdAt = null,
         public readonly CarbonImmutable|null $updatedAt = null,
+        #[RelatedResourceOf(StopCheck::class)]
+        public readonly RelatedResource $attempt = new RelatedResource(),
     ) {}
 }

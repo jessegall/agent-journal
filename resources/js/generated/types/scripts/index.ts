@@ -1,4 +1,4 @@
-import { ListPageLayoutData, FormData, AccessType } from '../core';
+import { AgentResource, InboxResource, WorkspaceMode, ActivityEntryResource, AgentFocusResource, InboxMemberResource, MessageResource, AgentSessionResource, AgentRestartResource, ProjectResource, AgentProjectResource, ProjectWorktreeResource, AgentRunningToolResource, SkillReadEntryResource, AgentStartChoiceResource, AgentStopResource, AgentToolCallResource, PendingAgentMessageResource, ListPageLayoutData, FormData, AccessType } from '../core';
 export type CommandFolder = 'workspace';
 export type ComparisonOperator = '==' | '!=';
 export type DiagnosticCode = 'unknown_keyword' | 'invalid_form' | 'unknown_trigger' | 'unclosed_block' | 'unexpected_end' | 'unknown_object' | 'unknown_member' | 'non_boolean_member' | 'type_mismatch' | 'unknown_command' | 'unavailable_definition' | 'duplicate_handler' | 'statement_limit' | 'nesting_limit' | 'command_not_allowed' | 'invalid_command' | 'execution_budget';
@@ -39,6 +39,51 @@ readonly line: number,
 readonly column: number,
 readonly length: number,
 readonly expectedForm: string,
+};
+export type ScriptEditorBindingResource = {
+readonly id: string,
+readonly agentId: string,
+readonly inboxId: string,
+readonly generation: number,
+readonly dueAt: string,
+readonly stoppedAt: string | null,
+readonly agent?: AgentResource,
+readonly chat?: InboxResource,
+readonly editor?: ScriptEditorResource,
+};
+export type ScriptEditorResource = {
+readonly name: string,
+readonly projectId: string | null,
+readonly profileKey: string,
+readonly workspaceMode: WorkspaceMode | null,
+readonly workspaceRevision: number,
+readonly projectRevision: number,
+readonly retiredAt: string | null,
+readonly runtimeGeneration: number,
+readonly activityEntries: ActivityEntryResource[],
+readonly children: AgentResource[],
+readonly defaultInbox?: InboxResource,
+readonly focus?: AgentFocusResource,
+readonly inboxMemberships: InboxMemberResource[],
+readonly inboxMessages: MessageResource[],
+readonly latestSession?: AgentSessionResource,
+readonly liveSession?: AgentSessionResource,
+readonly openRestart?: AgentRestartResource,
+readonly parentAgent?: AgentResource,
+readonly project?: ProjectResource,
+readonly projectRecords: AgentProjectResource[],
+readonly projectWorktrees: ProjectWorktreeResource[],
+readonly restarts: AgentRestartResource[],
+readonly runningSessions: AgentSessionResource[],
+readonly runningTool?: AgentRunningToolResource,
+readonly skillReads: SkillReadEntryResource[],
+readonly startChoice?: AgentStartChoiceResource,
+readonly stops: AgentStopResource[],
+readonly toolCalls: AgentToolCallResource[],
+readonly waitingMessages: PendingAgentMessageResource[],
+id: string,
+createdAt: string | null,
+updatedAt: string | null,
 };
 export type ScriptEffect = 'script.run-evidence';
 export type ScriptEffectType = 'guidance' | 'command' | 'message';
@@ -162,6 +207,15 @@ readonly scenario: ScriptScenario,
 readonly cancelAddress: string | null,
 readonly results: ScriptTestResult[],
 readonly flow: FlowGraphData | null,
+readonly authorEditorBinding?: ScriptEditorBindingResource,
+readonly steps: ScriptTestStepResource[],
+};
+export type ScriptTestStepResource = {
+readonly id: string,
+readonly runId: string,
+readonly ordinal: number,
+readonly result: ScriptTestResult,
+readonly run?: ScriptTestRunResource,
 };
 export type ScriptTraceStep = {
 readonly node: string,

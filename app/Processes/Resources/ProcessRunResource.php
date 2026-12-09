@@ -4,16 +4,26 @@ declare(strict_types=1);
 
 namespace App\Processes\Resources;
 
+use App\Models\Support\Attributes\RelatedResourceOf;
+use App\Models\Support\RelatedResource;
 use App\Processes\Dtos\RunStatus;
 use App\Processes\Enums\RunMode;
 use App\Processes\Enums\RunOrigin;
 use App\Processes\Enums\RunRequestIntent;
 use App\Processes\Enums\ShellDialect;
+use App\Processes\Models\RunOutcome;
+use App\Processes\Models\SegmentRun;
 use App\Processes\Resources\Concerns\IncludesRunStatus;
+use App\Projects\Models\Project;
+use App\Projects\Resources\ProjectResource;
 use App\Records\Concerns\IncludesRecordMetadata;
 use App\Records\RecordMetadata;
 use App\Shell\Enums\WaitPolicy;
+use App\Shell\Resources\EvidencePermitResource;
+use App\Shell\Resources\EvidenceReadResource;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
@@ -28,6 +38,20 @@ final class ProcessRunResource extends Resource
     use IncludesRecordMetadata;
     use IncludesRunStatus;
 
+    /**
+     * @param  RelatedResource<RunOutcomeResource>  $attemptOutcome
+     * @param  Collection<int, ProcessEventResource>  $events
+     * @param  Collection<int, EvidencePermitResource>  $evidencePermits
+     * @param  Collection<int, EvidenceReadResource>  $evidenceReads
+     * @param  RelatedResource<SegmentRunResource>  $newestSegment
+     * @param  Collection<int, RunOutcomeResource>  $outcomes
+     * @param  Collection<int, ProcessOutputResource>  $processOutputs
+     * @param  RelatedResource<ProjectResource>  $project
+     * @param  Collection<int, SegmentRunResource>  $recentlyWrittenSegments
+     * @param  Collection<int, ResultReceiptResource>  $resultReceipts
+     * @param  Collection<int, RunResultConflictResource>  $runResultConflicts
+     * @param  Collection<int, SegmentRunResource>  $segments
+     */
     public function __construct(
         #[Hidden]
         public readonly RunStatus $runStatus,
@@ -61,5 +85,29 @@ final class ProcessRunResource extends Resource
         public readonly string|null $responsibleId,
         #[Hidden]
         public readonly RecordMetadata $recordMetadata,
+        #[RelatedResourceOf(RunOutcome::class)]
+        public readonly RelatedResource $attemptOutcome = new RelatedResource(),
+        #[DataCollectionOf(ProcessEventResource::class)]
+        public readonly Collection $events = new Collection(),
+        #[DataCollectionOf(EvidencePermitResource::class)]
+        public readonly Collection $evidencePermits = new Collection(),
+        #[DataCollectionOf(EvidenceReadResource::class)]
+        public readonly Collection $evidenceReads = new Collection(),
+        #[RelatedResourceOf(SegmentRun::class)]
+        public readonly RelatedResource $newestSegment = new RelatedResource(),
+        #[DataCollectionOf(RunOutcomeResource::class)]
+        public readonly Collection $outcomes = new Collection(),
+        #[DataCollectionOf(ProcessOutputResource::class)]
+        public readonly Collection $processOutputs = new Collection(),
+        #[RelatedResourceOf(Project::class)]
+        public readonly RelatedResource $project = new RelatedResource(),
+        #[DataCollectionOf(SegmentRunResource::class)]
+        public readonly Collection $recentlyWrittenSegments = new Collection(),
+        #[DataCollectionOf(ResultReceiptResource::class)]
+        public readonly Collection $resultReceipts = new Collection(),
+        #[DataCollectionOf(RunResultConflictResource::class)]
+        public readonly Collection $runResultConflicts = new Collection(),
+        #[DataCollectionOf(SegmentRunResource::class)]
+        public readonly Collection $segments = new Collection(),
     ) {}
 }

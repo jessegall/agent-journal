@@ -5,8 +5,15 @@ declare(strict_types=1);
 namespace App\Agents\Resources;
 
 use App\Agents\Data\AgentProjectChoiceData;
+use App\Agents\Models\Agent;
 use App\Data\Concerns\HydratesComputedModelValue;
+use App\Models\Support\Attributes\RelatedResourceOf;
+use App\Models\Support\RelatedResource;
 use App\Projects\Enums\WorkspaceMode;
+use App\Projects\Models\Project;
+use App\Projects\Models\ProjectFolder;
+use App\Projects\Resources\ProjectFolderResource;
+use App\Projects\Resources\ProjectResource;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -32,6 +39,11 @@ final class AgentProjectResource extends Resource
         get => $this->projectChoice->mode;
     }
 
+    /**
+     * @param  RelatedResource<AgentResource>  $agent
+     * @param  RelatedResource<ProjectResource>  $project
+     * @param  RelatedResource<ProjectFolderResource>  $readyFolder
+     */
     public function __construct(
         #[Ulid]
         public readonly string $id,
@@ -41,5 +53,11 @@ final class AgentProjectResource extends Resource
         public readonly AgentProjectChoiceData $projectChoice,
         public readonly bool $isMain,
         public readonly CarbonImmutable $createdAt,
+        #[RelatedResourceOf(Agent::class)]
+        public readonly RelatedResource $agent = new RelatedResource(),
+        #[RelatedResourceOf(Project::class)]
+        public readonly RelatedResource $project = new RelatedResource(),
+        #[RelatedResourceOf(ProjectFolder::class)]
+        public readonly RelatedResource $readyFolder = new RelatedResource(),
     ) {}
 }

@@ -6,7 +6,10 @@ namespace App\Projects\Resources;
 
 use App\Actors\ActorReference;
 use App\Actors\Concerns\IncludesActorFields;
+use App\Models\Support\Attributes\RelatedResourceOf;
+use App\Models\Support\RelatedResource;
 use App\Projects\Enums\ProjectExportAttemptStatus;
+use App\Projects\Models\HostMachineFolder;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -21,6 +24,9 @@ final class ProjectExportAttemptResource extends Resource
 {
     use IncludesActorFields;
 
+    /**
+     * @param  RelatedResource<HostMachineFolderResource>  $linkedFolder
+     */
     public function __construct(
         #[Ulid]
         public readonly string $id,
@@ -33,5 +39,7 @@ final class ProjectExportAttemptResource extends Resource
         public readonly CarbonImmutable $expiresAt,
         public readonly CarbonImmutable $createdAt,
         public readonly CarbonImmutable $updatedAt,
+        #[RelatedResourceOf(HostMachineFolder::class)]
+        public readonly RelatedResource $linkedFolder = new RelatedResource(),
     ) {}
 }

@@ -6,12 +6,15 @@ namespace Domain\Documents\Resources;
 
 use App\Actors\ActorReference;
 use App\Actors\Concerns\IncludesAuthorFields;
+use App\Models\Support\Attributes\RelatedResourceOf;
+use App\Models\Support\RelatedResource;
 use App\Records\Concerns\IncludesRecordMetadata;
 use App\Records\RecordMetadata;
 use Carbon\CarbonImmutable;
 use Domain\Documents\Data\Concerns\IncludesPublicationText;
 use Domain\Documents\Dtos\DraftBase;
 use Domain\Documents\Dtos\PublicationText;
+use Domain\Documents\Models\Document;
 use Domain\Documents\Resources\Concerns\IncludesDraftBase;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Resource;
@@ -28,6 +31,9 @@ final class DocumentDraftResource extends Resource
     use IncludesPublicationText;
     use IncludesRecordMetadata;
 
+    /**
+     * @param  RelatedResource<DocumentResource>  $document
+     */
     public function __construct(
         #[Hidden]
         public readonly DraftBase $draftBase,
@@ -39,5 +45,7 @@ final class DocumentDraftResource extends Resource
         public readonly CarbonImmutable $openedAt,
         #[Hidden]
         public readonly RecordMetadata $recordMetadata,
+        #[RelatedResourceOf(Document::class)]
+        public readonly RelatedResource $document = new RelatedResource(),
     ) {}
 }

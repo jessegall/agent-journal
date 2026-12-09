@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Processes\Resources;
 
+use App\Models\Support\Attributes\RelatedResourceOf;
+use App\Models\Support\RelatedResource;
 use App\Processes\Enums\OutputStream;
+use App\Processes\Models\SegmentRun;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -17,6 +20,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class OutputChunkResource extends Resource
 {
+    /**
+     * @param  RelatedResource<SegmentRunResource>  $segmentRun
+     */
     public function __construct(
         #[Ulid]
         public readonly string $id,
@@ -31,5 +37,7 @@ final class OutputChunkResource extends Resource
         public readonly string $storagePath,
         public readonly CarbonImmutable|null $createdAt = null,
         public readonly CarbonImmutable|null $updatedAt = null,
+        #[RelatedResourceOf(SegmentRun::class)]
+        public readonly RelatedResource $segmentRun = new RelatedResource(),
     ) {}
 }

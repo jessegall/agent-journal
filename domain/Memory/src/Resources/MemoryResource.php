@@ -6,6 +6,10 @@ namespace Domain\Memory\Resources;
 
 use App\Actors\ActorReference;
 use App\Actors\Concerns\IncludesActorFields;
+use App\Models\Support\Attributes\RelatedResourceOf;
+use App\Models\Support\RelatedResource;
+use App\Records\Models\NumberGroup;
+use App\Records\Resources\NumberGroupResource;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -20,6 +24,9 @@ final class MemoryResource extends Resource
 {
     use IncludesActorFields;
 
+    /**
+     * @param  RelatedResource<NumberGroupResource>  $numberGroup
+     */
     public function __construct(
         #[Ulid]
         public readonly string $id,
@@ -33,5 +40,7 @@ final class MemoryResource extends Resource
         public readonly int $revision,
         public readonly CarbonImmutable|null $createdAt = null,
         public readonly CarbonImmutable|null $updatedAt = null,
+        #[RelatedResourceOf(NumberGroup::class)]
+        public readonly RelatedResource $numberGroup = new RelatedResource(),
     ) {}
 }

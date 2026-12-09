@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Support;
 
-use App\Agents\Resources\ProfileResource;
 use App\Messages\Enums\ReaderAction;
 use App\Sessions\Contracts\AgentProfileReader;
 use App\Sessions\Contracts\ProfileSettingsReader;
 use App\Sessions\Data\ProfileSnapshot;
+use App\Sessions\Data\StartableProfileData;
 use App\Sessions\Exceptions\ProfileRetired;
 use App\Sessions\Support\StartProfileKey;
 use App\Skills\Enums\SkillAccess;
@@ -112,18 +112,18 @@ final readonly class StoredAgentProfileSource implements AgentProfileReader, Pro
     }
 
     /**
-     * @return list<ProfileResource>
+     * @return list<StartableProfileData>
      */
     public function currentProfiles(): array
     {
         $profiles = CurrentProfileResolver::all()->resolve();
-        $resources = $profiles->map(fn (Profile $profile) => $profile->asResource());
+        $startable = $profiles->map(self::startableOf(...));
 
-        return [...$resources];
+        return [...$startable];
     }
 
     /**
-     * @return Collection<int, ProfileResource>
+     * @return Collection<int, StartableProfileData>
      */
     public function startableMainProfiles(): Collection
     {
@@ -132,15 +132,31 @@ final readonly class StoredAgentProfileSource implements AgentProfileReader, Pro
         return $profiles->map($this->startable(...))->filter()->values();
     }
 
-    private function startable(Profile $profile): ProfileResource|null
+    private function startable(Profile $profile): StartableProfileData|null
     {
-        $snapshot = $this->snapshotFor($profile->key);
+        $resource = $profile->asResource();
+        $snapshot = $this->snapshotFor($resource->key);
 
         if ($this->hasUnavailableProfile($snapshot)) {
             return null;
         }
 
-        return new ProfileResource($profile->key, $profile->label, $profile->description, $snapshot->driverDefaults);
+        return new StartableProfileData(
+            $resource->key,
+            $resource->label,
+            $resource->description,
+            $snapshot->driverDefaults,
+        );
+    }
+
+    /**
+     * The profile as one an agent can be started on, without its driver defaults.
+     */
+    private static function startableOf(Profile $profile): StartableProfileData
+    {
+        $resource = $profile->asResource();
+
+        return new StartableProfileData($resource->key, $resource->label, $resource->description);
     }
 
     /**

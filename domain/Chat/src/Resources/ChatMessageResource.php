@@ -6,6 +6,10 @@ namespace Domain\Chat\Resources;
 
 use App\Actors\ActorReference;
 use App\Actors\Concerns\IncludesAuthorFields;
+use App\Inboxes\Models\Inbox;
+use App\Inboxes\Resources\InboxResource;
+use App\Models\Support\Attributes\RelatedResourceOf;
+use App\Models\Support\RelatedResource;
 use App\Records\Concerns\IncludesRecordMetadata;
 use App\Records\RecordMetadata;
 use Domain\Chat\Enums\ChatMessageType;
@@ -23,6 +27,9 @@ final class ChatMessageResource extends Resource
     use IncludesAuthorFields;
     use IncludesRecordMetadata;
 
+    /**
+     * @param  RelatedResource<InboxResource>  $inbox
+     */
     public function __construct(
         #[Ulid]
         public readonly string $inboxId,
@@ -35,5 +42,7 @@ final class ChatMessageResource extends Resource
         public readonly ActorReference $author,
         #[Hidden]
         public readonly RecordMetadata $recordMetadata,
+        #[RelatedResourceOf(Inbox::class)]
+        public readonly RelatedResource $inbox = new RelatedResource(),
     ) {}
 }

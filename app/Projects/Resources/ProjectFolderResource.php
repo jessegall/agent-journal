@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Projects\Resources;
 
+use App\Models\Support\Attributes\RelatedResourceOf;
+use App\Models\Support\RelatedResource;
 use App\Projects\Enums\ProjectFolderStatus;
+use App\Projects\Models\Project;
 use App\Records\Concerns\IncludesRecordMetadata;
 use App\Records\RecordMetadata;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -20,6 +23,9 @@ final class ProjectFolderResource extends Resource
 {
     use IncludesRecordMetadata;
 
+    /**
+     * @param  RelatedResource<ProjectResource>  $project
+     */
     public function __construct(
         #[Ulid]
         public readonly string $projectId,
@@ -33,5 +39,7 @@ final class ProjectFolderResource extends Resource
         public readonly string|null $worktreeDiagnostic,
         #[Hidden]
         public readonly RecordMetadata $recordMetadata,
+        #[RelatedResourceOf(Project::class)]
+        public readonly RelatedResource $project = new RelatedResource(),
     ) {}
 }

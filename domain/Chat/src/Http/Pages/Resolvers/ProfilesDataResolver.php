@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages\Resolvers;
 
-use App\Agents\Resources\ProfileResource;
 use App\Http\Pages\PageDataResolver;
 use App\Sessions\Contracts\AgentProfileReader;
+use App\Sessions\Data\StartableProfileData;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\Collection;
 
@@ -14,7 +14,7 @@ use Illuminate\Support\Collection;
  * The current profiles the owner can start an agent on, by key: those whose base runs attached to its terminal, as
  * the main agent does; a subagent's runs without one.
  *
- * @extends PageDataResolver<Collection<int, ProfileResource>>
+ * @extends PageDataResolver<Collection<int, StartableProfileData>>
  */
 #[Scoped]
 final class ProfilesDataResolver extends PageDataResolver

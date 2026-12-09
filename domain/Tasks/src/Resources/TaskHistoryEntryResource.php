@@ -5,9 +5,13 @@ declare(strict_types=1);
 namespace Domain\Tasks\Resources;
 
 use App\Data\Concerns\HydratesComputedModelValue;
+use App\Models\Support\Attributes\RelatedResourceOf;
+use App\Models\Support\RelatedResource;
 use Carbon\CarbonImmutable;
 use Domain\Tasks\Dtos\TaskTransition;
 use Domain\Tasks\Enums\TaskStatus;
+use Domain\Tasks\Models\Task;
+use Domain\Tasks\Models\TaskRun;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -67,6 +71,10 @@ final class TaskHistoryEntryResource extends Resource
         get => $this->transition->toStatus;
     }
 
+    /**
+     * @param  RelatedResource<TaskResource>  $task
+     * @param  RelatedResource<TaskRunResource>  $taskRun
+     */
     public function __construct(
         #[Hidden]
         public readonly TaskTransition $transition,
@@ -74,5 +82,9 @@ final class TaskHistoryEntryResource extends Resource
         public readonly string $taskId,
         #[Ulid]
         public readonly string|null $taskRunId = null,
+        #[RelatedResourceOf(Task::class)]
+        public readonly RelatedResource $task = new RelatedResource(),
+        #[RelatedResourceOf(TaskRun::class)]
+        public readonly RelatedResource $taskRun = new RelatedResource(),
     ) {}
 }

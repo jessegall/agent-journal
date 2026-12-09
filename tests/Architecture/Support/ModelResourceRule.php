@@ -9,8 +9,8 @@ use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 
 /**
- * Every model of the journal gives its own one Resource through asResource(): a model without the method, or two
- * models giving the same Resource, is listed.
+ * Every model of the journal gives its own one Resource through asResource(): a model without the method, two models
+ * giving the same Resource, or a Resource built anywhere else, is listed.
  */
 final class ModelResourceRule
 {
@@ -39,6 +39,25 @@ final class ModelResourceRule
         $givers = array_count_values(array_column($models, 'resource'));
 
         return self::locationsOf(array_filter($models, fn (array $model) => $givers[$model['resource']] > 1));
+    }
+
+    /**
+     * Each place under these folders that builds a model's Resource outside a model's asResource(), as path:line: only
+     * the model makes its resource.
+     *
+     * @param  list<string>  $folders
+     * @return list<string>
+     */
+    public static function builtOutsideModelIn(array $folders): array
+    {
+        $resources = array_filter(array_column(self::modelsIn($folders), 'resource'));
+        $builds = ScanCache::findings(new ResourceBuildScan(), DomainFileReader::in($folders));
+        $outside = array_filter(
+            $builds,
+            fn (array $build) => ! $build['inAsResource'] && in_array($build['class'], $resources, true),
+        );
+
+        return self::locationsOf($outside);
     }
 
     /**

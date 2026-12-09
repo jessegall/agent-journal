@@ -1530,6 +1530,12 @@
         "module": "generated/types/core/index.ts"
     },
     {
+        "class": "App\\Notifications\\Enums\\ReceiptChange",
+        "owner": "core",
+        "symbol": "ReceiptChange",
+        "module": "generated/types/core/index.ts"
+    },
+    {
         "class": "App\\Notifications\\Resources\\NotificationChangeResource",
         "owner": "core",
         "symbol": "NotificationChangeResource",
@@ -2142,6 +2148,12 @@
         "module": "generated/types/core/index.ts"
     },
     {
+        "class": "App\\Sessions\\Data\\StartableProfileData",
+        "owner": "core",
+        "symbol": "StartableProfileData",
+        "module": "generated/types/core/index.ts"
+    },
+    {
         "class": "App\\Sessions\\Enums\\OfflineReplyMode",
         "owner": "core",
         "symbol": "OfflineReplyMode",
@@ -2247,6 +2259,12 @@
         "class": "App\\Sessions\\Resources\\SessionProjectResource",
         "owner": "core",
         "symbol": "SessionProjectResource",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Sessions\\Resources\\SessionSwitchResource",
+        "owner": "core",
+        "symbol": "SessionSwitchResource",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -3672,6 +3690,12 @@
         "module": "generated/types/chat/index.ts"
     },
     {
+        "class": "Domain\\Chat\\Resources\\ChatResource",
+        "owner": "chat",
+        "symbol": "ChatResource",
+        "module": "generated/types/chat/index.ts"
+    },
+    {
         "class": "Domain\\Chat\\Resources\\DockEntryResource",
         "owner": "chat",
         "symbol": "DockEntryResource",
@@ -4620,6 +4644,12 @@
         "module": "generated/types/profiles/index.ts"
     },
     {
+        "class": "Domain\\Profiles\\Resources\\ProfileDraftEditResource",
+        "owner": "profiles",
+        "symbol": "ProfileDraftEditResource",
+        "module": "generated/types/profiles/index.ts"
+    },
+    {
         "class": "Domain\\Profiles\\Resources\\ProfileDraftResource",
         "owner": "profiles",
         "symbol": "ProfileDraftResource",
@@ -4962,6 +4992,18 @@
         "module": "generated/types/scripts/index.ts"
     },
     {
+        "class": "Domain\\Scripts\\Resources\\ScriptEditorBindingResource",
+        "owner": "scripts",
+        "symbol": "ScriptEditorBindingResource",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Resources\\ScriptEditorResource",
+        "owner": "scripts",
+        "symbol": "ScriptEditorResource",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
         "class": "Domain\\Scripts\\Resources\\ScriptTemplateResource",
         "owner": "scripts",
         "symbol": "ScriptTemplateResource",
@@ -4971,6 +5013,12 @@
         "class": "Domain\\Scripts\\Resources\\ScriptTestRunResource",
         "owner": "scripts",
         "symbol": "ScriptTestRunResource",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Resources\\ScriptTestStepResource",
+        "owner": "scripts",
+        "symbol": "ScriptTestStepResource",
         "module": "generated/types/scripts/index.ts"
     },
     {

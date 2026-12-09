@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Resources;
 
-use App\Sessions\Data\ProfileDriverDefaultSet;
 use App\Sessions\Support\StartProfileKey;
-use Spatie\LaravelData\Optional;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -20,6 +18,5 @@ final class ProfileResource extends Resource
         public readonly StartProfileKey $key,
         public readonly string $label,
         public readonly string $description,
-        public readonly ProfileDriverDefaultSet|Optional $driverDefaults = new Optional(),
     ) {}
 }

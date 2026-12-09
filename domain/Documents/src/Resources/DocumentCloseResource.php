@@ -6,10 +6,13 @@ namespace Domain\Documents\Resources;
 
 use App\Actors\ActorReference;
 use App\Actors\Concerns\IncludesAuthorFields;
+use App\Models\Support\Attributes\RelatedResourceOf;
+use App\Models\Support\RelatedResource;
 use App\Records\Concerns\IncludesRecordMetadata;
 use App\Records\RecordMetadata;
 use Carbon\CarbonImmutable;
 use Domain\Documents\Enums\CloseCause;
+use Domain\Documents\Models\Document;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -25,6 +28,9 @@ final class DocumentCloseResource extends Resource
     use IncludesAuthorFields;
     use IncludesRecordMetadata;
 
+    /**
+     * @param  RelatedResource<DocumentResource>  $document
+     */
     public function __construct(
         #[Ulid]
         public readonly string $documentId,
@@ -42,5 +48,7 @@ final class DocumentCloseResource extends Resource
         public readonly CarbonImmutable $closedAt,
         #[Hidden]
         public readonly RecordMetadata $recordMetadata,
+        #[RelatedResourceOf(Document::class)]
+        public readonly RelatedResource $document = new RelatedResource(),
     ) {}
 }

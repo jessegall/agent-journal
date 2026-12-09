@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Agents\Resources;
 
+use App\Agents\Models\Agent;
 use App\Drivers\DriverKey;
+use App\Models\Support\Attributes\RelatedResourceOf;
+use App\Models\Support\RelatedResource;
 use App\Records\Concerns\IncludesRecordMetadata;
 use App\Records\RecordMetadata;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -20,6 +23,9 @@ final class AgentStartChoiceResource extends Resource
 {
     use IncludesRecordMetadata;
 
+    /**
+     * @param  RelatedResource<AgentResource>  $agent
+     */
     public function __construct(
         #[Ulid]
         public readonly string $agentId,
@@ -31,5 +37,7 @@ final class AgentStartChoiceResource extends Resource
         public readonly string|null $effort,
         #[Hidden]
         public readonly RecordMetadata $recordMetadata,
+        #[RelatedResourceOf(Agent::class)]
+        public readonly RelatedResource $agent = new RelatedResource(),
     ) {}
 }

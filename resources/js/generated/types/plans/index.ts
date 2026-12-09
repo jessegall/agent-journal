@@ -1,4 +1,4 @@
-import { ListPageLayoutData, PageComponentData, ChildPageTabData, ReaderPage, AssignmentData } from '../core';
+import { NumberGroupResource, ProjectResource, ListPageLayoutData, PageComponentData, ChildPageTabData, ReaderPage, AssignmentData } from '../core';
 import { TaskGraph, TaskStatus } from '../tasks';
 export type PhaseCheckData = {
 readonly operation: string,
@@ -14,6 +14,7 @@ readonly outcome: string,
 readonly actorType: string,
 readonly actorId: string,
 readonly recordedAt: string,
+readonly phase?: PhaseResource,
 };
 export type PhaseHeadingData = {
 readonly number: string,
@@ -28,6 +29,10 @@ export type PhaseResource = {
 readonly planId: string,
 readonly title: string,
 readonly revision: number,
+readonly checks: PhaseCheckResource[],
+readonly numberGroup?: NumberGroupResource,
+readonly plan?: PlanResource,
+readonly project?: ProjectResource,
 blockedTasks: number,
 startedTasks: number,
 projectId: string,
@@ -117,6 +122,14 @@ readonly type: PlanType,
 readonly status: PlanStatus,
 readonly finishNote: string | null,
 readonly cancelReason: string | null,
+readonly currentApproval?: PlanReviewEditionResource,
+readonly latestApproval?: PlanReviewEditionResource,
+readonly latestReview?: PlanReviewEditionResource,
+readonly numberGroup?: NumberGroupResource,
+readonly phases: PhaseResource[],
+readonly project?: ProjectResource,
+readonly requestedReview?: PlanReviewEditionResource,
+readonly reviewEditions: PlanReviewEditionResource[],
 blockedTasks: number,
 startedTasks: number,
 creatorType: string,
@@ -162,6 +175,7 @@ readonly decisionRequestKey: string | null,
 readonly isHistorical: boolean,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
+readonly plan?: PlanResource,
 };
 export type PlanReviewReceiptData = {
 readonly editionNumber: number,

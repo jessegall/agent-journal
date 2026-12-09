@@ -6,8 +6,11 @@ namespace Domain\Chat\Resources;
 
 use App\Actors\ActorReference;
 use App\Actors\Concerns\IncludesActorFields;
+use App\Models\Support\Attributes\RelatedResourceOf;
+use App\Models\Support\RelatedResource;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Enums\ActivityMarkType;
+use Domain\Chat\Models\Chat;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
@@ -21,6 +24,9 @@ final class ActivityMarkResource extends Resource
 {
     use IncludesActorFields;
 
+    /**
+     * @param  RelatedResource<ChatResource>  $chat
+     */
     public function __construct(
         #[Ulid]
         public readonly string $id,
@@ -30,5 +36,7 @@ final class ActivityMarkResource extends Resource
         public readonly string|null $subject = null,
         public readonly CarbonImmutable|null $createdAt = null,
         public readonly CarbonImmutable|null $updatedAt = null,
+        #[RelatedResourceOf(Chat::class)]
+        public readonly RelatedResource $chat = new RelatedResource(),
     ) {}
 }

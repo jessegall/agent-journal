@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace App\Processes\Resources;
 
+use App\Models\Support\Attributes\RelatedResourceOf;
+use App\Models\Support\RelatedResource;
+use App\Processes\Models\ProcessRun;
+use App\Projects\Models\Project;
+use App\Projects\Resources\ProjectResource;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
@@ -15,6 +20,10 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ProcessOutputResource extends Resource
 {
+    /**
+     * @param  RelatedResource<ProcessRunResource>  $processRun
+     * @param  RelatedResource<ProjectResource>  $project
+     */
     public function __construct(
         #[Ulid]
         public readonly string $id,
@@ -29,5 +38,9 @@ final class ProcessOutputResource extends Resource
         public readonly int|null $waitedSeconds,
         public readonly CarbonImmutable $movedAt,
         public readonly CarbonImmutable|null $movedOnAt = null,
+        #[RelatedResourceOf(ProcessRun::class)]
+        public readonly RelatedResource $processRun = new RelatedResource(),
+        #[RelatedResourceOf(Project::class)]
+        public readonly RelatedResource $project = new RelatedResource(),
     ) {}
 }

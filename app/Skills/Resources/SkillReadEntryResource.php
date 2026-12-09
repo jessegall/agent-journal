@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace App\Skills\Resources;
 
+use App\Agents\Models\AgentSession;
+use App\Agents\Resources\AgentSessionResource;
+use App\Models\Support\Attributes\RelatedResourceOf;
+use App\Models\Support\RelatedResource;
 use App\Skills\Enums\ReadEvidence;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -16,6 +20,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class SkillReadEntryResource extends Resource
 {
+    /**
+     * @param  RelatedResource<AgentSessionResource>  $session
+     */
     public function __construct(
         #[Ulid]
         public readonly string $id,
@@ -24,5 +31,7 @@ final class SkillReadEntryResource extends Resource
         public readonly string $skillKey,
         public readonly ReadEvidence $evidence,
         public readonly CarbonImmutable $readAt,
+        #[RelatedResourceOf(AgentSession::class)]
+        public readonly RelatedResource $session = new RelatedResource(),
     ) {}
 }

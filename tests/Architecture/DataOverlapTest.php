@@ -8,6 +8,7 @@ use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\ReflectedProperty;
 use App\Support\Reflection\Reflector;
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Contracts\BaseData;
 use Spatie\LaravelData\Resource;
 use Tests\Architecture\Support\TypesDeclared;
@@ -97,12 +98,25 @@ final class DataOverlapTest extends TestCase
         $fields = [];
 
         foreach ($type->declaredProperties() as $property) {
-            if ($property->isPublic() && ! $property->isStatic() && ! $property->isMarkedWith(Computed::class)) {
+            $isField = $property->isPublic() && ! $property->isStatic() && ! $property->isMarkedWith(Computed::class);
+
+            if ($isField && ! self::isRelation($property)) {
                 $fields[$property->name()] = self::propertyType($property);
             }
         }
 
         return $fields;
+    }
+
+    /**
+     * Whether the property holds a relation the resource generator writes: a collection of resources, or
+     * a resource; two resources of related models share those by design.
+     */
+    private static function isRelation(ReflectedProperty $property): bool
+    {
+        $type = self::propertyType($property);
+
+        return $property->isMarkedWith(DataCollectionOf::class) || preg_match('/\w+Resource\b/', $type) === 1;
     }
 
     private static function propertyType(ReflectedProperty $property): string

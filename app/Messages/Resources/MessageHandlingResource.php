@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Messages\Resources;
 
+use App\Messages\Models\Message;
+use App\Models\Support\Attributes\RelatedResourceOf;
+use App\Models\Support\RelatedResource;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -16,6 +19,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class MessageHandlingResource extends Resource
 {
+    /**
+     * @param  RelatedResource<MessageResource>  $message
+     */
     public function __construct(
         #[Ulid]
         public readonly string $id,
@@ -28,5 +34,7 @@ final class MessageHandlingResource extends Resource
         public readonly bool $isExclusive,
         public readonly CarbonImmutable $grantedAt,
         public readonly CarbonImmutable|null $deliveredAt = null,
+        #[RelatedResourceOf(Message::class)]
+        public readonly RelatedResource $message = new RelatedResource(),
     ) {}
 }

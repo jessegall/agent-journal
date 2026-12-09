@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Sharing\Resources;
 
+use App\Models\Support\Attributes\RelatedResourceOf;
+use App\Models\Support\RelatedResource;
 use App\Sharing\Enums\ShareAuditType;
+use App\Sharing\Models\Share;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
@@ -16,6 +19,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ShareAuditResource extends Resource
 {
+    /**
+     * @param  RelatedResource<ShareResource>  $share
+     */
     public function __construct(
         #[Ulid]
         public readonly string $id,
@@ -27,5 +33,7 @@ final class ShareAuditResource extends Resource
         public readonly string $actorId,
         public readonly string|null $reasonCode,
         public readonly CarbonImmutable $createdAt,
+        #[RelatedResourceOf(Share::class)]
+        public readonly RelatedResource $share = new RelatedResource(),
     ) {}
 }

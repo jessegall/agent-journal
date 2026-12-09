@@ -9,6 +9,9 @@ use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Support\Files\FileService;
+use App\Support\Reflection\DeclaredType;
+use App\Support\Reflection\ReflectedMethod;
+use App\Support\Reflection\ReflectedParameter;
 use App\Support\Reflection\Reflector;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Contracts\Resolver;
@@ -28,12 +31,6 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue as QueueFacade;
-use ReflectionClass;
-use ReflectionFunction;
-use ReflectionMethod;
-use ReflectionNamedType;
-use ReflectionParameter;
-use ReflectionUnionType;
 use Spatie\LaravelData\Data;
 use Tests\Architecture\Support\CallGraphScan;
 use Tests\Architecture\Support\MethodEffectScan;
@@ -58,12 +55,22 @@ use UnitEnum;
 
 /**
  * A class a command handler uses is idempotent: through every method the handler calls, at any depth, it reads no
- * records, changes none, dispatches no event, job or command, and keeps no state; it may act on the outside (owner
- * 65008, 65023, 65066; .ai/guidelines/handler-dependencies.md; report 924). It fails on every handler and class.
+ * records, changes none, dispatches no event, job or command, and keeps no state; it may act on the outside (see
+ * .ai/guidelines/handler-dependencies.md). It fails on every handler and class.
  */
 #[TimeLimit(seconds: 90, reason: 'It builds the call graph of every PHP file of the app and the domains.')]
 final class HandlerDependenciesTest extends TestCase
 {
+    private const string READS_RECORDS = 'reads records';
+
+    private const string CHANGES_RECORDS = 'changes records';
+
+    private const string KEEPS_STATE = 'keeps state';
+
+    private const string DISPATCHES = 'dispatches';
+
+    private const string TAKES_MODEL = 'takes a model';
+
     private const string FIXTURES = 'tests/Fixtures/HandlerDependencies';
 
     /**
@@ -125,23 +132,23 @@ final class HandlerDependenciesTest extends TestCase
         $this->app->bind(ReminderStore::class, DatabaseReminderStore::class);
         $handler = FireReminderHandler::class;
 
-        $places = array_map(self::withoutPlace(...), self::findingsIn([base_path(self::FIXTURES)]));
-        $found = array_values(array_unique($places));
+        $locations = array_map(self::withoutLocation(...), self::findingsIn([base_path(self::FIXTURES)]));
+        $found = array_values(array_unique($locations));
 
         $this->assertSame([
-            "{$handler} uses ".DatabaseReminderStore::class.': reads records',
-            "{$handler} uses ".ReminderArchiver::class.': changes records',
-            "{$handler} uses ".ReminderArchiver::class.': takes a model',
-            "{$handler} uses ".ReminderCounter::class.': keeps state',
-            "{$handler} uses ".ReminderFinder::class.': reads records',
-            "{$handler} uses ".ReminderHistory::class.': reads records',
-            "{$handler} uses ".ReminderHistory::class.': takes a model',
-            "{$handler} uses ".ReminderLabeler::class.': takes a model',
-            "{$handler} uses ".ReminderNotifier::class.': dispatches',
-            "{$handler} uses ".ReminderNotifier::class.': takes a model',
-            "{$handler} uses ".ReminderQuery::class.': reads records',
-            "{$handler} uses ".ReminderSummary::class.': reads records',
-            "{$handler} uses ".ReminderSummary::class.': takes a model',
+            self::findingText($handler, DatabaseReminderStore::class, self::READS_RECORDS),
+            self::findingText($handler, ReminderArchiver::class, self::CHANGES_RECORDS),
+            self::findingText($handler, ReminderArchiver::class, self::TAKES_MODEL),
+            self::findingText($handler, ReminderCounter::class, self::KEEPS_STATE),
+            self::findingText($handler, ReminderFinder::class, self::READS_RECORDS),
+            self::findingText($handler, ReminderHistory::class, self::READS_RECORDS),
+            self::findingText($handler, ReminderHistory::class, self::TAKES_MODEL),
+            self::findingText($handler, ReminderLabeler::class, self::TAKES_MODEL),
+            self::findingText($handler, ReminderNotifier::class, self::DISPATCHES),
+            self::findingText($handler, ReminderNotifier::class, self::TAKES_MODEL),
+            self::findingText($handler, ReminderQuery::class, self::READS_RECORDS),
+            self::findingText($handler, ReminderSummary::class, self::READS_RECORDS),
+            self::findingText($handler, ReminderSummary::class, self::TAKES_MODEL),
         ], $found);
     }
 
@@ -160,7 +167,7 @@ final class HandlerDependenciesTest extends TestCase
     {
         $graph = ScanCache::findingsInFolders(new CallGraphScan(), $folders);
         $edges = self::edgesIn($graph);
-        $effects = self::effectsReachable($edges, self::ownEffectsIn($folders, $graph));
+        $effects = self::effectsReachable($edges, self::directEffectsIn($folders, $graph));
         $findings = [];
 
         foreach (self::entriesIn($graph) as $entry) {
@@ -218,9 +225,9 @@ final class HandlerDependenciesTest extends TestCase
      * @param  array<string, list<array{kind: string, from: string, to: string, line: int}>>  $graph
      * @return array<string, array<string, string>> method => kind => where
      */
-    private static function ownEffectsIn(array $folders, array $graph): array
+    private static function directEffectsIn(array $folders, array $graph): array
     {
-        $own = [];
+        $direct = [];
         $changes = self::changesIn($graph);
         $modelTraits = self::modelTraitsIn($graph);
         $injected = self::injectedTypesIn($graph);
@@ -228,7 +235,7 @@ final class HandlerDependenciesTest extends TestCase
         foreach (ScanCache::findingsInFolders(new MethodEffectScan(), $folders) as $effects) {
             foreach ($effects as $effect) {
                 if (self::countsAsEffect($effect['kind'], $effect['from'], $modelTraits, $injected)) {
-                    $own[$effect['from']][self::phraseOf($effect['kind'])] ??= "{$effect['what']} in {$effect['from']}:{$effect['line']}";
+                    $direct[$effect['from']][self::phraseOf($effect['kind'])] ??= "{$effect['what']} in {$effect['from']}:{$effect['line']}";
                 }
             }
         }
@@ -238,7 +245,7 @@ final class HandlerDependenciesTest extends TestCase
                 $signature = QueryStartCheck::signatureOf($start);
 
                 if ($signature !== null && $start['kind'] !== 'declares') {
-                    $own[$start['location']]['reads records'] ??= "{$signature}:{$start['line']}";
+                    $direct[$start['location']][self::READS_RECORDS] ??= "{$signature}:{$start['line']}";
                 }
             }
         }
@@ -248,12 +255,12 @@ final class HandlerDependenciesTest extends TestCase
                 $sink = self::sinkOf($fact['to'], $changes);
 
                 if ($sink !== null) {
-                    $own[$fact['from']][$sink] ??= "{$fact['to']} in {$fact['from']}:{$fact['line']}";
+                    $direct[$fact['from']][$sink] ??= "{$fact['to']} in {$fact['from']}:{$fact['line']}";
                 }
             }
         }
 
-        return $own;
+        return $direct;
     }
 
     /**
@@ -301,12 +308,11 @@ final class HandlerDependenciesTest extends TestCase
     /**
      * The class a parameter is typed with; an empty name for a plain value.
      */
-    private static function classTypeOf(ReflectionParameter $parameter): string
+    private static function classTypeOf(ReflectedParameter $parameter): string
     {
-        $type = $parameter->getType();
-        $isClass = $type instanceof ReflectionNamedType && ! $type->isBuiltin();
+        $classType = $parameter->type()->filter(static fn (DeclaredType $type) => $type->namesClass());
 
-        return $isClass ? $type->getName() : '';
+        return $classType->map(static fn (DeclaredType $type) => $type->className())->getOrElse('');
     }
 
     /**
@@ -341,20 +347,20 @@ final class HandlerDependenciesTest extends TestCase
      */
     private static function constructorTypesOf(string $class): array
     {
-        if (! class_exists($class)) {
+        if (! Reflector::isExistingClass($class)) {
             return [];
         }
 
-        $constructor = new ReflectionClass($class)->getConstructor();
+        $constructor = Reflector::of($class)->constructor();
         $types = [];
 
-        $parameters = $constructor === null ? [] : $constructor->getParameters();
+        $parameters = $constructor->map(static fn (ReflectedMethod $method) => $method->parameters())->getOrElse([]);
         $classTypes = array_filter(array_map(self::classTypeOf(...), $parameters));
 
         foreach ($classTypes as $name) {
-            $bound = interface_exists($name) ? self::concreteOf($name) : $name;
+            $bound = self::isInterface($name) ? self::concreteOf($name) : $name;
 
-            if ($bound !== null && class_exists($bound)) {
+            if ($bound !== null && Reflector::isExistingClass($bound)) {
                 $types[] = $bound;
             }
         }
@@ -374,7 +380,7 @@ final class HandlerDependenciesTest extends TestCase
 
         foreach ($graph as $facts) {
             $class = explode('::', $facts[0]['from'] ?? '')[0];
-            $isModel = class_exists($class) && Reflector::extendsType($class, Model::class);
+            $isModel = Reflector::isExistingClass($class) && Reflector::extendsType($class, Model::class);
 
             foreach ($isModel ? array_keys(self::handlerCodeOf($class)) : [] as $trait) {
                 $traits[$trait] = true;
@@ -387,9 +393,9 @@ final class HandlerDependenciesTest extends TestCase
     private static function phraseOf(string $effect): string
     {
         return match ($effect) {
-            'read' => 'reads records',
-            'state' => 'keeps state',
-            default => 'dispatches',
+            'read' => self::READS_RECORDS,
+            'state' => self::KEEPS_STATE,
+            default => self::DISPATCHES,
         };
     }
 
@@ -403,19 +409,19 @@ final class HandlerDependenciesTest extends TestCase
         [$class, $method] = explode('::', $target, 2);
 
         return match (true) {
-            isset($changes[$target]) => 'changes records',
+            isset($changes[$target]) => self::CHANGES_RECORDS,
             ! Reflector::exists($class) => null,
-            self::isRecordCode($class) && in_array($method, self::ELOQUENT_WRITES, true) => 'changes records',
-            self::isRecordRead($class, $method) => 'reads records',
-            self::matchesAny($class, self::DISPATCHERS), self::isDispatchableJob($class, $method) => 'dispatches',
-            self::matchesAny($class, self::STATE_KEEPERS) => 'keeps state',
+            self::isRecordCode($class) && in_array($method, self::ELOQUENT_WRITES, true) => self::CHANGES_RECORDS,
+            self::isRecordRead($class, $method) => self::READS_RECORDS,
+            self::matchesAny($class, self::DISPATCHERS), self::isDispatchableJob($class, $method) => self::DISPATCHES,
+            self::matchesAny($class, self::STATE_KEEPERS) => self::KEEPS_STATE,
             default => null,
         };
     }
 
     private static function isRecordRead(string $class, string $method): bool
     {
-        $isResolverTrait = trait_exists($class) && str_contains($class, '\\Resolvers\\');
+        $isResolverTrait = self::isTrait($class) && str_contains($class, '\\Resolvers\\');
         $isResolver = $isResolverTrait || self::matchesAny($class, [ModelResolver::class, AbstractResolver::class]);
         $reads = [...MethodEffectScan::READ_TERMINALS, ...self::MODEL_READS];
 
@@ -429,7 +435,7 @@ final class HandlerDependenciesTest extends TestCase
 
     private static function isDispatchableJob(string $class, string $method): bool
     {
-        return in_array($method, ['dispatch', 'dispatchSync', 'dispatchIf'], true) && method_exists($class, 'dispatch');
+        return in_array($method, ['dispatch', 'dispatchSync', 'dispatchIf'], true) && self::hasMethod($class, 'dispatch');
     }
 
     /**
@@ -445,14 +451,14 @@ final class HandlerDependenciesTest extends TestCase
      * A call into the outside carries nothing back.
      *
      * @param  array<string, list<array{to: string, line: int}>>  $edges
-     * @param  array<string, array<string, string>>  $own
+     * @param  array<string, array<string, string>>  $direct
      * @return array<string, array<string, string>>
      */
-    private static function effectsReachable(array $edges, array $own): array
+    private static function effectsReachable(array $edges, array $direct): array
     {
         $callers = self::callersOf($edges);
-        $effects = $own;
-        $waiting = array_keys($own);
+        $effects = $direct;
+        $waiting = array_keys($direct);
 
         while ($waiting !== []) {
             $method = array_pop($waiting);
@@ -504,24 +510,24 @@ final class HandlerDependenciesTest extends TestCase
     private static function findingsOf(string $entry, array $edges, array $effects): array
     {
         $handler = explode('::', $entry)[0];
-        $ownCode = self::handlerCodeOf($handler);
+        $handlerCode = self::handlerCodeOf($handler);
         $findings = [];
 
-        foreach (self::handlerMethodsFrom($entry, $edges, $ownCode) as $method) {
+        foreach (self::handlerMethodsFrom($entry, $edges, $handlerCode) as $method) {
             foreach (self::listedAt($edges, $method) as $call) {
                 $class = explode('::', $call['to'])[0];
-                $isDependency = ! isset($ownCode[$class]) && ! self::isUnjudged($class) && ! self::isOutside($call['to']);
+                $isDependency = ! isset($handlerCode[$class]) && ! self::isUnjudged($class) && ! self::isOutside($call['to']);
 
                 if (! $isDependency) {
                     continue;
                 }
 
                 foreach (self::listedAt($effects, $call['to']) as $phrase => $where) {
-                    $findings[] = "{$handler} uses {$class}: {$phrase} ({$where})";
+                    $findings[] = self::findingText($handler, $class, $phrase)." ({$where})";
                 }
 
                 foreach (self::modelParametersOf($call['to']) as $parameter) {
-                    $findings[] = "{$handler} uses {$class}: takes a model ({$call['to']} \${$parameter})";
+                    $findings[] = self::findingText($handler, $class, self::TAKES_MODEL)." ({$call['to']} \${$parameter})";
                 }
             }
         }
@@ -538,28 +544,44 @@ final class HandlerDependenciesTest extends TestCase
     {
         [$class, $method] = explode('::', $target, 2);
 
-        if (! method_exists($class, $method)) {
+        if (! self::hasMethod($class, $method)) {
             return [];
         }
 
         $names = [];
 
-        foreach (new ReflectionMethod($class, $method)->getParameters() as $parameter) {
-            $type = $parameter->getType();
-            $types = $type instanceof ReflectionUnionType ? $type->getTypes() : [$type];
+        foreach (Reflector::of($class)->method($method)->parameters() as $parameter) {
+            $classNames = $parameter->type()->map(static fn (DeclaredType $type) => $type->classNames())->getOrElse([]);
 
-            if (array_any($types, self::isModelType(...))) {
-                $names[] = $parameter->getName();
+            if (array_any($classNames, self::isModelClass(...))) {
+                $names[] = $parameter->name();
             }
         }
 
         return $names;
     }
 
-    private static function isModelType(mixed $type): bool
+    private static function isModelClass(string $class): bool
     {
-        return $type instanceof ReflectionNamedType && ! $type->isBuiltin()
-            && Reflector::extendsType($type->getName(), Model::class);
+        return Reflector::extendsType($class, Model::class);
+    }
+
+    private static function isInterface(string $name): bool
+    {
+        return Reflector::exists($name) && Reflector::of($name)->isInterface();
+    }
+
+    private static function isTrait(string $name): bool
+    {
+        return Reflector::exists($name) && Reflector::of($name)->isTrait();
+    }
+
+    /**
+     * @phpstan-assert-if-true class-string $class
+     */
+    private static function hasMethod(string $class, string $method): bool
+    {
+        return Reflector::exists($class) && Reflector::of($class)->hasMethod($method);
     }
 
     /**
@@ -580,10 +602,10 @@ final class HandlerDependenciesTest extends TestCase
      * The handler's own methods its entry reaches, through its class, its parents and its traits.
      *
      * @param  array<string, list<array{to: string, line: int}>>  $edges
-     * @param  array<string, true>  $ownCode
+     * @param  array<string, true>  $handlerCode
      * @return list<string>
      */
-    private static function handlerMethodsFrom(string $entry, array $edges, array $ownCode): array
+    private static function handlerMethodsFrom(string $entry, array $edges, array $handlerCode): array
     {
         $reached = [$entry => true];
         $waiting = [$entry];
@@ -592,9 +614,9 @@ final class HandlerDependenciesTest extends TestCase
             $method = array_pop($waiting);
 
             foreach (self::listedAt($edges, $method) as $call) {
-                $isOwn = isset($ownCode[explode('::', $call['to'])[0]]);
+                $isHandlerCode = isset($handlerCode[explode('::', $call['to'])[0]]);
 
-                if ($isOwn && ! isset($reached[$call['to']])) {
+                if ($isHandlerCode && ! isset($reached[$call['to']])) {
                     $reached[$call['to']] = true;
                     $waiting[] = $call['to'];
                 }
@@ -618,7 +640,7 @@ final class HandlerDependenciesTest extends TestCase
             $code[$class] = true;
 
             foreach (self::traitsOf($class) as $trait) {
-                $code[$trait] = true;
+                $code[$trait->name()] = true;
             }
         }
 
@@ -626,17 +648,11 @@ final class HandlerDependenciesTest extends TestCase
     }
 
     /**
-     * @return list<string>
+     * @return list<Reflector<object>>
      */
     private static function traitsOf(string $class): array
     {
-        $traits = array_values(class_uses($class) ?: []);
-
-        foreach ($traits as $trait) {
-            array_push($traits, ...self::traitsOf($trait));
-        }
-
-        return $traits;
+        return Reflector::exists($class) ? Reflector::of($class)->allTraits() : [];
     }
 
     /**
@@ -647,7 +663,7 @@ final class HandlerDependenciesTest extends TestCase
     {
         [$class, $method] = explode('::', $target, 2);
 
-        if (! interface_exists($class) || ! self::isJournalCode($class)) {
+        if (! self::isInterface($class) || ! self::isJournalCode($class)) {
             return $target;
         }
 
@@ -664,9 +680,9 @@ final class HandlerDependenciesTest extends TestCase
             return null;
         }
 
-        $concrete = new ReflectionFunction($binding)->getStaticVariables()['concrete'] ?? null;
+        $concrete = Reflector::capturedBy($binding, 'concrete')->getOrElse(null);
 
-        return is_string($concrete) && class_exists($concrete) ? $concrete : null;
+        return is_string($concrete) && Reflector::isExistingClass($concrete) ? $concrete : null;
     }
 
     /**
@@ -688,7 +704,12 @@ final class HandlerDependenciesTest extends TestCase
     /**
      * The handler, the class and what it does, without where.
      */
-    private static function withoutPlace(string $finding): string
+    private static function findingText(string $handler, string $class, string $phrase): string
+    {
+        return "{$handler} uses {$class}: {$phrase}";
+    }
+
+    private static function withoutLocation(string $finding): string
     {
         return explode(' (', $finding, 2)[0];
     }

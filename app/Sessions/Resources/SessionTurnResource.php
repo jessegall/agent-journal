@@ -4,8 +4,16 @@ declare(strict_types=1);
 
 namespace App\Sessions\Resources;
 
+use App\Agents\Models\AgentRestart;
+use App\Agents\Models\AgentSession;
+use App\Agents\Resources\AgentRestartResource;
+use App\Agents\Resources\AgentSessionResource;
+use App\Models\Support\Attributes\RelatedResourceOf;
+use App\Models\Support\RelatedResource;
 use App\Sessions\Enums\SessionTurnStatus;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -16,6 +24,11 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class SessionTurnResource extends Resource
 {
+    /**
+     * @param  RelatedResource<AgentRestartResource>  $killingRestart
+     * @param  Collection<int, TurnOriginReceiptResource>  $originReceipts
+     * @param  RelatedResource<AgentSessionResource>  $session
+     */
     public function __construct(
         #[Ulid]
         public readonly string $id,
@@ -28,5 +41,11 @@ final class SessionTurnResource extends Resource
         public readonly CarbonImmutable|null $promptAcceptedAt = null,
         public readonly CarbonImmutable|null $createdAt = null,
         public readonly CarbonImmutable|null $updatedAt = null,
+        #[RelatedResourceOf(AgentRestart::class)]
+        public readonly RelatedResource $killingRestart = new RelatedResource(),
+        #[DataCollectionOf(TurnOriginReceiptResource::class)]
+        public readonly Collection $originReceipts = new Collection(),
+        #[RelatedResourceOf(AgentSession::class)]
+        public readonly RelatedResource $session = new RelatedResource(),
     ) {}
 }
