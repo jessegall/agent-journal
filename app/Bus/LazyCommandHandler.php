@@ -94,37 +94,13 @@ final readonly class LazyCommandHandler
             return HandlerResult::drive($frame, null);
         }
 
-        $locks = self::lockedRecordsOf($handlerClass, $context);
-
-        $recordReaders = [
-            ...$readers,
-            ...$locks,
-        ];
-
-        $this->container->make(CommandAuthorizer::class)->authorizeRecord($command, $handlerClass, $recordReaders);
+        $this->container->make(CommandAuthorizer::class)->authorizeRecord($command, $handlerClass, $readers);
         $handle = $this->reflectors->make($handler)->method('handle');
         $returned = $handle->invokeOn($handler, $command);
         $result = HandlerResult::drive($frame, $returned);
         $this->container->make(LoadUsageLog::class)->record($handlerClass, $readers);
 
         return self::resultOf($result);
-    }
-
-    /**
-     * Locks each record the handler class names with #[Lock], before it runs, and answers their readers by name.
-     *
-     * @param  class-string  $handler
-     * @return array<string, Resolver<mixed>>
-     */
-    private static function lockedRecordsOf(string $handler, ResolverContext $context): array
-    {
-        $locks = ResolverFactory::classLocksFor($handler, $context);
-
-        foreach ($locks as $lock) {
-            $lock->resolve();
-        }
-
-        return $locks;
     }
 
     /** @return array<string, Resolver<mixed>> */

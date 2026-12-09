@@ -249,7 +249,7 @@ final readonly class ClassScopeDeclaration
 
     private static function lockedAs(Lock $locked): ModelResolverConfiguration
     {
-        return ModelResolverConfiguration::lockedAs($locked->readLock());
+        return ModelResolverConfiguration::lockedAs($locked->mode);
     }
 
     /**
