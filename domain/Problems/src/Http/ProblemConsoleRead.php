@@ -13,7 +13,6 @@ use App\Models\Support\JournalBuilder;
 use App\Resolvers\Actors\ActorNameResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\ActorNameRegistry;
-use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 use Domain\Problems\Data\ProblemConsoleData;
 use Domain\Problems\Data\ProblemListItemData;
@@ -27,9 +26,9 @@ use Domain\Problems\Enums\ProblemSection;
 use Domain\Problems\Enums\ProblemSeverity;
 use Domain\Problems\Enums\ProblemStatus;
 use Domain\Problems\Exceptions\ProblemRefused;
+use Domain\Problems\Http\Resolvers\ProblemChangePageResolver;
+use Domain\Problems\Http\Resolvers\ProblemCountsResolver;
 use Domain\Problems\Models\Problem;
-use Domain\Problems\Resolvers\ProblemChangeResolver;
-use Domain\Problems\Resolvers\ProblemResolver;
 use Domain\Problems\Support\ProblemAccess;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -42,16 +41,6 @@ use Illuminate\Support\Collection;
 final readonly class ProblemConsoleRead
 {
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private ProblemChangeResolver $change,
-
-        #[Resolver]
-        private ProblemResolver $problem,
-
-        // ----------[ Dependencies ]----------
 
         private ProblemAccess $access,
         private ProblemHandoff $handoff,
@@ -68,10 +57,7 @@ final readonly class ProblemConsoleRead
         $counts = [
             'errors' => $this->openShownTo($owner)->ofSeverity(ProblemSeverity::Error)->count(),
             'warnings' => $this->openShownTo($owner)->ofSeverity(ProblemSeverity::Warning)->count(),
-            'cleared' => $this->problem->countClosedAs(ProblemStatus::Cleared)->resolve(),
-            'fixed' => $this->problem->countClosedAs(ProblemStatus::Fixed)->resolve(),
-            'ignored' => $this->problem->countHiddenFrom($owner)->resolve(),
-            'transitionSequence' => $this->change->latestSequence()->resolve(),
+            ...ProblemCountsResolver::for($owner)->resolve(),
         ];
 
         return ProblemSummaryData::from([
@@ -131,9 +117,10 @@ final readonly class ProblemConsoleRead
     {
         $this->assertOwner();
         $pageLimit = ProblemPage::SIZE + 1;
-        $changes = $this->change->afterSequence($cursor->after, $pageLimit)->many()->resolve();
+        $page = ProblemChangePageResolver::after($cursor->after, $pageLimit)->resolve();
+        $changes = $page->changes;
         $shown = $changes->take(ProblemPage::SIZE);
-        $oldestKept = $this->change->oldestSequence()->resolve();
+        $oldestKept = $page->oldestSequence;
 
         return ProblemTransitionsData::from([
             'entries' => $shown->values()->all(),

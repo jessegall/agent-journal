@@ -287,6 +287,39 @@ final class Problem extends JournalModel implements RootModel
     }
 
     /**
+     * The problems closed as cleared.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function closedAsCleared(Builder $query): void
+    {
+        $query->closedAs(ProblemStatus::Cleared);
+    }
+
+    /**
+     * The problems closed as fixed.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function closedAsFixed(Builder $query): void
+    {
+        $query->closedAs(ProblemStatus::Fixed);
+    }
+
+    /**
+     * The open problems the owner hid from their view.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ignoredBy(Builder $query, ActorReference $owner): void
+    {
+        $query->active()->hiddenFrom($owner);
+    }
+
+    /**
      * The occurrences that ended with this status.
      *
      * @param  Builder<self>  $query

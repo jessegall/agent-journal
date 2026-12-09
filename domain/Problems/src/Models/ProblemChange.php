@@ -99,6 +99,28 @@ final class ProblemChange extends JournalModel implements Prunable, RootModel
     // ----------[ Scopes ]----------
 
     /**
+     * The changes newest first by sequence.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function newestSequenceFirst(Builder $query): void
+    {
+        $query->orderByDesc('sequence');
+    }
+
+    /**
+     * The changes oldest first by sequence.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function oldestSequenceFirst(Builder $query): void
+    {
+        $query->orderBy('sequence');
+    }
+
+    /**
      * The changes after the cursor, oldest first.
      *
      * @param  Builder<self>  $query
