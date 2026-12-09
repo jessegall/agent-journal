@@ -199,7 +199,8 @@ services:
         environment: *worker-environment
         image: ${COMPOSE_PROJECT_NAME}-app
         pull_policy: never
-        command: ["php", "artisan", "agents:serve-drivers"]
+        # The owner holds every kept generation for as long as it runs; the app alone takes most of PHP's usual 128 MB.
+        command: ["php", "-d", "memory_limit=512M", "artisan", "agents:serve-drivers"]
         volumes:
             - ./storage/installation:/app/storage/installation:ro
             # The folders of the machine the owner approved (config/project-exports.php).

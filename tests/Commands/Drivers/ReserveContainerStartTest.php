@@ -14,7 +14,7 @@ use App\Sessions\Models\SessionToken;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\TurnTokenFactory;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Drivers\KeptClaudeDriver;
+use Tests\Support\Drivers\KeptClaudeMock;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -75,7 +75,7 @@ final class ReserveContainerStartTest extends TestCase
      */
     private function keptClaude(string $driver): string
     {
-        return $driver === ClaudeDriver::class ? KeptClaudeDriver::class : $driver;
+        return $driver === ClaudeDriver::class ? KeptClaudeMock::class : $driver;
     }
 
     /**

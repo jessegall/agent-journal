@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Drivers\Claude\ClaudeDriver;
 use App\Drivers\Codex\CodexDriver;
+use App\Drivers\Kept\KeptClaudeDriver;
 use App\Drivers\Kept\KeptCodexDriver;
 use App\Drivers\Scenario\ScenarioDriver;
 use App\Drivers\Terminal\TerminalClaudeDriver;
@@ -309,6 +310,7 @@ return [
 
     'drivers' => [
         ClaudeDriver::class,
+        KeptClaudeDriver::class,
         CodexDriver::class,
         KeptCodexDriver::class,
         ...(env('JOURNAL_SCENARIO_DRIVER', env('APP_ENV') === 'local') ? [ScenarioDriver::class] : []),

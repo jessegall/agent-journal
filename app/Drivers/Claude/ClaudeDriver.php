@@ -107,7 +107,7 @@ final readonly class ClaudeDriver implements DriverProtocol
     }
 
     /**
-     * Recorded only: Claude Code's stream is not yet qualified for real turns.
+     * Runs a container per turn under the journal's hooks; the kept Claude driver beside it keeps its stream.
      */
     public function takesKeptTurns(): bool
     {

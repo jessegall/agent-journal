@@ -93,6 +93,11 @@ interface FileService
     public function isLink(FilePath $path): bool;
 
     /**
+     * Whether a socket is at the path, such as one a stopped server left behind.
+     */
+    public function isSocket(FilePath $path): bool;
+
+    /**
      * The size, change time and digest of the file, to say whether it changed.
      */
     public function stat(FilePath $file): FileStat;

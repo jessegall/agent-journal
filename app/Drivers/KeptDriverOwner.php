@@ -485,7 +485,7 @@ final class KeptDriverOwner
     {
         $socket = FilePath::in(RootFolder::DriverStdio, self::CONTROL_SOCKET);
 
-        if ($this->files->exists($socket)) {
+        if ($this->files->isSocket($socket)) {
             $this->files->delete($socket);
         }
     }

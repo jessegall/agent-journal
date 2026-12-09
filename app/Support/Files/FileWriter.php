@@ -73,9 +73,7 @@ final readonly class FileWriter
         $handle = $this->opened($real, 'ab', $mode, $label);
 
         try {
-            $isLocked = flock($handle, LOCK_EX);
-
-            if (! $isLocked) {
+            if (! flock($handle, LOCK_EX)) {
                 throw FileUnwritable::at($label);
             }
 
@@ -117,9 +115,7 @@ final readonly class FileWriter
      */
     private function lockOrClose(mixed $handle, int $operation, string $label): void
     {
-        $isLocked = flock($handle, $operation);
-
-        if (! $isLocked) {
+        if (! flock($handle, $operation)) {
             fclose($handle);
 
             throw FileUnwritable::at($label);
@@ -189,11 +185,11 @@ final readonly class FileWriter
     }
 
     /**
-     * Removes a file or a link, never following the link; nothing at the path is no failure.
+     * Removes a file, a socket or a link, never following the link; nothing at the path, or a folder, is no failure.
      */
     public function remove(#[SensitiveParameter] string $path, string $label): void
     {
-        if ($this->hasNoFileOrLink($path)) {
+        if ($this->hasNoEntryToRemove($path)) {
             return;
         }
 
@@ -381,9 +377,7 @@ final readonly class FileWriter
     /** @param resource $handle */
     private function sync($handle, string $label): void
     {
-        $synced = fsync($handle);
-
-        if (! $synced) {
+        if (! fsync($handle)) {
             throw FileUnwritable::at($label);
         }
     }
@@ -413,9 +407,7 @@ final readonly class FileWriter
     private function removeEntries(array $found, string $label): void
     {
         foreach ($found as $entry) {
-            $isRemoved = $this->isRemoved($entry);
-
-            if (! $isRemoved) {
+            if (! $this->isRemoved($entry)) {
                 throw FileUnwritable::at($label);
             }
         }
@@ -442,9 +434,17 @@ final readonly class FileWriter
         return is_dir($real);
     }
 
-    private function hasNoFileOrLink(string $path): bool
+    private function hasNoEntryToRemove(string $path): bool
     {
-        return ! is_file($path) && ! is_link($path);
+        if (is_link($path)) {
+            return false;
+        }
+
+        if (! file_exists($path)) {
+            return true;
+        }
+
+        return is_dir($path);
     }
 
     private function hasNoRealFolder(string $path): bool

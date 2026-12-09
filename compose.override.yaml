@@ -106,6 +106,19 @@ services:
             - ./storage/app/uploads:/app/storage/app/uploads
             - /app/node_modules
 
+    drivers:
+        # The mounted project's .env is read by Laravel itself, so phpunit.xml can still choose the test database;
+        # .env as the container's environment (the server's way) would override it.
+        env_file: !reset []
+        image: ${COMPOSE_PROJECT_NAME}-development
+        # restart-on-change.sh starts the driver owner again after a change to PHP; at its start it stops the kept
+        # drivers its previous run left behind.
+        command: ["sh", ".docker/dev/restart-on-change.sh", "php", "-d", "memory_limit=512M", "artisan", "agents:serve-drivers"]
+        volumes:
+            - .:/app
+            - ./storage/app/process-output:/app/storage/app/process-output
+            - /app/node_modules
+
     scheduler:
         # The mounted project's .env is read by Laravel itself, so phpunit.xml can still choose the test database;
         # .env as the container's environment (the server's way) would override it.

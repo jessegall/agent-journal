@@ -79,9 +79,7 @@ final readonly class FolderWalker
 
         $identity = "{$stat['dev']}:{$stat['ino']}";
 
-        $wasEntered = isset($entered[$identity]);
-
-        if ($wasEntered) {
+        if (isset($entered[$identity])) {
             throw FolderLoop::at($step->path->label());
         }
 

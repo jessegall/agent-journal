@@ -15,7 +15,8 @@ use Tests\TestCase;
 
 /**
  * The application holds one FileService, shared by every class that asks for it; a test points a root folder at
- * a folder of its own, and a root folder without a folder on the host fails only when it is used.
+ * a folder of its own, a root folder without a folder on the host fails only when it is used, and a socket left
+ * behind is seen as a socket and removed.
  */
 final class FilesServiceTest extends TestCase
 {
@@ -48,6 +49,24 @@ final class FilesServiceTest extends TestCase
 
         $this->assertSame(3, $this->app->make(FilesContract::class)->readCount($file));
         $this->assertSame((string) realpath(config('journal.sharing.secrets_dir')), $folder);
+    }
+
+    public function test_a_socket_a_stopped_server_left_behind_is_seen_as_a_socket_and_removed(): void
+    {
+        $folder = $this->useTemporaryFolderFor(RootFolder::Temporary);
+        $server = stream_socket_server("unix://{$folder}/control.sock");
+        fclose($server);
+        $socket = FilePath::in(RootFolder::Temporary, 'control.sock');
+        $missing = FilePath::in(RootFolder::Temporary, 'missing.sock');
+        $files = $this->app->make(FilesContract::class);
+
+        $this->assertTrue($files->isSocket($socket));
+        $this->assertFalse($files->exists($socket));
+        $this->assertFalse($files->isSocket($missing));
+
+        $files->delete($socket);
+
+        $this->assertFileDoesNotExist("{$folder}/control.sock");
     }
 
     public function test_a_root_folder_without_a_root_fails_only_when_used_while_others_work(): void

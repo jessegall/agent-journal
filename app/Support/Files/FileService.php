@@ -122,6 +122,13 @@ final class FileService implements FilesContract
         return is_link($this->confinement->entryPath($path));
     }
 
+    public function isSocket(FilePath $path): bool
+    {
+        $entry = $this->confinement->entryPath($path);
+
+        return file_exists($entry) && filetype($entry) === 'socket';
+    }
+
     public function isFolder(FilePath $folder): bool
     {
         $real = $this->confinement->existingRealPath($folder);

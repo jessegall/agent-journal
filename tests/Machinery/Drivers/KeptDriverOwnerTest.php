@@ -22,7 +22,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Tests\Support\Docker\AgentContainerRecording;
-use Tests\Support\Drivers\KeptClaudeDriver;
+use Tests\Support\Drivers\KeptClaudeMock;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\TimeLimits\TimeLimit;
@@ -238,7 +238,7 @@ final class KeptDriverOwnerTest extends TestCase
 
     private function keptClaude(string $driver): string
     {
-        return $driver === ClaudeDriver::class ? KeptClaudeDriver::class : $driver;
+        return $driver === ClaudeDriver::class ? KeptClaudeMock::class : $driver;
     }
 
     /**
