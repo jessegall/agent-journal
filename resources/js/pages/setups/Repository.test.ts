@@ -6,7 +6,7 @@ import Repository from "./Repository.vue";
 
 const post = vi.hoisted(() => vi.fn());
 
-vi.mock("@inertiajs/vue3", () => ({ router: { post, visit: vi.fn(), on: vi.fn() } }));
+vi.mock("@inertiajs/vue3", () => ({ router: { post, visit: vi.fn(), on: vi.fn() }, usePage: () => ({ flash: {} }) }));
 
 const cursor = {
     runId: "01J0000000000000000000RUN1",

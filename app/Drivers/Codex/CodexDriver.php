@@ -66,6 +66,11 @@ final readonly class CodexDriver implements ContainerDriver
         return 'Codex';
     }
 
+    public function accountProvider(): string
+    {
+        return 'OpenAI';
+    }
+
     public function markUrl(): string
     {
         return '/images/drivers/codex.svg';

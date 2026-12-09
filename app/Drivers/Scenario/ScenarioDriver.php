@@ -37,6 +37,11 @@ final readonly class ScenarioDriver implements ContainerDriver
         return 'Scenario replay';
     }
 
+    public function accountProvider(): string
+    {
+        return 'Scenario';
+    }
+
     public function markUrl(): string
     {
         return '/favicon.svg';

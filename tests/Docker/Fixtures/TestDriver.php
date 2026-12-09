@@ -57,6 +57,11 @@ final readonly class TestDriver implements ContainerDriver
         return 'Test driver';
     }
 
+    public function accountProvider(): string
+    {
+        return 'Test';
+    }
+
     public function markUrl(): string
     {
         return '/images/drivers/codex.svg';

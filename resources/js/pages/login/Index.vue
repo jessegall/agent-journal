@@ -1,54 +1,92 @@
 <script setup lang="ts">
-import { Form, Head } from "@inertiajs/vue3";
-import Button from "@components/button/Button.vue";
-import Input from "@components/form/Input.vue";
+import { useForm, usePage } from "@inertiajs/vue3";
+import { computed, nextTick, useTemplateRef } from "vue";
+import NoteBox from "@components/feedback/NoteBox.vue";
+import Field from "@components/form/Field.vue";
 import Toggle from "@components/form/Toggle.vue";
-import { ref } from "vue";
+import Icon from "@components/icon/Icon.vue";
+import SetupPageLayout from "@/layouts/SetupPageLayout.vue";
 import { store } from "@/routes/login";
-import type { LoginInput } from "@/generated/types/web";
-import { useDocumentTitle } from "@/framework/documentTitle";
+import type { LoginPage } from "@generated/types/core";
 
 /**
- * The sign-in page: the form, started once with the values the page gives it, blank or the local journal's own
- * account.
+ * The sign-in page in the setup frame: email, password and Keep me signed in, started with the values the page gives
+ * it. A sign-in that did not match keeps the email, empties the password and puts the cursor in it; too many tries keep
+ * Sign in off; a setup opened once an account exists says so above the fields.
  */
-const props = defineProps<{ title: string; form: LoginInput }>();
+const props = defineProps<LoginPage>();
 
-const email = ref(props.form.email);
-const password = ref(props.form.password);
-const remember = ref(props.form.shouldRemember);
-const documentTitle = useDocumentTitle(() => props.title);
+const NOTE_FLASH_KEY = "signInNote";
+const TRIES_FIELD = "tries";
+
+const form = useForm({ email: props.form.email, password: props.form.password, remember: props.form.shouldRemember });
+const password = useTemplateRef<InstanceType<typeof Field>>("password");
+const page = usePage();
+const errors = computed<Record<string, string | undefined>>(() => form.errors);
+const setupNote = computed(() => page.flash[NOTE_FLASH_KEY] as string | undefined);
+const isWrong = computed(() => errors.value.email !== undefined);
+const isThrottled = computed(() => errors.value[TRIES_FIELD] !== undefined);
+
+function signIn(): void {
+    form.post(store().url, {
+        onError: () => {
+            form.reset("password");
+            void nextTick(() => password.value?.focus());
+        },
+    });
+}
 </script>
 
 <template>
-    <Head :title="documentTitle" />
-    <main class="flex min-h-dvh items-center justify-center bg-neutral-50 p-6">
-        <Form
-            v-slot="{ errors, processing }"
-            v-bind="store.form()"
-            :reset-on-success="['password']"
-            class="flex w-full max-w-sm flex-col gap-4 rounded-lg border border-neutral-200 bg-white p-6"
-        >
-            <h1 class="text-lg font-semibold">Sign in</h1>
-            <label class="flex flex-col gap-1 text-sm">
-                Email
-                <Input v-model="email" name="email" type="email" autocomplete="username" required />
-                <template v-if="errors.email">
-                    <span class="text-red-600">{{ errors.email }}</span>
-                </template>
+    <SetupPageLayout
+        :header="header"
+        :layout="layout"
+        is-form
+        :is-pending="form.processing"
+        :pending-label="signingInLabel"
+        :is-disabled="isThrottled"
+        @primary="signIn"
+    >
+        <template v-if="setupNote !== undefined && !isWrong && !isThrottled">
+            <NoteBox data-sign-in-note>
+                <template #leading><Icon name="info" :size="14" /></template>
+                {{ setupNote }}
+            </NoteBox>
+        </template>
+        <template v-if="isWrong">
+            <NoteBox tone="danger" role="alert" data-sign-in-wrong>
+                <template #leading><Icon name="alert" :size="14" /></template>
+                {{ wrongNote }}
+            </NoteBox>
+        </template>
+        <template v-if="isThrottled">
+            <NoteBox tone="danger" role="alert" data-sign-in-throttled>
+                <template #leading><Icon name="alert" :size="14" /></template>
+                {{ throttledNote }}
+            </NoteBox>
+        </template>
+        <div class="flex flex-col gap-3.5">
+            <Field
+                v-model="form.email"
+                :label="emailLabel"
+                :disabled="form.processing"
+                email
+                autocomplete="username"
+                data-sign-in-email
+            />
+            <Field
+                ref="password"
+                v-model="form.password"
+                :label="passwordLabel"
+                :disabled="form.processing"
+                secret
+                autocomplete="current-password"
+                data-sign-in-password
+            />
+            <label class="flex items-center gap-2.5 text-field text-text-2">
+                <Toggle v-model="form.remember" :label="rememberLabel" :disabled="form.processing" />
+                {{ rememberLabel }}
             </label>
-            <label class="flex flex-col gap-1 text-sm">
-                Password
-                <Input v-model="password" name="password" type="password" autocomplete="current-password" required />
-                <template v-if="errors.password">
-                    <span class="text-red-600">{{ errors.password }}</span>
-                </template>
-            </label>
-            <label class="flex items-center gap-2 text-sm">
-                <Toggle v-model="remember" name="remember" label="Keep me signed in" />
-                Keep me signed in
-            </label>
-            <Button type="submit" variant="primary" :pending="processing">Sign in</Button>
-        </Form>
-    </main>
+        </div>
+    </SetupPageLayout>
 </template>

@@ -10,6 +10,7 @@ use App\Http\Middleware\Web\HandleInertiaRequest;
 use App\Http\Middleware\Web\ReadIdempotencyKey;
 use App\Http\Middleware\Web\RequireDomain;
 use App\Http\Middleware\Web\SelectProject;
+use App\Http\Middleware\Web\SetupSlideFlash;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -61,6 +62,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // A user's write is receipted under the Idempotency-Key header it carries.
         $middleware->web(append: [
             ReadIdempotencyKey::class,
+            SetupSlideFlash::class,
             SelectProject::class,
             FillChildPagePlaceholder::class,
             HandleInertiaRequest::class,

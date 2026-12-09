@@ -117,7 +117,7 @@ return [
     */
 
     'limiters' => [
-        'login' => 'login',
+        'login' => null,
         'two-factor' => 'two-factor',
         'passkeys' => 'passkeys',
     ],
@@ -162,6 +162,11 @@ return [
     |
     */
 
-    'features' => [],
+    'features' => [
+        Features::twoFactorAuthentication([
+            'confirm' => true,
+            'confirmPassword' => false,
+        ]),
+    ],
 
 ];

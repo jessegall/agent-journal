@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Middleware\Web;
+
+use Closure;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
+
+/**
+ * A two-step sign-in step opens only while a sign-in waits for its second step; otherwise it leads back to sign-in.
+ */
+final readonly class MissingChallengeRedirect
+{
+    /**
+     * @param  Closure(Request): Response  $next
+     */
+    public function handle(Request $request, Closure $next): Response
+    {
+        if ($request->session()->has('login.id')) {
+            return $next($request);
+        }
+
+        return redirect()->route('login');
+    }
+}

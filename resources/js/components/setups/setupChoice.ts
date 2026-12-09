@@ -1,5 +1,6 @@
 import { router } from "@inertiajs/vue3";
 import { choose } from "@/routes/setups";
+import { visitBack } from "@/layouts/setupSlide";
 import type { SetupCursorData } from "@generated/types/setups";
 
 /**
@@ -7,4 +8,11 @@ import type { SetupCursorData } from "@generated/types/setups";
  */
 export function chooseSetupStep(cursor: SetupCursorData, choice: string): void {
     router.post(choose({ run: cursor.runId, choice }).url, { revision: cursor.revision });
+}
+
+/**
+ * Goes back to the setup's step before by the step's own back choice; the step it opens slides in from the left.
+ */
+export function goBackInSetup(cursor: SetupCursorData, choice: string): void {
+    visitBack(choose({ run: cursor.runId, choice }).url, { revision: cursor.revision }, "post");
 }

@@ -14,7 +14,7 @@ import GroupLabel from "@components/list/GroupLabel.vue";
 import Icon from "@components/icon/Icon.vue";
 import IconButton from "@components/button/IconButton.vue";
 import NumberedSteps from "@components/list/NumberedSteps.vue";
-import ResourceItem from "@components/list/ResourceItem.vue";
+import MarkedResourceItem from "@components/list/MarkedResourceItem.vue";
 import InlineLoading from "@components/feedback/InlineLoading.vue";
 import RepositoryImport from "./RepositoryImport.vue";
 import NameBlock from "@components/Text/NameBlock.vue";
@@ -50,12 +50,13 @@ const props = withDefaults(
         refreshProps?: string[];
         openLabel?: string;
     }>(),
-    { refreshProps: () => [], openLabel: "Open project" },
+    { refreshProps: () => [], openLabel: undefined },
 );
 const { installation } = useAppContext();
 /** Folders on this machine can be linked only when the journal runs on it. */
 const isLocalInstallation = computed(() => !installation.value.isHosted);
 const labels = computed(() => installation.value.projectConnection);
+const words = computed(() => labels.value.dialog);
 const connecting = ref(false);
 const emit = defineEmits<{ linked: [folderId: string] }>();
 
@@ -87,7 +88,7 @@ const clone = computed(() => {
 });
 watch(clone, (attempt) => {
     if (attempt?.status === "cloned" && repository.value !== null) {
-        showConnected(attempt.folder, { name: repository.value.fullName, line: "Cloned from GitHub" });
+        showConnected(attempt.folder, { name: repository.value.fullName, line: words.value.clonedLine });
     }
 });
 /** Picking a repository row clones it into a new project at once. */
@@ -95,9 +96,9 @@ watch(repository, (picked) => {
     if (picked !== null && !isImportShown.value) addRepository();
 });
 const title = computed(() => {
-    if (connected.value !== null) return "Project connected";
-    if (isImportShown.value) return `Adding ${repository.value?.fullName.split("/").at(-1) ?? "repository"}`;
-    if (selected.value === "repository" && props.githubAccount.isConnected) return "Choose a repository";
+    if (connected.value !== null) return words.value.connectedTitle;
+    if (isImportShown.value) return `${words.value.addingTitle} ${repository.value?.fullName.split("/").at(-1) ?? words.value.repositoryWord}`;
+    if (selected.value === "repository" && props.githubAccount.isConnected) return words.value.chooseRepositoryTitle;
 
     return selected.value === null ? labels.value.heading : labels.value[selected.value].heading;
 });
@@ -142,7 +143,7 @@ async function issueCommand(folderName: string | null): Promise<void> {
     const isIssued = await issue(folderAttempts().url, followCommand);
 
     if (!isIssued) {
-        notice.value = "The journal could not make a command: try again.";
+        notice.value = words.value.commandRefused;
         selected.value = null;
     }
 }
@@ -294,7 +295,7 @@ function connectAnother(): void {
         <template #header>
             <DialogHeader :title="title" @close="close">
                 <template v-if="canGoBack" #leading>
-                    <IconButton icon="chevron-back" label="Back" :tooltip="false" data-way-back @click="chooseAgain" />
+                    <IconButton icon="chevron-back" :label="words.back" :tooltip="false" data-way-back @click="chooseAgain" />
                 </template>
             </DialogHeader>
         </template>
@@ -303,19 +304,14 @@ function connectAnother(): void {
                 <p role="status" class="text-small text-text-3" data-add-project-notice>{{ notice }}</p>
             </template>
             <template v-if="connected !== null">
-                <p class="text-small text-text-2">Agents can now work on it.</p>
+                <p class="text-small text-text-2">{{ words.connectedLine }}</p>
                 <BoxedList :items="[connected.item]" :key-of="(item) => item.key" data-connected-project>
-                    <template #default="{ item }">
-                        <span class="flex items-center gap-2.5">
-                            <span class="min-w-0 flex-1"><ResourceItem :item="item" /></span>
-                            <Icon name="tick" :size="14" class="text-tone-good" aria-label="Connected" />
-                        </span>
-                    </template>
+                    <template #default="{ item }"><MarkedResourceItem :item="item" :done-label="words.connectedMark" /></template>
                 </BoxedList>
             </template>
             <template v-else-if="isImportShown">
                 <template v-if="clone"><RepositoryImport :attempt="clone" /></template>
-                <template v-else><InlineLoading>Starting the clone…</InlineLoading></template>
+                <template v-else><InlineLoading>{{ words.cloneStarting }}</InlineLoading></template>
             </template>
             <template v-else-if="connecting">
                 <InlineLoading data-connecting-folder>{{ labels.connectingFolder }}</InlineLoading>
@@ -324,7 +320,7 @@ function connectAnother(): void {
                 <Stack data-confirm-folder>
                     <Card tone="plain" radius="field">
                         <NameBlock tight mono>
-                            <template #title>{{ attempt.folderName ?? "Reported folder" }}</template>
+                            <template #title>{{ attempt.folderName ?? words.reportedFolder }}</template>
                             <template #subline>
                                 <span data-reported-path>
                                     <template v-if="attempt.hostMachineName">{{ attempt.hostMachineName }} · </template
@@ -334,16 +330,10 @@ function connectAnother(): void {
                         </NameBlock>
                     </Card>
                     <template v-if="attempt.hostMachineName">
-                        <HintText
-                            >Confirm the folder to link it from {{ attempt.hostMachineName }} as a project of its
-                            own.</HintText
-                        >
+                        <HintText>{{ words.confirmRemoteHint.replace(":machine", attempt.hostMachineName) }}</HintText>
                     </template>
                     <template v-else>
-                        <HintText>
-                            Confirm the folder and the updater will add it. The agent daemon restarts, so agents may be
-                            unavailable for a moment.
-                        </HintText>
+                        <HintText>{{ words.confirmHint }}</HintText>
                     </template>
                 </Stack>
             </template>
@@ -359,21 +349,21 @@ function connectAnother(): void {
             <template v-else-if="hasEnded">
                 <CenteredState role="status" data-attempt-ended>
                     <OutcomeMark tone="quiet"><Icon name="clock" :size="18" /></OutcomeMark>
-                    <h3 class="font-semibold">This command stopped working</h3>
-                    <OutcomeText>Choose a connection method to try again.</OutcomeText>
+                    <h3 class="font-semibold">{{ words.endedTitle }}</h3>
+                    <OutcomeText>{{ words.endedLine }}</OutcomeText>
                 </CenteredState>
             </template>
             <template v-else-if="issuing.processing">
-                <InlineLoading>Making the command…</InlineLoading>
+                <InlineLoading>{{ words.commandMaking }}</InlineLoading>
             </template>
             <template v-else-if="selected === 'repository'">
                 <GithubWay v-model="repository" :account="githubAccount" @cli="continueWith('cli')">
-                    <template #heading><p class="text-small text-text-2">Choose how to connect.</p></template>
+                    <template #heading><p class="text-small text-text-2">{{ words.waysLine }}</p></template>
                 </GithubWay>
             </template>
             <template v-else-if="selected === 'folder' && listed.length">
                     <Stack gap="tight" data-listed-folders>
-                        <GroupLabel>Ready to add on this machine</GroupLabel>
+                        <GroupLabel>{{ words.listedLabel }}</GroupLabel>
                         <div class="flex flex-wrap gap-2">
                             <template v-for="folder in listed" :key="folder.id">
                                 <Button size="small" variant="bordered" @click="connectFolder(folder)">{{
@@ -389,34 +379,34 @@ function connectAnother(): void {
         </Stack>
         <template #footer>
             <template v-if="connected !== null">
-                <Button variant="ghost" data-connect-another @click="connectAnother">Connect another project</Button>
-                <Button variant="primary" data-open-connected @click="openConnected">{{ openLabel }}</Button>
+                <Button variant="ghost" data-connect-another @click="connectAnother">{{ words.connectAnother }}</Button>
+                <Button variant="primary" data-open-connected @click="openConnected">{{ openLabel ?? words.openProject }}</Button>
             </template>
             <template v-else-if="isImportShown">
                 <template v-if="clone?.status === 'failed' || clone?.status === 'cancelled'">
-                    <Button class="mr-auto" @click="chooseRepositoryAgain">Choose another repository</Button>
-                    <Button variant="primary" @click="addRepository">Try again</Button>
+                    <Button class="mr-auto" @click="chooseRepositoryAgain">{{ words.chooseAnotherRepository }}</Button>
+                    <Button variant="primary" @click="addRepository">{{ words.tryAgain }}</Button>
                 </template>
                 <template v-else>
                     <template v-if="clone?.stopAddress">
-                        <Button variant="danger" class="mr-auto" @click="stopClone">Stop the clone</Button>
+                        <Button variant="danger" class="mr-auto" @click="stopClone">{{ words.stopClone }}</Button>
                     </template>
-                    <Button variant="ghost" @click="close">Close</Button>
+                    <Button variant="ghost" @click="close">{{ words.close }}</Button>
                 </template>
             </template>
             <template v-else-if="isReported">
-                <Button variant="ghost" data-choose-again @click="chooseAgain">Wrong folder? Choose again</Button>
-                <Button variant="primary" data-confirm-folder-submit @click="confirmFolder">Confirm folder</Button>
+                <Button variant="ghost" data-choose-again @click="chooseAgain">{{ words.chooseAgain }}</Button>
+                <Button variant="primary" data-confirm-folder-submit @click="confirmFolder">{{ words.confirmFolder }}</Button>
             </template>
             <template v-else-if="hasEnded">
-                <Button variant="ghost" @click="close">Close</Button>
-                <Button variant="primary" @click="continueWith('cli')">Make a new command</Button>
+                <Button variant="ghost" @click="close">{{ words.close }}</Button>
+                <Button variant="primary" @click="continueWith('cli')">{{ words.newCommand }}</Button>
             </template>
             <template v-else-if="isWaiting">
-                <Button variant="ghost" data-cancel-command @click="chooseAgain">Cancel</Button>
+                <Button variant="ghost" data-cancel-command @click="chooseAgain">{{ words.cancel }}</Button>
             </template>
             <template v-else>
-                <Button variant="ghost" @click="close">Cancel</Button>
+                <Button variant="ghost" @click="close">{{ words.cancel }}</Button>
             </template>
         </template>
     </Dialog>

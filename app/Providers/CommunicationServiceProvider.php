@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Access\Commands\CreateFirstAccount\CreateFirstAccountCommand;
 use App\Access\Contracts\GrantRegistry;
 use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Contracts\ReadEntitlementRegistry;
@@ -116,6 +117,7 @@ final class CommunicationServiceProvider extends ServiceProvider
         $grants->allowAccesses(GrantRegistry::INBOX_MEMBER, InboxPolicy::class, InboxPolicy::MEMBER_ACCESSES);
         $grants->allowAccesses('provision actor inbox', InboxPolicy::class, [AccessType::Create]);
         $grants->allowAccesses('installation owner', InboxPolicy::class, [AccessType::Create]);
+        $grants->allowAccesses(CreateFirstAccountCommand::WORK, InboxPolicy::class, [AccessType::Create]);
         $grants->allowAccesses('terminal registration', InboxPolicy::class, [AccessType::Create]);
         $grants->allowAccesses('driver switch', InboxPolicy::class, InboxPolicy::MESSAGE_ACCESSES);
         $grants->allowAccesses('child stopped', InboxPolicy::class, InboxPolicy::MESSAGE_ACCESSES);

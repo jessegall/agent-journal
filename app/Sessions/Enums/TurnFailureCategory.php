@@ -18,7 +18,7 @@ enum TurnFailureCategory: string
     case StartRefused = 'start_refused';
 
     /**
-     * The failure in plain words, as a person reads it.
+     * The failure in plain words, as the owner reads it.
      */
     public function label(): string
     {

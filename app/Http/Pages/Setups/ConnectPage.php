@@ -6,6 +6,7 @@ namespace App\Http\Pages\Setups;
 
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Navigation\Enums\Icon;
+use App\Http\Pages\Projects\Resolvers\ProjectsDataResolver;
 use App\Http\Pages\Setups\Data\SetupOptionData;
 use App\Installation\Contracts\AppContext;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -21,9 +22,13 @@ final class ConnectPage extends SetupStepPageLayout
 {
     public const string COMPONENT = 'setups/Connect';
 
+    public const string ANOTHER_TITLE = 'Connect another project';
+
     public function __construct(
         #[Hidden, FromContainer(AppContext::class)]
         public readonly AppContext $installation,
+        #[Hidden, FromContainer(ProjectsDataResolver::class)]
+        public readonly ProjectsDataResolver $projects,
     ) {}
 
     public function component(): string
@@ -31,8 +36,15 @@ final class ConnectPage extends SetupStepPageLayout
         return self::COMPONENT;
     }
 
+    /**
+     * The step asks for another project once the journal has one.
+     */
     protected function title(): string
     {
+        if ($this->projects->resolve() !== []) {
+            return self::ANOTHER_TITLE;
+        }
+
         return 'Connect a project';
     }
 

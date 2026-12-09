@@ -18,6 +18,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Messages\Contracts\MessageReceiver;
 use App\Messages\Contracts\MessageSender;
 use App\Messages\Models\Message;
+use App\Models\Support\Accessor;
 use App\Models\Support\Concerns\BuildsJournalQueries;
 use App\Models\Support\Contracts\LockingModel;
 use App\Models\Support\Contracts\RootModel;
@@ -33,6 +34,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -42,7 +44,9 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Notifications\DatabaseNotificationCollection;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
 use Laravel\Fortify\Contracts\PasskeyUser;
+use Laravel\Fortify\Fortify;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Override;
@@ -61,6 +65,7 @@ use Override;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property string|null $default_inbox_id
+ * @property bool $is_setup_owner
  * @property-read Collection<int, ActivityEntry> $activityEntries
  * @property-read int|null $activity_entries_count
  * @property-read Inbox|null $defaultInbox
@@ -73,6 +78,8 @@ use Override;
  * @property-read Collection<int, Passkey> $passkeys
  * @property-read int|null $passkeys_count
  * @property-read UserPresence|null $presence
+ * @property-read string $first_name
+ * @property-read string $two_factor_key
  *
  * @method static \Database\Factories\UserFactory factory($count = null, $state = [])
  *
@@ -120,6 +127,7 @@ class User extends Authenticatable implements
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
             'disabled_at' => 'immutable_datetime',
+            'is_setup_owner' => 'boolean',
         ];
     }
 
@@ -134,6 +142,26 @@ class User extends Authenticatable implements
         $user->save();
 
         return $user;
+    }
+
+    /**
+     * The owner account setup makes on a journal that configures no owner email. The caller has asked that the
+     * journal has no account yet.
+     */
+    public static function createForSetup(string $name, string $email, string $password): self
+    {
+        return self::unsavedWith($name, $email, $password)->saveAsSetupOwner();
+    }
+
+    /**
+     * Saves this new account marked as the owner setup made.
+     */
+    private function saveAsSetupOwner(): self
+    {
+        $this->is_setup_owner = true;
+        $this->save();
+
+        return $this;
     }
 
     /**
@@ -197,6 +225,14 @@ class User extends Authenticatable implements
         return $this->disabled_at !== null;
     }
 
+    /**
+     * Whether two-step sign-in has a key, made when it was turned on and kept until it is turned off.
+     */
+    public function hasTwoFactorKey(): bool
+    {
+        return $this->two_factor_secret !== null;
+    }
+
     // ----------[ Getters ]----------
 
     public function assigneeIdentity(): AssigneeIdentity
@@ -221,6 +257,28 @@ class User extends Authenticatable implements
     public function displayName(): string
     {
         return $this->name;
+    }
+
+    // ----------[ Accessors ]----------
+
+    /**
+     * The first word of the name, which setup greets the owner by.
+     *
+     * @return Attribute<string, never>
+     */
+    protected function firstName(): Attribute
+    {
+        return Accessor::get(fn () => Str::before($this->name, ' '));
+    }
+
+    /**
+     * The key of two-step sign-in an authenticator app takes when it cannot scan the code.
+     *
+     * @return Attribute<string, never>
+     */
+    protected function twoFactorKey(): Attribute
+    {
+        return Accessor::get(fn () => Fortify::currentEncrypter()->decrypt((string) $this->two_factor_secret));
     }
 
     // ----------[ Relations ]----------
@@ -301,6 +359,28 @@ class User extends Authenticatable implements
     protected function byId(Builder $query): void
     {
         $query->orderBy('id');
+    }
+
+    /**
+     * The account made first: ids grow with time, so it holds the smallest.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function firstMade(Builder $query): void
+    {
+        $query->orderBy('id')->limit(1);
+    }
+
+    /**
+     * The owner account setup made.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function setupOwner(Builder $query): void
+    {
+        $query->where('is_setup_owner', true);
     }
 
     /**

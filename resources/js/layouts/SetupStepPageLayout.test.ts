@@ -7,7 +7,7 @@ const post = vi.hoisted(() => vi.fn());
 
 const visit = vi.hoisted(() => vi.fn());
 
-vi.mock("@inertiajs/vue3", () => ({ router: { post, visit } }));
+vi.mock("@inertiajs/vue3", () => ({ router: { post, visit }, usePage: () => ({ flash: {} }) }));
 
 const cursor = {
     runId: "01J0000000000000000000RUN1",
@@ -54,7 +54,10 @@ describe("a setup step", () => {
         expect(view.findAll("[data-step-bar]")).toHaveLength(cursor.stageCount);
         await view.get("[data-setup-back]").trigger("click");
 
-        expect(post).toHaveBeenCalledWith(expect.stringContaining("back"), { revision: cursor.revision });
+        expect(visit).toHaveBeenCalledWith(
+            expect.stringContaining("back"),
+            expect.objectContaining({ method: "post", data: { revision: cursor.revision } }),
+        );
     });
 
     it("offers a card per option, each making its choice", async () => {

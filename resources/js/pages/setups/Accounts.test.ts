@@ -6,8 +6,7 @@ import Accounts from "./Accounts.vue";
 
 const post = vi.hoisted(() => vi.fn());
 
-vi.mock("@inertiajs/vue3", () => ({ router: { post, visit: vi.fn(), on: vi.fn() } }));
-vi.mock("@/framework/appContext", () => ({ useAppContext: () => ({ driverLabel: (driver: string) => driver }) }));
+vi.mock("@inertiajs/vue3", () => ({ router: { post, visit: vi.fn(), on: vi.fn() }, usePage: () => ({ flash: {} }) }));
 
 const cursor = {
     runId: "01J0000000000000000000RUN1",
@@ -29,7 +28,8 @@ const page = {
         isCentred: false,
         isWide: false,
     },
-    signInLine: "Sign in with your account.",
+    driverChoices: [{ driver: "claude-code", title: "Claude Code", line: "Sign in with your Claude account." }],
+    projectNotes: ["agent-journal runs on your machine and uses its login there. It needs no account."],
     anotherLabel: "Connect another account",
     continueChoice: "continue",
     skipLabel: "Skip for now",
@@ -58,5 +58,12 @@ describe("the accounts step", () => {
         await view.get('[data-setup-driver="claude-code"]').trigger("click");
 
         expect(view.getComponent(AddAccountWizard).props("request")).toEqual({ kind: "driver", driver: "claude-code" });
+    });
+
+    it("names each driver by whose account it takes, and notes the projects that need no account", () => {
+        const view = mount(Accounts, { props: page, global: { stubs } });
+
+        expect(view.get('[data-setup-driver="claude-code"]').text()).toContain(page.driverChoices[0].line);
+        expect(view.get("[data-setup-note]").text()).toBe(page.projectNotes[0]);
     });
 });

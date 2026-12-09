@@ -34,12 +34,12 @@ final class AccessConfigurationTest extends TestCase
         $this->app->instance(AccessConfiguration::class, new AccessConfiguration($this->owner->id));
     }
 
-    public function test_the_owner_signs_in_lands_on_plans_and_signs_out(): void
+    public function test_the_owner_signs_in_lands_on_the_opening_page_and_signs_out(): void
     {
         $this->post('/login', [
             'email' => 'owner@journal.local',
             'password' => 'secret-password',
-        ])->assertRedirect('/');
+        ])->assertRedirect(route('login.opening'));
         $this->assertAuthenticatedAs($this->owner);
         $this->get('/login-test/journal')->assertOk();
 
@@ -59,7 +59,26 @@ final class AccessConfigurationTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_registration_and_the_other_account_screens_are_off(): void
+    public function test_a_journal_without_an_owner_email_is_owned_by_the_account_setup_made(): void
+    {
+        config(['journal.access.owner_email' => null]);
+        $setupOwner = User::createForSetup('Ada', 'ada@journal.local', 'Engine-Notes-1843');
+        $this->app->forgetInstance(AccessConfiguration::class);
+        $this->app->forgetScopedInstances();
+
+        $this->assertSame($setupOwner->id, $this->app->make(AccessConfiguration::class)->ownerId);
+    }
+
+    public function test_a_journal_without_an_owner_email_or_a_setup_owner_has_no_owner(): void
+    {
+        config(['journal.access.owner_email' => null]);
+        $this->app->forgetInstance(AccessConfiguration::class);
+        $this->app->forgetScopedInstances();
+
+        $this->assertNull($this->app->make(AccessConfiguration::class)->ownerId);
+    }
+
+    public function test_registration_is_off_and_two_step_sign_in_needs_a_signed_in_account(): void
     {
         $this->post(
             '/register',
@@ -70,6 +89,6 @@ final class AccessConfigurationTest extends TestCase
             ],
         )->assertNotFound();
 
-        $this->get('/user/two-factor-qr-code')->assertNotFound();
+        $this->get('/user/two-factor-qr-code')->assertRedirect(route('login'));
     }
 }

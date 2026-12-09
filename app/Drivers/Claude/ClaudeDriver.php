@@ -56,6 +56,11 @@ final readonly class ClaudeDriver implements ContainerDriver
         return 'Claude Code';
     }
 
+    public function accountProvider(): string
+    {
+        return 'Claude';
+    }
+
     public function markUrl(): string
     {
         return '/images/drivers/claude-code.svg';

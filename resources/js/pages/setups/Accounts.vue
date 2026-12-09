@@ -4,22 +4,22 @@ import Button from "@components/button/Button.vue";
 import type { AccountsPage } from "@generated/types/setups";
 import AddAccountWizard from "@components/addAccount/AddAccountWizard.vue";
 import type { WizardRequest } from "@components/addAccount/signIn";
-import ResourceItem from "@components/list/ResourceItem.vue";
+import MarkedResourceItem from "@components/list/MarkedResourceItem.vue";
 import ActionCard from "@components/list/ActionCard.vue";
 import BoxedList from "@components/list/BoxedList.vue";
 import DriverIcon from "@components/icon/DriverIcon.vue";
-import { useAppContext } from "@/framework/appContext";
 import SetupStepPageLayout from "@/layouts/SetupStepPageLayout.vue";
 import { chooseSetupStep } from "@components/setups/setupChoice";
+import StepNote from "./partials/StepNote.vue";
 
 /**
  * The step that signs the owner in to an account for the agents: the accounts there are, the add-account wizard over
- * the step, and the way on, which reads Skip for now while no account is there.
+ * the step, a note for each project that runs on the owner's machine, and the way on, which reads Skip for now while
+ * no account is there.
  */
 const props = defineProps<AccountsPage>();
 
 const request = ref<WizardRequest | null>(null);
-const { driverLabel } = useAppContext();
 const hasAccounts = computed(() => props.accountItems.length > 0);
 </script>
 
@@ -27,15 +27,15 @@ const hasAccounts = computed(() => props.accountItems.length > 0);
     <SetupStepPageLayout :cursor="cursor" :layout="layout">
         <template v-if="hasAccounts">
             <BoxedList :items="accountItems" :key-of="(account) => account.key" data-setup-accounts>
-                <template #default="{ item }"><ResourceItem :item="item" /></template>
+                <template #default="{ item }"><MarkedResourceItem :item="item" /></template>
             </BoxedList>
         </template>
         <template v-else>
             <nav class="flex flex-col gap-2.5" :aria-label="layout.title" data-setup-drivers>
-                <template v-for="choice in addForm.methods" :key="choice.driver">
+                <template v-for="choice in driverChoices" :key="choice.driver">
                     <ActionCard
-                        :title="driverLabel(choice.driver)"
-                        :line="signInLine"
+                        :title="choice.title"
+                        :line="choice.line"
                         :data-setup-driver="choice.driver"
                         @click="request = { kind: 'driver', driver: choice.driver }"
                     >
@@ -43,6 +43,9 @@ const hasAccounts = computed(() => props.accountItems.length > 0);
                     </ActionCard>
                 </template>
             </nav>
+            <template v-for="note in projectNotes" :key="note">
+                <StepNote data-setup-note>{{ note }}</StepNote>
+            </template>
         </template>
         <template #actions>
             <template v-if="hasAccounts">
