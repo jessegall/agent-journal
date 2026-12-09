@@ -20,7 +20,37 @@ final class DomainFileReader
      */
     public static function domainCode(): array
     {
-        return glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: [];
+        return self::domainFolders('src');
+    }
+
+    /**
+     * The folder of that path inside every domain that has one, such as domain/<Name>/tests for tests.
+     *
+     * @return list<string>
+     */
+    public static function domainFolders(string $inside): array
+    {
+        return self::foldersMatching(base_path("domain/*/{$inside}"));
+    }
+
+    /**
+     * The files and folders the pattern matches, in name order.
+     *
+     * @return list<string>
+     */
+    public static function pathsMatching(string $pattern): array
+    {
+        return glob($pattern) ?: [];
+    }
+
+    /**
+     * The folders the pattern matches, in name order.
+     *
+     * @return list<string>
+     */
+    public static function foldersMatching(string $pattern): array
+    {
+        return glob($pattern, GLOB_ONLYDIR) ?: [];
     }
 
     /**
@@ -70,17 +100,28 @@ final class DomainFileReader
      */
     public static function allIn(string $folder): array
     {
+        $files = array_map(fn (SplFileInfo $file) => $file->getPathname(), self::filesUnder($folder));
+        sort($files);
+
+        return $files;
+    }
+
+    /**
+     * Every file under a folder, at any depth, as the file system describes it.
+     *
+     * @return list<SplFileInfo>
+     */
+    public static function filesUnder(string $folder): array
+    {
         $files = [];
 
         foreach (new RecursiveIteratorIterator(
             new RecursiveDirectoryIterator($folder, RecursiveDirectoryIterator::SKIP_DOTS),
         ) as $entry) {
             if ($entry instanceof SplFileInfo && $entry->isFile()) {
-                $files[] = $entry->getPathname();
+                $files[] = $entry;
             }
         }
-
-        sort($files);
 
         return $files;
     }

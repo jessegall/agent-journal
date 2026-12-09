@@ -42,7 +42,7 @@ final class StatusesAreNamedStatusTest extends TestCase
      */
     private static function domainTestFolders(): array
     {
-        return glob(base_path('domain/*/tests'), GLOB_ONLYDIR) ?: [];
+        return DomainFileReader::domainFolders('tests');
     }
 
     /**

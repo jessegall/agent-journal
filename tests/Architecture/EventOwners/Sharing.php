@@ -50,7 +50,7 @@ return [
     ],
     ShareExpired::class => [
         'role' => EventRole::RecordFact,
-        'owner' => 'Share::end',
+        'owner' => 'Share::expire',
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new ShareExpired(new ShareFact('share', null, ShareStatus::Expired, 1, new DateTimeImmutable('2026-01-01'))),
@@ -79,7 +79,7 @@ return [
     ],
     ShareRevoked::class => [
         'role' => EventRole::RecordFact,
-        'owner' => 'Share::end',
+        'owner' => 'Share::revoke',
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new ShareRevoked(new ShareFact('share', null, ShareStatus::Revoked, 1, new DateTimeImmutable('2026-01-01'))),

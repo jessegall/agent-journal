@@ -512,11 +512,11 @@ function modelFiles(): array
     $models = [];
     $folders = [
         base_path('app'),
-        ...(glob(base_path('domain/*/src')) ?: []),
+        ...(DomainFileReader::domainCode()),
     ];
 
     foreach ($folders as $folder) {
-        $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($folder, FilesystemIterator::SKIP_DOTS));
+        $iterator = DomainFileReader::filesUnder($folder);
 
         foreach ($iterator as $file) {
             $class = modelIn($file->getPathname());

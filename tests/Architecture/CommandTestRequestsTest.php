@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use RecursiveDirectoryIterator;
-use RecursiveIteratorIterator;
-use SplFileInfo;
 use Tests\Architecture\Support\CommandTestRequestScan;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\TestCase;
 
@@ -66,8 +64,8 @@ final class CommandTestRequestsTest extends TestCase
             base_path('tests/Commands'),
             base_path('domain'),
         ] as $folder) {
-            foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($folder)) as $file) {
-                $path = $file instanceof SplFileInfo ? substr($file->getPathname(), strlen(base_path()) + 1) : '';
+            foreach (DomainFileReader::filesUnder($folder) as $file) {
+                $path = substr($file->getPathname(), strlen(base_path()) + 1);
 
                 if (preg_match(self::COMMAND_TEST, $path) === 1) {
                     $files[] = $path;

@@ -19,7 +19,9 @@ final class ModelCommandBoundaryTest extends TestCase
     public function test_no_model_imports_from_the_bus_or_a_commands_namespace(): void
     {
         $models = array_filter(
-            DomainFileReader::in([...glob(app_path('*/Models')) ?: [], ...glob(base_path('domain/*/src/Models')) ?: []]),
+            DomainFileReader::in(
+                [...DomainFileReader::pathsMatching(app_path('*/Models')), ...DomainFileReader::domainFolders('src/Models')],
+            ),
             fn (string $file) => ! str_contains($file, self::COMMAND_RECORDS),
         );
         $offending = array_values(array_filter(

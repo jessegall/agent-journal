@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Tests\Architecture\Support\StaticFactoryScan;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -41,7 +42,7 @@ final class RepeatedStaticFactoryTest extends TestCase
      */
     private function findings(string $reason): array
     {
-        $folders = [app_path(), ...glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: []];
+        $folders = [app_path(), ...DomainFileReader::domainCode()];
         $lines = [];
 
         foreach (ScanCache::findingsInFolders(new StaticFactoryScan(), $folders) as $path => $results) {

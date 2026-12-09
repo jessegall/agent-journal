@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 use PhpParser\Node;
+use Tests\Support\ScanCache\DomainFileReader;
+
+require_once dirname(__DIR__, 2).'/vendor/autoload.php';
 
 /**
  * Lists every mention of a domain in core's files, read as text: a Domain\<Name> namespace, a domain/<Name> path or a
@@ -66,7 +69,7 @@ function runCoreDomainText(string $root): void
  */
 function installedDomains(string $root): array
 {
-    return array_map(basename(...), glob("{$root}/domain/*", GLOB_ONLYDIR) ?: []);
+    return array_map(basename(...), DomainFileReader::foldersMatching("{$root}/domain/*"));
 }
 
 /**
@@ -99,10 +102,7 @@ function coreFiles(string $root): array
             continue;
         }
 
-        $entries = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(
-            "{$root}/{$folder}",
-            FilesystemIterator::SKIP_DOTS
-        ));
+        $entries = DomainFileReader::filesUnder("{$root}/{$folder}");
 
         foreach ($entries as $entry) {
             $relative = substr($entry->getPathname(), strlen($root) + 1);

@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use FilesystemIterator;
-use RecursiveDirectoryIterator;
-use RecursiveIteratorIterator;
 use SplFileInfo;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -75,9 +73,7 @@ final class WireTestsTest extends TestCase
      */
     private static function filesUnderTests(): array
     {
-        $files = new RecursiveIteratorIterator(
-            new RecursiveDirectoryIterator(base_path('tests'), FilesystemIterator::SKIP_DOTS),
-        );
+        $files = DomainFileReader::filesUnder(base_path('tests'));
         $paths = [];
 
         foreach ($files as $file) {

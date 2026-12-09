@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
 use Tests\Support\Agents\HostContract;
+use Tests\Support\ScanCache\DomainFileReader;
 
 /**
  * The page requests the frontend tests recorded under tests/Contracts/page-requests, each matched to the route method
@@ -29,7 +30,7 @@ final readonly class PageRecordingReader
     {
         $unloaded = [];
 
-        foreach (glob("{$this->root}/".self::FOLDER.'/*.json') ?: [] as $path) {
+        foreach (DomainFileReader::pathsMatching("{$this->root}/".self::FOLDER.'/*.json') as $path) {
             $recording = basename($path, '.json');
             $entry = $this->entryOf($recording);
             $files = array_values(array_unique(array_map(

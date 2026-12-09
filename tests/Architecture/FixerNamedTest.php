@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Tests\Architecture\Support\TextMentionScan;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 
 /**
@@ -63,7 +64,7 @@ final class FixerNamedTest extends TestCase
     private static function namedTestsByTool(string $tools, string $tests): array
     {
         $named = [];
-        $files = glob(base_path("{$tools}/*.php")) ?: [];
+        $files = DomainFileReader::pathsMatching(base_path("{$tools}/*.php"));
 
         foreach (ScanCache::findingsByFile(new TextMentionScan(), $files) as $path => $texts) {
             $comments = array_filter($texts, static fn (string $text) => str_starts_with($text, '/**'));

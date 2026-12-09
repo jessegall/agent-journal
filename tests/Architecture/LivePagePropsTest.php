@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Tests\Architecture\Support\LiveValueScan;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -18,7 +19,7 @@ final class LivePagePropsTest extends TestCase
     #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
     public function test_every_live_page_value_is_a_property_typed_live(): void
     {
-        $folders = [base_path('app'), ...glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: []];
+        $folders = [base_path('app'), ...DomainFileReader::domainCode()];
 
         $this->assertNoResults($this->faultsIn($folders), 'Type it LiveProp with #[Resolver(..., invalidatedBy: [...])]: ');
     }

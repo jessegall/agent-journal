@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use FilesystemIterator;
-use RecursiveDirectoryIterator;
-use RecursiveIteratorIterator;
-use SplFileInfo;
+use Tests\Support\ScanCache\DomainFileReader;
 
 final readonly class FrontendFileList
 {
@@ -19,13 +16,16 @@ final readonly class FrontendFileList
      */
     public function paths(array $extensions): iterable
     {
-        $roots = [$this->root.'/resources/js', ...(glob($this->root.'/domain/*/resources/js') ?: [])];
+        $roots = [
+            $this->root.'/resources/js',
+            ...(DomainFileReader::pathsMatching($this->root.'/domain/*/resources/js')),
+        ];
 
         foreach (array_filter($roots, is_dir(...)) as $root) {
-            $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS));
+            $files = DomainFileReader::filesUnder($root);
 
             foreach ($files as $file) {
-                if ($file instanceof SplFileInfo && in_array($file->getExtension(), $extensions, true)) {
+                if (in_array($file->getExtension(), $extensions, true)) {
                     yield $file->getPathname();
                 }
             }

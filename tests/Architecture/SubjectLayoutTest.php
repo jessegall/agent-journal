@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\ScanCache\DomainFileReader;
 
 /**
  * Core is laid out by subject: a project-own class sits in app/<Subject>/<Type>, so no app-level
@@ -33,7 +34,7 @@ final class SubjectLayoutTest extends TestCase
     public function test_no_subject_is_split_between_its_folder_and_a_type_folder(string $type): void
     {
         $split = array_values(array_filter(
-            array_map(basename(...), glob(app_path("{$type}/*"), GLOB_ONLYDIR) ?: []),
+            array_map(basename(...), DomainFileReader::foldersMatching(app_path("{$type}/*"))),
             fn (string $subject) => is_dir(app_path("{$subject}/{$type}")),
         ));
 

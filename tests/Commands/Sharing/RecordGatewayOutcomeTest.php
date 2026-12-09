@@ -145,7 +145,7 @@ final class RecordGatewayOutcomeTest extends SharingTestCase
     public function test_an_open_after_the_share_ended_keeps_it_ended_and_requests_a_close(): void
     {
         $claim = $this->claim(self::FIRST_RUN);
-        $this->share->end(ShareStatus::Revoked);
+        $this->share->revoke();
 
         $this->outcome(self::FIRST_RUN, $claim, GatewayOutcome::Succeeded);
 

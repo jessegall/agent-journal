@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Tests\Architecture\Support\ContainerTagScan;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -18,7 +19,7 @@ final class ContainerTagsTest extends TestCase
     #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
     public function test_no_domain_tags_a_class_under_a_tag_core_reads(): void
     {
-        $faults = $this->faultsIn([base_path('app')], glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: []);
+        $faults = $this->faultsIn([base_path('app')], DomainFileReader::domainCode());
 
         $this->assertNoResults($faults, 'Register it with core instead of tagging it: ');
     }

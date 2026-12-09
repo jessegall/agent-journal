@@ -6,6 +6,7 @@ namespace Tests\Architecture;
 
 use Tests\Architecture\Support\CallScan;
 use Tests\Architecture\Support\TransactionSqlScan;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -41,7 +42,7 @@ final class RawTransactionTest extends TestCase
     {
         $folders = ['app', ...array_map(
             fn (string $folder) => substr($folder, strlen(base_path()) + 1),
-            glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: [],
+            DomainFileReader::domainCode(),
         )];
 
         $this->assertNoResults($this->rawTransactionsIn($folders), self::HOW_TO_FIX);

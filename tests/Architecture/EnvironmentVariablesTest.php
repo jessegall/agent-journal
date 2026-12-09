@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\TestCase;
 
 /**
@@ -74,14 +75,14 @@ final class EnvironmentVariablesTest extends TestCase
     private function filesOf(string $glob): array
     {
         if (! str_contains($glob, '**')) {
-            return glob(base_path($glob)) ?: [];
+            return DomainFileReader::pathsMatching(base_path($glob));
         }
 
         [$root, $name] = explode('/**/', $glob);
         $files = [];
 
-        foreach (glob(base_path($root), GLOB_ONLYDIR) ?: [] as $folder) {
-            $tree = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($folder, \FilesystemIterator::SKIP_DOTS));
+        foreach (DomainFileReader::foldersMatching(base_path($root)) as $folder) {
+            $tree = DomainFileReader::filesUnder($folder);
 
             foreach ($tree as $file) {
                 if (fnmatch($name, $file->getFilename())) {

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use App\Support\Reflection\Reflector;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
 use Tests\TestCase as BaseTestCase;
 
@@ -19,7 +20,7 @@ final class DomainTestCaseTest extends TestCase
     {
         $wrong = [];
 
-        foreach (glob(base_path('domain/*/tests/Machinery'), GLOB_ONLYDIR) ?: [] as $folder) {
+        foreach (DomainFileReader::domainFolders('tests/Machinery') as $folder) {
             $domain = basename(dirname($folder, 2));
             $base = "Domain\\{$domain}\\Tests\\TestCase";
 
@@ -46,10 +47,8 @@ final class DomainTestCaseTest extends TestCase
     {
         $classes = [];
 
-        foreach (new \RecursiveIteratorIterator(
-            new \RecursiveDirectoryIterator($folder, \FilesystemIterator::SKIP_DOTS),
-        ) as $file) {
-            if ($file instanceof \SplFileInfo && str_ends_with($file->getFilename(), 'Test.php')) {
+        foreach (DomainFileReader::filesUnder($folder) as $file) {
+            if (str_ends_with($file->getFilename(), 'Test.php')) {
                 $classes[] = $namespace.'\\'.str_replace(
                     '/',
                     '\\',

@@ -18,6 +18,7 @@ use Tests\Architecture\Support\ResolverConstructorFormat;
 use Tests\Architecture\Support\ResolverRelationshipLayout;
 use Tests\Architecture\Support\YieldedCommandLayout;
 use Tests\Architecture\Support\YieldSpacing;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ParsedFile;
 
 require_once dirname(__DIR__, 2).'/vendor/autoload.php';
@@ -35,7 +36,7 @@ function main(): void
 
     foreach ([
         ...phpFiles($root.'app'),
-        ...array_merge(...array_map(phpFiles(...), glob($root.'domain/*/src') ?: [])),
+        ...array_merge(...array_map(phpFiles(...), DomainFileReader::pathsMatching($root.'domain/*/src'))),
     ] as $file) {
         $parsed = ParsedFile::fromPath($file);
         $withRelationships = ResolverRelationshipLayout::loaded($parsed);

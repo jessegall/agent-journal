@@ -9,6 +9,7 @@ use App\Support\Reflection\Reflector;
 use PHPUnit\Framework\TestCase;
 use Tests\Architecture\Support\DeclaredClassScan;
 use Tests\Fixtures\FiltersExtendFilter\DemoOwnerFilter;
+use Tests\Support\ScanCache\DomainFileReader;
 
 /**
  * Every class or enum named a filter implements the one Filter contract.
@@ -24,7 +25,10 @@ final class FiltersExtendFilterTest extends TestCase
     {
         $root = dirname(__DIR__, 2);
 
-        $this->assertSame([], $this->faults([$root.'/app', ...(glob($root.'/domain/*/src') ?: [])]));
+        $this->assertSame(
+            [],
+            $this->faults([$root.'/app', ...(DomainFileReader::pathsMatching($root.'/domain/*/src'))]),
+        );
     }
 
     /**

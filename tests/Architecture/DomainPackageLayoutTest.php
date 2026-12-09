@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -19,14 +20,14 @@ final class DomainPackageLayoutTest extends TestCase
     {
         $this->assertNoResults(array_map(
             fn (string $folder) => substr($folder, strlen(base_path()) + 1),
-            glob(base_path('domain/*/src/Database'), GLOB_ONLYDIR) ?: [],
+            DomainFileReader::domainFolders('src/Database'),
         ), self::HOW_TO_FIX);
     }
 
     public function test_every_domain_has_its_code_in_src(): void
     {
         $withoutSource = array_filter(
-            glob(base_path('domain/*'), GLOB_ONLYDIR) ?: [],
+            DomainFileReader::foldersMatching(base_path('domain/*')),
             fn (string $package) => ! is_dir("{$package}/src"),
         );
 

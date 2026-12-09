@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Tests\Architecture\Support\ParameterCommentScan;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -56,7 +57,7 @@ final class ParameterCommentsTest extends TestCase
      */
     private function domainSources(string $root): array
     {
-        $folders = glob("{$root}/domain/*/src", GLOB_ONLYDIR) ?: [];
+        $folders = DomainFileReader::foldersMatching("{$root}/domain/*/src");
 
         return array_map(fn (string $folder) => substr($folder, strlen($root) + 1), $folders);
     }

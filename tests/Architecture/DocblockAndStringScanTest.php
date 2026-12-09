@@ -12,6 +12,7 @@ use Tests\Architecture\Support\NameType;
 use Tests\Architecture\Support\NameUse;
 use Tests\Architecture\Support\ProjectRootList;
 use Tests\Architecture\Support\StringScan;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ParsedFile;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -138,7 +139,7 @@ final class DocblockAndStringScanTest extends TestCase
         $namespaces = $this->roots()->namespaces;
         $domains = array_map(
             fn (string $package) => 'Domain\\'.basename($package).'\\',
-            glob(dirname(__DIR__, 2).'/domain/*', GLOB_ONLYDIR) ?: [],
+            DomainFileReader::foldersMatching(dirname(__DIR__, 2).'/domain/*'),
         );
 
         foreach (['App\\', 'Tests\\', 'Database\\Factories\\', ...$domains] as $root) {

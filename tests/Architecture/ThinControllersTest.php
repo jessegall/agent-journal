@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Tests\Architecture\Support\ThinControllerScan;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -38,7 +39,7 @@ final class ThinControllersTest extends TestCase
      */
     private function projectFaults(): array
     {
-        $folders = [base_path('app'), ...glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: []];
+        $folders = [base_path('app'), ...DomainFileReader::domainCode()];
         $actions = array_map(fn (string $fault) => explode("\t", $fault)[1], $this->faultsIn($folders));
 
         return array_values(array_unique($actions));

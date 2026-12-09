@@ -4,16 +4,14 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring;
 
-use FilesystemIterator;
 use LogicException;
 use PhpParser\Node;
 use PhpParser\Node\Name;
+use PhpParser\Node\Stmt\Declare_;
 use PhpParser\Node\Stmt\Namespace_;
 use PhpParser\Node\Stmt\Use_;
 use PhpParser\Node\UseItem;
 use PhpParser\NodeFinder;
-use RecursiveDirectoryIterator;
-use RecursiveIteratorIterator;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\Exceptions\ParsedTwice;
 use Tests\Support\ScanCache\ParsedFile;
@@ -60,25 +58,13 @@ abstract class RefactoringTool
      */
     public static function phpFilesUnder(array $paths): array
     {
-        $files = [];
+        $files = array_values(array_filter($paths, is_file(...)));
+        $folders = array_values(array_filter($paths, is_dir(...)));
 
-        foreach ($paths as $path) {
-            if (is_file($path)) {
-                $files[] = $path;
-
-                continue;
-            }
-
-            $folder = new RecursiveDirectoryIterator($path, FilesystemIterator::SKIP_DOTS);
-
-            foreach (new RecursiveIteratorIterator($folder) as $entry) {
-                if ($entry->isFile() && DomainFileReader::isHandWrittenPhp($entry->getPathname())) {
-                    $files[] = $entry->getPathname();
-                }
-            }
-        }
-
-        return $files;
+        return [
+            ...$files,
+            ...DomainFileReader::in($folders),
+        ];
     }
 
     /**
@@ -168,9 +154,15 @@ abstract class RefactoringTool
         }
 
         $namespace = new NodeFinder()->findFirstInstanceOf($file->statements, Namespace_::class);
-        $semicolon = $namespace?->name?->getEndFilePos() ?? throw new LogicException("{$file->path} has no namespace.");
 
-        return [SourceEdit::inserting($semicolon + 2, "\n\nuse {$class};")];
+        if ($namespace?->name !== null) {
+            return [SourceEdit::inserting($namespace->name->getEndFilePos() + 2, "\n\nuse {$class};")];
+        }
+
+        $declare = new NodeFinder()->findFirstInstanceOf($file->statements, Declare_::class);
+        $end = $declare?->getEndFilePos() ?? throw new LogicException("{$file->path} has no namespace or declare.");
+
+        return [SourceEdit::inserting($end + 1, "\n\nuse {$class};")];
     }
 
     /**

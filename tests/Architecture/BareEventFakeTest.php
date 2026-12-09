@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Tests\Architecture\Support\CallScan;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -19,7 +20,7 @@ final class BareEventFakeTest extends TestCase
 
     public function test_no_test_fakes_every_event(): void
     {
-        $folders = [base_path('tests'), ...glob(base_path('domain/*/tests'), GLOB_ONLYDIR) ?: []];
+        $folders = [base_path('tests'), ...DomainFileReader::domainFolders('tests')];
         $bare = [];
 
         foreach (ScanCache::findingsInFolders(new CallScan(), $folders) as $path => $calls) {

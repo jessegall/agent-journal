@@ -13,6 +13,7 @@ use PHPUnit\Framework\TestCase;
 use Tests\Architecture\Support\EntryPoints\EntryFault;
 use Tests\Architecture\Support\EntryPoints\EntryTestFault;
 use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 
 /**
@@ -41,8 +42,8 @@ final readonly class MachineryTestScan
     public function faults(): array
     {
         $folders = [
-            ...glob("{$this->root}/tests/Machinery", GLOB_ONLYDIR) ?: [],
-            ...glob("{$this->root}/domain/*/tests/Machinery", GLOB_ONLYDIR) ?: [],
+            ...DomainFileReader::foldersMatching("{$this->root}/tests/Machinery"),
+            ...DomainFileReader::foldersMatching("{$this->root}/domain/*/tests/Machinery"),
         ];
         $faults = [];
 

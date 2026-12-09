@@ -18,6 +18,7 @@ use PhpParser\NodeFinder;
 use Tests\Architecture\Support\ParameterTypeWriter;
 use Tests\Architecture\Support\ResolverShapeRule;
 use Tests\Architecture\Support\ResolverShapeScan;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ParsedFile;
 
 require_once dirname(__DIR__, 2).'/vendor/autoload.php';
@@ -91,7 +92,7 @@ function domainSources(string $root): array
 {
     $files = [];
 
-    foreach (glob($root.'domain/*/src') ?: [] as $folder) {
+    foreach (DomainFileReader::pathsMatching($root.'domain/*/src') as $folder) {
         array_push($files, ...phpFiles($folder));
     }
 

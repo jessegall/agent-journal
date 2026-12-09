@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Support\ScanCache\DomainFileReader;
+
 /**
  * Core's data classes sit in a folder of their subject under app/Data, such as app/Data/Messages, never loose in
  * app/Data itself; a domain's src/Data already is its subject.
@@ -25,6 +27,6 @@ final class DataFoldersTest extends TestCase
      */
     private static function looseIn(string $folder): array
     {
-        return array_map(basename(...), glob("{$folder}/*.php") ?: []);
+        return array_map(basename(...), DomainFileReader::pathsMatching("{$folder}/*.php"));
     }
 }

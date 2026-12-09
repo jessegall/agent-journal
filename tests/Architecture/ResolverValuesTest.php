@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Tests\Architecture\Support\ResolverValueScan;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -17,7 +18,7 @@ final class ResolverValuesTest extends TestCase
     #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
     public function test_no_resolver_wraps_its_value(): void
     {
-        $folders = [base_path('app'), ...glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: []];
+        $folders = [base_path('app'), ...DomainFileReader::domainCode()];
 
         $this->assertNoResults($this->faultsIn($folders), 'Let the attribute send it: ');
     }
@@ -28,10 +29,10 @@ final class ResolverValuesTest extends TestCase
         $locations = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
 
         $this->assertSame([
-            'tests/Fixtures/ResolverValues/NotePages.php:16',
-            'tests/Fixtures/ResolverValues/NotePages.php:18',
-            'tests/Fixtures/ResolverValues/NotePages.php:34',
-            'tests/Fixtures/ResolverValues/NotePages.php:41',
+            'tests/Fixtures/ResolverValues/NotePages.php:17',
+            'tests/Fixtures/ResolverValues/NotePages.php:19',
+            'tests/Fixtures/ResolverValues/NotePages.php:35',
+            'tests/Fixtures/ResolverValues/NotePages.php:42',
         ], $locations);
     }
 

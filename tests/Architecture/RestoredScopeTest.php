@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Tests\Architecture\Support\RestoredScopeScan;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -29,7 +30,7 @@ final class RestoredScopeTest extends TestCase
     {
         $folders = ['app', ...array_map(
             fn (string $folder) => substr($folder, strlen(base_path()) + 1),
-            glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: [],
+            DomainFileReader::domainCode(),
         )];
 
         $this->assertNoResults($this->restoredIn($folders), self::HOW_TO_FIX);

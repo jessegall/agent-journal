@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use FilesystemIterator;
-use RecursiveDirectoryIterator;
-use RecursiveIteratorIterator;
-use SplFileInfo;
+use Tests\Support\ScanCache\DomainFileReader;
 
 /**
  * The classes and enums PHP files declare, read from their namespace and declaration lines.
@@ -45,10 +42,10 @@ final class DeclaredClassScan
     private static function declaredIn(string $folder): array
     {
         $classes = [];
-        $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($folder, FilesystemIterator::SKIP_DOTS));
+        $files = DomainFileReader::filesUnder($folder);
 
         foreach ($files as $file) {
-            $isPhp = $file instanceof SplFileInfo && $file->getExtension() === 'php';
+            $isPhp = $file->getExtension() === 'php';
             $source = $isPhp ? (string) file_get_contents($file->getPathname()) : '';
             $class = self::of($source);
 

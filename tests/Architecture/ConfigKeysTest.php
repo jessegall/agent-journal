@@ -6,6 +6,7 @@ namespace Tests\Architecture;
 
 use Illuminate\Contracts\Config\Repository;
 use Tests\Architecture\Support\ConfigKeyScan;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -19,7 +20,7 @@ final class ConfigKeysTest extends TestCase
     public function test_every_named_config_key_exists(): void
     {
         $config = $this->app->make(Repository::class);
-        $folders = [base_path('app'), ...glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: []];
+        $folders = [base_path('app'), ...DomainFileReader::domainCode()];
         $missing = [];
 
         foreach (ScanCache::findingsInFolders(new ConfigKeyScan(), $folders) as $path => $keys) {

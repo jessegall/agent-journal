@@ -63,7 +63,10 @@ const TESTS = ['tests'];
  */
 function testOnlyFolders(string $root): array
 {
-    $domains = array_map(fn (string $path) => substr($path, strlen($root) + 1), glob("{$root}/domain/*") ?: []);
+    $domains = array_map(
+        fn (string $path) => substr($path, strlen($root) + 1),
+        DomainFileReader::pathsMatching("{$root}/domain/*"),
+    );
     $domainCode = array_map(fn (string $domain) => "{$domain}/src", $domains);
     $domainTests = array_map(fn (string $domain) => "{$domain}/tests", $domains);
     $domainDatabase = array_map(fn (string $domain) => "{$domain}/database", $domains);
@@ -213,8 +216,14 @@ function deadCodeOf(string $root): array
  * @param  array<string, string>  $dead
  * @return list<string>
  */
-function codeOnlyTestsUse(array $scanned, array $testFiles, array $files, array $rootFiles, array $retained, array $dead): array
-{
+function codeOnlyTestsUse(
+    array $scanned,
+    array $testFiles,
+    array $files,
+    array $rootFiles,
+    array $retained,
+    array $dead,
+): array {
     $testTypes = [];
     $testMembers = [];
     $productionMembers = [];
@@ -409,7 +418,7 @@ function printDeadCode(string $root, array $arguments): void
  */
 function codeFiles(string $root): array
 {
-    return phpFilesUnder(["{$root}/app", ...glob("{$root}/domain/*/src", GLOB_ONLYDIR) ?: []]);
+    return phpFilesUnder(["{$root}/app", ...DomainFileReader::foldersMatching("{$root}/domain/*/src")]);
 }
 
 /**
@@ -422,11 +431,11 @@ function frontendWordsIn(string $root): array
     $words = [];
     $folders = [
         "{$root}/resources/js",
-        ...glob("{$root}/domain/*/resources/js", GLOB_ONLYDIR) ?: [],
+        ...DomainFileReader::foldersMatching("{$root}/domain/*/resources/js"),
     ];
 
     foreach (array_filter($folders, is_dir(...)) as $folder) {
-        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($folder, FilesystemIterator::SKIP_DOTS)) as $file) {
+        foreach (DomainFileReader::filesUnder($folder) as $file) {
             $isGenerated = str_contains($file->getPathname(), '/generated/');
 
             if ($isGenerated || ! in_array($file->getExtension(), ['vue', 'ts'], true)) {
@@ -449,7 +458,7 @@ function rootFiles(string $root): array
     $folders = [];
 
     foreach (ROOT_PATHS as $path) {
-        array_push($folders, ...glob("{$root}/{$path}", GLOB_ONLYDIR) ?: []);
+        array_push($folders, ...DomainFileReader::foldersMatching("{$root}/{$path}"));
     }
 
     return phpFilesUnder($folders);
@@ -464,7 +473,7 @@ function phpFilesUnder(array $folders): array
     $files = [];
 
     foreach (array_filter($folders, is_dir(...)) as $folder) {
-        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($folder, FilesystemIterator::SKIP_DOTS)) as $file) {
+        foreach (DomainFileReader::filesUnder($folder) as $file) {
             if ($file->getExtension() === 'php') {
                 $files[] = $file->getPathname();
             }
@@ -578,7 +587,7 @@ function deadCodeReferences(string $root, array $php): array
 
     foreach ([
         ...$paths,
-        ...glob("{$root}/domain/*/resources/js", GLOB_ONLYDIR) ?: [],
+        ...DomainFileReader::foldersMatching("{$root}/domain/*/resources/js"),
     ] as $path) {
         if (! is_dir($path)) {
             continue;
@@ -593,7 +602,7 @@ function deadCodeReferences(string $root, array $php): array
 
     $files = [
         ...$files,
-        ...array_filter(glob("{$root}/*") ?: [], isDeadCodeReferenceFile(...)),
+        ...array_filter(DomainFileReader::pathsMatching("{$root}/*"), isDeadCodeReferenceFile(...)),
     ];
     $files = [
         ...$files,
@@ -623,7 +632,7 @@ function packageSourceFiles(string $root, array $php): array
             continue;
         }
 
-        foreach (glob("{$root}/vendor/*/*/config/".basename($path)) ?: [] as $config) {
+        foreach (DomainFileReader::pathsMatching("{$root}/vendor/*/*/config/".basename($path)) as $config) {
             $packages[dirname($config, 2).'/src'] = true;
         }
     }
@@ -712,7 +721,7 @@ function unreadConfigKeys(string $root, array $scanned, array $paths, array $ref
     $defaults = [];
 
     foreach ($config as $path) {
-        $packageFiles = glob("{$root}/vendor/*/*/config/".basename($path)) ?: [];
+        $packageFiles = DomainFileReader::pathsMatching("{$root}/vendor/*/*/config/".basename($path));
 
         foreach (ScanCache::findings(new DeadCodeFileScan(), $packageFiles) as $facts) {
             $defaults += array_fill_keys($facts['config'], true);
@@ -724,7 +733,9 @@ function unreadConfigKeys(string $root, array $scanned, array $paths, array $ref
     foreach ($paths as $path) {
         foreach ($scanned[$path] as $facts) {
             foreach ($facts['config'] as $key) {
-                $read = isset($defaults[$key]) || array_any($referenceNames, fn (string $reference) => $reference === $key
+                $read = isset($defaults[$key]) || array_any($referenceNames, fn (
+                    string $reference,
+                ) => $reference === $key
                     || str_starts_with($reference, $key.'.') || str_starts_with($key, $reference.'.'));
 
                 if (! $read) {

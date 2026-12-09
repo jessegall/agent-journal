@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Tests\Architecture\Support\ResolverNameScan;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -17,7 +18,7 @@ final class ResolverNamesTest extends TestCase
     #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
     public function test_every_resolver_is_named_for_what_it_fills(): void
     {
-        $folders = [base_path('app'), ...glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: []];
+        $folders = [base_path('app'), ...DomainFileReader::domainCode()];
 
         $this->assertNoResults($this->faultsIn($folders), 'Rename the resolver for what it fills: ');
     }
@@ -27,7 +28,7 @@ final class ResolverNamesTest extends TestCase
         $faults = $this->faultsIn([base_path('tests/Fixtures/ResolverNames')]);
         $locations = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
 
-        $this->assertSame(['tests/Fixtures/ResolverNames/Http/Pages/NotePages.php:15'], $locations);
+        $this->assertSame(['tests/Fixtures/ResolverNames/Http/Pages/NotePages.php:17'], $locations);
     }
 
     /**

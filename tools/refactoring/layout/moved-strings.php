@@ -2,6 +2,10 @@
 
 declare(strict_types=1);
 
+use Tests\Support\ScanCache\DomainFileReader;
+
+require_once dirname(__DIR__, 3).'/vendor/autoload.php';
+
 /**
  * Rewrites what the syntax tree cannot see after a move: each moved class's file path and class name written as text
  * in the project's PHP, tests, config, docs, tools and frontend, in plain and in escaped (\\) form, whole names only:
@@ -100,7 +104,7 @@ function textFiles(string $root): iterable
             continue;
         }
 
-        $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator("{$root}/{$folder}", FilesystemIterator::SKIP_DOTS));
+        $files = DomainFileReader::filesUnder("{$root}/{$folder}");
 
         foreach ($files as $file) {
             $path = $file->getPathname();

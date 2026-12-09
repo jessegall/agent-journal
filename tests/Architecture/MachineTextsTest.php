@@ -50,7 +50,7 @@ final class MachineTextsTest extends TestCase
             $root.'/app/Drivers',
             $root.'/app/Http/View',
             $root.'/app/Http/Pages',
-            ...(glob($root.'/domain/*/src/Http/View') ?: []),
+            ...(DomainFileReader::pathsMatching($root.'/domain/*/src/Http/View')),
         ];
 
         $files = DomainFileReader::in(array_values(array_filter($folders, is_dir(...))));

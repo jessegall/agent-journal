@@ -89,7 +89,7 @@ final readonly class EventOwnerScan
     {
         $expected = [];
 
-        foreach (glob("{$projectRoot}/".self::EXPECTED_LISTS.'/*.php') ?: [] as $list) {
+        foreach (DomainFileReader::pathsMatching("{$projectRoot}/".self::EXPECTED_LISTS.'/*.php') as $list) {
             /** @var array<class-string, Expectation> $events */
             $events = require $list;
             $expected = [...$expected, ...$events];

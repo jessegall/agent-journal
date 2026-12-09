@@ -18,6 +18,7 @@ use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Artisan;
+use Tests\Support\ScanCache\DomainFileReader;
 
 $root = dirname(__DIR__, 3);
 $output = __DIR__.'/baseline';
@@ -60,12 +61,12 @@ $snapshots['listener-lanes'] = sorted($lanes);
 $migrations = [];
 
 foreach ($app->make('migrator')->paths() as $path) {
-    foreach (glob($path.'/*.php') ?: [] as $file) {
+    foreach (DomainFileReader::pathsMatching($path.'/*.php') as $file) {
         $migrations[] = basename($file);
     }
 }
 
-foreach (glob($root.'/database/migrations/*.php') ?: [] as $file) {
+foreach (DomainFileReader::pathsMatching($root.'/database/migrations/*.php') as $file) {
     $migrations[] = basename($file);
 }
 

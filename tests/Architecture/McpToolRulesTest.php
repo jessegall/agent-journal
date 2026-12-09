@@ -235,10 +235,13 @@ final class McpToolRulesTest extends TestCase
      */
     private function mcpFiles(): array
     {
-        $areaFolders = array_filter(glob(app_path('*/Mcp'), GLOB_ONLYDIR) ?: [], self::isOutsideResolvers(...));
+        $areaFolders = array_filter(
+            DomainFileReader::foldersMatching(app_path('*/Mcp')),
+            self::isOutsideResolvers(...),
+        );
         $folders = [
             ...$areaFolders,
-            ...(glob(base_path('domain/*/src/Mcp'), GLOB_ONLYDIR) ?: []),
+            ...(DomainFileReader::domainFolders('src/Mcp')),
             app_path('Mcp/Tools'),
             app_path('Mcp/Resources'),
         ];

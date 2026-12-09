@@ -24,8 +24,8 @@ final class ModelFileList
     public static function folders(string $projectRoot): array
     {
         return [
-            ...glob("{$projectRoot}/app/*/Models", GLOB_ONLYDIR) ?: [],
-            ...glob("{$projectRoot}/domain/*/src/Models", GLOB_ONLYDIR) ?: [],
+            ...DomainFileReader::foldersMatching("{$projectRoot}/app/*/Models"),
+            ...DomainFileReader::foldersMatching("{$projectRoot}/domain/*/src/Models"),
         ];
     }
 

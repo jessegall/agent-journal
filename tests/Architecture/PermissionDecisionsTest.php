@@ -57,7 +57,10 @@ final class PermissionDecisionsTest extends TestCase
 
     public function test_a_policy_on_a_child_model_is_found_and_one_on_a_root_is_not(): void
     {
-        $this->assertSame([InboxMemberPolicy::class], self::childPoliciesAmong([MemberPolicy::class, InboxMemberPolicy::class]));
+        $this->assertSame(
+            [InboxMemberPolicy::class],
+            self::childPoliciesAmong([MemberPolicy::class, InboxMemberPolicy::class]),
+        );
     }
 
     public function test_every_policy_guards_a_root_model(): void
@@ -91,7 +94,10 @@ final class PermissionDecisionsTest extends TestCase
      */
     private static function projectPolicies(): array
     {
-        $files = [...glob(app_path('*/Policies/*.php')) ?: [], ...glob(base_path('domain/*/src/Policies/*.php')) ?: []];
+        $files = [
+            ...DomainFileReader::pathsMatching(app_path('*/Policies/*.php')),
+            ...DomainFileReader::pathsMatching(base_path('domain/*/src/Policies/*.php')),
+        ];
         $policies = [];
 
         foreach (array_map(self::classOfFile(...), $files) as $class) {
@@ -116,7 +122,10 @@ final class PermissionDecisionsTest extends TestCase
      */
     private static function isPolicy(string $class): bool
     {
-        return Reflector::exists($class) && Reflector::extendsType($class, Policy::class) && ! Reflector::of($class)->isAbstract();
+        return Reflector::exists($class) && Reflector::extendsType(
+            $class,
+            Policy::class,
+        ) && ! Reflector::of($class)->isAbstract();
     }
 
     /**
@@ -150,6 +159,9 @@ final class PermissionDecisionsTest extends TestCase
 
     private static function isAuthorizationClass(string $class): bool
     {
-        return array_any(self::AUTHORIZATION_CONTRACTS, static fn (string $contract) => Reflector::extendsType($class, $contract));
+        return array_any(
+            self::AUTHORIZATION_CONTRACTS,
+            static fn (string $contract) => Reflector::extendsType($class, $contract),
+        );
     }
 }

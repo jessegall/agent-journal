@@ -31,7 +31,9 @@ final class ChildCreationTest extends TestCase
 
     public function test_no_code_makes_a_child_outside_its_parents_api(): void
     {
-        $tests = array_values(array_diff(glob(base_path('tests/*'), GLOB_ONLYDIR) ?: [], [base_path('tests/Fixtures')]));
+        $tests = array_values(
+            array_diff(DomainFileReader::foldersMatching(base_path('tests/*')), [base_path('tests/Fixtures')]),
+        );
         $folders = [app_path(), ...DomainFileReader::domainCode(), ...$tests];
 
         $findings = array_keys(self::findingsIn($folders));
@@ -49,7 +51,11 @@ final class ChildCreationTest extends TestCase
     {
         $scan = new ChildCreationScan();
         $generated = ScanCache::findingsByFile($scan, DomainFileReader::generatedIn($folders));
-        $constructors = array_filter(self::callsIn($generated), self::isDeclaredConstructor(...), ARRAY_FILTER_USE_BOTH);
+        $constructors = array_filter(
+            self::callsIn($generated),
+            self::isDeclaredConstructor(...),
+            ARRAY_FILTER_USE_BOTH,
+        );
         $found = [];
 
         foreach (ScanCache::findingsInFolders($scan, $folders) as $path => $facts) {

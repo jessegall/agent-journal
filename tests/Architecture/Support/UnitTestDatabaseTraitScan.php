@@ -7,6 +7,7 @@ namespace Tests\Architecture\Support;
 use App\Support\Reflection\Reflector;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\RefreshHookDatabase;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 
 /**
@@ -25,8 +26,8 @@ final readonly class UnitTestDatabaseTraitScan
     public function users(): array
     {
         $folders = [
-            ...glob("{$this->root}/tests/Unit", GLOB_ONLYDIR) ?: [],
-            ...glob("{$this->root}/domain/*/tests/Unit", GLOB_ONLYDIR) ?: [],
+            ...DomainFileReader::foldersMatching("{$this->root}/tests/Unit"),
+            ...DomainFileReader::foldersMatching("{$this->root}/domain/*/tests/Unit"),
         ];
         $found = [];
 

@@ -6,6 +6,7 @@ namespace Tests\Architecture;
 
 use PHPUnit\Framework\TestCase;
 use SimpleXMLElement;
+use Tests\Support\ScanCache\DomainFileReader;
 
 /**
  * Every package's Unit, Machinery and entry tests (Commands, States, Routes, Mcp, Middleware, Reads) sit in a suite of
@@ -20,13 +21,13 @@ final class PackageTestSuitesTest extends TestCase
         $covered = [];
 
         foreach ($configuration->xpath('//testsuites/testsuite/directory') ?: [] as $folder) {
-            $covered = [...$covered, ...(glob($root.'/'.$folder, GLOB_ONLYDIR) ?: [])];
+            $covered = [...$covered, ...(DomainFileReader::foldersMatching($root.'/'.$folder))];
         }
 
         $folders = [];
 
         foreach (['Unit', 'Machinery', 'Commands', 'States', 'Routes', 'Mcp', 'Middleware', 'Reads'] as $type) {
-            $folders = [...$folders, ...(glob($root."/domain/*/tests/{$type}", GLOB_ONLYDIR) ?: [])];
+            $folders = [...$folders, ...(DomainFileReader::foldersMatching($root."/domain/*/tests/{$type}"))];
         }
 
         $this->assertNotSame([], $folders);

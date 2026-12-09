@@ -44,7 +44,7 @@ final readonly class DirectFileAccess
      */
     public static function across(string $projectRoot): self
     {
-        $folders = ["{$projectRoot}/app", ...glob("{$projectRoot}/domain/*/src", GLOB_ONLYDIR) ?: []];
+        $folders = ["{$projectRoot}/app", ...DomainFileReader::foldersMatching("{$projectRoot}/domain/*/src")];
         $results = [];
 
         foreach (ScanCache::findingsByFile(new FileFunctionScan(), DomainFileReader::in($folders)) as $path => $found) {

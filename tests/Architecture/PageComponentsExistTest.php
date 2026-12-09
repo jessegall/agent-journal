@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Tests\Architecture\Support\PageComponentScan;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -15,6 +16,10 @@ use Tests\Support\TimeLimits\TimeLimit;
 #[TimeLimit(seconds: 15, reason: 'It reads every PHP file of app and the domains.')]
 final class PageComponentsExistTest extends TestCase
 {
+    private const string NOTE_PAGE = 'domain/Notes/src/NotePage.php';
+
+    private const string BETWEEN = ': ';
+
     public function test_every_named_page_component_exists(): void
     {
         $this->assertNoResults($this->missingUnder(base_path()));
@@ -25,8 +30,8 @@ final class PageComponentsExistTest extends TestCase
         $missing = $this->missingUnder(base_path('tests/Fixtures/PageComponents'));
 
         $this->assertSame([
-            'domain/Notes/src/NotePage.php: domain/Notes/resources/js/pages/MissingReader.vue',
-            'domain/Notes/src/NotePage.php: domain/notes/resources/js/pages/NoteReader.vue',
+            self::NOTE_PAGE.self::BETWEEN.'domain/Notes/resources/js/pages/MissingReader.vue',
+            self::NOTE_PAGE.self::BETWEEN.'domain/notes/resources/js/pages/NoteReader.vue',
         ], $missing);
     }
 
@@ -37,8 +42,9 @@ final class PageComponentsExistTest extends TestCase
      */
     private function missingUnder(string $root): array
     {
-        $domains = array_map(basename(...), glob("{$root}/domain/*", GLOB_ONLYDIR) ?: []);
-        $folders = array_filter([$root.'/app', ...glob("{$root}/domain/*/src", GLOB_ONLYDIR) ?: []], is_dir(...));
+        $domains = array_map(basename(...), DomainFileReader::foldersMatching("{$root}/domain/*"));
+        $candidates = [$root.'/app', ...DomainFileReader::foldersMatching("{$root}/domain/*/src")];
+        $folders = array_values(array_filter($candidates, is_dir(...)));
         $missing = [];
 
         foreach (ScanCache::findingsInFolders(new PageComponentScan(), $folders) as $path => $components) {

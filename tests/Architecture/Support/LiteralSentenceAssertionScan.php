@@ -13,6 +13,7 @@ use PhpParser\Node\Scalar\String_;
 use PhpParser\NodeFinder;
 use PHPUnit\Framework\Assert;
 use Tests\Architecture\TestCase as ArchitectureTestCase;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\FileScan;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -70,8 +71,8 @@ final readonly class LiteralSentenceAssertionScan implements FileScan
         }
 
         $files = [
-            ...(glob(base_path('tests/Support/Seeding/*.php')) ?: []),
-            ...(glob(base_path('domain/*/tests/Fixtures/*FixtureCatalogue.php')) ?: []),
+            ...(DomainFileReader::pathsMatching(base_path('tests/Support/Seeding/*.php'))),
+            ...(DomainFileReader::pathsMatching(base_path('domain/*/tests/Fixtures/*FixtureCatalogue.php'))),
         ];
         $declared = [];
 

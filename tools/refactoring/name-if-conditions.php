@@ -10,6 +10,7 @@ use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\PrettyPrinter\Standard;
 use Tests\Architecture\Support\NamedIfScan;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\IfQuestionAssertion;
 use Tools\Refactoring\IfQuestionName;
@@ -319,7 +320,7 @@ function nameIfConditions(array $arguments): int
         if ($paths === []) {
             $paths = [
                 'app',
-                ...glob('domain/*/src', GLOB_ONLYDIR) ?: [],
+                ...DomainFileReader::foldersMatching('domain/*/src'),
             ];
         }
 

@@ -20,6 +20,7 @@ use PhpParser\NodeFinder;
 use PhpParser\NodeTraverser;
 use PhpParser\NodeVisitor\NameResolver;
 use PhpParser\NodeVisitor\ParentConnectingVisitor;
+use Tests\Support\ScanCache\DomainFileReader;
 
 require_once dirname(__DIR__, 2).'/vendor/autoload.php';
 require_once __DIR__.'/models.php';
@@ -585,7 +586,7 @@ if (realpath($argv[0] ?? '') === __FILE__) {
     foreach (explode(',', (string) ($options['migrations'] ?? 'database/migrations')) as $pattern) {
         $migrationFolders = [
             ...$migrationFolders,
-            ...(glob($pattern.(str_ends_with($pattern, 'domain') ? '/*/database/migrations' : '')) ?: []),
+            ...(DomainFileReader::pathsMatching($pattern.(str_ends_with($pattern, 'domain') ? '/*/database/migrations' : ''))),
         ];
     }
 

@@ -7,7 +7,6 @@ namespace Tests\Commands\Sharing;
 use App\Actors\ActorReference;
 use App\Sharing\Commands\PruneShareAudit\PruneShareAuditCommand;
 use App\Sharing\Enums\ShareAuditType;
-use App\Sharing\Enums\ShareStatus;
 use App\Sharing\Models\Share;
 use App\Sharing\Models\ShareAudit;
 use App\Sharing\Models\ShareGatewayConfiguration;
@@ -44,7 +43,7 @@ final class PruneShareAuditTest extends SharingTestCase
 
         $this->travelTo(CarbonImmutable::now()->subDays(400));
         $this->audit($ended, ShareAuditType::Created);
-        $ended->end(ShareStatus::Revoked);
+        $ended->revoke();
         $this->audit($ended, ShareAuditType::Revoked);
         $this->audit($live, ShareAuditType::Created);
         $this->travelBack();

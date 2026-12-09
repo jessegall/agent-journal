@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Tests\Architecture\Support\InlineArgumentScan;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -22,7 +23,7 @@ final class InlineArgumentsTest extends TestCase
     #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
     public function test_no_call_takes_an_argument_that_works_something_out_inline(): void
     {
-        $faults = $this->faultsIn([base_path('app'), ...glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: []]);
+        $faults = $this->faultsIn([base_path('app'), ...DomainFileReader::domainCode()]);
 
         $this->assertNoResults($faults, self::FIX."\n".implode("\n", $faults));
     }

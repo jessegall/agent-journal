@@ -6,6 +6,7 @@ namespace Tests\Architecture;
 
 use Symfony\Component\Finder\Finder;
 use Tests\Architecture\Support\FrontendInventedValueScan;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -14,7 +15,7 @@ final class FrontendInventedValuesTest extends TestCase
     #[TimeLimit(seconds: 20, reason: 'Reads TypeScript and Vue scripts across the Core and domain frontends.')]
     public function test_the_frontend_does_not_invent_server_values(): void
     {
-        $domains = glob(base_path('domain/*/resources/js'), GLOB_ONLYDIR) ?: [];
+        $domains = DomainFileReader::domainFolders('resources/js');
         $scripts = Finder::create()->files()->in([resource_path('js'), ...$domains])
             ->name(['*.ts', '*.vue'])
             ->notName(['*.test.ts', '*.spec.ts', '*.d.ts', '*Testing.ts'])

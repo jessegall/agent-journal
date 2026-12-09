@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Tests\Architecture\Support\WordLineScan;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -26,7 +27,7 @@ final class PageChangeListenerTest extends TestCase
 
     public function test_no_frontend_file_listens_for_page_changes(): void
     {
-        $folders = [resource_path('js'), ...(glob(base_path('domain/*/resources/js'), GLOB_ONLYDIR) ?: [])];
+        $folders = [resource_path('js'), ...(DomainFileReader::domainFolders('resources/js'))];
 
         $this->assertNoResults(WordLineScan::in(self::LISTENER, $folders), self::HOW_TO_FIX);
     }

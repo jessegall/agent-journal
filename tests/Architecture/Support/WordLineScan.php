@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use RecursiveDirectoryIterator;
-use RecursiveIteratorIterator;
-use SplFileInfo;
+use Tests\Support\ScanCache\DomainFileReader;
 
 /**
  * The lines of code, in names or in text, that use a word a project rule forbids, read from every source file under
@@ -130,14 +128,11 @@ final readonly class WordLineScan
      */
     private static function filesOf(string $folder, array $extensions, array $skipped): array
     {
-        $files = new RecursiveIteratorIterator(
-            new RecursiveDirectoryIterator($folder, RecursiveDirectoryIterator::SKIP_DOTS),
-        );
+        $files = DomainFileReader::filesUnder($folder);
         $paths = [];
 
         foreach ($files as $file) {
-            $isWanted = $file instanceof SplFileInfo
-                && in_array($file->getExtension(), $extensions, true)
+            $isWanted = in_array($file->getExtension(), $extensions, true)
                 && ! array_any($skipped, fn (string $piece): bool => str_contains($file->getPathname(), $piece));
 
             if ($isWanted) {

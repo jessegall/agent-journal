@@ -54,19 +54,19 @@ final class RevokeShareTest extends SharingTestCase
     ];
 
     /**
-     * Makes the disable fail after it revoked the share and raised ShareRevoked, when it writes its own audit, so its
-     * transaction rolls back with the event already raised.
+     * Makes the disable fail after it revoked the share and raised ShareRevoked, when it marks its configuration
+     * disabled, so its transaction rolls back with the event already raised.
      */
-    private const string REFUSE_DISABLED_AUDIT = <<<'SQL'
-        CREATE FUNCTION refuse_disabled_audit() RETURNS trigger LANGUAGE plpgsql AS $$
+    private const string REFUSE_DISABLE = <<<'SQL'
+        CREATE FUNCTION refuse_disable() RETURNS trigger LANGUAGE plpgsql AS $$
         BEGIN
-            IF NEW.reason_code = 'disabled' THEN
+            IF NEW.disabled_at IS NOT NULL AND OLD.disabled_at IS NULL THEN
                 RAISE EXCEPTION 'refused for the test';
             END IF;
             RETURN NEW;
         END $$;
-        CREATE TRIGGER refuse_disabled_audit BEFORE INSERT ON share_audits
-            FOR EACH ROW EXECUTE FUNCTION refuse_disabled_audit();
+        CREATE TRIGGER refuse_disable BEFORE UPDATE ON share_gateway_configurations
+            FOR EACH ROW EXECUTE FUNCTION refuse_disable();
         SQL;
 
     private ShareGatewayConfiguration $configuration;
@@ -95,7 +95,7 @@ final class RevokeShareTest extends SharingTestCase
     public function test_a_rolled_back_revoke_raises_nothing_and_a_second_revoke_raises_nothing(): void
     {
         $database = $this->app->make(ConnectionInterface::class);
-        $database->unprepared(self::REFUSE_DISABLED_AUDIT);
+        $database->unprepared(self::REFUSE_DISABLE);
 
         try {
             $this->assertThrows(
@@ -104,7 +104,9 @@ final class RevokeShareTest extends SharingTestCase
                 self::TRIGGER_REFUSAL,
             );
         } finally {
-            $database->unprepared('DROP TRIGGER refuse_disabled_audit ON share_audits; DROP FUNCTION refuse_disabled_audit();');
+            $database->unprepared(
+                'DROP TRIGGER refuse_disable ON share_gateway_configurations; DROP FUNCTION refuse_disable();',
+            );
         }
 
         $this->assertSame([], $this->received);
@@ -114,6 +116,20 @@ final class RevokeShareTest extends SharingTestCase
         $this->asOwner(new RevokeShareCommand($this->share->id, (string) Str::ulid()));
 
         $this->assertSame([ShareRevoked::class], array_map(fn (object $event) => $event::class, $this->received));
+    }
+
+    public function test_a_granted_share_holds_its_owner_approval_until_it_is_revoked(): void
+    {
+        $approval = $this->share->approval()->get();
+        $owner = ActorReference::of($this->journal->ownerUser());
+
+        $this->assertTrue($approval->approver->isSameAs($owner));
+        $this->assertSame($this->share->root->reference(), $approval->subject->reference());
+        $this->assertTrue($this->share->isInForce());
+
+        $this->asOwner(new RevokeShareCommand($this->share->id, (string) Str::ulid()));
+
+        $this->assertFalse($this->share->fresh()?->isInForce());
     }
 
     /**
