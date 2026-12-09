@@ -26,6 +26,8 @@ final class JournalHookScriptTest extends TestCase
 
     private const string TOKEN = 'hook-token-0123456789';
 
+    private const string KEPT_TOKEN = 'kept-turn-token-9876543210';
+
     private const string PAYLOAD = '{"hook_event_name":"Stop"}';
 
     private const string TRANSCRIPT = 'tests/Fixtures/Drivers/claude-code-transcript.jsonl';
@@ -71,6 +73,18 @@ final class JournalHookScriptTest extends TestCase
         $this->assertStringNotContainsString(self::TOKEN, File::get("{$this->folder}/requests.log"));
         $this->assertStringContainsString(self::TOKEN, File::get("{$this->folder}/hook-config"));
         $this->assertSame(self::PAYLOAD, File::get("{$this->folder}/hook-payload"));
+    }
+
+    public function test_a_kept_provider_s_hook_carries_the_token_of_the_turn_it_runs_now(): void
+    {
+        $this->reply(new HookResponse('', '', 0), 200);
+        File::put("{$this->folder}/token", self::KEPT_TOKEN);
+
+        $this->relay(HookEvent::Stop, ['JOURNAL_TOKEN_FILE' => "{$this->folder}/token"]);
+
+        $config = File::get("{$this->folder}/hook-config");
+        $this->assertStringContainsString(self::KEPT_TOKEN, $config);
+        $this->assertStringNotContainsString(self::TOKEN, $config);
     }
 
     public function test_a_tool_waits_a_minute_and_every_other_moment_under_the_drivers_limit(): void

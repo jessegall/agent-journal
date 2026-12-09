@@ -63,9 +63,18 @@ add_context_usage() {
     jq --argjson usage "$tokens" "$CONTEXT_MERGE" "$1" > "$1.measured" && mv "$1.measured" "$1"
 }
 
+# A kept provider outlives its turns, so the turn it runs now leaves its token in a file beside its stdio.
+read_token() {
+    local file
+    file=${JOURNAL_TOKEN_FILE:-/run/journal-driver/token}
+    if [ -r "$file" ]; then cat "$file"; else printf '%s' "${JOURNAL_TOKEN:-}"; fi
+}
+
 # The bearer reaches curl on its standard input, so no process listing shows it; -q skips every .curlrc.
 relay_hook() {
-    printf 'header = "Authorization: Bearer %s"\n' "${JOURNAL_TOKEN:-}" | curl -q --config - --silent \
+    local token
+    token=$(read_token)
+    printf 'header = "Authorization: Bearer %s"\n' "$token" | curl -q --config - --silent \
         --max-time "$4" --connect-timeout 10 --max-redirs 0 --header 'Content-Type: application/json' \
         --data-binary "@$3/payload" --output "$3/reply" --write-out '%{http_code}' "$1/hooks/$2"
 }

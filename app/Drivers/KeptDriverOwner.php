@@ -24,6 +24,7 @@ use App\Sessions\Commands\StartSessionDriver\StartSessionDriverCommand;
 use App\Sessions\Commands\StopLeftBehindDrivers\StopLeftBehindDriversCommand;
 use App\Sessions\Commands\StopSessionDriver\StopSessionDriverCommand;
 use App\Sessions\Models\SessionTurn;
+use App\Sessions\TurnTokenFactory;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Permission;
@@ -87,6 +88,7 @@ final class KeptDriverOwner
         private readonly DriverService $drivers,
         private readonly AgentContainerService $containers,
         private readonly FileService $files,
+        private readonly TurnTokenFactory $tokens,
         #[Config('journal.accounts.driver_stdio_root')]
         private readonly string $driverStdio,
     ) {}
@@ -140,9 +142,7 @@ final class KeptDriverOwner
 
         $generation = $this->generations[$sessionId] ?? $this->startGeneration($session, $turn);
 
-        $begin = new BeginDriverTurnCommand($sessionId, $turnId, $generation->context->generation);
-        $this->commands->run('kept driver turn', $begin);
-        $generation->take($turnId, $turn->prompt);
+        $this->beginTurn($generation, $turn);
 
         return new KeptSubmission($generation->containerId, $generation->context->generation);
     }
@@ -284,6 +284,31 @@ final class KeptDriverOwner
         $this->commands->run('kept driver ready', $ready);
 
         return $this->generations[$session->id] = new KeptGeneration($protocol, $context, $stdio, $container->id);
+    }
+
+    /**
+     * Records that the generation runs the turn, hands it the turn's token and writes the prompt to its provider.
+     */
+    private function beginTurn(KeptGeneration $generation, SessionTurn $turn): void
+    {
+        $context = $generation->context;
+        $begin = new BeginDriverTurnCommand($context->sessionId, $turn->id, $context->generation);
+
+        $this->commands->run('kept driver turn', $begin);
+        $this->handTokenOver($context, $turn);
+        $generation->take($turn->id, $turn->prompt);
+    }
+
+    /**
+     * Writes the turn's journal token beside the provider's stdio, where its hooks read it: the session's token is
+     * replaced for each turn, and the provider outlives the turn that started it.
+     */
+    private function handTokenOver(DriverContext $context, SessionTurn $turn): void
+    {
+        $file = FilePath::in(RootFolder::DriverStdio, "{$context->sessionId}/{$context->generation}/token");
+        $token = $this->tokens->make($turn->asResource());
+
+        $this->files->write($file, $token, Permission::Open);
     }
 
     /**
