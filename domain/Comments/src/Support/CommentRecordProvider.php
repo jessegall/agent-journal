@@ -9,10 +9,10 @@ use App\Records\Contracts\RecordRegistry;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Records\Pages\Data\RecordCard;
 use App\Support\Data\RecordIdentity;
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Comments\Models\Comment;
 use Domain\Comments\Resolvers\CommentResolver;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
@@ -27,13 +27,6 @@ final readonly class CommentRecordProvider implements RecordProvider
     private const int EXCERPT_CHARACTERS = 120;
 
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private CommentResolver $comment,
-
-        // ----------[ Dependencies ]----------
 
         private RecordRegistry $records,
 
@@ -57,8 +50,8 @@ final readonly class CommentRecordProvider implements RecordProvider
     public function requireReadable(RecordIdentity $record): Comment
     {
         $unavailable = RecordUnavailable::forActor($record);
-        $found = $this->comment->ofId($record->id)->refusing($unavailable);
-        $comment = $found->one()->resolve();
+        $found = CommentResolver::option($record->id)->resolve();
+        $comment = $found->getOrThrow($unavailable);
 
         $this->records->requireReadable($comment->target);
 
@@ -73,8 +66,8 @@ final readonly class CommentRecordProvider implements RecordProvider
     public function visibleCards(array $records): array
     {
         $requestedIds = array_map(fn (RecordIdentity $record) => $record->id, $records);
-        $withTargets = $this->comment->amongWithTargets($requestedIds)->many();
-        $targets = $withTargets->resolve();
+        $found = array_map(self::commentOf(...), $requestedIds);
+        $targets = EloquentCollection::make(array_filter($found))->load('target');
 
         $visibleTargets = $this->visibleTargets($targets);
         $comments = $this->shownCommentsOf($targets, $visibleTargets);
@@ -95,9 +88,7 @@ final readonly class CommentRecordProvider implements RecordProvider
             fn (Comment $comment) => isset($visibleTargets[$comment->target_type.' '.$comment->target_id]),
         );
 
-        $shown = array_values($shownComments->map(static fn (Comment $comment) => $comment->id)->all());
-        $withAnchors = $this->comment->amongWithAnchors($shown)->many();
-        $anchored = $withAnchors->resolve();
+        $anchored = EloquentCollection::make($shownComments->all())->load('anchor');
 
         return $anchored->keyBy('id');
     }
@@ -166,5 +157,13 @@ final readonly class CommentRecordProvider implements RecordProvider
     private static function isComment(mixed $record): bool
     {
         return $record instanceof Comment;
+    }
+
+    /**
+     * The comment of the id, when there is one.
+     */
+    private static function commentOf(string $id): Comment|false
+    {
+        return CommentResolver::option($id)->resolve()->getOrElse(false);
     }
 }

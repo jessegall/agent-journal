@@ -16,8 +16,6 @@ use App\Support\Data\RecordIdentity;
 use App\Support\Data\TextSelection;
 use App\Support\IdListPage;
 use App\Support\MarkdownText;
-use App\Support\Resolver\Attributes\Resolver;
-use App\Support\Resolver\ScopedRecordSelection;
 use App\Support\Text\Dtos\TextVersion;
 use Domain\Comments\Contracts\CommentSource as CommentSourceContract;
 use Domain\Comments\Data\CommentDetail;
@@ -29,6 +27,7 @@ use Domain\Comments\Data\TextCommentLocation;
 use Domain\Comments\Data\TextCommentView;
 use Domain\Comments\Exceptions\CommentUnavailable;
 use Domain\Comments\Exceptions\TargetNotCommentable;
+use Domain\Comments\Http\Resolvers\CommentPageResolver;
 use Domain\Comments\Models\Comment;
 use Domain\Comments\Resolvers\CommentResolver;
 use Illuminate\Database\Eloquent\Model;
@@ -42,13 +41,6 @@ final readonly class CommentSource implements CommentSourceContract
 {
     public function __construct(
 
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private CommentResolver $comment,
-
-        // ----------[ Dependencies ]----------
-
         private RecordRegistry $records,
 
     ) {}
@@ -58,7 +50,7 @@ final readonly class CommentSource implements CommentSourceContract
         $record = $this->commentable($target);
         $card = $this->records->card($target);
 
-        $comments = $this->commentsOn($record, $page)->many()->resolve();
+        $comments = CommentPageResolver::of($target, $page)->resolve();
 
         $shown = $comments->take($page->limit);
 
@@ -83,13 +75,12 @@ final readonly class CommentSource implements CommentSourceContract
      */
     private function commentOn(Model $record, string $commentId): Comment
     {
-        $type = $record->getMorphClass();
-        $id = (string) $record->getKey();
+        $target = new RecordIdentity($record->getMorphClass(), (string) $record->getKey());
         $unavailable = CommentUnavailable::for($commentId);
+        $found = CommentResolver::option($commentId)->resolve();
+        $comment = $found->filter(static fn (Comment $comment) => $comment->isOn($target))->getOrThrow($unavailable);
 
-        $found = $this->comment->onTargetWithId($type, $id, $commentId)->refusing($unavailable);
-
-        return $found->one()->resolve();
+        return $comment->loadMissing('anchor');
     }
 
     public function location(
@@ -123,24 +114,6 @@ final readonly class CommentSource implements CommentSourceContract
         $excerpt = MarkdownText::body($text->text)->excerpt($selected);
 
         return new TextCommentLocation($card, $anchor, $excerpt);
-    }
-
-    /**
-     * The comments on the record the page shows, one more than its limit so the page knows whether more follow.
-     *
-     * @return ScopedRecordSelection<Comment>
-     */
-    private function commentsOn(Model $record, IdListPage $page): ScopedRecordSelection
-    {
-        $type = $record->getMorphClass();
-        $id = (string) $record->getKey();
-        $limit = $page->limit + 1;
-
-        if ($page->afterId === null) {
-            return $this->comment->onTarget($type, $id, $limit);
-        }
-
-        return $this->comment->onTargetAfter($type, $id, $page->afterId, $limit);
     }
 
     private function commentable(RecordIdentity $target): Model&Commentable

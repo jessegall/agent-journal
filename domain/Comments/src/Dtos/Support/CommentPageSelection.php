@@ -1,0 +1,19 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Comments\Dtos\Support;
+
+use App\Support\Data\RecordIdentity;
+use App\Support\IdListPage;
+
+/**
+ * One page of the comments on a record, after a cursor.
+ */
+final readonly class CommentPageSelection
+{
+    public function __construct(
+        public RecordIdentity $target,
+        public IdListPage $page,
+    ) {}
+}

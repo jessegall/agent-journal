@@ -14,6 +14,7 @@ use App\Records\Contracts\Shareable;
 use App\Records\Dtos\ShareRelationSet;
 use App\Records\RecordMetadata;
 use App\Support\Data\RecordIdentity;
+use App\Support\IdListPage;
 use Carbon\CarbonImmutable;
 use Domain\Comments\Data\TextAnchor;
 use Domain\Comments\Dtos\Support\CommentCursor;
@@ -206,7 +207,26 @@ final class Comment extends JournalModel implements RootModel, Shareable
         return ShareRelationSet::none();
     }
 
+    /**
+     * Whether the comment was written on the record.
+     */
+    public function isOn(RecordIdentity $record): bool
+    {
+        return $this->target_type === $record->type && $this->target_id === $record->id;
+    }
+
     // ----------[ Scopes ]----------
+
+    /**
+     * The comments on the record after the page's cursor, in id order.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function onTargetIdPage(Builder $query, RecordIdentity $target, IdListPage $page): void
+    {
+        $query->onTarget($target->type, $target->id)->onIdPage($page);
+    }
 
     /**
      * The comments on one record, oldest first.
