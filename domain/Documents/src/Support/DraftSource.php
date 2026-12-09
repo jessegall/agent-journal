@@ -5,15 +5,14 @@ declare(strict_types=1);
 namespace Domain\Documents\Support;
 
 use App\Agents\Enums\AccessType;
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Documents\Contracts\Drafts\DraftSource as DraftSourceContract;
 use Domain\Documents\Data\DraftState;
 use Domain\Documents\Data\DraftView;
 use Domain\Documents\Enums\EditingStatus;
 use Domain\Documents\Exceptions\DraftMissing;
+use Domain\Documents\Http\Resolvers\PublishedDocumentResolver;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\DocumentDraft;
-use Domain\Documents\Resolvers\DocumentResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Contracts\Auth\Access\Gate;
 
@@ -21,13 +20,6 @@ use Illuminate\Contracts\Auth\Access\Gate;
 final readonly class DraftSource implements DraftSourceContract
 {
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private DocumentResolver $document,
-
-        // ----------[ Dependencies ]----------
 
         private RequestEditor $editors,
         private Gate $gate,
@@ -103,8 +95,8 @@ final readonly class DraftSource implements DraftSourceContract
     private function publishedWithDraft(int $documentNumber): Document
     {
         $missing = DraftMissing::forDocument($documentNumber);
-        $published = $this->document->publishedNumberedWithDraft($documentNumber)->refusing($missing);
+        $published = PublishedDocumentResolver::withNumber($documentNumber)->resolve();
 
-        return $published->one()->resolve();
+        return $published->getOrThrow($missing);
     }
 }

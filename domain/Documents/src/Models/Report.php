@@ -240,6 +240,17 @@ final class Report extends JournalModel implements
     // ----------[ Scopes ]----------
 
     /**
+     * The reports shared with the caller that still want attention.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function openForCaller(Builder $query): void
+    {
+        $query->sharedPublished()->inAttention(AttentionStatus::Active);
+    }
+
+    /**
      * The published reports as library entries: their type, id, no revision, attention and creation.
      *
      * @param  Builder<self>  $query

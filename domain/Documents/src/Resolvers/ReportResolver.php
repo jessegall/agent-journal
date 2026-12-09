@@ -8,7 +8,6 @@ use App\Models\Support\JournalBuilder;
 use App\Support\IdList;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
-use Domain\Documents\Enums\AttentionStatus;
 use Domain\Documents\Models\Report;
 use Domain\Documents\Resolvers\Concerns\ReportResolverIdeSupport;
 use Domain\Documents\Resolvers\Scopes\ReportResolverScopes;
@@ -78,24 +77,6 @@ class ReportResolver extends ModelResolver
     private static function readBodyFor(JournalBuilder $query, string $id): string
     {
         return (string) $query->whereKey($id)->value('body');
-    }
-
-    /**
-     * How many published reports are open.
-     *
-     * @return ReportResolver<int>
-     */
-    public static function countOpen(): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readCountOpen($query));
-    }
-
-    /**
-     * @param  JournalBuilder<Report>  $query
-     */
-    private static function readCountOpen(JournalBuilder $query): int
-    {
-        return $query->sharedPublished()->inAttention(AttentionStatus::Active)->count();
     }
 
     /**

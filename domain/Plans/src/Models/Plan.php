@@ -344,7 +344,7 @@ final class Plan extends JournalModel implements Assignable, Numbered, ProjectOw
      */
     public function currentPhaseNumber(): int|null
     {
-        $phases = $this->phases;
+        $phases = $this->loadMissing('phases')->phases;
 
         if ($phases->isEmpty()) {
             return null;

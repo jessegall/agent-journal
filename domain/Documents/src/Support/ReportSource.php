@@ -6,7 +6,6 @@ namespace Domain\Documents\Support;
 
 use App\Records\Contracts\RecordRegistry;
 use App\Support\Data\TextSelection;
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Documents\Contracts\Reports\ReportSource as ReportSourceContract;
 use Domain\Documents\Data\DocumentListSelection;
 use Domain\Documents\Data\PublicationCard;
@@ -15,6 +14,7 @@ use Domain\Documents\Data\RecordInspection;
 use Domain\Documents\Data\RecordText;
 use Domain\Documents\Data\ReportView;
 use Domain\Documents\Enums\EditingStatus;
+use Domain\Documents\Http\Resolvers\OpenReportCountResolver;
 use Domain\Documents\Models\Report;
 use Domain\Documents\Resolvers\PublishedReportResolver;
 use Domain\Documents\Resolvers\ReportResolver;
@@ -29,13 +29,6 @@ use Illuminate\Support\Collection;
 final readonly class ReportSource implements ReportSourceContract
 {
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private ReportResolver $report,
-
-        // ----------[ Dependencies ]----------
 
         private RecordRegistry $records,
 
@@ -69,7 +62,7 @@ final readonly class ReportSource implements ReportSourceContract
      */
     public function cardsOf(string $words, array|string ...$ids): array
     {
-        $reports = $this->report->collection(...$ids)->resolve();
+        $reports = ReportResolver::collection(...$ids)->resolve();
 
         if (! $this->hasWords($words)) {
             return $reports->mapWithKeys(fn (Report $report) => [$report->id => $report->card])->all();
@@ -98,7 +91,7 @@ final readonly class ReportSource implements ReportSourceContract
 
     public function openCount(): int
     {
-        return $this->report->countOpen()->resolve();
+        return OpenReportCountResolver::now()->resolve();
     }
 
     public function show(int $number): ReportView

@@ -181,6 +181,16 @@ final class TextUpload extends JournalModel implements ProjectOwned, RootModel
         return TextUploadResource::from($this);
     }
 
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the upload is sealed and not yet expired, so its text may be read.
+     */
+    public function isReadable(): bool
+    {
+        return $this->sealed_at !== null && $this->expires_at->isFuture();
+    }
+
     // ----------[ Accessors ]----------
 
     /**

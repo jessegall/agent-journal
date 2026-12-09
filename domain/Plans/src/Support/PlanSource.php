@@ -176,6 +176,8 @@ final readonly class PlanSource implements PlanSourceContract
             array_values($plans->map(fn (Plan $plan) => $plan->assignmentIdentity())->all()),
         );
 
+        $plans->load('phases');
+
         $cards = $plans->map(function (Plan $plan) use ($holders, $focused): PlanCard {
             $holder = $holders->forRecord($plan->assignmentIdentity());
 

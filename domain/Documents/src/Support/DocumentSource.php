@@ -7,7 +7,6 @@ namespace Domain\Documents\Support;
 use App\Records\Contracts\RecordRegistry;
 use App\Support\Data\TextSelection;
 use App\Support\IdList;
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Documents\Contracts\Documents\DocumentSource as DocumentSourceContract;
 use Domain\Documents\Contracts\Drafts\DraftSource;
 use Domain\Documents\Data\CloseCard;
@@ -37,13 +36,6 @@ use Illuminate\Support\Collection;
 final readonly class DocumentSource implements DocumentSourceContract
 {
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private DocumentResolver $document,
-
-        // ----------[ Dependencies ]----------
 
         private DraftSource $drafts,
         private RecordRegistry $records,
@@ -90,8 +82,7 @@ final readonly class DocumentSource implements DocumentSourceContract
     public function cardsOf(string $words, array|string ...$ids): array
     {
         $flatIds = IdList::flatten($ids);
-        $withRevision = $this->document->amongWithCurrentRevision($flatIds)->many();
-        $documents = $withRevision->resolve();
+        $documents = DocumentResolver::collection($flatIds)->resolve()->load('currentRevision');
 
         if (! $this->hasWords($words)) {
             return $documents->mapWithKeys(fn (Document $document) => [$document->id => $document->card])->all();

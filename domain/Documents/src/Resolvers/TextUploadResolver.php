@@ -26,17 +26,6 @@ class TextUploadResolver extends ModelResolver
     use TextUploadResolverScopes;
 
     /**
-     * The TextUpload records named sealed.
-     *
-     * @return ScopedRecordSelection<TextUpload>
-     */
-    public static function sealedWithId(string $id): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->unexpired()->alreadySealed()->whereKey($id))
-            ->refusing(UploadExpired::forUpload());
-    }
-
-    /**
      * The TextUpload records named all.
      *
      * @return ScopedRecordSelection<TextUpload>

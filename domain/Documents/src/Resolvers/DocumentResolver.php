@@ -6,7 +6,6 @@ namespace Domain\Documents\Resolvers;
 
 use App\Models\Support\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Resolvers\Concerns\DocumentResolverIdeSupport;
 use Domain\Documents\Resolvers\Scopes\DocumentResolverScopes;
@@ -48,29 +47,5 @@ class DocumentResolver extends ModelResolver
     public function sharedPublished(): static
     {
         return $this->within(self::scopeSharedPublished());
-    }
-
-    /**
-     * These documents with their current revision.
-     *
-     * @param  string|list<string>  ...$ids
-     * @return ScopedRecordSelection<Document>
-     */
-    public static function amongWithCurrentRevision(array|string ...$ids): ScopedRecordSelection
-    {
-        return self::amongWith('currentRevision', ...$ids);
-    }
-
-    /**
-     * The published document with this number and its draft.
-     *
-     * @return ScopedRecordSelection<Document>
-     */
-    public static function publishedNumberedWithDraft(int $number): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query
-            ->sharedPublished()
-            ->with('draft')
-            ->withNumber($number));
     }
 }

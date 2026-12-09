@@ -7,8 +7,9 @@ namespace Domain\Documents\Support;
 use App\Mcp\Contracts\ContinuationCodec as ContinuationCodecContract;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\McpReadContinuation;
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Documents\Contracts\Attachments\AttachmentPager as AttachmentPagerContract;
+use Domain\Documents\Exceptions\UploadExpired;
+use Domain\Documents\Models\TextUpload;
 use Domain\Documents\Resolvers\TextUploadResolver;
 use Domain\Documents\Support\Mcp\PublicationChunker;
 
@@ -18,13 +19,6 @@ final readonly class AttachmentPager implements AttachmentPagerContract
 
     public function __construct(
 
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private TextUploadResolver $upload,
-
-        // ----------[ Dependencies ]----------
-
         private ContinuationCodecContract $continuations,
         private PublicationChunker $chunks,
 
@@ -32,8 +26,8 @@ final readonly class AttachmentPager implements AttachmentPagerContract
 
     public function attachment(string $id, string|null $continuation = null): ToolResult
     {
-        $sealed = $this->upload->sealedWithId($id);
-        $upload = $sealed->one()->resolve();
+        $found = TextUploadResolver::option($id)->resolve();
+        $upload = $found->filter(self::isReadable(...))->getOrThrow(UploadExpired::forUpload());
 
         $position = $this->position($continuation, $id);
 
@@ -47,5 +41,10 @@ final readonly class AttachmentPager implements AttachmentPagerContract
         }
 
         return $this->continuations->open($continuation, self::TOOL, $id);
+    }
+
+    private static function isReadable(TextUpload $upload): bool
+    {
+        return $upload->isReadable();
     }
 }
