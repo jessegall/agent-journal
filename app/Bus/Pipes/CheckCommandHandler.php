@@ -19,6 +19,7 @@ use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\ReflectedMethod;
 use App\Support\Reflection\ReflectedParameter;
 use App\Support\Reflection\Reflector;
+use App\Support\Resolver\PolicyRecordReader;
 use App\Support\Resolver\ResolverFactory;
 use Illuminate\Auth\Access\Response;
 use PhpOption\Option;
@@ -164,7 +165,9 @@ final readonly class CheckCommandHandler implements Pipe
 
         $model = $policy::model();
 
-        if (ResolverFactory::recordReaderOf($handler, $model)->isEmpty()) {
+        $readsRecord = ResolverFactory::recordReaderOf($handler, $model)->isDefined();
+
+        if (! $readsRecord && ! PolicyRecordReader::canRead($command, $model)) {
             throw CommandAuthorizationInvalid::recordPolicyWithoutRecord($command, $policy);
         }
 
