@@ -51,6 +51,11 @@ final class KeptDriverOwner
     private const int READY_WAIT_SECONDS = 60;
 
     /**
+     * The seconds a provider is given to end the turn it was asked to stop.
+     */
+    private const int INTERRUPT_WAIT_SECONDS = 5;
+
+    /**
      * The seconds each held generation is read for on one pass.
      */
     private const float READ_WAIT_SECONDS = 0.02;
@@ -207,6 +212,47 @@ final class KeptDriverOwner
     }
 
     /**
+     * Interrupts the turn the generation runs and lets the provider end it, for at most a few seconds.
+     */
+    private function interrupt(KeptGeneration $generation): void
+    {
+        $deadline = microtime(true) + self::INTERRUPT_WAIT_SECONDS;
+
+        try {
+            $this->writeInterrupt($generation);
+
+            while ($generation->turnId() !== null && microtime(true) < $deadline) {
+                $this->read($generation);
+            }
+        } catch (LineSocketLost|LineTooLong) {
+            $this->failTurn($generation);
+        }
+    }
+
+    /**
+     * Fails the turn the generation still runs, as its provider ended without ending it.
+     */
+    private function failTurn(KeptGeneration $generation): void
+    {
+        $turnId = $generation->turnId();
+
+        if ($turnId !== null) {
+            $this->finish($generation, $turnId, false);
+            $generation->release();
+        }
+    }
+
+    /**
+     * @throws LineSocketLost
+     */
+    private function writeInterrupt(KeptGeneration $generation): void
+    {
+        if ($generation->turnId() !== null) {
+            $generation->interrupt();
+        }
+    }
+
+    /**
      * Stops every held generation, as the owner ends.
      */
     private function stopAll(): void
@@ -271,18 +317,24 @@ final class KeptDriverOwner
             return;
         }
 
-        $frames = $generation->protocol->receive($line, $generation->context);
-        $endings = array_filter($frames, self::endsTurn(...));
-
-        foreach ($endings as $frame) {
-            $this->finish($generation, $turnId, $frame->type->isCompletion());
-            $generation->release();
+        foreach ($generation->protocol->receive($line, $generation->context) as $frame) {
+            $this->settleFrame($generation, $turnId, $frame);
         }
     }
 
-    private static function endsTurn(DriverFrame $frame): bool
+    /**
+     * An accepted prompt names the provider's turn; a frame that ends the turn finishes it.
+     */
+    private function settleFrame(KeptGeneration $generation, string $turnId, DriverFrame $frame): void
     {
-        return $frame->type->endsTurn();
+        if ($frame->type === DriverFrameType::PromptAccepted) {
+            $generation->accept($frame->text);
+        }
+
+        if ($frame->type->endsTurn()) {
+            $this->finish($generation, $turnId, $frame->type->isCompletion());
+            $generation->release();
+        }
     }
 
     private function finish(KeptGeneration $generation, string $turnId, bool $isCompleted): void
@@ -295,11 +347,8 @@ final class KeptDriverOwner
 
     private function stopGeneration(string $sessionId, KeptGeneration $generation): void
     {
-        $turnId = $generation->turnId();
-
-        if ($turnId !== null) {
-            $this->finish($generation, $turnId, false);
-        }
+        $this->interrupt($generation);
+        $this->failTurn($generation);
 
         $generation->stdio->close();
         unset($this->generations[$sessionId]);

@@ -6,6 +6,7 @@ namespace App\Drivers\Support;
 
 use App\Drivers\Contracts\DriverProtocol;
 use App\Drivers\Dtos\DriverContext;
+use App\Drivers\Exceptions\LineSocketLost;
 
 /**
  * One running generation the driver owner holds: the provider's stdio, its protocol and context, its container, and the
@@ -14,6 +15,11 @@ use App\Drivers\Dtos\DriverContext;
 final class KeptGeneration
 {
     private string|null $turnId = null;
+
+    /**
+     * The provider's id of the turn it runs, as its prompt-accepted frame named it.
+     */
+    private string $providerTurnId = '';
 
     public function __construct(
         public readonly DriverProtocol $protocol,
@@ -33,11 +39,31 @@ final class KeptGeneration
     }
 
     /**
+     * The provider took the prompt of the turn it runs, under its own id for the turn.
+     */
+    public function accept(string $providerTurnId): void
+    {
+        $this->providerTurnId = $providerTurnId;
+    }
+
+    /**
+     * Asks the provider to stop the turn it runs.
+     *
+     * @throws LineSocketLost when the provider no longer reads
+     */
+    public function interrupt(): void
+    {
+        $input = $this->protocol->interrupt($this->context, $this->providerTurnId);
+        $this->stdio->writeLine($input->line);
+    }
+
+    /**
      * The turn it ran ended.
      */
     public function release(): void
     {
         $this->turnId = null;
+        $this->providerTurnId = '';
     }
 
     /**
