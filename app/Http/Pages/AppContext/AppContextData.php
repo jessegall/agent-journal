@@ -29,6 +29,7 @@ use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\ListPage\Data\PageActionData;
 use App\Http\Pages\Projects\Resolvers\ProjectsDataResolver;
 use App\Http\Pages\Resolvers\UserDataResolver;
+use App\Http\Resolvers\Accounts\LabelledAccountsResolver;
 use App\Installation\Contracts\AppContext;
 use App\Notifications\Data\NotificationPage;
 use App\Notifications\Support\NotificationFeed;
@@ -381,7 +382,17 @@ final class AppContextData extends Data
     {
         $listeners = LiveListenerList::pageChanges($signedIn->id);
 
-        return ContextLazy::live(fn () => $this->accountList->forStarts(), $listeners);
+        return ContextLazy::live($this->startAccounts(...), $listeners);
+    }
+
+    /**
+     * @return list<EligibleAccountsData>
+     */
+    private function startAccounts(): array
+    {
+        $accounts = LabelledAccountsResolver::now()->resolve();
+
+        return $this->accountList->forStartsOf($accounts);
     }
 
     private function setViewerProps(): void

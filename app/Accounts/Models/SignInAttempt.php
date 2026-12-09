@@ -68,6 +68,11 @@ final class SignInAttempt extends JournalModel implements EventSource, RootModel
         ];
     }
 
+    /**
+     * The most sign-ins the add-account form shows.
+     */
+    public const int SHOWN_LIMIT = 50;
+
     // ----------[ Constructors ]----------
 
     /**
@@ -314,6 +319,15 @@ final class SignInAttempt extends JournalModel implements EventSource, RootModel
     protected function ofSignIn(Builder $query, DriverKey $driver, SignInMethod $method, string|null $accountId = null): void
     {
         $query->where('driver', $driver->key)->where('method', $method)->where('account_id', $accountId);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function shownNow(Builder $query): void
+    {
+        $query->shown(CarbonImmutable::now())->newestFirst()->limit(self::SHOWN_LIMIT);
     }
 
     /**

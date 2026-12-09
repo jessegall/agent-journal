@@ -11,13 +11,12 @@ use App\Agents\Policies\AgentPolicy;
 use App\Bus\Contracts\OwnerCommandDispatcher;
 use App\Http\Home\HomeSourceRegistry;
 use App\Setups\SetupProviderRegistry;
-use Domain\Reporting\Commands\StartUpdateReport\StartUpdateReportCommand;
+use Domain\Reporting\Commands\StartDueUpdateReport\StartDueUpdateReportCommand;
 use Domain\Reporting\Http\Support\UpdateReportHomeSource;
 use Domain\Reporting\Policies\ReporterRunPolicy;
 use Domain\Reporting\ReportingDomain;
 use Domain\Reporting\Setups\UpdateReportsSetup;
 use Domain\Reporting\Support\Mcp\ReporterChangesReadResult;
-use Domain\Reporting\Support\ReporterStart;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\ServiceProvider;
 
@@ -42,22 +41,14 @@ final class ReportingServiceProvider extends ServiceProvider
 
     private static function scheduleReports(Schedule $schedule): void
     {
-        $schedule->call(self::startUpdateReport(...))->when(self::isReportDue(...))->everyMinute();
+        $schedule->call(self::startDueUpdateReport(...))->everyMinute();
     }
 
     /**
-     * Starts the update report as the owner.
+     * Starts the update report as the owner when one is due.
      */
-    private static function startUpdateReport(OwnerCommandDispatcher $commands): void
+    private static function startDueUpdateReport(OwnerCommandDispatcher $commands): void
     {
-        $commands->run(new StartUpdateReportCommand());
-    }
-
-    /**
-     * Whether the update report is due to start now.
-     */
-    private static function isReportDue(ReporterStart $start): bool
-    {
-        return $start->isDue();
+        $commands->run(new StartDueUpdateReportCommand());
     }
 }

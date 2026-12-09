@@ -1,0 +1,41 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Accounts\Dtos;
+
+use App\Agents\Models\AgentSession;
+use Illuminate\Support\Collection;
+
+/**
+ * The sessions an account list shows of its accounts: the running ones and the recent ones.
+ */
+final readonly class AccountSessions
+{
+    /**
+     * @param  Collection<int, AgentSession>  $running
+     * @param  Collection<int, AgentSession>  $recent
+     */
+    public function __construct(
+        private Collection $running,
+        private Collection $recent,
+    ) {}
+
+    /**
+     * How many sessions of the account are running.
+     */
+    public function runningCountOf(string $accountId): int
+    {
+        return $this->running->where('account_id', $accountId)->count();
+    }
+
+    /**
+     * The account's recent sessions, newest first.
+     *
+     * @return list<AgentSession>
+     */
+    public function recentOf(string $accountId): array
+    {
+        return array_values($this->recent->where('account_id', $accountId)->all());
+    }
+}

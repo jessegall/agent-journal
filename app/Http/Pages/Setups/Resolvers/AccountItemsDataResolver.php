@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Setups\Resolvers;
 
-use App\Accounts\AccountList;
 use App\Accounts\Data\AccountSummaryData;
 use App\Accounts\Enums\AccountStatus;
 use App\Http\Navigation\Enums\Icon;
+use App\Http\Pages\Accounts\Resolvers\AccountAddFormDataResolver;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Enums\ItemMark;
 use App\Http\Pages\PageDataResolver;
@@ -22,14 +22,16 @@ use Illuminate\Container\Attributes\Scoped;
 #[Scoped]
 final class AccountItemsDataResolver extends PageDataResolver
 {
-    public function __construct(private readonly AccountList $accounts) {}
+    public function __construct(private readonly AccountAddFormDataResolver $addForm) {}
 
     /**
      * @return list<ListPageItemData>
      */
     protected function resolveValue(): array
     {
-        return array_map(self::itemOf(...), $this->accounts->addForm()->records);
+        $addForm = $this->addForm->resolve();
+
+        return array_map(self::itemOf(...), $addForm->records);
     }
 
     private static function itemOf(AccountSummaryData $account): ListPageItemData

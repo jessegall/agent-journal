@@ -57,6 +57,8 @@ trait SignInAttemptResolverScopes
      */
     public const Closure OF_SIGN_IN = self::scopeOfSignIn(...);
 
+    public const Closure SHOWN_NOW = self::scopeShownNow(...);
+
     /**
      * Reads now (CarbonImmutable) from the handler's input.
      * Give other properties right after the constant, in this order.
@@ -147,6 +149,11 @@ trait SignInAttemptResolverScopes
     public static function scopeOfSignIn(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, DriverKey $driver, SignInMethod $method, string|null $accountId = null) => $query->ofSignIn($driver, $method, $accountId), $input->driver, $input->method, $input->accountId);
+    }
+
+    public static function scopeShownNow(): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query) => $query->shownNow());
     }
 
     /**

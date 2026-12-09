@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Reporting\Support;
 
 use App\Accounts\AccountList;
-use App\Accounts\Models\Account;
 use App\Accounts\Resources\AccountResource;
 use App\Agents\Dtos\AgentStart;
 use App\Agents\Dtos\AgentStartConfiguration;
@@ -40,9 +39,11 @@ final readonly class ReporterStart
     ) {}
 
     /**
-     * Whether the reporter is on, has an account to run on, and no run began within the interval.
+     * Whether the reporter is on, has an account among these to run on, and no run began within the interval.
+     *
+     * @param  iterable<AccountResource>  $accounts  the accounts the handler read, in their listed order
      */
-    public function isDue(): bool
+    public function isDue(iterable $accounts): bool
     {
         $group = $this->values->group($this->settings->reporter);
 
@@ -53,7 +54,10 @@ final readonly class ReporterStart
         $intervalStart = $this->intervalStart($group);
         $hasStarted = StartedRunResolver::since($intervalStart)->resolve();
 
-        return $this->accountOn($group) !== null && ! $hasStarted;
+        $provider = $this->providerOf($group);
+        $account = $this->accounts->startAccountAmong($accounts, $provider);
+
+        return $account->isDefined() && ! $hasStarted;
     }
 
     /**
@@ -127,11 +131,6 @@ final readonly class ReporterStart
         $provider = (string) $group->choice($this->settings->provider);
 
         return DriverKey::fromString($provider);
-    }
-
-    private function accountOn(EnabledSettingsGroup $group): Account|null
-    {
-        return $this->accounts->startAccountOf($this->providerOf($group));
     }
 
     private function intervalStart(EnabledSettingsGroup $group): CarbonImmutable

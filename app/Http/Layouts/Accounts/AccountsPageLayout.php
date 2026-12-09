@@ -18,6 +18,7 @@ use App\Http\Pages\Accounts\Resolvers\SignInReceiptDataResolver;
 use App\Http\Pages\ListPage\Data\PageActionData;
 use App\Http\Pages\ListPage\Data\PageActionSetData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
+use App\Http\Resolvers\Accounts\AccountSessionsResolver;
 use App\Http\View\Accounts\AccountListItemData;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -68,7 +69,12 @@ abstract class AccountsPageLayout extends ListPageLayout
 
     protected function itemsOf(Collection $items): array
     {
-        return array_map($this->itemOf(...), $this->accounts->recordsOf(array_values($items->all())));
+        $accounts = array_values($items->all());
+        $accountIds = array_column($accounts, 'id');
+        $sessions = AccountSessionsResolver::of($accountIds)->resolve();
+        $records = $this->accounts->recordsOf($accounts, $sessions);
+
+        return array_map($this->itemOf(...), $records);
     }
 
     protected function emptyNotice(): PageNoticeData

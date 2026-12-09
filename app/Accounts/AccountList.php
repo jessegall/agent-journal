@@ -9,21 +9,18 @@ use App\Accounts\Data\AccountSummaryData;
 use App\Accounts\Data\EligibleAccountData;
 use App\Accounts\Data\EligibleAccountsData;
 use App\Accounts\Data\SignInMethodData;
+use App\Accounts\Dtos\AccountSessions;
 use App\Accounts\Enums\AccountStatus;
 use App\Accounts\Models\Account;
+use App\Accounts\Models\SignInAttempt;
 use App\Accounts\Resources\AccountResource;
-use App\Agents\Models\AgentSession;
 use App\Drivers\Contracts\ContainerDriver;
 use App\Drivers\DriverKey;
 use App\Drivers\DriverService;
-use App\Resolvers\Accounts\AccountResolver;
-use App\Resolvers\Accounts\SignInAttemptResolver;
-use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Enums\StartUnavailableReason;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
-use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Database\Eloquent\Builder;
 use PhpOption\Option;
 use Spatie\LaravelData\Optional;
@@ -34,31 +31,9 @@ use Spatie\LaravelData\Optional;
  */
 final readonly class AccountList
 {
-    /**
-     * The most starts an account's settings list.
-     */
-    private const int RECENT_START_LIMIT = 5;
-
-    private const int ADD_FORM_ACCOUNTS = 100;
-
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private SignInAttemptResolver $attempt,
-
-        #[Resolver]
-        private AccountResolver $account,
-
-        #[Resolver]
-        private AgentSessionResolver $session,
-
-        // ----------[ Dependencies ]----------
-
         private DriverService $drivers,
         private FileService $files,
-
     ) {}
 
     /**
@@ -73,28 +48,17 @@ final readonly class AccountList
 
     /**
      * What the sign-in beside the list shows: the accounts there are, the sign-ins under way and the ways to sign in.
+     *
+     * @param  list<Account>  $accounts
+     * @param  list<SignInAttempt>  $attempts
      */
-    public function addForm(): AccountListData
+    public function addFormOf(array $accounts, AccountSessions $sessions, array $attempts): AccountListData
     {
-        $accounts = $this->query()->limit(self::ADD_FORM_ACCOUNTS)->get()->all();
-
         return AccountListData::from([
-            'records' => $this->recordsOf(array_values($accounts)),
-            'attempts' => $this->attempt->shown()->many()->resolve()->values()->all(),
+            'records' => $this->recordsOf($accounts, $sessions),
+            'attempts' => $attempts,
             'methods' => $this->drivers->containerDrivers(),
         ]);
-    }
-
-    /**
-     * The account a new agent of the driver starts on: its signed-in start default, else its first signed-in account.
-     */
-    public function startAccountOf(DriverKey $driver): Account|null
-    {
-        $accounts = $this->account->listed()->many()->resolve();
-        $resources = $accounts->map(static fn (Account $account) => $account->asResource());
-        $start = $this->startAccountAmong($resources, $driver);
-
-        return $start->map(static fn (AccountResource $found) => $accounts->firstWhere('id', $found->id))->getOrElse(null);
     }
 
     /**
@@ -125,12 +89,11 @@ final readonly class AccountList
      * Each driver's accounts a new agent may start on, with the model and effort each starts at; an account whose login
      * is gone says it needs signing in again.
      *
+     * @param  list<Account>  $accounts  the accounts by label
      * @return list<EligibleAccountsData>
      */
-    public function forStarts(): array
+    public function forStartsOf(array $accounts): array
     {
-        $accounts = [...$this->account->listed()->many()->resolve()->values()];
-
         $drivers = $this->drivers->containerDrivers();
 
         return array_map(fn (ContainerDriver $driver) => $this->eligibleAccountsFor($driver, $accounts), $drivers);
@@ -163,13 +126,9 @@ final readonly class AccountList
      * @param  list<Account>  $accounts
      * @return list<AccountSummaryData>
      */
-    public function recordsOf(array $accounts): array
+    public function recordsOf(array $accounts, AccountSessions $sessions): array
     {
-        $ids = array_column($accounts, 'id');
-        $running = $this->session->runningCountsFor($ids)->resolve();
-        $recent = $this->session->recentForAccounts(self::RECENT_START_LIMIT, $ids)->resolve();
-
-        return array_map(fn (Account $account) => $this->recordOf($account, $running, $recent), $accounts);
+        return array_map(fn (Account $account) => $this->recordOf($account, $sessions), $accounts);
     }
 
     private function methodOf(Account $account): SignInMethodData
@@ -190,11 +149,7 @@ final readonly class AccountList
         return $this->files->exists($in);
     }
 
-    /**
-     * @param  array<string, int>  $running
-     * @param  array<string, list<AgentSession>>  $recent
-     */
-    private function recordOf(Account $account, array $running, array $recent): AccountSummaryData
+    private function recordOf(Account $account, AccountSessions $sessions): AccountSummaryData
     {
         $accountResource = $account->asResource();
 
@@ -205,10 +160,10 @@ final readonly class AccountList
             'identity' => null,
             'workspace' => null,
             'isActive' => $accountResource->isStartDefault,
-            'runningCount' => Option::fromArraysValue($running, $accountResource->id)->getOrElse(0),
+            'runningCount' => $sessions->runningCountOf($accountResource->id),
             'checkedAt' => null,
             'expiresAt' => null,
-            'recentStarts' => Option::fromArraysValue($recent, $accountResource->id)->getOrElse([]),
+            'recentStarts' => $sessions->recentOf($accountResource->id),
             'usage' => Optional::create(),
         ]);
     }

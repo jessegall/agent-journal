@@ -6,8 +6,16 @@ namespace App\Http\Pages\Accounts\Resolvers;
 
 use App\Accounts\AccountList;
 use App\Accounts\Data\AccountListData;
+use App\Accounts\Models\Account;
+use App\Accounts\Models\SignInAttempt;
 use App\Http\Pages\PageDataResolver;
+use App\Http\Resolvers\Accounts\AccountSessionsResolver;
+use App\Resolvers\Accounts\AccountResolver;
+use App\Resolvers\Accounts\SignInAttemptResolver;
+use App\Support\Resolver\Attributes\Many;
+use App\Support\Resolver\Attributes\Scoped;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * What the add-account sign-in offers: each driver's ways in and the accounts already there.
@@ -17,10 +25,33 @@ use Illuminate\Container\Attributes\Scoped;
 #[Scoped]
 final class AccountAddFormDataResolver extends PageDataResolver
 {
-    public function __construct(private readonly AccountList $accounts) {}
+    /**
+     * @param  AccountResolver<Collection<int, Account>>  $accounts
+     * @param  SignInAttemptResolver<Collection<int, SignInAttempt>>  $attempts
+     */
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Many, Scoped(AccountResolver::BY_LABEL)]
+        private readonly AccountResolver $accounts,
+
+        #[Many, Scoped(SignInAttemptResolver::SHOWN_NOW)]
+        private readonly SignInAttemptResolver $attempts,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly AccountList $list,
+
+    ) {}
 
     protected function resolveValue(): AccountListData
     {
-        return $this->accounts->addForm();
+        $accounts = array_values($this->accounts->resolve()->all());
+        $attempts = array_values($this->attempts->resolve()->all());
+        $accountIds = array_column($accounts, 'id');
+        $sessions = AccountSessionsResolver::of($accountIds)->resolve();
+
+        return $this->list->addFormOf($accounts, $sessions, $attempts);
     }
 }

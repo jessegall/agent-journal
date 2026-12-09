@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Tests\Machinery\Seeding;
 
 use App\Accounts\AccountList;
+use App\Accounts\Models\Account;
+use App\Accounts\Resources\AccountResource;
 use App\Drivers\DriverKey;
+use App\Http\Resolvers\Accounts\LabelledAccountsResolver;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\Seeding\Exceptions\FixtureRefused;
@@ -32,11 +35,11 @@ final class TestJournalAccountsTest extends TestCase
     {
         $journal = $this->journal->owner()->account('Home')->account('Work')->signInAccount('Home')->signInAccount('Work');
 
-        $this->assertSame('Home', $journal->service(AccountList::class)->startAccountOf(DriverKey::fromString('claude'))?->label);
+        $this->assertSame('Home', self::startAccountLabel($journal));
 
         $journal->chooseStartDefault('Work');
 
-        $this->assertSame('Work', $journal->service(AccountList::class)->startAccountOf(DriverKey::fromString('claude'))?->label);
+        $this->assertSame('Work', self::startAccountLabel($journal));
     }
 
     public function test_a_label_added_twice_is_refused(): void
@@ -51,5 +54,18 @@ final class TestJournalAccountsTest extends TestCase
     {
         $this->expectExceptionObject(FixtureRefused::missingAlias('account', 'Nobody', 'The journal'));
         $this->journal->owner()->accountCalled('Nobody');
+    }
+
+    /**
+     * The label of the account a new Claude agent starts on.
+     */
+    private static function startAccountLabel(TestJournal $journal): string|null
+    {
+        $accounts = LabelledAccountsResolver::now()->resolve();
+        $resources = array_map(static fn (Account $account) => $account->asResource(), $accounts);
+        $claude = DriverKey::fromString('claude');
+        $start = $journal->service(AccountList::class)->startAccountAmong($resources, $claude);
+
+        return $start->map(static fn (AccountResource $account) => $account->label)->getOrElse(null);
     }
 }
