@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Tests\Routes\Links;
 
 use App\Records\Commands\UnlinkRecords\UnlinkRecordsCommand;
+use App\Records\Dtos\RecordPair;
 use App\Support\Data\RecordIdentity;
 use Domain\Documents\DocumentsDomain;
 use Domain\Documents\Models\Document;
@@ -38,11 +39,13 @@ final class UnlinkRecordsControllerRemovePostTest extends GuardedRouteEntryTestC
         $design = $documents->documentCalled('Design');
         $specification = $documents->documentCalled('Spec');
 
+        $designIdentity = new RecordIdentity(Document::linkType(), $design->id);
+        $specificationIdentity = new RecordIdentity(Document::linkType(), $specification->id);
+
         return RouteCall::as(Caller::User)
             ->payload(['source' => 'doc '.$design->number, 'target' => 'doc '.$specification->number])
             ->expects(UnlinkRecordsCommand::class, [
-                'source' => new RecordIdentity(Document::linkType(), $design->id),
-                'target' => new RecordIdentity(Document::linkType(), $specification->id),
+                'records' => new RecordPair($designIdentity, $specificationIdentity),
             ]);
     }
 }

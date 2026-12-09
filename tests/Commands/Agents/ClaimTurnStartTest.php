@@ -36,11 +36,14 @@ final class ClaimTurnStartTest extends TestCase
         $request = $this->admitted($agent->id);
         $this->journal->retireProfile(StartProfileKey::fromString('agent'));
 
-        $claimed = $this->journal->runAsJournal('turn start',
-            new ClaimTurnStartCommand($request->sessionId, $request->id),
+        $claimed = $this->journal->asSystem(new ClaimTurnStartCommand($request->sessionId, $request->id),
+            'turn start',
         )->get();
         $this->assertFalse($claimed);
-        $this->assertNotSame(SessionTurnStatus::Running, AgentSessionResolver::one($request->sessionId)->resolve()->turns()->find($request->id)?->status);
+        $this->assertNotSame(
+            SessionTurnStatus::Running,
+            AgentSessionResolver::one($request->sessionId)->resolve()->turns()->find($request->id)?->status,
+        );
     }
 
     public function test_the_journal_claims_a_reserved_turn_under_its_entry_and_keeps_the_accounts_login_folder(): void
@@ -48,12 +51,14 @@ final class ClaimTurnStartTest extends TestCase
         $request = $this->admitted($this->journal->owner()->createAgent('Main')->id);
 
         $claim = new ClaimTurnStartCommand($request->sessionId, $request->id);
-        $claimed = $this->journal->runAsJournal(TurnStartService::CLAIM_ENTRY,
-            $claim,
+        $claimed = $this->journal->asSystem($claim,
+            TurnStartService::CLAIM_ENTRY,
         );
         $this->assertTrue($claimed->get());
 
-        $turn = AgentSessionResolver::one($request->sessionId)->resolve()->turns()->find($request->id) ?? $this->fail('No turn.');
+        $turn = AgentSessionResolver::one(
+            $request->sessionId,
+        )->resolve()->turns()->find($request->id) ?? $this->fail('No turn.');
         $this->assertNotNull($turn->launch_claimed_at);
         $this->assertNotSame('', (string) $turn->credential_folder);
     }
@@ -62,15 +67,18 @@ final class ClaimTurnStartTest extends TestCase
     {
         $request = $this->admitted($this->journal->owner()->createAgent('Main')->id);
         $failure = TurnFailure::of(TurnFailureCategory::StartRefused, 'no container');
-        $this->journal->runAsJournal('turn failure',
-            new FailTurnCommand($request->sessionId, $request->id, $failure),
+        $this->journal->asSystem(new FailTurnCommand($request->sessionId, $request->id, $failure),
+            'turn failure',
         );
 
-        $this->assertFalse($this->journal->runAsJournal('turn start',
-            new ClaimTurnStartCommand($request->sessionId, $request->id),
+        $this->assertFalse($this->journal->asSystem(new ClaimTurnStartCommand($request->sessionId, $request->id),
+            'turn start',
         )->get());
 
-        $this->assertSame(SessionTurnStatus::Failed, AgentSessionResolver::one($request->sessionId)->resolve()->turns()->find($request->id)?->status);
+        $this->assertSame(
+            SessionTurnStatus::Failed,
+            AgentSessionResolver::one($request->sessionId)->resolve()->turns()->find($request->id)?->status,
+        );
     }
 
     public function test_the_journal_runs_no_turn_of_a_terminal_chat(): void
@@ -80,8 +88,8 @@ final class ClaimTurnStartTest extends TestCase
         $request = $this->admitted($session->agent_id);
         $this->expectException(TerminalStartRefused::class);
 
-        $this->journal->runAsJournal('turn start',
-            new ClaimTurnStartCommand($request->sessionId, $request->id),
+        $this->journal->asSystem(new ClaimTurnStartCommand($request->sessionId, $request->id),
+            'turn start',
         );
     }
 
@@ -89,7 +97,7 @@ final class ClaimTurnStartTest extends TestCase
     {
         $session = AgentResolver::one($agentId)->resolve()->liveSession ?? $this->fail('No session.');
         $request = TurnRequest::forSession($session, 'Go on.', []);
-        $this->journal->runAsJournal('turn start', new StartTurnCommand($request));
+        $this->journal->asSystem(new StartTurnCommand($request), 'turn start');
 
         return $request;
     }

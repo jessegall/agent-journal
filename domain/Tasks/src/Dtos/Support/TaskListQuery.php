@@ -25,10 +25,22 @@ final readonly class TaskListQuery
     public function __construct(
         public string|null $search,
         public array $states,
-        public Option $amongIds = new None(),
-        public Option $amongSelected = new None(),
-        public Option $outsideSelected = new None(),
+        public Option $amongIds,
+        public Option $amongSelected,
+        public Option $outsideSelected,
     ) {}
+
+    /**
+     * Every task of the states the search finds, kept to no ids.
+     *
+     * @param  list<TaskStatus>  $states
+     */
+    public static function of(string|null $search, array $states): self
+    {
+        $none = None::create();
+
+        return new self($search, $states, $none, $none, $none);
+    }
 
     /**
      * The same list kept to the tasks of these ids.
@@ -41,7 +53,7 @@ final readonly class TaskListQuery
 
         $amongIds = Option::fromValue($flatIds);
 
-        return new self($this->search, $this->states, $amongIds);
+        return new self($this->search, $this->states, $amongIds, None::create(), None::create());
     }
 
     /**
@@ -51,7 +63,7 @@ final readonly class TaskListQuery
     {
         $amongSelected = Option::fromValue($ids);
 
-        return new self($this->search, $this->states, new None(), $amongSelected);
+        return new self($this->search, $this->states, None::create(), $amongSelected, None::create());
     }
 
     /**
@@ -61,6 +73,6 @@ final readonly class TaskListQuery
     {
         $outsideSelected = Option::fromValue($ids);
 
-        return new self($this->search, $this->states, new None(), new None(), $outsideSelected);
+        return new self($this->search, $this->states, None::create(), None::create(), $outsideSelected);
     }
 }

@@ -6,6 +6,7 @@ namespace Tests\Docker;
 
 use App\Accounts\AccountLoginService;
 use App\Accounts\AccountSignInService;
+use App\Accounts\Commands\CleanSignIn\CleanSignInCommand;
 use App\Accounts\Commands\StartSignIn\StartSignInCommand;
 use App\Accounts\Commands\SubmitSignInCode\SubmitSignInCodeCommand;
 use App\Accounts\Commands\WatchSignIn\WatchSignInCommand;
@@ -77,7 +78,9 @@ final class AccountSignInServiceTest extends TestCase
     {
         $this->journal->owner();
         $attempt = SignInAttemptResolver::one(
-            $this->journal->asOwner(new StartSignInCommand(DriverKey::fromString('test-driver'), SignInMethod::OAuth))->get()->id,
+            $this->journal->asOwner(
+                new StartSignInCommand(DriverKey::fromString('test-driver'), SignInMethod::OAuth),
+            )->get()->id,
         )->resolve();
 
         $driver = $this->app->make(TestDriver::class);
@@ -106,8 +109,8 @@ final class AccountSignInServiceTest extends TestCase
         $folder = FilePath::in(RootFolder::Accounts, $account->login_folder);
         $file = basename($this->app->make(TestDriver::class)->credentialsFile());
         $this->journal->asGuest();
-        $this->app->make(AccountSignInService::class)->cleanup($attempt->id);
-        $this->app->make(AccountSignInService::class)->cleanup($attempt->id);
+        $this->journal->asSystem(new CleanSignInCommand($attempt->id), 'sign-in cleanup');
+        $this->journal->asSystem(new CleanSignInCommand($attempt->id), 'sign-in cleanup');
 
         $this->assertSame(self::LOGIN, $this->app->make(FileService::class)->read($folder->child($file)));
     }

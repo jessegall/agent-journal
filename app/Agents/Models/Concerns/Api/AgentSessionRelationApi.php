@@ -50,6 +50,7 @@ trait AgentSessionRelationApi
     use AgentSessionProjectRetainedProjectWorktreesApi;
     use AgentSessionProjectRemovingProjectWorktreesApi;
     use AgentSessionProjectProjectLinksApi;
+    use AgentSessionAgentWaitingPendingAgentMessagesApi;
     use AgentSessionAgentRecordAgentProjectsApi;
     use AgentSessionAgentRunningAgentSessionsApi;
     use AgentSessionAgentMembershipInboxMembersApi;

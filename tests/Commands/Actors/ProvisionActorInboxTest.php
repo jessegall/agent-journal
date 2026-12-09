@@ -45,8 +45,8 @@ final class ProvisionActorInboxTest extends TestCase
     {
         $actor = $this->provision('Ada');
 
-        $opened = $this->journal->runAsJournal(self::TRUSTED_ENTRY,
-            new OpenInboxCommand([$actor], 'Notes'),
+        $opened = $this->journal->asSystem(new OpenInboxCommand([$actor], 'Notes'),
+            self::TRUSTED_ENTRY,
         )->get();
 
         $this->assertSame($this->defaultInboxOf($actor), $opened->id);
@@ -60,7 +60,7 @@ final class ProvisionActorInboxTest extends TestCase
         $this->journal->owner();
 
         $this->journal->asOwner(new JoinInboxCommand($actorInbox, $other));
-        $this->journal->runAsJournal(self::TRUSTED_ENTRY, new ProvisionActorInboxCommand($actor, 'Ada'));
+        $this->journal->asSystem(new ProvisionActorInboxCommand($actor, 'Ada'), self::TRUSTED_ENTRY);
 
         $this->assertSame($actorInbox, $this->defaultInboxOf($actor));
     }
@@ -69,7 +69,7 @@ final class ProvisionActorInboxTest extends TestCase
     {
         $actor = ActorReference::of(User::factory()->create(['name' => $name]));
 
-        $this->journal->runAsJournal(self::TRUSTED_ENTRY, new ProvisionActorInboxCommand($actor, $name));
+        $this->journal->asSystem(new ProvisionActorInboxCommand($actor, $name), self::TRUSTED_ENTRY);
 
         return $actor;
     }

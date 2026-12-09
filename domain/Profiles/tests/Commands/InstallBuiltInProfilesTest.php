@@ -28,12 +28,12 @@ final class InstallBuiltInProfilesTest extends TestCase
         $this->journal->owner();
         Profile::query()->delete();
 
-        $this->journal->runAsJournal(self::TRUSTED_ENTRY,
-            new InstallBuiltInProfilesCommand(),
+        $this->journal->asSystem(new InstallBuiltInProfilesCommand(),
+            self::TRUSTED_ENTRY,
         );
         $installed = Profile::query()->count();
-        $this->journal->runAsJournal(self::TRUSTED_ENTRY,
-            new InstallBuiltInProfilesCommand(),
+        $this->journal->asSystem(new InstallBuiltInProfilesCommand(),
+            self::TRUSTED_ENTRY,
         );
 
         $this->assertTrue(Profile::query()->where('key', 'agent')->exists());

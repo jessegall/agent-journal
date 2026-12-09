@@ -22,27 +22,34 @@ final class StartGithubCloneTest extends TestCase
     public function test_the_clone_starts_admitting_only_its_credentials_digest(): void
     {
         Queue::fake();
-        $import = $this->journal->owner()->fixtures(IntegrationFixtureBuilder::class)->githubAccount('Owner')->githubImport('Owner');
+        $import = $this->journal->owner()->fixtures(
+            IntegrationFixtureBuilder::class,
+        )->githubAccount('Owner')->githubImport('Owner');
 
-        $this->journal->runAsJournal('repository clone',
-            new StartGithubCloneCommand($import->id, 'digest-1'),
+        $this->journal->asSystem(new StartGithubCloneCommand($import->id, 'digest-1'),
+            'repository clone',
         );
 
-        $this->assertSame([GithubImportStatus::Cloning, 'digest-1'], [$import->refresh()->status, $import->credential_digest]);
+        $this->assertSame(
+            [GithubImportStatus::Cloning, 'digest-1'],
+            [$import->refresh()->status, $import->credential_digest],
+        );
     }
 
     public function test_an_ended_clone_is_refused(): void
     {
         Queue::fake();
-        $import = $this->journal->owner()->fixtures(IntegrationFixtureBuilder::class)->githubAccount('Owner')->githubImport('Owner');
-        $this->journal->runAsJournal('repository clone',
-            new FailGithubCloneCommand($import->id, 'clone_failed'),
+        $import = $this->journal->owner()->fixtures(
+            IntegrationFixtureBuilder::class,
+        )->githubAccount('Owner')->githubImport('Owner');
+        $this->journal->asSystem(new FailGithubCloneCommand($import->id, 'clone_failed'),
+            'repository clone',
         );
 
         $this->expectExceptionObject(GithubImportRefused::ended($import->id));
 
-        $this->journal->runAsJournal('repository clone',
-            new StartGithubCloneCommand($import->id, 'digest-1'),
+        $this->journal->asSystem(new StartGithubCloneCommand($import->id, 'digest-1'),
+            'repository clone',
         );
     }
 }

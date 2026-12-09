@@ -6,7 +6,7 @@ namespace Tests\Middleware;
 
 use App\Access\Exceptions\StackLockTimedOut;
 use App\Access\StackAdmission;
-use App\Bus\Contracts\AdvisoryLock;
+use App\Bus\AdvisoryLock;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Middleware\AdmitStack;
 use App\Support\StackOperationDeadline;

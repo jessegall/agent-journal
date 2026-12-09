@@ -69,8 +69,8 @@ final class AdmitTurnDispatchTest extends TestCase
 
     private function claim(): TurnDispatchClaim
     {
-        $claim = $this->journal->runAsJournal('turn dispatch claim',
-            new ClaimTurnDispatchCommand(),
+        $claim = $this->journal->asSystem(new ClaimTurnDispatchCommand(),
+            'turn dispatch claim',
         )->get();
 
         return $claim ?? $this->fail('Nothing was due.');
@@ -78,8 +78,8 @@ final class AdmitTurnDispatchTest extends TestCase
 
     private function admit(TurnDispatchClaim $claim): bool
     {
-        return $this->journal->runAsJournal('turn preparation',
-            new AdmitTurnDispatchCommand($claim->id, $claim->claim),
+        return $this->journal->asSystem(new AdmitTurnDispatchCommand($claim->id, $claim->claim),
+            'turn preparation',
         )->get();
     }
 }

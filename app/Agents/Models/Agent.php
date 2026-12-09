@@ -69,7 +69,6 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
-use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Override;
 use PhpOption\None;
 use PhpOption\Option;
@@ -201,8 +200,12 @@ class Agent extends JournalModel implements
     /**
      * A new agent the parent agent starts as its child.
      */
-    public static function createForParent(self $parent, string $name, StartProfileKey $profileKey, int|null $number = null): self
-    {
+    public static function createForParent(
+        self $parent,
+        string $name,
+        StartProfileKey $profileKey,
+        int|null $number = null,
+    ): self {
         $agent = self::named($name, $profileKey, $number);
         $agent->parent_agent_id = $parent->id;
         $agent->saveAndAssert();
@@ -562,7 +565,9 @@ class Agent extends JournalModel implements
      */
     protected function toolCallsPastLimit(): Attribute
     {
-        return Accessor::get(fn () => $this->toolCalls()->newestFirst()->offset(AgentToolCall::LOG_LIMIT)->limit(AgentToolCall::LOG_LIMIT)->get());
+        return Accessor::get(
+            fn () => $this->toolCalls()->newestFirst()->offset(AgentToolCall::LOG_LIMIT)->limit(AgentToolCall::LOG_LIMIT)->get(),
+        );
     }
 
     // ----------[ Relations ]----------
@@ -570,12 +575,14 @@ class Agent extends JournalModel implements
     /**
      * The messages waiting for the agent, oldest first, as many as one answer hands over.
      *
-     * @return MorphMany<PendingAgentMessage, $this>
+     * @return HasMany<PendingAgentMessage, $this>
      */
     #[ReadOnlyRelation]
-    public function waitingMessages(): MorphMany
+    public function waitingMessages(): HasMany
     {
-        return $this->morphMany(PendingAgentMessage::class, 'actor')->acrossActors()->deliveryBatch();
+        $messages = $this->hasMany(PendingAgentMessage::class, 'actor_id')->acrossActors();
+
+        return $messages->where('actor_type', self::storedType())->deliveryBatch();
     }
 
     /**
@@ -930,7 +937,10 @@ class Agent extends JournalModel implements
     #[Scope]
     protected function activeMemberOfInbox(Builder $query, string $inboxId): void
     {
-        $query->whereHas('inboxMemberships', static fn (Builder $member) => $member->active()->where('inbox_id', $inboxId));
+        $query->whereHas(
+            'inboxMemberships',
+            static fn (Builder $member) => $member->active()->where('inbox_id', $inboxId),
+        );
     }
 
     /**
@@ -1143,7 +1153,10 @@ class Agent extends JournalModel implements
      */
     public function toolCalls(): HasMany
     {
-        return $this->hasMany(AgentToolCall::class, 'actor_id')->acrossActors()->where('actor_type', self::storedType());
+        return $this->hasMany(
+            AgentToolCall::class,
+            'actor_id',
+        )->acrossActors()->where('actor_type', self::storedType());
     }
 
     /**

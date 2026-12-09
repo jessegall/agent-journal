@@ -29,14 +29,18 @@ final class ChangeAgentProjectsTest extends TestCase
         $this->journal->owner()->agent('Writer')->exportFolders(['manual' => '/srv/manual', 'work' => '/srv/work']);
         $writer = $this->journal->agentCalled('Writer');
         $request = TurnRequest::forSession($this->journal->sessionCalled('Writer'), 'Go on.', []);
-        $this->journal->runAsJournal('turn start', new StartTurnCommand($request));
+        $this->journal->asSystem(new StartTurnCommand($request), 'turn start');
 
         foreach (['manual' => 'Manual', 'work' => 'Work'] as $name => $label) {
             $folder = $this->journal->readyFolder($name, $label);
             $pick = new AgentProjectChoiceData($folder->project_id, WorkspaceMode::Direct);
             $choice = new AgentProjectSetData([$pick], $folder->project_id);
             $this->journal->asOwner(
-                new ChangeAgentProjectsCommand($writer->id, readAtRevision: $writer->project_revision, projects: $choice),
+                new ChangeAgentProjectsCommand(
+                    $writer->id,
+                    readAtRevision: $writer->project_revision,
+                    projects: $choice,
+                ),
             );
             $writer->refresh();
         }

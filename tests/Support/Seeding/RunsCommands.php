@@ -36,7 +36,9 @@ trait RunsCommands
     {
         return $this->app->make(RequestKey::class)->within(
             $requestKey ?? (string) Str::ulid(),
-            fn (): mixed => $this->refusingOutsideWrites(fn (): mixed => $this->app->make(CommandBus::class)->run($command)),
+            fn (): mixed => $this->refusingOutsideWrites(
+                fn (): mixed => $this->app->make(CommandBus::class)->run($command),
+            ),
         );
     }
 
@@ -83,26 +85,6 @@ trait RunsCommands
     }
 
     /**
-     * Runs the command as the journal itself does under the named work, as a job or a listener runs it, and puts the
-     * actor in place back afterwards.
-     *
-     * @template TResult
-     *
-     * @param  Command<TResult>  $command
-     * @return Option<TResult>
-     */
-    public function runAsJournal(string $work, Command $command): Option
-    {
-        $journal = $this->app->make(JournalCommandDispatcher::class);
-
-        try {
-            return $this->refusingOutsideWrites(fn (): Option => $journal->run($work, $command));
-        } finally {
-            $this->requests->reselect();
-        }
-    }
-
-    /**
      * The test expects the listener, its class or the closure itself, to fail this many times on committed facts: each
      * failure is reported and the test goes on.
      *
@@ -118,22 +100,22 @@ trait RunsCommands
     }
 
     /**
-     * Runs the command as the journal's own test work on a request of its own: the scoped instances are forgotten
-     * before and after it, so neither the last request nor the next one shares its actor, and the actor the journal had
-     * in place comes back.
+     * Runs the command as the journal itself does under the named work, as a job or a listener runs it, on a request of
+     * its own: the scoped instances are forgotten before and after it, and the actor in place comes back.
      *
      * @template TResult
      *
      * @param  Command<TResult>  $command
+     * @param  string  $work  the work the journal runs it for, as a job or a listener names it
      * @return Option<TResult>
      */
-    public function asSystem(Command $command): Option
+    public function asSystem(Command $command, string $work = 'test'): Option
     {
         $this->app->forgetScopedInstances();
 
         try {
             return $this->refusingOutsideWrites(
-                fn (): mixed => $this->app->make(JournalCommandDispatcher::class)->run('test', $command),
+                fn (): mixed => $this->app->make(JournalCommandDispatcher::class)->run($work, $command),
             );
         } finally {
             $this->app->forgetScopedInstances();
@@ -161,6 +143,8 @@ trait RunsCommands
     public function asOwnerReading(Closure $read): mixed
     {
         $owner = $this->ownerUser();
+        // A read is a request of its own: what an earlier request scoped, such as the settings it read, is read anew.
+        $this->app->forgetScopedInstances();
 
         return $this->requests->during(fn () => $this->requests->asUser($owner), $read);
     }

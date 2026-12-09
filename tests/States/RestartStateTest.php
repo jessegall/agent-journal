@@ -62,7 +62,7 @@ final class RestartStateTest extends TestCase
         new AgentContainerRecording()->install();
         $this->journal->owner()->agent('Writer')->useServerClockAt(CarbonImmutable::now());
         $request = TurnRequest::forSession($this->journal->sessionCalled('Writer'), 'Go on.', []);
-        $this->journal->runAsJournal('turn start', new StartTurnCommand($request));
+        $this->journal->asSystem(new StartTurnCommand($request), 'turn start');
         $this->turnId = $request->id;
         $agentId = $this->journal->agentCalled('Writer')->id;
         $this->journal->asOwner(new RestartAgentCommand($agentId, [RestartSetting::Model]));

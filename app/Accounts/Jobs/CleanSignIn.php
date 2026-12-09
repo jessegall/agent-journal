@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace App\Accounts\Jobs;
 
-use App\Accounts\AccountSignInService;
+use App\Accounts\Commands\CleanSignIn\CleanSignInCommand;
+use App\Bus\Contracts\JournalCommandDispatcher;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Foundation\Queue\Queueable;
 
@@ -17,8 +18,8 @@ final class CleanSignIn implements ShouldQueueAfterCommit
 
     public function __construct(public readonly string $attemptId) {}
 
-    public function handle(AccountSignInService $accounts): void
+    public function handle(JournalCommandDispatcher $commands): void
     {
-        $accounts->cleanup($this->attemptId);
+        $commands->run('sign-in cleanup', new CleanSignInCommand($this->attemptId));
     }
 }

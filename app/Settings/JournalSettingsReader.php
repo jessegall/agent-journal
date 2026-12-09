@@ -26,6 +26,18 @@ final readonly class JournalSettingsReader
      */
     public function read(): JournalSettings
     {
+        return new JournalSettings($this->setsOfOwners());
+    }
+
+    /**
+     * Every registered owner's stored settings, by owner.
+     *
+     * @return array<string, StoredSettingSet>
+     *
+     * @throws SettingsUnavailable when the settings cannot be read
+     */
+    public function setsOfOwners(): array
+    {
         $owners = array_keys($this->registry->definitions());
         $records = $this->recordsOf($owners);
         $sets = [];
@@ -37,7 +49,7 @@ final readonly class JournalSettingsReader
             $sets[$owner] = new StoredSettingSet($owner, $revision, $document, $this->codec, $this->registry);
         }
 
-        return new JournalSettings($sets);
+        return $sets;
     }
 
     /**

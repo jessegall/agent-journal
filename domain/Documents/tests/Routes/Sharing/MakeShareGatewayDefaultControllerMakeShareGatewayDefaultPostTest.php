@@ -33,7 +33,6 @@ final class MakeShareGatewayDefaultControllerMakeShareGatewayDefaultPostTest ext
         return RouteCall::as(Caller::User)
             ->parameters(['configuration' => $configuration->id])
             ->headers(['Idempotency-Key' => 'gateway-1'])
-            ->reply(MakeShareGatewayDefaultCommand::class, null)
             ->expects(MakeShareGatewayDefaultCommand::class, [
                 'configurationId' => $configuration->id,
                 'requestKey' => 'gateway-1',

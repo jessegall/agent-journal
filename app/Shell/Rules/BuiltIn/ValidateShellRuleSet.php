@@ -257,6 +257,8 @@ final readonly class ValidateShellRuleSet
             ),
             OptionGrammar::valued(OperandType::Name, '--group'),
             OptionGrammar::valued(OperandType::Count, '--processes'),
+            OptionGrammar::valued(OperandType::Count, '--max-batch-size'),
+            OptionGrammar::valued(OperandType::Text, '--runner'),
             OptionGrammar::valued(
                 OperandType::Path,
                 '-c',

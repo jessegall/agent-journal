@@ -30,7 +30,7 @@ final class WatchUnwatchedTurnsTest extends TestCase
         $this->travel(2)->minutes();
         Queue::fake();
 
-        $this->journal->runAsJournal('turn watch', new WatchUnwatchedTurnsCommand());
+        $this->journal->asSystem(new WatchUnwatchedTurnsCommand(), 'turn watch');
 
         Queue::assertPushed(WatchTurn::class, fn (WatchTurn $watch) => $watch->turnId === $request->id);
     }
@@ -42,7 +42,7 @@ final class WatchUnwatchedTurnsTest extends TestCase
         $this->journal->asSystem(new StartTurnCommand(TurnRequest::forSession($session, 'Go on.', [])));
         $this->travel(2)->minutes();
 
-        $this->journal->runAsJournal('turn watch', new WatchUnwatchedTurnsCommand());
+        $this->journal->asSystem(new WatchUnwatchedTurnsCommand(), 'turn watch');
 
         Queue::assertNotPushed(WatchTurn::class);
     }

@@ -21,8 +21,8 @@ use PhpOption\Option;
 #[Name('phases_record_verification')]
 #[DispatchesCommand(RecordPhaseVerificationCommand::class)]
 #[Description(
-    "Record that a test or check you ran at a phase's end proves the phase: the phase and the result receipt its run "
-    .'answered.',
+    "Record that a test or check you ran at a phase's end proves the phase: the phase, the run and the result receipt "
+    .'the run answered.',
 )]
 final class RecordPhaseVerificationTool extends PlanWriteTool
 {
@@ -30,13 +30,18 @@ final class RecordPhaseVerificationTool extends PlanWriteTool
     {
         return [
             'phase_id' => $this->recordIdArgument($schema),
+            'run_id' => $this->recordIdArgument($schema),
             'receipt_id' => $this->recordIdArgument($schema),
         ];
     }
 
     protected function command(ToolArgumentSet $arguments): RecordPhaseVerificationCommand
     {
-        return new RecordPhaseVerificationCommand($arguments->ulid('phase_id'), $arguments->ulid('receipt_id'));
+        $phaseId = $arguments->ulid('phase_id');
+        $runId = $arguments->ulid('run_id');
+        $receiptId = $arguments->ulid('receipt_id');
+
+        return new RecordPhaseVerificationCommand($phaseId, $runId, $receiptId);
     }
 
     /**

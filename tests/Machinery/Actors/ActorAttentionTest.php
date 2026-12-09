@@ -27,7 +27,7 @@ final class ActorAttentionTest extends TestCase
         $agent = $this->journal->owner()->createAgent('Main');
         $this->journal->asOwner(new StopAgentCommand($agent->id));
 
-        $this->attend($agent->id);
+        $this->attend($agent->id, 'Main');
 
         $dispatch = TurnDispatch::query()->sole();
         $this->assertSame($agent->id, $dispatch->request?->agentId);
@@ -37,16 +37,22 @@ final class ActorAttentionTest extends TestCase
     {
         $agent = $this->journal->owner()->idleAgent('Main')->agentCalled('Main');
 
-        $this->attend($agent->id);
+        $this->attend($agent->id, 'Main');
 
         $this->assertSame(0, TurnDispatch::query()->count());
     }
 
-    private function attend(string $agentId): void
+    /**
+     * Asks for the agent's attention for a message the owner posts to its inbox.
+     */
+    private function attend(string $agentId, string $agentName): void
     {
+        $inbox = $this->journal->inboxCalled($agentName);
+        $message = $this->journal->postMessage('Owner', $inbox, 'Look at this.');
+
         $this->app->make(ActorAttention::class)->request(
             ActorReference::forAgent($agentId),
-            AttentionOrigin::message('01m8message00000000000000a'),
+            AttentionOrigin::message($message->id),
         );
     }
 }

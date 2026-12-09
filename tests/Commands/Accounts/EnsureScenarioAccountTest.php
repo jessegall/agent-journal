@@ -36,11 +36,11 @@ final class EnsureScenarioAccountTest extends TestCase
 
     public function test_the_replay_account_is_signed_in_once(): void
     {
-        $this->journal->runAsJournal('scenario account',
-            new EnsureScenarioAccountCommand(),
+        $this->journal->asSystem(new EnsureScenarioAccountCommand(),
+            'scenario account',
         );
-        $this->journal->runAsJournal('scenario account',
-            new EnsureScenarioAccountCommand(),
+        $this->journal->asSystem(new EnsureScenarioAccountCommand(),
+            'scenario account',
         );
 
         $this->assertDatabaseHas('accounts', ['driver' => ScenarioDriver::KEY]);

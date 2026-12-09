@@ -26,7 +26,14 @@ final class CertifyPassedStopsTest extends TestCase
     /**
      * An engine pass reads on a fresh scope, so the rows it certifies are committed and emptied around each test.
      */
-    private const array TABLES = ['agents', 'agent_sessions', 'session_tokens', 'agent_stacks', 'hook_calls', 'stop_verifications'];
+    private const array TABLES = [
+        'agents',
+        'agent_sessions',
+        'session_tokens',
+        'agent_stacks',
+        'hook_calls',
+        'stop_verifications',
+    ];
 
     private const string TRUSTED_ENTRY = 'stop certification sweep';
 
@@ -45,17 +52,23 @@ final class CertifyPassedStopsTest extends TestCase
 
         $this->pass($this->sweep(...));
 
-        $this->assertTrue($this->journal->sessionCalled('Writer')->stopVerificationOf('stop-passed')->get()->isCertified());
-        $this->assertFalse($this->journal->sessionCalled('Writer')->stopVerificationOf('stop-failed')->get()->isCertified());
-        $this->assertFalse($this->journal->sessionCalled('Writer')->stopVerificationOf('stop-pending')->get()->isCertified());
+        $this->assertTrue(
+            $this->journal->sessionCalled('Writer')->stopVerificationOf('stop-passed')->get()->isCertified(),
+        );
+        $this->assertFalse(
+            $this->journal->sessionCalled('Writer')->stopVerificationOf('stop-failed')->get()->isCertified(),
+        );
+        $this->assertFalse(
+            $this->journal->sessionCalled('Writer')->stopVerificationOf('stop-pending')->get()->isCertified(),
+        );
     }
 
     private function sweep(): void
     {
         $this->app->make(EngineAccess::class)->withinCleanup(
             CertifyPassedStopsCommand::CLEANUP_SCOPE,
-            fn () => $this->journal->runAsJournal(self::TRUSTED_ENTRY,
-                new CertifyPassedStopsCommand(),
+            fn () => $this->journal->asSystem(new CertifyPassedStopsCommand(),
+                self::TRUSTED_ENTRY,
             ),
         );
     }

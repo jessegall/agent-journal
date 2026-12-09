@@ -277,7 +277,16 @@ final class FolderReportScriptTest extends TestCase
         $library = base_path('resources/terminal/lib/skills.sh');
         $reply = json_encode(['skills' => ['journal/SKILL.md' => self::JOURNAL_SKILL_TEXT]], JSON_THROW_ON_ERROR);
         $write = new Process(
-            ['sh', '-c', '. "$1"; write_chat_skills "$2" "$3" "$4"', 'skills', $library, $target, $this->folder.'/.agents/skills', $reply],
+            [
+                'sh',
+                '-c',
+                '. "$1"; write_chat_skills "$2" "$3" "$4"',
+                'skills',
+                $library,
+                $target,
+                $this->folder.'/.agents/skills',
+                $reply,
+            ],
             $this->folder,
             $this->environment(),
         );
@@ -306,12 +315,15 @@ final class FolderReportScriptTest extends TestCase
             fn (string $attempt) => $this->journal->asOwner(new ConfirmProjectExportAttemptCommand($attempt)),
         );
         $this->journal->installProfiles();
-        $this->journal->runAsJournal('skill refresh', new RefreshSkillsCommand());
+        $this->journal->asSystem(new RefreshSkillsCommand(), 'skill refresh');
         $projectSkill = "{$this->folder}/.agents/skills/codex-review";
         File::ensureDirectoryExists($projectSkill, 0700, true);
         File::put("{$projectSkill}/SKILL.md", "# Review\n");
         File::ensureDirectoryExists("{$this->folder}/.codex");
-        File::put("{$this->folder}/.codex/hooks.json", '{"hooks":{"SessionStart":[{"hooks":[{"command":"project-hook"}]}]}}');
+        File::put(
+            "{$this->folder}/.codex/hooks.json",
+            '{"hooks":{"SessionStart":[{"hooks":[{"command":"project-hook"}]}]}}',
+        );
         $login = new CodexKeySignIn()->loginFilesOf('codex-local-fixture');
         $home = "{$this->folder}/issuer";
         File::ensureDirectoryExists($home);
@@ -336,7 +348,13 @@ final class FolderReportScriptTest extends TestCase
         File::put("{$this->folder}/hook-status", (string) $response->getStatusCode());
 
         $environment = [...$this->environment(), 'CODEX_HOME' => $home];
-        $start = new Process([$this->launcherPath(), 'codex', '--effort', 'high'], $this->folder, $environment, null, 10);
+        $start = new Process(
+            [$this->launcherPath(), 'codex', '--effort', 'high'],
+            $this->folder,
+            $environment,
+            null,
+            10,
+        );
         $start->mustRun();
 
         $config = $this->linkFolder().'/'.$registration['session'];
@@ -351,7 +369,10 @@ final class FolderReportScriptTest extends TestCase
         $this->assertStringContainsString(self::TOKEN_SETTING, File::get("{$config}/config.toml"));
         $this->assertStringNotContainsString('project-hook', File::get("{$config}/hooks.json"));
         $this->assertSame($projectSkill, readlink("{$config}/.agents/skills/codex-review"));
-        $this->assertSame($registration['skills']['journal/SKILL.md'], File::get("{$config}/.agents/skills/journal/SKILL.md"));
+        $this->assertSame(
+            $registration['skills']['journal/SKILL.md'],
+            File::get("{$config}/.agents/skills/journal/SKILL.md"),
+        );
         $this->assertSame($login['auth.json'], File::get("{$config}/auth.json"));
         $this->assertSame(0600, fileperms("{$config}/auth.json") & 0777);
         $this->assertProjectCommands($config.'/prompts');
@@ -545,11 +566,14 @@ final class FolderReportScriptTest extends TestCase
             fn (string $attempt) => $this->journal->asOwner(new ConfirmProjectExportAttemptCommand($attempt)),
         );
         $this->journal->installProfiles();
-        $this->journal->runAsJournal('skill refresh', new RefreshSkillsCommand());
+        $this->journal->asSystem(new RefreshSkillsCommand(), 'skill refresh');
         $projectSkill = "{$this->folder}/.claude/skills/local-review";
         File::ensureDirectoryExists($projectSkill, 0700, true);
         File::put("{$projectSkill}/SKILL.md", "# Local review\n");
-        File::put("{$this->folder}/.claude/settings.json", '{"hooks":{"SessionStart":[{"hooks":[{"command":"project-hook"}]}]}}');
+        File::put(
+            "{$this->folder}/.claude/settings.json",
+            '{"hooks":{"SessionStart":[{"hooks":[{"command":"project-hook"}]}]}}',
+        );
         $registration = $this->recordTerminal(self::REGISTRATION);
 
         File::put("{$this->folder}/platform", $platform);

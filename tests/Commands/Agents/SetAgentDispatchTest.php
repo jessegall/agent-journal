@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Tests\Commands\Agents;
 
 use App\Access\Data\SessionAuthorization;
+use App\Access\Exceptions\ActorNotAllowed;
 use App\Agents\Commands\SetAgentDispatch\SetAgentDispatchCommand;
 use App\Agents\Enums\DispatchSetting;
 use App\Agents\Exceptions\DispatchSettingRefused;
 use App\Agents\Models\Agent;
-use App\Bus\Exceptions\CommandNotRegistered;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Resolvers\Agents\AgentResolver;
 use App\Sessions\Contracts\AgentProfileReader;
@@ -70,11 +70,15 @@ final class SetAgentDispatchTest extends TestCase
     {
         $this->journal->user('Member')->admitInboxMember('Member');
         $lead = $this->journal->agentCalled('Lead');
-        $byMember = fn () => $this->journal->actAsInboxMember('Member')->run(new SetAgentDispatchCommand($lead->id, DispatchSetting::Journal, false));
+        $byMember = fn () => $this->journal->actAsInboxMember('Member')->run(
+            new SetAgentDispatchCommand($lead->id, DispatchSetting::Journal, false),
+        );
         $unknownId = Str::lower((string) Str::ulid());
-        $ofUnknown = fn () => $this->journal->asOwner(new SetAgentDispatchCommand($unknownId, DispatchSetting::Journal, false));
+        $ofUnknown = fn () => $this->journal->asOwner(
+            new SetAgentDispatchCommand($unknownId, DispatchSetting::Journal, false),
+        );
 
-        $this->assertThrows($byMember, CommandNotRegistered::class);
+        $this->assertThrows($byMember, ActorNotAllowed::class);
         $this->assertThrows($ofUnknown, RecordUnavailable::class);
         $this->assertSame([true, false], $this->rightsOf('Lead'));
     }

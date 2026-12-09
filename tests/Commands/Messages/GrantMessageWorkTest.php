@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Commands\Messages;
 
 use App\Messages\Commands\GrantMessageWork\GrantMessageWorkCommand;
-use App\Messages\Enums\ReaderAction;
 use App\Messages\Events\MessageHandlingGranted;
 use App\Messages\Models\Message;
 use App\Messages\Models\MessageHandling;
@@ -36,7 +35,6 @@ final class GrantMessageWorkTest extends TestCase
 
     public function test_every_participating_reader_gets_one_grant(): void
     {
-        $this->readersDo(ReaderAction::Participate);
         Event::fake([MessageHandlingGranted::class]);
         $this->read('Planner');
         $this->read('Reviewer');
@@ -48,17 +46,18 @@ final class GrantMessageWorkTest extends TestCase
         $this->assertSame(2, Message::query()->findOrFail($this->message->id)->handling_revision);
     }
 
-    public function test_a_reader_whose_policy_only_observes_or_who_never_read_gets_nothing(): void
+    public function test_a_reader_who_only_observes_or_who_never_read_gets_nothing(): void
     {
-        $this->readersDo(ReaderAction::Participate, ['Planner' => ReaderAction::Observe]);
-        $this->read('Planner');
+        $this->read('Owner');
 
-        $this->assertSame([false, false], [$this->handle('Planner'), $this->handle('Reviewer')]);
+        $this->assertSame([false, false], [$this->handle('Owner'), $this->handle('Reviewer')]);
         $this->assertSame(0, MessageHandling::query()->count());
     }
 
     private function handle(string $name): bool
     {
-        return $this->journal->actAs($name)->run(new GrantMessageWorkCommand($this->message->inbox_id, $this->message->id))->get();
+        return $this->journal->actAs($name)->run(
+            new GrantMessageWorkCommand($this->message->inbox_id, $this->message->id),
+        )->get();
     }
 }

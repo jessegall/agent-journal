@@ -24,8 +24,19 @@ final readonly class PlanListQuery
         public string|null $search,
         public array $states,
         public Option $focused,
-        public Option $heldIds = new None(),
+        public Option $heldIds,
     ) {}
+
+    /**
+     * Every plan of the states the search finds, with the plan in focus, kept to no ids.
+     *
+     * @param  list<PlanStatus>  $states
+     * @param  Option<string>  $focused
+     */
+    public static function of(string|null $search, array $states, Option $focused): self
+    {
+        return new self($search, $states, $focused, None::create());
+    }
 
     /**
      * The same list kept to the plans of these ids.

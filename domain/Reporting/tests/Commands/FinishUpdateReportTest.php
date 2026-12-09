@@ -32,7 +32,11 @@ final class FinishUpdateReportTest extends TestCase
         $until = CarbonImmutable::parse('2026-12-05 12:00');
         $this->journal->owner()->createAgent('Reporter', 'reporter');
         $this->journal->createAgent('Coder');
-        $this->runs = $this->journal->fixtures(ReporterFixtureBuilder::class)->run('Reporter', $until->subHours(4), $until);
+        $this->runs = $this->journal->fixtures(ReporterFixtureBuilder::class)->run(
+            'Reporter',
+            $until->subHours(4),
+            $until,
+        );
     }
 
     public function test_the_report_its_reporter_filed_ends_its_run(): void
@@ -55,8 +59,8 @@ final class FinishUpdateReportTest extends TestCase
 
     private function finish(string $reportId, string $author): void
     {
-        $this->journal->runAsJournal(ReportingDomain::JOURNAL_ENTRY,
-            new FinishUpdateReportCommand($reportId, $this->journal->actorCalled($author)),
+        $this->journal->asSystem(new FinishUpdateReportCommand($reportId, $this->journal->actorCalled($author)),
+            ReportingDomain::JOURNAL_ENTRY,
         );
     }
 

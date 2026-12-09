@@ -82,7 +82,7 @@ final class TestJournalCommandsTest extends TestCase
     {
         $this->journal->owner();
 
-        $this->journal->runAsJournal('inbox install', new InstallInboxesCommand());
+        $this->journal->asSystem(new InstallInboxesCommand(), 'inbox install');
 
         $this->assertTrue(Inbox::query()->withName(Inbox::MAIN)->firstOrFail()->exists);
         $this->assertSame($this->journal->ownerUser()->id, $this->app->make(CurrentActor::class)->actor()->id);

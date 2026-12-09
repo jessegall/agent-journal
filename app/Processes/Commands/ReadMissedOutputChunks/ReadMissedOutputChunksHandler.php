@@ -18,7 +18,7 @@ use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -36,7 +36,11 @@ final readonly class ReadMissedOutputChunksHandler implements CommandHandler
         // ----------[ Resolvers ]----------
 
         #[Many, Lock, Load('recentlyWrittenSegments')]
-        #[Scoped(ProcessRunResolver::HOLDING_RECENTLY_WRITTEN_SEGMENTS, ProcessRunResolver::ACROSS_ACTORS, ProcessRunResolver::ACROSS_PROJECTS)]
+        #[Scoped(
+            ProcessRunResolver::HOLDING_RECENTLY_WRITTEN_SEGMENTS,
+            ProcessRunResolver::ACROSS_ACTORS,
+            ProcessRunResolver::ACROSS_PROJECTS,
+        )]
         private ProcessRunResolver $runs,
 
         // ----------[ Dependencies ]----------

@@ -26,16 +26,16 @@ final class ReserveContainerStartTest extends TestCase
         $session = AgentResolver::one($agent->id)->resolve()->liveSession ?? $this->fail('The agent runs no session.');
         $request = TurnRequest::forSession($session, 'Review the draft.', []);
 
-        $this->journal->runAsJournal('turn start', new StartTurnCommand($request));
+        $this->journal->asSystem(new StartTurnCommand($request), 'turn start');
         $command = new ReserveContainerStartCommand($request->sessionId, $request->id);
-        $this->journal->runAsJournal('container start reservation', $command);
+        $this->journal->asSystem($command, 'container start reservation');
 
         $turn = $session->turns()->find($request->id) ?? $this->fail('No turn was reserved.');
         $digest = $turn->container_start_digest;
         $this->assertIsString($digest);
         $this->assertSame(64, strlen($digest));
 
-        $this->journal->runAsJournal('container start reservation', $command);
+        $this->journal->asSystem($command, 'container start reservation');
 
         $this->assertSame($digest, $turn->refresh()->container_start_digest);
     }
@@ -61,7 +61,7 @@ final class ReserveContainerStartTest extends TestCase
         $request = TurnRequest::forSession($session, $prompt, []);
         $this->journal->asSystem(new StartTurnCommand($request));
         $reservation = new ReserveContainerStartCommand($session->id, $request->id);
-        $this->journal->runAsJournal('container start reservation', $reservation);
+        $this->journal->asSystem($reservation, 'container start reservation');
 
         return $session->turns()->findOrFail($request->id);
     }

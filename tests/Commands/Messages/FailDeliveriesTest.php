@@ -42,8 +42,8 @@ final class FailDeliveriesTest extends TestCase
         ]);
         $this->journal->asSystem(new StartTurnCommand($turn));
 
-        $this->journal->runAsJournal('failed session run',
-            new FailDeliveriesCommand($session->id, $turn->id),
+        $this->journal->asSystem(new FailDeliveriesCommand($session->id, $turn->id),
+            'failed session run',
         );
 
         $this->assertSame(StartRefusalType::ContainerUnavailable->explanation(), $waiting->refresh()->delivery_failure);

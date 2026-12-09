@@ -39,8 +39,8 @@ final class PlanPhasePageTargetDataResolver extends PageDataResolver
             'title' => $phase->title,
             'progress' => $phase->progress,
             'isCurrent' => $currentNumber === $phase->number,
-            'canRunChecks' => $this->timing->forCaller()->isAllowed(),
-            'checkReceipt' => self::verificationReceiptOf($phase),
+            'canRunVerifications' => $this->timing->forCaller()->isAllowed(),
+            'verificationReceipt' => self::verificationReceiptOf($phase),
         ]);
     }
 

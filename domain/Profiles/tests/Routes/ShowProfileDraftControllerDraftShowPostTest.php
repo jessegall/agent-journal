@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Routes;
 
+use App\Sessions\Support\StartProfileKey;
+use Domain\Profiles\Commands\ReadScriptDraft\ReadScriptDraftCommand;
+use Domain\Profiles\Data\ProfileDraftData;
+use Domain\Scripts\Data\ScriptSource;
+use Domain\Scripts\Dtos\ScriptValidation;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -25,9 +30,17 @@ final class ShowProfileDraftControllerDraftShowPostTest extends GuardedRouteEntr
     protected function arrange(TestJournal $journal): RouteCall
     {
         $journal->owner();
+        $validation = new ScriptValidation([], [], null, '', '');
+        $draft = ProfileDraftData::fromValidation(
+            StartProfileKey::fromString('draft-test'),
+            0,
+            ScriptSource::none(),
+            $validation,
+        );
 
-        return RouteCall::as(Caller::User)->payload([
-            'profile' => 'draft-test',
-        ]);
+        return RouteCall::as(Caller::User)
+            ->payload(['profile' => 'draft-test'])
+            ->reply(ReadScriptDraftCommand::class, $draft)
+            ->expects(ReadScriptDraftCommand::class);
     }
 }

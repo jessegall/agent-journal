@@ -6,6 +6,7 @@ namespace Tests\Machinery\Processes;
 
 use App\Bus\Contracts\CommandBus;
 use App\Processes\Commands\RecordRunChunk\RecordRunChunkCommand;
+use App\Processes\Dtos\OutputWindow;
 use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\OutputStream;
 use App\Processes\StoredOutput;
@@ -52,9 +53,9 @@ final class StoredOutputRangeTest extends TestCase
         $this->assertSame(
             [substr($written, 3, 5), substr($written, 10), ''],
             [
-                $output->range($segment, OutputStream::Stdout, 3, 5),
-                $output->range($segment, OutputStream::Stdout, 10, 100),
-                $output->range($segment, OutputStream::Stdout, 13, 5),
+                $output->bytesOf($segment->outputWindow(OutputStream::Stdout, 3, 5)),
+                $output->bytesOf($segment->outputWindow(OutputStream::Stdout, 10, 100)),
+                $output->bytesOf($segment->outputWindow(OutputStream::Stdout, 13, 5)),
             ],
         );
     }
@@ -81,11 +82,14 @@ final class StoredOutputRangeTest extends TestCase
         $segment = $run->load('segments')->segments->where('syntax_node', 1)->sortByDesc('attempt')->firstOrFail();
         $output = $this->app->make(StoredOutput::class);
 
-        $back = $output->linesBefore($segment, OutputStream::Stdout, 200 * 100, 1_000);
+        $endByte = 200 * 100;
+        $start = OutputWindow::tailStartBefore($endByte);
+        $window = $segment->outputWindow(OutputStream::Stdout, $start, $endByte - $start);
+        $back = $output->lastLinesOf($window, 1_000);
 
         $this->assertSame(0, $back['before'] % 100);
         $this->assertSame(
-            StoredOutput::TAIL_BYTE_LIMIT - StoredOutput::TAIL_BYTE_LIMIT % 100,
+            OutputWindow::TAIL_BYTE_LIMIT - OutputWindow::TAIL_BYTE_LIMIT % 100,
             200 * 100 - $back['before'],
         );
     }

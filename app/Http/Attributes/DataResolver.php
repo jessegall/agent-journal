@@ -74,9 +74,7 @@ final class DataResolver extends ResolverBase implements InjectsPropertyValue
         public readonly string $resolver,
         public readonly array $invalidatedBy = [],
         public readonly string|null $scrollIdentity = null,
-    ) {
-        parent::__construct();
-    }
+    ) {}
 
     /**
      * @param  array<array-key, mixed>  $properties

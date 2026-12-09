@@ -50,7 +50,7 @@ final class AcceptTurnPromptTest extends TestCase
         $session = $this->journal->sessionCalled('Writer');
         $key = AttentionOrigin::message($carried)->keyFor($this->journal->actorCalled('Writer'));
         $request = TurnRequest::forSession($session, self::PROMPT, [$key]);
-        $this->journal->runAsJournal('turn start', new StartTurnCommand($request));
+        $this->journal->asSystem(new StartTurnCommand($request), 'turn start');
 
         $this->journal->runAs('Writer', new AcceptTurnPromptCommand($session->id, $request->id, self::PROMPT));
 

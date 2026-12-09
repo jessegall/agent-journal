@@ -84,7 +84,7 @@ final readonly class IntegrationFixtureBuilder
 
         if ($credential !== null) {
             $start = new StartGithubCloneCommand($importId, hash('sha256', $credential));
-            $this->journal->runAsJournal('repository clone', $start);
+            $this->journal->asSystem($start, 'repository clone');
         }
 
         return GithubImport::query()->acrossActors()->whereKey($importId)->sole();

@@ -45,7 +45,7 @@ final class InstallInboxesTest extends TestCase
 
     private function install(): void
     {
-        $this->journal->runAsJournal(self::TRUSTED_ENTRY, new InstallInboxesCommand());
+        $this->journal->asSystem(new InstallInboxesCommand(), self::TRUSTED_ENTRY);
     }
 
     /**
@@ -55,6 +55,9 @@ final class InstallInboxesTest extends TestCase
     {
         $names = [Inbox::MAIN, Inbox::SYSTEM];
 
-        return array_map(static fn (string $name): string => Inbox::query()->withName($name)->firstOrFail()->id, $names);
+        return array_map(
+            static fn (string $name): string => Inbox::query()->withName($name)->firstOrFail()->id,
+            $names,
+        );
     }
 }

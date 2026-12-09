@@ -6,6 +6,7 @@ namespace Tests\Mcp;
 
 use App\Mcp\Tools\RetryProcessTool;
 use App\Processes\Commands\RetryProcessRun\RetryProcessRunCommand;
+use App\Support\Data\RecordIdentity;
 use Illuminate\Support\Str;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Support\Entries\McpToolEntryTestCase;
@@ -20,7 +21,7 @@ final class RetryProcessToolTest extends McpToolEntryTestCase
         $start = $journal->owner()->signedStart('Builder');
         $line = 'cat composer.json';
         $run = $journal->actAs('Builder')->createProcessRun('Read settings', $line);
-        $retry = (string) Str::ulid();
+        $retry = RecordIdentity::read($run->getMorphClass(), Str::lower((string) Str::ulid()));
 
         return ToolCall::by($start)
             ->arguments(['run_id' => $run->id, 'command' => $line, 'request_key' => 'tool-1'])

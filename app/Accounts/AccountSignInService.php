@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Accounts;
 
-use App\Accounts\Concerns\RunsSignIns;
+use App\Accounts\Concerns\PreparesSignIns;
 use App\Accounts\Jobs\CleanSignIn;
 use App\Bus\Contracts\AdvisoryLock;
 use App\Docker\Contracts\DockerService as Docker;
@@ -20,7 +20,7 @@ use Illuminate\Contracts\Bus\Dispatcher;
  */
 final readonly class AccountSignInService
 {
-    use RunsSignIns;
+    use PreparesSignIns;
 
     public function __construct(
 

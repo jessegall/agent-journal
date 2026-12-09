@@ -43,7 +43,10 @@ final class SettleProjectFolderTest extends TestCase
         $this->settle($this->receipt($this->folder->operation_id, null, 'export_not_writable'));
 
         $this->folder->refresh();
-        $this->assertSame([ProjectFolderStatus::Failed, 'export_not_writable'], [$this->folder->status, $this->folder->diagnostic]);
+        $this->assertSame(
+            [ProjectFolderStatus::Failed, 'export_not_writable'],
+            [$this->folder->status, $this->folder->diagnostic],
+        );
     }
 
     public function test_a_receipt_of_another_operation_changes_nothing(): void
@@ -53,8 +56,11 @@ final class SettleProjectFolderTest extends TestCase
         $this->assertSame(ProjectFolderStatus::Preparing, $this->folder->refresh()->status);
     }
 
-    private function receipt(string $operation, string|null $identity = null, string|null $diagnostic = null): ProjectFolderReceiptData
-    {
+    private function receipt(
+        string $operation,
+        string|null $identity = null,
+        string|null $diagnostic = null,
+    ): ProjectFolderReceiptData {
         return ProjectFolderReceiptData::from([
             'operationId' => $operation,
             'generation' => 1,
@@ -72,8 +78,8 @@ final class SettleProjectFolderTest extends TestCase
 
     private function settle(ProjectFolderReceiptData $receipt): void
     {
-        $this->journal->runAsJournal('folder preparation',
-            new SettleProjectFolderCommand($receipt),
+        $this->journal->asSystem(new SettleProjectFolderCommand($receipt),
+            'folder preparation',
         );
     }
 }

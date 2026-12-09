@@ -29,12 +29,12 @@ final class WatchUnwatchedSignInsTest extends TestCase
         $opened = new OpenSignInAttemptCommand(DriverKey::fromString('codex'), SignInMethod::OAuth);
         $attemptId = $this->journal->asSystem($opened)->get()->id;
 
-        $this->journal->runAsJournal('sign-in watch', new WatchUnwatchedSignInsCommand());
+        $this->journal->asSystem(new WatchUnwatchedSignInsCommand(), 'sign-in watch');
 
         Queue::assertPushed(WatchSignIn::class, 1);
 
         $this->travel(2)->minutes();
-        $this->journal->runAsJournal('sign-in watch', new WatchUnwatchedSignInsCommand());
+        $this->journal->asSystem(new WatchUnwatchedSignInsCommand(), 'sign-in watch');
 
         Queue::assertPushed(WatchSignIn::class, static fn (WatchSignIn $watch) => $watch->attemptId === $attemptId);
         Queue::assertPushed(WatchSignIn::class, 2);

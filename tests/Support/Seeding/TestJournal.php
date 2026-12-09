@@ -284,7 +284,7 @@ final class TestJournal
      */
     public function installInboxes(): self
     {
-        $this->runAsJournal('inbox install', new InstallInboxesCommand());
+        $this->asSystem(new InstallInboxesCommand(), 'inbox install');
 
         return $this;
     }
@@ -588,7 +588,7 @@ final class TestJournal
     private function walkWelcomeStep(Command $step): void
     {
         if ($step instanceof RecordProjectExportPathCommand) {
-            $this->runAsJournal('folder report', $step);
+            $this->asSystem($step, 'folder report');
 
             return;
         }
@@ -700,7 +700,7 @@ final class TestJournal
         $key = $folderKey === '' ? bin2hex(random_bytes(32)) : $folderKey;
         $keyDigest = $this->app->make(OneTimeCode::class)->digestOf($key);
         $report = new RecordProjectExportPathCommand($digest, $path, $hostMachineName, $keyDigest);
-        $this->runAsJournal('folder report', $report);
+        $this->asSystem($report, 'folder report');
         $this->asOwner(new ConfirmProjectExportAttemptCommand($attemptId))->get();
 
         return HostMachineFolder::query()->acrossActors()->where('path', $path)->sole();

@@ -29,7 +29,10 @@ final class StopDepartingSessionsTest extends TestCase
 
         $this->sweep();
 
-        Queue::assertPushed(StopDepartingSession::class, fn (StopDepartingSession $stop) => $stop->sessionId === $session->id);
+        Queue::assertPushed(
+            StopDepartingSession::class,
+            fn (StopDepartingSession $stop) => $stop->sessionId === $session->id,
+        );
     }
 
     public function test_a_session_that_is_not_departing_is_left(): void
@@ -44,6 +47,6 @@ final class StopDepartingSessionsTest extends TestCase
 
     private function sweep(): void
     {
-        $this->journal->runAsJournal('departing sessions', new StopDepartingSessionsCommand());
+        $this->journal->asSystem(new StopDepartingSessionsCommand(), 'departing sessions');
     }
 }

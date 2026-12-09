@@ -51,7 +51,10 @@ final class HandOverGithubLoginTest extends TestCase
         $this->handOver('digest-1');
 
         $ownerId = $this->journal->ownerUser()->id;
-        Event::assertDispatched(PageChanged::class, fn (PageChanged $change) => in_array($ownerId, $change->userIds, true));
+        Event::assertDispatched(
+            PageChanged::class,
+            fn (PageChanged $change) => in_array($ownerId, $change->userIds, true),
+        );
     }
 
     public function test_a_spent_code_is_refused(): void
@@ -79,6 +82,6 @@ final class HandOverGithubLoginTest extends TestCase
     {
         $credential = $this->integrations->sealed('Owner', 'octo-owner', '4242424', CredentialSource::CliHandover);
         $command = new HandOverGithubLoginCommand(codeDigest: $digest, credential: $credential);
-        $this->journal->runAsJournal('github handover', $command);
+        $this->journal->asSystem($command, 'github handover');
     }
 }

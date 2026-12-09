@@ -73,14 +73,16 @@ final class LeftBehindContainersTest extends TestCase
     {
         $sweep = new RemoveLeftBehindContainersCommand();
 
-        $this->journal->runAsJournal('left behind containers', $sweep);
+        $this->journal->asSystem($sweep, 'left behind containers');
     }
 
     private function containerOfSession(string $sessionId): string
     {
         $name = 'journal-docker-test-'.Str::lower(Str::random(8));
         $labels = [AgentContainerService::SESSION_LABEL => $sessionId];
-        $this->app->make(Docker::class)->startContainer(new ContainerStart(self::IMAGE, $name, ['sleep', '300'], labels: $labels));
+        $this->app->make(Docker::class)->startContainer(
+            new ContainerStart(self::IMAGE, $name, ['sleep', '300'], labels: $labels),
+        );
         $this->names[] = $name;
 
         return $name;

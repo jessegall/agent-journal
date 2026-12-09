@@ -29,8 +29,8 @@ use Domain\Profiles\Support\ProfileProposal;
 use Domain\Scripts\Data\ScriptSource;
 use Domain\Scripts\Models\ScriptEditorBinding;
 use Domain\Scripts\Resolvers\ScriptEditorAgentResolver;
-use PHPUnit\Framework\Assert;
 use PhpOption\Option;
+use PHPUnit\Framework\Assert;
 use Tests\Support\Seeding\Exceptions\FixtureRefused;
 
 /**
@@ -49,8 +49,8 @@ trait ArrangesProfiles
         $isProfilesDomainBooted = $domains->ownerOfClass(ProfilesDomain::class)->isDefined();
 
         if ($isProfilesDomainBooted && ! $this->hasBuiltInProfiles) {
-            $this->runAsJournal('built-in profiles',
-                new InstallBuiltInProfilesCommand(),
+            $this->asSystem(new InstallBuiltInProfilesCommand(),
+                'built-in profiles',
             );
             $this->hasBuiltInProfiles = true;
         }
@@ -77,8 +77,11 @@ trait ArrangesProfiles
         $this->asOwner(new RevokeProfilesCommand([$key]));
     }
 
-    public function revokedProfileRevision(StartProfileKey $key, int $revision, string $reference): SessionRevisionRevoked
-    {
+    public function revokedProfileRevision(
+        StartProfileKey $key,
+        int $revision,
+        string $reference,
+    ): SessionRevisionRevoked {
         return new ProfileRevisionRevoked($key, $revision, $reference);
     }
 
@@ -136,7 +139,11 @@ trait ArrangesProfiles
     public function savedProfileDraft(StartProfileKey $key, ScriptSource $source): self
     {
         $this->run(
-            new SaveProfileDraftCommand($key, expectedRevision: WorkingDraftResolver::of($key)->resolve()->revision, source: $source),
+            new SaveProfileDraftCommand(
+                $key,
+                expectedRevision: WorkingDraftResolver::of($key)->resolve()->revision,
+                source: $source,
+            ),
         );
 
         return $this;

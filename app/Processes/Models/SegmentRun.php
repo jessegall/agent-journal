@@ -125,6 +125,8 @@ final class SegmentRun extends JournalModel
         'end_type' => 'not_yet',
         'capture_state' => 'recording',
         'stream_offsets' => '{}',
+        'skip_reason' => '',
+        'stop_reason' => '',
     ];
 
     /**
@@ -220,7 +222,9 @@ final class SegmentRun extends JournalModel
         ];
 
         $this->saveAndAssert();
-        $this->raise(new SegmentRunCaptured($this->process_run_id, $this->id, $chunk->stream->value, $chunk->offset, $chunk->length));
+        $this->raise(
+            new SegmentRunCaptured($this->process_run_id, $this->id, $chunk->stream->value, $chunk->offset, $chunk->length),
+        );
     }
 
     /**
@@ -436,7 +440,9 @@ final class SegmentRun extends JournalModel
      */
     protected function livePosition(): Attribute
     {
-        return Accessor::get(fn () => Option::fromValue($this->positions()->withPurpose(PositionPurpose::Live)->first()));
+        return Accessor::get(
+            fn () => Option::fromValue($this->positions()->withPurpose(PositionPurpose::Live)->first()),
+        );
     }
 
     /**
@@ -636,7 +642,10 @@ final class SegmentRun extends JournalModel
     {
         $flatIds = IdList::flatten($ids);
 
-        $query->whereHas('run', static fn (Builder $runs) => $runs->cleaningBatch($flatIds))->limit(self::CLEANING_BATCH);
+        $query->whereHas(
+            'run',
+            static fn (Builder $runs) => $runs->cleaningBatch($flatIds),
+        )->limit(self::CLEANING_BATCH);
     }
 
     /**

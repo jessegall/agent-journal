@@ -57,6 +57,6 @@ final class RemoveLeftBehindContainersTest extends TestCase
     {
         $sweep = new RemoveLeftBehindContainersCommand();
 
-        $this->journal->runAsJournal('left behind containers', $sweep);
+        $this->journal->asSystem($sweep, 'left behind containers');
     }
 }

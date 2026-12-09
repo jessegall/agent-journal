@@ -39,7 +39,7 @@ final class StopIdleDriversTest extends TestCase
         $this->journal->asSystem(new MarkSessionDriverReadyCommand($reader->id, 'resume', self::LATER_GENERATION));
 
         $this->travelTo($writer->driver()->firstOrFail()->idle_due_at);
-        $this->journal->runAsJournal('idle drivers', new StopIdleDriversCommand());
+        $this->journal->asSystem(new StopIdleDriversCommand(), 'idle drivers');
 
         $lifecycles = [$writer->driver()->firstOrFail()->lifecycle, $reader->driver()->firstOrFail()->lifecycle];
         $this->assertSame([DriverLifecycle::Stopping, DriverLifecycle::Ready], $lifecycles);

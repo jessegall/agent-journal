@@ -106,7 +106,7 @@ final class ConfirmProjectExportAttemptTest extends TestCase
     ): string {
         $attemptId = $this->journal->asOwner(new IssueProjectExportAttemptCommand('digest-1'))->get()->id;
         $report = new RecordProjectExportPathCommand('digest-1', $path, $hostMachineName, $folderKeyDigest);
-        $this->journal->runAsJournal('folder report', $report);
+        $this->journal->asSystem($report, 'folder report');
 
         return $attemptId;
     }

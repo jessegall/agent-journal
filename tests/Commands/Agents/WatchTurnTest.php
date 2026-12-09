@@ -23,9 +23,11 @@ final class WatchTurnTest extends TestCase
 
     public function test_a_turn_not_running_needs_no_watching(): void
     {
-        $session = AgentResolver::one($this->journal->owner()->createAgent('Main')->id)->resolve()->liveSession ?? $this->fail('No session.');
+        $session = AgentResolver::one(
+            $this->journal->owner()->createAgent('Main')->id,
+        )->resolve()->liveSession ?? $this->fail('No session.');
         $request = TurnRequest::forSession($session, 'Go on.', []);
-        $this->journal->runAsJournal('turn start', new StartTurnCommand($request));
+        $this->journal->asSystem(new StartTurnCommand($request), 'turn start');
 
         $this->assertFalse($this->watch($session->id, $request->id));
         $this->assertFalse($this->watch($session->id, '01jnoturn000000000000000000'));
@@ -33,8 +35,8 @@ final class WatchTurnTest extends TestCase
 
     private function watch(string $sessionId, string $turnId): bool
     {
-        return $this->journal->runAsJournal('turn watch',
-            new WatchTurnCommand($sessionId, $turnId),
+        return $this->journal->asSystem(new WatchTurnCommand($sessionId, $turnId),
+            'turn watch',
         )->get();
     }
 }

@@ -263,7 +263,7 @@ final class KeptDriverOwnerTest extends TestCase
 
         $this->travel(16)->minutes();
         $this->app->call([$readyStop, 'handle']);
-        $this->journal->runAsJournal('idle drivers', new StopIdleDriversCommand());
+        $this->journal->asSystem(new StopIdleDriversCommand(), 'idle drivers');
         $this->settle($owner, $turn);
 
         $driver = $session->driver()->firstOrFail();

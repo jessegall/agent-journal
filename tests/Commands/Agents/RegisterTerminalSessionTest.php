@@ -53,9 +53,17 @@ final class RegisterTerminalSessionTest extends TestCase
 
         $session = AgentSessionResolver::one($sessionId)->resolve();
         $agent = AgentResolver::option($session->agent_id)->resolve()->get();
-        $position = [$session->driver_key->key, $session->host_machine_folder_id, $session->terminal_name, $agent->project_id];
+        $position = [
+            $session->driver_key->key,
+            $session->host_machine_folder_id,
+            $session->terminal_name,
+            $agent->project_id,
+        ];
         $this->assertSame(['terminal-claude', $this->folder->id, 'tty-a1b2', $this->folder->project_id], $position);
-        $this->assertSame(SessionToken::digestOf(self::TOKEN), $session->load('sessionToken')->sessionToken?->token_hash);
+        $this->assertSame(
+            SessionToken::digestOf(self::TOKEN),
+            $session->load('sessionToken')->sessionToken?->token_hash,
+        );
     }
 
     public function test_the_folders_owner_gets_a_chat_with_the_new_agent(): void
@@ -86,10 +94,18 @@ final class RegisterTerminalSessionTest extends TestCase
     private function register(string $model): string
     {
         $digest = SessionToken::digestOf(self::TOKEN);
-        $command = new RegisterTerminalSessionCommand($this->folder->project_id, 'claude', 'Shop chat', 'tty-a1b2', $digest, $model, 'low');
+        $command = new RegisterTerminalSessionCommand(
+            $this->folder->project_id,
+            'claude',
+            'Shop chat',
+            'tty-a1b2',
+            $digest,
+            $model,
+            'low',
+        );
 
-        $registration = $this->journal->runAsJournal('terminal registration',
-            $command,
+        $registration = $this->journal->asSystem($command,
+            'terminal registration',
         )->get();
 
         return $registration->session;

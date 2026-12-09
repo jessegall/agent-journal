@@ -5,14 +5,10 @@ declare(strict_types=1);
 namespace Tests\Machinery\Resolvers;
 
 use App\Access\Models\User;
-use App\Projects\Exceptions\ModelMissing;
 use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Str;
 use Tests\Fixtures\Resolvers\LockedUserReader;
 use Tests\Fixtures\Resolvers\SignedInUserGreeting;
-use Tests\Fixtures\Resolvers\UserOfRoute;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -37,20 +33,6 @@ final class ResolverTest extends TestCase
         $this->assertSame($owner->name, $this->app->make(SignedInUserGreeting::class)->name());
     }
 
-    public function test_a_parameter_reads_the_route_value_of_its_name(): void
-    {
-        $owner = User::factory()->create();
-        $missingId = Str::lower((string) Str::ulid());
-        Route::middleware('web')->get('/resolver-fixture/users/{user}', self::nameOfRouteUser(...));
-        $this->actingAs($owner);
-
-        $this->get("/resolver-fixture/users/{$owner->id}")->assertOk()->assertSee($owner->name, escape: false);
-
-        $this->withoutExceptionHandling();
-        $this->expectException(ModelMissing::class);
-        $this->get("/resolver-fixture/users/{$missingId}");
-    }
-
     public function test_a_read_marked_locked_reads_by_id_and_by_scope_under_a_lock(): void
     {
         $owner = User::factory()->create();
@@ -67,10 +49,5 @@ final class ResolverTest extends TestCase
     private static function isLockedRead(string $query): bool
     {
         return str_contains($query, 'for update');
-    }
-
-    private static function nameOfRouteUser(UserOfRoute $reader): string
-    {
-        return $reader->name();
     }
 }

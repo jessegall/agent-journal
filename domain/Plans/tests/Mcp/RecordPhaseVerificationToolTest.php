@@ -22,6 +22,8 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsMcpTool(RecordPhaseVerificationTool::class)]
 final class RecordPhaseVerificationToolTest extends McpToolEntryTestCase
 {
+    private const string RUN = '01jr0n00000000000000000001';
+
     private const string RECEIPT = '01jrece0pt0000000000000001';
 
     protected static function bootedDomains(): array
@@ -39,8 +41,20 @@ final class RecordPhaseVerificationToolTest extends McpToolEntryTestCase
             ->addPhase('Design'))->phaseCalled('Design');
 
         return ToolCall::by($start)
-            ->arguments(['phase_id' => $phase->id, 'receipt_id' => self::RECEIPT, 'request_key' => 'phase-check-1'])
-            ->reply(RecordPhaseVerificationCommand::class, new RecordIdentity('plans.phase-check', 'check-1'))
-            ->expects(RecordPhaseVerificationCommand::class, ['phaseId' => $phase->id, 'receiptId' => self::RECEIPT]);
+            ->arguments([
+                'phase_id' => $phase->id,
+                'run_id' => self::RUN,
+                'receipt_id' => self::RECEIPT,
+                'request_key' => 'phase-verification-1',
+            ])
+            ->reply(
+                RecordPhaseVerificationCommand::class,
+                new RecordIdentity('plans.phase-verification', 'verification-1'),
+            )
+            ->expects(RecordPhaseVerificationCommand::class, [
+                            'phaseId' => $phase->id,
+                            'runId' => self::RUN,
+                            'receiptId' => self::RECEIPT,
+                        ]);
     }
 }

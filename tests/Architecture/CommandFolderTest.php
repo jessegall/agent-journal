@@ -10,7 +10,10 @@ use App\Bus\Attributes\Commands\RequiresRequestKey;
 use App\Bus\Attributes\NeedsOneSnapshot;
 use App\Bus\RegisteredMiddleware;
 use App\Support\CommandRegistry;
+use App\Support\Reflection\ReflectedMethod;
 use App\Support\Reflection\Reflector;
+use App\Support\Resolver\ModelResolverConfiguration;
+use App\Support\Resolver\ResolverFactory;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\TypesDeclared;
 use Tests\Support\InstallsCommandModules;
@@ -85,7 +88,10 @@ final class CommandFolderTest extends TestCase
     {
         $static = [];
 
-        foreach ([...array_values($this->app->make(CommandRegistry::class)->handlerMap()), ...$this->classesIn('Middleware')] as $class) {
+        foreach ([
+            ...array_values($this->app->make(CommandRegistry::class)->handlerMap()),
+            ...$this->classesIn('Middleware'),
+        ] as $class) {
             foreach (Reflector::of($class)->properties() as $property) {
                 if ($property->isStatic()) {
                     $static[] = "{$class}::\${$property->name()}";
@@ -117,7 +123,7 @@ final class CommandFolderTest extends TestCase
 
         foreach (array_unique($classes) as $class) {
             try {
-                $this->app->make($class);
+                $this->app->makeWith($class, self::standInReadersOf($class));
             } catch (Throwable $failure) {
                 $broken[] = "{$class}: {$failure->getMessage()}";
             }
@@ -137,7 +143,10 @@ final class CommandFolderTest extends TestCase
             // A Console\\Commands folder holds Artisan adapters, never bus pairs.
             array_filter(
                 $this->allClasses(),
-                fn (string $class) => str_contains($class, "\\{$folder}\\") && ! str_contains($class, '\\Console\\Commands\\'),
+                fn (string $class) => str_contains($class, "\\{$folder}\\") && ! str_contains(
+                    $class,
+                    '\\Console\\Commands\\',
+                ),
             ),
         );
     }
@@ -160,5 +169,27 @@ final class CommandFolderTest extends TestCase
         }
 
         return $classes;
+    }
+
+    /**
+     * An unbound reader for each resolver parameter of the class, as the bus would hand one made in a command's entry,
+     * so building the class proves every other dependency without a command to read from.
+     *
+     * @param  class-string  $class
+     * @return array<string, mixed>
+     */
+    private static function standInReadersOf(string $class): array
+    {
+        $constructor = Reflector::of($class)->constructor();
+        $parameters = $constructor->map(static fn (ReflectedMethod $method) => $method->parameters())->getOrElse([]);
+        $readers = array_filter($parameters, ResolverFactory::isReaderParameter(...));
+        $standIns = [];
+
+        foreach ($readers as $reader) {
+            $target = $reader->type()->get()->name();
+            $standIns[$reader->name()] = $target::injected(ModelResolverConfiguration::unlocked());
+        }
+
+        return $standIns;
     }
 }

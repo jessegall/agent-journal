@@ -34,6 +34,7 @@ trait ProjectRelationApi
     use ProjectRetainedWorktreesApi;
     use ProjectRemovingWorktreesApi;
     use ProjectProjectLinksApi;
+    use ProjectAgentWaitingPendingAgentMessagesApi;
     use ProjectAgentSkillReadEntriesApi;
     use ProjectAgentAgentRestartsApi;
     use ProjectAgentRecordAgentProjectsApi;

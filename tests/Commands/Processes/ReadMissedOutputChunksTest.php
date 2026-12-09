@@ -7,6 +7,7 @@ namespace Tests\Commands\Processes;
 use App\Processes\Commands\ReadMissedOutputChunks\ReadMissedOutputChunksCommand;
 use App\Processes\Enums\PositionPurpose;
 use App\Processes\Models\ReaderPosition;
+use App\Processes\Models\SegmentRun;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Processes\StartsWithApprovedAcmePair;
 use Tests\Support\RefreshHookDatabase;
@@ -24,22 +25,28 @@ final class ReadMissedOutputChunksTest extends TestCase
 
     public function test_a_segment_whose_live_read_was_missed_is_read_to_its_end_by_the_scan(): void
     {
-        $segment = $this->normalRun(0, self::PASSED_OUTPUT);
+        $segment = $this->runMissedLive();
 
         $this->journal->asSystem(new ReadMissedOutputChunksCommand());
 
-        $this->assertSame(['stdout' => strlen(self::PASSED_OUTPUT)], $this->livePositionOf($segment->id)->checkpoint->offsets);
+        $this->assertSame(
+            ['stdout' => strlen(self::PASSED_OUTPUT)],
+            $this->livePositionOf($segment->id)->checkpoint->offsets,
+        );
     }
 
     public function test_a_segment_written_before_the_lookback_is_left_alone(): void
     {
-        $segment = $this->normalRun(0, self::PASSED_OUTPUT);
+        $segment = $this->runMissedLive();
         $this->travel(11)->minutes();
 
         $this->journal->asSystem(new ReadMissedOutputChunksCommand());
 
         $this->assertFalse(
-            ReaderPosition::query()->where('segment_run_id', $segment->id)->where('purpose', PositionPurpose::Live->value)->exists(),
+            ReaderPosition::query()->where('segment_run_id', $segment->id)->where(
+                'purpose',
+                PositionPurpose::Live->value,
+            )->exists(),
         );
     }
 
@@ -49,5 +56,16 @@ final class ReadMissedOutputChunksTest extends TestCase
             ->where('segment_run_id', $segmentId)
             ->where('purpose', PositionPurpose::Live->value)
             ->sole();
+    }
+
+    /**
+     * A run whose live read is missed: the position its capture's live read made is taken away again.
+     */
+    private function runMissedLive(): SegmentRun
+    {
+        $segment = $this->normalRun(0, self::PASSED_OUTPUT);
+        $segment->deleteReaderPosition($this->livePositionOf($segment->id)->id);
+
+        return $segment;
     }
 }

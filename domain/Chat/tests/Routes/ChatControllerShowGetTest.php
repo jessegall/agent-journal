@@ -191,9 +191,9 @@ final class ChatControllerShowGetTest extends GuardedRouteEntryTestCase
     {
         $session = $this->journal->sessionOf($agent);
         $request = TurnRequest::forSession($session, 'Go on.', []);
-        $this->journal->runAsJournal('turn start', new StartTurnCommand($request));
+        $this->journal->asSystem(new StartTurnCommand($request), 'turn start');
         $failure = StartRefused::providerSessionRefused('no conversation found with session id')->failure();
-        $this->journal->runAsJournal('turn failure', new FailTurnCommand($session->id, $request->id, $failure));
+        $this->journal->asSystem(new FailTurnCommand($session->id, $request->id, $failure), 'turn failure');
 
         return $failure;
     }
@@ -225,7 +225,9 @@ final class ChatControllerShowGetTest extends GuardedRouteEntryTestCase
     protected function arrange(TestJournal $journal): RouteCall
     {
         $journal->owner()->installProfiles()->idleAgent('Agent 2', 'agent');
-        $inbox = $journal->fixtures(ChatFixtureBuilder::class)->pairChatBetween('Owner', 'Agent 2')->pairChatOf('Owner', 'Agent 2');
+        $inbox = $journal->fixtures(
+            ChatFixtureBuilder::class,
+        )->pairChatBetween('Owner', 'Agent 2')->pairChatOf('Owner', 'Agent 2');
 
         return RouteCall::as(Caller::User)->parameters(['chat' => $inbox->id]);
     }

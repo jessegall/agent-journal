@@ -130,6 +130,7 @@ final class EventPayloadCatalogue
             ],
             SegmentRunCaptured::class => [
                 'fields' => [
+                    'runId' => 'string',
                     'segmentId' => 'string',
                     'stream' => 'string',
                     'offset' => 'int',

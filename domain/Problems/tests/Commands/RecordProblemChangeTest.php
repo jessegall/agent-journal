@@ -10,7 +10,6 @@ use Domain\Problems\Enums\ProblemTransitionType;
 use Domain\Problems\Events\ProblemChanged;
 use Domain\Problems\Events\ProblemPreferencesChanged;
 use Domain\Problems\Models\ProblemChange;
-use Domain\Problems\Resolvers\ProblemChangeResolver;
 use Domain\Problems\Tests\TestCase;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
@@ -63,7 +62,7 @@ final class RecordProblemChangeTest extends TestCase
                 ->map(fn (ProblemChange $change) => [$change->sequence, $change->label, $change->problem_id])
                 ->all(),
         );
-        $this->assertSame(3, ProblemChangeResolver::latestSequence()->resolve());
+        $this->assertSame(3, (int) ProblemChange::query()->max('sequence'));
     }
 
     private function record(ProblemChanged|ProblemPreferencesChanged $event): void

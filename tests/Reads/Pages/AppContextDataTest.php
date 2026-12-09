@@ -22,6 +22,9 @@ final class AppContextDataTest extends TestCase
 
     public function test_a_guest_sees_the_installation_and_no_navigation(): void
     {
+        // A journal with no account sends a guest to make the first one; with an owner, the sign-in page shows.
+        $this->journal->owner()->asGuest();
+
         $this->get(route('login'))->assertInertia(
             fn (AssertableInertia $page) => $page->where('viewer.type', 'guest')
                 ->has('installation.version')

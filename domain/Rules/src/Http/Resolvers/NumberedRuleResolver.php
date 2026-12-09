@@ -49,6 +49,6 @@ final class NumberedRuleResolver extends AbstractResolver
      */
     protected function resolveValue(): Option
     {
-        return $this->plan->resolve();
+        return $this->rule->resolve();
     }
 }

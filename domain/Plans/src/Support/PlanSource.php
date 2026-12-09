@@ -59,7 +59,7 @@ final readonly class PlanSource implements PlanSourceContract
     public function list(PlanListSelection $filters): PlanList
     {
         $focused = $this->focusedPlanId();
-        $list = new PlanListQuery($filters->search, $filters->states, $focused);
+        $list = PlanListQuery::of($filters->search, $filters->states, $focused);
         $size = min(max(1, $filters->perPage), NumberedPage::LARGEST_SIZE);
         $listed = $this->listedPage($list, $filters->page, $size);
         $cards = $this->cardsOf($listed->getCollection(), $focused);
@@ -251,7 +251,7 @@ final readonly class PlanSource implements PlanSourceContract
     private function isListed(Plan $plan, string|null $search = null): bool
     {
         $none = None::create();
-        $list = new PlanListQuery($search, [], $none);
+        $list = PlanListQuery::of($search, [], $none);
         $first = new RecordPage(1, 1);
         $listed = PlanListPageResolver::of($list->among([$plan->id]), $first)->resolve();
 
@@ -267,7 +267,7 @@ final readonly class PlanSource implements PlanSourceContract
         Option $focused,
     ): AssignedPlanList {
         $heldIds = $this->assignments->allRecordIdsFor(Plan::linkType(), $holder);
-        $list = new PlanListQuery($filters->search, $filters->states, $focused);
+        $list = PlanListQuery::of($filters->search, $filters->states, $focused);
         $page = new RecordPage($filters->page->number, $filters->page->size);
         $held = PlanListPageResolver::of($list->among($heldIds), $page)->resolve();
         $cards = $this->cardsOf($held->getCollection(), $focused);

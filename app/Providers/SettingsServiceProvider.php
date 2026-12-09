@@ -18,6 +18,7 @@ use App\Settings\Setting\SettingCodec;
 use App\Settings\Setting\SettingCommandFactory;
 use App\Settings\Setting\SettingsCatalogue;
 use App\Settings\SettingsSource;
+use App\Support\Reflection\Contracts\TypeReflector;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
@@ -49,9 +50,21 @@ final class SettingsServiceProvider extends ServiceProvider
         ));
     }
 
+    /**
+     * Every owner's settings, read from the database the first time one is asked for in the request or job, so a
+     * class that only holds them, such as a domain's availability for core, reads nothing.
+     */
     private static function journalSettings(Application $app): JournalSettings
     {
-        return $app->make(JournalSettingsReader::class)->read();
+        $initialize = static fn (JournalSettings $settings) => self::initializeJournalSettings($app, $settings);
+
+        return $app->make(TypeReflector::class)->of(JournalSettings::class)->newLazyGhost($initialize);
+    }
+
+    private static function initializeJournalSettings(Application $app, JournalSettings $settings): void
+    {
+        $sets = $app->make(JournalSettingsReader::class)->setsOfOwners();
+        $settings->__construct($sets);
     }
 
     private static function currentSettingsResolver(): CurrentSettingsDataResolver

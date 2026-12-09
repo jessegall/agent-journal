@@ -70,9 +70,12 @@ final class RecordProjectExportPathTest extends TestCase
         $this->recordPath('digest-1');
     }
 
-    private function recordPath(string $digest, string|null $hostMachineName = null, string|null $keyDigest = null): void
-    {
+    private function recordPath(
+        string $digest,
+        string|null $hostMachineName = null,
+        string|null $keyDigest = null,
+    ): void {
         $report = new RecordProjectExportPathCommand($digest, self::PATH, $hostMachineName, $keyDigest);
-        $this->journal->runAsJournal('folder report', $report);
+        $this->journal->asSystem($report, 'folder report');
     }
 }

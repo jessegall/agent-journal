@@ -26,8 +26,8 @@ final class FinishGithubCloneTest extends TestCase
             ->githubImport('Owner', 'octo-owner/shop', 'one-clone-credential');
         $this->journal->exportFolders(['clone-shop' => '/srv/journal/project-checkouts/clone-shop']);
 
-        $this->journal->runAsJournal('repository clone',
-            new FinishGithubCloneCommand($import->id),
+        $this->journal->asSystem(new FinishGithubCloneCommand($import->id),
+            'repository clone',
         );
 
         $this->assertSame([GithubImportStatus::Cloned, null], [$import->refresh()->status, $import->credential_digest]);

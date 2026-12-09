@@ -27,12 +27,12 @@ final class ReleaseTurnDispatchClaimsTest extends TestCase
         $session = AgentResolver::one($agent->id)->resolve()->liveSession ?? $this->fail('No session.');
         $request = TurnRequest::forSession($session, 'Go on.', []);
         TurnDispatch::create($request);
-        $this->journal->runAsJournal('turn dispatch claim',
-            new ClaimTurnDispatchCommand(),
+        $this->journal->asSystem(new ClaimTurnDispatchCommand(),
+            'turn dispatch claim',
         );
 
         $release = new ReleaseTurnDispatchClaimsCommand(16);
-        $this->journal->runAsJournal('turn dispatch claims release', $release);
+        $this->journal->asSystem($release, 'turn dispatch claims release');
 
         $dispatch = TurnDispatch::query()->findOrFail($request->id);
         $this->assertSame([null, false], [$dispatch->claim, $dispatch->due_at?->isFuture()]);

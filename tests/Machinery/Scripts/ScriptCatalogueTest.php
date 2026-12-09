@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Scripts;
 
+use App\Actors\ActorReference;
 use App\Agents\Contracts\EditorInboxReader;
 use App\Domains\ScriptCatalogue;
 use App\Sessions\Contracts\AgentProfileReader;
@@ -30,7 +31,7 @@ final class ScriptCatalogueTest extends TestCase
         $this->assertFalse($scripts->hasMomentHandler('session'));
         $this->assertSame([], $catalogue->commands());
         $this->assertSame([], $catalogue->events());
-        $this->assertNull($editors->currentFor('agent'));
+        $this->assertNull($editors->currentForSubject('agent', ActorReference::forAgent('agent')));
         $this->assertFalse(Route::has('scripts.templates'));
         $this->assertSame('agent', $profiles->startableMainProfiles()->sole()->key->key);
     }

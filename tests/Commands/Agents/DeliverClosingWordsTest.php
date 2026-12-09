@@ -42,7 +42,11 @@ final class DeliverClosingWordsTest extends TestCase
     {
         parent::setUp();
 
-        $this->journal->owner()->installProfiles()->installInboxes()->agent('Lead')->subagent('Lead', 'Reader', self::BRIEF);
+        $this->journal->owner()->installProfiles()->installInboxes()->agent('Lead')->subagent(
+            'Lead',
+            'Reader',
+            self::BRIEF,
+        );
     }
 
     public function test_a_subagents_closing_words_go_from_it_into_the_inbox_it_shares_with_its_parent(): void
@@ -142,7 +146,7 @@ final class DeliverClosingWordsTest extends TestCase
         $session = AgentResolver::one($actor->id)->resolve()->latestSession;
         $keys = array_map(fn (string $id) => AttentionOrigin::message($id)->keyFor($actor), $messageIds);
         $request = TurnRequest::forSession($session, self::PROMPT, $keys);
-        $this->journal->runAsJournal('turn start', new StartTurnCommand($request));
+        $this->journal->asSystem(new StartTurnCommand($request), 'turn start');
         $this->journal->runAs($agent, new AcceptTurnPromptCommand($session->id, $request->id, self::PROMPT));
 
         return $session->refresh()->turnOf($request->id)->get();

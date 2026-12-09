@@ -39,7 +39,10 @@ final class RestartAgentTest extends TestCase
         $this->restartWith(RestartSetting::Model);
 
         $restart = AgentRestart::query()->sole();
-        $this->assertSame([RestartStage::Waiting, $this->journal->sessionCalled('Main')->id], [$restart->stage, $restart->session_id]);
+        $this->assertSame(
+            [RestartStage::Waiting, $this->journal->sessionCalled('Main')->id],
+            [$restart->stage, $restart->session_id],
+        );
         $this->assertNotNull($restart->turn_id);
     }
 
@@ -51,7 +54,10 @@ final class RestartAgentTest extends TestCase
         $second = $this->restartWith(RestartSetting::Projects)->get();
 
         $this->assertSame($first, $second);
-        $this->assertEquals([RestartSetting::Model, RestartSetting::Projects], AgentRestart::query()->sole()->settings->all());
+        $this->assertEquals(
+            [RestartSetting::Model, RestartSetting::Projects],
+            AgentRestart::query()->sole()->settings->all(),
+        );
     }
 
     public function test_an_idle_session_takes_the_settings_at_once(): void
@@ -80,6 +86,6 @@ final class RestartAgentTest extends TestCase
     private function admitTurn(): void
     {
         $request = TurnRequest::forSession($this->journal->sessionCalled('Main'), 'Go on.', []);
-        $this->journal->runAsJournal('turn start', new StartTurnCommand($request));
+        $this->journal->asSystem(new StartTurnCommand($request), 'turn start');
     }
 }

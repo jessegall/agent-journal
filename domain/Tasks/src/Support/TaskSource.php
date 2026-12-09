@@ -129,7 +129,7 @@ final readonly class TaskSource implements TaskSourceContract
     private function listed(TaskListSelection $filters): TaskListQuery
     {
         $caller = AssigneeIdentity::of($this->actors->actor());
-        $list = new TaskListQuery($filters->search, $filters->states);
+        $list = TaskListQuery::of($filters->search, $filters->states);
 
         return match ($filters->holder) {
             TaskHolderChoice::Any => $list,
@@ -191,7 +191,7 @@ final readonly class TaskSource implements TaskSourceContract
     {
         $heldIds = $this->heldAssignments->allRecordIdsFor(Task::linkType(), $holder);
 
-        $list = new TaskListQuery($filters->search, $filters->states);
+        $list = TaskListQuery::of($filters->search, $filters->states);
         $page = new RecordPage($filters->page->number, $filters->page->size);
         $tasks = TaskListPageResolver::of($list->among($heldIds), $page)->resolve();
 

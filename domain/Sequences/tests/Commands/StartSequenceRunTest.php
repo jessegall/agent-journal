@@ -31,7 +31,7 @@ final class StartSequenceRunTest extends TestCase
         $this->journal->owner()->agent('Writer');
         $inbox = $this->journal->inboxCalled('Writer');
         $condition = $this->journal->run(new SaveScriptTemplateCommand(name: 'Skip the first step', description: '', source: ScriptSource::from([
-            'text' => "ON EVENT Sequences.Events.SequenceStepReached\nCHECK event.step != 1\nEND",
+            'text' => "ON EVENT Sequences.Events.SequenceStepReached\nREQUIRE event.step != 1\nEND",
         ])))->get();
         $action = $this->journal->run(new SaveScriptTemplateCommand(name: 'Post a message', description: '', source: ScriptSource::from([
             'text' => <<<SCRIPT

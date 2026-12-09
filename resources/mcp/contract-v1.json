@@ -1149,10 +1149,15 @@
                         "request_key": {
                             "maxLength": 128,
                             "type": "string"
+                        },
+                        "run_id": {
+                            "maxLength": 26,
+                            "type": "string"
                         }
                     },
                     "required": [
                         "phase_id",
+                        "run_id",
                         "receipt_id",
                         "request_key"
                     ],
@@ -1160,7 +1165,7 @@
                 },
                 "name": "phases_record_verification",
                 "outputSchema": null,
-                "title": "Record Phase Check Tool"
+                "title": "Record Phase Verification Tool"
             },
             "plans_assign_work": {
                 "inputSchema": {
@@ -2360,33 +2365,6 @@
                 "outputSchema": null,
                 "title": "Rule Read Tool"
             },
-            "script_drafts_validate": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "profile": {
-                            "type": "string"
-                        },
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        },
-                        "working_version": {
-                            "minimum": 0,
-                            "type": "integer"
-                        }
-                    },
-                    "required": [
-                        "profile",
-                        "working_version",
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "script_drafts_validate",
-                "outputSchema": null,
-                "title": "Check Script Draft Tool"
-            },
             "script_drafts_edit": {
                 "inputSchema": {
                     "additionalProperties": false,
@@ -2448,6 +2426,33 @@
                 "name": "script_drafts_read",
                 "outputSchema": null,
                 "title": "Read Script Draft Tool"
+            },
+            "script_drafts_validate": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "profile": {
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        },
+                        "working_version": {
+                            "minimum": 0,
+                            "type": "integer"
+                        }
+                    },
+                    "required": [
+                        "profile",
+                        "working_version",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "script_drafts_validate",
+                "outputSchema": null,
+                "title": "Validate Script Draft Tool"
             },
             "script_revisions_save": {
                 "inputSchema": {
@@ -3308,7 +3313,7 @@
                 },
                 "name": "tasks_run_verification",
                 "outputSchema": null,
-                "title": "Run Task Check Tool"
+                "title": "Run Task Verification Tool"
             },
             "tasks_start": {
                 "inputSchema": {
@@ -4607,10 +4612,15 @@
                         "request_key": {
                             "maxLength": 128,
                             "type": "string"
+                        },
+                        "run_id": {
+                            "maxLength": 26,
+                            "type": "string"
                         }
                     },
                     "required": [
                         "phase_id",
+                        "run_id",
                         "receipt_id",
                         "request_key"
                     ],
@@ -4618,7 +4628,7 @@
                 },
                 "name": "phases_record_verification",
                 "outputSchema": null,
-                "title": "Record Phase Check Tool"
+                "title": "Record Phase Verification Tool"
             },
             "plans_assign_work": {
                 "inputSchema": {
@@ -5818,33 +5828,6 @@
                 "outputSchema": null,
                 "title": "Rule Read Tool"
             },
-            "script_drafts_validate": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "profile": {
-                            "type": "string"
-                        },
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        },
-                        "working_version": {
-                            "minimum": 0,
-                            "type": "integer"
-                        }
-                    },
-                    "required": [
-                        "profile",
-                        "working_version",
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "script_drafts_validate",
-                "outputSchema": null,
-                "title": "Check Script Draft Tool"
-            },
             "script_drafts_edit": {
                 "inputSchema": {
                     "additionalProperties": false,
@@ -5906,6 +5889,33 @@
                 "name": "script_drafts_read",
                 "outputSchema": null,
                 "title": "Read Script Draft Tool"
+            },
+            "script_drafts_validate": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "profile": {
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        },
+                        "working_version": {
+                            "minimum": 0,
+                            "type": "integer"
+                        }
+                    },
+                    "required": [
+                        "profile",
+                        "working_version",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "script_drafts_validate",
+                "outputSchema": null,
+                "title": "Validate Script Draft Tool"
             },
             "script_revisions_save": {
                 "inputSchema": {
@@ -6766,7 +6776,7 @@
                 },
                 "name": "tasks_run_verification",
                 "outputSchema": null,
-                "title": "Run Task Check Tool"
+                "title": "Run Task Verification Tool"
             },
             "tasks_start": {
                 "inputSchema": {
@@ -7010,33 +7020,6 @@
                 },
                 "title": "Overview Read Tool"
             },
-            "script_drafts_validate": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "profile": {
-                            "type": "string"
-                        },
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        },
-                        "working_version": {
-                            "minimum": 0,
-                            "type": "integer"
-                        }
-                    },
-                    "required": [
-                        "profile",
-                        "working_version",
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "script_drafts_validate",
-                "outputSchema": null,
-                "title": "Check Script Draft Tool"
-            },
             "script_drafts_edit": {
                 "inputSchema": {
                     "additionalProperties": false,
@@ -7098,6 +7081,33 @@
                 "name": "script_drafts_read",
                 "outputSchema": null,
                 "title": "Read Script Draft Tool"
+            },
+            "script_drafts_validate": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "profile": {
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        },
+                        "working_version": {
+                            "minimum": 0,
+                            "type": "integer"
+                        }
+                    },
+                    "required": [
+                        "profile",
+                        "working_version",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "script_drafts_validate",
+                "outputSchema": null,
+                "title": "Validate Script Draft Tool"
             },
             "script_revisions_save": {
                 "inputSchema": {
@@ -8312,10 +8322,15 @@
                         "request_key": {
                             "maxLength": 128,
                             "type": "string"
+                        },
+                        "run_id": {
+                            "maxLength": 26,
+                            "type": "string"
                         }
                     },
                     "required": [
                         "phase_id",
+                        "run_id",
                         "receipt_id",
                         "request_key"
                     ],
@@ -8323,7 +8338,7 @@
                 },
                 "name": "phases_record_verification",
                 "outputSchema": null,
-                "title": "Record Phase Check Tool"
+                "title": "Record Phase Verification Tool"
             },
             "plans_assign_work": {
                 "inputSchema": {
@@ -9523,33 +9538,6 @@
                 "outputSchema": null,
                 "title": "Rule Read Tool"
             },
-            "script_drafts_validate": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "profile": {
-                            "type": "string"
-                        },
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        },
-                        "working_version": {
-                            "minimum": 0,
-                            "type": "integer"
-                        }
-                    },
-                    "required": [
-                        "profile",
-                        "working_version",
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "script_drafts_validate",
-                "outputSchema": null,
-                "title": "Check Script Draft Tool"
-            },
             "script_drafts_edit": {
                 "inputSchema": {
                     "additionalProperties": false,
@@ -9611,6 +9599,33 @@
                 "name": "script_drafts_read",
                 "outputSchema": null,
                 "title": "Read Script Draft Tool"
+            },
+            "script_drafts_validate": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "profile": {
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        },
+                        "working_version": {
+                            "minimum": 0,
+                            "type": "integer"
+                        }
+                    },
+                    "required": [
+                        "profile",
+                        "working_version",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "script_drafts_validate",
+                "outputSchema": null,
+                "title": "Validate Script Draft Tool"
             },
             "script_revisions_save": {
                 "inputSchema": {
@@ -10471,7 +10486,7 @@
                 },
                 "name": "tasks_run_verification",
                 "outputSchema": null,
-                "title": "Run Task Check Tool"
+                "title": "Run Task Verification Tool"
             },
             "tasks_start": {
                 "inputSchema": {

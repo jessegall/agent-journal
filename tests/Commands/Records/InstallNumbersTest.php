@@ -24,8 +24,8 @@ final class InstallNumbersTest extends TestCase
     {
         GlobalGroup::query()->delete();
 
-        $this->journal->runAsJournal(self::TRUSTED_ENTRY, new InstallNumbersCommand());
-        $this->journal->runAsJournal(self::TRUSTED_ENTRY, new InstallNumbersCommand());
+        $this->journal->asSystem(new InstallNumbersCommand(), self::TRUSTED_ENTRY);
+        $this->journal->asSystem(new InstallNumbersCommand(), self::TRUSTED_ENTRY);
 
         $this->assertSame(1, GlobalGroup::query()->where('name', GlobalGroup::JOURNAL)->count());
     }

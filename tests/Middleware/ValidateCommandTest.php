@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace Tests\Middleware;
 
 use App\Access\Exceptions\OperationUnavailable;
-use App\Actors\ActorStore;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\CommandInputInvalid;
-use App\Bus\Exceptions\CommandNotRegistered;
 use App\Bus\Middleware\ValidateCommand;
 use App\Bus\RefusalMapper;
 use App\Bus\RequestKey;
@@ -111,16 +109,6 @@ final class ValidateCommandTest extends TestCase
         $id = $bus->run(new LimitNoteCommand('fixed'))->get();
 
         $this->assertSame('fixed', $this->recordText($id));
-    }
-
-    public function test_an_actor_the_command_does_not_admit_gets_its_refusal_before_the_input_is_read(): void
-    {
-        $run = fn () => $this->app->make(CommandBus::class)->run(new LimitNoteCommand('sixsix'));
-
-        $this->assertThrows(
-            fn () => $this->app->make(ActorStore::class)->actAsSystem('test', $run),
-            CommandNotRegistered::class,
-        );
     }
 
     public function test_a_refusal_is_a_form_error_on_the_web_and_a_403_on_an_agent_route(): void

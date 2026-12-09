@@ -46,7 +46,7 @@ final class ApproveProvenReaderTest extends TestCase
 
     public function test_the_proof_of_the_requests_reader_approves_its_proposal(): void
     {
-        $this->journal->runAsStart($this->start, $this->approvalBy($this->proof));
+        $this->journal->asSystem($this->approvalBy($this->proof), ApproveProvenReaderCommand::APPROVAL_ENTRY);
 
         $this->assertSame(ProposalStatus::Approved, RuleProposal::query()->sole()->status);
     }
@@ -55,7 +55,7 @@ final class ApproveProvenReaderTest extends TestCase
     {
         $this->expectException(RecordUnavailable::class);
 
-        $this->journal->runAsStart($this->start, $this->approvalBy('no-such-proof'));
+        $this->journal->asSystem($this->approvalBy('no-such-proof'), ApproveProvenReaderCommand::APPROVAL_ENTRY);
     }
 
     private function approvalBy(string $proof): ApproveProvenReaderCommand

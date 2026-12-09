@@ -31,8 +31,8 @@ final class StopIdleScriptEditorTest extends TestCase
         $bindingId = $this->journal->openScriptEditor($profile);
         $editor = $this->journal->scriptEditorOf($profile);
 
-        $this->journal->runAsJournal('idle script editor',
-            new StopIdleScriptEditorCommand($editor->id, $bindingId, 0),
+        $this->journal->asSystem(new StopIdleScriptEditorCommand($editor->id, $bindingId, 0),
+            'idle script editor',
         );
 
         $this->assertNull($this->journal->scriptEditorBinding($editor, $bindingId)->stopped_at);
@@ -54,13 +54,13 @@ final class StopIdleScriptEditorTest extends TestCase
         $binding = $this->journal->scriptEditorBinding($editor, $bindingId);
         $this->journal->moveServerClockTo($binding->due_at->addMinute());
 
-        $this->journal->runAsJournal('idle script editor',
-            new StopIdleScriptEditorCommand($anotherAgent->id, $bindingId, $binding->generation),
+        $this->journal->asSystem(new StopIdleScriptEditorCommand($anotherAgent->id, $bindingId, $binding->generation),
+            'idle script editor',
         );
         $this->assertNull($this->journal->scriptEditorBinding($editor, $bindingId)->stopped_at);
 
-        $this->journal->runAsJournal('idle script editor',
-            new StopIdleScriptEditorCommand($editor->id, $bindingId, $binding->generation),
+        $this->journal->asSystem(new StopIdleScriptEditorCommand($editor->id, $bindingId, $binding->generation),
+            'idle script editor',
         );
         $this->assertNotNull($this->journal->scriptEditorBinding($editor, $bindingId)->stopped_at);
     }

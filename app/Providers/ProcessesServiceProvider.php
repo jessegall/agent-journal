@@ -57,7 +57,10 @@ final class ProcessesServiceProvider extends ServiceProvider
             ->needs(ShellRuleRegistry::class)
             ->give(fn (Application $app): ShellRuleRegistry => $app->make(ProjectRuleStore::class)->registry());
 
-        $this->app->scoped(ProgramClassifierRegistry::class, fn () => new ProgramClassifierRegistry([new ProgramClassifier()]));
+        $this->app->scoped(
+            ProgramClassifierRegistry::class,
+            fn () => new ProgramClassifierRegistry([new ProgramClassifier()]),
+        );
 
     }
 
@@ -131,7 +134,8 @@ final class ProcessesServiceProvider extends ServiceProvider
         $policies->register('Core', new PolicyDefinition(RuleProposalPolicy::class, [AccessType::Edit]));
 
         $entries->allowAccesses(WatchedRunReport::ENTRY, ProcessPolicy::class, ProcessPolicy::RUN_ACCESSES);
-        $approval = [AccessType::AdministerProcesses];
+        // An approved reader activates its rules, which marks the project's unfinished runs stale.
+        $approval = [AccessType::AdministerProcesses, AccessType::Edit];
         $entries->allowAccesses(ApproveProvenReaderCommand::APPROVAL_ENTRY, ProcessPolicy::class, $approval);
     }
 

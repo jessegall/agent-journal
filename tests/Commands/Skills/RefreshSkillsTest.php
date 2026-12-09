@@ -136,7 +136,7 @@ final class RefreshSkillsTest extends TestCase
     {
         $this->app->forgetScopedInstances();
 
-        return $this->journal->runAsJournal('skill refresh', new RefreshSkillsCommand())->get();
+        return $this->journal->asSystem(new RefreshSkillsCommand(), 'skill refresh')->get();
     }
 
     private function start(): AgentSession

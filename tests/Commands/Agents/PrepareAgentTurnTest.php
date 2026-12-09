@@ -36,8 +36,8 @@ final class PrepareAgentTurnTest extends TestCase
 
     private function prepare(TurnRequest $request): TurnAdmission
     {
-        return $this->journal->runAsJournal('turn preparation',
-            new PrepareAgentTurnCommand($request),
+        return $this->journal->asSystem(new PrepareAgentTurnCommand($request),
+            'turn preparation',
         )->get();
     }
 }

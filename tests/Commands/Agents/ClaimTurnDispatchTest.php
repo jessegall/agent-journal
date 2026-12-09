@@ -33,7 +33,10 @@ final class ClaimTurnDispatchTest extends TestCase
         $second = $this->claim();
 
         $dispatch = TurnDispatch::query()->findOrFail($request->id);
-        $this->assertSame([$request->id, $dispatch->claim, true], [$first->get()->id, $first->get()->claim, $second->isEmpty()]);
+        $this->assertSame(
+            [$request->id, $dispatch->claim, true],
+            [$first->get()->id, $first->get()->claim, $second->isEmpty()],
+        );
     }
 
     public function test_nothing_is_taken_while_no_turn_is_due(): void
@@ -48,8 +51,8 @@ final class ClaimTurnDispatchTest extends TestCase
      */
     private function claim(): Option
     {
-        return $this->journal->runAsJournal('turn dispatch claim',
-            new ClaimTurnDispatchCommand(),
+        return $this->journal->asSystem(new ClaimTurnDispatchCommand(),
+            'turn dispatch claim',
         );
     }
 }

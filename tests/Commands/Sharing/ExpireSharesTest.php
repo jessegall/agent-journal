@@ -40,8 +40,8 @@ final class ExpireSharesTest extends SharingTestCase
         $this->travel(2)->days();
         $current = $this->grantForADay(TestActorFactory::record('binders.binder', 2), $configuration);
 
-        $expiry = $this->journal->runAsJournal(self::TRUSTED_ENTRY,
-            new ExpireSharesCommand(),
+        $expiry = $this->journal->asSystem(new ExpireSharesCommand(),
+            self::TRUSTED_ENTRY,
         )->get();
 
         $this->assertEquals(new ShareExpiry(1, false), $expiry);

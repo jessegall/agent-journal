@@ -8,8 +8,6 @@ use App\Accounts\Enums\SignInStatus;
 use App\Accounts\Exceptions\SignInRefused;
 use App\Accounts\Models\Account;
 use App\Accounts\Models\SignInAttempt;
-use App\Docker\Dtos\ContainerStart;
-use App\Docker\Dtos\Mount;
 use App\Drivers\Contracts\ContainerSignIn;
 use App\Drivers\Contracts\PastedSignIn;
 use App\Drivers\Contracts\SignInProtocol;
@@ -22,53 +20,15 @@ use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Permission;
 use App\Support\Files\Enums\RootFolder;
 use Carbon\CarbonImmutable;
-use Closure;
-use Illuminate\Support\Str;
 use SensitiveParameter;
 
 /**
- * Runs a sign-in: its login container, the reply typed in or pasted, its watch, and its end or the account it signs
- * in. The sign-in handlers use it, and AccountSignInService for the jobs and the schedule.
+ * Runs a sign-in: the reply typed in or pasted, its watch, its end or the account it signs in, and its cleanup. Only
+ * the sign-in handlers use it, as it changes the attempt and its account.
  */
 trait RunsSignIns
 {
-    /**
-     * Where a sign-in's own folders live, under the accounts volume.
-     */
-    private const string SIGN_INS = 'sign-ins';
-
-    private const string ATTEMPT_LABEL = 'journal.sign-in-attempt';
-
-    /**
-     * @template TResult
-     *
-     * @param  Closure(): TResult  $work
-     * @return TResult
-     */
-    public function withinAttempt(string $attemptId, Closure $work): mixed
-    {
-        return $this->lock->lock("sign-in-attempt:{$attemptId}", $work);
-    }
-
-    public function prepareContainer(string $attemptId): string|null
-    {
-        $attempt = SignInAttemptResolver::one($attemptId)->resolve();
-
-        $hasExpired = $attempt->hasExpired(CarbonImmutable::now());
-        $isPastStart = ! $attempt->isLive() || $attempt->container_id !== null || $hasExpired;
-
-        if ($isPastStart) {
-            return null;
-        }
-
-        $protocol = $this->drivers->signInProtocolOf($attempt->driver, $attempt->method);
-
-        if (! $this->isContainerSignIn($protocol)) {
-            return null;
-        }
-
-        return $this->startLogin($attempt, $protocol);
-    }
+    use PreparesSignIns;
 
     public function cleanup(string $attemptId): void
     {
@@ -175,58 +135,6 @@ trait RunsSignIns
         return $this->watchContainer($attempt, $protocol, $containerId);
     }
 
-    private function startLogin(SignInAttempt $attempt, ContainerSignIn $protocol): string
-    {
-        $containerName = $this->containerName($attempt);
-        $existing = $this->docker->inspectNamed($containerName);
-
-        if ($existing !== null) {
-            $isForeignContainer = ! $existing->hasLabel(
-                self::ATTEMPT_LABEL,
-                $attempt->id,
-            ) || ! $existing->isAsStarted();
-
-            if ($isForeignContainer) {
-                throw SignInRefused::containerDoesNotMatch($attempt->id);
-            }
-
-            if ($existing->state->isCreatedOnly()) {
-                $this->docker->startCreated($existing->id);
-            }
-
-            return $existing->id;
-        }
-
-        $driver = $this->drivers->containerDriver($attempt->driver);
-        $config = $this->configFolder($attempt);
-        $replies = $this->replyFolder($attempt);
-        // Made exactly so even when an earlier version left it private, as the daemon passes through it to mount.
-        $this->files->makeFolder(FilePath::in(RootFolder::Accounts, self::SIGN_INS), Permission::PassThrough);
-        $this->files->makeFolder($config, Permission::OwnerOnly);
-        $this->files->changeOwner($config, $this->agentUser->onVolume());
-        $this->files->makeFolder($replies, Permission::Shared);
-
-        $imageName = $driver->name();
-
-        if (! $this->docker->hasImage($imageName)) {
-            $image = $this->images->prepare($driver);
-            $this->docker->buildImage($image);
-        }
-
-        return $this->docker->startContainer(new ContainerStart(
-            $imageName,
-            $containerName,
-            $protocol->command(),
-            [],
-            [],
-            [
-                new Mount($this->hostPathOf($config), $protocol->configFolder(), false),
-                new Mount($this->hostPathOf($replies), dirname(ContainerSignIn::REPLY_FILE), true),
-            ],
-            labels: [self::ATTEMPT_LABEL => $attempt->id],
-        ))->id;
-    }
-
     /**
      * A login that exited cleanly and left the driver's login file signs the account in; anything else ends the
      * sign-in with the login's last words.
@@ -295,49 +203,12 @@ trait RunsSignIns
         $this->files->deleteFolder($folder, Depth::levels(8));
     }
 
-    private function containerName(SignInAttempt $attempt): string
-    {
-        return 'journal-sign-in-'.Str::lower($attempt->id);
-    }
-
-    private function configFolder(SignInAttempt $attempt): FilePath
-    {
-        return FilePath::in(RootFolder::Accounts, self::SIGN_INS."/{$attempt->id}/config");
-    }
-
-    private function replyFolder(SignInAttempt $attempt): FilePath
-    {
-        return FilePath::in(RootFolder::Accounts, self::SIGN_INS."/{$attempt->id}/answer");
-    }
-
-    /**
-     * The folder's path as the agent daemon mounts it: the accounts volume sits at the same path there.
-     */
-    private function hostPathOf(FilePath $folder): string
-    {
-        return "{$this->accounts}/{$folder->relative}";
-    }
-
     private function lastLineOf(string $output): string
     {
         $plain = (string) preg_replace('/\x1b\[[0-9;]*m/', '', $output);
         $lines = array_filter(array_map('trim', preg_split('/\R/', $plain) ?: []));
 
         return mb_substr((string) (end($lines) ?: 'The sign-in ended without signing in.'), 0, 500);
-    }
-
-    /**
-     * @return list<string>
-     */
-    private function cleanupAttemptIds(): array
-    {
-        $ready = SignInAttemptResolver::cleanupIds()->resolve();
-        $orphaned = SignInAttemptResolver::orphanedGenerationIds()->resolve();
-
-        return [
-            ...$ready,
-            ...$orphaned,
-        ];
     }
 
     private function watchContainer(SignInAttempt $attempt, ContainerSignIn $protocol, string $containerId): bool
@@ -360,14 +231,6 @@ trait RunsSignIns
         $this->finish($attempt, $exitCode === 0, $output);
 
         return false;
-    }
-
-    /**
-     * @phpstan-assert-if-true ContainerSignIn $protocol
-     */
-    private function isContainerSignIn(SignInProtocol $protocol): bool
-    {
-        return $protocol instanceof ContainerSignIn;
     }
 
     /**

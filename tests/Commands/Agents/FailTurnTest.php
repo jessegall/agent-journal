@@ -31,13 +31,15 @@ final class FailTurnTest extends TestCase
 
     public function test_a_reserved_turn_fails_with_the_provider_s_refusal_and_frees_the_session(): void
     {
-        $session = AgentResolver::one($this->journal->owner()->createAgent('Main')->id)->resolve()->liveSession ?? $this->fail('No session.');
+        $session = AgentResolver::one(
+            $this->journal->owner()->createAgent('Main')->id,
+        )->resolve()->liveSession ?? $this->fail('No session.');
         $request = TurnRequest::forSession($session, 'Go on.', []);
-        $this->journal->runAsJournal('turn start', new StartTurnCommand($request));
+        $this->journal->asSystem(new StartTurnCommand($request), 'turn start');
         $refusal = StartRefused::providerSessionRefused(self::REFUSAL);
 
-        $this->journal->runAsJournal('turn failure',
-            new FailTurnCommand($request->sessionId, $request->id, $refusal->failure()),
+        $this->journal->asSystem(new FailTurnCommand($request->sessionId, $request->id, $refusal->failure()),
+            'turn failure',
         );
 
         $turn = $session->turns()->findOrFail($request->id);
@@ -53,8 +55,12 @@ final class FailTurnTest extends TestCase
     {
         $this->journal->owner()->createAgent('Main');
 
-        $this->journal->runAsJournal('turn failure',
-            new FailTurnCommand($this->journal->sessionOf('Main')->id, '01jnoturn000000000000000000', self::failure()),
+        $this->journal->asSystem(new FailTurnCommand(
+            $this->journal->sessionOf('Main')->id,
+            '01jnoturn000000000000000000',
+            self::failure(),
+        ),
+            'turn failure',
         );
 
         $this->assertSame(TurnStatus::Idle, $this->journal->sessionOf('Main')->refresh()->turn_status);

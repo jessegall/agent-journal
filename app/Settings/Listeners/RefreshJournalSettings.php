@@ -6,6 +6,7 @@ namespace App\Settings\Listeners;
 
 use App\Bus\Attributes\Listeners\InCommandTransaction;
 use App\Bus\Contracts\Events\Listener;
+use App\Settings\Contracts\SettingsCatalogue as SettingsCatalogueContract;
 use App\Settings\Contracts\SettingsSource as SettingsSourceContract;
 use App\Settings\Events\SettingsChanged;
 use App\Settings\JournalSettings;
@@ -28,5 +29,6 @@ final readonly class RefreshJournalSettings implements Listener
         $this->app->instance(JournalSettings::class, $this->reader->read());
         $this->app->forgetInstance(SettingsSource::class);
         $this->app->forgetInstance(SettingsSourceContract::class);
+        $this->app->forgetInstance(SettingsCatalogueContract::class);
     }
 }

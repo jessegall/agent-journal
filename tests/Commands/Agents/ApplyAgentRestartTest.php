@@ -38,9 +38,11 @@ final class ApplyAgentRestartTest extends TestCase
 
         $this->journal->owner()->agent('Main');
         $request = TurnRequest::forSession($this->journal->sessionCalled('Main'), 'Go on.', []);
-        $this->journal->runAsJournal('turn start', new StartTurnCommand($request));
+        $this->journal->asSystem(new StartTurnCommand($request), 'turn start');
         $this->agentId = $this->journal->agentCalled('Main')->id;
-        $this->restartId = $this->journal->asOwner(new RestartAgentCommand($this->agentId, [RestartSetting::Model]))->get();
+        $this->restartId = $this->journal->asOwner(
+            new RestartAgentCommand($this->agentId, [RestartSetting::Model]),
+        )->get();
     }
 
     public function test_the_stopped_agent_is_woken_and_the_restart_is_done(): void
@@ -50,7 +52,10 @@ final class ApplyAgentRestartTest extends TestCase
         $this->journal->asOwner(new ApplyAgentRestartCommand($this->agentId, $this->restartId));
 
         $this->assertSame(RestartStage::Restarted, AgentRestart::query()->sole()->stage);
-        Event::assertDispatched(TurnWorkArrived::class, fn (TurnWorkArrived $work) => $work->originKey === "notice:restart:{$this->restartId}");
+        Event::assertDispatched(
+            TurnWorkArrived::class,
+            fn (TurnWorkArrived $work) => $work->originKey === "notice:restart:{$this->restartId}",
+        );
         Event::assertDispatched(AgentRestartApplied::class);
     }
 

@@ -45,13 +45,24 @@ final class ModelChangeCallerValidator
     private array $changes = [];
 
     /**
+     * The traits only command handlers use, which hold the handlers' shared steps and are handler code themselves.
+     *
+     * @var array<string, true>
+     */
+    private array $handlerTraits = [];
+
+    /**
      * @param  list<string>  $folders
      */
     public function __construct(array $folders)
     {
-        foreach (ArchitectureTester::findings(CallGraphScan::class, DomainFileReader::in($folders)) as $fact) {
+        $files = DomainFileReader::in($folders);
+
+        foreach (ArchitectureTester::findings(CallGraphScan::class, $files) as $fact) {
             $this->add($fact);
         }
+
+        $this->handlerTraits = self::handlerTraitsOf(ArchitectureTester::findings(ClassesDeclared::class, $files));
 
         $this->addChangesReachedByModels();
     }
@@ -66,7 +77,7 @@ final class ModelChangeCallerValidator
         $findings = [];
 
         foreach ($this->edges as $edge) {
-            if ($this->isChange($edge['to']) && ! self::isAllowedToChange(self::classOf($edge['from']))) {
+            if ($this->isChange($edge['to']) && ! $this->isAllowedToChange(self::classOf($edge['from']))) {
                 $findings[] = "{$edge['from']} calls ".self::shortNameOf($edge['to']);
             }
         }
@@ -128,7 +139,7 @@ final class ModelChangeCallerValidator
         return $isEloquent && in_array(self::nameOf($method), self::ELOQUENT_WRITES, true);
     }
 
-    private static function isAllowedToChange(string $class): bool
+    private function isAllowedToChange(string $class): bool
     {
         foreach (self::MACHINERY as $prefix) {
             if (str_starts_with($class, $prefix)) {
@@ -136,7 +147,53 @@ final class ModelChangeCallerValidator
             }
         }
 
-        return Reflector::extendsType($class, CommandHandler::class) || self::isModelCode($class);
+        $isHandlerCode = Reflector::extendsType($class, CommandHandler::class) || isset($this->handlerTraits[$class]);
+
+        return $isHandlerCode || self::isModelCode($class);
+    }
+
+    /**
+     * The traits that command handlers use and no other class does, each with the traits it uses in turn.
+     *
+     * @param  list<string>  $classes
+     * @return array<string, true>
+     */
+    private static function handlerTraitsOf(array $classes): array
+    {
+        $ofHandlers = [];
+        $ofOthers = [];
+
+        foreach (array_filter($classes, Reflector::exists(...)) as $class) {
+            $traits = self::traitsUsedBy(Reflector::of($class));
+
+            if (Reflector::extendsType($class, CommandHandler::class)) {
+                array_push($ofHandlers, ...$traits);
+
+                continue;
+            }
+
+            array_push($ofOthers, ...$traits);
+        }
+
+        return array_fill_keys(array_diff($ofHandlers, $ofOthers), true);
+    }
+
+    /**
+     * The traits the class uses, those its traits use included.
+     *
+     * @param  Reflector<object>  $class
+     * @return list<string>
+     */
+    private static function traitsUsedBy(Reflector $class): array
+    {
+        $names = [];
+
+        foreach ($class->traits() as $trait) {
+            $names[] = $trait->name();
+            array_push($names, ...self::traitsUsedBy($trait));
+        }
+
+        return $names;
     }
 
     /**

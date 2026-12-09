@@ -43,8 +43,8 @@ final class SettleTurnDispatchTest extends TestCase
         $claim = $this->admitted();
         $sessionId = (string) TurnDispatchResolver::one($claim->id)->resolve()->request?->sessionId;
         $failure = TurnFailure::of(TurnFailureCategory::StartRefused, 'no container');
-        $this->journal->runAsJournal('turn failure',
-            new FailTurnCommand($sessionId, $claim->id, $failure),
+        $this->journal->asSystem(new FailTurnCommand($sessionId, $claim->id, $failure),
+            'turn failure',
         );
 
         $this->settle($claim);
@@ -58,11 +58,11 @@ final class SettleTurnDispatchTest extends TestCase
         $agent = $this->journal->owner()->createAgent('Main');
         $session = AgentResolver::one($agent->id)->resolve()->liveSession ?? $this->fail('No session.');
         TurnDispatch::create(TurnRequest::forSession($session, 'Go on.', []));
-        $claim = $this->journal->runAsJournal('turn dispatch claim',
-            new ClaimTurnDispatchCommand(),
+        $claim = $this->journal->asSystem(new ClaimTurnDispatchCommand(),
+            'turn dispatch claim',
         )->getOrCall(fn () => $this->fail('Nothing was due.'));
         $admit = new AdmitTurnDispatchCommand($claim->id, $claim->claim);
-        $this->journal->runAsJournal('turn preparation', $admit);
+        $this->journal->asSystem($admit, 'turn preparation');
 
         return $claim;
     }
@@ -70,6 +70,6 @@ final class SettleTurnDispatchTest extends TestCase
     private function settle(TurnDispatchClaim $claim): void
     {
         $settle = new SettleTurnDispatchCommand($claim->id, $claim->claim);
-        $this->journal->runAsJournal('turn dispatch settlement', $settle);
+        $this->journal->asSystem($settle, 'turn dispatch settlement');
     }
 }

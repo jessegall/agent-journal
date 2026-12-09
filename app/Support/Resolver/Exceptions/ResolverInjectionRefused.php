@@ -22,16 +22,6 @@ final class ResolverInjectionRefused extends LogicException
         return new self("Parameter \${$parameter} must be typed as a resolver.");
     }
 
-    public static function conflictingInputs(string $parameter): self
-    {
-        return new self("Parameter \${$parameter} names more than one of current, route and scope.");
-    }
-
-    public static function routeValueMissing(string $key): self
-    {
-        return new self("The route has no record id under {{$key}}.");
-    }
-
     public static function chainEndsWithoutResolver(): self
     {
         return new self('A chain of resolver factories ends with a resolver class.');
@@ -54,6 +44,8 @@ final class ResolverInjectionRefused extends LogicException
 
     public static function namedScopeValue(string $name): self
     {
-        return new self("#[Scoped] takes no value by name ({$name}:): give the property right after its scope constant.");
+        return new self(
+            "#[Scoped] takes no value by name ({$name}:): give the property right after its scope constant.",
+        );
     }
 }

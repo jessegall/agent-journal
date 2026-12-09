@@ -37,14 +37,18 @@ final class WatchSignInTest extends TestCase
 
     public function test_a_pasted_sign_in_needs_no_watching(): void
     {
-        $attemptId = $this->journal->asOwner(new StartSignInCommand(DriverKey::fromString('claude'), SignInMethod::ProviderToken))->get()->id;
+        $attemptId = $this->journal->asOwner(
+            new StartSignInCommand(DriverKey::fromString('claude'), SignInMethod::ProviderToken),
+        )->get()->id;
 
         $this->assertFalse($this->watch($attemptId));
     }
 
     public function test_an_ended_sign_in_needs_no_watching(): void
     {
-        $attemptId = $this->journal->asOwner(new StartSignInCommand(DriverKey::fromString('codex'), SignInMethod::OAuth))->get()->id;
+        $attemptId = $this->journal->asOwner(
+            new StartSignInCommand(DriverKey::fromString('codex'), SignInMethod::OAuth),
+        )->get()->id;
         $this->journal->asOwner(new CancelSignInCommand($attemptId));
 
         $this->assertFalse($this->watch($attemptId));
@@ -52,8 +56,8 @@ final class WatchSignInTest extends TestCase
 
     private function watch(string $attemptId): bool
     {
-        return $this->journal->runAsJournal('sign-in watch',
-            new WatchSignInCommand($attemptId),
+        return $this->journal->asSystem(new WatchSignInCommand($attemptId),
+            'sign-in watch',
         )->get();
     }
 }

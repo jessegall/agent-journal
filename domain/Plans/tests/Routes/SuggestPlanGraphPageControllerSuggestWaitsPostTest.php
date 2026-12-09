@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Routes;
 
+use Domain\Plans\Commands\SuggestPlanGraph\SuggestPlanGraphCommand;
 use Domain\Plans\PlansDomain;
 use Domain\Plans\Tests\Fixtures\PlanFixtureBuilder;
 use Tests\Support\DomainBoot;
@@ -29,6 +30,7 @@ final class SuggestPlanGraphPageControllerSuggestWaitsPostTest extends GuardedRo
         $plan = $journal->owner()->fixtures(PlanFixtureBuilder::class)->createPlan('Release');
 
         return RouteCall::as(Caller::User)
-            ->parameters(['plan' => $plan->number]);
+            ->parameters(['plan' => $plan->number])
+            ->expects(SuggestPlanGraphCommand::class, ['planId' => $plan->id]);
     }
 }
