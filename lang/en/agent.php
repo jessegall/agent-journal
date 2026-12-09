@@ -143,6 +143,8 @@ return [
         'attention' => 'Something new waits for you in the journal: read your new messages with messages_read_unread '
             .'and answer them with messages_send',
         'unread' => 'You have {count} new message(s): read them with messages_read_unread within {left} tool uses',
+        'unread_notice' => 'unread message {number} [inbox={inbox}, message={number}]'."\n"
+            .'messages_read({"message_id":"{message}"})',
         'read_now' => 'You have {count} new message(s) and your tool uses are spent: read them now with '
             .'messages_read_unread, then go on',
         'reply' => 'Answer message {message} of inbox {inbox} within {left} tool uses: reply with messages_send, or '

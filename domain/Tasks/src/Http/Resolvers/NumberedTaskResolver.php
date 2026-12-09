@@ -49,6 +49,6 @@ final class NumberedTaskResolver extends AbstractResolver
      */
     protected function resolveValue(): Option
     {
-        return $this->plan->resolve();
+        return $this->task->resolve();
     }
 }

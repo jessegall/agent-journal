@@ -20,6 +20,7 @@ use App\States\Attributes\StateType;
 use App\States\Behaviors\PreventsToolUse;
 use App\States\Behaviors\RefusesStop;
 use App\States\Concerns\AddressesWorkInbox;
+use App\States\Contracts\AcknowledgesContextLine;
 use App\States\Contracts\InboxWorkFrame;
 use App\States\Contracts\Work\DurableState;
 use App\States\Contracts\Work\FinishingState;
@@ -28,6 +29,7 @@ use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\UniqueSubjectState;
 use App\States\Contracts\Work\WaitingState;
 use App\States\Data\ReplyBudget;
+use App\States\Decisions\ContextLine;
 use App\States\Decisions\StateReplyDecision;
 use App\States\References\SubjectReference;
 use App\States\StartPayloads\InboxReading;
@@ -36,16 +38,18 @@ use App\Support\Data\RecordIdentity;
 use Generator;
 
 /**
- * An agent attached to an inbox with messages there it has not read. It keeps the unread messages and its tool uses;
- * once the budget is spent it refuses every tool but the journal's and reads until the agent reads. Each read pushes
- * the answering state for that message; it finishes when nothing is unread.
+ * An agent's unread messages of an inbox: each is offered once, numbered, at the next tool hook; once its tool budget
+ * is spent it refuses every tool but the journal's until the agent reads. Each read pushes the answering state for that
+ * message; it finishes when nothing is unread.
  */
 #[StateType('core.messages.read', schemaVersion: 1)]
-final class ReadMessageState extends AgentState implements DurableState, FinishingState, InboxWorkFrame, InstructingState, SubjectState, UniqueSubjectState, WaitingState
+final class ReadMessageState extends AgentState implements AcknowledgesContextLine, DurableState, FinishingState, InboxWorkFrame, InstructingState, SubjectState, UniqueSubjectState, WaitingState
 {
     use AddressesWorkInbox;
 
     private const int UNREAD_PAGE_LIMIT = 20;
+
+    private const string NOTICE_RECEIPT_PREFIX = 'core.messages.unread_notice:';
 
     /**
      * The messages of this inbox the agent has not read, oldest first.
@@ -53,6 +57,20 @@ final class ReadMessageState extends AgentState implements DurableState, Finishi
      * @var list<string>
      */
     private array $unreadIds = [];
+
+    /**
+     * The number of each unread message within the inbox, by message id.
+     *
+     * @var array<string, int>
+     */
+    private array $unreadNumbers = [];
+
+    /**
+     * The unread messages a hook reply already offered the agent, so none is offered twice.
+     *
+     * @var list<string>
+     */
+    private array $offeredIds = [];
 
     private int $toolUses = 0;
 
@@ -102,6 +120,23 @@ final class ReadMessageState extends AgentState implements DurableState, Finishi
         return $this->unreadText();
     }
 
+    /**
+     * The reply held the notice of this message: it is offered, and stays unread until the agent reads it.
+     */
+    public function acknowledgeContextLine(string $receiptKey): void
+    {
+        if (! str_starts_with($receiptKey, self::NOTICE_RECEIPT_PREFIX)) {
+            return;
+        }
+
+        $prefixLength = strlen(self::NOTICE_RECEIPT_PREFIX);
+        $messageId = substr($receiptKey, $prefixLength);
+
+        if (! in_array($messageId, $this->offeredIds, true)) {
+            $this->offeredIds[] = $messageId;
+        }
+    }
+
     public function behaviours(): array
     {
         return [
@@ -125,11 +160,20 @@ final class ReadMessageState extends AgentState implements DurableState, Finishi
 
     // ----------[ Hooks ]----------
 
-    public function onToolFinished(ToolFinished $input): StateReplyDecision
+    /**
+     * Counts the tool use and offers each unread message not offered yet, so the agent can read it during the turn.
+     *
+     * @return Generator<int, ContextLine|StateReplyDecision>
+     */
+    public function onToolFinished(ToolFinished $input): Generator
     {
         $this->toolUses++;
 
-        return StateReplyDecision::delegate();
+        foreach ($this->unofferedIds() as $messageId) {
+            yield $this->noticeOf($messageId);
+        }
+
+        yield StateReplyDecision::delegate();
     }
 
     // ----------[ Events ]----------
@@ -186,6 +230,7 @@ final class ReadMessageState extends AgentState implements DurableState, Finishi
         $inbox = InboxResolver::one($this->inboxId)->resolve();
         $unread = $inbox->unreadMessagesOf($agent, self::UNREAD_PAGE_LIMIT);
         $this->unreadIds = [...$unread->map(fn (Message $message) => $message->id)];
+        $this->unreadNumbers = $unread->mapWithKeys(fn (Message $message) => [$message->id => $message->number])->all();
         $reader = ActorReference::of($agent);
 
         return new RecordInboxDeliveryCommand($this->inboxId, reader: $reader, messageIds: $this->unreadIds);
@@ -206,6 +251,28 @@ final class ReadMessageState extends AgentState implements DurableState, Finishi
         $start = new ReplyMessageStart($message, $this->agentId);
 
         return new ReplyMessageState($start, $this->budget);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function unofferedIds(): array
+    {
+        return array_values(array_diff($this->unreadIds, $this->offeredIds));
+    }
+
+    /**
+     * The numbered line that names one unread message and how to read it, acknowledged once the reply holds it.
+     */
+    private function noticeOf(string $messageId): ContextLine
+    {
+        $text = AgentText::of('core.messages.unread_notice', [
+            'number' => $this->unreadNumbers[$messageId],
+            'inbox' => strtoupper($this->inboxId),
+            'message' => $messageId,
+        ]);
+
+        return new ContextLine($text, self::NOTICE_RECEIPT_PREFIX.$messageId);
     }
 
     private function hasUnreadMessages(): bool
