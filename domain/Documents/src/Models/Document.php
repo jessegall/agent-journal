@@ -443,6 +443,14 @@ final class Document extends JournalModel implements
         return $matchingRevision ?? $this->currentRevision;
     }
 
+    /**
+     * Whether the document has a published revision, so it may be shared.
+     */
+    public function isPublished(): bool
+    {
+        return $this->revisions()->closed()->exists();
+    }
+
     // ----------[ Scopes ]----------
 
     /**

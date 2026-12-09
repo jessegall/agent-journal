@@ -676,6 +676,18 @@ final class Plan extends JournalModel implements Assignable, Numbered, ProjectOw
     // ----------[ Scopes ]----------
 
     /**
+     * The plans among the ids, with only the columns a share card shows.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $ids
+     */
+    #[Scope]
+    protected function shareCardsAmong(Builder $query, array $ids): void
+    {
+        $query->whereKey($ids)->select(['id', 'title', 'state']);
+    }
+
+    /**
      * The plans of a list, in its order: those matching its search and states, and only its held plans when it keeps
      * to them.
      *

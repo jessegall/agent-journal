@@ -12,10 +12,10 @@ use App\Skills\Exceptions\ContentTooLarge;
 use App\Support\Data\RecordIdentity;
 use App\Support\IdList;
 use App\Support\MarkdownText;
-use App\Support\Resolver\Attributes\Resolver;
 use App\Support\ShareContentRequest;
 use App\Support\SharedContent;
 use Domain\Documents\Concerns\SharesPublishedRecords;
+use Domain\Documents\Http\Resolvers\ReportShareCardResolver;
 use Domain\Documents\Models\Report;
 use Domain\Documents\Resolvers\ReportResolver;
 
@@ -27,25 +27,11 @@ final readonly class ReportShareProvider implements ShareRecordProvider
 {
     use SharesPublishedRecords;
 
-    private const array CARD_COLUMNS = [
-        'id',
-        'number',
-        'title',
-        'filed_at',
-    ];
-
-    public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private ReportResolver $report,
-
-    ) {}
-
     public function canDisclose(RecordIdentity $record): bool
     {
-        return $record->type === Report::linkType() && $this->report->isSharedPublished($record->id)->resolve();
+        $report = ReportResolver::option($record->id)->resolve();
+
+        return $record->type === Report::linkType() && $report->filter(self::isFiled(...))->isDefined();
     }
 
     /**
@@ -53,7 +39,7 @@ final readonly class ReportShareProvider implements ShareRecordProvider
      */
     public function ownerOf(RecordIdentity $record): ProjectOwner
     {
-        $report = $this->report->ofId($record->id)->refusing(RecordUnavailable::forActor($record))->one()->resolve();
+        $report = ReportResolver::option($record->id)->resolve()->getOrThrow(RecordUnavailable::forActor($record));
 
         return $report->projectOwner();
     }
@@ -65,9 +51,10 @@ final readonly class ReportShareProvider implements ShareRecordProvider
     public function content(ShareContentRequest $read, ShareBudget $budget): SharedContent
     {
         $unavailable = RecordUnavailable::forActor($read->record);
-        $report = $this->report->sharedPublishedWithId($read->record->id)->refusing($unavailable)->one()->resolve();
+        $found = ReportResolver::option($read->record->id)->resolve();
+        $report = $found->filter(self::isFiled(...))->getOrThrow($unavailable);
 
-        $bytes = $this->report->bodyBytesFor($report->id)->resolve();
+        $bytes = strlen($report->body);
 
         if ($bytes > MarkdownText::BODY_BYTES) {
             throw ContentTooLarge::field("body of report {$report->number}", '1 MiB');
@@ -75,7 +62,7 @@ final readonly class ReportShareProvider implements ShareRecordProvider
 
         $budget->chargeText($bytes);
 
-        $body = $this->report->bodyFor($report->id)->resolve();
+        $body = $report->body;
 
         return new SharedContent($report->shareCard, $body);
     }
@@ -89,8 +76,13 @@ final readonly class ReportShareProvider implements ShareRecordProvider
     {
         $flatIds = IdList::flatten($ids);
 
-        $reports = $this->report->sharedPublishedAmongWithColumns(self::CARD_COLUMNS, $flatIds)->many()->resolve();
+        $reports = ReportShareCardResolver::of($flatIds)->resolve();
 
         return [...$reports->map(fn (Report $report) => $report->share_card)];
+    }
+
+    private static function isFiled(Report $report): bool
+    {
+        return $report->isFiled();
     }
 }

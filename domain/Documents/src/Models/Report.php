@@ -237,7 +237,27 @@ final class Report extends JournalModel implements
         $this->filed_at = CarbonImmutable::now();
     }
 
+    /**
+     * Whether the report was filed, so it may be shared.
+     */
+    public function isFiled(): bool
+    {
+        return $this->filed_at !== null;
+    }
+
     // ----------[ Scopes ]----------
+
+    /**
+     * The filed reports among the ids, with only the columns a share card shows.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $ids
+     */
+    #[Scope]
+    protected function filedShareCards(Builder $query, array $ids): void
+    {
+        $query->sharedPublished()->whereKey($ids)->select(['id', 'number', 'title', 'filed_at']);
+    }
 
     /**
      * The reports shared with the caller that still want attention.

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Resolvers;
 
-use App\Models\Support\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Resolvers\Concerns\DocumentResolverIdeSupport;
@@ -22,24 +21,6 @@ class DocumentResolver extends ModelResolver
 {
     use DocumentResolverIdeSupport;
     use DocumentResolverScopes;
-
-    /**
-     * Whether the document with this id is shared and published.
-     *
-     * @return DocumentResolver<bool>
-     */
-    public static function isSharedPublished(string $id): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readIsSharedPublished($query, $id));
-    }
-
-    /**
-     * @param  JournalBuilder<Document>  $query
-     */
-    private static function readIsSharedPublished(JournalBuilder $query, string $id): bool
-    {
-        return $query->sharedPublished()->whereKey($id)->exists();
-    }
 
     /**
      * The documents published and shared with the caller.

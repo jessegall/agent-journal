@@ -9,7 +9,6 @@ use App\Records\Contracts\ShareBudget;
 use App\Records\Contracts\ShareRecordProvider;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Support\Data\RecordIdentity;
-use App\Support\Resolver\Attributes\Resolver;
 use App\Support\ShareContentRequest;
 use App\Support\SharedContent;
 use App\Support\ShareRecordCard;
@@ -17,6 +16,7 @@ use App\Support\ShareRecordPage;
 use App\Support\ShareRelationRequest;
 use App\Support\ShareSelection;
 use App\Support\ShareTargetRequest;
+use Domain\Plans\Http\Resolvers\PlanShareCardResolver;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Resolvers\PlanResolver;
 
@@ -26,21 +26,6 @@ use Domain\Plans\Resolvers\PlanResolver;
  */
 final readonly class PlanShareProvider implements ShareRecordProvider
 {
-    private const array SUMMARY_COLUMNS = [
-        'id',
-        'title',
-        'state',
-    ];
-
-    public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private PlanResolver $plan,
-
-    ) {}
-
     public function canDisclose(RecordIdentity $record): bool
     {
         return $record->type === Plan::linkType() && PlanResolver::option($record->id)->exists();
@@ -125,7 +110,7 @@ final readonly class PlanShareProvider implements ShareRecordProvider
         $planIds = array_map(fn (RecordIdentity $target) => $target->id, $planTargets);
         $ids = array_values($planIds);
 
-        $plans = $this->plan->amongWithColumns(self::SUMMARY_COLUMNS, $ids)->many()->resolve();
+        $plans = PlanShareCardResolver::of($ids)->resolve();
 
         return [...$plans->map(fn (Plan $plan) => $plan->share_card)];
     }

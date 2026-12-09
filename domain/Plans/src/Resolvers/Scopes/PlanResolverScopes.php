@@ -20,6 +20,12 @@ use PhpOption\Option;
 trait PlanResolverScopes
 {
     /**
+     * Reads ids (array) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
+    public const Closure SHARE_CARDS_AMONG = self::scopeShareCardsAmong(...);
+
+    /**
      * Reads list (PlanListQuery) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
@@ -114,6 +120,14 @@ trait PlanResolverScopes
      * Give other properties right after the constant, in this order.
      */
     public const Closure UPDATED_SINCE = self::scopeUpdatedSince(...);
+
+    /**
+     * @param  PropertyTarget<object>  $input
+     */
+    public static function scopeShareCardsAmong(PropertyTarget $input): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query, array $ids) => $query->shareCardsAmong($ids), $input->ids);
+    }
 
     /**
      * @param  PropertyTarget<object>  $input

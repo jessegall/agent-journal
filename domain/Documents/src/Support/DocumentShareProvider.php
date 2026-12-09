@@ -13,7 +13,6 @@ use App\Skills\Exceptions\ContentTooLarge;
 use App\Support\Data\RecordIdentity;
 use App\Support\IdList;
 use App\Support\MarkdownText;
-use App\Support\Resolver\Attributes\Resolver;
 use App\Support\ShareContentRequest;
 use App\Support\SharedContent;
 use Domain\Documents\Concerns\SharesPublishedRecords;
@@ -28,18 +27,11 @@ final readonly class DocumentShareProvider implements ShareRecordProvider
 {
     use SharesPublishedRecords;
 
-    public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private DocumentResolver $document,
-
-    ) {}
-
     public function canDisclose(RecordIdentity $record): bool
     {
-        return $record->type === Document::linkType() && $this->document->isSharedPublished($record->id)->resolve();
+        $document = DocumentResolver::option($record->id)->resolve();
+
+        return $record->type === Document::linkType() && $document->filter(self::isPublished(...))->isDefined();
     }
 
     /**
@@ -47,7 +39,7 @@ final readonly class DocumentShareProvider implements ShareRecordProvider
      */
     public function ownerOf(RecordIdentity $record): ProjectOwner
     {
-        $document = $this->document->ofId($record->id)->refusing(RecordUnavailable::forActor($record))->one()->resolve();
+        $document = DocumentResolver::option($record->id)->resolve()->getOrThrow(RecordUnavailable::forActor($record));
 
         return $document->projectOwner();
     }
@@ -104,5 +96,10 @@ final readonly class DocumentShareProvider implements ShareRecordProvider
         $flatIds = IdList::flatten($ids);
 
         return Document::query()->sharedPublished()->withCurrentRevisionCard()->whereKey($flatIds);
+    }
+
+    private static function isPublished(Document $document): bool
+    {
+        return $document->isPublished();
     }
 }
