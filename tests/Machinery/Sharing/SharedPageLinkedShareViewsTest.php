@@ -131,6 +131,6 @@ final class SharedPageLinkedShareViewsTest extends TestCase
     {
         $permit = $this->app->make(ReadPermitIssuer::class)->issue($token);
 
-        return $this->journal->throughEntry(new ReadShareCommand($permit->reference, $path, null, false))->get();
+        return $this->journal->runAsJournal('share read', new ReadShareCommand($permit->reference, $path, null, false))->get();
     }
 }

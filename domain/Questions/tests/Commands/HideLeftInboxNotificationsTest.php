@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Tests\Commands;
 
-use App\Bus\Enums\CommandEntry;
 use App\Notifications\Models\NotificationReceipt;
 use Domain\Questions\Commands\HideLeftInboxNotifications\HideLeftInboxNotificationsCommand;
 use Domain\Questions\Commands\SubmitQuestion\SubmitQuestionCommand;
@@ -41,9 +40,7 @@ final class HideLeftInboxNotificationsTest extends TestCase
         $this->postQuestionAs('Builder');
         $owner = $this->journal->actorCalled('Owner');
 
-        $hidden = $this->journal->runAtTrustedEntry(
-            CommandEntry::Application,
-            self::TRUSTED_ENTRY,
+        $hidden = $this->journal->runAsJournal(self::TRUSTED_ENTRY,
             new HideLeftInboxNotificationsCommand(
                 $owner,
                 $this->journal->sharedInboxOf('Owner', 'Planner')->id,

@@ -19,7 +19,7 @@ final readonly class DeliverWaitingQuestionAnswer implements Listener
     public function handle(SessionOpened $event): void
     {
         do {
-            $delivered = $this->journal->run(new DeliverWaitingQuestionAnswersCommand($event->agentId))->get();
+            $delivered = $this->journal->run('deliver waiting question answers', new DeliverWaitingQuestionAnswersCommand($event->agentId))->get();
         } while ($delivered === DeliverWaitingQuestionAnswersCommand::BATCH);
     }
 }

@@ -6,7 +6,6 @@ namespace Tests\Commands\Agents;
 
 use App\Agents\Commands\ClaimTurnDispatch\ClaimTurnDispatchCommand;
 use App\Agents\Commands\ReleaseTurnDispatchClaims\ReleaseTurnDispatchClaimsCommand;
-use App\Bus\Enums\CommandEntry;
 use App\Resolvers\Agents\AgentResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Models\TurnDispatch;
@@ -28,14 +27,12 @@ final class ReleaseTurnDispatchClaimsTest extends TestCase
         $session = AgentResolver::one($agent->id)->resolve()->liveSession ?? $this->fail('No session.');
         $request = TurnRequest::forSession($session, 'Go on.', []);
         TurnDispatch::create($request);
-        $this->journal->runAtTrustedEntry(
-            CommandEntry::DriverWorker,
-            'turn dispatch claim',
+        $this->journal->runAsJournal('turn dispatch claim',
             new ClaimTurnDispatchCommand(),
         );
 
         $release = new ReleaseTurnDispatchClaimsCommand(16);
-        $this->journal->runAtTrustedEntry(CommandEntry::DriverWorker, 'turn dispatch claims release', $release);
+        $this->journal->runAsJournal('turn dispatch claims release', $release);
 
         $dispatch = TurnDispatch::query()->findOrFail($request->id);
         $this->assertSame([null, false], [$dispatch->claim, $dispatch->due_at?->isFuture()]);

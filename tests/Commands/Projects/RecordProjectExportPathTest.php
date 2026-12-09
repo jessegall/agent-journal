@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Projects;
 
-use App\Bus\Enums\CommandEntry;
 use App\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCommand;
 use App\Projects\Commands\RecordProjectExportPath\RecordProjectExportPathCommand;
 use App\Projects\Enums\ProjectExportAttemptStatus;
@@ -74,6 +73,6 @@ final class RecordProjectExportPathTest extends TestCase
     private function recordPath(string $digest, string|null $hostMachineName = null, string|null $keyDigest = null): void
     {
         $report = new RecordProjectExportPathCommand($digest, self::PATH, $hostMachineName, $keyDigest);
-        $this->journal->runAtTrustedEntry(CommandEntry::FolderReport, 'folder report', $report);
+        $this->journal->runAsJournal('folder report', $report);
     }
 }

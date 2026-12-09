@@ -7,16 +7,19 @@ namespace App\Bus\Contracts;
 use PhpOption\Option;
 
 /**
- * Runs a command as the journal itself, through its entry under a named trusted entry, for work no actor asked for,
- * such as a listener's own command after a fact committed.
+ * Runs a command as the journal itself, under the named work, for work no actor asked for, such as a listener's own
+ * command after a fact committed.
  */
 interface JournalCommandDispatcher
 {
     /**
+     * Runs the command as the journal itself, under the authority of the named work: the grants given to that work's
+     * name decide what its children may do.
+     *
      * @template TResult
      *
      * @param  Command<TResult>  $command
      * @return Option<TResult>
      */
-    public function run(Command $command): Option;
+    public function run(string $work, Command $command): Option;
 }

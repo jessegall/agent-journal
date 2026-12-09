@@ -16,7 +16,7 @@ final class InstallNumbersCommand extends Command
 
     public function handle(JournalCommandDispatcher $dispatchers): int
     {
-        $dispatchers->run(new InstallNumbers());
+        $dispatchers->run('number install', new InstallNumbers());
         $this->info('The journal number group is installed.');
 
         return self::SUCCESS;

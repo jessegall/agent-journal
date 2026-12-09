@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Commands;
 
-use App\Bus\Enums\CommandEntry;
 use Domain\Integrations\Commands\FailGithubClone\FailGithubCloneCommand;
 use Domain\Integrations\Commands\StartGithubClone\StartGithubCloneCommand;
 use Domain\Integrations\Enums\GithubImportStatus;
@@ -25,9 +24,7 @@ final class StartGithubCloneTest extends TestCase
         Queue::fake();
         $import = $this->journal->owner()->fixtures(IntegrationFixtureBuilder::class)->githubAccount('Owner')->githubImport('Owner');
 
-        $this->journal->runAtTrustedEntry(
-            CommandEntry::DriverWorker,
-            'repository clone',
+        $this->journal->runAsJournal('repository clone',
             new StartGithubCloneCommand($import->id, 'digest-1'),
         );
 
@@ -38,17 +35,13 @@ final class StartGithubCloneTest extends TestCase
     {
         Queue::fake();
         $import = $this->journal->owner()->fixtures(IntegrationFixtureBuilder::class)->githubAccount('Owner')->githubImport('Owner');
-        $this->journal->runAtTrustedEntry(
-            CommandEntry::DriverWorker,
-            'repository clone',
+        $this->journal->runAsJournal('repository clone',
             new FailGithubCloneCommand($import->id, 'clone_failed'),
         );
 
         $this->expectExceptionObject(GithubImportRefused::ended($import->id));
 
-        $this->journal->runAtTrustedEntry(
-            CommandEntry::DriverWorker,
-            'repository clone',
+        $this->journal->runAsJournal('repository clone',
             new StartGithubCloneCommand($import->id, 'digest-1'),
         );
     }

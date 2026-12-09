@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\ReopenSharedGateways;
 
-use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Attributes\HandledBy;
-use App\Bus\Enums\CommandEntry;
 use App\Sharing\SharingCommand;
 
 /**
@@ -16,7 +14,6 @@ use App\Sharing\SharingCommand;
  * @extends SharingCommand<int>
  */
 #[HandledBy(ReopenSharedGatewaysHandler::class)]
-#[CommandEntryAttribute(CommandEntry::ShareGateway, 'sharing supervisor')]
 final readonly class ReopenSharedGatewaysCommand extends SharingCommand
 {
     public function __construct(public string $runId) {}

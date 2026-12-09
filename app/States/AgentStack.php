@@ -60,7 +60,7 @@ final readonly class AgentStack implements HookResponder
     /**
      * Asks live frames from the top down until a frame's decision stops the walk.
      *
-     * @param  Closure(string, Command<mixed>): ChildOperation  $declareChild  declares a child a reply needs now
+     * @param  Closure(Command<mixed>): ChildOperation  $declareChild  declares a child a reply needs now
      */
     public function reply(
         HookInput $input,
@@ -388,7 +388,7 @@ final readonly class AgentStack implements HookResponder
 
     /**
      * @param  iterable<list<SelectedStateMethod>>  $selected
-     * @param  Closure(string, Command<mixed>): ChildOperation  $declareChild
+     * @param  Closure(Command<mixed>): ChildOperation  $declareChild
      */
     private function replyFrom(
         iterable $selected,

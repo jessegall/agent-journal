@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\ClaimGatewayOperation;
 
-use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Attributes\HandledBy;
-use App\Bus\Enums\CommandEntry;
 use App\Sharing\SharingCommand;
 use App\Sharing\Support\ClaimedGatewayOperation;
 use PhpOption\Option;
@@ -18,7 +16,6 @@ use PhpOption\Option;
  * @extends SharingCommand<ClaimedGatewayOperation>
  */
 #[HandledBy(ClaimGatewayOperationHandler::class)]
-#[CommandEntryAttribute(CommandEntry::ShareGateway, 'sharing supervisor')]
 final readonly class ClaimGatewayOperationCommand extends SharingCommand
 {
     public function __construct(

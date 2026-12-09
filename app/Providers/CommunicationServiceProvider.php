@@ -90,7 +90,7 @@ final class CommunicationServiceProvider extends ServiceProvider
 
     private function resumeMarkingNotificationsRead(JournalCommandDispatcher $commands): void
     {
-        $commands->run(new ResumeMarkingNotificationsReadCommand());
+        $commands->run('resume marking notifications read', new ResumeMarkingNotificationsReadCommand());
     }
 
     private function bindInboxAccess(): void
@@ -114,8 +114,8 @@ final class CommunicationServiceProvider extends ServiceProvider
         $routes->open('communication.');
         $changes->register(MessageChangeSource::class);
         $grants->allowAccesses(GrantRegistry::INBOX_MEMBER, InboxPolicy::class, InboxPolicy::MEMBER_ACCESSES);
-        $grants->allowAccesses('inbox membership', InboxPolicy::class, [AccessType::Edit]);
-        $grants->allowAccesses('An actor is given its own inbox by the journal.', InboxPolicy::class, [AccessType::Create]);
+        $grants->allowAccesses('provision actor inbox', InboxPolicy::class, [AccessType::Create]);
+        $grants->allowAccesses('installation owner', InboxPolicy::class, [AccessType::Create]);
         $grants->allowAccesses('terminal registration', InboxPolicy::class, [AccessType::Create]);
         $grants->allowAccesses('driver switch', InboxPolicy::class, InboxPolicy::MESSAGE_ACCESSES);
         $grants->allowAccesses('child stopped', InboxPolicy::class, InboxPolicy::MESSAGE_ACCESSES);

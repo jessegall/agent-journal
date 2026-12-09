@@ -29,7 +29,7 @@ interface ResultOrigin
     public function isCommand(): bool;
 
     /**
-     * The child command bound to this producer's actor, authority, entry and origin as they are now.
+     * The child command bound to this producer's actor, authority and origin as they are now.
      *
      * @param  Command<mixed>  $command
      */

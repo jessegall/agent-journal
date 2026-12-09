@@ -26,7 +26,7 @@ final class ServiceLogData extends Data
     /**
      * The log's last lines, or none when the service has no readable log.
      */
-    public static function ofText(string|null $text): self
+    public static function ofText(string|null $text = null): self
     {
         return self::from(['text' => $text, 'lineLimit' => self::LINE_LIMIT]);
     }

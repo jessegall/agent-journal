@@ -74,7 +74,9 @@ final class TextExcerpt extends Data
      */
     private static function cutBefore(array $taken, int $first, int $number): self
     {
-        if ($taken === []) {
+        $hasNoLineTaken = $taken === [];
+
+        if ($hasNoLineTaken) {
             throw TextLineTooLong::at($number, self::BYTES);
         }
 

@@ -20,6 +20,6 @@ final class ContinueMarkingNotificationsRead implements ShouldQueueAfterCommit
 
     public function handle(JournalCommandDispatcher $commands): void
     {
-        $commands->run(new ContinueMarkingNotificationsReadCommand($this->scopeId));
+        $commands->run('continue marking notifications read', new ContinueMarkingNotificationsReadCommand($this->scopeId));
     }
 }

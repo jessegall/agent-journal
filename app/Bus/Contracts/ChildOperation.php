@@ -10,7 +10,7 @@ namespace App\Bus\Contracts;
 interface ChildOperation
 {
     /**
-     * Runs the child under its declared actor, authority, entry and origin, and answers its public reply.
+     * Runs the child under its declared actor, authority and origin, and answers its public reply.
      */
     public function execute(): mixed;
 }

@@ -20,7 +20,7 @@ final readonly class RecordProjectExportPathController
     #[DispatchesCommand(RecordProjectExportPathCommand::class)]
     public function __invoke(FolderReportResolver $folderReport, JournalCommandDispatcher $dispatchers): Response
     {
-        $dispatchers->run($folderReport->resolve());
+        $dispatchers->run('folder report', $folderReport->resolve());
 
         return new PlainTextResponse("Folder reported. Confirm it on the Projects page.\n");
     }

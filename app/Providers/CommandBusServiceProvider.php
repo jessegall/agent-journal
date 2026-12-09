@@ -40,8 +40,6 @@ use App\Bus\Publication;
 use App\Bus\RefusalMapper;
 use App\Bus\RequestKey;
 use App\Bus\TransactionObserver;
-use App\Bus\TrustedChildren;
-use App\CoreCommandCatalogue;
 use App\Records\Commands\PruneModels\PruneModelsCommand;
 use App\Shell\Commands\ExpireReceipts\ExpireReceiptsCommand;
 use App\Support\ActiveEventUnitRegistry;
@@ -54,8 +52,6 @@ use Illuminate\Database\Connection;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Database\DatabaseTransactionsManager;
 use Illuminate\Database\Events\ConnectionEstablished;
-use Illuminate\Foundation\Exceptions\Handler;
-use Illuminate\Http\Request;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -90,9 +86,6 @@ final class CommandBusServiceProvider extends ServiceProvider
             ConnectionEstablished::class,
             static fn (ConnectionEstablished $event) => self::refuseExplicitTransactionsOn($event->connection),
         );
-
-        // The audited child edges are checked once the commands are registered, so a bad edge stops the boot.
-        $this->app->booted(fn () => $this->app->make(TrustedChildren::class));
     }
 
     private static function observeTransactions(DatabaseTransactionsManager $transactions): TransactionObserver
@@ -132,7 +125,7 @@ final class CommandBusServiceProvider extends ServiceProvider
             ->name('receipt expiry')
             ->withoutOverlapping();
 
-        $schedule->call(fn (JournalCommandDispatcher $commands) => $commands->run(new PruneModelsCommand()))
+        $schedule->call(fn (JournalCommandDispatcher $commands) => $commands->run('model prune', new PruneModelsCommand()))
             ->everyMinute()
             ->name('prune models')
             ->withoutOverlapping();
@@ -168,15 +161,10 @@ final class CommandBusServiceProvider extends ServiceProvider
 
         $this->app->alias(LaravelCommandBus::class, CommandBus::class);
         $this->app->alias(LaravelCommandBus::class, GuardedCommandBus::class);
-
-        $this->app->singleton(
-            TrustedChildren::class,
-            fn ($app) => TrustedChildren::checked(CoreCommandCatalogue::trustedChildren(), $app->make(CommandRegistry::class)),
-        );
     }
 
     private function expireReceipts(JournalCommandDispatcher $commands): void
     {
-        $commands->run(new ExpireReceiptsCommand());
+        $commands->run('receipt expiry', new ExpireReceiptsCommand());
     }
 }

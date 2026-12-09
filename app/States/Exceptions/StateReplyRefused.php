@@ -16,11 +16,6 @@ final class StateReplyRefused extends LogicException
         return new self("{$listener} returned {$count} commands and events. A listener can return at most {$most}.");
     }
 
-    public static function notApplicationCommand(string $command): self
-    {
-        return new self("{$command} is not an application command, so no state may answer with it.");
-    }
-
     public static function notAnEffect(string $listener, mixed $reply): self
     {
         $type = get_debug_type($reply);

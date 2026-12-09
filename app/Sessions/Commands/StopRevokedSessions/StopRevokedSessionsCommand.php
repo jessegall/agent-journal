@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sessions\Commands\StopRevokedSessions;
 
-use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Attributes\HandledBy;
-use App\Bus\Enums\CommandEntry;
 use App\Sessions\SessionCommand;
 use App\Sessions\Support\StartProfileKey;
 
@@ -17,7 +15,6 @@ use App\Sessions\Support\StartProfileKey;
  * @extends SessionCommand<int>
  */
 #[HandledBy(StopRevokedSessionsHandler::class)]
-#[CommandEntryAttribute(CommandEntry::DriverWorker, 'retired profile revision')]
 final readonly class StopRevokedSessionsCommand extends SessionCommand
 {
     public function __construct(

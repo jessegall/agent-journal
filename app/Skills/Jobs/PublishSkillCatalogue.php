@@ -18,6 +18,6 @@ final class PublishSkillCatalogue implements ShouldQueueAfterCommit
 
     public function handle(JournalCommandDispatcher $commands): void
     {
-        $commands->run(new RefreshSkillsCommand());
+        $commands->run('skill refresh', new RefreshSkillsCommand());
     }
 }

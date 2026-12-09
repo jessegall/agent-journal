@@ -18,8 +18,8 @@ interface AuthoritySource
     public function description(): string;
 
     /**
-     * Whether an actor under this authority may run the application's own commands at the top level; a trusted entry
-     * of the journal runs only its own entry's commands.
+     * Whether an actor under this authority may run the application's commands through the journal's tools; a trusted
+     * entry of the journal only runs its own work.
      */
     public function canRunApplicationCommands(): bool;
 

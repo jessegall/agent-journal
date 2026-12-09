@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Commands;
 
-use App\Bus\Enums\CommandEntry;
 use App\Projects\Models\ProjectFolder;
 use App\Resolvers\Projects\ProjectResolver;
 use Domain\Integrations\Commands\FinishGithubClone\FinishGithubCloneCommand;
@@ -27,9 +26,7 @@ final class FinishGithubCloneTest extends TestCase
             ->githubImport('Owner', 'octo-owner/shop', 'one-clone-credential');
         $this->journal->exportFolders(['clone-shop' => '/srv/journal/project-checkouts/clone-shop']);
 
-        $this->journal->runAtTrustedEntry(
-            CommandEntry::DriverWorker,
-            'repository clone',
+        $this->journal->runAsJournal('repository clone',
             new FinishGithubCloneCommand($import->id),
         );
 

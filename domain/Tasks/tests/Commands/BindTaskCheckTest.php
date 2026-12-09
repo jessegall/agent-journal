@@ -14,6 +14,7 @@ use Domain\Tasks\Commands\StartTask\StartTaskCommand;
 use Domain\Tasks\Dtos\TaskProof;
 use Domain\Tasks\Events\TaskCheckRecorded;
 use Domain\Tasks\Exceptions\TaskCheckRefused;
+use Domain\Tasks\Listeners\BindTaskCheckResult;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskCheck;
 use Domain\Tasks\Support\Exceptions\ProcessRunOfAnotherActor;
@@ -115,7 +116,7 @@ final class BindTaskCheckTest extends TestCase
 
     private function bind(string $runId, string $receiptId): void
     {
-        $this->app->make(JournalCommandDispatcher::class)->run(new BindTaskCheckCommand($runId, $receiptId));
+        $this->app->make(JournalCommandDispatcher::class)->run(BindTaskCheckResult::ENTRY, new BindTaskCheckCommand($runId, $receiptId));
     }
 
     private function runCommand(object $command): void

@@ -33,9 +33,6 @@ final class ProfileActivateCommand extends Command
 
     protected $description = 'Activate the built-in profiles and the profile proposal in config/journal.php (profiles)';
 
-    /**
-     * @param  array<string, mixed>  $profiles
-     */
     public function handle(
         ConsoleOwner $owner,
         CommandBus $commands,
@@ -47,7 +44,7 @@ final class ProfileActivateCommand extends Command
         } catch (ConsoleOwnerMissing) {
             $this->warn(self::NO_OWNER_YET);
 
-            $activation = $journal->run(new InstallBuiltInProfilesCommand())->get();
+            $activation = $journal->run('built-in profiles', new InstallBuiltInProfilesCommand())->get();
         }
 
         $this->line("Configuration {$activation->configurationDigest}");

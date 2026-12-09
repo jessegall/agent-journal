@@ -432,12 +432,6 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Bus\\Enums\\CommandEntry",
-        "owner": "core",
-        "symbol": "CommandEntry",
-        "module": "generated/types/core/index.ts"
-    },
-    {
         "class": "App\\Bus\\Enums\\TransactionIsolation",
         "owner": "core",
         "symbol": "TransactionIsolation",

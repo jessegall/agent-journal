@@ -11,8 +11,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * No code in app or a domain chooses behaviour by the kind of actor, calls a removed
- * identity-category function, or names a removed role or actor attribute. It asks an ability instead. That every
- * command declares Authorize or a trusted entry is kept by CommandFolderTest.
+ * identity-category function, or names a removed role or actor attribute. It asks an ability instead.
  */
 #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
 final class ActorCategoryRuleTest extends TestCase

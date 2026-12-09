@@ -57,7 +57,7 @@ final class ProvisionOwnerCommand extends Command
     private function provisionOwner(JournalCommandDispatcher $commands, string $email, string $password): int
     {
         $command = new EnsureInstallationOwnerCommand($email, $password, (string) $this->option('name'));
-        $provisioned = $commands->run($command)->get();
+        $provisioned = $commands->run('installation owner', $command)->get();
 
         if ($this->wasOwnerCreated($provisioned)) {
             $this->info("Created the owner account {$email}.");

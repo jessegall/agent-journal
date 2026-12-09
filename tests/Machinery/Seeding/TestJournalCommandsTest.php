@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Tests\Machinery\Seeding;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Bus\Contracts\CommandBus;
-use App\Bus\Enums\CommandEntry;
 use App\Bus\Exceptions\CommandInputInvalid;
 use App\Bus\RequestKey;
 use App\Inboxes\Commands\InstallInboxes\InstallInboxesCommand;
@@ -16,7 +14,6 @@ use App\Settings\Commands\SetSetting\SetSettingCommand;
 use App\Settings\Dtos\SettingReference;
 use App\Settings\Dtos\TextSettingValue;
 use App\Settings\Setting\SettingRegistry;
-use App\Support\CommandRegistry;
 use LogicException;
 use PHPUnit\Framework\AssertionFailedError;
 use RuntimeException;
@@ -81,21 +78,11 @@ final class TestJournalCommandsTest extends TestCase
         $this->assertNull($key->key());
     }
 
-    public function test_a_journal_command_runs_from_its_entry_and_the_owner_acts_again_after_it(): void
+    public function test_a_journal_command_runs_as_the_journal_and_the_owner_acts_again_after_it(): void
     {
         $this->journal->owner();
 
-        $this->journal->runAtTrustedEntry(CommandEntry::HostControl, 'inbox install', new InstallInboxesCommand());
-
-        $this->assertTrue(Inbox::query()->withName(Inbox::MAIN)->firstOrFail()->exists);
-        $this->assertSame($this->journal->ownerUser()->id, $this->app->make(CurrentActor::class)->actor()->id);
-    }
-
-    public function test_a_trusted_command_runs_through_its_entry_as_the_system(): void
-    {
-        $this->journal->owner();
-
-        $this->journal->throughEntry(new InstallInboxesCommand());
+        $this->journal->runAsJournal('inbox install', new InstallInboxesCommand());
 
         $this->assertTrue(Inbox::query()->withName(Inbox::MAIN)->firstOrFail()->exists);
         $this->assertSame($this->journal->ownerUser()->id, $this->app->make(CurrentActor::class)->actor()->id);
@@ -109,30 +96,6 @@ final class TestJournalCommandsTest extends TestCase
 
         $this->assertTrue(Inbox::query()->withName(Inbox::MAIN)->firstOrFail()->exists);
         $this->assertSame($this->journal->ownerUser()->id, $this->app->make(CurrentActor::class)->actor()->id);
-    }
-
-    public function test_work_run_inside_an_entry_sends_that_entrys_commands(): void
-    {
-        $this->journal->owner();
-        $install = new InstallInboxesCommand();
-        $entry = $this->app->make(CommandRegistry::class)->entryOf($install::class);
-
-        $this->journal->runInside($entry, fn () => $this->app->make(CommandBus::class)->run($install));
-
-        $this->assertTrue(Inbox::query()->withName(Inbox::MAIN)->firstOrFail()->exists);
-    }
-
-    public function test_a_journal_command_from_the_wrong_entry_is_refused(): void
-    {
-        $this->journal->owner();
-
-        $this->assertThrows(
-            fn () => $this->journal->runAtTrustedEntry(
-                CommandEntry::ShareGateway,
-                'inbox install',
-                new InstallInboxesCommand(),
-            ),
-        );
     }
 
     public function test_a_refusal_reaches_its_verifier_once_and_another_failure_passes_on(): void

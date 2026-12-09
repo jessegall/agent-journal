@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Setups;
 
-use App\Bus\Enums\CommandEntry;
 use App\Projects\Commands\RecordProjectExportPath\RecordProjectExportPathCommand;
 use App\Projects\Models\HostMachineFolder;
 use App\Setups\Commands\ChooseSetupAction\ChooseSetupActionCommand;
@@ -32,7 +31,7 @@ final class ConfirmSetupFolderTest extends TestCase
         $run = $this->runAtLocalCommand();
         $this->journal->asOwner(new IssueSetupCommandLineCommand($run->id, 3, 'digest-1'));
         $report = new RecordProjectExportPathCommand('digest-1', '/Users/lee/tunler', 'lees-mac');
-        $this->journal->runAtTrustedEntry(CommandEntry::FolderReport, 'folder report', $report);
+        $this->journal->runAsJournal('folder report', $report);
 
         $this->journal->asOwner(new ConfirmSetupFolderCommand($run->id, 4));
 

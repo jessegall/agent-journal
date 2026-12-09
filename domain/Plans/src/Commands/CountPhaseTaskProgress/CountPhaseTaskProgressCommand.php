@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Commands\CountPhaseTaskProgress;
 
-use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Attributes\HandledBy;
-use App\Bus\Enums\CommandEntry;
 use Domain\Plans\PlanCommand;
 use Domain\Tasks\Enums\TaskStatus;
 
@@ -17,7 +15,6 @@ use Domain\Tasks\Enums\TaskStatus;
  * @extends PlanCommand<null>
  */
 #[HandledBy(CountPhaseTaskProgressHandler::class)]
-#[CommandEntryAttribute(CommandEntry::Application, 'fact delivery')]
 final readonly class CountPhaseTaskProgressCommand extends PlanCommand
 {
     public function __construct(public string $taskId, public TaskStatus $previousStatus, public TaskStatus $enteredStatus) {}

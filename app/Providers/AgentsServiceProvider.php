@@ -139,15 +139,15 @@ final class AgentsServiceProvider extends ServiceProvider
         $schedule->call(fn (AccountSignInService $signIns) => $signIns->queuePending())->everyMinute();
 
         $schedule->call(
-            fn (JournalCommandDispatcher $commands) => $commands->run(new WatchUnwatchedTurnsCommand()),
+            fn (JournalCommandDispatcher $commands) => $commands->run('turn watch', new WatchUnwatchedTurnsCommand()),
         )->everyMinute();
 
         $schedule->call(
-            fn (JournalCommandDispatcher $commands) => $commands->run(new StopDepartingSessionsCommand()),
+            fn (JournalCommandDispatcher $commands) => $commands->run('departing sessions', new StopDepartingSessionsCommand()),
         )->everyMinute();
 
         $schedule->call(
-            fn (JournalCommandDispatcher $commands) => $commands->run(new RemoveLeftBehindContainersCommand()),
+            fn (JournalCommandDispatcher $commands) => $commands->run('left behind containers', new RemoveLeftBehindContainersCommand()),
         )->everyTenMinutes();
     }
 

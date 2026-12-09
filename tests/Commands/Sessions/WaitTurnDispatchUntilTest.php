@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Commands\Sessions;
 
 use App\Agents\Commands\ClaimTurnDispatch\ClaimTurnDispatchCommand;
-use App\Bus\Enums\CommandEntry;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Sessions\TurnDispatchResolver;
 use App\Sessions\Commands\WaitTurnDispatchUntil\WaitTurnDispatchUntilCommand;
@@ -29,9 +28,7 @@ final class WaitTurnDispatchUntilTest extends TestCase
         $session = AgentResolver::one($agent->id)->resolve()->liveSession ?? $this->fail('No session.');
         $request = TurnRequest::forSession($session, 'Go on.', []);
         TurnDispatch::create($request);
-        $this->journal->runAtTrustedEntry(
-            CommandEntry::DriverWorker,
-            'turn dispatch claim',
+        $this->journal->runAsJournal('turn dispatch claim',
             new ClaimTurnDispatchCommand(),
         );
 

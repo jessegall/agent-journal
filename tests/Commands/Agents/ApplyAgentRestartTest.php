@@ -12,7 +12,6 @@ use App\Agents\Enums\RestartSetting;
 use App\Agents\Enums\RestartStage;
 use App\Agents\Events\AgentRestartApplied;
 use App\Agents\Models\AgentRestart;
-use App\Bus\Enums\CommandEntry;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Events\TurnWorkArrived;
 use Illuminate\Support\Facades\Event;
@@ -39,7 +38,7 @@ final class ApplyAgentRestartTest extends TestCase
 
         $this->journal->owner()->agent('Main');
         $request = TurnRequest::forSession($this->journal->sessionCalled('Main'), 'Go on.', []);
-        $this->journal->runAtTrustedEntry(CommandEntry::DriverWorker, 'turn start', new StartTurnCommand($request));
+        $this->journal->runAsJournal('turn start', new StartTurnCommand($request));
         $this->agentId = $this->journal->agentCalled('Main')->id;
         $this->restartId = $this->journal->asOwner(new RestartAgentCommand($this->agentId, [RestartSetting::Model]))->get();
     }

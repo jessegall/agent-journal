@@ -60,7 +60,7 @@ final readonly class MiddlewareRunner
 
     private function authorize(CommandCall $call, Closure $next): mixed
     {
-        if ($this->registry->isApplicationCommand($call->name())) {
+        if ($this->registry->isOpenToCallers($call->name())) {
             $this->admission->assess(
                 $this->registry->effective($call, CommandAdmissionStage::BeforeHandler),
             )->assertAllowed();

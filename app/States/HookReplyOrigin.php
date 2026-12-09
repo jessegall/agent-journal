@@ -72,7 +72,7 @@ final class HookReplyOrigin implements ResultOrigin
     public function child(Command $command): ChildOperation
     {
         if ($this->isNeededForReply($command)) {
-            return ($this->declareChild)($this->method(), $command);
+            return ($this->declareChild)($command);
         }
 
         return new KeptChild(fn (): null => $this->keepEffect($command));
@@ -151,7 +151,7 @@ final class HookReplyOrigin implements ResultOrigin
      * or the parts it yielded, one decision among them. Several parts are only ever yielded: an array or another
      * iterable that is no generator is refused.
      *
-     * @param  Closure(string, Command<mixed>): ChildOperation  $declareChild  declares a child the reply needs now
+     * @param  Closure(Command<mixed>): ChildOperation  $declareChild  declares a child the reply needs now
      *
      * @throws HookReplyRefused
      * @throws HandlerResultRefused when it answered an array, another iterable or a part no hook gives

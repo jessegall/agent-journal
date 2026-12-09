@@ -50,10 +50,10 @@ final class AdvanceScriptTestStepTest extends TestCase
         $journal = $this->app->make(JournalCommandDispatcher::class);
 
         $first = new AdvanceScriptTestStepCommand($run->id);
-        $this->assertTrue($journal->run($first)->get());
+        $this->assertTrue($journal->run('script rehearsal', $first)->get());
 
         $next = new AdvanceScriptTestStepCommand($run->id);
-        $this->assertFalse($journal->run($next)->get());
+        $this->assertFalse($journal->run('script rehearsal', $next)->get());
 
         $stored = ScriptTestRun::locked()->findOrFail($run->id);
         $this->assertTrue($target->isSameAs($stored->frame->target()));
@@ -91,8 +91,8 @@ final class AdvanceScriptTestStepTest extends TestCase
         $journal = $this->app->make(JournalCommandDispatcher::class);
         $step = new AdvanceScriptTestStepCommand($run->id);
 
-        $this->assertTrue($journal->run($step)->get());
-        $this->assertTrue($journal->run($step)->get());
+        $this->assertTrue($journal->run('script rehearsal', $step)->get());
+        $this->assertTrue($journal->run('script rehearsal', $step)->get());
 
         $results = ScriptTestRun::locked()->with('steps')->findOrFail($run->id)->asResource()->results();
         $this->assertSame(['matched', 'missed'], array_column($results, 'stdout'));
@@ -112,11 +112,11 @@ final class AdvanceScriptTestStepTest extends TestCase
         $journal = $this->app->make(JournalCommandDispatcher::class);
 
         $first = new AdvanceScriptTestStepCommand($run->id);
-        $this->assertTrue($journal->run($first)->get());
+        $this->assertTrue($journal->run('script rehearsal', $first)->get());
 
         $this->journal->asOwner(new RemoveScriptEditorCommand($profile, $bindingId));
         $next = new AdvanceScriptTestStepCommand($run->id);
-        $this->assertFalse($journal->run($next)->get());
+        $this->assertFalse($journal->run('script rehearsal', $next)->get());
         $this->assertTrue(ScriptTestRunResolver::one($run->id)->resolve()->cancelled);
     }
 }

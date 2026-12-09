@@ -23,6 +23,11 @@ use Throwable;
 final readonly class PendingFactDeliverer
 {
     /**
+     * The name a durable listener's commands run under as the journal's own work.
+     */
+    private const string WORK = 'fact delivery';
+
+    /**
      * @param  PendingFactDeliveryResolver<PendingFactDelivery>  $delivery
      */
     public function __construct(
@@ -116,7 +121,7 @@ final readonly class PendingFactDeliverer
     }
 
     /**
-     * The listener takes the change: each command it answers runs as the journal itself, under the trusted entry.
+     * The listener takes the change: each command it answers runs as the journal itself, as fact delivery.
      */
     private function take(DurableListener $listener, PendingFactDelivery $delivery): void
     {
@@ -125,7 +130,7 @@ final readonly class PendingFactDeliverer
         $event = $this->codecs->forKey($delivery->fact_type)->decode($values, $delivery->fact_version);
 
         foreach ($listener->handle($event) as $command) {
-            $this->journal->run($command);
+            $this->journal->run(self::WORK, $command);
         }
     }
 }

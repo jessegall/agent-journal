@@ -6,7 +6,6 @@ namespace Tests\Commands\Agents;
 
 use App\Agents\Commands\StartTurn\StartTurnCommand;
 use App\Agents\Commands\WatchTurn\WatchTurnCommand;
-use App\Bus\Enums\CommandEntry;
 use App\Resolvers\Agents\AgentResolver;
 use App\Sessions\Data\TurnRequest;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -26,7 +25,7 @@ final class WatchTurnTest extends TestCase
     {
         $session = AgentResolver::one($this->journal->owner()->createAgent('Main')->id)->resolve()->liveSession ?? $this->fail('No session.');
         $request = TurnRequest::forSession($session, 'Go on.', []);
-        $this->journal->runAtTrustedEntry(CommandEntry::DriverWorker, 'turn start', new StartTurnCommand($request));
+        $this->journal->runAsJournal('turn start', new StartTurnCommand($request));
 
         $this->assertFalse($this->watch($session->id, $request->id));
         $this->assertFalse($this->watch($session->id, '01jnoturn000000000000000000'));
@@ -34,9 +33,7 @@ final class WatchTurnTest extends TestCase
 
     private function watch(string $sessionId, string $turnId): bool
     {
-        return $this->journal->runAtTrustedEntry(
-            CommandEntry::DriverWorker,
-            'turn watch',
+        return $this->journal->runAsJournal('turn watch',
             new WatchTurnCommand($sessionId, $turnId),
         )->get();
     }

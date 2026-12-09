@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Drivers;
 
-use App\Bus\Enums\CommandEntry;
 use App\Docker\Dtos\ContainerStart;
 use App\Drivers\AgentContainerService;
 use App\Drivers\Commands\RemoveLeftBehindContainers\RemoveLeftBehindContainersCommand;
@@ -58,6 +57,6 @@ final class RemoveLeftBehindContainersTest extends TestCase
     {
         $sweep = new RemoveLeftBehindContainersCommand();
 
-        $this->journal->runAtTrustedEntry(CommandEntry::DriverWorker, 'left behind containers', $sweep);
+        $this->journal->runAsJournal('left behind containers', $sweep);
     }
 }

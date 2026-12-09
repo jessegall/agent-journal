@@ -8,7 +8,6 @@ use App\Agents\Commands\AdmitTurnDispatch\AdmitTurnDispatchCommand;
 use App\Agents\Commands\ClaimTurnDispatch\ClaimTurnDispatchCommand;
 use App\Agents\Data\TurnDispatchClaim;
 use App\Agents\Models\AgentSession;
-use App\Bus\Enums\CommandEntry;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Data\TurnRequest;
@@ -70,9 +69,7 @@ final class AdmitTurnDispatchTest extends TestCase
 
     private function claim(): TurnDispatchClaim
     {
-        $claim = $this->journal->runAtTrustedEntry(
-            CommandEntry::DriverWorker,
-            'turn dispatch claim',
+        $claim = $this->journal->runAsJournal('turn dispatch claim',
             new ClaimTurnDispatchCommand(),
         )->get();
 
@@ -81,9 +78,7 @@ final class AdmitTurnDispatchTest extends TestCase
 
     private function admit(TurnDispatchClaim $claim): bool
     {
-        return $this->journal->runAtTrustedEntry(
-            CommandEntry::DriverWorker,
-            'turn preparation',
+        return $this->journal->runAsJournal('turn preparation',
             new AdmitTurnDispatchCommand($claim->id, $claim->claim),
         )->get();
     }

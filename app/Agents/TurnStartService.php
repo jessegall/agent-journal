@@ -62,14 +62,14 @@ final readonly class TurnStartService
     private function startDispatched(string $requestId, string $claim): void
     {
         $admit = new AdmitTurnDispatchCommand($requestId, $claim);
-        $isAdmitted = $this->commands->run($admit)->get();
+        $isAdmitted = $this->commands->run('turn preparation', $admit)->get();
 
         if ($isAdmitted) {
             $this->startReserved($requestId);
         }
 
         $settle = new SettleTurnDispatchCommand($requestId, $claim);
-        $this->commands->run($settle);
+        $this->commands->run('turn dispatch settlement', $settle);
     }
 
     private function start(SessionTurn $requested): void
@@ -78,23 +78,23 @@ final readonly class TurnStartService
         $turnId = $requested->id;
 
         try {
-            $isClaimed = $this->commands->run(new ClaimTurnStartCommand($sessionId, $turnId))->get();
+            $isClaimed = $this->commands->run(self::CLAIM_ENTRY, new ClaimTurnStartCommand($sessionId, $turnId))->get();
 
             if (! $isClaimed) {
                 return;
             }
 
-            $this->commands->run(new ReserveContainerStartCommand($sessionId, $turnId));
+            $this->commands->run('container start reservation', new ReserveContainerStartCommand($sessionId, $turnId));
 
             $session = AgentSessionResolver::one($sessionId)->resolve();
             $turn = $session->turnOf($turnId)->get();
             $containerId = $this->drivers->get($session->driver_key)->start($session, $turn);
         } catch (ProfileRefused|ProjectFolderRefused|StartRefused|TerminalStartRefused) {
-            $this->commands->run(new FailTurnCommand($sessionId, $turnId));
+            $this->commands->run('turn failure', new FailTurnCommand($sessionId, $turnId));
 
             return;
         }
 
-        $this->commands->run(new ConfirmTurnStartCommand($sessionId, $turnId, $containerId));
+        $this->commands->run('confirm reserved turn', new ConfirmTurnStartCommand($sessionId, $turnId, $containerId));
     }
 }

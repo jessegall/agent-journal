@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Commands;
 
-use App\Bus\Enums\CommandEntry;
 use App\Http\Events\PageChanged;
 use Domain\Integrations\Commands\HandOverGithubLogin\HandOverGithubLoginCommand;
 use Domain\Integrations\Commands\IssueGithubHandover\IssueGithubHandoverCommand;
@@ -80,6 +79,6 @@ final class HandOverGithubLoginTest extends TestCase
     {
         $credential = $this->integrations->sealed('Owner', 'octo-owner', '4242424', CredentialSource::CliHandover);
         $command = new HandOverGithubLoginCommand(codeDigest: $digest, credential: $credential);
-        $this->journal->runAtTrustedEntry(CommandEntry::LoginHandover, 'github handover', $command);
+        $this->journal->runAsJournal('github handover', $command);
     }
 }

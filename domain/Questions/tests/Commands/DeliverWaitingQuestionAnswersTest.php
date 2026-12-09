@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Tests\Commands;
 
-use App\Bus\Enums\CommandEntry;
 use Domain\Questions\Commands\DeliverWaitingQuestionAnswers\DeliverWaitingQuestionAnswersCommand;
 use Domain\Questions\Models\QuestionAnswerNotice;
 use Domain\Questions\Tests\Fixtures\QuestionFixtureBuilder;
@@ -57,9 +56,7 @@ final class DeliverWaitingQuestionAnswersTest extends TestCase
 
     private function deliver(): int
     {
-        return $this->journal->runAtTrustedEntry(
-            CommandEntry::EngineCleanup,
-            self::TRUSTED_ENTRY,
+        return $this->journal->runAsJournal(self::TRUSTED_ENTRY,
             new DeliverWaitingQuestionAnswersCommand($this->journal->agentCalled('Planner')->id),
         )->get();
     }

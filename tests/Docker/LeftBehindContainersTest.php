@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Docker;
 
-use App\Bus\Enums\CommandEntry;
 use App\Docker\Contracts\DockerService as Docker;
 use App\Docker\Dtos\ContainerStart;
 use App\Drivers\AgentContainerService;
@@ -74,7 +73,7 @@ final class LeftBehindContainersTest extends TestCase
     {
         $sweep = new RemoveLeftBehindContainersCommand();
 
-        $this->journal->runAtTrustedEntry(CommandEntry::DriverWorker, 'left behind containers', $sweep);
+        $this->journal->runAsJournal('left behind containers', $sweep);
     }
 
     private function containerOfSession(string $sessionId): string

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Sessions;
 
-use App\Bus\Enums\CommandEntry;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Commands\StopRevokedSessions\StopRevokedSessionsCommand;
 use App\Sessions\Enums\SessionStatus;
@@ -33,9 +32,7 @@ final class StopRevokedSessionsTest extends TestCase
         $session = $this->journal->sessionOf('Writer');
         $revision = (int) $session->profile_revision;
 
-        $this->assertSame(0, $this->journal->runAtTrustedEntry(
-            CommandEntry::DriverWorker,
-            'retired profile revision',
+        $this->assertSame(0, $this->journal->runAsJournal('retired profile revision',
             new StopRevokedSessionsCommand(StartProfileKey::fromString('agent'), $revision),
         )->get());
 

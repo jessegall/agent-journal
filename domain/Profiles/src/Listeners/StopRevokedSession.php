@@ -18,6 +18,6 @@ final readonly class StopRevokedSession implements Listener
 
     public function handle(ProfileRevisionRevoked $event): void
     {
-        $this->commands->run(new StopRevokedSessionsCommand($event->key, $event->revision));
+        $this->commands->run('retired profile revision', new StopRevokedSessionsCommand($event->key, $event->revision));
     }
 }

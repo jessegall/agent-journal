@@ -5,14 +5,12 @@ declare(strict_types=1);
 namespace App\Support;
 
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Attributes\ReceiptPartition;
 use App\Bus\CommandCall;
 use App\Bus\CommandDeclarationSet;
 use App\Bus\CommandOwner;
 use App\Bus\Contracts\PipelineRunner;
 use App\Bus\Dtos\EffectiveCommand;
-use App\Bus\Enums\CommandEntry;
 use App\Bus\Pipes\CheckCommandHandler;
 use App\Bus\Pipes\CheckCommandMiddleware;
 use App\Bus\Pipes\CheckHandlerScope;
@@ -90,7 +88,7 @@ final readonly class CommandRegistry
     }
 
     /**
-     * The policy and access an application command declares; null for a trusted command.
+     * The policy and access the command declares; null for a command only the journal runs.
      */
     public function authorizeOf(string $command): Authorize|null
     {
@@ -98,7 +96,7 @@ final readonly class CommandRegistry
     }
 
     /**
-     * The policy and access of a registered application command; none for an unknown or a trusted command.
+     * The policy and access of a registered command; none for an unknown command or one only the journal runs.
      *
      * @return Option<Authorize>
      */
@@ -112,25 +110,12 @@ final readonly class CommandRegistry
     }
 
     /**
-     * The entry the command belongs to; an application command unless it declares a trusted one.
+     * Whether a user or an agent may ask for the command: it declares the policy that decides who may run it. A
+     * command without one is only run by the journal's own code or yielded by another command.
      */
-    public function entryOf(string $command): CommandEntry
+    public function isOpenToCallers(string $command): bool
     {
-        return $this->entry($command)->entry;
-    }
-
-    /** @return Option<CommandEntryAttribute> */
-    public function runContextOf(string $command): Option
-    {
-        return Option::fromValue($this->commands[$command]->runContext ?? null);
-    }
-
-    /**
-     * Whether the command is an application command, the kind a user or an agent may ask for.
-     */
-    public function isApplicationCommand(string $command): bool
-    {
-        return $this->entryOf($command) === CommandEntry::Application;
+        return $this->entry($command)->authorize !== null;
     }
 
     public function ownerOf(string $command): string

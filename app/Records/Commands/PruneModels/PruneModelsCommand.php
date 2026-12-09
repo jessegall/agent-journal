@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Records\Commands\PruneModels;
 
-use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Attributes\HandledBy;
-use App\Bus\Enums\CommandEntry;
 use App\Records\RecordCommand;
 
 /**
@@ -16,5 +14,4 @@ use App\Records\RecordCommand;
  * @extends RecordCommand<null>
  */
 #[HandledBy(PruneModelsHandler::class)]
-#[CommandEntryAttribute(CommandEntry::EngineCleanup, 'model prune')]
 final readonly class PruneModelsCommand extends RecordCommand {}

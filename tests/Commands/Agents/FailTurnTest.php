@@ -6,7 +6,6 @@ namespace Tests\Commands\Agents;
 
 use App\Agents\Commands\FailTurn\FailTurnCommand;
 use App\Agents\Commands\StartTurn\StartTurnCommand;
-use App\Bus\Enums\CommandEntry;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Data\TurnRequest;
@@ -29,11 +28,9 @@ final class FailTurnTest extends TestCase
     {
         $session = AgentResolver::one($this->journal->owner()->createAgent('Main')->id)->resolve()->liveSession ?? $this->fail('No session.');
         $request = TurnRequest::forSession($session, 'Go on.', []);
-        $this->journal->runAtTrustedEntry(CommandEntry::DriverWorker, 'turn start', new StartTurnCommand($request));
+        $this->journal->runAsJournal('turn start', new StartTurnCommand($request));
 
-        $this->journal->runAtTrustedEntry(
-            CommandEntry::DriverWorker,
-            'turn failure',
+        $this->journal->runAsJournal('turn failure',
             new FailTurnCommand($request->sessionId, $request->id),
         );
 
@@ -46,9 +43,7 @@ final class FailTurnTest extends TestCase
     {
         $this->journal->owner()->createAgent('Main');
 
-        $this->journal->runAtTrustedEntry(
-            CommandEntry::DriverWorker,
-            'turn failure',
+        $this->journal->runAsJournal('turn failure',
             new FailTurnCommand($this->journal->sessionOf('Main')->id, '01jnoturn000000000000000000'),
         );
 

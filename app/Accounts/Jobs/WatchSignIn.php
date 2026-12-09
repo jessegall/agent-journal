@@ -42,6 +42,6 @@ final class WatchSignIn implements ShouldQueueAfterCommit
     {
         $started = $accounts->prepareContainer($this->attemptId);
 
-        return $commands->run(new WatchSignInCommand($this->attemptId, $started))->get();
+        return $commands->run('sign-in watch', new WatchSignInCommand($this->attemptId, $started))->get();
     }
 }

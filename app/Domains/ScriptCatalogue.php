@@ -65,7 +65,7 @@ final readonly class ScriptCatalogue
     }
 
     /**
-     * Whether scripts can run the registered application command under its policy.
+     * Whether scripts can run the registered command under its policy.
      *
      * @phpstan-assert-if-true class-string<Command<mixed>> $command
      */
@@ -73,7 +73,6 @@ final readonly class ScriptCatalogue
     {
         return $this->reflectors->isSubclassOf($command, Command::class)
             && $this->classes->has($command)
-            && $this->commands->isApplicationCommand($command)
             && $this->commands->applicationAuthorizeOf($command)->isDefined();
     }
 

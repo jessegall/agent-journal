@@ -51,7 +51,7 @@ final readonly class ServiceLogReader
         $isListed = $this->faults->read(CarbonImmutable::now())->configures($name);
 
         if ($this->hasNoReadableLog($isListed, $log)) {
-            return ServiceLogData::ofText(null);
+            return ServiceLogData::ofText();
         }
 
         $text = $this->files->readAtMost($log, self::BYTE_LIMIT);
@@ -61,7 +61,7 @@ final readonly class ServiceLogReader
 
     private function agentLog(string $name): ServiceLogData
     {
-        $noLog = ServiceLogData::ofText(null);
+        $noLog = ServiceLogData::ofText();
 
         try {
             $container = $this->containerNamed($name);

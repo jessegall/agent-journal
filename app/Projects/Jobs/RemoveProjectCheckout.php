@@ -64,7 +64,7 @@ final class RemoveProjectCheckout implements ShouldQueueAfterCommit
             $receipt->diagnostic,
         );
 
-        $commands->run($command);
+        $commands->run('worktree removal', $command);
     }
 
     /**

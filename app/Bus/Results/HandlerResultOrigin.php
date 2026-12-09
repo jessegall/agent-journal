@@ -50,7 +50,7 @@ final readonly class HandlerResultOrigin implements ResultOrigin
 
     public function child(Command $command): ChildOperation
     {
-        return $this->children->declare($this->method, $command);
+        return $this->children->declare($command);
     }
 
     /**

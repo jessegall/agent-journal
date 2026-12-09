@@ -62,7 +62,7 @@ final class TurnDispatcher
      */
     public function run(): void
     {
-        $this->commands->run(new ReleaseTurnDispatchClaimsCommand($this->settings->mostStarting()));
+        $this->commands->run('turn dispatch claims release', new ReleaseTurnDispatchClaimsCommand($this->settings->mostStarting()));
 
         while (! $this->isStopping || $this->children !== []) {
             $this->heartbeat->record();
@@ -115,7 +115,7 @@ final class TurnDispatcher
     private function claimNextDue(): Option
     {
         try {
-            return $this->commands->run(new ClaimTurnDispatchCommand());
+            return $this->commands->run('turn dispatch claim', new ClaimTurnDispatchCommand());
         } catch (Throwable $failure) {
             report($failure);
 

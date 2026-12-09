@@ -8,7 +8,6 @@ use App\Actors\ActorReference;
 use App\Agents\Commands\RegisterTerminalSession\RegisterTerminalSessionCommand;
 use App\Agents\Exceptions\SessionSettingRefused;
 use App\Agents\Models\Agent;
-use App\Bus\Enums\CommandEntry;
 use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Inboxes\Models\Inbox;
 use App\Projects\Commands\RemoveProject\RemoveProjectCommand;
@@ -89,9 +88,7 @@ final class RegisterTerminalSessionTest extends TestCase
         $digest = SessionToken::digestOf(self::TOKEN);
         $command = new RegisterTerminalSessionCommand($this->folder->project_id, 'claude', 'Shop chat', 'tty-a1b2', $digest, $model, 'low');
 
-        $registration = $this->journal->runAtTrustedEntry(
-            CommandEntry::TerminalLink,
-            'terminal registration',
+        $registration = $this->journal->runAsJournal('terminal registration',
             $command,
         )->get();
 

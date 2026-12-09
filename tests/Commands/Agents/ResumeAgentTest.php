@@ -6,7 +6,6 @@ namespace Tests\Commands\Agents;
 
 use App\Agents\Commands\ResumeAgent\ResumeAgentCommand;
 use App\Agents\Commands\StopAgent\StopAgentCommand;
-use App\Bus\Enums\CommandEntry;
 use App\Resolvers\Agents\AgentResolver;
 use App\Sessions\Data\TurnRequest;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -52,9 +51,7 @@ final class ResumeAgentTest extends TestCase
 
     private function resume(TurnRequest $request): TurnRequest
     {
-        return $this->journal->runAtTrustedEntry(
-            CommandEntry::DriverWorker,
-            'session resume',
+        return $this->journal->runAsJournal('session resume',
             new ResumeAgentCommand($request),
         )->get();
     }

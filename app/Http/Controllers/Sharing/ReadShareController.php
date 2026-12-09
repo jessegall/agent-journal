@@ -38,7 +38,7 @@ final readonly class ReadShareController
             $request->wantsHeadOnly(),
         );
 
-        $page = $dispatchers->run($read)->get();
+        $page = $dispatchers->run('share read', $read)->get();
 
         return $responses->page($page);
     }

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Commands;
 
-use App\Bus\Enums\CommandEntry;
 use Domain\Integrations\Commands\FailGithubClone\FailGithubCloneCommand;
 use Domain\Integrations\Enums\GithubImportStatus;
 use Domain\Integrations\Tests\Fixtures\IntegrationFixtureBuilder;
@@ -24,9 +23,7 @@ final class FailGithubCloneTest extends TestCase
         $integrations = $this->journal->owner()->fixtures(IntegrationFixtureBuilder::class)->githubAccount('Owner');
         $import = $integrations->githubImport('Owner', 'octo-owner/shop', 'one-clone-credential');
 
-        $this->journal->runAtTrustedEntry(
-            CommandEntry::DriverWorker,
-            'repository clone',
+        $this->journal->runAsJournal('repository clone',
             new FailGithubCloneCommand($import->id, 'clone_failed'),
         );
 

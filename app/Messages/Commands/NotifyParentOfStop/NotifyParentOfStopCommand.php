@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace App\Messages\Commands\NotifyParentOfStop;
 
-use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Attributes\HandledBy;
 use App\Bus\Attributes\NeedsOneSnapshot;
-use App\Bus\Enums\CommandEntry;
 use App\Messages\MessageCommand;
 use App\Support\Data\RecordIdentity;
 
@@ -20,7 +18,6 @@ use App\Support\Data\RecordIdentity;
  */
 #[NeedsOneSnapshot]
 #[HandledBy(NotifyParentOfStopHandler::class)]
-#[CommandEntryAttribute(CommandEntry::DriverWorker, 'child stopped')]
 final readonly class NotifyParentOfStopCommand extends MessageCommand
 {
     public function __construct(

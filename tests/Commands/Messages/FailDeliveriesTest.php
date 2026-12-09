@@ -6,7 +6,6 @@ namespace Tests\Commands\Messages;
 
 use App\Actors\AttentionOrigin;
 use App\Agents\Commands\StartTurn\StartTurnCommand;
-use App\Bus\Enums\CommandEntry;
 use App\Messages\Commands\FailDeliveries\FailDeliveriesCommand;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\StartRefusalType;
@@ -43,9 +42,7 @@ final class FailDeliveriesTest extends TestCase
         ]);
         $this->journal->asSystem(new StartTurnCommand($turn));
 
-        $this->journal->runAtTrustedEntry(
-            CommandEntry::DriverWorker,
-            'failed session run',
+        $this->journal->runAsJournal('failed session run',
             new FailDeliveriesCommand($session->id, $turn->id),
         );
 

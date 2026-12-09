@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Sessions;
 
-use App\Bus\Enums\CommandEntry;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Commands\CertifyPassedStops\CertifyPassedStopsCommand;
 use App\Sessions\Enums\StopCheckStatus;
@@ -55,9 +54,7 @@ final class CertifyPassedStopsTest extends TestCase
     {
         $this->app->make(EngineAccess::class)->withinCleanup(
             CertifyPassedStopsCommand::CLEANUP_SCOPE,
-            fn () => $this->journal->runAtTrustedEntry(
-                CommandEntry::EngineCleanup,
-                self::TRUSTED_ENTRY,
+            fn () => $this->journal->runAsJournal(self::TRUSTED_ENTRY,
                 new CertifyPassedStopsCommand(),
             ),
         );

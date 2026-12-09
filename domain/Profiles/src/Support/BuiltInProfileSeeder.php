@@ -15,6 +15,6 @@ final class BuiltInProfileSeeder extends Seeder
 {
     public function run(JournalCommandDispatcher $dispatchers): void
     {
-        $dispatchers->run(new InstallBuiltInProfilesCommand());
+        $dispatchers->run('built-in profiles', new InstallBuiltInProfilesCommand());
     }
 }

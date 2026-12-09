@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Sharing;
 
-use App\Bus\Enums\CommandEntry;
 use App\Sharing\Commands\ReopenSharedGateways\ReopenSharedGatewaysCommand;
 use App\Sharing\Enums\GatewayOperationType;
 use App\Sharing\Models\Share;
@@ -52,9 +51,7 @@ final class ReopenSharedGatewaysTest extends SharingTestCase
 
     private function reopen(): int
     {
-        return $this->journal->runAtTrustedEntry(
-            CommandEntry::ShareGateway,
-            self::TRUSTED_ENTRY,
+        return $this->journal->runAsJournal(self::TRUSTED_ENTRY,
             new ReopenSharedGatewaysCommand((string) Str::ulid()),
         )->get();
     }

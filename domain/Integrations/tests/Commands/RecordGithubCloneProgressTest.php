@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Commands;
 
-use App\Bus\Enums\CommandEntry;
 use App\Projects\Data\CloneProgressData;
 use Domain\Integrations\Commands\RecordGithubCloneProgress\RecordGithubCloneProgressCommand;
 use Domain\Integrations\Tests\Fixtures\IntegrationFixtureBuilder;
@@ -25,9 +24,7 @@ final class RecordGithubCloneProgressTest extends TestCase
             ->githubAccount('Owner')->githubImport('Owner', credential: 'one-use');
         $progress = CloneProgressData::from(['percent' => 42, 'received' => '8.15 MiB']);
 
-        $result = $this->journal->runAtTrustedEntry(
-            CommandEntry::DriverWorker,
-            'repository clone',
+        $result = $this->journal->runAsJournal('repository clone',
             new RecordGithubCloneProgressCommand($import->id, $progress),
         )->get();
 

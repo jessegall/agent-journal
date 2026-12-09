@@ -13,7 +13,6 @@ use App\Bus\Contracts\GuardedCommandBus;
 use App\Bus\RequestKey;
 use App\States\Concerns\ResolvesTargetStacks;
 use App\States\Engine\Enums\CommandOriginStatus;
-use App\States\Exceptions\StateReplyRefused;
 use App\Support\CommandRegistry;
 use App\Support\StackOperationDeadline;
 use Closure;
@@ -41,10 +40,6 @@ final readonly class RunStateCommand implements Listener
     public function handle(StateCommandReplied $replied): void
     {
         $command = $replied->command;
-
-        if (! $this->commands->isApplicationCommand($command::class)) {
-            throw StateReplyRefused::notApplicationCommand($command::class);
-        }
 
         $status = $this->status($command, $replied, fn () => $this->admittedRun($replied, $command));
 

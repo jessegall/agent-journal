@@ -6,9 +6,7 @@ namespace Domain\Questions\Commands\DeliverWaitingQuestionAnswers;
 
 use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
-use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Attributes\HandledBy;
-use App\Bus\Enums\CommandEntry;
 use Domain\Questions\QuestionCommand;
 
 /**
@@ -18,7 +16,6 @@ use Domain\Questions\QuestionCommand;
  * @extends QuestionCommand<int>
  */
 #[HandledBy(DeliverWaitingQuestionAnswersHandler::class)]
-#[CommandEntryAttribute(CommandEntry::EngineCleanup, 'deliver waiting question answers')]
 final readonly class DeliverWaitingQuestionAnswersCommand extends QuestionCommand
 {
     public const int BATCH = 50;

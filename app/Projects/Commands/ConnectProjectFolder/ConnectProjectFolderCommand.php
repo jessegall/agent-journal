@@ -6,9 +6,7 @@ namespace App\Projects\Commands\ConnectProjectFolder;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Attributes\HandledBy;
-use App\Bus\Enums\CommandEntry;
 use App\Projects\Policies\ConnectionsPolicy;
 use App\Projects\ProjectCommand;
 
@@ -20,7 +18,6 @@ use App\Projects\ProjectCommand;
  */
 #[HandledBy(ConnectProjectFolderHandler::class)]
 #[Authorize(ConnectionsPolicy::class, AccessType::Create)]
-#[CommandEntryAttribute(CommandEntry::Application, 'connect the chosen folder')]
 final readonly class ConnectProjectFolderCommand extends ProjectCommand
 {
     public function __construct(

@@ -9,6 +9,7 @@ use App\Bus\Contracts\Events\Listener;
 use App\Bus\Contracts\JournalCommandDispatcher;
 use Domain\Documents\Events\ReportFiled;
 use Domain\Reporting\Commands\FinishUpdateReport\FinishUpdateReportCommand;
+use Domain\Reporting\ReportingDomain;
 
 /**
  * A report an agent filed may be the update report its run waits for: the run is asked to end with it.
@@ -24,6 +25,6 @@ final readonly class FinishUpdateReportOnFiling implements Listener
         }
 
         $finish = new FinishUpdateReportCommand($event->reportId, $event->actor);
-        $this->commands->run($finish);
+        $this->commands->run(ReportingDomain::JOURNAL_ENTRY, $finish);
     }
 }

@@ -39,7 +39,7 @@ final class RestoreResetAccountCommand extends Command
     {
         User::createForFactoryReset($account->userId, $account->name, $account->email, $account->passwordHash, $account->verifiedAt);
 
-        $commands->run(new ProvisionActorInboxCommand(ActorReference::forUser($account->userId), $account->name));
+        $commands->run('provision actor inbox', new ProvisionActorInboxCommand(ActorReference::forUser($account->userId), $account->name));
     }
 
     private function restoreSession(FactoryResetAccount $account, Session $session): void

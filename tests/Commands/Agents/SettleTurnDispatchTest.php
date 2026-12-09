@@ -9,7 +9,6 @@ use App\Agents\Commands\ClaimTurnDispatch\ClaimTurnDispatchCommand;
 use App\Agents\Commands\FailTurn\FailTurnCommand;
 use App\Agents\Commands\SettleTurnDispatch\SettleTurnDispatchCommand;
 use App\Agents\Data\TurnDispatchClaim;
-use App\Bus\Enums\CommandEntry;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Sessions\TurnDispatchResolver;
 use App\Sessions\Data\TurnRequest;
@@ -41,9 +40,7 @@ final class SettleTurnDispatchTest extends TestCase
     {
         $claim = $this->admitted();
         $sessionId = (string) TurnDispatchResolver::one($claim->id)->resolve()->request?->sessionId;
-        $this->journal->runAtTrustedEntry(
-            CommandEntry::DriverWorker,
-            'turn failure',
+        $this->journal->runAsJournal('turn failure',
             new FailTurnCommand($sessionId, $claim->id),
         );
 
@@ -58,13 +55,11 @@ final class SettleTurnDispatchTest extends TestCase
         $agent = $this->journal->owner()->createAgent('Main');
         $session = AgentResolver::one($agent->id)->resolve()->liveSession ?? $this->fail('No session.');
         TurnDispatch::create(TurnRequest::forSession($session, 'Go on.', []));
-        $claim = $this->journal->runAtTrustedEntry(
-            CommandEntry::DriverWorker,
-            'turn dispatch claim',
+        $claim = $this->journal->runAsJournal('turn dispatch claim',
             new ClaimTurnDispatchCommand(),
         )->getOrCall(fn () => $this->fail('Nothing was due.'));
         $admit = new AdmitTurnDispatchCommand($claim->id, $claim->claim);
-        $this->journal->runAtTrustedEntry(CommandEntry::DriverWorker, 'turn preparation', $admit);
+        $this->journal->runAsJournal('turn preparation', $admit);
 
         return $claim;
     }
@@ -72,6 +67,6 @@ final class SettleTurnDispatchTest extends TestCase
     private function settle(TurnDispatchClaim $claim): void
     {
         $settle = new SettleTurnDispatchCommand($claim->id, $claim->claim);
-        $this->journal->runAtTrustedEntry(CommandEntry::DriverWorker, 'turn dispatch settlement', $settle);
+        $this->journal->runAsJournal('turn dispatch settlement', $settle);
     }
 }

@@ -248,9 +248,9 @@ final readonly class ReleaseSessionProjectsHandler implements CommandHandler
 - A handler never asks the caller's access, kind or ownership to decide whether it may go on: no access enum asked,
   no `isHeldBy` or owner check on `$command->actor()`, no refusal after asking about the caller. A scope only narrows
   which records a resolver reads; it never stands in for a permission.
-- When callers of one command differ in what they may do, its policy says so. When the journal must run a command past a check a
-  user meets, the parent yields it through a trusted child pair in `CoreCommandCatalogue::trustedChildren`, and the
-  journal runs it as itself. Never write a second command for a second caller.
+- When callers of one command differ in what they may do, its policy says so. A yielded child runs as its parent's
+  actor and passes its own policy; a step no caller may ask for alone has no `#[Authorize]` and is only yielded.
+  Never write a second command for a second caller.
 - No class answers permissions beside the policies: no `...Eligibility`, no checker service. An architecture test
   fails on a hand-written permission check outside a policy.
 
@@ -304,9 +304,8 @@ final readonly class ReleaseSessionProjectsHandler implements CommandHandler
   `return DockEntry::create(...);`. The bus hands the caller the record's identity (`RecordIdentity`, its type and
   id), so no model leaves the bus and a stored receipt stays a small value. `HandlerRecordResultTest` fails on a
   handler whose `handle()` answers with a string.
-- A command that only other handlers yield is not open to users or agents: it has no `#[Authorize]` and no
-  `#[CommandEntryAttribute]`, and its doc comment says which action runs it, such as "only the ending of a session
-  runs it".
+- A command that only other handlers yield is not open to users or agents: it has no `#[Authorize]`, and its doc
+  comment says which action runs it, such as "only the ending of a session runs it".
 
 ## Code shown in a guideline
 

@@ -11,7 +11,7 @@ use Closure;
 
 /**
  * A child command bound at its declaration to its producer's scopes; running it enters them again, runs the command
- * through the full bus as its origin, trusted edge or ambient entry decides, and leaves every scope after.
+ * through the full bus, under its origin's check when it has one, and leaves every scope after.
  */
 final readonly class ChildCommand implements ChildOperation
 {

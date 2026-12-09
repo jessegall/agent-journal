@@ -33,7 +33,7 @@ final class ProvisionLocalProjectCommand extends Command
             return self::SUCCESS;
         }
 
-        $commands->run(new CreateProjectCommand(
+        $commands->run('projects local-provision', new CreateProjectCommand(
             $projectKey,
             $label,
         ));

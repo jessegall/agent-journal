@@ -11,7 +11,6 @@ use App\Agents\Enums\RestartStage;
 use App\Agents\Inputs\ShellCommandRequested;
 use App\Agents\Inputs\ToolFinished;
 use App\Agents\Models\AgentRestart;
-use App\Bus\Enums\CommandEntry;
 use App\Drivers\Hooks\Enums\ReplyType;
 use App\Drivers\Hooks\Enums\ToolOutcome;
 use App\Processes\Dtos\ShellCommand;
@@ -63,7 +62,7 @@ final class RestartStateTest extends TestCase
         new AgentContainerRecording()->install();
         $this->journal->owner()->agent('Writer')->useServerClockAt(CarbonImmutable::now());
         $request = TurnRequest::forSession($this->journal->sessionCalled('Writer'), 'Go on.', []);
-        $this->journal->runAtTrustedEntry(CommandEntry::DriverWorker, 'turn start', new StartTurnCommand($request));
+        $this->journal->runAsJournal('turn start', new StartTurnCommand($request));
         $this->turnId = $request->id;
         $agentId = $this->journal->agentCalled('Writer')->id;
         $this->journal->asOwner(new RestartAgentCommand($agentId, [RestartSetting::Model]));

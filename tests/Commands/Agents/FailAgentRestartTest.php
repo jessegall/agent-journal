@@ -11,7 +11,6 @@ use App\Agents\Commands\StartTurn\StartTurnCommand;
 use App\Agents\Enums\RestartSetting;
 use App\Agents\Enums\RestartStage;
 use App\Agents\Models\AgentRestart;
-use App\Bus\Enums\CommandEntry;
 use App\Sessions\Data\TurnRequest;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -35,7 +34,7 @@ final class FailAgentRestartTest extends TestCase
 
         $this->journal->owner()->agent('Main');
         $request = TurnRequest::forSession($this->journal->sessionCalled('Main'), 'Go on.', []);
-        $this->journal->runAtTrustedEntry(CommandEntry::DriverWorker, 'turn start', new StartTurnCommand($request));
+        $this->journal->runAsJournal('turn start', new StartTurnCommand($request));
         $this->agentId = $this->journal->agentCalled('Main')->id;
         $this->restartId = $this->journal->asOwner(new RestartAgentCommand($this->agentId, [RestartSetting::Model]))->get();
     }

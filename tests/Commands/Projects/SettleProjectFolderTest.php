@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Projects;
 
-use App\Bus\Enums\CommandEntry;
 use App\Projects\Commands\SettleProjectFolder\SettleProjectFolderCommand;
 use App\Projects\Data\ProjectFolderReceiptData;
 use App\Projects\Enums\ProjectFolderStatus;
@@ -73,9 +72,7 @@ final class SettleProjectFolderTest extends TestCase
 
     private function settle(ProjectFolderReceiptData $receipt): void
     {
-        $this->journal->runAtTrustedEntry(
-            CommandEntry::DriverWorker,
-            'folder preparation',
+        $this->journal->runAsJournal('folder preparation',
             new SettleProjectFolderCommand($receipt),
         );
     }

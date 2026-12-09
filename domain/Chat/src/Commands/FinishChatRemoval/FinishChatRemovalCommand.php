@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\FinishChatRemoval;
 
-use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Attributes\HandledBy;
-use App\Bus\Enums\CommandEntry;
 use Domain\Chat\ChatCommand;
 
 /**
@@ -16,7 +14,6 @@ use Domain\Chat\ChatCommand;
  * @extends ChatCommand<null>
  */
 #[HandledBy(FinishChatRemovalHandler::class)]
-#[CommandEntryAttribute(CommandEntry::EngineCleanup, 'chat removal')]
 final readonly class FinishChatRemovalCommand extends ChatCommand
 {
     /**

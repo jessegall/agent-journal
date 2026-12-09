@@ -39,6 +39,6 @@ final class StopDepartingSession implements ShouldQueueAfterCommit
 
         $drivers->get($session->driver_key)->stop($session);
 
-        $commands->run(new EndAgentSessionCommand($this->sessionId));
+        $commands->run('end agent session', new EndAgentSessionCommand($this->sessionId));
     }
 }

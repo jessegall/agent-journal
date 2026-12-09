@@ -16,7 +16,7 @@ final class InstallInboxesCommand extends Command
 
     public function handle(JournalCommandDispatcher $dispatchers): int
     {
-        $dispatchers->run(new InstallInboxes());
+        $dispatchers->run('inbox install', new InstallInboxes());
 
         return self::SUCCESS;
     }

@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sessions\Commands\CertifyPassedStops;
 
-use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Attributes\HandledBy;
-use App\Bus\Enums\CommandEntry;
 use App\Sessions\SessionCommand;
 
 /**
@@ -16,7 +14,6 @@ use App\Sessions\SessionCommand;
  * @extends SessionCommand<null>
  */
 #[HandledBy(CertifyPassedStopsHandler::class)]
-#[CommandEntryAttribute(CommandEntry::EngineCleanup)]
 final readonly class CertifyPassedStopsCommand extends SessionCommand
 {
     /**

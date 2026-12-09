@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Reporting\Tests\Commands;
 
-use App\Bus\Enums\CommandEntry;
 use Carbon\CarbonImmutable;
 use Domain\Reporting\Commands\FinishUpdateReport\FinishUpdateReportCommand;
 use Domain\Reporting\Enums\ReporterRunStatus;
@@ -56,9 +55,7 @@ final class FinishUpdateReportTest extends TestCase
 
     private function finish(string $reportId, string $author): void
     {
-        $this->journal->runAtTrustedEntry(
-            CommandEntry::Application,
-            ReportingDomain::JOURNAL_ENTRY,
+        $this->journal->runAsJournal(ReportingDomain::JOURNAL_ENTRY,
             new FinishUpdateReportCommand($reportId, $this->journal->actorCalled($author)),
         );
     }

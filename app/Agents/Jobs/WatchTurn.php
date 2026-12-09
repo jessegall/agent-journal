@@ -26,7 +26,7 @@ final class WatchTurn implements ShouldQueueAfterCommit
 
     public function handle(JournalCommandDispatcher $commands, Dispatcher $jobs): void
     {
-        $isRunning = $commands->run(new WatchTurnCommand($this->sessionId, $this->turnId))->get();
+        $isRunning = $commands->run('turn watch', new WatchTurnCommand($this->sessionId, $this->turnId))->get();
 
         if ($isRunning) {
             $jobs->dispatch(new self($this->sessionId, $this->turnId)->delay(self::SECOND_INTERVAL));

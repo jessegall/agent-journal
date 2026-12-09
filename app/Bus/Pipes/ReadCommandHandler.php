@@ -6,7 +6,6 @@ namespace App\Bus\Pipes;
 
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\CommandEffectAttribute;
-use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Attributes\Commands\RequiresRequestKey;
 use App\Bus\Attributes\HandledBy;
 use App\Bus\Attributes\NeedsOneSnapshot;
@@ -37,7 +36,6 @@ final readonly class ReadCommandHandler implements Pipe
         RequiresRequestKey::class,
         RetainedActorRequestKey::class,
         Authorize::class,
-        CommandEntryAttribute::class,
         HandledBy::class,
     ];
 

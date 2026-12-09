@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Projects;
 
-use App\Bus\Enums\CommandEntry;
 use App\Http\Handover\OneTimeCode;
 use App\Projects\Commands\ConfirmProjectExportAttempt\ConfirmProjectExportAttemptCommand;
 use App\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCommand;
@@ -107,7 +106,7 @@ final class ConfirmProjectExportAttemptTest extends TestCase
     ): string {
         $attemptId = $this->journal->asOwner(new IssueProjectExportAttemptCommand('digest-1'))->get()->id;
         $report = new RecordProjectExportPathCommand('digest-1', $path, $hostMachineName, $folderKeyDigest);
-        $this->journal->runAtTrustedEntry(CommandEntry::FolderReport, 'folder report', $report);
+        $this->journal->runAsJournal('folder report', $report);
 
         return $attemptId;
     }

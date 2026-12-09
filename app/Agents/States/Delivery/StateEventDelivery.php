@@ -9,7 +9,6 @@ use App\Access\StateEvents\StateEventScope;
 use App\Agents\Contracts\Events\PushesWork;
 use App\Agents\Exceptions\FrameNotHeld;
 use App\Agents\Exceptions\StateEventAfterCommitFailed;
-use App\Agents\Exceptions\StateEventCommandRefused;
 use App\Agents\Exceptions\StateEventMethodUnregistered;
 use App\Agents\References\Exceptions\ActivationRefused;
 use App\Agents\States\EventDelivery\RecoveredWork;
@@ -377,10 +376,6 @@ final readonly class StateEventDelivery
         foreach (array_filter($result->effects, fn (Command|Event $effect) => $effect instanceof Command) as $command) {
             if (! $this->commands->has($command::class)) {
                 throw CommandNotRegistered::for($command::class);
-            }
-
-            if (! $this->commands->isApplicationCommand($command::class)) {
-                throw StateEventCommandRefused::for($command::class);
             }
         }
 

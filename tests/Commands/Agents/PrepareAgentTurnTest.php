@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Commands\Agents;
 
 use App\Agents\Commands\PrepareAgentTurn\PrepareAgentTurnCommand;
-use App\Bus\Enums\CommandEntry;
 use App\Resolvers\Agents\AgentResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\TurnAdmission;
@@ -37,9 +36,7 @@ final class PrepareAgentTurnTest extends TestCase
 
     private function prepare(TurnRequest $request): TurnAdmission
     {
-        return $this->journal->runAtTrustedEntry(
-            CommandEntry::DriverWorker,
-            'turn preparation',
+        return $this->journal->runAsJournal('turn preparation',
             new PrepareAgentTurnCommand($request),
         )->get();
     }

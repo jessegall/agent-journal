@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Commands\Sessions;
 
 use App\Agents\Commands\RequestAgentSessionDeparture\RequestAgentSessionDepartureCommand;
-use App\Bus\Enums\CommandEntry;
 use App\Sessions\Commands\StopDepartingSessions\StopDepartingSessionsCommand;
 use App\Sessions\Jobs\StopDepartingSession;
 use Illuminate\Support\Facades\Queue;
@@ -45,6 +44,6 @@ final class StopDepartingSessionsTest extends TestCase
 
     private function sweep(): void
     {
-        $this->journal->runAtTrustedEntry(CommandEntry::DriverWorker, 'departing sessions', new StopDepartingSessionsCommand());
+        $this->journal->runAsJournal('departing sessions', new StopDepartingSessionsCommand());
     }
 }

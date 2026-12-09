@@ -48,6 +48,6 @@ final class CreateProjectTest extends TestCase
 
     private function create(string $key, string $label): void
     {
-        $this->app->make(JournalCommandDispatcher::class)->run(new CreateProjectCommand($key, $label));
+        $this->app->make(JournalCommandDispatcher::class)->run('projects local-provision', new CreateProjectCommand($key, $label));
     }
 }

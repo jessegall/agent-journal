@@ -6,7 +6,6 @@ namespace Tests\Commands\Agents;
 
 use App\Agents\Commands\ClaimTurnDispatch\ClaimTurnDispatchCommand;
 use App\Agents\Data\TurnDispatchClaim;
-use App\Bus\Enums\CommandEntry;
 use App\Resolvers\Agents\AgentResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Models\TurnDispatch;
@@ -49,9 +48,7 @@ final class ClaimTurnDispatchTest extends TestCase
      */
     private function claim(): Option
     {
-        return $this->journal->runAtTrustedEntry(
-            CommandEntry::DriverWorker,
-            'turn dispatch claim',
+        return $this->journal->runAsJournal('turn dispatch claim',
             new ClaimTurnDispatchCommand(),
         );
     }

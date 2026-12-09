@@ -8,8 +8,6 @@ use App\Access\Dtos\TrustedEntryAuthority;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Actors\SystemActor;
-use App\Bus\CommandEntrance;
-use App\Bus\Enums\CommandEntry;
 use App\Bus\Transaction;
 use App\Support\ContainerScope;
 use App\Support\Reads\Contracts\ReadLog;
@@ -76,8 +74,7 @@ final readonly class EnginePass
             return $this->app->make(CurrentActorSetter::class)->within(
                 ActorReference::of(new SystemActor()),
                 new TrustedEntryAuthority('engine pass'),
-                fn () => $this->app->make(CommandEntrance::class)
-                    ->through(CommandEntry::EngineCleanup, $work(...)),
+                $work(...),
             );
         } finally {
             $this->app->make(EngineAccess::class)->clear();

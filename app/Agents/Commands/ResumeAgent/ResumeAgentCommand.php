@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Commands\ResumeAgent;
 
 use App\Agents\AgentCommand;
-use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Attributes\HandledBy;
-use App\Bus\Enums\CommandEntry;
 use App\Sessions\Data\TurnRequest;
 
 /**
@@ -17,7 +15,6 @@ use App\Sessions\Data\TurnRequest;
  * @extends AgentCommand<TurnRequest>
  */
 #[HandledBy(ResumeAgentHandler::class)]
-#[CommandEntryAttribute(CommandEntry::DriverWorker)]
 final readonly class ResumeAgentCommand extends AgentCommand
 {
     public function __construct(public TurnRequest $request) {}

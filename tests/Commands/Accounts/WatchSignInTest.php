@@ -8,7 +8,6 @@ use App\Accounts\Commands\CancelSignIn\CancelSignInCommand;
 use App\Accounts\Commands\StartSignIn\StartSignInCommand;
 use App\Accounts\Commands\WatchSignIn\WatchSignInCommand;
 use App\Accounts\Enums\SignInMethod;
-use App\Bus\Enums\CommandEntry;
 use App\Drivers\DriverKey;
 use App\Support\Files\Enums\RootFolder;
 use Illuminate\Support\Facades\Queue;
@@ -53,9 +52,7 @@ final class WatchSignInTest extends TestCase
 
     private function watch(string $attemptId): bool
     {
-        return $this->journal->runAtTrustedEntry(
-            CommandEntry::DriverWorker,
-            'sign-in watch',
+        return $this->journal->runAsJournal('sign-in watch',
             new WatchSignInCommand($attemptId),
         )->get();
     }

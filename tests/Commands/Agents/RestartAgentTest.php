@@ -10,7 +10,6 @@ use App\Agents\Commands\StopAgent\StopAgentCommand;
 use App\Agents\Enums\RestartSetting;
 use App\Agents\Enums\RestartStage;
 use App\Agents\Models\AgentRestart;
-use App\Bus\Enums\CommandEntry;
 use App\Sessions\Data\TurnRequest;
 use PhpOption\Option;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -81,6 +80,6 @@ final class RestartAgentTest extends TestCase
     private function admitTurn(): void
     {
         $request = TurnRequest::forSession($this->journal->sessionCalled('Main'), 'Go on.', []);
-        $this->journal->runAtTrustedEntry(CommandEntry::DriverWorker, 'turn start', new StartTurnCommand($request));
+        $this->journal->runAsJournal('turn start', new StartTurnCommand($request));
     }
 }

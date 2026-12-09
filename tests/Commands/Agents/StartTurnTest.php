@@ -8,7 +8,6 @@ use App\Agents\Commands\StartTurn\StartTurnCommand;
 use App\Agents\Commands\StopAgent\StopAgentCommand;
 use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\AgentSession;
-use App\Bus\Enums\CommandEntry;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Data\TurnRequest;
@@ -77,9 +76,7 @@ final class StartTurnTest extends TestCase
 
     private function admit(TurnRequest $request): TurnAdmission
     {
-        return $this->journal->runAtTrustedEntry(
-            CommandEntry::DriverWorker,
-            'turn start',
+        return $this->journal->runAsJournal('turn start',
             new StartTurnCommand($request),
         )->get();
     }

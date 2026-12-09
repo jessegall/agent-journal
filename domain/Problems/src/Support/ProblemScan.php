@@ -47,7 +47,7 @@ final readonly class ProblemScan
     private function reconcile(ProblemSubject $subject, ProblemScanContext $scan): void
     {
         try {
-            $this->commands->run(new ReconcileProblemCommand($subject, $scan));
+            $this->commands->run('problem scan', new ReconcileProblemCommand($subject, $scan));
         } catch (Throwable $failure) {
             // One subject's failure keeps its recorded state; the operator reads it in the log.
             $this->exceptions->report($failure);

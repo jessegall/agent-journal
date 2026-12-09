@@ -19,6 +19,6 @@ final readonly class GithubLoginHandover
     {
         $handOver = new HandOverGithubLoginCommand(codeDigest: $this->codeDigest, credential: $credential);
 
-        $this->dispatchers->run($handOver);
+        $this->dispatchers->run('github handover', $handOver);
     }
 }

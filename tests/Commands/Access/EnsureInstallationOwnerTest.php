@@ -52,6 +52,6 @@ final class EnsureInstallationOwnerTest extends TestCase
     {
         $command = new EnsureInstallationOwnerCommand(self::EMAIL, $password, 'Owner');
 
-        return $this->app->make(JournalCommandDispatcher::class)->run($command)->get();
+        return $this->app->make(JournalCommandDispatcher::class)->run('installation owner', $command)->get();
     }
 }

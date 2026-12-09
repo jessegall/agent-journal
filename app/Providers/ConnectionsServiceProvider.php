@@ -45,7 +45,7 @@ final class ConnectionsServiceProvider extends ServiceProvider
 
     private function scheduleAttemptPruning(Schedule $schedule): void
     {
-        $schedule->call(fn (JournalCommandDispatcher $commands) => $commands->run(new QueueWorktreeRemovalsCommand()))
+        $schedule->call(fn (JournalCommandDispatcher $commands) => $commands->run('worktree removal', new QueueWorktreeRemovalsCommand()))
             ->everyMinute()
             ->name('worktree removals')
             ->withoutOverlapping();

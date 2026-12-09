@@ -28,7 +28,7 @@ final readonly class RegisterTerminalSessionController
             $request->effort(),
         );
 
-        $registered = $commands->run($registration)->get();
+        $registered = $commands->run('terminal registration', $registration)->get();
 
         return new JsonResponse($registered, 200, ['Cache-Control' => 'no-store']);
     }

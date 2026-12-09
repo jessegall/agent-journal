@@ -79,6 +79,6 @@ final readonly class BindTaskCheckResult implements Listener
 
         $result = $found->get();
 
-        $this->journal->run(new BindTaskCheckCommand($result->runId, $result->receiptId));
+        $this->journal->run(self::ENTRY, new BindTaskCheckCommand($result->runId, $result->receiptId));
     }
 }

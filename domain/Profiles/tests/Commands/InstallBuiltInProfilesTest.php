@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Commands;
 
-use App\Bus\Enums\CommandEntry;
 use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Commands\InstallBuiltInProfiles\InstallBuiltInProfilesCommand;
 use Domain\Profiles\Models\Profile;
@@ -29,15 +28,11 @@ final class InstallBuiltInProfilesTest extends TestCase
         $this->journal->owner();
         Profile::query()->delete();
 
-        $this->journal->runAtTrustedEntry(
-            CommandEntry::HostControl,
-            self::TRUSTED_ENTRY,
+        $this->journal->runAsJournal(self::TRUSTED_ENTRY,
             new InstallBuiltInProfilesCommand(),
         );
         $installed = Profile::query()->count();
-        $this->journal->runAtTrustedEntry(
-            CommandEntry::HostControl,
-            self::TRUSTED_ENTRY,
+        $this->journal->runAsJournal(self::TRUSTED_ENTRY,
             new InstallBuiltInProfilesCommand(),
         );
 

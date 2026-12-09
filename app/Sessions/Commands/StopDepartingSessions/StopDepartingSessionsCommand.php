@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sessions\Commands\StopDepartingSessions;
 
-use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Attributes\HandledBy;
-use App\Bus\Enums\CommandEntry;
 use App\Sessions\SessionCommand;
 
 /**
@@ -15,5 +13,4 @@ use App\Sessions\SessionCommand;
  * @extends SessionCommand<null>
  */
 #[HandledBy(StopDepartingSessionsHandler::class)]
-#[CommandEntryAttribute(CommandEntry::DriverWorker, 'departing sessions')]
 final readonly class StopDepartingSessionsCommand extends SessionCommand {}

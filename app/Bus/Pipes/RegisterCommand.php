@@ -48,9 +48,7 @@ final readonly class RegisterCommand implements Pipe
             middleware: $middleware,
             rules: $rules,
             authorize: $declared->authorize,
-            entry: $declared->entry,
             receiptPartition: $declared->receiptPartition(),
-            runContext: $declared->runContext,
         );
     }
 

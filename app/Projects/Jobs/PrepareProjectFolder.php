@@ -40,7 +40,7 @@ final class PrepareProjectFolder implements ShouldQueueAfterCommit
             $receipt = self::operation($service, ProjectFolderOperationType::Inspect, $source, $folder);
         }
 
-        $commands->run(new SettleProjectFolderCommand($receipt));
+        $commands->run('folder preparation', new SettleProjectFolderCommand($receipt));
     }
 
     private static function operation(

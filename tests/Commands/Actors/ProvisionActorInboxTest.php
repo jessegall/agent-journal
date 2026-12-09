@@ -7,7 +7,6 @@ namespace Tests\Commands\Actors;
 use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Actors\Commands\ProvisionActorInbox\ProvisionActorInboxCommand;
-use App\Bus\Enums\CommandEntry;
 use App\Inboxes\Commands\JoinInbox\JoinInboxCommand;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Inboxes\Models\Inbox;
@@ -31,7 +30,7 @@ final class ProvisionActorInboxTest extends TestCase
      */
     private const array TABLES = ['agent_stacks', 'shell_receipts'];
 
-    private const string TRUSTED_ENTRY = 'An actor is given its own inbox by the journal.';
+    private const string TRUSTED_ENTRY = 'provision actor inbox';
 
     public function test_the_actor_names_its_new_inbox_as_its_default_with_itself_as_its_member(): void
     {
@@ -46,9 +45,7 @@ final class ProvisionActorInboxTest extends TestCase
     {
         $actor = $this->provision('Ada');
 
-        $opened = $this->journal->runAtTrustedEntry(
-            CommandEntry::Application,
-            self::TRUSTED_ENTRY,
+        $opened = $this->journal->runAsJournal(self::TRUSTED_ENTRY,
             new OpenInboxCommand([$actor], 'Notes'),
         )->get();
 
@@ -60,13 +57,10 @@ final class ProvisionActorInboxTest extends TestCase
         $actor = $this->provision('Ada');
         $actorInbox = $this->defaultInboxOf($actor);
         $other = $this->provision('Bea');
+        $this->journal->owner();
 
-        $this->journal->runAtTrustedEntry(
-            CommandEntry::Application,
-            'inbox membership',
-            new JoinInboxCommand($actorInbox, $other),
-        );
-        $this->journal->asSystem(new ProvisionActorInboxCommand($actor, 'Ada'));
+        $this->journal->asOwner(new JoinInboxCommand($actorInbox, $other));
+        $this->journal->runAsJournal(self::TRUSTED_ENTRY, new ProvisionActorInboxCommand($actor, 'Ada'));
 
         $this->assertSame($actorInbox, $this->defaultInboxOf($actor));
     }
@@ -75,7 +69,7 @@ final class ProvisionActorInboxTest extends TestCase
     {
         $actor = ActorReference::of(User::factory()->create(['name' => $name]));
 
-        $this->journal->asSystem(new ProvisionActorInboxCommand($actor, $name));
+        $this->journal->runAsJournal(self::TRUSTED_ENTRY, new ProvisionActorInboxCommand($actor, $name));
 
         return $actor;
     }

@@ -20,7 +20,7 @@ final class ProcessCatchUpReadersCommand extends Command
 
     public function handle(JournalCommandDispatcher $dispatchers): int
     {
-        $looked = $dispatchers->run(new ReadMissedOutputChunksCommand())->get();
+        $looked = $dispatchers->run('process catch-up readers', new ReadMissedOutputChunksCommand())->get();
 
         $this->line("{$looked} written parts read on.");
 

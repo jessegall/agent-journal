@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Connections;
 
-use App\Bus\Enums\CommandEntry;
 use App\Http\Handover\OneTimeCode;
 use App\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCommand;
 use App\Projects\Commands\RecordProjectExportPath\RecordProjectExportPathCommand;
@@ -29,7 +28,7 @@ final class FolderReportStatusControllerProjectsFolderReportStatusGetTest extend
         $digest = $codes->digestOf($code);
         $journal->owner()->asOwner(new IssueProjectExportAttemptCommand($digest, null));
         $report = new RecordProjectExportPathCommand($digest, '/home/lee/shop', null, null);
-        $journal->runAtTrustedEntry(CommandEntry::FolderReport, 'folder report', $report);
+        $journal->runAsJournal('folder report', $report);
 
         return RouteCall::as(Caller::Public)->headers(['Authorization' => "Bearer {$code}"]);
     }

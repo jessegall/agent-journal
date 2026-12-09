@@ -9,10 +9,8 @@ use App\Access\Contracts\StackAdmission;
 use App\Access\StateEvents\StateEventAudience;
 use App\Access\StateEvents\StateEventDispatch;
 use App\Actors\Contracts\ActorRunner;
-use App\Bus\CommandEntrance;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\GuardedCommandBus;
-use App\Bus\Enums\CommandEntry;
 use App\Bus\RequestKey;
 use App\Sessions\Contracts\AgentCallContext;
 use App\States\Contracts\Events\Event;
@@ -37,7 +35,6 @@ final readonly class StateEventEffectRunner
         private ActorRunner $actors,
         private AgentCallContext $session,
         private EngineTargetAccess $engine,
-        private CommandEntrance $entrance,
         private LoggerInterface $log,
         private Dispatcher $events,
         private CommandRegistry $commands,
@@ -105,7 +102,7 @@ final readonly class StateEventEffectRunner
 
         $frame = $audience->engineFrame->get();
 
-        return $this->engine->withinFrameGrant($frame, fn () => $this->asApplicationCaller($audience, $work));
+        return $this->engine->withinFrameGrant($frame, fn () => $this->inCallerSession($audience, $work));
     }
 
     private function audience(StateEventOrigin $origin): StateEventAudience
@@ -159,17 +156,6 @@ final readonly class StateEventEffectRunner
             $audience->authority,
             fn () => $this->session->within($audience->session, $work),
         );
-    }
-
-    /**
-     * @template TResult
-     *
-     * @param  Closure(): TResult  $work
-     * @return TResult
-     */
-    private function asApplicationCaller(StateEventAudience $audience, Closure $work): mixed
-    {
-        return $this->entrance->through(CommandEntry::Application, fn () => $this->inCallerSession($audience, $work));
     }
 
     private function wasHandledAsFact(StateEventOrigin $origin): bool

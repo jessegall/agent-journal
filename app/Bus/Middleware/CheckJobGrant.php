@@ -34,6 +34,6 @@ final readonly class CheckJobGrant implements CommandMiddleware
 
     private function needsNoJobGrantCheck(CommandCall $call): bool
     {
-        return $this->nesting->isNested() || ! $this->registry->isApplicationCommand($call->name());
+        return $this->nesting->isNested() || ! $this->registry->isOpenToCallers($call->name());
     }
 }

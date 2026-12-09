@@ -10,7 +10,6 @@ use App\Agents\Data\AgentProjectChoiceData;
 use App\Agents\Data\AgentProjectSetData;
 use App\Agents\Enums\RestartStage;
 use App\Agents\Models\AgentRestart;
-use App\Bus\Enums\CommandEntry;
 use App\Projects\Commands\ChangeAgentProjects\ChangeAgentProjectsCommand;
 use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Exceptions\AgentProjectsStale;
@@ -30,7 +29,7 @@ final class ChangeAgentProjectsTest extends TestCase
         $this->journal->owner()->agent('Writer')->exportFolders(['manual' => '/srv/manual', 'work' => '/srv/work']);
         $writer = $this->journal->agentCalled('Writer');
         $request = TurnRequest::forSession($this->journal->sessionCalled('Writer'), 'Go on.', []);
-        $this->journal->runAtTrustedEntry(CommandEntry::DriverWorker, 'turn start', new StartTurnCommand($request));
+        $this->journal->runAsJournal('turn start', new StartTurnCommand($request));
 
         foreach (['manual' => 'Manual', 'work' => 'Work'] as $name => $label) {
             $folder = $this->journal->readyFolder($name, $label);

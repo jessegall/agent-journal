@@ -365,7 +365,6 @@ export type ClaudeTool = 'Bash' | 'Edit' | 'MultiEdit' | 'Write' | 'NotebookEdit
 export type CodexTool = 'Bash' | 'write_stdin' | 'apply_patch' | 'tool_search' | 'list_mcp_resources' | 'list_mcp_resource_templates' | 'read_mcp_resource';
 export type CommandAdmissionStage = 'before_middleware' | 'before_handler';
 export type CommandEffectType = 'recovery' | 'state_change' | 'assignment_change';
-export type CommandEntry = 'application' | 'host_control' | 'share_gateway' | 'skill_refresh' | 'engine_maintenance' | 'account_maintenance' | 'driver_worker' | 'folder_report' | 'terminal_link' | 'login_handover';
 export type CommandOriginStatus = 'eligible' | 'stale' | 'target_unavailable';
 export type CommandScopeType = 'all' | 'command' | 'owner';
 export type ConditionOutcome = 'match' | 'no_match' | 'unavailable';

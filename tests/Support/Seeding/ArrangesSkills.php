@@ -57,7 +57,7 @@ trait ArrangesSkills
     public function refreshSkills(): self
     {
         $this->app->forgetScopedInstances();
-        $this->throughEntry(new RefreshSkillsCommand());
+        $this->runAsJournal('skill refresh', new RefreshSkillsCommand());
 
         return $this;
     }

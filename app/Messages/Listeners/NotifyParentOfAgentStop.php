@@ -28,6 +28,6 @@ final readonly class NotifyParentOfAgentStop implements Listener
 
         $notice = new NotifyParentOfStopCommand($event->parentAgentId, $event->agentId, $event->sessionId);
 
-        $this->keys->forChild("agent-stopped-{$event->stopId}", fn () => $this->commands->run($notice));
+        $this->keys->forChild("agent-stopped-{$event->stopId}", fn () => $this->commands->run('child stopped', $notice));
     }
 }

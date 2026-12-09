@@ -22,6 +22,7 @@ use App\Shell\Dtos\OwnerApproval;
 use App\Shell\Exceptions\ReaderProofFailed;
 use App\Shell\Exceptions\ReaderProposalRefused;
 use App\Shell\Exceptions\RequestTransitionRefused;
+use App\Shell\Jobs\ApproveProvenReader;
 use App\Shell\Models\ClassificationRule;
 use App\Shell\Models\RuleProposalRevision;
 use App\Shell\Models\ShellRequest;
@@ -63,7 +64,7 @@ final readonly class ProveReaderHandler implements CommandHandler
     ) {}
 
     /**
-     * @return Generator<int, ApproveProvenReaderCommand, mixed, ReaderProof>
+     * @return Generator<int, ApproveProvenReader, mixed, ReaderProof>
      *
      * @throws ReaderProofFailed
      * @throws ReaderProposalRefused
@@ -82,7 +83,9 @@ final readonly class ProveReaderHandler implements CommandHandler
         $request->prove();
 
         if ($this->isOnlyAddingAReader($declaration->payload)) {
-            yield $this->approvalFor($request, $reader, $proof, $declaration->payload);
+            $approval = $this->approvalFor($request, $reader, $proof, $declaration->payload);
+
+            yield new ApproveProvenReader($approval);
         }
 
         return $proof;

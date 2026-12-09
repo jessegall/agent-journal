@@ -41,7 +41,7 @@ final readonly class MomentReplyOrigin implements ResultOrigin
 
     public function child(Command $command): ChildOperation
     {
-        return $this->children->declare($this->method(), $command);
+        return $this->children->declare($command);
     }
 
     public function assertEffectAllowed(Event|AgentState $effect): void

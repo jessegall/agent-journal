@@ -34,7 +34,7 @@ final class StopIdleScriptEditor implements ShouldQueueAfterCommit
 
     public function handle(JournalCommandDispatcher $journal): void
     {
-        $journal->run(new StopIdleScriptEditorCommand($this->agentId, $this->bindingId, $this->generation));
+        $journal->run('idle script editor', new StopIdleScriptEditorCommand($this->agentId, $this->bindingId, $this->generation));
     }
 
     public static function recoverMissed(ServerClock $clock, Dispatcher $jobs): void

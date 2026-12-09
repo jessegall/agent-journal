@@ -7,7 +7,6 @@ namespace Tests\Commands\Messages;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Dtos\AgentText;
-use App\Bus\Enums\CommandEntry;
 use App\Messages\Commands\NotifyParentOfStop\NotifyParentOfStopCommand;
 use App\Messages\Models\Message;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
@@ -38,7 +37,7 @@ final class NotifyParentOfStopTest extends TestCase
         $session = $this->journal->sessionOf('Reader');
         $notice = new NotifyParentOfStopCommand($lead->id, $reader->id, $session->id);
 
-        $messageId = $this->journal->runAtTrustedEntry(CommandEntry::DriverWorker, self::TRUSTED_ENTRY, $notice)->get();
+        $messageId = $this->journal->runAsJournal(self::TRUSTED_ENTRY, $notice)->get();
 
         $message = Message::query()->findOrFail($messageId->id);
         $inbox = $this->journal->inboxes()->defaultOf(ActorReference::of($lead));

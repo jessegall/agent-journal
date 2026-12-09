@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\ExpireReceipts;
 
-use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Attributes\HandledBy;
-use App\Bus\Enums\CommandEntry;
 use App\Shell\ShellCommand;
 
 /**
@@ -16,7 +14,6 @@ use App\Shell\ShellCommand;
  * @extends ShellCommand<null>
  */
 #[HandledBy(ExpireReceiptsHandler::class)]
-#[CommandEntryAttribute(CommandEntry::EngineCleanup, 'receipt expiry')]
 final readonly class ExpireReceiptsCommand extends ShellCommand
 {
     /**

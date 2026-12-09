@@ -27,6 +27,6 @@ final class ConnectFoundFolder implements ShouldQueueAfterCommit
             return;
         }
 
-        $commands->run(new ConnectProjectFolderCommand($this->exportId, $this->label));
+        $commands->run(self::ENTRY, new ConnectProjectFolderCommand($this->exportId, $this->label));
     }
 }

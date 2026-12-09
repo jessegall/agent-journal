@@ -96,7 +96,7 @@ trait CommittedHookStack
 
         if ($agent->default_inbox_id === null) {
             $provision = new ProvisionActorInboxCommand($actor, $agent->name);
-            $this->app->make(JournalCommandDispatcher::class)->run($provision);
+            $this->app->make(JournalCommandDispatcher::class)->run('provision actor inbox', $provision);
             $agent->refresh();
         }
 

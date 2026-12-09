@@ -306,7 +306,7 @@ final class FolderReportScriptTest extends TestCase
             fn (string $attempt) => $this->journal->asOwner(new ConfirmProjectExportAttemptCommand($attempt)),
         );
         $this->journal->installProfiles();
-        $this->journal->throughEntry(new RefreshSkillsCommand());
+        $this->journal->runAsJournal('skill refresh', new RefreshSkillsCommand());
         $projectSkill = "{$this->folder}/.agents/skills/codex-review";
         File::ensureDirectoryExists($projectSkill, 0700, true);
         File::put("{$projectSkill}/SKILL.md", "# Review\n");
@@ -545,7 +545,7 @@ final class FolderReportScriptTest extends TestCase
             fn (string $attempt) => $this->journal->asOwner(new ConfirmProjectExportAttemptCommand($attempt)),
         );
         $this->journal->installProfiles();
-        $this->journal->throughEntry(new RefreshSkillsCommand());
+        $this->journal->runAsJournal('skill refresh', new RefreshSkillsCommand());
         $projectSkill = "{$this->folder}/.claude/skills/local-review";
         File::ensureDirectoryExists($projectSkill, 0700, true);
         File::put("{$projectSkill}/SKILL.md", "# Local review\n");

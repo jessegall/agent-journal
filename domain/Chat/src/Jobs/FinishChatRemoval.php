@@ -23,6 +23,6 @@ final class FinishChatRemoval implements ShouldQueueAfterCommit
 
     public function handle(JournalCommandDispatcher $commands): void
     {
-        $commands->run(new FinishChatRemovalCommand($this->inboxIds));
+        $commands->run('chat removal', new FinishChatRemovalCommand($this->inboxIds));
     }
 }

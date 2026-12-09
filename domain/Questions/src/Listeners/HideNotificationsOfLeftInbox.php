@@ -31,6 +31,6 @@ final readonly class HideNotificationsOfLeftInbox implements Listener
 
     private function hide(HideLeftInboxNotificationsCommand $command): int
     {
-        return $this->journal->run($command)->get();
+        return $this->journal->run('left inbox', $command)->get();
     }
 }

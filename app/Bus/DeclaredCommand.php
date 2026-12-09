@@ -6,21 +6,19 @@ namespace App\Bus;
 
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\CommandEffectAttribute;
-use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Attributes\Commands\RequiresRequestKey;
 use App\Bus\Attributes\NeedsOneSnapshot;
 use App\Bus\Attributes\ReceiptPartition;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Bus\Concerns\Reflects;
-use App\Bus\Enums\CommandEntry;
 use App\Bus\Exceptions\CommandDeclarationInvalid;
 use App\States\Engine\Enums\CommandEffectType;
 use App\Support\ReceiptRetention;
 use App\Support\Reflection\Reflector;
 
 /**
- * One command an owner lists, with the handler of its name, and what its attributes declare: an application
- * command declares at most one Authorize and no CommandEntryAttribute, a trusted command one non-application CommandEntryAttribute and no Authorize.
+ * One command an owner lists, with the handler of its name, and the one Authorize it may declare: a command without
+ * one is only run by the journal's own code or yielded by another command.
  */
 final readonly class DeclaredCommand
 {
@@ -34,9 +32,7 @@ final readonly class DeclaredCommand
         public string $command,
         public CommandOwner $owner,
         public string $handler,
-        public Authorize|null $authorize,
-        public CommandEntry $entry,
-        public CommandEntryAttribute|null $runContext = null,
+        public Authorize|null $authorize = null,
     ) {}
 
     /**
@@ -51,26 +47,15 @@ final readonly class DeclaredCommand
     {
         $declaration = Reflector::of($command);
         $authorizations = $declaration->attributes(Authorize::class);
-        $entries = $declaration->attributes(CommandEntryAttribute::class);
+        $declaresAuthorizeTwice = count($authorizations) > 1;
 
-        $declaredEntry = $entries->first();
-        $entry = $declaredEntry->map(self::entryOf(...))->getOrElse(CommandEntry::Application);
-        $runContext = $declaredEntry->filter(self::hasReason(...))->getOrElse(null);
-
-        $fault = match (true) {
-            count($authorizations) > 1 || count($entries) > 1 => 'it declares Authorize or Entry twice',
-            count($authorizations) > 0 && $entry !== CommandEntry::Application => 'it declares both Authorize and Entry',
-            count($entries) > 0 && $entry === CommandEntry::Application && $runContext === null => 'an application command names Entry only with the reason the journal runs it for',
-            default => null,
-        };
-
-        if ($fault !== null) {
-            throw CommandDeclarationInvalid::for($command, $fault);
+        if ($declaresAuthorizeTwice) {
+            throw CommandDeclarationInvalid::for($command, 'it declares Authorize twice');
         }
 
         $authorize = $authorizations->first()->getOrElse(null);
 
-        return new self($command, $owner, $handler, $authorize, $entry, $runContext);
+        return new self($command, $owner, $handler, $authorize);
     }
 
     public function needsSnapshot(): bool
@@ -153,15 +138,5 @@ final readonly class DeclaredCommand
     private function requiresAndRetainsKey(bool $requiresKey, bool $retainsKey): bool
     {
         return $requiresKey && $retainsKey;
-    }
-
-    private static function entryOf(CommandEntryAttribute $declared): CommandEntry
-    {
-        return $declared->entry;
-    }
-
-    private static function hasReason(CommandEntryAttribute $declared): bool
-    {
-        return $declared->hasReason();
     }
 }

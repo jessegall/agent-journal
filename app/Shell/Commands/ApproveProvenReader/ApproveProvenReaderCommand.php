@@ -11,7 +11,7 @@ use App\Shell\ShellCommand;
 
 /**
  * A proven reader of a command already allowed is approved by its proof, the journal approving it as itself; only the
- * proof that was just recorded runs it.
+ * job that follows a recorded proof runs it.
  *
  * @extends ShellCommand<ApprovalReceipt>
  */
@@ -19,7 +19,7 @@ use App\Shell\ShellCommand;
 final readonly class ApproveProvenReaderCommand extends ShellCommand
 {
     /**
-     * The trusted entry the journal approves a proven reader under, as itself.
+     * The work the journal approves a proven reader under, as itself.
      */
     public const string APPROVAL_ENTRY = 'proven reader approval';
 

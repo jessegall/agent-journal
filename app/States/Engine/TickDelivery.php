@@ -7,10 +7,7 @@ namespace App\States\Engine;
 use App\Access\Dtos\FrameGrant;
 use App\Agents\Commands\SaveFrameTimes\SaveFrameTimesCommand;
 use App\Agents\Dtos\FrameSettlement;
-use App\Bus\CommandEntrance;
-use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandBus;
-use App\Bus\Enums\CommandEntry;
 use App\Resolvers\Agents\AgentStackRecordResolver;
 use App\States\Engine\Dtos\TickBatch;
 use App\States\Engine\Dtos\TickCandidate;
@@ -51,7 +48,6 @@ final readonly class TickDelivery
         private CommandBus $commands,
         private EngineConfiguration $settings,
         private TickOriginLock $origins,
-        private CommandEntrance $entrance,
         private LoggerInterface $log,
     ) {}
 
@@ -89,7 +85,7 @@ final readonly class TickDelivery
 
             foreach ($commands->all() as $command) {
                 $locks = WorkLockSet::for($candidate->target, $candidate->occurrence, $command);
-                $this->origins->runWith($locks, fn () => $this->runAsApplication($command));
+                $this->origins->runWith($locks, fn () => $this->commands->run($command));
             }
 
             return true;
@@ -195,14 +191,6 @@ final readonly class TickDelivery
         }
 
         return new Some($candidate);
-    }
-
-    /**
-     * @param  Command<mixed>  $command
-     */
-    private function runAsApplication(Command $command): mixed
-    {
-        return $this->entrance->through(CommandEntry::Application, fn () => $this->commands->run($command));
     }
 
     /** @return list<array{TickCandidate, CarbonImmutable, int}> */

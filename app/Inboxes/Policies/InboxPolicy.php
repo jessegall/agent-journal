@@ -54,8 +54,9 @@ final readonly class InboxPolicy implements Policy
     }
 
     /**
-     * Opening an inbox needs the caller among its members, or the journal; only the journal opens one it is in, and
-     * a user among the members must be admitted to inboxes.
+     * Opening an inbox needs the caller among its members, or the journal, or the inbox to be one actor's own, as
+     * starting an agent gives it; only the journal opens one it is in, and a user among the members must be admitted
+     * to inboxes. An opener outside the inbox can neither read it nor change who is in it.
      *
      * @param  list<ActorReference>  $members
      */
@@ -82,7 +83,11 @@ final readonly class InboxPolicy implements Policy
             return Response::deny('Only the journal opens an inbox it is in.');
         }
 
-        if (! self::hasMember($members, $opener)) {
+        $isOwnInbox = count($members) === 1;
+
+        $isOutsider = ! $isOwnInbox && ! self::hasMember($members, $opener);
+
+        if ($isOutsider) {
             return Response::deny('The opener is not among the members.');
         }
 

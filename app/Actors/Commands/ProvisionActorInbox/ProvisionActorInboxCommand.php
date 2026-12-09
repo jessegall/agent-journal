@@ -6,10 +6,8 @@ namespace App\Actors\Commands\ProvisionActorInbox;
 
 use App\Actors\ActorCommand;
 use App\Actors\ActorReference;
-use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Attributes\HandledBy;
 use App\Bus\Attributes\NeedsOneSnapshot;
-use App\Bus\Enums\CommandEntry;
 
 /**
  * Gives an actor a plain inbox it names as its default.
@@ -18,7 +16,6 @@ use App\Bus\Enums\CommandEntry;
  */
 #[NeedsOneSnapshot]
 #[HandledBy(ProvisionActorInboxHandler::class)]
-#[CommandEntryAttribute(CommandEntry::Application, 'provision actor inbox')]
 final readonly class ProvisionActorInboxCommand extends ActorCommand
 {
     public function __construct(

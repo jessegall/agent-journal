@@ -6,7 +6,6 @@ namespace Tests\Architecture;
 
 use App\Access\Commands\DisableUser\DisableUserCommand;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Attributes\Commands\RequiresRequestKey;
 use App\Bus\Attributes\NeedsOneSnapshot;
 use App\Bus\RegisteredMiddleware;
@@ -71,7 +70,6 @@ final class CommandFolderTest extends TestCase
             foreach ([
                 NeedsOneSnapshot::class,
                 Authorize::class,
-                CommandEntryAttribute::class,
                 RequiresRequestKey::class,
             ] as $attribute) {
                 if ($declaration->hasAttribute($attribute) && ! $registry->has($class)) {

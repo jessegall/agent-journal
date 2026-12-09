@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Fixtures;
 
-use App\Bus\Enums\CommandEntry;
 use App\Http\Handover\OneTimeCode;
 use Domain\Integrations\Commands\ConnectGithubAccount\ConnectGithubAccountCommand;
 use Domain\Integrations\Commands\ImportGithubRepository\ImportGithubRepositoryCommand;
@@ -85,7 +84,7 @@ final readonly class IntegrationFixtureBuilder
 
         if ($credential !== null) {
             $start = new StartGithubCloneCommand($importId, hash('sha256', $credential));
-            $this->journal->runAtTrustedEntry(CommandEntry::DriverWorker, 'repository clone', $start);
+            $this->journal->runAsJournal('repository clone', $start);
         }
 
         return GithubImport::query()->acrossActors()->whereKey($importId)->sole();

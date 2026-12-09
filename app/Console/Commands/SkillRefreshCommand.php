@@ -27,7 +27,7 @@ final class SkillRefreshCommand extends Command
             return self::FAILURE;
         }
 
-        $refresh = $dispatchers->run(new RefreshSkillsCommand())->get();
+        $refresh = $dispatchers->run('skill refresh', new RefreshSkillsCommand())->get();
 
         if ($refresh->failure !== null) {
             $this->error(

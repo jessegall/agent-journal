@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Records;
 
-use App\Bus\Enums\CommandEntry;
 use App\Records\Commands\InstallNumbers\InstallNumbersCommand;
 use App\Records\Models\GlobalGroup;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -25,8 +24,8 @@ final class InstallNumbersTest extends TestCase
     {
         GlobalGroup::query()->delete();
 
-        $this->journal->runAtTrustedEntry(CommandEntry::HostControl, self::TRUSTED_ENTRY, new InstallNumbersCommand());
-        $this->journal->runAtTrustedEntry(CommandEntry::HostControl, self::TRUSTED_ENTRY, new InstallNumbersCommand());
+        $this->journal->runAsJournal(self::TRUSTED_ENTRY, new InstallNumbersCommand());
+        $this->journal->runAsJournal(self::TRUSTED_ENTRY, new InstallNumbersCommand());
 
         $this->assertSame(1, GlobalGroup::query()->where('name', GlobalGroup::JOURNAL)->count());
     }

@@ -25,7 +25,7 @@ final readonly class DeliverQuestionAnswer implements Listener
         $sender = QuestionResolver::one($event->questionId)->resolve()->sender;
 
         if (ActorAbility::WorksInSessions->isHeldBy($sender)) {
-            $this->journal->run(new DeliverWaitingQuestionAnswersCommand($sender->id));
+            $this->journal->run('deliver waiting question answers', new DeliverWaitingQuestionAnswersCommand($sender->id));
         }
     }
 }

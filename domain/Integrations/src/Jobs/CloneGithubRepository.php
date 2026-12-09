@@ -34,6 +34,11 @@ use Illuminate\Foundation\Queue\Queueable;
  */
 final class CloneGithubRepository implements ShouldQueueAfterCommit
 {
+    /**
+     * The name the clone's commands run under as the journal's own work.
+     */
+    public const string WORK = 'repository clone';
+
     use Queueable;
 
     /**
@@ -66,7 +71,9 @@ final class CloneGithubRepository implements ShouldQueueAfterCommit
         }
 
         if (! $checkouts->isBound($import->export_id)) {
-            if ($this->attempts() >= $this->tries) {
+            $hasUsedEveryTry = $this->attempts() >= $this->tries;
+
+            if ($hasUsedEveryTry) {
                 $this->settle($commands, new FailGithubCloneCommand($import->id, 'folder_not_bound'));
             } else {
                 $this->release(self::BIND_WAIT_SECONDS);
@@ -144,14 +151,18 @@ final class CloneGithubRepository implements ShouldQueueAfterCommit
             return false;
         }
 
-        if (preg_match_all('/^PROGRESS ([0-9]{1,3}) ([0-9.]+ [KMG]?i?B)$/m', $output, $matches) === 0) {
+        $hasNoProgressLine = preg_match_all('/^PROGRESS ([0-9]{1,3}) ([0-9.]+ [KMG]?i?B)$/m', $output, $matches) === 0;
+
+        if ($hasNoProgressLine) {
             return true;
         }
 
         $percent = (int) end($matches[1]);
         $received = (string) end($matches[2]);
 
-        if ($import->progress_percent === $percent && $import->progress_received === $received) {
+        $isProgressUnchanged = $import->progress_percent === $percent && $import->progress_received === $received;
+
+        if ($isProgressUnchanged) {
             return true;
         }
 
@@ -159,7 +170,7 @@ final class CloneGithubRepository implements ShouldQueueAfterCommit
 
         $record = new RecordGithubCloneProgressCommand($this->importId, $progress);
 
-        return $commands->run($record)->get();
+        return $commands->run(self::WORK, $record)->get();
     }
 
     private function settle(
@@ -167,7 +178,7 @@ final class CloneGithubRepository implements ShouldQueueAfterCommit
         StartGithubCloneCommand|FinishGithubCloneCommand|FailGithubCloneCommand $command,
     ): GithubImportRefused|null {
         try {
-            $commands->run($command);
+            $commands->run(self::WORK, $command);
         } catch (GithubImportRefused $refusal) {
             return $refusal;
         }

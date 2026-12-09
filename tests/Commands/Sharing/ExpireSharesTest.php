@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Sharing;
 
-use App\Bus\Enums\CommandEntry;
 use App\Sharing\Commands\ExpireShares\ExpireSharesCommand;
 use App\Sharing\Enums\ShareStatus;
 use App\Sharing\Models\Share;
@@ -41,9 +40,7 @@ final class ExpireSharesTest extends SharingTestCase
         $this->travel(2)->days();
         $current = $this->grantForADay(TestActorFactory::record('binders.binder', 2), $configuration);
 
-        $expiry = $this->journal->runAtTrustedEntry(
-            CommandEntry::ShareGateway,
-            self::TRUSTED_ENTRY,
+        $expiry = $this->journal->runAsJournal(self::TRUSTED_ENTRY,
             new ExpireSharesCommand(),
         )->get();
 

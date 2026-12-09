@@ -6,7 +6,6 @@ namespace Tests\Commands\Accounts;
 
 use App\Accounts\Commands\EnsureScenarioAccount\EnsureScenarioAccountCommand;
 use App\Accounts\Models\Account;
-use App\Bus\Enums\CommandEntry;
 use App\Drivers\Scenario\ScenarioDriver;
 use App\Support\Files\Enums\RootFolder;
 use Illuminate\Support\Facades\Queue;
@@ -37,14 +36,10 @@ final class EnsureScenarioAccountTest extends TestCase
 
     public function test_the_replay_account_is_signed_in_once(): void
     {
-        $this->journal->runAtTrustedEntry(
-            CommandEntry::HostControl,
-            'scenario account',
+        $this->journal->runAsJournal('scenario account',
             new EnsureScenarioAccountCommand(),
         );
-        $this->journal->runAtTrustedEntry(
-            CommandEntry::HostControl,
-            'scenario account',
+        $this->journal->runAsJournal('scenario account',
             new EnsureScenarioAccountCommand(),
         );
 

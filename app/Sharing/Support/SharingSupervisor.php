@@ -37,6 +37,11 @@ use Psr\Log\LoggerInterface;
  */
 final class SharingSupervisor
 {
+    /**
+     * The name the supervisor's commands run under as the journal's own work.
+     */
+    private const string WORK = 'sharing supervisor';
+
     public readonly string $runId;
 
     public function __construct(
@@ -205,7 +210,7 @@ final class SharingSupervisor
      */
     private function asSystem(Command $command): Option
     {
-        return $this->dispatchers->run($command);
+        return $this->dispatchers->run(self::WORK, $command);
     }
 
     private function outcome(

@@ -22,7 +22,7 @@ final readonly class WritesDuringEvaluation implements SkillConditionEvaluator
 
     public function evaluate(SkillRecipient $recipient, Data $parameters): ConditionResult
     {
-        $this->dispatchers->run(new InstallNumbersCommand());
+        $this->dispatchers->run('number install', new InstallNumbersCommand());
 
         return ConditionResult::match('wrote');
     }

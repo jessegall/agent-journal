@@ -20,7 +20,8 @@ use Tests\TestCase;
 
 /**
  * An inbox opens for exactly its members: one actor alone is a valid set, the order of the members never matters, and
- * a title only names a new inbox. An opener outside the set, a member named twice and an unknown actor are refused.
+ * a title only names a new inbox. An actor's own inbox may be opened by another actor, who stays out of it. An opener
+ * outside a larger set, a member named twice and an unknown actor are refused.
  */
 #[TestsCommand(OpenInboxCommand::class)]
 final class OpenInboxTest extends TestCase
@@ -74,6 +75,17 @@ final class OpenInboxTest extends TestCase
             fn () => $this->journal->runAs('Planner', new OpenInboxCommand($members, 'Theirs')),
             ActorNotAllowed::class,
         );
+    }
+
+    public function test_an_agent_opens_another_actors_own_inbox_without_joining_it(): void
+    {
+        $builder = $this->journal->actorCalled('Builder');
+
+        $opened = $this->journal->runAs('Planner', new OpenInboxCommand([$builder], 'Builder'))->get();
+
+        $inbox = InboxResolver::one($opened->id)->resolve();
+        $this->assertTrue($inbox->hasActiveMember($builder));
+        $this->assertFalse($inbox->hasActiveMember($this->journal->actorCalled('Planner')));
     }
 
     public function test_an_agent_never_opens_an_inbox_the_journal_is_in(): void

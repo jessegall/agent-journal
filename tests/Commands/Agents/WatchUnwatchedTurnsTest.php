@@ -8,7 +8,6 @@ use App\Agents\Commands\ConfirmTurnStart\ConfirmTurnStartCommand;
 use App\Agents\Commands\StartTurn\StartTurnCommand;
 use App\Agents\Commands\WatchUnwatchedTurns\WatchUnwatchedTurnsCommand;
 use App\Agents\Jobs\WatchTurn;
-use App\Bus\Enums\CommandEntry;
 use App\Sessions\Data\TurnRequest;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -31,7 +30,7 @@ final class WatchUnwatchedTurnsTest extends TestCase
         $this->travel(2)->minutes();
         Queue::fake();
 
-        $this->journal->runAtTrustedEntry(CommandEntry::DriverWorker, 'turn watch', new WatchUnwatchedTurnsCommand());
+        $this->journal->runAsJournal('turn watch', new WatchUnwatchedTurnsCommand());
 
         Queue::assertPushed(WatchTurn::class, fn (WatchTurn $watch) => $watch->turnId === $request->id);
     }
@@ -43,7 +42,7 @@ final class WatchUnwatchedTurnsTest extends TestCase
         $this->journal->asSystem(new StartTurnCommand(TurnRequest::forSession($session, 'Go on.', [])));
         $this->travel(2)->minutes();
 
-        $this->journal->runAtTrustedEntry(CommandEntry::DriverWorker, 'turn watch', new WatchUnwatchedTurnsCommand());
+        $this->journal->runAsJournal('turn watch', new WatchUnwatchedTurnsCommand());
 
         Queue::assertNotPushed(WatchTurn::class);
     }

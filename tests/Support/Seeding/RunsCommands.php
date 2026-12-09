@@ -4,15 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Support\Seeding;
 
-use App\Actors\ActorStore;
-use App\Bus\CommandEntrance;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\CommittedListenerFailureReporter;
-use App\Bus\Enums\CommandEntry;
 use App\Bus\JournalCommandDispatcher;
 use App\Bus\RequestKey;
-use App\Support\CommandRegistry;
 use Closure;
 use Illuminate\Support\Str;
 use PhpOption\Option;
@@ -23,7 +19,7 @@ use Tests\Support\Bus\RecordedListenerFailureSink;
 
 /**
  * How the journal fixture sends a command: on the bus as the actor in place, keyed or not, or as the journal itself
- * through a trusted entry; each gives the command's own result back and leaves the actor in place selected.
+ * under a named work; each gives the command's own result back and leaves the actor in place selected.
  */
 trait RunsCommands
 {
@@ -87,48 +83,23 @@ trait RunsCommands
     }
 
     /**
-     * Runs the command as the journal itself does, from the entry and under the trusted entry its listener names, and
-     * puts the actor in place back afterwards.
+     * Runs the command as the journal itself does under the named work, as a job or a listener runs it, and puts the
+     * actor in place back afterwards.
      *
      * @template TResult
      *
      * @param  Command<TResult>  $command
      * @return Option<TResult>
      */
-    public function runAtTrustedEntry(CommandEntry $entry, string $trustedEntry, Command $command): Option
+    public function runAsJournal(string $work, Command $command): Option
     {
-        $dispatcher = $this->app->make(JournalCommandDispatcher::class)->for($entry);
-        $actors = $this->app->make(ActorStore::class);
+        $journal = $this->app->make(JournalCommandDispatcher::class);
 
         try {
-            return $this->refusingOutsideWrites(
-                fn (): Option => $actors->actAsSystem(
-                    $trustedEntry,
-                    fn (): Option => $dispatcher->run($command),
-                ),
-            );
+            return $this->refusingOutsideWrites(fn (): Option => $journal->run($work, $command));
         } finally {
             $this->requests->reselect();
         }
-    }
-
-    /**
-     * Runs a trusted entry's command as the system, through the command's own entry.
-     *
-     * @template TResult
-     *
-     * @param  Command<TResult>  $command
-     * @return Option<TResult>
-     */
-    public function throughEntry(Command $command): Option
-    {
-        $entry = $this->app->make(CommandRegistry::class)->entryOf($command::class);
-        $dispatcher = $this->app->make(JournalCommandDispatcher::class)->for($entry);
-        $actors = $this->app->make(ActorStore::class);
-
-        return $this->refusingOutsideWrites(
-            fn (): mixed => $actors->actAsSystem('test', fn (): mixed => $dispatcher->run($command)),
-        );
     }
 
     /**
@@ -147,25 +118,9 @@ trait RunsCommands
     }
 
     /**
-     * Runs the work as the system inside the entry, as a listener of a command that arrived there runs: the commands it
-     * sends pass that entry's check.
-     *
-     * @template TResult
-     *
-     * @param  Closure(): TResult  $work
-     * @return TResult
-     */
-    public function runInside(CommandEntry $entry, Closure $work): mixed
-    {
-        $entrance = $this->app->make(CommandEntrance::class);
-        $actors = $this->app->make(ActorStore::class);
-
-        return $actors->actAsSystem('test', fn (): mixed => $entrance->through($entry, $work));
-    }
-
-    /**
-     * The same as throughEntry() on a request of its own: the scoped instances are forgotten before and after it, so
-     * neither the last request nor the next one shares its actor, and the actor the journal had in place comes back.
+     * Runs the command as the journal's own test work on a request of its own: the scoped instances are forgotten
+     * before and after it, so neither the last request nor the next one shares its actor, and the actor the journal had
+     * in place comes back.
      *
      * @template TResult
      *
@@ -177,7 +132,9 @@ trait RunsCommands
         $this->app->forgetScopedInstances();
 
         try {
-            return $this->throughEntry($command);
+            return $this->refusingOutsideWrites(
+                fn (): mixed => $this->app->make(JournalCommandDispatcher::class)->run('test', $command),
+            );
         } finally {
             $this->app->forgetScopedInstances();
             $this->requests->reselect();

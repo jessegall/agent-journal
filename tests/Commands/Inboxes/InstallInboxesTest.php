@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Inboxes;
 
-use App\Bus\Enums\CommandEntry;
 use App\Inboxes\Commands\InstallInboxes\InstallInboxesCommand;
 use App\Inboxes\Commands\JoinInbox\JoinInboxCommand;
 use App\Inboxes\Models\Inbox;
@@ -39,18 +38,14 @@ final class InstallInboxesTest extends TestCase
         $main = Inbox::query()->withName(Inbox::MAIN)->firstOrFail()->id;
         $this->journal->owner()->agent('Planner');
 
-        $this->journal->runAtTrustedEntry(
-            CommandEntry::Application,
-            'inbox membership',
-            new JoinInboxCommand($main, $this->journal->actorCalled('Planner')),
-        );
+        $this->journal->asOwner(new JoinInboxCommand($main, $this->journal->actorCalled('Planner')));
 
         $this->assertSame($main, Inbox::query()->withName(Inbox::MAIN)->firstOrFail()->id);
     }
 
     private function install(): void
     {
-        $this->journal->runAtTrustedEntry(CommandEntry::HostControl, self::TRUSTED_ENTRY, new InstallInboxesCommand());
+        $this->journal->runAsJournal(self::TRUSTED_ENTRY, new InstallInboxesCommand());
     }
 
     /**

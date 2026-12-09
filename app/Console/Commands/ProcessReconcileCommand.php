@@ -19,7 +19,7 @@ final class ProcessReconcileCommand extends Command
 
     public function handle(JournalCommandDispatcher $dispatchers): int
     {
-        $lost = $dispatchers->run(new ReconcileLostRunsCommand())->get();
+        $lost = $dispatchers->run('process reconcile', new ReconcileLostRunsCommand())->get();
 
         $this->line("{$lost} runs marked lost.");
 

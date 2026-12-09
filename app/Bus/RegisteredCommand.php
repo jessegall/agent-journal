@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\Bus;
 
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Attributes\ReceiptPartition;
-use App\Bus\Enums\CommandEntry;
 use App\States\Engine\Enums\CommandEffectType;
 use App\Support\ReceiptRetention;
 
@@ -35,8 +33,6 @@ final readonly class RegisteredCommand
         public array $middleware,
         public array $rules,
         public Authorize|null $authorize = null,
-        public CommandEntry $entry = CommandEntry::Application,
         public ReceiptPartition|null $receiptPartition = null,
-        public CommandEntryAttribute|null $runContext = null,
     ) {}
 }

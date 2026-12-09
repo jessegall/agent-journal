@@ -15,7 +15,6 @@ use App\Agents\Dtos\AgentDispatch;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Bus\Command;
-use App\Bus\Enums\CommandEntry;
 use App\Domains\DomainRegistry;
 use App\Drivers\DriverKey;
 use App\Drivers\DriverService;
@@ -285,7 +284,7 @@ final class TestJournal
      */
     public function installInboxes(): self
     {
-        $this->runAtTrustedEntry(CommandEntry::HostControl, 'inbox install', new InstallInboxesCommand());
+        $this->runAsJournal('inbox install', new InstallInboxesCommand());
 
         return $this;
     }
@@ -589,7 +588,7 @@ final class TestJournal
     private function walkWelcomeStep(Command $step): void
     {
         if ($step instanceof RecordProjectExportPathCommand) {
-            $this->runAtTrustedEntry(CommandEntry::FolderReport, 'folder report', $step);
+            $this->runAsJournal('folder report', $step);
 
             return;
         }
@@ -701,7 +700,7 @@ final class TestJournal
         $key = $folderKey === '' ? bin2hex(random_bytes(32)) : $folderKey;
         $keyDigest = $this->app->make(OneTimeCode::class)->digestOf($key);
         $report = new RecordProjectExportPathCommand($digest, $path, $hostMachineName, $keyDigest);
-        $this->runAtTrustedEntry(CommandEntry::FolderReport, 'folder report', $report);
+        $this->runAsJournal('folder report', $report);
         $this->asOwner(new ConfirmProjectExportAttemptCommand($attemptId))->get();
 
         return HostMachineFolder::query()->acrossActors()->where('path', $path)->sole();

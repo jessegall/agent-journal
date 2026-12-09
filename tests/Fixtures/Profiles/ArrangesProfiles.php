@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Profiles;
 
 use App\Agents\Models\Agent;
-use App\Bus\Enums\CommandEntry;
 use App\Domains\DomainRegistry;
 use App\Sessions\Contracts\SessionRevisionRevoked;
 use App\Sessions\Support\StartProfileKey;
@@ -50,9 +49,7 @@ trait ArrangesProfiles
         $isProfilesDomainBooted = $domains->ownerOfClass(ProfilesDomain::class)->isDefined();
 
         if ($isProfilesDomainBooted && ! $this->hasBuiltInProfiles) {
-            $this->runAtTrustedEntry(
-                CommandEntry::HostControl,
-                'built-in profiles',
+            $this->runAsJournal('built-in profiles',
                 new InstallBuiltInProfilesCommand(),
             );
             $this->hasBuiltInProfiles = true;

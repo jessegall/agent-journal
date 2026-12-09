@@ -8,7 +8,6 @@ use App\Agents\Commands\ClaimTurnStart\ClaimTurnStartCommand;
 use App\Agents\Commands\FailTurn\FailTurnCommand;
 use App\Agents\Commands\StartTurn\StartTurnCommand;
 use App\Agents\TurnStartService;
-use App\Bus\Enums\CommandEntry;
 use App\Drivers\Exceptions\TerminalStartRefused;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
@@ -35,9 +34,7 @@ final class ClaimTurnStartTest extends TestCase
         $request = $this->admitted($agent->id);
         $this->journal->retireProfile(StartProfileKey::fromString('agent'));
 
-        $claimed = $this->journal->runAtTrustedEntry(
-            CommandEntry::DriverWorker,
-            'turn start',
+        $claimed = $this->journal->runAsJournal('turn start',
             new ClaimTurnStartCommand($request->sessionId, $request->id),
         )->get();
         $this->assertFalse($claimed);
@@ -49,9 +46,7 @@ final class ClaimTurnStartTest extends TestCase
         $request = $this->admitted($this->journal->owner()->createAgent('Main')->id);
 
         $claim = new ClaimTurnStartCommand($request->sessionId, $request->id);
-        $claimed = $this->journal->runAtTrustedEntry(
-            CommandEntry::DriverWorker,
-            TurnStartService::CLAIM_ENTRY,
+        $claimed = $this->journal->runAsJournal(TurnStartService::CLAIM_ENTRY,
             $claim,
         );
         $this->assertTrue($claimed->get());
@@ -64,15 +59,11 @@ final class ClaimTurnStartTest extends TestCase
     public function test_a_turn_past_its_reservation_starts_nothing(): void
     {
         $request = $this->admitted($this->journal->owner()->createAgent('Main')->id);
-        $this->journal->runAtTrustedEntry(
-            CommandEntry::DriverWorker,
-            'turn failure',
+        $this->journal->runAsJournal('turn failure',
             new FailTurnCommand($request->sessionId, $request->id),
         );
 
-        $this->assertFalse($this->journal->runAtTrustedEntry(
-            CommandEntry::DriverWorker,
-            'turn start',
+        $this->assertFalse($this->journal->runAsJournal('turn start',
             new ClaimTurnStartCommand($request->sessionId, $request->id),
         )->get());
 
@@ -86,9 +77,7 @@ final class ClaimTurnStartTest extends TestCase
         $request = $this->admitted($session->agent_id);
         $this->expectException(TerminalStartRefused::class);
 
-        $this->journal->runAtTrustedEntry(
-            CommandEntry::DriverWorker,
-            'turn start',
+        $this->journal->runAsJournal('turn start',
             new ClaimTurnStartCommand($request->sessionId, $request->id),
         );
     }
@@ -97,7 +86,7 @@ final class ClaimTurnStartTest extends TestCase
     {
         $session = AgentResolver::one($agentId)->resolve()->liveSession ?? $this->fail('No session.');
         $request = TurnRequest::forSession($session, 'Go on.', []);
-        $this->journal->runAtTrustedEntry(CommandEntry::DriverWorker, 'turn start', new StartTurnCommand($request));
+        $this->journal->runAsJournal('turn start', new StartTurnCommand($request));
 
         return $request;
     }

@@ -8,7 +8,6 @@ use App\Bus\Contracts\CommandMiddleware;
 use App\Bus\Middleware\AdmitStack;
 use App\Bus\Middleware\AuthorizeCommand;
 use App\Bus\Middleware\BindDispatcher;
-use App\Bus\Middleware\CheckEntry;
 use App\Bus\Middleware\CheckJobGrant;
 use App\Bus\Middleware\GuardCommandOrigin;
 use App\Bus\Middleware\GuardCommandProject;
@@ -36,7 +35,6 @@ final class CommandFrame
     public const array FIRST = [
         LogCommand::class,
         RefuseWriteDuringRead::class,
-        CheckEntry::class,
         BindDispatcher::class,
         ValidateCommand::class,
         AdmitStack::class,

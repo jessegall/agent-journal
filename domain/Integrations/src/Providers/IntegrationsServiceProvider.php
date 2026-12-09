@@ -8,6 +8,7 @@ use App\Access\Contracts\GrantRegistry;
 use App\Projects\Contracts\RepositoryAccountSource;
 use App\Projects\Policies\ConnectionsPolicy;
 use Domain\Integrations\Contracts\GithubCredentialClient as GithubCredentialClientContract;
+use Domain\Integrations\Jobs\CloneGithubRepository;
 use Domain\Integrations\Support\CredentialService\GithubCredentialClient;
 use Domain\Integrations\Support\GithubRepositoryAccountSource;
 use Illuminate\Support\ServiceProvider;
@@ -23,7 +24,7 @@ final class IntegrationsServiceProvider extends ServiceProvider
     public function boot(GrantRegistry $systemEntries): void
     {
         // The clone worker connects the folder it cloned into as a project.
-        $systemEntries->allow('repository clone', ConnectionsPolicy::class);
+        $systemEntries->allow(CloneGithubRepository::WORK, ConnectionsPolicy::class);
 
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/integrations.php');
 
