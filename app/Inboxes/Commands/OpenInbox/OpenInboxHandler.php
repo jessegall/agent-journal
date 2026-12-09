@@ -6,20 +6,17 @@ namespace App\Inboxes\Commands\OpenInbox;
 
 use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorSource;
-use App\Actors\Contracts\RecipientActor;
 use App\Actors\Exceptions\ActorUnavailable;
 use App\Bus\Contracts\CommandHandler;
 use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Inboxes\Exceptions\InvalidInboxMemberGroup;
 use App\Inboxes\Models\Inbox;
-use App\Resolvers\Access\UserResolver;
-use App\Resolvers\Agents\AgentResolver;
+use App\Resolvers\Actors\ActorNameResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Time\Contracts\ServerClock;
-use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
@@ -114,31 +111,19 @@ final readonly class OpenInboxHandler implements CommandHandler
         return $oldest;
     }
 
+    /**
+     * The members' names in order; a member whose name cannot be read is named by its reference.
+     */
     private function labelOf(InboxMemberGroup $members): string
     {
-        $users = UserResolver::collection($members->userIds())->resolve();
-        $agents = AgentResolver::collection($members->agentIds())->resolve();
-        $named = $users->concat($agents)->keyBy(static fn (RecipientActor $actor) => $actor->actorId());
+        $names = ActorNameResolver::of($members->actors)->resolve();
+        $labels = [];
 
-        $labels = array_map(
-            static fn (ActorReference $actor): string => self::nameOf($named, $actor),
-            $members->actors,
-        );
+        foreach ($members->actors as $actor) {
+            $labels[] = $names->nameOf($actor) ?? $actor->text();
+        }
 
         return implode(', ', $labels);
-    }
-
-    /**
-     * The actor's display name, or its reference when no user or agent record names it.
-     *
-     * @param  Collection<string, RecipientActor>  $named
-     */
-    private static function nameOf(Collection $named, ActorReference $actor): string
-    {
-        $found = Option::fromValue($named->get($actor->id));
-        $name = $found->map(static fn (RecipientActor $recipient) => $recipient->displayName());
-
-        return $name->getOrElse($actor->text());
     }
 
     private function createInbox(InboxMemberGroup $members, string|null $title, string $key): Inbox

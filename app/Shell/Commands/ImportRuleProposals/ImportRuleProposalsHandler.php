@@ -8,7 +8,7 @@ use App\Bus\Attributes\Atomic;
 use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Models\Project;
-use App\Projects\SelectedProject;
+use App\Resolvers\Projects\ProjectResolver;
 use App\Resolvers\Shell\RuleProposalResolver;
 use App\Shell\Commands\OpenRuleProposal\OpenRuleProposalCommand;
 use App\Shell\Data\ImportedProposalReceipt;
@@ -19,6 +19,8 @@ use App\Shell\Exceptions\DeclarationInvalid;
 use App\Shell\Exceptions\RuleProposalRefused;
 use App\Shell\ProposalCheck;
 use App\Support\Data\RecordIdentity;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\SelectedProjectScope;
 use Generator;
 
 /**
@@ -30,10 +32,21 @@ final readonly class ImportRuleProposalsHandler implements CommandHandler
 {
     use InteractsWithBus;
 
+    /**
+     * @param  ProjectResolver<Project>  $project
+     */
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Scoped(new SelectedProjectScope())]
+        private ProjectResolver $project,
+
+        // ----------[ Dependencies ]----------
+
         private RuleDeclarationReader $declarations,
         private ProposalCheck $checks,
-        private SelectedProject $projects,
+
     ) {}
 
     /**
@@ -44,7 +57,8 @@ final readonly class ImportRuleProposalsHandler implements CommandHandler
      */
     public function handle(ImportRuleProposalsCommand $command): Generator
     {
-        $project = $this->projects->find();
+        $project = $this->project->resolve();
+
         $declared = $this->declarations->read($command->declarations);
 
         $this->assertAllCanBeProposed($declared);
@@ -56,7 +70,7 @@ final readonly class ImportRuleProposalsHandler implements CommandHandler
 
             $opened = yield from $this->childResult($open);
 
-            $receipts[] = self::receiptOf($opened, $declaration);
+            $receipts[] = $this->receiptOf($opened, $declaration);
         }
 
         return new ImportedProposalReceipt($receipts);
@@ -87,7 +101,7 @@ final readonly class ImportRuleProposalsHandler implements CommandHandler
         );
     }
 
-    private static function receiptOf(RecordIdentity $opened, DeclaredProposal $declaration): ProposalReceipt
+    private function receiptOf(RecordIdentity $opened, DeclaredProposal $declaration): ProposalReceipt
     {
         $proposal = RuleProposalResolver::one($opened->id)->resolve();
 

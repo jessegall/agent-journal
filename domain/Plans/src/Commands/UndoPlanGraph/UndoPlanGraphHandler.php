@@ -12,7 +12,6 @@ use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Exceptions\PlanGraphChangeMissing;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Resolvers\PlanResolver;
-use Domain\Plans\Support\Plan\PlanGraphCache;
 use Domain\Tasks\Commands\ApplyTaskDependencies\ApplyTaskDependenciesCommand;
 use Generator;
 
@@ -30,12 +29,8 @@ final readonly class UndoPlanGraphHandler extends PlanCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock, Load('phaseTasks')]
+        #[Bind, Lock, Load('phaseTasks', 'graphChanges')]
         private PlanResolver $plan,
-
-        // ----------[ Dependencies ]----------
-
-        private PlanGraphCache $changes,
 
     ) {}
 
@@ -48,10 +43,9 @@ final readonly class UndoPlanGraphHandler extends PlanCommandHandler
     {
         $plan = $this->plan->resolve();
 
-        $actorId = $command->actor()->id;
-
-        $planId = $plan->id;
-        $undo = $this->changes->undo($planId, $actorId)->getOrThrow(PlanGraphChangeMissing::undo());
+        $missing = PlanGraphChangeMissing::undo();
+        $change = $plan->graphChangeOf($command->actor())->getOrThrow($missing);
+        $undo = $change->usable_undo->getOrThrow($missing);
         $taskIds = $plan->taskIds();
 
         yield new ApplyTaskDependenciesCommand(
@@ -61,6 +55,6 @@ final readonly class UndoPlanGraphHandler extends PlanCommandHandler
             $undo->removed,
         );
 
-        $this->changes->forgetUndo($planId, $actorId);
+        $change->forgetUndo();
     }
 }

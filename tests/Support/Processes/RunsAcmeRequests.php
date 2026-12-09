@@ -8,14 +8,12 @@ use App\Actors\ActorReference;
 use App\Agents\Dtos\EvidenceRange;
 use App\Agents\Models\Agent;
 use App\Processes\Commands\ReadOutputTail\ReadOutputTailCommand;
-use App\Processes\Dtos\CapturedChunk;
 use App\Processes\Dtos\SegmentEnd;
 use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Enums\RunMode;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
-use App\Processes\OutputRecorder;
 use App\Records\Enums\RecordRole;
 use App\Shell\Commands\ApproveRuleProposal\ApproveRuleProposalCommand;
 use App\Shell\Commands\ApproveSample\ApproveSampleCommand;
@@ -23,7 +21,7 @@ use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
 use App\Shell\Commands\ProposeReader\ProposeReaderCommand;
 use App\Shell\Commands\ProposeShellRule\ProposeShellRuleCommand;
 use App\Shell\Commands\ProveReader\ProveReaderCommand;
-use App\Shell\Commands\RecordEvidenceReads\RecordEvidenceReadsCommand;
+use App\Shell\Commands\RecordEvidenceViews\RecordEvidenceViewsCommand;
 use App\Shell\Commands\SettleSample\SettleSampleCommand;
 use App\Shell\Commands\StartSample\StartSampleCommand;
 use App\Shell\Data\ProposalReceipt;
@@ -34,7 +32,6 @@ use App\Shell\Dtos\OwnerApproval;
 use App\Shell\Enums\RequestPauseReason;
 use App\Shell\Models\RuleProposal;
 use App\Shell\Models\ShellRequest;
-use Carbon\CarbonImmutable;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Fixtures\Processes\AcmeDeclaration;
 use Tests\Support\TestId;
@@ -114,11 +111,10 @@ trait RunsAcmeRequests
         )->get()->id;
         $segment = ProcessRun::query()->withoutGlobalScopes()->findOrFail($runId)->createSegmentRun(new SegmentKey(1, 1, 'acme verify'));
         $segment->start('host', 1);
-        $recorder = $this->app->make(OutputRecorder::class);
-        $recorder->append(new CapturedChunk($segment, OutputStream::Stdout, $output, CarbonImmutable::now()));
+        $this->journal->segmentOutput($segment, OutputStream::Stdout, $output);
         $segment->finishProcess(SegmentEnd::exited($status));
         $segment->finishDraining();
-        $recorder->finish($segment, SegmentEnd::exited($status));
+        $this->journal->segmentCaptureMarked($segment);
 
         if ($isRead) {
             $this->readAsAuthor($runId);
@@ -142,7 +138,7 @@ trait RunsAcmeRequests
         $segments = $run->segments()->pluck('id');
         $envelopes = array_values($segments->map(EvidenceRange::message(...))->all());
         $shown = $run->outcome_version;
-        $this->journal->runAsStart($this->start, new RecordEvidenceReadsCommand($runId, $envelopes, $shown));
+        $this->journal->runAsStart($this->start, new RecordEvidenceViewsCommand($runId, $envelopes, $shown));
         $this->journal->runAsStart(
             $this->start,
             new ReadOutputTailCommand($runId, segment: 1, stream: OutputStream::Stdout, lines: 50),
@@ -176,11 +172,10 @@ trait RunsAcmeRequests
         $run = ProcessRun::create($actor, TestRunAdmissionFactory::of(mode: $mode));
         $segment = $run->createSegmentRun(new SegmentKey(1, 1, 'acme verify'));
         $segment->start('host', 1);
-        $recorder = $this->app->make(OutputRecorder::class);
-        $recorder->append(new CapturedChunk($segment, OutputStream::Stdout, $output, CarbonImmutable::now()));
+        $this->journal->segmentOutput($segment, OutputStream::Stdout, $output);
         $segment->finishProcess(SegmentEnd::exited($status));
         $segment->finishDraining();
-        $recorder->finish($segment, SegmentEnd::exited($status));
+        $this->journal->segmentCaptureMarked($segment);
 
         return $segment->refresh();
     }

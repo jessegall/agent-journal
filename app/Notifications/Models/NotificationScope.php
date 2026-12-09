@@ -157,6 +157,13 @@ final class NotificationScope extends JournalModel implements RootModel
         $this->raise(new NotificationsChanged($this->id));
     }
 
+    // ----------[ Predicates ]----------
+
+    public function isMarkingAll(): bool
+    {
+        return $this->mark_all_through !== null;
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -188,11 +195,6 @@ final class NotificationScope extends JournalModel implements RootModel
             ->inSequenceOrder()->limit($limit)->get();
 
         return array_values($receipts->all());
-    }
-
-    public function isMarkingAll(): bool
-    {
-        return $this->mark_all_through !== null;
     }
 
     /**

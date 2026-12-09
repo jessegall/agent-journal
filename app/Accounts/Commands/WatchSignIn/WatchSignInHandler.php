@@ -4,15 +4,25 @@ declare(strict_types=1);
 
 namespace App\Accounts\Commands\WatchSignIn;
 
-use App\Accounts\AccountSignInService;
+use App\Accounts\AccountLoginService;
+use App\Accounts\AgentUserService;
+use App\Accounts\Concerns\RunsSignIns;
 use App\Accounts\Models\SignInAttempt;
+use App\Bus\Contracts\AdvisoryLock;
 use App\Bus\Contracts\CommandHandler;
+use App\Docker\Contracts\DockerService as Docker;
+use App\Drivers\AgentImageService;
+use App\Drivers\DriverService;
 use App\Resolvers\Accounts\SignInAttemptResolver;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
+use Illuminate\Container\Attributes\Config;
 
 final readonly class WatchSignInHandler implements CommandHandler
 {
+    use RunsSignIns;
+
     /**
      * @param  SignInAttemptResolver<SignInAttempt>  $attempt
      */
@@ -25,12 +35,20 @@ final readonly class WatchSignInHandler implements CommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private AccountSignInService $signIns,
+        private DriverService $drivers,
+        private AccountLoginService $logins,
+        private AgentImageService $images,
+        private Docker $docker,
+        private FileService $files,
+        private AgentUserService $agentUser,
+        private AdvisoryLock $lock,
+        #[Config('journal.accounts.root')]
+        private string $accounts,
 
     ) {}
 
     public function handle(WatchSignInCommand $command): bool
     {
-        return $this->signIns->watch($this->attempt->resolve(), $command->containerId);
+        return $this->watchSignIn($this->attempt->resolve(), $command->containerId);
     }
 }

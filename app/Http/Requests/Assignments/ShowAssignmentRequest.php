@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Assignments;
 
-use App\Http\Requests\Assignments\Concerns\ReadsAssignmentInput;
+use App\Http\Requests\Assignments\Concerns\ParsesAssignmentInput;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -14,7 +14,7 @@ use Illuminate\Foundation\Http\FormRequest;
 #[Scoped]
 final class ShowAssignmentRequest extends FormRequest
 {
-    use ReadsAssignmentInput;
+    use ParsesAssignmentInput;
 
     /**
      * @return array<string, list<mixed>>

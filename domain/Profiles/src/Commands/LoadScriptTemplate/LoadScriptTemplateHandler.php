@@ -59,7 +59,9 @@ final readonly class LoadScriptTemplateHandler extends ProfileCommandHandler
         $draft->assertWorkingVersion($load->version);
         $this->applyTemplate($draft, $command);
 
-        return $this->drafts->workingCopy($draft);
+        $source = $draft->workingSource();
+
+        return $this->drafts->checked($draft->profile_key, $draft->revision, $source, $draft->working_version);
     }
 
     private function applyTemplate(ProfileDraft $draft, LoadScriptTemplateCommand $command): void

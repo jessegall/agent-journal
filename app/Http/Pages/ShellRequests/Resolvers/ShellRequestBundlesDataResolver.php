@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\ShellRequests\Resolvers;
 
+use App\Actors\Contracts\AgentTextRenderer;
 use App\Http\Pages\PageDataResolver;
 use App\Processes\Data\BundleListSectionData;
+use App\Shell\ActiveRuleSet;
+use App\Shell\Concerns\ResolvesProjectRules;
 use App\Shell\Dtos\RuleBundle;
 use App\Shell\Models\ModuleRuleBundle;
-use App\Shell\ProjectRuleStore;
 use App\Shell\ShellRuleRegistry;
 use Illuminate\Container\Attributes\Scoped;
 
@@ -18,17 +20,20 @@ use Illuminate\Container\Attributes\Scoped;
 #[Scoped]
 final class ShellRequestBundlesDataResolver extends PageDataResolver
 {
+    use ResolvesProjectRules;
+
     public function __construct(
-        private readonly ShellRuleRegistry $registry,
-        private readonly ProjectRuleStore $approved,
+        private readonly ShellRuleRegistry $startupRules,
+        private readonly ActiveRuleSet $activeRules,
+        private readonly AgentTextRenderer $texts,
     ) {}
 
     protected function resolveValue(): BundleListSectionData
     {
-        $activated = $this->approved->approvedBundles();
+        $activated = $this->approvedRuleBundles();
 
         $waiting = array_filter(
-            $this->registry->bundles(),
+            $this->startupRules->bundles(),
             fn (RuleBundle $bundle) => $this->isUnapproved($bundle, $activated),
         );
 

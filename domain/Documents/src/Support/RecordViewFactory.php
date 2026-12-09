@@ -34,13 +34,14 @@ final readonly class RecordViewFactory
     {
         $documentResource = $document->asResource();
 
-        $revision = DocumentRevisionReader::current($document);
+        $document->assertHasCurrentRevision();
+        $revision = $document->currentRevision->asResource();
 
         return new DocumentView(
             new Publication(
                 $documentResource->id,
                 (string) $documentResource->number,
-                $revision->asResource()->publicationText,
+                $revision->publicationText,
                 $documentResource->creator,
                 $documentResource->attention,
             ),
@@ -56,6 +57,8 @@ final readonly class RecordViewFactory
     {
         $revisionResource = $revision->asResource();
         $documentResource = $document->asResource();
+        $document->assertHasCurrentRevision();
+        $isHistorical = $document->currentRevision->number !== $revisionResource->number;
 
         return RevisionView::from([
             'documentNumber' => (string) $documentResource->number,
@@ -64,7 +67,7 @@ final readonly class RecordViewFactory
             'authorType' => $revisionResource->authorType,
             'authorId' => $revisionResource->authorId,
             'closedAt' => $revisionResource->closedAt,
-            'isHistorical' => DocumentRevisionReader::current($document)->number !== $revisionResource->number,
+            'isHistorical' => $isHistorical,
         ]);
     }
 
@@ -111,7 +114,8 @@ final readonly class RecordViewFactory
     {
         $documentResource = $document->asResource();
 
-        $revision = DocumentRevisionReader::current($document);
+        $document->assertHasCurrentRevision();
+        $revision = $document->currentRevision->asResource();
 
         return PublicationCard::from([
             'id' => $documentResource->id,
@@ -181,7 +185,8 @@ final readonly class RecordViewFactory
     {
         $documentResource = $document->asResource();
 
-        $revision = DocumentRevisionReader::current($document);
+        $document->assertHasCurrentRevision();
+        $revision = $document->currentRevision->asResource();
 
         return new DockSuggestion(
             'doc',

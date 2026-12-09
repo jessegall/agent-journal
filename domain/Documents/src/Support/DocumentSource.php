@@ -148,7 +148,8 @@ final readonly class DocumentSource implements DocumentSourceContract
         int|null $expectedRevision = null,
     ): RecordText {
         $document = PublishedDocumentResolver::of($number)->resolve();
-        $current = DocumentRevisionReader::current($document)->number;
+        $document->assertHasCurrentRevision();
+        $current = $document->currentRevision->number;
 
         if ($this->hasChangedRevision($expectedRevision, $current)) {
             throw StaleRead::revision($expectedRevision, $current);

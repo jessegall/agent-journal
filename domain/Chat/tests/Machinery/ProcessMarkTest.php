@@ -8,7 +8,7 @@ use App\Bus\Contracts\CommandBus;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Processes\Commands\RecordRunEvents\RecordRunEventsCommand;
 use App\Processes\Commands\StartProcess\StartProcessCommand;
-use App\Processes\Data\RunEventBatch;
+use App\Processes\Dtos\RunEventBatch;
 use App\Processes\Enums\RunEventType;
 use App\Processes\Enums\Tone;
 use App\Processes\Models\ProcessRun;

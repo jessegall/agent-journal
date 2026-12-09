@@ -5,16 +5,21 @@ declare(strict_types=1);
 namespace App\Messages\Commands\GrantMessageWork;
 
 use App\Actors\ActorReference;
+use App\Actors\Enums\ActorAbility;
+use App\Agents\Models\Agent;
+use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Contracts\MessageParticipantSource;
-use App\Messages\Contracts\MessageReaderPolicy;
 use App\Messages\Enums\ReaderAction;
 use App\Messages\Models\Message;
+use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Inboxes\InboxResolver;
+use App\Sessions\Contracts\ProfileSettingsReader;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Time\Contracts\ServerClock;
+use PhpOption\Option;
 
 /**
  * Admits the dispatching actor's independent grant on the message; a reader never takes part for someone else, and
@@ -35,7 +40,7 @@ final readonly class GrantMessageWorkHandler implements CommandHandler
         // ----------[ Dependencies ]----------
 
         private MessageParticipantSource $participants,
-        private MessageReaderPolicy $policy,
+        private ProfileSettingsReader $profiles,
         private ServerClock $clock,
 
     ) {}
@@ -44,8 +49,8 @@ final readonly class GrantMessageWorkHandler implements CommandHandler
     {
         $reader = $command->actor();
 
-        // The reader's policy is asked first, so a reader that only reads never locks the inbox.
-        if ($this->policy->actionFor($reader) !== ReaderAction::Participate) {
+        // The reader's work is asked first, so a reader that only reads never locks the inbox.
+        if ($this->readerActionOf($reader) !== ReaderAction::Participate) {
             return false;
         }
 
@@ -58,6 +63,36 @@ final readonly class GrantMessageWorkHandler implements CommandHandler
         $this->grant($message, $reader);
 
         return true;
+    }
+
+    /**
+     * What the reader does with messages: a user observes, an agent that never ran takes part, and an agent's session
+     * follows its start profile.
+     */
+    private function readerActionOf(ActorReference $reader): ReaderAction
+    {
+        if (! ActorAbility::WorksInSessions->isHeldBy($reader)) {
+            return ReaderAction::Observe;
+        }
+
+        $agent = AgentResolver::option($reader->id)->resolve();
+        $found = $agent->flatMap($this->liveOrLatestSessionOf(...));
+
+        if ($found->isEmpty()) {
+            return ReaderAction::Participate;
+        }
+
+        $session = $found->get();
+
+        return $this->profiles->messageWork($session->profile_key, $session->profile_revision);
+    }
+
+    /**
+     * @return Option<AgentSession>
+     */
+    private function liveOrLatestSessionOf(Agent $agent): Option
+    {
+        return Option::fromValue($agent->liveSession ?? $agent->latestSession);
     }
 
     /**

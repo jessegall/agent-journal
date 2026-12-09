@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Requests;
 
-use App\Http\Requests\Concerns\ReadsOptionalInput;
-use App\Http\Requests\Web\Concerns\ReadsCommentsPage;
+use App\Http\Requests\Concerns\ParsesOptionalInput;
+use App\Http\Requests\Web\Concerns\ParsesCommentsPage;
 use App\Support\Reads\Dtos\PageSize;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
@@ -17,8 +17,8 @@ use Illuminate\Foundation\Http\FormRequest;
 #[Scoped]
 final class RecordPageRequest extends FormRequest
 {
-    use ReadsCommentsPage;
-    use ReadsOptionalInput;
+    use ParsesCommentsPage;
+    use ParsesOptionalInput;
 
     /**
      * @return array<string, list<mixed>>

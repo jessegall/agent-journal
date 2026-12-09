@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Support\Docking;
 
 use App\Inboxes\Models\Inbox;
+use App\Inboxes\Resources\InboxResource;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
 use Domain\Chat\Contracts\Docking\DockableProvider;
@@ -23,7 +24,7 @@ final readonly class ActivityMarkDockableProvider implements DockableProvider
 {
     public function __construct(private MarkContent $contents) {}
 
-    public function requireReadable(DockDefinition $definition, Inbox $inbox, string $id): Dockable
+    public function requireReadable(DockDefinition $definition, InboxResource $inbox, string $id): Dockable
     {
         $chat = ChatResolver::one($inbox->id)->resolve();
 

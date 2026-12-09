@@ -11,6 +11,7 @@ trait PlanRelationApi
 {
     use PlanPhasesApi;
     use PlanPhaseTasksApi;
+    use PlanGraphChangesApi;
     use PlanReviewEditionsApi;
     use PlanRequestedReviewApi;
     use PlanLatestReviewApi;

@@ -9,12 +9,14 @@ use App\Agents\Dtos\AgentText;
 use App\Processes\Dtos\StopPreparationRequest;
 use App\States\Engine\Dtos\StepOutcome;
 use App\Support\Files\Dtos\WorkspaceReadReference;
+use App\Support\Resolver\Attributes\Scoped;
 use Domain\Profiles\Commands\Support\ProfileCommandHandler;
-use Domain\Profiles\Contracts\ProfileScriptReader;
 use Domain\Profiles\Enums\ProfileRunStatus;
+use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ProfileRun;
 use Domain\Profiles\Resolvers\ContinuedRunResolver;
 use Domain\Profiles\Resolvers\NextRunSequenceResolver;
+use Domain\Profiles\Resolvers\ProfileResolver;
 use Domain\Scripts\Contracts\ScriptChecker as ScriptCheckerContract;
 use Domain\Scripts\Data\CompiledScript;
 use Domain\Scripts\Data\Instruction;
@@ -43,19 +45,30 @@ final readonly class PrepareProfileStopHandler extends ProfileCommandHandler
 
     private const string ENTRY_READ = 'entry';
 
+    /**
+     * @param  ProfileResolver<Profile>  $profile
+     */
     public function __construct(
-        private ProfileScriptReader $profiles,
+
+        // ----------[ Resolvers ]----------
+
+        #[Scoped(ProfileResolver::WITH_KEY, 'request.profileKey')]
+        private ProfileResolver $profile,
+
+        // ----------[ Dependencies ]----------
+
         private ScriptCheckerContract $checks,
         private ScriptKeywordRegistry $keywords,
         private ObjectReader $reader,
         private AgentTextRenderer $texts,
+
     ) {}
 
     public function handle(PrepareProfileStopCommand $command): ProfileRun
     {
         $request = $command->request;
 
-        $script = $this->profiles->scriptAt($request->profileKey, $request->startRevision);
+        $script = $this->profile->resolve()->scriptAt($request->startRevision);
 
         $continued = ContinuedRunResolver::of($request->actor, $request->work, $request->trigger)->resolve();
 

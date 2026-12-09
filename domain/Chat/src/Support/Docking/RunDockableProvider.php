@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Support\Docking;
 
 use App\Inboxes\Models\Inbox;
+use App\Inboxes\Resources\InboxResource;
 use App\Processes\Models\ProcessRun;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
@@ -22,7 +23,7 @@ final readonly class RunDockableProvider implements DockableProvider
 {
     public function __construct(private VisibleRunSource $runs) {}
 
-    public function requireReadable(DockDefinition $definition, Inbox $inbox, string $id): Dockable
+    public function requireReadable(DockDefinition $definition, InboxResource $inbox, string $id): Dockable
     {
         $run = $this->runOf($definition, $id);
 

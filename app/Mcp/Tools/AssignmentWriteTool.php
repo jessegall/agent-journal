@@ -7,7 +7,7 @@ namespace App\Mcp\Tools;
 use App\Actors\Contracts\ActorTypeRegistry;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArgumentSet;
-use App\Mcp\Tools\Concerns\ReadsAssignmentArguments;
+use App\Mcp\Tools\Concerns\ParsesAssignmentArguments;
 use App\Support\AssignmentResult;
 use App\Support\Data\RecordIdentity;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -19,7 +19,7 @@ use PhpOption\Option;
  */
 abstract class AssignmentWriteTool extends JournalWriteTool
 {
-    use ReadsAssignmentArguments;
+    use ParsesAssignmentArguments;
 
     /**
      * Takes the registered actor types, which the arguments are read against.

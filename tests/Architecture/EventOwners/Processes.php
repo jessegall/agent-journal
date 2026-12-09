@@ -118,7 +118,7 @@ return [
         'role' => EventRole::Projection,
         'migrated' => false,
         'builders' => [
-            'app/Processes/RunUpdateSender.php',
+            'app/Processes/Listeners/PublishRunChange.php',
         ],
     ],
     RunOutcomeRecorded::class => [
@@ -163,10 +163,10 @@ return [
     ],
     ProcessRunUpdateCounted::class => [
         'role' => EventRole::RecordFact,
-        'owner' => 'ProcessRun::nextUpdate',
+        'owner' => 'ProcessRun::countUpdateOf',
         'migrated' => true,
         'builders' => [],
-        'sample' => fn () => new ProcessRunUpdateCounted('run', 1),
+        'sample' => fn () => new ProcessRunUpdateCounted('run', 1, 'segment-run'),
     ],
     ProcessRunConsumed::class => [
         'role' => EventRole::RecordFact,

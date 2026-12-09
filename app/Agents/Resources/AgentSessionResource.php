@@ -60,6 +60,7 @@ final class AgentSessionResource extends Resource
      * @param  RelatedResource<SessionTokenResource>  $sessionToken
      * @param  RelatedResource<SkillGenerationResource>  $skillGeneration
      * @param  Collection<int, SkillReadEntryResource>  $skillReadEntries
+     * @param  list<string>  $skillKeys
      * @param  RelatedResource<AgentStackRecordResource>  $stack
      * @param  Collection<int, StopCheckResource>  $stopChecks
      * @param  RelatedResource<SessionSwitchResource>  $switch
@@ -80,6 +81,7 @@ final class AgentSessionResource extends Resource
         public readonly string|null $turnFailure,
         #[Ulid]
         public readonly string|null $skillGenerationId,
+        public readonly array $skillKeys,
         public readonly TurnStatus $turnStatus,
         public readonly SessionStatus $status,
         public readonly CarbonImmutable|null $endedAt,

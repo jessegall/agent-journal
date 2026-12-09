@@ -7,7 +7,7 @@ namespace Tests\Support;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentStackRecord;
 use App\Sessions\States\ProfileState;
-use App\States\Concerns\ReadsTargetStacks;
+use App\States\Concerns\ResolvesTargetStacks;
 use App\States\Engine\Enums\NoSubject;
 use App\States\References\SubjectReference;
 use App\States\StateTypeCatalogue;
@@ -21,7 +21,7 @@ use Carbon\CarbonImmutable;
  */
 trait BuildsTickingStacks
 {
-    use ReadsTargetStacks;
+    use ResolvesTargetStacks;
 
     /**
      * @param  list<string>  $subjects  one ticking frame per subject, its frame id the subject itself, saved as the

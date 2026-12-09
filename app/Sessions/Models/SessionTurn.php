@@ -67,6 +67,11 @@ final class SessionTurn extends JournalModel implements SessionRecord
     use SessionTurnRelationApi;
 
     /**
+     * The runtime generation a new turn runs under.
+     */
+    private const int FIRST_RUNTIME_GENERATION = 1;
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array
@@ -284,7 +289,9 @@ final class SessionTurn extends JournalModel implements SessionRecord
      */
     public function assertContainerStart(string $digest): void
     {
-        if ($this->container_start_digest !== $digest) {
+        $isChangedStart = $this->container_start_digest !== $digest;
+
+        if ($isChangedStart) {
             throw StartRefused::changedContainer($this->container_name);
         }
     }
@@ -313,8 +320,8 @@ final class SessionTurn extends JournalModel implements SessionRecord
     {
         $this->id = $request->id;
         $this->session_id = $session->id;
-        $this->runtime_generation = $request->runtimeGeneration;
-        $this->folder_generation = $request->folderGeneration;
+        $this->runtime_generation = self::FIRST_RUNTIME_GENERATION;
+        $this->folder_generation = null;
         $this->container_name = $request->containerName();
         $this->live_session_claim = $request->sessionId;
         $this->status = SessionTurnStatus::Reserved;

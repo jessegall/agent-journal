@@ -48,6 +48,8 @@ final class MessageResource extends Resource
         public readonly CarbonImmutable|null $deliveredAt,
         public readonly CarbonImmutable|null $deliveryFailedAt,
         public readonly string|null $deliveryFailure,
+        #[Ulid]
+        public readonly string|null $targetMessageId,
         #[Hidden]
         public readonly RecordMetadata $recordMetadata,
         #[DataCollectionOf(MessageHandlingResource::class)]

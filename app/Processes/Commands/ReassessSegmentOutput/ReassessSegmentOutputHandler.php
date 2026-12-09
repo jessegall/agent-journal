@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace App\Processes\Commands\ReassessSegmentOutput;
 
+use App\Actors\Contracts\AgentTextRenderer;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
-use App\Processes\ApprovedPairFinder;
 use App\Processes\Commands\RecordSegmentAssessment\RecordSegmentAssessmentCommand;
+use App\Processes\Concerns\FindsApprovedPairs;
 use App\Processes\Dtos\ApprovedPair;
 use App\Processes\Enums\LifecycleStatus;
 use App\Processes\Enums\RunMode;
@@ -16,6 +17,8 @@ use App\Processes\Exceptions\ReplayRefused;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Resolvers\Processes\ProcessRunResolver;
+use App\Shell\ActiveRuleSet;
+use App\Shell\ShellRuleRegistry;
 use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
@@ -31,6 +34,7 @@ use PhpOption\Option;
  */
 final readonly class ReassessSegmentOutputHandler implements CommandHandler
 {
+    use FindsApprovedPairs;
     use InteractsWithBus;
 
     /**
@@ -45,7 +49,9 @@ final readonly class ReassessSegmentOutputHandler implements CommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private ApprovedPairFinder $pairs,
+        private ShellRuleRegistry $startupRules,
+        private ActiveRuleSet $activeRules,
+        private AgentTextRenderer $texts,
 
     ) {}
 
@@ -60,7 +66,7 @@ final readonly class ReassessSegmentOutputHandler implements CommandHandler
 
         $this->assertReplayable($segment);
 
-        $pairs = $this->pairs->pairOf($segment);
+        $pairs = $this->approvedPairOf($segment);
 
         if (! $this->hasPairs($pairs)) {
             throw ReplayRefused::noPair($segment->operation);

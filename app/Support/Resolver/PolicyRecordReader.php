@@ -54,20 +54,19 @@ final class PolicyRecordReader
     }
 
     /**
-     * The one resolver of the model, from the core and domain resolver folders.
+     * The one resolver of the model, from the resolver folder of the model's owner: its domain, or core.
      *
      * @param  class-string<Model>  $model
      * @return Option<class-string<ModelResolver<mixed, Model>>>
      */
     private static function resolverOf(string $model): Option
     {
-        $core = ProjectCode::in(app_path('Resolvers/*'), ModelResolver::class);
-        $domains = ProjectCode::in(base_path('domain/*/src/Resolvers'), ModelResolver::class);
+        $folder = self::resolverFolderOf($model);
 
         /**
          * @var list<class-string<ModelResolver<mixed, Model>>> $resolvers every model resolver reads with these types
          */
-        $resolvers = [...$core, ...$domains];
+        $resolvers = ProjectCode::in($folder, ModelResolver::class);
 
         foreach ($resolvers as $resolver) {
             if (self::reads($resolver, $model)) {
@@ -76,6 +75,22 @@ final class PolicyRecordReader
         }
 
         return None::create();
+    }
+
+    /**
+     * The resolver folder of the model's owner, so a read never reaches a domain the model does not belong to.
+     *
+     * @param  class-string<Model>  $model
+     */
+    private static function resolverFolderOf(string $model): string
+    {
+        $isDomainModel = preg_match('/^Domain\\\\([^\\\\]+)\\\\/', $model, $match) === 1;
+
+        if ($isDomainModel) {
+            return base_path("domain/{$match[1]}/src/Resolvers");
+        }
+
+        return app_path('Resolvers/*');
     }
 
     /**

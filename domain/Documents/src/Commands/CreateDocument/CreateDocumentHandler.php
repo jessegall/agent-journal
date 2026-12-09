@@ -7,15 +7,16 @@ namespace Domain\Documents\Commands\CreateDocument;
 use App\Actors\ActorReference;
 use App\Bus\Attributes\Atomic;
 use App\Records\Commands\LinkRecords\LinkRecordsCommand;
-use App\Sessions\Contracts\SessionProvenance;
+use App\Records\Dtos\RecordPair;
+use App\Sessions\Concerns\RecordsSessionOrigins;
+use App\Sessions\Contracts\CurrentSession;
 use App\Support\Data\RecordIdentity;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
+use Domain\Documents\Commands\Support\ResolvesUploads;
 use Domain\Documents\Data\CreatedRecord;
 use Domain\Documents\Enums\UploadType;
 use Domain\Documents\Models\Document;
-use Domain\Documents\Support\DocumentRevisionReader;
 use Domain\Documents\Support\MarkdownCheck;
-use Domain\Documents\Support\UploadStore;
 use Generator;
 
 /**
@@ -25,9 +26,11 @@ use Generator;
 #[Atomic]
 final readonly class CreateDocumentHandler extends DocumentCommandHandler
 {
+    use RecordsSessionOrigins;
+    use ResolvesUploads;
+
     public function __construct(
-        private SessionProvenance $provenance,
-        private UploadStore $uploads,
+        private CurrentSession $currentSession,
     ) {}
 
     /**
@@ -37,7 +40,7 @@ final readonly class CreateDocumentHandler extends DocumentCommandHandler
     {
         $actor = $command->actor();
 
-        $body = $this->uploads->bodyOf($command->body, $command->uploadId, UploadType::DocumentBody);
+        $body = $this->bodyOf($command->body, $command->uploadId, UploadType::DocumentBody);
         $document = Document::create($actor, $command->owner());
 
         $this->publishInitialRevision($document, $command, $actor, $body);
@@ -46,7 +49,7 @@ final readonly class CreateDocumentHandler extends DocumentCommandHandler
         $source = RecordIdentity::of($document);
 
         foreach (RecordIdentity::distinctInOrder($command->relatedRecords) as $target) {
-            yield new LinkRecordsCommand($source, $target);
+            yield new LinkRecordsCommand(new RecordPair($source, $target));
         }
 
         return new CreatedRecord($source->id, $document->number, 'doc');
@@ -74,8 +77,9 @@ final readonly class CreateDocumentHandler extends DocumentCommandHandler
 
     private function recordProvenance(Document $document): void
     {
-        $this->provenance->record($document);
-        $revision = DocumentRevisionReader::current($document);
-        $this->provenance->record($revision);
+        $this->recordSessionOrigin($document);
+        $document->assertHasCurrentRevision();
+        $revision = $document->currentRevision;
+        $this->recordSessionOrigin($revision);
     }
 }

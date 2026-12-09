@@ -6,7 +6,7 @@ namespace App\Console\Commands;
 
 use App\Bus\ConsoleOwner;
 use App\Bus\Contracts\CommandBus;
-use App\Console\Concerns\ReadsOptionalOption;
+use App\Console\Concerns\ParsesOptionalOption;
 use App\Sharing\Commands\RevokeShare\RevokeShareCommand;
 use Illuminate\Console\Command;
 
@@ -15,7 +15,7 @@ use Illuminate\Console\Command;
  */
 final class ShareRevokeCommand extends Command
 {
-    use ReadsOptionalOption;
+    use ParsesOptionalOption;
 
     protected $signature = 'share:revoke {share : The id of the share} {--request-key= : Send again under the key a failed attempt printed}';
 

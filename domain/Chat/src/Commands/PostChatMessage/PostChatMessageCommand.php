@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Commands\PostChatMessage;
 
 use App\Bus\Attributes\HandledBy;
-use App\Bus\Attributes\ReadsOneSnapshot;
+use App\Bus\Attributes\NeedsOneSnapshot;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Messages\Dtos\IncomingFile;
 use App\Support\Data\RecordIdentity;
@@ -19,7 +19,7 @@ use Spatie\LaravelData\Attributes\Validation\Required;
  *
  * @extends ChatCommand<RecordIdentity>
  */
-#[ReadsOneSnapshot]
+#[NeedsOneSnapshot]
 #[RetainedActorRequestKey]
 #[HandledBy(PostChatMessageHandler::class)]
 final readonly class PostChatMessageCommand extends ChatCommand

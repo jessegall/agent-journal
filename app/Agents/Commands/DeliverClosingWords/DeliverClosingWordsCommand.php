@@ -6,7 +6,7 @@ namespace App\Agents\Commands\DeliverClosingWords;
 
 use App\Agents\AgentCommand;
 use App\Bus\Attributes\HandledBy;
-use App\Bus\Attributes\ReadsOneSnapshot;
+use App\Bus\Attributes\NeedsOneSnapshot;
 use App\States\Data\StackTarget;
 
 /**
@@ -15,7 +15,7 @@ use App\States\Data\StackTarget;
  *
  * @extends AgentCommand<null>
  */
-#[ReadsOneSnapshot]
+#[NeedsOneSnapshot]
 #[HandledBy(DeliverClosingWordsHandler::class)]
 final readonly class DeliverClosingWordsCommand extends AgentCommand
 {

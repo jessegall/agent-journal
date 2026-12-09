@@ -91,7 +91,7 @@ final readonly class ApplyProfileProposalHandler extends ProfileCommandHandler
             return $this->amend($settings, $this->knownProfiles(), $actor);
         }
 
-        yield new OpenProfileDraftsCommand(self::uniqueProfileKeys($proposal));
+        yield new OpenProfileDraftsCommand($this->uniqueProfileKeys($proposal));
 
         $drafts = $this->drafts->resolve();
 
@@ -113,7 +113,7 @@ final readonly class ApplyProfileProposalHandler extends ProfileCommandHandler
      */
     private function amend(ProfileSettingsAmendment $amendment, Collection $known, ActorReference $author): ProfileActivation
     {
-        $profile = self::knownProfile($known, $amendment->profile);
+        $profile = $this->knownProfile($known, $amendment->profile);
         $profile->assertHasRevision();
         $revision = $profile->currentRevision;
         $active = $revision->snapshot($amendment->profile);
@@ -140,7 +140,7 @@ final readonly class ApplyProfileProposalHandler extends ProfileCommandHandler
      *
      * @throws ProfileMissing
      */
-    private static function knownProfile(Collection $known, StartProfileKey $key): Profile
+    private function knownProfile(Collection $known, StartProfileKey $key): Profile
     {
         $profile = Option::fromValue($known->get($key->key));
 
@@ -194,7 +194,7 @@ final readonly class ApplyProfileProposalHandler extends ProfileCommandHandler
      */
     private function keptAsItIs(ProfileDefinition $definition, ScriptDiff $diff, Collection $known): ActivatedProfile
     {
-        $profile = self::knownProfile($known, $definition->key);
+        $profile = $this->knownProfile($known, $definition->key);
         $profile->assertHasRevision();
         $current = $profile->currentRevision;
 
@@ -210,7 +210,7 @@ final readonly class ApplyProfileProposalHandler extends ProfileCommandHandler
             return ProfileChangeType::Added;
         }
 
-        $profile = self::knownProfile($known, $definition->key);
+        $profile = $this->knownProfile($known, $definition->key);
 
         if ($this->hasChangedDefinition($profile, $definition)) {
             return ProfileChangeType::Changed;
@@ -233,7 +233,7 @@ final readonly class ApplyProfileProposalHandler extends ProfileCommandHandler
         Collection $known,
     ): ProfileRevision {
         $existing = Option::fromValue($known->get($definition->key->key));
-        $profile = $existing->getOrCall(static fn () => self::createdProfile($definition));
+        $profile = $existing->getOrCall(fn () => $this->createdProfile($definition));
 
         $profile->activateAs($definition->label, $definition->description);
         $number = $profile->next_revision_number;
@@ -269,7 +269,7 @@ final readonly class ApplyProfileProposalHandler extends ProfileCommandHandler
      *
      * @return list<string>
      */
-    private static function uniqueProfileKeys(ProfileProposal $proposal): array
+    private function uniqueProfileKeys(ProfileProposal $proposal): array
     {
         $keys = array_map(fn (ProposedProfile $profile) => $profile->key->key, $proposal->profiles);
 
@@ -347,7 +347,7 @@ final readonly class ApplyProfileProposalHandler extends ProfileCommandHandler
         return new ProfileActivation($profiles, $digest);
     }
 
-    private static function createdProfile(ProfileDefinition $definition): Profile
+    private function createdProfile(ProfileDefinition $definition): Profile
     {
         return Profile::create($definition->key, $definition->label, $definition->description);
     }
@@ -365,7 +365,7 @@ final readonly class ApplyProfileProposalHandler extends ProfileCommandHandler
     ): ProfileActivation {
         $encoded = json_encode($proposal, JSON_THROW_ON_ERROR);
         $digest = hash('sha256', $encoded);
-        $keys = self::uniqueProfileKeys($proposal);
+        $keys = $this->uniqueProfileKeys($proposal);
 
         $sources = $this->draftSources($proposal, $expected, $drafts);
 

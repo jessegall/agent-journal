@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Http\Requests;
 
-use App\Http\Requests\Concerns\ReadsSelectedProject;
-use App\Http\Requests\Web\Concerns\ReadsRouteNumber;
+use App\Http\Requests\Concerns\ParsesSelectedProject;
+use App\Http\Requests\Web\Concerns\ParsesRouteNumber;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Rules\Models\Rule;
 use Domain\Rules\Resolvers\RuleResolver;
@@ -20,8 +20,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 #[Scoped]
 final class ReviewRuleRequest extends FormRequest
 {
-    use ReadsRouteNumber;
-    use ReadsSelectedProject;
+    use ParsesRouteNumber;
+    use ParsesSelectedProject;
 
     public function __construct(
 

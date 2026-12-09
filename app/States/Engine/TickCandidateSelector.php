@@ -7,7 +7,7 @@ namespace App\States\Engine;
 use App\Agents\Models\AgentStackRecord;
 use App\Resolvers\Agents\AgentStackRecordResolver;
 use App\States\AgentState;
-use App\States\Concerns\ReadsTargetStacks;
+use App\States\Concerns\ResolvesTargetStacks;
 use App\States\Contracts\StateTypeCatalogue;
 use App\States\Contracts\Work\FinishingState;
 use App\States\Engine\Contracts\Work\TickableState;
@@ -29,7 +29,7 @@ use PhpOption\Some;
  */
 final class TickCandidateSelector
 {
-    use ReadsTargetStacks;
+    use ResolvesTargetStacks;
 
     private ScanProgress $progress;
 
@@ -67,7 +67,7 @@ final class TickCandidateSelector
      */
     public function refresh(TickCandidate $candidate): Option
     {
-        $found = self::authorizedStackOf($candidate->target);
+        $found = $this->authorizedStackOf($candidate->target);
         $active = $found->filter(static fn (AgentStackRecord $record) => $record->isActive());
 
         if ($active->isEmpty()) {

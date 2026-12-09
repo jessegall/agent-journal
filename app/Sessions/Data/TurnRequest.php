@@ -21,8 +21,6 @@ final class TurnRequest extends Data
         public readonly string $id,
         public readonly string $agentId,
         public readonly string $sessionId,
-        public readonly int $runtimeGeneration,
-        public readonly int|null $folderGeneration,
         public readonly string $prompt,
         public readonly array $originKeys,
     ) {}
@@ -42,8 +40,6 @@ final class TurnRequest extends Data
             $requestId,
             $sessionResource->agentId,
             $sessionResource->id,
-            1,
-            null,
             $prompt,
             $originKeys,
         );

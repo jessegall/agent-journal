@@ -11,14 +11,11 @@ use App\Shell\Models\RuleRevision;
 use Spatie\LaravelData\Dto;
 
 /**
- * A segment's output the EvidenceValidator found valid against its approved pair: only the validator issues it, and the
- * publisher still re-reads the stored assessment before it writes a receipt from it. Holding one is not authority.
+ * A segment's output whose stored assessment is valid and whose run evidence the EvidenceValidator holds good: the
+ * receipt of the result is written from it.
  */
 final class VerifiedOutput extends Dto
 {
-    /**
-     * @internal issued by EvidenceValidator::verify only
-     */
     public function __construct(
         public readonly ProcessRun $run,
         public readonly SegmentRun $segment,
@@ -26,4 +23,27 @@ final class VerifiedOutput extends Dto
         public readonly OutputAssessment $result,
         public readonly string $manifestDigest,
     ) {}
+
+    /**
+     * The verified output of a valid assessment, read from its segment, run and rule revision.
+     */
+    public static function ofAssessment(OutputAssessment $result): self
+    {
+        $segment = $result->segmentRun;
+        $digests = json_encode($segment->manifestDigests(), JSON_THROW_ON_ERROR);
+        $manifest = hash('sha256', $digests);
+
+        return new self($segment->run, $segment, $result->ruleRevision, $result, $manifest);
+    }
+
+    /**
+     * The digest of the exit policy of the rule revision the output was assessed under.
+     */
+    public function exitPolicyDigest(): string
+    {
+        $contracts = $this->declaration->payload->contracts;
+        $exits = $contracts === [] ? [] : $contracts[0]->exits;
+
+        return hash('sha256', json_encode($exits, JSON_THROW_ON_ERROR));
+    }
 }

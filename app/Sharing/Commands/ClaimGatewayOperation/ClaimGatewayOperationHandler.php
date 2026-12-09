@@ -6,6 +6,7 @@ namespace App\Sharing\Commands\ClaimGatewayOperation;
 
 use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
 use App\Resolvers\Sharing\ShareGatewayOperationResolver;
+use App\Sharing\Commands\Support\HoldsGatewayRuns;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Enums\GatewayEndpointStatus;
 use App\Sharing\Enums\GatewayOperationType;
@@ -14,7 +15,6 @@ use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Models\ShareGatewayEndpoint;
 use App\Sharing\Models\ShareGatewayOperation;
 use App\Sharing\Support\ClaimedGatewayOperation;
-use App\Sharing\Support\GatewayRunHolder;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
@@ -29,6 +29,8 @@ use PhpOption\Some;
  */
 final readonly class ClaimGatewayOperationHandler extends SharingCommandHandler
 {
+    use HoldsGatewayRuns;
+
     /**
      * @param  ShareGatewayOperationResolver<Option<ShareGatewayOperation>>  $named
      * @param  ShareGatewayOperationResolver<Option<ShareGatewayOperation>>  $next
@@ -43,10 +45,6 @@ final readonly class ClaimGatewayOperationHandler extends SharingCommandHandler
         #[Optional, Scoped(ShareGatewayOperationResolver::NEXT_CLAIMABLE)]
         private ShareGatewayOperationResolver $next,
 
-        // ----------[ Dependencies ]----------
-
-        private GatewayRunHolder $runs,
-
     ) {}
 
     /**
@@ -56,7 +54,7 @@ final readonly class ClaimGatewayOperationHandler extends SharingCommandHandler
     {
         $runId = $command->runId;
 
-        $this->runs->hold($runId);
+        $this->holdGatewaysFor($runId);
 
         $found = $this->operationOf($command);
 

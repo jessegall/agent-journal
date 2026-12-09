@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Processes;
 
-use App\Access\Contracts\ShellAdmission;
 use App\Processes\Commands\ReconcileLostRuns\ReconcileLostRunsCommand;
-use App\Processes\Dtos\ExecutionContext;
+use App\Processes\Commands\ReconcileLostRuns\ReconcileLostRunsHandler;
+use App\Processes\Commands\RecordProcessRun\RecordProcessRunCommand;
 use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\CaptureStatus;
 use App\Processes\Enums\LifecycleStatus;
@@ -15,7 +15,6 @@ use App\Processes\Enums\ShellDialect;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\ResultReceipt;
 use App\Processes\Models\SegmentRun;
-use App\Processes\RunReconciler;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -42,10 +41,9 @@ final class ReconcileLostRunsTest extends TestCase
         config(['journal.processes.runner' => true]);
         $this->start = $this->journal->signedStart('Test agent');
         $this->start->startRequest($this->app);
-        $context = ExecutionContext::inFolder(base_path());
-        $admissions = $this->app->make(ShellAdmission::class);
-        $admission = $admissions->admit('cat composer.json', ShellDialect::Bash, $context, 'key-1');
-        $this->run = ProcessRun::query()->withoutGlobalScopes()->findOrFail($admission->runId());
+        $command = new RecordProcessRunCommand(ShellDialect::Bash, 'cat composer.json', base_path(), 'key-1');
+        $recorded = $this->journal->runAs('Test agent', $command)->get();
+        $this->run = ProcessRun::query()->withoutGlobalScopes()->findOrFail($recorded->outcome->runId);
         $this->run->consumeFor('test-key', (string) config('app.key'));
         $this->segment = $this->run->createSegmentRun(new SegmentKey(1, 1, 'cat'));
         $this->segment->start('host', 1);
@@ -78,7 +76,7 @@ final class ReconcileLostRunsTest extends TestCase
     public function test_a_run_that_beats_now_is_lost_once_its_silence_window_has_passed(): void
     {
         $this->run->recordHeartbeat();
-        $this->travel(RunReconciler::REPLAY_WINDOW_SECONDS + 1)->seconds();
+        $this->travel(ReconcileLostRunsHandler::REPLAY_WINDOW_SECONDS + 1)->seconds();
 
         $lost = $this->journal->asSystem(new ReconcileLostRunsCommand())->get();
 

@@ -4,22 +4,30 @@ declare(strict_types=1);
 
 namespace App\Processes\Commands\ReadMissedOutputChunks;
 
+use App\Actors\Contracts\AgentTextRenderer;
 use App\Bus\Contracts\CommandHandler;
-use App\Processes\LiveReader;
+use App\Processes\Concerns\AdvancesLiveReaders;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
+use App\Processes\RunUpdateThrottle;
+use App\Processes\StoredOutput;
 use App\Resolvers\Processes\ProcessRunResolver;
+use App\Shell\ActiveRuleSet;
+use App\Shell\ShellRuleRegistry;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Collection;
+use Psr\Log\LoggerInterface;
 
 /**
  * Reads the live readers on over the segments written recently.
  */
 final readonly class ReadMissedOutputChunksHandler implements CommandHandler
 {
+    use AdvancesLiveReaders;
+
     /**
      * @param  ProcessRunResolver<Collection<int, ProcessRun>>  $runs
      */
@@ -33,7 +41,12 @@ final readonly class ReadMissedOutputChunksHandler implements CommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private LiveReader $reader,
+        private ShellRuleRegistry $startupRules,
+        private ActiveRuleSet $activeRules,
+        private AgentTextRenderer $texts,
+        private StoredOutput $output,
+        private RunUpdateThrottle $updateThrottle,
+        private LoggerInterface $log,
 
     ) {}
 
@@ -46,7 +59,7 @@ final readonly class ReadMissedOutputChunksHandler implements CommandHandler
         $segments = $this->recentSegmentsOf($this->runs->resolve());
 
         foreach ($segments as $segment) {
-            $this->reader->read($segment);
+            $this->readLive($segment);
         }
 
         return $segments->count();

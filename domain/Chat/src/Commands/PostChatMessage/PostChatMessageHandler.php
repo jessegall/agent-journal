@@ -6,16 +6,16 @@ namespace Domain\Chat\Commands\PostChatMessage;
 
 use App\Agents\Contracts\EditorInboxReader;
 use App\Bus\Attributes\Atomic;
+use App\Bus\Command;
 use App\Bus\Concerns\InteractsWithBus;
-use App\Bus\Results\AfterCommit;
 use App\Messages\Commands\AttachUploads\AttachUploadsCommand;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\Commands\StoreUpload\StoreUploadCommand;
 use App\Support\Data\RecordIdentity;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
+use Domain\Chat\Models\Chat;
+use Domain\Chat\Resolvers\ChatResolver;
 use Generator;
-
-// ----------[ Attributes ]----------
 
 #[Atomic]
 
@@ -26,16 +26,34 @@ final readonly class PostChatMessageHandler extends ChatCommandHandler
 {
     use InteractsWithBus;
 
-    public function __construct(private EditorInboxReader $editors) {}
+    /**
+     * @param  ChatResolver<Chat>  $chat
+     */
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        private ChatResolver $chat,
+
+        // ----------[ Dependencies ]----------
+
+        private EditorInboxReader $editors,
+
+    ) {}
 
     /**
-     * @return Generator<int, StoreUploadCommand|SendMessageCommand|AttachUploadsCommand|AfterCommit, mixed, RecordIdentity>
+     * @return Generator<int, StoreUploadCommand|SendMessageCommand|AttachUploadsCommand|Command<null>, mixed, RecordIdentity>
      */
     public function handle(PostChatMessageCommand $command): Generator
     {
         $inboxId = $command->inboxId;
 
-        $admit = $this->editors->admitPost($inboxId, $command->actor(), $command->editorSaveVersion);
+        $binding = $this->chat->resolve()->editor_binding;
+
+        if ($binding->isDefined()) {
+            $binding->get()->assertBoundTo($command->actor());
+        }
+
         $uploadIds = [];
 
         foreach ($command->files as $file) {
@@ -52,8 +70,13 @@ final readonly class PostChatMessageHandler extends ChatCommandHandler
             yield new AttachUploadsCommand($inboxId, $message->id, $uploadIds);
         }
 
-        if ($admit !== null) {
-            yield $admit($message->id);
+        if ($binding->isDefined()) {
+            $editor = $binding->get()->editorInbox();
+            $admission = $this->editors->messageAdmission($editor, $message->id, $command->editorSaveVersion);
+
+            if ($admission->isDefined()) {
+                yield $admission->get();
+            }
         }
 
         return $message;

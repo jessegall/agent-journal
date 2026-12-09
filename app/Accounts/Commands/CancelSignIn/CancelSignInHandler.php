@@ -4,15 +4,25 @@ declare(strict_types=1);
 
 namespace App\Accounts\Commands\CancelSignIn;
 
-use App\Accounts\AccountSignInService;
+use App\Accounts\AccountLoginService;
+use App\Accounts\AgentUserService;
+use App\Accounts\Concerns\RunsSignIns;
 use App\Accounts\Models\SignInAttempt;
+use App\Bus\Contracts\AdvisoryLock;
 use App\Bus\Contracts\CommandHandler;
+use App\Docker\Contracts\DockerService as Docker;
+use App\Drivers\AgentImageService;
+use App\Drivers\DriverService;
 use App\Resolvers\Accounts\SignInAttemptResolver;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
+use Illuminate\Container\Attributes\Config;
 
 final readonly class CancelSignInHandler implements CommandHandler
 {
+    use RunsSignIns;
+
     /**
      * @param  SignInAttemptResolver<SignInAttempt>  $attempt
      */
@@ -25,13 +35,21 @@ final readonly class CancelSignInHandler implements CommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private AccountSignInService $signIns,
+        private DriverService $drivers,
+        private AccountLoginService $logins,
+        private AgentImageService $images,
+        private Docker $docker,
+        private FileService $files,
+        private AgentUserService $agentUser,
+        private AdvisoryLock $lock,
+        #[Config('journal.accounts.root')]
+        private string $accounts,
 
     ) {}
 
     public function handle(CancelSignInCommand $command): void
     {
-        $this->signIns->withinAttempt($command->attemptId, $this->cancelLive(...));
+        $this->withinAttempt($command->attemptId, $this->cancelLive(...));
     }
 
     private function cancelLive(): void
@@ -39,7 +57,7 @@ final readonly class CancelSignInHandler implements CommandHandler
         $attempt = $this->attempt->resolve();
 
         if ($attempt->isLive()) {
-            $this->signIns->cancel($attempt);
+            $this->cancelSignIn($attempt);
         }
     }
 }

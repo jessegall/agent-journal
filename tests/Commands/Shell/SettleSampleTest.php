@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Shell;
 
-use App\Processes\Dtos\CapturedChunk;
 use App\Processes\Dtos\SegmentEnd;
 use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
-use App\Processes\OutputRecorder;
 use App\Shell\Commands\ApproveSample\ApproveSampleCommand;
 use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
 use App\Shell\Commands\ProposeShellRule\ProposeShellRuleCommand;
@@ -22,7 +20,6 @@ use App\Shell\Enums\RequestStatus;
 use App\Shell\Exceptions\SampleRefused;
 use App\Shell\Models\EvidencePermit;
 use App\Shell\Models\ShellRequest;
-use Carbon\CarbonImmutable;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Fixtures\Processes\AcmeDeclaration;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -130,16 +127,14 @@ final class SettleSampleTest extends TestCase
     {
         $segment = $this->segment($runId);
         $segment->start('host', 1);
-        $recorder = $this->app->make(OutputRecorder::class);
-        $chunk = new CapturedChunk($segment, OutputStream::Stdout, <<<'TEXT'
+        $this->journal->segmentOutput($segment, OutputStream::Stdout, <<<'TEXT'
         ok first
         done 1 0
 
-        TEXT, CarbonImmutable::now());
-        $recorder->append($chunk);
+        TEXT);
         $segment->finishProcess(SegmentEnd::exited($status));
         $segment->finishDraining();
-        $recorder->finish($segment, SegmentEnd::exited($status));
+        $this->journal->segmentCaptureMarked($segment);
     }
 
     private function segment(string $runId): SegmentRun

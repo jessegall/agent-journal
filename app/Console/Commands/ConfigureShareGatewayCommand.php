@@ -6,7 +6,7 @@ namespace App\Console\Commands;
 
 use App\Bus\ConsoleOwner;
 use App\Bus\Contracts\CommandBus;
-use App\Console\Concerns\ReadsOptionalOption;
+use App\Console\Concerns\ParsesOptionalOption;
 use App\Sharing\Commands\ConfigureShareGateway\ConfigureShareGatewayCommand as ConfigureShareGateway;
 use App\Sharing\Support\Gateways\GatewaySecretStore;
 use Illuminate\Console\Command;
@@ -18,7 +18,7 @@ use Illuminate\Console\Command;
  */
 final class ConfigureShareGatewayCommand extends Command
 {
-    use ReadsOptionalOption;
+    use ParsesOptionalOption;
 
     protected $signature = 'share:gateway {gateway : The gateway key, such as tunler or ngrok} {--program-version= : The pinned program version} {--host= : The provider host} {--origin= : The fixed public origin, https://...} {--port=8100 : The listener port the gateway forwards to} {--secret=* : The name of a secret to enter} {--default : Make it the default once it is ready} {--request-key= : Send again under the key a failed attempt printed}';
 

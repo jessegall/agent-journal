@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Skills;
 
-use App\Agents\Models\AgentSession;
+use App\Agents\Resources\AgentSessionResource;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\Depth;
 use App\Support\Files\Dtos\FilePath;
@@ -22,17 +22,18 @@ final readonly class SessionSkillService
     /**
      * The session's skills folder, written again from the skills it holds; it stays empty while it holds none.
      */
-    public function writeFolder(AgentSession $session): FilePath
+    public function writeFolder(AgentSessionResource $session): FilePath
     {
         $folder = FilePath::in(RootFolder::SessionSkills, $session->id);
         $this->files->makeFolder($folder, Permission::Shared);
-        $generation = $session->skillGeneration;
 
-        if ($generation === null) {
+        if ($session->skillGeneration->doesNotExist()) {
             return $folder;
         }
 
-        $this->writeSelection($folder, SessionSkillFileWriter::of($session, $generation));
+        $generation = $session->skillGeneration->resolve();
+        $writer = SessionSkillFileWriter::of($session, $generation);
+        $this->writeSelection($folder, $writer);
 
         return $folder;
     }
@@ -40,13 +41,13 @@ final readonly class SessionSkillService
     /**
      * The skill files the session holds, for a terminal that writes them itself.
      */
-    public function filesFor(AgentSession $session): SessionSkillFileWriter
+    public function filesFor(AgentSessionResource $session): SessionSkillFileWriter
     {
-        $generation = $session->skillGeneration;
-
-        if ($generation === null) {
+        if ($session->skillGeneration->doesNotExist()) {
             return SessionSkillFileWriter::none();
         }
+
+        $generation = $session->skillGeneration->resolve();
 
         return SessionSkillFileWriter::of($session, $generation);
     }

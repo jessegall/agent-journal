@@ -254,6 +254,7 @@ function nameFaults(array $names, NameVocabulary $vocabulary, string $forbiddenW
     $forbidden = forbiddenWords($forbiddenWordsFile);
     $allowedFolders = allowedWordFolders($forbiddenWordsFile);
     $betterVerbs = betterVerbs($forbiddenWordsFile);
+    $forbiddenInTypes = forbiddenTypeWords($forbiddenWordsFile);
     $verbs = $vocabulary->verbs;
     $commandVerbs = $vocabulary->commandVerbs;
     $nouns = $vocabulary->nouns;
@@ -265,6 +266,7 @@ function nameFaults(array $names, NameVocabulary $vocabulary, string $forbiddenW
     foreach ($names as $declared) {
         $reasons = array_filter([
             forbiddenWordFault($declared, $forbidden, $allowedFolders),
+            typeWordFault($declared, $forbiddenInTypes),
             betterVerbFault($declared, $betterVerbs),
             // A test is named for its subject, which is judged itself: HandManagedSettingsToHostTest.
             isset($typeNames[preg_replace('/Test$/', '', $declared->name)]) && $declared->name !== preg_replace('/Test$/', '', $declared->name)
@@ -288,6 +290,23 @@ function nameFaults(array $names, NameVocabulary $vocabulary, string $forbiddenW
     }
 
     return array_values(array_unique($faults));
+}
+
+/**
+ * A type name holding a word only type names may not hold.
+ *
+ * @param  array<string, string>  $forbiddenInTypes
+ */
+function typeWordFault(DeclaredName $declared, array $forbiddenInTypes): string|null
+{
+    $isType = in_array($declared->declarationType, ['class', 'trait', 'interface', 'enum'], true);
+    $words = array_values(array_filter($declared->words(), fn (string $word) => isset($forbiddenInTypes[$word])));
+
+    if (! $isType || $words === []) {
+        return null;
+    }
+
+    return 'holds the forbidden '.implode(', ', array_map(fn (string $word) => $forbiddenInTypes[$word], $words));
 }
 
 /**
@@ -794,7 +813,9 @@ function forbiddenWords(string $file): array
     $words = [];
 
     foreach (file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) {
-        if (! str_starts_with($line, '#') && ! str_starts_with($line, 'verb:') && ! str_starts_with($line, 'allow:')) {
+        $isWordLine = ! str_starts_with($line, '#') && ! str_starts_with($line, 'verb:') && ! str_starts_with($line, 'allow:');
+
+        if ($isWordLine && ! str_starts_with($line, 'type:')) {
             [$word, $why] = explode("\t", preg_replace('/^name:/', '', $line), 2) + [1 => ''];
             $words[strtolower(trim($word))] = trim($word).($why === '' ? '' : " ({$why})");
         }
@@ -822,6 +843,26 @@ function allowedWordFolders(string $file): array
     }
 
     return $folders;
+}
+
+/**
+ * The words no class, trait, interface or enum name may hold, on the lines of forbidden-words.txt that start with
+ * type:; methods, properties and variables keep them.
+ *
+ * @return array<string, string> word => the word with why it is forbidden
+ */
+function forbiddenTypeWords(string $file): array
+{
+    $words = [];
+
+    foreach (file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) {
+        if (str_starts_with($line, 'type:')) {
+            [$word, $why] = explode("\t", substr($line, strlen('type:')), 2) + [1 => ''];
+            $words[strtolower(trim($word))] = trim($word).($why === '' ? '' : " ({$why})");
+        }
+    }
+
+    return $words;
 }
 
 /**

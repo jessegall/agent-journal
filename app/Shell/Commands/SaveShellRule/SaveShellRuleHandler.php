@@ -7,7 +7,8 @@ namespace App\Shell\Commands\SaveShellRule;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
-use App\Projects\SelectedProject;
+use App\Projects\Models\Project;
+use App\Resolvers\Projects\ProjectResolver;
 use App\Resolvers\Shell\RuleProposalResolver;
 use App\Shell\Commands\ApproveRuleProposal\ApproveRuleProposalCommand;
 use App\Shell\Commands\OpenRuleProposal\OpenRuleProposalCommand;
@@ -17,6 +18,8 @@ use App\Shell\Enums\ProposalStatus;
 use App\Shell\Exceptions\ApprovalRefused;
 use App\Shell\Models\RuleProposal;
 use App\Shell\ProposalCheck;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\SelectedProjectScope;
 use Generator;
 
 #[Atomic]
@@ -24,9 +27,20 @@ final readonly class SaveShellRuleHandler implements CommandHandler
 {
     use InteractsWithBus;
 
+    /**
+     * @param  ProjectResolver<Project>  $project
+     */
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Scoped(new SelectedProjectScope())]
+        private ProjectResolver $project,
+
+        // ----------[ Dependencies ]----------
+
         private ProposalCheck $checks,
-        private SelectedProject $projects,
+
     ) {}
 
     /**
@@ -74,7 +88,7 @@ final readonly class SaveShellRuleHandler implements CommandHandler
         }
 
         $this->checks->assertCanBeProposed($rule, false);
-        $project = $this->projects->find();
+        $project = $this->project->resolve();
 
         return new OpenRuleProposalCommand($project->id, $command->requestId, $command->actor(), $proposed);
     }

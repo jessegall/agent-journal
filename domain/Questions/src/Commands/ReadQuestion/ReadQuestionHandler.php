@@ -46,7 +46,7 @@ final readonly class ReadQuestionHandler extends QuestionCommandHandler implemen
         // Only the asker's own read of the answered question counts as the answer reaching it.
         $notice = $question->notice;
 
-        if (self::hasAskerReadAnswer($question, $reader)) {
+        if ($this->hasAskerReadAnswer($question, $reader)) {
             $now = CarbonImmutable::now();
 
             $notice->forAll(static fn (QuestionAnswerNotice $answered) => $answered->markRead($now));
@@ -55,7 +55,7 @@ final readonly class ReadQuestionHandler extends QuestionCommandHandler implemen
         return $question->shown;
     }
 
-    private static function hasAskerReadAnswer(Question $question, ActorReference $reader): bool
+    private function hasAskerReadAnswer(Question $question, ActorReference $reader): bool
     {
         return $question->sender->isSameAs($reader) && $question->answered_at !== null;
     }

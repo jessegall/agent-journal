@@ -21,6 +21,7 @@ final class StackPersistenceTest extends TestCase
      */
     private const array SHARED_PATH = [
         'app/States/Mutations/StatePush.php',
+        'app/States/Concerns/PushesStates.php',
         'app/States/EngineStackPusher.php',
         'app/Drivers/Hooks/Pipes/Answer/SaveCall.php',
         'app/Sessions/Commands/OpenSessionStack/OpenSessionStackHandler.php',

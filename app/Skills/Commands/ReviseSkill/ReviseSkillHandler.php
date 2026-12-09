@@ -6,11 +6,13 @@ namespace App\Skills\Commands\ReviseSkill;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Skills\SkillResolver;
+use App\Skills\CanonicalRenderer;
+use App\Skills\Commands\Support\WritesStoredSkills;
+use App\Skills\ConditionTree;
 use App\Skills\Data\SkillRecipient;
 use App\Skills\Data\SkillRevisionResult;
 use App\Skills\Dtos\SkillDraft;
 use App\Skills\Models\Skill;
-use App\Skills\StoredSkillWriter;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
@@ -19,6 +21,8 @@ use App\Support\Resolver\FixedValue;
 
 final readonly class ReviseSkillHandler implements CommandHandler
 {
+    use WritesStoredSkills;
+
     /**
      * @param  SkillResolver<Skill>  $skill
      */
@@ -32,7 +36,8 @@ final readonly class ReviseSkillHandler implements CommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private StoredSkillWriter $writes,
+        private ConditionTree $conditions,
+        private CanonicalRenderer $renderer,
 
     ) {}
 
@@ -40,7 +45,12 @@ final readonly class ReviseSkillHandler implements CommandHandler
     {
         $inputDigest = $this->inputDigest($command);
 
-        return $this->writes->once($command->requestId, $inputDigest, fn (): mixed => $this->reviseOnce($command));
+        return $this->once(
+            $command->actor(),
+            $command->requestId,
+            $inputDigest,
+            fn (): mixed => $this->reviseOnce($command),
+        );
     }
 
     /**
@@ -71,18 +81,18 @@ final readonly class ReviseSkillHandler implements CommandHandler
         $draft = $command->draft;
         $skill->assertHasRevision();
         $skill->assertWritableAt($skill->currentRevision, $command->expectedRevision);
-        $author = $this->writes->author();
+        $author = $command->actor();
 
         if ($this->hasSkillDraft($draft)) {
-            $condition = $this->writes->checkedCondition($skillKey, $draft);
+            $condition = $this->checkedCondition($skillKey, $draft);
 
-            return $this->writes->appendRevision($skill, $draft, $condition, $author);
+            return $this->appendRevision($skill, $draft, $condition, $author);
         }
 
         $restored = $skill->revisions()->atRevision((int) $command->fromRevision)->firstOrFail();
-        $condition = $this->writes->checkedCondition($skillKey, $restored->draft);
+        $condition = $this->checkedCondition($skillKey, $restored->draft);
 
-        return $this->writes->restoreFrom($skill, $restored, $condition, $author);
+        return $this->restoreFrom($skill, $restored, $condition, $author);
     }
 
     /** @phpstan-assert-if-true SkillDraft $draft */

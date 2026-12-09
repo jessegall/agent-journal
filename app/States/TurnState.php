@@ -316,7 +316,7 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
     private function observedTurnOf(string $prompt, array $offered): OpenObservedTurnCommand
     {
         $id = strtolower((string) Str::ulid());
-        $request = new TurnRequest($id, $this->agentId, $this->sessionId, 1, null, $prompt, []);
+        $request = new TurnRequest($id, $this->agentId, $this->sessionId, $prompt, []);
         $this->claimed = ClaimedTurn::observed($request, $offered);
 
         return new OpenObservedTurnCommand($request);
@@ -353,7 +353,7 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
         $id = strtolower((string) Str::ulid());
         $prompt = $this->promptFor($this->pending);
         $originKeys = array_keys($this->pending);
-        $request = new TurnRequest($id, $this->agentId, $this->sessionId, 1, null, $prompt, $originKeys);
+        $request = new TurnRequest($id, $this->agentId, $this->sessionId, $prompt, $originKeys);
         $this->claimed = ClaimedTurn::queued($request, $this->pending);
         $this->pending = [];
 

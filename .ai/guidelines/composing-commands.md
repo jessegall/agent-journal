@@ -271,7 +271,7 @@ final readonly class ReleaseSessionProjectsHandler implements CommandHandler
   child.
 - Mark a handler that yields with `#[Atomic]`: the handler and the commands it yields are one unit. When one of
   them fails, everything is rolled back.
-- A child runs in its parent's transaction. A child marked `#[ReadsOneSnapshot]` needs its parent to have opened a
+- A child runs in its parent's transaction. A child marked `#[NeedsOneSnapshot]` needs its parent to have opened a
   snapshot; any other child runs either way.
 - A fact, command or job that runs only once the change is saved is yielded with `$this->afterCommit(...)`:
   `yield $this->afterCommit(BundleActivated::forApproval($approval));`. A job that implements Laravel's

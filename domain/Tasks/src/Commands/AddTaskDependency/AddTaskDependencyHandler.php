@@ -5,21 +5,25 @@ declare(strict_types=1);
 namespace Domain\Tasks\Commands\AddTaskDependency;
 
 use App\Actors\ActorReference;
+use App\Bus\Contracts\AdvisoryLock;
 use App\Projects\Exceptions\CrossProjectEdge;
 use App\Support\Resolver\Attributes\Bind;
+use Domain\Tasks\Commands\Support\GuardsTaskDependencies;
+use Domain\Tasks\Commands\Support\LocksTaskGraph;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
-use Domain\Tasks\Contracts\TaskVisibility;
 use Domain\Tasks\Enums\TaskDependencyChange;
 use Domain\Tasks\Exceptions\TaskDependencyRefused;
 use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskDependency;
 use Domain\Tasks\Resolvers\TaskResolver;
-use Domain\Tasks\Support\TaskDependencyGuard;
-use Domain\Tasks\Support\TaskGraphLock;
+use Illuminate\Contracts\Auth\Access\Gate;
 
 final readonly class AddTaskDependencyHandler extends TaskCommandHandler
 {
+    use GuardsTaskDependencies;
+    use LocksTaskGraph;
+
     /**
      * @param  TaskResolver<Task>  $task
      */
@@ -32,9 +36,8 @@ final readonly class AddTaskDependencyHandler extends TaskCommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private TaskVisibility $tasks,
-        private TaskGraphLock $lock,
-        private TaskDependencyGuard $rules,
+        private AdvisoryLock $advisoryLock,
+        private Gate $gate,
 
     ) {}
 
@@ -52,9 +55,9 @@ final readonly class AddTaskDependencyHandler extends TaskCommandHandler
         $prerequisiteTaskId = $command->prerequisiteTaskId;
 
         $this->assertDistinctTasks($dependentTaskId, $prerequisiteTaskId);
-        $this->tasks->requireVisible($prerequisiteTaskId);
+        TaskResolver::one($prerequisiteTaskId)->resolve();
 
-        [$dependent, $locked] = $this->lock->lock($dependentTaskId, $prerequisiteTaskId);
+        [$dependent, $locked] = $this->lockTaskPair($dependentTaskId, $prerequisiteTaskId);
         $prerequisite = $this->prerequisiteFor($dependent, $locked, $prerequisiteTaskId);
 
         $actor = $command->actor();
@@ -71,7 +74,7 @@ final readonly class AddTaskDependencyHandler extends TaskCommandHandler
 
     private function prerequisiteFor(Task $dependent, Task|null $locked, string $taskId): Task
     {
-        $prerequisite = $this->rules->assertCanAdd($dependent, $locked, $taskId);
+        $prerequisite = $this->assertCanAddWait($dependent, $locked, $taskId);
         $this->assertCanWait($dependent, $prerequisite);
 
         return $prerequisite;
@@ -81,7 +84,7 @@ final readonly class AddTaskDependencyHandler extends TaskCommandHandler
     {
         $prerequisite->assertSameProjectAs($dependent);
 
-        $this->rules->assertNoCycle($dependent, $prerequisite);
+        $this->assertNoWaitCycle($dependent, $prerequisite);
     }
 
     private function recordWait(Task $dependent, Task $prerequisite, ActorReference $actor): TaskDependency

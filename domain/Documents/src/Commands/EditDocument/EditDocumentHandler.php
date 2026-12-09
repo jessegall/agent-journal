@@ -9,6 +9,8 @@ use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
+use Domain\Documents\Commands\Support\ResolvesUploads;
+use Domain\Documents\Concerns\EditsDrafts;
 use Domain\Documents\Data\DraftReference;
 use Domain\Documents\Dtos\BodyReplacement;
 use Domain\Documents\Dtos\DetailsChange;
@@ -18,15 +20,17 @@ use Domain\Documents\Enums\UploadType;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Resolvers\DocumentResolver;
 use Domain\Documents\Resolvers\Scopes\DocumentReferenceScope;
-use Domain\Documents\Support\DraftEditor;
 use Domain\Documents\Support\DraftText;
-use Domain\Documents\Support\UploadStore;
+use Domain\Documents\Support\RequestEditor;
 
 /**
  * Saves one edit of the locked draft, checked against its token and version.
  */
 final readonly class EditDocumentHandler extends DocumentCommandHandler
 {
+    use EditsDrafts;
+    use ResolvesUploads;
+
     /**
      * @param  DocumentResolver<Document>  $document
      */
@@ -34,13 +38,12 @@ final readonly class EditDocumentHandler extends DocumentCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock, Load('currentRevision'), Scoped(new DocumentReferenceScope('documentNumber'))]
+        #[Lock, Load('currentRevision', 'draft'), Scoped(new DocumentReferenceScope('documentNumber'))]
         private DocumentResolver $document,
 
         // ----------[ Dependencies ]----------
 
-        private DraftEditor $drafts,
-        private UploadStore $uploads,
+        private RequestEditor $editors,
 
     ) {}
 
@@ -51,7 +54,7 @@ final readonly class EditDocumentHandler extends DocumentCommandHandler
 
         $document = $this->document->resolve();
 
-        return $this->drafts->saveEdit($document, $target, fn (DraftText $text) => $this->edited($text, $change));
+        return $this->saveDraftEdit($document, $target, fn (DraftText $text) => $this->edited($text, $change));
     }
 
     /**
@@ -62,7 +65,7 @@ final readonly class EditDocumentHandler extends DocumentCommandHandler
         SectionEdit|BodyReplacement|TextReplacement|DetailsChange $change,
     ): DraftText {
         if ($this->isSectionEdit($change)) {
-            $body = $this->uploads->bodyOf($change->body, $change->uploadId, UploadType::EditReplacement);
+            $body = $this->bodyOf($change->body, $change->uploadId, UploadType::EditReplacement);
 
             return $draft->withSectionReplaced($change->section, $body);
         }

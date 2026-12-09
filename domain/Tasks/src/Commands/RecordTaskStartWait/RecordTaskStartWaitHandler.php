@@ -4,15 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\RecordTaskStartWait;
 
+use App\Bus\Contracts\AdvisoryLock;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
+use Domain\Tasks\Commands\Support\LocksTaskGraph;
+use Domain\Tasks\Commands\Support\ResolvesTaskWaits;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
-use Domain\Tasks\Contracts\TaskDependencySource;
 use Domain\Tasks\Enums\TaskStartWaitEnd;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resolvers\TaskResolver;
-use Domain\Tasks\Support\TaskGraphLock;
 
 /**
  * Keeps the wait of an agent whose start was refused, once that start rolled back: the task is read again under the
@@ -20,6 +21,9 @@ use Domain\Tasks\Support\TaskGraphLock;
  */
 final readonly class RecordTaskStartWaitHandler extends TaskCommandHandler
 {
+    use LocksTaskGraph;
+    use ResolvesTaskWaits;
+
     /**
      * @param  TaskResolver<Task>  $task
      */
@@ -32,8 +36,7 @@ final readonly class RecordTaskStartWaitHandler extends TaskCommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private TaskGraphLock $lock,
-        private TaskDependencySource $waits,
+        private AdvisoryLock $advisoryLock,
 
     ) {}
 
@@ -41,8 +44,8 @@ final readonly class RecordTaskStartWaitHandler extends TaskCommandHandler
     {
         $task = $this->task->resolve();
 
-        $task = $this->lock->lockForStart($task);
-        $unmet = $this->waits->waitsOf($task->id)->unmetTaskIds();
+        $task = $this->lockTaskForStart($task);
+        $unmet = $this->unmetPrerequisiteIdsOf($task);
         $status = $task->status;
 
         if ($this->needsNoWait($status, $unmet)) {

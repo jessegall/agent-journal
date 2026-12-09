@@ -6,6 +6,7 @@ namespace Domain\Chat\Support;
 
 use App\Actors\Contracts\CurrentActor;
 use App\Inboxes\Models\Inbox;
+use App\Inboxes\Resources\InboxResource;
 use Domain\Chat\Contracts\Docking\DockableProvider;
 use Domain\Chat\Contracts\Docking\DockRegistry;
 use Domain\Chat\Dtos\DockDefinition;
@@ -93,7 +94,7 @@ final readonly class DockRequestCheck
      * @throws DockSourceUnavailable
      */
     public function assertReadable(
-        Inbox $inbox,
+        InboxResource $inbox,
         DockIdentity $source,
         string $presentation = DockDefinition::DEFAULT_PRESENTATION,
     ): void {

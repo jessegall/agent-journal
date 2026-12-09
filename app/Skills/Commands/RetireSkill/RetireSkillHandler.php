@@ -6,10 +6,12 @@ namespace App\Skills\Commands\RetireSkill;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Skills\SkillResolver;
+use App\Skills\CanonicalRenderer;
+use App\Skills\Commands\Support\WritesStoredSkills;
+use App\Skills\ConditionTree;
 use App\Skills\Data\SkillRecipient;
 use App\Skills\Data\SkillRevisionResult;
 use App\Skills\Models\Skill;
-use App\Skills\StoredSkillWriter;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
@@ -18,6 +20,8 @@ use App\Support\Resolver\FixedValue;
 
 final readonly class RetireSkillHandler implements CommandHandler
 {
+    use WritesStoredSkills;
+
     /**
      * @param  SkillResolver<Skill>  $skill
      */
@@ -31,7 +35,8 @@ final readonly class RetireSkillHandler implements CommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private StoredSkillWriter $writes,
+        private ConditionTree $conditions,
+        private CanonicalRenderer $renderer,
 
     ) {}
 
@@ -41,7 +46,12 @@ final readonly class RetireSkillHandler implements CommandHandler
 
         $inputDigest = hash('sha256', "retire|{$skillId}|{$command->expectedRevision}");
 
-        return $this->writes->once($command->requestId, $inputDigest, fn (): mixed => $this->retireOnce($command, $skillId));
+        return $this->once(
+            $command->actor(),
+            $command->requestId,
+            $inputDigest,
+            fn (): mixed => $this->retireOnce($command, $skillId),
+        );
     }
 
     private function retireOnce(RetireSkillCommand $command, string $skillId): mixed

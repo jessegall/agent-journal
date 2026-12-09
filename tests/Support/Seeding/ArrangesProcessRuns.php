@@ -4,16 +4,20 @@ declare(strict_types=1);
 
 namespace Tests\Support\Seeding;
 
-use App\Access\Contracts\ShellAdmission;
+use App\Bus\Command;
 use App\Bus\Contracts\CommandBus;
+use App\Processes\Commands\MarkSegmentRunCapture\MarkSegmentRunCaptureCommand;
+use App\Processes\Commands\RecordProcessRun\RecordProcessRunCommand;
+use App\Processes\Commands\RecordRunChunk\RecordRunChunkCommand;
 use App\Processes\Commands\RecordRunEvents\RecordRunEventsCommand;
-use App\Processes\Data\RunEventBatch;
-use App\Processes\Dtos\ExecutionContext;
+use App\Processes\Dtos\RunEventBatch;
 use App\Processes\Dtos\SegmentKey;
+use App\Processes\Enums\OutputStream;
 use App\Processes\Enums\RunEventType;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\Events\ProcessRunConsumed;
 use App\Processes\Events\ProcessRunSpawned;
+use App\Processes\ManifestCheck;
 use App\Processes\Models\ProcessOutput;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
@@ -75,9 +79,9 @@ trait ArrangesProcessRuns
         }
 
         config(['journal.processes.runner' => true]);
-        $admission = $this->app->make(ShellAdmission::class)
-            ->admit($line, ShellDialect::Bash, ExecutionContext::inFolder(base_path()), "process-{$name}");
-        $this->processRunIds[$name] = $admission->runId();
+        $command = new RecordProcessRunCommand(ShellDialect::Bash, $line, base_path(), "process-{$name}");
+        $recorded = $this->run($command)->get();
+        $this->processRunIds[$name] = $recorded->outcome->runId;
 
         return $this;
     }
@@ -88,6 +92,51 @@ trait ArrangesProcessRuns
     public function createAdmittedProcessRun(string $name, string $line): ProcessRun
     {
         return $this->admittedProcessRun($name, $line)->processRunCalled($name);
+    }
+
+    /**
+     * Output the segment wrote on a stream, recorded as its runner ships it, starting at the offset.
+     */
+    public function segmentOutput(SegmentRun $segment, OutputStream $stream, string $bytes, int $offset = 0): self
+    {
+        $command = new RecordRunChunkCommand(
+            $segment->process_run_id,
+            $stream,
+            $segment->syntax_node,
+            $segment->attempt,
+            $segment->operation,
+            $offset,
+            base64_encode($bytes),
+        );
+
+        $this->asRunRequester($segment, $command);
+
+        return $this;
+    }
+
+    /**
+     * The segment's capture marked from what its stored chunks hold, as the end of its run marks it.
+     */
+    public function segmentCaptureMarked(SegmentRun $segment): self
+    {
+        $resource = $segment->refresh()->load('chunks')->asResource();
+        $state = $this->app->make(ManifestCheck::class)->stateOf($resource, $resource->chunks);
+
+        $this->asRunRequester($segment, new MarkSegmentRunCaptureCommand($segment->process_run_id, $segment->id, $state));
+
+        return $this;
+    }
+
+    /**
+     * Runs the command as the agent that asked for the segment's run, as its runner reports for it.
+     *
+     * @param  Command<mixed>  $command
+     */
+    private function asRunRequester(SegmentRun $segment, Command $command): void
+    {
+        $requesterId = $segment->run->actor_id;
+
+        $this->requests->during(fn () => $this->requests->asAgentId($requesterId), fn () => $this->run($command));
     }
 
     /**

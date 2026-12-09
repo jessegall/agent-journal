@@ -11,6 +11,7 @@ use App\Http\Resolvers\Links\LinkSourceResolver;
 use App\Http\Resolvers\Links\LinkTargetResolver;
 use App\Http\Responses\PageActionResponder;
 use App\Records\Commands\UnlinkRecords\UnlinkRecordsCommand;
+use App\Records\Dtos\RecordPair;
 use Illuminate\Http\RedirectResponse;
 
 final readonly class UnlinkRecordsController
@@ -23,7 +24,7 @@ final readonly class UnlinkRecordsController
         LinkTargetResolver $target,
         PageActionResponder $responses,
     ): RedirectResponse {
-        $commands->run(new UnlinkRecordsCommand($source->resolve(), $target->resolve()));
+        $commands->run(new UnlinkRecordsCommand(new RecordPair($source->resolve(), $target->resolve())));
 
         return $responses->back();
     }

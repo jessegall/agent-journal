@@ -177,7 +177,8 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
     private function registration(AgentSession $session): TerminalRegistration
     {
         $session->refresh();
-        $files = $this->skills->filesFor($session);
+        $resource = $session->load('skillGeneration')->asResource();
+        $files = $this->skills->filesFor($resource);
 
         return new TerminalRegistration($session->id, $files->files);
     }

@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\Requests;
 
-use App\Http\Requests\Concerns\ReadsOptionalInput;
-use App\Http\Requests\Web\Concerns\ReadsCommentsPage;
-use App\Http\Requests\Web\Concerns\ReadsRouteValue;
+use App\Http\Requests\Concerns\ParsesOptionalInput;
+use App\Http\Requests\Web\Concerns\ParsesCommentsPage;
+use App\Http\Requests\Web\Concerns\ParsesRouteValue;
 use App\Http\Requests\Web\TargetFormRequest;
 use App\Http\RouteNumber;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Tasks\Dtos\TaskBriefLocation;
 use Domain\Tasks\Exceptions\TaskLocationUnavailable;
-use Domain\Tasks\Http\Requests\Concerns\ReadsTaskFilters;
+use Domain\Tasks\Http\Requests\Concerns\ParsesTaskFilters;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resolvers\TaskResolver;
 use Illuminate\Container\Attributes\Scoped;
@@ -25,17 +25,17 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 #[Scoped]
 final class TaskRequest extends TargetFormRequest
 {
+    use ParsesCommentsPage;
+    use ParsesOptionalInput;
+    use ParsesRouteValue;
+    use ParsesTaskFilters;
+
     /**
      * The query value that names the proof an older page of proofs starts after.
      */
     public const string PROOFS_AFTER = 'proofs_after';
 
     public const string LOGS_BEFORE = 'logs_before';
-
-    use ReadsCommentsPage;
-    use ReadsOptionalInput;
-    use ReadsRouteValue;
-    use ReadsTaskFilters;
 
     public function __construct(
 

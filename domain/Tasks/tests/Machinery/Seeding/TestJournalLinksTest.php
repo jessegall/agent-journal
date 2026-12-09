@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Tests\Machinery\Seeding;
 
 use App\Records\Commands\LinkRecords\LinkRecordsCommand;
+use App\Records\Dtos\RecordPair;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\TasksDomain;
 use Domain\Tasks\Tests\TestCase;
@@ -58,9 +59,9 @@ final class TestJournalLinksTest extends TestCase
             TestProjectFactory::ownerOf($this->journal->ownerUser()),
         );
 
-        $this->journal->run(new LinkRecordsCommand($first->assignmentIdentity(), $second->assignmentIdentity()));
-        $this->journal->run(new LinkRecordsCommand($second->assignmentIdentity(), $first->assignmentIdentity()));
-        $this->journal->run(new LinkRecordsCommand($first->assignmentIdentity(), $third->assignmentIdentity()));
+        $this->journal->run(new LinkRecordsCommand(new RecordPair($first->assignmentIdentity(), $second->assignmentIdentity())));
+        $this->journal->run(new LinkRecordsCommand(new RecordPair($second->assignmentIdentity(), $first->assignmentIdentity())));
+        $this->journal->run(new LinkRecordsCommand(new RecordPair($first->assignmentIdentity(), $third->assignmentIdentity())));
 
         $this->journal->assertLinked($second, $first)->assertLinked($first, $third)->assertLinkCount(2, $first);
         $this->journal->assertUnlinked($second, $third);

@@ -40,6 +40,7 @@ final class SegmentRunResource extends Resource
      * @param  Collection<int, ReaderPositionResource>  $positions
      * @param  Collection<int, ResultReceiptResource>  $resultReceipts
      * @param  RelatedResource<ProcessRunResource>  $run
+     * @param  array<string, int>  $streamOffsets
      */
     public function __construct(
         #[Hidden]
@@ -57,6 +58,8 @@ final class SegmentRunResource extends Resource
         public readonly bool $streamsDrained,
         public readonly string $skipReason,
         public readonly string $stopReason,
+        #[Hidden]
+        public readonly array $streamOffsets,
         #[Hidden]
         public readonly RecordMetadata $recordMetadata,
         #[DataCollectionOf(OutputAssessmentResource::class)]

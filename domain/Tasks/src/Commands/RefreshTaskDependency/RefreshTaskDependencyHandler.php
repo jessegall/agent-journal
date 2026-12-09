@@ -4,21 +4,25 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\RefreshTaskDependency;
 
+use App\Bus\Contracts\AdvisoryLock;
 use App\Projects\Exceptions\ModelMissing;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Optional;
+use Domain\Tasks\Commands\Support\LocksTaskGraph;
+use Domain\Tasks\Commands\Support\ResolvesTaskWaits;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
-use Domain\Tasks\Contracts\TaskDependencySource;
 use Domain\Tasks\Enums\TaskStartWaitEnd;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskStartWait;
 use Domain\Tasks\Resolvers\TaskResolver;
-use Domain\Tasks\Support\TaskGraphLock;
 use PhpOption\Option;
 
 final readonly class RefreshTaskDependencyHandler extends TaskCommandHandler
 {
+    use LocksTaskGraph;
+    use ResolvesTaskWaits;
+
     /**
      * @param  TaskResolver<Option<Task>>  $task
      */
@@ -31,8 +35,7 @@ final readonly class RefreshTaskDependencyHandler extends TaskCommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private TaskGraphLock $lock,
-        private TaskDependencySource $waits,
+        private AdvisoryLock $advisoryLock,
 
     ) {}
 
@@ -54,13 +57,13 @@ final readonly class RefreshTaskDependencyHandler extends TaskCommandHandler
             throw $missing;
         }
 
-        $task = $this->lock->lockForStart($found->get());
+        $task = $this->lockTaskForStart($found->get());
         $wait = $task->startWaitForReview($waitId)->getOrThrow($missing);
 
         match (true) {
             $task->status === TaskStatus::Started => $wait->endWith(TaskStartWaitEnd::Started),
             $task->status->hasEnded() => $wait->endWith(TaskStartWaitEnd::TaskEnded),
-            default => $wait->review($this->waits->waitsOf($task->id)->unmetTaskIds()),
+            default => $wait->review($this->unmetPrerequisiteIdsOf($task)),
         };
     }
 }

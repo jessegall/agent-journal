@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Profiles\Commands\StartScriptEditorChat;
 
 use App\Accounts\AccountList;
+use App\Accounts\Models\Account;
 use App\Actors\ActorReference;
 use App\Agents\Commands\StartAgent\StartAgentCommand;
 use App\Agents\Dtos\AgentStart;
@@ -14,10 +15,12 @@ use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Results\AfterCommit;
 use App\Drivers\DriverService;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
+use App\Resolvers\Accounts\AccountResolver;
 use App\Sessions\Data\ProfileBase;
 use App\Sessions\Support\StartProfileKey;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Time\Contracts\ServerClock;
@@ -30,6 +33,7 @@ use Domain\Scripts\Models\ScriptEditor;
 use Domain\Scripts\Models\ScriptEditorBinding;
 use Domain\Scripts\Resolvers\ScriptEditorResolver;
 use Generator;
+use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 #[Atomic]
@@ -41,6 +45,7 @@ final readonly class StartScriptEditorChatHandler extends ProfileCommandHandler
     /**
      * @param  ScriptEditorResolver<Option<ScriptEditor>>  $editor
      * @param  ProfileResolver<Profile>  $profile
+     * @param  AccountResolver<Collection<int, Account>>  $accounts
      */
     public function __construct(
 
@@ -53,9 +58,12 @@ final readonly class StartScriptEditorChatHandler extends ProfileCommandHandler
         #[Lock, Scoped(ProfileResolver::WITH_KEY, 'profile')]
         private ProfileResolver $profile,
 
+        #[Many, Scoped(AccountResolver::BY_LABEL)]
+        private AccountResolver $accounts,
+
         // ----------[ Dependencies ]----------
 
-        private AccountList $accounts,
+        private AccountList $accountList,
         private DriverService $drivers,
         private ServerClock $clock,
 
@@ -111,7 +119,8 @@ final readonly class StartScriptEditorChatHandler extends ProfileCommandHandler
 
     private function scheduleIdleStop(ScriptEditorBinding $binding): AfterCommit
     {
-        $stop = StopIdleScriptEditor::forBinding($binding)->delay($binding->due_at);
+        $resource = $binding->asResource();
+        $stop = StopIdleScriptEditor::forBinding($resource)->delay($resource->dueAt);
 
         return $this->afterCommit($stop);
     }
@@ -120,12 +129,16 @@ final readonly class StartScriptEditorChatHandler extends ProfileCommandHandler
     {
         $base = ProfileBase::scriptEditor();
 
-        foreach ($this->drivers->containerDrivers() as $driver) {
-            $account = $this->accounts->startAccountOf($driver->key());
+        $accounts = $this->accounts->resolve()->map(static fn (Account $account) => $account->asResource());
 
-            if ($account === null) {
+        foreach ($this->drivers->containerDrivers() as $driver) {
+            $found = $this->accountList->startAccountAmong($accounts, $driver->key());
+
+            if ($found->isEmpty()) {
                 continue;
             }
+
+            $account = $found->get();
 
             $name = mb_substr("Script editor for {$profile}", 0, AgentStart::NAME_CHARACTER_LIMIT);
 
@@ -134,8 +147,8 @@ final readonly class StartScriptEditorChatHandler extends ProfileCommandHandler
                 configuration: new AgentStartConfiguration(
                     driver: $driver->key(),
                     accountId: $account->id,
-                    model: $account->start_model ?? $driver->models()[0],
-                    effort: $account->start_effort ?? $driver->defaultEffort(),
+                    model: $account->startModel ?? $driver->models()[0],
+                    effort: $account->startEffort ?? $driver->defaultEffort(),
                 ),
                 profileKey: $base->key,
             );

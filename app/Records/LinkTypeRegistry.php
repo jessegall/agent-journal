@@ -4,16 +4,19 @@ declare(strict_types=1);
 
 namespace App\Records;
 
+use App\Models\Support\JournalModel;
 use App\Records\Exceptions\UnknownLinkType;
-use Illuminate\Database\Eloquent\Model;
+use App\Support\Reflection\Contracts\ReflectorFactory;
 use Illuminate\Database\Eloquent\Relations\Relation;
 
 /**
  * The stable names links store for models, such as tasks.task, instead of their class names: the morph map MorphAliasMap
  * works out. Links are written only with names the map holds.
  */
-final class LinkTypeRegistry
+final readonly class LinkTypeRegistry
 {
+    public function __construct(private ReflectorFactory $reflectors) {}
+
     /**
      * Refuses a link name no owner registered, for a link written without loading its record.
      *
@@ -27,12 +30,19 @@ final class LinkTypeRegistry
     /**
      * The model a registered link name stands for.
      *
-     * @return class-string<Model>
+     * @return class-string<JournalModel>
      *
-     * @throws UnknownLinkType
+     * @throws UnknownLinkType when no journal model goes by the alias
      */
     public function modelFor(string $alias): string
     {
-        return Relation::getMorphedModel($alias) ?? throw UnknownLinkType::forAlias($alias);
+        $class = Relation::getMorphedModel($alias) ?? throw UnknownLinkType::forAlias($alias);
+        $model = $this->reflectors->make($class);
+
+        if (! $model->isSubclassOf(JournalModel::class)) {
+            throw UnknownLinkType::forAlias($alias);
+        }
+
+        return $model->name();
     }
 }

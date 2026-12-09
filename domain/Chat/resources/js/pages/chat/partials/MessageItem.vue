@@ -95,10 +95,10 @@ function react(emoji: string): void {
                 </template>
             </MessageHead>
         </template>
-        <template v-if="message.targetMessageId !== null && message.targetNumber !== null">
+        <template v-if="message.target !== undefined">
             <ReplyLine
-                :target-id="message.targetMessageId"
-                :target-number="message.targetNumber"
+                :target-id="message.target.id"
+                :target-number="message.target.number"
                 :original="original"
                 :viewer="viewer"
             />

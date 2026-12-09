@@ -7,6 +7,7 @@ namespace Domain\Integrations\Commands\DisconnectGithubAccount;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\HandledBy;
+use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\IntegrationCommand;
 use Domain\Integrations\Policies\IntegrationPolicy;
 
@@ -18,4 +19,13 @@ use Domain\Integrations\Policies\IntegrationPolicy;
  */
 #[HandledBy(DisconnectGithubAccountHandler::class)]
 #[Authorize(IntegrationPolicy::class, AccessType::Delete)]
-final readonly class DisconnectGithubAccountCommand extends IntegrationCommand {}
+final readonly class DisconnectGithubAccountCommand extends IntegrationCommand
+{
+    /**
+     * The provider whose account the command works with, read by the account's scope.
+     */
+    public function provider(): IntegrationProvider
+    {
+        return IntegrationProvider::Github;
+    }
+}

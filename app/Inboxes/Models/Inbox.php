@@ -6,6 +6,7 @@ namespace App\Inboxes\Models;
 
 use App\Actors\ActorReference;
 use App\Actors\Contracts\StoredActor;
+use App\Agents\Contracts\EditorBinding;
 use App\Assignments\Contracts\Assignee;
 use App\Inboxes\Contracts\LabelledInbox;
 use App\Inboxes\Dtos\InboxMemberGroup;
@@ -22,6 +23,7 @@ use App\Inboxes\Resources\InboxResource;
 use App\Mcp\Concerns\Linkable;
 use App\Messages\Models\Message;
 use App\Messages\Models\Upload;
+use App\Models\Support\Accessor;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Records\RecordMetadata;
@@ -32,12 +34,15 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * @property string $id
@@ -244,19 +249,36 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
         return array_values($this->activeMembers->map(static fn (InboxMember $member) => $member->actor)->all());
     }
 
-    /**
-     * The key of the group of actors in the inbox now.
-     */
-    public function activeMemberKey(): string
-    {
-        $actors = $this->activeActors();
-
-        return InboxMemberGroup::of($actors)->key();
-    }
-
     public function inboxId(): string
     {
         return $this->id;
+    }
+
+    // ----------[ Accessors ]----------
+
+    /**
+     * The key of the group of actors in the inbox now.
+     *
+     * @return Attribute<string, never>
+     */
+    protected function activeMemberKey(): Attribute
+    {
+        return Accessor::get(function () {
+            $actors = $this->activeActors();
+
+            return InboxMemberGroup::of($actors)->key();
+        });
+    }
+
+    /**
+     * The editor binding that edits through this inbox; none for an ordinary inbox, or when no domain gives agents
+     * editors.
+     *
+     * @return Attribute<Option<EditorBinding>, never>
+     */
+    protected function editorBinding(): Attribute
+    {
+        return Accessor::get($this->boundEditor(...));
     }
 
     // ----------[ Relations ]----------
@@ -287,6 +309,27 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
     public function memberSet(): HasOne
     {
         return $this->hasOne(InboxMemberSet::class);
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * @return Option<EditorBinding>
+     */
+    private function boundEditor(): Option
+    {
+        if ($this->relationResolver(self::class, 'scriptEditor') === null) {
+            return None::create();
+        }
+
+        $binding = $this->getRelationValue('scriptEditor');
+        $isEditorBinding = $binding instanceof EditorBinding;
+
+        if (! $isEditorBinding) {
+            return None::create();
+        }
+
+        return new Some($binding);
     }
 
     // ----------[ Scopes ]----------

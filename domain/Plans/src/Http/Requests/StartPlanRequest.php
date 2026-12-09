@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http\Requests;
 
-use App\Http\Requests\Web\Concerns\ReadsRouteNumber;
+use App\Http\Requests\Web\Concerns\ParsesRouteNumber;
 use Domain\Plans\Http\Resolvers\NumberedPlanResolver;
 use Domain\Plans\Models\Plan;
 use Illuminate\Container\Attributes\Scoped;
@@ -17,7 +17,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 #[Scoped]
 final class StartPlanRequest extends FormRequest
 {
-    use ReadsRouteNumber;
+    use ParsesRouteNumber;
 
     /**
      * @return array<string, list<string>>

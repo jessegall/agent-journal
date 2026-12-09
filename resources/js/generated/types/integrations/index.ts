@@ -15,6 +15,9 @@ readonly waitSeconds: number,
 };
 export type GitBodyEncoding = '' | 'gzip';
 export type GitRead = 'info/refs' | 'git-upload-pack';
+export type GithubCloneOutputData = {
+readonly lines: string[],
+};
 export type GithubConnectionData = {
 readonly login: string,
 readonly source: string,
@@ -40,7 +43,7 @@ readonly createdAt: string | null,
 readonly updatedAt: string | null,
 readonly progressPercent: number | null,
 readonly progressReceived: string | null,
-readonly failureOutput: undefined | null,
+readonly failureOutput: GithubCloneOutputData | null,
 };
 export type GithubImportStatus = 'waiting' | 'cloning' | 'cloned' | 'failed' | 'cancelled';
 export type IntegrationAccountResource = {

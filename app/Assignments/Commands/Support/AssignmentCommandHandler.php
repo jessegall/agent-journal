@@ -18,7 +18,6 @@ use App\Assignments\Events\AssignmentsChanged;
 use App\Assignments\Exceptions\AssignmentConflict;
 use App\Assignments\Exceptions\AssignmentRootFinished;
 use App\Assignments\Policies\AssignmentPolicy;
-use App\Assignments\Storage\AssignmentStorage;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Contracts\ProjectJoinValidator;
 use App\Support\Assign\AssigneeIdentity;
@@ -38,6 +37,8 @@ use PhpOption\Some;
  */
 abstract readonly class AssignmentCommandHandler implements CommandHandler
 {
+    use StoresAssignments;
+
     /**
      * The services the assignment steps share: the caller's authorization, the record and assignee providers, the
      * destination of each assignee and the assignment rows.
@@ -48,7 +49,6 @@ abstract readonly class AssignmentCommandHandler implements CommandHandler
         private DestinationRegistry $destinations,
         private ProjectJoinValidator $edges,
         protected AssignmentTransaction $transaction,
-        protected AssignmentStorage $store,
     ) {}
 
     /**
@@ -75,13 +75,13 @@ abstract readonly class AssignmentCommandHandler implements CommandHandler
     protected function given(AdmittedAssignment $admitted): AssignmentResult
     {
         $record = $admitted->record;
-        $current = $this->store->lockCurrent($record);
+        $current = $this->lockCurrentAssignment($record);
 
         if ($current->isDefined()) {
-            return self::unchangedIfHeldBy($current->get(), $admitted->resolved);
+            return $this->unchangedIfHeldBy($current->get(), $admitted->resolved);
         }
 
-        $after = $this->store->assignIfUnassigned($record, $admitted->resolved);
+        $after = $this->assignIfUnassigned($record, $admitted->resolved);
 
         return AssignmentResult::changed($record, null, $after);
     }
@@ -91,13 +91,13 @@ abstract readonly class AssignmentCommandHandler implements CommandHandler
      */
     protected function replaced(AdmittedAssignment $admitted, AssignmentReference $expected): AssignmentResult
     {
-        $current = $this->store->lockExpected($admitted->record, $expected);
+        $current = $this->lockExpectedAssignment($admitted->record, $expected);
 
         if ($current->holder()->isSameAs($admitted->resolved)) {
             return AssignmentResult::unchanged($current->record, $current);
         }
 
-        $after = $this->store->replace($current, $admitted->resolved);
+        $after = $this->replaceAssignment($current, $admitted->resolved);
 
         return AssignmentResult::changed($admitted->record, $current, $after);
     }
@@ -110,12 +110,12 @@ abstract readonly class AssignmentCommandHandler implements CommandHandler
         $this->providers->assertRegistered($record->type);
         $this->providers->recordProvider($record->type)->requireAssignable($record);
 
-        if ($this->store->lockCurrent($record)->isEmpty()) {
+        if ($this->lockCurrentAssignment($record)->isEmpty()) {
             return AssignmentResult::unchanged($record);
         }
 
-        $current = $this->store->lockExpected($record, $expected);
-        $this->store->remove($current);
+        $current = $this->lockExpectedAssignment($record, $expected);
+        $this->removeAssignment($current);
 
         return AssignmentResult::changed($record, $current);
     }
@@ -128,7 +128,7 @@ abstract readonly class AssignmentCommandHandler implements CommandHandler
     protected function admittedToFreeRoot(RecordIdentity $root, AssigneeIdentity $requested, ActorReference $caller): AdmittedAssignment
     {
         $admitted = $this->admitted($root, $requested, $caller);
-        $current = $this->store->lockCurrent($root);
+        $current = $this->lockCurrentAssignment($root);
 
         if ($this->hasDifferentAssignee($current, $admitted)) {
             throw AssignmentConflict::heldByAnother($root);
@@ -147,7 +147,7 @@ abstract readonly class AssignmentCommandHandler implements CommandHandler
         $group = $records;
         $finished = $this->finishedOf($group);
 
-        if (self::isFinished($group->root, $finished)) {
+        if ($this->isFinished($group->root, $finished)) {
             $recovery = $this->providers->recordProvider($group->root->type)->finishedRecovery($group->root);
 
             throw AssignmentRootFinished::for($group->root, $recovery->getOrElse(null));
@@ -167,7 +167,7 @@ abstract readonly class AssignmentCommandHandler implements CommandHandler
     protected function expectedGroup(AssignmentGroup $records, AssignmentReference $root): array
     {
         [$group, $finished] = $this->checkedGroup($records);
-        $this->store->lockExpected($group->root, $root);
+        $this->lockExpectedAssignment($group->root, $root);
 
         return [
             $group,
@@ -204,7 +204,7 @@ abstract readonly class AssignmentCommandHandler implements CommandHandler
      *
      * @return Option<AssignmentsChanged>
      */
-    protected static function changeFact(ActorReference $actor, AssignmentReason $reason, AssignmentResult $change): Option
+    protected function changeFact(ActorReference $actor, AssignmentReason $reason, AssignmentResult $change): Option
     {
         if (! $change->hasChanges()) {
             return None::create();
@@ -235,7 +235,7 @@ abstract readonly class AssignmentCommandHandler implements CommandHandler
         $this->providers->assigneeProvider($assignee->type)->requireEligible($assignee);
     }
 
-    private static function unchangedIfHeldBy(Assignment $current, AssigneeIdentity $recipient): AssignmentResult
+    private function unchangedIfHeldBy(Assignment $current, AssigneeIdentity $recipient): AssignmentResult
     {
         if (! $current->holder()->isSameAs($recipient)) {
             throw AssignmentConflict::heldByAnother($current->record);
@@ -265,7 +265,7 @@ abstract readonly class AssignmentCommandHandler implements CommandHandler
      */
     private function changeUnlessFinished(RecordIdentity $record, array $finished, Closure $change): AssignmentResult
     {
-        if (self::isFinished($record, $finished)) {
+        if ($this->isFinished($record, $finished)) {
             return $this->skipped($record);
         }
 
@@ -301,7 +301,7 @@ abstract readonly class AssignmentCommandHandler implements CommandHandler
     /**
      * @param  list<RecordIdentity>  $finished
      */
-    private static function isFinished(RecordIdentity $record, array $finished): bool
+    private function isFinished(RecordIdentity $record, array $finished): bool
     {
         foreach ($finished as $over) {
             if ($over->isSameAs($record)) {
@@ -317,10 +317,10 @@ abstract readonly class AssignmentCommandHandler implements CommandHandler
      */
     private function givenTo(RecordIdentity $record, AssigneeIdentity $recipient): AssignmentResult
     {
-        $current = $this->store->lockCurrent($record);
+        $current = $this->lockCurrentAssignment($record);
 
         if ($current->isEmpty()) {
-            $after = $this->store->assignIfUnassigned($record, $recipient);
+            $after = $this->assignIfUnassigned($record, $recipient);
 
             return AssignmentResult::changed($record, null, $after);
         }
@@ -331,28 +331,28 @@ abstract readonly class AssignmentCommandHandler implements CommandHandler
             return AssignmentResult::unchanged($record, $held);
         }
 
-        $after = $this->store->replace($held, $recipient);
+        $after = $this->replaceAssignment($held, $recipient);
 
         return AssignmentResult::changed($record, $held, $after);
     }
 
     private function cleared(RecordIdentity $record): AssignmentResult
     {
-        $current = $this->store->lockCurrent($record);
+        $current = $this->lockCurrentAssignment($record);
 
         if ($current->isEmpty()) {
             return AssignmentResult::unchanged($record);
         }
 
         $held = $current->get();
-        $this->store->remove($held);
+        $this->removeAssignment($held);
 
         return AssignmentResult::changed($record, $held);
     }
 
     private function skipped(RecordIdentity $record): AssignmentResult
     {
-        $current = $this->store->lockCurrent($record)->getOrElse(null);
+        $current = $this->lockCurrentAssignment($record)->getOrElse(null);
         $outcome = new AssignmentOutcome($record, $current, AssignmentOutcomeType::SkippedFinished);
 
         return new AssignmentResult([$outcome], []);

@@ -7,7 +7,7 @@ namespace Tests\Fixtures\Modules\Notes\Commands\PinNote;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\HandledBy;
-use App\Bus\Attributes\ReadsOneSnapshot;
+use App\Bus\Attributes\NeedsOneSnapshot;
 use App\Bus\Command;
 use Tests\Fixtures\Modules\Notes\Policies\NoteWorkPolicy;
 
@@ -17,7 +17,7 @@ use Tests\Fixtures\Modules\Notes\Policies\NoteWorkPolicy;
  * @extends Command<string>
  */
 #[HandledBy(PinNoteHandler::class)]
-#[ReadsOneSnapshot]
+#[NeedsOneSnapshot]
 #[Authorize(NoteWorkPolicy::class, AccessType::Edit)]
 final readonly class PinNoteCommand extends Command
 {

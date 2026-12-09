@@ -9,7 +9,7 @@ use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Attributes\HandledBy;
 use App\Bus\Enums\CommandEntry;
-use App\Processes\Data\RunEventBatch;
+use App\Processes\Dtos\RunEventBatch;
 use App\Processes\Policies\ProcessPolicy;
 use App\Processes\ProcessCommand;
 
@@ -25,7 +25,7 @@ use App\Processes\ProcessCommand;
 final readonly class RecordRunEventsCommand extends ProcessCommand
 {
     /**
-     * @param  string  $events  the batch as the call sent it, already validated, as JSON
+     * @param  RunEventBatch  $batch  the batch as the call sent it, already validated
      */
     public function __construct(public string $processRunId, public RunEventBatch $batch) {}
 }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Text;
 
-use App\Http\Requests\Concerns\ReadsOptionalInput;
+use App\Http\Requests\Concerns\ParsesOptionalInput;
 use App\Http\Requests\RecordTargetRequest;
 use Illuminate\Container\Attributes\Scoped;
 
@@ -14,7 +14,7 @@ use Illuminate\Container\Attributes\Scoped;
 #[Scoped]
 final class TextVersionRequest extends RecordTargetRequest
 {
-    use ReadsOptionalInput;
+    use ParsesOptionalInput;
 
     /**
      * @return array<string, list<string>>

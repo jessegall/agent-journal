@@ -68,7 +68,7 @@ final readonly class UndockSourceHandler extends ChatCommandHandler implements A
     private function readableEntry(Chat $chat, UndockSourceCommand $command): Option
     {
         $source = $command->source;
-        $this->requests->assertReadable($chat, $source);
+        $this->requests->assertReadable($chat->loadMissing('activeMembers')->asResource(), $source);
 
         return $chat->dockEntryOf($source);
     }

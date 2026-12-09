@@ -1,0 +1,63 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Settings;
+
+use App\Records\Models\SettingsRecord;
+use App\Resolvers\Records\SettingsRecordResolver;
+use App\Settings\Exceptions\SettingsUnavailable;
+use App\Settings\Setting\SettingCodec;
+use App\Settings\Setting\SettingRegistry;
+use App\Support\Storage\SettingsDocument;
+use Illuminate\Database\LostConnectionException;
+use Illuminate\Database\QueryException;
+
+/**
+ * Fills a JournalSettings with every registered owner's settings in one read; only the container's binding and the
+ * listener that rebinds it after a change run it, never a handler.
+ */
+final readonly class JournalSettingsReader
+{
+    public function __construct(private SettingRegistry $registry, private SettingCodec $codec) {}
+
+    /**
+     * @throws SettingsUnavailable when the settings cannot be read
+     */
+    public function read(): JournalSettings
+    {
+        $owners = array_keys($this->registry->definitions());
+        $records = $this->recordsOf($owners);
+        $sets = [];
+
+        foreach ($owners as $owner) {
+            $record = $records[$owner] ?? null;
+            $revision = $record === null ? 0 : $record->revision;
+            $document = $record === null ? SettingsDocument::empty() : $record->document;
+            $sets[$owner] = new StoredSettingSet($owner, $revision, $document, $this->codec, $this->registry);
+        }
+
+        return new JournalSettings($sets);
+    }
+
+    /**
+     * The stored record of each owner that has one, none while the settings table does not exist yet.
+     *
+     * @param  list<string>  $owners
+     * @return array<string, SettingsRecord>
+     *
+     * @throws SettingsUnavailable
+     */
+    private function recordsOf(array $owners): array
+    {
+        if (! SettingsRecordResolver::isStorageReady()->resolve()) {
+            return [];
+        }
+
+        try {
+            return SettingsRecordResolver::sharedRuntimeForOwners($owners)->resolve();
+        } catch (QueryException|LostConnectionException $failure) {
+            throw SettingsUnavailable::for(implode(', ', $owners), $failure);
+        }
+    }
+}

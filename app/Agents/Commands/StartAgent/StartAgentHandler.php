@@ -80,7 +80,8 @@ final readonly class StartAgentHandler implements CommandHandler
             throw StartRefused::accountOfAnotherOwner($start->accountId);
         }
 
-        $authorization = $this->agentProfiles->profileAuthorizationOf($parent);
+        $parentResource = $parent->loadMissing('liveSession')->asResource();
+        $authorization = $this->agentProfiles->profileAuthorizationOf($parentResource);
 
         if ($parent->isDispatchSetOff($authorization)) {
             throw StartRefused::dispatchSetOff($parent->name);

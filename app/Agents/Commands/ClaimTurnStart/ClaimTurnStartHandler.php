@@ -84,7 +84,8 @@ final readonly class ClaimTurnStartHandler implements CommandHandler
     private function claim(AgentSession $session, SessionTurn $locked): void
     {
         $session->refresh();
-        $this->skills->writeFolder($session);
+        $resource = $session->load('skillGeneration')->asResource();
+        $this->skills->writeFolder($resource);
         $account = AccountResolver::one($session->account_id)->resolve();
         $locked->claimStart($account->login_folder);
     }

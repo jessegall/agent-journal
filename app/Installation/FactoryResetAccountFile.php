@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Installation;
 
-use App\Access\Models\User;
 use App\Installation\Data\FactoryResetAccount;
+use App\Installation\Dtos\ResetUser;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Enums\Permission;
 use Illuminate\Auth\SessionGuard;
@@ -25,7 +25,7 @@ final readonly class FactoryResetAccountFile
         private FactoryResetStorage $paths,
     ) {}
 
-    public function request(User $user, Session $session): void
+    public function request(ResetUser $user, Session $session): void
     {
         $guard = $this->auth;
 
@@ -37,8 +37,8 @@ final readonly class FactoryResetAccountFile
             'userId' => $user->id,
             'name' => $user->name,
             'email' => $user->email,
-            'passwordHash' => $user->getAuthPassword(),
-            'verifiedAt' => $user->email_verified_at,
+            'passwordHash' => $user->passwordHash,
+            'verifiedAt' => $user->verifiedAt,
             'sessionId' => $session->getId(),
             'sessionKey' => $guard->getName(),
             'csrfToken' => $session->token(),

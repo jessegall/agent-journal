@@ -5,17 +5,20 @@ declare(strict_types=1);
 namespace Domain\Tasks\Commands\SkipTaskDependency;
 
 use App\Actors\ActorReference;
+use App\Bus\Contracts\AdvisoryLock;
+use Domain\Tasks\Commands\Support\LocksTaskGraph;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Enums\TaskDependencyChange;
 use Domain\Tasks\Exceptions\TaskDependencyRefused;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskDependency;
-use Domain\Tasks\Support\TaskGraphLock;
 use PhpOption\Option;
 
 final readonly class SkipTaskDependencyHandler extends TaskCommandHandler
 {
-    public function __construct(private TaskGraphLock $lock) {}
+    use LocksTaskGraph;
+
+    public function __construct(private AdvisoryLock $advisoryLock) {}
 
     /**
      * Skips an unresolved wait of a task that has not ended, with the actor and reason kept in its history.
@@ -26,7 +29,7 @@ final readonly class SkipTaskDependencyHandler extends TaskCommandHandler
     {
         $prerequisiteTaskId = $command->prerequisiteTaskId;
 
-        [$dependent, $prerequisite] = $this->lock->lock($command->dependentTaskId, $prerequisiteTaskId);
+        [$dependent, $prerequisite] = $this->lockTaskPair($command->dependentTaskId, $prerequisiteTaskId);
 
         if ($dependent->status->hasEnded()) {
             throw TaskDependencyRefused::dependentEnded($dependent->number, $dependent->status->value);

@@ -59,7 +59,8 @@ final readonly class AdvanceScriptTestStepHandler extends ScriptCommandHandler
 
     private function advanceStep(ScriptTestRun $run, int $next): void
     {
-        $result = $this->driver->runStep($run, $next);
+        $input = $run->stepInput($next);
+        $result = $this->driver->runStep($input);
         $run->createScriptTestStep($result);
         $run->advance($result);
     }

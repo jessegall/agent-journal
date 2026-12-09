@@ -9,7 +9,7 @@ use App\Assignments\Contracts\Assignee;
 use App\Assignments\Contracts\AssigneeProvider;
 use App\Assignments\CursorPage;
 use App\Assignments\Exceptions\AssigneeUnavailable;
-use App\Inboxes\Concerns\ReadsNamedInboxes;
+use App\Inboxes\Concerns\ResolvesNamedInboxes;
 use App\Inboxes\Models\Inbox;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Assign\AssigneeIdentity;
@@ -22,7 +22,7 @@ use App\Support\Resolver\Attributes\Lock;
  */
 final readonly class InboxAssigneeProvider implements AssigneeProvider
 {
-    use ReadsNamedInboxes;
+    use ResolvesNamedInboxes;
 
     /**
      * @param  InboxResolver<Inbox>  $inbox

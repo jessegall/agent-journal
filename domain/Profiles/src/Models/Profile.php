@@ -15,16 +15,20 @@ use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Records\RecordMetadata;
 use App\Sessions\Data\ProfileBase;
+use App\Sessions\Data\ProfileSnapshot;
 use App\Sessions\Exceptions\ProfileMissing;
 use App\Sessions\Support\StartProfileKey;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Enums\SkillAccess;
 use Carbon\CarbonImmutable;
+use Domain\Profiles\Data\ProfileSettingsData;
 use Domain\Profiles\Events\ProfileActivated;
 use Domain\Profiles\Events\ProfileRetired;
 use Domain\Profiles\Events\ProfileRevisionUsed;
+use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use Domain\Profiles\Models\Concerns\Api\ProfileRelationApi;
 use Domain\Profiles\Policies\ProfilePolicy;
+use Domain\Scripts\Dtos\CompiledSource;
 use Domain\Scripts\Models\ScriptEditorBinding;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
@@ -170,6 +174,14 @@ final class Profile extends JournalModel implements RootModel
     // ----------[ Getters ]----------
 
     /**
+     * The compiled script of the profile's revision of this number; refused when the profile has no such revision.
+     */
+    public function scriptAt(int $revision): CompiledSource
+    {
+        return $this->revisions()->atRevision($revision)->firstOrFail()->script;
+    }
+
+    /**
      * The access the profile gives each skill it sets one for, by skill key; a skill not listed has the usual access.
      *
      * @return array<string, SkillAccess>
@@ -195,6 +207,18 @@ final class Profile extends JournalModel implements RootModel
     public function asResource(): ProfileResource
     {
         return ProfileResource::from($this);
+    }
+
+    /**
+     * What the profile's current revision starts with.
+     *
+     * @throws ProfileMissing
+     */
+    public function activeSnapshot(): ProfileSnapshot
+    {
+        $this->assertHasRevision();
+
+        return $this->currentRevision->snapshot($this->key);
     }
 
     // ----------[ Accessors ]----------
@@ -248,6 +272,35 @@ final class Profile extends JournalModel implements RootModel
     {
         if ($this->currentRevision === null) {
             throw ProfileMissing::for($this->key);
+        }
+    }
+
+    /**
+     * Refuses settings drafted against what the profile no longer is: a retired profile, another active revision, or
+     * a skill whose access changed since.
+     *
+     * @throws ProfileDraftRefused
+     */
+    public function assertSettingsCurrent(int $activeRevision, ProfileSettingsData $settings): void
+    {
+        $active = $this->activeSnapshot();
+
+        $isStale = $this->isRetired() || $active->revision !== $activeRevision;
+
+        if ($isStale) {
+            throw ProfileDraftRefused::settingsChanged();
+        }
+
+        $accesses = $this->skillAccessByKey();
+
+        foreach ($settings->skills as $change) {
+            $access = $accesses[$change->skill] ?? SkillAccess::Access;
+
+            $hasChangedAccess = $access !== $change->expected;
+
+            if ($hasChangedAccess) {
+                throw ProfileDraftRefused::settingsChanged();
+            }
         }
     }
 

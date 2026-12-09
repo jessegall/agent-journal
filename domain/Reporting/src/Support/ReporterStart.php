@@ -6,6 +6,7 @@ namespace Domain\Reporting\Support;
 
 use App\Accounts\AccountList;
 use App\Accounts\Models\Account;
+use App\Accounts\Resources\AccountResource;
 use App\Agents\Dtos\AgentStart;
 use App\Agents\Dtos\AgentStartConfiguration;
 use App\Drivers\DriverKey;
@@ -18,10 +19,9 @@ use App\Settings\EnabledSettingsGroup;
 use App\Support\Time\Contracts\ServerClock;
 use Carbon\CarbonImmutable;
 use Domain\Reporting\Exceptions\ReporterUnavailable;
-use Domain\Reporting\Models\ReporterRun;
-use Domain\Reporting\Resolvers\NewestWindowRunResolver;
 use Domain\Reporting\Resolvers\StartedRunResolver;
 use Domain\Reporting\Settings\ReporterConfiguration;
+use PhpOption\Option;
 
 /**
  * What the next reporter starts with, read from the reporter's settings: the provider, its signed-in account, the
@@ -57,25 +57,36 @@ final readonly class ReporterStart
     }
 
     /**
+     * The window the next report covers: from where the newest report's window ended, or the start of the interval.
+     *
+     * @param  Option<CarbonImmutable>  $newestWindowEnd
+     *
      * @throws ReporterUnavailable when the reporter is off
      */
-    public function window(): ReporterWindow
+    public function window(Option $newestWindowEnd): ReporterWindow
     {
         $firstStart = $this->intervalStart($this->enabled());
-        $newest = NewestWindowRunResolver::now()->resolve();
-        $from = $newest->map(self::windowEndOf(...))->getOrElse($firstStart);
+        $from = $newestWindowEnd->getOrElse($firstStart);
 
         return new ReporterWindow($from, $this->clock->now());
     }
 
     /**
+     * @param  iterable<AccountResource>  $accounts  the accounts the handler read, in their listed order
+     *
      * @throws ReporterUnavailable when the reporter is off, or its provider has no signed-in account
      */
-    public function agent(): AgentStart
+    public function agent(iterable $accounts): AgentStart
     {
         $group = $this->enabled();
         $provider = $this->providerOf($group);
-        $account = $this->accountOn($group) ?? throw ReporterUnavailable::noAccount($provider);
+        $found = $this->accounts->startAccountAmong($accounts, $provider);
+
+        if ($found->isEmpty()) {
+            throw ReporterUnavailable::noAccount($provider);
+        }
+
+        $account = $found->get();
         $model = $group->string($this->settings->modelByProvider[$provider->key]);
         $driver = $this->drivers->containerDriver($provider);
 
@@ -85,7 +96,7 @@ final readonly class ReporterStart
                 driver: $provider,
                 accountId: $account->id,
                 model: $model,
-                effort: $account->start_effort ?? $driver->defaultEffort(),
+                effort: $account->startEffort ?? $driver->defaultEffort(),
             ),
             profileKey: ProfileBase::reporter()->key,
         );
@@ -128,10 +139,5 @@ final readonly class ReporterStart
         $hours = (int) $group->choice($this->settings->intervalHours);
 
         return $this->clock->now()->subHours($hours);
-    }
-
-    private static function windowEndOf(ReporterRun $run): CarbonImmutable
-    {
-        return $run->window_until;
     }
 }

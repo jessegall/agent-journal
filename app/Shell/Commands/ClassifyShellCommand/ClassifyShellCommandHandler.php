@@ -5,19 +5,24 @@ declare(strict_types=1);
 namespace App\Shell\Commands\ClassifyShellCommand;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Projects\CurrentProject;
-use App\Projects\SelectedProject;
+use App\Projects\Concerns\ResolvesAgentProjects;
+use App\Projects\Models\Project;
+use App\Resolvers\Projects\ProjectResolver;
 use App\Resolvers\Shell\ShellCommandClassificationResolver;
 use App\Shell\Models\ShellCommandClassification;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\SelectedProjectScope;
 use PhpOption\Option;
 
 final readonly class ClassifyShellCommandHandler implements CommandHandler
 {
+    use ResolvesAgentProjects;
+
     /**
      * @param  ShellCommandClassificationResolver<Option<ShellCommandClassification>>  $classification
+     * @param  ProjectResolver<Project>  $project
      */
     public function __construct(
 
@@ -26,10 +31,8 @@ final readonly class ClassifyShellCommandHandler implements CommandHandler
         #[Optional, Lock, Scoped(ShellCommandClassificationResolver::OF_PROGRAM)]
         private ShellCommandClassificationResolver $classification,
 
-        // ----------[ Dependencies ]----------
-
-        private SelectedProject $project,
-        private CurrentProject $projects,
+        #[Scoped(new SelectedProjectScope())]
+        private ProjectResolver $project,
 
     ) {}
 
@@ -73,11 +76,11 @@ final readonly class ClassifyShellCommandHandler implements CommandHandler
         $program = $command->program;
         $group = $command->group;
 
-        if ($this->projects->selection()->isForUnassignedAgent()) {
+        if ($this->isAgentWithoutProject($dispatcher)) {
             return ShellCommandClassification::createForScratch($program, $group, $dispatcher);
         }
 
-        $project = $this->project->find();
+        $project = $this->project->resolve();
 
         return $project->createShellCommandClassification($program, $group, $dispatcher);
     }

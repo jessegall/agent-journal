@@ -126,7 +126,7 @@ final class ModelSectionsTest extends TestCase
 
     public function test_a_constructor_that_ends_a_query_itself_is_flagged(): void
     {
-        $output = $this->checkOutput('tests/Fixtures/ModelSections/ConstructorReadsItself.php');
+        $output = $this->checkOutput('tests/Fixtures/ModelSections/ConstructorResolvesItself.php');
 
         $this->assertStringContainsString(self::CONSTRUCTOR_READING_ITSELF, $output);
     }

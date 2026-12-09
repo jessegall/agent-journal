@@ -2676,6 +2676,18 @@
         "module": "generated/types/processes/index.ts"
     },
     {
+        "class": "App\\Shell\\Data\\ReaderDefinition",
+        "owner": "core",
+        "symbol": "ReaderDefinition",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Shell\\Data\\RecordRule",
+        "owner": "core",
+        "symbol": "RecordRule",
+        "module": "generated/types/core/index.ts"
+    },
+    {
         "class": "App\\Shell\\Data\\SegmentSummaryData",
         "owner": "processes",
         "symbol": "SegmentSummaryData",
@@ -2973,6 +2985,12 @@
         "class": "App\\Shell\\Resources\\ShellRequestResource",
         "owner": "core",
         "symbol": "ShellRequestResource",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Skills\\Data\\GeneratedSkillData",
+        "owner": "core",
+        "symbol": "GeneratedSkillData",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -3378,6 +3396,12 @@
         "module": "generated/types/chat/index.ts"
     },
     {
+        "class": "Domain\\Chat\\Data\\MessageTargetData",
+        "owner": "chat",
+        "symbol": "MessageTargetData",
+        "module": "generated/types/chat/index.ts"
+    },
+    {
         "class": "Domain\\Chat\\Data\\OversizedDockCardData",
         "owner": "chat",
         "symbol": "OversizedDockCardData",
@@ -3738,9 +3762,9 @@
         "module": "generated/types/comments/index.ts"
     },
     {
-        "class": "Domain\\Comments\\Data\\RecordReadsData",
+        "class": "Domain\\Comments\\Data\\RecordViewsData",
         "owner": "comments",
-        "symbol": "RecordReadsData",
+        "symbol": "RecordViewsData",
         "module": "generated/types/comments/index.ts"
     },
     {
@@ -4140,6 +4164,12 @@
         "module": "generated/types/documents/index.ts"
     },
     {
+        "class": "Domain\\Integrations\\Data\\GithubCloneOutputData",
+        "owner": "integrations",
+        "symbol": "GithubCloneOutputData",
+        "module": "generated/types/integrations/index.ts"
+    },
+    {
         "class": "Domain\\Integrations\\Data\\GithubConnectionData",
         "owner": "integrations",
         "symbol": "GithubConnectionData",
@@ -4275,6 +4305,12 @@
         "class": "Domain\\Plans\\Data\\PlanFiltersData",
         "owner": "plans",
         "symbol": "PlanFiltersData",
+        "module": "generated/types/plans/index.ts"
+    },
+    {
+        "class": "Domain\\Plans\\Data\\PlanGraphUndo",
+        "owner": "plans",
+        "symbol": "PlanGraphUndo",
         "module": "generated/types/plans/index.ts"
     },
     {
@@ -4416,6 +4452,12 @@
         "module": "generated/types/plans/index.ts"
     },
     {
+        "class": "Domain\\Plans\\Resources\\PlanGraphChangeResource",
+        "owner": "plans",
+        "symbol": "PlanGraphChangeResource",
+        "module": "generated/types/plans/index.ts"
+    },
+    {
         "class": "Domain\\Plans\\Resources\\PlanResource",
         "owner": "plans",
         "symbol": "PlanResource",
@@ -4446,9 +4488,21 @@
         "module": "generated/types/problems/index.ts"
     },
     {
+        "class": "Domain\\Problems\\Data\\ProblemObservation",
+        "owner": "problems",
+        "symbol": "ProblemObservation",
+        "module": "generated/types/problems/index.ts"
+    },
+    {
         "class": "Domain\\Problems\\Data\\ProblemRecipientData",
         "owner": "problems",
         "symbol": "ProblemRecipientData",
+        "module": "generated/types/problems/index.ts"
+    },
+    {
+        "class": "Domain\\Problems\\Data\\ProblemSubject",
+        "owner": "problems",
+        "symbol": "ProblemSubject",
         "module": "generated/types/problems/index.ts"
     },
     {
@@ -5127,6 +5181,12 @@
         "class": "Domain\\Tasks\\Data\\TaskDependencyItemData",
         "owner": "tasks",
         "symbol": "TaskDependencyItemData",
+        "module": "generated/types/tasks/index.ts"
+    },
+    {
+        "class": "Domain\\Tasks\\Data\\TaskDependencyPair",
+        "owner": "tasks",
+        "symbol": "TaskDependencyPair",
         "module": "generated/types/tasks/index.ts"
     },
     {

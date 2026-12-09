@@ -122,7 +122,7 @@ final readonly class ScopedArgumentList
     }
 
     /**
-     * The static methods of the declaring class given as scopes, such as self::ofChatAgents(...).
+     * The static methods of the declaring class given as scopes, such as self::ofListedAgents(...).
      *
      * @return list<MethodScope>
      */
@@ -251,7 +251,7 @@ final readonly class ScopedArgumentList
     }
 
     /**
-     * Whether the value is a static method of the declaring class itself, such as self::ofChatAgents(...).
+     * Whether the value is a static method of the declaring class itself, such as self::ofListedAgents(...).
      */
     private static function isMethodScope(mixed $value): bool
     {

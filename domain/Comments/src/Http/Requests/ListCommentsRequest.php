@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Http\Requests;
 
-use App\Http\Requests\Concerns\ReadsOptionalInput;
+use App\Http\Requests\Concerns\ParsesOptionalInput;
 use App\Http\Requests\RecordTargetRequest;
 use App\Support\IdListPage;
 use App\Support\Reads\Dtos\PageSize;
@@ -16,7 +16,7 @@ use Illuminate\Container\Attributes\Scoped;
 #[Scoped]
 final class ListCommentsRequest extends RecordTargetRequest
 {
-    use ReadsOptionalInput;
+    use ParsesOptionalInput;
 
     /**
      * @return array<string, list<string>>

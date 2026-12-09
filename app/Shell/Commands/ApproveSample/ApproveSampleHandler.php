@@ -4,8 +4,13 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\ApproveSample;
 
+use App\Access\OutputPolicy;
+use App\Actors\Contracts\AgentTextRenderer;
+use App\Bus\Contracts\CommandClassifier;
 use App\Bus\Contracts\CommandHandler;
-use App\Processes\EvidenceRunIssuer;
+use App\Bus\Contracts\CommandPermissionQuery;
+use App\Processes\Concerns\IssuesEvidenceRuns;
+use App\Processes\ExecutionPlanner;
 use App\Resolvers\Shell\ShellRequestResolver;
 use App\Shell\Exceptions\EvidencePermitRefused;
 use App\Shell\Exceptions\RequestTransitionRefused;
@@ -16,6 +21,8 @@ use App\Shell\Models\ShellRequest;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Syntax\TreeParser;
+use App\Support\Time\Contracts\VerificationTiming;
 
 /**
  * Issues the one-use permit for the request's exact line, classified with the declaration revision the owner reviewed;
@@ -23,6 +30,8 @@ use App\Support\Resolver\Attributes\Lock;
  */
 final readonly class ApproveSampleHandler implements CommandHandler
 {
+    use IssuesEvidenceRuns;
+
     /**
      * @param  ShellRequestResolver<ShellRequest>  $request
      */
@@ -35,7 +44,13 @@ final readonly class ApproveSampleHandler implements CommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private EvidenceRunIssuer $evidence,
+        private TreeParser $syntax,
+        private CommandClassifier $classifier,
+        private ExecutionPlanner $planner,
+        private OutputPolicy $outputPolicy,
+        private CommandPermissionQuery $commandPermissions,
+        private VerificationTiming $verificationTiming,
+        private AgentTextRenderer $texts,
 
     ) {}
 
@@ -53,7 +68,7 @@ final readonly class ApproveSampleHandler implements CommandHandler
         }
 
         $declaration = $this->declarationFor($request, $command->expectedRevision);
-        $permit = $this->evidence->issueForRequest($request, $declaration->payload);
+        $permit = $this->issueSamplePermit($request, $declaration->payload);
 
         $request->approveSample();
 

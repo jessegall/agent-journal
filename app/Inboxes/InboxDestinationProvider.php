@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Inboxes;
 
-use App\Inboxes\Concerns\ReadsNamedInboxes;
+use App\Inboxes\Concerns\ResolvesNamedInboxes;
 use App\Inboxes\Models\Inbox;
 use App\Records\AssignmentDestination;
 use App\Records\Contracts\AssignmentDestination as AssignmentDestinationContract;
@@ -16,7 +16,7 @@ use App\Support\Assign\AssigneeIdentity;
  */
 final readonly class InboxDestinationProvider implements DestinationProvider
 {
-    use ReadsNamedInboxes;
+    use ResolvesNamedInboxes;
 
     public function destinationsFor(AssigneeIdentity $requested): AssignmentDestinationContract
     {

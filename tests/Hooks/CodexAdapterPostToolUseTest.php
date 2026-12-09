@@ -17,7 +17,7 @@ use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsHook;
 use Tests\Support\Files\UsesTemporaryRootFolders;
 use Tests\Support\ProgramFixture;
-use Tests\Support\Skills\NewestSessionReadsScope;
+use Tests\Support\Skills\NewestSessionViewsScope;
 use Tests\Support\TestId;
 use Tests\TestCase;
 
@@ -71,7 +71,7 @@ final class CodexAdapterPostToolUseTest extends TestCase
 
         $this->journal->agentCall('Lead', 'POST', $target, $payload)->assertOk();
 
-        $sessionReads = new NewestSessionReadsScope($session->id, 5);
+        $sessionReads = new NewestSessionViewsScope($session->id, 5);
         $reads = array_values($session->skillReadEntries()->tap($sessionReads)->get()->all());
         $this->assertSame(['journal'], array_column($reads, 'skill_key'));
     }

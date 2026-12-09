@@ -7,7 +7,6 @@ namespace App\Settings\Setting;
 use App\Agents\Enums\AccessType;
 use App\Http\Navigation\Contracts\GroupDeclaration;
 use App\Records\Models\SettingsRecord;
-use App\Resolvers\Records\SettingsRecordResolver;
 use App\Settings\Contracts\CatalogueValue;
 use App\Settings\Contracts\Setting;
 use App\Settings\Contracts\SettingsCatalogue as SettingsCatalogueContract;
@@ -24,15 +23,15 @@ use App\Settings\Enums\SettingAvailability;
 use App\Settings\Enums\SettingSource;
 use App\Settings\Exceptions\SettingsOwnerUnknown;
 use App\Settings\Exceptions\SettingStorageInvalid;
+use App\Settings\JournalSettings;
 use App\Settings\Storage\EncodedEntry;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Settings\StoredSettingSet;
 use App\Support\Storage\SettingsDocument;
 use Illuminate\Contracts\Auth\Access\Gate;
-use PhpOption\Option;
 use Spatie\LaravelData\Optional;
 
 /**
- * Builds one owner's catalogue from a single read of its record, for an actor the access policy allows. A stored value
+ * Builds one owner's catalogue from its settings as JournalSettings holds them, for an actor the access policy allows. A stored value
  * its setting does not accept is shown as invalid with its address, so it can be reset; the rest stay readable.
  */
 final readonly class SettingsCatalogue implements SettingsCatalogueContract
@@ -40,14 +39,7 @@ final readonly class SettingsCatalogue implements SettingsCatalogueContract
     public const string TITLE = 'Settings';
 
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private SettingsRecordResolver $record,
-
-        // ----------[ Dependencies ]----------
-
+        private JournalSettings $settings,
         private Gate $gate,
         private SettingRegistry $registry,
         private SettingCodec $codec,
@@ -62,36 +54,29 @@ final readonly class SettingsCatalogue implements SettingsCatalogueContract
             throw SettingsOwnerUnknown::for($owner);
         }
 
-        return $this->catalogueOf($owner, $this->record->sharedRuntimeForOwner($owner)->optional()->resolve());
+        return $this->catalogueOf($this->settings->ofOwner($owner));
     }
 
     public function everyOwner(): array
     {
         $this->gate->authorize(AccessType::Edit->ability(), SettingsRecord::class);
         $owners = array_keys($this->registry->definitions());
-        $records = $this->record->sharedRuntimeForOwners($owners)->resolve();
+        $stored = array_map($this->settings->ofOwner(...), $owners);
 
-        return array_map(
-            fn (string $owner) => $this->catalogueOf($owner, Option::fromArraysValue($records, $owner)),
-            $owners,
-        );
+        return array_map($this->catalogueOf(...), $stored);
     }
 
-    /**
-     * @param  Option<SettingsRecord>  $record
-     */
-    private function catalogueOf(string $owner, Option $record): SettingsCatalogueData
+    private function catalogueOf(StoredSettingSet $stored): SettingsCatalogueData
     {
-        $document = $record->map(
-            fn (SettingsRecord $found) => $found->document,
-        )->getOrCall(SettingsDocument::empty(...));
+        $owner = $stored->owner;
+        $document = $stored->document;
 
         $groups = $this->registry->definition($owner)->groups();
 
         return SettingsCatalogueData::from([
             'owner' => $owner,
             'title' => self::TITLE,
-            'revision' => $record->map(fn (SettingsRecord $found) => $found->revision)->getOrElse(0),
+            'revision' => $stored->revision,
             'groups' => array_map(
                 fn (GroupDeclaration $group) => $this->group($owner, $group, $document),
                 $groups,

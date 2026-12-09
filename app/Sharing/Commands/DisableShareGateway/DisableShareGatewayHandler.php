@@ -6,6 +6,7 @@ namespace App\Sharing\Commands\DisableShareGateway;
 
 use App\Actors\ActorReference;
 use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
+use App\Sharing\Commands\Support\EndsShares;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Concerns\LocksShareInstallation;
 use App\Sharing\Enums\GatewayOperationType;
@@ -13,7 +14,6 @@ use App\Sharing\Enums\GatewayOutcome;
 use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Models\ShareGatewayOperation;
 use App\Sharing\Support\Gateways\GatewayConfiguration;
-use App\Sharing\Support\ShareEnding;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 
@@ -24,6 +24,7 @@ use App\Support\Resolver\Attributes\Lock;
  */
 final readonly class DisableShareGatewayHandler extends SharingCommandHandler
 {
+    use EndsShares;
     use LocksShareInstallation;
 
     /**
@@ -35,10 +36,6 @@ final readonly class DisableShareGatewayHandler extends SharingCommandHandler
 
         #[Bind, Lock]
         private ShareGatewayConfigurationResolver $configuration,
-
-        // ----------[ Dependencies ]----------
-
-        private ShareEnding $endings,
 
     ) {}
 
@@ -69,7 +66,7 @@ final readonly class DisableShareGatewayHandler extends SharingCommandHandler
     private function closeAffected(ShareGatewayConfiguration $configuration, ActorReference $actor): void
     {
         $openShares = array_values($configuration->openShares->all());
-        $this->endings->revokeAll($openShares, $actor);
+        $this->revokeShares($openShares, $actor);
         $this->cancelOpensOf($configuration);
 
         if ($configuration->running_endpoint->isDefined()) {

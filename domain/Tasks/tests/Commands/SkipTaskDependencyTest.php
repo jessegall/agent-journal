@@ -6,7 +6,7 @@ namespace Domain\Tasks\Tests\Commands;
 
 use Domain\Tasks\Commands\AddTaskDependency\AddTaskDependencyCommand;
 use Domain\Tasks\Commands\SkipTaskDependency\SkipTaskDependencyCommand;
-use Domain\Tasks\Contracts\TaskDependencySource;
+use Domain\Tasks\Http\Support\TaskDependencySource;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Domain\Tasks\Tests\TestCase;

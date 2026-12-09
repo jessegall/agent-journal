@@ -4,20 +4,23 @@ declare(strict_types=1);
 
 namespace App\Processes\Commands\ReadNumberedOutput;
 
+use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Dtos\EvidenceRange;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\Commands\ReadOutputTail\ReadOutputTailCommand;
+use App\Processes\Concerns\SummarizesSegments;
 use App\Processes\Data\NumberedOutputRead;
 use App\Processes\Data\OutputTail;
 use App\Processes\Exceptions\OutputNumberUnknown;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
-use App\Processes\OutputSummaryWriter;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Resolvers\Processes\Scopes\OutputNumberScope;
-use App\Shell\Commands\RecordEvidenceReads\RecordEvidenceReadsCommand;
+use App\Shell\ActiveRuleSet;
+use App\Shell\Commands\RecordEvidenceViews\RecordEvidenceViewsCommand;
+use App\Shell\ShellRuleRegistry;
 use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 use Illuminate\Database\Eloquent\Collection;
@@ -31,6 +34,7 @@ use PhpOption\Option;
 final readonly class ReadNumberedOutputHandler implements CommandHandler
 {
     use InteractsWithBus;
+    use SummarizesSegments;
 
     /**
      * @param  ProcessRunResolver<ProcessRun>  $run
@@ -44,12 +48,14 @@ final readonly class ReadNumberedOutputHandler implements CommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private OutputSummaryWriter $summaries,
+        private ShellRuleRegistry $startupRules,
+        private ActiveRuleSet $activeRules,
+        private AgentTextRenderer $texts,
 
     ) {}
 
     /**
-     * @return Generator<int, ReadOutputTailCommand|RecordEvidenceReadsCommand, OutputTail|int, NumberedOutputRead>
+     * @return Generator<int, ReadOutputTailCommand|RecordEvidenceViewsCommand, OutputTail|int, NumberedOutputRead>
      *
      * @throws OutputNumberUnknown
      */
@@ -82,13 +88,15 @@ final readonly class ReadNumberedOutputHandler implements CommandHandler
         return NumberedOutputRead::from(['run' => $runId, 'segments' => $lines, 'tail' => $tail]);
     }
 
-    /** @param Collection<int, SegmentRun> $segments */
-    private function evidenceReadOf(ProcessRun $run, Collection $segments): RecordEvidenceReadsCommand
+    /**
+     * @param  Collection<int, SegmentRun>  $segments
+     */
+    private function evidenceReadOf(ProcessRun $run, Collection $segments): RecordEvidenceViewsCommand
     {
         $envelopes = array_values($segments->map($this->messageOf(...))->all());
         $shown = $run->outcome_version;
 
-        return new RecordEvidenceReadsCommand($run->id, $envelopes, $shown);
+        return new RecordEvidenceViewsCommand($run->id, $envelopes, $shown);
     }
 
     private function messageOf(SegmentRun $segment): EvidenceRange
@@ -98,7 +106,7 @@ final readonly class ReadNumberedOutputHandler implements CommandHandler
 
     private function describe(ProcessRun $run, SegmentRun $segment): string
     {
-        $summary = $this->summaries->segmentOf($run, $segment);
+        $summary = $this->segmentSummaryOf($run, $segment);
         $code = $summary->code === null ? '' : " with code {$summary->code}";
         $result = $summary->result->describe();
 

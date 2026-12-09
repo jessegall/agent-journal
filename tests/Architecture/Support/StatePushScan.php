@@ -14,6 +14,7 @@ use App\Providers\HooksServiceProvider;
 use App\Sessions\Commands\OpenSessionStack\OpenSessionStackHandler;
 use App\States\AddressedStackPush;
 use App\States\AgentStack;
+use App\States\Concerns\PushesStates;
 use App\States\Contracts\Work\StackEditor;
 use App\States\Contracts\Work\UserStack as UserStackContract;
 use App\States\EngineStackPusher;
@@ -56,6 +57,7 @@ final readonly class StatePushScan implements FileScan
         ResultWork::class => ['prepareNextPush', 'persistNextPreparedPush'],
         SaveCall::class => ['handle'],
         OpenSessionStackHandler::class => ['handle', 'pushInitialChildren'],
+        PushesStates::class => ['prepareStatePush', 'settleStatePush', 'persistStack'],
         StackStatePushService::class => ['prepare', 'persistNext'],
         StateEventDelivery::class => ['evaluate', 'pushWork', 'recover'],
         StatePush::class => ['push', 'prepare', 'settle', 'persist'],
@@ -71,7 +73,7 @@ final readonly class StatePushScan implements FileScan
 
     public function key(): string
     {
-        return 'state-pushes-4';
+        return 'state-pushes-5';
     }
 
     public function resultsIn(ParsedFile $file): array

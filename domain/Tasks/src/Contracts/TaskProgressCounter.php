@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Contracts;
 
 use Domain\Tasks\Dtos\TaskProgress;
+use Domain\Tasks\Resources\TaskResource;
 
 /**
  * Counts how far tasks named by id have got, for a domain that groups tasks without reading them.
@@ -12,17 +13,11 @@ use Domain\Tasks\Dtos\TaskProgress;
 interface TaskProgressCounter
 {
     /**
-     * @param  list<string>  $taskIds
-     */
-    public function progressOf(array $taskIds): TaskProgress;
-
-    /**
-     * How far the tasks a write is placing have got, counted inside that write for the tallies it keeps; it reads no
-     * text and answers no caller, so it asks for no actor.
+     * How far the tasks have got, counted from the resources the caller read.
      *
-     * @param  list<string>  $taskIds
+     * @param  iterable<TaskResource>  $tasks
      */
-    public function progressOfPlaced(array $taskIds): TaskProgress;
+    public function progressOf(iterable $tasks): TaskProgress;
 
     /**
      * @template TKey of array-key

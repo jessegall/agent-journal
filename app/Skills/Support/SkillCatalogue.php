@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Skills\Support;
 
-use App\Resolvers\Skills\StoredSkillsResolver;
 use App\Skills\CanonicalRenderer;
 use App\Skills\ConditionTree;
 use App\Skills\Contracts\MandatorySkill;
@@ -20,6 +19,7 @@ use App\Skills\Exceptions\SkillDeclarationInvalid;
 use App\Skills\Exceptions\SkillMissing;
 use App\Skills\Exceptions\SkillSourceInvalid;
 use App\Skills\SkillRegistry;
+use App\Skills\StoredSkill;
 use Illuminate\Contracts\Container\Container;
 
 /**
@@ -36,6 +36,8 @@ final readonly class SkillCatalogue implements SkillCatalogueContract
     ) {}
 
     /**
+     * @param  iterable<StoredSkill>  $stored
+     *
      * @throws SkillConflict when two owners declare one key
      * @throws SkillDeclarationInvalid when a shipped skill's condition, sections or text are invalid, naming its owner
      *                                 and key
@@ -45,7 +47,7 @@ final readonly class SkillCatalogue implements SkillCatalogueContract
         Container $container,
         CanonicalRenderer $renderer,
         ConditionTree $conditions,
-        StoredSkillsResolver $stored,
+        iterable $stored,
     ): self {
         $skillsByKey = self::shippedSkills($registry, $container, $renderer, $conditions);
 
@@ -114,16 +116,17 @@ final readonly class SkillCatalogue implements SkillCatalogueContract
 
     /**
      * @param  array<string, SkillEntry>  $byKey
+     * @param  iterable<StoredSkill>  $stored
      * @return array<string, SkillEntry>
      */
     private static function withStoredSkills(
         array $byKey,
-        StoredSkillsResolver $stored,
+        iterable $stored,
         CanonicalRenderer $renderer,
     ): array {
         $storedOwner = SkillOwner::stored();
 
-        foreach ($stored->resolve() as $storedSkill) {
+        foreach ($stored as $storedSkill) {
             $key = SkillKey::fromString($storedSkill->key());
 
             if (self::hasDuplicateSelectedKey($key, $byKey)) {

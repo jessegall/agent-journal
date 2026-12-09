@@ -58,7 +58,7 @@ final class ScriptTrace
     /**
      * @param  Command<mixed>  $command
      */
-    public function dispatch(string $node, Instruction $step, Command $command): void
+    public function dispatched(string $node, Instruction $step, Command $command): void
     {
         if ($this->isSendMessageCommand($command)) {
             $effect = ScriptStageEffect::from([

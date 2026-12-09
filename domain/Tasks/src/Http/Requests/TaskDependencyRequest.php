@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\Requests;
 
-use App\Http\Requests\Concerns\ReadsIdempotencyKey;
-use App\Http\Requests\Web\Concerns\ReadsRouteNumber;
+use App\Http\Requests\Concerns\ParsesIdempotencyKey;
+use App\Http\Requests\Web\Concerns\ParsesRouteNumber;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resolvers\TaskResolver;
@@ -20,8 +20,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 #[Scoped]
 final class TaskDependencyRequest extends FormRequest
 {
-    use ReadsIdempotencyKey;
-    use ReadsRouteNumber;
+    use ParsesIdempotencyKey;
+    use ParsesRouteNumber;
 
     public function __construct(
 

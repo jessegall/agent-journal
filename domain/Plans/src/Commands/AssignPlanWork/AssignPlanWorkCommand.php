@@ -7,7 +7,7 @@ namespace Domain\Plans\Commands\AssignPlanWork;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\HandledBy;
-use App\Bus\Attributes\ReadsOneSnapshot;
+use App\Bus\Attributes\NeedsOneSnapshot;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\AssignmentResult;
@@ -21,7 +21,7 @@ use Domain\Plans\Policies\PlanPolicy;
  *
  * @extends PlanCommand<AssignmentResult>
  */
-#[ReadsOneSnapshot]
+#[NeedsOneSnapshot]
 #[RetainedActorRequestKey]
 #[HandledBy(AssignPlanWorkHandler::class)]
 #[Authorize(PlanPolicy::class, AccessType::Edit)]

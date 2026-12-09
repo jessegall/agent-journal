@@ -4,14 +4,18 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\ProveReader;
 
+use App\Actors\Contracts\AgentTextRenderer;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
+use App\Processes\Dtos\ProofSample;
 use App\Processes\Models\ReaderProof;
 use App\Processes\Models\ReaderRevision;
 use App\Processes\ReaderProofValidator;
+use App\Resolvers\Processes\ProcessRunResolver;
 use App\Resolvers\Shell\ShellRequestResolver;
 use App\Shell\ActiveRuleSet;
 use App\Shell\Commands\ApproveProvenReader\ApproveProvenReaderCommand;
+use App\Shell\Concerns\ResolvesProjectRules;
 use App\Shell\Data\ReaderApproval;
 use App\Shell\Data\ShellRule;
 use App\Shell\Dtos\OwnerApproval;
@@ -21,6 +25,7 @@ use App\Shell\Exceptions\RequestTransitionRefused;
 use App\Shell\Models\ClassificationRule;
 use App\Shell\Models\RuleProposalRevision;
 use App\Shell\Models\ShellRequest;
+use App\Shell\ShellRuleRegistry;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
@@ -35,6 +40,8 @@ use Generator;
  */
 final readonly class ProveReaderHandler implements CommandHandler
 {
+    use ResolvesProjectRules;
+
     /**
      * @param  ShellRequestResolver<ShellRequest>  $request
      */
@@ -48,7 +55,9 @@ final readonly class ProveReaderHandler implements CommandHandler
         // ----------[ Dependencies ]----------
 
         private ReaderProofValidator $validator,
-        private ActiveRuleSet $rules,
+        private ShellRuleRegistry $startupRules,
+        private ActiveRuleSet $activeRules,
+        private AgentTextRenderer $texts,
 
     ) {}
 
@@ -65,7 +74,8 @@ final readonly class ProveReaderHandler implements CommandHandler
 
         $reader = $request->getReaderRevision($command->readerRevisionId);
         $declaration = $this->declarationForProof($request, $reader);
-        $branches = $this->validator->validate($request, $reader, $declaration->payload->contracts[0], $command->runIds);
+        $samples = $this->samplesOf($request, $command->runIds);
+        $branches = $this->validator->validate($reader->asResource(), $declaration->payload->contracts[0], $samples);
         $proof = $reader->createReaderProof($declaration, $branches, $command->actor());
 
         $request->prove();
@@ -83,7 +93,7 @@ final readonly class ProveReaderHandler implements CommandHandler
     private function isOnlyAddingAReader(ShellRule $rule): bool
     {
         return array_any(
-            $this->rules->registry()->declaredRules(),
+            $this->projectRuleRegistry()->declaredRules(),
             fn (ShellRule $inForce) => $inForce->operation() === $rule->operation()
                 && $rule->admitsTheSameAs($inForce),
         );
@@ -101,7 +111,7 @@ final readonly class ProveReaderHandler implements CommandHandler
     ): ApproveProvenReaderCommand {
         $proposal = $request->ruleProposal->loadMissing('project');
         $classification = $proposal->project->classificationOf($rule);
-        $inForce = $classification->map(self::activeRevisionOf(...))->getOrElse(0);
+        $inForce = $classification->map($this->activeRevisionOf(...))->getOrElse(0);
 
         $proofId = $proof->id;
         $readerId = $reader->id;
@@ -140,7 +150,7 @@ final readonly class ProveReaderHandler implements CommandHandler
         return $declaration;
     }
 
-    private static function activeRevisionOf(ClassificationRule $classification): int
+    private function activeRevisionOf(ClassificationRule $classification): int
     {
         return $classification->active_revision;
     }
@@ -148,5 +158,23 @@ final readonly class ProveReaderHandler implements CommandHandler
     private function hasNoReaderContracts(RuleProposalRevision $declaration): bool
     {
         return $declaration->payload->contracts === [];
+    }
+
+    /**
+     * Each run the ids name as a sample, refused already when it is no run of the request's actor.
+     *
+     * @param  list<string>  $runIds
+     * @return list<ProofSample>
+     */
+    private function samplesOf(ShellRequest $request, array $runIds): array
+    {
+        $runs = ProcessRunResolver::collection($runIds)->acrossOwners()->ignoringMissing()->resolve()->keyBy('id');
+        $samples = [];
+
+        foreach ($runIds as $runId) {
+            $samples[] = ProofSample::ofRun($runId, $runs->get($runId), $request);
+        }
+
+        return $samples;
     }
 }

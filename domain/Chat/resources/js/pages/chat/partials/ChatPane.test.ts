@@ -136,8 +136,6 @@ function chatWith(
                               number: 1,
                               body: "Ready",
                               bodyHtml: "<p>Ready</p>",
-                              targetMessageId: null,
-                              targetNumber: null,
                               isReadByViewer: false,
                               delivery: "sent",
                               deliveryFailure: null,

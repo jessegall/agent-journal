@@ -6,9 +6,11 @@ namespace Domain\Documents\Models;
 
 use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
+use App\Agents\Models\AgentSession;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
+use App\Models\Support\LinkCondition;
 use App\Records\RecordMetadata;
 use App\Support\MarkdownText;
 use Carbon\CarbonImmutable;
@@ -26,6 +28,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
+use PhpOption\Option;
 
 /**
  * @property string $id
@@ -101,6 +104,21 @@ final class DocumentDraft extends JournalModel
     public function isEditedBy(ActorReference $editor): bool
     {
         return $this->author_type === $editor->type && $this->author_id === $editor->id;
+    }
+
+    /**
+     * Whether the editor edits this draft: it holds it, and when the call is bound to a start profile, the draft was
+     * opened in that call's session.
+     *
+     * @param  Option<string>  $profileSessionId
+     */
+    public function isEditingIn(ActorReference $editor, Option $profileSessionId): bool
+    {
+        if (! $this->isEditedBy($editor)) {
+            return false;
+        }
+
+        return $profileSessionId->map($this->isFromSession(...))->getOrElse(true);
     }
 
     public function isAtVersion(int $version): bool
@@ -258,5 +276,12 @@ final class DocumentDraft extends JournalModel
     protected function withAuthorType(Builder $query, string $authorType): void
     {
         $query->where('author_type', $authorType);
+    }
+
+    private function isFromSession(string $sessionId): bool
+    {
+        $draft = $this->newQuery()->whereKey($this->getKey());
+
+        return LinkCondition::linkedTo($draft, AgentSession::linkType(), $sessionId)->exists();
     }
 }

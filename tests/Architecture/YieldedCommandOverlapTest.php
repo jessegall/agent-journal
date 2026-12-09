@@ -24,7 +24,7 @@ final class YieldedCommandOverlapTest extends TestCase
     {
         $found = self::faultsIn([base_path(self::FIXTURES)], [app_path(), ...DomainFileReader::domainCode()]);
 
-        $expected = ['RetireAndRemoveHandler yields RemoveInboxMembersCommand, which RetireAgentCommand runs'];
+        $expected = ['HandOverAndRemoveHandler yields RemoveInboxMembersCommand, which HandOverInboxCommand runs'];
 
         $this->assertSame($expected, array_map(self::shortOf(...), $found));
     }

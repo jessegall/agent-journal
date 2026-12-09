@@ -9,7 +9,6 @@ use App\Drivers\Dtos\AgentRun;
 use App\Drivers\Scenario\ScenarioDriver;
 use App\Messages\Models\Message;
 use App\Processes\Enums\LifecycleStatus;
-use App\Skills\SessionSkillService;
 use App\Support\Files\Enums\RootFolder;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\File;
@@ -66,7 +65,7 @@ final class ScenarioDriverTest extends TestCase
         $this->useRecordedDockerExec($sessionId);
         $this->journal->asOwner(new ChangeAgentRunSettingsCommand($sessionId, 'scenario-standard', null));
         $this->journal->refreshSkills();
-        $this->app->make(SessionSkillService::class)->hand($start->session);
+        $this->journal->handSkillsTo($start->session);
         self::assertTrue($start->session->hasSkill(self::SKILL));
         $start->session->runIn('recorded-container');
         $inbox = $this->journal->sharedInbox('Owner', 'Scenario')->sharedInboxOf('Owner', 'Scenario');

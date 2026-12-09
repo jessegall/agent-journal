@@ -6,6 +6,7 @@ namespace App\Installation\Commands\FactoryReset;
 
 use App\Access\Models\User;
 use App\Bus\Contracts\CommandHandler;
+use App\Installation\Dtos\ResetUser;
 use App\Installation\FactoryResetAccountFile;
 use App\Resolvers\Access\UserResolver;
 use App\Support\Resolver\Attributes\Bind;
@@ -34,6 +35,8 @@ final readonly class FactoryResetHandler implements CommandHandler
     {
         $user = $this->user->resolve();
 
-        $this->account->request($user, $this->session);
+        $resetUser = ResetUser::of($user);
+
+        $this->account->request($resetUser, $this->session);
     }
 }

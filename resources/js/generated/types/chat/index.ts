@@ -347,13 +347,12 @@ readonly id: string,
 readonly number: number,
 readonly body: string,
 readonly bodyHtml: string,
-readonly targetMessageId: string | null,
-readonly targetNumber: number | null,
 readonly isReadByViewer: boolean,
 readonly delivery: DeliveryStatus,
 readonly deliveryFailure: string | null,
 readonly driverKey: string | null,
 readonly attachments: UploadResource[],
+readonly target?: MessageTargetData,
 readonly contextMenu?: RecordMenuTargetData,
 };
 export type MessageInput = {
@@ -376,6 +375,10 @@ readonly chat?: ChatResource,
 readonly message?: MessageResource,
 actorType: string,
 actorId: string,
+};
+export type MessageTargetData = {
+readonly id: string,
+readonly number: number,
 };
 export type MessagesExcerptNode = {type: 'messages-excerpt'; key: string; messages: {speaker: string; sentAt: string; preview: string}[]; open: DockLink | null};
 export type NewChatPage = {

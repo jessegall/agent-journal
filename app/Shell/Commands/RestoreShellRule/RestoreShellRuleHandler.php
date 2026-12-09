@@ -51,7 +51,7 @@ final readonly class RestoreShellRuleHandler implements CommandHandler
     {
         $rule = $this->rule->resolve();
 
-        self::assertCurrent($rule, $command);
+        $this->assertCurrent($rule, $command);
 
         $proposed = $this->proposalForRevision($rule, $command->fromRevision);
 
@@ -72,7 +72,6 @@ final readonly class RestoreShellRuleHandler implements CommandHandler
     private function proposalForRevision(ClassificationRule $rule, int $revision): ProposedRule
     {
         $restoredRevision = $rule->revisionNumbered($revision)->firstOrFail();
-        $restoredRevision->assertHasProposalRevision();
         $declaration = $restoredRevision->proposalRevision;
         $evidence = "Restore of approved revision {$restoredRevision->revision}: {$declaration->evidence}";
 
@@ -84,17 +83,17 @@ final readonly class RestoreShellRuleHandler implements CommandHandler
      *
      * @throws ClassificationRuleRefused
      */
-    private static function assertCurrent(ClassificationRule $rule, RestoreShellRuleCommand $command): void
+    private function assertCurrent(ClassificationRule $rule, RestoreShellRuleCommand $command): void
     {
         $activeRevision = $rule->active_revision;
         $expectedRevision = $command->expectedRevision;
 
-        if (self::hasChangedRevision($activeRevision, $expectedRevision)) {
+        if ($this->hasChangedRevision($activeRevision, $expectedRevision)) {
             throw ClassificationRuleRefused::stale($rule->rule_id, $expectedRevision, $activeRevision);
         }
     }
 
-    private static function hasChangedRevision(int $activeRevision, int $expectedRevision): bool
+    private function hasChangedRevision(int $activeRevision, int $expectedRevision): bool
     {
         return $activeRevision !== $expectedRevision;
     }

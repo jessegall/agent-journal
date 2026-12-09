@@ -113,6 +113,10 @@ readonly skippedAt?: string,
 readonly skippedBy?: string,
 readonly skipReason?: string,
 };
+export type TaskDependencyPair = {
+readonly dependentTaskId: string,
+readonly prerequisiteTaskId: string,
+};
 export type TaskDependencyResource = {
 readonly id: string,
 readonly createdByType: string,

@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Domain\Sequences\Commands\StartSequence;
 
 use App\Agents\Models\AgentSession;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\Command;
+use App\Bus\Contracts\CommandAdmission;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\States\Data\StackTarget;
 use App\States\Exceptions\StackTargetRefused;
@@ -13,11 +15,13 @@ use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
+use Domain\Scripts\Contracts\ScriptCompilation;
+use Domain\Scripts\Support\ScriptMomentExecution;
 use Domain\Sequences\Commands\Support\SequenceCommandHandler;
+use Domain\Sequences\Concerns\RunsSequenceSteps;
 use Domain\Sequences\Events\SequenceWorkAccepted;
 use Domain\Sequences\Models\SequenceRun;
 use Domain\Sequences\Resolvers\SequenceRunResolver;
-use Domain\Sequences\Support\SequenceScriptRunner;
 use Generator;
 use PhpOption\Option;
 
@@ -27,6 +31,9 @@ use PhpOption\Option;
  */
 final readonly class StartSequenceHandler extends SequenceCommandHandler
 {
+    use InteractsWithBus;
+    use RunsSequenceSteps;
+
     /**
      * @param  AgentSessionResolver<Option<AgentSession>>  $session
      * @param  SequenceRunResolver<SequenceRun>  $run
@@ -43,7 +50,9 @@ final readonly class StartSequenceHandler extends SequenceCommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private SequenceScriptRunner $scripts,
+        private ScriptCompilation $compiler,
+        private ScriptMomentExecution $execution,
+        private CommandAdmission $admission,
 
     ) {}
 
@@ -60,7 +69,7 @@ final readonly class StartSequenceHandler extends SequenceCommandHandler
 
         $sequenceRun->startFor($target->actorReference(), $target->sessionId);
 
-        yield from $this->scripts->runCurrentStep($sequenceRun);
+        yield from $this->runCurrentStep($sequenceRun);
 
         if ($sequenceRun->status->needsWork()) {
             yield new SequenceWorkAccepted($target, $sequenceRun->id);

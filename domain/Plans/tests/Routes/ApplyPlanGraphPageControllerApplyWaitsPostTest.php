@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Plans\Tests\Routes;
 
 use Domain\Plans\Commands\ApplyPlanGraph\ApplyPlanGraphCommand;
+use Domain\Plans\Commands\SuggestPlanGraph\SuggestPlanGraphCommand;
 use Domain\Plans\PlansDomain;
-use Domain\Plans\Support\Plan\PlanGraphEditor;
 use Domain\Plans\Tests\Fixtures\PlanFixtureBuilder;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -29,7 +29,7 @@ final class ApplyPlanGraphPageControllerApplyWaitsPostTest extends GuardedRouteE
     protected function arrange(TestJournal $journal): RouteCall
     {
         $plan = $journal->owner()->fixtures(PlanFixtureBuilder::class)->createPlan('Release');
-        $journal->service(PlanGraphEditor::class)->suggest($plan);
+        $journal->asOwner(new SuggestPlanGraphCommand($plan->id));
 
         return RouteCall::as(Caller::User)
             ->parameters(['plan' => $plan->number])

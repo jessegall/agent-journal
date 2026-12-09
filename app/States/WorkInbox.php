@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\States;
 
 use App\Agents\Models\AgentStackRecord;
-use App\States\Concerns\ReadsTargetStacks;
+use App\States\Concerns\ResolvesTargetStacks;
 use App\States\Contracts\InboxWorkFrame;
 use App\States\Data\FactAddress;
 use App\States\Data\StackTarget;
@@ -17,7 +17,7 @@ use App\States\Frames\Frame;
  */
 final readonly class WorkInbox
 {
-    use ReadsTargetStacks;
+    use ResolvesTargetStacks;
 
     public function __construct(
         private StackRestorer $restorer,
@@ -25,7 +25,7 @@ final readonly class WorkInbox
 
     public function addressOf(StackTarget $target): FactAddress|null
     {
-        $found = self::authorizedStackOf($target);
+        $found = $this->authorizedStackOf($target);
 
         if ($found->isEmpty()) {
             return null;

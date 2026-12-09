@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Bus;
 
 use App\Access\Exceptions\StackLockTimedOut;
+use App\Bus\Contracts\AdvisoryLock as AdvisoryLockContract;
 use App\Models\Support\ConnectionControl;
 use App\Support\StackOperationDeadline;
 use Closure;
@@ -17,7 +18,7 @@ use Illuminate\Database\QueryException;
  * open the transaction holds it until it commits or rolls back, and with none the database session holds it for the
  * work.
  */
-final readonly class AdvisoryLock
+final readonly class AdvisoryLock implements AdvisoryLockContract
 {
     /**
      * The first key of every lock taken by name, so no other advisory lock of the database meets one.

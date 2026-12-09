@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Http\Requests;
 
-use App\Http\Requests\Concerns\ReadsSelectedProject;
+use App\Http\Requests\Concerns\ParsesSelectedProject;
 use App\Http\Requests\DataFormRequest;
 use Domain\Sequences\Dtos\SequenceEdit;
 use Illuminate\Container\Attributes\Scoped;
@@ -18,7 +18,7 @@ use Illuminate\Container\Attributes\Scoped;
 #[Scoped]
 final class SaveSequenceRequest extends DataFormRequest
 {
-    use ReadsSelectedProject;
+    use ParsesSelectedProject;
 
     /**
      * A refusal names each field as the form labels it, beside the step it belongs to.

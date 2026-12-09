@@ -13,6 +13,8 @@ use App\Bus\Results\AfterCommit;
 use App\Processes\Data\ProvenBranch;
 use App\Processes\Models\ReaderProof;
 use App\Resolvers\Shell\RuleProposalResolver;
+use App\Shell\ActiveRuleSet;
+use App\Shell\Concerns\ResolvesProjectRules;
 use App\Shell\Data\ApprovalReceipt;
 use App\Shell\Data\ExitBranch;
 use App\Shell\Data\ReaderApproval;
@@ -29,7 +31,6 @@ use App\Shell\Models\RuleProposal;
 use App\Shell\Models\RuleProposalRevision;
 use App\Shell\Models\RuleRevision;
 use App\Shell\Models\ShellRequest;
-use App\Shell\ProjectRuleStore;
 use App\Shell\ShellRuleRegistry;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
@@ -47,6 +48,7 @@ use PhpOption\Option;
 final readonly class ApproveRuleProposalHandler implements CommandHandler
 {
     use InteractsWithBus;
+    use ResolvesProjectRules;
 
     /**
      * @param  RuleProposalResolver<RuleProposal>  $proposal
@@ -60,8 +62,8 @@ final readonly class ApproveRuleProposalHandler implements CommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private ShellRuleRegistry $rules,
-        private ProjectRuleStore $projectRules,
+        private ShellRuleRegistry $startupRules,
+        private ActiveRuleSet $activeRules,
         private AgentTextRenderer $texts,
 
     ) {}
@@ -114,12 +116,12 @@ final readonly class ApproveRuleProposalHandler implements CommandHandler
      */
     private function checkConflicts(ShellRule $rule): void
     {
-        $revisions = $this->projectRules->activeRevisions();
+        $revisions = $this->activeRuleRevisions();
         $active = array_map(fn (RuleRevision $revision) => $revision->payload, $revisions);
         $others = collect($active)->reject(fn (ShellRule $other) => $other->isSameRuleAs($rule))->values()->all();
 
         try {
-            $this->rules->withRules(...[...$others, $rule]);
+            $this->startupRules->withRules(...[...$others, $rule]);
         } catch (ShellRuleConflict $conflict) {
             throw ApprovalRefused::conflict($conflict, $this->texts);
         }

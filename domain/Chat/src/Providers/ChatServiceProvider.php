@@ -43,7 +43,7 @@ use Domain\Chat\Http\Support\ChatOfAgent;
 use Domain\Chat\Http\Support\ScriptEditorChatPanel;
 use Domain\Chat\Listeners\RecordChatMark;
 use Domain\Chat\Models\ActivityMark;
-use Domain\Chat\Support\ChatDepartureService;
+use Domain\Chat\Support\ChatDeparture;
 use Domain\Chat\Support\ChatProblemHandoff;
 use Domain\Chat\Support\Docking\ActivityMarkDockableProvider;
 use Domain\Chat\Support\Docking\DestinationGate;
@@ -78,7 +78,7 @@ final class ChatServiceProvider extends ServiceProvider
         $this->registerDocking();
         $this->app->bind(ProblemHandoff::class, ChatProblemHandoff::class);
         $this->app->scoped(ViewerChatResolver::class, self::viewerChatResolver(...));
-        $this->app->bind(DepartingInboxSource::class, ChatDepartureService::class);
+        $this->app->bind(DepartingInboxSource::class, ChatDeparture::class);
     }
 
     public function boot(

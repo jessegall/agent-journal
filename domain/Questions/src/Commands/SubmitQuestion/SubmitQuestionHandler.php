@@ -86,17 +86,19 @@ final readonly class SubmitQuestionHandler extends QuestionCommandHandler
         }
     }
 
-    /** @return list<string> */
+    /**
+     * @return list<string>
+     */
     private function optionsFor(SubmitQuestionCommand $command): array
     {
         $type = $command->type;
         $options = array_map(trim(...), $command->options);
 
-        if (self::hasUnexpectedOptions($type, $options)) {
+        if ($this->hasUnexpectedOptions($type, $options)) {
             throw QuestionRefused::openTakesNoOptions();
         }
 
-        if (! self::hasRequiredOptions($type, $options)) {
+        if (! $this->hasRequiredOptions($type, $options)) {
             throw QuestionRefused::choiceNeedsOptions();
         }
 
@@ -108,14 +110,18 @@ final readonly class SubmitQuestionHandler extends QuestionCommandHandler
         return $this->actors->get($recipient) instanceof RecipientActor;
     }
 
-    /** @param list<string> $options */
-    private static function hasUnexpectedOptions(QuestionType $type, array $options): bool
+    /**
+     * @param  list<string>  $options
+     */
+    private function hasUnexpectedOptions(QuestionType $type, array $options): bool
     {
         return $type === QuestionType::Open && $options !== [];
     }
 
-    /** @param list<string> $options */
-    private static function hasRequiredOptions(QuestionType $type, array $options): bool
+    /**
+     * @param  list<string>  $options
+     */
+    private function hasRequiredOptions(QuestionType $type, array $options): bool
     {
         $optionCount = count($options);
         $uniqueOptions = array_unique($options);

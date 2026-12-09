@@ -64,7 +64,7 @@ class ShareResolver extends ModelResolver
      */
     private static function readLiveCount(JournalBuilder $query): int
     {
-        return $query->liveNow()->count();
+        return $query->acrossProjects()->liveNow()->count();
     }
 
     /**

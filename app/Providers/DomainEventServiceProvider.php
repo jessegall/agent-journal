@@ -22,6 +22,7 @@ use App\States\ScriptEventCatalogue;
 use App\States\ScriptState;
 use App\States\StateListenerDeclarationCollector;
 use App\States\StateTypeCatalogue;
+use App\States\StateTypeRegistryBuilder;
 use App\Support\Bootstrap\CoreListenerFolderList;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Reflection\Contracts\ReflectorFactory;
@@ -163,7 +164,7 @@ final class DomainEventServiceProvider extends EventServiceProvider
         $files = $this->app->make(FileService::class);
         $behaviours = new BehaviourTypeRegistry($reflectors, $files);
         $declarations = new StateListenerDeclarationCollector($ownership, $reflectors, $behaviours);
-        $snapshot = $this->app->make(StateTypeCatalogue::class)->registrationSnapshot();
+        $snapshot = $this->app->make(StateTypeRegistryBuilder::class)->build();
 
         $native = $declarations->declarations($snapshot, $this->app->make(StateMethodRegistry::class));
         $scripted = StateMethod::scripted(ScriptState::class, 'handleFact');

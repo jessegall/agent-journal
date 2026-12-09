@@ -7,7 +7,7 @@ namespace App\Console\Commands;
 use App\Bus\ConsoleOwner;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\ConsoleOwnerMissing;
-use App\Console\Concerns\ReadsProjectOption;
+use App\Console\Concerns\ParsesProjectOption;
 use App\Projects\CurrentProject;
 use App\Projects\Dtos\ProjectSelection;
 use App\Shell\Commands\InstallShippedReader\InstallShippedReaderCommand;
@@ -21,7 +21,7 @@ use Illuminate\Console\Command;
  */
 final class InstallShippedReadersCommand extends Command
 {
-    use ReadsProjectOption;
+    use ParsesProjectOption;
 
     protected $signature = 'process:install-shipped-readers {--project= : The key of the project to install into, the local project when none is given}';
 

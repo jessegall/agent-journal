@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\InstallShippedReader;
 
+use App\Actors\Contracts\AgentTextRenderer;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
@@ -15,6 +16,7 @@ use App\Shell\Commands\ProposeReader\ProposeReaderCommand;
 use App\Shell\Commands\ProposeShellRule\ProposeShellRuleCommand;
 use App\Shell\Commands\ProveReader\ProveReaderCommand;
 use App\Shell\Commands\RecordShippedSample\RecordShippedSampleCommand;
+use App\Shell\Concerns\ResolvesProjectRules;
 use App\Shell\Data\ReaderApproval;
 use App\Shell\Data\ShellRule;
 use App\Shell\Dtos\OwnerApproval;
@@ -35,8 +37,13 @@ use Generator;
 final readonly class InstallShippedReaderHandler implements CommandHandler
 {
     use InteractsWithBus;
+    use ResolvesProjectRules;
 
-    public function __construct(private ActiveRuleSet $rules, private ShellRuleRegistry $coreRules) {}
+    public function __construct(
+        private ShellRuleRegistry $startupRules,
+        private ActiveRuleSet $activeRules,
+        private AgentTextRenderer $texts,
+    ) {}
 
     /**
      * @return Generator<int, OpenShellRequestCommand|ProposeShellRuleCommand|RecordShippedSampleCommand|ProposeReaderCommand|ProveReaderCommand|ApproveRuleProposalCommand, mixed, bool>
@@ -47,7 +54,7 @@ final readonly class InstallShippedReaderHandler implements CommandHandler
     {
         $reader = $command->reader;
 
-        $core = $reader->coreRuleIn($this->coreRules);
+        $core = $reader->coreRuleIn($this->startupRules);
 
         if ($this->hasApprovedRule($core)) {
             return false;
@@ -121,6 +128,6 @@ final readonly class InstallShippedReaderHandler implements CommandHandler
 
     private function hasApprovedRule(ShellRule $core): bool
     {
-        return $this->rules->approvedFor($core->operation()) !== [];
+        return $this->approvedRevisionsFor($core->operation()) !== [];
     }
 }

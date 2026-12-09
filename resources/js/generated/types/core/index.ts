@@ -1,5 +1,5 @@
 import { GatewayOperationType, GatewayOutcome, ShareAuditType, ShareStatus, GatewayEndpointStatus, ShareMemberData, ShareListItemData, GatewayRevisionData, GatewayConfigureSectionData, ShareFiltersData, SharePreviewData, ShareControlsSectionData, ShareRuntimeData, ShareAuditData } from '../sharing';
-import { RequestPauseReason, RequestStatus, ClassificationStatus, EvidenceSource, ProposalStatus, ResultOutcome, OutputStream, PositionPurpose, InterpretationStatus, RunLogicalResult, RunResultSource, SegmentEndType, LifecycleStatus, CaptureStatus, RunMode, ShellDialect, RunRequestIntent, RunOutcomeSummaryData, RequestWindowData, RequestSort, RequestList, ClassificationRuleListItemData, BundleListSectionData, RunListItemData, RunWindowData } from '../processes';
+import { RequestPauseReason, RequestStatus, ClassificationStatus, EvidenceSource, ProposalStatus, RecordRole, ResultOutcome, OutputStream, PositionPurpose, InterpretationStatus, RunLogicalResult, RunResultSource, SegmentEndType, LifecycleStatus, CaptureStatus, RunMode, ShellDialect, RunRequestIntent, RunOutcomeSummaryData, RequestWindowData, RequestSort, RequestList, ClassificationRuleListItemData, BundleListSectionData, RunListItemData, RunWindowData } from '../processes';
 import { RepositoryImportData } from '../connections';
 import { SignInMethod, SignInStatus, SignInReceiptData, AccountSummaryData, AccountListData } from '../accounts';
 import { RequestLogListItemData, StringChoiceOptionData, ServiceGroup, ServiceLogData, ServicesPageData, RequestLogPageData, RequestLogPageInput, RequestLogEntryData } from '../settings';
@@ -222,6 +222,7 @@ readonly profileKey: string,
 readonly startRevision: number,
 readonly turnFailure: string | null,
 readonly skillGenerationId: string | null,
+readonly skillKeys: string[],
 readonly turnStatus: TurnStatus,
 readonly status: SessionStatus,
 readonly endedAt: string | null,
@@ -497,6 +498,13 @@ readonly revisions: GatewayRevisionData[],
 readonly configure: GatewayConfigureSectionData,
 title?: string | null,
 };
+export type GeneratedSkillData = {
+readonly key: string,
+readonly owner: string,
+readonly revision: number | null,
+readonly markdown: string,
+readonly digest: string,
+};
 export type GenerationStatus = 'ready' | 'failed' | 'retired';
 export type GlobalGroupResource = {
 readonly id: string,
@@ -712,6 +720,7 @@ readonly handlingRevision: number,
 readonly deliveredAt: string | null,
 readonly deliveryFailedAt: string | null,
 readonly deliveryFailure: string | null,
+readonly targetMessageId: string | null,
 readonly handlings: MessageHandlingResource[],
 readonly inbox?: InboxResource,
 readonly reads: MessageReadEntryResource[],
@@ -1224,6 +1233,14 @@ export type ReadEvidence = 'claude-skill-tool' | 'full-file-read';
 export type ReadLock = 'for update' | 'for key share' | 'for update skip locked';
 export type ReadView = 'summary' | 'context';
 export type ReaderAction = 'observe' | 'participate';
+export type ReaderDefinition = {
+readonly rules: RecordRule[],
+readonly count_fields: string[],
+readonly total_field: string | null,
+readonly failure_field: string | null,
+readonly max_record_bytes: number,
+readonly millisecond_budget: number,
+};
 export type ReaderPage = {
 readonly title: string,
 readonly subtitle: string | null,
@@ -1288,6 +1305,10 @@ export type RecordPanelData = {
 readonly recordType: string,
 readonly recordKey: string,
 readonly label: string,
+};
+export type RecordRule = {
+readonly role: RecordRole,
+readonly pattern: string,
 };
 export type RefusalCode = 'invalid_input' | 'unauthenticated' | 'forbidden' | 'record_unavailable' | 'state_blocked' | 'conflict' | 'request_key_conflict' | 'request_key_expired' | 'stale_continuation' | 'busy' | 'unavailable' | 'cancelled' | 'deadline_expired' | 'outcome_unknown' | 'unsupported_version' | 'profiles_unavailable' | 'admission_refused';
 export type ReplyType = 'delegate' | 'allow' | 'deny' | 'rewrite';
@@ -1541,9 +1562,11 @@ readonly session?: AgentSessionResource,
 };
 export type SessionTurnResource = {
 readonly id: string,
+readonly sessionId: string,
 readonly runtimeGeneration: number,
 readonly folderGeneration: number | null,
 readonly containerName: string,
+readonly containerId: string | null,
 readonly liveSessionClaim: string | null,
 readonly status: SessionTurnStatus,
 readonly prompt: string,
@@ -1782,7 +1805,7 @@ export type ShellCommandClassificationResource = {
 readonly projectId: string,
 readonly program: string,
 readonly group: ShellCommandGroup,
-readonly reader: undefined | null,
+readonly reader: ReaderDefinition | null,
 readonly project?: ProjectResource,
 actorType: string,
 actorId: string,
@@ -1864,6 +1887,7 @@ export type SkillAccess = 'none' | 'access' | 'mandatory';
 export type SkillGenerationResource = {
 readonly id: string,
 readonly status: GenerationStatus,
+readonly entries: GeneratedSkillData[],
 readonly errorReason: string | null,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,

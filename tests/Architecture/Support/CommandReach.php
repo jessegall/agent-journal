@@ -63,6 +63,26 @@ final readonly class CommandReach
     }
 
     /**
+     * The files of the project traits the class uses, its parents' and those its traits use, since their code runs as
+     * the class's own.
+     *
+     * @param  Reflector<object>  $declaration
+     * @return list<string>
+     */
+    private static function traitFilesOf(Reflector $declaration): array
+    {
+        $files = [];
+
+        foreach ($declaration->allTraits() as $trait) {
+            if (self::isProjectClass($trait->name())) {
+                $files[] = $trait->fileName()->getOrElse('');
+            }
+        }
+
+        return $files;
+    }
+
+    /**
      * The files of the classes and every project class their constructors take or their code creates with new,
      * transitively, an interface through the class the container binds to it.
      *
@@ -93,6 +113,7 @@ final readonly class CommandReach
             $seen[$class] = true;
             $file = $declaration->fileName()->getOrElse('');
             $files[] = $file;
+            array_push($files, ...self::traitFilesOf($declaration));
             array_push($classes, ...$created[$file] ?? []);
             $parameters = $declaration->constructor()
                 ->map(fn (ReflectedMethod $constructor) => $constructor->parameters())

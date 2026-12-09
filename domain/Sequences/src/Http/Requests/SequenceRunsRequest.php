@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Http\Requests;
 
-use App\Http\Requests\Web\Concerns\ReadsRouteNumber;
-use Domain\Sequences\Http\Requests\Concerns\ReadsRunsListAddress;
+use App\Http\Requests\Web\Concerns\ParsesRouteNumber;
+use Domain\Sequences\Http\Requests\Concerns\ParsesRunsListAddress;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -15,8 +15,8 @@ use Illuminate\Foundation\Http\FormRequest;
 #[Scoped]
 final class SequenceRunsRequest extends FormRequest
 {
-    use ReadsRouteNumber;
-    use ReadsRunsListAddress;
+    use ParsesRouteNumber;
+    use ParsesRunsListAddress;
 
     /**
      * @return array<string, list<string>>

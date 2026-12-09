@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\StartTurn;
 
-use App\Agents\Contracts\EditorInboxReader;
 use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\AgentSession;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Commands\AdmitSessionProjects\AdmitSessionProjectsCommand;
+use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\TurnAdmission;
@@ -38,10 +38,6 @@ final readonly class StartTurnHandler implements CommandHandler
 
         #[Bind('request.sessionId'), Lock]
         private AgentSessionResolver $session,
-
-        // ----------[ Dependencies ]----------
-
-        private EditorInboxReader $editors,
 
     ) {}
 
@@ -142,6 +138,12 @@ final readonly class StartTurnHandler implements CommandHandler
 
     private function hasEditorToStop(AgentSession $session): bool
     {
-        return $session->isDeparting() && $this->editors->currentFor($session->agent_id) !== null;
+        if (! $session->isDeparting()) {
+            return false;
+        }
+
+        $agent = AgentResolver::one($session->agent_id)->resolve();
+
+        return $agent->editor_inbox->isDefined();
     }
 }

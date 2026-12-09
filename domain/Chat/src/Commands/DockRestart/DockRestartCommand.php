@@ -6,7 +6,7 @@ namespace Domain\Chat\Commands\DockRestart;
 
 use App\Actors\ActorReference;
 use App\Bus\Attributes\HandledBy;
-use App\Bus\Attributes\ReadsOneSnapshot;
+use App\Bus\Attributes\NeedsOneSnapshot;
 use App\Inboxes\Dtos\InboxMemberGroup;
 use Domain\Chat\ChatCommand;
 
@@ -16,7 +16,7 @@ use Domain\Chat\ChatCommand;
  *
  * @extends ChatCommand<null>
  */
-#[ReadsOneSnapshot]
+#[NeedsOneSnapshot]
 #[HandledBy(DockRestartHandler::class)]
 final readonly class DockRestartCommand extends ChatCommand
 {

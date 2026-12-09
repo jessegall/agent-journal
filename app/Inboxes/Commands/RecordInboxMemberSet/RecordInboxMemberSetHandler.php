@@ -43,7 +43,7 @@ final readonly class RecordInboxMemberSetHandler implements CommandHandler
             return;
         }
 
-        $key = $inbox->activeMemberKey();
+        $key = $inbox->active_member_key;
 
         if (! $inbox->isMemberKeyTaken($key)) {
             $inbox->createInboxMemberSet($key);

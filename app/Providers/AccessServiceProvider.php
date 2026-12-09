@@ -102,7 +102,14 @@ class AccessServiceProvider extends ServiceProvider
             return null;
         }
 
-        return $this->grantDecision($caller, $policy::class, $access->get());
+        $decision = $this->grantDecision($caller, $policy::class, $access->get());
+
+        // A granted access still lets the policy decide on the value the command hands it, such as linked records.
+        if ($this->leavesValueToPolicy($decision, $arguments)) {
+            return null;
+        }
+
+        return $decision;
     }
 
     /**
@@ -267,5 +274,15 @@ class AccessServiceProvider extends ServiceProvider
     private function hasEngineOrOwnerAccess(Option $authority): bool
     {
         return Container::getInstance()->make(EngineAccess::class)->isGranted() || $authority->get()->isOwner();
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $arguments
+     *
+     * @phpstan-assert-if-true =true $decision
+     */
+    private function leavesValueToPolicy(bool|null $decision, array $arguments): bool
+    {
+        return $decision === true && count($arguments) > 1;
     }
 }

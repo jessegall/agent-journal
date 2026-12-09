@@ -30,7 +30,7 @@ final readonly class RecordActivityHandler implements CommandHandler
     {
         $agent = $command->agent;
 
-        $owner = self::ownerOf($agent);
+        $owner = $this->ownerOf($agent);
         $entry = ActivityEntry::create($agent, $command->type, $command->subject, $owner);
         $recorded = new ActivityRecorded($entry->id);
 
@@ -40,7 +40,7 @@ final readonly class RecordActivityHandler implements CommandHandler
     /**
      * The acting agent's project; an entry of any other actor names none.
      */
-    private static function ownerOf(ActorReference $actor): ProjectOwner
+    private function ownerOf(ActorReference $actor): ProjectOwner
     {
         if (! ActorAbility::WorksInSessions->isHeldBy($actor)) {
             return ProjectOwner::global();

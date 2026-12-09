@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace App\Http\Requests\Settings;
 
 use App\Http\Requests\Services\Enums\ServiceGroup;
-use App\Http\Requests\Web\Concerns\ReadsRouteValue;
+use App\Http\Requests\Web\Concerns\ParsesRouteValue;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
 #[Scoped]
 final class SettingsRequest extends FormRequest
 {
-    use ReadsRouteValue;
+    use ParsesRouteValue;
 
     /**
      * The request of the log the address opens beside the list, when it names one.

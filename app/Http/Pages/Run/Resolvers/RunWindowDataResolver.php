@@ -112,7 +112,8 @@ final class RunWindowDataResolver extends PageDataResolver
         $outputs = [];
 
         foreach ($segment->recordedStreams() as $stream) {
-            $tail = $this->output->tail($segment, $stream, self::TAIL_LINES);
+            $window = $segment->outputTailWindow($stream);
+            $tail = $this->output->lastLinesOf($window, self::TAIL_LINES);
             $outputs[] = new SegmentOutputData($stream->value, $tail['before'], $tail['end'], $tail['text']);
         }
 

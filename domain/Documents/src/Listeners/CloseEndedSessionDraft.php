@@ -6,10 +6,12 @@ namespace Domain\Documents\Listeners;
 
 use App\Bus\Attributes\Listeners\InCommandTransaction;
 use App\Bus\Contracts\Events\Listener;
+use App\Sessions\Contracts\CurrentSession;
 use App\Sessions\Contracts\SessionProvenance;
 use App\Sessions\Events\SessionClosed;
+use Domain\Documents\Concerns\ClosesDrafts;
 use Domain\Documents\Models\DocumentDraft;
-use Domain\Documents\Support\DraftCloser;
+use Domain\Documents\Support\RequestEditor;
 
 /**
  * Closes the draft an agent held in a session that ended (an author holds one draft at a time), inside the transaction
@@ -19,7 +21,13 @@ use Domain\Documents\Support\DraftCloser;
 #[InCommandTransaction]
 final readonly class CloseEndedSessionDraft implements Listener
 {
-    public function __construct(private DraftCloser $drafts, private SessionProvenance $provenance) {}
+    use ClosesDrafts;
+
+    public function __construct(
+        private RequestEditor $editors,
+        private CurrentSession $currentSession,
+        private SessionProvenance $provenance,
+    ) {}
 
     public function handle(SessionClosed $event): void
     {
@@ -30,6 +38,6 @@ final readonly class CloseEndedSessionDraft implements Listener
             return;
         }
 
-        $this->drafts->closeEnded($draft);
+        $this->closeEndedDraft($draft);
     }
 }

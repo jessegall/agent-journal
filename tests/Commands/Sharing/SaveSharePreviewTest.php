@@ -7,23 +7,23 @@ namespace Tests\Commands\Sharing;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\CommandNotRegistered;
 use App\Projects\Dtos\ProjectOwner;
+use App\Records\Exceptions\RecordUnavailable;
 use App\Records\Models\Link;
 use App\Sharing\Commands\SaveSharePreview\SaveSharePreviewCommand;
 use App\Sharing\Exceptions\ShareGatewayUnavailable;
 use App\Sharing\Exceptions\SharePreviewRefused;
+use App\Sharing\Exceptions\UnknownShareRecordType;
 use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Models\SharePreview;
 use App\Sharing\Support\Gateways\Data\GatewayConfigurationPin;
 use App\Sharing\Support\SavedSharePreview;
 use App\Sharing\Support\Share\Data\ShareSelectedTarget;
-use App\Sharing\Support\Share\ShareBudget;
 use App\Sharing\Support\Share\ShareCandidateReader;
 use App\Sharing\Support\Share\ShareRecordRegistry;
-use App\Sharing\Support\Share\ShareScopeDiscovery;
 use App\Support\Data\RecordIdentity;
-use App\Support\Reads\Contracts\ReadMeter;
 use Tests\Fixtures\Domains\Binders\BinderPublication;
 use Tests\Fixtures\Domains\Binders\BindersDomain;
+use Tests\Fixtures\Domains\Binders\BinderShareProvider;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Sharing\RegistersShareDomains;
@@ -98,6 +98,18 @@ final class SaveSharePreviewTest extends SharingTestCase
         );
 
         $this->assertSame($this->configuration->configuration_version, $preview->configuration_version);
+    }
+
+    public function test_an_unregistered_or_hidden_root_fails_closed(): void
+    {
+        $this->journal->actAsUserId($this->journal->ownerUser()->id);
+        $bus = $this->app->make(CommandBus::class);
+        $unknown = new SaveSharePreviewCommand(TestActorFactory::record('binders.unknown', 1), [], $this->configuration->id);
+        $hiddenRoot = new RecordIdentity('binders.binder', BinderShareProvider::HIDDEN_ROOT_ID);
+        $hidden = new SaveSharePreviewCommand($hiddenRoot, [], $this->configuration->id);
+
+        $this->assertThrows(fn () => $bus->run($unknown), UnknownShareRecordType::class);
+        $this->assertThrows(fn () => $bus->run($hidden), RecordUnavailable::class);
     }
 
     public function test_a_user_who_is_not_the_owner_is_refused(): void
@@ -176,11 +188,11 @@ final class SaveSharePreviewTest extends SharingTestCase
         )->get();
     }
 
+    /**
+     * The candidates the root has now, as a fresh preview finds them.
+     */
     private function current(): ShareCandidateReader
     {
-        return $this->app->make(ShareScopeDiscovery::class)->discover(
-            $this->root,
-            ShareBudget::forPreview($this->app->make(ReadMeter::class)),
-        );
+        return $this->save([])->candidates;
     }
 }

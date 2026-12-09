@@ -13,6 +13,7 @@ use App\Drivers\Enums\MarkTone;
 use App\Drivers\Enums\SignInCodeDirection;
 use App\Drivers\Enums\WorkAdmission;
 use App\Sessions\Models\SessionTurn;
+use App\Sessions\Resources\SessionTurnResource;
 use PhpOption\Option;
 
 /**
@@ -116,7 +117,7 @@ interface AgentDriver
      *
      * @return Option<RunExit>
      */
-    public function exitOf(SessionTurn $turn): Option;
+    public function exitOf(SessionTurnResource $turn): Option;
 
     /**
      * Stops the session's run that still goes; a session with none is left as it is.
@@ -126,5 +127,5 @@ interface AgentDriver
     /**
      * Ends the turn's run at once, without waiting for it to finish its step; a run already gone stays gone.
      */
-    public function endRun(SessionTurn $turn): void;
+    public function endRun(SessionTurnResource $turn): void;
 }

@@ -46,7 +46,9 @@ trait ArrangesSkills
     {
         $this->asSystem(new HandSessionSkillsCommand($session->id));
 
-        return $this->app->make(SessionSkillService::class)->writeFolder($session->refresh());
+        $resource = $session->refresh()->load('skillGeneration')->asResource();
+
+        return $this->app->make(SessionSkillService::class)->writeFolder($resource);
     }
 
     /**

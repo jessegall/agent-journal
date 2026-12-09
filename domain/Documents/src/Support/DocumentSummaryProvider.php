@@ -49,7 +49,8 @@ final readonly class DocumentSummaryProvider implements SummaryProvider
 
     private static function summary(Document $document): RecordSummary
     {
-        $revision = DocumentRevisionReader::current($document);
+        $document->assertHasCurrentRevision();
+        $revision = $document->currentRevision;
 
         return new RecordSummary(
             $document->id,

@@ -50,10 +50,10 @@ final readonly class RecordGatewayOutcomeHandler extends SharingCommandHandler
 
         $claimed = $this->operation->resolve();
 
-        $configuration = self::lockedConfigurationOf($claimed);
-        $endpoint = self::startedEndpoint($configuration, $command);
+        $configuration = $this->lockedConfigurationOf($claimed);
+        $endpoint = $this->startedEndpoint($configuration, $command);
         $opens = $claimed->type === GatewayOperationType::Open;
-        $shares = self::shares($opens, $configuration);
+        $shares = $this->shares($opens, $configuration);
         $operation = $configuration->getShareGatewayOperation($command->operationId);
 
         $this->applyOutcome($command, $operation, $endpoint, $configuration, $shares, $opens);
@@ -62,7 +62,7 @@ final readonly class RecordGatewayOutcomeHandler extends SharingCommandHandler
     /**
      * The configuration the operation runs under, locked before its shares and the operation itself.
      */
-    private static function lockedConfigurationOf(ShareGatewayOperation $operation): ShareGatewayConfiguration
+    private function lockedConfigurationOf(ShareGatewayOperation $operation): ShareGatewayConfiguration
     {
         $configurationId = $operation->share_gateway_configuration_id;
 
@@ -74,7 +74,7 @@ final readonly class RecordGatewayOutcomeHandler extends SharingCommandHandler
      *
      * @throws GatewayLeaseRefused when the run started no such endpoint
      */
-    private static function startedEndpoint(
+    private function startedEndpoint(
         ShareGatewayConfiguration $configuration,
         RecordGatewayOutcomeCommand $command,
     ): ShareGatewayEndpoint {
@@ -88,7 +88,7 @@ final readonly class RecordGatewayOutcomeHandler extends SharingCommandHandler
     /**
      * @param  list<Share>  $shares
      */
-    private static function opened(
+    private function opened(
         ShareGatewayEndpoint $endpoint,
         ShareGatewayConfiguration $configuration,
         array $shares,
@@ -128,7 +128,7 @@ final readonly class RecordGatewayOutcomeHandler extends SharingCommandHandler
     /**
      * @return list<Share>
      */
-    private static function shares(bool $opens, ShareGatewayConfiguration $configuration): array
+    private function shares(bool $opens, ShareGatewayConfiguration $configuration): array
     {
         if (! $opens) {
             return [];
@@ -171,7 +171,7 @@ final readonly class RecordGatewayOutcomeHandler extends SharingCommandHandler
         }
 
         if ($outcome === GatewayOutcome::Succeeded) {
-            self::opened($endpoint, $configuration, $shares);
+            $this->opened($endpoint, $configuration, $shares);
 
             return;
         }

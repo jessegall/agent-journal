@@ -6,7 +6,7 @@ namespace App\Console\Commands;
 
 use App\Bus\ConsoleOwner;
 use App\Bus\Contracts\CommandBus;
-use App\Console\Concerns\ReadsOptionalOption;
+use App\Console\Concerns\ParsesOptionalOption;
 use App\Resolvers\Sharing\SharePreviewResolver;
 use App\Sharing\Commands\CreateShare\CreateShareCommand;
 use App\Sharing\Support\Share\ShareDuration;
@@ -18,7 +18,7 @@ use Illuminate\Console\Command;
  */
 final class ShareCreateCommand extends Command
 {
-    use ReadsOptionalOption;
+    use ParsesOptionalOption;
 
     protected $signature = 'share:create {preview : The id of the saved preview} {--minutes= : How long the share lasts; seven days when left out} {--request-key= : Send again under the key a failed attempt printed}';
 

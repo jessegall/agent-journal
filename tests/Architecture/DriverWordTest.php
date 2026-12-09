@@ -50,7 +50,7 @@ final class DriverWordTest extends TestCase
         'app/Sharing/Models/ShareGatewayOperation.php',
         'app/Processes/Grammar/Pipelines/ReadSimpleCommandPipeline.php',
         'app/Providers/ProcessesServiceProvider.php',
-        'app/Access/ShellAdmission.php',
+        'app/Access/Concerns/AdmitsShellRuns.php',
         'app/Mcp/Tools/ShellCommandWriteReaderTool.php',
         'app/Shell/Commands/WriteShellCommandReader/WriteShellCommandReaderCommand.php',
         'app/Shell/Commands/WriteShellCommandReader/WriteShellCommandReaderHandler.php',

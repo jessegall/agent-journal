@@ -14,6 +14,7 @@ use App\Drivers\Contracts\ContainerDriver;
 use App\Drivers\Dtos\RunExit;
 use App\Drivers\Enums\WorkAdmission;
 use App\Sessions\Models\SessionTurn;
+use App\Sessions\Resources\SessionTurnResource;
 use PhpOption\Option;
 
 /**
@@ -49,7 +50,7 @@ trait RunsInContainers
     /**
      * @return Option<RunExit>
      */
-    public function exitOf(SessionTurn $turn): Option
+    public function exitOf(SessionTurnResource $turn): Option
     {
         return $this->containers->exitOf($turn);
     }
@@ -59,7 +60,7 @@ trait RunsInContainers
         $this->containers->stop($session);
     }
 
-    public function endRun(SessionTurn $turn): void
+    public function endRun(SessionTurnResource $turn): void
     {
         $this->containers->endRun($turn);
     }

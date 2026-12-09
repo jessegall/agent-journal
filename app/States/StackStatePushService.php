@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\States;
 
 use App\Bus\Contracts\StatePushOwner;
-use App\States\Concerns\ReadsTargetStacks;
+use App\States\Concerns\ResolvesTargetStacks;
 use App\States\Data\StackTarget;
 use App\States\Mutations\StatePush;
 use Illuminate\Container\Attributes\Scoped;
@@ -19,7 +19,7 @@ use PhpOption\Option;
 #[Scoped]
 final class StackStatePushService implements StatePushOwner
 {
-    use ReadsTargetStacks;
+    use ResolvesTargetStacks;
 
     /**
      * The working stacks of each attempt, by target, in the order their first push came; a failed attempt's stacks
@@ -61,7 +61,7 @@ final class StackStatePushService implements StatePushOwner
 
     private function open(StackTarget $target): WorkingStack
     {
-        $record = self::pushableStackOf($target);
+        $record = $this->pushableStackOf($target);
         $saved = $this->restorer->restore($record->frames, $record->target);
 
         return new WorkingStack($target, $record, $saved, $saved);

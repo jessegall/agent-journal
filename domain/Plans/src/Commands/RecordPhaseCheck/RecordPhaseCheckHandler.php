@@ -4,19 +4,22 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Commands\RecordPhaseCheck;
 
-use App\Bus\Contracts\ResultReceiptGate;
 use App\Processes\Dtos\PublishedResult;
 use App\Processes\Enums\ResultOutcome;
+use App\Processes\Models\ProcessRun;
+use App\Resolvers\Processes\ProcessRunResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Optional;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
+use Domain\Plans\Commands\Support\ResolvesTasks;
 use Domain\Plans\Exceptions\PhaseCheckRefused;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\PhaseCheck;
 use Domain\Plans\Resolvers\PhaseResolver;
-use Domain\Tasks\Contracts\TaskVisibility;
-use Domain\Tasks\Dtos\TaskSummary;
+use Domain\Tasks\Models\Task;
+use PhpOption\Option;
 
 /**
  * Accepts a check result for a phase only through Core's one result gate: a current receipt (never an evidence run,
@@ -24,8 +27,11 @@ use Domain\Tasks\Dtos\TaskSummary;
  */
 final readonly class RecordPhaseCheckHandler extends PlanCommandHandler
 {
+    use ResolvesTasks;
+
     /**
      * @param  PhaseResolver<Phase>  $phase
+     * @param  ProcessRunResolver<Option<ProcessRun>>  $run
      */
     public function __construct(
 
@@ -34,10 +40,8 @@ final readonly class RecordPhaseCheckHandler extends PlanCommandHandler
         #[Bind, Lock, Load('phaseTasks')]
         private PhaseResolver $phase,
 
-        // ----------[ Dependencies ]----------
-
-        private ResultReceiptGate $receipts,
-        private TaskVisibility $tasks,
+        #[Optional, Bind]
+        private ProcessRunResolver $run,
 
     ) {}
 
@@ -48,7 +52,7 @@ final readonly class RecordPhaseCheckHandler extends PlanCommandHandler
     {
         $phase = $this->phase->resolve();
 
-        $receipt = $this->availableReceipt($command->runId, $command->receiptId);
+        $receipt = $this->availableReceipt($command->receiptId);
 
         $this->assertCurrentFor($phase, $receipt);
 
@@ -64,10 +68,11 @@ final readonly class RecordPhaseCheckHandler extends PlanCommandHandler
     /**
      * @throws PhaseCheckRefused when there is no such receipt or its result is unavailable
      */
-    private function availableReceipt(string $runId, string $receiptId): PublishedResult
+    private function availableReceipt(string $receiptId): PublishedResult
     {
         $missingReceipt = PhaseCheckRefused::noReceipt($receiptId);
-        $receipt = $this->receipts->find($runId, $receiptId)->getOrThrow($missingReceipt);
+        $current = $this->run->resolve()->flatMap(static fn (ProcessRun $run) => $run->currentResultOf($receiptId));
+        $receipt = $current->getOrThrow($missingReceipt);
 
         if ($receipt->outcome === ResultOutcome::Unavailable) {
             throw PhaseCheckRefused::noReceipt($receipt->receiptId);
@@ -81,7 +86,8 @@ final readonly class RecordPhaseCheckHandler extends PlanCommandHandler
      */
     private function assertCurrentFor(Phase $phase, PublishedResult $receipt): void
     {
-        $changes = array_map(fn (TaskSummary $task) => $task->changedAt, $this->tasks->summaries($phase->taskIds()));
+        $tasks = $this->tasksOf($phase->taskIds());
+        $changes = $tasks->map(static fn (Task $task) => $task->summary->changedAt)->values()->all();
 
         if ($this->predatesLatestChange($changes, $receipt)) {
             throw PhaseCheckRefused::stale($receipt->receiptId, $receipt->runId);

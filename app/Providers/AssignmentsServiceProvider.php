@@ -17,11 +17,9 @@ use App\Assignments\Contracts\AssigneeSource as AssigneeResolverContract;
 use App\Assignments\Contracts\AssignmentProviderRegistry;
 use App\Assignments\Contracts\AssignmentRegistration;
 use App\Assignments\Contracts\AssignmentSource as AssignmentSourceContract;
-use App\Assignments\Contracts\AssignmentStorage as AssignmentStorageContract;
 use App\Assignments\Contracts\AssignmentTransaction as AssignmentTransactionContract;
 use App\Assignments\Policies\AssignmentPolicy;
 use App\Assignments\Storage\AssignedIdSource;
-use App\Assignments\Storage\AssignmentStorage;
 use App\Assignments\Storage\AssignmentTransaction;
 use App\Providers\Concerns\LoadsCoreRoutes;
 use App\Records\LinkTypeRegistry;
@@ -77,7 +75,6 @@ final class AssignmentsServiceProvider extends ServiceProvider
     private function bindAssignmentWrites(): void
     {
         $this->app->bind(AssignmentTransactionContract::class, AssignmentTransaction::class);
-        $this->app->bind(AssignmentStorageContract::class, AssignmentStorage::class);
     }
 
     private function bindAssignmentReads(): void

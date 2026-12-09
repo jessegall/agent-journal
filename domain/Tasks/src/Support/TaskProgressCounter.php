@@ -10,6 +10,7 @@ use Domain\Tasks\Dtos\TaskProgress;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resolvers\TaskResolver;
+use Domain\Tasks\Resources\TaskResource;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -24,22 +25,17 @@ final readonly class TaskProgressCounter implements TaskProgressCounterContract
     ) {}
 
     /**
-     * @param  list<string>  $ids
+     * @param  iterable<TaskResource>  $tasks
      */
-    public function progressOf(array $ids): TaskProgress
+    public function progressOf(iterable $tasks): TaskProgress
     {
-        $this->actors->actor();
+        $states = [];
 
-        return $this->progressOfPlaced($ids);
-    }
+        foreach ($tasks as $task) {
+            $states[] = $task->status->value;
+        }
 
-    /**
-     * @param  list<string>  $ids
-     */
-    public function progressOfPlaced(array $ids): TaskProgress
-    {
-        $found = TaskResolver::collection($ids)->resolve();
-        $countByState = $found->countBy(fn (Task $task) => $task->status->value)->all();
+        $countByState = array_count_values($states);
 
         return self::progressOfStates($countByState);
     }

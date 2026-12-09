@@ -87,7 +87,9 @@ final readonly class SendMessageHandler implements CommandHandler
         return $inbox->messageNumbered($targetMessageNumber);
     }
 
-    /** @return Generator<int, AfterCommit, null, void> */
+    /**
+     * @return Generator<int, AfterCommit, null, void>
+     */
     private function attentionRequests(Inbox $inbox, ActorReference $sender, string $messageId): Generator
     {
         $recipients = $inbox->activeActorsOfType(Agent::class);
@@ -96,11 +98,13 @@ final readonly class SendMessageHandler implements CommandHandler
         $running = array_values(array_unique($agentIds));
 
         foreach ($recipients as $agent) {
-            if (self::needsAttention($sender, $agent, $running)) {
-                $attention = new RequestMessageAttentionCommand(agent: $agent, inboxId: $inbox->id, messageId: $messageId);
-
-                yield $this->afterCommit($attention);
+            if (! $this->needsAttention($sender, $agent, $running)) {
+                continue;
             }
+
+            $attention = new RequestMessageAttentionCommand(agent: $agent, inboxId: $inbox->id, messageId: $messageId);
+
+            yield $this->afterCommit($attention);
         }
     }
 
@@ -112,7 +116,7 @@ final readonly class SendMessageHandler implements CommandHandler
     private function senderDriverKey(ActorReference $sender): Option
     {
         $agent = AgentResolver::option($sender->id)->resolve();
-        $session = $agent->flatMap(self::liveSessionOf(...));
+        $session = $agent->flatMap($this->liveSessionOf(...));
 
         return $session->map(static fn (AgentSession $running) => $running->driver_key);
     }
@@ -120,13 +124,15 @@ final readonly class SendMessageHandler implements CommandHandler
     /**
      * @return Option<AgentSession>
      */
-    private static function liveSessionOf(Agent $agent): Option
+    private function liveSessionOf(Agent $agent): Option
     {
         return Option::fromValue($agent->liveSession);
     }
 
-    /** @param list<string> $running */
-    private static function needsAttention(ActorReference $sender, ActorReference $recipient, array $running): bool
+    /**
+     * @param  list<string>  $running
+     */
+    private function needsAttention(ActorReference $sender, ActorReference $recipient, array $running): bool
     {
         return ! $sender->isSameAs($recipient) && ! in_array($recipient->id, $running, true);
     }

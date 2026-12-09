@@ -16,7 +16,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 #[TimeLimit(seconds: 15, reason: 'It parses the project files it judges.')]
 final class RawTransactionTest extends TestCase
 {
-    private const string HOW_TO_FIX = 'Run it through App\Bus\Transaction or App\Bus\AdvisoryLock instead:';
+    private const string HOW_TO_FIX = 'Run it through App\Bus\Transaction or App\Bus\Contracts\AdvisoryLock instead:';
 
     private const array CALLS = ['transaction', 'beginTransaction', 'commit', 'rollBack', 'transactionLevel'];
 

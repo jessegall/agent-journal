@@ -61,6 +61,8 @@ final readonly class EditScriptDraftHandler extends ProfileCommandHandler
         $draft->edit($change);
         $draft->createProfileDraftEdit($change, $command->actor());
 
-        return $this->drafts->workingCopy($draft);
+        $source = $draft->workingSource();
+
+        return $this->drafts->checked($draft->profile_key, $draft->revision, $source, $draft->working_version);
     }
 }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Skills\Commands\RefreshSkills;
 
-use App\Bus\AdvisoryLock;
+use App\Bus\Contracts\AdvisoryLock;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Skills\SkillGenerationResolver;
 use App\Resolvers\Skills\SkillRefreshRequestResolver;
@@ -75,7 +75,7 @@ final readonly class RefreshSkillsHandler implements CommandHandler
                 $this->container,
                 $this->renderer,
                 $this->conditions,
-                $this->stored,
+                $this->stored->resolve(),
             );
         } catch (SkillDeclarationInvalid|SkillConflict $broken) {
             $failed = SkillGeneration::create(

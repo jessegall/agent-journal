@@ -38,10 +38,10 @@ final readonly class ClaimTurnDispatchHandler implements CommandHandler
     {
         $found = $this->dispatch->resolve();
 
-        return $found->map(self::claimed(...));
+        return $found->map($this->claimed(...));
     }
 
-    private static function claimed(TurnDispatch $dispatch): TurnDispatchClaim
+    private function claimed(TurnDispatch $dispatch): TurnDispatchClaim
     {
         $dispatch->claim();
 

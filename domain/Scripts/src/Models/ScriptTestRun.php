@@ -20,6 +20,7 @@ use Domain\Scripts\Data\ScriptScenario;
 use Domain\Scripts\Data\ScriptSource;
 use Domain\Scripts\Data\ScriptTestFrame;
 use Domain\Scripts\Data\ScriptTestResult;
+use Domain\Scripts\Dtos\ScriptTestStepInput;
 use Domain\Scripts\Events\ScriptTestProgressed;
 use Domain\Scripts\Events\ScriptTestQueued;
 use Domain\Scripts\Models\Concerns\Api\ScriptTestRunRelationApi;
@@ -134,6 +135,25 @@ final class ScriptTestRun extends JournalModel implements RootModel
     public function asResource(): ScriptTestRunResource
     {
         return ScriptTestRunResource::from($this);
+    }
+
+    /**
+     * What the step at the index runs with.
+     */
+    public function stepInput(int $index): ScriptTestStepInput
+    {
+        $scenario = $this->scenario;
+        $target = $this->frame->target();
+
+        return new ScriptTestStepInput(
+            $scenario->protocol,
+            $scenario->steps[$index],
+            $this->compiled,
+            $this->authorization,
+            $this->access,
+            $target,
+            $index + 1,
+        );
     }
 
     // ----------[ Relations ]----------

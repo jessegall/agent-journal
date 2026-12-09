@@ -14,11 +14,13 @@ use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\ActorScope;
 use Domain\Integrations\Commands\Support\IntegrationCommandHandler;
+use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Exceptions\IntegrationNotConnected;
 use Domain\Integrations\Jobs\CloneGithubRepository;
 use Domain\Integrations\Models\GithubImport;
+use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Resolvers\GithubImportResolver;
-use Domain\Integrations\Support\GithubRepositoryClient;
+use Domain\Integrations\Resolvers\IntegrationAccountResolver;
 use Generator;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -37,6 +39,7 @@ final readonly class ImportGithubRepositoryHandler extends IntegrationCommandHan
 
     /**
      * @param  GithubImportResolver<Option<GithubImport>>  $import
+     * @param  IntegrationAccountResolver<Option<IntegrationAccount>>  $account
      */
     public function __construct(
 
@@ -45,9 +48,8 @@ final readonly class ImportGithubRepositoryHandler extends IntegrationCommandHan
         #[Optional, Lock, Scoped(GithubImportResolver::OF_REPOSITORY, GithubImportResolver::NEWEST_FIRST)]
         private GithubImportResolver $import,
 
-        // ----------[ Dependencies ]----------
-
-        private GithubRepositoryClient $repositories,
+        #[Optional, Scoped(IntegrationAccountResolver::OWNED_BY), Scoped(IntegrationAccountResolver::OF)]
+        private IntegrationAccountResolver $account,
 
     ) {}
 
@@ -80,7 +82,10 @@ final readonly class ImportGithubRepositoryHandler extends IntegrationCommandHan
     private function ownerWithConnectedAccount(ImportGithubRepositoryCommand $command): ActorReference
     {
         $owner = $command->actor();
-        $this->repositories->connectedAccountOf($owner);
+
+        if (! $this->account->exists()) {
+            throw IntegrationNotConnected::of(IntegrationProvider::Github);
+        }
 
         return $owner;
     }

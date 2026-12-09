@@ -144,7 +144,7 @@ final readonly class SwitchAgentHandler implements CommandHandler
     /**
      * Whether the switch only changes the model: the session stays, on the same driver and account.
      */
-    private static function isModelChange(AgentSession $session, SessionOptions $options): bool
+    private function isModelChange(AgentSession $session, SessionOptions $options): bool
     {
         return ! $session->isDeparting()
             && $session->driver_key->equals($options->driver)
@@ -182,6 +182,6 @@ final readonly class SwitchAgentHandler implements CommandHandler
         AgentSession|null $session,
         SessionOptions $options,
     ): bool {
-        return $session !== null && self::isModelChange($session, $options);
+        return $session !== null && $this->isModelChange($session, $options);
     }
 }

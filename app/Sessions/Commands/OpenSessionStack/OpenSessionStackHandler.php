@@ -9,9 +9,11 @@ use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\States\Support\SessionBaseStateFactory;
 use App\States\AgentState;
-use App\States\Concerns\ReadsTargetStacks;
+use App\States\Concerns\PushesStates;
+use App\States\Concerns\ResolvesTargetStacks;
 use App\States\Data\StackTarget;
-use App\States\Mutations\StatePush;
+use App\States\MomentReplyDriver;
+use App\States\StackRestorer;
 use App\States\StackTransaction;
 use App\States\StateTypeCatalogue;
 
@@ -21,12 +23,14 @@ use App\States\StateTypeCatalogue;
  */
 final readonly class OpenSessionStackHandler implements CommandHandler
 {
-    use ReadsTargetStacks;
+    use PushesStates;
+    use ResolvesTargetStacks;
 
     public function __construct(
         private StackTransaction $transaction,
         private StateTypeCatalogue $types,
-        private StatePush $push,
+        private StackRestorer $restorer,
+        private MomentReplyDriver $moments,
         private SessionBaseStateFactory $baseStates,
     ) {}
 
@@ -38,7 +42,7 @@ final readonly class OpenSessionStackHandler implements CommandHandler
 
         $states = $this->baseStates->statesFor($target);
         $frames = $this->baseStates->framesFor($states);
-        $existing = self::lockedAuthorizedStackOf($target);
+        $existing = $this->lockedAuthorizedStackOf($target);
         $record = $existing->getOrCall(fn (): AgentStackRecord => AgentStackRecord::create($target, $frames, $this->types->ticking()));
 
         $record->assertOpen($target);
@@ -56,7 +60,7 @@ final readonly class OpenSessionStackHandler implements CommandHandler
     {
         foreach ($states as $state) {
             foreach ($state->initialChildren() as $child) {
-                $this->push->push($target, $record, $child);
+                $this->pushState($target, $record, $child);
             }
         }
     }

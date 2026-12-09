@@ -29,7 +29,7 @@ final readonly class UnassignHandler extends AssignmentCommandHandler
         $this->transaction->assertOpen();
 
         $change = $this->unassigned($command);
-        $fact = self::changeFact($command->actor(), AssignmentReason::Unassigned, $change);
+        $fact = $this->changeFact($command->actor(), AssignmentReason::Unassigned, $change);
 
         if ($fact->isDefined()) {
             yield $this->afterCommit($fact->get());

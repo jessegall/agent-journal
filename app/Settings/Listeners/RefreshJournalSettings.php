@@ -1,0 +1,32 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Settings\Listeners;
+
+use App\Bus\Attributes\Listeners\InCommandTransaction;
+use App\Bus\Contracts\Events\Listener;
+use App\Settings\Contracts\SettingsSource as SettingsSourceContract;
+use App\Settings\Events\SettingsChanged;
+use App\Settings\JournalSettings;
+use App\Settings\JournalSettingsReader;
+use App\Settings\SettingsSource;
+use Illuminate\Contracts\Foundation\Application;
+
+#[InCommandTransaction]
+
+/**
+ * Binds a fresh JournalSettings once a setting changed, in the transaction that changed it, so every later read in
+ * the same request or job sees the new values.
+ */
+final readonly class RefreshJournalSettings implements Listener
+{
+    public function __construct(private Application $app, private JournalSettingsReader $reader) {}
+
+    public function handle(SettingsChanged $event): void
+    {
+        $this->app->instance(JournalSettings::class, $this->reader->read());
+        $this->app->forgetInstance(SettingsSource::class);
+        $this->app->forgetInstance(SettingsSourceContract::class);
+    }
+}

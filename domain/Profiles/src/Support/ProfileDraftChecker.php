@@ -6,8 +6,6 @@ namespace Domain\Profiles\Support;
 
 use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Data\ProfileDraftData;
-use Domain\Profiles\Models\ProfileDraft;
-use Domain\Profiles\Resolvers\WorkingDraftResolver;
 use Domain\Scripts\Contracts\ScriptChecker as ScriptCheckerContract;
 use Domain\Scripts\Data\ScriptSource;
 
@@ -20,28 +18,17 @@ final readonly class ProfileDraftChecker
         private ScriptCheckerContract $checks,
     ) {}
 
-    public function draft(StartProfileKey $profile): ProfileDraftData
-    {
-        $draft = WorkingDraftResolver::of($profile)->resolve();
-
-        return $this->workingCopy($draft);
-    }
-
-    public function workingCopy(ProfileDraft $draft): ProfileDraftData
-    {
-        $source = $draft->workingSource();
+    /**
+     * Checks source that may not be saved yet, as the draft at the given revision and working version would hold it.
+     */
+    public function checked(
+        StartProfileKey $profile,
+        int $revision,
+        ScriptSource $source,
+        int $workingVersion = 0,
+    ): ProfileDraftData {
         $check = $this->checks->check($source);
 
-        $workingVersion = $draft->working_version;
-
-        return ProfileDraftData::fromCheck($draft->profile_key, $draft->revision, $source, $check, $workingVersion);
-    }
-
-    /**
-     * Checks source that may not be saved yet, as the draft at the given revision would hold it.
-     */
-    public function checked(StartProfileKey $profile, int $revision, ScriptSource $source): ProfileDraftData
-    {
-        return ProfileDraftData::fromCheck($profile, $revision, $source, $this->checks->check($source));
+        return ProfileDraftData::fromCheck($profile, $revision, $source, $check, $workingVersion);
     }
 }

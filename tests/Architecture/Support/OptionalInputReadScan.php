@@ -21,7 +21,7 @@ use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Finds a request that reads an optional field by hand, a filled() guard or an empty-string check that gives null,
- * where ReadsOptionalInput already reads it.
+ * where ParsesOptionalInput already reads it.
  *
  * @implements FileScan<array{line: int, fault: string}>
  */
@@ -31,7 +31,7 @@ final readonly class OptionalInputReadScan implements FileScan
 
     private const array INPUT_READS = ['string', 'input', 'query', 'str'];
 
-    private const string FAULT = 'reads an optional field by hand: use optionalString or optionalInteger of ReadsOptionalInput';
+    private const string FAULT = 'reads an optional field by hand: use optionalString or optionalInteger of ParsesOptionalInput';
 
     public function key(): string
     {
@@ -40,7 +40,7 @@ final readonly class OptionalInputReadScan implements FileScan
 
     public function resultsIn(ParsedFile $file): array
     {
-        if (! str_contains($file->path, '/Http/Requests/') || str_ends_with($file->path, '/ReadsOptionalInput.php')) {
+        if (! str_contains($file->path, '/Http/Requests/') || str_ends_with($file->path, '/ParsesOptionalInput.php')) {
             return [];
         }
 

@@ -7,19 +7,16 @@ namespace App\Processes;
 use App\Processes\Data\OutputProblem;
 use App\Processes\Data\ReaderCheckpoint;
 use App\Processes\Declarations\Data\VerificationContract;
+use App\Processes\Dtos\CapturedSegment;
 use App\Processes\Dtos\OutputValidation;
 use App\Processes\Dtos\ReaderResult;
-use App\Processes\Dtos\VerifiedOutput;
 use App\Processes\Enums\LifecycleStatus;
 use App\Processes\Enums\ProblemCode;
 use App\Processes\Enums\ResultOutcome;
 use App\Processes\Enums\RunMode;
 use App\Processes\Enums\SegmentEndType;
 use App\Processes\Exceptions\EvidenceRefused;
-use App\Processes\Models\OutputAssessment;
-use App\Processes\Models\ProcessRun;
-use App\Processes\Models\SegmentRun;
-use App\Resolvers\Processes\ProcessRunResolver;
+use App\Processes\Resources\SegmentRunResource;
 use App\Shell\Enums\Outcome;
 
 /**
@@ -34,23 +31,25 @@ final readonly class EvidenceValidator
     ) {}
 
     public function validate(
-        SegmentRun $segment,
+        CapturedSegment $captured,
         ReaderResult $read,
         ReaderCheckpoint $consumed,
         VerificationContract $contract,
     ): OutputValidation {
-        $run = ProcessRunResolver::one($segment->process_run_id)->acrossOwners()->resolve();
+        $segment = $captured->segment;
 
         $problems = [
-            ...$this->runProblems($run, $segment),
+            ...$this->runProblems($captured),
             ...$read->problems,
         ];
 
-        if ($this->recordsDifferentOffsets($consumed, $segment)) {
+        $hasMovedOffsets = $consumed->offsets != $segment->streamOffsets;
+
+        if ($hasMovedOffsets) {
             $problems[] = $this->problem(ProblemCode::OutputIncomplete, 'The reader left captured bytes unread.');
         }
 
-        if ($segment->end_type !== SegmentEndType::Exited) {
+        if ($segment->endType !== SegmentEndType::Exited) {
             return new OutputValidation($problems, ResultOutcome::Unavailable);
         }
 
@@ -58,42 +57,37 @@ final readonly class EvidenceValidator
     }
 
     /**
-     * The verified output of a stored valid assessment, after reading its segment and run again.
+     * Refuses a receipt from an assessment whose run evidence no longer holds: a run that is not normal, a segment
+     * that did not exit by itself, or a capture that is not complete.
      *
      * @throws EvidenceRefused
      */
-    public function verify(OutputAssessment $result): VerifiedOutput
+    public function assertRunEvidence(CapturedSegment $captured, string $assessmentId): void
     {
-        $segment = $result->segmentRun;
-        $run = ProcessRunResolver::one($segment->process_run_id)->acrossOwners()->resolve();
-
-        if ($this->hasInvalidRunEvidence($result, $run, $segment)) {
-            throw EvidenceRefused::notValid($result->id);
+        if ($this->hasRunProblems($captured)) {
+            throw EvidenceRefused::notValid($assessmentId);
         }
-
-        $result->assertHasRuleRevision();
-        $declaration = $result->ruleRevision;
-        $manifest = hash('sha256', json_encode($segment->manifestDigests(), JSON_THROW_ON_ERROR));
-
-        return new VerifiedOutput($run, $segment, $declaration, $result, $manifest);
     }
 
     /**
      * @return list<OutputProblem>
      */
-    private function runProblems(ProcessRun $run, SegmentRun $segment): array
+    private function runProblems(CapturedSegment $captured): array
     {
+        $segment = $captured->segment;
         $problems = [];
 
-        if ($run->mode !== RunMode::Normal) {
+        if ($captured->run->mode !== RunMode::Normal) {
             $problems[] = $this->problem(ProblemCode::NotNormalRun, 'An evidence sample never gives a result.');
         }
 
-        if ($this->hasNotExited($segment)) {
+        $hasNotExited = $segment->lifecycle !== LifecycleStatus::Ended || $segment->endType !== SegmentEndType::Exited;
+
+        if ($hasNotExited) {
             $problems[] = $this->problem(ProblemCode::ExitUnavailable, 'The segment did not end with its own exit.');
         }
 
-        if (! $this->manifests->isCaptureComplete($segment)) {
+        if (! $this->manifests->isCaptureComplete($segment, $captured->chunks)) {
             $problems[] = $this->problem(ProblemCode::OutputIncomplete, 'The captured output is not complete.');
         }
 
@@ -116,17 +110,17 @@ final readonly class EvidenceValidator
 
     /** @param list<OutputProblem> $problems */
     private function validateExit(
-        SegmentRun $segment,
+        SegmentRunResource $segment,
         ReaderResult $read,
         VerificationContract $contract,
         array $problems,
     ): OutputValidation {
-        $outcome = $contract->exits->outcomeOf($segment->end_code);
+        $outcome = $contract->exits->outcomeOf($segment->endCode);
 
         if ($outcome === Outcome::ExecutionError) {
-            $problems[] = $this->problem(ProblemCode::ExecutionError, "Exit {$segment->end_code} is no declared branch.");
+            $problems[] = $this->problem(ProblemCode::ExecutionError, "Exit {$segment->endCode} is no declared branch.");
         } elseif (! $outcome->acceptsClaim($read->claimed)) {
-            $claim = "The output claims {$read->claimed->value} but exit {$segment->end_code} means {$outcome->value}.";
+            $claim = "The output claims {$read->claimed->value} but exit {$segment->endCode} means {$outcome->value}.";
             $problems[] = $this->problem(ProblemCode::OutcomeConflict, $claim);
         }
 
@@ -153,30 +147,15 @@ final readonly class EvidenceValidator
         return $problems !== [];
     }
 
-    private function recordsDifferentOffsets(
-        ReaderCheckpoint $consumed,
-        SegmentRun $segment,
-    ): bool {
-        return $consumed->offsets != $segment->stream_offsets;
-    }
-
-    private function hasInvalidRunEvidence(
-        OutputAssessment $result,
-        ProcessRun $run,
-        SegmentRun $segment,
-    ): bool {
-        return ! $result->isValid() || $this->runProblems($run, $segment) !== [];
-    }
-
-    private function hasNotExited(SegmentRun $segment): bool
-    {
-        return $segment->lifecycle !== LifecycleStatus::Ended || $segment->end_type !== SegmentEndType::Exited;
-    }
-
     private function hasRefusedEmptyOutput(
         bool $isEmpty,
         VerificationContract $contract,
     ): bool {
         return $isEmpty && $contract->output->isEmptyRefused();
+    }
+
+    private function hasRunProblems(CapturedSegment $captured): bool
+    {
+        return $this->runProblems($captured) !== [];
     }
 }

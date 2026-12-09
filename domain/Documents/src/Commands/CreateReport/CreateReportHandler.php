@@ -6,14 +6,16 @@ namespace Domain\Documents\Commands\CreateReport;
 
 use App\Bus\Attributes\Atomic;
 use App\Records\Commands\LinkRecords\LinkRecordsCommand;
-use App\Sessions\Contracts\SessionProvenance;
+use App\Records\Dtos\RecordPair;
+use App\Sessions\Concerns\RecordsSessionOrigins;
+use App\Sessions\Contracts\CurrentSession;
 use App\Support\Data\RecordIdentity;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
+use Domain\Documents\Commands\Support\ResolvesUploads;
 use Domain\Documents\Data\CreatedRecord;
 use Domain\Documents\Enums\UploadType;
 use Domain\Documents\Models\Report;
 use Domain\Documents\Support\MarkdownCheck;
-use Domain\Documents\Support\UploadStore;
 use Generator;
 
 /**
@@ -23,9 +25,11 @@ use Generator;
 #[Atomic]
 final readonly class CreateReportHandler extends DocumentCommandHandler
 {
+    use RecordsSessionOrigins;
+    use ResolvesUploads;
+
     public function __construct(
-        private SessionProvenance $provenance,
-        private UploadStore $uploads,
+        private CurrentSession $currentSession,
     ) {}
 
     /**
@@ -35,7 +39,7 @@ final readonly class CreateReportHandler extends DocumentCommandHandler
     {
         $actor = $command->actor();
 
-        $body = $this->uploads->bodyOf($command->body, $command->uploadId, UploadType::ReportBody);
+        $body = $this->bodyOf($command->body, $command->uploadId, UploadType::ReportBody);
         $publication = MarkdownCheck::publication($body);
         $report = Report::create(
             $command->title,
@@ -45,12 +49,12 @@ final readonly class CreateReportHandler extends DocumentCommandHandler
             $command->owner(),
         );
 
-        $this->provenance->record($report);
+        $this->recordSessionOrigin($report);
 
         $source = RecordIdentity::of($report);
 
         foreach (RecordIdentity::distinctInOrder($command->relatedRecords) as $target) {
-            yield new LinkRecordsCommand($source, $target);
+            yield new LinkRecordsCommand(new RecordPair($source, $target));
         }
 
         return new CreatedRecord($source->id, $report->number, 'report');

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sessions;
 
-use App\Sessions\Models\SessionTurn;
+use App\Sessions\Resources\SessionTurnResource;
 use Illuminate\Contracts\Encryption\Encrypter;
 
 /**
@@ -14,9 +14,9 @@ final readonly class TurnTokenFactory
 {
     public function __construct(private Encrypter $encryption) {}
 
-    public function make(SessionTurn $turn): string
+    public function make(SessionTurnResource $turn): string
     {
-        $purpose = "journal-turn-token:{$turn->session_id}:{$turn->id}";
+        $purpose = "journal-turn-token:{$turn->sessionId}:{$turn->id}";
 
         return hash_hmac('sha256', $purpose, $this->encryption->getKey());
     }

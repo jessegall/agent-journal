@@ -7,8 +7,8 @@ namespace App\Console\Commands;
 use App\Bus\ConsoleOwner;
 use App\Bus\Contracts\CommandBus;
 use App\Console\Concerns\AuthorsSkills;
+use App\Console\Concerns\ParsesAudienceOptions;
 use App\Console\Concerns\PrintsSkillRefusals;
-use App\Console\Concerns\ReadsAudienceOptions;
 use App\Skills\Commands\CreateSkill\CreateSkillCommand;
 use App\Skills\Dtos\SkillDraft;
 use Illuminate\Console\Command;
@@ -21,8 +21,8 @@ use Illuminate\Support\Str;
 final class SkillMakeCommand extends Command
 {
     use AuthorsSkills;
+    use ParsesAudienceOptions;
     use PrintsSkillRefusals;
-    use ReadsAudienceOptions;
 
     protected $signature = 'skill:make {key : A new user- key} {--name= : The display name, the key unless given} {--description= : What the skill is for} {--body=- : The Markdown body, - to read it from standard input} {--conditions= : The condition as JSON} {--profile=* : Profile keys} {--base=* : Built-in profiles the profile starts from} {--driver=* : Driver keys} {--provider=* : Provider keys} {--ability=* : An ability the profile must grant, as policy class:ability} {--request-id= : Send again under the id a failed attempt printed}';
 

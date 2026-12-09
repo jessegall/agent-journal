@@ -11,7 +11,7 @@ use App\Mcp\Data\NextAction;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Exceptions\ToolArgumentInvalid;
 use App\Mcp\Support\ToolArgumentSet;
-use App\Mcp\Tools\Concerns\ReadsAssignmentArguments;
+use App\Mcp\Tools\Concerns\ParsesAssignmentArguments;
 use App\Mcp\Tools\JournalWriteTool;
 use App\Support\AssignmentResult;
 use App\Support\Data\RecordIdentity;
@@ -24,7 +24,7 @@ use PhpOption\Option;
  */
 abstract class PlanCascadeTool extends JournalWriteTool
 {
-    use ReadsAssignmentArguments;
+    use ParsesAssignmentArguments;
 
     private const array ROOT_TYPES = [
         'plans.plan',

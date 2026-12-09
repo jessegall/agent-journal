@@ -11,6 +11,7 @@ use App\Agents\Models\Concerns\Api\AgentSessionRelationApi;
 use App\Agents\Models\Concerns\HasSessionStack;
 use App\Agents\Resources\AgentSessionResource;
 use App\Drivers\DriverKey;
+use App\Drivers\Dtos\AgentRun;
 use App\Mcp\Concerns\Linkable;
 use App\Mcp\Models\RetainedPage;
 use App\Models\Support\Accessor;
@@ -421,6 +422,25 @@ final class AgentSession extends JournalModel implements RootModel
         return Option::fromValue($this->stopChecks()->ofStopInAnySession($stop)->first());
     }
 
+    /**
+     * The agent run the turn's container starts with: the session's model, effort and account, and the turn's prompt.
+     */
+    public function runFor(SessionTurn $turn): AgentRun
+    {
+        $credentials = $turn->credential_folder ?? $this->account_id;
+        $continues = $this->container_id !== null;
+
+        return new AgentRun(
+            $this->model,
+            $this->effort,
+            $turn->prompt,
+            $credentials,
+            $this->agent_id,
+            $continues,
+            $this->id,
+        );
+    }
+
     // ----------[ Accessors ]----------
 
     /**
@@ -440,7 +460,7 @@ final class AgentSession extends JournalModel implements RootModel
      */
     protected function options(): Attribute
     {
-        return Accessor::get(fn () => new SessionOptions($this->driver_key, $this->account_id, $this->model, $this->effort));
+        return Accessor::get($this->sessionOptions(...));
     }
 
     /**
@@ -494,7 +514,9 @@ final class AgentSession extends JournalModel implements RootModel
      */
     public function holdsProjectVersion(SessionProjectVersion $version): bool
     {
-        return $this->projects()->holding($version->projectId)->whereKey($version->recordId)->atRevision($version->revision)->exists();
+        $projects = $this->projects()->holding($version->projectId)->whereKey($version->recordId);
+
+        return $projects->atRevision($version->revision)->exists();
     }
 
     /**
@@ -609,6 +631,11 @@ final class AgentSession extends JournalModel implements RootModel
     }
 
     // ----------[ Internals ]----------
+
+    private function sessionOptions(): SessionOptions
+    {
+        return new SessionOptions($this->driver_key, $this->account_id, $this->model, $this->effort);
+    }
 
     private function setOpening(Agent $agent, SessionOptions $options, StartProfilePin $pin): void
     {

@@ -43,7 +43,12 @@ final class ModelResourceWriter extends RefactoringTool
     /**
      * The relation types that hold many records.
      */
-    private const array MANY = [HasMany::class, MorphMany::class, BelongsToMany::class, HasManyThrough::class];
+    private const array MANY = [
+        HasMany::class,
+        MorphMany::class,
+        BelongsToMany::class,
+        HasManyThrough::class,
+    ];
 
     /**
      * Each resource class with the model that makes it.
@@ -129,7 +134,11 @@ final class ModelResourceWriter extends RefactoringTool
                 continue;
             }
 
-            $relations[$method->getName()] = ['resource' => $resource, 'model' => $related, 'many' => $holdsMany];
+            $relations[$method->getName()] = [
+                'resource' => $resource,
+                'model' => $related,
+                'many' => $holdsMany,
+            ];
         }
 
         ksort($relations);
@@ -172,11 +181,18 @@ final class ModelResourceWriter extends RefactoringTool
         if ($comment === null) {
             $start = $constructor->getStartFilePos();
 
-            return $written === [] ? [] : [SourceEdit::inserting($start, self::commentOf($written)."\n    ")];
+            if ($written === []) {
+                return [];
+            }
+
+            return [SourceEdit::inserting($start, self::commentOf($written)."\n    ")];
         }
 
         $kept = array_filter(self::innerLinesOf($comment->getText()), static fn (string $line) => ! self::documentsAny($line, $relations));
-        $lines = [...$kept, ...$written];
+        $lines = [
+            ...$kept,
+            ...$written,
+        ];
         $start = $comment->getStartFilePos();
         $text = $lines === [] ? '' : self::commentOf($lines);
 
@@ -259,11 +275,22 @@ final class ModelResourceWriter extends RefactoringTool
         $namespace = substr($resource, 0, (int) strrpos($resource, '\\'));
         $holdsMany = array_column($relations, 'many');
         $singleRelations = array_filter($relations, static fn (array $relation) => ! $relation['many']);
-        $single = $singleRelations === [] ? [] : [RelatedResource::class, RelatedResourceOf::class, ...array_column($singleRelations, 'model')];
-        $many = in_array(true, $holdsMany, true) ? [Collection::class, DataCollectionOf::class] : [];
+        $single = $singleRelations === [] ? [] : [
+            RelatedResource::class,
+            RelatedResourceOf::class,
+            ...array_column($singleRelations, 'model'),
+        ];
+        $many = in_array(true, $holdsMany, true) ? [
+            Collection::class,
+            DataCollectionOf::class,
+        ] : [];
         $edits = [];
 
-        foreach ([...array_column($relations, 'resource'), ...$single, ...$many] as $class) {
+        foreach ([
+            ...array_column($relations, 'resource'),
+            ...$single,
+            ...$many,
+        ] as $class) {
             $isSameNamespace = substr($class, 0, (int) strrpos($class, '\\')) === $namespace;
 
             if (! $isSameNamespace) {
@@ -326,7 +353,11 @@ final class ModelResourceWriter extends RefactoringTool
 
     private static function nameOf(Param $parameter): string
     {
-        return $parameter->var instanceof Variable && is_string($parameter->var->name) ? $parameter->var->name : '';
+        if ($parameter->var instanceof Variable && is_string($parameter->var->name)) {
+            return $parameter->var->name;
+        }
+
+        return '';
     }
 
     /**
@@ -340,7 +371,11 @@ final class ModelResourceWriter extends RefactoringTool
 
         $returned = new ReflectionMethod($model, 'asResource')->getReturnType();
 
-        return $returned instanceof ReflectionNamedType ? $returned->getName() : null;
+        if ($returned instanceof ReflectionNamedType) {
+            return $returned->getName();
+        }
+
+        return null;
     }
 
     /**
@@ -352,7 +387,11 @@ final class ModelResourceWriter extends RefactoringTool
         $hasNamespace = preg_match('/^namespace\s+([^;]+);/m', $code, $namespace) === 1;
         $hasClass = preg_match('/^(?:final\s+|abstract\s+)*(?:readonly\s+)?class\s+(\w+)/m', $code, $class) === 1;
 
-        return $hasNamespace && $hasClass ? "{$namespace[1]}\\{$class[1]}" : null;
+        if ($hasNamespace && $hasClass) {
+            return "{$namespace[1]}\\{$class[1]}";
+        }
+
+        return null;
     }
 }
 

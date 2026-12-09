@@ -36,7 +36,10 @@ final readonly class AgentCreationAccess implements CommandCreationAccess
         $caller = $this->actors->actor();
         $agent = AgentResolver::option($caller->id)->resolve()->get();
 
-        return $agent->isDispatchSetOn($this->profiles->profileAuthorizationOf($agent));
+        $resource = $agent->loadMissing('liveSession')->asResource();
+        $authorization = $this->profiles->profileAuthorizationOf($resource);
+
+        return $agent->isDispatchSetOn($authorization);
     }
 
     /**

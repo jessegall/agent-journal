@@ -43,6 +43,11 @@ final readonly class ChatProblemHandoff implements ProblemHandoff
         $selection = new AttachedChatSelection($this->actors->actor(), $inboxId);
         $chat = AttachedChatResolver::of($selection)->resolve();
 
-        return $this->urls->route('chat.show', ['chat' => $chat->id], absolute: false);
+        return $this->urlOf($chat->id);
+    }
+
+    public function urlOf(string $inboxId): string
+    {
+        return $this->urls->route('chat.show', ['chat' => $inboxId], absolute: false);
     }
 }

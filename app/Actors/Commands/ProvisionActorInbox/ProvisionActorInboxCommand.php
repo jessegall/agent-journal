@@ -8,7 +8,7 @@ use App\Actors\ActorCommand;
 use App\Actors\ActorReference;
 use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Attributes\HandledBy;
-use App\Bus\Attributes\ReadsOneSnapshot;
+use App\Bus\Attributes\NeedsOneSnapshot;
 use App\Bus\Enums\CommandEntry;
 
 /**
@@ -16,7 +16,7 @@ use App\Bus\Enums\CommandEntry;
  *
  * @extends ActorCommand<null>
  */
-#[ReadsOneSnapshot]
+#[NeedsOneSnapshot]
 #[HandledBy(ProvisionActorInboxHandler::class)]
 #[CommandEntryAttribute(CommandEntry::Application, 'provision actor inbox')]
 final readonly class ProvisionActorInboxCommand extends ActorCommand

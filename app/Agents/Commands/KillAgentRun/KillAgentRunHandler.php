@@ -56,7 +56,7 @@ final readonly class KillAgentRunHandler implements CommandHandler
     private function requestKill(AgentRestart $restart, SessionTurn $turn): void
     {
         $session = AgentSessionResolver::one($restart->session_id)->resolve();
-        $this->drivers->get($session->driver_key)->endRun($turn);
+        $this->drivers->get($session->driver_key)->endRun($turn->asResource());
         $restart->markKillRequested();
     }
 

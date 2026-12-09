@@ -8,7 +8,7 @@ use App\Access\Contracts\EngineTargetAccess;
 use App\Access\Contracts\StackAdmission as StackAdmissionContract;
 use App\Access\StateEvents\StateEventScope;
 use App\Actors\Contracts\CurrentActor;
-use App\Bus\AdvisoryLock;
+use App\Bus\Contracts\AdvisoryLock;
 use App\Bus\Transaction;
 use App\States\Contracts\Work\ActorStackSessionReader;
 use App\States\Data\StackTarget;

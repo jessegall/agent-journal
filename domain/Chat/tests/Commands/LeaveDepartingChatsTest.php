@@ -1,0 +1,54 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Tests\Commands;
+
+use App\Actors\ActorReference;
+use App\Resolvers\Inboxes\InboxResolver;
+use Domain\Chat\ChatDomain;
+use Domain\Chat\Commands\LeaveDepartingChats\LeaveDepartingChatsCommand;
+use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
+use Domain\Chat\Tests\TestCase;
+use Tests\Support\CommitsHookRecords;
+use Tests\Support\DomainBoot;
+use Tests\Support\Entries\Attributes\TestsCommand;
+
+/**
+ * A departing actor leaves every chat it is attached to, and the other members and chats stay as they were.
+ */
+#[TestsCommand(LeaveDepartingChatsCommand::class)]
+final class LeaveDepartingChatsTest extends TestCase
+{
+    use CommitsHookRecords;
+
+    private const array TABLES = ['agent_stacks', 'shell_receipts'];
+
+    protected static function bootedDomains(): array
+    {
+        return DomainBoot::withRequirements(ChatDomain::class);
+    }
+
+    public function test_the_actor_leaves_each_of_its_chats_and_the_others_stay(): void
+    {
+        $chats = $this->journal->owner()->user('Guest')->user('Visitor')->fixtures(ChatFixtureBuilder::class)
+            ->pairChatBetween('Owner', 'Guest')
+            ->pairChatBetween('Guest', 'Visitor')
+            ->pairChatBetween('Owner', 'Visitor');
+        $guest = ActorReference::of($this->journal->userCalled('Guest'));
+        $owner = $this->journal->actorCalled('Owner');
+        $leftId = $chats->pairChatOf('Owner', 'Guest')->id;
+        $alsoLeftId = $chats->pairChatOf('Guest', 'Visitor')->id;
+        $untouchedId = $chats->pairChatOf('Owner', 'Visitor')->id;
+
+        $this->journal->asOwner(new LeaveDepartingChatsCommand($guest));
+
+        $left = InboxResolver::one($leftId)->resolve();
+        $alsoLeft = InboxResolver::one($alsoLeftId)->resolve();
+        $untouched = InboxResolver::one($untouchedId)->resolve();
+        $this->assertFalse($left->hasActiveMember($guest));
+        $this->assertFalse($alsoLeft->hasActiveMember($guest));
+        $this->assertTrue($left->hasActiveMember($owner));
+        $this->assertTrue($untouched->hasActiveMember($owner));
+    }
+}

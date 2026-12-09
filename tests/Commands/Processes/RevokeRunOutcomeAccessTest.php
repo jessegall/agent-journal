@@ -8,7 +8,7 @@ use App\Notifications\Models\NotificationReceipt;
 use App\Notifications\Models\NotificationScope;
 use App\Processes\Commands\RecordRunEvents\RecordRunEventsCommand;
 use App\Processes\Commands\RevokeRunOutcomeAccess\RevokeRunOutcomeAccessCommand;
-use App\Processes\Data\RunEventBatch;
+use App\Processes\Dtos\RunEventBatch;
 use App\Processes\Enums\RunEventType;
 use App\Processes\Models\ProcessRun;
 use App\Resolvers\Processes\ProcessRunResolver;

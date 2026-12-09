@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Support\Docking;
 
 use App\Inboxes\Models\Inbox;
+use App\Inboxes\Resources\InboxResource;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
@@ -39,7 +40,7 @@ final readonly class OutputDockableProvider implements DockableProvider
 
     ) {}
 
-    public function requireReadable(DockDefinition $definition, Inbox $inbox, string $id): Dockable
+    public function requireReadable(DockDefinition $definition, InboxResource $inbox, string $id): Dockable
     {
         return $this->outputs([$id])[$id] ?? throw DockSourceUnavailable::of($definition->type, $id);
     }

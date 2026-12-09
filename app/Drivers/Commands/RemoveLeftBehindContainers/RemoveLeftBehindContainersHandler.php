@@ -25,7 +25,7 @@ final readonly class RemoveLeftBehindContainersHandler implements CommandHandler
     {
         $madeBefore = CarbonImmutable::now()->subHour();
         $sessionOfContainer = $this->containers->agentContainersMadeBefore($madeBefore);
-        $activeIds = self::activeSessionIdsAmong($sessionOfContainer);
+        $activeIds = $this->activeSessionIdsAmong($sessionOfContainer);
 
         foreach ($sessionOfContainer as $containerId => $sessionId) {
             $isActive = in_array($sessionId, $activeIds, true);
@@ -42,7 +42,7 @@ final readonly class RemoveLeftBehindContainersHandler implements CommandHandler
      * @param  array<string, string>  $sessionIds
      * @return list<string>
      */
-    private static function activeSessionIdsAmong(array $sessionIds): array
+    private function activeSessionIdsAmong(array $sessionIds): array
     {
         $ids = array_values(array_unique($sessionIds));
         $found = AgentSessionResolver::collection($ids)->ignoringMissing()->resolve();

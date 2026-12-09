@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Requests;
 
-use App\Http\Requests\Web\Concerns\ReadsRouteNumber;
+use App\Http\Requests\Web\Concerns\ParsesRouteNumber;
 use App\Support\RecordReference;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
@@ -16,7 +16,7 @@ use Illuminate\Foundation\Http\FormRequest;
 #[Scoped]
 final class SettleRecordRequest extends FormRequest
 {
-    use ReadsRouteNumber;
+    use ParsesRouteNumber;
 
     /**
      * @return array<string, list<string>>

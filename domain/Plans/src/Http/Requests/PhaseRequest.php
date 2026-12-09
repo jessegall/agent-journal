@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http\Requests;
 
-use App\Http\Requests\Web\Concerns\ReadsRouteNumber;
+use App\Http\Requests\Web\Concerns\ParsesRouteNumber;
 use App\Http\Requests\Web\TargetFormRequest;
 use Domain\Plans\Data\PlanFiltersData;
-use Domain\Plans\Http\Requests\Concerns\ReadsOutlinePages;
-use Domain\Plans\Http\Requests\Concerns\ReadsPlanFilters;
+use Domain\Plans\Http\Requests\Concerns\ParsesOutlinePages;
+use Domain\Plans\Http\Requests\Concerns\ParsesPlanFilters;
 use Domain\Plans\Http\Resolvers\NumberedPhaseResolver;
 use Domain\Plans\Http\Resolvers\NumberedPlanResolver;
 use Domain\Plans\Models\Phase;
@@ -23,9 +23,9 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 #[Scoped]
 final class PhaseRequest extends TargetFormRequest
 {
-    use ReadsOutlinePages;
-    use ReadsPlanFilters;
-    use ReadsRouteNumber;
+    use ParsesOutlinePages;
+    use ParsesPlanFilters;
+    use ParsesRouteNumber;
 
     /**
      * @return array<string, list<string>>

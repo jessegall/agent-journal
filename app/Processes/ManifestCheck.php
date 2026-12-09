@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Processes;
 
 use App\Processes\Enums\CaptureStatus;
-use App\Processes\Models\OutputChunk;
-use App\Processes\Models\SegmentRun;
+use App\Processes\Resources\OutputChunkResource;
+use App\Processes\Resources\SegmentRunResource;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
@@ -23,18 +23,23 @@ final readonly class ManifestCheck
 
     /**
      * Whether the segment captured its whole output and every stored piece of it still holds.
+     *
+     * @param  iterable<OutputChunkResource>  $chunks
      */
-    public function isCaptureComplete(SegmentRun $segment): bool
+    public function isCaptureComplete(SegmentRunResource $segment, iterable $chunks): bool
     {
-        return $segment->capture_state->isComplete() && $this->stateOf($segment)->isComplete();
+        return $segment->captureState->isComplete() && $this->stateOf($segment, $chunks)->isComplete();
     }
 
-    public function stateOf(SegmentRun $segment): CaptureStatus
+    /**
+     * @param  iterable<OutputChunkResource>  $chunks  the segment's chunks, in the order they were stored
+     */
+    public function stateOf(SegmentRunResource $segment, iterable $chunks): CaptureStatus
     {
         $next = [];
         $status = CaptureStatus::Complete;
 
-        foreach ($segment->chunks()->lazyById(500) as $chunk) {
+        foreach ($chunks as $chunk) {
             $stream = $chunk->stream->value;
             $status = $this->checkChunk($chunk, Option::fromArraysValue($next, $stream)->getOrElse(0), $status);
             $next[$stream] = $chunk->offset + $chunk->length;
@@ -43,9 +48,9 @@ final readonly class ManifestCheck
         return $this->checkLengths($segment, $next, $status);
     }
 
-    private function checkChunk(OutputChunk $chunk, int $next, CaptureStatus $status): CaptureStatus
+    private function checkChunk(OutputChunkResource $chunk, int $next, CaptureStatus $status): CaptureStatus
     {
-        $stored = FilePath::in(RootFolder::ProcessOutput, $chunk->storage_path);
+        $stored = FilePath::in(RootFolder::ProcessOutput, $chunk->storagePath);
 
         if ($this->hasMissingOrMisplacedChunk($chunk, $next, $stored)) {
             return self::incomplete($status);
@@ -58,10 +63,12 @@ final readonly class ManifestCheck
         return $status;
     }
 
-    /** @param array<string, int> $next */
-    private function checkLengths(SegmentRun $segment, array $next, CaptureStatus $status): CaptureStatus
+    /**
+     * @param  array<string, int>  $next
+     */
+    private function checkLengths(SegmentRunResource $segment, array $next, CaptureStatus $status): CaptureStatus
     {
-        foreach ($segment->stream_offsets as $stream => $counted) {
+        foreach ($segment->streamOffsets as $stream => $counted) {
             if ($this->hasDifferentStreamLength($next, $stream, $counted)) {
                 return self::incomplete($status);
             }
@@ -80,7 +87,7 @@ final readonly class ManifestCheck
     }
 
     private function hasMissingOrMisplacedChunk(
-        OutputChunk $chunk,
+        OutputChunkResource $chunk,
         int $next,
         FilePath $stored,
     ): bool {
@@ -89,12 +96,14 @@ final readonly class ManifestCheck
 
     private function hasCorruptChunk(
         FilePath $stored,
-        OutputChunk $chunk,
+        OutputChunkResource $chunk,
     ): bool {
-        return $this->files->digest($stored) !== $chunk->checksum;
+        return $this->files->digest($stored) !== $chunk->digest;
     }
 
-    /** @param  array<array-key, mixed>  $next */
+    /**
+     * @param  array<array-key, mixed>  $next
+     */
     private function hasDifferentStreamLength(array $next, string $stream, int $counted): bool
     {
         return Option::fromArraysValue($next, $stream)->getOrElse(0) !== $counted;

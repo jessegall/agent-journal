@@ -7,15 +7,18 @@ namespace App\Sharing\Commands\SaveSharePreview;
 use App\Resolvers\Sharing\Scopes\GatewayConfigurationScope;
 use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
 use App\Sharing\Commands\Support\SharingCommandHandler;
+use App\Sharing\Concerns\DiscoversShareScope;
 use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Support\SavedSharePreview;
 use App\Sharing\Support\Share\ShareBudget;
-use App\Sharing\Support\Share\ShareScopeDiscovery;
+use App\Sharing\Support\Share\ShareRecordRegistry;
 use App\Support\Reads\Contracts\ReadMeter;
 use App\Support\Resolver\Attributes\Scoped;
 
 final readonly class SaveSharePreviewHandler extends SharingCommandHandler
 {
+    use DiscoversShareScope;
+
     /**
      * @param  ShareGatewayConfigurationResolver<ShareGatewayConfiguration>  $configuration
      */
@@ -28,7 +31,7 @@ final readonly class SaveSharePreviewHandler extends SharingCommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private ShareScopeDiscovery $scope,
+        private ShareRecordRegistry $shareRecords,
         private ReadMeter $meter,
 
     ) {}
@@ -40,7 +43,7 @@ final readonly class SaveSharePreviewHandler extends SharingCommandHandler
 
         $configuration = $this->configuration->resolve();
 
-        $candidates = $this->scope->discover($root, ShareBudget::forPreview($this->meter));
+        $candidates = $this->discoverShareScope($root, ShareBudget::forPreview($this->meter));
         $selection = $candidates->selection($command->selectedIds);
         $preview = $configuration->createSharePreview($owner->actorId(), $root, $selection);
 

@@ -7,12 +7,13 @@ namespace Domain\Tasks\Tests\Commands;
 use Domain\Tasks\Commands\AddTaskDependency\AddTaskDependencyCommand;
 use Domain\Tasks\Commands\ApplyTaskDependencies\ApplyTaskDependenciesCommand;
 use Domain\Tasks\Commands\CancelTask\CancelTaskCommand;
-use Domain\Tasks\Dtos\TaskDependencyPair;
+use Domain\Tasks\Data\TaskDependencyPair;
 use Domain\Tasks\Exceptions\TaskDependencyRefused;
 use Domain\Tasks\Exceptions\TaskGraphChanged;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskDependency;
 use Domain\Tasks\Models\TaskDependencyHistory;
+use Domain\Tasks\Resolvers\TaskResolver;
 use Domain\Tasks\Support\TaskGraphVersion;
 use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Domain\Tasks\Tests\TestCase;
@@ -138,7 +139,11 @@ final class ApplyTaskDependenciesTest extends TestCase
 
     private function version(): string
     {
-        return $this->app->make(TaskGraphVersion::class)->current($this->ids());
+        $ids = $this->ids();
+        $tasks = TaskResolver::collection($ids)->resolve()->keyBy('id')->all();
+        $waits = TaskGraphVersion::waitsBetween($tasks, $ids);
+
+        return $this->app->make(TaskGraphVersion::class)->of($tasks, $waits);
     }
 
     private function pair(int $dependent, int $prerequisite): TaskDependencyPair

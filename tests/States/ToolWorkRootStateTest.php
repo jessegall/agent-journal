@@ -7,7 +7,6 @@ namespace Tests\States;
 use App\Processes\Events\ProcessOutputNumbered;
 use App\Processes\Models\ProcessRun;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Skills\SessionSkillService;
 use App\States\AgentState;
 use App\States\Contracts\StateBuilder;
 use App\States\StartPayloads\OutputStart;
@@ -20,7 +19,7 @@ use Tests\Support\Entries\Attributes\TestsState;
 use Tests\Support\Files\UsesTemporaryRootFolders;
 use Tests\Support\Seeding\SessionHook;
 use Tests\Support\Seeding\StateHandle;
-use Tests\Support\Skills\NewestSessionReadsScope;
+use Tests\Support\Skills\NewestSessionViewsScope;
 use Tests\TestCase;
 
 /**
@@ -53,14 +52,14 @@ final class ToolWorkRootStateTest extends TestCase
         $this->useTemporaryFolderFor(RootFolder::SessionSkills);
         $this->journal->owner()->agent('Reader')->refreshSkills();
         $session = $this->journal->sessionCalled('Reader');
-        $this->app->make(SessionSkillService::class)->hand($session);
+        $this->journal->handSkillsTo($session);
         $target = $session->target;
         $root = new ToolWorkRootState(new SessionStart($target));
 
         $this->journal->stateOn('Reader', $root, fn (StateHandle $state) => $state
             ->steps([SessionHook::skillLoaded('journal')], fn (StateAssert $stack) => $stack->isLive()));
 
-        $targetReads = new NewestSessionReadsScope($target->sessionId, 5);
+        $targetReads = new NewestSessionViewsScope($target->sessionId, 5);
         $reads = array_values(AgentSessionResolver::one($target->sessionId)->resolve()->skillReadEntries()->tap($targetReads)->get()->all());
 
         $this->assertSame(['journal'], array_column($reads, 'skill_key'));

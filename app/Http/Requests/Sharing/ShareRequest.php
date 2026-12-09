@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Sharing;
 
-use App\Http\Requests\Concerns\ReadsOptionalInput;
-use App\Http\Requests\Sharing\Concerns\ReadsShareId;
+use App\Http\Requests\Concerns\ParsesOptionalInput;
+use App\Http\Requests\Sharing\Concerns\ParsesShareId;
 use App\Resolvers\Exceptions\ShareUnavailable;
 use App\Resolvers\Sharing\ShareResolver;
 use App\Sharing\Models\Share;
@@ -20,8 +20,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 #[Scoped]
 final class ShareRequest extends FormRequest
 {
-    use ReadsOptionalInput;
-    use ReadsShareId;
+    use ParsesOptionalInput;
+    use ParsesShareId;
 
     /**
      * @return array<string, list<string>>

@@ -18,7 +18,7 @@ trait RefusesOtherDrafts
      */
     private function assertDraftEditor(DocumentDraft $draft, RequestEditor $editors): void
     {
-        if (! $editors->isEditing($draft)) {
+        if (! $draft->isEditingIn($editors->editor(), $editors->profileSessionId())) {
             throw DraftConflict::ofAnotherActor();
         }
     }

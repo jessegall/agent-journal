@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Tests\Commands\Processes;
 
 use App\Processes\Commands\RecordProcessRun\RecordProcessRunCommand;
+use App\Processes\Data\AdmittedProcessRunData;
 use App\Processes\Data\ProcessRefusalData;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\Events\UnknownShellCommandAdmitted;
+use App\Processes\Models\ProcessRun;
 use App\Shell\Commands\ClassifyShellCommand\ClassifyShellCommandCommand;
 use App\Shell\Enums\ShellCommandGroup;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -89,5 +91,72 @@ final class RecordProcessRunTest extends TestCase
         $admission = $this->journal->runAs('Builder', $command)->get();
 
         $this->assertNotInstanceOf(ProcessRefusalData::class, $admission->outcome);
+    }
+
+    public function test_the_same_call_with_the_same_key_replies_the_same_run(): void
+    {
+        $this->journal->owner()->agent('Builder');
+
+        $first = $this->recordedRunId('cat composer.json', base_path(), 'key-1');
+        $again = $this->recordedRunId('cat composer.json', base_path(), 'key-1');
+
+        $this->assertSame([$first, 1], [$again, ProcessRun::query()->withoutGlobalScopes()->count()]);
+    }
+
+    public function test_the_same_key_in_another_folder_is_refused_as_another_call(): void
+    {
+        $this->journal->owner()->agent('Builder');
+        $this->recordedRunId('cat composer.json', base_path(), 'key-1');
+
+        $this->assertInstanceOf(ProcessRefusalData::class, $this->outcomeOf('cat composer.json', base_path('app'), 'key-1'));
+    }
+
+    public function test_the_stored_digest_seals_the_whole_plan(): void
+    {
+        $this->journal->owner()->agent('Builder');
+
+        $run = ProcessRun::query()->withoutGlobalScopes()->findOrFail($this->recordedRunId('cat composer.json', base_path(), 'key-1'));
+
+        $this->assertSame($run->plan->canonicalDigest(), $run->plan_digest);
+        $this->assertNotSame($run->plan->treeDigest, $run->plan_digest);
+    }
+
+    public function test_a_claimed_run_has_not_started_until_its_first_segment_spawns(): void
+    {
+        $this->journal->owner()->agent('Builder');
+        $run = ProcessRun::query()->withoutGlobalScopes()->findOrFail($this->recordedRunId('cat composer.json', base_path(), 'key-1'));
+        $run->consumeFor('runner-key', (string) config('app.key'));
+        $claimed = $run->fresh()?->started_at;
+        $run->recordSpawn();
+
+        $this->assertSame([null, true], [$claimed, $run->fresh()?->started_at !== null]);
+    }
+
+    public function test_a_command_that_can_outlast_its_wait_needs_capacity_the_disk_reports(): void
+    {
+        $this->journal->owner()->agent('Builder');
+        // A root under a file can never be made, so the disk cannot say how much room it has.
+        config(['filesystems.disks.process-output.root' => base_path('composer.json/output')]);
+
+        $timed = $this->outcomeOf('php artisan test', base_path(), 'timed');
+        $foreground = $this->outcomeOf('cat composer.json', base_path(), 'foreground');
+
+        $this->assertInstanceOf(ProcessRefusalData::class, $timed);
+        $this->assertNotInstanceOf(ProcessRefusalData::class, $foreground);
+    }
+
+    private function outcomeOf(string $line, string $folder, string $key): AdmittedProcessRunData|ProcessRefusalData
+    {
+        $command = new RecordProcessRunCommand(line: $line, dialect: ShellDialect::Bash, folder: $folder, requestKey: $key);
+
+        return $this->journal->runAs('Builder', $command)->get()->outcome;
+    }
+
+    private function recordedRunId(string $line, string $folder, string $key): string
+    {
+        $outcome = $this->outcomeOf($line, $folder, $key);
+        $this->assertInstanceOf(AdmittedProcessRunData::class, $outcome);
+
+        return $outcome->runId;
     }
 }

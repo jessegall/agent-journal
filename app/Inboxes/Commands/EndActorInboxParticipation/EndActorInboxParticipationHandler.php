@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Inboxes\Commands\EndActorInboxParticipation;
 
 use App\Bus\Attributes\Atomic;
+use App\Bus\Command;
 use App\Bus\Contracts\CommandHandler;
-use App\Inboxes\Commands\RemoveInboxMembers\RemoveInboxMembersCommand;
 use App\Inboxes\Contracts\DepartingInboxSource;
 use Generator;
 
 /**
- * Leaves each inbox the actor departs, as a leave does, so each inbox's address follows the members left.
+ * Leaves the inboxes the actor departs through the command of the domain that holds them.
  */
 #[Atomic]
 final readonly class EndActorInboxParticipationHandler implements CommandHandler
@@ -19,14 +19,14 @@ final readonly class EndActorInboxParticipationHandler implements CommandHandler
     public function __construct(private DepartingInboxSource $departures) {}
 
     /**
-     * @return Generator<int, RemoveInboxMembersCommand, null, void>
+     * @return Generator<int, Command<mixed>, null, void>
      */
     public function handle(EndActorInboxParticipationCommand $command): Generator
     {
-        $actor = $command->actor;
+        $departure = $this->departures->departureOf($command->actor);
 
-        foreach ($this->departures->inboxesOf($actor) as $inboxId) {
-            yield new RemoveInboxMembersCommand($inboxId, [$actor]);
+        if ($departure->isDefined()) {
+            yield $departure->get();
         }
     }
 }

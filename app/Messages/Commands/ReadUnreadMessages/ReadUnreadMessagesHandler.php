@@ -95,7 +95,7 @@ final readonly class ReadUnreadMessagesHandler implements CommandHandler
     /** @param Collection<int, Message> $readable */
     private function shown(Collection $readable): ShownMessageList
     {
-        $messages = $readable->map(ShownMessage::of(...))->all();
+        $messages = $readable->map($this->shownMessageOf(...))->all();
 
         return new ShownMessageList(array_values($messages));
     }
@@ -113,5 +113,12 @@ final readonly class ReadUnreadMessagesHandler implements CommandHandler
         $message->createMessageReadEntry($reader, $at);
 
         return true;
+    }
+
+    private function shownMessageOf(Message $message): ShownMessage
+    {
+        $resource = $message->asResource();
+
+        return ShownMessage::of($resource);
     }
 }

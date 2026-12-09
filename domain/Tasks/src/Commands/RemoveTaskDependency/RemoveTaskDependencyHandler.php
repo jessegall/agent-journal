@@ -4,15 +4,20 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\RemoveTaskDependency;
 
+use App\Bus\Contracts\AdvisoryLock;
+use Domain\Tasks\Commands\Support\GuardsTaskDependencies;
+use Domain\Tasks\Commands\Support\LocksTaskGraph;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Enums\TaskDependencyChange;
 use Domain\Tasks\Exceptions\TaskDependencyRefused;
-use Domain\Tasks\Support\TaskDependencyGuard;
-use Domain\Tasks\Support\TaskGraphLock;
+use Illuminate\Contracts\Auth\Access\Gate;
 
 final readonly class RemoveTaskDependencyHandler extends TaskCommandHandler
 {
-    public function __construct(private TaskGraphLock $lock, private TaskDependencyGuard $rules) {}
+    use GuardsTaskDependencies;
+    use LocksTaskGraph;
+
+    public function __construct(private AdvisoryLock $advisoryLock, private Gate $gate) {}
 
     /**
      * @throws TaskDependencyRefused
@@ -21,8 +26,8 @@ final readonly class RemoveTaskDependencyHandler extends TaskCommandHandler
     {
         $prerequisiteTaskId = $command->prerequisiteTaskId;
 
-        [$dependent] = $this->lock->lock($command->dependentTaskId, $prerequisiteTaskId);
-        $wait = $this->rules->existingToRemove($dependent, $prerequisiteTaskId);
+        [$dependent] = $this->lockTaskPair($command->dependentTaskId, $prerequisiteTaskId);
+        $wait = $this->removableWait($dependent, $prerequisiteTaskId);
 
         $actor = $command->actor();
 

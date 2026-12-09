@@ -52,7 +52,7 @@ final readonly class DeliverWaitingQuestionAnswersHandler extends QuestionComman
     {
         $waiting = $this->questions->resolve();
 
-        foreach ($waiting->flatMap(self::undeliveredNotice(...)) as $notice) {
+        foreach ($waiting->flatMap($this->undeliveredNotice(...)) as $notice) {
             $text = $this->answeredText($notice);
 
             $isDelivered = yield from $this->childResult(new NotifyAgentCommand($notice->recipient_id, $notice->delivery_key, $text));
@@ -68,14 +68,14 @@ final readonly class DeliverWaitingQuestionAnswersHandler extends QuestionComman
      *
      * @return list<QuestionAnswerNotice>
      */
-    private static function undeliveredNotice(Question $question): array
+    private function undeliveredNotice(Question $question): array
     {
-        $undelivered = $question->notice->filterNot(self::isDelivered(...));
+        $undelivered = $question->notice->filterNot($this->isDelivered(...));
 
         return iterator_to_array($undelivered, false);
     }
 
-    private static function isDelivered(QuestionAnswerNotice $notice): bool
+    private function isDelivered(QuestionAnswerNotice $notice): bool
     {
         return $notice->delivered_at !== null;
     }

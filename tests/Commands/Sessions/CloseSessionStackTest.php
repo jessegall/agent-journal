@@ -6,7 +6,7 @@ namespace Tests\Commands\Sessions;
 
 use App\Records\Exceptions\RecordUnavailable;
 use App\Sessions\Commands\CloseSessionStack\CloseSessionStackCommand;
-use App\States\Concerns\ReadsTargetStacks;
+use App\States\Concerns\ResolvesTargetStacks;
 use Illuminate\Support\Str;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -15,8 +15,8 @@ use Tests\TestCase;
 #[TestsCommand(CloseSessionStackCommand::class)]
 final class CloseSessionStackTest extends TestCase
 {
-    use ReadsTargetStacks;
     use RefreshHookDatabase;
+    use ResolvesTargetStacks;
 
     public function test_it_closes_the_stack_once(): void
     {

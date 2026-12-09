@@ -27,13 +27,23 @@ final class ScriptEditorBindingResource extends Resource
     public function __construct(
         #[Ulid]
         public readonly string $id,
+        public readonly string $sourceKey,
         #[Ulid]
-        public readonly string $agentId,
+        public readonly string $ownerId,
+        public readonly string $actorType,
         #[Ulid]
-        public readonly string $inboxId,
+        public readonly string $actorId,
+        #[Ulid]
+        public readonly string $chatId,
         public readonly int $generation,
         public readonly CarbonImmutable $dueAt,
         public readonly CarbonImmutable|null $stoppedAt = null,
+        public readonly CarbonImmutable|null $removedAt = null,
+        public readonly int|null $saveVersion = null,
+        #[Ulid]
+        public readonly string|null $saveMessageId = null,
+        public readonly CarbonImmutable|null $createdAt = null,
+        public readonly CarbonImmutable|null $updatedAt = null,
         #[RelatedResourceOf(Agent::class)]
         public readonly RelatedResource $agent = new RelatedResource(),
         #[RelatedResourceOf(Inbox::class)]

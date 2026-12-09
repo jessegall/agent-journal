@@ -14,6 +14,7 @@ use Domain\Plans\Models\Plan;
 use Domain\Plans\Resolvers\PlanResolver;
 use Domain\Plans\Support\Plan\PlanProgressCount;
 use Domain\Tasks\Contracts\TaskProgressCounter;
+use Domain\Tasks\Resolvers\TaskResolver;
 
 final readonly class FinishPlanHandler extends PlanCommandHandler
 {
@@ -43,7 +44,12 @@ final readonly class FinishPlanHandler extends PlanCommandHandler
 
         $plan->assertEditableAtRevision($command->expectedRevision);
         $plan->assertStartedForFinish();
-        $plan->assertTasksFinished(PlanProgressCount::of($this->progress->progressOf($plan->taskIds())));
+
+        $tasks = TaskResolver::collection($plan->taskIds())->resolve();
+
+        $progress = $this->progress->progressOf($tasks->map->asResource());
+
+        $plan->assertTasksFinished(PlanProgressCount::of($progress));
         $plan->finish($command->note, $command->actor());
     }
 }

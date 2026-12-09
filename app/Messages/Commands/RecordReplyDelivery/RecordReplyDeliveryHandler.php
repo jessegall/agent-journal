@@ -45,15 +45,17 @@ final readonly class RecordReplyDeliveryHandler implements CommandHandler
         $found = $message->handlingBy($reader);
         $undelivered = $found->filter(static fn (MessageHandling $handling) => $handling->delivered_at === null);
 
-        if (! self::hasReplyToDeliver($message, $reader, $undelivered)) {
+        if (! $this->hasReplyToDeliver($message, $reader, $undelivered)) {
             return;
         }
 
         $undelivered->get()->markDelivered($this->clock->now());
     }
 
-    /** @param Option<MessageHandling> $undelivered */
-    private static function hasReplyToDeliver(Message $message, ActorReference $reader, Option $undelivered): bool
+    /**
+     * @param  Option<MessageHandling>  $undelivered
+     */
+    private function hasReplyToDeliver(Message $message, ActorReference $reader, Option $undelivered): bool
     {
         return $undelivered->isDefined() && $message->isAwaitingReplyFrom($reader);
     }

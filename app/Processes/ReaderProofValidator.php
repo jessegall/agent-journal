@@ -4,19 +4,15 @@ declare(strict_types=1);
 
 namespace App\Processes;
 
-use App\Actors\ActorReference;
 use App\Processes\Data\OutputProblem;
 use App\Processes\Data\ProvenBranch;
 use App\Processes\Declarations\Data\VerificationContract;
+use App\Processes\Dtos\ProofSample;
 use App\Processes\Dtos\ReaderResult;
-use App\Processes\Models\ProcessRun;
-use App\Processes\Models\ReaderRevision;
-use App\Processes\Models\SegmentRun;
-use App\Resolvers\Processes\ProcessRunResolver;
+use App\Processes\Resources\ReaderRevisionResource;
+use App\Processes\Resources\SegmentRunResource;
 use App\Shell\Data\ExitBranch;
 use App\Shell\Exceptions\ReaderProofFailed;
-use App\Shell\Models\ShellRequest;
-use Illuminate\Support\Collection;
 
 /**
  * The journal's own proof of a draft reader: every run is a complete run of the request's actor, a permitted sample or
@@ -31,117 +27,72 @@ final readonly class ReaderProofValidator
     ) {}
 
     /**
-     * @param  list<string>  $runIds
+     * The exit branches the samples prove; refused with every failure when a sample fails or a branch of the
+     * contract has no sample.
+     *
+     * @param  list<ProofSample>  $samples
      * @return list<ProvenBranch>
      *
      * @throws ReaderProofFailed
      */
-    public function validate(
-        ShellRequest $request,
-        ReaderRevision $reader,
+    public function validate(ReaderRevisionResource $reader, VerificationContract $contract, array $samples): array
+    {
+        $failures = [];
+        $proven = [];
+
+        foreach ($samples as $sample) {
+            $sampleFailures = $this->sampleFailures($reader, $contract, $sample);
+
+            $isCleanSample = $sampleFailures === [] && $sample->segment !== null;
+
+            if ($isCleanSample) {
+                $proven[] = $this->branchOf($contract, $sample->segment, $sample->manifestDigests);
+            }
+
+            array_push($failures, ...$sampleFailures);
+        }
+
+        $unproven = $this->unprovenStatuses($contract, $proven);
+
+        if ($this->hasMissingProof($failures, $unproven)) {
+            throw ReaderProofFailed::because($failures, $unproven);
+        }
+
+        return $proven;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function sampleFailures(
+        ReaderRevisionResource $reader,
         VerificationContract $contract,
-        array $runIds,
+        ProofSample $sample,
     ): array {
-        // A sample is a run of the request's actor: one an owner's permit allowed, or one of its own ordinary runs of
-        // the command, which runs with no reader; the checks below hold either to the same proof.
-        $actor = $request->actor();
-        $runs = self::runsOfActor($actor, $runIds);
+        if ($this->isIncompleteSample($sample)) {
+            return $sample->failures;
+        }
 
-        return $this->proveSamples($request, $reader, $contract, $runIds, $runs);
+        if (! $this->manifests->isCaptureComplete($sample->segment, $sample->chunks)) {
+            return ["run {$sample->runId}: its captured output is not complete"];
+        }
+
+        $replayFailures = $this->replayFailures($reader, $contract, $sample);
+
+        return array_map(static fn (string $failure) => "run {$sample->runId}: {$failure}", $replayFailures);
     }
 
     /**
-     * The actor's runs among the ids, by id; an id of no run or of another actor's run is left out.
-     *
-     * @param  list<string>  $runIds
-     * @return Collection<string, ProcessRun>
+     * @param  array<string, string>  $manifests
      */
-    private static function runsOfActor(ActorReference $actor, array $runIds): Collection
-    {
-        $runs = ProcessRunResolver::collection($runIds)->acrossOwners()->ignoringMissing()->resolve();
-        $actorRuns = $runs->filter(static fn (ProcessRun $run) => $run->isOwnedBy($actor));
+    private function branchOf(
+        VerificationContract $contract,
+        SegmentRunResource $segment,
+        array $manifests,
+    ): ProvenBranch {
+        $outcome = $contract->exits->outcomeOf($segment->endCode);
 
-        return $actorRuns->keyBy('id');
-    }
-
-    private function sampleSegment(ShellRequest $request, ProcessRun $run): SegmentRun|null
-    {
-        return $run->segments()->ofOperation($request->operation)->lastAttemptFirst()->first();
-    }
-
-    /**
-     * @return list<string>
-     */
-    private function runFailures(ShellRequest $request, ProcessRun $run, SegmentRun|null $segment = null): array
-    {
-        if ($segment === null) {
-            return ["no segment of the run is {$request->operation}"];
-        }
-
-        if ($this->hasIncompleteExitEvidence($run, $segment)) {
-            return ['the run has not ended with its own exit status'];
-        }
-
-        if (! $this->manifests->isCaptureComplete($segment)) {
-            return ['its captured output is not complete'];
-        }
-
-        $reads = $run->readsBy($request->actor(), 1_000);
-        $segments = $run->segment_batch;
-
-        if (! $request->hasReadEvidence($reads, $segments)) {
-            return ["the request's actor has not read its envelope and every stream it wrote"];
-        }
-
-        return [];
-    }
-
-    /**
-     * @return list<string>
-     */
-    private function replayFailures(ReaderRevision $reader, VerificationContract $contract, SegmentRun $segment): array
-    {
-        $result = $this->replays->replay($reader, $contract, $segment)->result;
-
-        $failures = array_map(
-            fn (OutputProblem $problem) => sprintf(
-                '%s at %s bytes %s-%s: %s',
-                $problem->code->value,
-                $problem->stream?->value,
-                $problem->start,
-                $problem->end,
-                $problem->explanation,
-            ),
-            $result->problems,
-        );
-
-        $outcome = $contract->exits->outcomeOf($segment->end_code);
-
-        if (! $outcome->acceptsClaim($result->claimed)) {
-            $claimed = $result->claimed->value;
-            $failures[] = "the reader claims {$claimed} for exit {$segment->end_code}, which means {$outcome->value}";
-        }
-
-        if ($this->hasRefusedEmptyOutput($result, $contract)) {
-            $failures[] = 'the reader found no record and the contract does not allow an empty output';
-        }
-
-        return $failures;
-    }
-
-    private function branchOf(VerificationContract $contract, SegmentRun $segment): ProvenBranch
-    {
-        $segmentResource = $segment->asResource();
-
-        $outcome = $contract->exits->outcomeOf($segmentResource->endCode);
-
-        return new ProvenBranch(
-            $segmentResource->endCode,
-            $outcome,
-            $segmentResource->processRunId,
-            $segmentResource->id,
-            $segment->manifestDigests(),
-        );
+        return new ProvenBranch($segment->endCode, $outcome, $segment->processRunId, $segment->id, $manifests);
     }
 
     /**
@@ -157,59 +108,40 @@ final readonly class ReaderProofValidator
     }
 
     /**
-     * @param  list<string>  $runIds
-     * @param  Collection<string, ProcessRun>  $runs
-     * @return list<ProvenBranch>
+     * @return list<string>
      */
-    private function proveSamples(
-        ShellRequest $request,
-        ReaderRevision $reader,
+    private function replayFailures(
+        ReaderRevisionResource $reader,
         VerificationContract $contract,
-        array $runIds,
-        Collection $runs,
+        ProofSample $sample,
     ): array {
-        $failures = [];
-        $proven = [];
+        $endCode = $sample->segment->endCode;
+        $result = $this->replays->replay($reader, $contract, $sample->outputs, $sample->end)->result;
 
-        foreach ($runIds as $runId) {
-            $run = $runs->get($runId);
+        $failures = array_map(
+            fn (OutputProblem $problem) => sprintf(
+                '%s at %s bytes %s-%s: %s',
+                $problem->code->value,
+                $problem->stream?->value,
+                $problem->start,
+                $problem->end,
+                $problem->explanation,
+            ),
+            $result->problems,
+        );
 
-            if ($run === null) {
-                $failures[] = "run {$runId} is no run of the request's actor";
+        $outcome = $contract->exits->outcomeOf($endCode);
 
-                continue;
-            }
-
-            $segment = $this->sampleSegment($request, $run);
-            $runFailures = $this->runFailures($request, $run, $segment);
-
-            if ($this->hasNoRunFailures($runFailures)) {
-                $runFailures = $this->replayFailures($reader, $contract, $segment);
-            }
-
-            if ($this->hasNoRunFailures($runFailures)) {
-                $proven[] = $this->branchOf($contract, $segment);
-            }
-
-            foreach ($runFailures as $failure) {
-                $failures[] = "run {$runId}: {$failure}";
-            }
+        if (! $outcome->acceptsClaim($result->claimed)) {
+            $claimed = $result->claimed->value;
+            $failures[] = "the reader claims {$claimed} for exit {$endCode}, which means {$outcome->value}";
         }
 
-        $unproven = $this->unprovenStatuses($contract, $proven);
-
-        if ($this->hasMissingProof($failures, $unproven)) {
-            throw ReaderProofFailed::because($failures, $unproven);
+        if ($this->hasRefusedEmptyOutput($result, $contract)) {
+            $failures[] = 'the reader found no record and the contract does not allow an empty output';
         }
 
-        return $proven;
-    }
-
-    private function hasIncompleteExitEvidence(
-        ProcessRun $run,
-        SegmentRun $segment,
-    ): bool {
-        return ! $run->hasEnded() || ! $segment->end->hasStatus();
+        return $failures;
     }
 
     private function hasRefusedEmptyOutput(
@@ -217,16 +149,6 @@ final readonly class ReaderProofValidator
         VerificationContract $contract,
     ): bool {
         return $result->records === [] && $contract->output->isEmptyRefused();
-    }
-
-    /**
-     * @param  array<array-key, mixed>  $failures
-     *
-     * @phpstan-assert-if-true array{} $failures
-     */
-    private function hasNoRunFailures(array $failures): bool
-    {
-        return $failures === [];
     }
 
     /**
@@ -239,5 +161,10 @@ final readonly class ReaderProofValidator
     private function hasMissingProof(array $failures, array $unproven): bool
     {
         return $failures !== [] || $unproven !== [];
+    }
+
+    private function isIncompleteSample(ProofSample $sample): bool
+    {
+        return $sample->failures !== [] || $sample->segment === null || $sample->end === null;
     }
 }

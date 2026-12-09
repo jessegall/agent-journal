@@ -128,6 +128,20 @@ final class ResultReceipt extends JournalModel implements ProjectOwned
 
     // ----------[ Accessors ]----------
 
+    /**
+     * This receipt as another domain reads it, named by the operation its segment ran.
+     *
+     * @return Attribute<PublishedResult, never>
+     */
+    protected function publishedResult(): Attribute
+    {
+        return Accessor::get(function () {
+            $operation = $this->segmentRun->operation;
+
+            return $this->published($operation);
+        });
+    }
+
     /** @return Attribute<ResultSource, never> */
     protected function resultSource(): Attribute
     {

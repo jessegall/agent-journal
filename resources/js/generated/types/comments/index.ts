@@ -1,4 +1,4 @@
-import { RecordCard, TextSectionPage, TextExcerpt } from '../core';
+import { RecordCard, TextExcerpt, TextSectionPage } from '../core';
 export type CommentAnchorResource = {
 versionLabel: string,
 sectionNumber: number | null,
@@ -49,10 +49,10 @@ readonly comment: CommentDetail,
 };
 export type RecordCommentsSectionData = {
 readonly target: string,
-readonly reads?: RecordReadsData,
+readonly reads?: RecordViewsData,
 readonly version?: string,
 };
-export type RecordReadsData = {
+export type RecordViewsData = {
 readonly commentLocation?: RecordCommentLocation | TextCommentLocation,
 readonly textSections?: TextSectionPage,
 readonly textPiece?: TextExcerpt,

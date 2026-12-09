@@ -4,27 +4,60 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\ApproveShareRequest;
 
+use App\Resolvers\Sharing\ShareResolver;
+use App\Sharing\Commands\Support\GrantsShares;
 use App\Sharing\Commands\Support\SharingCommandHandler;
+use App\Sharing\Enums\GatewayOperationType;
+use App\Sharing\Enums\ShareAuditType;
+use App\Sharing\Exceptions\ShareProposalUnavailable;
+use App\Sharing\Models\Share;
+use App\Sharing\Models\ShareGatewayOperation;
 use App\Sharing\Support\Share\ShareDuration;
-use App\Sharing\Support\Share\ShareGrantWriter;
+use App\Sharing\Support\Share\ShareRecordRegistry;
+use App\Sharing\Support\Share\ShareToken;
 use App\Sharing\Support\ShareSummary;
+use App\Support\Reads\Contracts\ReadMeter;
+use Carbon\CarbonImmutable;
 
 final readonly class ApproveShareRequestHandler extends SharingCommandHandler
 {
+    use GrantsShares;
+
     public function __construct(
-        private ShareGrantWriter $grants,
+        private ShareRecordRegistry $shareRecords,
+        private ReadMeter $meter,
     ) {}
 
+    /**
+     * @throws ShareProposalUnavailable when the proposal is not open or the preview shows another root
+     */
     public function handle(ApproveShareRequestCommand $command): ShareSummary
     {
-        $duration = ShareDuration::of($command->minutesUntilExpiry);
+        $owner = $command->actor();
+        $proposalId = $command->shareId;
 
-        return $this->grants->approve(
-            $command->actor(),
-            $command->shareId,
-            $command->previewId,
-            $command->previewDigest,
-            $duration,
-        )->summary;
+        $duration = ShareDuration::of($command->minutesUntilExpiry);
+        $consumed = $this->consumePreview($owner, $command->previewId, $command->previewDigest);
+
+        $this->assertLiveSlotFree();
+
+        $proposal = $this->lockedProposal($proposalId);
+
+        if (! $proposal->root->isSameAs($consumed->root)) {
+            throw ShareProposalUnavailable::forOtherRoot($proposalId);
+        }
+
+        $deadline = $duration->deadlineFrom(CarbonImmutable::now());
+
+        $proposal->approveAs($owner->actorId(), $consumed->configuration, ShareToken::generate(), $deadline);
+        ShareGatewayOperation::create($consumed->configuration, GatewayOperationType::Open);
+        $this->publishShare($owner, $proposal, $consumed, ShareAuditType::Approved);
+
+        return $proposal->summary;
+    }
+
+    private function lockedProposal(string $proposalId): Share
+    {
+        return ShareResolver::proposedWithId($proposalId)->locked()->one()->resolve();
     }
 }

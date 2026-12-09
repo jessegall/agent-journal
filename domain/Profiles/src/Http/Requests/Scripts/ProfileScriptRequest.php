@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Http\Requests\Scripts;
 
-use App\Http\Requests\Web\Concerns\ReadsRouteValue;
+use App\Http\Requests\Web\Concerns\ParsesRouteValue;
 use App\Sessions\Support\StartProfileKey;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
@@ -15,7 +15,7 @@ use Illuminate\Foundation\Http\FormRequest;
 #[Scoped]
 final class ProfileScriptRequest extends FormRequest
 {
-    use ReadsRouteValue;
+    use ParsesRouteValue;
 
     /**
      * @return array<string, list<string>>

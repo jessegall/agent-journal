@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Support;
 
+use Domain\Tasks\Data\TaskGraphEdge;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskDependency;
-use Domain\Tasks\Resolvers\TaskResolver;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
@@ -21,22 +21,39 @@ final readonly class TaskGraphVersion
      */
     public function of(array $tasks, array $waits): string
     {
-        $states = self::statesOf($tasks);
+        $states = array_map(static fn (Task $task) => $task->status->value, $tasks);
+        $edges = array_map(static fn (TaskDependency $wait) => $wait->graphEdgeAmong($tasks), $waits);
 
-        $edges = array_map(
-            fn (TaskDependency $wait) => [
-                $wait->prerequisite_task_id,
-                $wait->dependent_task_id,
-                $wait->isSatisfiedBy($tasks[$wait->prerequisite_task_id]->state ?? null),
-            ],
-            $waits,
-        );
+        return $this->ofGraph($states, $edges);
+    }
 
-        // Rows come back in no fixed order, so the same graph must hash the same whatever order it was read in.
-        sort($states);
-        sort($edges);
+    /**
+     * The version of a graph of these task states and edges, the same whatever order they come in.
+     *
+     * @param  array<string, string>  $states  each task's status value by id
+     * @param  list<TaskGraphEdge>  $edges
+     */
+    public function ofGraph(array $states, array $edges): string
+    {
+        $stateEntries = [];
 
-        return hash('sha256', json_encode([$states, $edges], JSON_THROW_ON_ERROR));
+        foreach ($states as $id => $status) {
+            $stateEntries[] = [
+                $id,
+                $status,
+            ];
+        }
+
+        $edgeEntries = array_map(static fn (TaskGraphEdge $edge) => [
+            $edge->prerequisiteId,
+            $edge->dependentId,
+            $edge->isSatisfied,
+        ], $edges);
+
+        sort($stateEntries);
+        sort($edgeEntries);
+
+        return hash('sha256', json_encode([$stateEntries, $edgeEntries], JSON_THROW_ON_ERROR));
     }
 
     /**
@@ -44,15 +61,6 @@ final readonly class TaskGraphVersion
      *
      * @param  list<string>  $ids
      */
-    public function current(array $ids): string
-    {
-        $found = TaskResolver::collection($ids)->resolve();
-        $tasks = $found->keyBy('id')->all();
-        $waits = self::waitsBetween($tasks, $ids);
-
-        return $this->of($tasks, $waits);
-    }
-
     /**
      * The waits whose two tasks are both among these.
      *
@@ -69,21 +77,5 @@ final readonly class TaskGraphVersion
         $waits = $loaded->flatMap(static fn (Task $task) => $task->waitsWithin($ids));
 
         return array_values($waits->all());
-    }
-
-    /**
-     * Each task's id and status, in the graph's order.
-     *
-     * @param  array<string, Task>  $tasks
-     * @return list<array{string, string}>
-     */
-    private static function statesOf(array $tasks): array
-    {
-        $states = array_map(fn (Task $task) => [
-            $task->id,
-            $task->status->value,
-        ], $tasks);
-
-        return array_values($states);
     }
 }

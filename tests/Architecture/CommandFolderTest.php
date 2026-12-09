@@ -8,7 +8,7 @@ use App\Access\Commands\DisableUser\DisableUserCommand;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Attributes\Commands\RequiresRequestKey;
-use App\Bus\Attributes\ReadsOneSnapshot;
+use App\Bus\Attributes\NeedsOneSnapshot;
 use App\Bus\RegisteredMiddleware;
 use App\Support\CommandRegistry;
 use App\Support\Reflection\Reflector;
@@ -69,7 +69,7 @@ final class CommandFolderTest extends TestCase
             $declaration = Reflector::of($class);
 
             foreach ([
-                ReadsOneSnapshot::class,
+                NeedsOneSnapshot::class,
                 Authorize::class,
                 CommandEntryAttribute::class,
                 RequiresRequestKey::class,

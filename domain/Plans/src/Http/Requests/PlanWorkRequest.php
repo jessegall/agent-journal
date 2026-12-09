@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Http\Requests;
 
 use App\Http\Requests\DataFormRequest;
-use App\Http\Requests\Web\Concerns\ReadsRouteNumber;
+use App\Http\Requests\Web\Concerns\ParsesRouteNumber;
 use App\Support\Data\RecordIdentity;
 use Domain\Plans\Dtos\PlanWorkAssignment;
 use Domain\Plans\Http\Resolvers\NumberedPlanResolver;
@@ -22,7 +22,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 #[Scoped]
 final class PlanWorkRequest extends DataFormRequest
 {
-    use ReadsRouteNumber;
+    use ParsesRouteNumber;
 
     public function workRoot(): RecordIdentity
     {

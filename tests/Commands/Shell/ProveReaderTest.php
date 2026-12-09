@@ -13,7 +13,7 @@ use App\Processes\Models\ReaderRevision;
 use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
 use App\Shell\Commands\ProposeShellRule\ProposeShellRuleCommand;
 use App\Shell\Commands\ProveReader\ProveReaderCommand;
-use App\Shell\Commands\RecordEvidenceReads\RecordEvidenceReadsCommand;
+use App\Shell\Commands\RecordEvidenceViews\RecordEvidenceViewsCommand;
 use App\Shell\Enums\ProposalStatus;
 use App\Shell\Enums\RequestPauseReason;
 use App\Shell\Enums\RequestStatus;
@@ -161,7 +161,7 @@ final class ProveReaderTest extends TestCase
         $runId = $piece->process_run_id;
         $this->journal->runAsStart(
             $this->start,
-            new RecordEvidenceReadsCommand($runId, [EvidenceRange::message($piece->id)], 0),
+            new RecordEvidenceViewsCommand($runId, [EvidenceRange::message($piece->id)], 0),
         );
         $this->journal->runAsStart(
             $this->start,

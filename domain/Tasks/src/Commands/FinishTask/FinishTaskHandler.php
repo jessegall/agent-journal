@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\FinishTask;
 
-use App\Bus\Contracts\CommandFactCollector;
+use App\Bus\Attributes\HoldsFacts;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
@@ -16,6 +16,7 @@ use Domain\Tasks\Models\TaskRun;
 use Domain\Tasks\Resolvers\TaskResolver;
 use PhpOption\Option;
 
+#[HoldsFacts]
 final readonly class FinishTaskHandler extends TaskCommandHandler
 {
     /**
@@ -27,10 +28,6 @@ final readonly class FinishTaskHandler extends TaskCommandHandler
 
         #[Bind, Lock]
         private TaskResolver $task,
-
-        // ----------[ Dependencies ]----------
-
-        private CommandFactCollector $facts,
 
     ) {}
 
@@ -55,13 +52,13 @@ final readonly class FinishTaskHandler extends TaskCommandHandler
 
         $run = $task->current_run;
 
-        $this->facts->holdUntilReturn(fn () => self::finishWithRun($command, $task, $run));
+        $this->finishWithRun($command, $task, $run);
     }
 
     /**
      * @param  Option<TaskRun>  $run
      */
-    private static function finishWithRun(FinishTaskCommand $command, Task $task, Option $run): void
+    private function finishWithRun(FinishTaskCommand $command, Task $task, Option $run): void
     {
         $note = $command->note;
 

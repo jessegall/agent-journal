@@ -10,6 +10,8 @@ use App\Models\Support\JournalModel;
 use App\Records\RecordMetadata;
 use App\Support\Concerns\OrdersById;
 use Carbon\CarbonImmutable;
+use Domain\Tasks\Data\TaskGraphEdge;
+use Domain\Tasks\Dtos\TaskDependencyLink;
 use Domain\Tasks\Enums\TaskDependencyChange;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskDependencyChanged;
@@ -139,11 +141,59 @@ final class TaskDependency extends JournalModel
     // ----------[ Getters ]----------
 
     /**
+     * The wait as a link to the task on its other end: that task's number, title and status when it is still there,
+     * whether the prerequisite met it, and who skipped it.
+     */
+    public function linkTo(Task|null $other, string $otherId, Task|null $prerequisite = null): TaskDependencyLink
+    {
+        $number = $other?->number;
+        $title = $other?->title;
+        $status = $other?->status;
+        $isSatisfied = $this->isSatisfiedBy($prerequisite?->status);
+        $skippedBy = $this->skippedBy();
+
+        return new TaskDependencyLink(
+            $otherId,
+            $number,
+            $title,
+            $status,
+            $isSatisfied,
+            $this->skip_reason,
+            $this->skipped_at,
+            $skippedBy,
+        );
+    }
+
+    /**
+     * The wait as an edge of a task graph, satisfied by the state of its prerequisite among the tasks given by id.
+     *
+     * @param  array<string, Task>  $tasks
+     */
+    public function graphEdgeAmong(array $tasks): TaskGraphEdge
+    {
+        $prerequisite = $tasks[$this->prerequisite_task_id] ?? null;
+        $isSatisfied = $this->isSatisfiedBy($prerequisite?->status);
+
+        return new TaskGraphEdge($this->prerequisite_task_id, $this->dependent_task_id, $isSatisfied);
+    }
+
+    /**
      * The row as its one Resource, the value it is sent out as.
      */
     public function asResource(): TaskDependencyResource
     {
         return TaskDependencyResource::from($this);
+    }
+
+    // ----------[ Internals ]----------
+
+    private function skippedBy(): ActorReference|null
+    {
+        if ($this->hasNoSkipper()) {
+            return null;
+        }
+
+        return ActorReference::fromStored($this->skipped_by_type, $this->skipped_by_id);
     }
 
     // ----------[ Scopes ]----------
@@ -214,5 +264,14 @@ final class TaskDependency extends JournalModel
     public function history(): HasMany
     {
         return $this->hasMany(TaskDependencyHistory::class, 'task_dependency_id');
+    }
+
+    /**
+     * @phpstan-assert-if-false !=null $this->skipped_by_type
+     * @phpstan-assert-if-false !=null $this->skipped_by_id
+     */
+    private function hasNoSkipper(): bool
+    {
+        return $this->skipped_by_type === null || $this->skipped_by_id === null;
     }
 }

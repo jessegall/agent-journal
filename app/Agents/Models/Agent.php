@@ -10,6 +10,7 @@ use App\Actors\Concerns\HasDefaultInbox;
 use App\Actors\Contracts\DefaultInboxHolder;
 use App\Actors\Contracts\RecipientActor;
 use App\Agents\Concerns\HasProjectColumn;
+use App\Agents\Contracts\EditorBinding;
 use App\Agents\Data\AgentProjectChangeData;
 use App\Agents\Data\AgentProjectChoiceData;
 use App\Agents\Data\AgentProjectSetData;
@@ -25,6 +26,7 @@ use App\Agents\Exceptions\DispatchSettingRefused;
 use App\Agents\Models\Concerns\Api\AgentRelationApi;
 use App\Agents\Policies\AgentPolicy;
 use App\Agents\Resources\AgentResource;
+use App\Agents\Support\EditorInbox;
 use App\Assignments\Contracts\Assignee;
 use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Inboxes\Models\Inbox;
@@ -481,6 +483,25 @@ class Agent extends JournalModel implements
     }
 
     // ----------[ Accessors ]----------
+
+    /**
+     * The inbox the agent edits through now; none for an agent that edits nothing, or when no domain gives agents
+     * editors.
+     *
+     * @return Attribute<Option<EditorInbox>, never>
+     */
+    protected function editorInbox(): Attribute
+    {
+        return Accessor::get(function () {
+            if ($this->relationResolver(self::class, 'currentScriptEditorBinding') === null) {
+                return None::create();
+            }
+
+            $binding = $this->getRelationValue('currentScriptEditorBinding');
+
+            return Option::fromValue($binding)->map($this->editorInboxOf(...));
+        });
+    }
 
     /**
      * The messages waiting for the agent, oldest first, as many as one answer hands over, locked to be handed over.
@@ -1144,5 +1165,10 @@ class Agent extends JournalModel implements
         $inboxes = $this->inboxMemberships->map(static fn (InboxMember $membership) => $membership->inbox);
 
         return Option::fromValue($inboxes->first(static fn (Inbox $inbox) => $inbox->isAddressedTo($members)));
+    }
+
+    private function editorInboxOf(EditorBinding $binding): EditorInbox
+    {
+        return $binding->editorInbox();
     }
 }

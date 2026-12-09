@@ -70,7 +70,7 @@ final readonly class DocumentShareProvider implements ShareRecordProvider
 
         $budget->chargeText($bytes);
 
-        $card = $document->share_card;
+        $card = $document->shareCard();
 
         return new SharedContent(
             $card,
@@ -86,7 +86,7 @@ final readonly class DocumentShareProvider implements ShareRecordProvider
     private function cardsOf(array $ids): array
     {
         return array_values(
-            $this->cardQuery($ids)->get()->map(fn (Document $document) => $document->share_card)->all(),
+            $this->cardQuery($ids)->get()->map(fn (Document $document) => $document->shareCard())->all(),
         );
     }
 

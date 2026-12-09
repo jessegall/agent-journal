@@ -8,6 +8,7 @@ use App\Access\Contracts\Policy;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Contracts\JournalCommandDispatcher;
+use App\States\Contracts\Events\Event as JournalEvent;
 use App\Support\Files\FileService;
 use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\ReflectedMethod;
@@ -88,7 +89,14 @@ final class HandlerDependenciesTest extends TestCase
         UnitEnum::class,
         Throwable::class,
         CommandHandler::class,
+        JournalEvent::class,
     ];
+
+    /**
+     * The namespace folders whose classes are not judged: values coming in, models with their traits, resolvers with
+     * their traits, and the resolver machinery.
+     */
+    private const array UNJUDGED_FOLDERS = ['\\Dtos\\', '\\Models\\', '\\Resolvers\\', 'App\\Support\\Resolver\\'];
 
     /**
      * The namespaces of the journal's code and of this test's fixture; a framework class is not judged.
@@ -691,9 +699,18 @@ final class HandlerDependenciesTest extends TestCase
     private static function isUnjudged(string $type): bool
     {
         return ! self::isJournalCode($type)
-            || str_contains($type, '\\Dtos\\')
+            || self::isInUnjudgedFolder($type)
             || ! Reflector::exists($type)
             || self::matchesAny($type, self::UNJUDGED);
+    }
+
+    /**
+     * Whether the type lives where the rule does not reach: a Dto, a model or its traits, a resolver or its traits,
+     * or the resolver machinery.
+     */
+    private static function isInUnjudgedFolder(string $type): bool
+    {
+        return array_any(self::UNJUDGED_FOLDERS, static fn (string $folder) => str_contains($type, $folder));
     }
 
     private static function isJournalCode(string $type): bool

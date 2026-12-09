@@ -7,7 +7,6 @@ namespace App\Agents\Commands\AcceptTurnPrompt;
 use App\Actors\ActorReference;
 use App\Actors\AttentionOrigin;
 use App\Actors\Enums\ActorAbility;
-use App\Agents\Contracts\EditorInboxReader;
 use App\Agents\Models\AgentSession;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
@@ -37,10 +36,6 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
 
         #[Bind, Lock]
         private AgentSessionResolver $session,
-
-        // ----------[ Dependencies ]----------
-
-        private EditorInboxReader $editors,
 
     ) {}
 
@@ -82,14 +77,14 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
      */
     private function acceptedEditorMessages(SessionTurn $turn, ActorReference $actor): array
     {
-        $editor = $this->editors->currentFor($actor->id);
+        $reader = AgentResolver::one($actor->id)->resolve();
+        $editor = $reader->editor_inbox;
 
-        if ($editor === null) {
+        if ($editor->isEmpty()) {
             return [];
         }
 
-        $reader = AgentResolver::one($actor->id)->resolve();
-        $inbox = InboxResolver::one($editor->inboxId)->resolve();
+        $inbox = InboxResolver::one($editor->get()->inboxId)->resolve();
         $messages = $inbox->unreadMessagesOf($reader, self::EDITOR_MESSAGE_LIMIT);
         $origins = $messages->mapWithKeys(fn (Message $message) => [AttentionOrigin::message($message->id)->keyFor($actor) => $message]);
         $accepted = $turn->receivedOrigins([...$origins->keys()->values()]);

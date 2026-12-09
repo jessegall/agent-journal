@@ -43,6 +43,7 @@ final class PlanResource extends Resource
 
     /**
      * @param  RelatedResource<PlanReviewEditionResource>  $currentApproval
+     * @param  Collection<int, PlanGraphChangeResource>  $graphChanges
      * @param  RelatedResource<PlanReviewEditionResource>  $latestApproval
      * @param  RelatedResource<PlanReviewEditionResource>  $latestReview
      * @param  RelatedResource<NumberGroupResource>  $numberGroup
@@ -66,6 +67,8 @@ final class PlanResource extends Resource
         public readonly PlanProgress $progress,
         #[RelatedResourceOf(PlanReviewEdition::class)]
         public readonly RelatedResource $currentApproval = new RelatedResource(),
+        #[DataCollectionOf(PlanGraphChangeResource::class)]
+        public readonly Collection $graphChanges = new Collection(),
         #[RelatedResourceOf(PlanReviewEdition::class)]
         public readonly RelatedResource $latestApproval = new RelatedResource(),
         #[RelatedResourceOf(PlanReviewEdition::class)]

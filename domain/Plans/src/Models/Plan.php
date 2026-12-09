@@ -422,6 +422,18 @@ final class Plan extends JournalModel implements Assignable, Numbered, ProjectOw
         );
     }
 
+    /**
+     * What the actor is changing in the plan's waits; none when they changed nothing (graphChanges loaded).
+     *
+     * @return Option<PlanGraphChange>
+     */
+    public function graphChangeOf(ActorReference $actor): Option
+    {
+        $change = $this->graphChanges->first(static fn (PlanGraphChange $kept) => $kept->isOwnedBy($actor));
+
+        return Option::fromValue($change);
+    }
+
     // ----------[ Accessors ]----------
 
     /**
@@ -482,6 +494,16 @@ final class Plan extends JournalModel implements Assignable, Numbered, ProjectOw
     {
         return $this->hasManyThrough(PhaseTask::class, Phase::class)
             ->orderBy('phases.number')->orderBy('phase_tasks.position')->orderBy('phase_tasks.id');
+    }
+
+    /**
+     * What each actor is changing in the plan's waits.
+     *
+     * @return HasMany<PlanGraphChange, $this>
+     */
+    public function graphChanges(): HasMany
+    {
+        return $this->hasMany(PlanGraphChange::class);
     }
 
     /**

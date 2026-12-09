@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Hooks\StackPersistence;
 
-use App\States\Concerns\ReadsTargetStacks;
+use App\States\Concerns\ResolvesTargetStacks;
 
 use App\Agents\Models\AgentStackRecord;
 use App\Support\Storage\FrameRecordList;
@@ -16,7 +16,7 @@ use App\States\Data\StackTarget;
  */
 final readonly class SavesFramesDirectly
 {
-    use ReadsTargetStacks;
+    use ResolvesTargetStacks;
 
     public function save(StackTarget $target, FrameRecordList $frames, TickingTypeList $ticking): void
     {

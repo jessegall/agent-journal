@@ -15,10 +15,10 @@ use Domain\Documents\Contracts\Documents\DocumentSource;
 use Domain\Documents\Data\DocumentCommentsSectionData;
 use Domain\Documents\Data\DocumentView;
 use Domain\Documents\Http\Pages\Documents\Data\DocumentTextTabData;
-use Domain\Documents\Http\Pages\Documents\Resolvers\Concerns\ReadsShareStatus;
+use Domain\Documents\Http\Pages\Documents\Resolvers\Concerns\ResolvesShareStatus;
 use Domain\Documents\Http\Requests\DocumentPageRequest;
 use Domain\Documents\Http\Requests\RecordPageRequest;
-use Domain\Documents\Http\Resolvers\DocumentReadsResolver;
+use Domain\Documents\Http\Resolvers\DocumentViewsResolver;
 use Domain\Documents\Http\Support\DocumentFeedbackOffer;
 use Illuminate\Container\Attributes\Scoped;
 
@@ -30,7 +30,7 @@ use Illuminate\Container\Attributes\Scoped;
 #[Scoped]
 final class DocumentTextTabDataResolver extends PageDataResolver
 {
-    use ReadsShareStatus;
+    use ResolvesShareStatus;
 
     public function __construct(
         private readonly DocumentPageRequest $request,
@@ -38,7 +38,7 @@ final class DocumentTextTabDataResolver extends PageDataResolver
         private readonly DocumentSource $documents,
         private readonly CommentSource $comments,
         private readonly RecordRegistry $records,
-        private readonly DocumentReadsResolver $reads,
+        private readonly DocumentViewsResolver $reads,
         private readonly DocumentFeedbackOffer $feedback,
     ) {}
 

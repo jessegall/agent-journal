@@ -11,12 +11,15 @@ use App\Http\Pages\Resolvers\CurrentSettingsDataResolver;
 use App\Settings\Contracts\SettingCommandFactory as SettingCommandsContract;
 use App\Settings\Contracts\SettingsCatalogue as SettingsCatalogueContract;
 use App\Settings\Contracts\SettingsSource as SettingsSourceContract;
+use App\Settings\JournalSettings;
+use App\Settings\JournalSettingsReader;
 use App\Settings\Policies\SettingPolicy;
 use App\Settings\Setting\SettingCodec;
 use App\Settings\Setting\SettingCommandFactory;
 use App\Settings\Setting\SettingsCatalogue;
 use App\Settings\SettingsSource;
 use Illuminate\Container\Container;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -28,7 +31,8 @@ final class SettingsServiceProvider extends ServiceProvider
     {
         $this->app->bind(SettingCommandsContract::class, SettingCommandFactory::class);
         $this->app->singleton(SettingCodec::class);
-        // One reader per request or job, so each owner's record is read once there; the writer forgets what it changes.
+        // Every owner's settings are read once per request or job; a change rebinds them (RefreshJournalSettings).
+        $this->app->scoped(JournalSettings::class, self::journalSettings(...));
         $this->app->scoped(SettingsSource::class);
         $this->app->alias(SettingsSource::class, SettingsSourceContract::class);
 
@@ -43,6 +47,11 @@ final class SettingsServiceProvider extends ServiceProvider
             SettingPolicy::class,
             [AccessType::Edit],
         ));
+    }
+
+    private static function journalSettings(Application $app): JournalSettings
+    {
+        return $app->make(JournalSettingsReader::class)->read();
     }
 
     private static function currentSettingsResolver(): CurrentSettingsDataResolver

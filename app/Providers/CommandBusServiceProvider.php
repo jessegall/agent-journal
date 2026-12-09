@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Bus\AcceptedReceipt;
+use App\Bus\AdvisoryLock;
 use App\Bus\CommandEnd;
 use App\Bus\CommandOriginCheckSupplier;
 use App\Bus\CommandTransaction;
 use App\Bus\CommittedListenerFailureReporter;
+use App\Bus\Contracts\AdvisoryLock as AdvisoryLockContract;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\CommandEnd as CommandEndContract;
 use App\Bus\Contracts\CommandFactCollector;
@@ -69,6 +71,7 @@ final class CommandBusServiceProvider extends ServiceProvider
         $this->bindReceiptsAndRefusals();
         $this->bindFactDelivery();
         $this->app->scoped(CommandTransactionContract::class, CommandTransaction::class);
+        $this->app->bind(AdvisoryLockContract::class, AdvisoryLock::class);
 
         $this->bindCommandBus();
         $this->app->extend('db.transactions', self::observeTransactions(...));

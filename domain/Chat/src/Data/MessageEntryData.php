@@ -31,9 +31,6 @@ final class MessageEntryData extends Data
         public readonly string $body,
         // The text as safe HTML, as an agent's reply is drawn: its Markdown rendered, nothing in it run.
         public readonly string $bodyHtml,
-        #[Ulid]
-        public readonly string|null $targetMessageId,
-        public readonly int|null $targetNumber,
         public readonly bool $isReadByViewer,
         public readonly DeliveryStatus $delivery,
         public readonly string|null $deliveryFailure,
@@ -41,6 +38,8 @@ final class MessageEntryData extends Data
         public readonly string|null $driverKey,
         #[DataCollectionOf(UploadResource::class)]
         public readonly array $attachments = [],
+        // The message this one answers; left out when it answers none.
+        public readonly MessageTargetData|Optional $target = new Optional(),
         // The context menu a right click on the message opens; none on a message that has no menu.
         public readonly RecordMenuTargetData|Optional $contextMenu = new Optional(),
     ) {}

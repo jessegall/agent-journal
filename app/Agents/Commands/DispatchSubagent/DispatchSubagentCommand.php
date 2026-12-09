@@ -12,7 +12,7 @@ use App\Agents\Enums\AccessType;
 use App\Agents\Policies\AgentPolicy;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\HandledBy;
-use App\Bus\Attributes\ReadsOneSnapshot;
+use App\Bus\Attributes\NeedsOneSnapshot;
 use App\Bus\Attributes\RetainedActorRequestKey;
 
 /**
@@ -22,7 +22,7 @@ use App\Bus\Attributes\RetainedActorRequestKey;
  *
  * @extends AgentCommand<DispatchedAgentData>
  */
-#[ReadsOneSnapshot]
+#[NeedsOneSnapshot]
 #[RetainedActorRequestKey]
 #[HandledBy(DispatchSubagentHandler::class)]
 #[Authorize(AgentPolicy::class, AccessType::Create, AgentCreationAccess::class)]

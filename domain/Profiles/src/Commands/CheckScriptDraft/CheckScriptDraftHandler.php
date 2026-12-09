@@ -58,6 +58,8 @@ final readonly class CheckScriptDraftHandler extends ProfileCommandHandler
 
         $draft->assertWorkingVersion($command->workingVersion);
 
-        return $this->drafts->workingCopy($draft);
+        $source = $draft->workingSource();
+
+        return $this->drafts->checked($draft->profile_key, $draft->revision, $source, $draft->working_version);
     }
 }

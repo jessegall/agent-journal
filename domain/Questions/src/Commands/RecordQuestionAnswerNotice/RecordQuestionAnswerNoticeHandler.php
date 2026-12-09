@@ -40,13 +40,15 @@ final readonly class RecordQuestionAnswerNoticeHandler extends QuestionCommandHa
         $sender = $question->sender;
         $written = $question->notice;
 
-        if (self::needsAnswerNotice($sender, $written)) {
+        if ($this->needsAnswerNotice($sender, $written)) {
             $question->createQuestionAnswerNotice($sender);
         }
     }
 
-    /** @param Option<QuestionAnswerNotice> $written */
-    private static function needsAnswerNotice(ActorReference $sender, Option $written): bool
+    /**
+     * @param  Option<QuestionAnswerNotice>  $written
+     */
+    private function needsAnswerNotice(ActorReference $sender, Option $written): bool
     {
         return ActorAbility::WorksInSessions->isHeldBy($sender) && $written->isEmpty();
     }

@@ -5,25 +5,32 @@ declare(strict_types=1);
 namespace Domain\Tasks\Commands\ApplyTaskDependencies;
 
 use App\Actors\ActorReference;
+use App\Bus\Contracts\AdvisoryLock;
+use Domain\Tasks\Commands\Support\GuardsTaskDependencies;
+use Domain\Tasks\Commands\Support\LocksTaskGraph;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
+use Domain\Tasks\Commands\Support\VersionsTaskGraph;
 use Domain\Tasks\Data\GraphVersion;
-use Domain\Tasks\Dtos\TaskDependencyPair;
+use Domain\Tasks\Data\TaskDependencyPair;
 use Domain\Tasks\Enums\TaskDependencyChange;
 use Domain\Tasks\Exceptions\TaskDependencyRefused;
 use Domain\Tasks\Exceptions\TaskGraphChanged;
 use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskDependency;
-use Domain\Tasks\Support\TaskDependencyGuard;
-use Domain\Tasks\Support\TaskGraphLock;
 use Domain\Tasks\Support\TaskGraphVersion;
+use Illuminate\Contracts\Auth\Access\Gate;
 
 final readonly class ApplyTaskDependenciesHandler extends TaskCommandHandler
 {
+    use GuardsTaskDependencies;
+    use LocksTaskGraph;
+    use VersionsTaskGraph;
+
     public function __construct(
-        private TaskGraphLock $lock,
+        private AdvisoryLock $advisoryLock,
         private TaskGraphVersion $version,
-        private TaskDependencyGuard $rules,
+        private Gate $gate,
     ) {}
 
     /**
@@ -39,7 +46,7 @@ final readonly class ApplyTaskDependenciesHandler extends TaskCommandHandler
     {
         $taskIds = $command->taskIds;
 
-        $locked = $this->lock->lockAll([...$taskIds, ...$this->tasksNamed($command)]);
+        $locked = $this->lockTasks([...$taskIds, ...$this->tasksNamed($command)]);
 
         $this->assertGraphVersion($command);
 
@@ -47,7 +54,7 @@ final readonly class ApplyTaskDependenciesHandler extends TaskCommandHandler
 
         $this->applyChanges($command, $removed, $locked);
 
-        $version = $this->version->current($taskIds);
+        $version = $this->currentVersionOf($taskIds);
 
         return GraphVersion::of($version);
     }
@@ -84,13 +91,13 @@ final readonly class ApplyTaskDependenciesHandler extends TaskCommandHandler
         ] as $pair) {
             $dependent = $locked[$pair->dependentTaskId];
 
-            if (! $this->rules->canChange($dependent)) {
+            if (! $this->canChangeWaits($dependent)) {
                 throw TaskDependencyRefused::notEditable($dependent->number);
             }
         }
 
         return array_map(
-            fn (TaskDependencyPair $pair) => $this->rules->existingToRemove(
+            fn (TaskDependencyPair $pair) => $this->removableWait(
                 $locked[$pair->dependentTaskId],
                 $pair->prerequisiteTaskId,
             ),
@@ -146,13 +153,13 @@ final readonly class ApplyTaskDependenciesHandler extends TaskCommandHandler
         foreach ($command->added as $pair) {
             $dependent = $locked[$pair->dependentTaskId];
 
-            $prerequisite = $this->rules->assertCanAdd(
+            $prerequisite = $this->assertCanAddWait(
                 $dependent,
                 $locked[$pair->prerequisiteTaskId] ?? null,
                 $pair->prerequisiteTaskId,
             );
 
-            $this->rules->assertNoCycle($dependent, $prerequisite);
+            $this->assertNoWaitCycle($dependent, $prerequisite);
             $wait = $dependent->createTaskDependency($prerequisite, $actor);
             $wait->createTaskDependencyHistory(TaskDependencyChange::Added, $actor, null, $batchId);
         }
@@ -162,6 +169,19 @@ final readonly class ApplyTaskDependenciesHandler extends TaskCommandHandler
         ApplyTaskDependenciesCommand $command,
         string $baseVersion,
     ): bool {
-        return $this->version->current($command->taskIds) !== $baseVersion;
+        return $this->currentVersionOf($command->taskIds) !== $baseVersion;
+    }
+
+    /**
+     * The version of the graph of the tasks as it stands now.
+     *
+     * @param  list<string>  $ids
+     */
+    private function currentVersionOf(array $ids): string
+    {
+        $tasks = $this->graphTasksOf($ids);
+        $edges = $this->graphEdgesOf($tasks, $ids);
+
+        return $this->graphVersionOf($tasks, $edges);
     }
 }

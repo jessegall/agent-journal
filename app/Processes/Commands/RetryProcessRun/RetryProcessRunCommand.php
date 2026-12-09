@@ -10,12 +10,13 @@ use App\Bus\Attributes\HandledBy;
 use App\Processes\Data\ProcessRefusalData;
 use App\Processes\Policies\ProcessRunPolicy;
 use App\Processes\ProcessCommand;
+use App\Support\Data\RecordIdentity;
 
 /**
  * A user, or the actor who ran it, retries a lost run: the same line goes through a fresh admission under a new request
  * key and becomes a new run; the old admission is never run again and the old run stays lost.
  *
- * @extends ProcessCommand<string|ProcessRefusalData>
+ * @extends ProcessCommand<RecordIdentity|ProcessRefusalData>
  */
 #[HandledBy(RetryProcessRunHandler::class)]
 #[Authorize(ProcessRunPolicy::class, AccessType::Edit)]

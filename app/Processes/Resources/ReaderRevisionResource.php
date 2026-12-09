@@ -12,6 +12,7 @@ use App\Processes\Dtos\ReaderRequest;
 use App\Processes\Resources\Concerns\IncludesReaderRequest;
 use App\Projects\Models\Project;
 use App\Projects\Resources\ProjectResource;
+use App\Shell\Data\ReaderDefinition;
 use App\Shell\Models\ShellRequest;
 use App\Shell\Resources\ShellRequestResource;
 use Carbon\CarbonImmutable;
@@ -47,6 +48,8 @@ final class ReaderRevisionResource extends Resource
         public readonly int $declarationRevision,
         public readonly string $operation,
         public readonly string $contractLabel,
+        #[Hidden]
+        public readonly ReaderDefinition $definition,
         #[Hidden]
         public readonly ActorReference $actor,
         public readonly CarbonImmutable $createdAt,

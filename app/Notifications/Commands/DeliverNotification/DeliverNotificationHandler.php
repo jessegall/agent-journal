@@ -60,7 +60,7 @@ final readonly class DeliverNotificationHandler implements CommandHandler
         foreach ($this->inLockOrder($command->recipients) as [$key, $recipient]) {
             $opened = yield from $this->childResult(new OpenNotificationScopeCommand($recipient, $key));
 
-            self::deliverReceipt($occurrence, $opened->id);
+            $this->deliverReceipt($occurrence, $opened->id);
         }
     }
 
@@ -91,7 +91,7 @@ final readonly class DeliverNotificationHandler implements CommandHandler
     /**
      * Gives the scope one receipt of the occurrence and records the change for the recipient's views.
      */
-    private static function deliverReceipt(NotificationOccurrence $occurrence, string $scopeId): void
+    private function deliverReceipt(NotificationOccurrence $occurrence, string $scopeId): void
     {
         $scope = NotificationScopeResolver::one($scopeId)->locked()->resolve();
         $receipt = $occurrence->createNotificationReceipt($scope);

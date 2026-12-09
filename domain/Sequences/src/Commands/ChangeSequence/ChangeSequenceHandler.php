@@ -52,7 +52,7 @@ final readonly class ChangeSequenceHandler extends SequenceCommandHandler
 
         $version = $sequence->version;
 
-        if (! self::matchesOpenedVersion($version, $openedVersion)) {
+        if (! $this->matchesOpenedVersion($version, $openedVersion)) {
             throw SequenceChangedMeanwhile::since($openedVersion, $version);
         }
 
@@ -63,7 +63,7 @@ final readonly class ChangeSequenceHandler extends SequenceCommandHandler
         $sequence->change($command->name, $sequence->summary, $steps, $scripts);
     }
 
-    private static function matchesOpenedVersion(int $version, int $openedVersion): bool
+    private function matchesOpenedVersion(int $version, int $openedVersion): bool
     {
         return $version === $openedVersion;
     }

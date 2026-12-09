@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Http\Requests;
 
 use App\Http\Requests\DataFormRequest;
-use App\Http\Requests\Web\Concerns\ReadsRouteNumber;
+use App\Http\Requests\Web\Concerns\ParsesRouteNumber;
 use Domain\Documents\Dtos\DraftEdit;
 use Domain\Documents\Dtos\DraftTarget;
 use Illuminate\Container\Attributes\Scoped;
@@ -19,7 +19,7 @@ use Illuminate\Container\Attributes\Scoped;
 #[Scoped]
 final class DraftPageRequest extends DataFormRequest
 {
-    use ReadsRouteNumber;
+    use ParsesRouteNumber;
 
     /**
      * The document's number as the text a command takes a document reference in.

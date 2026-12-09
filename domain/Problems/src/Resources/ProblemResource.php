@@ -7,6 +7,7 @@ namespace Domain\Problems\Resources;
 use App\Records\Concerns\IncludesRecordMetadata;
 use App\Records\RecordMetadata;
 use Carbon\CarbonImmutable;
+use Domain\Problems\Data\ProblemObservation;
 use Domain\Problems\Enums\ProblemStatus;
 use Illuminate\Support\Collection;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -31,6 +32,7 @@ final class ProblemResource extends Resource
         public readonly string|null $activeKey,
         public readonly string $fingerprint,
         public readonly CarbonImmutable $since,
+        public readonly ProblemObservation $observation,
         public readonly int $version,
         public readonly ProblemStatus $status,
         public readonly CarbonImmutable|null $closedAt,

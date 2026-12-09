@@ -8,10 +8,12 @@ use Carbon\CarbonImmutable;
 use Domain\Problems\Enums\ProblemReason;
 use Domain\Problems\Enums\ProblemSeverity;
 use Spatie\LaravelData\Data;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * What a source saw of one subject: the safe words the console shows and the facts its fingerprint is made of.
  */
+#[TypeScript]
 final class ProblemObservation extends Data
 {
     public function __construct(

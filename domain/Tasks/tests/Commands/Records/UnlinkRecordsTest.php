@@ -6,6 +6,7 @@ namespace Domain\Tasks\Tests\Commands\Records;
 
 use App\Records\Commands\LinkRecords\LinkRecordsCommand;
 use App\Records\Commands\UnlinkRecords\UnlinkRecordsCommand;
+use App\Records\Dtos\RecordPair;
 use App\Records\Models\Link;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\TasksDomain;
@@ -51,9 +52,9 @@ final class UnlinkRecordsTest extends TestCase
             TestProjectFactory::ownerOf($this->journal->ownerUser()),
         )->assignmentIdentity();
 
-        $this->journal->run(new LinkRecordsCommand($first, $second));
+        $this->journal->run(new LinkRecordsCommand(new RecordPair($first, $second)));
 
-        $this->journal->run(new UnlinkRecordsCommand($second, $first));
+        $this->journal->run(new UnlinkRecordsCommand(new RecordPair($second, $first)));
 
         $this->assertSame([0, 2], [Link::query()->count(), Task::query()->count()]);
     }

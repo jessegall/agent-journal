@@ -6,6 +6,7 @@ namespace Domain\Chat\Support\Docking;
 
 use App\Http\Navigation\Enums\Icon;
 use App\Inboxes\Models\Inbox;
+use App\Inboxes\Resources\InboxResource;
 use App\Records\Contracts\RecordSummaryRegistry as RecordSummaryRegistryContract;
 use App\Records\Dtos\RecordSummary;
 use App\Records\Exceptions\RecordUnavailable;
@@ -24,7 +25,7 @@ final readonly class SummaryDockableProvider implements DockableProvider
 {
     public function __construct(private RecordSummaryRegistryContract $summaries) {}
 
-    public function requireReadable(DockDefinition $definition, Inbox $inbox, string $id): Dockable
+    public function requireReadable(DockDefinition $definition, InboxResource $inbox, string $id): Dockable
     {
         try {
             $provider = $this->summaries->providerOf($definition->type);

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Seeding;
 
+use App\Processes\Dtos\SegmentKey;
+use App\Processes\Enums\OutputStream;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\Seeding\TestJournal;
@@ -31,5 +33,17 @@ final class TestJournalProcessRunsTest extends TestCase
         $journal = $this->journal->owner()->agent('Runner')->actAs('Runner')->processRun('Watch', 'sleep 60')->heartbeatOfRun('Watch');
 
         $this->assertNotNull($journal->processRunCalled('Watch')->heartbeat_at);
+    }
+
+    public function test_a_segment_records_its_output_and_its_capture_is_marked(): void
+    {
+        $journal = $this->journal->owner()->agent('Runner')->actAs('Runner')->processRun('Watch', 'sleep 60');
+        $segment = $journal->processRunCalled('Watch')->createSegmentRun(new SegmentKey(1, 1, 'sleep'));
+        $segment->start('host', 1);
+
+        $journal->segmentOutput($segment, OutputStream::Stdout, "done\n")->segmentCaptureMarked($segment);
+
+        $this->assertSame(1, $segment->chunks()->count());
+        $this->assertNotNull($segment->refresh()->capture_state);
     }
 }

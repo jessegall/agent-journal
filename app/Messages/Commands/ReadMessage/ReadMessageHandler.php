@@ -64,7 +64,9 @@ final readonly class ReadMessageHandler implements CommandHandler
             yield new GrantMessageWorkCommand($message->inbox_id, $message->id);
         }
 
-        return ShownMessage::of($message);
+        $resource = $message->asResource();
+
+        return ShownMessage::of($resource);
     }
 
     private function assertActiveMember(Message $message, MessageSender&MessageReceiver $reader): void

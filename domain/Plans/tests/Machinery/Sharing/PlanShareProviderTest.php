@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Machinery\Sharing;
 
+use App\Sharing\Commands\SaveSharePreview\SaveSharePreviewCommand;
 use App\Sharing\Support\Share\ShareBudget;
 use App\Sharing\Support\Share\ShareRecordRegistry;
-use App\Sharing\Support\Share\ShareScopeDiscovery;
 use App\Support\Reads\Contracts\ReadMeter;
 use App\Support\ShareContentRequest;
 use Domain\Plans\Enums\PlanType;
@@ -16,6 +16,7 @@ use Domain\Plans\Support\PlanShareProvider;
 use Domain\Plans\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Support\Sharing\FakeShareGateway;
 
 /**
  * A shared plan previews as a summary root: its title shows, while its phases stay out of the shared page and the
@@ -46,7 +47,9 @@ final class PlanShareProviderTest extends TestCase
         Phase::create($plan, self::SECRET_PHASE);
         $budget = ShareBudget::forPreview($this->app->make(ReadMeter::class));
 
-        $candidates = $this->app->make(ShareScopeDiscovery::class)->discover($plan->shareIdentity(), $budget);
+        $configuration = $this->journal->gatewayRevision(FakeShareGateway::settings());
+        $preview = new SaveSharePreviewCommand($plan->shareIdentity(), [], $configuration->id);
+        $candidates = $this->journal->asOwner($preview)->get()->candidates;
 
         $content = $this->app->make(ShareRecordRegistry::class)->provider(Plan::linkType())->content(
             new ShareContentRequest($plan->shareIdentity()),

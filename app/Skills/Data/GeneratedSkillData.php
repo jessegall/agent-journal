@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Skills\Data;
 
 use Spatie\LaravelData\Data;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One skill as a generation keeps it: its key and owner, the revision of a stored skill (none for a shipped one), and
  * its rendered markdown with that text's digest.
  */
+#[TypeScript]
 final class GeneratedSkillData extends Data
 {
     public function __construct(

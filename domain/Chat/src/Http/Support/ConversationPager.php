@@ -29,6 +29,7 @@ use Domain\Chat\Data\ChatItemsPageData;
 use Domain\Chat\Data\ChatSummaryData;
 use Domain\Chat\Data\ConversationData;
 use Domain\Chat\Data\MessageEntryData;
+use Domain\Chat\Data\MessageTargetData;
 use Domain\Chat\Data\ParticipantData;
 use Domain\Chat\Data\QuestionEntryData;
 use Domain\Chat\Dtos\Support\ChatAgent;
@@ -296,8 +297,7 @@ final readonly class ConversationPager
             'number' => $resource->number,
             'body' => $resource->body,
             'bodyHtml' => MarkdownText::messageHtmlOf($resource->body),
-            'targetMessageId' => $message->target_message_id,
-            'targetNumber' => $message->target?->number,
+            'target' => $this->targetOf($message),
             'isReadByViewer' => in_array($message->id, $ids, true),
             'delivery' => DeliveryStatus::of($message, in_array($message->id, $byOthers, true)),
             'deliveryFailure' => $resource->deliveryFailure,
@@ -305,6 +305,22 @@ final readonly class ConversationPager
             'attachments' => $message->uploads,
             'contextMenu' => $this->contextMenuOf($record, $message),
         ])];
+    }
+
+    /**
+     * The message this one answers; none when it answers no message.
+     */
+    private function targetOf(Message $message): MessageTargetData|Optional
+    {
+        $target = $message->target;
+
+        if ($target === null) {
+            return Optional::create();
+        }
+
+        $resource = $target->asResource();
+
+        return new MessageTargetData($resource->id, $resource->number);
     }
 
     /**

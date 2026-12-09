@@ -4,19 +4,22 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\DeliverClosingWords;
 
+use App\Actors\ActorReference;
+use App\Agents\Contracts\EditorBinding;
 use App\Agents\Contracts\EditorInboxReader;
 use App\Agents\Dtos\TaggedReply;
 use App\Agents\Models\Agent;
-use App\Agents\Support\ClosingWordsAdmission;
 use App\Agents\Support\ClosingWordsReply;
 use App\Bus\Attributes\Atomic;
+use App\Bus\Command;
 use App\Bus\Contracts\CommandHandler;
-use App\Bus\Results\AfterCommit;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Resolver\Attributes\Bind;
 use Generator;
+use PhpOption\None;
+use PhpOption\Option;
 
 #[Atomic]
 final readonly class DeliverClosingWordsHandler implements CommandHandler
@@ -37,7 +40,7 @@ final readonly class DeliverClosingWordsHandler implements CommandHandler
 
     ) {}
 
-    /** @return Generator<int, SendMessageCommand|AfterCommit> */
+    /** @return Generator<int, SendMessageCommand|Command<null>> */
     public function handle(DeliverClosingWordsCommand $command): Generator
     {
         $agent = $this->agent->resolve();
@@ -50,10 +53,8 @@ final readonly class DeliverClosingWordsHandler implements CommandHandler
 
         yield $reply->message;
 
-        $followUp = $reply->afterSending();
-
-        if ($followUp !== null) {
-            yield $followUp;
+        if ($reply->admission->isDefined()) {
+            yield $reply->admission->get();
         }
     }
 
@@ -73,30 +74,35 @@ final readonly class DeliverClosingWordsHandler implements CommandHandler
 
         $message = new SendMessageCommand($inbox->get()->id, $words);
 
-        return new ClosingWordsReply($message);
+        return new ClosingWordsReply($message, None::create());
     }
 
     private function replyInInbox(Agent $agent, TaggedReply $reply): ClosingWordsReply|null
     {
-        $admission = $this->editors->admitClosingWords($reply->inboxId, $agent);
-
-        if (! $this->isAllowed($admission)) {
-            return null;
-        }
-
         $inbox = InboxResolver::one($reply->inboxId)->resolve();
+        $binding = $inbox->editor_binding;
+        $actor = ActorReference::of($agent);
 
-        if ($inbox->isMessageRepliedBy($reply->messageNumber, $agent)) {
+        $isRefusedByEditor = $binding->isDefined() && ! $binding->get()->allowsClosingWordsOf($actor);
+        $isReplySkipped = $isRefusedByEditor || $inbox->isMessageRepliedBy($reply->messageNumber, $agent);
+
+        if ($isReplySkipped) {
             return null;
         }
 
         $message = new SendMessageCommand($reply->inboxId, $reply->body, $reply->messageNumber);
+        $admission = $binding->flatMap($this->admissionOf(...));
 
         return new ClosingWordsReply($message, $admission);
     }
 
-    private function isAllowed(ClosingWordsAdmission $admission): bool
+    /**
+     * The upkeep of the editor binding the closing words went through.
+     *
+     * @return Option<Command<null>>
+     */
+    private function admissionOf(EditorBinding $binding): Option
     {
-        return (bool) ($admission->isAllowed);
+        return $this->editors->messageAdmission($binding->editorInbox());
     }
 }

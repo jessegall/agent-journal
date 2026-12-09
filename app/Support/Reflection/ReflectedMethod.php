@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Support\Reflection;
 
-use App\Support\Reflection\Concerns\ReadsDeclaredAttributes;
-use App\Support\Reflection\Concerns\ReadsDeclaredType;
+use App\Support\Reflection\Concerns\InspectsDeclaredAttributes;
+use App\Support\Reflection\Concerns\InspectsDeclaredType;
 use Closure;
 use PhpOption\None;
 use PhpOption\Option;
@@ -19,8 +19,8 @@ use ReflectionParameter;
  */
 final class ReflectedMethod
 {
-    use ReadsDeclaredAttributes;
-    use ReadsDeclaredType;
+    use InspectsDeclaredAttributes;
+    use InspectsDeclaredType;
 
     private DeclarationAttributeList $declaredAttributes;
 

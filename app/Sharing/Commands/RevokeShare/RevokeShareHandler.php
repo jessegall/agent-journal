@@ -4,16 +4,14 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\RevokeShare;
 
+use App\Sharing\Commands\Support\EndsShares;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Models\Share;
-use App\Sharing\Support\ShareEnding;
 use App\Sharing\Support\ShareSummary;
 
 final readonly class RevokeShareHandler extends SharingCommandHandler
 {
-    public function __construct(
-        private ShareEnding $endings,
-    ) {}
+    use EndsShares;
 
     public function handle(RevokeShareCommand $command): ShareSummary
     {
@@ -21,7 +19,7 @@ final readonly class RevokeShareHandler extends SharingCommandHandler
 
         $share = Share::ownedForUpdate($command->shareId);
 
-        $this->endings->revoke($share, $owner);
+        $this->revokeShare($share, $owner);
 
         return $share->summary;
     }

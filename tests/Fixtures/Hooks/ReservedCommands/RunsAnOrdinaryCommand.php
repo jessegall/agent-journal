@@ -6,6 +6,7 @@ namespace Tests\Fixtures\Hooks\ReservedCommands;
 
 use App\Bus\Contracts\CommandBus;
 use App\Records\Commands\UnlinkRecords\UnlinkRecordsCommand;
+use App\Records\Dtos\RecordPair;
 use App\Support\Data\RecordIdentity;
 
 /**
@@ -17,6 +18,6 @@ final readonly class RunsAnOrdinaryCommand
 
     public function handle(RecordIdentity $source, RecordIdentity $target): void
     {
-        $this->commands->run(new UnlinkRecordsCommand($source, $target));
+        $this->commands->run(new UnlinkRecordsCommand(new RecordPair($source, $target)));
     }
 }

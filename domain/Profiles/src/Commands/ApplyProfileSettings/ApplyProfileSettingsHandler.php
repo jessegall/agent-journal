@@ -87,7 +87,10 @@ final readonly class ApplyProfileSettingsHandler extends ProfileCommandHandler
     private function assertCanSaveSettings(int $activeRevision, ProfileSettingsData $settings): void
     {
         $profile = $this->profile->resolve();
-        $this->settings->assertCanSave($profile, $activeRevision, $settings);
+        $profile->assertSettingsCurrent($activeRevision, $settings);
+
+        $active = $profile->activeSnapshot();
+        $this->settings->assertOffered($settings, $active);
     }
 
     /** @return list<ProfileSkillChange> */

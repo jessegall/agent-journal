@@ -21,6 +21,7 @@ use App\Bus\Middleware\RefuseWriteDuringRead;
 use App\Bus\Middleware\RunInTransaction;
 use App\Bus\Middleware\UnlinkDeletedRecord;
 use App\Bus\Middleware\ValidateCommand;
+use App\Sharing\Middleware\PinShareReach;
 
 /**
  * The core middleware frame around the module middleware and handler.
@@ -60,6 +61,7 @@ final class CommandFrame
         GuardCommandOrigin::class,
         CheckJobGrant::class,
         AuthorizeCommand::class,
+        PinShareReach::class,
         RecordReceipt::class,
         LinkCreatedRecord::class,
         UnlinkDeletedRecord::class,

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Tests\Commands\Records;
 
 use App\Records\Commands\LinkRecords\LinkRecordsCommand;
+use App\Records\Dtos\RecordPair;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Records\Models\Link;
 use App\Support\Data\RecordIdentity;
@@ -72,7 +73,7 @@ final class LinkRecordsTest extends TestCase
         $target = new RecordIdentity(Document::linkType(), $document->id);
 
         $this->assertThrows(
-            fn () => $this->journal->run(new LinkRecordsCommand($source, $target)),
+            fn () => $this->journal->run(new LinkRecordsCommand(new RecordPair($source, $target))),
             RecordUnavailable::class,
         );
     }
@@ -87,12 +88,12 @@ final class LinkRecordsTest extends TestCase
         $target = new RecordIdentity(Document::linkType(), $notes->id);
         $missing = new RecordIdentity(Document::linkType(), strtolower((string) Str::ulid()));
 
-        $this->journal->run(new LinkRecordsCommand($source, $target));
-        $this->journal->run(new LinkRecordsCommand($source, $target));
+        $this->journal->run(new LinkRecordsCommand(new RecordPair($source, $target)));
+        $this->journal->run(new LinkRecordsCommand(new RecordPair($source, $target)));
 
         $this->assertSame(1, Link::query()->withSourceKey(Document::linkType(), $design->id)->count());
         $this->assertThrows(
-            fn () => $this->journal->run(new LinkRecordsCommand($source, $missing)),
+            fn () => $this->journal->run(new LinkRecordsCommand(new RecordPair($source, $missing))),
             RecordUnavailable::class,
         );
     }

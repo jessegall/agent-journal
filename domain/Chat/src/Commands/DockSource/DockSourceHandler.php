@@ -49,7 +49,7 @@ final readonly class DockSourceHandler extends ChatCommandHandler implements Act
 
         $chat = $this->chat->resolve();
 
-        $this->requests->assertReadable($chat, $source, $command->presentation);
+        $this->requests->assertReadable($chat->loadMissing('activeMembers')->asResource(), $source, $command->presentation);
 
         return $this->dockEntry($chat, $command, $actor);
     }

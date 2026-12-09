@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http\Requests;
 
-use App\Http\Requests\Concerns\ReadsSelectedProject;
+use App\Http\Requests\Concerns\ParsesSelectedProject;
 use Domain\Plans\Enums\PlanType;
 use Domain\Plans\Models\Plan;
 use Illuminate\Container\Attributes\Scoped;
@@ -17,7 +17,7 @@ use Illuminate\Validation\Rule;
 #[Scoped]
 final class CreatePlanRequest extends FormRequest
 {
-    use ReadsSelectedProject;
+    use ParsesSelectedProject;
 
     /**
      * @return array<string, list<mixed>>

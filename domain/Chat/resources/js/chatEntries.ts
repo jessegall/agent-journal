@@ -10,7 +10,7 @@ export function reactionsByMessage(entries: ChatEntryData[], viewer: string): Ma
     const byMessage = new Map<string, ReactionCount[]>();
 
     entries.forEach((entry) => {
-        const targetId = entry.message?.targetMessageId ?? null;
+        const targetId = entry.message?.target?.id ?? null;
 
         if (entry.type !== "reaction" || entry.message === undefined || targetId === null) {
             return;

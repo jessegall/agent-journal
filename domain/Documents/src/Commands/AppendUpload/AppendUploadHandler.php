@@ -5,14 +5,25 @@ declare(strict_types=1);
 namespace Domain\Documents\Commands\AppendUpload;
 
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
-use Domain\Documents\Support\UploadStore;
+use Domain\Documents\Commands\Support\ResolvesUploads;
 
 final readonly class AppendUploadHandler extends DocumentCommandHandler
 {
-    public function __construct(private UploadStore $uploads) {}
+    use ResolvesUploads;
 
     public function handle(AppendUploadCommand $command): void
     {
-        $this->uploads->append($command->uploadId, $command->index, $command->text, $command->digest);
+        $index = $command->index;
+        $text = $command->text;
+
+        $upload = $this->unexpiredUpload($command->uploadId);
+        $storedText = $upload->storedTextAt($index);
+
+        if ($upload->hasReceivedChunk($index, $text, $command->digest, $storedText)) {
+            return;
+        }
+
+        $upload->createTextUploadChunk($index, $text);
+        $upload->countChunk(strlen($text));
     }
 }

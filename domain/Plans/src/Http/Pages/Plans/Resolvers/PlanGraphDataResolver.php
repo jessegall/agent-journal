@@ -6,14 +6,18 @@ namespace Domain\Plans\Http\Pages\Plans\Resolvers;
 
 use App\Actors\Contracts\CurrentActor;
 use App\Http\Pages\PageDataResolver;
+use Domain\Plans\Data\PlanGraphUndo;
 use Domain\Plans\Http\Pages\Plans\PlanGraphPage;
 use Domain\Plans\Http\Requests\PlanRequest;
+use Domain\Plans\Models\Plan;
+use Domain\Plans\Models\PlanGraphChange;
 use Domain\Plans\Resolvers\PlanResolver;
-use Domain\Plans\Support\Plan\PlanGraphCache;
-use Domain\Tasks\Contracts\TaskGraphSource;
 use Domain\Tasks\Data\TaskGraph;
 use Domain\Tasks\Data\TaskGraphNode;
+use Domain\Tasks\Data\TaskGraphSuggestion;
+use Domain\Tasks\Http\Support\TaskGraphSource;
 use Illuminate\Container\Attributes\Scoped;
+use PhpOption\Option;
 
 /**
  * The plan's Graph tab: its tasks as a graph, with the node the address chooses and what may be changed in it.
@@ -26,26 +30,25 @@ final class PlanGraphDataResolver extends PageDataResolver
     public function __construct(
         private readonly PlanRequest $request,
         private readonly TaskGraphSource $graphs,
-        private readonly PlanGraphCache $changes,
         private readonly CurrentActor $actors,
     ) {}
 
     protected function resolveValue(): TaskGraph
     {
-        $plan = PlanResolver::one($this->request->targetId())->resolve();
+        $plan = PlanResolver::one($this->request->targetId())->resolve()->loadMissing('graphChanges');
         $number = (string) $plan->number;
         $address = route(PlanGraphPage::ROUTE, ['plan' => $number], false);
         $taskIds = $plan->taskIds();
         $graph = $this->graphs->graphOf($plan->id, $taskIds, $this->request->selectedNode(), $address);
 
-        return $this->offered($graph, $number);
+        return $this->offered($plan, $graph, $number);
     }
 
     /**
      * The graph as the reader offers it: with Suggest and Apply, the kept suggestion and Undo while one is kept, for an
      * actor who may change the waits of at least one of its tasks; as it is for anyone else.
      */
-    private function offered(TaskGraph $graph, string $number): TaskGraph
+    private function offered(Plan $plan, TaskGraph $graph, string $number): TaskGraph
     {
         $canChange = array_filter($graph->nodes, fn (TaskGraphNode $node) => $node->canEditWaits) !== [];
 
@@ -53,19 +56,19 @@ final class PlanGraphDataResolver extends PageDataResolver
             return $graph;
         }
 
-        return $this->withEditingOptions($graph, $number);
+        return $this->withEditingOptions($plan, $graph, $number);
     }
 
-    private function withEditingOptions(TaskGraph $graph, string $number): TaskGraph
+    private function withEditingOptions(Plan $plan, TaskGraph $graph, string $number): TaskGraph
     {
-        $actorId = $this->actors->actor()->id;
+        $change = $plan->graphChangeOf($this->actors->actor());
 
         $destinations = [
             'suggest' => route('plans.suggest-waits', ['plan' => $number], false),
             'apply' => route('plans.apply-waits', ['plan' => $number], false),
         ];
 
-        if ($this->changes->undo($graph->planId, $actorId)->isDefined()) {
+        if ($change->flatMap($this->usableUndoOf(...))->isDefined()) {
             $destinations['undo'] = route('plans.undo-waits', ['plan' => $number], false);
         }
 
@@ -74,10 +77,28 @@ final class PlanGraphDataResolver extends PageDataResolver
             'destinations' => $destinations,
         ];
 
-        foreach ($this->changes->suggestion($graph->planId, $actorId) as $suggestion) {
-            $offered['suggestion'] = $suggestion->toArray();
+        $suggestion = $change->flatMap($this->usableSuggestionOf(...));
+
+        if ($suggestion->isDefined()) {
+            $offered['suggestion'] = $suggestion->get()->toArray();
         }
 
         return TaskGraph::from($offered);
+    }
+
+    /**
+     * @return Option<PlanGraphUndo>
+     */
+    private function usableUndoOf(PlanGraphChange $change): Option
+    {
+        return $change->usable_undo;
+    }
+
+    /**
+     * @return Option<TaskGraphSuggestion>
+     */
+    private function usableSuggestionOf(PlanGraphChange $change): Option
+    {
+        return $change->usable_suggestion;
     }
 }

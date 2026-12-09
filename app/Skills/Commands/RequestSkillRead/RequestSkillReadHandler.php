@@ -46,10 +46,10 @@ final readonly class RequestSkillReadHandler implements CommandHandler
 
         $keys = $command->skillKeys;
 
-        self::assertReadable($session, $keys);
+        $this->assertReadable($session, $keys);
 
         if ($this->hasKeys($keys)) {
-            yield $this->afterCommit(self::readRequest($session, $keys));
+            yield $this->afterCommit($this->readRequest($session, $keys));
         }
 
         return new RequestedSkillRead($keys);
@@ -62,7 +62,7 @@ final readonly class RequestSkillReadHandler implements CommandHandler
      *
      * @throws SkillReadRefused
      */
-    private static function assertReadable(AgentSession $session, array $keys): void
+    private function assertReadable(AgentSession $session, array $keys): void
     {
         if (! $session->isActive()) {
             throw SkillReadRefused::sessionEnded($session->id);
@@ -80,7 +80,7 @@ final readonly class RequestSkillReadHandler implements CommandHandler
      *
      * @param  list<string>  $keys
      */
-    private static function readRequest(AgentSession $session, array $keys): SkillReadRequested
+    private function readRequest(AgentSession $session, array $keys): SkillReadRequested
     {
         $requestId = strtolower((string) Str::ulid());
         $requestedAt = (int) CarbonImmutable::now()->format('Uu');

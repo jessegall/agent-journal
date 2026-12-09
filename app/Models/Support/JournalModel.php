@@ -8,7 +8,7 @@ use App\Models\Support\Concerns\BuildsJournalQueries;
 use App\Models\Support\Concerns\HasCreatedScopes;
 use App\Models\Support\Concerns\HasIdScopes;
 use App\Models\Support\Concerns\HasUpdatedScopes;
-use App\Models\Support\Concerns\RecordsRelationshipReads;
+use App\Models\Support\Concerns\RecordsRelationshipUse;
 use App\Models\Support\Contracts\EventSource;
 use App\Models\Support\Contracts\Identifiable;
 use App\Models\Support\Contracts\LockingModel;
@@ -36,7 +36,7 @@ abstract class JournalModel extends Model implements EventSource, Identifiable, 
     use HasUlidKey;
     use HasUpdatedScopes;
     use RaisesEvents;
-    use RecordsRelationshipReads;
+    use RecordsRelationshipUse;
 
     // ----------[ Mutations ]----------
 

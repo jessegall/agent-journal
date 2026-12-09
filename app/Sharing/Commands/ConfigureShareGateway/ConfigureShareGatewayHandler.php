@@ -96,10 +96,10 @@ final readonly class ConfigureShareGatewayHandler extends SharingCommandHandler
     {
         $latest = $this->latest->resolve();
 
-        return $latest->map(self::versionAfter(...))->getOrElse(1);
+        return $latest->map($this->versionAfter(...))->getOrElse(1);
     }
 
-    private static function versionAfter(ShareGatewayConfiguration $configuration): int
+    private function versionAfter(ShareGatewayConfiguration $configuration): int
     {
         return $configuration->configuration_version + 1;
     }

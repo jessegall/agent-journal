@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Processes\Commands\RecordRunChunk;
 
 use App\Bus\Contracts\CommandHandler;
+use App\Processes\Concerns\AppendsOutput;
 use App\Processes\Dtos\SegmentKey;
 use App\Processes\Exceptions\ChunkRefused;
-use App\Processes\Execution\RunEventSink;
 use App\Processes\Models\ProcessRun;
-use App\Processes\Support\Reads\Contracts\OutputRecorder;
+use App\Processes\OutputRecorder;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
@@ -17,6 +17,8 @@ use App\Support\Resolver\Attributes\Scoped;
 
 final readonly class RecordRunChunkHandler implements CommandHandler
 {
+    use AppendsOutput;
+
     /**
      * @param  ProcessRunResolver<ProcessRun>  $run
      */
@@ -46,13 +48,13 @@ final readonly class RecordRunChunkHandler implements CommandHandler
 
         $processRun = $this->run->resolve();
 
-        $events = new RunEventSink($processRun, $this->recorder);
-        $segment = new SegmentKey($command->node, $command->attempt, $command->operation);
-        $stored = $events->outputOffset($segment, $stream);
+        $key = new SegmentKey($command->node, $command->attempt, $command->operation);
+        $segment = $processRun->segmentAt($key)->get();
+        $stored = $this->storedLengthOf($segment, $stream);
         $tail = $this->newBytes($command, $processRun, $stored);
 
         if ($this->hasBufferedOutput($tail)) {
-            $events->output($segment, $stream, $tail);
+            $this->appendOutput($segment, $stream, $tail);
         }
 
         return $stored + strlen($tail);

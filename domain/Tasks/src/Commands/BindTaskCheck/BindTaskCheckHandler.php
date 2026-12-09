@@ -4,48 +4,64 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\BindTaskCheck;
 
-use App\Bus\Contracts\ResultReceiptGate;
 use App\Processes\Dtos\PublishedResult;
 use App\Processes\Enums\ResultOutcome;
-use App\Support\Resolver\ResolverContext;
-use App\Support\Resolver\ResolverFactory;
-use Domain\Tasks\Commands\BindTaskCheck\Support\TaskForResult;
+use App\Processes\Models\ProcessRun;
+use App\Resolvers\Processes\ProcessRunResolver;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Scoped;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
+use Domain\Tasks\Models\Task;
+use Domain\Tasks\Resolvers\TaskResolver;
+use PhpOption\Option;
 
+/**
+ * Binds a published result to the check of the task that runs on its process run, when the result is current and
+ * available and such a task exists.
+ */
 final readonly class BindTaskCheckHandler extends TaskCommandHandler
 {
-    public function __construct(private ResultReceiptGate $receipts) {}
+    /**
+     * @param  ProcessRunResolver<Option<ProcessRun>>  $run
+     * @param  TaskResolver<Option<Task>>  $task
+     */
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Optional, Bind]
+        private ProcessRunResolver $run,
+
+        #[Optional, Lock, Scoped(TaskResolver::ACROSS_PROJECTS, TaskResolver::CHECKED_BY_PROCESS_RUN)]
+        private TaskResolver $task,
+
+    ) {}
 
     public function handle(BindTaskCheckCommand $command): void
     {
-        $receipt = $this->receipts->find($command->runId, $command->receiptId);
-        $available = $receipt->filter(self::isAvailable(...));
+        $receiptId = $command->receiptId;
+        $runId = $command->runId;
 
-        if ($available->isEmpty()) {
+        $current = $this->run->resolve()->flatMap(static fn (ProcessRun $run) => $run->currentResultOf($receiptId));
+        $result = $current->filter($this->isAvailable(...));
+
+        if ($result->isEmpty()) {
             return;
         }
 
-        $result = $available->get();
+        $check = $this->task->resolve()->flatMap(static fn (Task $task) => $task->checkOfProcessRun($runId));
 
-        $this->attachResult($result);
+        if ($check->isEmpty()) {
+            return;
+        }
+
+        $check->get()->bind($result->get());
     }
 
-    private static function isAvailable(PublishedResult $result): bool
+    private function isAvailable(PublishedResult $result): bool
     {
         return $result->outcome !== ResultOutcome::Unavailable;
-    }
-
-    private function attachResult(PublishedResult $result): void
-    {
-        $context = ResolverContext::of(['result' => $result]);
-        $found = ResolverFactory::build(TaskForResult::class, $context)->checkOf($result);
-
-        if ($found->isEmpty()) {
-            return;
-        }
-
-        $check = $found->get();
-
-        $check->bind($result);
     }
 }

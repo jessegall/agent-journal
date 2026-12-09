@@ -48,7 +48,7 @@ final class RetryProcessTool extends JournalWriteTool
             throw StartProcessRefused::refused($outcome->code, $outcome->message);
         }
 
-        return ToolResult::succeeded(['run_id' => $outcome]);
+        return ToolResult::succeeded(['run_id' => $outcome->id]);
     }
 
     /** @phpstan-assert-if-true ProcessRefusalData $outcome */

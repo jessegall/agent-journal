@@ -9,7 +9,7 @@ use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\Commands\RequiresRequestKey;
 use App\Bus\Attributes\HandledBy;
 use Domain\Tasks\Data\GraphVersion;
-use Domain\Tasks\Dtos\TaskDependencyPair;
+use Domain\Tasks\Data\TaskDependencyPair;
 use Domain\Tasks\Policies\TaskPolicy;
 use Domain\Tasks\TaskCommand;
 

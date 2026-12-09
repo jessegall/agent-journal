@@ -15,6 +15,7 @@ use App\Processes\Dtos\ResultSource;
 use App\Processes\Enums\InterpretationStatus;
 use App\Processes\Enums\ProblemCode;
 use App\Processes\Enums\ResultOutcome;
+use App\Processes\Exceptions\EvidenceRefused;
 use App\Processes\Exceptions\RevisionImmutable;
 use App\Processes\Resources\OutputAssessmentResource;
 use App\Projects\Contracts\ProjectOwned;
@@ -147,6 +148,16 @@ final class OutputAssessment extends JournalModel implements ProjectOwned
     }
 
     // ----------[ Asserts ]----------
+
+    /**
+     * @throws EvidenceRefused when the assessment is not valid
+     */
+    public function assertValid(): void
+    {
+        if (! $this->isValid()) {
+            throw EvidenceRefused::notValid($this->id);
+        }
+    }
 
     /** @phpstan-assert !null $this->ruleRevision */
     public function assertHasRuleRevision(): void

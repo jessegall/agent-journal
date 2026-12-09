@@ -44,7 +44,7 @@ final readonly class ChangeNotificationReceiptHandler implements CommandHandler
         }
 
         $this->followCount($scope, $wasCounted, $receipt->isCounted());
-        $scope->createNotificationChange($receipt, self::mutationOf($receipt));
+        $scope->createNotificationChange($receipt, $this->mutationOf($receipt));
 
         return $receipt;
     }
@@ -71,7 +71,7 @@ final readonly class ChangeNotificationReceiptHandler implements CommandHandler
         };
     }
 
-    private static function mutationOf(NotificationReceipt $receipt): NotificationMutationType
+    private function mutationOf(NotificationReceipt $receipt): NotificationMutationType
     {
         if ($receipt->isHidden()) {
             return NotificationMutationType::Remove;

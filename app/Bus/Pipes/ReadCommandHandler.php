@@ -9,7 +9,7 @@ use App\Bus\Attributes\CommandEffectAttribute;
 use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Attributes\Commands\RequiresRequestKey;
 use App\Bus\Attributes\HandledBy;
-use App\Bus\Attributes\ReadsOneSnapshot;
+use App\Bus\Attributes\NeedsOneSnapshot;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Bus\Command as BaseCommand;
 use App\Bus\CommandDeclarationSet;
@@ -32,7 +32,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 final readonly class ReadCommandHandler implements Pipe
 {
     private const array SINGLE_ATTRIBUTES = [
-        ReadsOneSnapshot::class,
+        NeedsOneSnapshot::class,
         CommandEffectAttribute::class,
         RequiresRequestKey::class,
         RetainedActorRequestKey::class,

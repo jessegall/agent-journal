@@ -8,7 +8,7 @@ use App\Actors\ActorReference;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\HandledBy;
-use App\Bus\Attributes\ReadsOneSnapshot;
+use App\Bus\Attributes\NeedsOneSnapshot;
 use App\Bus\Attributes\ReceiptPartition;
 use App\Data\Attributes\Rules\DistinctList;
 use App\Inboxes\Dtos\InboxMemberGroup;
@@ -24,7 +24,7 @@ use Spatie\LaravelData\Attributes\Validation\Min;
  *
  * @extends InboxCommand<RecordIdentity>
  */
-#[ReadsOneSnapshot]
+#[NeedsOneSnapshot]
 #[ReceiptPartition(['members'])]
 #[HandledBy(OpenInboxHandler::class)]
 #[Authorize(InboxPolicy::class, AccessType::Create, argument: 'members')]

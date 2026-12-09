@@ -10,7 +10,7 @@ use App\Skills\Events\SkillRead;
 use App\Skills\Models\SkillReadEntry;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
-use Tests\Support\Skills\NewestSessionReadsScope;
+use Tests\Support\Skills\NewestSessionViewsScope;
 use Tests\TestCase;
 
 /**
@@ -49,7 +49,7 @@ final class SkillReadEntryTest extends TestCase
         $session->createSkillReadEntry('journal', ReadEvidence::FullFileRead, null);
         $second = $session->createSkillReadEntry('journal', ReadEvidence::ClaudeSkillTool, null);
 
-        $sessionReads = new NewestSessionReadsScope($session->id, 10);
+        $sessionReads = new NewestSessionViewsScope($session->id, 10);
         $entries = array_values($session->skillReadEntries()->tap($sessionReads)->get()->all());
         $this->assertCount(2, $entries);
         $this->assertSame($second->id, $entries[0]->id);
@@ -71,9 +71,9 @@ final class SkillReadEntryTest extends TestCase
             $agent->deleteSkillReadEntry($entry->id);
         }
 
-        $writerReads = new NewestSessionReadsScope($writer->id, 10);
+        $writerReads = new NewestSessionViewsScope($writer->id, 10);
         $this->assertSame([], array_values($writer->skillReadEntries()->tap($writerReads)->get()->all()));
-        $readerReads = new NewestSessionReadsScope($reader->id, 10);
+        $readerReads = new NewestSessionViewsScope($reader->id, 10);
         $this->assertCount(1, array_values($reader->skillReadEntries()->tap($readerReads)->get()->all()));
     }
 }

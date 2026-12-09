@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace Domain\Tasks\Commands\FocusTask;
 
 use App\Agents\Exceptions\FrameNotHeld;
-use App\States\Contracts\Work\AgentFocusStore;
+use App\Agents\Models\AgentStackRecord;
+use App\States\Concerns\MovesAgentFocus;
+use App\States\Concerns\ResolvesTargetStacks;
 use App\States\Contracts\Work\CallerStackTargetReader;
-use App\States\Contracts\Work\CurrentState;
+use App\States\Data\StackTarget;
 use App\States\Frames\Frame;
+use App\States\StackRestorer;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
@@ -18,9 +21,13 @@ use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resolvers\TaskResolver;
 use Domain\Tasks\Support\States\WorkOnTasksState;
 use Generator;
+use PhpOption\Option;
 
 final readonly class FocusTaskHandler extends TaskCommandHandler
 {
+    use MovesAgentFocus;
+    use ResolvesTargetStacks;
+
     /**
      * @param  TaskResolver<Task>  $task
      */
@@ -34,8 +41,7 @@ final readonly class FocusTaskHandler extends TaskCommandHandler
         // ----------[ Dependencies ]----------
 
         private CallerStackTargetReader $targets,
-        private AgentFocusStore $focuses,
-        private CurrentState $states,
+        private StackRestorer $restorer,
 
     ) {}
 
@@ -50,11 +56,11 @@ final readonly class FocusTaskHandler extends TaskCommandHandler
     {
         $task = $this->task->resolve();
 
-        $this->focuses->focus($command->actor(), $task);
+        $this->focusAgentOn($command->actor(), $task);
 
         foreach ($this->targets->ofCaller() as $target) {
             $taskId = $task->id;
-            $alreadyCurrent = $this->states->top($target)->filter(
+            $alreadyCurrent = $this->topFrameOf($target)->filter(
                 fn (Frame $frame) => $frame->state instanceof WorkOnTasksState
                     && $frame->state->stateSubject()->id === $taskId,
             );
@@ -65,5 +71,20 @@ final readonly class FocusTaskHandler extends TaskCommandHandler
 
             yield new TaskFocusChanged($target, $taskId);
         }
+    }
+
+    /**
+     * The frame on top of the target's open stack; none when it has none.
+     *
+     * @return Option<Frame>
+     */
+    private function topFrameOf(StackTarget $target): Option
+    {
+        return $this->activeStackOf($target)->map($this->restoredTopOf(...));
+    }
+
+    private function restoredTopOf(AgentStackRecord $record): Frame
+    {
+        return $this->restorer->restore($record->frames, $record->target)->top();
     }
 }

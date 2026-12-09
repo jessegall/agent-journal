@@ -99,6 +99,11 @@ final class ScriptsServiceProvider extends ServiceProvider
             'scriptEditorBindings',
             static fn (Agent $agent) => ScriptEditor::createForAgent($agent)->scriptEditorBindings(),
         );
+
+        Agent::resolveRelationUsing(
+            'currentScriptEditorBinding',
+            static fn (Agent $agent) => ScriptEditor::createForAgent($agent)->currentScriptEditorBinding(),
+        );
     }
 
     private function registerDomainDefinitions(DomainRegistry $domains, ScriptDefinitionsBootstrapper $definitions): void

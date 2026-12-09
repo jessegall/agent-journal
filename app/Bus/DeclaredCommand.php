@@ -8,7 +8,7 @@ use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\CommandEffectAttribute;
 use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Attributes\Commands\RequiresRequestKey;
-use App\Bus\Attributes\ReadsOneSnapshot;
+use App\Bus\Attributes\NeedsOneSnapshot;
 use App\Bus\Attributes\ReceiptPartition;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Bus\Concerns\Reflects;
@@ -75,7 +75,7 @@ final readonly class DeclaredCommand
 
     public function needsSnapshot(): bool
     {
-        return $this->reflect($this->command)->hasAttribute(ReadsOneSnapshot::class);
+        return $this->reflect($this->command)->hasAttribute(NeedsOneSnapshot::class);
     }
 
     public function effect(): CommandEffectType

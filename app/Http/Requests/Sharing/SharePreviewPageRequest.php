@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Sharing;
 
-use App\Http\Requests\Sharing\Concerns\ReadsShareRoot;
+use App\Http\Requests\Sharing\Concerns\ParsesShareRoot;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -14,7 +14,7 @@ use Illuminate\Foundation\Http\FormRequest;
 #[Scoped]
 final class SharePreviewPageRequest extends FormRequest
 {
-    use ReadsShareRoot;
+    use ParsesShareRoot;
 
     /**
      * @return array<string, list<string>>

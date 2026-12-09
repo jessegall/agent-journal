@@ -85,7 +85,7 @@ final class SkillsServiceProvider extends ServiceProvider
         $conditions = $app->make(ConditionTree::class);
         $stored = ResolverFactory::make(StoredSkillsResolver::class);
 
-        return SkillCatalogue::build($registry, $app, $renderer, $conditions, $stored);
+        return SkillCatalogue::build($registry, $app, $renderer, $conditions, $stored->resolve());
     }
 
     /**

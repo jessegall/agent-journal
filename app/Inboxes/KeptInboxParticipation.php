@@ -6,14 +6,16 @@ namespace App\Inboxes;
 
 use App\Actors\ActorReference;
 use App\Inboxes\Contracts\DepartingInboxSource;
+use PhpOption\None;
+use PhpOption\Option;
 
 /**
  * Without a domain that holds inboxes an actor leaves when its rights go, there is nothing to leave.
  */
 final readonly class KeptInboxParticipation implements DepartingInboxSource
 {
-    public function inboxesOf(ActorReference $actor): array
+    public function departureOf(ActorReference $actor): Option
     {
-        return [];
+        return None::create();
     }
 }

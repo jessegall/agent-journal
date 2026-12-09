@@ -20,7 +20,7 @@ use App\Providers\FilesServiceProvider;
 use App\Providers\HooksServiceProvider;
 use App\Providers\NumbersServiceProvider;
 use App\Providers\ProcessesServiceProvider;
-use App\Providers\ReadsServiceProvider;
+use App\Providers\QueriesServiceProvider;
 use App\Providers\RecordsServiceProvider;
 use App\Providers\ReflectionServiceProvider;
 use App\Providers\SettingsServiceProvider;
@@ -54,7 +54,7 @@ return [
     McpServiceProvider::class,
     CommandBusServiceProvider::class,
     EngineServiceProvider::class,
-    ReadsServiceProvider::class,
+    QueriesServiceProvider::class,
     NumbersServiceProvider::class,
     SettingsServiceProvider::class,
     SharingServiceProvider::class,

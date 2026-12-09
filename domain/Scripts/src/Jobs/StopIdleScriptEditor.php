@@ -10,6 +10,7 @@ use App\Support\Time\Contracts\ServerClock;
 use Domain\Scripts\Commands\StopIdleScriptEditor\StopIdleScriptEditorCommand;
 use Domain\Scripts\Models\ScriptEditorBinding;
 use Domain\Scripts\Resolvers\DueScriptEditorResolver;
+use Domain\Scripts\Resources\ScriptEditorBindingResource;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Foundation\Queue\Queueable;
@@ -26,9 +27,9 @@ final class StopIdleScriptEditor implements ShouldQueueAfterCommit
         public readonly int $generation,
     ) {}
 
-    public static function forBinding(ScriptEditorBinding $binding): self
+    public static function forBinding(ScriptEditorBindingResource $binding): self
     {
-        return new self($binding->actor_id, $binding->id, $binding->generation);
+        return new self($binding->actorId, $binding->id, $binding->generation);
     }
 
     public function handle(JournalCommandDispatcher $journal): void
@@ -46,7 +47,7 @@ final class StopIdleScriptEditor implements ShouldQueueAfterCommit
             $binding = $agent->currentScriptEditorBinding;
 
             if (self::hasEditorBinding($binding)) {
-                $jobs->dispatch(self::forBinding($binding));
+                $jobs->dispatch(self::forBinding($binding->asResource()));
             }
         }
     }

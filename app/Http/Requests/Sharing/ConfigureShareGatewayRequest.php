@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Sharing;
 
-use App\Http\Requests\Concerns\ReadsIdempotencyKey;
+use App\Http\Requests\Concerns\ParsesIdempotencyKey;
 use App\Sharing\Commands\ConfigureShareGateway\ConfigureShareGatewayCommand;
 use App\Sharing\Support\Gateways\TypedSecret;
 use Illuminate\Container\Attributes\Scoped;
@@ -17,7 +17,7 @@ use Illuminate\Foundation\Http\FormRequest;
 #[Scoped]
 final class ConfigureShareGatewayRequest extends FormRequest
 {
-    use ReadsIdempotencyKey;
+    use ParsesIdempotencyKey;
 
     /**
      * @return array<string, list<string>>

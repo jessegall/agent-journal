@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Sharing;
 
-use App\Http\Requests\Concerns\ReadsIdempotencyKey;
-use App\Http\Requests\Sharing\Concerns\ReadsConfirmedPreview;
-use App\Http\Requests\Sharing\Concerns\ReadsShareId;
+use App\Http\Requests\Concerns\ParsesIdempotencyKey;
+use App\Http\Requests\Sharing\Concerns\ParsesConfirmedPreview;
+use App\Http\Requests\Sharing\Concerns\ParsesShareId;
 use App\Sharing\Commands\RefreshShareScope\RefreshShareScopeCommand;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
@@ -18,9 +18,9 @@ use Illuminate\Foundation\Http\FormRequest;
 #[Scoped]
 final class RefreshShareScopeRequest extends FormRequest
 {
-    use ReadsConfirmedPreview;
-    use ReadsIdempotencyKey;
-    use ReadsShareId;
+    use ParsesConfirmedPreview;
+    use ParsesIdempotencyKey;
+    use ParsesShareId;
 
     /**
      * @return array<string, list<string>>

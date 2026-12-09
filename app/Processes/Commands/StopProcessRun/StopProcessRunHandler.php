@@ -4,21 +4,24 @@ declare(strict_types=1);
 
 namespace App\Processes\Commands\StopProcessRun;
 
+use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
+use App\Processes\Commands\RecordRunOutcome\RecordRunOutcomeCommand;
 use App\Processes\Enums\RunLogicalResult;
 use App\Processes\Enums\RunResultSource;
 use App\Processes\Exceptions\StopRefused;
 use App\Processes\Models\ProcessRun;
-use App\Processes\RunOutcomeRecorder;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
+use Generator;
 
 /**
  * Asks a claimed run to stop: it is stale for its supervisor, which starts no further segment, stops its process group
  * and reports the stop; a run never claimed stops at once, with Stopped as the result the journal decided.
  */
+#[Atomic]
 final readonly class StopProcessRunHandler implements CommandHandler
 {
     /**
@@ -31,16 +34,14 @@ final readonly class StopProcessRunHandler implements CommandHandler
         #[Bind, Lock, Scoped(ProcessRunResolver::ACROSS_ACTORS, ProcessRunResolver::ACROSS_PROJECTS)]
         private ProcessRunResolver $run,
 
-        // ----------[ Dependencies ]----------
-
-        private RunOutcomeRecorder $outcomes,
-
     ) {}
 
     /**
+     * @return Generator<int, RecordRunOutcomeCommand, mixed, ProcessRun>
+     *
      * @throws StopRefused
      */
-    public function handle(StopProcessRunCommand $command): ProcessRun
+    public function handle(StopProcessRunCommand $command): Generator
     {
         $reason = $command->reason;
 
@@ -50,27 +51,22 @@ final readonly class StopProcessRunHandler implements CommandHandler
             throw StopRefused::ended($run->id);
         }
 
-        $this->stopOrRequestStop($run, $reason);
+        if (! $run->isUnclaimed()) {
+            $run->requestStop($reason);
 
-        return $run;
-    }
-
-    /** Stops an unclaimed run immediately and asks the supervisor to stop a claimed run. */
-    private function stopOrRequestStop(ProcessRun $run, string $reason): void
-    {
-        if ($run->isUnclaimed()) {
-            $this->stopUnclaimed($run, $reason);
-
-            return;
+            return $run;
         }
 
-        $run->requestStop($reason);
+        $this->stopUnclaimed($run, $reason);
+
+        yield new RecordRunOutcomeCommand($run->id, RunLogicalResult::Stopped, RunResultSource::Journal);
+
+        return $run;
     }
 
     private function stopUnclaimed(ProcessRun $run, string $reason): void
     {
         $run->markStale("stopped: {$reason}");
         $run->markStopped($reason);
-        $this->outcomes->record($run, RunLogicalResult::Stopped, RunResultSource::Journal);
     }
 }

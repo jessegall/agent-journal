@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\TakeTask;
 
-use App\Assignments\Contracts\AssignmentStorage;
+use App\Assignments\Commands\Support\StoresAssignments;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Results\AfterCommit;
@@ -28,6 +28,7 @@ use Generator;
 final readonly class TakeTaskHandler extends TaskCommandHandler
 {
     use InteractsWithBus;
+    use StoresAssignments;
 
     /**
      * @param  TaskResolver<Task>  $task
@@ -38,10 +39,6 @@ final readonly class TakeTaskHandler extends TaskCommandHandler
 
         #[Bind, Lock]
         private TaskResolver $task,
-
-        // ----------[ Dependencies ]----------
-
-        private AssignmentStorage $store,
 
     ) {}
 
@@ -76,10 +73,10 @@ final readonly class TakeTaskHandler extends TaskCommandHandler
     private function taken(Task $task, AssigneeIdentity $recipient): Assignment
     {
         $record = $task->assignmentIdentity();
-        $current = $this->store->lockCurrent($record);
+        $current = $this->lockCurrentAssignment($record);
 
         if ($current->isEmpty()) {
-            return $this->store->assignIfUnassigned($record, $recipient);
+            return $this->assignIfUnassigned($record, $recipient);
         }
 
         $held = $current->get();
@@ -92,6 +89,6 @@ final readonly class TakeTaskHandler extends TaskCommandHandler
             throw TaskRunTaken::forTask($task);
         }
 
-        return $this->store->replace($held, $recipient);
+        return $this->replaceAssignment($held, $recipient);
     }
 }

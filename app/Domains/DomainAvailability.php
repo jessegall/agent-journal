@@ -8,8 +8,8 @@ use App\Domains\Bootstrap\Domain\DomainStatus;
 use App\Domains\Bootstrap\Domain\DomainSwitchSetting;
 use App\Domains\Contracts\DomainAvailability as DomainAvailabilityContract;
 use App\Domains\Exceptions\DomainNotFound;
-use App\Http\Pages\Resolvers\CurrentSettingsDataResolver;
 use App\Settings\Contracts\SettingsSnapshot;
+use App\Settings\Contracts\SettingsSource;
 use App\Settings\Declarations\ToggleGroup;
 use App\Settings\DisabledSettingsGroup;
 use App\Settings\Exceptions\SettingStorageInvalid;
@@ -17,7 +17,7 @@ use App\Settings\Exceptions\SettingsUnavailable;
 use App\Settings\Setting\SettingRegistry;
 
 /**
- * Works out each owner's availability from one read of Core's settings: a switchable domain is available while its
+ * Works out each owner's availability from Core's settings as JournalSettings holds them: a switchable domain is available while its
  * switch is on and every domain it requires is available. It keeps nothing between calls.
  */
 final readonly class DomainAvailability implements DomainAvailabilityContract
@@ -26,7 +26,7 @@ final readonly class DomainAvailability implements DomainAvailabilityContract
         private DomainRegistry $domains,
         private DomainSwitchSetting $switches,
         private SettingRegistry $settings,
-        private CurrentSettingsDataResolver $currentSettings,
+        private SettingsSource $currentSettings,
     ) {}
 
     /**
@@ -52,7 +52,7 @@ final readonly class DomainAvailability implements DomainAvailabilityContract
             return new DomainStatus($owner, true, true, []);
         }
 
-        $snapshot = $this->currentSettings->resolve()->snapshot($this->settings->definition(SettingRegistry::CORE));
+        $snapshot = $this->currentSettings->snapshot($this->settings->definition(SettingRegistry::CORE));
         $domain = $this->domains->get($owner);
 
         return $this->statusIn(

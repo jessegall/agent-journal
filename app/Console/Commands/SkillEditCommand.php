@@ -8,8 +8,8 @@ use App\Bus\ConsoleOwner;
 use App\Bus\Contracts\CommandBus;
 use App\Console\Concerns\AuthorsSkills;
 use App\Console\Concerns\NamesStoredSkill;
+use App\Console\Concerns\ParsesAudienceOptions;
 use App\Console\Concerns\PrintsSkillRefusals;
-use App\Console\Concerns\ReadsAudienceOptions;
 use App\Skills\Commands\ReviseSkill\ReviseSkillCommand;
 use App\Skills\Contracts\SkillCatalogue;
 use App\Skills\Dtos\SectionDraft;
@@ -24,8 +24,8 @@ final class SkillEditCommand extends Command
 {
     use AuthorsSkills;
     use NamesStoredSkill;
+    use ParsesAudienceOptions;
     use PrintsSkillRefusals;
-    use ReadsAudienceOptions;
 
     protected $signature = 'skill:edit {number : The skill number or key} {--expected-revision= : The revision you read} {--name=} {--description=} {--body= : The Markdown body, - to read it from standard input} {--conditions= : The condition as JSON} {--profile=*} {--base=*} {--driver=*} {--provider=*} {--ability=*} {--request-id= : Send again under the id a failed attempt printed}';
 

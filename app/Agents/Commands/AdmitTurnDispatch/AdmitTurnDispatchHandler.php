@@ -61,7 +61,7 @@ final readonly class AdmitTurnDispatchHandler implements CommandHandler
         }
 
         $dispatch = $found->get();
-        $settled = self::resultWithoutPreparing($dispatch);
+        $settled = $this->resultWithoutPreparing($dispatch);
 
         if ($settled->isDefined()) {
             return $settled->get();
@@ -78,7 +78,7 @@ final readonly class AdmitTurnDispatchHandler implements CommandHandler
      *
      * @return Option<bool>
      */
-    private static function resultWithoutPreparing(TurnDispatch $dispatch): Option
+    private function resultWithoutPreparing(TurnDispatch $dispatch): Option
     {
         $turn = Option::fromValue($dispatch->turn);
         $reserved = $turn->filter(static fn (SessionTurn $started) => $started->isReserved());
@@ -87,7 +87,7 @@ final readonly class AdmitTurnDispatchHandler implements CommandHandler
             return Some::create(true);
         }
 
-        if (self::needsNoTurnRequest($turn, $dispatch)) {
+        if ($this->needsNoTurnRequest($turn, $dispatch)) {
             $dispatch->finish();
 
             return Some::create(false);
@@ -113,8 +113,10 @@ final readonly class AdmitTurnDispatchHandler implements CommandHandler
         return true;
     }
 
-    /** @param  \PhpOption\Option<*>  $turn */
-    private static function needsNoTurnRequest(
+    /**
+     * @param  \PhpOption\Option<*>  $turn
+     */
+    private function needsNoTurnRequest(
         Option $turn,
         TurnDispatch $dispatch,
     ): bool {

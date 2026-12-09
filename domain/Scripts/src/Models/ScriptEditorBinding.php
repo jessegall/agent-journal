@@ -7,7 +7,9 @@ namespace Domain\Scripts\Models;
 use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Actors\AttentionOrigin;
+use App\Agents\Contracts\EditorBinding;
 use App\Agents\Models\Agent;
+use App\Agents\Support\EditorInbox;
 use App\Inboxes\Models\Inbox;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\BelongsToOneActor;
@@ -28,7 +30,8 @@ use PhpOption\Option;
  * @property string $id
  * @property string $source_key
  * @property string $owner_id
- * @property string $agent_id
+ * @property string $actor_type
+ * @property string $actor_id
  * @property string $chat_id
  * @property int $generation
  * @property CarbonImmutable $due_at
@@ -46,7 +49,7 @@ use PhpOption\Option;
  *
  * @mixin \Eloquent
  */
-final class ScriptEditorBinding extends JournalModel
+final class ScriptEditorBinding extends JournalModel implements EditorBinding
 {
     use BelongsToOneActor;
     use Linkable;
@@ -202,11 +205,27 @@ final class ScriptEditorBinding extends JournalModel
         return $turn->get()->receivedOrigins([$origin]) !== [];
     }
 
+    public function allowsClosingWordsOf(ActorReference $agent): bool
+    {
+        return $this->isOwnedBy($agent) && $this->removed_at === null;
+    }
+
     // ----------[ Getters ]----------
 
     public function asResource(): ScriptEditorBindingResource
     {
         return ScriptEditorBindingResource::from($this);
+    }
+
+    public function editorInbox(): EditorInbox
+    {
+        return new EditorInbox(
+            $this->chat_id,
+            $this->source_key,
+            $this->id,
+            $this->owningActor()->id,
+            $this->stopped_at !== null,
+        );
     }
 
     // ----------[ Asserts ]----------

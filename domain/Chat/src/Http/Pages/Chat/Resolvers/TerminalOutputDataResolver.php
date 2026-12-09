@@ -166,7 +166,8 @@ final class TerminalOutputDataResolver extends PageDataResolver implements Scrol
             return null;
         }
 
-        $raw = $this->output->range($this->segment, $stream, $start, $end - $start);
+        $window = $this->segment->outputWindow($stream, $start, $end - $start);
+        $raw = $this->output->bytesOf($window);
 
         return TerminalFragmentData::from([
             'fragmentKey' => "{$this->occurrence->runId}:{$this->segment->id}:{$stream->value}:{$start}",

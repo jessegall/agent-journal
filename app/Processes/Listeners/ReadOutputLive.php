@@ -4,15 +4,18 @@ declare(strict_types=1);
 
 namespace App\Processes\Listeners;
 
+use App\Actors\Contracts\AgentTextRenderer;
 use App\Bus\Attributes\Listeners\InCommandTransaction;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\Events\Listener;
-use App\Processes\ApprovedPairFinder;
 use App\Processes\Commands\ReadSegmentLive\ReadSegmentLiveCommand;
+use App\Processes\Concerns\FindsApprovedPairs;
 use App\Processes\Events\SegmentRunCaptured;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Resolvers\Processes\ProcessRunResolver;
+use App\Shell\ActiveRuleSet;
+use App\Shell\ShellRuleRegistry;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
@@ -25,6 +28,8 @@ use PhpOption\Option;
 #[InCommandTransaction]
 final readonly class ReadOutputLive implements Listener
 {
+    use FindsApprovedPairs;
+
     /**
      * @param  ProcessRunResolver<Option<ProcessRun>>  $run
      */
@@ -37,7 +42,9 @@ final readonly class ReadOutputLive implements Listener
 
         // ----------[ Dependencies ]----------
 
-        private ApprovedPairFinder $pairs,
+        private ShellRuleRegistry $startupRules,
+        private ActiveRuleSet $activeRules,
+        private AgentTextRenderer $texts,
         private CommandBus $commands,
 
     ) {}
@@ -61,6 +68,6 @@ final readonly class ReadOutputLive implements Listener
 
     private function hasNoAssessment(SegmentRun $segment): bool
     {
-        return $this->pairs->pairOf($segment) === [];
+        return $this->approvedPairOf($segment) === [];
     }
 }

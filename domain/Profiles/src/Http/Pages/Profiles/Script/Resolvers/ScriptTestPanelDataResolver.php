@@ -35,11 +35,7 @@ final class ScriptTestPanelDataResolver extends PageDataResolver
 
         $panelRuns = array_map($this->panelRunOf(...), $runs);
 
-        return ScriptTestPanelData::from([
-            'recordings' => $recordings,
-            'runs' => $panelRuns,
-            'hookInputs' => $inputs,
-        ]);
+        return ScriptTestPanelData::from(['recordings' => $recordings, 'runs' => $panelRuns, 'hookInputs' => $inputs]);
     }
 
     private function panelRunOf(ScriptTestRun $run): ScriptTestRunData

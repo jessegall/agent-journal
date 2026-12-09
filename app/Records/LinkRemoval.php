@@ -5,17 +5,17 @@ declare(strict_types=1);
 namespace App\Records;
 
 use App\Bus\Contracts\CommandFactCollector;
-use App\Records\Models\Link;
-use App\Resolvers\Records\LinkBetweenResolver;
+use App\Records\Concerns\RemovesLinks;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Collection;
 
 /**
- * Removes links one at a time, each raising its own fact, then runs the transaction listeners at once, so what rested
- * on the links ends before the caller reads on, outside a command too.
+ * Removes links outside a handler, for the middleware that unlinks a deleted record, then runs the transaction
+ * listeners at once, so what rested on the links ends before the caller reads on.
  */
 final readonly class LinkRemoval
 {
+    use RemovesLinks;
+
     public function __construct(private CommandFactCollector $facts) {}
 
     /**
@@ -25,58 +25,11 @@ final readonly class LinkRemoval
      */
     public function forgetModels(array $models): void
     {
-        if (! $this->hasModels($models)) {
-            return;
+        $removedIds = $this->removeLinksOf($models);
+
+        if ($this->hasRemovedLinks($removedIds)) {
+            $this->facts->runTransactionListeners();
         }
-
-        $touching = TouchingRecordLinkResolver::forModels($models)->resolve();
-        $this->runListenersAfter($this->removeAll($touching));
-    }
-
-    /**
-     * Removes the link between the two models, in either direction.
-     */
-    public function removeBetween(Model $first, Model $second): void
-    {
-        $between = LinkBetweenResolver::of($first, $second)->resolve();
-        $this->runListenersAfter($this->removeAll($between));
-    }
-
-    /**
-     * @param  Collection<int, Link>  $links
-     * @return list<string>
-     */
-    private function removeAll(Collection $links): array
-    {
-        $removedIds = $links->map(function (Link $link): string {
-            $link->remove();
-
-            return $link->id;
-        });
-
-        return array_values($removedIds->all());
-    }
-
-    /**
-     * @param  list<string>  $ids
-     */
-    private function runListenersAfter(array $ids): void
-    {
-        if (! $this->hasLinkedRecordIds($ids)) {
-            return;
-        }
-
-        $this->facts->runTransactionListeners();
-    }
-
-    /**
-     * @param  array<array-key, mixed>  $models
-     *
-     * @phpstan-assert-if-true !array{} $models
-     */
-    private function hasModels(array $models): bool
-    {
-        return $models !== [];
     }
 
     /**
@@ -84,7 +37,7 @@ final readonly class LinkRemoval
      *
      * @phpstan-assert-if-true !array{} $ids
      */
-    private function hasLinkedRecordIds(array $ids): bool
+    private function hasRemovedLinks(array $ids): bool
     {
         return $ids !== [];
     }

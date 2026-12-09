@@ -9,7 +9,7 @@ use App\Http\Navigation\Contracts\DeclaredPageCatalogue;
 use App\Notifications\Contracts\NotificationTargetQuery;
 use App\Notifications\Dtos\NotificationLink;
 use App\Processes\Concerns\LinksTargetsOneByOne;
-use App\Processes\Concerns\ReadsRunOutcomeSummaries;
+use App\Processes\Concerns\ResolvesRunOutcomeSummaries;
 use App\Processes\Data\RunOutcomeSummaryData;
 use PhpOption\Option;
 
@@ -21,7 +21,7 @@ use PhpOption\Option;
 final readonly class RunNotificationTargetQuery implements NotificationTargetQuery
 {
     use LinksTargetsOneByOne;
-    use ReadsRunOutcomeSummaries;
+    use ResolvesRunOutcomeSummaries;
 
     public const string KEY = 'run';
 

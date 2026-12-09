@@ -32,9 +32,12 @@ final class SessionTurnResource extends Resource
     public function __construct(
         #[Ulid]
         public readonly string $id,
+        #[Ulid]
+        public readonly string $sessionId,
         public readonly int $runtimeGeneration,
         public readonly int|null $folderGeneration,
         public readonly string $containerName,
+        public readonly string|null $containerId,
         public readonly string|null $liveSessionClaim,
         public readonly SessionTurnStatus $status,
         public readonly string $prompt,

@@ -12,6 +12,7 @@ use App\Drivers\Enums\WorkAdmission;
 use App\Drivers\Exceptions\TerminalDriverFixed;
 use App\Drivers\Exceptions\TerminalStartRefused;
 use App\Sessions\Models\SessionTurn;
+use App\Sessions\Resources\SessionTurnResource;
 use PhpOption\None;
 use PhpOption\Option;
 
@@ -49,12 +50,12 @@ trait RunsInTerminals
     /**
      * @return Option<RunExit>
      */
-    public function exitOf(SessionTurn $turn): Option
+    public function exitOf(SessionTurnResource $turn): Option
     {
         return None::create();
     }
 
     public function stop(AgentSession $session): void {}
 
-    public function endRun(SessionTurn $turn): void {}
+    public function endRun(SessionTurnResource $turn): void {}
 }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sessions;
 
-use App\Bus\AdvisoryLock;
+use App\Bus\Contracts\AdvisoryLock;
 use Closure;
 
 /**

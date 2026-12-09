@@ -76,8 +76,6 @@ final class ChildChangeGuardTest extends TestCase
             strtolower((string) Str::ulid()),
             $this->session->agent_id,
             $this->session->id,
-            1,
-            null,
             'Read your new messages.',
             [],
         );

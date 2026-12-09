@@ -8,7 +8,7 @@ use App\Actors\ActorReference;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\HandledBy;
-use App\Bus\Attributes\ReadsOneSnapshot;
+use App\Bus\Attributes\NeedsOneSnapshot;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Inboxes\Policies\InboxPolicy;
 use App\Projects\Dtos\ProjectOwner;
@@ -24,7 +24,7 @@ use Spatie\LaravelData\Attributes\Validation\Required;
  *
  * @extends QuestionCommand<RecordIdentity>
  */
-#[ReadsOneSnapshot]
+#[NeedsOneSnapshot]
 #[RetainedActorRequestKey]
 #[HandledBy(SubmitQuestionHandler::class)]
 #[Authorize(InboxPolicy::class, AccessType::SendMessages)]

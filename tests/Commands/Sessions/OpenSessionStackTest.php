@@ -6,7 +6,7 @@ namespace Tests\Commands\Sessions;
 
 use App\Records\Exceptions\RecordUnavailable;
 use App\Sessions\Commands\OpenSessionStack\OpenSessionStackCommand;
-use App\States\Concerns\ReadsTargetStacks;
+use App\States\Concerns\ResolvesTargetStacks;
 use Illuminate\Support\Str;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -15,8 +15,8 @@ use Tests\TestCase;
 #[TestsCommand(OpenSessionStackCommand::class)]
 final class OpenSessionStackTest extends TestCase
 {
-    use ReadsTargetStacks;
     use RefreshHookDatabase;
+    use ResolvesTargetStacks;
 
     public function test_it_opens_the_base_stack_once(): void
     {

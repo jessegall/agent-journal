@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Skills;
 
-use App\Resolvers\Skills\StoredSkillsResolver;
 use App\Skills\CanonicalRenderer;
 use App\Skills\ConditionTree;
 use App\Skills\Contracts\SkillCatalogue as SkillCatalogueContract;
@@ -13,7 +12,6 @@ use App\Skills\Exceptions\SkillDeclarationInvalid;
 use App\Skills\FileMarkdownExcerptReader;
 use App\Skills\SkillRegistry;
 use App\Skills\Support\SkillCatalogue;
-use App\Support\Resolver\ResolverFactory;
 use Tests\Fixtures\Skills\Guide\GuideSkill;
 use Tests\TestCase;
 
@@ -52,7 +50,7 @@ final class SkillCatalogueTest extends TestCase
             $this->app,
             new CanonicalRenderer($this->app->make(FileMarkdownExcerptReader::class)),
             $this->app->make(ConditionTree::class),
-            ResolverFactory::make(StoredSkillsResolver::class),
+            [],
         );
     }
 }

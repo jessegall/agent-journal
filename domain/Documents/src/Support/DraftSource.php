@@ -40,7 +40,7 @@ final readonly class DraftSource implements DraftSourceContract
 
         $draft = $document->draft ?? throw DraftMissing::forDocument($documentNumber);
 
-        if (! $this->editors->isEditing($draft)) {
+        if (! $draft->isEditingIn($this->editors->editor(), $this->editors->profileSessionId())) {
             throw DraftMissing::forDocument($documentNumber);
         }
 
@@ -57,7 +57,7 @@ final readonly class DraftSource implements DraftSourceContract
             return DraftState::from(['status' => EditingStatus::Free]);
         }
 
-        if (! $this->editors->isEditing($draft)) {
+        if (! $draft->isEditingIn($this->editors->editor(), $this->editors->profileSessionId())) {
             return $this->heldState($draft, $document);
         }
 
@@ -71,7 +71,7 @@ final readonly class DraftSource implements DraftSourceContract
     {
         $held = [
             'status' => EditingStatus::Held,
-            'holder' => $draft->holderLabel,
+            'holder' => $draft->holder_label,
         ];
 
         $canAdminister = $this->gate->allows(AccessType::AdministerDocuments->ability(), Document::class);

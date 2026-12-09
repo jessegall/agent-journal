@@ -44,7 +44,7 @@ final readonly class SetAgentProjectsHandler implements CommandHandler
     {
         $agent = $this->agent->resolve();
 
-        self::assertNotInTerminal($agent);
+        $this->assertNotInTerminal($agent);
 
         $before = $agent->project_set;
 
@@ -54,7 +54,7 @@ final readonly class SetAgentProjectsHandler implements CommandHandler
             return false;
         }
 
-        self::assertFoldersUsable($projects->changedFrom($before));
+        $this->assertFoldersUsable($projects->changedFrom($before));
         $agent->setProjects($projects);
 
         return true;
@@ -65,20 +65,21 @@ final readonly class SetAgentProjectsHandler implements CommandHandler
      *
      * @throws ProjectFolderRefused when a folder is not ready or does not offer its mode
      */
-    private static function assertFoldersUsable(array $choices): void
+    private function assertFoldersUsable(array $choices): void
     {
         foreach ($choices as $choice) {
-            self::assertUsable($choice);
+            $this->assertUsable($choice);
         }
     }
 
     /**
      * @throws ProjectFolderRefused when the folder is not ready or does not offer the mode
      */
-    private static function assertUsable(AgentProjectChoiceData $choice): void
+    private function assertUsable(AgentProjectChoiceData $choice): void
     {
         $project = ProjectResolver::option($choice->projectId)->locked()->resolve();
-        $folder = $project->flatMap(self::folderOf(...))->getOrThrow(ProjectFolderRefused::notReady($choice->projectId));
+        $notReady = ProjectFolderRefused::notReady($choice->projectId);
+        $folder = $project->flatMap($this->folderOf(...))->getOrThrow($notReady);
 
         $folder->assertUsableIn($choice->mode);
     }
@@ -86,7 +87,7 @@ final readonly class SetAgentProjectsHandler implements CommandHandler
     /**
      * @return Option<ProjectFolder>
      */
-    private static function folderOf(Project $project): Option
+    private function folderOf(Project $project): Option
     {
         return Option::fromValue($project->folders->first());
     }
@@ -96,7 +97,7 @@ final readonly class SetAgentProjectsHandler implements CommandHandler
      *
      * @throws AgentProjectChangeRefused
      */
-    private static function assertNotInTerminal(Agent $agent): void
+    private function assertNotInTerminal(Agent $agent): void
     {
         $unlocked = AgentResolver::one($agent->id)->resolve();
         $session = Option::fromValue($unlocked->latestSession);

@@ -6,7 +6,7 @@ namespace App\Support\Reflection;
 
 use App\Support\Exceptions\MethodMissing;
 use App\Support\Exceptions\PropertyMissing;
-use App\Support\Reflection\Concerns\ReadsDeclaredAttributes;
+use App\Support\Reflection\Concerns\InspectsDeclaredAttributes;
 use App\Support\Reflection\Contracts\Reflector as ReflectorContract;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Reflection\Exceptions\ClassMissing;
@@ -36,7 +36,7 @@ use UnitEnum;
  */
 final class Reflector implements ReflectorContract
 {
-    use ReadsDeclaredAttributes;
+    use InspectsDeclaredAttributes;
 
     /**
      * @var ReflectionClass<T>

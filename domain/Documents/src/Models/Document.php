@@ -25,6 +25,7 @@ use App\Records\Models\NumberGroup;
 use App\Records\Reads\Contracts\TextContent;
 use App\Records\RecordMetadata;
 use App\Support\Concerns\OrdersById;
+use App\Support\Reads\Exceptions\TextVersionUnavailable;
 use App\Support\ShareRecordCard;
 use App\Support\Text\Dtos\TextVersion;
 use Carbon\CarbonImmutable;
@@ -43,7 +44,6 @@ use Domain\Documents\Models\Concerns\Settles;
 use Domain\Documents\Models\Concerns\SharedWithComments;
 use Domain\Documents\Policies\DocumentPolicy;
 use Domain\Documents\Resources\DocumentResource;
-use Domain\Documents\Support\DocumentRevisionReader;
 use Domain\Documents\Support\RecordViewFactory;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
@@ -85,7 +85,6 @@ use PhpOption\Option;
  * @property-read int|null $retained_drafts_count
  * @property-read Collection<int, DocumentRevision> $revisions
  * @property-read int|null $revisions_count
- * @property-read ShareRecordCard $share_card
  * @property-read DocumentView $view
  *
  * @mixin \Eloquent
@@ -185,6 +184,18 @@ final class Document extends JournalModel implements
     // ----------[ Getters ]----------
 
     /**
+     * The document's safe card for a share: its current closed revision's title, and that revision's number as the
+     * published version.
+     */
+    public function shareCard(): ShareRecordCard
+    {
+        $this->assertHasCurrentRevision();
+        $revision = $this->currentRevision;
+
+        return new ShareRecordCard($this->shareIdentity(), $revision->title, (string) $revision->number);
+    }
+
+    /**
      * The row as its one Resource, the value it is sent out as.
      */
     public function asResource(): DocumentResource
@@ -212,7 +223,7 @@ final class Document extends JournalModel implements
      */
     public function textVersion(string|null $version = null): TextVersion
     {
-        $revision = DocumentRevisionReader::published($this, $version);
+        $revision = $this->publishedRevision($version);
 
         return TextVersion::ofMarkdown((string) $revision->number, "Revision {$revision->number}", $revision->body);
     }
@@ -238,21 +249,6 @@ final class Document extends JournalModel implements
     }
 
     // ----------[ Accessors ]----------
-
-    /**
-     * The document's safe card for a share: its current closed revision's title, and that revision's number as the
-     * published version.
-     *
-     * @return Attribute<ShareRecordCard, never>
-     */
-    protected function shareCard(): Attribute
-    {
-        return Accessor::get(function () {
-            $revision = DocumentRevisionReader::current($this);
-
-            return new ShareRecordCard($this->shareIdentity(), $revision->title, (string) $revision->number);
-        });
-    }
 
     /**
      * @return Attribute<PublicationCard, never>
@@ -353,13 +349,17 @@ final class Document extends JournalModel implements
         return $this->belongsTo(DocumentRevision::class, 'current_revision_id');
     }
 
-    /** @return BelongsTo<DocumentRevision, $this> */
+    /**
+     * @return BelongsTo<DocumentRevision, $this>
+     */
     public function currentPublishedRevision(): BelongsTo
     {
         return $this->currentRevision()->closed();
     }
 
-    /** @return Option<DocumentRevision> */
+    /**
+     * @return Option<DocumentRevision>
+     */
     public function publishedRevisionAt(int $version): Option
     {
         $revision = $this->revisions()->closed()->numbered($version)->first();
@@ -384,7 +384,54 @@ final class Document extends JournalModel implements
         }
     }
 
+    /**
+     * @phpstan-assert ?numeric-string $version
+     *
+     * @throws TextVersionUnavailable when the version is not a whole number
+     */
+    private static function assertValidVersion(string|null $version = null): void
+    {
+        if (! self::isValidVersion($version)) {
+            throw TextVersionUnavailable::named($version);
+        }
+    }
+
     // ----------[ Internals ]----------
+
+    /**
+     * The published revision of the version, the current published one when none is named.
+     *
+     * @throws TextVersionUnavailable
+     */
+    private function publishedRevision(string|null $version = null): DocumentRevision
+    {
+        self::assertValidVersion($version);
+
+        $found = $this->findPublished($version);
+        $missing = TextVersionUnavailable::named($version ?? 'current');
+
+        return $found->getOrThrow($missing);
+    }
+
+    /**
+     * @return Option<DocumentRevision>
+     */
+    private function findPublished(string|null $version = null): Option
+    {
+        if ($version === null) {
+            return Option::fromValue($this->currentPublishedRevision);
+        }
+
+        return $this->publishedRevisionAt((int) $version);
+    }
+
+    /**
+     * @phpstan-assert-if-false !=null $version
+     */
+    private static function isValidVersion(string|null $version = null): bool
+    {
+        return $version === null || ctype_digit($version);
+    }
 
     /**
      * The newest revision a search loaded into the relation it searched.
@@ -392,8 +439,9 @@ final class Document extends JournalModel implements
     private function foundRevision(string $relation): DocumentRevision
     {
         $matchingRevision = $this->matchingRevision($relation);
+        $this->assertHasCurrentRevision();
 
-        return $matchingRevision ?? DocumentRevisionReader::current($this);
+        return $matchingRevision ?? $this->currentRevision;
     }
 
     // ----------[ Scopes ]----------

@@ -41,12 +41,12 @@ final readonly class StartAgentChatHandler extends ChatCommandHandler
     {
         $journal = $this->group->journal()->resolve();
 
-        $agentNumber = self::nextNumber($journal, NumberedName::Agent);
-        $chatNumber = self::nextNumber($journal, NumberedName::Chat);
+        $agentNumber = $this->nextNumber($journal, NumberedName::Agent);
+        $chatNumber = $this->nextNumber($journal, NumberedName::Chat);
 
         $start = $command->start->numberedAgent($agentNumber);
 
-        $title = self::titleOf($command, $chatNumber);
+        $title = $this->titleOf($command, $chatNumber);
 
         $agent = yield from $this->childResult(new StartAgentCommand($start));
 
@@ -61,7 +61,7 @@ final readonly class StartAgentChatHandler extends ChatCommandHandler
     /**
      * Takes the next number of the journal's group for this kind of name.
      */
-    private static function nextNumber(GlobalGroup $journal, NumberedName $name): int
+    private function nextNumber(GlobalGroup $journal, NumberedName $name): int
     {
         $group = NumberGroup::createForJournal($journal, $name->value);
 
@@ -71,7 +71,7 @@ final readonly class StartAgentChatHandler extends ChatCommandHandler
     /**
      * The chat's title: the one the start names, or the numbered chat name.
      */
-    private static function titleOf(StartAgentChatCommand $command, int $number): string
+    private function titleOf(StartAgentChatCommand $command, int $number): string
     {
         return $command->start->title ?? NumberedName::Chat->withNumber($number);
     }

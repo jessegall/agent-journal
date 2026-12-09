@@ -10,6 +10,7 @@ use Domain\Profiles\Commands\Support\ProfileCommandHandler;
 use Domain\Profiles\Data\ProfileDraftData;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resolvers\ProfileResolver;
+use Domain\Profiles\Resolvers\WorkingDraftResolver;
 use Domain\Profiles\Support\ProfileDraftChecker;
 
 final readonly class ReadScriptDraftHandler extends ProfileCommandHandler
@@ -33,7 +34,10 @@ final readonly class ReadScriptDraftHandler extends ProfileCommandHandler
     public function handle(ReadScriptDraftCommand $command): ProfileDraftData
     {
         $profile = $this->profile->resolve();
+        $draft = WorkingDraftResolver::of($profile->key)->resolve();
 
-        return $this->drafts->draft($profile->key);
+        $source = $draft->workingSource();
+
+        return $this->drafts->checked($draft->profile_key, $draft->revision, $source, $draft->working_version);
     }
 }

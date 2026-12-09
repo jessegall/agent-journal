@@ -19,9 +19,8 @@ final readonly class ResultReceiptGate implements ResultReceiptsContract
     public function find(string $runId, string $receiptId): Option
     {
         $run = ProcessRunResolver::option($runId)->resolve();
-        $receipt = $run->flatMap(static fn (ProcessRun $found) => $found->resultReceiptOf($receiptId));
 
-        return $receipt->filter(self::isCurrent(...))->map($this->publishedOf(...));
+        return $run->flatMap(static fn (ProcessRun $found) => $found->currentResultOf($receiptId));
     }
 
     public function forSegment(string $runId, string $segmentRunId): Option
@@ -34,13 +33,6 @@ final readonly class ResultReceiptGate implements ResultReceiptsContract
 
     private function publishedOf(ResultReceipt $receipt): PublishedResult
     {
-        $operation = $receipt->segmentRun->operation;
-
-        return $receipt->published($operation);
-    }
-
-    private static function isCurrent(ResultReceipt $receipt): bool
-    {
-        return $receipt->isCurrent();
+        return $receipt->published_result;
     }
 }

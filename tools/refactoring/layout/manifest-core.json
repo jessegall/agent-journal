@@ -10724,10 +10724,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "3d51cb440baefc33395974bdc7f9978c47bf5f37",
-        "old_path": "app/Support/Reflection/Concerns/ReadsDeclaredAttributes.php",
-        "old_class": "App\\Support\\Reflection\\Concerns\\ReadsDeclaredAttributes",
-        "final_path": "app/Support/Reflection/Concerns/ReadsDeclaredAttributes.php",
-        "final_class": "App\\Support\\Reflection\\Concerns\\ReadsDeclaredAttributes",
+        "old_path": "app/Support/Reflection/Concerns/InspectsDeclaredAttributes.php",
+        "old_class": "App\\Support\\Reflection\\Concerns\\InspectsDeclaredAttributes",
+        "final_path": "app/Support/Reflection/Concerns/InspectsDeclaredAttributes.php",
+        "final_class": "App\\Support\\Reflection\\Concerns\\InspectsDeclaredAttributes",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -47326,10 +47326,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "67dde36f42afeb7b457b6df4e26f070e051e1a24",
-        "old_path": "app/Http/Requests/Assignments/Concerns/ReadsAssignmentInput.php",
-        "old_class": "App\\Http\\Requests\\Assignments\\Concerns\\ReadsAssignmentInput",
-        "final_path": "app/Http/Requests/Assignments/Concerns/ReadsAssignmentInput.php",
-        "final_class": "App\\Http\\Requests\\Assignments\\Concerns\\ReadsAssignmentInput",
+        "old_path": "app/Http/Requests/Assignments/Concerns/ParsesAssignmentInput.php",
+        "old_class": "App\\Http\\Requests\\Assignments\\Concerns\\ParsesAssignmentInput",
+        "final_path": "app/Http/Requests/Assignments/Concerns/ParsesAssignmentInput.php",
+        "final_class": "App\\Http\\Requests\\Assignments\\Concerns\\ParsesAssignmentInput",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -47896,10 +47896,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "fe33feb6fd61ac5abe300127d5a6c89370e054e8",
-        "old_path": "app/Http/Requests/Concerns/ReadsIdempotencyKey.php",
-        "old_class": "App\\Http\\Requests\\Concerns\\ReadsIdempotencyKey",
-        "final_path": "app/Http/Requests/Concerns/ReadsIdempotencyKey.php",
-        "final_class": "App\\Http\\Requests\\Concerns\\ReadsIdempotencyKey",
+        "old_path": "app/Http/Requests/Concerns/ParsesIdempotencyKey.php",
+        "old_class": "App\\Http\\Requests\\Concerns\\ParsesIdempotencyKey",
+        "final_path": "app/Http/Requests/Concerns/ParsesIdempotencyKey.php",
+        "final_class": "App\\Http\\Requests\\Concerns\\ParsesIdempotencyKey",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -48523,10 +48523,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "a3a3b8f6d275194a1faf153f6c3b058a072eac10",
-        "old_path": "app/Http/Requests/Sharing/Concerns/ReadsConfirmedPreview.php",
-        "old_class": "App\\Http\\Requests\\Sharing\\Concerns\\ReadsConfirmedPreview",
-        "final_path": "app/Http/Requests/Sharing/Concerns/ReadsConfirmedPreview.php",
-        "final_class": "App\\Http\\Requests\\Sharing\\Concerns\\ReadsConfirmedPreview",
+        "old_path": "app/Http/Requests/Sharing/Concerns/ParsesConfirmedPreview.php",
+        "old_class": "App\\Http\\Requests\\Sharing\\Concerns\\ParsesConfirmedPreview",
+        "final_path": "app/Http/Requests/Sharing/Concerns/ParsesConfirmedPreview.php",
+        "final_class": "App\\Http\\Requests\\Sharing\\Concerns\\ParsesConfirmedPreview",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -48542,10 +48542,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "5063d192b538b2c4f5f8efc12e2205a93a70c766",
-        "old_path": "app/Http/Requests/Sharing/Concerns/ReadsShareId.php",
-        "old_class": "App\\Http\\Requests\\Sharing\\Concerns\\ReadsShareId",
-        "final_path": "app/Http/Requests/Sharing/Concerns/ReadsShareId.php",
-        "final_class": "App\\Http\\Requests\\Sharing\\Concerns\\ReadsShareId",
+        "old_path": "app/Http/Requests/Sharing/Concerns/ParsesShareId.php",
+        "old_class": "App\\Http\\Requests\\Sharing\\Concerns\\ParsesShareId",
+        "final_path": "app/Http/Requests/Sharing/Concerns/ParsesShareId.php",
+        "final_class": "App\\Http\\Requests\\Sharing\\Concerns\\ParsesShareId",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -48561,10 +48561,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "4cd9c15e6d8a5771e5ee930333634bc05ea3fd08",
-        "old_path": "app/Http/Requests/Sharing/Concerns/ReadsShareRoot.php",
-        "old_class": "App\\Http\\Requests\\Sharing\\Concerns\\ReadsShareRoot",
-        "final_path": "app/Http/Requests/Sharing/Concerns/ReadsShareRoot.php",
-        "final_class": "App\\Http\\Requests\\Sharing\\Concerns\\ReadsShareRoot",
+        "old_path": "app/Http/Requests/Sharing/Concerns/ParsesShareRoot.php",
+        "old_class": "App\\Http\\Requests\\Sharing\\Concerns\\ParsesShareRoot",
+        "final_path": "app/Http/Requests/Sharing/Concerns/ParsesShareRoot.php",
+        "final_class": "App\\Http\\Requests\\Sharing\\Concerns\\ParsesShareRoot",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -48827,10 +48827,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "38efaa04f00cc985aa71aaedc104c179253ce643",
-        "old_path": "app/Http/Requests/Web/Concerns/ReadsRouteNumber.php",
-        "old_class": "App\\Http\\Requests\\Web\\Concerns\\ReadsRouteNumber",
-        "final_path": "app/Http/Requests/Web/Concerns/ReadsRouteNumber.php",
-        "final_class": "App\\Http\\Requests\\Web\\Concerns\\ReadsRouteNumber",
+        "old_path": "app/Http/Requests/Web/Concerns/ParsesRouteNumber.php",
+        "old_class": "App\\Http\\Requests\\Web\\Concerns\\ParsesRouteNumber",
+        "final_path": "app/Http/Requests/Web/Concerns/ParsesRouteNumber.php",
+        "final_class": "App\\Http\\Requests\\Web\\Concerns\\ParsesRouteNumber",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -50537,10 +50537,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "231ceef8fedeab6a4fc9e8cdc2092a8bdb4cea1a",
-        "old_path": "app/Mcp/Tools/Concerns/ReadsAssignmentArguments.php",
-        "old_class": "App\\Mcp\\Tools\\Concerns\\ReadsAssignmentArguments",
-        "final_path": "app/Mcp/Tools/Concerns/ReadsAssignmentArguments.php",
-        "final_class": "App\\Mcp\\Tools\\Concerns\\ReadsAssignmentArguments",
+        "old_path": "app/Mcp/Tools/Concerns/ParsesAssignmentArguments.php",
+        "old_class": "App\\Mcp\\Tools\\Concerns\\ParsesAssignmentArguments",
+        "final_path": "app/Mcp/Tools/Concerns/ParsesAssignmentArguments.php",
+        "final_class": "App\\Mcp\\Tools\\Concerns\\ParsesAssignmentArguments",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -53615,10 +53615,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "a4d58a366fbc5ed354c333ec4fbb8b6b45494a6c",
-        "old_path": "app/Models/Support/ReadsForActor.php",
-        "old_class": "App\\Models\\Support\\ReadsForActor",
-        "final_path": "app/Models/Support/ReadsForActor.php",
-        "final_class": "App\\Models\\Support\\ReadsForActor",
+        "old_path": "app/Models/Support/ResolvesForActor.php",
+        "old_class": "App\\Models\\Support\\ResolvesForActor",
+        "final_path": "app/Models/Support/ResolvesForActor.php",
+        "final_class": "App\\Models\\Support\\ResolvesForActor",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -64746,8 +64746,8 @@
         "blob": "0e013a8b6cbb2e14f04d02eae5dc50b88202edf9",
         "old_path": "app/Reads/Providers/ReadsServiceProvider.php",
         "old_class": "App\\Reads\\Providers\\ReadsServiceProvider",
-        "final_path": "app/Providers/ReadsServiceProvider.php",
-        "final_class": "App\\Providers\\ReadsServiceProvider",
+        "final_path": "app/Providers/QueriesServiceProvider.php",
+        "final_class": "App\\Providers\\QueriesServiceProvider",
         "status": "move",
         "kind": "class",
         "generator": {
@@ -69736,8 +69736,8 @@
         "blob": "6976b15139903e714e31081842221e99223470ed",
         "old_path": "app/Skills/Console/Concerns/ReadsAudienceOptions.php",
         "old_class": "App\\Skills\\Console\\Concerns\\ReadsAudienceOptions",
-        "final_path": "app/Console/Concerns/ReadsAudienceOptions.php",
-        "final_class": "App\\Console\\Concerns\\ReadsAudienceOptions",
+        "final_path": "app/Console/Concerns/ParsesAudienceOptions.php",
+        "final_class": "App\\Console\\Concerns\\ParsesAudienceOptions",
         "status": "move",
         "kind": "class",
         "generator": {
@@ -100441,10 +100441,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "a8e3493e79fe0e8207e4e5e45560a45d97f3a6e9",
-        "old_path": "app/Processes/Data/RunEvent.php",
-        "old_class": "App\\Processes\\Data\\RunEvent",
-        "final_path": "app/Processes/Data/RunEvent.php",
-        "final_class": "App\\Processes\\Data\\RunEvent",
+        "old_path": "app/Processes/Dtos/RunEvent.php",
+        "old_class": "App\\Processes\\Dtos\\RunEvent",
+        "final_path": "app/Processes/Dtos/RunEvent.php",
+        "final_class": "App\\Processes\\Dtos\\RunEvent",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -100460,10 +100460,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "49b5a0293f4f59f860bcf3c50a32a0577bffc2a6",
-        "old_path": "app/Processes/Data/RunEventBatch.php",
-        "old_class": "App\\Processes\\Data\\RunEventBatch",
-        "final_path": "app/Processes/Data/RunEventBatch.php",
-        "final_class": "App\\Processes\\Data\\RunEventBatch",
+        "old_path": "app/Processes/Dtos/RunEventBatch.php",
+        "old_class": "App\\Processes\\Dtos\\RunEventBatch",
+        "final_path": "app/Processes/Dtos/RunEventBatch.php",
+        "final_class": "App\\Processes\\Dtos\\RunEventBatch",
         "status": "stay",
         "kind": "class",
         "generator": {

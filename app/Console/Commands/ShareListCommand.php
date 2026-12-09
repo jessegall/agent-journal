@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Bus\ConsoleOwner;
-use App\Console\Concerns\ReadsOptionalOption;
+use App\Console\Concerns\ParsesOptionalOption;
 use App\Resolvers\Sharing\ShareListPageResolver;
 use App\Sharing\Enums\ShareStatus;
 use App\Sharing\Models\Share;
@@ -19,7 +19,7 @@ use Illuminate\Support\Collection;
  */
 final class ShareListCommand extends Command
 {
-    use ReadsOptionalOption;
+    use ParsesOptionalOption;
 
     protected $signature = 'share:list {--state= : Only shares in this state} {--after= : The id the page starts after}';
 

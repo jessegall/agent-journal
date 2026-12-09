@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Problems\Commands\RequestProblemHelp;
 
+use App\Actors\ActorReference;
+use App\Agents\Models\Agent;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\RequestKey;
@@ -12,12 +14,15 @@ use App\Inboxes\Contracts\ProblemHandoff;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\Models\Message;
 use App\Records\Commands\LinkRecords\LinkRecordsCommand;
+use App\Records\Dtos\RecordPair;
+use App\Resolvers\Agents\AgentResolver;
 use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Problems\Commands\Support\ProblemCommandHandler;
 use Domain\Problems\Data\ProblemHelpAddress;
 use Domain\Problems\Dtos\ProblemRecipient;
+use Domain\Problems\Exceptions\ProblemRefused;
 use Domain\Problems\Models\Problem;
 use Domain\Problems\Resolvers\ProblemResolver;
 use Domain\Problems\Support\ProblemHelp;
@@ -35,6 +40,7 @@ final readonly class RequestProblemHelpHandler extends ProblemCommandHandler
 
     /**
      * @param  ProblemResolver<Problem>  $problem
+     * @param  AgentResolver<Agent>  $agent
      */
     public function __construct(
 
@@ -42,6 +48,9 @@ final readonly class RequestProblemHelpHandler extends ProblemCommandHandler
 
         #[Bind('problem.id'), Lock]
         private ProblemResolver $problem,
+
+        #[Bind('recipient.actorId')]
+        private AgentResolver $agent,
 
         // ----------[ Dependencies ]----------
 
@@ -73,10 +82,10 @@ final readonly class RequestProblemHelpHandler extends ProblemCommandHandler
         $text = $this->recordHandoff($problem, $command, $recipient, $inbox->id, $key);
 
         $message = yield from $this->childResult(new SendMessageCommand($inbox->id, $text));
-        yield new LinkRecordsCommand(
+        yield new LinkRecordsCommand(new RecordPair(
             new RecordIdentity(Problem::linkType(), $problem->id),
             $message,
-        );
+        ));
 
         return $this->addressOf($inbox->id);
     }
@@ -90,7 +99,7 @@ final readonly class RequestProblemHelpHandler extends ProblemCommandHandler
 
     private function addressOf(string $inboxId): ProblemHelpAddress
     {
-        $url = $this->handoff->authorizedUrl($inboxId);
+        $url = $this->handoff->urlOf($inboxId);
 
         return ProblemHelpAddress::at($url);
     }
@@ -98,8 +107,13 @@ final readonly class RequestProblemHelpHandler extends ProblemCommandHandler
     private function handoffRecipient(RequestProblemHelpCommand $command, Problem $problem): ProblemRecipient
     {
         $problem->assertCurrent($command->problem->version);
+        $agent = $this->agent->resolve();
 
-        return $this->help->recipient($command->recipient);
+        if ($agent->isRetired()) {
+            throw ProblemRefused::recipientUnavailable();
+        }
+
+        return new ProblemRecipient(ActorReference::forAgent($agent->id), $command->recipient->expectedSessionId);
     }
 
     private function recordHandoff(
@@ -111,6 +125,6 @@ final readonly class RequestProblemHelpHandler extends ProblemCommandHandler
     ): string {
         $problem->handOff($recipient->actor, $inboxId, $key);
 
-        return $this->help->text($problem, $command->note);
+        return $this->help->text($problem->asResource(), $command->note);
     }
 }

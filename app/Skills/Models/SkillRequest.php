@@ -90,14 +90,6 @@ final class SkillRequest extends JournalModel implements RootModel
         return $this->belongsTo(SkillRevision::class, 'skill_revision_id');
     }
 
-    // ----------[ Asserts ]----------
-
-    /** @phpstan-assert !null $this->revision */
-    public function assertHasRevision(): void
-    {
-        $this->assertRelatedRecord('revision', SkillRevision::class);
-    }
-
     // ----------[ Internals ]----------
 
     private function prepare(

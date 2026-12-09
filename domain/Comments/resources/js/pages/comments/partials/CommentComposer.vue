@@ -2,7 +2,7 @@
 import { useHostKey } from "@shared/hostKey";
 import { ref, watch } from "vue";
 import { router, useForm } from "@inertiajs/vue3";
-import type { RecordReadsData } from "@generated/types/comments";
+import type { RecordViewsData } from "@generated/types/comments";
 import type { Section } from "@shared/CoreTypes";
 import { post } from "@generated/routes/comments";
 import Button from "@components/button/Button.vue";
@@ -18,7 +18,7 @@ import { clearCommentThread, type CommentThread } from "./commentThreads";
  * paragraphs, or a confirmed quote. A retry keeps its submission key and a failed post keeps the text; a pane's thread
  * keeps the draft across tabs, and a refusal clears it.
  */
-const props = defineProps<{ target: string; version?: string; reads?: RecordReadsData; thread?: CommentThread }>();
+const props = defineProps<{ target: string; version?: string; reads?: RecordViewsData; thread?: CommentThread }>();
 const hostKey = useHostKey();
 
 const form = useForm({

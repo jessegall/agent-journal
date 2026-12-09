@@ -6,10 +6,10 @@ namespace Domain\Plans\Tests\Commands;
 
 use App\Actors\ActorReference;
 use Domain\Plans\Commands\ApplyPlanGraph\ApplyPlanGraphCommand;
+use Domain\Plans\Commands\SuggestPlanGraph\SuggestPlanGraphCommand;
 use Domain\Plans\Commands\UndoPlanGraph\UndoPlanGraphCommand;
 use Domain\Plans\Exceptions\PlanGraphChangeMissing;
 use Domain\Plans\Models\Plan;
-use Domain\Plans\Support\Plan\PlanGraphEditor;
 use Domain\Plans\Tests\Fixtures\PlanFixtureBuilder;
 use Domain\Plans\Tests\Fixtures\TestPhase;
 use Domain\Plans\Tests\Fixtures\TestPlan;
@@ -52,7 +52,7 @@ final class UndoPlanGraphTest extends TestCase
             ->withPhase('Build', fn (TestPhase $phase) => $phase->withTasks($this->build->assignmentIdentity()))
             ->planCalled('Ship');
         $this->build->createTaskDependency($this->design, ActorReference::system());
-        $this->journal->asOwnerReading(fn () => $this->app->make(PlanGraphEditor::class)->suggest($this->plan));
+        $this->journal->asOwner(new SuggestPlanGraphCommand($this->plan->id));
     }
 
     public function test_undo_restores_the_original_waits_once(): void

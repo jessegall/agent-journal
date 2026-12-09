@@ -6,13 +6,15 @@ namespace Domain\Tasks\Commands\StartTask;
 
 use App\Actors\ActorReference;
 use App\Bus\Attributes\Atomic;
-use App\Bus\Contracts\CommandFactCollector;
+use App\Bus\Attributes\HoldsFacts;
+use App\Bus\Contracts\AdvisoryLock;
 use App\States\Contracts\Work\CallerStackTargetReader;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
+use Domain\Tasks\Commands\Support\LocksTaskGraph;
+use Domain\Tasks\Commands\Support\ResolvesTaskWaits;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Commands\TakeTask\TakeTaskCommand;
-use Domain\Tasks\Contracts\TaskDependencySource;
 use Domain\Tasks\Dtos\TaskDependencyLink;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskWorkAccepted;
@@ -22,7 +24,6 @@ use Domain\Tasks\Exceptions\TaskRunTaken;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
 use Domain\Tasks\Resolvers\TaskResolver;
-use Domain\Tasks\Support\TaskGraphLock;
 use Generator;
 
 /**
@@ -31,8 +32,12 @@ use Generator;
  * the run and the task's assignment, and its transaction listeners run before the reply.
  */
 #[Atomic]
+#[HoldsFacts]
 final readonly class StartTaskHandler extends TaskCommandHandler
 {
+    use LocksTaskGraph;
+    use ResolvesTaskWaits;
+
     /**
      * @param  TaskResolver<Task>  $task
      */
@@ -45,9 +50,7 @@ final readonly class StartTaskHandler extends TaskCommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private CommandFactCollector $facts,
-        private TaskDependencySource $waits,
-        private TaskGraphLock $graphLock,
+        private AdvisoryLock $advisoryLock,
         private CallerStackTargetReader $targets,
 
     ) {}
@@ -57,7 +60,7 @@ final readonly class StartTaskHandler extends TaskCommandHandler
      * actor holds is not taken. A fresh start, of an open or a blocked task, waits until every task it
      * waits for is finished or skipped; a repeat start of a started task keeps its run.
      *
-     * @return Generator<int, TaskWorkAccepted, mixed, int>
+     * @return Generator<int, TakeTaskCommand|TaskWorkAccepted, mixed, int>
      *
      * @throws TaskRestartRefused
      * @throws TaskRunTaken
@@ -67,7 +70,7 @@ final readonly class StartTaskHandler extends TaskCommandHandler
     {
         $targetTask = $this->task->resolve();
 
-        $task = $this->graphLock->lockForStart($targetTask);
+        $task = $this->lockTaskForStart($targetTask);
 
         $actor = $command->actor();
 
@@ -75,7 +78,11 @@ final readonly class StartTaskHandler extends TaskCommandHandler
             $this->assertWaitsMet($task);
         }
 
-        $this->startHoldingFacts($task, $actor);
+        $task->start($actor);
+
+        $run = $this->currentRunOf($task, $actor);
+
+        yield new TakeTaskCommand($task->id, $run->run_number);
 
         foreach ($this->targets->ofCaller() as $target) {
             yield new TaskWorkAccepted($target, $task->id);
@@ -85,24 +92,11 @@ final readonly class StartTaskHandler extends TaskCommandHandler
     }
 
     /**
-     * Starts and takes the task with its facts held until the start returns, then runs their listeners.
-     */
-    private function startHoldingFacts(Task $task, ActorReference $actor): void
-    {
-        $this->facts->holdUntilReturn(fn (): Generator => $this->startAndTake($task, $actor));
-        $this->facts->runTransactionListeners();
-    }
-
-    /**
      * @throws TaskDependenciesUnmet
      */
     private function assertWaitsMet(Task $task): void
     {
-        $waitsFor = $this->waits->waitsOf($task->id)->waitsFor;
-
-        $waits = collect($waitsFor)->reject(fn (TaskDependencyLink $link) => $link->isSatisfied)->all();
-
-        $unmet = array_values($waits);
+        $unmet = $this->unmetWaitsOf($task);
 
         if (! $this->hasUnmetDependencies($unmet)) {
             return;
@@ -124,14 +118,6 @@ final readonly class StartTaskHandler extends TaskCommandHandler
         $current = $task->current_run;
 
         return $current->getOrCall(fn (): TaskRun => $task->createTaskRun($starter));
-    }
-
-    private function startAndTake(Task $task, ActorReference $actor): Generator
-    {
-        $task->start($actor);
-        $run = $this->currentRunOf($task, $actor);
-
-        yield new TakeTaskCommand($task->id, $run->run_number);
     }
 
     /** @phpstan-assert-if-true !array{} $unmet */

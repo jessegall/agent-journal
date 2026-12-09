@@ -158,12 +158,6 @@ final class RuleRevision extends JournalModel implements ProjectOwned
 
     // ----------[ Asserts ]----------
 
-    /** @phpstan-assert !null $this->proposalRevision */
-    public function assertHasProposalRevision(): void
-    {
-        $this->assertRelatedRecord('proposalRevision', RuleProposalRevision::class);
-    }
-
     /**
      * Refuses readers that do not fit the rule: one for a rule with a verification contract, none otherwise.
      *

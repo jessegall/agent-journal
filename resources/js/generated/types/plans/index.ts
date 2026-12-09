@@ -1,5 +1,5 @@
 import { NumberGroupResource, ProjectResource, ListPageLayoutData, PageComponentData, ChildPageTabData, ReaderPage, AssignmentData } from '../core';
-import { TaskGraph, TaskStatus } from '../tasks';
+import { TaskGraphSuggestion, TaskGraph, TaskStatus, TaskDependencyPair } from '../tasks';
 export type PhaseCheckData = {
 readonly operation: string,
 readonly outcome: string,
@@ -82,6 +82,16 @@ readonly page: number,
 readonly plan?: string,
 readonly state?: PlanStateGroup,
 };
+export type PlanGraphChangeResource = {
+readonly id: string,
+readonly planId: string,
+readonly actorType: string,
+readonly actorId: string,
+readonly suggestion: TaskGraphSuggestion | null,
+readonly undo: PlanGraphUndo | null,
+readonly expiresAt: string,
+readonly plan?: PlanResource,
+};
 export type PlanGraphPage = {
 graph: TaskGraph,
 target: PlanPageTargetData,
@@ -89,6 +99,11 @@ tab: string,
 tabComponent: PageComponentData,
 layout: ListPageLayoutData,
 title?: string | null,
+};
+export type PlanGraphUndo = {
+readonly version: string,
+readonly added: TaskDependencyPair[],
+readonly removed: TaskDependencyPair[],
 };
 export type PlanOutlineData = {
 readonly phases: PhaseHeadingData[],
@@ -123,6 +138,7 @@ readonly status: PlanStatus,
 readonly finishNote: string | null,
 readonly cancelReason: string | null,
 readonly currentApproval?: PlanReviewEditionResource,
+readonly graphChanges: PlanGraphChangeResource[],
 readonly latestApproval?: PlanReviewEditionResource,
 readonly latestReview?: PlanReviewEditionResource,
 readonly numberGroup?: NumberGroupResource,

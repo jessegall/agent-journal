@@ -10,13 +10,15 @@ use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
+use Domain\Plans\Commands\Support\ResolvesTasks;
 use Domain\Plans\Exceptions\TaskAlreadyInAPhase;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Resolvers\PhaseResolver;
 use Domain\Plans\Support\Plan\PlanProgressCount;
 use Domain\Tasks\Contracts\TaskProgressCounter;
-use Domain\Tasks\Contracts\TaskVisibility;
+use Domain\Tasks\Models\Task;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection as SupportCollection;
 use PhpOption\Option;
 
 /**
@@ -26,6 +28,8 @@ use PhpOption\Option;
  */
 final readonly class AddPhaseTasksHandler extends PlanCommandHandler
 {
+    use ResolvesTasks;
+
     /**
      * @param  PhaseResolver<Phase>  $phase
      * @param  PhaseResolver<Collection<int, Phase>>  $holders
@@ -42,7 +46,6 @@ final readonly class AddPhaseTasksHandler extends PlanCommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private TaskVisibility $tasks,
         private TaskProgressCounter $taskCounts,
 
     ) {}
@@ -57,9 +60,15 @@ final readonly class AddPhaseTasksHandler extends PlanCommandHandler
 
         $plan->assertNotUnderReview();
         $phase->assertAtRevision($command->expectedRevision);
-        $this->tasks->requireAllVisibleBeside($taskIds, $phase);
+
+        $tasks = $this->tasksOf($taskIds);
+
+        foreach ($tasks as $task) {
+            $task->assertSameProjectAs($phase);
+        }
+
         $this->assertTasksUnplaced($taskIds);
-        $this->insertTasks($phase, $taskIds);
+        $this->insertTasks($phase, $taskIds, $tasks);
         $plan->currentApproval?->markHistorical();
     }
 
@@ -67,8 +76,9 @@ final readonly class AddPhaseTasksHandler extends PlanCommandHandler
      * Places each task after the phase's last one and counts their progress into the phase and its plan.
      *
      * @param  list<string>  $ids
+     * @param  SupportCollection<string, Task>  $tasks
      */
-    private function insertTasks(Phase $phase, array $ids): void
+    private function insertTasks(Phase $phase, array $ids, SupportCollection $tasks): void
     {
         $next = $phase->nextTaskPosition();
 
@@ -76,7 +86,7 @@ final readonly class AddPhaseTasksHandler extends PlanCommandHandler
             $phase->createPhaseTask($taskId, $next + $offset);
         }
 
-        $count = $this->taskCounts->progressOfPlaced($ids);
+        $count = $this->taskCounts->progressOf($tasks->map->asResource());
         $added = PlanProgressCount::of($count);
         $phaseProgress = $phase->progress->plus($added);
         $phase->recordProgress($phaseProgress);
@@ -94,10 +104,10 @@ final readonly class AddPhaseTasksHandler extends PlanCommandHandler
     private function assertTasksUnplaced(array $taskIds): void
     {
         $counts = array_count_values($taskIds);
-        $repeated = array_filter($counts, self::isRepeated(...));
+        $repeated = array_filter($counts, $this->isRepeated(...));
         $duplicates = array_keys($repeated);
         $holders = $this->holders->resolve();
-        $placedIds = $holders->flatMap(self::taskIdsOf(...))->intersect($taskIds);
+        $placedIds = $holders->flatMap($this->taskIdsOf(...))->intersect($taskIds);
         $placed = Option::fromValue($placedIds->first());
 
         $hasDuplicates = $duplicates !== [];
@@ -111,7 +121,7 @@ final readonly class AddPhaseTasksHandler extends PlanCommandHandler
         }
     }
 
-    private static function isRepeated(int $count): bool
+    private function isRepeated(int $count): bool
     {
         return $count > 1;
     }
@@ -119,7 +129,7 @@ final readonly class AddPhaseTasksHandler extends PlanCommandHandler
     /**
      * @return list<string>
      */
-    private static function taskIdsOf(Phase $phase): array
+    private function taskIdsOf(Phase $phase): array
     {
         return $phase->taskIds();
     }

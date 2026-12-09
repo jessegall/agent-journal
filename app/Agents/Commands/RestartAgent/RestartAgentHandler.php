@@ -59,9 +59,9 @@ final readonly class RestartAgentHandler implements CommandHandler
         }
 
         $session = $live->get();
-        $restart = self::restartOf($agent, $session, $command);
+        $restart = $this->restartOf($agent, $session, $command);
 
-        if (self::isAppliedAtOnce($agent, $session)) {
+        if ($this->isAppliedAtOnce($agent, $session)) {
             yield new ApplyAgentRestartCommand($session->agent_id, $restart->id);
         }
 
@@ -72,7 +72,7 @@ final readonly class RestartAgentHandler implements CommandHandler
      * The agent's open restart widened with the command's settings, or else a new restart of the session, waiting on
      * its live turn when one runs.
      */
-    private static function restartOf(Agent $agent, AgentSession $session, RestartAgentCommand $command): AgentRestart
+    private function restartOf(Agent $agent, AgentSession $session, RestartAgentCommand $command): AgentRestart
     {
         $open = $agent->openRestart;
         $projectChange = $command->projectChange;
@@ -92,7 +92,7 @@ final readonly class RestartAgentHandler implements CommandHandler
     /**
      * Whether the restart applies now: it is a new one and no turn of the session is live.
      */
-    private static function isAppliedAtOnce(Agent $agent, AgentSession $session): bool
+    private function isAppliedAtOnce(Agent $agent, AgentSession $session): bool
     {
         return $agent->openRestart === null && $session->liveTurn === null;
     }

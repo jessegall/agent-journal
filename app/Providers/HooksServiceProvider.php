@@ -36,7 +36,6 @@ use App\Sessions\Models\StopCheck;
 use App\Sessions\States\Support\SessionBaseStateFactory;
 use App\Skills\Contracts\Work\StackTransactionRunner;
 use App\States\ActorStackSessionProvider;
-use App\States\AgentFocusStore;
 use App\States\AgentState;
 use App\States\CallerStackTargetReader;
 use App\States\Contracts\FrameFactory as FrameFactoryContract;
@@ -44,7 +43,6 @@ use App\States\Contracts\ScriptMomentRunner;
 use App\States\Contracts\StackInspector as StackInspectorContract;
 use App\States\Contracts\StateBuilder as StateBuilderContract;
 use App\States\Contracts\StateTypeCatalogue as StateTypeCatalogueContract;
-use App\States\Contracts\Work\AgentFocusStore as AgentFocusStoreContract;
 use App\States\Contracts\Work\CallerStackTargetReader as CallerStackTargetsContract;
 use App\States\Contracts\Work\CurrentState as CurrentStateContract;
 use App\States\Contracts\Work\IncomingWorkRegistry as IncomingWorkRegistryContract;
@@ -60,13 +58,16 @@ use App\States\StackStatePushService;
 use App\States\StackTransaction;
 use App\States\StartPayloads\SessionStart;
 use App\States\StateBuilder;
+use App\States\StateCatalog\StateTypeRegistry;
 use App\States\StateTypeCatalogue;
+use App\States\StateTypeRegistryBuilder;
 use App\States\UserStack;
 use App\Support\Reflection\Reflector;
 use App\Support\StackOperationDeadline;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Config\Repository;
 use Illuminate\Contracts\Events\Dispatcher;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Events\Dispatcher as LaravelEventDispatcher;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
@@ -200,7 +201,6 @@ final class HooksServiceProvider extends ServiceProvider
 
     private function bindStackAccess(): void
     {
-        $this->app->bind(AgentFocusStoreContract::class, AgentFocusStore::class);
         $this->app->bind(CurrentStateContract::class, CurrentState::class);
         $this->app->bind(StackTransactionRunner::class, StackTransaction::class);
     }
@@ -215,6 +215,7 @@ final class HooksServiceProvider extends ServiceProvider
         $this->app->singleton(IncomingWorkRegistryContract::class, IncomingWorkRegistry::class);
 
         $this->app->singleton(StateTypeCatalogue::class);
+        $this->app->singleton(StateTypeRegistry::class, self::stateTypeRegistry(...));
         $this->app->singleton(StateMethodRegistry::class);
 
         $this->app->when(SessionBaseStateFactory::class)
@@ -279,5 +280,10 @@ final class HooksServiceProvider extends ServiceProvider
     {
         return ! Reflector::extendsType($type, AgentState::class)
             || ! StateBuilder::startsFrom($type, SessionStart::class);
+    }
+
+    private static function stateTypeRegistry(Application $app): StateTypeRegistry
+    {
+        return $app->make(StateTypeRegistryBuilder::class)->build();
     }
 }

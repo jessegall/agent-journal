@@ -6,9 +6,7 @@ namespace App\Projects\Project;
 
 use App\Projects\Data\WorktreeReceiptData;
 use App\Projects\Exceptions\ProjectFolderRefused;
-use App\Projects\Models\ProjectFolder;
 use App\Projects\Models\ProjectWorktree;
-use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Projects\ProjectResolver;
 
 /**
@@ -23,77 +21,32 @@ final readonly class ProjectWorktreeService
         private ProjectExportCatalogue $exports,
     ) {}
 
-    /**
-     * The agent's worktree of the folder's project, made at the session's start commit or found by the manager when it
-     * is not ready for the folder yet; a manager answer lost on the way is asked again under the same operation.
-     */
-    public function checkoutFor(ProjectFolder $folder, string $agentId, string $startCommit): ProjectWorktree
-    {
-        $tree = $this->worktreeOf($folder, $agentId);
-
-        $tree->assertNotRemoving();
-
-        if ($tree->isReadyFor($folder)) {
-            return $tree;
-        }
-
-        if ($tree->needsPreparingFor($folder)) {
-            $tree->prepareFor($folder);
-        }
-
-        $tree->settle($this->receiptOf($folder, $tree, 'make', [$startCommit]));
-
-        return $tree;
-    }
-
     public function removalReceipt(ProjectWorktree $tree): WorktreeReceiptData
     {
         $folder = ProjectResolver::one($tree->project_id)->resolve()->attached_folder;
 
-        return $this->receiptOf($folder, $tree, 'remove');
+        $command = $tree->worktreeCommand($folder->id, 'remove');
+
+        return $this->receiptFor($folder->export_id, $tree->operation_id, $command);
     }
 
     /**
-     * @param  list<string>  $arguments  what the action takes beyond the worktree, such as a new checkout's commit
+     * Runs a worktree command of the folder manager on the folder's export and answers its receipt.
+     *
+     * @param  list<string>  $command
+     *
+     * @throws ProjectFolderRefused when the installation no longer exports the folder
      */
-    private function receiptOf(
-        ProjectFolder $folder,
-        ProjectWorktree $tree,
-        string $action,
-        array $arguments = [],
-    ): WorktreeReceiptData {
-        $export = $this->exports->find($folder->export_id)->getOrThrow(
-            ProjectFolderRefused::unknownExport($folder->export_id),
-        );
-
-        $command = [
-            ProjectFolderService::PROJECT_SCRIPT_FOLDER.'/worktree.php',
-            $action,
-            $folder->id,
-            $tree->operation_id,
-            $tree->id,
-            $tree->branch,
-            $tree->relative_path,
-            ...$arguments,
-        ];
+    public function receiptFor(string $exportId, string $operationId, array $command): WorktreeReceiptData
+    {
+        $export = $this->exports->find($exportId)->getOrThrow(ProjectFolderRefused::unknownExport($exportId));
 
         return $this->folders->runProjectCommand(
             $command,
             $export->daemonPath,
             $export->hostPath,
-            $tree->operation_id,
+            $operationId,
             WorktreeReceiptData::class,
         );
-    }
-
-    /**
-     * The agent's worktree of the folder's project, reserved now when it has none.
-     */
-    private function worktreeOf(ProjectFolder $folder, string $agentId): ProjectWorktree
-    {
-        $agent = AgentResolver::one($agentId)->locked()->resolve();
-        $existing = $agent->worktreeIn($folder->project_id);
-
-        return $existing->getOrCall(static fn (): ProjectWorktree => $agent->createProjectWorktree($folder));
     }
 }

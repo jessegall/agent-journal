@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Requests;
 
-use App\Http\Requests\Concerns\ReadsOptionalInput;
+use App\Http\Requests\Concerns\ParsesOptionalInput;
 use App\Processes\Enums\OutputStream;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
@@ -13,7 +13,7 @@ use Inertia\Support\Header;
 #[Scoped]
 final class ChatScrollRequest extends FormRequest
 {
-    use ReadsOptionalInput;
+    use ParsesOptionalInput;
 
     /** @return array<string, list<string>> */
     public function rules(): array

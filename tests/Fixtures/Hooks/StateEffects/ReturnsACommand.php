@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Hooks\StateEffects;
 
-use App\Records\Commands\UnlinkRecords\UnlinkRecordsCommand;
-use App\States\AgentState;
 use App\Agents\Inputs\StopRequested;
+use App\Records\Commands\UnlinkRecords\UnlinkRecordsCommand;
+use App\Records\Dtos\RecordPair;
+use App\States\AgentState;
 use App\Support\Data\RecordIdentity;
 
 /**
@@ -16,7 +17,6 @@ final class ReturnsACommand extends AgentState
 {
     public function onStopRequested(StopRequested $input): UnlinkRecordsCommand
     {
-        return new UnlinkRecordsCommand(new RecordIdentity('tasks.task', '1'), new RecordIdentity('tasks.task', '2'));
+        return new UnlinkRecordsCommand(new RecordPair(new RecordIdentity('tasks.task', '1'), new RecordIdentity('tasks.task', '2')));
     }
-
 }

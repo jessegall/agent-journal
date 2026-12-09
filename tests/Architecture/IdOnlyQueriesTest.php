@@ -1,0 +1,55 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture;
+
+use Tests\Architecture\Support\IdOnlyReadScan;
+use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Support\ScanCache\ScanCache;
+use Tests\Support\TimeLimits\TimeLimit;
+
+/**
+ * No command handler reads a record only for its id: the command already carries it under the name its #[Bind]
+ * reads, and each child command reads and refuses a missing record itself.
+ */
+#[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
+final class IdOnlyQueriesTest extends TestCase
+{
+    private const string FIXTURES = 'tests/Fixtures/IdOnlyReads';
+
+    private const string FIX = 'Replace each read with its command id, then delete the unread resolvers: run php tools/refactoring/id-only-reads.php --apply app domain twice';
+
+    public function test_a_read_used_only_for_its_id_and_an_unread_resolver_are_found_and_a_read_that_changes_its_record_is_not(): void
+    {
+        $read = IdOnlyReadScan::findingOf(['handler' => 'HandOverNoteHandler', 'variable' => 'note', 'id' => '$command->noteId']);
+        $unread = IdOnlyReadScan::unreadFindingOf(['handler' => 'ForwardNoteHandler', 'name' => 'note', 'resolver' => 'NoteResolver', 'locked' => true]);
+        $expected = [$unread, $read];
+
+        $this->assertSame($expected, self::findingsIn([base_path(self::FIXTURES)]));
+    }
+
+    public function test_no_handler_reads_a_record_only_for_its_id(): void
+    {
+        $found = self::findingsIn([app_path(), ...DomainFileReader::domainCode()]);
+
+        $this->assertNoResults($found, self::FIX);
+    }
+
+    /**
+     * @param  list<string>  $folders
+     * @return list<string>
+     */
+    private static function findingsIn(array $folders): array
+    {
+        $found = [];
+
+        foreach (ScanCache::findingsInFolders(new IdOnlyReadScan(), $folders) as $findings) {
+            array_push($found, ...$findings);
+        }
+
+        sort($found);
+
+        return $found;
+    }
+}

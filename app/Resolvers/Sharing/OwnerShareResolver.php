@@ -36,9 +36,9 @@ final class OwnerShareResolver extends AbstractResolver
     /**
      * The resolver of the owner's share with this id.
      */
-    public static function of(string $ownerUserId, string $shareId): self
+    public static function of(string $userId, string $shareId): self
     {
-        $selection = new OwnerShareSelection($ownerUserId, $shareId);
+        $selection = new OwnerShareSelection($userId, $shareId);
         $context = ResolverContext::of(['page' => $selection]);
 
         return ResolverFactory::build(self::class, $context);

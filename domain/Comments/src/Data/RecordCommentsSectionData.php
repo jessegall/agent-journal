@@ -17,14 +17,14 @@ final class RecordCommentsSectionData extends Data
 {
     public function __construct(
         public readonly string $target,
-        public readonly RecordReadsData|Optional $reads = new Optional(),
+        public readonly RecordViewsData|Optional $reads = new Optional(),
         public readonly string|Optional $version = new Optional(),
     ) {}
 
     /**
      * One version of a record, with who read it.
      */
-    public static function ofVersion(string $target, RecordReadsData $reads, string $version): self
+    public static function ofVersion(string $target, RecordViewsData $reads, string $version): self
     {
         return new self($target, $reads, $version);
     }

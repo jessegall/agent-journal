@@ -40,7 +40,7 @@ final readonly class NotifyAgentHandler implements CommandHandler
      */
     public function handle(NotifyAgentCommand $command): Generator
     {
-        $session = $this->agent->resolve()->flatMap(self::liveSessionOf(...));
+        $session = $this->agent->resolve()->flatMap($this->liveSessionOf(...));
 
         if ($session->isEmpty()) {
             return false;
@@ -56,7 +56,7 @@ final readonly class NotifyAgentHandler implements CommandHandler
     /**
      * @return Option<AgentSession>
      */
-    private static function liveSessionOf(Agent $agent): Option
+    private function liveSessionOf(Agent $agent): Option
     {
         return Option::fromValue($agent->liveSession);
     }

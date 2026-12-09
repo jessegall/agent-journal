@@ -7,11 +7,11 @@ namespace App\States\Mutations;
 use App\Agents\Models\AgentStackRecord;
 use App\States\AgentStack;
 use App\States\AgentState;
+use App\States\Concerns\PushesStates;
 use App\States\Data\StackTarget;
 use App\States\MomentReplyDriver;
 use App\States\StackRestorer;
 use App\States\StateTypeCatalogue;
-use App\Support\Storage\FrameRecordList;
 
 /**
  * The one way a state is pushed onto a stack, for every caller that has already authorized and locked it: finished
@@ -20,6 +20,8 @@ use App\Support\Storage\FrameRecordList;
  */
 final readonly class StatePush
 {
+    use PushesStates;
+
     public function __construct(
         private StackRestorer $restorer,
         private StateTypeCatalogue $types,
@@ -31,11 +33,7 @@ final readonly class StatePush
      */
     public function push(StackTarget $target, AgentStackRecord $record, AgentState $state): AgentStack
     {
-        $before = $this->restorer->restore($record->frames, $record->target);
-        $after = $this->prepare($before, $state);
-        $this->settle($target, $record, $before, $after);
-
-        return $after;
+        return $this->pushState($target, $record, $state);
     }
 
     /**
@@ -43,57 +41,14 @@ final readonly class StatePush
      */
     public function prepare(AgentStack $before, AgentState $state): AgentStack
     {
-        return $before->withoutExposedInactive()->withStateOnTop($state);
+        return $this->prepareStatePush($before, $state);
     }
 
     /**
-     * Saves the stack, then runs its moments once, so a moment's command finds its frame saved, then saves again what a
-     * state set on entering, resuming or leaving.
+     * Saves the stack, then runs its moments once, then saves again what a state set on entering, resuming or leaving.
      */
     public function settle(StackTarget $target, AgentStackRecord $record, AgentStack $before, AgentStack $after): void
     {
-        $this->persist($record, $before, $after);
-        $saved = $after->records();
-        $this->runMoments($target, $before, $after);
-
-        if ($this->changedSavedRecords($after, $saved)) {
-            $record->saveFrames($after->records(), $this->types->ticking());
-        }
-    }
-
-    /**
-     * Saves the stack when it differs from what the row held, by its frames or by their values.
-     */
-    public function persist(AgentStackRecord $record, AgentStack $before, AgentStack $after): void
-    {
-        if ($this->hasSameRecords($after, $before)) {
-            return;
-        }
-
-        $record->saveFrames($after->records(), $this->types->ticking());
-    }
-
-    private function runMoments(StackTarget $target, AgentStack $before, AgentStack $after): void
-    {
-        if ($this->hasDifferentFrames($after, $before)) {
-            $this->moments->drive($target, $before->snapshot(), $after);
-        }
-    }
-
-    private function changedSavedRecords(
-        AgentStack $after,
-        FrameRecordList $saved,
-    ): bool {
-        return $after->records() != $saved;
-    }
-
-    private function hasSameRecords(AgentStack $after, AgentStack $before): bool
-    {
-        return $after->records() == $before->records();
-    }
-
-    private function hasDifferentFrames(AgentStack $after, AgentStack $before): bool
-    {
-        return $after->frameIds() !== $before->frameIds();
+        $this->settleStatePush($target, $record, $before, $after);
     }
 }

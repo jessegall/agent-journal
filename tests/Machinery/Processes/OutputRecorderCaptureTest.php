@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Processes;
 
-use App\Actors\ActorReference;
-use App\Processes\Dtos\CapturedChunk;
 use App\Processes\Dtos\SegmentEnd;
 use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\CaptureStatus;
@@ -13,15 +11,12 @@ use App\Processes\Enums\OutputStream;
 use App\Processes\Exceptions\OutputStorageFailed;
 use App\Processes\ManifestCheck;
 use App\Processes\Models\OutputChunk;
-use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Processes\OutputRecorder;
-use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Storage;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\Processes\ProcessOutputDisk;
 use Tests\Support\RefreshHookDatabase;
-use Tests\Support\TestRunAdmissionFactory;
 use Tests\TestCase;
 
 /**
@@ -45,15 +40,17 @@ final class OutputRecorderCaptureTest extends TestCase
     public function test_a_removed_chunk_file_is_a_gap_in_the_manifest(): void
     {
         $segment = $this->segment();
-        $recorder = $this->app->make(OutputRecorder::class);
-        $recorder->append(new CapturedChunk($segment, OutputStream::Stdout, 'first ', CarbonImmutable::now()));
-        $recorder->append(new CapturedChunk($segment, OutputStream::Stdout, 'second', CarbonImmutable::now()));
+        $this->journal->segmentOutput($segment, OutputStream::Stdout, 'first ')
+            ->segmentOutput($segment, OutputStream::Stdout, 'second', 6);
 
         Storage::disk(OutputRecorder::DISK)->delete(
             OutputChunk::query()->where('segment_run_id', $segment->id)->where('offset', 0)->firstOrFail()->storage_path,
         );
 
-        $this->assertSame(CaptureStatus::Incomplete, $this->app->make(ManifestCheck::class)->stateOf($segment->refresh()));
+        $resource = $segment->refresh()->load('chunks')->asResource();
+        $state = $this->app->make(ManifestCheck::class)->stateOf($resource, $resource->chunks);
+
+        $this->assertSame(CaptureStatus::Incomplete, $state);
     }
 
     public function test_a_failed_write_stops_with_storage_failed(): void
@@ -64,8 +61,12 @@ final class OutputRecorderCaptureTest extends TestCase
 
         $this->expectException(OutputStorageFailed::class);
 
-        $this->app->make(OutputRecorder::class)->append(
-            new CapturedChunk($segment, OutputStream::Stdout, 'bytes', CarbonImmutable::now()),
+        $this->app->make(OutputRecorder::class)->writeChunk(
+            $segment->process_run_id,
+            $segment->id,
+            OutputStream::Stdout,
+            0,
+            'bytes',
         );
     }
 
@@ -78,7 +79,7 @@ final class OutputRecorderCaptureTest extends TestCase
 
     private function segment(): SegmentRun
     {
-        $run = ProcessRun::create(ActorReference::system(), TestRunAdmissionFactory::of());
+        $run = $this->journal->agent('Runner')->actAs('Runner')->createProcessRun('Head', 'head');
         $segment = $run->createSegmentRun(new SegmentKey(1, 1, 'head'));
         $segment->start('host', 1);
         $segment->finishProcess(SegmentEnd::exited(0));

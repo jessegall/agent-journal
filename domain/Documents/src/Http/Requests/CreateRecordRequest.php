@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Requests;
 
-use App\Http\Requests\Concerns\ReadsSelectedProject;
+use App\Http\Requests\Concerns\ParsesSelectedProject;
 use App\Support\RecordReference;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
@@ -16,7 +16,7 @@ use Illuminate\Foundation\Http\FormRequest;
 #[Scoped]
 final class CreateRecordRequest extends FormRequest
 {
-    use ReadsSelectedProject;
+    use ParsesSelectedProject;
 
     /**
      * @return array<string, list<string>>

@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Domain\Documents\Commands\OpenDocument;
 
 use App\Actors\ActorReference;
-use App\Sessions\Contracts\SessionProvenance;
+use App\Sessions\Concerns\RecordsSessionOrigins;
+use App\Sessions\Contracts\CurrentSession;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
@@ -18,7 +19,6 @@ use Domain\Documents\Models\DocumentDraft;
 use Domain\Documents\Models\DocumentRevision;
 use Domain\Documents\Resolvers\DocumentResolver;
 use Domain\Documents\Resolvers\Scopes\DocumentReferenceScope;
-use Domain\Documents\Support\DocumentRevisionReader;
 use Domain\Documents\Support\RequestEditor;
 use PhpOption\Option;
 
@@ -28,6 +28,8 @@ use PhpOption\Option;
  */
 final readonly class OpenDocumentHandler extends DocumentCommandHandler
 {
+    use RecordsSessionOrigins;
+
     /**
      * @param  DocumentResolver<Document>  $document
      * @param  DocumentResolver<Option<Document>>  $held
@@ -36,7 +38,7 @@ final readonly class OpenDocumentHandler extends DocumentCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock, Load('currentRevision'), Scoped(new DocumentReferenceScope('documentNumber'))]
+        #[Lock, Load('currentRevision', 'draft'), Scoped(new DocumentReferenceScope('documentNumber'))]
         private DocumentResolver $document,
 
         #[Optional, Scoped(DocumentResolver::WITH_DRAFT_HELD_BY, 'actor', reset: true)]
@@ -45,7 +47,7 @@ final readonly class OpenDocumentHandler extends DocumentCommandHandler
         // ----------[ Dependencies ]----------
 
         private RequestEditor $editors,
-        private SessionProvenance $provenance,
+        private CurrentSession $currentSession,
 
     ) {}
 
@@ -59,7 +61,9 @@ final readonly class OpenDocumentHandler extends DocumentCommandHandler
             $this->assertDocumentRevision($document, $expectedRevision);
         }
 
-        $baseRevision = DocumentRevisionReader::current($document);
+        $document->assertHasCurrentRevision();
+
+        $baseRevision = $document->currentRevision;
 
         return $this->openForEditor($document, $baseRevision, $command->actor());
     }
@@ -79,7 +83,7 @@ final readonly class OpenDocumentHandler extends DocumentCommandHandler
         }
 
         $draft = $document->createDocumentDraft($baseRevision, $editor);
-        $this->provenance->record($draft);
+        $this->recordSessionOrigin($draft);
 
         return $draft->reference($document);
     }
@@ -89,7 +93,7 @@ final readonly class OpenDocumentHandler extends DocumentCommandHandler
      */
     private function rejoined(DocumentDraft $held, Document $document): DraftReference
     {
-        if (! $this->editors->isEditing($held)) {
+        if (! $held->isEditingIn($this->editors->editor(), $this->editors->profileSessionId())) {
             throw DraftHeld::byOther($held->holder_label);
         }
 

@@ -10,14 +10,14 @@ use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
-use Domain\Plans\Dtos\PlanGraphUndo;
+use Domain\Plans\Data\PlanGraphUndo;
 use Domain\Plans\Exceptions\PlanGraphChangeMissing;
 use Domain\Plans\Models\Plan;
+use Domain\Plans\Models\PlanGraphChange;
 use Domain\Plans\Resolvers\PlanResolver;
-use Domain\Plans\Support\Plan\PlanGraphCache;
 use Domain\Plans\Support\Plan\PlanGraphEditor;
 use Domain\Tasks\Commands\ApplyTaskDependencies\ApplyTaskDependenciesCommand;
-use Domain\Tasks\Contracts\TaskGraphSource;
+use Domain\Tasks\Commands\Support\ResolvesTaskGraph;
 use Generator;
 
 /**
@@ -28,6 +28,7 @@ use Generator;
 final readonly class ApplyPlanGraphHandler extends PlanCommandHandler
 {
     use InteractsWithBus;
+    use ResolvesTaskGraph;
 
     /**
      * @param  PlanResolver<Plan>  $plan
@@ -36,13 +37,11 @@ final readonly class ApplyPlanGraphHandler extends PlanCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock, Load('phaseTasks')]
+        #[Bind, Lock, Load('phaseTasks', 'graphChanges')]
         private PlanResolver $plan,
 
         // ----------[ Dependencies ]----------
 
-        private PlanGraphCache $changes,
-        private TaskGraphSource $graphs,
         private PlanGraphEditor $editor,
 
     ) {}
@@ -56,23 +55,30 @@ final readonly class ApplyPlanGraphHandler extends PlanCommandHandler
     {
         $plan = $this->plan->resolve();
 
-        $actorId = $command->actor()->id;
-
-        $planId = $plan->id;
-        $apply = $this->dependencyChange($plan, $actorId);
+        $change = $plan->graphChangeOf($command->actor())->getOrThrow(PlanGraphChangeMissing::suggestion());
+        $apply = $this->dependencyChange($plan, $change);
 
         $graph = yield from $this->childResult($apply);
 
-        $this->changes->keepUndo($planId, $actorId, new PlanGraphUndo($graph->version, $apply->removed, $apply->added));
+        $undo = PlanGraphUndo::from([
+            'version' => $graph->version,
+            'added' => $apply->removed,
+            'removed' => $apply->added,
+        ]);
+
+        $change->keepUndo($undo);
     }
 
-    private function dependencyChange(Plan $plan, string $actorId): ApplyTaskDependenciesCommand
+    /**
+     * @throws PlanGraphChangeMissing
+     */
+    private function dependencyChange(Plan $plan, PlanGraphChange $change): ApplyTaskDependenciesCommand
     {
-        $planId = $plan->id;
-        $suggestion = $this->changes->suggestion($planId, $actorId)->getOrThrow(PlanGraphChangeMissing::suggestion());
+        $suggestion = $change->usable_suggestion->getOrThrow(PlanGraphChangeMissing::suggestion());
 
         $ids = $plan->taskIds();
-        $now = $this->graphs->graphOf($planId, $ids, '', '')->edges;
+        $tasks = $this->graphTasksOf($ids);
+        $now = $this->graphEdgesOf($tasks, $ids);
         $added = $this->editor->pairsOnlyIn($suggestion->edges, $now);
         $removed = $this->editor->pairsOnlyIn($now, $suggestion->edges);
 

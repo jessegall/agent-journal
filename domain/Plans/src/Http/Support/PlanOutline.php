@@ -9,9 +9,9 @@ use Domain\Plans\Data\PhaseTaskData;
 use Domain\Plans\Data\PhaseTaskPageData;
 use Domain\Plans\Data\PlanOutlineData;
 use Domain\Plans\Models\Phase;
-use Domain\Tasks\Contracts\TaskDependencySource;
 use Domain\Tasks\Contracts\TaskVisibility;
 use Domain\Tasks\Dtos\TaskSummary;
+use Domain\Tasks\Http\Support\TaskDependencySource;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Spatie\LaravelData\Optional;
 

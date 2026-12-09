@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Processes;
 
-use App\Http\Requests\Concerns\ReadsOptionalInput;
+use App\Http\Requests\Concerns\ParsesOptionalInput;
 use App\Processes\Enums\RequestSort;
 use App\Shell\Enums\RequestStatus;
 use Illuminate\Container\Attributes\Scoped;
@@ -17,7 +17,7 @@ use Illuminate\Validation\Rule;
 #[Scoped]
 final class ShellRequestsRequest extends FormRequest
 {
-    use ReadsOptionalInput;
+    use ParsesOptionalInput;
 
     public const int LAST_PAGE = 10_000;
 

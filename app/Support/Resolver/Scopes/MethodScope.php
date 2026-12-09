@@ -10,7 +10,7 @@ use App\Support\Resolver\ResolverContext;
 use Closure;
 
 /**
- * A scope a class writes as a static method of its own, such as #[Scoped(self::ofChatAgents(...))]: the method is
+ * A scope a class writes as a static method of its own, such as #[Scoped(self::ofListedAgents(...))]: the method is
  * handed what the handler is handed and gives the narrowing, which calls the model's scopes on the query.
  */
 final readonly class MethodScope implements Scope

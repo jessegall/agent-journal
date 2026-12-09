@@ -7,7 +7,7 @@ namespace Domain\Chat\Commands\ReactToMessage;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\HandledBy;
-use App\Bus\Attributes\ReadsOneSnapshot;
+use App\Bus\Attributes\NeedsOneSnapshot;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Inboxes\Policies\InboxPolicy;
 use App\Support\Data\RecordIdentity;
@@ -19,7 +19,7 @@ use Domain\Chat\ChatCommand;
  *
  * @extends ChatCommand<RecordIdentity>
  */
-#[ReadsOneSnapshot]
+#[NeedsOneSnapshot]
 #[RetainedActorRequestKey]
 #[HandledBy(ReactToMessageHandler::class)]
 #[Authorize(InboxPolicy::class, AccessType::SendMessages)]

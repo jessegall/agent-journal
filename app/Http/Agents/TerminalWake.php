@@ -12,7 +12,7 @@ use App\Drivers\Hooks\Enums\RewriteSupport;
 use App\Http\Hooks\AgentStateMachine;
 use App\Http\Responses\PlainTextResponse;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\States\Concerns\ReadsTargetStacks;
+use App\States\Concerns\ResolvesTargetStacks;
 use App\States\HookReply;
 use App\States\StackAccess;
 use App\States\StackRestorer;
@@ -22,7 +22,7 @@ use Illuminate\Support\Sleep;
 
 final readonly class TerminalWake
 {
-    use ReadsTargetStacks;
+    use ResolvesTargetStacks;
 
     public function __construct(
         private StackAccess $access,
@@ -58,7 +58,7 @@ final readonly class TerminalWake
         $until = hrtime(true) + $this->waitSeconds * 1_000_000_000;
 
         do {
-            $record = self::activeStackOf($target);
+            $record = $this->activeStackOf($target);
 
             if ($record->isEmpty()) {
                 return null;

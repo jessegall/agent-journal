@@ -8,6 +8,7 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\HandledBy;
 use App\Support\Data\RecordIdentity;
+use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\IntegrationCommand;
 use Domain\Integrations\Policies\IntegrationPolicy;
 
@@ -22,4 +23,12 @@ use Domain\Integrations\Policies\IntegrationPolicy;
 final readonly class ImportGithubRepositoryCommand extends IntegrationCommand
 {
     public function __construct(public string $repositoryId, public string $fullName) {}
+
+    /**
+     * The provider whose account the command works with, read by the account's scope.
+     */
+    public function provider(): IntegrationProvider
+    {
+        return IntegrationProvider::Github;
+    }
 }

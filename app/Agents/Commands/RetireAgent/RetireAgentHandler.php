@@ -7,7 +7,7 @@ namespace App\Agents\Commands\RetireAgent;
 use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
-use App\Assignments\Contracts\AssignmentStorage;
+use App\Assignments\Commands\Support\StoresAssignments;
 use App\Assignments\Enums\AssignmentReason;
 use App\Assignments\Events\AssignmentsChanged;
 use App\Bus\Attributes\Atomic;
@@ -44,6 +44,7 @@ use Illuminate\Support\Collection;
 final readonly class RetireAgentHandler implements CommandHandler
 {
     use InteractsWithBus;
+    use StoresAssignments;
 
     /**
      * @param  AgentSessionResolver<Collection<int, AgentSession>>  $sessions
@@ -58,10 +59,6 @@ final readonly class RetireAgentHandler implements CommandHandler
 
         #[Bind, Lock]
         private AgentResolver $agent,
-
-        // ----------[ Dependencies ]----------
-
-        private AssignmentStorage $store,
 
     ) {}
 
@@ -119,6 +116,6 @@ final readonly class RetireAgentHandler implements CommandHandler
     {
         $assignee = AssigneeIdentity::of($target);
 
-        return $this->store->releaseAll($assignee);
+        return $this->releaseAllAssignments($assignee);
     }
 }

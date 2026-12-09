@@ -101,6 +101,7 @@ final readonly class CommandAuthorizer
         }
 
         $model = $authorize->policy::model();
+
         $record = ResolverFactory::recordReaderOf($handler, $model)
             ->map(static fn (string $reader) => $readers[$reader]->resolve())
             ->getOrCall(static fn () => PolicyRecordReader::recordOf($command, $model));

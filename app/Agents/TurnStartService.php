@@ -11,7 +11,7 @@ use App\Agents\Commands\FailTurn\FailTurnCommand;
 use App\Agents\Commands\SettleTurnDispatch\SettleTurnDispatchCommand;
 use App\Agents\Exceptions\ProfileRefused;
 use App\Agents\Exceptions\StartRefused;
-use App\Bus\AdvisoryLock;
+use App\Bus\Contracts\AdvisoryLock;
 use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Drivers\Commands\ReserveContainerStart\ReserveContainerStartCommand;
 use App\Drivers\DriverService;

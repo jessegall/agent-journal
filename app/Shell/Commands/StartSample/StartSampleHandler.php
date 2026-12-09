@@ -4,8 +4,13 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\StartSample;
 
+use App\Access\OutputPolicy;
+use App\Actors\Contracts\AgentTextRenderer;
+use App\Bus\Contracts\CommandClassifier;
 use App\Bus\Contracts\CommandHandler;
-use App\Processes\EvidenceRunIssuer;
+use App\Bus\Contracts\CommandPermissionQuery;
+use App\Processes\Concerns\IssuesEvidenceRuns;
+use App\Processes\ExecutionPlanner;
 use App\Processes\Models\ProcessRun;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Resolvers\Shell\ShellRequestResolver;
@@ -18,6 +23,8 @@ use App\Shell\Models\ShellRequest;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Syntax\TreeParser;
+use App\Support\Time\Contracts\VerificationTiming;
 use PhpOption\Option;
 
 /**
@@ -26,6 +33,8 @@ use PhpOption\Option;
  */
 final readonly class StartSampleHandler implements CommandHandler
 {
+    use IssuesEvidenceRuns;
+
     /**
      * @param  ShellRequestResolver<ShellRequest>  $request
      */
@@ -38,7 +47,13 @@ final readonly class StartSampleHandler implements CommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private EvidenceRunIssuer $evidence,
+        private TreeParser $syntax,
+        private CommandClassifier $classifier,
+        private ExecutionPlanner $planner,
+        private OutputPolicy $outputPolicy,
+        private CommandPermissionQuery $commandPermissions,
+        private VerificationTiming $verificationTiming,
+        private AgentTextRenderer $texts,
 
     ) {}
 
@@ -71,7 +86,7 @@ final readonly class StartSampleHandler implements CommandHandler
      */
     private function startedSample(ShellRequest $request, EvidencePermit $permit, StartSampleCommand $command): ProcessRun
     {
-        $run = $this->evidence->start($permit, $command->actor(), $command->requestKey);
+        $run = $this->startEvidenceRun($permit, $command->actor(), $command->requestKey);
         $request->startSample();
 
         return $run;

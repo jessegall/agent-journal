@@ -6,7 +6,7 @@ namespace Tests\Machinery\Sessions;
 
 use App\Domains\DomainRegistry;
 use App\Sessions\States\Support\SessionBaseStateFactory;
-use App\States\Concerns\ReadsTargetStacks;
+use App\States\Concerns\ResolvesTargetStacks;
 use App\Support\Storage\FrameRecord;
 use App\Support\Storage\FrameRecordList;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -20,8 +20,8 @@ use Tests\TestCase;
 #[TestsMachinery(SessionBaseStateFactory::class)]
 final class SessionBaseStateFactoryTest extends TestCase
 {
-    use ReadsTargetStacks;
     use RefreshHookDatabase;
+    use ResolvesTargetStacks;
 
     /**
      * Every installed domain, so the states the domains give every session above the root are added.

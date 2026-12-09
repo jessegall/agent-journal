@@ -9,6 +9,9 @@ use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
 use App\Models\Support\Concerns\FindsForUpdate;
 use App\Models\Support\JournalModel;
+use App\Processes\Data\SegmentProjection;
+use App\Processes\Dtos\CapturedSegment;
+use App\Processes\Dtos\OutputWindow;
 use App\Processes\Dtos\RunStatus;
 use App\Processes\Dtos\SegmentEnd;
 use App\Processes\Dtos\SegmentKey;
@@ -326,7 +329,50 @@ final class SegmentRun extends JournalModel
         return array_map(fn (OutputStream $stream) => $this->shownRangeOf($stream), $this->recordedStreams());
     }
 
-    // ----------[ Getters ]----------
+    /**
+     * The window of a stream from the first byte, at most this many bytes, with only the chunks that meet it.
+     */
+    public function outputWindow(OutputStream $stream, int $firstByte, int $length): OutputWindow
+    {
+        $endByte = $firstByte + $length;
+        $chunks = $this->chunks()->withStream($stream)->meetingRange($firstByte, $endByte)->lazyById(200, 'offset');
+        $resources = $chunks->map(static fn (OutputChunk $chunk) => $chunk->asResource());
+
+        return new OutputWindow($stream, $firstByte, $endByte, $resources);
+    }
+
+    /**
+     * The window a tail of a stream reads: its last committed bytes, at most a tail's worth.
+     */
+    public function outputTailWindow(OutputStream $stream): OutputWindow
+    {
+        $endByte = $this->committedLengthOf($stream);
+        $start = OutputWindow::tailStartBefore($endByte);
+
+        return $this->outputWindow($stream, $start, $endByte - $start);
+    }
+
+    /**
+     * Every recorded stream of the segment, whole, as the windows a replay reads.
+     *
+     * @return list<OutputWindow>
+     */
+    public function recordedOutputs(): array
+    {
+        return array_map(fn (OutputStream $stream) => $this->outputFrom($stream, 0), $this->recordedStreams());
+    }
+
+    /**
+     * The committed chunks of a stream from an offset on, up to what the stream has committed.
+     */
+    public function outputFrom(OutputStream $stream, int $offset): OutputWindow
+    {
+        $chunks = $this->chunks()->withStream($stream)->fromOffset($offset)->lazyById(200);
+        $resources = $chunks->map(static fn (OutputChunk $chunk) => $chunk->asResource());
+        $endByte = $this->committedLengthOf($stream);
+
+        return new OutputWindow($stream, $offset, $endByte, $resources);
+    }
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -337,6 +383,21 @@ final class SegmentRun extends JournalModel
     }
 
     // ----------[ Accessors ]----------
+
+    /**
+     * The segment as the evidence checks read it: its run, itself and its stored chunks, when they are loaded.
+     *
+     * @return Attribute<CapturedSegment, never>
+     */
+    protected function captured(): Attribute
+    {
+        return Accessor::get(function () {
+            $run = $this->run->asResource();
+            $segment = $this->asResource();
+
+            return new CapturedSegment($run, $segment, $segment->chunks);
+        });
+    }
 
     /**
      * @return Attribute<SegmentEnd, never>
@@ -401,8 +462,21 @@ final class SegmentRun extends JournalModel
     }
 
     /**
-     * The newest assessment of the segment's output, none before the first.
-     *
+     * What a live page is told of this segment: its newest reader position and its current assessment.
+     */
+    public function projection(): SegmentProjection
+    {
+        $position = $this->newest_position;
+        $result = $this->currentAssessment();
+        $revisionId = $position->map(static fn (ReaderPosition $read) => $read->reader_revision_id);
+        $readerRevisionId = $revisionId->getOrElse('');
+        $resultId = $result->map(static fn (OutputAssessment $latest) => $latest->id)->getOrElse('');
+        $offsets = $position->map(static fn (ReaderPosition $newest) => $newest->checkpoint->offsets)->getOrElse([]);
+
+        return new SegmentProjection($this->id, $readerRevisionId, $resultId, $offsets);
+    }
+
+    /**
      * @return Option<OutputAssessment>
      */
     public function currentAssessment(): Option
@@ -451,7 +525,7 @@ final class SegmentRun extends JournalModel
      */
     public function chunks(): HasMany
     {
-        return $this->hasMany(OutputChunk::class);
+        return $this->hasMany(OutputChunk::class)->orderBy('id');
     }
 
     // ----------[ Asserts ]----------

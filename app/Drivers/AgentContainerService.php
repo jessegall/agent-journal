@@ -17,11 +17,13 @@ use App\Docker\Exceptions\MountsRefused;
 use App\Drivers\Contracts\ContainerDriver;
 use App\Drivers\Dtos\AgentRun;
 use App\Drivers\Dtos\RunExit;
+use App\Projects\Concerns\ResolvesProjectMounts;
 use App\Projects\Dtos\ProjectMountConfiguration;
 use App\Projects\Exceptions\ProjectFolderRefused;
-use App\Projects\Project\ProjectService;
+use App\Projects\Project\ProjectExportCatalogue;
 use App\Sessions\Data\ExecutionPolicy;
 use App\Sessions\Models\SessionTurn;
+use App\Sessions\Resources\SessionTurnResource;
 use App\Sessions\TurnTokenFactory;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
@@ -40,6 +42,8 @@ use SensitiveParameter;
  */
 final readonly class AgentContainerService
 {
+    use ResolvesProjectMounts;
+
     /**
      * The host name the journal has inside an agent's container.
      */
@@ -78,7 +82,7 @@ final readonly class AgentContainerService
         private Docker $docker,
         private AgentImageService $images,
         private TurnTokenFactory $tokens,
-        private ProjectService $projects,
+        private ProjectExportCatalogue $exports,
         private FileService $files,
         #[Config('journal.docker.journal_address')]
         private string $journalAddress,
@@ -110,19 +114,19 @@ final readonly class AgentContainerService
      *
      * @return Option<RunExit>
      */
-    public function exitOf(SessionTurn $turn): Option
+    public function exitOf(SessionTurnResource $turn): Option
     {
-        if ($turn->container_id === null) {
+        if ($turn->containerId === null) {
             return None::create();
         }
 
-        $exitCode = $this->docker->exitCodeOf($turn->container_id);
+        $exitCode = $this->docker->exitCodeOf($turn->containerId);
 
         if ($exitCode === null) {
             return None::create();
         }
 
-        $exit = $this->exitWith($turn->container_id, $exitCode);
+        $exit = $this->exitWith($turn->containerId, $exitCode);
 
         return Some::create($exit);
     }
@@ -253,10 +257,10 @@ final readonly class AgentContainerService
     /**
      * Kills the turn's container at once; a turn that started none has no run to end.
      */
-    public function endRun(SessionTurn $turn): void
+    public function endRun(SessionTurnResource $turn): void
     {
-        if ($turn->container_id !== null) {
-            $this->docker->killContainer($turn->container_id);
+        if ($turn->containerId !== null) {
+            $this->docker->killContainer($turn->containerId);
         }
     }
 
@@ -284,11 +288,24 @@ final readonly class AgentContainerService
         return $this->docker->startContainer($start);
     }
 
-    public function startDigest(ContainerDriver $driver, AgentSession $session, SessionTurn $turn): string
-    {
+    /**
+     * The digest of the start a turn's container gets with these project mounts, under the shared lock of the exports.
+     *
+     * @param  list<ProjectMountConfiguration>  $projects
+     */
+    public function startDigestOf(
+        ContainerDriver $driver,
+        AgentRun $run,
+        string $turnId,
+        string $containerName,
+        array $projects,
+    ): string {
         $exportLock = FilePath::in(RootFolder::Project, 'project-exports/start.lock');
 
-        return $this->files->sharedLocked($exportLock, fn () => $this->plannedStart($driver, $session, $turn, '')->digest());
+        return $this->files->sharedLocked(
+            $exportLock,
+            fn () => $this->startOf($driver, $run, $turnId, $containerName, '', $projects)->digest(),
+        );
     }
 
     /**
@@ -495,7 +512,7 @@ final readonly class AgentContainerService
         $image = $this->images->prepare($driver);
         $this->docker->buildImage($image);
 
-        $token = $this->tokens->make($turn);
+        $token = $this->tokens->make($turn->asResource());
         $start = $plan->withEnvironmentEntry('JOURNAL_TOKEN', $token);
 
         return $this->docker->startContainer($start);
@@ -508,21 +525,8 @@ final readonly class AgentContainerService
         #[SensitiveParameter]
         string $token,
     ): ContainerStart {
-        $continues = $session->container_id !== null;
-        $sessionResource = $session->asResource();
-        $turnResource = $turn->asResource();
-
-        $run = new AgentRun(
-            $sessionResource->model,
-            $sessionResource->effort,
-            $turnResource->prompt,
-            $turn->credential_folder ?? $sessionResource->accountId,
-            $sessionResource->agentId,
-            $continues,
-            $sessionResource->id,
-        );
-
-        $projects = $this->projects->mountsOf($session);
+        $run = $session->runFor($turn);
+        $projects = $this->projectMountsOf($session);
 
         return $this->startOf($driver, $run, $turn->id, $turn->container_name, $token, $projects);
     }
@@ -534,7 +538,7 @@ final readonly class AgentContainerService
 
     private function workStartOf(ContainerDriver $driver, AgentSession $session, string $name): ContainerStart
     {
-        $projects = $this->projects->mountsOf($session);
+        $projects = $this->projectMountsOf($session);
 
         $mounts = [
             $this->homeOf($driver, $session->agent_id),

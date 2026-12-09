@@ -25,7 +25,7 @@ trait MovesGatewayDefault
         ShareGatewayConfiguration $configuration,
         Collection $previousDefaults,
     ): void {
-        $setupCheck = $gateways->setupCheckOf($configuration);
+        $setupCheck = $gateways->setupCheckOf($configuration->gateway_key, $configuration->to_configuration);
 
         if (! $setupCheck->isComplete()) {
             throw GatewayNotSetUp::forDefault($configuration->gateway_key, $setupCheck->problems);

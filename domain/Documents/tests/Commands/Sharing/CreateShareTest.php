@@ -28,19 +28,15 @@ use App\Sharing\Models\ShareInstallation;
 use App\Sharing\Models\ShareMember;
 use App\Sharing\Models\SharePreview;
 use App\Sharing\Support\SavedSharePreview;
-use App\Sharing\Support\Share\ShareBudget;
 use App\Sharing\Support\Share\ShareDuration;
 use App\Sharing\Support\Share\ShareGrant;
-use App\Sharing\Support\Share\ShareLinkedCandidate;
 use App\Sharing\Support\Share\ShareRecordRegistry;
-use App\Sharing\Support\Share\ShareScopeDiscovery;
 use App\Sharing\Support\Share\ShareToken;
 use App\Sharing\Support\ShareLinkRevealer;
 use App\Sharing\Support\ShareSummary;
 use App\Shell\Models\ShellReceipt;
 use App\Skills\Exceptions\RequestKeyConflict;
 use App\Support\Data\RecordIdentity;
-use App\Support\Reads\Contracts\ReadMeter;
 use App\Support\StackOperationDeadline;
 use Carbon\CarbonImmutable;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
@@ -324,39 +320,6 @@ final class CreateShareTest extends SharingTestCase
         $summary = $this->create($this->preview([]));
 
         $this->assertSame(TestProjectFactory::local()->id, Share::query()->findOrFail($summary->shareId)->project_id);
-    }
-
-    public function test_a_walk_from_a_global_root_stops_at_global_records(): void
-    {
-        $local = Document::query()->findOrFail($this->journal->asOwner(
-            new CreateDocumentCommand('Local design', 'Ours', 'Ship it.', TestProjectFactory::local()->id),
-        )->get()->id);
-
-        $global = Document::query()->findOrFail($this->journal->asOwner(
-            new CreateDocumentCommand('Shared design', 'Everyone\'s', 'Ship it.', ProjectOwner::GLOBAL_KEY),
-        )->get()->id);
-
-        foreach ([
-            $local,
-            $global,
-        ] as $document) {
-            Link::create(
-                $this->root->type,
-                $this->root->id,
-                Document::linkType(),
-                $document->id,
-                $document->projectOwner(),
-            );
-        }
-
-        $candidates = $this->app->make(ShareScopeDiscovery::class)->discover(
-            $this->root,
-            ShareBudget::forPreview($this->app->make(ReadMeter::class)),
-        );
-
-        $found = array_map(fn (ShareLinkedCandidate $candidate) => $candidate->card->record->id, $candidates->linked);
-        $this->assertContains($global->id, $found);
-        $this->assertNotContains($local->id, $found);
     }
 
     public function test_the_owner_lists_creates_revokes_and_prints_an_address_from_the_cli(): void

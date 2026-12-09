@@ -14,7 +14,7 @@ use App\Skills\Models\SkillGeneration;
 use App\Skills\Models\SkillReadEntry;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
-use Tests\Support\Skills\NewestSessionReadsScope;
+use Tests\Support\Skills\NewestSessionViewsScope;
 use Tests\TestCase;
 
 /**
@@ -83,7 +83,7 @@ final class RecordSkillReadTest extends TestCase
         return array_map(
             fn (SkillReadEntry $entry) => $entry->skill_key,
             array_values(
-                AgentSessionResolver::one($sessionId)->resolve()->skillReadEntries()->tap(new NewestSessionReadsScope($sessionId, 10))->get()->all(),
+                AgentSessionResolver::one($sessionId)->resolve()->skillReadEntries()->tap(new NewestSessionViewsScope($sessionId, 10))->get()->all(),
             ),
         );
     }

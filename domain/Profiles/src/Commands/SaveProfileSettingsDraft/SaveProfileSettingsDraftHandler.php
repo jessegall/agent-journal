@@ -55,7 +55,11 @@ final readonly class SaveProfileSettingsDraftHandler extends ProfileCommandHandl
         $activeRevision = $command->activeRevision;
         $settings = $command->settings;
 
-        $this->settings->assertCanSave($profile, $activeRevision, $settings);
+        $profile->assertSettingsCurrent($activeRevision, $settings);
+
+        $active = $profile->activeSnapshot();
+
+        $this->settings->assertOffered($settings, $active);
 
         return $draft->stageSettings($settings, $command->settingsVersion, $activeRevision);
     }

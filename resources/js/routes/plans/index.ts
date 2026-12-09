@@ -778,7 +778,7 @@ cancelPlan.form = cancelPlanForm
 
 /**
 * @see \Domain\Plans\Http\Controllers\SuggestPlanGraphPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/SuggestPlanGraphPageController.php:14
+* @see domain/Plans/src/Http/Controllers/SuggestPlanGraphPageController.php:17
 * @route '/plans/{plan}/graph/suggest'
 */
 export const suggestWaits = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -793,7 +793,7 @@ suggestWaits.definition = {
 
 /**
 * @see \Domain\Plans\Http\Controllers\SuggestPlanGraphPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/SuggestPlanGraphPageController.php:14
+* @see domain/Plans/src/Http/Controllers/SuggestPlanGraphPageController.php:17
 * @route '/plans/{plan}/graph/suggest'
 */
 suggestWaits.url = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -820,7 +820,7 @@ suggestWaits.url = (args: { plan: string | number } | [plan: string | number ] |
 
 /**
 * @see \Domain\Plans\Http\Controllers\SuggestPlanGraphPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/SuggestPlanGraphPageController.php:14
+* @see domain/Plans/src/Http/Controllers/SuggestPlanGraphPageController.php:17
 * @route '/plans/{plan}/graph/suggest'
 */
 suggestWaits.post = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -830,7 +830,7 @@ suggestWaits.post = (args: { plan: string | number } | [plan: string | number ] 
 
 /**
 * @see \Domain\Plans\Http\Controllers\SuggestPlanGraphPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/SuggestPlanGraphPageController.php:14
+* @see domain/Plans/src/Http/Controllers/SuggestPlanGraphPageController.php:17
 * @route '/plans/{plan}/graph/suggest'
 */
 const suggestWaitsForm = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -840,7 +840,7 @@ const suggestWaitsForm = (args: { plan: string | number } | [plan: string | numb
 
 /**
 * @see \Domain\Plans\Http\Controllers\SuggestPlanGraphPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/SuggestPlanGraphPageController.php:14
+* @see domain/Plans/src/Http/Controllers/SuggestPlanGraphPageController.php:17
 * @route '/plans/{plan}/graph/suggest'
 */
 suggestWaitsForm.post = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

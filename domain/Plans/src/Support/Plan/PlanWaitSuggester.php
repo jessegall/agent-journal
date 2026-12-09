@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Support\Plan;
 
-use Domain\Plans\Models\Plan;
-use Domain\Tasks\Data\TaskGraph;
 use Domain\Tasks\Data\TaskGraphEdge;
 use Domain\Tasks\Data\TaskGraphSuggestion;
 
@@ -15,18 +13,24 @@ use Domain\Tasks\Data\TaskGraphSuggestion;
  */
 final readonly class PlanWaitSuggester
 {
-    public function suggestionFor(Plan $plan, TaskGraph $graph): TaskGraphSuggestion
+    /**
+     * The waits of the graph at the version that the phases of its tasks do not already imply.
+     *
+     * @param  array<string, int>  $phaseOf  each task's phase number, by task id
+     * @param  list<TaskGraphEdge>  $graphEdges
+     */
+    public function suggestionFor(array $phaseOf, string $version, array $graphEdges): TaskGraphSuggestion
     {
-        $phaseOf = $plan->phaseNumbersByTask();
-
-        $edges = collect($graph->edges)->reject(fn (TaskGraphEdge $edge) => $this->isKeptBackByPhase($edge, $phaseOf))->all();
+        $edges = collect($graphEdges)
+            ->reject(fn (TaskGraphEdge $edge) => $this->isKeptBackByPhase($edge, $phaseOf))
+            ->all();
 
         $needed = array_values($edges);
 
         $unimplied = collect($needed)->reject(fn (TaskGraphEdge $edge) => $this->isImplied($edge, $needed))->all();
         $kept = array_values($unimplied);
 
-        return TaskGraphSuggestion::from(['baseVersion' => $graph->version, 'edges' => $kept]);
+        return TaskGraphSuggestion::from(['baseVersion' => $version, 'edges' => $kept]);
     }
 
     /**

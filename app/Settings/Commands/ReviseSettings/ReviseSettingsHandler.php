@@ -20,7 +20,6 @@ use App\Settings\Exceptions\SettingDisabled;
 use App\Settings\Exceptions\SettingsConflict;
 use App\Settings\Setting\SettingCodec;
 use App\Settings\Setting\SettingRegistry;
-use App\Settings\SettingsSource;
 use App\Settings\Storage\EncodedEntry;
 use App\Settings\StoredSettingSet;
 use App\Support\Resolver\Attributes\Lock;
@@ -52,7 +51,6 @@ final readonly class ReviseSettingsHandler implements CommandHandler
 
         private SettingRegistry $registry,
         private SettingCodec $codec,
-        private SettingsSource $settings,
 
     ) {}
 
@@ -96,14 +94,13 @@ final readonly class ReviseSettingsHandler implements CommandHandler
     }
 
     /**
-     * Stores the next revision and drops the owner's cached settings.
+     * Stores the next revision; RefreshJournalSettings rebinds the settings once it is raised.
      */
     private function revise(SettingsRecord $record, ReviseSettingsCommand $command): void
     {
         $document = $this->documentAfter($record, $command);
 
         $record->revise($document);
-        $this->settings->forget($command->owner);
     }
 
     /**

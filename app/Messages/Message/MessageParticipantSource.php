@@ -14,16 +14,10 @@ use App\Messages\Exceptions\MessageParticipantRefused;
 
 /**
  * The model behind the actor in hand, as the sender or the reader of messages; an actor that is neither is refused.
- * One request reads each actor's model once, as a bulk read raises a fact per message.
  */
-final class MessageParticipantSource implements MessageParticipantSourceContract
+final readonly class MessageParticipantSource implements MessageParticipantSourceContract
 {
-    /**
-     * @var array<string, Actor>
-     */
-    private array $models = [];
-
-    public function __construct(private readonly ActorSource $actors) {}
+    public function __construct(private ActorSource $actors) {}
 
     /**
      * @throws MessageParticipantRefused
@@ -57,7 +51,7 @@ final class MessageParticipantSource implements MessageParticipantSourceContract
     {
         $reference = ActorReference::of($actor);
 
-        return $this->models[$reference->text()] ??= $this->actors->get($reference);
+        return $this->actors->get($reference);
     }
 
     /** @phpstan-assert-if-true MessageSender $model */

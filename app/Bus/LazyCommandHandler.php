@@ -5,23 +5,28 @@ declare(strict_types=1);
 namespace App\Bus;
 
 use App\Actors\Contracts\CurrentActor;
+use App\Bus\Attributes\HoldsFacts;
 use App\Bus\Contracts\Command;
+use App\Bus\Contracts\CommandFactCollector;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Contracts\ContinuesGracefully;
 use App\Bus\Exceptions\CommandDeclarationInvalid;
 use App\Bus\Pipes\CheckCommandHandler;
 use App\Bus\Results\HandlerResult;
+use App\Bus\Results\ResultFrame;
 use App\Bus\Results\ResultFrameFactory;
 use App\Domains\DependedDomainCheck;
 use App\Models\Support\Contracts\Identifiable;
 use App\Support\CommandRegistry;
 use App\Support\Data\RecordIdentity;
 use App\Support\Reflection\Contracts\ReflectorFactory;
+use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Contracts\Resolver;
 use App\Support\Resolver\LoadUsageLog;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverContextStack;
 use App\Support\Resolver\ResolverFactory;
+use Closure;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Database\Eloquent\Model;
 use PhpOption\None;
@@ -89,18 +94,48 @@ final readonly class LazyCommandHandler
                 'record' => $missing->get(),
             ];
 
-            $this->container->make(LoggerInterface::class)->info('A handler was skipped: its record is missing.', $skipped);
+            $this->container->make(LoggerInterface::class)->info(
+                'A handler was skipped: its record is missing.',
+                $skipped,
+            );
 
             return HandlerResult::drive($frame, null);
         }
 
         $this->container->make(CommandAuthorizer::class)->authorizeRecord($command, $handlerClass, $readers);
-        $handle = $this->reflectors->make($handler)->method('handle');
-        $returned = $handle->invokeOn($handler, $command);
-        $result = HandlerResult::drive($frame, $returned);
+        $type = $this->reflectors->make($handler);
+        $result = $this->driven($type, $frame, $handler, $command);
         $this->container->make(LoadUsageLog::class)->record($handlerClass, $readers);
 
         return self::resultOf($result);
+    }
+
+    /**
+     * The handler's answer driven to its end; a handler that holds facts delivers them only once it answered.
+     *
+     * @param  Reflector<object>  $type
+     */
+    private function driven(Reflector $type, ResultFrame $frame, object $handler, object $command): mixed
+    {
+        $handle = $type->method('handle');
+
+        if (! $type->hasAttribute(HoldsFacts::class)) {
+            return HandlerResult::drive($frame, $handle->invokeOn($handler, $command));
+        }
+
+        return $this->holdingFacts(
+            static fn (): mixed => HandlerResult::drive($frame, $handle->invokeOn($handler, $command)),
+        );
+    }
+
+    /**
+     * Drives the handler with the facts it raises held until it returns, then sent to their listeners together.
+     *
+     * @param  Closure(): mixed  $drive
+     */
+    private function holdingFacts(Closure $drive): mixed
+    {
+        return $this->container->make(CommandFactCollector::class)->holdUntilReturn($drive);
     }
 
     /** @return array<string, Resolver<mixed>> */
@@ -113,7 +148,10 @@ final readonly class LazyCommandHandler
             $reader = $type->property($name)->readFrom($handler);
 
             if (! $this->isResolver($reader)) {
-                throw CommandDeclarationInvalid::for($handler::class, "its factory did not supply the {$name} resolver");
+                throw CommandDeclarationInvalid::for(
+                    $handler::class,
+                    "its factory did not supply the {$name} resolver",
+                );
             }
 
             $readers[$name] = $reader;

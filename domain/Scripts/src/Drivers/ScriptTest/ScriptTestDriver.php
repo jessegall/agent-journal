@@ -28,7 +28,7 @@ use Domain\Scripts\Data\CompiledScript;
 use Domain\Scripts\Data\ScriptScenarioStep;
 use Domain\Scripts\Data\ScriptTestReceipt;
 use Domain\Scripts\Data\ScriptTestResult;
-use Domain\Scripts\Models\ScriptTestRun;
+use Domain\Scripts\Dtos\ScriptTestStepInput;
 use Domain\Scripts\Support\Rehearsal\RecordedScriptExecution;
 use Domain\Scripts\Support\Rehearsal\ScriptEventFactory;
 use Domain\Scripts\Support\Rehearsal\ScriptRehearsal;
@@ -49,16 +49,16 @@ final readonly class ScriptTestDriver implements HookResponder
         private RecordedFilePolicy $files,
     ) {}
 
-    public function runStep(ScriptTestRun $run, int $index): ScriptTestResult
+    public function runStep(ScriptTestStepInput $input): ScriptTestResult
     {
         return $this->evaluate(
-            $run->scenario->protocol,
-            $run->scenario->steps[$index],
-            $run->compiled,
-            $run->authorization,
-            $run->access,
-            $run->frame->target(),
-            $index + 1,
+            $input->protocol,
+            $input->step,
+            $input->compiled,
+            $input->authorization,
+            $input->access,
+            $input->target,
+            $input->ordinal,
         );
     }
 

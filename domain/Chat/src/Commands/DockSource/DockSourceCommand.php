@@ -7,7 +7,7 @@ namespace Domain\Chat\Commands\DockSource;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\HandledBy;
-use App\Bus\Attributes\ReadsOneSnapshot;
+use App\Bus\Attributes\NeedsOneSnapshot;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Inboxes\Policies\InboxPolicy;
 use App\Models\Support\Contracts\Identifiable;
@@ -22,7 +22,7 @@ use Domain\Chat\Support\Cards\DockIdentity;
  *
  * @extends ChatCommand<DockResult>
  */
-#[ReadsOneSnapshot]
+#[NeedsOneSnapshot]
 #[RetainedActorRequestKey]
 #[HandledBy(DockSourceHandler::class)]
 #[Authorize(InboxPolicy::class, AccessType::ChangeDock)]

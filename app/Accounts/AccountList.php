@@ -11,6 +11,7 @@ use App\Accounts\Data\EligibleAccountsData;
 use App\Accounts\Data\SignInMethodData;
 use App\Accounts\Enums\AccountStatus;
 use App\Accounts\Models\Account;
+use App\Accounts\Resources\AccountResource;
 use App\Agents\Models\AgentSession;
 use App\Drivers\Contracts\ContainerDriver;
 use App\Drivers\DriverKey;
@@ -85,17 +86,39 @@ final readonly class AccountList
     }
 
     /**
-     * The account new starts of the driver run on: its default, or with none chosen the first signed-in account by
-     * label, as a start lists them; none when no account of the driver is signed in.
+     * The account a new agent of the driver starts on: its signed-in start default, else its first signed-in account.
      */
     public function startAccountOf(DriverKey $driver): Account|null
     {
-        $signedInAccounts = $this->signedInAccountsOf($driver);
+        $accounts = $this->account->listed()->many()->resolve();
+        $resources = $accounts->map(static fn (Account $account) => $account->asResource());
+        $start = $this->startAccountAmong($resources, $driver);
 
-        $defaultAccounts = array_filter($signedInAccounts, fn (Account $account) => $account->is_start_default);
-        $defaults = array_values($defaultAccounts);
+        return $start->map(static fn (AccountResource $found) => $accounts->firstWhere('id', $found->id))->getOrElse(null);
+    }
 
-        return $defaults[0] ?? $signedInAccounts[0] ?? null;
+    /**
+     * The account among these a new agent of the driver starts on: its signed-in start default, else its first
+     * signed-in account, in the order given.
+     *
+     * @param  iterable<AccountResource>  $accounts
+     * @return Option<AccountResource>
+     */
+    public function startAccountAmong(iterable $accounts, DriverKey $driver): Option
+    {
+        $signedIn = [];
+
+        foreach ($accounts as $account) {
+            $isSignedInForDriver = $account->driver->equals($driver) && $this->hasLogin($account);
+
+            if ($isSignedInForDriver) {
+                $signedIn[] = $account;
+            }
+        }
+
+        $default = array_find($signedIn, self::isStartDefault(...));
+
+        return Option::fromValue($default ?? $signedIn[0] ?? null);
     }
 
     /**
@@ -120,7 +143,7 @@ final readonly class AccountList
     {
         $accountResource = $account->asResource();
 
-        $reason = $this->hasLogin($account) ? null : StartUnavailableReason::NeedsSignIn;
+        $reason = $this->hasLogin($accountResource) ? null : StartUnavailableReason::NeedsSignIn;
 
         return EligibleAccountData::from([
             'id' => $accountResource->id,
@@ -157,11 +180,11 @@ final readonly class AccountList
         return SignInMethodData::from($protocol);
     }
 
-    private function hasLogin(Account $account): bool
+    private function hasLogin(AccountResource $account): bool
     {
         $file = basename($this->drivers->containerDriver($account->driver)->credentialsFile());
 
-        $folder = FilePath::in(RootFolder::Accounts, $account->asResource()->loginFolder);
+        $folder = FilePath::in(RootFolder::Accounts, $account->loginFolder);
         $in = $folder->child($file);
 
         return $this->files->exists($in);
@@ -178,7 +201,7 @@ final readonly class AccountList
         return AccountSummaryData::from([
             'record' => $accountResource,
             'signIn' => $this->methodOf($account),
-            'status' => $this->hasLogin($account) ? AccountStatus::Authenticated : AccountStatus::Unauthenticated,
+            'status' => $this->hasLogin($accountResource) ? AccountStatus::Authenticated : AccountStatus::Unauthenticated,
             'identity' => null,
             'workspace' => null,
             'isActive' => $accountResource->isStartDefault,
@@ -206,16 +229,8 @@ final readonly class AccountList
         ]);
     }
 
-    /**
-     * The listed accounts of the driver that have a login.
-     *
-     * @return list<Account>
-     */
-    private function signedInAccountsOf(DriverKey $driver): array
+    private static function isStartDefault(AccountResource $account): bool
     {
-        $accounts = $this->account->listed()->many()->resolve();
-
-        return [...$accounts
-            ->filter(fn (Account $account) => $account->driver->equals($driver) && $this->hasLogin($account))];
+        return $account->isStartDefault;
     }
 }

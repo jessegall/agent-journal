@@ -164,12 +164,12 @@ final class CurrentProject implements CurrentProjectContract
     /**
      * The project each of these agents works in, read in one query.
      *
-     * @param  list<string>  $agentIds
+     * @param  list<string>  $ids
      * @return array<string, ProjectOwner>
      */
-    private static function projectsOfAgents(array $agentIds): array
+    private static function projectsOfAgents(array $ids): array
     {
-        $agents = AgentResolver::collection($agentIds)->resolve();
+        $agents = AgentResolver::collection($ids)->resolve();
 
         return $agents->mapWithKeys(static fn (Agent $agent) => [$agent->id => $agent->projectOwner()])->all();
     }

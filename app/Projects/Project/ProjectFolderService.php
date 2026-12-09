@@ -18,7 +18,6 @@ use App\Projects\Enums\ProjectFolderOperationType;
 use App\Projects\Exceptions\ProjectFolderReceiptMissing;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\Project;
-use App\Projects\Models\ProjectFolder;
 use Closure;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Support\Str;
@@ -111,11 +110,9 @@ final readonly class ProjectFolderService
      * @throws ProjectFolderRefused when the installation no longer exports the folder
      * @throws ProjectFolderReceiptMissing when the manager printed no receipt
      */
-    public function observeGit(ProjectFolder $folder, string $relativePath): GitObservationReceiptData
+    public function observeGit(string $exportId, string $relativePath): GitObservationReceiptData
     {
-        $export = $this->exports->find($folder->export_id)->getOrThrow(
-            ProjectFolderRefused::unknownExport($folder->export_id),
-        );
+        $export = $this->exports->find($exportId)->getOrThrow(ProjectFolderRefused::unknownExport($exportId));
 
         $operationId = (string) Str::ulid();
 
@@ -200,7 +197,9 @@ final readonly class ProjectFolderService
         $deadline = time() + $this->seconds;
 
         while ($this->docker->isRunning($containerId) && time() < $deadline) {
-            if (! $observe($this->docker->recentLogsOf($containerId, 5))) {
+            $keepsWatching = $observe($this->docker->recentLogsOf($containerId, 5));
+
+            if (! $keepsWatching) {
                 return;
             }
 

@@ -34,7 +34,7 @@ final readonly class StoredSettingSet
     public function __construct(
         public string $owner,
         public int $revision,
-        private SettingsDocument $document,
+        public SettingsDocument $document,
         private SettingCodec $codec,
         private SettingRegistry $registry,
     ) {}

@@ -7,12 +7,14 @@ namespace App\Shell\Data;
 use App\Records\Enums\RecordRole;
 use App\Shell\Exceptions\ReaderDefinitionInvalid;
 use Spatie\LaravelData\Data;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One rule of a reader: a role and a pattern of literal text with named placeholders ({failed:int}, {name:word},
  * {message:rest}); a word stops at a space or a quote. The pattern compiles to an anchored expression of possessive
  * matches, so it never backtracks.
  */
+#[TypeScript]
 final class RecordRule extends Data
 {
     /**

@@ -6,9 +6,9 @@ namespace Tests\Commands\Processes;
 
 use App\Http\Processes\ActivityProjection;
 use App\Processes\Commands\ReadSegmentLive\ReadSegmentLiveCommand;
+use App\Processes\Commands\ReadSegmentLive\ReadSegmentLiveHandler;
 use App\Processes\Enums\InterpretationStatus;
 use App\Processes\Enums\PositionPurpose;
-use App\Processes\LiveReader;
 use App\Processes\Models\ReaderPosition;
 use App\Processes\Models\SegmentRun;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -56,7 +56,7 @@ final class ReadSegmentLiveTest extends TestCase
 
         $this->journal->run(new ReadSegmentLiveCommand($segment->id));
 
-        $this->assertGreaterThan(LiveReader::SLICE_BYTE_LIMIT, strlen($output));
+        $this->assertGreaterThan(ReadSegmentLiveHandler::SLICE_BYTE_LIMIT, strlen($output));
         $this->assertSame(['stdout' => strlen($output)], $this->livePosition($segment)->checkpoint->offsets);
     }
 

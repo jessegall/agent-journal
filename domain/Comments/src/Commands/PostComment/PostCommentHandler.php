@@ -45,7 +45,7 @@ final readonly class PostCommentHandler extends CommentCommandHandler
 
     public function handle(PostCommentCommand $command): Comment
     {
-        $submission = self::submissionOf($command);
+        $submission = $this->submissionOf($command);
 
         $submitted = $this->comment->resolve();
 
@@ -61,7 +61,7 @@ final readonly class PostCommentHandler extends CommentCommandHandler
         return $comment;
     }
 
-    private static function submissionOf(PostCommentCommand $command): CommentSubmission
+    private function submissionOf(PostCommentCommand $command): CommentSubmission
     {
         $body = MarkdownText::comment($command->body);
 

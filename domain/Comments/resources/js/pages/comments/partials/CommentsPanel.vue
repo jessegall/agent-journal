@@ -3,7 +3,7 @@ import TitledSection from "@components/display/TitledSection.vue";
 import { InfiniteScroll } from "@inertiajs/vue3";
 import { ref } from "vue";
 import type { CommentList } from "@generated/types/comments";
-import type { RecordReadsData } from "@generated/types/comments";
+import type { RecordViewsData } from "@generated/types/comments";
 import Button from "@components/button/Button.vue";
 import CommentComposer from "./CommentComposer.vue";
 import CommentItem from "./CommentItem.vue";
@@ -18,7 +18,7 @@ defineProps<{
     target: string;
     comments: CommentList;
     version?: string;
-    reads?: RecordReadsData;
+    reads?: RecordViewsData;
     thread?: CommentThread;
 }>();
 

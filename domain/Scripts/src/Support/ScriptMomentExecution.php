@@ -14,7 +14,6 @@ use App\States\Contracts\Events\Event;
 use App\States\Contracts\ScriptMomentRunner;
 use App\States\Engine\Dtos\StepOutcome;
 use App\Support\Reflection\Contracts\ReflectorFactory;
-use App\Support\Reflection\Reflector;
 use Domain\Scripts\Contracts\SessionScriptReader;
 use Domain\Scripts\Data\CompiledScript;
 use Domain\Scripts\Data\Instruction;
@@ -228,7 +227,7 @@ final readonly class ScriptMomentExecution implements ScriptMomentRunner
 
                     if ($hasDispatchCommand) {
                         $command = $this->dispatch->command($operand, $input, $instruction->source);
-                        $trace?->dispatch($next, $instruction, $command);
+                        $trace?->dispatched($next, $instruction, $command);
 
                         yield $command;
                     } else {
@@ -279,7 +278,7 @@ final readonly class ScriptMomentExecution implements ScriptMomentRunner
     /** @param class-string $group */
     private function handlesEventGroup(CompiledScript $script, string $trigger, Event $event, string $group): bool
     {
-        return $script->handles($trigger) && Reflector::matchesType($event::class, $group);
+        return $script->handles($trigger) && $this->reflectors->make($group)->isInstance($event);
     }
 
     private function isEventTrigger(string $trigger): bool

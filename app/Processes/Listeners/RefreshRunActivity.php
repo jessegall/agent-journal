@@ -8,7 +8,8 @@ use App\Bus\Attributes\Listeners\InCommandTransaction;
 use App\Bus\Contracts\Events\Listener;
 use App\Processes\Events\SegmentRunCaptured;
 use App\Processes\Models\ProcessRun;
-use App\Processes\RunUpdateSender;
+use App\Processes\Models\SegmentRun;
+use App\Processes\RunUpdateThrottle;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Optional;
@@ -34,13 +35,31 @@ final readonly class RefreshRunActivity implements Listener
 
         // ----------[ Dependencies ]----------
 
-        private RunUpdateSender $updates,
+        private RunUpdateThrottle $updateThrottle,
 
     ) {}
 
     public function handle(SegmentRunCaptured $captured): void
     {
-        $segment = $this->run->resolve()->flatMap(static fn (ProcessRun $run) => $run->segmentOf($captured->segmentId));
-        $segment->forAll($this->updates->progressed(...));
+        $run = $this->run->resolve();
+
+        if ($this->isRefreshNotDue($run)) {
+            return;
+        }
+
+        $run->get()->segmentOf($captured->segmentId)->forAll($this->countUpdate(...));
+    }
+
+    private function countUpdate(SegmentRun $segment): void
+    {
+        $segment->run->countUpdateOf($segment->id);
+    }
+
+    /**
+     * @param  Option<ProcessRun>  $run
+     */
+    private function isRefreshNotDue(Option $run): bool
+    {
+        return $run->isEmpty() || ! $this->updateThrottle->isDue($run->get()->id);
     }
 }

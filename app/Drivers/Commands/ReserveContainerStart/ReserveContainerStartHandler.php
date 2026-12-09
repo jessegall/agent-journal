@@ -11,6 +11,9 @@ use App\Drivers\AgentContainerService;
 use App\Drivers\Contracts\AgentDriver;
 use App\Drivers\Contracts\ContainerDriver;
 use App\Drivers\DriverService;
+use App\Projects\Commands\PrepareSessionWorkspaces\PrepareSessionWorkspacesCommand;
+use App\Projects\Concerns\ResolvesProjectMounts;
+use App\Projects\Project\ProjectExportCatalogue;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Commands\ReplaceSessionToken\ReplaceSessionTokenCommand;
 use App\Sessions\Enums\SessionTurnStatus;
@@ -18,6 +21,7 @@ use App\Sessions\Models\SessionToken;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\TurnTokenFactory;
 use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use Generator;
 
@@ -27,6 +31,8 @@ use Generator;
 #[Atomic]
 final readonly class ReserveContainerStartHandler implements CommandHandler
 {
+    use ResolvesProjectMounts;
+
     /**
      * @param  AgentSessionResolver<AgentSession>  $session
      */
@@ -34,7 +40,7 @@ final readonly class ReserveContainerStartHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock]
+        #[Bind, Lock, Load('projects')]
         private AgentSessionResolver $session,
 
         // ----------[ Dependencies ]----------
@@ -42,24 +48,28 @@ final readonly class ReserveContainerStartHandler implements CommandHandler
         private DriverService $drivers,
         private AgentContainerService $containers,
         private TurnTokenFactory $tokens,
+        private ProjectExportCatalogue $exports,
 
     ) {}
 
     /**
-     * @return Generator<int, ReplaceSessionTokenCommand, mixed, void>
+     * @return Generator<int, PrepareSessionWorkspacesCommand|ReplaceSessionTokenCommand, mixed, void>
      */
     public function handle(ReserveContainerStartCommand $command): Generator
     {
         $session = $this->session->resolve();
 
-        $reservable = $session->turnOf($command->turnId)->filter(self::canReserve(...));
+        $reservable = $session->turnOf($command->turnId)->filter($this->canReserve(...));
         $driver = $this->drivers->get($session->driver_key);
+        $hasNothingToReserve = $reservable->isEmpty() || ! $this->takesContainerStarts($session, $driver);
 
-        if ($reservable->isEmpty() || ! $this->takesContainerStarts($session, $driver)) {
+        if ($hasNothingToReserve) {
             return;
         }
 
         $turn = $reservable->get();
+
+        yield new PrepareSessionWorkspacesCommand($session->id);
 
         $this->reserve($driver, $session, $turn);
 
@@ -68,9 +78,15 @@ final readonly class ReserveContainerStartHandler implements CommandHandler
         yield new ReplaceSessionTokenCommand($session->id, $digest);
     }
 
+    /**
+     * Reserves the turn's start with the digest of the container it gets: the session's run and its project mounts.
+     */
     private function reserve(ContainerDriver $driver, AgentSession $session, SessionTurn $turn): void
     {
-        $digest = $this->containers->startDigest($driver, $session, $turn);
+        $run = $session->runFor($turn);
+        $mounts = $this->projectMountsOf($session);
+        $digest = $this->containers->startDigestOf($driver, $run, $turn->id, $turn->container_name, $mounts);
+
         $turn->reserveContainerStart($digest);
     }
 
@@ -79,7 +95,7 @@ final readonly class ReserveContainerStartHandler implements CommandHandler
      */
     private function tokenDigestOf(SessionTurn $turn): string
     {
-        $token = $this->tokens->make($turn);
+        $token = $this->tokens->make($turn->asResource());
 
         return SessionToken::digestOf($token);
     }
@@ -90,7 +106,7 @@ final readonly class ReserveContainerStartHandler implements CommandHandler
         return $driver instanceof ContainerDriver && $session->isActive() && $session->departure_requested_at === null;
     }
 
-    private static function canReserve(SessionTurn $turn): bool
+    private function canReserve(SessionTurn $turn): bool
     {
         return $turn->status === SessionTurnStatus::Reserved && $turn->container_start_digest === null;
     }

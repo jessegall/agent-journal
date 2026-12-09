@@ -26,4 +26,9 @@ final readonly class UnavailableProblemHandoff implements ProblemHandoff
     {
         throw ProblemRefused::helpUnavailable();
     }
+
+    public function urlOf(string $inboxId): string
+    {
+        throw ProblemRefused::helpUnavailable();
+    }
 }

@@ -107,7 +107,7 @@ final readonly class RemoveChatHandler extends ChatCommandHandler
     private function inboxesRemovedWith(Inbox $inbox, array $agents): array
     {
         $inboxes = [$inbox->id];
-        $agentIds = array_map(self::idOf(...), $agents);
+        $agentIds = array_map($this->idOf(...), $agents);
 
         foreach ($agents as $agent) {
             if (! $this->hasParentInChat($agent, $agentIds)) {
@@ -134,7 +134,7 @@ final readonly class RemoveChatHandler extends ChatCommandHandler
         return new FinishChatRemoval(array_values($unique));
     }
 
-    private static function idOf(Agent $agent): string
+    private function idOf(Agent $agent): string
     {
         return $agent->id;
     }

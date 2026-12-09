@@ -7,7 +7,7 @@ namespace App\Records\Commands\PruneModels;
 use App\Bus\Contracts\CommandHandler;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Contracts\Prunable;
-use App\Records\LinkRemoval;
+use App\Records\Concerns\RemovesLinks;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
@@ -19,19 +19,21 @@ use Illuminate\Database\Eloquent\Relations\Relation;
  */
 final readonly class PruneModelsHandler implements CommandHandler
 {
+    use RemovesLinks;
+
     /**
      * The most records whose links one pass forgets.
      */
     private const int LINK_BATCH_LIMIT = 500;
 
-    public function __construct(private LinkRemoval $links, private ReflectorFactory $reflectors) {}
+    public function __construct(private ReflectorFactory $reflectors) {}
 
     public function handle(PruneModelsCommand $command): void
     {
         $classes = array_unique(Relation::morphMap());
-        $models = array_map(self::modelOf(...), $classes);
+        $models = array_map($this->modelOf(...), $classes);
 
-        foreach (array_filter($models, self::isPrunable(...)) as $model) {
+        foreach (array_filter($models, $this->isPrunable(...)) as $model) {
             $this->forgetLinksOf($model);
             $model->pruneAll();
         }
@@ -40,7 +42,7 @@ final readonly class PruneModelsHandler implements CommandHandler
     /**
      * @param  class-string  $class
      */
-    private static function modelOf(string $class): object
+    private function modelOf(string $class): object
     {
         return new $class();
     }
@@ -48,7 +50,7 @@ final readonly class PruneModelsHandler implements CommandHandler
     /**
      * @phpstan-assert-if-true Prunable&Model $model
      */
-    private static function isPrunable(object $model): bool
+    private function isPrunable(object $model): bool
     {
         return $model instanceof Prunable && $model instanceof Model;
     }
@@ -70,6 +72,6 @@ final readonly class PruneModelsHandler implements CommandHandler
      */
     private function forgetLinksOfRecords(Collection $records): void
     {
-        $this->links->forgetModels(array_values($records->all()));
+        $this->removeLinksOf(array_values($records->all()));
     }
 }

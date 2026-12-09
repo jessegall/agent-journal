@@ -12,12 +12,10 @@ use App\Sessions\Contracts\AgentCatalogue;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Problems\Data\ProblemHelpData;
 use Domain\Problems\Data\ProblemRecipientData;
-use Domain\Problems\Dtos\ProblemHelpRecipient;
 use Domain\Problems\Dtos\ProblemPage;
 use Domain\Problems\Dtos\ProblemPicker;
-use Domain\Problems\Dtos\ProblemRecipient;
 use Domain\Problems\Exceptions\ProblemRefused;
-use Domain\Problems\Models\Problem;
+use Domain\Problems\Resources\ProblemResource;
 
 /**
  * Who helps with a problem and what they are told: an agent the owner may see, or a new agent in the local
@@ -72,27 +70,10 @@ final readonly class ProblemHelp
     }
 
     /**
-     * The checked recipient: the agent the owner picked, refused when it is no longer visible or was retired since the
-     * picker showed it.
-     *
-     * @throws ProblemRefused
-     */
-    public function recipient(ProblemHelpRecipient $choice): ProblemRecipient
-    {
-        $agent = $this->agents->visibleAgent($choice->actorId);
-
-        if ($agent->isRetired()) {
-            throw ProblemRefused::recipientUnavailable();
-        }
-
-        return new ProblemRecipient(ActorReference::forAgent($agent->id), $choice->expectedSessionId);
-    }
-
-    /**
      * The first message: the problem, where it comes from and since when, why, what to do, and the owner's note as
      * plain text; never a secret, a raw diagnostic or an address.
      */
-    public function text(Problem $problem, string $note): string
+    public function text(ProblemResource $problem, string $note): string
     {
         $observation = $problem->observation;
         $since = $problem->since->utc()->format('Y-m-d H:i').' UTC';

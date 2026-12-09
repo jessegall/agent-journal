@@ -8,6 +8,7 @@ use App\Bus\Contracts\CommittedListenerFailureReporter;
 use App\Bus\Exceptions\CommittedFactListenerFailed;
 use App\Records\Commands\LinkRecords\LinkRecordsCommand;
 use App\Records\Commands\UnlinkRecords\UnlinkRecordsCommand;
+use App\Records\Dtos\RecordPair;
 use App\Records\Events\LinkEvent;
 use App\Records\Events\LinkRemoved;
 use App\Records\Models\Link;
@@ -48,7 +49,7 @@ final class TestJournalEventsTest extends TestCase
         [$first, $second] = $this->linkedTasks();
         $this->journal->observeEvents(LinkEvent::class, LinkRemoved::class);
 
-        $this->journal->run(new UnlinkRecordsCommand($second, $first));
+        $this->journal->run(new UnlinkRecordsCommand(new RecordPair($second, $first)));
 
         // The link's removal is counted under its own type and under the group it belongs to.
         $this->journal->assertEventCount(LinkRemoved::class, 1)->assertEventCount(LinkEvent::class, 1);
@@ -60,7 +61,7 @@ final class TestJournalEventsTest extends TestCase
         [$first, $second] = $this->linkedTasks();
         $this->journal->observeEvents(LinkRemoved::class);
 
-        $this->journal->run(new UnlinkRecordsCommand($second, $first));
+        $this->journal->run(new UnlinkRecordsCommand(new RecordPair($second, $first)));
 
         $this->journal->assertEvent(LinkRemoved::class)
             ->assertEvent(
@@ -83,7 +84,7 @@ final class TestJournalEventsTest extends TestCase
         $database = $this->app->make(DatabaseManager::class);
 
         $rolledBack = fn () => $database->transaction(function () use ($first, $second): void {
-            $this->journal->run(new UnlinkRecordsCommand($second, $first));
+            $this->journal->run(new UnlinkRecordsCommand(new RecordPair($second, $first)));
 
             throw new RuntimeException('rolled back');
         });
@@ -91,7 +92,7 @@ final class TestJournalEventsTest extends TestCase
         $this->assertThrows($rolledBack, RuntimeException::class);
 
         $this->journal->assertEventCount(LinkRemoved::class, 0);
-        $this->journal->run(new UnlinkRecordsCommand($second, $first));
+        $this->journal->run(new UnlinkRecordsCommand(new RecordPair($second, $first)));
         $this->journal->assertEventCount(LinkRemoved::class, 1);
     }
 
@@ -128,7 +129,7 @@ final class TestJournalEventsTest extends TestCase
             TestProjectFactory::ownerOf($this->journal->ownerUser()),
         )->assignmentIdentity();
 
-        $this->journal->run(new LinkRecordsCommand($first, $second));
+        $this->journal->run(new LinkRecordsCommand(new RecordPair($first, $second)));
 
         return [
             $first,

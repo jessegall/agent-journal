@@ -10,7 +10,7 @@ use App\Drivers\Hooks\DriverCapability;
 use App\Drivers\Hooks\Enums\RewriteSupport;
 use App\Projects\Contracts\Work\StackTransaction;
 use App\States\AgentState;
-use App\States\Concerns\ReadsTargetStacks;
+use App\States\Concerns\ResolvesTargetStacks;
 use App\States\Contracts\FrameFactory;
 use App\States\Data\StackTarget;
 use App\States\Frames\Frame;
@@ -27,7 +27,7 @@ use PHPUnit\Framework\Assert;
  */
 trait PushesStates
 {
-    use ReadsTargetStacks;
+    use ResolvesTargetStacks;
 
     /**
      * Pushes the state onto the stack of the agent of this name, or of the session or target given, as the stack

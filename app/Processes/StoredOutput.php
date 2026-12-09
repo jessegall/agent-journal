@@ -5,12 +5,8 @@ declare(strict_types=1);
 namespace App\Processes;
 
 use App\Processes\Dtos\OutputFrame;
-use App\Processes\Enums\OutputStream;
-use App\Processes\Models\OutputChunk;
-use App\Processes\Models\SegmentRun;
+use App\Processes\Dtos\OutputWindow;
 use Illuminate\Contracts\Filesystem\Factory;
-use Illuminate\Contracts\Filesystem\Filesystem;
-use Illuminate\Support\Collection;
 
 /**
  * Reads a segment's stored output afterwards, without ever running its command again:
@@ -21,120 +17,54 @@ final readonly class StoredOutput
 {
     public const int PREVIEW_CHARACTER_LIMIT = 4_000;
 
-    /**
-     * The most bytes at the end of a stream a tail reads, however long its lines are or whether it has any.
-     */
-    public const int TAIL_BYTE_LIMIT = 16_384;
-
     public function __construct(private Factory $disks) {}
 
     /**
-     * The bytes of the stream from the first byte, at most this many, read from the chunks that meet the range only,
-     * never by putting the whole stream together.
+     * The bytes of the window, read from its chunks only, never by putting the whole stream together.
      */
-    public function range(SegmentRun $segment, OutputStream $stream, int $firstByte, int $length): string
+    public function bytesOf(OutputWindow $window): string
     {
         $disk = $this->disks->disk(OutputRecorder::DISK);
-        $endByte = $firstByte + $length;
-        $bytes = '';
 
-        OutputChunk::query()
-            ->ofSegmentRun($segment->id)
-            ->withStream($stream)
-            ->meetingRange($firstByte, $endByte)
-            ->chunkById(200, function (Collection $chunks) use ($disk, &$bytes, $firstByte, $endByte): void {
-                $bytes .= $this->chunkBytes($chunks, $disk, $firstByte, $endByte);
-            }, 'offset');
-
-        return $bytes;
-    }
-
-    public function bytes(SegmentRun $segment, OutputStream $stream): string
-    {
-        $disk = $this->disks->disk(OutputRecorder::DISK);
-        $bytes = '';
-
-        OutputChunk::query()
-            ->ofSegmentRun($segment->id)
-            ->withStream($stream)
-            ->chunkById(200, function (Collection $chunks) use ($disk, &$bytes): void {
-                foreach ($chunks as $chunk) {
-                    $bytes .= (string) $disk->get($chunk->storage_path);
-                }
-            });
-
-        return $bytes;
+        return $window->bytesFrom($disk);
     }
 
     /**
-     * The committed chunks of a segment from an offset on, in order, as frames a reader takes; it never sees anything
-     * but committed bytes.
+     * The window's chunks, in order, as frames a reader takes; it never sees anything but committed bytes.
      *
      * @return list<OutputFrame>
      */
-    public function frames(SegmentRun $segment, OutputStream $stream, int $fromOffset): array
+    public function framesOf(OutputWindow $window): array
     {
         $disk = $this->disks->disk(OutputRecorder::DISK);
         $frames = [];
 
-        OutputChunk::query()
-            ->ofSegmentRun($segment->id)
-            ->withStream($stream)
-            ->fromOffset($fromOffset)
-            ->chunkById(200, function (Collection $chunks) use ($disk, $stream, &$frames): void {
-                foreach ($chunks as $chunk) {
-                    $frames[] = new OutputFrame($stream, $chunk->offset, (string) $disk->get($chunk->storage_path));
-                }
-            });
+        foreach ($window->chunks as $chunk) {
+            $frames[] = new OutputFrame($window->stream, $chunk->offset, (string) $disk->get($chunk->storagePath));
+        }
 
         return $frames;
     }
 
     /**
-     * The last lines of a stream, how many bytes come before them and where they end.
+     * The last lines of the window, how many bytes come before them and where they end: a line the window cuts at
+     * its start is left out unless it is the only one.
      *
      * @return array{text: string, before: int, end: int}
      */
-    public function tail(SegmentRun $segment, OutputStream $stream, int $lines): array
+    public function lastLinesOf(OutputWindow $window, int $lines): array
     {
-        return $this->linesBefore($segment, $stream, $segment->committedLengthOf($stream), $lines);
-    }
-
-    /**
-     * The last lines that end before a byte of a stream, how many bytes come before them and where they end: only the
-     * chunks meeting the window before that byte are read, and a line the window cuts at its start is left out unless
-     * it is the only one.
-     *
-     * @return array{text: string, before: int, end: int}
-     */
-    public function linesBefore(SegmentRun $segment, OutputStream $stream, int $endByte, int $lines): array
-    {
-        $windowStart = max(0, $endByte - self::TAIL_BYTE_LIMIT);
-        $window = rtrim($this->range($segment, $stream, $windowStart, $endByte - $windowStart), "\n");
-        $cutLineEnd = $this->cutLineEnd($window, $windowStart);
-        $wholeLines = substr($window, $cutLineEnd);
-        $text = $this->lastLinesOf($wholeLines, $lines);
-        $end = $windowStart + strlen($window);
+        $text = rtrim($this->bytesOf($window), "\n");
+        $cutLineEnd = $this->cutLineEnd($text, $window->start);
+        $wholeLines = substr($text, $cutLineEnd);
+        $lastLines = $this->lastLinesIn($wholeLines, $lines);
+        $end = $window->start + strlen($text);
 
         return [
-            'text' => $this->escapedLines($text),
-            'before' => $end - strlen($text),
+            'text' => $this->escapedLines($lastLines),
+            'before' => $end - strlen($lastLines),
             'end' => $end,
         ];
-    }
-
-    /**
-     * The byte offsets where a text occurs in a stream, at most a thousand.
-     *
-     * @return list<int>
-     */
-    public function search(SegmentRun $segment, OutputStream $stream, string $needle): array
-    {
-        preg_match_all('/'.preg_quote($needle, '/').'/', $this->bytes($segment, $stream), $matches, PREG_OFFSET_CAPTURE);
-
-        $offsets = array_column($matches[0], 1);
-
-        return array_slice($offsets, 0, 1_000);
     }
 
     /**
@@ -172,7 +102,7 @@ final readonly class StoredOutput
      * A text whose first line keeps only its last bytes when it is longer than a preview, so one long line never fills
      * a read; the lines after it stay whole.
      */
-    private function lastLinesOf(string $text, int $count): string
+    private function lastLinesIn(string $text, int $count): string
     {
         $lines = explode("\n", $text);
         $tail = array_slice($lines, -$count);
@@ -215,25 +145,6 @@ final readonly class StoredOutput
     private static function escapedByte(array $byte): string
     {
         return sprintf('\x%02X', ord($byte[0]));
-    }
-
-    /** @param Collection<int, OutputChunk> $chunks */
-    private function chunkBytes(
-        Collection $chunks,
-        Filesystem $disk,
-        int $firstByte,
-        int $endByte,
-    ): string {
-        $bytes = '';
-
-        foreach ($chunks as $chunk) {
-            $start = max($firstByte - $chunk->offset, 0);
-            $end = min($endByte - $chunk->offset, $chunk->length);
-            $stored = $disk->get($chunk->storage_path);
-            $bytes .= substr((string) $stored, $start, $end - $start);
-        }
-
-        return $bytes;
     }
 
     private function hasUtf8Output(string $escaped): bool

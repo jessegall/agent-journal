@@ -7,6 +7,9 @@ namespace App\Skills\Commands\CreateSkill;
 use App\Actors\ActorReference;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Skills\SkillResolver;
+use App\Skills\CanonicalRenderer;
+use App\Skills\Commands\Support\WritesStoredSkills;
+use App\Skills\ConditionTree;
 use App\Skills\Contracts\SkillCatalogue;
 use App\Skills\Data\SkillRecipient;
 use App\Skills\Data\SkillRevisionResult;
@@ -16,11 +19,12 @@ use App\Skills\Dtos\SkillOwner;
 use App\Skills\Exceptions\SkillDeclarationInvalid;
 use App\Skills\Exceptions\SkillKeyTaken;
 use App\Skills\Models\Skill;
-use App\Skills\StoredSkillWriter;
 use App\Support\Resolver\Attributes\Scoped;
 
 final readonly class CreateSkillHandler implements CommandHandler
 {
+    use WritesStoredSkills;
+
     /**
      * @param  SkillResolver<Skill>  $skill
      */
@@ -33,7 +37,8 @@ final readonly class CreateSkillHandler implements CommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private StoredSkillWriter $writes,
+        private ConditionTree $conditions,
+        private CanonicalRenderer $renderer,
         private SkillCatalogue $skills,
 
     ) {}
@@ -44,7 +49,8 @@ final readonly class CreateSkillHandler implements CommandHandler
 
         $inputDigest = $this->inputDigest($command, $key);
 
-        return $this->writes->once(
+        return $this->once(
+            $command->actor(),
             $command->requestId,
             $inputDigest,
             fn (): mixed => $this->createOnce($key, $command),
@@ -79,17 +85,17 @@ final readonly class CreateSkillHandler implements CommandHandler
             throw SkillKeyTaken::for($key->key);
         }
 
-        $author = $this->writes->author();
+        $author = $command->actor();
         $draft = $command->draft;
 
         if (! $this->hasSkillDraft($draft)) {
             return $this->copied($key, $author, (string) $command->sourceKey);
         }
 
-        $condition = $this->writes->checkedCondition($key->key, $draft);
+        $condition = $this->checkedCondition($key->key, $draft);
         $skill = Skill::create($key, $author, SkillRecipient::ENVIRONMENT);
 
-        return $this->writes->appendRevision($skill, $draft, $condition, $author);
+        return $this->appendRevision($skill, $draft, $condition, $author);
     }
 
     /**
@@ -100,9 +106,9 @@ final readonly class CreateSkillHandler implements CommandHandler
         $source = $this->skills->find(SkillKey::fromString($sourceKey));
         $draft = $source->copyDraft();
         $skill = Skill::create($key, $author, SkillRecipient::ENVIRONMENT);
-        $condition = $this->writes->checkedCondition($key->key, $draft);
+        $condition = $this->checkedCondition($key->key, $draft);
 
-        return $this->writes->appendRevision(
+        return $this->appendRevision(
             $skill,
             $draft,
             $condition,

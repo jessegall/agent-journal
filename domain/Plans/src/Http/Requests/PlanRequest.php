@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http\Requests;
 
-use App\Http\Requests\Web\Concerns\ReadsRouteValue;
+use App\Http\Requests\Web\Concerns\ParsesRouteValue;
 use App\Http\Requests\Web\TargetFormRequest;
 use App\Http\RouteNumber;
 use Domain\Plans\Data\PlanFiltersData;
-use Domain\Plans\Http\Requests\Concerns\ReadsOutlinePages;
-use Domain\Plans\Http\Requests\Concerns\ReadsPlanFilters;
+use Domain\Plans\Http\Requests\Concerns\ParsesOutlinePages;
+use Domain\Plans\Http\Requests\Concerns\ParsesPlanFilters;
 use Domain\Plans\Http\Resolvers\NumberedPlanResolver;
 use Domain\Plans\Models\Plan;
 use Illuminate\Container\Attributes\Scoped;
@@ -21,9 +21,9 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 #[Scoped]
 final class PlanRequest extends TargetFormRequest
 {
-    use ReadsOutlinePages;
-    use ReadsPlanFilters;
-    use ReadsRouteValue;
+    use ParsesOutlinePages;
+    use ParsesPlanFilters;
+    use ParsesRouteValue;
 
     /**
      * @return array<string, list<string>>

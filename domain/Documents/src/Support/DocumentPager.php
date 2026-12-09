@@ -13,6 +13,7 @@ use App\Mcp\Support\Text\TextPreview;
 use App\Mcp\Support\ToolArgumentSet;
 use App\Support\Data\RecordIdentity;
 use App\Support\MarkdownText;
+use App\Support\Reads\Exceptions\TextVersionUnavailable;
 use Domain\Documents\Contracts\Documents\DocumentPager as DocumentPagerContract;
 use Domain\Documents\Data\DocumentReadCard;
 use Domain\Documents\Enums\PublicationView;
@@ -40,7 +41,8 @@ final readonly class DocumentPager implements DocumentPagerContract
     public function document(int|string $id, ToolArgumentSet $arguments): ToolResult
     {
         $document = PublishedDocumentResolver::of($id)->resolve();
-        $current = DocumentRevisionReader::current($document);
+        $document->assertHasCurrentRevision();
+        $current = $document->currentRevision;
         $cursor = $arguments->continuation();
 
         $position = $this->position($cursor, $id, $current, $arguments);
@@ -125,7 +127,10 @@ final readonly class DocumentPager implements DocumentPagerContract
             return $current;
         }
 
-        return DocumentRevisionReader::published($document, (string) $position->revision);
+        $revisionNumber = $position->revision;
+        $missing = TextVersionUnavailable::named((string) $revisionNumber);
+
+        return $document->publishedRevisionAt($revisionNumber)->getOrThrow($missing);
     }
 
     private function bodyPosition(

@@ -57,7 +57,7 @@ final readonly class WatchTurnHandler implements CommandHandler
 
     private function watch(SessionTurn $turn, AgentSession $session): bool
     {
-        $exit = $this->drivers->get($session->driver_key)->exitOf($turn);
+        $exit = $this->drivers->get($session->driver_key)->exitOf($turn->asResource());
 
         if ($exit->isEmpty()) {
             $turn->recordWatch();

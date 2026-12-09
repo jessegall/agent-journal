@@ -17,7 +17,7 @@ use Tests\Support\Projects\BuildsCurrentProject;
 
 /**
  * How CurrentProject answers for the journal, a user and no actor; an agent's own project is read in
- * AgentProjectSelectionTest.
+ * CurrentProjectAgentSelectionTest.
  */
 final class CurrentProjectTest extends TestCase
 {

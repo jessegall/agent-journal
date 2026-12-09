@@ -3,6 +3,7 @@
 # action's first word (its verb) that has a better coding word; the word stays free as a noun elsewhere. A line
 # starting with name: holds a word only names may not hold; comments and texts keep it. A line allow:<word> <folder>
 # lets the names in that folder hold the word; allow:<word> with:<other> lets a name that also holds <other> hold it.
+# A line starting with type: holds a word no class, trait, interface or enum name may hold; other names keep it.
 verb:report	an action that tells someone something happened notifies: say notify (NotifyStop, not ReportStop)
 underway	say what state it is in: pending, active or running
 begun	an event names what happened, not that something started: say what started (StopRequested, AttemptStarted)
@@ -215,3 +216,4 @@ fences	vague: a scope declared on a class is a scope; name what it keeps or rest
 fenced	vague: a scope declared on a class is a scope; Markdown speaks of a code block (owner 58444)
 name:earlier	vague: a resolver property is named after its record, a value after what it holds (owner 59339)
 name:barred	vague: say what an actor can do, such as canUseInboxes, never that it is barred (owner 64355)
+type:reads	a type is named for what it does to its records: a trait that reads records through resolvers resolves them (ResolvesTasks), never Reads (owner 65292)

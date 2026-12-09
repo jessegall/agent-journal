@@ -11,6 +11,7 @@ use App\Projects\Data\WorktreeReceiptData;
 use App\Projects\Enums\ProjectWorktreeStatus;
 use App\Projects\Events\ProjectWorktreeChanged;
 use App\Projects\Exceptions\ProjectFolderRefused;
+use App\Projects\Project\ProjectFolderService;
 use App\Projects\Resources\ProjectWorktreeResource;
 use App\Records\RecordMetadata;
 use App\Support\Files\Dtos\RelativeWorkspacePath;
@@ -193,6 +194,26 @@ final class ProjectWorktree extends JournalModel
     public function asResource(): ProjectWorktreeResource
     {
         return ProjectWorktreeResource::from($this);
+    }
+
+    /**
+     * The folder manager's command that runs the action on this worktree of the folder.
+     *
+     * @param  list<string>  $arguments  what the action takes beyond the worktree, such as a new checkout's commit
+     * @return list<string>
+     */
+    public function worktreeCommand(string $folderId, string $action, array $arguments = []): array
+    {
+        return [
+            ProjectFolderService::PROJECT_SCRIPT_FOLDER.'/worktree.php',
+            $action,
+            $folderId,
+            $this->operation_id,
+            $this->id,
+            $this->branch,
+            $this->relative_path,
+            ...$arguments,
+        ];
     }
 
     // ----------[ Relations ]----------

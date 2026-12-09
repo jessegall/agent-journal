@@ -21,7 +21,7 @@
         "App\\Providers\\ProblemsServiceProvider",
         "App\\Providers\\ProcessesServiceProvider",
         "App\\Providers\\ProfilesServiceProvider",
-        "App\\Providers\\ReadsServiceProvider",
+        "App\\Providers\\QueriesServiceProvider",
         "App\\Providers\\RecordsServiceProvider",
         "App\\Providers\\ReflectionServiceProvider",
         "App\\Providers\\ScriptsServiceProvider",

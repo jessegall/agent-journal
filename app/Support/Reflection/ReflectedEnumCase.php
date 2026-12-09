@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Reflection;
 
-use App\Support\Reflection\Concerns\ReadsDeclaredAttributes;
+use App\Support\Reflection\Concerns\InspectsDeclaredAttributes;
 use ReflectionEnumUnitCase;
 use UnitEnum;
 
@@ -13,7 +13,7 @@ use UnitEnum;
  */
 final class ReflectedEnumCase
 {
-    use ReadsDeclaredAttributes;
+    use InspectsDeclaredAttributes;
 
     private readonly DeclarationAttributeList $declaredAttributes;
 

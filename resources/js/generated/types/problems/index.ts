@@ -50,6 +50,18 @@ readonly hasHelp: boolean,
 readonly isRecipientRead: boolean,
 readonly repairResult: string | null,
 };
+export type ProblemObservation = {
+readonly subject: ProblemSubject,
+readonly severity: ProblemSeverity,
+readonly source: string,
+readonly since: string,
+readonly title: string,
+readonly reasonCode: ProblemReason,
+readonly reason: string,
+readonly advice: string,
+readonly command: string | null,
+readonly targetRelease: string | null,
+};
 export type ProblemReason = 'call-refused' | 'call-unreachable' | 'contained-quiet' | 'release-mismatch' | 'missing' | 'stopped' | 'unhealthy' | 'failed-step' | 'browser-error';
 export type ProblemRecipientData = {
 readonly id: string,
@@ -61,6 +73,7 @@ export type ProblemResource = {
 readonly activeKey: string | null,
 readonly fingerprint: string,
 readonly since: string,
+readonly observation: ProblemObservation,
 readonly version: number,
 readonly status: ProblemStatus,
 readonly closedAt: string | null,
@@ -78,6 +91,10 @@ updatedAt: string | null,
 export type ProblemSection = 'open' | 'cleared' | 'fixed' | 'ignored';
 export type ProblemSeverity = 'error' | 'warning';
 export type ProblemStatus = 'open' | 'fixed' | 'cleared';
+export type ProblemSubject = {
+readonly type: ProblemType,
+readonly id: string,
+};
 export type ProblemSummaryData = {
 readonly errors: number,
 readonly warnings: number,

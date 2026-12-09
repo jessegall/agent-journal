@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Processes;
 
-use App\Access\Contracts\ShellAdmission;
 use App\Bus\Contracts\CommandClassifier;
 use App\Bus\Contracts\ResultReceiptGate;
 use App\Processes\Contracts\ShellCommandParser;
@@ -20,8 +19,6 @@ final readonly class RequiredServiceSet
     private const array SERVICES = [
         ShellCommandParser::class,
         CommandClassifier::class,
-        ShellAdmission::class,
-        ReceiptPublisher::class,
         ResultReceiptGate::class,
     ];
 

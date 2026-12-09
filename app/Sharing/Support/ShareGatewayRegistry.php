@@ -10,6 +10,7 @@ use App\Sharing\Exceptions\ShareGatewayInvalid;
 use App\Sharing\Exceptions\UnknownShareGateway;
 use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Models\ShareGatewayEndpoint;
+use App\Sharing\Support\Gateways\GatewayConfiguration;
 use App\Sharing\Support\Gateways\GatewayHealth;
 use App\Sharing\Support\Gateways\GatewayOperation;
 use App\Sharing\Support\Gateways\GatewaySetupCheck;
@@ -69,9 +70,9 @@ final class ShareGatewayRegistry
      *
      * @throws UnknownShareGateway
      */
-    public function setupCheckOf(ShareGatewayConfiguration $configuration): GatewaySetupCheck
+    public function setupCheckOf(string $gatewayKey, GatewayConfiguration $configuration): GatewaySetupCheck
     {
-        return $this->get($configuration->gateway_key)->setupCheck($configuration->to_configuration);
+        return $this->get($gatewayKey)->setupCheck($configuration);
     }
 
     /**
@@ -86,7 +87,9 @@ final class ShareGatewayRegistry
             return [];
         }
 
-        return $this->setupCheckOf($configuration)->problems;
+        $check = $this->setupCheckOf($configuration->gateway_key, $configuration->to_configuration);
+
+        return $check->problems;
     }
 
     /**

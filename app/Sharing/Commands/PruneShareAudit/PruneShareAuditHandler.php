@@ -59,8 +59,8 @@ final readonly class PruneShareAuditHandler extends SharingCommandHandler
         $audits = $share->auditsPastRetention;
         $types = $audits->pluck('type')->all();
 
-        $allowed = count(array_filter($types, self::isAllowedRead(...)));
-        $refused = count(array_filter($types, self::isRefusedRead(...)));
+        $allowed = count(array_filter($types, $this->isAllowedRead(...)));
+        $refused = count(array_filter($types, $this->isRefusedRead(...)));
         $share->countPruned($allowed, $refused, count($types) - $allowed - $refused, $now);
 
         foreach ($audits as $audit) {
@@ -70,12 +70,12 @@ final readonly class PruneShareAuditHandler extends SharingCommandHandler
         return count($types);
     }
 
-    private static function isAllowedRead(ShareAuditType $type): bool
+    private function isAllowedRead(ShareAuditType $type): bool
     {
         return $type === ShareAuditType::ReadAllowed;
     }
 
-    private static function isRefusedRead(ShareAuditType $type): bool
+    private function isRefusedRead(ShareAuditType $type): bool
     {
         return $type === ShareAuditType::ReadRefused;
     }

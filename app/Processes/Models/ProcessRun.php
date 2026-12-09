@@ -15,6 +15,7 @@ use App\Models\Support\JournalModel;
 use App\Models\Support\Project\ProjectMembership;
 use App\Processes\Data\ExecutionPlan;
 use App\Processes\Data\RunOutcomeSummaryData;
+use App\Processes\Dtos\PublishedResult;
 use App\Processes\Dtos\RunAdmission;
 use App\Processes\Dtos\RunStatus;
 use App\Processes\Dtos\SegmentKey;
@@ -243,15 +244,14 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     }
 
     /**
-     * The number of the next live update of this run, one higher than the last.
+     * Takes the number of the next live update of this run, one higher than the last, for one of its segments; the
+     * page is notified of the segment's change once it is saved.
      */
-    public function nextUpdate(): int
+    public function countUpdateOf(string $segmentRunId): void
     {
         $this->update_sequence++;
         $this->save();
-        $this->raise(new ProcessRunUpdateCounted($this->id, $this->update_sequence));
-
-        return $this->update_sequence;
+        $this->raise(new ProcessRunUpdateCounted($this->id, $this->update_sequence, $segmentRunId));
     }
 
     /**
@@ -602,6 +602,20 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     public function resultReceiptOf(string $receiptId): Option
     {
         return Option::fromValue($this->resultReceipts()->find($receiptId));
+    }
+
+    /**
+     * The run's receipt of this id as another domain reads it, none when there is no such receipt or a newer one
+     * replaced it.
+     *
+     * @return Option<PublishedResult>
+     */
+    public function currentResultOf(string $receiptId): Option
+    {
+        $receipt = $this->resultReceiptOf($receiptId);
+        $current = $receipt->filter(static fn (ResultReceipt $found) => $found->isCurrent());
+
+        return $current->map(static fn (ResultReceipt $receipt) => $receipt->published_result);
     }
 
     /**

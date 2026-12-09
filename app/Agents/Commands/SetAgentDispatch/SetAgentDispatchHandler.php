@@ -10,6 +10,7 @@ use App\Agents\Support\AgentProfileProvider;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentResolver;
 use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 
 final readonly class SetAgentDispatchHandler implements CommandHandler
@@ -21,7 +22,7 @@ final readonly class SetAgentDispatchHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock]
+        #[Bind, Lock, Load('liveSession')]
         private AgentResolver $agent,
 
         // ----------[ Dependencies ]----------
@@ -39,6 +40,8 @@ final readonly class SetAgentDispatchHandler implements CommandHandler
     {
         $agent = $this->agent->resolve();
 
-        $agent->setDispatch($command->setting, $command->isEnabled, $this->profiles->profileAuthorizationOf($agent));
+        $authorization = $this->profiles->profileAuthorizationOf($agent->asResource());
+
+        $agent->setDispatch($command->setting, $command->isEnabled, $authorization);
     }
 }

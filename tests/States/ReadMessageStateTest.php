@@ -18,7 +18,7 @@ use Tests\Support\Entries\Attributes\TestsState;
 use Tests\Support\Files\UsesTemporaryRootFolders;
 use Tests\Support\Seeding\SessionHook;
 use Tests\Support\Seeding\StateHandle;
-use Tests\Support\Skills\NewestSessionReadsScope;
+use Tests\Support\Skills\NewestSessionViewsScope;
 use Tests\TestCase;
 
 #[TestsState(ReadMessageState::class)]
@@ -65,7 +65,7 @@ final class ReadMessageStateTest extends TestCase
         $this->journal->stateOn('Planner', $reading, fn (StateHandle $state) => $state
             ->steps([SessionHook::skillLoaded('journal')], fn (StateAssert $stack) => $stack->isLive()));
 
-        $sessionReads = new NewestSessionReadsScope($session->id, 5);
+        $sessionReads = new NewestSessionViewsScope($session->id, 5);
         $reads = array_values($session->skillReadEntries()->tap($sessionReads)->get()->all());
         $this->assertSame(['journal'], array_column($reads, 'skill_key'));
     }

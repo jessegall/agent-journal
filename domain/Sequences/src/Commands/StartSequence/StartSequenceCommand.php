@@ -7,7 +7,7 @@ namespace Domain\Sequences\Commands\StartSequence;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\HandledBy;
-use App\Bus\Attributes\ReadsOneSnapshot;
+use App\Bus\Attributes\NeedsOneSnapshot;
 use Domain\Sequences\Policies\SequenceRunPolicy;
 use Domain\Sequences\SequenceCommand;
 
@@ -17,7 +17,7 @@ use Domain\Sequences\SequenceCommand;
  *
  * @extends SequenceCommand<null>
  */
-#[ReadsOneSnapshot]
+#[NeedsOneSnapshot]
 #[HandledBy(StartSequenceHandler::class)]
 #[Authorize(SequenceRunPolicy::class, AccessType::Create)]
 final readonly class StartSequenceCommand extends SequenceCommand

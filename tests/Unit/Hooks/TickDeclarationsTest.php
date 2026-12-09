@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Hooks;
 
 use App\Records\Commands\UnlinkRecords\UnlinkRecordsCommand;
+use App\Records\Dtos\RecordPair;
 use App\States\Data\StackTarget;
 use App\States\Engine\Support\Exceptions\TickCommandLimitExceeded;
 use App\States\Engine\Support\Ticks\TickCommandList;
@@ -70,9 +71,9 @@ final class TickDeclarationsTest extends TestCase
 
     private function command(int $number): UnlinkRecordsCommand
     {
-        return new UnlinkRecordsCommand(
+        return new UnlinkRecordsCommand(new RecordPair(
             TestActorFactory::record('tasks.task', $number),
             TestActorFactory::record('tasks.task', $number + 100),
-        );
+        ));
     }
 }

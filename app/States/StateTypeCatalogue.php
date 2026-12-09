@@ -4,61 +4,28 @@ declare(strict_types=1);
 
 namespace App\States;
 
-use App\Agents\Events\StateTypesRequested;
-use App\Sessions\States\ProfileState;
 use App\States\Attributes\StateType;
 use App\States\Contracts\StateTypeCatalogue as StateTypeCatalogueContract;
 use App\States\Contracts\Work\WorkOccurrenceGuard;
 use App\States\StateCatalog\StateTypeRegistry;
-use App\States\StateLoading\RegisteredStateType;
 use App\Support\Reflection\Reflector;
 use App\Support\Ticks\TickingTypeList;
 use Illuminate\Contracts\Container\Container;
-use Illuminate\Contracts\Events\Dispatcher;
 
 /**
- * Builds the state type registry on first use, once per worker, and keeps it; a build that fails is tried again next
- * time.
+ * Answers questions about the registered state types from the registry the container builds once per worker
+ * (StateTypeRegistryBuilder); a build that fails is tried again next time.
  */
-final class StateTypeCatalogue implements StateTypeCatalogueContract
+final readonly class StateTypeCatalogue implements StateTypeCatalogueContract
 {
+    public function __construct(private Container $container) {}
+
     /**
-     * Core's own states; every domain registers its own when the registry is built.
+     * The registry of every state type, built once by the container the first time it is asked for.
      */
-    private const array CORE_STATES = [
-        RootState::class,
-        ProfileState::class,
-        ScriptState::class,
-        MessageRootState::class,
-        ProjectRootState::class,
-        ToolWorkRootState::class,
-        ReadMessageState::class,
-        ReplyMessageState::class,
-        ReadSkillState::class,
-        OutputState::class,
-        ClassifyShellCommandState::class,
-        CreateReaderState::class,
-        ProjectState::class,
-        RestartState::class,
-        StopHoldState::class,
-        TurnState::class,
-    ];
-
-    private StateTypeRegistry|null $registry = null;
-
-    public function __construct(
-        private readonly Dispatcher $events,
-        private readonly Container $container,
-    ) {}
-
-    public function registrationSnapshot(): StateTypeRegistry
-    {
-        return $this->registry ?? $this->build();
-    }
-
     public function registry(): StateTypeRegistry
     {
-        return $this->registry ??= $this->build();
+        return $this->container->make(StateTypeRegistry::class);
     }
 
     /**
@@ -90,19 +57,5 @@ final class StateTypeCatalogue implements StateTypeCatalogueContract
     public function ticking(): TickingTypeList
     {
         return new TickingTypeList($this->registry()->tickingTypeKeys());
-    }
-
-    private function build(): StateTypeRegistry
-    {
-        $registry = new StateTypeRegistry();
-
-        foreach (self::CORE_STATES as $stateClass) {
-            $registry->register(RegisteredStateType::of($stateClass));
-        }
-
-        $this->events->dispatch(new StateTypesRequested($registry));
-        $registry->freeze();
-
-        return $registry;
     }
 }

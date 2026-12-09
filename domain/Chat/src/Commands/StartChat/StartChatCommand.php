@@ -6,7 +6,7 @@ namespace Domain\Chat\Commands\StartChat;
 
 use App\Actors\ActorReference;
 use App\Bus\Attributes\HandledBy;
-use App\Bus\Attributes\ReadsOneSnapshot;
+use App\Bus\Attributes\NeedsOneSnapshot;
 use App\Support\Data\RecordIdentity;
 use Domain\Chat\ChatCommand;
 
@@ -17,7 +17,7 @@ use Domain\Chat\ChatCommand;
  *
  * @extends ChatCommand<RecordIdentity>
  */
-#[ReadsOneSnapshot]
+#[NeedsOneSnapshot]
 #[HandledBy(StartChatHandler::class)]
 final readonly class StartChatCommand extends ChatCommand
 {

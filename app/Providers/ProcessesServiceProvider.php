@@ -6,27 +6,23 @@ namespace App\Providers;
 
 use App\Access\Contracts\GrantRegistry;
 use App\Access\Contracts\PolicyCatalogue;
-use App\Access\Contracts\ShellAdmission as ShellAdmissionContract;
 use App\Access\Dtos\PolicyDefinition;
-use App\Access\ShellAdmission;
 use App\Agents\Enums\AccessType;
 use App\Bus\Classification\CommandClassifier;
 use App\Bus\Contracts\CommandClassifier as CommandClassifierContract;
 use App\Bus\Contracts\ResultReceiptGate as ResultReceiptsContract;
 use App\Console\Commands\ProcessReconcileCommand;
 use App\Notifications\Contracts\NotificationTargetRegistry as NotificationTargetRegistryContract;
+use App\Processes\Commands\RecordProcessRun\RecordProcessRunHandler;
 use App\Processes\Contracts\ShellCommandParser as ShellCommandParserContract;
 use App\Processes\ForegroundDeadline;
-use App\Processes\OutputRecorder;
 use App\Processes\Policies\ProcessPolicy;
 use App\Processes\Policies\ProcessRunPolicy;
 use App\Processes\ProgramClassifier;
 use App\Processes\Queries\RunNotificationTargetQuery;
-use App\Processes\ReceiptPublisher;
 use App\Processes\RequiredServiceSet;
 use App\Processes\ResultReceiptGate;
 use App\Processes\ShellCommandParser;
-use App\Processes\Support\Reads\Contracts\OutputRecorder as OutputRecorderContract;
 use App\Processes\Watched\WatchedRunReport;
 use App\Providers\Concerns\LoadsCoreRoutes;
 use App\Shell\ActiveRuleSet;
@@ -59,9 +55,7 @@ final class ProcessesServiceProvider extends ServiceProvider
 
         $this->app->when(CommandClassifier::class)
             ->needs(ShellRuleRegistry::class)
-            ->give(fn (Application $app): ShellRuleRegistry => $app->make(ActiveRuleSet::class)->registry());
-
-        $this->app->scoped(OutputRecorderContract::class, OutputRecorder::class);
+            ->give(fn (Application $app): ShellRuleRegistry => $app->make(ProjectRuleStore::class)->registry());
 
         $this->app->scoped(ProgramClassifierRegistry::class, fn () => new ProgramClassifierRegistry([new ProgramClassifier()]));
 
@@ -103,10 +97,9 @@ final class ProcessesServiceProvider extends ServiceProvider
         $this->app->scoped(CommandClassifierContract::class, CommandClassifier::class);
         $this->app->scoped(ProjectRuleStore::class);
         $this->app->scoped(ActiveRuleSet::class);
-        $this->app->scoped(ShellAdmissionContract::class, ShellAdmission::class);
 
         // A Closure parameter is built by its type, so the binding names Closure, not the parameter.
-        $this->app->when(ShellAdmission::class)
+        $this->app->when(RecordProcessRunHandler::class)
             ->needs(Closure::class)
             ->give(self::classifierResolver(...));
     }
@@ -114,7 +107,6 @@ final class ProcessesServiceProvider extends ServiceProvider
     private function bindProcessReads(): void
     {
         $this->app->scoped(VerificationTiming::class, OpenTiming::class);
-        $this->app->scoped(ReceiptPublisher::class);
         $this->app->scoped(ResultReceiptsContract::class, ResultReceiptGate::class);
     }
 

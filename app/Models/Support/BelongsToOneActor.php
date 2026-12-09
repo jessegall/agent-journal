@@ -20,7 +20,7 @@ use Illuminate\Database\Eloquent\Scope as QueryScope;
 trait BelongsToOneActor
 {
     use HasActorColumns;
-    use ReadsForActor;
+    use ResolvesForActor;
 
     public static function bootBelongsToOneActor(): void
     {

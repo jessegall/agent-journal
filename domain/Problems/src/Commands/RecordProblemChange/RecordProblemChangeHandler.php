@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Problems\Commands\RecordProblemChange;
 
-use App\Bus\AdvisoryLock;
+use App\Bus\Contracts\AdvisoryLock;
 use Domain\Problems\Commands\Support\ProblemCommandHandler;
 use Domain\Problems\Models\ProblemChange;
 

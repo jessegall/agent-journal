@@ -35,7 +35,7 @@ final readonly class AssignHandler extends AssignmentCommandHandler
         $actor = $command->actor();
 
         $change = $this->assigned($command->selection, $command->recipient, $actor);
-        $fact = self::changeFact($actor, AssignmentReason::Assigned, $change);
+        $fact = $this->changeFact($actor, AssignmentReason::Assigned, $change);
 
         if ($fact->isDefined()) {
             yield $this->afterCommit($fact->get());

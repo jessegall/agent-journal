@@ -37,7 +37,7 @@ final readonly class RetryProcessRunHandler implements CommandHandler
     ) {}
 
     /**
-     * @return Generator<int, RecordProcessRunCommand, RecordedProcessRunData, string|ProcessRefusalData>
+     * @return Generator<int, RecordProcessRunCommand, RecordedProcessRunData, ProcessRun|ProcessRefusalData>
      *
      * @throws RetryRefused
      */
@@ -60,7 +60,7 @@ final readonly class RetryProcessRunHandler implements CommandHandler
             return $outcome;
         }
 
-        return $outcome->runId;
+        return ProcessRunResolver::one($outcome->runId)->resolve();
     }
 
     private function assertCanRetry(RetryProcessRunCommand $command, ProcessRun $lost): void

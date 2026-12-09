@@ -11,7 +11,7 @@ use App\Bus\Contracts\Command;
 use App\Bus\Contracts\Events\Listener;
 use App\Bus\Contracts\GuardedCommandBus;
 use App\Bus\RequestKey;
-use App\States\Concerns\ReadsTargetStacks;
+use App\States\Concerns\ResolvesTargetStacks;
 use App\States\Engine\Enums\CommandOriginStatus;
 use App\States\Exceptions\StateReplyRefused;
 use App\Support\CommandRegistry;
@@ -26,7 +26,7 @@ use Psr\Log\LoggerInterface;
  */
 final readonly class RunStateCommand implements Listener
 {
-    use ReadsTargetStacks;
+    use ResolvesTargetStacks;
 
     public function __construct(
         private GuardedCommandBus $bus,
@@ -107,9 +107,9 @@ final readonly class RunStateCommand implements Listener
     /**
      * Whether the answer's target still has an active stack to run the command on.
      */
-    private static function targetStatus(StateCommandReplied $replied): CommandOriginStatus
+    private function targetStatus(StateCommandReplied $replied): CommandOriginStatus
     {
-        if (! self::activeStackOf($replied->target)->isDefined()) {
+        if (! $this->activeStackOf($replied->target)->isDefined()) {
             return CommandOriginStatus::TargetUnavailable;
         }
 
@@ -121,6 +121,6 @@ final readonly class RunStateCommand implements Listener
      */
     private function guardedRun(Command $command, StateCommandReplied $replied): CommandOriginStatus
     {
-        return $this->bus->runGuarded($command, fn () => self::targetStatus($replied));
+        return $this->bus->runGuarded($command, fn () => $this->targetStatus($replied));
     }
 }

@@ -30,7 +30,7 @@ final readonly class ReassignHandler extends AssignmentCommandHandler
         $this->transaction->assertOpen();
 
         $change = $this->reassigned($command);
-        $fact = self::changeFact($command->actor(), AssignmentReason::Reassigned, $change);
+        $fact = $this->changeFact($command->actor(), AssignmentReason::Reassigned, $change);
 
         if ($fact->isDefined()) {
             yield $this->afterCommit($fact->get());

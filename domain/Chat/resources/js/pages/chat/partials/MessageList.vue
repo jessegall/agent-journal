@@ -153,7 +153,7 @@ const messages = computed(() => entriesByMessage(entries.value));
 
 // The message a reply answers, when it answers one this conversation shows.
 function originalOf(message: MessageEntryData): ChatEntryData | undefined {
-    return message.targetMessageId === null ? undefined : messages.value.get(message.targetMessageId);
+    return message.target === undefined ? undefined : messages.value.get(message.target.id);
 }
 
 function reactionsOf(message: MessageEntryData): ReactionCount[] {
