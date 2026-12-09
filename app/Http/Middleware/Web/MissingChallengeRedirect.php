@@ -18,7 +18,9 @@ final readonly class MissingChallengeRedirect
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if ($request->session()->has('login.id')) {
+        $session = $request->session();
+
+        if ($session->has('login.id')) {
             return $next($request);
         }
 

@@ -7,6 +7,8 @@ namespace Tests\Commands\Sessions;
 use App\Sessions\Commands\MarkSessionDriverReady\MarkSessionDriverReadyCommand;
 use App\Sessions\Commands\StartSessionDriver\StartSessionDriverCommand;
 use App\Sessions\Enums\DriverLifecycle;
+use App\Sessions\Jobs\StopIdleDriver;
+use Illuminate\Support\Facades\Queue;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -26,6 +28,7 @@ final class MarkSessionDriverReadyTest extends TestCase
 
     public function test_only_the_sessions_starting_generation_becomes_ready(): void
     {
+        Queue::fake();
         $session = $this->journal->owner()->agent('Writer')->sessionOf('Writer');
         $this->journal->asSystem(new StartSessionDriverCommand($session->id, self::GENERATION));
 
@@ -35,5 +38,6 @@ final class MarkSessionDriverReadyTest extends TestCase
         $driver = $session->driver()->firstOrFail();
         $this->assertSame([DriverLifecycle::Ready, 'resume'], [$driver->lifecycle, $driver->resume_id]);
         $this->assertNotNull($driver->idle_due_at);
+        Queue::assertPushed(StopIdleDriver::class, fn (StopIdleDriver $stop) => $stop->delay == $driver->idle_due_at);
     }
 }

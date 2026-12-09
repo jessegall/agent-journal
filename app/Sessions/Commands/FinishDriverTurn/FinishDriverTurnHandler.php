@@ -9,10 +9,13 @@ use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Data\TurnFailure;
+use App\Sessions\Jobs\StopIdleDriver;
+use App\Sessions\Models\SessionDriver;
 use App\Sessions\Models\SessionTurn;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
+use Generator;
 
 /**
  * Settles the turn the generation runs: the driver waits for its next turn, and the turn exits, fails, or is marked
@@ -33,7 +36,10 @@ final readonly class FinishDriverTurnHandler implements CommandHandler
 
     ) {}
 
-    public function handle(FinishDriverTurnCommand $command): void
+    /**
+     * @return Generator<int, StopIdleDriver, mixed, void>
+     */
+    public function handle(FinishDriverTurnCommand $command): Generator
     {
         $session = $this->session->resolve();
 
@@ -43,7 +49,22 @@ final readonly class FinishDriverTurnHandler implements CommandHandler
             return;
         }
 
-        $driver->get()->finishTurn();
+        $idling = $driver->get();
+
+        $this->finish($session, $idling, $command);
+
+        if ($idling->idle_due_at !== null) {
+            yield StopIdleDriver::atDeadlineOf($idling->asResource(), $idling->idle_due_at);
+        }
+    }
+
+    /**
+     * Lets the driver wait for its next turn and ends the command's turn of the session as it went, when the session
+     * has that turn.
+     */
+    private function finish(AgentSession $session, SessionDriver $driver, FinishDriverTurnCommand $command): void
+    {
+        $driver->finishTurn();
 
         $turn = $session->turnOf($command->turnId);
 

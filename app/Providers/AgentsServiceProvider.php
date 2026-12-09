@@ -38,6 +38,7 @@ use App\Inboxes\KeptInboxParticipation;
 use App\Providers\Concerns\LoadsCoreRoutes;
 use App\Sessions\AgentClientConfiguration;
 use App\Sessions\Commands\StopDepartingSessions\StopDepartingSessionsCommand;
+use App\Sessions\Commands\StopIdleDrivers\StopIdleDriversCommand;
 use App\Sessions\Contracts\AgentCallContext;
 use App\Sessions\Contracts\AgentCatalogue as AgentCatalogueContract;
 use App\Sessions\Contracts\CurrentSession;
@@ -149,6 +150,10 @@ final class AgentsServiceProvider extends ServiceProvider
 
         $schedule->call(
             fn (JournalCommandDispatcher $commands) => $commands->run('departing sessions', new StopDepartingSessionsCommand()),
+        )->everyMinute();
+
+        $schedule->call(
+            fn (JournalCommandDispatcher $commands) => $commands->run('idle drivers', new StopIdleDriversCommand()),
         )->everyMinute();
 
         $schedule->call(

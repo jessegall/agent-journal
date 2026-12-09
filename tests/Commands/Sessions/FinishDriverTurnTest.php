@@ -15,6 +15,8 @@ use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\DriverLifecycle;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Enums\TurnFailureCategory;
+use App\Sessions\Jobs\StopIdleDriver;
+use App\Sessions\Models\SessionDriver;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -55,6 +57,7 @@ final class FinishDriverTurnTest extends TestCase
         $driver = $session->driver()->firstOrFail();
         $this->assertSame([SessionTurnStatus::Exited, self::GENERATION], [$turn->status, $turn->driver_generation]);
         $this->assertSame([DriverLifecycle::Ready, null], [$driver->lifecycle, $driver->active_turn_id]);
+        Queue::assertPushed(StopIdleDriver::class, fn (StopIdleDriver $stop) => $this->isStopAt($stop, $driver));
     }
 
     public function test_a_turn_lost_before_its_prompt_was_taken_ends_with_an_unknown_outcome(): void
@@ -100,5 +103,12 @@ final class FinishDriverTurnTest extends TestCase
             [SessionTurnStatus::Failed, TurnFailureCategory::ProviderFailed, $keptReason],
             [$turn->status, $turn->failure?->category, $turn->failure?->reason],
         );
+    }
+
+    private function isStopAt(StopIdleDriver $stop, SessionDriver $driver): bool
+    {
+        $deadline = $driver->idle_due_at?->toIso8601String();
+
+        return $stop->idleDeadline === $deadline && $stop->delay == $driver->idle_due_at;
     }
 }

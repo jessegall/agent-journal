@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Sessions;
 
+use App\Sessions\Commands\MarkSessionDriverReady\MarkSessionDriverReadyCommand;
 use App\Sessions\Commands\StartSessionDriver\StartSessionDriverCommand;
 use App\Sessions\Commands\StopSessionDriver\StopSessionDriverCommand;
 use App\Sessions\Enums\DriverLifecycle;
+use Illuminate\Support\Facades\Queue;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -34,5 +36,29 @@ final class StopSessionDriverTest extends TestCase
 
         $driver = $session->driver()->firstOrFail();
         $this->assertSame([true, DriverLifecycle::Stopped], [$isStillStarting, $driver->lifecycle]);
+    }
+
+    public function test_an_idle_stop_ends_only_a_driver_still_idle_at_its_deadline(): void
+    {
+        Queue::fake();
+        $session = $this->journal->owner()->agent('Writer')->sessionOf('Writer');
+        $this->journal->asSystem(new StartSessionDriverCommand($session->id, self::GENERATION));
+        $this->journal->asSystem(new MarkSessionDriverReadyCommand($session->id, 'resume', self::GENERATION));
+        $deadline = $session->driver()->firstOrFail()->idle_due_at;
+        $stop = new StopSessionDriverCommand($session->id, self::GENERATION, $deadline->toIso8601String());
+        $later = $deadline->addMinute()->toIso8601String();
+        $stale = new StopSessionDriverCommand($session->id, self::GENERATION, $later);
+
+        $this->travelTo($deadline->subSecond());
+        $this->journal->asSystem($stop);
+        $isReadyBefore = $session->driver()->firstOrFail()->lifecycle === DriverLifecycle::Ready;
+        $this->travelTo($deadline);
+        $this->journal->asSystem($stale);
+        $isReadyForStale = $session->driver()->firstOrFail()->lifecycle === DriverLifecycle::Ready;
+        $this->journal->asSystem($stop);
+
+        $driver = $session->driver()->firstOrFail();
+        $this->assertSame([true, true], [$isReadyBefore, $isReadyForStale]);
+        $this->assertSame([DriverLifecycle::Stopped, null], [$driver->lifecycle, $driver->idle_since]);
     }
 }

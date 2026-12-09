@@ -29,6 +29,7 @@ use Illuminate\Database\Eloquent\Builder;
  * @property DriverLifecycle $lifecycle
  * @property string|null $resume_id
  * @property string|null $active_turn_id
+ * @property CarbonImmutable|null $idle_since
  * @property CarbonImmutable|null $idle_due_at
  * @property CarbonImmutable|null $recovery_chosen_at
  * @property CarbonImmutable|null $created_at
@@ -55,6 +56,7 @@ final class SessionDriver extends JournalModel implements SessionRecord
     {
         return [
             'lifecycle' => DriverLifecycle::class,
+            'idle_since' => 'immutable_datetime',
             'idle_due_at' => 'immutable_datetime',
             'recovery_chosen_at' => 'immutable_datetime',
         ];
@@ -84,7 +86,7 @@ final class SessionDriver extends JournalModel implements SessionRecord
     {
         $this->generation = $generation;
         $this->active_turn_id = null;
-        $this->idle_due_at = null;
+        $this->clearIdleDeadline();
         $this->settleAs(DriverLifecycle::Starting);
     }
 
@@ -94,7 +96,7 @@ final class SessionDriver extends JournalModel implements SessionRecord
     public function markReady(string $resumeId): void
     {
         $this->resume_id = $resumeId;
-        $this->idle_due_at = CarbonImmutable::now()->addMinutes(self::IDLE_MINUTE_LIMIT);
+        $this->startIdling();
         $this->settleAs(DriverLifecycle::Ready);
     }
 
@@ -104,7 +106,7 @@ final class SessionDriver extends JournalModel implements SessionRecord
     public function beginTurn(string $turnId): void
     {
         $this->active_turn_id = $turnId;
-        $this->idle_due_at = null;
+        $this->clearIdleDeadline();
         $this->settleAs(DriverLifecycle::Busy);
     }
 
@@ -114,7 +116,7 @@ final class SessionDriver extends JournalModel implements SessionRecord
     public function finishTurn(): void
     {
         $this->active_turn_id = null;
-        $this->idle_due_at = CarbonImmutable::now()->addMinutes(self::IDLE_MINUTE_LIMIT);
+        $this->startIdling();
         $this->settleAs(DriverLifecycle::Ready);
     }
 
@@ -124,7 +126,7 @@ final class SessionDriver extends JournalModel implements SessionRecord
     public function stop(): void
     {
         $this->active_turn_id = null;
-        $this->idle_due_at = null;
+        $this->clearIdleDeadline();
         $this->settleAs(DriverLifecycle::Stopped);
     }
 
@@ -157,6 +159,14 @@ final class SessionDriver extends JournalModel implements SessionRecord
     }
 
     /**
+     * Whether the generation is the session's and still runs: starting, ready or in a turn.
+     */
+    public function isRunningIn(string $generation): bool
+    {
+        return $this->generation === $generation && $this->lifecycle->isRunning();
+    }
+
+    /**
      * Whether the generation can take a turn now.
      */
     public function isReadyIn(string $generation): bool
@@ -170,6 +180,20 @@ final class SessionDriver extends JournalModel implements SessionRecord
     public function isIdleDueAt(CarbonImmutable $moment): bool
     {
         return $this->lifecycle === DriverLifecycle::Ready && $this->idle_due_at?->lessThanOrEqualTo($moment) === true;
+    }
+
+    /**
+     * Whether the generation still waits, untouched, for the turn its idle deadline was set for, and that deadline has
+     * come: a turn since, a later deadline or another generation keeps it.
+     *
+     * @param  string  $deadline  the idle deadline the stop was scheduled for, as ISO 8601
+     */
+    public function isIdlePast(string $generation, string $deadline, CarbonImmutable $moment): bool
+    {
+        $scheduled = CarbonImmutable::parse($deadline);
+        $isSameDeadline = $this->idle_due_at?->equalTo($scheduled) === true;
+
+        return $this->isReadyIn($generation) && $isSameDeadline && $this->isIdleDueAt($moment);
     }
 
     /**
@@ -199,6 +223,22 @@ final class SessionDriver extends JournalModel implements SessionRecord
         $this->raise(new ProviderSessionRecoveryChosen($this->session_id, $isNewProviderSession));
     }
 
+    /**
+     * The driver waits for its next turn from now, until its idle time runs out.
+     */
+    private function startIdling(): void
+    {
+        $now = CarbonImmutable::now();
+        $this->idle_since = $now;
+        $this->idle_due_at = $now->addMinutes(self::IDLE_MINUTE_LIMIT);
+    }
+
+    private function clearIdleDeadline(): void
+    {
+        $this->idle_since = null;
+        $this->idle_due_at = null;
+    }
+
     private function settleAs(DriverLifecycle $lifecycle): void
     {
         $this->lifecycle = $lifecycle;
@@ -215,5 +255,18 @@ final class SessionDriver extends JournalModel implements SessionRecord
     protected function running(Builder $query): void
     {
         $query->whereIn('lifecycle', DriverLifecycle::runningValues());
+    }
+
+    /**
+     * Drivers that wait for a turn and whose idle deadline came by now; at the deadline itself they are due.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function idleDue(Builder $query): void
+    {
+        $now = CarbonImmutable::now();
+
+        $query->where('lifecycle', DriverLifecycle::Ready)->where('idle_due_at', '<=', $now);
     }
 }

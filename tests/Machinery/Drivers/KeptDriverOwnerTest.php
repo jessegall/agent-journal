@@ -12,11 +12,14 @@ use App\Agents\Models\AgentSession;
 use App\Drivers\KeptDriverOwner;
 use App\Sessions\Commands\MarkSessionDriverReady\MarkSessionDriverReadyCommand;
 use App\Sessions\Commands\StartSessionDriver\StartSessionDriverCommand;
+use App\Sessions\Commands\StopIdleDrivers\StopIdleDriversCommand;
 use App\Sessions\Commands\StopSessionDriver\StopSessionDriverCommand;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\DriverLifecycle;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Exceptions\DriverNotReady;
+use App\Sessions\Jobs\StopIdleDriver;
+use App\Sessions\Models\SessionDriver;
 use App\Sessions\Models\SessionToken;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\TurnTokenFactory;
@@ -207,6 +210,51 @@ final class KeptDriverOwnerTest extends TestCase
         $this->assertSame([1, 1], [$this->docker->stops, $this->docker->removals]);
     }
 
+    public function test_a_stale_idle_stop_keeps_a_generation_that_took_a_turn_since_and_the_due_stop_removes_it(): void
+    {
+        $session = $this->journal->owner()->agent('Writer')->sessionOf('Writer');
+        $owner = $this->app->make(KeptDriverOwner::class);
+        $this->runTurn($owner, $session, 'Reply with exactly the word: apple');
+        $staleStop = $this->lastIdleStop();
+        $this->travelTo($this->idleDueAt($session)->subSecond());
+        $this->runTurn($owner, $session, 'Reply with exactly the word: banana');
+        $dueStop = $this->lastIdleStop();
+
+        $this->travelTo(CarbonImmutable::parse($staleStop->idleDeadline));
+        $this->app->call([$staleStop, 'handle']);
+        $owner->settleTurns();
+        $isKept = $this->isRunning($session);
+        $removalsWhileKept = $this->docker->removals;
+        $this->travelTo(CarbonImmutable::parse($dueStop->idleDeadline));
+        $this->app->call([$dueStop, 'handle']);
+        $owner->settleTurns();
+
+        $this->assertSame([true, 0], [$isKept, $removalsWhileKept]);
+        $this->assertSame(DriverLifecycle::Stopped, $session->driver()->firstOrFail()->lifecycle);
+        $this->assertSame([1, 1], [$this->docker->starts, $this->docker->removals]);
+    }
+
+    public function test_a_turn_longer_than_the_idle_limit_keeps_its_generation_and_idles_from_its_end(): void
+    {
+        $session = $this->journal->owner()->agent('Writer')->sessionOf('Writer');
+        $owner = $this->app->make(KeptDriverOwner::class);
+        $turn = $this->reservedTurn($session, 'Reply with exactly the word: apple');
+        $taken = $owner->submit($session->id, $turn->id);
+        $this->confirm($session, $turn, $taken->containerId, $taken->generation);
+        $readyStop = $this->lastIdleStop();
+
+        $this->travel(16)->minutes();
+        $this->app->call([$readyStop, 'handle']);
+        $this->journal->runAsJournal('idle drivers', new StopIdleDriversCommand());
+        $this->settle($owner, $turn);
+
+        $driver = $session->driver()->firstOrFail();
+        $idleDueAt = CarbonImmutable::now()->addMinutes(SessionDriver::IDLE_MINUTE_LIMIT)->toIso8601String();
+        $this->assertSame([SessionTurnStatus::Exited, DriverLifecycle::Ready], [$turn->refresh()->status, $driver->lifecycle]);
+        $this->assertSame($idleDueAt, $driver->idle_due_at?->toIso8601String());
+        $this->assertSame([1, 0], [$this->docker->starts, $this->docker->removals]);
+    }
+
     public function test_a_departing_session_s_running_turn_is_interrupted_and_its_generation_stops(): void
     {
         $session = $this->journal->owner()->agent('Writer')->sessionOf('Writer');
@@ -305,6 +353,14 @@ final class KeptDriverOwnerTest extends TestCase
         $taken = $owner->submit($session->id, $turn->id);
         $this->confirm($session, $turn, $taken->containerId, $taken->generation);
         $this->settle($owner, $turn);
+    }
+
+    /**
+     * The idle stop the journal queued last, for the deadline the driver started idling towards.
+     */
+    private function lastIdleStop(): StopIdleDriver
+    {
+        return Queue::pushed(StopIdleDriver::class)->last();
     }
 
     private function idleDueAt(AgentSession $session): CarbonImmutable

@@ -32,6 +32,7 @@ final class SessionDriverResource extends Resource
         public readonly DriverLifecycle $lifecycle,
         public readonly string|null $resumeId,
         public readonly string|null $activeTurnId,
+        public readonly CarbonImmutable|null $idleSince = null,
         public readonly CarbonImmutable|null $idleDueAt = null,
         public readonly CarbonImmutable|null $createdAt = null,
         public readonly CarbonImmutable|null $updatedAt = null,

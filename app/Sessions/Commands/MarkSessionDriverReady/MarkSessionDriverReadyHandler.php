@@ -7,9 +7,11 @@ namespace App\Sessions\Commands\MarkSessionDriverReady;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
+use App\Sessions\Jobs\StopIdleDriver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
+use Generator;
 
 /**
  * Marks the session's starting generation ready; a generation that is no longer the session's changes nothing.
@@ -28,7 +30,10 @@ final readonly class MarkSessionDriverReadyHandler implements CommandHandler
 
     ) {}
 
-    public function handle(MarkSessionDriverReadyCommand $command): void
+    /**
+     * @return Generator<int, StopIdleDriver, mixed, void>
+     */
+    public function handle(MarkSessionDriverReadyCommand $command): Generator
     {
         $session = $this->session->resolve();
 
@@ -38,6 +43,14 @@ final readonly class MarkSessionDriverReadyHandler implements CommandHandler
             return;
         }
 
-        $driver->get()->markReady($command->resumeId);
+        $ready = $driver->get();
+
+        $ready->markReady($command->resumeId);
+
+        $deadline = $ready->idle_due_at;
+
+        if ($deadline !== null) {
+            yield StopIdleDriver::atDeadlineOf($ready->asResource(), $deadline);
+        }
     }
 }

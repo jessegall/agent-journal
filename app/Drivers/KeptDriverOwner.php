@@ -196,8 +196,9 @@ final class KeptDriverOwner
     }
 
     /**
-     * Stops the held generation of each session that keeps no driver now: a session that ended or departs, or whose
-     * driver idled past its deadline; at the deadline itself the generation takes no more turns.
+     * Stops the held generation of each session that keeps no driver now: a session that ended or departs, a driver
+     * that idled past its deadline or that the idle stop already ended; at the deadline itself the generation takes no
+     * more turns.
      *
      * @param  array<int, AgentSession>  $sessions  read with their drivers
      */
@@ -207,7 +208,7 @@ final class KeptDriverOwner
 
         foreach ($sessions as $session) {
             $generation = $this->generations[$session->id] ?? null;
-            $isReleased = $generation !== null && $this->keepsNoDriver($session, $now);
+            $isReleased = $generation !== null && $this->keepsNoDriver($session, $generation, $now);
 
             if ($isReleased) {
                 $this->stopGeneration($session->id, $generation);
@@ -215,11 +216,12 @@ final class KeptDriverOwner
         }
     }
 
-    private function keepsNoDriver(AgentSession $session, CarbonImmutable $now): bool
+    private function keepsNoDriver(AgentSession $session, KeptGeneration $generation, CarbonImmutable $now): bool
     {
         $isIdleDue = $session->driver?->isIdleDueAt($now) === true;
+        $hasStopped = $session->runningDriverIn($generation->context->generation)->isEmpty();
 
-        return $session->hasEnded() || $session->isDeparting() || $isIdleDue;
+        return $session->hasEnded() || $session->isDeparting() || $isIdleDue || $hasStopped;
     }
 
     /**

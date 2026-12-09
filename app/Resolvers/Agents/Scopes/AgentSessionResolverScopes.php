@@ -31,6 +31,8 @@ trait AgentSessionResolverScopes
 
     public const Closure DEPARTING_BATCH = self::scopeDepartingBatch(...);
 
+    public const Closure IDLE_DRIVER_BATCH = self::scopeIdleDriverBatch(...);
+
     /**
      * Reads ids (array|string) from the handler's input.
      * Give other properties right after the constant, in this order.
@@ -246,6 +248,11 @@ trait AgentSessionResolverScopes
     public static function scopeDepartingBatch(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->departingBatch());
+    }
+
+    public static function scopeIdleDriverBatch(): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query) => $query->idleDriverBatch());
     }
 
     /**

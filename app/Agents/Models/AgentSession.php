@@ -146,6 +146,8 @@ final class AgentSession extends JournalModel implements RootModel
      */
     private const int MOST_DEPARTING = 100;
 
+    private const int MOST_IDLE_DRIVERS = 100;
+
     /**
      * A session's skills are none until its start records the keys it handed.
      *
@@ -582,6 +584,18 @@ final class AgentSession extends JournalModel implements RootModel
     }
 
     /**
+     * The session's kept driver while this generation of it still runs: starting, ready or in a turn.
+     *
+     * @return Option<SessionDriver>
+     */
+    public function runningDriverIn(string $generation): Option
+    {
+        $driver = Option::fromValue($this->driver);
+
+        return $driver->filter(static fn (SessionDriver $found) => $found->isRunningIn($generation));
+    }
+
+    /**
      * The session's kept driver while this generation of it is starting.
      *
      * @return Option<SessionDriver>
@@ -772,6 +786,17 @@ final class AgentSession extends JournalModel implements RootModel
     protected function departingBatch(Builder $query): void
     {
         $query->running()->departing()->limit(self::MOST_DEPARTING);
+    }
+
+    /**
+     * The sessions whose kept driver idled to its deadline by now, as many as one pass stops.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function idleDriverBatch(Builder $query): void
+    {
+        $query->whereHas('driver', static fn (Builder $driver) => $driver->idleDue())->limit(self::MOST_IDLE_DRIVERS);
     }
 
     /**
