@@ -6,6 +6,7 @@ namespace Tests\Architecture;
 
 use Symfony\Component\Finder\Finder;
 use Tests\Architecture\Support\ScriptShapeScan;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -16,7 +17,7 @@ final class SharedScriptLogicTest extends TestCase
     #[TimeLimit(seconds: 15, reason: 'It reads the executable blocks in frontend files that have changed.')]
     public function test_frontend_scripts_do_not_repeat_logic(): void
     {
-        $domains = glob(base_path('domain/*/resources/js'), GLOB_ONLYDIR) ?: [];
+        $domains = DomainFileReader::domainFolders('resources/js');
 
         $this->assertNoResults($this->sharedBlocks([resource_path('js'), ...$domains]));
     }

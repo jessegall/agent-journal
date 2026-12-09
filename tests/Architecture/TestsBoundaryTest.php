@@ -37,7 +37,7 @@ final class TestsBoundaryTest extends TestCase
             fn (string $file) => ! str_starts_with($file, base_path('tests/Architecture/'))
                 && ! str_starts_with($file, base_path('tests/Fixtures/')),
         ));
-        $domains = DomainFileReader::in(glob(base_path('domain/*/tests'), GLOB_ONLYDIR) ?: []);
+        $domains = DomainFileReader::in(DomainFileReader::domainFolders('tests'));
         $faults = $this->faultsOf([...$core, ...$domains], base_path(), $this->requirementsOf($registry->all()));
 
         $this->assertNoResults($faults, self::HOW_TO_FIX.implode("\n", $faults));

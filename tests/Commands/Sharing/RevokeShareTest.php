@@ -118,6 +118,20 @@ final class RevokeShareTest extends SharingTestCase
         $this->assertSame([ShareRevoked::class], array_map(fn (object $event) => $event::class, $this->received));
     }
 
+    public function test_a_granted_share_holds_its_owner_approval_until_it_is_revoked(): void
+    {
+        $approval = $this->share->approval()->get();
+        $owner = ActorReference::of($this->journal->ownerUser());
+
+        $this->assertTrue($approval->approver->isSameAs($owner));
+        $this->assertSame($this->share->root->reference(), $approval->subject->reference());
+        $this->assertTrue($this->share->holds());
+
+        $this->asOwner(new RevokeShareCommand($this->share->id, (string) Str::ulid()));
+
+        $this->assertFalse($this->share->fresh()?->holds());
+    }
+
     /**
      * @template TResult
      *

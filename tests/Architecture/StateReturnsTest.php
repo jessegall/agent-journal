@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Tests\Architecture\Support\StateReturnScan;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -20,7 +21,7 @@ final class StateReturnsTest extends TestCase
 
     public function test_no_state_method_or_listener_gives_an_array(): void
     {
-        $this->assertNoResults($this->faultsIn([base_path('app'), ...glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: []]));
+        $this->assertNoResults($this->faultsIn([base_path('app'), ...DomainFileReader::domainCode()]));
     }
 
     public function test_an_array_type_and_an_array_or_plain_value_given_are_named_and_a_closure_is_not(): void

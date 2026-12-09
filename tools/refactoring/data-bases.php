@@ -14,6 +14,7 @@ declare(strict_types=1);
 require_once __DIR__.'/../../vendor/autoload.php';
 
 use Tests\Architecture\Support\DataExitRule;
+use Tests\Support\ScanCache\DomainFileReader;
 
 // The kind folder of each base inside a subject.
 const FOLDERS = [
@@ -27,7 +28,7 @@ $isApplying = in_array('--apply', $argv, true);
 $isListingMoves = in_array('--moves', $argv, true);
 $folders = [
     "{$root}/app",
-    ...glob("{$root}/domain/*/src", GLOB_ONLYDIR) ?: [],
+    ...DomainFileReader::foldersMatching("{$root}/domain/*/src"),
 ];
 $faults = DataExitRule::wrongBaseIn($folders);
 
@@ -121,7 +122,7 @@ function takenNamesIn(array $folders): array
     $names = [];
 
     foreach ($folders as $folder) {
-        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($folder, FilesystemIterator::SKIP_DOTS)) as $file) {
+        foreach (DomainFileReader::filesUnder($folder) as $file) {
             if ($file->getExtension() === 'php') {
                 $names[$file->getBasename('.php')] = true;
             }

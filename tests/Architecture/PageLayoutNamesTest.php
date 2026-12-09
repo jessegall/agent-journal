@@ -10,6 +10,7 @@ use PHPUnit\Framework\TestCase;
 use Tests\Architecture\Support\DeclaredClassScan;
 use Tests\Fixtures\PageLayoutNames\DemoBasePage;
 use Tests\Fixtures\PageLayoutNames\MisplacedPageLayout;
+use Tests\Support\ScanCache\DomainFileReader;
 
 /**
  * Every abstract page object is a layout: its name ends in Layout and it lives in a Layouts folder (app/Http/Layouts, a
@@ -33,7 +34,10 @@ final class PageLayoutNamesTest extends TestCase
     {
         $root = dirname(__DIR__, 2);
 
-        $this->assertSame([], $this->faults([$root.'/app', ...(glob($root.'/domain/*/src') ?: [])]));
+        $this->assertSame(
+            [],
+            $this->faults([$root.'/app', ...(DomainFileReader::pathsMatching($root.'/domain/*/src'))]),
+        );
     }
 
     /**

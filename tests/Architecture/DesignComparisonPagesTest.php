@@ -7,6 +7,7 @@ namespace Tests\Architecture;
 use App\Http\Navigation\Contracts\DeclaredPageCatalogue;
 use App\Support\ClientDeclarationSet;
 use App\Support\Declarations\RegisteredNavigation;
+use Tests\Support\ScanCache\DomainFileReader;
 
 /**
  * Every page of the app is listed in tools/design-compare/pages.json with its comparison views, or with the reason the
@@ -47,7 +48,7 @@ final class DesignComparisonPagesTest extends TestCase
         $listed = array_merge(...array_values(array_map(fn (array $entry) => $entry['views'] ?? [], $this->pages())));
         $files = array_map(
             fn (string $file) => basename($file, '.json'),
-            glob(base_path(self::VIEWS.'/*.json')) ?: [],
+            DomainFileReader::pathsMatching(base_path(self::VIEWS.'/*.json')),
         );
 
         $this->assertNoResults(array_values(array_diff($files, $listed)));

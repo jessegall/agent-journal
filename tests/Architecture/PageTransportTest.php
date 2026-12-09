@@ -6,6 +6,7 @@ namespace Tests\Architecture;
 
 use Symfony\Component\Finder\Finder;
 use Tests\Architecture\Support\FrontendDeliveryScan;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -14,7 +15,7 @@ final class PageTransportTest extends TestCase
     #[TimeLimit(seconds: 20, reason: 'It parses Vue and TypeScript in core and domains.')]
     public function test_browser_page_requests_use_native_transport(): void
     {
-        $domains = glob(base_path('domain/*/resources/js'), GLOB_ONLYDIR) ?: [];
+        $domains = DomainFileReader::domainFolders('resources/js');
         $scripts = Finder::create()->files()->in([resource_path('js'), ...$domains])
             ->name(['*.js', '*.ts', '*.vue'])
             ->notName(['*.test.ts', '*.spec.ts', '*.d.ts', '*Testing.ts'])

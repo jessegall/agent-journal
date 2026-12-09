@@ -29,6 +29,7 @@ use PhpParser\NodeTraverser;
 use PhpParser\NodeVisitor\NameResolver;
 use PhpParser\NodeVisitor\ParentConnectingVisitor;
 use PhpParser\NodeVisitorAbstract;
+use Tests\Support\ScanCache\DomainFileReader;
 
 ini_set('memory_limit', '4G');
 
@@ -404,7 +405,7 @@ function parsedFiles(string $root, array $folders): array
 
         $entries = is_file($path)
             ? new ArrayIterator([new SplFileInfo($path)])
-            : new RecursiveIteratorIterator(new RecursiveDirectoryIterator($path, FilesystemIterator::SKIP_DOTS));
+            : DomainFileReader::filesUnder($path);
 
         foreach ($entries as $file) {
             $name = $file->getPathname();

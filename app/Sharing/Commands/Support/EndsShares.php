@@ -8,7 +8,6 @@ use App\Actors\ActorReference;
 use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
 use App\Sharing\Enums\GatewayOperationType;
 use App\Sharing\Enums\ShareAuditType;
-use App\Sharing\Enums\ShareStatus;
 use App\Sharing\Models\Share;
 use App\Sharing\Models\ShareGatewayOperation;
 
@@ -24,7 +23,15 @@ trait EndsShares
      */
     private function revokeShare(Share $share, ActorReference $owner): bool
     {
-        return $this->endShareAndRelease($share, ShareStatus::Revoked, ShareAuditType::Revoked, $owner);
+        $wasLive = $share->status->isLive();
+
+        if (! $share->revoke()) {
+            return false;
+        }
+
+        $this->auditAndRelease($share, $wasLive, ShareAuditType::Revoked, $owner);
+
+        return true;
     }
 
     /**
@@ -32,12 +39,15 @@ trait EndsShares
      */
     private function expireShare(Share $share): bool
     {
-        return $this->endShareAndRelease(
-            $share,
-            ShareStatus::Expired,
-            ShareAuditType::Expired,
-            ActorReference::system(),
-        );
+        $wasLive = $share->status->isLive();
+
+        if (! $share->expire()) {
+            return false;
+        }
+
+        $this->auditAndRelease($share, $wasLive, ShareAuditType::Expired, ActorReference::system());
+
+        return true;
     }
 
     /**
@@ -49,26 +59,23 @@ trait EndsShares
     private function revokeShares(array $shares, ActorReference $owner): void
     {
         foreach ($shares as $share) {
-            $this->endShare($share, ShareStatus::Revoked, ShareAuditType::Revoked, $owner);
+            if ($share->revoke()) {
+                $share->createShareAudit(ShareAuditType::Revoked, $owner);
+            }
         }
     }
 
-    private function endShareAndRelease(
-        Share $share,
-        ShareStatus $terminal,
-        ShareAuditType $type,
-        ActorReference $actor,
-    ): bool {
-        $wasLive = $share->status->isLive();
-
-        if (! $this->endShare($share, $terminal, $type, $actor)) {
-            return false;
-        }
-
+    /**
+     * Audits the end of the share, and requests a close of its gateway endpoint when it was live and no other live
+     * share needs that endpoint any more.
+     */
+    private function auditAndRelease(Share $share, bool $wasLive, ShareAuditType $type, ActorReference $actor): void
+    {
+        $share->createShareAudit($type, $actor);
         $configurationId = $share->share_gateway_configuration_id;
 
         if ($this->hasNoGatewayToNotify($wasLive, $configurationId)) {
-            return true;
+            return;
         }
 
         $configuration = ShareGatewayConfigurationResolver::one($configurationId)->resolve();
@@ -76,19 +83,6 @@ trait EndsShares
         if (! $configuration->servesLiveShare()) {
             ShareGatewayOperation::create($configuration, GatewayOperationType::Close);
         }
-
-        return true;
-    }
-
-    private function endShare(Share $share, ShareStatus $terminal, ShareAuditType $type, ActorReference $actor): bool
-    {
-        if (! $share->end($terminal)) {
-            return false;
-        }
-
-        $share->createShareAudit($type, $actor);
-
-        return true;
     }
 
     /**

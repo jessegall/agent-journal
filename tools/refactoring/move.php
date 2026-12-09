@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Tests\Support\ScanCache\DomainFileReader;
+
 /*
  * Moves, renames or merges classes with every reference, from the syntax tree, through layout/batch-move.php; then
  * layout/moved-strings.php rewrites moved paths and class names written as text. Files are found and placed through
@@ -183,7 +185,7 @@ function namespaceRequests(string $root, array $prefixes, string $from, string $
     $folder = substr(fileOf($prefixes, $from.'\\X'), 0, -strlen('/X.php'));
     $requests = [];
 
-    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator("{$root}/{$folder}", FilesystemIterator::SKIP_DOTS)) as $file) {
+    foreach (DomainFileReader::filesUnder("{$root}/{$folder}") as $file) {
         if ($file->getExtension() !== 'php') {
             continue;
         }

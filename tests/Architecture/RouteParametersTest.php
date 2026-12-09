@@ -6,6 +6,7 @@ namespace Tests\Architecture;
 
 use Illuminate\Routing\Router;
 use Tests\Architecture\Support\RouteNameCallsScan;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -23,7 +24,7 @@ final class RouteParametersTest extends TestCase
 
     public function test_every_named_route_call_supplies_each_parameter_its_path_declares(): void
     {
-        $folders = [base_path('app'), ...glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: []];
+        $folders = [base_path('app'), ...DomainFileReader::domainCode()];
 
         $this->assertNoResults($this->faultsIn($folders), 'Name each parameter as the route path declares it.');
     }

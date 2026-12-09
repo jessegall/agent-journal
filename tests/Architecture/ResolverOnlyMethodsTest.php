@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Tests\Architecture\Support\ResolverOnlyMethodScan;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -17,7 +18,7 @@ final class ResolverOnlyMethodsTest extends TestCase
     #[TimeLimit(seconds: 20, reason: 'It parses every PHP file of app and the domains.')]
     public function test_no_class_outside_http_holds_logic_only_resolvers_use(): void
     {
-        $folders = [base_path('app'), ...glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: []];
+        $folders = [base_path('app'), ...DomainFileReader::domainCode()];
 
         $this->assertNoResults($this->faultsIn($folders), 'Move it to the resolvers that use it: ');
     }

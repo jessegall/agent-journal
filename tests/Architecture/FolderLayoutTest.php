@@ -34,7 +34,7 @@ final class FolderLayoutTest extends TestCase
     {
         $misplaced = self::misplacedUnder(app_path(), LayoutRootList::core(), LayoutRootList::coreRootFiles());
 
-        foreach (glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: [] as $source) {
+        foreach (DomainFileReader::domainCode() as $source) {
             $name = basename(dirname($source));
             $misplaced = [...$misplaced, ...self::misplacedUnder($source, LayoutRootList::package(), ["{$name}Domain.php"])];
         }
@@ -59,8 +59,8 @@ final class FolderLayoutTest extends TestCase
      */
     private static function misplacedUnder(string $root, LayoutRootList $roots, array $rootFiles): array
     {
-        $folders = array_map(basename(...), glob("{$root}/*", GLOB_ONLYDIR) ?: []);
-        $files = array_map(basename(...), glob("{$root}/*.php") ?: []);
+        $folders = array_map(basename(...), DomainFileReader::foldersMatching("{$root}/*"));
+        $files = array_map(basename(...), DomainFileReader::pathsMatching("{$root}/*.php"));
         $relative = substr($root, strlen(base_path()) + 1);
 
         return array_map(fn (string $name) => "{$relative}/{$name}", $roots->misplaced($folders, $files, $rootFiles));
@@ -98,7 +98,7 @@ final class FolderLayoutTest extends TestCase
     {
         $folders = array_map(
             fn (string $folder) => substr($folder, strlen($packages) + 1),
-            glob("{$packages}/*/src/Actions", GLOB_ONLYDIR) ?: [],
+            DomainFileReader::foldersMatching("{$packages}/*/src/Actions"),
         );
 
         return array_values(array_filter($folders, fn (string $folder) => $folder !== 'Access/src/Actions'));

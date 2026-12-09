@@ -8,6 +8,7 @@ use App\Support\Reflection\Reflector;
 use PHPUnit\Framework\TestCase;
 use Tests\Architecture\Support\ClassesDeclared;
 use Tests\Support\Entries\Attributes\OverTheWire;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 
 /**
@@ -146,7 +147,7 @@ final readonly class EntryAttributeReader
      */
     private function testClasses(): array
     {
-        $folders = ["{$this->root}/tests", ...glob("{$this->root}/domain/*/tests", GLOB_ONLYDIR) ?: []];
+        $folders = ["{$this->root}/tests", ...DomainFileReader::foldersMatching("{$this->root}/domain/*/tests")];
         $judged = [];
 
         foreach (ScanCache::findingsInFolders(new ClassesDeclared(), $folders) as $path => $classes) {

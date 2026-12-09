@@ -8,6 +8,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Support\Reflection\Reflector;
 use Illuminate\Support\Str;
 use Symfony\Component\Finder\Finder;
+use Tests\Support\ScanCache\DomainFileReader;
 
 /**
  * Each domain has exactly one handler base, named for the domain in the singular plus CommandHandler, in its
@@ -19,7 +20,7 @@ final class HandlerBaseTest extends TestCase
     {
         $faults = [];
 
-        foreach (glob(base_path('domain/*/src/Commands')) ?: [] as $folder) {
+        foreach (DomainFileReader::domainFolders('src/Commands') as $folder) {
             $domain = basename(dirname($folder, 2));
             $base = "Domain\\{$domain}\\Commands\\Support\\".Str::singular($domain).'CommandHandler';
 

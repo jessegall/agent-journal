@@ -6,6 +6,7 @@ namespace Tests\Architecture;
 
 use PHPUnit\Framework\TestCase;
 use Tests\Architecture\Support\SharedMarkup;
+use Tests\Support\ScanCache\DomainFileReader;
 
 /**
  * Hand-drawn markup that two components share is one library part. It fails on every place it finds.
@@ -46,7 +47,7 @@ final class SharedMarkupTest extends TestCase
     private function shares(): array
     {
         $root = dirname(__DIR__, 2);
-        $domains = glob($root.'/domain/*/resources/js') ?: [];
+        $domains = DomainFileReader::pathsMatching($root.'/domain/*/resources/js');
 
         return SharedMarkup::in($root, [$root.'/resources/js', ...$domains]);
     }

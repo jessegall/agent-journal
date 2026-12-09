@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Illuminate\Support\Str;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -50,7 +51,7 @@ final class AgentTextKeyTest extends TestCase
     {
         $keys = $this->flattened('core', require base_path('lang/en/agent.php'));
 
-        foreach (glob(base_path('domain/*/lang/en/agent.php')) ?: [] as $file) {
+        foreach (DomainFileReader::pathsMatching(base_path('domain/*/lang/en/agent.php')) as $file) {
             $owner = Str::snake(basename(dirname($file, 3)));
             array_push($keys, ...$this->flattened($owner, require $file));
         }

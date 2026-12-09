@@ -7,10 +7,8 @@ namespace Tests\Architecture\Support;
 use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\ReflectedMethod;
 use App\Support\Reflection\Reflector;
-use FilesystemIterator;
 use Illuminate\Database\Eloquent\Model;
-use RecursiveDirectoryIterator;
-use RecursiveIteratorIterator;
+use Tests\Support\ScanCache\DomainFileReader;
 
 /**
  * A public method of a fluent class that hands back another fluent class switches the chain's
@@ -44,7 +42,7 @@ final readonly class FluentChainScan
         $classes = [];
 
         foreach ($namespaces as $folder => $namespace) {
-            $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($folder, FilesystemIterator::SKIP_DOTS));
+            $files = DomainFileReader::filesUnder($folder);
 
             foreach ($files as $file) {
                 if ($file->getExtension() !== 'php') {

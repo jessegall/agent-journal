@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Tests\Architecture\Support\PageComponentScan;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -37,8 +38,9 @@ final class PageComponentsExistTest extends TestCase
      */
     private function missingUnder(string $root): array
     {
-        $domains = array_map(basename(...), glob("{$root}/domain/*", GLOB_ONLYDIR) ?: []);
-        $folders = array_filter([$root.'/app', ...glob("{$root}/domain/*/src", GLOB_ONLYDIR) ?: []], is_dir(...));
+        $domains = array_map(basename(...), DomainFileReader::foldersMatching("{$root}/domain/*"));
+        $candidates = [$root.'/app', ...DomainFileReader::foldersMatching("{$root}/domain/*/src")];
+        $folders = array_values(array_filter($candidates, is_dir(...)));
         $missing = [];
 
         foreach (ScanCache::findingsInFolders(new PageComponentScan(), $folders) as $path => $components) {

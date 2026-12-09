@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Tests\Architecture\Support\StaticCacheScan;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -19,7 +20,7 @@ final class StaticCacheTest extends TestCase
     #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
     public function test_nothing_of_the_project_keeps_state_in_static_memory(): void
     {
-        $this->assertNoResults($this->faultsIn([base_path('app'), ...glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: []]));
+        $this->assertNoResults($this->faultsIn([base_path('app'), ...DomainFileReader::domainCode()]));
     }
 
     public function test_a_static_variable_and_each_static_property_write_are_listed_and_a_constant_is_not(): void

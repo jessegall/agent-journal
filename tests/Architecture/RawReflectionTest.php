@@ -61,7 +61,7 @@ final class RawReflectionTest extends TestCase
     private static function projectPaths(): array
     {
         $roots = [app_path(), base_path('tests'), ...DomainFileReader::domainCode()];
-        $domainTests = glob(base_path('domain/*/tests'), GLOB_ONLYDIR) ?: [];
+        $domainTests = DomainFileReader::domainFolders('tests');
         $paths = DomainFileReader::in([...$roots, ...$domainTests]);
         $fixtures = dirname(__DIR__).'/Fixtures/RawReflection/';
         $projectPaths = array_filter($paths, fn (string $path): bool => ! str_starts_with($path, $fixtures));

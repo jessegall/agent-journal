@@ -13,6 +13,7 @@ use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\NodeFinder;
 use PhpParser\PrettyPrinter\Standard;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ParsedFile;
 
 require __DIR__.'/../../vendor/autoload.php';
@@ -134,8 +135,8 @@ main($argv[1] ?? 'storage/framework/resolver-methods.md');
 
 function main(string $output): void
 {
-    $coreResolvers = glob('app/Resolvers/*/*Resolver.php') ?: [];
-    $domainResolvers = glob('domain/*/src/Resolvers/*Resolver.php') ?: [];
+    $coreResolvers = DomainFileReader::pathsMatching('app/Resolvers/*/*Resolver.php');
+    $domainResolvers = DomainFileReader::pathsMatching('domain/*/src/Resolvers/*Resolver.php');
     $files = [
         ...$coreResolvers,
         ...$domainResolvers,

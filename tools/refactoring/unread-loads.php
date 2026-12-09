@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Tests\Support\ScanCache\DomainFileReader;
+
 /*
  * Lists each #[Load] relationship no handler run of the last test runs ever read, from the lines the tests wrote to
  * storage/framework/testing/load-usage. Run tests first; --clear empties the folder for a fresh count.
@@ -35,7 +37,7 @@ function read_usage(): array
 {
     $usage = [];
 
-    foreach (glob(USAGE_FOLDER.'/*.txt') ?: [] as $file) {
+    foreach (DomainFileReader::pathsMatching(USAGE_FOLDER.'/*.txt') as $file) {
         foreach (file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) {
             [$handler, $parameter, $relationship, $read] = explode("\t", $line);
             $load = "{$handler} \${$parameter} {$relationship}";
@@ -48,7 +50,7 @@ function read_usage(): array
 
 function clear_usage(): void
 {
-    foreach (glob(USAGE_FOLDER.'/*.txt') ?: [] as $file) {
+    foreach (DomainFileReader::pathsMatching(USAGE_FOLDER.'/*.txt') as $file) {
         unlink($file);
     }
 }

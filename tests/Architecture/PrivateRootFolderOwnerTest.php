@@ -77,7 +77,7 @@ final class PrivateRootFolderOwnerTest extends TestCase
      */
     public static function strangersIn(string $projectRoot): array
     {
-        $folders = ["{$projectRoot}/app", ...glob("{$projectRoot}/domain/*/src", GLOB_ONLYDIR) ?: []];
+        $folders = ["{$projectRoot}/app", ...DomainFileReader::foldersMatching("{$projectRoot}/domain/*/src")];
         $strangers = [];
 
         foreach (ScanCache::findingsByFile(new PrivateRootFolderScan(), DomainFileReader::in($folders)) as $path => $found) {

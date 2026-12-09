@@ -137,7 +137,7 @@ final class DriverWordTest extends TestCase
             app_path(),
             ...DomainFileReader::domainCode(),
             resource_path('js'),
-            ...(glob(base_path('domain/*/resources/js'), GLOB_ONLYDIR) ?: []),
+            ...(DomainFileReader::domainFolders('resources/js')),
         ];
 
         $found = array_values(array_filter(

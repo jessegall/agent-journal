@@ -61,9 +61,9 @@ final class TableModelTest extends TestCase
         $tables = [];
         $renamedAway = [];
 
-        foreach (DomainFileReader::in([...(glob(app_path('*/Database/Migrations'), GLOB_ONLYDIR)
-            ?: []), ...(glob(base_path('domain/*/database/migrations'), GLOB_ONLYDIR)
-            ?: [])]) as $migration) {
+        foreach (DomainFileReader::in(
+            [...(DomainFileReader::foldersMatching(app_path('*/Database/Migrations'))), ...(DomainFileReader::domainFolders('database/migrations'))],
+        ) as $migration) {
             $text = (string) file_get_contents($migration);
             preg_match_all("/Schema::create\\('([a-z_]+)'/", $text, $created);
             preg_match_all("/Schema::rename\\('([a-z_]+)', '([a-z_]+)'\\)/", $text, $renamed);

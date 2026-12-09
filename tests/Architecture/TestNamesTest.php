@@ -11,6 +11,7 @@ use Tests\Fixtures\TestNames\OrderedDispatchTest;
 use Tests\Fixtures\TestNames\PostMessageTest;
 use Tests\Fixtures\TestNames\WrongRouteTest;
 use Tests\Support\RefreshHookDatabase;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -47,8 +48,8 @@ final class TestNamesTest extends TestCase
      */
     private static function foldersWithTests(): array
     {
-        $coreFolders = glob(base_path('tests/*'), GLOB_ONLYDIR) ?: [];
-        $domainFolders = glob(base_path('domain/*/tests/*'), GLOB_ONLYDIR) ?: [];
+        $coreFolders = DomainFileReader::foldersMatching(base_path('tests/*'));
+        $domainFolders = DomainFileReader::foldersMatching(base_path('domain/*/tests/*'));
         $folders = [...$coreFolders, ...$domainFolders];
 
         return array_values(array_filter($folders, self::holdsTests(...)));

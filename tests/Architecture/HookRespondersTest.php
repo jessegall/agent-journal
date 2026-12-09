@@ -7,6 +7,7 @@ namespace Tests\Architecture;
 use App\Drivers\Hooks\Contracts\HookResponder;
 use App\Support\Reflection\Reflector;
 use Tests\Architecture\Support\HookReplyScan;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -20,7 +21,7 @@ final class HookRespondersTest extends TestCase
 {
     public function test_only_a_hook_responder_makes_a_hook_reply(): void
     {
-        $folders = [base_path('app'), ...glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: []];
+        $folders = [base_path('app'), ...DomainFileReader::domainCode()];
 
         $this->assertNoResults($this->undeclaredIn($folders));
     }

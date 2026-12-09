@@ -17,6 +17,7 @@ use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\NodeFinder;
+use Tests\Support\ScanCache\DomainFileReader;
 
 require_once dirname(__DIR__, 2).'/vendor/autoload.php';
 require_once __DIR__.'/models.php';
@@ -60,7 +61,7 @@ function testFolders(): array
 {
     return [
         'tests',
-        ...glob('domain/*/tests') ?: [],
+        ...DomainFileReader::pathsMatching('domain/*/tests'),
     ];
 }
 

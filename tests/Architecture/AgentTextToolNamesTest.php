@@ -29,7 +29,7 @@ final class AgentTextToolNamesTest extends TestCase
 
     public function test_no_agent_text_names_a_journal_command_line(): void
     {
-        $files = DomainFileReader::in([app_path(), base_path('lang'), ...glob(base_path('domain/*/src')) ?: []]);
+        $files = DomainFileReader::in([app_path(), base_path('lang'), ...DomainFileReader::domainCode()]);
         $allowed = self::FOR_THE_USER;
         $found = [];
 

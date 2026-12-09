@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Tests\Support\ScanCache\DomainFileReader;
+
 /**
  * Renames PHP identifiers by token across folders: variables, properties, methods, constants and named arguments
  * spelled with an old name, and the same variables in doc comments. String literals are never changed, so array keys,
@@ -28,7 +30,7 @@ $changedFiles = 0;
 $changedTokens = 0;
 
 foreach ($roots as $root) {
-    $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS));
+    $files = DomainFileReader::filesUnder($root);
 
     foreach ($files as $file) {
         $path = $file->getPathname();

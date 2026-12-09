@@ -24,6 +24,7 @@ use PhpParser\Node\FunctionLike;
 use PhpParser\Node\Stmt;
 use PhpParser\NodeFinder;
 use Tests\Architecture\Support\InlineArgumentScan;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ParsedFile;
 
 // Parameter and method names that say nothing about the value, so the variable is not named after them.
@@ -195,7 +196,7 @@ function phpFilesIn(array $paths): array
             continue;
         }
 
-        $found = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($path, FilesystemIterator::SKIP_DOTS));
+        $found = DomainFileReader::filesUnder($path);
 
         foreach ($found as $file) {
             if ($file->getExtension() === 'php') {

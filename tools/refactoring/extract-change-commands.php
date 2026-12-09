@@ -512,8 +512,8 @@ final class ChangeCommandExtractor extends RefactoringTool
         }
 
         $candidates = [
-            ...glob(base_path("app/Resolvers/*/{$short}.php")) ?: [],
-            ...glob(base_path("domain/*/src/Resolvers/{$short}.php")) ?: [],
+            ...DomainFileReader::pathsMatching(base_path("app/Resolvers/*/{$short}.php")),
+            ...DomainFileReader::pathsMatching(base_path("domain/*/src/Resolvers/{$short}.php")),
         ];
 
         if ($candidates === []) {
@@ -563,7 +563,7 @@ final class ChangeCommandExtractor extends RefactoringTool
     {
         $parent = dirname(self::folderOf($namespace));
 
-        foreach (glob("{$parent}/*/*Command.php") ?: [] as $sibling) {
+        foreach (DomainFileReader::pathsMatching("{$parent}/*/*Command.php") as $sibling) {
             $class = self::classOfFile($sibling);
             $base = $class !== null && class_exists($class) ? get_parent_class($class) : false;
 

@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Tests\Support\ScanCache\DomainFileReader;
+
 /*
  * Captures the generators' outputs the layout moves must reproduce: each generated file's hash, each TypeScript module's
  * exports, the client's call groups and the type-owner rows. Run the generators first; it fails on a class listed twice
@@ -27,7 +29,7 @@ foreach ($generatedRoots as $folder) {
         continue;
     }
 
-    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator("{$root}/{$folder}", FilesystemIterator::SKIP_DOTS)) as $entry) {
+    foreach (DomainFileReader::filesUnder("{$root}/{$folder}") as $entry) {
         $files[substr($entry->getPathname(), strlen($root) + 1)] = hash_file('sha256', $entry->getPathname());
     }
 }

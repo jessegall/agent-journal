@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Tests\Architecture\Support\HttpContainerAccessScan;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -13,7 +14,7 @@ final class HttpContainerAccessTest extends TestCase
     #[TimeLimit(seconds: 15, reason: 'Reads every Core and domain HTTP file.')]
     public function test_http_dependencies_are_injected(): void
     {
-        $domains = glob(base_path('domain/*/src/Http'), GLOB_ONLYDIR) ?: [];
+        $domains = DomainFileReader::domainFolders('src/Http');
 
         $this->assertNoResults(self::scan([app_path('Http'), ...$domains]));
     }

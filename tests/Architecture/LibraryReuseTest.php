@@ -6,6 +6,7 @@ namespace Tests\Architecture;
 
 use PHPUnit\Framework\TestCase;
 use Tests\Architecture\Support\LibraryReuse;
+use Tests\Support\ScanCache\DomainFileReader;
 
 /**
  * Vue code outside the kit reuses the library's controls instead of drawing its own. It fails on every place it finds.
@@ -69,6 +70,9 @@ final class LibraryReuseTest extends TestCase
     {
         $root = dirname(__DIR__, 2);
 
-        return LibraryReuse::in($root, [$root.'/resources/js', ...glob($root.'/domain/*/resources/js') ?: []]);
+        return LibraryReuse::in(
+            $root,
+            [$root.'/resources/js', ...DomainFileReader::pathsMatching($root.'/domain/*/resources/js')],
+        );
     }
 }

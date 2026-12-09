@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Tests\Support\ScanCache\DomainFileReader;
+
 /**
  * The comments check: reads every comment of the project's PHP, frontend, Go and shell scripts and prints each that
  * tells history, narrates the code's steps, holds a forbidden word or runs past three lines of prose.
@@ -155,7 +157,7 @@ function sourceFiles(array $paths): iterable
             continue;
         }
 
-        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($path, FilesystemIterator::SKIP_DOTS)) as $file) {
+        foreach (DomainFileReader::filesUnder($path) as $file) {
             $name = $file->getPathname();
 
             if (! preg_match('#/(vendor|node_modules|testdata|storage)/|(^|/)resources/js/(generated|actions|routes)/#', $name) && (! str_contains($name, SAMPLES) || str_contains($path, SAMPLES)) && languageOf($name) !== null) {

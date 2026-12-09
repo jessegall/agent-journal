@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Tests\Architecture\Support\NestedCallScan;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -20,7 +21,7 @@ final class NestedCallsTest extends TestCase
     #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains when the scan cache is cold.')]
     public function test_no_call_nests_a_record_read_or_hangs_on_a_call(): void
     {
-        $this->assertNoResults($this->faultsIn([base_path('app'), ...glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: []]));
+        $this->assertNoResults($this->faultsIn([base_path('app'), ...DomainFileReader::domainCode()]));
     }
 
     public function test_a_nested_read_a_chained_read_and_a_call_on_a_record_read_are_listed_and_bound_ones_and_subqueries_are_not(): void

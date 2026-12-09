@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use PhpParser\Node;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\NodeFinder;
+use Tests\Support\ScanCache\DomainFileReader;
 
 /** The relation types a model's relation method returns; a chain from one queries the related model. */
 const RELATION_TYPES = [
@@ -54,7 +55,7 @@ function phpFiles(string $path): array
     }
 
     $files = [];
-    $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($path, FilesystemIterator::SKIP_DOTS));
+    $iterator = DomainFileReader::filesUnder($path);
 
     foreach ($iterator as $file) {
         if ($file->getExtension() === 'php' && ! str_contains($file->getPathname(), '/Models/Concerns/Api/')) {

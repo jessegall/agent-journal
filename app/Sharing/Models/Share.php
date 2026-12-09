@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Sharing\Models;
 
+use App\Access\Grants\Concerns\KeepsGrant;
+use App\Access\Grants\Contracts\KeptGrant;
+use App\Access\Grants\Dtos\Approval;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
@@ -30,7 +33,6 @@ use App\Sharing\Events\ShareRequested;
 use App\Sharing\Events\ShareRetried;
 use App\Sharing\Events\ShareRevoked;
 use App\Sharing\Events\ShareScopeChanged;
-use App\Sharing\Exceptions\ShareEndInvalid;
 use App\Sharing\Exceptions\ShareGatewayUnavailable;
 use App\Sharing\Exceptions\ShareRetryRefused;
 use App\Sharing\Models\Concerns\Api\ShareRelationApi;
@@ -57,6 +59,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
 use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * @property string $id
@@ -76,6 +79,7 @@ use PhpOption\Option;
  * @property string|null $token_ciphertext
  * @property CarbonImmutable $expires_at
  * @property CarbonImmutable|null $terminal_at
+ * @property CarbonImmutable|null $approved_at
  * @property int $pruned_allowed_reads
  * @property int $pruned_denied_reads
  * @property int $pruned_lifecycle_rows
@@ -101,11 +105,12 @@ use PhpOption\Option;
  */
 #[UsePolicy(SharingPolicy::class)]
 #[Hidden(['token_digest', 'token_ciphertext'])]
-final class Share extends JournalModel implements Numbered, ProjectOwned, RootModel
+final class Share extends JournalModel implements KeptGrant, Numbered, ProjectOwned, RootModel
 {
     use BelongsToOneRoot;
     use FindsForUpdate;
     use HasNumber;
+    use KeepsGrant;
     use Linkable;
     use OrdersById;
     use ProjectOrGlobalMembership;
@@ -153,6 +158,7 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, RootMo
             'token_ciphertext' => 'encrypted',
             'expires_at' => 'immutable_datetime',
             'terminal_at' => 'immutable_datetime',
+            'approved_at' => 'immutable_datetime',
             'pruned_allowed_reads' => 'integer',
             'pruned_denied_reads' => 'integer',
             'pruned_lifecycle_rows' => 'integer',
@@ -207,26 +213,34 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, RootMo
     }
 
     /**
-     * Ends the share as revoked or expired once and raises that fact; false, with nothing changed, when it had already
-     * ended. Its token can no longer be read back, while its digest stays so a read with the old token is refused.
-     *
-     * @throws ShareEndInvalid
+     * Revokes a live share or dismisses a proposal once and raises that fact; false, with nothing changed, when it had
+     * already ended. Its token can no longer be read back, while its digest stays so a read with the old token is
+     * refused.
      */
-    public function end(ShareStatus $terminal): bool
+    public function revoke(): bool
     {
-        $this->assertEndsAs($terminal);
-
-        if ($this->status->isTerminal()) {
+        if ($this->grantDriver()->hasEnded($this)) {
             return false;
         }
 
-        $endedAt = $this->endAt($terminal);
+        $endedAt = $this->endAt(ShareStatus::Revoked);
+        $this->raise(new ShareRevoked($this->factAt($endedAt)));
 
-        if ($terminal === ShareStatus::Revoked) {
-            $this->raise(new ShareRevoked($this->factAt($endedAt)));
-        } else {
-            $this->raise(new ShareExpired($this->factAt($endedAt)));
+        return true;
+    }
+
+    /**
+     * Ends the share as expired once its deadline passed and raises that fact; false, with nothing changed, when it
+     * had already ended.
+     */
+    public function expire(): bool
+    {
+        if ($this->grantDriver()->hasEnded($this)) {
+            return false;
         }
+
+        $endedAt = $this->endAt(ShareStatus::Expired);
+        $this->raise(new ShareExpired($this->factAt($endedAt)));
 
         return true;
     }
@@ -344,6 +358,42 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, RootMo
     public function asResource(): ShareResource
     {
         return ShareResource::from($this);
+    }
+
+    /**
+     * The owner's approval of the share: who approved it, its root and when; none for a proposal nobody approved yet.
+     *
+     * @return Option<Approval>
+     */
+    public function approval(): Option
+    {
+        if ($this->owner_user_id === null || $this->approved_at === null) {
+            return None::create();
+        }
+
+        $approver = ActorReference::forUser($this->owner_user_id);
+
+        return new Some(new Approval($approver, $this->root, $this->approved_at));
+    }
+
+    /**
+     * The share's deadline, after which its approval no longer holds.
+     *
+     * @return Option<CarbonImmutable>
+     */
+    public function grantExpiresAt(): Option
+    {
+        return new Some($this->expires_at);
+    }
+
+    /**
+     * When the share was revoked or expired; none while it has not ended.
+     *
+     * @return Option<CarbonImmutable>
+     */
+    public function grantEndedAt(): Option
+    {
+        return Option::fromValue($this->terminal_at);
     }
 
     /**
@@ -486,18 +536,6 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, RootMo
     // ----------[ Asserts ]----------
 
     /**
-     * Refuses an end that is neither a revoke nor an expiry.
-     *
-     * @throws ShareEndInvalid
-     */
-    private function assertEndsAs(ShareStatus $terminal): void
-    {
-        if ($this->hasInvalidEndStatus($terminal)) {
-            throw ShareEndInvalid::for($this->id, $terminal);
-        }
-    }
-
-    /**
      * Refuses a retry of a share whose state allows none, or that has expired.
      *
      * @throws ShareRetryRefused
@@ -582,6 +620,7 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, RootMo
         ShareToken $token,
     ): void {
         $this->owner_user_id = $ownerUserId;
+        $this->approved_at = CarbonImmutable::now();
         $this->scope_version = self::FIRST_SCOPE_VERSION;
         $this->share_gateway_configuration_id = $configurationId;
         $this->configuration_version = $configurationVersion;
@@ -933,10 +972,5 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, RootMo
     private function hasNoReadableToken(): bool
     {
         return ! $this->isReadableNow() || $this->token_ciphertext === null;
-    }
-
-    private function hasInvalidEndStatus(ShareStatus $terminal): bool
-    {
-        return $terminal !== ShareStatus::Revoked && $terminal !== ShareStatus::Expired;
     }
 }

@@ -41,7 +41,7 @@ final readonly class RaiseCallerScan
     {
         $transitions = [];
 
-        foreach (glob("{$projectRoot}/".self::MIGRATED_LISTS.'/*.php') ?: [] as $list) {
+        foreach (DomainFileReader::pathsMatching("{$projectRoot}/".self::MIGRATED_LISTS.'/*.php') as $list) {
             /** @var list<string> $listed */
             $listed = require $list;
             array_push($transitions, ...$listed);

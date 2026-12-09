@@ -16,6 +16,7 @@ use Tests\Fixtures\DataExits\Data\RefundRecord;
 use Tests\Fixtures\DataExits\Data\ReturnNote;
 use Tests\Fixtures\DataExits\Data\ShipmentReceipt;
 use Tests\Fixtures\DataExits\Data\SummaryData;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -48,7 +49,7 @@ final class DataExitsTest extends TestCase
 
     public function test_every_value_class_of_the_project_extends_the_base_its_values_need(): void
     {
-        $folders = [base_path('app'), ...glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: []];
+        $folders = [base_path('app'), ...DomainFileReader::domainCode()];
 
         $this->assertNoResults(DataExitRule::wrongBaseIn($folders), self::FIX);
     }

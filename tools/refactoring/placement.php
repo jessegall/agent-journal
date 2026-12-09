@@ -25,6 +25,7 @@ use PhpParser\Node\Stmt\Interface_;
 use PhpParser\Node\Stmt\Namespace_;
 use PhpParser\Node\Stmt\Use_;
 use PhpParser\NodeFinder;
+use Tests\Support\ScanCache\DomainFileReader;
 
 const FREE_KINDS = [
     'Data',
@@ -92,7 +93,7 @@ function placementCodeRoots(string $root): array
 {
     return [
         "{$root}/app",
-        ...(glob("{$root}/domain/*/src", GLOB_ONLYDIR) ?: []),
+        ...(DomainFileReader::foldersMatching("{$root}/domain/*/src")),
     ];
 }
 
@@ -174,7 +175,7 @@ function placementFactsUnder(array $folders): array
     $facts = [];
 
     foreach ($folders as $folder) {
-        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($folder)) as $file) {
+        foreach (DomainFileReader::filesUnder($folder) as $file) {
             if ($file->getExtension() !== 'php') {
                 continue;
             }
@@ -403,7 +404,7 @@ function usingDomains(string $class, array $facts, string $root): array
     $shortName = end($pieces);
     $domains = [];
 
-    foreach (glob("{$root}/domain/*/src", GLOB_ONLYDIR) ?: [] as $source) {
+    foreach (DomainFileReader::foldersMatching("{$root}/domain/*/src") as $source) {
         foreach (factsUnder($facts, $source) as $fileFacts) {
             if (isset($fileFacts['words'][$shortName])) {
                 $domains[] = 'Domain\\'.basename(dirname($source));
@@ -730,7 +731,7 @@ function nestedClassMoves(string $folder, string $relative, string $target): arr
     $lines = [];
 
     foreach (foldersIn($folder) as $child) {
-        foreach (glob("{$child}/*.php") ?: [] as $file) {
+        foreach (DomainFileReader::pathsMatching("{$child}/*.php") as $file) {
             $suffix = str_replace('/', '\\', substr($file, strlen($folder), -4));
             $lines[] = "{$oldNamespace}{$suffix} {$newNamespace}{$suffix} # nest {$relative} in {$target}";
         }
@@ -745,7 +746,7 @@ function nestedClassMoves(string $folder, string $relative, string $target): arr
  */
 function groupsIn(string $folder, bool $isListing, string $root, array $facts): array
 {
-    $loose = glob("{$folder}/*.php") ?: [];
+    $loose = DomainFileReader::pathsMatching("{$folder}/*.php");
 
     if (count($loose) <= GROUP_FOLDER_MINIMUM || in_array(basename($folder), ROLE_FOLDERS, true)) {
         return [];
@@ -913,7 +914,7 @@ function groupFolder(string $folder, array $members): string
         }
     }
 
-    foreach (glob("{$folder}/*", GLOB_ONLYDIR) ?: [] as $child) {
+    foreach (DomainFileReader::foldersMatching("{$folder}/*") as $child) {
         if (str_starts_with(strtolower(basename($child)), $prefix)) {
             return basename($child);
         }

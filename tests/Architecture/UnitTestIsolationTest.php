@@ -6,6 +6,7 @@ namespace Tests\Architecture;
 
 use Tests\Architecture\Support\ClassesDeclared;
 use Tests\Support\RefreshHookDatabase;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -20,7 +21,7 @@ final class UnitTestIsolationTest extends TestCase
 
     public function test_no_unit_test_uses_the_hook_database(): void
     {
-        $folders = [base_path('tests/Unit'), ...glob(base_path('domain/*/tests/Unit'), GLOB_ONLYDIR) ?: []];
+        $folders = [base_path('tests/Unit'), ...DomainFileReader::domainFolders('tests/Unit')];
         $stored = [];
 
         foreach (ScanCache::findingsInFolders(new ClassesDeclared(), $folders) as $classes) {

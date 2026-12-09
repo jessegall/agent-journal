@@ -39,6 +39,7 @@ final class ScanCacheTest extends TestCase
     protected function tearDown(): void
     {
         File::deleteDirectory(storage_path("framework/testing/scan-cache/{$this->key}"));
+        File::deleteDirectory(storage_path("framework/testing/scan-cache/{$this->key}-second"));
         File::deleteDirectory($this->folder);
 
         parent::tearDown();
@@ -65,6 +66,19 @@ final class ScanCacheTest extends TestCase
 
         $this->assertSame([self::ONE], ScanCache::findings($this->scan(), [$path]));
         $this->assertSame($parsedBefore, ScanCache::parsedFiles());
+    }
+
+    public function test_two_scans_walked_together_read_and_judge_each_file_once(): void
+    {
+        $path = "{$this->folder}/note.php";
+        file_put_contents($path, '<?php '.self::ONE);
+        $parsedBefore = ScanCache::parsedFiles();
+        $second = $this->scanKeyed("{$this->key}-second");
+
+        $byScan = ScanCache::walk([$this->scan(), $second], [$path]);
+
+        $this->assertSame([[$path => [self::ONE]], [$path => [self::ONE]]], $byScan);
+        $this->assertSame($parsedBefore + 1, ScanCache::parsedFiles());
     }
 
     public function test_frontend_names_are_cached_until_the_file_changes(): void
@@ -136,7 +150,12 @@ final class ScanCacheTest extends TestCase
      */
     private function scan(): FileScan
     {
-        return new readonly class($this->key) implements FileScan
+        return $this->scanKeyed($this->key);
+    }
+
+    private function scanKeyed(string $key): FileScan
+    {
+        return new readonly class($key) implements FileScan
         {
             public function __construct(private string $key) {}
 

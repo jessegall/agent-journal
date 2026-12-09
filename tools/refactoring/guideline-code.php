@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Tests\Support\ScanCache\DomainFileReader;
+
 /**
  * Fills the code blocks of the guidelines that name a file with that file as it stands, without its imports.
  *
@@ -23,7 +25,7 @@ function main(array $arguments): void
     $isApplied = in_array('--apply', $arguments, true);
     $stale = [];
 
-    foreach (glob($root.'.ai/guidelines/*.md') ?: [] as $guideline) {
+    foreach (DomainFileReader::pathsMatching($root.'.ai/guidelines/*.md') as $guideline) {
         $written = (string) file_get_contents($guideline);
         $filled = filled($written, $root);
 

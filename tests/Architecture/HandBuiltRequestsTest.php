@@ -8,6 +8,7 @@ use Tests\Architecture\Support\DecodedResponseBodyScan;
 use Tests\Architecture\Support\HandBuiltRequestScan;
 use Tests\Architecture\Support\RawRequestBodyScan;
 use Tests\Architecture\Support\RepeatedRoutePrefixScan;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -23,7 +24,7 @@ final class HandBuiltRequestsTest extends TestCase
     #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
     public function test_no_request_of_the_project_is_built_by_hand(): void
     {
-        $folders = [base_path('app'), ...glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: []];
+        $folders = [base_path('app'), ...DomainFileReader::domainCode()];
 
         $this->assertNoResults($this->faultsIn($folders, new HandBuiltRequestScan()));
     }
@@ -42,7 +43,7 @@ final class HandBuiltRequestsTest extends TestCase
     #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
     public function test_no_class_writes_a_route_prefix_twice(): void
     {
-        $folders = [base_path('app'), ...glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: []];
+        $folders = [base_path('app'), ...DomainFileReader::domainCode()];
 
         $this->assertNoResults($this->faultsIn($folders, new RepeatedRoutePrefixScan()));
     }
@@ -61,7 +62,7 @@ final class HandBuiltRequestsTest extends TestCase
     #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
     public function test_no_request_sends_an_array_as_its_body(): void
     {
-        $folders = [base_path('app'), ...glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: []];
+        $folders = [base_path('app'), ...DomainFileReader::domainCode()];
 
         $this->assertNoResults($this->faultsIn($folders, new RawRequestBodyScan()));
     }
@@ -79,7 +80,7 @@ final class HandBuiltRequestsTest extends TestCase
     #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
     public function test_no_response_body_is_decoded_by_hand(): void
     {
-        $folders = [base_path('app'), ...glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: []];
+        $folders = [base_path('app'), ...DomainFileReader::domainCode()];
 
         $this->assertNoResults($this->faultsIn($folders, new DecodedResponseBodyScan()));
     }

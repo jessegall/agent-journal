@@ -129,7 +129,10 @@ abstract class TestCase extends BaseTestCase
      */
     protected static function modelPaths(): array
     {
-        $folders = [...glob(base_path('app/*/Models'), GLOB_ONLYDIR) ?: [], ...glob(base_path('domain/*/src/Models'), GLOB_ONLYDIR) ?: []];
+        $folders = [
+            ...DomainFileReader::foldersMatching(base_path('app/*/Models')),
+            ...DomainFileReader::domainFolders('src/Models'),
+        ];
         $base = Reflector::of(JournalModel::class)->fileName()->get();
         $paths = [...$folders, $base];
 

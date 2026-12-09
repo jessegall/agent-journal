@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Tests\Architecture\Support\ChildPageScan;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -21,8 +22,8 @@ final class ChildPagesTest extends TestCase
         $folders = [
             base_path('app'),
             base_path('routes'),
-            ...glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: [],
-            ...glob(base_path('domain/*/routes'), GLOB_ONLYDIR) ?: [],
+            ...DomainFileReader::domainCode(),
+            ...DomainFileReader::domainFolders('routes'),
         ];
 
         $this->assertNoResults($this->faultsIn($folders), 'Make each a child page (app/Http/Pages/ChildPages): ');

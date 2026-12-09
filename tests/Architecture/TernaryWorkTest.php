@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Tests\Architecture\Support\TernaryWorkScan;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -21,7 +22,7 @@ final class TernaryWorkTest extends TestCase
     #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
     public function test_no_ternary_does_work_in_a_branch(): void
     {
-        $faults = $this->faultsIn([base_path('app'), ...glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: []]);
+        $faults = $this->faultsIn([base_path('app'), ...DomainFileReader::domainCode()]);
 
         $this->assertNoResults($faults, self::FIX."\n".implode("\n", $faults));
     }

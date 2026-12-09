@@ -7,6 +7,7 @@ namespace Tests\Architecture;
 use App\Http\Controllers\JournalController;
 use App\Support\Reflection\Reflector;
 use Tests\Architecture\Support\PageRendersByHand;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -21,7 +22,7 @@ final class ControllersRenderPagesTest extends TestCase
 
     public function test_every_controller_renders_its_page_through_render_page(): void
     {
-        $folders = [base_path('app/Http/Controllers'), ...glob(base_path('domain/*/src/Http/Controllers'), GLOB_ONLYDIR) ?: []];
+        $folders = [base_path('app/Http/Controllers'), ...DomainFileReader::domainFolders('src/Http/Controllers')];
         $renders = array_filter(ScanCache::findingsInFolders(new PageRendersByHand(), $folders));
         $base = Reflector::of(JournalController::class)->fileName()->get();
         unset($renders[$base]);

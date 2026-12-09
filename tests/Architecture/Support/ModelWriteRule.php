@@ -112,7 +112,7 @@ final readonly class ModelWriteRule
     {
         $methods = [];
 
-        foreach (glob("{$this->projectRoot}/".self::FROZEN_LISTS.'/*.php') ?: [] as $list) {
+        foreach (DomainFileReader::pathsMatching("{$this->projectRoot}/".self::FROZEN_LISTS.'/*.php') as $list) {
             /** @var array<string, int> $phases */
             $phases = require $list;
             $methods[basename($list, '.php')] = array_keys($phases);

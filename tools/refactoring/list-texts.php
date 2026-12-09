@@ -19,6 +19,7 @@ use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\NodeFinder;
 use Tests\Architecture\Support\FrontendTextScan;
 use Tests\Architecture\Support\ScreenText;
+use Tests\Support\ScanCache\DomainFileReader;
 
 require dirname(__DIR__, 2).'/vendor/autoload.php';
 require_once __DIR__.'/php-parse.php';
@@ -92,7 +93,7 @@ function screenTexts(array $folders): array
     foreach ($folders as $folder) {
         $files = is_file($folder)
             ? [new SplFileInfo($folder)]
-            : new RecursiveIteratorIterator(new RecursiveDirectoryIterator($folder, FilesystemIterator::SKIP_DOTS));
+            : DomainFileReader::filesUnder($folder);
 
         foreach ($files as $file) {
             $path = $file->getPathname();

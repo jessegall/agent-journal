@@ -7,15 +7,13 @@ namespace Tests\Architecture;
 use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\ReflectedMethod;
 use App\Support\Reflection\Reflector;
-use FilesystemIterator;
-use RecursiveDirectoryIterator;
-use RecursiveIteratorIterator;
 use Tests\Architecture\Support\CallScan;
 use Tests\Architecture\Support\JournalCallScan;
 use Tests\Support\Agents\TestAgent;
 use Tests\Support\Agents\TestSession;
 use Tests\Support\Assertions\Assert;
 use Tests\Support\Assertions\StateAssert;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\Seeding\StateHandle;
 use Tests\Support\Seeding\TestJournal;
@@ -47,20 +45,20 @@ final class FixtureVerbsProvenTest extends TestCase
     public function test_every_fixture_verb_is_called_by_a_test_of_its_fixture(): void
     {
         $journalTests = [
-            ...glob(base_path('tests/Machinery/Seeding/*Test.php')) ?: [],
-            ...glob(base_path('domain/*/tests/Machinery/Seeding/*Test.php')) ?: [],
-            ...glob(base_path('tests/Wire/Seeding/*Test.php')) ?: [],
+            ...DomainFileReader::pathsMatching(base_path('tests/Machinery/Seeding/*Test.php')),
+            ...DomainFileReader::pathsMatching(base_path('domain/*/tests/Machinery/Seeding/*Test.php')),
+            ...DomainFileReader::pathsMatching(base_path('tests/Wire/Seeding/*Test.php')),
         ];
         $journalCalls = self::journalCallsIn($journalTests);
         $unproven = $this->unprovenOf(Reflector::of(TestJournal::class), $journalCalls);
 
-        foreach (glob(base_path('domain/*/tests/Fixtures/*FixtureCatalogue.php')) ?: [] as $file) {
+        foreach (DomainFileReader::pathsMatching(base_path('domain/*/tests/Fixtures/*FixtureCatalogue.php')) as $file) {
             if (basename($file) === self::REGISTRAR) {
                 continue;
             }
 
             $fixture = Reflector::find(self::classIn($file))->get();
-            $fixtureCalls = self::calledIn(glob(dirname($file).'/*Test.php') ?: []);
+            $fixtureCalls = self::calledIn(DomainFileReader::pathsMatching(dirname($file).'/*Test.php'));
             $unproven = [...$unproven, ...$this->unprovenOf($fixture, $fixtureCalls)];
         }
 
@@ -152,8 +150,8 @@ final class FixtureVerbsProvenTest extends TestCase
     {
         $tests = [];
 
-        foreach ([base_path('tests'), ...glob(base_path('domain/*/tests')) ?: []] as $folder) {
-            $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($folder, FilesystemIterator::SKIP_DOTS));
+        foreach ([base_path('tests'), ...DomainFileReader::domainFolders('tests')] as $folder) {
+            $files = DomainFileReader::filesUnder($folder);
 
             foreach ($files as $file) {
                 if (str_ends_with($file->getFilename(), 'Test.php')) {

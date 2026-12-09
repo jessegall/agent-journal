@@ -13,6 +13,7 @@ use App\Support\Reflection\ReflectedParameter;
 use App\Support\Reflection\Reflector;
 use PhpOption\Option;
 use Tests\Architecture\Support\Exceptions\FileDeclaresNoClass;
+use Tests\Support\ScanCache\DomainFileReader;
 
 /**
  * Finds where a domain stores or names an agent instead of an actor: a column for an agent or an agent session in its
@@ -39,7 +40,7 @@ final readonly class AgentReferenceScan
     {
         $found = [];
 
-        foreach (glob($migrationsFolder.'/*.php') ?: [] as $migration) {
+        foreach (DomainFileReader::pathsMatching($migrationsFolder.'/*.php') as $migration) {
             $text = (string) file_get_contents($migration);
             preg_match_all(
                 "/Schema::(?:create|table)\\('([a-z_]+)'(.*?)\\n        \\}\\);/s",
@@ -72,7 +73,7 @@ final readonly class AgentReferenceScan
     {
         $found = [];
 
-        foreach (glob($modelsFolder.'/*.php') ?: [] as $file) {
+        foreach (DomainFileReader::pathsMatching($modelsFolder.'/*.php') as $file) {
             $class = self::classIn($file);
 
             $model = Reflector::of($class);
