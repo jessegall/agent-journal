@@ -118,9 +118,14 @@ final readonly class DriverService
         /**
          * @var Option<DriverProtocol> $kept
          */
-        $kept = $driver->filter(static fn (AgentDriver $found) => $found instanceof DriverProtocol);
+        $kept = $driver->filter(self::takesKeptTurns(...));
 
         return $kept;
+    }
+
+    private static function takesKeptTurns(AgentDriver $driver): bool
+    {
+        return $driver instanceof DriverProtocol && $driver->takesKeptTurns();
     }
 
     /**

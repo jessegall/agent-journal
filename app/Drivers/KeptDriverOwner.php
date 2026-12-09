@@ -10,6 +10,7 @@ use App\Drivers\Contracts\DriverProtocol;
 use App\Drivers\Data\KeptSubmission;
 use App\Drivers\Dtos\DriverContext;
 use App\Drivers\Dtos\DriverFrame;
+use App\Drivers\Enums\DriverFrameType;
 use App\Drivers\Exceptions\LineSocketLost;
 use App\Drivers\Exceptions\LineTooLong;
 use App\Drivers\Support\DriverControlServer;
@@ -40,6 +41,11 @@ final class KeptDriverOwner
      * The seconds a new generation's provider is given to serve its socket.
      */
     private const int SOCKET_WAIT_SECONDS = 60;
+
+    /**
+     * The seconds a provider is given to answer its handshake.
+     */
+    private const int READY_WAIT_SECONDS = 60;
 
     /**
      * The seconds each held generation is read for on one pass.
@@ -162,17 +168,14 @@ final class KeptDriverOwner
         $start = new StartSessionDriverCommand($session->id, $generationId);
         $this->commands->run('kept driver start', $start);
 
-        $resumeId = $this->resumeIdOf($session->id);
-        $context = new DriverContext($session->id, $generationId, $resumeId, $session->model, $session->effort);
-        $this->prepareFolder($protocol, $context);
+        $loaded = AgentSessionResolver::one($session->id)->resolve()->load('driver');
+        $starting = DriverContext::ofGeneration($loaded, $generationId);
+        $this->prepareFolder($protocol, $starting);
         $container = $this->containers->startKept($protocol, $session, $turn, $generationId);
-        $stdio = LineSocket::connect($this->socketOf($context), self::SOCKET_WAIT_SECONDS);
+        $stdio = LineSocket::connect($this->socketOf($starting), self::SOCKET_WAIT_SECONDS);
+        $context = $starting->resumingAs($this->open($stdio, $protocol, $starting));
 
-        foreach ($protocol->open($context) as $input) {
-            $stdio->writeLine($input->line);
-        }
-
-        $ready = new MarkSessionDriverReadyCommand($session->id, $resumeId, $generationId);
+        $ready = new MarkSessionDriverReadyCommand($session->id, $context->resumeId, $generationId);
         $this->commands->run('kept driver ready', $ready);
 
         return $this->generations[$session->id] = new KeptGeneration($protocol, $context, $stdio, $container->id);
@@ -247,13 +250,35 @@ final class KeptDriverOwner
     }
 
     /**
-     * The id of the session the driver's provider resumes, or a new one for the driver's first generation.
+     * Writes the provider's handshake and waits for its ready frame, which names the provider's session.
+     *
+     * @throws LineSocketLost when the provider never becomes ready
+     * @throws LineTooLong
      */
-    private function resumeIdOf(string $sessionId): string
+    private function open(LineSocket $stdio, DriverProtocol $protocol, DriverContext $context): string
     {
-        $session = AgentSessionResolver::one($sessionId)->resolve()->load('driver');
+        foreach ($protocol->open($context) as $input) {
+            $stdio->writeLine($input->line);
+        }
 
-        return $session->driver?->resume_id ?? (string) Str::uuid();
+        $deadline = microtime(true) + self::READY_WAIT_SECONDS;
+
+        while (microtime(true) < $deadline) {
+            $line = $stdio->readLine(self::READY_WAIT_SECONDS);
+            $frames = $protocol->receive($line, $context);
+            $ready = array_find($frames, self::isReady(...));
+
+            if ($ready !== null) {
+                return $ready->text;
+            }
+        }
+
+        throw LineSocketLost::at($this->socketOf($context), 'the provider never answered its handshake');
+    }
+
+    private static function isReady(DriverFrame $frame): bool
+    {
+        return $frame->type === DriverFrameType::Ready;
     }
 
     /**

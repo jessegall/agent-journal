@@ -16,6 +16,11 @@ use App\Drivers\Dtos\DriverInput;
 interface DriverProtocol extends ContainerDriver
 {
     /**
+     * Whether the protocol is qualified to take real turns; one that is only recorded never takes one.
+     */
+    public function takesKeptTurns(): bool;
+
+    /**
      * The provider's command for one generation, run with its stdin and stdout on the driver's socket.
      *
      * @return list<string>
@@ -23,7 +28,7 @@ interface DriverProtocol extends ContainerDriver
     public function protocolCommand(DriverContext $context): array;
 
     /**
-     * The lines the provider needs before it takes a prompt, such as a handshake; none when it takes one at once.
+     * The lines that open the provider's session, answered by a ready frame that names it.
      *
      * @return list<DriverInput>
      */
@@ -42,7 +47,7 @@ interface DriverProtocol extends ContainerDriver
     public function receive(string $line, DriverContext $context): array;
 
     /**
-     * The line that asks the provider to stop the turn it runs.
+     * The line that asks the provider to stop the turn it runs, named as its prompt-accepted frame named it.
      */
-    public function interrupt(DriverContext $context): DriverInput;
+    public function interrupt(DriverContext $context, string $providerTurnId): DriverInput;
 }

@@ -1,0 +1,84 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit\Drivers;
+
+use App\Drivers\Codex\CodexDriver;
+use App\Drivers\Dtos\DriverContext;
+use App\Drivers\Dtos\DriverInput;
+use App\Drivers\Enums\DriverFrameType;
+use Tests\Support\Drivers\DriverRecording;
+use Tests\TestCase;
+
+/**
+ * A kept Codex, played from a real recording of the Codex 0.172.0 app server on Luna: the thread it opens makes it
+ * ready under the thread's id, each started turn is accepted under the turn's id, each ended turn completes or fails
+ * as interrupted, one process runs every turn, and the resumed thread remembers the first.
+ */
+final class CodexAppServerProtocolTest extends TestCase
+{
+    private const string THREAD = '00000000-0000-4000-8000-000000000002';
+
+    public function test_a_kept_generation_runs_two_turns_and_an_interrupted_one_and_a_resumed_one_remembers(): void
+    {
+        $driver = $this->app->make(CodexDriver::class);
+        $recording = DriverRecording::of('codex-app-server.jsonl');
+
+        $first = $recording->framesOf($driver, 'first', $this->context(isResumed: false));
+        $resumed = $recording->framesOf($driver, 'resumed', $this->context(isResumed: true));
+
+        $this->assertSame(
+            [
+                [DriverFrameType::Ready, self::THREAD],
+                [DriverFrameType::PromptAccepted, '00000000-0000-4000-8000-000000000003'],
+                [DriverFrameType::Completed, ''],
+                [DriverFrameType::PromptAccepted, '00000000-0000-4000-8000-000000000005'],
+                [DriverFrameType::Completed, ''],
+                [DriverFrameType::PromptAccepted, '00000000-0000-4000-8000-000000000007'],
+                [DriverFrameType::Failed, 'interrupted'],
+            ],
+            $first,
+        );
+        $this->assertSame(
+            [
+                [DriverFrameType::Ready, self::THREAD],
+                [DriverFrameType::PromptAccepted, '00000000-0000-4000-8000-000000000009'],
+                [DriverFrameType::Completed, ''],
+            ],
+            $resumed,
+        );
+        $this->assertCount(1, $recording->linesOf('first', 'pid'));
+    }
+
+    public function test_the_journal_writes_what_the_recording_wrote(): void
+    {
+        $driver = $this->app->make(CodexDriver::class);
+        $context = $this->context(isResumed: false);
+        $recording = DriverRecording::of('codex-app-server.jsonl');
+        $written = $recording->linesOf('first', 'in');
+        $resumedWritten = $recording->linesOf('resumed', 'in');
+
+        $opening = $driver->open($context);
+        $resumedOpening = $driver->open($this->context(isResumed: true));
+        $prompt = $driver->prompt('Reply with exactly the word: apple', $context);
+        $interrupt = $driver->interrupt($context, '00000000-0000-4000-8000-000000000007');
+
+        $this->assertSame(['initialize', 'initialized', 'thread/start'], array_map($this->methodOf(...), $opening));
+        $this->assertSame($this->methodOf($resumedWritten[2]), $this->methodOf($resumedOpening[2]));
+        $this->assertSame(json_decode($written[3], true), json_decode($prompt->line, true));
+        $this->assertSame(json_decode($written[6], true), json_decode($interrupt->line, true));
+    }
+
+    private function context(bool $isResumed): DriverContext
+    {
+        return new DriverContext('session', 'generation', self::THREAD, $isResumed, 'gpt-6-luna', 'low');
+    }
+
+    private function methodOf(DriverInput|string $input): string
+    {
+        $line = $input instanceof DriverInput ? $input->line : $input;
+
+        return json_decode($line, true)['method'];
+    }
+}

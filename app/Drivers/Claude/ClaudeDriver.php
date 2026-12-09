@@ -5,18 +5,24 @@ declare(strict_types=1);
 namespace App\Drivers\Claude;
 
 use App\Docker\Concerns\NamesItsDockerfile;
+use App\Drivers\Claude\Dtos\ClaudeStreamLine;
 use App\Drivers\Concerns\RunsInContainers;
-use App\Drivers\Contracts\ContainerDriver;
+use App\Drivers\Contracts\DriverProtocol;
 use App\Drivers\DriverKey;
 use App\Drivers\Dtos\AgentRun;
+use App\Drivers\Dtos\DriverContext;
+use App\Drivers\Dtos\DriverFrame;
+use App\Drivers\Dtos\DriverInput;
+use App\Drivers\Enums\DriverFrameType;
 use App\Drivers\Enums\MarkTone;
 use App\Drivers\Enums\SignInCodeDirection;
 
 /**
- * Claude Code as an agent's driver: its image is the base agent image with Claude Code and its settings, and it
- * answers one message in print mode with the chosen model and effort, continuing the agent's latest native session.
+ * Claude Code as an agent's driver: its image is the base agent image with Claude Code and its settings. It answers
+ * one message in print mode with the chosen model and effort, continuing the agent's latest native session, or, kept
+ * between turns, speaks stream-json on its stdin and stdout.
  */
-final readonly class ClaudeDriver implements ContainerDriver
+final readonly class ClaudeDriver implements DriverProtocol
 {
     use NamesItsDockerfile;
     use RunsInContainers;
@@ -30,6 +36,16 @@ final readonly class ClaudeDriver implements ContainerDriver
      * The name of the file an account signed in by API key keeps its key in.
      */
     public const string API_KEY_FILE = 'api-key';
+
+    /**
+     * The id of the control request that opens a kept Claude Code's stream.
+     */
+    private const string HANDSHAKE_REQUEST = 'initialize';
+
+    /**
+     * The id of the control request that stops the turn a kept Claude Code runs.
+     */
+    private const string INTERRUPT_REQUEST = 'interrupt';
 
     public function key(): DriverKey
     {
@@ -72,8 +88,6 @@ final readonly class ClaudeDriver implements ContainerDriver
 
     public function command(AgentRun $run): array
     {
-        $key = self::ACCOUNT_FOLDER.'/'.self::API_KEY_FILE;
-
         $command = [
             'claude',
             '--print',
@@ -89,15 +103,73 @@ final readonly class ClaudeDriver implements ContainerDriver
             '--continue',
         ] : $command;
 
-        // An account signed in by API key keeps the key beside empty credentials; Claude Code reads it from its
-        // environment.
-        return [
-            'sh',
-            '-c',
-            "[ -s {$key} ] && export ANTHROPIC_API_KEY=\"\$(cat {$key})\"; exec \"\$@\"",
+        return $this->withAccountKey($command);
+    }
+
+    /**
+     * Recorded only: Claude Code's stream is not yet qualified for real turns.
+     */
+    public function takesKeptTurns(): bool
+    {
+        return false;
+    }
+
+    public function protocolCommand(DriverContext $context): array
+    {
+        $session = $context->isResumed ? '--resume' : '--session-id';
+
+        return $this->withAccountKey([
             'claude',
-            ...$command,
-        ];
+            '--print',
+            '--verbose',
+            '--input-format',
+            'stream-json',
+            '--output-format',
+            'stream-json',
+            '--include-partial-messages',
+            '--replay-user-messages',
+            '--model',
+            $context->model,
+            '--effort',
+            $context->effort,
+            $session,
+            $context->resumeId,
+        ]);
+    }
+
+    public function open(DriverContext $context): array
+    {
+        return [$this->controlRequest(self::HANDSHAKE_REQUEST)];
+    }
+
+    public function prompt(string $prompt, DriverContext $context): DriverInput
+    {
+        return DriverInput::json([
+            'type' => 'user',
+            'session_id' => '',
+            'parent_tool_use_id' => null,
+            'message' => ['role' => 'user', 'content' => $prompt],
+        ]);
+    }
+
+    public function receive(string $line, DriverContext $context): array
+    {
+        $streamLine = ClaudeStreamLine::from(json_decode($line, true, flags: JSON_THROW_ON_ERROR));
+
+        $isReady = $streamLine->isSuccessOf(self::HANDSHAKE_REQUEST);
+
+        return match (true) {
+            $isReady => [new DriverFrame(DriverFrameType::Ready, $context->resumeId)],
+            $streamLine->isPromptReplay() => [new DriverFrame(DriverFrameType::PromptAccepted)],
+            $streamLine->isSuccess() => [new DriverFrame(DriverFrameType::Completed, (string) $streamLine->result)],
+            $streamLine->isResult() => [new DriverFrame(DriverFrameType::Failed, (string) $streamLine->subtype)],
+            default => [],
+        };
+    }
+
+    public function interrupt(DriverContext $context, string $providerTurnId): DriverInput
+    {
+        return $this->controlRequest(self::INTERRUPT_REQUEST);
     }
 
     public function credentialsFile(): string
@@ -145,5 +217,34 @@ final readonly class ClaudeDriver implements ContainerDriver
     public function defaultEffort(): string
     {
         return 'medium';
+    }
+
+    /**
+     * The command run with the account's API key in its environment: an account signed in by API key keeps the key
+     * beside empty credentials, and Claude Code reads it from there.
+     *
+     * @param  list<string>  $command
+     * @return list<string>
+     */
+    private function withAccountKey(array $command): array
+    {
+        $key = self::ACCOUNT_FOLDER.'/'.self::API_KEY_FILE;
+
+        return [
+            'sh',
+            '-c',
+            "[ -s {$key} ] && export ANTHROPIC_API_KEY=\"\$(cat {$key})\"; exec \"\$@\"",
+            'claude',
+            ...$command,
+        ];
+    }
+
+    private function controlRequest(string $subtype): DriverInput
+    {
+        return DriverInput::json([
+            'type' => 'control_request',
+            'request_id' => $subtype,
+            'request' => ['subtype' => $subtype],
+        ]);
     }
 }
