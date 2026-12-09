@@ -73,8 +73,8 @@ export function useChatTimeline(
                 reading.value = false;
                 const next = pendingStep;
                 pendingStep = undefined;
-                if (next !== undefined && !accessEnded.value && !failed.value) void nextTick(next);
-                else void nextTick(drain);
+                const canTakeNext = next !== undefined && !accessEnded.value && !failed.value;
+                void nextTick(canTakeNext ? next : drain);
             },
         };
     });
@@ -125,7 +125,8 @@ export function useChatTimeline(
     function drain(): void {
         const scope = registration.scope.value;
 
-        if (scope === undefined || reading.value || failed.value || !dirty) return;
+        const canRead = scope !== undefined && !reading.value && !failed.value && dirty;
+        if (!canRead) return;
         dirty = false;
         bridgePages = 0;
 
@@ -186,7 +187,8 @@ export function useChatTimeline(
                     deny();
                     return;
                 }
-                if (fresh?.status !== "ready" || !("entries" in fresh) || fresh.scope !== scope.review) return;
+                const isReview = fresh?.status === "ready" && "entries" in fresh && fresh.scope === scope.review;
+                if (!isReview) return;
 
                 const byId = new Map(fresh.entries.map((entry) => [entry.id, entry]));
                 const revised = ids.flatMap((id) => {
@@ -241,10 +243,9 @@ export function useChatTimeline(
         refused = false;
         accessEnded.value = false;
     });
+    // The live change of the chat's messages is the one signal to read again; a send's receipt only names what the
+    // next review confirms, so the user's own message never reads the timeline twice.
     watch(messagesChanged, refresh);
-    watch(receiptIds, (ids) => {
-        if (ids.length > 0) refresh();
-    });
     const stopAccess = onInboxAccessEnded((lost) => {
         if (lost === conversation.value?.inboxId) deny();
     });

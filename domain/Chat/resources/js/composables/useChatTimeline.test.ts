@@ -3,8 +3,9 @@ import { mount } from "@vue/test-utils";
 import type { ReloadOptions } from "@inertiajs/core";
 import { describe, expect, it, vi } from "vitest";
 import { defineComponent, h, nextTick, reactive, ref } from "vue";
-import type { ChatScrollScopeData, ChatScrollScopesData } from "@generated/types/chat";
+import type { ChatScrollScopeData, ChatScrollScopesData, ConversationData } from "@generated/types/chat";
 import { provideChatScrollScopes, useChatScrollScope } from "./useChatScrollScopes";
+import { useChatTimeline } from "./useChatTimeline";
 
 const requests: ReloadOptions[] = vi.hoisted(() => []);
 const navigation = new Set<() => void>();
@@ -14,6 +15,8 @@ vi.mock("@inertiajs/vue3", () => ({
     usePage: () => page,
     router: {
         reload: (options: ReloadOptions) => requests.push(options),
+        restore: () => undefined,
+        remember: () => undefined,
         on: (_name: string, handler: () => void) => {
             navigation.add(handler);
             return () => navigation.delete(handler);
@@ -92,6 +95,40 @@ describe("chat scroll registration", () => {
         await nextTick();
         expect((requests[1].data as Record<string, unknown> | undefined)?.slots).toEqual([{ slot: "main", binding: undefined, record: undefined, token: "token-main" }]);
         expect(view.find('[data-scope="chatHistory_beside"]').exists()).toBe(false);
+        view.unmount();
+    });
+});
+
+describe("chat timeline", () => {
+    it("reads again on a live change of the chat's messages, never on a send's own receipt", async () => {
+        requests.length = 0;
+        const changes = ref(0);
+        const conversation = ref({ inboxId: "inbox" } as ConversationData);
+        let receipts = ref<string[]>([]);
+        const Host = defineComponent({
+            setup() {
+                provideChatScrollScopes();
+                const timeline = useChatTimeline(conversation, "main", () => undefined, () => undefined,
+                    () => undefined, () => undefined, changes);
+                receipts = timeline.receiptIds;
+                return () => h("span");
+            },
+        });
+        const view = mount(Host);
+        await nextTick();
+        answer(requests[0], [scope("main", "main")]);
+        await nextTick();
+        requests.slice(1).forEach((request) => request.onFinish?.({} as never));
+        const afterOpen = requests.length;
+
+        receipts.value = ["message-1"];
+        await nextTick();
+        const afterReceipt = requests.length;
+        changes.value++;
+        await nextTick();
+
+        expect([afterReceipt - afterOpen, requests.length - afterReceipt]).toEqual([0, 1]);
+        expect(requests.at(-1)?.only).toEqual(["chatHistory_main"]);
         view.unmount();
     });
 });
