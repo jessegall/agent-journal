@@ -131,6 +131,19 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     }
 
     /**
+     * This reader narrowed by one of its model's narrowings, which the resolver's @method lines name:
+     * $this->tasks->ofNumberGroup($command->numberGroupId). An unknown name is refused.
+     *
+     * @param  list<mixed>  $arguments
+     */
+    public function __call(string $name, array $arguments): static
+    {
+        $scope = ResolverNarrowings::scopeOf(static::modelClass(), $name, $arguments);
+
+        return $this->within($scope);
+    }
+
+    /**
      * This reader narrowed to the record with the id, which the command names: $this->inbox->byId($command->inboxId).
      */
     final public function byId(string $id): static
@@ -263,10 +276,10 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
      * Every record of the ids, in key order; a missing one is refused by name. Ids come one by one, in lists, or in
      * lists of lists, mixed as the caller holds them.
      *
-     * @param  string|iterable<mixed>  ...$ids
+     * @param  string|string[]  $ids
      * @return ModelResolver<Collection<int, TModel>, TModel>
      */
-    public static function collection(string|iterable ...$ids): self
+    public static function collection(string|array ...$ids): self
     {
         return static::delegateTo(CollectionResolver::byId(...$ids));
     }
@@ -302,6 +315,17 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     public static function manyInScope(callable|RecordScope $scope): self
     {
         return static::delegateTo(CollectionResolver::inScope($scope));
+    }
+
+    /**
+     * One page of the records of the ids, the page the request asks for; a missing one is refused by name.
+     *
+     * @param  string|string[]  $ids
+     * @return ModelResolver<LengthAwarePaginator<int, TModel>, TModel>
+     */
+    public static function paginator(string|array ...$ids): self
+    {
+        return static::delegateTo(PaginatorResolver::byId(...$ids));
     }
 
     /**

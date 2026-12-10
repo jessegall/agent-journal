@@ -5,12 +5,20 @@ declare(strict_types=1);
 namespace App\Resolvers\Accounts;
 
 use App\Accounts\Eloquent\AccountOwnerScope;
+use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Models\Account;
+use App\Drivers\DriverKey;
 use App\Models\Support\JournalBuilder;
-use App\Resolvers\Accounts\Concerns\AccountResolverIdeSupport;
-use App\Resolvers\Accounts\Scopes\AccountResolverScopes;
+use App\Support\Resolver\Delegates\CollectionResolver;
+use App\Support\Resolver\Delegates\OneResolver;
+use App\Support\Resolver\Delegates\OptionResolver;
+use App\Support\Resolver\Delegates\PaginatorResolver;
+use App\Support\Resolver\Enums\ReadLock;
 use App\Support\Resolver\ModelResolver;
+use Carbon\CarbonImmutable;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The Account records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -19,11 +27,77 @@ use Illuminate\Pagination\LengthAwarePaginator;
  * @template T = mixed
  *
  * @extends ModelResolver<T, Account>
+ *
+ * Written by php tools/refactor resolver-methods:
+ *
+ * @method AccountResolver<T> byId(string $id)
+ * @method AccountResolver<T> byIds(list<string> $ids)
+ * @method AccountResolver<T> locked(ReadLock $mode = ReadLock::Update)
+ * @method AccountResolver<T> ignoringMissing()
+ * @method AccountResolver<T> byLabel()
+ * @method AccountResolver<T> ofDriver(DriverKey $driver)
+ * @method AccountResolver<T> ofDriverAcrossOwners(string $driver)
+ * @method AccountResolver<T> ofDriverOfAccount(string $accountId)
+ * @method AccountResolver<T> signedInBy(SignInMethod $method)
+ * @method AccountResolver<T> labelled(string $label)
+ * @method AccountResolver<T> startDefault()
+ * @method AccountResolver<T> createdBefore(CarbonImmutable $moment)
+ * @method AccountResolver<T> createdAfter(CarbonImmutable $moment)
+ * @method AccountResolver<T> oldestFirst()
+ * @method AccountResolver<T> newestFirst()
+ * @method AccountResolver<T> updatedSince(CarbonImmutable $moment)
  */
 class AccountResolver extends ModelResolver
 {
-    use AccountResolverIdeSupport;
-    use AccountResolverScopes;
+    /**
+     * @return class-string<Account>
+     */
+    public static function modelClass(): string
+    {
+        return Account::class;
+    }
+
+    /**
+     * The record of the id; a missing one is refused by name.
+     *
+     * @return AccountResolver<Account>
+     */
+    public static function one(string $id): self
+    {
+        return self::delegateTo(OneResolver::byId($id));
+    }
+
+    /**
+     * The record of the id, or none.
+     *
+     * @return AccountResolver<Option<Account>>
+     */
+    public static function option(string $id): self
+    {
+        return self::delegateTo(OptionResolver::byId($id));
+    }
+
+    /**
+     * Every record of the ids, in key order; a missing one is refused by name.
+     *
+     * @param  string|string[]  $ids
+     * @return AccountResolver<Collection<int, Account>>
+     */
+    public static function collection(string|array ...$ids): self
+    {
+        return self::delegateTo(CollectionResolver::byId(...$ids));
+    }
+
+    /**
+     * One page of the records of the ids, the page the request asks for; a missing one is refused by name.
+     *
+     * @param  string|string[]  $ids
+     * @return AccountResolver<LengthAwarePaginator<int, Account>>
+     */
+    public static function paginator(string|array ...$ids): self
+    {
+        return self::delegateTo(PaginatorResolver::byId(...$ids));
+    }
 
     /**
      * One page of the accounts, by label.

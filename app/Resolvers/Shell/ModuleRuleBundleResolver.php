@@ -5,11 +5,18 @@ declare(strict_types=1);
 namespace App\Resolvers\Shell;
 
 use App\Models\Support\JournalBuilder;
-use App\Resolvers\Shell\Concerns\ModuleRuleBundleResolverIdeSupport;
-use App\Resolvers\Shell\Scopes\ModuleRuleBundleResolverScopes;
 use App\Shell\Models\ModuleRuleBundle;
+use App\Support\Resolver\Delegates\CollectionResolver;
+use App\Support\Resolver\Delegates\OneResolver;
+use App\Support\Resolver\Delegates\OptionResolver;
+use App\Support\Resolver\Delegates\PaginatorResolver;
+use App\Support\Resolver\Enums\ReadLock;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
+use Carbon\CarbonImmutable;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The ModuleRuleBundle records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -18,11 +25,72 @@ use App\Support\Resolver\ScopedRecordSelection;
  * @template T = mixed
  *
  * @extends ModelResolver<T, ModuleRuleBundle>
+ *
+ * Written by php tools/refactor resolver-methods:
+ *
+ * @method ModuleRuleBundleResolver<T> byId(string $id)
+ * @method ModuleRuleBundleResolver<T> byIds(list<string> $ids)
+ * @method ModuleRuleBundleResolver<T> locked(ReadLock $mode = ReadLock::Update)
+ * @method ModuleRuleBundleResolver<T> ignoringMissing()
+ * @method ModuleRuleBundleResolver<T> acrossProjects()
+ * @method ModuleRuleBundleResolver<T> createdBefore(CarbonImmutable $moment)
+ * @method ModuleRuleBundleResolver<T> createdAfter(CarbonImmutable $moment)
+ * @method ModuleRuleBundleResolver<T> oldestFirst()
+ * @method ModuleRuleBundleResolver<T> newestFirst()
+ * @method ModuleRuleBundleResolver<T> updatedSince(CarbonImmutable $moment)
+ * @method ModuleRuleBundleResolver<T> ofProject(string $projectId)
  */
 class ModuleRuleBundleResolver extends ModelResolver
 {
-    use ModuleRuleBundleResolverIdeSupport;
-    use ModuleRuleBundleResolverScopes;
+    /**
+     * @return class-string<ModuleRuleBundle>
+     */
+    public static function modelClass(): string
+    {
+        return ModuleRuleBundle::class;
+    }
+
+    /**
+     * The record of the id; a missing one is refused by name.
+     *
+     * @return ModuleRuleBundleResolver<ModuleRuleBundle>
+     */
+    public static function one(string $id): self
+    {
+        return self::delegateTo(OneResolver::byId($id));
+    }
+
+    /**
+     * The record of the id, or none.
+     *
+     * @return ModuleRuleBundleResolver<Option<ModuleRuleBundle>>
+     */
+    public static function option(string $id): self
+    {
+        return self::delegateTo(OptionResolver::byId($id));
+    }
+
+    /**
+     * Every record of the ids, in key order; a missing one is refused by name.
+     *
+     * @param  string|string[]  $ids
+     * @return ModuleRuleBundleResolver<Collection<int, ModuleRuleBundle>>
+     */
+    public static function collection(string|array ...$ids): self
+    {
+        return self::delegateTo(CollectionResolver::byId(...$ids));
+    }
+
+    /**
+     * One page of the records of the ids, the page the request asks for; a missing one is refused by name.
+     *
+     * @param  string|string[]  $ids
+     * @return ModuleRuleBundleResolver<LengthAwarePaginator<int, ModuleRuleBundle>>
+     */
+    public static function paginator(string|array ...$ids): self
+    {
+        return self::delegateTo(PaginatorResolver::byId(...$ids));
+    }
 
     /**
      * The module rule bundles, at most this many.

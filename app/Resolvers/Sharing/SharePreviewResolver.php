@@ -5,13 +5,19 @@ declare(strict_types=1);
 namespace App\Resolvers\Sharing;
 
 use App\Models\Support\JournalBuilder;
-use App\Resolvers\Sharing\Concerns\SharePreviewResolverIdeSupport;
-use App\Resolvers\Sharing\Scopes\SharePreviewResolverScopes;
 use App\Sharing\Exceptions\SharePreviewRefused;
 use App\Sharing\Models\SharePreview;
 use App\Support\Data\RecordIdentity;
+use App\Support\Resolver\Delegates\CollectionResolver;
+use App\Support\Resolver\Delegates\OneResolver;
+use App\Support\Resolver\Delegates\OptionResolver;
+use App\Support\Resolver\Delegates\PaginatorResolver;
+use App\Support\Resolver\Enums\ReadLock;
 use App\Support\Resolver\ModelResolver;
+use Carbon\CarbonImmutable;
 use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
@@ -21,11 +27,71 @@ use PhpOption\Option;
  * @template T = mixed
  *
  * @extends ModelResolver<T, SharePreview>
+ *
+ * Written by php tools/refactor resolver-methods:
+ *
+ * @method SharePreviewResolver<T> byId(string $id)
+ * @method SharePreviewResolver<T> byIds(list<string> $ids)
+ * @method SharePreviewResolver<T> locked(ReadLock $mode = ReadLock::Update)
+ * @method SharePreviewResolver<T> ignoringMissing()
+ * @method SharePreviewResolver<T> oldestFirst()
+ * @method SharePreviewResolver<T> newestFirst()
+ * @method SharePreviewResolver<T> createdBefore(CarbonImmutable $moment)
+ * @method SharePreviewResolver<T> createdAfter(CarbonImmutable $moment)
+ * @method SharePreviewResolver<T> updatedSince(CarbonImmutable $moment)
+ * @method SharePreviewResolver<T> ofShareGatewayConfiguration(string $shareGatewayConfigurationId)
  */
 class SharePreviewResolver extends ModelResolver
 {
-    use SharePreviewResolverIdeSupport;
-    use SharePreviewResolverScopes;
+    /**
+     * @return class-string<SharePreview>
+     */
+    public static function modelClass(): string
+    {
+        return SharePreview::class;
+    }
+
+    /**
+     * The record of the id; a missing one is refused by name.
+     *
+     * @return SharePreviewResolver<SharePreview>
+     */
+    public static function one(string $id): self
+    {
+        return self::delegateTo(OneResolver::byId($id));
+    }
+
+    /**
+     * The record of the id, or none.
+     *
+     * @return SharePreviewResolver<Option<SharePreview>>
+     */
+    public static function option(string $id): self
+    {
+        return self::delegateTo(OptionResolver::byId($id));
+    }
+
+    /**
+     * Every record of the ids, in key order; a missing one is refused by name.
+     *
+     * @param  string|string[]  $ids
+     * @return SharePreviewResolver<Collection<int, SharePreview>>
+     */
+    public static function collection(string|array ...$ids): self
+    {
+        return self::delegateTo(CollectionResolver::byId(...$ids));
+    }
+
+    /**
+     * One page of the records of the ids, the page the request asks for; a missing one is refused by name.
+     *
+     * @param  string|string[]  $ids
+     * @return SharePreviewResolver<LengthAwarePaginator<int, SharePreview>>
+     */
+    public static function paginator(string|array ...$ids): self
+    {
+        return self::delegateTo(PaginatorResolver::byId(...$ids));
+    }
 
     /**
      * The owner's newest preview of the root that is neither used nor expired, if there is one.
@@ -50,6 +116,9 @@ class SharePreviewResolver extends ModelResolver
         );
     }
 
+    /**
+     * The refusal of an id no SharePreview has.
+     */
     protected static function missing(string $id): Exception
     {
         return SharePreviewRefused::unknown($id);

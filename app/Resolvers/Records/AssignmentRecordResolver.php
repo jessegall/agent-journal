@@ -7,11 +7,21 @@ namespace App\Resolvers\Records;
 use App\Models\Support\JournalBuilder;
 use App\Records\Models\AssignmentRecord;
 use App\Records\Models\Support\SignedInScope;
-use App\Resolvers\Records\Concerns\AssignmentRecordResolverIdeSupport;
-use App\Resolvers\Records\Scopes\AssignmentRecordResolverScopes;
+use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\Assignment;
+use App\Support\Data\RecordIdentity;
 use App\Support\IdList;
+use App\Support\IdListPage;
+use App\Support\Resolver\Delegates\CollectionResolver;
+use App\Support\Resolver\Delegates\OneResolver;
+use App\Support\Resolver\Delegates\OptionResolver;
+use App\Support\Resolver\Delegates\PaginatorResolver;
+use App\Support\Resolver\Enums\ReadLock;
 use App\Support\Resolver\ModelResolver;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The AssignmentRecord records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -20,11 +30,71 @@ use App\Support\Resolver\ModelResolver;
  * @template T = mixed
  *
  * @extends ModelResolver<T, AssignmentRecord>
+ *
+ * Written by php tools/refactor resolver-methods:
+ *
+ * @method AssignmentRecordResolver<T> byId(string $id)
+ * @method AssignmentRecordResolver<T> byIds(list<string> $ids)
+ * @method AssignmentRecordResolver<T> locked(ReadLock $mode = ReadLock::Update)
+ * @method AssignmentRecordResolver<T> ignoringMissing()
+ * @method AssignmentRecordResolver<T> forRecord(RecordIdentity $record)
+ * @method AssignmentRecordResolver<T> heldForRetirement(AssigneeIdentity $holder)
+ * @method AssignmentRecordResolver<T> heldOrSharedOnPage(AssigneeIdentity $holder, array<string, Builder<*>> $shared, string $recordType, IdListPage $page)
+ * @method AssignmentRecordResolver<T> ofAnyRecordsOldest(array<string, list<string>> $idsByType, int $limit)
+ * @method AssignmentRecordResolver<T> oldestFirst()
+ * @method AssignmentRecordResolver<T> newestFirst()
  */
 class AssignmentRecordResolver extends ModelResolver
 {
-    use AssignmentRecordResolverIdeSupport;
-    use AssignmentRecordResolverScopes;
+    /**
+     * @return class-string<AssignmentRecord>
+     */
+    public static function modelClass(): string
+    {
+        return AssignmentRecord::class;
+    }
+
+    /**
+     * The record of the id; a missing one is refused by name.
+     *
+     * @return AssignmentRecordResolver<AssignmentRecord>
+     */
+    public static function one(string $id): self
+    {
+        return self::delegateTo(OneResolver::byId($id));
+    }
+
+    /**
+     * The record of the id, or none.
+     *
+     * @return AssignmentRecordResolver<Option<AssignmentRecord>>
+     */
+    public static function option(string $id): self
+    {
+        return self::delegateTo(OptionResolver::byId($id));
+    }
+
+    /**
+     * Every record of the ids, in key order; a missing one is refused by name.
+     *
+     * @param  string|string[]  $ids
+     * @return AssignmentRecordResolver<Collection<int, AssignmentRecord>>
+     */
+    public static function collection(string|array ...$ids): self
+    {
+        return self::delegateTo(CollectionResolver::byId(...$ids));
+    }
+
+    /**
+     * One page of the records of the ids, the page the request asks for; a missing one is refused by name.
+     *
+     * @param  string|string[]  $ids
+     * @return AssignmentRecordResolver<LengthAwarePaginator<int, AssignmentRecord>>
+     */
+    public static function paginator(string|array ...$ids): self
+    {
+        return self::delegateTo(PaginatorResolver::byId(...$ids));
+    }
 
     /**
      * These exact assignments that still exist, keyed by assignment id.

@@ -4,10 +4,19 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Resolvers;
 
+use App\Actors\ActorReference;
+use App\Sessions\Support\StartProfileKey;
+use App\Support\Resolver\Delegates\CollectionResolver;
+use App\Support\Resolver\Delegates\OneResolver;
+use App\Support\Resolver\Delegates\OptionResolver;
+use App\Support\Resolver\Delegates\PaginatorResolver;
+use App\Support\Resolver\Enums\ReadLock;
 use App\Support\Resolver\ModelResolver;
+use Carbon\CarbonImmutable;
 use Domain\Profiles\Models\Profile;
-use Domain\Profiles\Resolvers\Concerns\ProfileResolverIdeSupport;
-use Domain\Profiles\Resolvers\Scopes\ProfileResolverScopes;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The Profile records a caller may read: every method reads within them.
@@ -15,9 +24,75 @@ use Domain\Profiles\Resolvers\Scopes\ProfileResolverScopes;
  * @template T = mixed
  *
  * @extends ModelResolver<T, Profile>
+ *
+ * Written by php tools/refactor resolver-methods:
+ *
+ * @method ProfileResolver<T> byId(string $id)
+ * @method ProfileResolver<T> byIds(list<string> $ids)
+ * @method ProfileResolver<T> locked(ReadLock $mode = ReadLock::Update)
+ * @method ProfileResolver<T> ignoringMissing()
+ * @method ProfileResolver<T> withKey(StartProfileKey $key)
+ * @method ProfileResolver<T> scriptsEditableBy(StartProfileKey $key, ActorReference $actor)
+ * @method ProfileResolver<T> withKeys(list<string> $keys)
+ * @method ProfileResolver<T> unretired()
+ * @method ProfileResolver<T> listed()
+ * @method ProfileResolver<T> listPage()
+ * @method ProfileResolver<T> inKeyOrder()
+ * @method ProfileResolver<T> createdBefore(CarbonImmutable $moment)
+ * @method ProfileResolver<T> createdAfter(CarbonImmutable $moment)
+ * @method ProfileResolver<T> oldestFirst()
+ * @method ProfileResolver<T> newestFirst()
+ * @method ProfileResolver<T> updatedSince(CarbonImmutable $moment)
  */
 class ProfileResolver extends ModelResolver
 {
-    use ProfileResolverIdeSupport;
-    use ProfileResolverScopes;
+    /**
+     * @return class-string<Profile>
+     */
+    public static function modelClass(): string
+    {
+        return Profile::class;
+    }
+
+    /**
+     * The record of the id; a missing one is refused by name.
+     *
+     * @return ProfileResolver<Profile>
+     */
+    public static function one(string $id): self
+    {
+        return self::delegateTo(OneResolver::byId($id));
+    }
+
+    /**
+     * The record of the id, or none.
+     *
+     * @return ProfileResolver<Option<Profile>>
+     */
+    public static function option(string $id): self
+    {
+        return self::delegateTo(OptionResolver::byId($id));
+    }
+
+    /**
+     * Every record of the ids, in key order; a missing one is refused by name.
+     *
+     * @param  string|string[]  $ids
+     * @return ProfileResolver<Collection<int, Profile>>
+     */
+    public static function collection(string|array ...$ids): self
+    {
+        return self::delegateTo(CollectionResolver::byId(...$ids));
+    }
+
+    /**
+     * One page of the records of the ids, the page the request asks for; a missing one is refused by name.
+     *
+     * @param  string|string[]  $ids
+     * @return ProfileResolver<LengthAwarePaginator<int, Profile>>
+     */
+    public static function paginator(string|array ...$ids): self
+    {
+        return self::delegateTo(PaginatorResolver::byId(...$ids));
+    }
 }

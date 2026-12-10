@@ -5,11 +5,18 @@ declare(strict_types=1);
 namespace App\Resolvers\Shell;
 
 use App\Models\Support\JournalBuilder;
-use App\Resolvers\Shell\Concerns\ClassificationRuleResolverIdeSupport;
-use App\Resolvers\Shell\Scopes\ClassificationRuleResolverScopes;
 use App\Shell\Models\ClassificationRule;
+use App\Support\Resolver\Delegates\CollectionResolver;
+use App\Support\Resolver\Delegates\OneResolver;
+use App\Support\Resolver\Delegates\OptionResolver;
+use App\Support\Resolver\Delegates\PaginatorResolver;
+use App\Support\Resolver\Enums\ReadLock;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
+use Carbon\CarbonImmutable;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The ClassificationRule records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -18,11 +25,72 @@ use App\Support\Resolver\ScopedRecordSelection;
  * @template T = mixed
  *
  * @extends ModelResolver<T, ClassificationRule>
+ *
+ * Written by php tools/refactor resolver-methods:
+ *
+ * @method ClassificationRuleResolver<T> byId(string $id)
+ * @method ClassificationRuleResolver<T> byIds(list<string> $ids)
+ * @method ClassificationRuleResolver<T> locked(ReadLock $mode = ReadLock::Update)
+ * @method ClassificationRuleResolver<T> ignoringMissing()
+ * @method ClassificationRuleResolver<T> acrossProjects()
+ * @method ClassificationRuleResolver<T> createdBefore(CarbonImmutable $moment)
+ * @method ClassificationRuleResolver<T> createdAfter(CarbonImmutable $moment)
+ * @method ClassificationRuleResolver<T> oldestFirst()
+ * @method ClassificationRuleResolver<T> newestFirst()
+ * @method ClassificationRuleResolver<T> updatedSince(CarbonImmutable $moment)
+ * @method ClassificationRuleResolver<T> ofProject(string $projectId)
  */
 class ClassificationRuleResolver extends ModelResolver
 {
-    use ClassificationRuleResolverIdeSupport;
-    use ClassificationRuleResolverScopes;
+    /**
+     * @return class-string<ClassificationRule>
+     */
+    public static function modelClass(): string
+    {
+        return ClassificationRule::class;
+    }
+
+    /**
+     * The record of the id; a missing one is refused by name.
+     *
+     * @return ClassificationRuleResolver<ClassificationRule>
+     */
+    public static function one(string $id): self
+    {
+        return self::delegateTo(OneResolver::byId($id));
+    }
+
+    /**
+     * The record of the id, or none.
+     *
+     * @return ClassificationRuleResolver<Option<ClassificationRule>>
+     */
+    public static function option(string $id): self
+    {
+        return self::delegateTo(OptionResolver::byId($id));
+    }
+
+    /**
+     * Every record of the ids, in key order; a missing one is refused by name.
+     *
+     * @param  string|string[]  $ids
+     * @return ClassificationRuleResolver<Collection<int, ClassificationRule>>
+     */
+    public static function collection(string|array ...$ids): self
+    {
+        return self::delegateTo(CollectionResolver::byId(...$ids));
+    }
+
+    /**
+     * One page of the records of the ids, the page the request asks for; a missing one is refused by name.
+     *
+     * @param  string|string[]  $ids
+     * @return ClassificationRuleResolver<LengthAwarePaginator<int, ClassificationRule>>
+     */
+    public static function paginator(string|array ...$ids): self
+    {
+        return self::delegateTo(PaginatorResolver::byId(...$ids));
+    }
 
     /**
      * The active rules with their active revisions, at most this many.

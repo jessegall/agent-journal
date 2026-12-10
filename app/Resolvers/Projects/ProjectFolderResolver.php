@@ -5,11 +5,19 @@ declare(strict_types=1);
 namespace App\Resolvers\Projects;
 
 use App\Models\Support\JournalBuilder;
+use App\Projects\Dtos\ProjectOwner;
 use App\Projects\Models\ProjectFolder;
-use App\Resolvers\Projects\Concerns\ProjectFolderResolverIdeSupport;
-use App\Resolvers\Projects\Scopes\ProjectFolderResolverScopes;
 use App\Support\IdList;
+use App\Support\Resolver\Delegates\CollectionResolver;
+use App\Support\Resolver\Delegates\OneResolver;
+use App\Support\Resolver\Delegates\OptionResolver;
+use App\Support\Resolver\Delegates\PaginatorResolver;
+use App\Support\Resolver\Enums\ReadLock;
 use App\Support\Resolver\ModelResolver;
+use Carbon\CarbonImmutable;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The ProjectFolder records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -18,11 +26,74 @@ use App\Support\Resolver\ModelResolver;
  * @template T = mixed
  *
  * @extends ModelResolver<T, ProjectFolder>
+ *
+ * Written by php tools/refactor resolver-methods:
+ *
+ * @method ProjectFolderResolver<T> byId(string $id)
+ * @method ProjectFolderResolver<T> byIds(list<string> $ids)
+ * @method ProjectFolderResolver<T> locked(ReadLock $mode = ReadLock::Update)
+ * @method ProjectFolderResolver<T> ignoringMissing()
+ * @method ProjectFolderResolver<T> inProject(ProjectOwner $owner)
+ * @method ProjectFolderResolver<T> forProject(string $projectId)
+ * @method ProjectFolderResolver<T> ofExport(string $export)
+ * @method ProjectFolderResolver<T> createdBefore(CarbonImmutable $moment)
+ * @method ProjectFolderResolver<T> createdAfter(CarbonImmutable $moment)
+ * @method ProjectFolderResolver<T> oldestFirst()
+ * @method ProjectFolderResolver<T> newestFirst()
+ * @method ProjectFolderResolver<T> updatedSince(CarbonImmutable $moment)
+ * @method ProjectFolderResolver<T> ofProject(string $projectId)
  */
 class ProjectFolderResolver extends ModelResolver
 {
-    use ProjectFolderResolverIdeSupport;
-    use ProjectFolderResolverScopes;
+    /**
+     * @return class-string<ProjectFolder>
+     */
+    public static function modelClass(): string
+    {
+        return ProjectFolder::class;
+    }
+
+    /**
+     * The record of the id; a missing one is refused by name.
+     *
+     * @return ProjectFolderResolver<ProjectFolder>
+     */
+    public static function one(string $id): self
+    {
+        return self::delegateTo(OneResolver::byId($id));
+    }
+
+    /**
+     * The record of the id, or none.
+     *
+     * @return ProjectFolderResolver<Option<ProjectFolder>>
+     */
+    public static function option(string $id): self
+    {
+        return self::delegateTo(OptionResolver::byId($id));
+    }
+
+    /**
+     * Every record of the ids, in key order; a missing one is refused by name.
+     *
+     * @param  string|string[]  $ids
+     * @return ProjectFolderResolver<Collection<int, ProjectFolder>>
+     */
+    public static function collection(string|array ...$ids): self
+    {
+        return self::delegateTo(CollectionResolver::byId(...$ids));
+    }
+
+    /**
+     * One page of the records of the ids, the page the request asks for; a missing one is refused by name.
+     *
+     * @param  string|string[]  $ids
+     * @return ProjectFolderResolver<LengthAwarePaginator<int, ProjectFolder>>
+     */
+    public static function paginator(string|array ...$ids): self
+    {
+        return self::delegateTo(PaginatorResolver::byId(...$ids));
+    }
 
     /**
      * The folders of these exports, by export id; an export no project holds is left out.

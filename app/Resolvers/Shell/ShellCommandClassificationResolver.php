@@ -6,10 +6,17 @@ namespace App\Resolvers\Shell;
 
 use App\Models\Support\JournalBuilder;
 use App\Projects\Models\Project;
-use App\Resolvers\Shell\Concerns\ShellCommandClassificationResolverIdeSupport;
-use App\Resolvers\Shell\Scopes\ShellCommandClassificationResolverScopes;
 use App\Shell\Models\ShellCommandClassification;
+use App\Support\Resolver\Delegates\CollectionResolver;
+use App\Support\Resolver\Delegates\OneResolver;
+use App\Support\Resolver\Delegates\OptionResolver;
+use App\Support\Resolver\Delegates\PaginatorResolver;
+use App\Support\Resolver\Enums\ReadLock;
 use App\Support\Resolver\ModelResolver;
+use Carbon\CarbonImmutable;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The ShellCommandClassification records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -18,11 +25,73 @@ use App\Support\Resolver\ModelResolver;
  * @template T = mixed
  *
  * @extends ModelResolver<T, ShellCommandClassification>
+ *
+ * Written by php tools/refactor resolver-methods:
+ *
+ * @method ShellCommandClassificationResolver<T> byId(string $id)
+ * @method ShellCommandClassificationResolver<T> byIds(list<string> $ids)
+ * @method ShellCommandClassificationResolver<T> locked(ReadLock $mode = ReadLock::Update)
+ * @method ShellCommandClassificationResolver<T> ignoringMissing()
+ * @method ShellCommandClassificationResolver<T> ofProgram(string $program)
+ * @method ShellCommandClassificationResolver<T> acrossProjects()
+ * @method ShellCommandClassificationResolver<T> createdBefore(CarbonImmutable $moment)
+ * @method ShellCommandClassificationResolver<T> createdAfter(CarbonImmutable $moment)
+ * @method ShellCommandClassificationResolver<T> oldestFirst()
+ * @method ShellCommandClassificationResolver<T> newestFirst()
+ * @method ShellCommandClassificationResolver<T> updatedSince(CarbonImmutable $moment)
+ * @method ShellCommandClassificationResolver<T> ofProject(string $projectId)
  */
 class ShellCommandClassificationResolver extends ModelResolver
 {
-    use ShellCommandClassificationResolverIdeSupport;
-    use ShellCommandClassificationResolverScopes;
+    /**
+     * @return class-string<ShellCommandClassification>
+     */
+    public static function modelClass(): string
+    {
+        return ShellCommandClassification::class;
+    }
+
+    /**
+     * The record of the id; a missing one is refused by name.
+     *
+     * @return ShellCommandClassificationResolver<ShellCommandClassification>
+     */
+    public static function one(string $id): self
+    {
+        return self::delegateTo(OneResolver::byId($id));
+    }
+
+    /**
+     * The record of the id, or none.
+     *
+     * @return ShellCommandClassificationResolver<Option<ShellCommandClassification>>
+     */
+    public static function option(string $id): self
+    {
+        return self::delegateTo(OptionResolver::byId($id));
+    }
+
+    /**
+     * Every record of the ids, in key order; a missing one is refused by name.
+     *
+     * @param  string|string[]  $ids
+     * @return ShellCommandClassificationResolver<Collection<int, ShellCommandClassification>>
+     */
+    public static function collection(string|array ...$ids): self
+    {
+        return self::delegateTo(CollectionResolver::byId(...$ids));
+    }
+
+    /**
+     * One page of the records of the ids, the page the request asks for; a missing one is refused by name.
+     *
+     * @param  string|string[]  $ids
+     * @return ShellCommandClassificationResolver<LengthAwarePaginator<int, ShellCommandClassification>>
+     */
+    public static function paginator(string|array ...$ids): self
+    {
+        return self::delegateTo(PaginatorResolver::byId(...$ids));
+    }
 
     /**
      * Those of the programs the current project has classified.

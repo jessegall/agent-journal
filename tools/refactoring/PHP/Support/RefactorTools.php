@@ -41,7 +41,7 @@ use Tools\Refactoring\PHP\Tools\RenameMember;
 use Tools\Refactoring\PHP\Tools\RenameNames;
 use Tools\Refactoring\PHP\Tools\ReorderCallArguments;
 use Tools\Refactoring\PHP\Tools\ResolverConstructors;
-use Tools\Refactoring\PHP\Tools\ResolverScopes;
+use Tools\Refactoring\PHP\Tools\ResolverMethods;
 use Tools\Refactoring\PHP\Tools\RuleTestSections;
 use Tools\Refactoring\PHP\Tools\ScopedToNarrowings;
 use Tools\Refactoring\PHP\Tools\SharedPrefixNames;
@@ -105,7 +105,7 @@ final class RefactorTools
         'data-bases' => DataBases::class,
         'constructors-always-make' => ConstructorsAlwaysMake::class,
         'command-parameters' => CommandParameters::class,
-        'resolver-scopes' => ResolverScopes::class,
+        'resolver-methods' => ResolverMethods::class,
         'resolver-constructors' => ResolverConstructors::class,
         'model-answers-to-accessors' => ModelAnswersToAccessors::class,
         'variadic-ids' => VariadicIds::class,
