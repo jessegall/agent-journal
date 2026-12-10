@@ -7,11 +7,13 @@ namespace Tools\Refactoring\PHP\Tools;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
+use App\Support\Resolver\Delegates\PaginatorResolver;
 use App\Support\Resolver\Enums\ReadLock;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Narrowing;
 use App\Support\Resolver\ResolverNarrowings;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 use PhpParser\BuilderFactory;
@@ -184,6 +186,7 @@ final class ResolverMethods extends RefactorTool
             'one' => [OneResolver::class, "{$resolverName}<{$modelName}>", 'The record of the id; a missing one is refused by name.'],
             'option' => [OptionResolver::class, "{$resolverName}<{$this->docName($file, Option::class)}<{$modelName}>>", 'The record of the id, or none.'],
             'collection' => [CollectionResolver::class, "{$resolverName}<{$this->docName($file, Collection::class)}<int, {$modelName}>>", 'Every record of the ids, in key order; a missing one is refused by name.'],
+            'paginator' => [PaginatorResolver::class, "{$resolverName}<{$this->docName($file, LengthAwarePaginator::class)}<int, {$modelName}>>", 'One page of the records of the ids, the page the request asks for; a missing one is refused by name.'],
         ];
         $methods = [];
 
@@ -193,8 +196,26 @@ final class ResolverMethods extends RefactorTool
             }
         }
 
-        $at = $resolver->getMethod('modelClass') === null ? 0 : 1;
-        array_splice($resolver->stmts, $at, 0, $methods);
+        array_splice($resolver->stmts, self::afterReads($resolver), 0, $methods);
+    }
+
+    /**
+     * The place after the resolver's modelClass() and the reads by id it already has, where new reads go.
+     */
+    private static function afterReads(Stmt\Class_ $resolver): int
+    {
+        $at = 0;
+
+        foreach ($resolver->stmts as $index => $statement) {
+            $isRead = $statement instanceof Stmt\ClassMethod
+                && in_array($statement->name->toString(), ['modelClass', 'one', 'option', 'collection', 'paginator'], true);
+
+            if ($isRead) {
+                $at = $index + 1;
+            }
+        }
+
+        return $at;
     }
 
     /**
@@ -202,7 +223,7 @@ final class ResolverMethods extends RefactorTool
      */
     private function staticReadOf(TreeFile $file, string $name, string $delegate, string $type, string $summary): Stmt\ClassMethod
     {
-        $isMany = $name === 'collection';
+        $isMany = in_array($name, ['collection', 'paginator'], true);
         $parameter = new Node\Param(
             new Expr\Variable($isMany ? 'ids' : 'id'),
             null,

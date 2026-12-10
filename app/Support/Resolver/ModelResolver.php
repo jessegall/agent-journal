@@ -307,6 +307,17 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     }
 
     /**
+     * One page of the records of the ids, the page the request asks for; a missing one is refused by name.
+     *
+     * @param  string|string[]  $ids
+     * @return ModelResolver<LengthAwarePaginator<int, TModel>, TModel>
+     */
+    public static function paginator(string|array ...$ids): self
+    {
+        return static::delegateTo(PaginatorResolver::byId(...$ids));
+    }
+
+    /**
      * One page of the records of the scope, in its order.
      *
      * @param  (callable(JournalBuilder<TModel>): mixed) | RecordScope<TModel>  $scope
