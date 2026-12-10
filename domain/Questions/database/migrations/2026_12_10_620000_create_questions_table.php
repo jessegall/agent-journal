@@ -22,7 +22,7 @@ return new class extends Migration
             $table->unsignedBigInteger('number')->unique();
             $table->string('title', 60);
             $table->text('context');
-            $table->text('answer');
+            $table->text('answer')->nullable();
             $table->string('status', 16);
             $table->timestampsTz();
         });

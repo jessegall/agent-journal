@@ -25,7 +25,10 @@ final readonly class StackWalk
         $result = new WalkResult();
 
         foreach ($states as $state) {
-            $receivers = [$state, ...$state->behaviours()];
+            $receivers = [
+                $state,
+                ...$state->behaviours(),
+            ];
 
             foreach ($receivers as $receiver) {
                 $this->ask($result, $receiver, $method, $input);

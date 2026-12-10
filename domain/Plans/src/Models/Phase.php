@@ -77,7 +77,7 @@ final class Phase extends ChildModel
         return $place;
     }
 
-    // ----------[ Answers ]----------
+    // ----------[ Getters ]----------
 
     public function asResource(): PhaseResource
     {
@@ -104,7 +104,7 @@ final class Phase extends ChildModel
         return $this->hasMany(PhaseTask::class);
     }
 
-    // ----------[ Rules ]----------
+    // ----------[ Asserts ]----------
 
     private function assertNotPlanned(Plan $plan, string $taskId): void
     {

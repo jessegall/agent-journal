@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Resources;
 
-use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Resource;
 
 /**
  * A phase as it is sent out, with the ids of its tasks in order.
  */
-final class PhaseResource extends Data
+final class PhaseResource extends Resource
 {
     /**
      * @param  list<string>  $taskIds

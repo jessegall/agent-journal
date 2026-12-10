@@ -78,20 +78,14 @@ final class Project extends RootModel
         return $deleted;
     }
 
-    // ----------[ Answers ]----------
+    // ----------[ Getters ]----------
 
     public function asResource(): ProjectResource
     {
-        return new ProjectResource(
-            $this->id,
-            $this->actor_id,
-            $this->number,
-            $this->name,
-            $this->folder,
-        );
+        return ProjectResource::from($this);
     }
 
-    // ----------[ Rules ]----------
+    // ----------[ Asserts ]----------
 
     private static function assertValidName(string $value): void
     {

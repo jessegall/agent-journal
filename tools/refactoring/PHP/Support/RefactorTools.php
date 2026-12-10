@@ -37,6 +37,7 @@ use Tools\Refactoring\PHP\Tools\RemoveDeadClasses;
 use Tools\Refactoring\PHP\Tools\RemoveInterface;
 use Tools\Refactoring\PHP\Tools\RemoveMethods;
 use Tools\Refactoring\PHP\Tools\RenameDataKeys;
+use Tools\Refactoring\PHP\Tools\ResourcesFromModels;
 use Tools\Refactoring\PHP\Tools\RenameMember;
 use Tools\Refactoring\PHP\Tools\RenameNames;
 use Tools\Refactoring\PHP\Tools\ReorderCallArguments;
@@ -83,6 +84,7 @@ final class RefactorTools
         'add-doc-tag' => AddDocTag::class,
         'remove-doc-tag' => RemoveDocTag::class,
         'model-attribute-defaults' => ModelAttributeDefaults::class,
+        'resources-from-models' => ResourcesFromModels::class,
         'replace-path' => ReplacePath::class,
         'remove-interface' => RemoveInterface::class,
         'replace-enum-cases' => ReplaceEnumCases::class,

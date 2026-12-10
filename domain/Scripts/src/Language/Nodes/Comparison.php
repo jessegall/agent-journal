@@ -20,6 +20,9 @@ final readonly class Comparison implements Condition
 
     public function operands(): array
     {
-        return [$this->left, $this->right];
+        return [
+            $this->left,
+            $this->right,
+        ];
     }
 }

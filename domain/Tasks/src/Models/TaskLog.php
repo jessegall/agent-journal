@@ -53,18 +53,11 @@ final class TaskLog extends ChildModel
         return $log;
     }
 
-    // ----------[ Answers ]----------
+    // ----------[ Getters ]----------
 
     public function asResource(): TaskLogResource
     {
-        return new TaskLogResource(
-            $this->id,
-            $this->task_id,
-            $this->actor_id,
-            $this->number,
-            $this->text,
-            $this->is_important,
-        );
+        return TaskLogResource::from($this);
     }
 
     // ----------[ Relations ]----------

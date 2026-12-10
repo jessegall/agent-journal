@@ -25,6 +25,8 @@ use Illuminate\Database\Eloquent\Builder;
 #[Table('driver_runs')]
 final class DriverRun extends RootModel
 {
+    // ----------[ Constructors ]----------
+
     public static function create(Actor $actor, string $subject, string $token): self
     {
         $run = new self();
@@ -36,10 +38,7 @@ final class DriverRun extends RootModel
         return $run;
     }
 
-    public static function hashOf(string $token): string
-    {
-        return hash('sha256', $token);
-    }
+    // ----------[ Mutations ]----------
 
     /**
      * Hears one hook call of the run; the call is heard by the rest of the journal once it is recorded.
@@ -50,6 +49,8 @@ final class DriverRun extends RootModel
         $this->raise(new HookCalled($this->id, $this->actor_id, $this->subject, $call->event, $call->toolName, $call->shell));
     }
 
+    // ----------[ Getters ]----------
+
     public function actor(): Actor
     {
         return new KeyedActor($this->actor_id);
@@ -57,8 +58,17 @@ final class DriverRun extends RootModel
 
     public function asResource(): DriverRunResource
     {
-        return new DriverRunResource($this->id, $this->actor_id, $this->subject);
+        return DriverRunResource::from($this);
     }
+
+    // ----------[ Queries ]----------
+
+    public static function hashOf(string $token): string
+    {
+        return hash('sha256', $token);
+    }
+
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

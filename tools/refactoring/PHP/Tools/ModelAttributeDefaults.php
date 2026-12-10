@@ -32,7 +32,11 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
  */
 final class ModelAttributeDefaults extends RefactorTool
 {
-    private const array MODEL_BASES = ['RootModel', 'ChildModel', 'Model'];
+    private const array MODEL_BASES = [
+        'RootModel',
+        'ChildModel',
+        'Model',
+    ];
 
     // ----------[ Steps ]----------
 
@@ -93,12 +97,18 @@ final class ModelAttributeDefaults extends RefactorTool
 
         foreach ($defaults as [$statement]) {
             $lineStart = strrpos(substr($code, 0, $statement->getStartFilePos()), "\n") + 1;
-            $edits[$lineStart] = [$statement->getEndFilePos() + 2, ''];
+            $edits[$lineStart] = [
+                $statement->getEndFilePos() + 2,
+                '',
+            ];
         }
 
         $firstMethod = $class->getMethods()[0];
         $insertAt = $this->startOf($firstMethod, $code);
-        $edits[$insertAt] = [$insertAt, $this->propertyText($defaults)];
+        $edits[$insertAt] = [
+            $insertAt,
+            $this->propertyText($defaults),
+        ];
 
         return $edits;
     }
@@ -126,7 +136,11 @@ final class ModelAttributeDefaults extends RefactorTool
                 continue;
             }
 
-            $defaults[] = [$statement, $assign->var->name->toString(), $this->defaultText($assign->expr, $code)];
+            $defaults[] = [
+                $statement,
+                $assign->var->name->toString(),
+                $this->defaultText($assign->expr, $code),
+            ];
         }
 
         return $defaults;
@@ -168,7 +182,11 @@ final class ModelAttributeDefaults extends RefactorTool
     {
         $text = substr($code, $value->getStartFilePos(), $value->getEndFilePos() - $value->getStartFilePos() + 1);
 
-        return $value instanceof ClassConstFetch ? $text.'->value' : $text;
+        if ($value instanceof ClassConstFetch) {
+            return $text.'->value';
+        }
+
+        return $text;
     }
 
     /**

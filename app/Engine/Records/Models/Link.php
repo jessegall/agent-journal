@@ -60,7 +60,7 @@ final class Link extends RootModel
         return $deleted;
     }
 
-    // ----------[ Answers ]----------
+    // ----------[ Getters ]----------
 
     public function asResource(): LinkResource
     {
@@ -77,7 +77,7 @@ final class Link extends RootModel
         return new RecordReference($this->target_type, $this->target_id);
     }
 
-    // ----------[ Rules ]----------
+    // ----------[ Asserts ]----------
 
     private static function assertNotItself(RecordReference $source, RecordReference $target): void
     {
@@ -101,8 +101,27 @@ final class Link extends RootModel
     #[Scope]
     protected function touching(Builder $query, RecordReference $record): void
     {
-        $asSource = [['source_type', $record->type], ['source_id', $record->id]];
-        $asTarget = [['target_type', $record->type], ['target_id', $record->id]];
+        $asSource = [
+            [
+                'source_type',
+                $record->type,
+            ],
+            [
+                'source_id',
+                $record->id,
+            ],
+        ];
+
+        $asTarget = [
+            [
+                'target_type',
+                $record->type,
+            ],
+            [
+                'target_id',
+                $record->id,
+            ],
+        ];
 
         $query->where(static fn (Builder $either) => $either->where($asSource)->orWhere($asTarget));
     }

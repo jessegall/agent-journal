@@ -4,12 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Inboxes\Resources;
 
-use Spatie\LaravelData\Data;
+use App\Casts\OptionCast;
+use PhpOption\Option;
+use Spatie\LaravelData\Attributes\MapInputName;
+use Spatie\LaravelData\Attributes\WithCastAndTransformer;
+use Spatie\LaravelData\Mappers\SnakeCaseMapper;
+use Spatie\LaravelData\Resource;
 
 /**
  * A message as it is sent out.
  */
-final class MessageResource extends Data
+#[MapInputName(SnakeCaseMapper::class)]
+final class MessageResource extends Resource
 {
     public function __construct(
         public readonly string $id,
@@ -17,6 +23,7 @@ final class MessageResource extends Data
         public readonly string $actorId,
         public readonly int $number,
         public readonly string $body,
-        public readonly string|null $answersMessageId,
+        #[WithCastAndTransformer(OptionCast::class)]
+        public readonly Option $answersMessageId,
     ) {}
 }

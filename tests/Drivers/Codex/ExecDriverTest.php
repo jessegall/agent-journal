@@ -23,7 +23,7 @@ final class ExecDriverTest extends EngineTestCase
         $events = new HeardEvents();
         $driver = new ExecDriver($program);
 
-        $run = $driver->start(new DriverStart('', 'gpt-6-luna', '/work', None::create(), 'unused'), $events);
+        $run = $driver->start(new DriverStart(None::create(), 'gpt-6-luna', '/work', None::create(), 'unused'), $events);
         $run->send('Reply with exactly the word: apple');
         $run->send('Now reply with exactly the word: banana');
         $run->stop();

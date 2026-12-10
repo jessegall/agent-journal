@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Engine\States\Resources;
 
-use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Attributes\MapInputName;
+use Spatie\LaravelData\Mappers\SnakeCaseMapper;
+use Spatie\LaravelData\Resource;
 
 /**
  * A frame of an actor's stack as it is sent out: which state it holds and where.
  */
-final class ActorFrameResource extends Data
+#[MapInputName(SnakeCaseMapper::class)]
+final class ActorFrameResource extends Resource
 {
     public function __construct(
         public readonly string $id,

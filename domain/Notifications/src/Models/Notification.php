@@ -105,22 +105,14 @@ final class Notification extends RootModel
         return $deleted;
     }
 
-    // ----------[ Answers ]----------
+    // ----------[ Getters ]----------
 
     public function asResource(): NotificationResource
     {
-        return new NotificationResource(
-            $this->id,
-            $this->actor_id,
-            $this->number,
-            $this->title,
-            $this->text,
-            $this->recipient,
-            $this->status,
-        );
+        return NotificationResource::from($this);
     }
 
-    // ----------[ Rules ]----------
+    // ----------[ Asserts ]----------
 
     private function assertMayMoveTo(NotificationStatus $status): void
     {

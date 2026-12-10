@@ -34,6 +34,8 @@ final class ChatMark extends RootModel
         return ['type' => ChatMarkType::class];
     }
 
+    // ----------[ Constructors ]----------
+
     public static function create(Actor $actor, CreateChatMarkData $data): self
     {
         $mark = new self();
@@ -47,6 +49,8 @@ final class ChatMark extends RootModel
         return $mark;
     }
 
+    // ----------[ Predicates ]----------
+
     public function delete(): bool
     {
         $deleted = (bool) parent::delete();
@@ -55,9 +59,11 @@ final class ChatMark extends RootModel
         return $deleted;
     }
 
+    // ----------[ Getters ]----------
+
     public function asResource(): ChatMarkResource
     {
-        return new ChatMarkResource($this->id, $this->inbox_id, $this->actor_id, $this->type, $this->subject);
+        return ChatMarkResource::from($this);
     }
 
     /**
@@ -70,6 +76,8 @@ final class ChatMark extends RootModel
 
         return new ChatEntryData($this->id, ChatEntryType::Mark, $this->actor_id, $text, $at);
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

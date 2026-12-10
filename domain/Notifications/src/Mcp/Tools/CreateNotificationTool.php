@@ -32,7 +32,12 @@ final class CreateNotificationTool extends CommandTool
         $title = $request->string('title')->toString();
         $text = $request->string('text')->toString();
         $recipient = $request->string('recipient')->toString();
-        $data = CreateNotificationData::validateAndCreate(['title' => $title, 'text' => $text, 'recipient' => $recipient]);
+
+        $data = CreateNotificationData::validateAndCreate([
+            'title' => $title,
+            'text' => $text,
+            'recipient' => $recipient,
+        ]);
 
         return new CreateNotificationCommand($actor->getKey(), $data);
     }

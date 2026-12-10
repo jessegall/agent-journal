@@ -28,7 +28,11 @@ final class StreamJsonRun extends JsonLinesRun
 
     public function send(string $prompt): void
     {
-        $message = ['role' => 'user', 'content' => $prompt];
+        $message = [
+            'role' => 'user',
+            'content' => $prompt,
+        ];
+
         $this->writeJson(['type' => 'user', 'session_id' => '', 'parent_tool_use_id' => null, 'message' => $message]);
         $this->readUntil('result');
     }
@@ -93,6 +97,10 @@ final class StreamJsonRun extends JsonLinesRun
      */
     private static function controlRequest(string $subtype): array
     {
-        return ['type' => 'control_request', 'request_id' => $subtype, 'request' => ['subtype' => $subtype]];
+        return [
+            'type' => 'control_request',
+            'request_id' => $subtype,
+            'request' => ['subtype' => $subtype],
+        ];
     }
 }

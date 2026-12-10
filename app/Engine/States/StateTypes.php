@@ -110,7 +110,10 @@ final readonly class StateTypes
         $states = [];
 
         foreach ($this->domains->domains() as $domain) {
-            $states = [...$states, ...$domain->states()];
+            $states = [
+                ...$states,
+                ...$domain->states(),
+            ];
         }
 
         return $states;
@@ -176,7 +179,10 @@ final readonly class StateTypes
         $events = [];
 
         foreach (Reflector::of($class)->methods() as $method) {
-            $events = [...$events, ...self::eventOf($method)];
+            $events = [
+                ...$events,
+                ...self::eventOf($method),
+            ];
         }
 
         return $events;

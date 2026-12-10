@@ -47,7 +47,10 @@ final class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
-        return [...parent::share($request), 'navigation' => $this->navigation()];
+        return [
+            ...parent::share($request),
+            'navigation' => $this->navigation(),
+        ];
     }
 
     /**

@@ -28,7 +28,11 @@ final readonly class JsonLine
     {
         $value = $this->at($path);
 
-        return is_scalar($value) ? (string) $value : '';
+        if (is_scalar($value)) {
+            return (string) $value;
+        }
+
+        return '';
     }
 
     public function isTrue(string ...$path): bool

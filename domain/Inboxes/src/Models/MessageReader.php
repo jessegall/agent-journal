@@ -24,6 +24,8 @@ final class MessageReader extends ChildModel
 {
     public const string|null UPDATED_AT = null;
 
+    // ----------[ Constructors ]----------
+
     /**
      * Made only by its message.
      */
@@ -37,10 +39,14 @@ final class MessageReader extends ChildModel
         return $reader;
     }
 
+    // ----------[ Getters ]----------
+
     public function asResource(): MessageReaderResource
     {
-        return new MessageReaderResource($this->id, $this->message_id, $this->actor_id);
+        return MessageReaderResource::from($this);
     }
+
+    // ----------[ Relations ]----------
 
     /**
      * @return BelongsTo<Message, $this>
@@ -49,6 +55,8 @@ final class MessageReader extends ChildModel
     {
         return $this->belongsTo(Message::class, 'message_id');
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

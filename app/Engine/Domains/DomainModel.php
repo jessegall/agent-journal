@@ -9,7 +9,7 @@ use App\Engine\Bus\MessageCollector;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
-use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Resource;
 
 /**
  * The base of every model of a domain on the engine: keyed by a ULID, writing only its own rows, raising its own events.
@@ -25,10 +25,14 @@ abstract class DomainModel extends Model
      */
     protected $guarded = ['*'];
 
+    // ----------[ Getters ]----------
+
     /**
      * The model as the one value it is sent out as.
      */
-    abstract public function asResource(): Data;
+    abstract public function asResource(): Resource;
+
+    // ----------[ Internals ]----------
 
     /**
      * Hands the event to the running command, which sends it after its transaction commits.

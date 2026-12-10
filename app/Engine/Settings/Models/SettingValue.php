@@ -27,6 +27,8 @@ final class SettingValue extends RootModel
         return ['value' => 'json'];
     }
 
+    // ----------[ Constructors ]----------
+
     /**
      * Gives the declared setting this value, in place of its default or an earlier value.
      */
@@ -43,6 +45,24 @@ final class SettingValue extends RootModel
         return $stored;
     }
 
+    // ----------[ Getters ]----------
+
+    public function asResource(): SettingValueResource
+    {
+        return SettingValueResource::from($this);
+    }
+
+    // ----------[ Asserts ]----------
+
+    private static function assertTypeOf(SettingDeclaration $declaration, string|int|bool $value): void
+    {
+        if (! $declaration->type->accepts($value)) {
+            throw SettingRefused::wrongType($declaration->key, $declaration->type->value);
+        }
+    }
+
+    // ----------[ Queries ]----------
+
     /**
      * Removes the setting's stored value, so its default answers again.
      */
@@ -51,17 +71,7 @@ final class SettingValue extends RootModel
         self::query()->withKey($key)->delete();
     }
 
-    public function asResource(): SettingValueResource
-    {
-        return new SettingValueResource($this->key, $this->value);
-    }
-
-    private static function assertTypeOf(SettingDeclaration $declaration, string|int|bool $value): void
-    {
-        if (! $declaration->type->accepts($value)) {
-            throw SettingRefused::wrongType($declaration->key, $declaration->type->value);
-        }
-    }
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

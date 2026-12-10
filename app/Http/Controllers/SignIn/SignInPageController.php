@@ -14,7 +14,11 @@ final readonly class SignInPageController
 {
     public function __invoke(ResponseFactory $inertia): Response
     {
-        $form = ['email' => '', 'password' => '', 'shouldRemember' => false];
+        $form = [
+            'email' => '',
+            'password' => '',
+            'shouldRemember' => false,
+        ];
 
         return $inertia->render('login/Index', ['form' => $form]);
     }

@@ -39,6 +39,10 @@ final class SearchTool extends Tool
      */
     private static function hitOf(SearchHit $hit): array
     {
-        return ['record' => $hit->record->toText(), 'title' => $hit->title, 'line' => $hit->line];
+        return [
+            'record' => $hit->record->toText(),
+            'title' => $hit->title,
+            'line' => $hit->line,
+        ];
     }
 }

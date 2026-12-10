@@ -9,7 +9,7 @@ use App\Engine\Bus\Exceptions\NestedCommandRefused;
 use App\Engine\Testing\Attributes\EngineTest;
 use EngineTests\Fixtures\FailAfterStockingCommand;
 use EngineTests\Fixtures\NestCommand;
-use EngineTests\Fixtures\ShelfData;
+use EngineTests\Fixtures\ShelfResource;
 use EngineTests\Fixtures\ShelfStocked;
 use EngineTests\Fixtures\StockShelfCommand;
 use EngineTests\Fixtures\StockTwoShelvesCommand;
@@ -24,7 +24,7 @@ final class CommandBusTest extends TestDomainTestCase
 
         $shelf = $this->dispatch(new StockShelfCommand($this->actor()->getKey(), 'Fiction'));
 
-        $this->assertInstanceOf(ShelfData::class, $shelf);
+        $this->assertInstanceOf(ShelfResource::class, $shelf);
         $this->assertDatabaseHas('engine_shelves', ['id' => $shelf->id, 'label' => 'Fiction']);
         $this->assertRaised(ShelfStocked::class);
     }

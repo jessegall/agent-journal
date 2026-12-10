@@ -15,9 +15,10 @@ final readonly class DriverStart
     /**
      * @param  Option<string>  $resumedSessionId
      * @param  array<string, string>  $environment  what the program finds in its environment, such as its hook token
+     * @param  Option<string>  $accountId  the account whose login the program runs with; none for none
      */
     public function __construct(
-        public string $accountId,
+        public Option $accountId,
         public string $model,
         public string $workingDirectory,
         public Option $resumedSessionId,

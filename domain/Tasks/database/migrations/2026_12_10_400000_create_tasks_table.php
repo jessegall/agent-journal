@@ -23,7 +23,7 @@ return new class extends Migration
             $table->string('title', 200);
             $table->text('brief');
             $table->string('status', 16);
-            $table->text('outcome');
+            $table->text('outcome')->nullable();
             $table->timestampsTz();
         });
 

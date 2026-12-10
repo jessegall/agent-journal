@@ -7,7 +7,6 @@ namespace EngineTests\Fixtures;
 use App\Engine\Domains\ChildModel;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Spatie\LaravelData\Data;
 
 /**
  * A child of the engine's test domain, under its shelf.
@@ -29,9 +28,9 @@ final class Book extends ChildModel
         return $book;
     }
 
-    public function asResource(): Data
+    public function asResource(): ShelfResource
     {
-        return new ShelfData($this->id, $this->title);
+        return new ShelfResource($this->id, $this->title);
     }
 
     /**

@@ -29,7 +29,10 @@ final readonly class Search
         $hits = [];
 
         foreach ($this->domains->domains() as $domain) {
-            $hits = [...$hits, ...self::hitsOf($domain, $trimmed, $limit - count($hits))];
+            $hits = [
+                ...$hits,
+                ...self::hitsOf($domain, $trimmed, $limit - count($hits)),
+            ];
 
             if (count($hits) >= $limit) {
                 break;

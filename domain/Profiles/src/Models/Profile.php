@@ -90,22 +90,14 @@ final class Profile extends RootModel
         return $deleted;
     }
 
-    // ----------[ Answers ]----------
+    // ----------[ Getters ]----------
 
     public function asResource(): ProfileResource
     {
-        return new ProfileResource(
-            $this->id,
-            $this->actor_id,
-            $this->number,
-            $this->name,
-            $this->program,
-            $this->model,
-            $this->brief,
-        );
+        return ProfileResource::from($this);
     }
 
-    // ----------[ Rules ]----------
+    // ----------[ Asserts ]----------
 
     private static function assertValidName(string $value): void
     {

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Inboxes\Models;
 
+use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
 use Domain\Inboxes\Data\CreateMessageData;
@@ -21,6 +22,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use PhpOption\Option;
 
 /**
  * A message written in an inbox, numbered within it.
@@ -30,11 +32,19 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $actor_id
  * @property int $number
  * @property string $body
- * @property string|null $answers_message_id
+ * @property Option<string> $answers_message_id
  */
 #[Table('messages')]
 final class Message extends ChildModel
 {
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return ['answers_message_id' => OptionCast::class];
+    }
+
     // ----------[ Constructors ]----------
 
     /**
@@ -110,32 +120,18 @@ final class Message extends ChildModel
         $this->raise(new MessageReaderRemoved($this->inbox_id, $this->id, $actor->getKey()));
     }
 
-    // ----------[ Answers ]----------
+    // ----------[ Predicates ]----------
 
     public function isReadBy(Actor $actor): bool
     {
         return $this->readers()->ofActor($actor)->exists();
     }
 
+    // ----------[ Getters ]----------
+
     public function asResource(): MessageResource
     {
-        return new MessageResource(
-            $this->id,
-            $this->inbox_id,
-            $this->actor_id,
-            $this->number,
-            $this->body,
-            $this->answers_message_id,
-        );
-    }
-
-    // ----------[ Assertions ]----------
-
-    private function assertWriter(Actor $actor): void
-    {
-        if ($this->actor_id !== $actor->getKey()) {
-            throw MessageRefused::notWriter($this->id, $actor->getKey());
-        }
+        return MessageResource::from($this);
     }
 
     // ----------[ Relations ]----------
@@ -162,6 +158,15 @@ final class Message extends ChildModel
     public function uploads(): HasMany
     {
         return $this->hasMany(Upload::class);
+    }
+
+    // ----------[ Asserts ]----------
+
+    private function assertWriter(Actor $actor): void
+    {
+        if ($this->actor_id !== $actor->getKey()) {
+            throw MessageRefused::notWriter($this->id, $actor->getKey());
+        }
     }
 
     // ----------[ Scopes ]----------

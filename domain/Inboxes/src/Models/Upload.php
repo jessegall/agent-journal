@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Inboxes\Models;
 
+use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
 use Domain\Inboxes\Data\CreateUploadData;
@@ -14,13 +15,14 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Storage;
+use PhpOption\Option;
 
 /**
  * A file stored in an inbox, given to a message when the message is written.
  *
  * @property string $id
  * @property string $inbox_id
- * @property string|null $message_id
+ * @property Option<string> $message_id
  * @property string $actor_id
  * @property string $name
  * @property string $mime_type
@@ -36,6 +38,16 @@ final class Upload extends ChildModel
      * The folder of the local disk uploads are stored in.
      */
     private const string FOLDER = 'uploads';
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return ['message_id' => OptionCast::class];
+    }
+
+    // ----------[ Constructors ]----------
 
     /**
      * A file a member stores in the inbox before writing the message it belongs to.
@@ -58,6 +70,8 @@ final class Upload extends ChildModel
         return $upload;
     }
 
+    // ----------[ Mutations ]----------
+
     /**
      * Gives the upload to the message it was stored for; called only by Message::create.
      */
@@ -67,18 +81,14 @@ final class Upload extends ChildModel
         $this->save();
     }
 
+    // ----------[ Getters ]----------
+
     public function asResource(): UploadResource
     {
-        return new UploadResource(
-            $this->id,
-            $this->inbox_id,
-            $this->message_id,
-            $this->actor_id,
-            $this->name,
-            $this->mime_type,
-            $this->size,
-        );
+        return UploadResource::from($this);
     }
+
+    // ----------[ Relations ]----------
 
     /**
      * @return BelongsTo<Inbox, $this>
@@ -87,6 +97,8 @@ final class Upload extends ChildModel
     {
         return $this->belongsTo(Inbox::class, 'inbox_id');
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

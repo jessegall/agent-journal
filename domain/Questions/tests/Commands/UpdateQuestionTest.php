@@ -25,7 +25,7 @@ final class UpdateQuestionTest extends EngineTestCase
 
         $updated = $this->dispatch(new UpdateQuestionCommand($this->actor()->getKey(), $question->id, new UpdateQuestionData(answer: 'Postgres.')));
 
-        $this->assertSame('Postgres.', $updated->answer);
+        $this->assertSame('Postgres.', $updated->answer->get());
         $this->assertRaised(QuestionUpdated::class);
     }
 

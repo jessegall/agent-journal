@@ -85,22 +85,34 @@ final class ScriptParser
     private function triggerOf(ScriptLine $line): array
     {
         if ($line->operand === self::ANY_HOOK) {
-            return [self::ANY_HOOK, false];
+            return [
+                self::ANY_HOOK,
+                false,
+            ];
         }
 
         if ($line->operand === self::STOP) {
-            return [HookMoment::StopRequested->name, false];
+            return [
+                HookMoment::StopRequested->name,
+                false,
+            ];
         }
 
         $event = preg_replace('~^'.self::EVENT.'\s+~', '', $line->operand, 1, $isEvent);
 
         if ($isEvent === 1) {
-            return [self::classOf($event), true];
+            return [
+                self::classOf($event),
+                true,
+            ];
         }
 
         foreach (HookMoment::cases() as $moment) {
             if ($moment->name === $line->operand) {
-                return [$moment->name, false];
+                return [
+                    $moment->name,
+                    false,
+                ];
             }
         }
 
@@ -198,7 +210,10 @@ final class ScriptParser
             throw ScriptSyntaxError::at($line->number, 'A value is written as name: value.');
         }
 
-        return [$match[1], ConditionParser::operand($match[2], $line->number)];
+        return [
+            $match[1],
+            ConditionParser::operand($match[2], $line->number),
+        ];
     }
 
     private function keyOf(ScriptLine $line): string

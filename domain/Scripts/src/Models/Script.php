@@ -78,14 +78,14 @@ final class Script extends RootModel
         return $deleted;
     }
 
-    // ----------[ Answers ]----------
+    // ----------[ Getters ]----------
 
     public function asResource(): ScriptResource
     {
-        return new ScriptResource($this->id, $this->actor_id, $this->name, $this->source);
+        return ScriptResource::from($this);
     }
 
-    // ----------[ Rules ]----------
+    // ----------[ Asserts ]----------
 
     private static function assertValidName(string $name): void
     {

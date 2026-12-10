@@ -21,8 +21,8 @@ use Domain\Scripts\ScriptsDomain;
  * The Scripts root on every agent's stack: it runs every saved script's handlers for the agent's hooks and for the
  * journal's events.
  */
-#[StateType('scripts.root')]
 #[RootState(Actor::class)]
+#[StateType('scripts.root')]
 final class ScriptsRootState extends ActorState
 {
     public function __construct(private readonly ScriptsDomain $scripts, private readonly ScriptRunner $runner) {}

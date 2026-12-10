@@ -17,7 +17,10 @@ final class HooksRun extends OneShotRun
     /**
      * The agent image holds the journal's hooks and settings as Claude's managed configuration.
      */
-    private const array SETTINGS = ['--setting-sources', 'project'];
+    private const array SETTINGS = [
+        '--setting-sources',
+        'project',
+    ];
 
     protected function program(): string
     {
@@ -26,15 +29,28 @@ final class HooksRun extends OneShotRun
 
     protected function argumentsFor(): array
     {
-        $options = ['--print', '--model', $this->start->model, ...self::SETTINGS];
+        $options = [
+            '--print',
+            '--model',
+            $this->start->model,
+            ...self::SETTINGS,
+        ];
 
         if ($this->sessionId === '') {
             $this->sessionId = $this->start->newSessionId;
 
-            return [...$options, '--session-id', $this->sessionId];
+            return [
+                ...$options,
+                '--session-id',
+                $this->sessionId,
+            ];
         }
 
-        return [...$options, '--resume', $this->sessionId];
+        return [
+            ...$options,
+            '--resume',
+            $this->sessionId,
+        ];
     }
 
     /**

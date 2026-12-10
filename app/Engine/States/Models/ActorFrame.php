@@ -31,6 +31,43 @@ final class ActorFrame extends RootModel
         return ['data' => 'array'];
     }
 
+    // ----------[ Mutations ]----------
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    public function store(array $data): void
+    {
+        $this->data = $data;
+        $this->save();
+    }
+
+    // ----------[ Getters ]----------
+
+    public function asResource(): ActorFrameResource
+    {
+        return ActorFrameResource::from($this);
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private static function make(Actor $actor, int $depth, string $type, array $data): self
+    {
+        $frame = new self();
+        $frame->actor_id = $actor->getKey();
+        $frame->depth = $depth;
+        $frame->type = $type;
+        $frame->data = $data;
+        $frame->save();
+
+        return $frame;
+    }
+
+    // ----------[ Queries ]----------
+
     /**
      * A frame on top of the actor's stack.
      *
@@ -76,19 +113,7 @@ final class ActorFrame extends RootModel
         return self::query()->ofTypes($types)->distinct()->pluck('actor_id')->all();
     }
 
-    public function asResource(): ActorFrameResource
-    {
-        return new ActorFrameResource($this->id, $this->actor_id, $this->depth, $this->type);
-    }
-
-    /**
-     * @param  array<string, mixed>  $data
-     */
-    public function store(array $data): void
-    {
-        $this->data = $data;
-        $this->save();
-    }
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query
@@ -116,20 +141,5 @@ final class ActorFrame extends RootModel
     protected function topFirst(Builder $query): void
     {
         $query->orderByDesc('depth');
-    }
-
-    /**
-     * @param  array<string, mixed>  $data
-     */
-    private static function make(Actor $actor, int $depth, string $type, array $data): self
-    {
-        $frame = new self();
-        $frame->actor_id = $actor->getKey();
-        $frame->depth = $depth;
-        $frame->type = $type;
-        $frame->data = $data;
-        $frame->save();
-
-        return $frame;
     }
 }

@@ -15,6 +15,10 @@ final readonly class Hooks extends JsonHooks
 
     protected function outputOf(mixed $response): string
     {
-        return is_string($response) ? $response : '';
+        if (is_string($response)) {
+            return $response;
+        }
+
+        return '';
     }
 }

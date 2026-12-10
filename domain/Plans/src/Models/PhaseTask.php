@@ -37,11 +37,11 @@ final class PhaseTask extends ChildModel
         return $place;
     }
 
-    // ----------[ Answers ]----------
+    // ----------[ Getters ]----------
 
     public function asResource(): PhaseTaskResource
     {
-        return new PhaseTaskResource($this->id, $this->phase_id, $this->task_id, $this->position);
+        return PhaseTaskResource::from($this);
     }
 
     // ----------[ Relations ]----------

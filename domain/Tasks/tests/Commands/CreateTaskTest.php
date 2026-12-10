@@ -23,7 +23,8 @@ final class CreateTaskTest extends EngineTestCase
         $first = $this->dispatch(new CreateTaskCommand($actor, new CreateTaskData(' Fix the socket ', 'It drops.')));
         $second = $this->dispatch(new CreateTaskCommand($actor, new CreateTaskData('Write the docs', '')));
 
-        $this->assertSame(['Fix the socket', TaskStatus::Open, ''], [$first->title, $first->status, $first->outcome]);
+        $this->assertSame(['Fix the socket', TaskStatus::Open], [$first->title, $first->status]);
+        $this->assertTrue($first->outcome->isEmpty());
         $this->assertSame($first->number + 1, $second->number);
         $this->assertRaised(TaskCreated::class, fn (TaskCreated $event) => $event->number === $second->number);
     }

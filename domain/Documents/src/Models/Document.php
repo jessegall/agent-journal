@@ -105,22 +105,14 @@ final class Document extends RootModel
         return $deleted;
     }
 
-    // ----------[ Answers ]----------
+    // ----------[ Getters ]----------
 
     public function asResource(): DocumentResource
     {
-        return new DocumentResource(
-            $this->id,
-            $this->actor_id,
-            $this->number,
-            $this->title,
-            $this->abstract,
-            $this->body,
-            $this->status,
-        );
+        return DocumentResource::from($this);
     }
 
-    // ----------[ Rules ]----------
+    // ----------[ Asserts ]----------
 
     private function assertMayMoveTo(DocumentStatus $status): void
     {

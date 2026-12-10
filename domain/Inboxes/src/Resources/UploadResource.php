@@ -4,17 +4,24 @@ declare(strict_types=1);
 
 namespace Domain\Inboxes\Resources;
 
-use Spatie\LaravelData\Data;
+use App\Casts\OptionCast;
+use PhpOption\Option;
+use Spatie\LaravelData\Attributes\MapInputName;
+use Spatie\LaravelData\Attributes\WithCastAndTransformer;
+use Spatie\LaravelData\Mappers\SnakeCaseMapper;
+use Spatie\LaravelData\Resource;
 
 /**
  * An upload as it is sent out.
  */
-final class UploadResource extends Data
+#[MapInputName(SnakeCaseMapper::class)]
+final class UploadResource extends Resource
 {
     public function __construct(
         public readonly string $id,
         public readonly string $inboxId,
-        public readonly string|null $messageId,
+        #[WithCastAndTransformer(OptionCast::class)]
+        public readonly Option $messageId,
         public readonly string $actorId,
         public readonly string $name,
         public readonly string $mimeType,

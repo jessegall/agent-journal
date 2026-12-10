@@ -46,6 +46,7 @@ final readonly class StreamJsonDriver implements Driver
     public function start(DriverStart $start, DriverEvents $events): RunningDriver
     {
         $arguments = self::argumentsFor($start);
+
         $program = new ProgramStart(
             self::PROGRAM,
             $arguments,
@@ -53,6 +54,7 @@ final readonly class StreamJsonDriver implements Driver
             $start->accountId,
             $start->environment,
         );
+
         $connection = $this->launcher->launch($program);
         $run = new StreamJsonRun($connection, $events);
         $sessionId = $start->resumedSessionId->getOrElse($start->newSessionId);
@@ -67,9 +69,18 @@ final readonly class StreamJsonDriver implements Driver
     private static function argumentsFor(DriverStart $start): array
     {
         $session = $start->resumedSessionId
-            ->map(static fn (string $id): array => ['--resume', $id])
+            ->map(static fn (string $id): array => [
+                '--resume',
+                $id,
+            ])
             ->getOrElse(['--session-id', $start->newSessionId]);
 
-        return [...self::ARGUMENTS, '--model', $start->model, ...self::SETTINGS, ...$session];
+        return [
+            ...self::ARGUMENTS,
+            '--model',
+            $start->model,
+            ...self::SETTINGS,
+            ...$session,
+        ];
     }
 }

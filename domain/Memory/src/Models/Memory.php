@@ -99,21 +99,14 @@ final class Memory extends RootModel
         return $deleted;
     }
 
-    // ----------[ Answers ]----------
+    // ----------[ Getters ]----------
 
     public function asResource(): MemoryResource
     {
-        return new MemoryResource(
-            $this->id,
-            $this->actor_id,
-            $this->number,
-            $this->text,
-            $this->weight,
-            $this->status,
-        );
+        return MemoryResource::from($this);
     }
 
-    // ----------[ Rules ]----------
+    // ----------[ Asserts ]----------
 
     private function assertMayMoveTo(MemoryStatus $status): void
     {

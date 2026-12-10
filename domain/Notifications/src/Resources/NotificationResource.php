@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace Domain\Notifications\Resources;
 
 use Domain\Notifications\Enums\NotificationStatus;
-use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Attributes\MapInputName;
+use Spatie\LaravelData\Mappers\SnakeCaseMapper;
+use Spatie\LaravelData\Resource;
 
 /**
  * A notification as it is sent out.
  */
-final class NotificationResource extends Data
+#[MapInputName(SnakeCaseMapper::class)]
+final class NotificationResource extends Resource
 {
     public function __construct(
         public readonly string $id,

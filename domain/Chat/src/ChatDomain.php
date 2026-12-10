@@ -103,7 +103,12 @@ final readonly class ChatDomain implements Domain
         $inbox = $this->inboxes->findOrFail($inboxId);
         $messages = $this->inboxes->messagesOf($inbox)->map(self::entryOfMessage(...))->all();
         $marks = ChatMark::query()->inInbox($inboxId)->get()->map(self::entryOfMark(...))->all();
-        $entries = [...$messages, ...$marks];
+
+        $entries = [
+            ...$messages,
+            ...$marks,
+        ];
+
         usort($entries, self::earlierFirst(...));
 
         return $entries;
@@ -137,6 +142,12 @@ final readonly class ChatDomain implements Domain
 
     private static function earlierFirst(ChatEntryData $one, ChatEntryData $other): int
     {
-        return [$one->at, $one->id] <=> [$other->at, $other->id];
+        return [
+            $one->at,
+            $one->id,
+        ] <=> [
+            $other->at,
+            $other->id,
+        ];
     }
 }

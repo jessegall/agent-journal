@@ -79,32 +79,18 @@ final class Inbox extends RootModel
         $this->raise(new InboxMemberRemoved($this->id, $actor->getKey()));
     }
 
-    // ----------[ Answers ]----------
+    // ----------[ Predicates ]----------
 
     public function hasMember(Actor $actor): bool
     {
         return $this->members()->ofActor($actor)->exists();
     }
 
+    // ----------[ Getters ]----------
+
     public function asResource(): InboxResource
     {
-        return new InboxResource($this->id, $this->label);
-    }
-
-    // ----------[ Assertions ]----------
-
-    public function assertMember(Actor $actor): void
-    {
-        if (! $this->hasMember($actor)) {
-            throw InboxRefused::notMember($this->id, $actor->getKey());
-        }
-    }
-
-    private function assertNotMember(Actor $actor): void
-    {
-        if ($this->hasMember($actor)) {
-            throw InboxRefused::alreadyMember($this->id, $actor->getKey());
-        }
+        return InboxResource::from($this);
     }
 
     // ----------[ Relations ]----------
@@ -131,6 +117,22 @@ final class Inbox extends RootModel
     public function uploads(): HasMany
     {
         return $this->hasMany(Upload::class);
+    }
+
+    // ----------[ Asserts ]----------
+
+    public function assertMember(Actor $actor): void
+    {
+        if (! $this->hasMember($actor)) {
+            throw InboxRefused::notMember($this->id, $actor->getKey());
+        }
+    }
+
+    private function assertNotMember(Actor $actor): void
+    {
+        if ($this->hasMember($actor)) {
+            throw InboxRefused::alreadyMember($this->id, $actor->getKey());
+        }
     }
 
     // ----------[ Scopes ]----------

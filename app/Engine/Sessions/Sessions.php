@@ -29,6 +29,7 @@ final readonly class Sessions
     {
         $resumed = $this->providerSessionOf($agent, $settings->driver);
         $newSessionId = (string) Str::uuid();
+
         $start = new DriverStart(
             $settings->accountId,
             $settings->model,
@@ -36,6 +37,7 @@ final readonly class Sessions
             $resumed,
             $newSessionId,
         );
+
         $collector = new TurnCollector();
         $token = Str::random(self::TOKEN_LENGTH);
         $agentId = $agent->getKey();

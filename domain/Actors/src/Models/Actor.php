@@ -18,6 +18,8 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 #[Table('actors')]
 final class Actor extends RootModel implements ActorContract
 {
+    // ----------[ Constructors ]----------
+
     /**
      * A new actor.
      */
@@ -30,6 +32,8 @@ final class Actor extends RootModel implements ActorContract
         return $actor;
     }
 
+    // ----------[ Getters ]----------
+
     public function getKey(): string
     {
         return (string) parent::getKey();
@@ -37,6 +41,6 @@ final class Actor extends RootModel implements ActorContract
 
     public function asResource(): ActorResource
     {
-        return new ActorResource($this->getKey());
+        return ActorResource::from($this);
     }
 }

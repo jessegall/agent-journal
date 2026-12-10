@@ -24,6 +24,8 @@ final class InboxMember extends ChildModel
 {
     public const string|null UPDATED_AT = null;
 
+    // ----------[ Constructors ]----------
+
     /**
      * Made only by its inbox.
      */
@@ -37,10 +39,14 @@ final class InboxMember extends ChildModel
         return $member;
     }
 
+    // ----------[ Getters ]----------
+
     public function asResource(): InboxMemberResource
     {
-        return new InboxMemberResource($this->id, $this->inbox_id, $this->actor_id);
+        return InboxMemberResource::from($this);
     }
+
+    // ----------[ Relations ]----------
 
     /**
      * @return BelongsTo<Inbox, $this>
@@ -49,6 +55,8 @@ final class InboxMember extends ChildModel
     {
         return $this->belongsTo(Inbox::class, 'inbox_id');
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

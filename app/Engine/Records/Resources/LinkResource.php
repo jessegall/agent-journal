@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Engine\Records\Resources;
 
-use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Resource;
 
 /**
  * A link as it is sent out: its id and the two records it joins, each written type:id.
  */
-final class LinkResource extends Data
+final class LinkResource extends Resource
 {
     public function __construct(
         public readonly string $id,

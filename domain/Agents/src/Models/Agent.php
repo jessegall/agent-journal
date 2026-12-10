@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Agents\Models;
 
+use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\KeyedActor;
 use App\Engine\Domains\RootModel;
@@ -17,6 +18,8 @@ use Domain\Agents\Resources\AgentResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use PhpOption\Option;
+use Spatie\LaravelData\Optional;
 
 /**
  * The named, numbered profile of one actor: the root of the Agents domain.
@@ -27,12 +30,20 @@ use Illuminate\Database\Eloquent\Builder;
  * @property string $name
  * @property string $driver
  * @property string $model
- * @property string $account_id
+ * @property Option<string> $account_id
  */
 #[Table('agents')]
 final class Agent extends RootModel
 {
     private const int NAME_MAX_LENGTH = 120;
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return ['account_id' => OptionCast::class];
+    }
 
     // ----------[ Constructors ]----------
 
@@ -51,7 +62,7 @@ final class Agent extends RootModel
         $agent->name = $name;
         $agent->driver = $data->driver;
         $agent->model = $data->model;
-        $agent->account_id = $data->accountId;
+        $agent->account_id = Option::fromValue($data->accountId)->filterNot(self::isLeftOut(...));
         $agent->save();
         $agent->raise(new AgentCreated($agent->id, $agent->actor_id, $agent->number, $agent->name));
 
@@ -85,7 +96,7 @@ final class Agent extends RootModel
         return $deleted;
     }
 
-    // ----------[ Answers ]----------
+    // ----------[ Getters ]----------
 
     /**
      * The actor this agent is the profile of.
@@ -97,22 +108,10 @@ final class Agent extends RootModel
 
     public function asResource(): AgentResource
     {
-        return new AgentResource($this->id, $this->actor_id, $this->number, $this->name, $this->driver, $this->model);
+        return AgentResource::from($this);
     }
 
-    // ----------[ Numbers ]----------
-
-    /**
-     * The next value of the agents' own sequence: journal-wide, never given twice, gaps allowed after a rollback.
-     */
-    private static function nextNumber(): int
-    {
-        $next = new self()->getConnection()->selectOne("select nextval('agents_number_seq') as number");
-
-        return (int) $next->number;
-    }
-
-    // ----------[ Rules ]----------
+    // ----------[ Asserts ]----------
 
     private static function assertValidName(string $name): void
     {
@@ -126,6 +125,26 @@ final class Agent extends RootModel
         if (self::query()->withActor($actor)->exists()) {
             throw AgentRefused::actorAlreadyUsed($actor->getKey());
         }
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * Whether a value of the data was left out, as an agent made without an account leaves its account.
+     */
+    private static function isLeftOut(mixed $value): bool
+    {
+        return $value instanceof Optional;
+    }
+
+    /**
+     * The next value of the agents' own sequence: journal-wide, never given twice, gaps allowed after a rollback.
+     */
+    private static function nextNumber(): int
+    {
+        $next = new self()->getConnection()->selectOne("select nextval('agents_number_seq') as number");
+
+        return (int) $next->number;
     }
 
     // ----------[ Scopes ]----------

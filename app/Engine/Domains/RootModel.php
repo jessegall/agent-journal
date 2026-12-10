@@ -13,6 +13,8 @@ use PhpOption\Option;
  */
 abstract class RootModel extends DomainModel
 {
+    // ----------[ Constructors ]----------
+
     /**
      * The root with this id, locked for the running command; refused when there is none.
      */
@@ -20,6 +22,8 @@ abstract class RootModel extends DomainModel
     {
         return new static()->newQuery()->whereKey($id)->lockForUpdate()->firstOrFail();
     }
+
+    // ----------[ Queries ]----------
 
     /**
      * The root with this id; none when there is none.
@@ -32,6 +36,8 @@ abstract class RootModel extends DomainModel
 
         return Option::fromValue($root);
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<static>  $query

@@ -10,6 +10,7 @@ use App\Engine\Docker\Dtos\Mount;
 use App\Engine\Drivers\ProgramStart;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use PhpOption\None;
 
 #[Tests(DockerProgramLauncher::class)]
 final class DockerProgramLauncherTest extends EngineTestCase
@@ -21,7 +22,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
         $this->app->instance(DockerService::class, $docker);
         config(['journal.accounts.driver_stdio_root' => $root]);
 
-        $start = new ProgramStart('claude', ['--print', '--model', 'haiku'], '/projects/scratch', '');
+        $start = new ProgramStart('claude', ['--print', '--model', 'haiku'], '/projects/scratch', None::create());
         $this->app->make(DockerProgramLauncher::class)->launch($start);
 
         $this->assertSame('journal-agent-claude', $docker->builtImages[0]->name());

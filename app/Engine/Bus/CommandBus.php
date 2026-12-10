@@ -66,7 +66,11 @@ final class CommandBus implements CommandBusContract
             $this->send($message);
         }
 
-        return $result instanceof DomainModel ? $result->asResource() : $result;
+        if ($result instanceof DomainModel) {
+            return $result->asResource();
+        }
+
+        return $result;
     }
 
     private function runInTransaction(Command $command): mixed

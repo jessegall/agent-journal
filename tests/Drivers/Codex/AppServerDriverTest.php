@@ -25,7 +25,7 @@ final class AppServerDriverTest extends EngineTestCase
         $events = new HeardEvents();
         $driver = new AppServerDriver($this->recordedCodex());
 
-        $run = $driver->start(new DriverStart('', 'gpt-6-luna', 'fake-cwd', None::create(), 'unused'), $events);
+        $run = $driver->start(new DriverStart(None::create(), 'gpt-6-luna', 'fake-cwd', None::create(), 'unused'), $events);
         $run->send('Reply with exactly the word: apple');
         $run->send('Reply with exactly the word: banana');
         $run->send('Count slowly from 1 to 200, one number per line, with no other words.');
@@ -41,10 +41,10 @@ final class AppServerDriverTest extends EngineTestCase
     {
         $program = $this->recordedCodex();
         $driver = new AppServerDriver($program);
-        $driver->start(new DriverStart('', 'gpt-6-luna', 'fake-cwd', None::create(), 'unused'), new HeardEvents());
+        $driver->start(new DriverStart(None::create(), 'gpt-6-luna', 'fake-cwd', None::create(), 'unused'), new HeardEvents());
         $events = new HeardEvents();
 
-        $run = $driver->start(new DriverStart('', 'gpt-6-luna', 'fake-cwd', new Some(self::THREAD), 'unused'), $events);
+        $run = $driver->start(new DriverStart(None::create(), 'gpt-6-luna', 'fake-cwd', new Some(self::THREAD), 'unused'), $events);
         $run->send('Which fruit word did you reply with first? Reply with that one word only.');
 
         $this->assertSame(['app-server', '--stdio'], $program->launches[1]->arguments);

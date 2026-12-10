@@ -7,7 +7,6 @@ namespace EngineTests\Fixtures;
 use App\Engine\Domains\RootModel;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Spatie\LaravelData\Data;
 
 /**
  * A root of the engine's test domain.
@@ -28,9 +27,9 @@ final class Shelf extends RootModel
         return $shelf;
     }
 
-    public function asResource(): Data
+    public function asResource(): ShelfResource
     {
-        return new ShelfData($this->id, $this->label);
+        return new ShelfResource($this->id, $this->label);
     }
 
     /**

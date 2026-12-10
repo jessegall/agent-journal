@@ -24,7 +24,12 @@ final readonly class AgentImages
     {
         $base = __DIR__.'/resources';
         $own = __DIR__.'/'.ucfirst($provider).'/resources';
-        $contents = [...$this->filesIn($base), ...$this->filesIn($own)];
+
+        $contents = [
+            ...$this->filesIn($base),
+            ...$this->filesIn($own),
+        ];
+
         $contents['Dockerfile'] = $this->recipeOf($base, $own);
         $folder = storage_path('app/agent-images/'.$provider.'/'.self::digestOf($contents));
 

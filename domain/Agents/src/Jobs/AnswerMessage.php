@@ -29,7 +29,13 @@ final readonly class AnswerMessage implements ShouldQueue
         $agent = $agents->findOrFail($this->agentId);
         $message = $inboxes->messageOf($this->inboxId, $this->messageId);
         $subject = "inbox:{$this->inboxId}";
-        $settings = new SessionSettings($agent->driver, $agent->account_id, $agent->model, self::WORKING_FOLDER, $subject);
+        $settings = new SessionSettings(
+            $agent->driver,
+            $agent->account_id,
+            $agent->model,
+            self::WORKING_FOLDER,
+            $subject,
+        );
 
         $answer = $sessions->ask($agent->actor(), $settings, $message->body);
 

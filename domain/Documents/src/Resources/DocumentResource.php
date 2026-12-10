@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace Domain\Documents\Resources;
 
 use Domain\Documents\Enums\DocumentStatus;
-use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Attributes\MapInputName;
+use Spatie\LaravelData\Mappers\SnakeCaseMapper;
+use Spatie\LaravelData\Resource;
 
 /**
  * A document as it is sent out.
  */
-final class DocumentResource extends Data
+#[MapInputName(SnakeCaseMapper::class)]
+final class DocumentResource extends Resource
 {
     public function __construct(
         public readonly string $id,

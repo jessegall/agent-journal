@@ -46,7 +46,10 @@ final class Reminder extends RootModel
 
     protected function casts(): array
     {
-        return ['status' => ReminderStatus::class, 'due_at' => 'immutable_datetime'];
+        return [
+            'status' => ReminderStatus::class,
+            'due_at' => 'immutable_datetime',
+        ];
     }
 
     // ----------[ Constructors ]----------
@@ -100,21 +103,14 @@ final class Reminder extends RootModel
         return $deleted;
     }
 
-    // ----------[ Answers ]----------
+    // ----------[ Getters ]----------
 
     public function asResource(): ReminderResource
     {
-        return new ReminderResource(
-            $this->id,
-            $this->actor_id,
-            $this->number,
-            $this->title,
-            $this->due_at,
-            $this->status,
-        );
+        return ReminderResource::from($this);
     }
 
-    // ----------[ Rules ]----------
+    // ----------[ Asserts ]----------
 
     private function assertMayMoveTo(ReminderStatus $status): void
     {

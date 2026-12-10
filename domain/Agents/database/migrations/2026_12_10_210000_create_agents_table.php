@@ -24,7 +24,7 @@ return new class extends Migration
             $table->string('name', 120);
             $table->string('driver', 64);
             $table->string('model', 64);
-            $table->string('account_id', 26);
+            $table->string('account_id', 26)->nullable();
             $table->timestampsTz();
         });
 

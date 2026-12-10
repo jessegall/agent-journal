@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Models;
 
+use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use Domain\Tasks\Data\CreateTaskData;
@@ -18,6 +19,9 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -29,7 +33,7 @@ use Spatie\LaravelData\Optional;
  * @property string $title
  * @property string $brief
  * @property TaskStatus $status
- * @property string $outcome
+ * @property Option<string> $outcome
  */
 #[Table('tasks')]
 final class Task extends RootModel
@@ -43,12 +47,14 @@ final class Task extends RootModel
      */
     protected $attributes = [
         'status' => TaskStatus::Open->value,
-        'outcome' => '',
     ];
 
     protected function casts(): array
     {
-        return ['status' => TaskStatus::class];
+        return [
+            'status' => TaskStatus::class,
+            'outcome' => OptionCast::class,
+        ];
     }
 
     // ----------[ Constructors ]----------
@@ -90,7 +96,7 @@ final class Task extends RootModel
         }
 
         if (! $data->outcome instanceof Optional && $this->status->isEnded()) {
-            $this->outcome = $data->outcome;
+            $this->outcome = new Some($data->outcome);
         }
 
         $this->save();
@@ -108,19 +114,11 @@ final class Task extends RootModel
         return $deleted;
     }
 
-    // ----------[ Answers ]----------
+    // ----------[ Getters ]----------
 
     public function asResource(): TaskResource
     {
-        return new TaskResource(
-            $this->id,
-            $this->actor_id,
-            $this->number,
-            $this->title,
-            $this->brief,
-            $this->status,
-            $this->outcome,
-        );
+        return TaskResource::from($this);
     }
 
     // ----------[ Relations ]----------
@@ -131,6 +129,22 @@ final class Task extends RootModel
     public function logs(): HasMany
     {
         return $this->hasMany(TaskLog::class);
+    }
+
+    // ----------[ Asserts ]----------
+
+    private function assertMayMoveTo(TaskStatus $status): void
+    {
+        if ($this->status->isEnded() && $status !== TaskStatus::Open) {
+            throw TaskRefused::ended($this->number, $status->value);
+        }
+    }
+
+    private static function assertValidTitle(string $title): void
+    {
+        if ($title === '' || mb_strlen($title) > self::TITLE_MAX_LENGTH) {
+            throw TaskRefused::invalidTitle($title);
+        }
     }
 
     // ----------[ Internals ]----------
@@ -144,21 +158,7 @@ final class Task extends RootModel
         $this->status = $status;
 
         if (! $status->isEnded()) {
-            $this->outcome = '';
-        }
-    }
-
-    private function assertMayMoveTo(TaskStatus $status): void
-    {
-        if ($this->status->isEnded() && $status !== TaskStatus::Open) {
-            throw TaskRefused::ended($this->number, $status->value);
-        }
-    }
-
-    private static function assertValidTitle(string $title): void
-    {
-        if ($title === '' || mb_strlen($title) > self::TITLE_MAX_LENGTH) {
-            throw TaskRefused::invalidTitle($title);
+            $this->outcome = None::create();
         }
     }
 

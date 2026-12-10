@@ -36,6 +36,7 @@ abstract class OneShotRun implements RunningDriver
     final public function send(string $prompt): void
     {
         $arguments = $this->argumentsFor();
+
         $program = new ProgramStart(
             $this->program(),
             $arguments,
@@ -43,6 +44,7 @@ abstract class OneShotRun implements RunningDriver
             $this->start->accountId,
             $this->start->environment,
         );
+
         $connection = $this->launcher->launch($program);
         $connection->write($prompt);
         $connection->endInput();

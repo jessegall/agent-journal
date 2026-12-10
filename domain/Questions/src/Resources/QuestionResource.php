@@ -4,13 +4,19 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Resources;
 
+use App\Casts\OptionCast;
 use Domain\Questions\Enums\QuestionStatus;
-use Spatie\LaravelData\Data;
+use PhpOption\Option;
+use Spatie\LaravelData\Attributes\MapInputName;
+use Spatie\LaravelData\Attributes\WithCastAndTransformer;
+use Spatie\LaravelData\Mappers\SnakeCaseMapper;
+use Spatie\LaravelData\Resource;
 
 /**
  * A question as it is sent out.
  */
-final class QuestionResource extends Data
+#[MapInputName(SnakeCaseMapper::class)]
+final class QuestionResource extends Resource
 {
     public function __construct(
         public readonly string $id,
@@ -18,7 +24,8 @@ final class QuestionResource extends Data
         public readonly int $number,
         public readonly string $title,
         public readonly string $context,
-        public readonly string $answer,
+        #[WithCastAndTransformer(OptionCast::class)]
+        public readonly Option $answer,
         public readonly QuestionStatus $status,
     ) {}
 }

@@ -35,10 +35,18 @@ abstract readonly class JsonHooks implements ProviderHooks
     public function replyOf(HookCall $call, HookAnswer $answer): array
     {
         if ($answer->decision === HookDecision::Deny) {
-            return ['stdout' => '', 'stderr' => $answer->reason, 'exitCode' => self::DENIED_EXIT_CODE];
+            return [
+                'stdout' => '',
+                'stderr' => $answer->reason,
+                'exitCode' => self::DENIED_EXIT_CODE,
+            ];
         }
 
-        return ['stdout' => $answer->context, 'stderr' => '', 'exitCode' => 0];
+        return [
+            'stdout' => $answer->context,
+            'stderr' => '',
+            'exitCode' => 0,
+        ];
     }
 
     /**
@@ -69,6 +77,10 @@ abstract readonly class JsonHooks implements ProviderHooks
      */
     private static function textAt(array $values, string $key): string
     {
-        return is_string($values[$key] ?? null) ? $values[$key] : '';
+        if (is_string($values[$key] ?? null)) {
+            return $values[$key];
+        }
+
+        return '';
     }
 }

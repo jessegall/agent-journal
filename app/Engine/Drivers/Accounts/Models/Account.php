@@ -26,6 +26,8 @@ final class Account extends RootModel
         return ['provider' => AccountProvider::class];
     }
 
+    // ----------[ Constructors ]----------
+
     /**
      * The login in this folder as an account; refused when the folder holds no login of its provider.
      */
@@ -42,10 +44,14 @@ final class Account extends RootModel
         return $account;
     }
 
+    // ----------[ Getters ]----------
+
     public function asResource(): AccountResource
     {
-        return new AccountResource($this->id, $this->provider, $this->label);
+        return AccountResource::from($this);
     }
+
+    // ----------[ Asserts ]----------
 
     /**
      * Refused when the account's login is not of the program's provider.

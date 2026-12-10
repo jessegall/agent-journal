@@ -25,7 +25,7 @@ final class HooksDriverTest extends EngineTestCase
         $events = new HeardEvents();
         $driver = new HooksDriver($program);
 
-        $run = $driver->start(new DriverStart('', 'haiku', '/work', None::create(), self::SESSION), $events);
+        $run = $driver->start(new DriverStart(None::create(), 'haiku', '/work', None::create(), self::SESSION), $events);
         $run->send('Reply with exactly the word: apple');
         $run->send('Now reply with exactly the word: banana');
         $run->stop();

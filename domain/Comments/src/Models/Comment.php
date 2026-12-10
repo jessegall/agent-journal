@@ -79,20 +79,14 @@ final class Comment extends RootModel
         return $deleted;
     }
 
-    // ----------[ Answers ]----------
+    // ----------[ Getters ]----------
 
     public function asResource(): CommentResource
     {
-        return new CommentResource(
-            $this->id,
-            $this->actor_id,
-            $this->number,
-            $this->text,
-            $this->record,
-        );
+        return CommentResource::from($this);
     }
 
-    // ----------[ Rules ]----------
+    // ----------[ Asserts ]----------
 
     private static function assertValidText(string $value): void
     {

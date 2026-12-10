@@ -33,6 +33,7 @@ abstract class ListPageLayout
         $items = array_map($this->itemOf(...), $paginator->items());
         $pager = ListPagePagerData::fromPaginator($paginator);
         $total = $paginator->total();
+
         $props = [
             'results' => new ListResultsData($items, $pager, $total, $total === 0),
             'frame' => new ListFrameData($this->title(), $this->emptyNotice()),

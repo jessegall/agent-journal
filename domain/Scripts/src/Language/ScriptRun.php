@@ -30,7 +30,11 @@ final readonly class ScriptRun
      */
     public function commandOf(string $class, array $values): Command
     {
-        $withActor = [self::ACTOR_ID => $this->actorId, ...$values];
+        $withActor = [
+            self::ACTOR_ID => $this->actorId,
+            ...$values,
+        ];
+
         $parameters = self::parametersOf($class);
         $named = array_map(static fn (ReflectedParameter $parameter): string => $parameter->name(), $parameters);
         $rest = array_diff_key($withActor, array_flip($named));

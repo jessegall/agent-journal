@@ -80,7 +80,10 @@ final readonly class TargetResolverMiddleware implements CommandMiddleware
             }
 
             if ($property->hasAttribute(Child::class)) {
-                $children[$name] = [$property->attribute(Child::class)->class, $value];
+                $children[$name] = [
+                    $property->attribute(Child::class)->class,
+                    $value,
+                ];
             }
         }
 

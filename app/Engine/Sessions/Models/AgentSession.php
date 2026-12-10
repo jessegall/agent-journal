@@ -22,6 +22,8 @@ use Illuminate\Database\Eloquent\Builder;
 #[Table('agent_sessions')]
 final class AgentSession extends RootModel
 {
+    // ----------[ Constructors ]----------
+
     /**
      * The actor's session on this driver, made or moved to the provider session the last run reported.
      */
@@ -36,10 +38,14 @@ final class AgentSession extends RootModel
         return $session;
     }
 
+    // ----------[ Getters ]----------
+
     public function asResource(): AgentSessionResource
     {
-        return new AgentSessionResource($this->id, $this->actor_id, $this->driver, $this->provider_session_id);
+        return AgentSessionResource::from($this);
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

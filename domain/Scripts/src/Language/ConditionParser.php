@@ -132,7 +132,11 @@ final class ConditionParser
 
     private function operandOf(string $token): Operand
     {
-        if (preg_match('~^[A-Za-z_]\w*(\.\w+)*$~D', $token) === 1 && ! in_array($token, ['true', 'false', 'null'], true)) {
+        if (preg_match('~^[A-Za-z_]\w*(\.\w+)*$~D', $token) === 1 && ! in_array($token, [
+            'true',
+            'false',
+            'null',
+        ], true)) {
             return Operand::field(explode('.', $token));
         }
 

@@ -84,21 +84,14 @@ final class Skill extends RootModel
         return $deleted;
     }
 
-    // ----------[ Answers ]----------
+    // ----------[ Getters ]----------
 
     public function asResource(): SkillResource
     {
-        return new SkillResource(
-            $this->id,
-            $this->actor_id,
-            $this->number,
-            $this->name,
-            $this->description,
-            $this->body,
-        );
+        return SkillResource::from($this);
     }
 
-    // ----------[ Rules ]----------
+    // ----------[ Asserts ]----------
 
     private static function assertValidName(string $value): void
     {

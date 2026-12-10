@@ -18,7 +18,10 @@ final class ScriptChecker
     /**
      * The objects a script reads.
      */
-    public const array OBJECTS = ['hook', 'event'];
+    public const array OBJECTS = [
+        'hook',
+        'event',
+    ];
 
     public static function check(ParsedScript $script): void
     {

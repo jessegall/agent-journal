@@ -13,12 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 abstract class ChildModel extends DomainModel
 {
-    /**
-     * The record this one belongs to.
-     *
-     * @return BelongsTo<DomainModel, $this>
-     */
-    abstract public function root(): BelongsTo;
+    // ----------[ Constructors ]----------
 
     /**
      * The child with this id under the root, locked for the running command; refused when the root has none.
@@ -30,6 +25,17 @@ abstract class ChildModel extends DomainModel
 
         return $child->newQuery()->where($foreignKey, $root->getKey())->whereKey($id)->lockForUpdate()->firstOrFail();
     }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The record this one belongs to.
+     *
+     * @return BelongsTo<DomainModel, $this>
+     */
+    abstract public function root(): BelongsTo;
+
+    // ----------[ Queries ]----------
 
     public static function query()
     {

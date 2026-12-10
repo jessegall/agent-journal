@@ -21,7 +21,10 @@ final readonly class AppServerDriver implements Driver
 
     private const string PROGRAM = 'codex';
 
-    private const array ARGUMENTS = ['app-server', '--stdio'];
+    private const array ARGUMENTS = [
+        'app-server',
+        '--stdio',
+    ];
 
     public function __construct(private ProgramLauncher $launcher) {}
 
@@ -34,6 +37,7 @@ final readonly class AppServerDriver implements Driver
             $start->accountId,
             $start->environment,
         );
+
         $connection = $this->launcher->launch($program);
         $run = new AppServerRun($connection, $events);
         $run->initialize($start);

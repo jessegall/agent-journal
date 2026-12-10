@@ -37,12 +37,13 @@ final class UpdateTaskTest extends EngineTestCase
         $ended = $this->dispatch(new UpdateTaskCommand($actor, $task->id, $done));
         $restarted = new UpdateTaskCommand($actor, $task->id, new UpdateTaskData(status: TaskStatus::Started));
 
-        $this->assertSame('Fixed.', $ended->outcome);
+        $this->assertSame('Fixed.', $ended->outcome->get());
         $this->assertThrows(fn () => $this->dispatch($restarted), TaskRefused::class);
 
         $reopened = $this->dispatch(new UpdateTaskCommand($actor, $task->id, new UpdateTaskData(status: TaskStatus::Open)));
 
-        $this->assertSame([TaskStatus::Open, ''], [$reopened->status, $reopened->outcome]);
+        $this->assertSame(TaskStatus::Open, $reopened->status);
+        $this->assertTrue($reopened->outcome->isEmpty());
     }
 
     private function task(): TaskResource

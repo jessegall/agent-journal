@@ -7,6 +7,7 @@ namespace Domain\Agents\Data;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Required;
 use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Optional;
 
 /**
  * What a new agent is made with.
@@ -21,6 +22,6 @@ final class CreateAgentData extends Data
         #[Max(64)]
         public readonly string $model = 'haiku',
         #[Max(26)]
-        public readonly string $accountId = '',
+        public readonly string|Optional $accountId = new Optional(),
     ) {}
 }

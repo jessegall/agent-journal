@@ -19,11 +19,17 @@ final class ExecRun extends OneShotRun
      * The options every call takes after its model: no git checkout asked for, and no approval or sandbox in the
      * agent's own container.
      */
-    private const array OPTIONS = ['--skip-git-repo-check', '--dangerously-bypass-approvals-and-sandbox'];
+    private const array OPTIONS = [
+        '--skip-git-repo-check',
+        '--dangerously-bypass-approvals-and-sandbox',
+    ];
 
     private const string PROMPT_FROM_INPUT = '-';
 
-    private const array TURN_ENDS = ['turn.completed', 'turn.failed'];
+    private const array TURN_ENDS = [
+        'turn.completed',
+        'turn.failed',
+    ];
 
     private string $lastText = '';
 
@@ -34,13 +40,28 @@ final class ExecRun extends OneShotRun
 
     protected function argumentsFor(): array
     {
-        $options = ['--json', '--model', $this->start->model, ...self::OPTIONS];
+        $options = [
+            '--json',
+            '--model',
+            $this->start->model,
+            ...self::OPTIONS,
+        ];
 
         if ($this->sessionId === '') {
-            return ['exec', ...$options, self::PROMPT_FROM_INPUT];
+            return [
+                'exec',
+                ...$options,
+                self::PROMPT_FROM_INPUT,
+            ];
         }
 
-        return ['exec', 'resume', ...$options, $this->sessionId, self::PROMPT_FROM_INPUT];
+        return [
+            'exec',
+            'resume',
+            ...$options,
+            $this->sessionId,
+            self::PROMPT_FROM_INPUT,
+        ];
     }
 
     /**

@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace Domain\Rules\Resources;
 
 use Domain\Rules\Enums\RuleStatus;
-use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Attributes\MapInputName;
+use Spatie\LaravelData\Mappers\SnakeCaseMapper;
+use Spatie\LaravelData\Resource;
 
 /**
  * A rule as it is sent out.
  */
-final class RuleResource extends Data
+#[MapInputName(SnakeCaseMapper::class)]
+final class RuleResource extends Resource
 {
     public function __construct(
         public readonly string $id,

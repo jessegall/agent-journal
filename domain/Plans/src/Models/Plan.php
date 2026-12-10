@@ -114,16 +114,18 @@ final class Plan extends RootModel
         $this->raise(new PlanTaskRemoved($this->id, $taskId));
     }
 
-    // ----------[ Answers ]----------
-
-    public function asResource(): PlanResource
-    {
-        return new PlanResource($this->id, $this->actor_id, $this->number, $this->title, $this->brief, $this->status);
-    }
+    // ----------[ Predicates ]----------
 
     public function holds(string $taskId): bool
     {
         return $this->phaseTasks()->withTask($taskId)->exists();
+    }
+
+    // ----------[ Getters ]----------
+
+    public function asResource(): PlanResource
+    {
+        return PlanResource::from($this);
     }
 
     public function number(): int
@@ -149,7 +151,7 @@ final class Plan extends RootModel
         return $this->hasMany(PhaseTask::class);
     }
 
-    // ----------[ Rules ]----------
+    // ----------[ Asserts ]----------
 
     private function assertMayMoveTo(PlanStatus $status): void
     {

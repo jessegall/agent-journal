@@ -19,7 +19,10 @@ final class AppServerRun extends JsonLinesRun
 
     private const string CLIENT_VERSION = '6';
 
-    private const array POLICY = ['approvalPolicy' => 'never', 'sandbox' => 'danger-full-access'];
+    private const array POLICY = [
+        'approvalPolicy' => 'never',
+        'sandbox' => 'danger-full-access',
+    ];
 
     private string $threadId = '';
 
@@ -28,7 +31,11 @@ final class AppServerRun extends JsonLinesRun
      */
     public function initialize(DriverStart $start): void
     {
-        $client = ['clientInfo' => ['name' => self::CLIENT_NAME, 'version' => self::CLIENT_VERSION]];
+        $client = ['clientInfo' => [
+            'name' => self::CLIENT_NAME,
+            'version' => self::CLIENT_VERSION,
+        ]];
+
         $this->request('initialize', 'initialize', $client);
         $this->answerTo('initialize');
         $this->writeJson(['method' => 'initialized']);
@@ -41,7 +48,11 @@ final class AppServerRun extends JsonLinesRun
 
     public function send(string $prompt): void
     {
-        $input = [['type' => 'text', 'text' => $prompt]];
+        $input = [[
+            'type' => 'text',
+            'text' => $prompt,
+        ]];
+
         $this->request('turn', 'turn/start', ['threadId' => $this->threadId, 'input' => $input]);
         $this->readTurn();
     }
@@ -116,7 +127,13 @@ final class AppServerRun extends JsonLinesRun
      */
     private static function resumeOf(string $threadId): array
     {
-        return ['thread/resume', ['threadId' => $threadId, ...self::POLICY]];
+        return [
+            'thread/resume',
+            [
+                'threadId' => $threadId,
+                ...self::POLICY,
+            ],
+        ];
     }
 
     /**
@@ -124,6 +141,10 @@ final class AppServerRun extends JsonLinesRun
      */
     private static function newThreadOf(DriverStart $start): array
     {
-        return ['model' => $start->model, 'cwd' => $start->workingDirectory, ...self::POLICY];
+        return [
+            'model' => $start->model,
+            'cwd' => $start->workingDirectory,
+            ...self::POLICY,
+        ];
     }
 }

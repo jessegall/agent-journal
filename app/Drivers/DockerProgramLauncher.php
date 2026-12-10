@@ -70,6 +70,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
         $this->files->put("{$folder}/argv.json", $argv);
 
         $stdio = new Mount($folder, Mount::DRIVER_STDIO_FOLDER, false);
+
         $containerStart = new ContainerStart(
             image: $image->name(),
             name: self::CONTAINER_PREFIX.$launchId,
@@ -79,6 +80,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
             mounts: [$stdio, ...$this->loginMountsOf($start)],
             workingFolder: $start->workingDirectory,
         );
+
         $container = $this->docker->startContainer($containerStart);
 
         return new SocketConnection("{$folder}/stdio.sock", $this->docker, $container->id);
@@ -92,17 +94,21 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
      */
     private function loginMountsOf(ProgramStart $start): array
     {
-        if ($start->accountId === '') {
+        if ($start->accountId->isEmpty()) {
             return [];
         }
 
+        $accountId = $start->accountId->get();
         $provider = AccountProvider::from($start->program);
-        $missing = AccountRefused::loginMissing($start->accountId, $start->program);
-        $account = Account::findById($start->accountId)->getOrThrow($missing);
+        $missing = AccountRefused::loginMissing($accountId, $start->program);
+        $account = Account::findById($accountId)->getOrThrow($missing);
         $account->assertFor($provider);
         $loginPath = $this->logins->loginPathOf($account->id, $provider);
         $sessionsPath = $this->logins->sessionsPathOf($account->id);
 
-        return [new Mount($loginPath, $provider->loginPlace(), true), new Mount($sessionsPath, $provider->sessionsPlace(), false)];
+        return [
+            new Mount($loginPath, $provider->loginPlace(), true),
+            new Mount($sessionsPath, $provider->sessionsPlace(), false),
+        ];
     }
 }

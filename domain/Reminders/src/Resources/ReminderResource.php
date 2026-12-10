@@ -6,12 +6,15 @@ namespace Domain\Reminders\Resources;
 
 use Carbon\CarbonImmutable;
 use Domain\Reminders\Enums\ReminderStatus;
-use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Attributes\MapInputName;
+use Spatie\LaravelData\Mappers\SnakeCaseMapper;
+use Spatie\LaravelData\Resource;
 
 /**
  * A reminder as it is sent out.
  */
-final class ReminderResource extends Data
+#[MapInputName(SnakeCaseMapper::class)]
+final class ReminderResource extends Resource
 {
     public function __construct(
         public readonly string $id,

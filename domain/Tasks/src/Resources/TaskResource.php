@@ -4,13 +4,19 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Resources;
 
+use App\Casts\OptionCast;
 use Domain\Tasks\Enums\TaskStatus;
-use Spatie\LaravelData\Data;
+use PhpOption\Option;
+use Spatie\LaravelData\Attributes\MapInputName;
+use Spatie\LaravelData\Attributes\WithCastAndTransformer;
+use Spatie\LaravelData\Mappers\SnakeCaseMapper;
+use Spatie\LaravelData\Resource;
 
 /**
  * A task as it is sent out.
  */
-final class TaskResource extends Data
+#[MapInputName(SnakeCaseMapper::class)]
+final class TaskResource extends Resource
 {
     public function __construct(
         public readonly string $id,
@@ -19,6 +25,7 @@ final class TaskResource extends Data
         public readonly string $title,
         public readonly string $brief,
         public readonly TaskStatus $status,
-        public readonly string $outcome,
+        #[WithCastAndTransformer(OptionCast::class)]
+        public readonly Option $outcome,
     ) {}
 }

@@ -40,7 +40,10 @@ final readonly class AgentsDomain implements Domain
 
     public function requires(): array
     {
-        return [ActorsDomain::class, InboxesDomain::class];
+        return [
+            ActorsDomain::class,
+            InboxesDomain::class,
+        ];
     }
 
     public function handlers(): array

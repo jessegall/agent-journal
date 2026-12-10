@@ -31,7 +31,10 @@ final class RecordedProgram implements ProgramLauncher
     public function __construct(array $recording)
     {
         foreach ($recording as $entry) {
-            $this->generations[$entry['generation']][] = ['direction' => $entry['direction'], 'line' => $entry['line']];
+            $this->generations[$entry['generation']][] = [
+                'direction' => $entry['direction'],
+                'line' => $entry['line'],
+            ];
         }
     }
 

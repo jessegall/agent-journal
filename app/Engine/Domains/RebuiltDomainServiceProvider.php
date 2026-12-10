@@ -76,14 +76,22 @@ final class RebuiltDomainServiceProvider extends ServiceProvider
         $recordTypes = [];
 
         foreach ($domains->domains() as $domain) {
-            $recordTypes = [...$recordTypes, ...$domain->recordTypes()];
+            $recordTypes = [
+                ...$recordTypes,
+                ...$domain->recordTypes(),
+            ];
+
             $this->loadMigrationsFrom($domain->migrations());
 
             foreach ($domain->routes() as $routes) {
                 Route::middleware('web')->group($routes);
             }
 
-            $pagePaths = [...config('inertia.pages.paths'), self::pagesOf($domain)];
+            $pagePaths = [
+                ...config('inertia.pages.paths'),
+                self::pagesOf($domain),
+            ];
+
             config(['inertia.pages.paths' => $pagePaths]);
 
             $this->listenAll($events, $domain->listeners());

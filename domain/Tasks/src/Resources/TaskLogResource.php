@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Resources;
 
-use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Attributes\MapInputName;
+use Spatie\LaravelData\Mappers\SnakeCaseMapper;
+use Spatie\LaravelData\Resource;
 
 /**
  * A task's log line as it is sent out.
  */
-final class TaskLogResource extends Data
+#[MapInputName(SnakeCaseMapper::class)]
+final class TaskLogResource extends Resource
 {
     public function __construct(
         public readonly string $id,

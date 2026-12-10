@@ -18,7 +18,6 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use PhpOption\Option;
 use PhpOption\Some;
-use Spatie\LaravelData\Optional;
 
 /**
  * One shell command an agent ran in a driver run: its command line, what it printed and whether it still runs.
@@ -48,8 +47,13 @@ final class Process extends RootModel
      */
     protected function casts(): array
     {
-        return ['state' => ProcessState::class, 'output' => OptionCast::class];
+        return [
+            'state' => ProcessState::class,
+            'output' => OptionCast::class,
+        ];
     }
+
+    // ----------[ Constructors ]----------
 
     public static function create(Actor $actor, string $runId, ShellCall $call): self
     {
@@ -64,6 +68,8 @@ final class Process extends RootModel
         return $process;
     }
 
+    // ----------[ Mutations ]----------
+
     public function finish(ShellCall $call): void
     {
         $this->assertRunning();
@@ -73,12 +79,23 @@ final class Process extends RootModel
         $this->raise(new ProcessFinished($this->id, $this->actor_id));
     }
 
+    // ----------[ Getters ]----------
+
     public function asResource(): ProcessResource
     {
-        $output = $this->output->getOrCall(Optional::create(...));
-
-        return new ProcessResource($this->id, $this->actor_id, $this->command, $output, $this->state);
+        return ProcessResource::from($this);
     }
+
+    // ----------[ Asserts ]----------
+
+    private function assertRunning(): void
+    {
+        if ($this->state === ProcessState::Finished) {
+            throw ProcessRefused::finished($this->id);
+        }
+    }
+
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query
@@ -87,12 +104,5 @@ final class Process extends RootModel
     protected function withToolCall(Builder $query, string $runId, string $toolCallId): void
     {
         $query->where('run_id', $runId)->where('tool_call_id', $toolCallId);
-    }
-
-    private function assertRunning(): void
-    {
-        if ($this->state === ProcessState::Finished) {
-            throw ProcessRefused::finished($this->id);
-        }
     }
 }

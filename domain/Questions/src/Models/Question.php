@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Models;
 
+use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use Domain\Questions\Data\CreateQuestionData;
@@ -17,6 +18,8 @@ use Domain\Questions\Resources\QuestionResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use PhpOption\Option;
+use PhpOption\Some;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -27,7 +30,7 @@ use Spatie\LaravelData\Optional;
  * @property int $number
  * @property string $title
  * @property string $context
- * @property string $answer
+ * @property Option<string> $answer
  * @property QuestionStatus $status
  */
 #[Table('questions')]
@@ -41,13 +44,15 @@ final class Question extends RootModel
      * @var array<string, mixed>
      */
     protected $attributes = [
-        'answer' => '',
         'status' => QuestionStatus::Open->value,
     ];
 
     protected function casts(): array
     {
-        return ['status' => QuestionStatus::class];
+        return [
+            'status' => QuestionStatus::class,
+            'answer' => OptionCast::class,
+        ];
     }
 
     // ----------[ Constructors ]----------
@@ -85,7 +90,7 @@ final class Question extends RootModel
         }
 
         if (! $data->answer instanceof Optional) {
-            $this->answer = $data->answer;
+            $this->answer = new Some($data->answer);
         }
 
         if (! $data->status instanceof Optional) {
@@ -105,22 +110,14 @@ final class Question extends RootModel
         return $deleted;
     }
 
-    // ----------[ Answers ]----------
+    // ----------[ Getters ]----------
 
     public function asResource(): QuestionResource
     {
-        return new QuestionResource(
-            $this->id,
-            $this->actor_id,
-            $this->number,
-            $this->title,
-            $this->context,
-            $this->answer,
-            $this->status,
-        );
+        return QuestionResource::from($this);
     }
 
-    // ----------[ Rules ]----------
+    // ----------[ Asserts ]----------
 
     private function assertMayMoveTo(QuestionStatus $status): void
     {

@@ -93,20 +93,14 @@ final class Rule extends RootModel
         return $deleted;
     }
 
-    // ----------[ Answers ]----------
+    // ----------[ Getters ]----------
 
     public function asResource(): RuleResource
     {
-        return new RuleResource(
-            $this->id,
-            $this->actor_id,
-            $this->number,
-            $this->text,
-            $this->status,
-        );
+        return RuleResource::from($this);
     }
 
-    // ----------[ Rules ]----------
+    // ----------[ Asserts ]----------
 
     private function assertMayMoveTo(RuleStatus $status): void
     {
