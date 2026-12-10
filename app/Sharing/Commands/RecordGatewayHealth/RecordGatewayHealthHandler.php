@@ -12,7 +12,6 @@ use App\Sharing\Concerns\LocksShareInstallation;
 use App\Sharing\Concerns\RefusesStaleGatewayRuns;
 use App\Sharing\Exceptions\GatewayLeaseRefused;
 use App\Sharing\Models\ShareGatewayConfiguration;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Generator;
 
@@ -33,7 +32,7 @@ final readonly class RecordGatewayHealthHandler extends SharingCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock]
+        #[Lock]
         private ShareGatewayConfigurationResolver $configuration,
 
     ) {}
@@ -49,7 +48,7 @@ final readonly class RecordGatewayHealthHandler extends SharingCommandHandler
 
         yield new HoldGatewayRunCommand($runId);
 
-        $configuration = $this->configuration->resolve();
+        $configuration = $this->configuration->byId($command->configurationId)->resolve();
 
         $version = $command->endpointVersion;
 

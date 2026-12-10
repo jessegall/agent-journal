@@ -105,6 +105,16 @@ final class SessionSwitch extends JournalModel implements SessionRecord
         return Accessor::get(fn () => new SessionOptions($this->driver, $this->account_id, $this->model, $this->effort));
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<AgentSession, $this>
+     */
+    public function agentSession(): BelongsTo
+    {
+        return $this->belongsTo(AgentSession::class, 'session_id');
+    }
+
     // ----------[ Scopes ]----------
 
     /**

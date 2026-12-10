@@ -146,16 +146,6 @@ final readonly class ResolverUseScan extends ArchitectureValidator
         return ['line' => $node->getStartLine(), 'class' => $class, 'shape' => $shape];
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('a thrown away resolve and a read in a loop are found and a used read is not', ['tests/Fixtures/ResolverUse'], [['line' => 24, 'class' => 'Tests\Fixtures\ResolverUse\LoopReadHandler', 'shape' => 'read-in-loop'], ['line' => 18, 'class' => 'Tests\Fixtures\ResolverUse\UnconsumedReadHandler', 'shape' => 'unconsumed-resolve']]), new FixtureCase('no resolver read goes wrong', ['tests/Fixtures/ResolverUse'], [['line' => 24, 'class' => 'Tests\Fixtures\ResolverUse\LoopReadHandler', 'shape' => 'read-in-loop'], ['line' => 18, 'class' => 'Tests\Fixtures\ResolverUse\UnconsumedReadHandler', 'shape' => 'unconsumed-resolve']])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -166,6 +156,14 @@ final readonly class ResolverUseScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a thrown away resolve and a read in a loop are found and a used read is not', ['tests/Fixtures/ResolverUse'], [['line' => 24, 'class' => 'Tests\Fixtures\ResolverUse\LoopReadHandler', 'shape' => 'read-in-loop'], ['line' => 18, 'class' => 'Tests\Fixtures\ResolverUse\UnconsumedReadHandler', 'shape' => 'unconsumed-resolve']]), new FixtureCase('no resolver read goes wrong', ['tests/Fixtures/ResolverUse'], [['line' => 24, 'class' => 'Tests\Fixtures\ResolverUse\LoopReadHandler', 'shape' => 'read-in-loop'], ['line' => 18, 'class' => 'Tests\Fixtures\ResolverUse\UnconsumedReadHandler', 'shape' => 'unconsumed-resolve']])];
+            }
+
             private const string FIXTURES = 'tests/Fixtures/ResolverUse';
 
             public function test_a_thrown_away_resolve_and_a_read_in_a_loop_are_found_and_a_used_read_is_not(): void

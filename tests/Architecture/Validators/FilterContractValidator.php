@@ -56,16 +56,6 @@ final readonly class FilterContractValidator extends ArchitectureValidator
         return $isNamedFilter && ! ParsedFile::extendsType($class, Filter::class);
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('a filter outside the contract is found', ['tests/Fixtures/FiltersExtendFilter'], ['10	Tests\Fixtures\FiltersExtendFilter\DemoOwnerFilter is named a filter but does not implement the Filter contract'])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -75,6 +65,14 @@ final readonly class FilterContractValidator extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a filter outside the contract is found', ['tests/Fixtures/FiltersExtendFilter'], ['10	Tests\Fixtures\FiltersExtendFilter\DemoOwnerFilter is named a filter but does not implement the Filter contract'])];
+            }
+
             public function test_a_filter_outside_the_contract_is_found(): void
             {
                 $findings = self::validatorFindings(FilterContractValidator::class, ['tests/Fixtures/FiltersExtendFilter']);

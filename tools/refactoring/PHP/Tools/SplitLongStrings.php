@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Tools;
 
 use PhpToken;
+use Tests\Architecture\Engine\RefactorToolTestCase;
+use Tests\Architecture\Engine\ToolFixtureCase;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TreeFile;
@@ -113,5 +115,30 @@ final class SplitLongStrings extends RefactorTool
         $pieces[] = $quote.$body.$quote;
 
         return implode("\n".$indent.'.', $pieces);
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * A literal that makes its line too wide is cut at a space into two lines; a short line stays as it is.
+     */
+    public static function tests(): RefactorToolTestCase
+    {
+        return new class extends RefactorToolTestCase
+        {
+            /**
+             * @return list<ToolFixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [
+                    new ToolFixtureCase(
+                        'A literal past the limit is split at a space, a short line stays.',
+                        new SplitLongStrings(),
+                        ['tests/Fixtures/RefactorTools/SplitLongStrings/Banner.php'],
+                    ),
+                ];
+            }
+        };
     }
 }

@@ -29,6 +29,6 @@ final readonly class ClearTaskFocusHandler extends TaskCommandHandler implements
 
     public function handle(ClearTaskFocusCommand $command): void
     {
-        $this->clearAgentFocusOn($command->actor(), $this->task->resolve());
+        $this->clearAgentFocusOn($command->actor(), $this->task->byId($command->taskId)->resolve());
     }
 }

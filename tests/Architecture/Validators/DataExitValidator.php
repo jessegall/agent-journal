@@ -236,16 +236,6 @@ final readonly class DataExitValidator extends ArchitectureValidator
         return new DataBases();
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('a crossing dto an internal data a model data and a dto named data are named and the right bases pass', ['tests/Fixtures/DataExits'], [DataExitRule::wrongBase(BookcaseLine::class, 'Dto', 'Data'), DataExitRule::wrongBase(CartLine::class, 'Dto', 'Data'), DataExitRule::wrongBase(OrderRecord::class, 'Data', 'Resource'), DataExitRule::wrongBase(OrderSubmission::class, 'Dto', 'Data'), DataExitRule::wrongBase(OrderTotal::class, 'Data', 'Dto'), DataExitRule::wrongBase(Receipt::class, 'Dto', 'Data'), DataExitRule::wrongBase(ReceiptLine::class, 'Dto', 'Data'), DataExitRule::wrongBase(RefundRecord::class, 'Dto', 'Resource'), DataExitRule::wrongBase(ReturnNote::class, 'Dto', 'Data'), DataExitRule::wrongBase(ShipmentReceipt::class, 'Dto', 'Data'), DataExitRule::namedData(SummaryData::class)], leftAfterTool: [])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -256,6 +246,14 @@ final readonly class DataExitValidator extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a crossing dto an internal data a model data and a dto named data are named and the right bases pass', ['tests/Fixtures/DataExits'], [DataExitRule::wrongBase(BookcaseLine::class, 'Dto', 'Data'), DataExitRule::wrongBase(CartLine::class, 'Dto', 'Data'), DataExitRule::wrongBase(OrderRecord::class, 'Data', 'Resource'), DataExitRule::wrongBase(OrderSubmission::class, 'Dto', 'Data'), DataExitRule::wrongBase(OrderTotal::class, 'Data', 'Dto'), DataExitRule::wrongBase(Receipt::class, 'Dto', 'Data'), DataExitRule::wrongBase(ReceiptLine::class, 'Dto', 'Data'), DataExitRule::wrongBase(RefundRecord::class, 'Dto', 'Resource'), DataExitRule::wrongBase(ReturnNote::class, 'Dto', 'Data'), DataExitRule::wrongBase(ShipmentReceipt::class, 'Dto', 'Data'), DataExitRule::namedData(SummaryData::class)], leftAfterTool: [])];
+            }
+
             private const string FIXTURE = 'tests/Fixtures/DataExits';
 
             public function test_a_crossing_dto_an_internal_data_a_model_data_and_a_dto_named_data_are_named_and_the_right_bases_pass(): void

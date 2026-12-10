@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Tools;
 
 use PhpParser\Node\Stmt\ClassLike;
+use ReflectionProperty;
+use Tests\Architecture\Engine\RefactorToolTestCase;
+use Tests\Architecture\Engine\ToolFixtureCase;
 use Tools\Refactoring\PHP\Steps\DropUnusedImports;
 use Tools\Refactoring\PHP\Steps\MoveClassesStep;
 use Tools\Refactoring\PHP\Support\ClassNameText;
@@ -99,5 +102,77 @@ final class MoveClasses extends RefactorTool implements TakesArguments
         }
 
         return $moves;
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * The tool on a class and the class that uses it: a rename in the same namespace changes the declaration, the file's
+     * place and the user's references, a move to another namespace adds the import, and the arguments read as pairs;
+     * nothing is written.
+     */
+    public static function tests(): RefactorToolTestCase
+    {
+        return new class extends RefactorToolTestCase
+        {
+            private const string SPACE = 'Tests\Fixtures\RefactorTools\MoveClasses';
+
+            /**
+             * @return list<ToolFixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [
+                    new ToolFixtureCase(
+                        'a rename in the same namespace changes the declaration, its file and every reference',
+                        new MoveClasses([self::SPACE.'\Ledger' => self::SPACE.'\Account'], base_path()),
+                        [
+                            'tests/Fixtures/RefactorTools/MoveClasses/Ledger.php',
+                            'tests/Fixtures/RefactorTools/MoveClasses/Auditor.php',
+                        ],
+                    ),
+                    new ToolFixtureCase(
+                        'a move to another namespace gives the user an import',
+                        new MoveClasses([self::SPACE.'\Vault' => self::SPACE.'\Books\Vault'], base_path()),
+                        [
+                            'tests/Fixtures/RefactorTools/MoveClasses/Vault.php',
+                            'tests/Fixtures/RefactorTools/MoveClasses/Teller.php',
+                        ],
+                    ),
+                ];
+            }
+
+            public function test_a_new_name_without_a_namespace_stays_in_the_old_namespace(): void
+            {
+                $tool = MoveClasses::fromArguments(['App\Notes\Memo Note']);
+
+                $this->assertSame(['App\Notes\Memo' => 'App\Notes\Note'], $this->movesOf($tool));
+            }
+
+            public function test_pairs_may_span_lines_and_a_comment_after_the_hash_is_dropped(): void
+            {
+                $tool = MoveClasses::fromArguments(['\App\Notes\Memo \App\Archive\Memo # why', 'App\Notes\Entry App\Notes\Item']);
+
+                $this->assertSame([
+                    'App\Notes\Memo' => 'App\Archive\Memo',
+                    'App\Notes\Entry' => 'App\Notes\Item',
+                ], $this->movesOf($tool));
+            }
+
+            public function test_a_word_without_a_partner_is_refused(): void
+            {
+                $this->expectException(ClassMoveRefused::class);
+
+                MoveClasses::fromArguments(['App\Notes\Memo']);
+            }
+
+            /**
+             * @return array<string, string>
+             */
+            private function movesOf(MoveClasses $tool): array
+            {
+                return new ReflectionProperty(MoveClasses::class, 'moves')->getValue($tool);
+            }
+        };
     }
 }

@@ -12,6 +12,7 @@ use PhpParser\Node\Stmt\Interface_;
 use PhpParser\Node\Stmt\Trait_;
 use PhpParser\Node\Stmt\TraitUse;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -75,5 +76,15 @@ final readonly class TypeShapeScan extends ArchitectureValidator
     private static function namesOf(array $names): array
     {
         return array_values(array_map(fn (Name $name) => $name->toString(), $names));
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * Its own tests, for what its fixtures cannot say: none written yet.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase {};
     }
 }

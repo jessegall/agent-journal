@@ -24,7 +24,6 @@ use App\Settings\Storage\EncodedEntry;
 use App\Settings\StoredSettingSet;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Storage\SettingsDocument;
 use Generator;
 use PhpOption\Option;
@@ -44,7 +43,7 @@ final readonly class ReviseSettingsHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Lock, Scoped(SettingsRecordResolver::OWNED_BY)]
+        #[Optional, Lock]
         private SettingsRecordResolver $record,
 
         // ----------[ Dependencies ]----------
@@ -108,7 +107,7 @@ final readonly class ReviseSettingsHandler implements CommandHandler
      */
     private function lockedRecordOf(ReviseSettingsCommand $command): SettingsRecord
     {
-        $existing = $this->record->resolve();
+        $existing = $this->record->ownedBy($command->owner)->resolve();
 
         return $existing->getOrCall(fn (): SettingsRecord => SettingsRecord::create($command->owner));
     }

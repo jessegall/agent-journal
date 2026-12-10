@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Plans\Commands\EditPlan;
 
 use App\Bus\Attributes\Atomic;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Plans\Commands\MarkApprovalHistorical\MarkApprovalHistoricalCommand;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
@@ -24,7 +23,7 @@ final readonly class EditPlanHandler extends PlanCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock]
+        #[Lock]
         private PlanResolver $plan,
 
     ) {}
@@ -40,7 +39,7 @@ final readonly class EditPlanHandler extends PlanCommandHandler
      */
     public function handle(EditPlanCommand $command): Generator
     {
-        $plan = $this->plan->resolve();
+        $plan = $this->plan->byId($command->planId)->resolve();
 
         $plan->assertEditableAtRevision($command->expectedRevision);
         $plan->describe(

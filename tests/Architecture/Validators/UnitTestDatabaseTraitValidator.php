@@ -6,6 +6,7 @@ namespace Tests\Architecture\Validators;
 
 use App\Support\Reflection\Reflector;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\RefreshHookDatabase;
@@ -59,13 +60,22 @@ final readonly class UnitTestDatabaseTraitValidator extends ArchitectureValidato
         return 'a unit test runs without the database, so move it to its entry test or to tests/Machinery.';
     }
 
-    // ----------[ Fixtures ]----------
+    // ----------[ Tests ]----------
 
     /**
-     * @return list<FixtureCase>
+     * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function fixtures(): array
+    public function tests(): ArchitectureValidatorTestCase
     {
-        return [new FixtureCase('a unit test with a database trait is listed', ['tests/Fixtures/UnitTests/tests/Unit', 'tests/Fixtures/UnitTests/tests/Unit/DatabaseUnitTest.php'], ['tests/Fixtures/UnitTests/tests/Unit/DatabaseUnitTest.php uses RefreshHookDatabase: a unit test runs without the database, so move it to its entry test or to tests/Machinery.'])];
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a unit test with a database trait is listed', ['tests/Fixtures/UnitTests/tests/Unit', 'tests/Fixtures/UnitTests/tests/Unit/DatabaseUnitTest.php'], ['tests/Fixtures/UnitTests/tests/Unit/DatabaseUnitTest.php uses RefreshHookDatabase: a unit test runs without the database, so move it to its entry test or to tests/Machinery.'])];
+            }
+        };
     }
 }

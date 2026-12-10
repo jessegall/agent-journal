@@ -11,6 +11,7 @@ use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\Return_;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -67,13 +68,22 @@ final readonly class PolicyModelScan extends ArchitectureValidator
         return null;
     }
 
-    // ----------[ Fixtures ]----------
+    // ----------[ Tests ]----------
 
     /**
-     * @return list<FixtureCase>
+     * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function fixtures(): array
+    public function tests(): ArchitectureValidatorTestCase
     {
-        return [new FixtureCase('a model has one policy', ['tests/Fixtures/PolicyAccess'], [['policy' => 'Tests\Fixtures\PolicyAccess\ArchivePolicy', 'model' => 'Tests\Fixtures\Modules\Notes\Models\Note', 'line' => 10], ['policy' => 'Tests\Fixtures\PolicyAccess\NotebookPolicy', 'model' => 'Tests\Fixtures\Modules\Notes\Models\Note', 'line' => 10]]), new FixtureCase('the scan finds two policies for one model', ['tests/Fixtures/PolicyAccess'], [['policy' => 'Tests\Fixtures\PolicyAccess\ArchivePolicy', 'model' => 'Tests\Fixtures\Modules\Notes\Models\Note', 'line' => 10], ['policy' => 'Tests\Fixtures\PolicyAccess\NotebookPolicy', 'model' => 'Tests\Fixtures\Modules\Notes\Models\Note', 'line' => 10]])];
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a model has one policy', ['tests/Fixtures/PolicyAccess'], [['policy' => 'Tests\Fixtures\PolicyAccess\ArchivePolicy', 'model' => 'Tests\Fixtures\Modules\Notes\Models\Note', 'line' => 10], ['policy' => 'Tests\Fixtures\PolicyAccess\NotebookPolicy', 'model' => 'Tests\Fixtures\Modules\Notes\Models\Note', 'line' => 10]]), new FixtureCase('the scan finds two policies for one model', ['tests/Fixtures/PolicyAccess'], [['policy' => 'Tests\Fixtures\PolicyAccess\ArchivePolicy', 'model' => 'Tests\Fixtures\Modules\Notes\Models\Note', 'line' => 10], ['policy' => 'Tests\Fixtures\PolicyAccess\NotebookPolicy', 'model' => 'Tests\Fixtures\Modules\Notes\Models\Note', 'line' => 10]])];
+            }
+        };
     }
 }

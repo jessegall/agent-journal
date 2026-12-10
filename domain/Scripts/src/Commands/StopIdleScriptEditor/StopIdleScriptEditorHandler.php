@@ -7,7 +7,6 @@ namespace Domain\Scripts\Commands\StopIdleScriptEditor;
 use App\Agents\Commands\StopAgent\StopAgentCommand;
 use App\Bus\Attributes\Atomic;
 use App\Models\Support\JournalModel;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Time\Contracts\ServerClock;
@@ -30,7 +29,7 @@ final readonly class StopIdleScriptEditorHandler extends ScriptCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('agentId'), Lock, Load('currentScriptEditorBinding')]
+        #[Lock, Load('currentScriptEditorBinding')]
         private ScriptEditorResolver $editor,
 
         // ----------[ Dependencies ]----------
@@ -44,7 +43,7 @@ final readonly class StopIdleScriptEditorHandler extends ScriptCommandHandler
      */
     public function handle(StopIdleScriptEditorCommand $command): Generator
     {
-        $editor = $this->editor->resolve();
+        $editor = $this->editor->byId($command->agentId)->resolve();
 
         $now = $this->clock->now();
         $binding = $editor->currentScriptEditorBinding;

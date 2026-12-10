@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators;
 
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -67,13 +68,22 @@ final readonly class PageChangeListenerValidator extends ArchitectureValidator
         return 'Mark the props live on the server; Inertia\'s Echo transport hears their events and reads them.';
     }
 
-    // ----------[ Fixtures ]----------
+    // ----------[ Tests ]----------
 
     /**
-     * @return list<FixtureCase>
+     * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function fixtures(): array
+    public function tests(): ArchitectureValidatorTestCase
     {
-        return [new FixtureCase('a page change listener is found by file and line with or without its dot', ['tests/Fixtures/PageChangeListeners'], ['tests/Fixtures/PageChangeListeners/declaredListener.ts:2', 'tests/Fixtures/PageChangeListeners/declaredListener.ts:3'])];
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a page change listener is found by file and line with or without its dot', ['tests/Fixtures/PageChangeListeners'], ['tests/Fixtures/PageChangeListeners/declaredListener.ts:2', 'tests/Fixtures/PageChangeListeners/declaredListener.ts:3'])];
+            }
+        };
     }
 }

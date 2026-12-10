@@ -126,16 +126,6 @@ final readonly class HandlerYieldScan extends ArchitectureValidator
         return $class !== '' && ParsedFile::matchesType($class, Command::class);
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('a handler yielding what another of its yields runs is found', ['tests/Fixtures/YieldedCommandOverlap'], [['handler' => 'Tests\Fixtures\YieldedCommandOverlap\HandOverAndRemoveHandler', 'line' => 16, 'command' => 'Tests\Fixtures\YieldedCommandOverlap\HandOverAndRemoveCommand', 'yields' => ['App\Inboxes\Commands\HandOverInbox\HandOverInboxCommand', 'App\Inboxes\Commands\RemoveInboxMembers\RemoveInboxMembersCommand'], 'looped' => []]]), new FixtureCase('no handler yields what another of its yields runs', ['tests/Fixtures/YieldedCommandOverlap'], [['handler' => 'Tests\Fixtures\YieldedCommandOverlap\HandOverAndRemoveHandler', 'line' => 16, 'command' => 'Tests\Fixtures\YieldedCommandOverlap\HandOverAndRemoveCommand', 'yields' => ['App\Inboxes\Commands\HandOverInbox\HandOverInboxCommand', 'App\Inboxes\Commands\RemoveInboxMembers\RemoveInboxMembersCommand'], 'looped' => []]])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -146,6 +136,14 @@ final readonly class HandlerYieldScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a handler yielding what another of its yields runs is found', ['tests/Fixtures/YieldedCommandOverlap'], [['handler' => 'Tests\Fixtures\YieldedCommandOverlap\HandOverAndRemoveHandler', 'line' => 16, 'command' => 'Tests\Fixtures\YieldedCommandOverlap\HandOverAndRemoveCommand', 'yields' => ['App\Inboxes\Commands\HandOverInbox\HandOverInboxCommand', 'App\Inboxes\Commands\RemoveInboxMembers\RemoveInboxMembersCommand'], 'looped' => []]]), new FixtureCase('no handler yields what another of its yields runs', ['tests/Fixtures/YieldedCommandOverlap'], [['handler' => 'Tests\Fixtures\YieldedCommandOverlap\HandOverAndRemoveHandler', 'line' => 16, 'command' => 'Tests\Fixtures\YieldedCommandOverlap\HandOverAndRemoveCommand', 'yields' => ['App\Inboxes\Commands\HandOverInbox\HandOverInboxCommand', 'App\Inboxes\Commands\RemoveInboxMembers\RemoveInboxMembersCommand'], 'looped' => []]])];
+            }
+
             private const string FIXTURES = 'tests/Fixtures/YieldedCommandOverlap';
 
             private const string ADVICE = 'Drop the yield: the other command the handler yields already runs it.';

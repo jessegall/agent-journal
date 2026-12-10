@@ -49,16 +49,6 @@ final readonly class InboxOwnershipScan extends ArchitectureValidator
         return self::regexMatch('/(?:^|[^a-z])(?:personal|default|owner|agent|user)(?:$|[^a-z])/i', $words) === 1;
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('actor specific names are found and the label passes', ['tests/Fixtures/InboxOwnership/InboxName.php'], [9, 11])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -68,6 +58,14 @@ final readonly class InboxOwnershipScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('actor specific names are found and the label passes', ['tests/Fixtures/InboxOwnership/InboxName.php'], [9, 11])];
+            }
+
             public function test_inboxes_do_not_name_an_owner_or_an_actors_default(): void
             {
                 $folders = [app_path('Inboxes/Models'), app_path('Inboxes/Commands')];

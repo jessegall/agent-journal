@@ -9,7 +9,6 @@ use App\Bus\Contracts\CommandHandler;
 use App\Inboxes\Commands\RecordInboxMemberSet\RecordInboxMemberSetCommand;
 use App\Inboxes\Models\Inbox;
 use App\Resolvers\Inboxes\InboxResolver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Time\Contracts\ServerClock;
 use Generator;
@@ -27,7 +26,7 @@ final readonly class JoinInboxHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock]
+        #[Lock]
         private InboxResolver $inbox,
 
         // ----------[ Dependencies ]----------
@@ -41,7 +40,7 @@ final readonly class JoinInboxHandler implements CommandHandler
      */
     public function handle(JoinInboxCommand $command): Generator
     {
-        $inbox = $this->inbox->resolve();
+        $inbox = $this->inbox->byId($command->inboxId)->resolve();
 
         $actor = $command->actor;
 

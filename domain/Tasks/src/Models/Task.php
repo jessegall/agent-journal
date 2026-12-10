@@ -14,6 +14,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
 use App\Models\Support\AssignableListing;
 use App\Models\Support\Attributes\ReadOnlyRelation;
+use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\Concerns\FindsChangedRecords;
 use App\Models\Support\Concerns\HasNumber;
 use App\Models\Support\Contracts\EventSource;
@@ -668,7 +669,7 @@ final class Task extends JournalModel implements
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function listedBy(Builder $query, TaskListQuery $list): void
     {
         $query->matching($list->search)->inStates($list->states)->orderBy('id');
@@ -689,7 +690,7 @@ final class Task extends JournalModel implements
     /**
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function checkedByProcessRun(Builder $query, string $runId): void
     {
         $query->whereHas('verifications', static fn (Builder $verifications) => $verifications->ofRun($runId));
@@ -698,7 +699,7 @@ final class Task extends JournalModel implements
     /**
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function hasRun(Builder $query, string $runId): void
     {
         $query->whereHas('runs', static fn (Builder $runs) => $runs->whereKey($runId));
@@ -813,7 +814,7 @@ final class Task extends JournalModel implements
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function blockedShown(Builder $query): void
     {
         $query->blockedLongestFirst()->limit(self::BLOCKED_SHOWN_LIMIT);
@@ -824,7 +825,7 @@ final class Task extends JournalModel implements
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function finishedSince(Builder $query, CarbonImmutable $since): void
     {
         $query->where('status', TaskStatus::Finished)->where('updated_at', '>=', $since);

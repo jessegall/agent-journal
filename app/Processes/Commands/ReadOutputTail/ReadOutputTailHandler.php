@@ -11,7 +11,6 @@ use App\Processes\Models\ProcessRun;
 use App\Processes\StoredOutput;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Shell\Enums\EvidenceSource;
-use App\Support\Resolver\Attributes\Bind;
 
 final readonly class ReadOutputTailHandler implements CommandHandler
 {
@@ -22,7 +21,6 @@ final readonly class ReadOutputTailHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('processRunId')]
         private ProcessRunResolver $run,
 
         // ----------[ Dependencies ]----------
@@ -33,7 +31,7 @@ final readonly class ReadOutputTailHandler implements CommandHandler
 
     public function handle(ReadOutputTailCommand $command): OutputTail
     {
-        $run = $this->run->resolve();
+        $run = $this->run->byId($command->processRunId)->resolve();
 
         $attempt = $run->latestAttemptAt($command->segment)->get();
 

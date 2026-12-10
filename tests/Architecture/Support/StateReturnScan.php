@@ -210,16 +210,6 @@ final readonly class StateReturnScan extends ArchitectureValidator
         return $methodNodes;
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('no state method or listener gives an array', ['tests/Fixtures/StateReturns/ArrayReplyState.php'], ['20 onEnter declares an array', '22 onEnter gives an array', '25 onSessionStarted declares an iterable, not a Generator', '27 onSessionStarted gives an array', '29 onSessionStarted gives a plain value', '37 onContextCompacted always yields its one answer: return it', '44 onSessionEnded yields from elsewhere: yield each answer here', '47 onToolFinished only delegates, as every state does: remove it']), new FixtureCase('an array type and an array or plain value given are named and a closure is not', ['tests/Fixtures/StateReturns/ArrayReplyState.php'], ['20 onEnter declares an array', '22 onEnter gives an array', '25 onSessionStarted declares an iterable, not a Generator', '27 onSessionStarted gives an array', '29 onSessionStarted gives a plain value', '37 onContextCompacted always yields its one answer: return it', '44 onSessionEnded yields from elsewhere: yield each answer here', '47 onToolFinished only delegates, as every state does: remove it']), new FixtureCase('a behaviour cannot return a state to push', ['tests/Fixtures/StateBehaviours/PushesStateBehaviour.php', 'tests/Fixtures/StateReturns/ArrayReplyState.php'], ['14 onEnter pushes a state from a behavior', '20 onEnter declares an array', '22 onEnter gives an array', '25 onSessionStarted declares an iterable, not a Generator', '27 onSessionStarted gives an array', '29 onSessionStarted gives a plain value', '37 onContextCompacted always yields its one answer: return it', '44 onSessionEnded yields from elsewhere: yield each answer here', '47 onToolFinished only delegates, as every state does: remove it'])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -231,6 +221,14 @@ final readonly class StateReturnScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('no state method or listener gives an array', ['tests/Fixtures/StateReturns/ArrayReplyState.php'], ['20 onEnter declares an array', '22 onEnter gives an array', '25 onSessionStarted declares an iterable, not a Generator', '27 onSessionStarted gives an array', '29 onSessionStarted gives a plain value', '37 onContextCompacted always yields its one answer: return it', '44 onSessionEnded yields from elsewhere: yield each answer here', '47 onToolFinished only delegates, as every state does: remove it']), new FixtureCase('an array type and an array or plain value given are named and a closure is not', ['tests/Fixtures/StateReturns/ArrayReplyState.php'], ['20 onEnter declares an array', '22 onEnter gives an array', '25 onSessionStarted declares an iterable, not a Generator', '27 onSessionStarted gives an array', '29 onSessionStarted gives a plain value', '37 onContextCompacted always yields its one answer: return it', '44 onSessionEnded yields from elsewhere: yield each answer here', '47 onToolFinished only delegates, as every state does: remove it']), new FixtureCase('a behaviour cannot return a state to push', ['tests/Fixtures/StateBehaviours/PushesStateBehaviour.php', 'tests/Fixtures/StateReturns/ArrayReplyState.php'], ['14 onEnter pushes a state from a behavior', '20 onEnter declares an array', '22 onEnter gives an array', '25 onSessionStarted declares an iterable, not a Generator', '27 onSessionStarted gives an array', '29 onSessionStarted gives a plain value', '37 onContextCompacted always yields its one answer: return it', '44 onSessionEnded yields from elsewhere: yield each answer here', '47 onToolFinished only delegates, as every state does: remove it'])];
+            }
+
             private const string FIXTURE = 'tests/Fixtures/StateReturns/ArrayReplyState.php';
 
             public function test_no_state_method_or_listener_gives_an_array(): void

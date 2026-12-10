@@ -7,6 +7,7 @@ namespace App\Projects\Models;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
+use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\BelongsToOneActor;
 use App\Models\Support\Contracts\Prunable;
 use App\Models\Support\Contracts\RootModel;
@@ -24,6 +25,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\MassPrunable;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
@@ -198,6 +200,14 @@ final class ProjectExportAttempt extends JournalModel implements Prunable, RootM
         return $this->hasOne(HostMachineFolder::class, 'key_digest', 'folder_key_digest')->acrossActors()->linked();
     }
 
+    /**
+     * @return BelongsTo<HostMachineFolder, $this>
+     */
+    public function hostMachineFolder(): BelongsTo
+    {
+        return $this->belongsTo(HostMachineFolder::class, 'folder_key_digest', 'key_digest');
+    }
+
     // ----------[ Asserts ]----------
 
     /**
@@ -282,7 +292,7 @@ final class ProjectExportAttempt extends JournalModel implements Prunable, RootM
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function waitingOn(Builder $query, string $codeDigest): void
     {
         $query->where('code_digest', $codeDigest)->where('status', ProjectExportAttemptStatus::Waiting);
@@ -293,7 +303,7 @@ final class ProjectExportAttempt extends JournalModel implements Prunable, RootM
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function waitingOnCodeOfAnyActor(Builder $query, string $digest): void
     {
         $query->acrossActors()->waitingOn($digest);
@@ -304,7 +314,7 @@ final class ProjectExportAttempt extends JournalModel implements Prunable, RootM
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function openBatch(Builder $query): void
     {
         $query->open()->limit(self::OPEN_LIMIT);
@@ -337,7 +347,7 @@ final class ProjectExportAttempt extends JournalModel implements Prunable, RootM
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function reportedWith(Builder $query, string $codeDigest): void
     {
         $query->where('report_status_digest', self::reportStatusDigestOf($codeDigest));

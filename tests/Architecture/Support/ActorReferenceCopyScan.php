@@ -57,16 +57,6 @@ final readonly class ActorReferenceCopyScan extends ArchitectureValidator
         return $found;
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('a reference given to of is found whether a variable or a commands dispatcher and an actor passes', ['tests/Fixtures/ActorReferenceCopies/ActorReferenceCopy.php'], [['line' => 18], ['line' => 26]])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -77,6 +67,14 @@ final readonly class ActorReferenceCopyScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a reference given to of is found whether a variable or a commands dispatcher and an actor passes', ['tests/Fixtures/ActorReferenceCopies/ActorReferenceCopy.php'], [['line' => 18], ['line' => 26]])];
+            }
+
             public function test_a_reference_given_to_of_is_found_whether_a_variable_or_a_commands_dispatcher_and_an_actor_passes(): void
             {
                 $found = ArchitectureTester::findings(ActorReferenceCopyScan::class,

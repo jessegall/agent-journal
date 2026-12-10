@@ -57,16 +57,6 @@ final readonly class WrappedTextKeyScan extends ArchitectureValidator
             && count($call->getArgs()) === 1;
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('a wrapped key is listed and a plain key or a text with values is not', ['tests/Fixtures/WrappedTextKeys', 'tests/Fixtures/WrappedTextKeys/AttentionPrompt.php'], [['line' => 19, 'fault' => 'a bare key wrapped in AgentText::of(): pass the key to render() itself']])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -76,6 +66,14 @@ final readonly class WrappedTextKeyScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a wrapped key is listed and a plain key or a text with values is not', ['tests/Fixtures/WrappedTextKeys', 'tests/Fixtures/WrappedTextKeys/AttentionPrompt.php'], [['line' => 19, 'fault' => 'a bare key wrapped in AgentText::of(): pass the key to render() itself']])];
+            }
+
             #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
             public function test_no_render_wraps_a_bare_key(): void
             {

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Tools;
 
 use Tests\Architecture\Engine\ArchitectureTester;
+use Tests\Architecture\Engine\RefactorToolTestCase;
+use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Support\Placement;
 use Tests\Architecture\Validators\PlacementValidator;
 use Tools\Refactoring\PHP\Steps\DropUnusedImports;
@@ -54,5 +56,30 @@ final class PlaceClasses extends RefactorTool
         if ($moves !== []) {
             new MoveClassesStep($moves, $this->root)($tree);
         }
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * A class outside app that Placement has no place for stays where it is, and nothing is written.
+     */
+    public static function tests(): RefactorToolTestCase
+    {
+        return new class extends RefactorToolTestCase
+        {
+            /**
+             * @return list<ToolFixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [
+                    new ToolFixtureCase(
+                        'A class outside app that Placement has no place for stays where it is.',
+                        new PlaceClasses(),
+                        ['tests/Fixtures/RefactorTools/PlaceClasses/Stamp.php'],
+                    ),
+                ];
+            }
+        };
     }
 }

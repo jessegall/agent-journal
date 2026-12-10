@@ -14,9 +14,7 @@ use App\Processes\Events\ProcessRunWatched;
 use App\Processes\Events\RunOutcomeRecorded;
 use App\Processes\Models\ProcessRun;
 use App\Resolvers\Processes\ProcessRunResolver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Commands\OpenProcessCard\OpenProcessCardCommand;
 use Domain\Chat\Commands\PresentProcessCard\PresentProcessCardCommand;
@@ -41,10 +39,9 @@ final readonly class PresentProcessCard implements TransactionResultListener
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Scoped(ChatResolver::HOLDING_RUN_CARD, 'runId')]
+        #[Optional]
         private ChatResolver $chat,
 
-        #[Bind, Scoped(ProcessRunResolver::ACROSS_ACTORS, ProcessRunResolver::ACROSS_PROJECTS)]
         private ProcessRunResolver $run,
 
     ) {}
@@ -59,7 +56,7 @@ final readonly class PresentProcessCard implements TransactionResultListener
      */
     public function handleWatched(ProcessRunWatched $event): Generator
     {
-        if ($this->chat->exists()) {
+        if ($this->chat->holdingRunCard($event->runId)->exists()) {
             yield new PresentProcessCardCommand($event->runId, RunPresentation::Starting);
         }
     }
@@ -81,8 +78,8 @@ final readonly class PresentProcessCard implements TransactionResultListener
      */
     public function handleHeartbeat(ProcessRunHeartbeatRecorded $event): Generator
     {
-        $isHidden = $this->chat->exists() && ! $this->isShown($event->runId);
-        $visibleAt = $this->run->resolve()->started_at?->addSeconds(self::QUICK_RUN_SECONDS_LIMIT);
+        $isHidden = $this->chat->holdingRunCard($event->runId)->exists() && ! $this->isShown($event->runId);
+        $visibleAt = $this->run->acrossActors()->acrossProjects()->byId($event->runId)->resolve()->started_at?->addSeconds(self::QUICK_RUN_SECONDS_LIMIT);
 
         $isDue = $isHidden && $this->isVisibleNow($visibleAt);
 
@@ -115,7 +112,7 @@ final readonly class PresentProcessCard implements TransactionResultListener
 
     private function isShown(string $runId): bool
     {
-        $card = $this->chat->resolve()->flatMap(static fn (Chat $chat) => $chat->processCardOf($runId));
+        $card = $this->chat->holdingRunCard($runId->runId)->resolve()->flatMap(static fn (Chat $chat) => $chat->processCardOf($runId));
 
         return $card->filter(self::hasShown(...))->isDefined();
     }

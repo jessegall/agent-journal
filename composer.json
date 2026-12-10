@@ -170,7 +170,7 @@
         ],
         "test:architecture": [
             "Composer\\Config::disableProcessTimeout",
-            "sh tools/container-run.sh queue -- sh tools/architecture-tests.sh tests/Architecture/ArchitectureTest.php"
+            "sh tools/container-run.sh queue -- sh tools/test-architecture.sh"
         ],
         "test:wire": [
             "Composer\\Config::disableProcessTimeout",

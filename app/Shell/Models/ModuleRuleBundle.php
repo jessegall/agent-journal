@@ -18,6 +18,7 @@ use App\Shell\Resources\ModuleRuleBundleResource;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property string $id
@@ -83,6 +84,16 @@ final class ModuleRuleBundle extends JournalModel implements ProjectOwned, RootM
     public function asResource(): ModuleRuleBundleResource
     {
         return ModuleRuleBundleResource::from($this);
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class, 'project_id');
     }
 
     // ----------[ Internals ]----------

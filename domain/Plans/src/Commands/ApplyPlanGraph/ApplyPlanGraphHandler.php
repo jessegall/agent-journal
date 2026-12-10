@@ -6,7 +6,6 @@ namespace Domain\Plans\Commands\ApplyPlanGraph;
 
 use App\Bus\Attributes\Atomic;
 use App\Bus\Concerns\InteractsWithBus;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
@@ -37,7 +36,7 @@ final readonly class ApplyPlanGraphHandler extends PlanCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock, Load('phaseTasks', 'graphChanges')]
+        #[Lock, Load('phaseTasks', 'graphChanges')]
         private PlanResolver $plan,
 
         // ----------[ Dependencies ]----------
@@ -53,7 +52,7 @@ final readonly class ApplyPlanGraphHandler extends PlanCommandHandler
      */
     public function handle(ApplyPlanGraphCommand $command): Generator
     {
-        $plan = $this->plan->resolve();
+        $plan = $this->plan->byId($command->planId)->resolve();
 
         $change = $plan->graphChangeOf($command->actor())->getOrThrow(PlanGraphChangeMissing::suggestion());
         $apply = $this->dependencyChange($plan, $change);

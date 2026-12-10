@@ -6,6 +6,8 @@ namespace Tests\Architecture\Validators;
 
 use PhpParser\Node\Stmt\Class_;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 use Tests\TestCase as BaseTestCase;
@@ -84,5 +86,40 @@ final readonly class DomainTestCaseValidator extends ArchitectureValidator
     private static function nameOf(Class_ $class): string|null
     {
         return $class->namespacedName?->toString();
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * Its own tests, for what its fixtures cannot say: none written yet.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [
+                    new FixtureCase(
+                        'a domain with a machinery test and no TestCase of its own is found',
+                        ['tests/Fixtures/DomainTestCaseValidator/Planted'],
+                        ['Planted has machinery tests but no Domain\\Planted\\Tests\\TestCase extending Tests\\TestCase'],
+                    ),
+                    new FixtureCase(
+                        'a machinery test that does not extend its domain TestCase is found',
+                        ['tests/Fixtures/DomainTestCaseValidator/Stray'],
+                        ['Domain\\Comments\\Tests\\Machinery\\StrayTest does not extend Domain\\Comments\\Tests\\TestCase'],
+                    ),
+                    new FixtureCase(
+                        'a file in the machinery folder that is no test passes',
+                        ['tests/Fixtures/DomainTestCaseValidator/Kept'],
+                        [],
+                    ),
+                ];
+            }
+        };
     }
 }

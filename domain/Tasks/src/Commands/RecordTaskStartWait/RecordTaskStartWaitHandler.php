@@ -6,7 +6,6 @@ namespace Domain\Tasks\Commands\RecordTaskStartWait;
 
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\AdvisoryLock;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Tasks\Commands\EndTaskStartWait\EndTaskStartWaitCommand;
 use Domain\Tasks\Commands\Support\LocksTaskGraph;
@@ -35,7 +34,7 @@ final readonly class RecordTaskStartWaitHandler extends TaskCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock]
+        #[Lock]
         private TaskResolver $task,
 
         // ----------[ Dependencies ]----------
@@ -49,7 +48,7 @@ final readonly class RecordTaskStartWaitHandler extends TaskCommandHandler
      */
     public function handle(RecordTaskStartWaitCommand $command): Generator
     {
-        $task = $this->task->resolve();
+        $task = $this->task->byId($command->taskId)->resolve();
 
         $task = $this->lockTaskForStart($task);
         $unmet = $this->unmetPrerequisiteIdsOf($task);

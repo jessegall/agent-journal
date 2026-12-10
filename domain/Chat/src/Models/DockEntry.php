@@ -19,6 +19,7 @@ use Domain\Chat\Support\Cards\DockIdentity;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property string $id
@@ -117,6 +118,16 @@ final class DockEntry extends JournalModel
     protected function source(): Attribute
     {
         return Accessor::get(fn () => new DockIdentity($this->dockable_type, $this->dockable_id));
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<Chat, $this>
+     */
+    public function chat(): BelongsTo
+    {
+        return $this->belongsTo(Chat::class, 'chat_id');
     }
 
     // ----------[ Internals ]----------

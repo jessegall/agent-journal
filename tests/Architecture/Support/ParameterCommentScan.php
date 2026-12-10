@@ -66,16 +66,6 @@ final readonly class ParameterCommentScan extends ArchitectureValidator
         return $isComment && ! str_contains($line, self::DIVIDER);
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('a comment among parameters is reported and a divider is not', ['tests/Fixtures/ParameterComments'], [16])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -86,6 +76,14 @@ final readonly class ParameterCommentScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a comment among parameters is reported and a divider is not', ['tests/Fixtures/ParameterComments'], [16])];
+            }
+
             public function test_no_parameter_list_holds_a_comment(): void
             {
                 $this->assertNoResults($this->commentsUnder(base_path(), ['app', ...$this->domainSources(base_path())]));

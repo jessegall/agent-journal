@@ -31,7 +31,7 @@ final readonly class FrontendDeliveryValidator extends ArchitectureValidator
 
     private const array NOT_HEADERS = ['if', 'while', 'for', 'switch'];
 
-    private const string FETCH_REQUESTS = 'page-owned requests use Inertia';
+    public const string FETCH_REQUESTS = 'page-owned requests use Inertia';
 
     private const string SCRIPT_BLOCK = '~<script\b([^>]*)>(.*?)</script>~s';
 
@@ -47,22 +47,22 @@ final readonly class FrontendDeliveryValidator extends ArchitectureValidator
 
     private const string KEYED_POST = '/resources/js/framework/keyedPost.ts';
 
-    private const string ROUTER_REPLACED = 'pass visit options to createInertiaApp '
+    public const string ROUTER_REPLACED = 'pass visit options to createInertiaApp '
         .'instead of replacing a router function';
 
-    private const string GROWN_ARRAY = 'show the server\'s rows with Inertia\'s InfiniteScroll or a computed list, '
+    public const string GROWN_ARRAY = 'show the server\'s rows with Inertia\'s InfiniteScroll or a computed list, '
         .'not a grown array';
 
-    private const string PAGE_COUNTED = 'let the paginator or Inertia\'s InfiniteScroll move to the next page '
+    public const string PAGE_COUNTED = 'let the paginator or Inertia\'s InfiniteScroll move to the next page '
         .'instead of counting';
 
-    private const string PAGE_ADDRESS = 'let the paginator or Inertia\'s InfiniteScroll build the next page address';
+    public const string PAGE_ADDRESS = 'let the paginator or Inertia\'s InfiniteScroll build the next page address';
 
-    private const string REQUEST_KEY = 'send a keyed write with useKeyedForm instead of making a request key';
+    public const string REQUEST_KEY = 'send a keyed write with useKeyedForm instead of making a request key';
 
-    private const string BUSY_FLAG = 'read busy and pressed state from useForm or useKeyedForm, not a shared flag';
+    public const string BUSY_FLAG = 'read busy and pressed state from useForm or useKeyedForm, not a shared flag';
 
-    private const string DRAFT_STORE = 'remember drafts with useRememberedRef instead of a module-level store';
+    public const string DRAFT_STORE = 'remember drafts with useRememberedRef instead of a module-level store';
 
     private const string MASKED = '~("(?:\\\\.|[^"\\\\\n])*"|\'(?:\\\\.|[^\'\\\\\n])*\'|`(?:\\\\.|[^`\\\\])*`)'
         .'|//[^\n]*|/\*.*?\*/~s';
@@ -643,51 +643,6 @@ final readonly class FrontendDeliveryValidator extends ArchitectureValidator
         return $length;
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        $folder = 'tests/Fixtures/NativeDelivery';
-
-        return [
-            new FixtureCase('raw fetch aliases header dispatch and replaced reload are reported', [$folder.'/Transport'], [
-                $folder."/Transport/Fetching.vue:4\t".self::FETCH_REQUESTS,
-                $folder."/Transport/Header.ts:3\tpage reads use named props",
-                $folder."/Transport/Header.ts:5\t".self::ROUTER_REPLACED,
-            ]),
-            new FixtureCase('a replaced router function is reported and visit options are not', [
-                $folder.'/Replacing.ts',
-                $folder.'/NativeVisit.ts',
-            ], [
-                $folder."/Replacing.ts:3\t".self::ROUTER_REPLACED,
-                $folder."/Replacing.ts:4\t".self::ROUTER_REPLACED,
-            ]),
-            new FixtureCase('a hand-grown page array, page counting and a made page address are reported', [
-                $folder.'/Growing.vue',
-                $folder.'/Paged.vue',
-            ], [
-                $folder."/Growing.vue:8\t".self::GROWN_ARRAY,
-                $folder."/Growing.vue:9\t".self::GROWN_ARRAY,
-                $folder."/Growing.vue:10\t".self::PAGE_COUNTED,
-                $folder."/Growing.vue:11\t".self::PAGE_ADDRESS,
-            ]),
-            new FixtureCase('a shared busy flag and a made request key are reported and a keyed form is not', [
-                $folder.'/Sending.vue',
-                $folder.'/KeyedForm.vue',
-            ], [
-                $folder."/Sending.vue:4\t".self::BUSY_FLAG,
-                $folder."/Sending.vue:11\t".self::REQUEST_KEY,
-            ]),
-            new FixtureCase('a module-level store of drafts is reported and a remembered draft is not', [
-                $folder.'/Draft.ts',
-                $folder.'/RememberedDraft.ts',
-            ], [$folder."/Draft.ts:1\t".self::DRAFT_STORE]),
-        ];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -697,6 +652,52 @@ final readonly class FrontendDeliveryValidator extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                $folder = 'tests/Fixtures/NativeDelivery';
+                $validator = FrontendDeliveryValidator::class;
+
+                return [
+                    new FixtureCase('raw fetch aliases header dispatch and replaced reload are reported', [
+                        $folder.'/Transport',
+                    ], [
+                        $folder."/Transport/Fetching.vue:4\t".$validator::FETCH_REQUESTS,
+                        $folder."/Transport/Header.ts:3\tpage reads use named props",
+                        $folder."/Transport/Header.ts:5\t".$validator::ROUTER_REPLACED,
+                    ]),
+                    new FixtureCase('a replaced router function is reported and visit options are not', [
+                        $folder.'/Replacing.ts',
+                        $folder.'/NativeVisit.ts',
+                    ], [
+                        $folder."/Replacing.ts:3\t".$validator::ROUTER_REPLACED,
+                        $folder."/Replacing.ts:4\t".$validator::ROUTER_REPLACED,
+                    ]),
+                    new FixtureCase('a hand-grown page array, page counting and a made page address are reported', [
+                        $folder.'/Growing.vue',
+                        $folder.'/Paged.vue',
+                    ], [
+                        $folder."/Growing.vue:8\t".$validator::GROWN_ARRAY,
+                        $folder."/Growing.vue:9\t".$validator::GROWN_ARRAY,
+                        $folder."/Growing.vue:10\t".$validator::PAGE_COUNTED,
+                        $folder."/Growing.vue:11\t".$validator::PAGE_ADDRESS,
+                    ]),
+                    new FixtureCase('a shared busy flag and a made request key are reported and a keyed form is not', [
+                        $folder.'/Sending.vue',
+                        $folder.'/KeyedForm.vue',
+                    ], [
+                        $folder."/Sending.vue:4\t".$validator::BUSY_FLAG,
+                        $folder."/Sending.vue:11\t".$validator::REQUEST_KEY,
+                    ]),
+                    new FixtureCase('a module-level store of drafts is reported and a remembered draft is not', [
+                        $folder.'/Draft.ts',
+                        $folder.'/RememberedDraft.ts',
+                    ], [$folder."/Draft.ts:1\t".$validator::DRAFT_STORE]),
+                ];
+            }
+
             #[TimeLimit(seconds: 20, reason: 'It reads Vue and TypeScript in core and domains.')]
             public function test_browser_page_requests_use_native_transport(): void
             {

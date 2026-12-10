@@ -8,6 +8,7 @@ use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\ReflectedMethod;
 use Illuminate\Database\Eloquent\Model;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -147,13 +148,22 @@ final readonly class FluentChainValidator extends ArchitectureValidator
             ->getOrElse(null);
     }
 
-    // ----------[ Fixtures ]----------
+    // ----------[ Tests ]----------
 
     /**
-     * @return list<FixtureCase>
+     * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function fixtures(): array
+    public function tests(): ArchitectureValidatorTestCase
     {
-        return [new FixtureCase('a flattened verb and a switching call are found by name', ['tests/Fixtures/FluentChains'], ['SampleJournal::releaseTurnsOnTestHost names an inner subject: open that subject in a scope', 'SampleJournal::sampleHost switches the chain to Tests\Fixtures\FluentChains\SampleHost'])];
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a flattened verb and a switching call are found by name', ['tests/Fixtures/FluentChains'], ['SampleJournal::releaseTurnsOnTestHost names an inner subject: open that subject in a scope', 'SampleJournal::sampleHost switches the chain to Tests\Fixtures\FluentChains\SampleHost'])];
+            }
+        };
     }
 }

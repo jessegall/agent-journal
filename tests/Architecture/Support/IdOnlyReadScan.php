@@ -307,16 +307,6 @@ final readonly class IdOnlyReadScan extends ArchitectureValidator
         return new IdOnlyReads();
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('a read used only for its id and an unread resolver are found and a read that changes its record is not', ['tests/Fixtures/IdOnlyReads'], ['ForwardNoteHandler::$note is read nowhere: delete it and lock its record with #[Lock(NoteResolver::class)] on the class', 'HandOverNoteHandler::handle reads $note only for its id: use $command->noteId'], leftAfterTool: []), new FixtureCase('no handler reads a record only for its id', ['tests/Fixtures/IdOnlyReads'], ['ForwardNoteHandler::$note is read nowhere: delete it and lock its record with #[Lock(NoteResolver::class)] on the class', 'HandOverNoteHandler::handle reads $note only for its id: use $command->noteId'])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -327,6 +317,14 @@ final readonly class IdOnlyReadScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a read used only for its id and an unread resolver are found and a read that changes its record is not', ['tests/Fixtures/IdOnlyReads'], ['ForwardNoteHandler::$note is read nowhere: delete it and lock its record with #[Lock(NoteResolver::class)] on the class', 'HandOverNoteHandler::handle reads $note only for its id: use $command->noteId'], leftAfterTool: []), new FixtureCase('no handler reads a record only for its id', ['tests/Fixtures/IdOnlyReads'], ['ForwardNoteHandler::$note is read nowhere: delete it and lock its record with #[Lock(NoteResolver::class)] on the class', 'HandOverNoteHandler::handle reads $note only for its id: use $command->noteId'])];
+            }
+
             private const string FIXTURES = 'tests/Fixtures/IdOnlyReads';
 
             private const string FIX = 'Replace each read with its command id, then delete the unread resolvers: run php tools/refactor id-only-reads --apply --in=app,domain';

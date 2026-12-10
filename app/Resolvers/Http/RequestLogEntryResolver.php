@@ -10,7 +10,6 @@ use App\Models\Support\JournalBuilder;
 use App\Resolvers\Http\Concerns\RequestLogEntryResolverIdeSupport;
 use App\Resolvers\Http\Scopes\RequestLogEntryResolverScopes;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\ScopedRecordSelection;
 
 /**
  * The RequestLogEntry records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -77,19 +76,5 @@ class RequestLogEntryResolver extends ModelResolver
     private static function readCountAll(JournalBuilder $query): int
     {
         return $query->count();
-    }
-
-    /**
-     * A page of the requests the filter keeps, newest first, older than the request of this id when one is given.
-     *
-     * @return ScopedRecordSelection<RequestLogEntry>
-     */
-    public static function page(RequestLogFilter $filter, string|null $beforeId, int $limit): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query
-            ->tap($filter->filter(...))
-            ->olderThan($beforeId)
-            ->newestFirst()
-            ->limit($limit));
     }
 }

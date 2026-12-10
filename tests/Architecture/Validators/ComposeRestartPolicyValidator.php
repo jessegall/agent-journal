@@ -109,16 +109,6 @@ final readonly class ComposeRestartPolicyValidator extends ArchitectureValidator
         return $service[0] === self::INSTALLED;
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('a service without the policy is caught', ['tests/Fixtures/Architecture/Compose/missing-restart.yaml'], ['queue', 'vite'])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -129,6 +119,14 @@ final readonly class ComposeRestartPolicyValidator extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a service without the policy is caught', ['tests/Fixtures/Architecture/Compose/missing-restart.yaml'], ['queue', 'vite'])];
+            }
+
             public function test_every_service_restarts_unless_it_was_stopped(): void
             {
                 $this->assertNoResults(ArchitectureTester::findingsOf(ComposeRestartPolicyValidator::class));

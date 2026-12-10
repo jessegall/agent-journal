@@ -13,6 +13,7 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Scalar\String_;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -113,13 +114,22 @@ final readonly class AgentColumnValidator extends ArchitectureValidator
         return array_values(array_unique($agent));
     }
 
-    // ----------[ Fixtures ]----------
+    // ----------[ Tests ]----------
 
     /**
-     * @return list<FixtureCase>
+     * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function fixtures(): array
+    public function tests(): ArchitectureValidatorTestCase
     {
-        return [new FixtureCase('a planted agent column and model method are found (1)', ['tests/Fixtures/Boundary/AgentColumns'], ['16	planted_jobs.agent_id', '16	planted_jobs.origin_session_id'])];
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a planted agent column and model method are found (1)', ['tests/Fixtures/Boundary/AgentColumns'], ['16	planted_jobs.agent_id', '16	planted_jobs.origin_session_id'])];
+            }
+        };
     }
 }

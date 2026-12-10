@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\PureValidators;
 
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use App\Support\Reflection\Reflector;
 use PhpParser\Node;
 use PhpParser\NodeFinder;
@@ -37,5 +38,10 @@ final readonly class ImpureValidator extends ArchitectureValidator
         $found[] = new NodeTraverser();
 
         return $found;
+    }
+
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase {};
     }
 }

@@ -247,16 +247,6 @@ final readonly class HandlerRecordWriteScan extends ArchitectureValidator
         return $faults;
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('no handler or support class writes a record itself', ['tests/Fixtures/HandlerRecordWrites/WritingHandler.php'], [['line' => 17, 'fault' => 'bulk-changes columns through a model query: call each record\'s own transition'], ['line' => 24, 'fault' => 'sets a model column and saves it: name the change as a model transition'], ['line' => 31, 'fault' => 'yields child commands and also writes a record inline: yield a command for it']]), new FixtureCase('a bulk change a saved column and a write after a yield are found and the rest are not', ['tests/Fixtures/HandlerRecordWrites/WritingHandler.php'], [['line' => 17, 'fault' => HandlerRecordWriteScan::BULK_WRITE], ['line' => 24, 'fault' => HandlerRecordWriteScan::COLUMN_WRITE], ['line' => 31, 'fault' => HandlerRecordWriteScan::INLINE_WRITE]])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -268,6 +258,14 @@ final readonly class HandlerRecordWriteScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('no handler or support class writes a record itself', ['tests/Fixtures/HandlerRecordWrites/WritingHandler.php'], [['line' => 17, 'fault' => 'bulk-changes columns through a model query: call each record\'s own transition'], ['line' => 24, 'fault' => 'sets a model column and saves it: name the change as a model transition'], ['line' => 31, 'fault' => 'yields child commands and also writes a record inline: yield a command for it']]), new FixtureCase('a bulk change a saved column and a write after a yield are found and the rest are not', ['tests/Fixtures/HandlerRecordWrites/WritingHandler.php'], [['line' => 17, 'fault' => HandlerRecordWriteScan::BULK_WRITE], ['line' => 24, 'fault' => HandlerRecordWriteScan::COLUMN_WRITE], ['line' => 31, 'fault' => HandlerRecordWriteScan::INLINE_WRITE]])];
+            }
+
             private const string FIXTURE = 'tests/Fixtures/HandlerRecordWrites/WritingHandler.php';
 
             /**

@@ -148,16 +148,6 @@ final readonly class PassThroughHandlerScan extends ArchitectureValidator
         return $call->name instanceof Node\Identifier && $call->name->toString() === $name;
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('a pass through is found and a composite or a handler that works is not', ['tests/Fixtures/PassThroughHandlers'], ['pass-through ForwardNoteHandler yields only ArchiveNoteCommand']), new FixtureCase('no handler only hands on to one other command', ['tests/Fixtures/PassThroughHandlers'], ['pass-through ForwardNoteHandler yields only ArchiveNoteCommand'])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -168,6 +158,14 @@ final readonly class PassThroughHandlerScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a pass through is found and a composite or a handler that works is not', ['tests/Fixtures/PassThroughHandlers'], ['pass-through ForwardNoteHandler yields only ArchiveNoteCommand']), new FixtureCase('no handler only hands on to one other command', ['tests/Fixtures/PassThroughHandlers'], ['pass-through ForwardNoteHandler yields only ArchiveNoteCommand'])];
+            }
+
             private const string FIXTURES = 'tests/Fixtures/PassThroughHandlers';
 
             public function test_a_pass_through_is_found_and_a_composite_or_a_handler_that_works_is_not(): void

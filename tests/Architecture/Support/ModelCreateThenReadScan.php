@@ -22,6 +22,7 @@ use PhpParser\Node\Stmt\Namespace_;
 use PhpParser\Node\Stmt\TryCatch;
 use PhpParser\Node\Stmt\While_;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Fixtures\ModelCreateThenRead\Track;
 use Tests\Support\ScanCache\NodeIndex;
@@ -122,13 +123,22 @@ final readonly class ModelCreateThenReadScan extends ArchitectureValidator
         return $parent instanceof Stmt ? $parent : null;
     }
 
-    // ----------[ Fixtures ]----------
+    // ----------[ Tests ]----------
 
     /**
-     * @return list<FixtureCase>
+     * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function fixtures(): array
+    public function tests(): ArchitectureValidatorTestCase
     {
-        return [new FixtureCase('it finds the discarded creation before reading the same model', ['tests/Fixtures/ModelCreateThenRead/TrackWriter.php'], ['13:'.class_basename(Track::class)])];
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('it finds the discarded creation before reading the same model', ['tests/Fixtures/ModelCreateThenRead/TrackWriter.php'], ['13:'.class_basename(Track::class)])];
+            }
+        };
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
@@ -45,13 +46,22 @@ final readonly class ResolverConstructorScan extends ArchitectureValidator
         return new ResolverConstructors();
     }
 
-    // ----------[ Fixtures ]----------
+    // ----------[ Tests ]----------
 
     /**
-     * @return list<FixtureCase>
+     * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function fixtures(): array
+    public function tests(): ArchitectureValidatorTestCase
     {
-        return [new FixtureCase('an unformatted constructor is found and a formatted one is not', ['tests/Fixtures/ResolverConstructors'], ['the constructor is not formatted', 'the constructor is not formatted', 'the constructor is not formatted', 'the constructor is not formatted'], leftAfterTool: []), new FixtureCase('every constructor that injects resolvers is formatted', ['tests/Fixtures/ResolverConstructors'], ['the constructor is not formatted', 'the constructor is not formatted', 'the constructor is not formatted', 'the constructor is not formatted'])];
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('an unformatted constructor is found and a formatted one is not', ['tests/Fixtures/ResolverConstructors'], ['the constructor is not formatted', 'the constructor is not formatted', 'the constructor is not formatted', 'the constructor is not formatted'], leftAfterTool: []), new FixtureCase('every constructor that injects resolvers is formatted', ['tests/Fixtures/ResolverConstructors'], ['the constructor is not formatted', 'the constructor is not formatted', 'the constructor is not formatted', 'the constructor is not formatted'])];
+            }
+        };
     }
 }

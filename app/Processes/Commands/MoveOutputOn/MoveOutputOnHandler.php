@@ -7,10 +7,8 @@ namespace App\Processes\Commands\MoveOutputOn;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\Models\ProcessRun;
 use App\Resolvers\Processes\ProcessRunResolver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Scoped;
 use PhpOption\Option;
 
 /**
@@ -25,15 +23,14 @@ final readonly class MoveOutputOnHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('processRunId'), Lock, Load('processOutputs')]
-        #[Scoped(ProcessRunResolver::ACROSS_ACTORS, ProcessRunResolver::ACROSS_PROJECTS)]
+        #[Lock, Load('processOutputs')]
         private ProcessRunResolver $run,
 
     ) {}
 
     public function handle(MoveOutputOnCommand $command): int
     {
-        $run = $this->run->resolve();
+        $run = $this->run->acrossActors()->acrossProjects()->byId($command->processRunId)->resolve();
 
         $output = Option::fromValue($run->processOutputs->first())->getOrCall($run->createProcessOutput(...));
 

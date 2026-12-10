@@ -11,7 +11,6 @@ use App\Processes\Models\ProcessRun;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -29,7 +28,7 @@ final readonly class MarkRunsStaleHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Lock, Scoped(ProcessRunResolver::UNFINISHED_IN_PROJECT)]
+        #[Many, Lock]
         private ProcessRunResolver $runs,
 
     ) {}
@@ -39,7 +38,7 @@ final readonly class MarkRunsStaleHandler implements CommandHandler
      */
     public function handle(MarkRunsStaleCommand $command): Generator
     {
-        $runs = $this->runs->resolve();
+        $runs = $this->runs->unfinishedInProject($command->projectId)->resolve();
 
         foreach ($runs as $run) {
             yield new MarkProcessRunStaleCommand($run->id, $command->reason);

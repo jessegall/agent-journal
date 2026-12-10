@@ -23,6 +23,8 @@ use ReflectionMethod;
 use ReflectionNamedType;
 use ReflectionParameter;
 use ReflectionProperty;
+use Tests\Architecture\Engine\RefactorToolTestCase;
+use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Support\InlineArgumentScan;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
@@ -806,5 +808,31 @@ final class HoistArguments extends RefactorTool implements TakesArguments
         }
 
         return null;
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * The hoister on a class with three calls: an argument that builds a string moves into a variable named after its
+     * parameter, one with no good name stays, and a call that works nothing out is left alone; nothing is written.
+     */
+    public static function tests(): RefactorToolTestCase
+    {
+        return new class extends RefactorToolTestCase
+        {
+            /**
+             * @return list<ToolFixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [
+                    new ToolFixtureCase(
+                        'a built string argument moves into a variable named after its parameter, one with no good name and a plain call stay',
+                        new HoistArguments(),
+                        ['tests/Fixtures/RefactorTools/HoistArguments/Labels.php'],
+                    ),
+                ];
+            }
+        };
     }
 }

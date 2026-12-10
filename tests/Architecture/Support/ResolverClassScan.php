@@ -65,16 +65,6 @@ final readonly class ResolverClassScan extends ArchitectureValidator
         return $found;
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('a resolver that takes arguments and extends no resolver is named', ['tests/Fixtures/Resolvers'], [['line' => 14, 'class' => 'Tests\Fixtures\Resolvers\LabelResolver'], ['line' => 10, 'class' => 'Tests\Fixtures\Resolvers\TaskByNumberResolver']])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -86,6 +76,14 @@ final readonly class ResolverClassScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a resolver that takes arguments and extends no resolver is named', ['tests/Fixtures/Resolvers'], [['line' => 14, 'class' => 'Tests\Fixtures\Resolvers\LabelResolver'], ['line' => 10, 'class' => 'Tests\Fixtures\Resolvers\TaskByNumberResolver']])];
+            }
+
             public function test_a_resolver_that_takes_arguments_and_extends_no_resolver_is_named(): void
             {
                 $this->assertSame(

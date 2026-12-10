@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Support;
 
-use App\Models\Support\JournalBuilder;
 use App\Records\Contracts\RecordProvider;
 use App\Records\Contracts\RecordRegistry;
 use App\Records\Exceptions\RecordUnavailable;
@@ -68,9 +67,7 @@ final readonly class CommentRecordProvider implements RecordProvider
     {
         $ids = array_map(fn (RecordIdentity $record) => $record->id, $records);
 
-        $targets = CommentResolver::withScope(static fn (JournalBuilder $query) => $query->withId(...$ids))
-            ->many()
-            ->resolve();
+        $targets = CommentResolver::collection(...$ids)->resolve();
 
         $visibleTargets = $this->visibleTargets($targets);
         $comments = $this->shownCommentsOf($targets, $visibleTargets);

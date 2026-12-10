@@ -12,7 +12,6 @@ use App\Sessions\Commands\CertifyStopVerification\CertifyStopVerificationCommand
 use App\Sessions\Dtos\StartPolicy;
 use App\Sessions\Enums\StopVerificationStatus;
 use App\Sessions\Models\StopVerification;
-use App\Support\Resolver\Attributes\Bind;
 use Generator;
 
 #[Atomic]
@@ -27,7 +26,6 @@ final readonly class OpenStopVerificationHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind]
         private AgentSessionResolver $session,
 
     ) {}
@@ -39,7 +37,7 @@ final readonly class OpenStopVerificationHandler implements CommandHandler
     {
         $stopId = $command->stopId;
 
-        $session = $this->session->resolve();
+        $session = $this->session->byId($command->sessionId)->resolve();
 
         $session->assertPolicyFrozen();
 

@@ -14,6 +14,7 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\ClassLike;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -27,6 +28,8 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
  */
 final readonly class AfterCommitByHandScan extends ArchitectureValidator
 {
+    // ----------[ Rule ]----------
+
     public function key(): string
     {
         return 'after-commit-by-hand-3';
@@ -80,18 +83,29 @@ final readonly class AfterCommitByHandScan extends ArchitectureValidator
     }
 
     /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('the fixture is found where it builds one by hand and the trait passes', ['tests/Fixtures/AfterCommitByHand/AfterCommitByHand.php'], [21, 23], leftAfterTool: []), new FixtureCase('no code builds an after commit by hand', ['tests/Fixtures/AfterCommitByHand/AfterCommitByHand.php'], [21, 23])];
-    }
-
-    /**
      * The tool that fixes what the rule finds.
      */
     public function fixingTool(): RefactorTool|null
     {
         return new \Tools\Refactoring\PHP\Tools\InteractsWithBus();
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * Its own tests, for what its fixtures cannot say: none written yet.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('the fixture is found where it builds one by hand and the trait passes', ['tests/Fixtures/AfterCommitByHand/AfterCommitByHand.php'], [21, 23], leftAfterTool: []), new FixtureCase('no code builds an after commit by hand', ['tests/Fixtures/AfterCommitByHand/AfterCommitByHand.php'], [21, 23])];
+            }
+        };
     }
 }

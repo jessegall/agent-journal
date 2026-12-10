@@ -11,6 +11,7 @@ use App\Models\Support\JournalModel;
 use App\Models\Support\Project\ProjectMembership;
 use App\Processes\Exceptions\RevisionImmutable;
 use App\Processes\Models\OutputAssessment;
+use App\Processes\Models\ResultReceipt;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Models\Project;
 use App\Records\RecordMetadata;
@@ -154,6 +155,30 @@ final class RuleRevision extends JournalModel implements ProjectOwned
     public function proposalRevision(): BelongsTo
     {
         return $this->belongsTo(RuleProposalRevision::class, 'rule_proposal_revision_id');
+    }
+
+    /**
+     * @return HasMany<ResultReceipt, $this>
+     */
+    public function resultReceipts(): HasMany
+    {
+        return $this->hasMany(ResultReceipt::class, 'rule_revision_id');
+    }
+
+    /**
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class, 'project_id');
+    }
+
+    /**
+     * @return HasMany<ClassificationRule, $this>
+     */
+    public function activeRevisionClassificationRules(): HasMany
+    {
+        return $this->hasMany(ClassificationRule::class, 'active_revision_id');
     }
 
     // ----------[ Asserts ]----------

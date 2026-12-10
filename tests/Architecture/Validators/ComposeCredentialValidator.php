@@ -6,6 +6,7 @@ namespace Tests\Architecture\Validators;
 
 use Symfony\Component\Yaml\Yaml;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -69,13 +70,22 @@ final readonly class ComposeCredentialValidator extends ArchitectureValidator
         return array_any(self::CREDENTIAL_HOLDINGS, fn (string $holding) => str_contains($declaration, $holding));
     }
 
-    // ----------[ Fixtures ]----------
+    // ----------[ Tests ]----------
 
     /**
-     * @return list<FixtureCase>
+     * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function fixtures(): array
+    public function tests(): ArchitectureValidatorTestCase
     {
-        return [new FixtureCase('a service given the key file or the volume is caught', ['tests/Fixtures/Architecture/Compose/credentials-leak.yaml'], ['queue	holds what only the credential service may hold', 'worker	holds what only the credential service may hold'])];
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a service given the key file or the volume is caught', ['tests/Fixtures/Architecture/Compose/credentials-leak.yaml'], ['queue	holds what only the credential service may hold', 'worker	holds what only the credential service may hold'])];
+            }
+        };
     }
 }

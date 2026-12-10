@@ -21,12 +21,13 @@ trait AgentRelationApi
     use AgentLiveSessionApi;
     use AgentRunningSessionsApi;
     use AgentInboxMembershipsApi;
+    use AgentAgentProjectsApi;
+    use AgentAgentSessionsApi;
     use AgentProjectWorktreesApi;
     use AgentStopsApi;
     use AgentToolCallsApi;
     use AgentActivityEntriesApi;
     use AgentInboxMessagesApi;
-    use AgentAgentSessionApi;
     use AgentAgentSessionSessionProjectsApi;
     use AgentAgentSessionSessionTurnsApi;
     use AgentAgentSessionUnwatchedSessionTurnsApi;
@@ -35,7 +36,7 @@ trait AgentRelationApi
     use AgentAgentSessionStopVerificationsApi;
     use AgentAgentSessionPassedUncertifiedStopVerificationsApi;
     use AgentProjectApi;
-    use AgentProjectAgentProjectsApi;
+    use AgentProjectHostMachineFoldersApi;
     use AgentProjectAgentsApi;
     use AgentProjectClassificationRulesApi;
     use AgentProjectEvidencePermitsApi;
@@ -59,4 +60,6 @@ trait AgentRelationApi
     use AgentInboxApi;
     use AgentInboxInboxMembersApi;
     use AgentInboxActiveInboxMembersApi;
+    use AgentInboxDefaultInboxUsersApi;
+    use AgentInboxDefaultInboxAgentsApi;
 }

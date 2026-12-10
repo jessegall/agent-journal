@@ -15,8 +15,6 @@ use App\Drivers\DriverKey;
 use App\Drivers\Scenario\ScenarioDriver;
 use App\Resolvers\Accounts\AccountResolver;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\FixedValue;
 use Generator;
 use Illuminate\Support\Collection;
 
@@ -41,7 +39,7 @@ final readonly class EnsureScenarioAccountHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Scoped(AccountResolver::OF_DRIVER_ACROSS_OWNERS, new FixedValue(ScenarioDriver::KEY))]
+        #[Many]
         private AccountResolver $accounts,
 
     ) {}
@@ -51,7 +49,7 @@ final readonly class EnsureScenarioAccountHandler implements CommandHandler
      */
     public function handle(EnsureScenarioAccountCommand $command): Generator
     {
-        if ($this->accounts->exists()) {
+        if ($this->accounts->ofDriverAcrossOwners('scenario')->exists()) {
             return;
         }
 

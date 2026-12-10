@@ -61,16 +61,6 @@ final readonly class ClosedHookPointScan extends ArchitectureValidator
         return $node instanceof Node\Name\FullyQualified && str_contains($node->toString(), '\\Enums\\');
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('an abstract method returning an enum is listed and an interface parameter and a concrete method are not', ['tests/Fixtures/ClosedHookPoints', 'tests/Fixtures/ClosedHookPoints/NotePages.php'], [['line' => 9, 'fault' => 'an abstract method returns an enum, a closed list: let each subclass say it itself']])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -81,6 +71,14 @@ final readonly class ClosedHookPointScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('an abstract method returning an enum is listed and an interface parameter and a concrete method are not', ['tests/Fixtures/ClosedHookPoints', 'tests/Fixtures/ClosedHookPoints/NotePages.php'], [['line' => 9, 'fault' => 'an abstract method returns an enum, a closed list: let each subclass say it itself']])];
+            }
+
             #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
             public function test_no_abstract_method_returns_an_enum(): void
             {

@@ -12,7 +12,7 @@ use Carbon\CarbonImmutable;
 use Closure;
 
 /**
- * The scopes of UserResolver by name, written by tools/refactoring/resolver-scopes.php.
+ * The scopes of UserResolver by name, written by php tools/refactor resolver-scopes.
  *
  * @code-commandments-generated
  */
@@ -34,7 +34,7 @@ trait UserResolverScopes
 
     public const Closure BY_NAME = self::scopeByName(...);
 
-    public const Closure BY_ID = self::scopeById(...);
+    public const Closure IN_ID_ORDER = self::scopeInIdOrder(...);
 
     public const Closure FIRST_MADE = self::scopeFirstMade(...);
 
@@ -74,9 +74,9 @@ trait UserResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query) => $query->byName());
     }
 
-    public static function scopeById(): ClosureScope
+    public static function scopeInIdOrder(): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query) => $query->byId());
+        return new ClosureScope(static fn (JournalBuilder $query) => $query->inIdOrder());
     }
 
     public static function scopeFirstMade(): ClosureScope
@@ -117,9 +117,9 @@ trait UserResolverScopes
         return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->byName()));
     }
 
-    public function byId(): static
+    public function inIdOrder(): static
     {
-        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->byId()));
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->inIdOrder()));
     }
 
     public function firstMade(): static
@@ -140,5 +140,10 @@ trait UserResolverScopes
     public function defaultInboxIds(): static
     {
         return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->defaultInboxIds()));
+    }
+
+    public function ofDefaultInbox(string $defaultInboxId): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $defaultInboxId) => $query->whereRelatedKey('defaultInbox', $defaultInboxId), $defaultInboxId));
     }
 }

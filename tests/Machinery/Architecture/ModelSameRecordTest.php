@@ -6,9 +6,9 @@ namespace Tests\Machinery\Architecture;
 
 use Tests\Architecture\Support\ModelWrite;
 use Tests\Architecture\Support\ModelWriteRule;
+use Tests\Architecture\TestCase;
 use Tests\Support\JudgesFixtureFiles;
 use Tests\Support\TimeLimits\TimeLimit;
-use Tests\Architecture\TestCase;
 
 /**
  * A model method writes only its own row: every write of a model, its traits and methods outside that row
@@ -34,7 +34,7 @@ final class ModelSameRecordTest extends TestCase
     /**
      * @return iterable<string, array{string, list<string>}>
      */
-    public static function fixtures(): iterable
+    public static function fixtureFiles(): iterable
     {
         yield 'own row, alias, constructor insert and own methods' => [self::FIXTURES.'/Models/SelfRecordWriter.php', []];
 

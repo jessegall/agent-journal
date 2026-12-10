@@ -12,7 +12,6 @@ use App\Resolvers\Records\Scopes\AssignmentRecordResolverScopes;
 use App\Support\Assign\Assignment;
 use App\Support\IdList;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\ScopedRecordSelection;
 
 /**
  * The AssignmentRecord records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -55,20 +54,5 @@ class AssignmentRecordResolver extends ModelResolver
             ->get()
             ->mapWithKeys(fn (AssignmentRecord $assignment) => [$assignment->id => $assignment->to_assignment])
             ->all();
-    }
-
-    /**
-     * The current assignments of these records of one type, read by a trusted provider path.
-     *
-     * @param  string|list<string>  ...$ids
-     * @return ScopedRecordSelection<AssignmentRecord>
-     */
-    public static function forRecords(string $type, array|string ...$ids): ScopedRecordSelection
-    {
-        $flatIds = IdList::flatten($ids);
-
-        return self::withScope(static fn (JournalBuilder $query) => $query
-            ->withoutGlobalScope(SignedInScope::class)
-            ->ofRecordIds($type, $flatIds));
     }
 }

@@ -7,6 +7,7 @@ namespace Tests\Architecture\Support;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\TraitUse;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -33,5 +34,15 @@ final readonly class TraitsUsed extends ArchitectureValidator
         }
 
         return $traits;
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * Its own tests, for what its fixtures cannot say: none written yet.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase {};
     }
 }

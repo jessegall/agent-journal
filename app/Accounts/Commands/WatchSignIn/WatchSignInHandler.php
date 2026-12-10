@@ -18,7 +18,6 @@ use App\Drivers\AgentImageService;
 use App\Drivers\DriverService;
 use App\Resolvers\Accounts\SignInAttemptResolver;
 use App\Support\Files\Contracts\FileService;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Generator;
 use Illuminate\Container\Attributes\Config;
@@ -36,7 +35,7 @@ final readonly class WatchSignInHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock]
+        #[Lock]
         private SignInAttemptResolver $attempt,
 
         // ----------[ Dependencies ]----------
@@ -58,7 +57,7 @@ final readonly class WatchSignInHandler implements CommandHandler
      */
     public function handle(WatchSignInCommand $command): Generator
     {
-        $attempt = $this->attempt->resolve();
+        $attempt = $this->attempt->byId($command->attemptId)->resolve();
 
         $step = $this->watchSignIn($attempt, $command->containerId);
         $child = $step->commandFor($attempt->id);

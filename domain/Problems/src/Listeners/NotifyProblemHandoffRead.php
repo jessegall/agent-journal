@@ -7,7 +7,6 @@ namespace Domain\Problems\Listeners;
 use App\Bus\Contracts\Events\Listener;
 use App\Messages\Events\MessageRead;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use Domain\Problems\Events\ProblemHandoffRead;
 use Domain\Problems\Models\Problem;
 use Domain\Problems\Resolvers\ProblemResolver;
@@ -27,14 +26,14 @@ final readonly class NotifyProblemHandoffRead implements Listener
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Scoped(ProblemResolver::HANDED_TO, 'reader'), Scoped(ProblemResolver::WITH_MESSAGE)]
+        #[Optional]
         private ProblemResolver $problem,
 
     ) {}
 
     public function handle(MessageRead $event): Generator
     {
-        if ($this->problem->exists()) {
+        if ($this->problem->handedTo($event->reader)->withMessage($event->message())->exists()) {
             yield new ProblemHandoffRead();
         }
     }

@@ -399,16 +399,6 @@ final readonly class SharedMarkupValidator extends ArchitectureValidator
         return false;
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('copies another style and library composition are notified apart', ['tests/Fixtures/SharedMarkup', 'tests/Fixtures/SharedMarkup/NoteCard.vue', 'tests/Fixtures/SharedMarkup/TaskCard.vue', 'tests/Fixtures/SharedMarkup/WarningCard.vue'], ['same part in another style: tests/Fixtures/SharedMarkup/NoteCard.vue + tests/Fixtures/SharedMarkup/WarningCard.vue: article.border.border-line.p-4.rounded-card', 'same part in another style: tests/Fixtures/SharedMarkup/TaskCard.vue + tests/Fixtures/SharedMarkup/WarningCard.vue: article.border.border-line.p-4.rounded-card', 'same part: tests/Fixtures/SharedMarkup/NoteCard.vue + tests/Fixtures/SharedMarkup/TaskCard.vue: article.border.border-line.p-4.rounded-card'])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -418,6 +408,14 @@ final readonly class SharedMarkupValidator extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('copies another style and library composition are notified apart', ['tests/Fixtures/SharedMarkup', 'tests/Fixtures/SharedMarkup/NoteCard.vue', 'tests/Fixtures/SharedMarkup/TaskCard.vue', 'tests/Fixtures/SharedMarkup/WarningCard.vue'], ['same part in another style: tests/Fixtures/SharedMarkup/NoteCard.vue + tests/Fixtures/SharedMarkup/WarningCard.vue: article.border.border-line.p-4.rounded-card', 'same part in another style: tests/Fixtures/SharedMarkup/TaskCard.vue + tests/Fixtures/SharedMarkup/WarningCard.vue: article.border.border-line.p-4.rounded-card', 'same part: tests/Fixtures/SharedMarkup/NoteCard.vue + tests/Fixtures/SharedMarkup/TaskCard.vue: article.border.border-line.p-4.rounded-card'])];
+            }
+
             private const string EXTRACT_THEM = 'Move each shared piece into one @components part and use it in both places.';
 
             public function test_copies_another_style_and_library_composition_are_notified_apart(): void

@@ -211,16 +211,6 @@ final readonly class ActorCategoryScan extends ArchitectureValidator
         return "{$file->path}:{$node->getStartLine()} {$what}";
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('the scan finds a choice on the agent type', ['tests/Fixtures/Architecture/ActorCategory/AgentOnlyGreeting.php'], ['tests/Fixtures/Architecture/ActorCategory/AgentOnlyGreeting.php:17 chooses behaviour by the stored type of an actor class']), new FixtureCase('the scan finds predicates that choose behaviour and leaves identity matching', ['tests/Fixtures/Architecture/ActorCategory/ActorChoice.php'], ['tests/Fixtures/Architecture/ActorCategory/ActorChoice.php:13 chooses behaviour by an actor category predicate', 'tests/Fixtures/Architecture/ActorCategory/ActorChoice.php:17 chooses behaviour by an actor category predicate', 'tests/Fixtures/Architecture/ActorCategory/ActorChoice.php:21 chooses behaviour by an actor category predicate', 'tests/Fixtures/Architecture/ActorCategory/ActorChoice.php:26 chooses behaviour by an actor category predicate'])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -231,6 +221,14 @@ final readonly class ActorCategoryScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('the scan finds a choice on the agent type', ['tests/Fixtures/Architecture/ActorCategory/AgentOnlyGreeting.php'], ['tests/Fixtures/Architecture/ActorCategory/AgentOnlyGreeting.php:17 chooses behaviour by the stored type of an actor class']), new FixtureCase('the scan finds predicates that choose behaviour and leaves identity matching', ['tests/Fixtures/Architecture/ActorCategory/ActorChoice.php'], ['tests/Fixtures/Architecture/ActorCategory/ActorChoice.php:13 chooses behaviour by an actor category predicate', 'tests/Fixtures/Architecture/ActorCategory/ActorChoice.php:17 chooses behaviour by an actor category predicate', 'tests/Fixtures/Architecture/ActorCategory/ActorChoice.php:21 chooses behaviour by an actor category predicate', 'tests/Fixtures/Architecture/ActorCategory/ActorChoice.php:26 chooses behaviour by an actor category predicate'])];
+            }
+
             private const string HOW_TO_FIX = 'Ask whether the actor may do the thing (an ability), never what kind it is.';
 
             private const string ACTOR_TYPE_RESULT = 'chooses behaviour by the stored type of an actor class';

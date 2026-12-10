@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Resolvers;
 
 use App\Models\Support\JournalBuilder;
-use App\Support\IdList;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Plans\Exceptions\PhaseMissing;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Resolvers\Concerns\PhaseResolverIdeSupport;
@@ -53,18 +51,5 @@ class PhaseResolver extends ModelResolver
         int $limit,
     ): EloquentCollection {
         return $query->ofPlan($planId)->numberedAfter($after)->inNumberOrder()->limit($limit)->get();
-    }
-
-    /**
-     * The phases that hold any of these tasks, with their tasks.
-     *
-     * @param  string|list<string>  ...$ids
-     * @return ScopedRecordSelection<Phase>
-     */
-    public static function holdingAnyTask(array|string ...$ids): ScopedRecordSelection
-    {
-        $flatIds = IdList::flatten($ids);
-
-        return self::withScope(static fn (JournalBuilder $query) => $query->holdingAnyTask($flatIds)->with('phaseTasks'));
     }
 }

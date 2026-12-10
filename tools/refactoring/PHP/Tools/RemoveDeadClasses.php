@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools;
 
+use Tests\Architecture\Engine\RefactorToolTestCase;
+use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Support\DeadCode;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
@@ -54,5 +56,31 @@ final class RemoveDeadClasses extends RefactorTool
         foreach ($commands as $class => $path) {
             fwrite(STDERR, '  '.$class.' '.substr($path, strlen($this->root) + 1)."\n");
         }
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * The tool reads the dead classes of the whole project but deletes only files of the tree it is given, so a tree
+     * of an unused class outside app and the domains keeps its file; nothing is written.
+     */
+    public static function tests(): RefactorToolTestCase
+    {
+        return new class extends RefactorToolTestCase
+        {
+            /**
+             * @return list<ToolFixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [
+                    new ToolFixtureCase(
+                        'an unused class outside app and the domains keeps its file',
+                        new RemoveDeadClasses(),
+                        ['tests/Fixtures/RefactorTools/RemoveDeadClasses/Orphan.php'],
+                    ),
+                ];
+            }
+        };
     }
 }

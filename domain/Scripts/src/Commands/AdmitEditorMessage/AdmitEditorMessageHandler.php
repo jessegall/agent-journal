@@ -6,7 +6,6 @@ namespace Domain\Scripts\Commands\AdmitEditorMessage;
 
 use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Results\AfterCommit;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Time\Contracts\ServerClock;
 use Domain\Scripts\Commands\Support\ScriptCommandHandler;
@@ -30,7 +29,7 @@ final readonly class AdmitEditorMessageHandler extends ScriptCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('agentId'), Lock]
+        #[Lock]
         private ScriptEditorResolver $editor,
 
         // ----------[ Dependencies ]----------
@@ -44,7 +43,7 @@ final readonly class AdmitEditorMessageHandler extends ScriptCommandHandler
      */
     public function handle(AdmitEditorMessageCommand $command): Generator
     {
-        $editor = $this->editor->resolve();
+        $editor = $this->editor->byId($command->agentId)->resolve();
 
         if (! $editor->hasScriptEditorBinding($command->bindingId)) {
             return;

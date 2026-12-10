@@ -77,16 +77,6 @@ final readonly class StaticModelCallScan extends ArchitectureValidator
         return ['line' => $call->getStartLine(), 'site' => $site, 'class' => $class, 'method' => $method];
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('a child made by hand is found and one made through its parent is not', ['tests/Fixtures/ChildConstructors'], [['line' => 18, 'site' => 'Tests\Fixtures\ChildConstructors\Commands\WriteNoteHandler', 'class' => 'Tests\Fixtures\ChildConstructors\Models\Note', 'method' => 'write'], ['line' => 21, 'site' => 'Tests\Fixtures\ChildConstructors\Commands\WriteNoteHandler', 'class' => 'Tests\Fixtures\ChildConstructors\Models\NoteLine', 'method' => 'create'], ['line' => 22, 'site' => 'Tests\Fixtures\ChildConstructors\Commands\WriteNoteHandler', 'class' => 'Tests\Fixtures\ChildConstructors\Models\NoteLine', 'method' => 'new'], ['line' => 24, 'site' => 'Tests\Fixtures\ChildConstructors\Commands\WriteNoteHandler', 'class' => 'Tests\Fixtures\ChildConstructors\Models\NoteLine', 'method' => 'lengthOf']]), new FixtureCase('no code makes a child outside its parent', ['tests/Fixtures/ChildConstructors'], [['line' => 18, 'site' => 'Tests\Fixtures\ChildConstructors\Commands\WriteNoteHandler', 'class' => 'Tests\Fixtures\ChildConstructors\Models\Note', 'method' => 'write'], ['line' => 21, 'site' => 'Tests\Fixtures\ChildConstructors\Commands\WriteNoteHandler', 'class' => 'Tests\Fixtures\ChildConstructors\Models\NoteLine', 'method' => 'create'], ['line' => 22, 'site' => 'Tests\Fixtures\ChildConstructors\Commands\WriteNoteHandler', 'class' => 'Tests\Fixtures\ChildConstructors\Models\NoteLine', 'method' => 'new'], ['line' => 24, 'site' => 'Tests\Fixtures\ChildConstructors\Commands\WriteNoteHandler', 'class' => 'Tests\Fixtures\ChildConstructors\Models\NoteLine', 'method' => 'lengthOf']])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -97,6 +87,14 @@ final readonly class StaticModelCallScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a child made by hand is found and one made through its parent is not', ['tests/Fixtures/ChildConstructors'], [['line' => 18, 'site' => 'Tests\Fixtures\ChildConstructors\Commands\WriteNoteHandler', 'class' => 'Tests\Fixtures\ChildConstructors\Models\Note', 'method' => 'write'], ['line' => 21, 'site' => 'Tests\Fixtures\ChildConstructors\Commands\WriteNoteHandler', 'class' => 'Tests\Fixtures\ChildConstructors\Models\NoteLine', 'method' => 'create'], ['line' => 22, 'site' => 'Tests\Fixtures\ChildConstructors\Commands\WriteNoteHandler', 'class' => 'Tests\Fixtures\ChildConstructors\Models\NoteLine', 'method' => 'new'], ['line' => 24, 'site' => 'Tests\Fixtures\ChildConstructors\Commands\WriteNoteHandler', 'class' => 'Tests\Fixtures\ChildConstructors\Models\NoteLine', 'method' => 'lengthOf']]), new FixtureCase('no code makes a child outside its parent', ['tests/Fixtures/ChildConstructors'], [['line' => 18, 'site' => 'Tests\Fixtures\ChildConstructors\Commands\WriteNoteHandler', 'class' => 'Tests\Fixtures\ChildConstructors\Models\Note', 'method' => 'write'], ['line' => 21, 'site' => 'Tests\Fixtures\ChildConstructors\Commands\WriteNoteHandler', 'class' => 'Tests\Fixtures\ChildConstructors\Models\NoteLine', 'method' => 'create'], ['line' => 22, 'site' => 'Tests\Fixtures\ChildConstructors\Commands\WriteNoteHandler', 'class' => 'Tests\Fixtures\ChildConstructors\Models\NoteLine', 'method' => 'new'], ['line' => 24, 'site' => 'Tests\Fixtures\ChildConstructors\Commands\WriteNoteHandler', 'class' => 'Tests\Fixtures\ChildConstructors\Models\NoteLine', 'method' => 'lengthOf']])];
+            }
+
             private const string FIXTURES = 'tests/Fixtures/ChildConstructors';
 
             /**

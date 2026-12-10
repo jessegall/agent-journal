@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Skills\Models;
 
+use App\Agents\Models\AgentSession;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
+use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Records\RecordMetadata;
@@ -14,12 +16,14 @@ use App\Skills\Dtos\GenerationReport;
 use App\Skills\Enums\GenerationStatus;
 use App\Skills\Events\SkillGenerationRetired;
 use App\Skills\Exceptions\SkillGenerationImmutable;
+use App\Skills\Models\Concerns\Api\SkillGenerationRelationApi;
 use App\Skills\Resources\SkillGenerationResource;
 use App\Support\Concerns\OrdersById;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\LaravelData\DataCollection;
 
 /**
@@ -40,6 +44,7 @@ final class SkillGeneration extends JournalModel implements RootModel
 {
     use Linkable;
     use OrdersById;
+    use SkillGenerationRelationApi;
 
     /**
      * @return array<string, string>
@@ -145,12 +150,22 @@ final class SkillGeneration extends JournalModel implements RootModel
         }
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * @return HasMany<AgentSession, $this>
+     */
+    public function agentSessions(): HasMany
+    {
+        return $this->hasMany(AgentSession::class);
+    }
+
     // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function inState(Builder $query, GenerationStatus $status): void
     {
         $query->where('status', $status->value);

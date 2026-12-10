@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools;
 
+use ReflectionProperty;
+use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Support\DeclaredName;
 use Tests\Architecture\Support\NameWords;
 use Tests\Architecture\Support\ProjectNames;
@@ -104,5 +106,45 @@ final class PrintNameWords extends RefactorTool implements TakesArguments
         }
 
         return $words;
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * The words after the tool's name narrow it: since and type are read, and without them nothing is narrowed. The run
+     * itself reads every name of the project, so only its arguments are proven here.
+     */
+    public static function tests(): RefactorToolTestCase
+    {
+        return new class extends RefactorToolTestCase
+        {
+            public function test_since_and_type_are_read_from_the_words_after_the_name(): void
+            {
+                $tool = PrintNameWords::fromArguments(['since=abc123', 'type=method']);
+
+                $this->assertSame('abc123', $this->valueOf($tool, 'since'));
+                $this->assertSame('method', $this->valueOf($tool, 'type'));
+            }
+
+            public function test_no_words_narrow_nothing(): void
+            {
+                $tool = PrintNameWords::fromArguments([]);
+
+                $this->assertSame('', $this->valueOf($tool, 'since'));
+                $this->assertSame('', $this->valueOf($tool, 'type'));
+            }
+
+            public function test_a_word_without_an_equals_sign_is_an_empty_option(): void
+            {
+                $tool = PrintNameWords::fromArguments(['type']);
+
+                $this->assertSame('', $this->valueOf($tool, 'type'));
+            }
+
+            private function valueOf(PrintNameWords $tool, string $property): string
+            {
+                return new ReflectionProperty(PrintNameWords::class, $property)->getValue($tool);
+            }
+        };
     }
 }

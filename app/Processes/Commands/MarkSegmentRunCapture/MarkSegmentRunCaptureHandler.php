@@ -7,9 +7,7 @@ namespace App\Processes\Commands\MarkSegmentRunCapture;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\Models\ProcessRun;
 use App\Resolvers\Processes\ProcessRunResolver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Scoped;
 
 /**
  * Makes the one change of the segment run its command names.
@@ -23,14 +21,14 @@ final readonly class MarkSegmentRunCaptureHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('processRunId'), Lock, Scoped(ProcessRunResolver::ACROSS_ACTORS, ProcessRunResolver::ACROSS_PROJECTS)]
+        #[Lock]
         private ProcessRunResolver $run,
 
     ) {}
 
     public function handle(MarkSegmentRunCaptureCommand $command): void
     {
-        $segmentRun = $this->run->resolve()->getSegmentRun($command->segmentRunId);
+        $segmentRun = $this->run->acrossActors()->acrossProjects()->byId($command->processRunId)->resolve()->getSegmentRun($command->segmentRunId);
 
         $segmentRun->markCapture($command->status);
     }

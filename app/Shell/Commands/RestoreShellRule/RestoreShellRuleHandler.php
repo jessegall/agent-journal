@@ -15,7 +15,6 @@ use App\Shell\Dtos\ProposedRule;
 use App\Shell\Exceptions\ClassificationRuleRefused;
 use App\Shell\Exceptions\RuleProposalRefused;
 use App\Shell\Models\ClassificationRule;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use Generator;
@@ -36,7 +35,7 @@ final readonly class RestoreShellRuleHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('classificationRuleId'), Lock, Load('project')]
+        #[Lock, Load('project')]
         private ClassificationRuleResolver $rule,
 
     ) {}
@@ -49,7 +48,7 @@ final readonly class RestoreShellRuleHandler implements CommandHandler
      */
     public function handle(RestoreShellRuleCommand $command): Generator
     {
-        $rule = $this->rule->resolve();
+        $rule = $this->rule->byId($command->classificationRuleId)->resolve();
 
         $this->assertCurrent($rule, $command);
 

@@ -65,16 +65,6 @@ final readonly class PageDataResolverNameScan extends ArchitectureValidator
         return $isPageDataResolver && ! str_ends_with($name, self::SUFFIX);
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('a page data resolver named without data is found and one named for data is not', ['tests/Fixtures/PageDataResolverNames'], ['Tests\Fixtures\PageDataResolverNames\ProjectsResolver']), new FixtureCase('every page data resolver is named for data', ['tests/Fixtures/PageDataResolverNames'], ['Tests\Fixtures\PageDataResolverNames\ProjectsResolver'])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -85,6 +75,14 @@ final readonly class PageDataResolverNameScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a page data resolver named without data is found and one named for data is not', ['tests/Fixtures/PageDataResolverNames'], ['Tests\Fixtures\PageDataResolverNames\ProjectsResolver']), new FixtureCase('every page data resolver is named for data', ['tests/Fixtures/PageDataResolverNames'], ['Tests\Fixtures\PageDataResolverNames\ProjectsResolver'])];
+            }
+
             private const string FIXTURES = 'tests/Fixtures/PageDataResolverNames';
 
             private const string FIX = 'Put these lines in a file and rename them with php tools/refactor move-classes --list=<file> --apply:';

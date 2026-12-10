@@ -86,6 +86,16 @@ final class MessagePin extends JournalModel
         return MessagePinResource::from($this);
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<Chat, $this>
+     */
+    public function chat(): BelongsTo
+    {
+        return $this->belongsTo(Chat::class, 'chat_id');
+    }
+
     // ----------[ Internals ]----------
 
     private function setMessage(ActorReference $owner, string $inboxId, string $messageId): void

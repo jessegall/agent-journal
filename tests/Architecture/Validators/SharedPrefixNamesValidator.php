@@ -9,6 +9,7 @@ use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\NameGrammar;
 use Tests\Support\ScanCache\NodeIndex;
@@ -248,13 +249,22 @@ final readonly class SharedPrefixNamesValidator extends ArchitectureValidator
         return new SharedPrefixNames();
     }
 
-    // ----------[ Fixtures ]----------
+    // ----------[ Tests ]----------
 
     /**
-     * @return list<FixtureCase>
+     * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function fixtures(): array
+    public function tests(): ArchitectureValidatorTestCase
     {
-        return [new FixtureCase('no parameter keeps a leading word its context already says', ['tests/Fixtures/SharedPrefixNames'], ['15	NoteLabeler::label	$noteTitle	$title'], leftAfterTool: [])];
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('no parameter keeps a leading word its context already says', ['tests/Fixtures/SharedPrefixNames'], ['15	NoteLabeler::label	$noteTitle	$title'], leftAfterTool: [])];
+            }
+        };
     }
 }

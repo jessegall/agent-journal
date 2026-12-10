@@ -7,6 +7,7 @@ namespace Tests\Architecture\Engine;
 use Illuminate\Contracts\Foundation\Application;
 use PHPUnit\Framework\Assert;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\ExpectationFailedException;
 use ReflectionClass;
 use ReflectionMethod;
 use Throwable;
@@ -45,6 +46,14 @@ abstract class OwnTestCase extends Assert
     protected function addToAssertionCount(int $count): void {}
 
     /**
+     * Whether the class holds a test at all.
+     */
+    public function hasTests(): bool
+    {
+        return $this->ownTests() !== [];
+    }
+
+    /**
      * Runs every test of the class, each data set of a test with a data provider apart, and gives what failed: one
      * line per failed test, naming it and saying why.
      *
@@ -60,7 +69,7 @@ abstract class OwnTestCase extends Assert
                     $this->setUp();
                     $method->invokeArgs($this, $arguments);
                 } catch (Throwable $failure) {
-                    $failures[] = "{$method->getName()}{$set}: ".$failure::class.": {$failure->getMessage()}";
+                    $failures[] = "{$method->getName()}{$set}: ".self::reasonOf($failure);
                 } finally {
                     $this->tearDown();
                 }
@@ -109,5 +118,15 @@ abstract class OwnTestCase extends Assert
         }
 
         return $sets;
+    }
+
+    /**
+     * What a failed test says: its class and message, and for a failed comparison what differed.
+     */
+    private static function reasonOf(Throwable $failure): string
+    {
+        $difference = $failure instanceof ExpectationFailedException ? $failure->getComparisonFailure()?->getDiff() : null;
+
+        return $failure::class.": {$failure->getMessage()}".($difference === null ? '' : "\n{$difference}");
     }
 }

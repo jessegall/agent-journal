@@ -7,6 +7,7 @@ namespace Tests\Architecture\Support;
 use PhpParser\Comment\Doc;
 use PhpParser\Node;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -43,25 +44,34 @@ final readonly class TextMentionScan extends ArchitectureValidator
         return array_values(array_unique($texts));
     }
 
-    // ----------[ Fixtures ]----------
+    // ----------[ Tests ]----------
 
     /**
-     * @return list<FixtureCase>
+     * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function fixtures(): array
+    public function tests(): ArchitectureValidatorTestCase
     {
-        return [new FixtureCase('a test that does not name its fixer is found', ['tests/Fixtures/FixerNames'], ['/**
- * Says nothing of the tool that fixes it.
- */', '/**
- * Names its fixer: php tools/refactoring/tidy-notes.php --apply.
- */', '/**
- * Fixes what NotesTidyTest and NotesNamedTest find.
- */', 'tidied']), new FixtureCase('every test a fixer names names the fixer', ['tests/Fixtures/FixerNames'], ['/**
- * Says nothing of the tool that fixes it.
- */', '/**
- * Names its fixer: php tools/refactoring/tidy-notes.php --apply.
- */', '/**
- * Fixes what NotesTidyTest and NotesNamedTest find.
- */', 'tidied'])];
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a test that does not name its fixer is found', ['tests/Fixtures/FixerNames'], ['/**
+         * Says nothing of the tool that fixes it.
+         */', '/**
+         * Names its fixer: php tools/refactoring/tidy-notes.php --apply.
+         */', '/**
+         * Fixes what NotesTidyTest and NotesNamedTest find.
+         */', 'tidied']), new FixtureCase('every test a fixer names names the fixer', ['tests/Fixtures/FixerNames'], ['/**
+         * Says nothing of the tool that fixes it.
+         */', '/**
+         * Names its fixer: php tools/refactoring/tidy-notes.php --apply.
+         */', '/**
+         * Fixes what NotesTidyTest and NotesNamedTest find.
+         */', 'tidied'])];
+            }
+        };
     }
 }

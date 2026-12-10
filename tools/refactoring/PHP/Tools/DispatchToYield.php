@@ -12,6 +12,8 @@ use PhpParser\Node\Name;
 use PhpParser\Node\Param;
 use PhpParser\Node\Stmt;
 use PhpParser\Node\UseItem;
+use Tests\Architecture\Engine\RefactorToolTestCase;
+use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Support\BusDispatchScan;
 use Tools\Refactoring\PHP\Steps\DropUnusedImports;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
@@ -298,5 +300,41 @@ final class DispatchToYield extends RefactorTool
     private static function note(TreeFile $file, string $message): void
     {
         fwrite(STDERR, "{$file->path}: {$message}\n");
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * A handler's own dispatch becomes a yield and its dispatcher goes, a method handle() calls that dispatches yields
+     * from handle(), and a dispatch inside a closure stays for a hand fix; nothing is written.
+     */
+    public static function tests(): RefactorToolTestCase
+    {
+        return new class extends RefactorToolTestCase
+        {
+            /**
+             * @return list<ToolFixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [
+                    new ToolFixtureCase(
+                        'a dispatch in handle becomes a yield and the dispatcher goes',
+                        new DispatchToYield(),
+                        ['tests/Fixtures/RefactorTools/DispatchToYield/NoteHandler.php'],
+                    ),
+                    new ToolFixtureCase(
+                        'a method handle calls yields and handle yields from it',
+                        new DispatchToYield(),
+                        ['tests/Fixtures/RefactorTools/DispatchToYield/AnnouncingHandler.php'],
+                    ),
+                    new ToolFixtureCase(
+                        'a dispatch inside a closure is left for a hand fix',
+                        new DispatchToYield(),
+                        ['tests/Fixtures/RefactorTools/DispatchToYield/ClosureHandler.php'],
+                    ),
+                ];
+            }
+        };
     }
 }

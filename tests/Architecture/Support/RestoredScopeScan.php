@@ -95,16 +95,6 @@ final readonly class RestoredScopeScan extends ArchitectureValidator
         return $receiver instanceof Expr\Variable && $receiver->name === 'this';
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('a holder set and restored by hand is found', ['tests/Fixtures/Scopes/RestoresByHand.php', 'tests/Fixtures/Scopes'], [['line' => 25, 'receiver' => '$this->actors']])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -115,6 +105,14 @@ final readonly class RestoredScopeScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a holder set and restored by hand is found', ['tests/Fixtures/Scopes/RestoresByHand.php', 'tests/Fixtures/Scopes'], [['line' => 25, 'receiver' => '$this->validator->actors']])];
+            }
+
             private const string HOW_TO_FIX = 'Give the holder within(value, work) and call it instead of setting and restoring it:';
 
             /**

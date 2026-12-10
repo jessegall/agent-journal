@@ -20,7 +20,6 @@ use App\Sharing\Models\Share;
 use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Models\ShareGatewayEndpoint;
 use App\Sharing\Models\ShareGatewayOperation;
-use App\Support\Resolver\Attributes\Bind;
 
 /**
  * Records a gateway outcome under the locks of the installation, configuration, endpoint, shares and operation, once
@@ -39,7 +38,6 @@ final readonly class RecordGatewayOutcomeHandler extends SharingCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind]
         private ShareGatewayOperationResolver $operation,
 
     ) {}
@@ -48,7 +46,7 @@ final readonly class RecordGatewayOutcomeHandler extends SharingCommandHandler
     {
         $this->assertCurrentGatewayRun($this->lockedInstallation(), $command->runId);
 
-        $claimed = $this->operation->resolve();
+        $claimed = $this->operation->byId($command->operationId)->resolve();
 
         $configuration = $this->lockedConfigurationOf($claimed);
         $endpoint = $this->startedEndpoint($configuration, $command);

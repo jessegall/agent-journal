@@ -10,6 +10,7 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\ClassLike;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -109,13 +110,22 @@ final readonly class OptionalDomainUseScan extends ArchitectureValidator
         return '';
     }
 
-    // ----------[ Fixtures ]----------
+    // ----------[ Tests ]----------
 
     /**
-     * @return list<FixtureCase>
+     * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function fixtures(): array
+    public function tests(): ArchitectureValidatorTestCase
     {
-        return [new FixtureCase('only marked classes name an optional domain', ['tests/Fixtures/Architecture/OptionalDomains'], ['tests/Fixtures/Architecture/OptionalDomains/Commands/QuietHandler.php:10 depends on Tests\Fixtures\Architecture\OptionalDomains\Notifications\NotificationsDomain, which is not optional here', 'tests/Fixtures/Architecture/OptionalDomains/Commands/ValueHandler.php:10 depends on Tests\Fixtures\Architecture\OptionalDomains\Notifications\NotificationsDomain, which is not optional here', 'tests/Fixtures/Architecture/OptionalDomains/Reports/MarkedListener.php:11 depends on Tests\Fixtures\Architecture\OptionalDomains\Notifications\NotificationsDomain, which is not optional here', 'tests/Fixtures/Architecture/OptionalDomains/Reports/RequiredMark.php:10 depends on Tests\Fixtures\Architecture\OptionalDomains\Accounts\AccountsDomain, which is not optional here'], judge: new OptionalDomainUseScan([])), new FixtureCase('an unmarked use and a mark on a domain that is not optional are found', ['tests/Fixtures/Architecture/OptionalDomains'], ['tests/Fixtures/Architecture/OptionalDomains/Reports/RequiredMark.php:10 depends on Tests\Fixtures\Architecture\OptionalDomains\Accounts\AccountsDomain, which is not optional here', 'tests/Fixtures/Architecture/OptionalDomains/Reports/UnmarkedListener.php:11 names optional domain Tests\Fixtures\Architecture\OptionalDomains\Notifications\NotificationsDomain unmarked', 'tests/Fixtures/Architecture/OptionalDomains/Reports/UnmarkedListener.php:13 names optional domain Tests\Fixtures\Architecture\OptionalDomains\Notifications\NotificationsDomain unmarked'], judge: new OptionalDomainUseScan(['Tests\Fixtures\Architecture\OptionalDomains\Notifications\NotificationsDomain' => 'Tests\Fixtures\Architecture\OptionalDomains\Notifications']))];
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('only marked classes name an optional domain', ['tests/Fixtures/Architecture/OptionalDomains'], ['tests/Fixtures/Architecture/OptionalDomains/Commands/QuietHandler.php:10 depends on Tests\Fixtures\Architecture\OptionalDomains\Notifications\NotificationsDomain, which is not optional here', 'tests/Fixtures/Architecture/OptionalDomains/Commands/ValueHandler.php:10 depends on Tests\Fixtures\Architecture\OptionalDomains\Notifications\NotificationsDomain, which is not optional here', 'tests/Fixtures/Architecture/OptionalDomains/Reports/MarkedListener.php:11 depends on Tests\Fixtures\Architecture\OptionalDomains\Notifications\NotificationsDomain, which is not optional here', 'tests/Fixtures/Architecture/OptionalDomains/Reports/RequiredMark.php:10 depends on Tests\Fixtures\Architecture\OptionalDomains\Accounts\AccountsDomain, which is not optional here'], judge: new OptionalDomainUseScan([])), new FixtureCase('an unmarked use and a mark on a domain that is not optional are found', ['tests/Fixtures/Architecture/OptionalDomains'], ['tests/Fixtures/Architecture/OptionalDomains/Reports/RequiredMark.php:10 depends on Tests\Fixtures\Architecture\OptionalDomains\Accounts\AccountsDomain, which is not optional here', 'tests/Fixtures/Architecture/OptionalDomains/Reports/UnmarkedListener.php:11 names optional domain Tests\Fixtures\Architecture\OptionalDomains\Notifications\NotificationsDomain unmarked', 'tests/Fixtures/Architecture/OptionalDomains/Reports/UnmarkedListener.php:13 names optional domain Tests\Fixtures\Architecture\OptionalDomains\Notifications\NotificationsDomain unmarked'], judge: new OptionalDomainUseScan(['Tests\Fixtures\Architecture\OptionalDomains\Notifications\NotificationsDomain' => 'Tests\Fixtures\Architecture\OptionalDomains\Notifications']))];
+            }
+        };
     }
 }

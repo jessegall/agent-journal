@@ -9,6 +9,8 @@ use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -87,5 +89,34 @@ final readonly class ModelTimestampCastValidator extends ArchitectureValidator
         }
 
         return $arrays;
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * Its own tests, for what its fixtures cannot say: none written yet.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [
+                    new FixtureCase(
+                        'created_at in casts() and updated_at in $casts are found',
+                        ['tests/Fixtures/ModelTimestampCastValidator/Bad'],
+                        [
+                            "14\tTests\\Fixtures\\ModelTimestampCastValidator\\Bad\\Models\\Moon casts created_at",
+                            "19\tTests\\Fixtures\\ModelTimestampCastValidator\\Bad\\Models\\Moon casts updated_at",
+                        ],
+                    ),
+                    new FixtureCase('a model casting only other columns is kept', ['tests/Fixtures/ModelTimestampCastValidator/Good'], []),
+                ];
+            }
+        };
     }
 }

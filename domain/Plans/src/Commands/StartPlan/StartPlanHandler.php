@@ -6,7 +6,6 @@ namespace Domain\Plans\Commands\StartPlan;
 
 use App\Bus\Attributes\Atomic;
 use App\States\Contracts\Work\CallerStackTargetReader;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Plans\Commands\RecordPlanProgress\RecordPlanProgressCommand;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
@@ -29,7 +28,7 @@ final readonly class StartPlanHandler extends PlanCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock]
+        #[Lock]
         private PlanResolver $plan,
 
         // ----------[ Dependencies ]----------
@@ -40,7 +39,7 @@ final readonly class StartPlanHandler extends PlanCommandHandler
 
     public function handle(StartPlanCommand $command): Generator
     {
-        $plan = $this->plan->resolve();
+        $plan = $this->plan->byId($command->planId)->resolve();
 
         if (! $plan->startOnce($command->actor())) {
             return;

@@ -54,16 +54,6 @@ final readonly class ConstructorValidationValidator extends ArchitectureValidato
         return 'Check the field with a validation attribute on it, not in the constructor.';
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('a value class whose constructor throws is listed and others are not', ['tests/Fixtures/ConstructorChecks/CheckedByMethod.php', 'tests/Fixtures/ConstructorChecks/CheckedInConstructor.php', 'tests/Fixtures/ConstructorChecks/CheckedThroughMethod.php', 'tests/Fixtures/ConstructorChecks'], ['tests/Fixtures/ConstructorChecks/CheckedByMethod.php:12', 'tests/Fixtures/ConstructorChecks/CheckedInConstructor.php:12', 'tests/Fixtures/ConstructorChecks/CheckedThroughMethod.php:11'])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -74,6 +64,14 @@ final readonly class ConstructorValidationValidator extends ArchitectureValidato
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a value class whose constructor throws is listed and others are not', ['tests/Fixtures/ConstructorChecks/CheckedByMethod.php', 'tests/Fixtures/ConstructorChecks/CheckedInConstructor.php', 'tests/Fixtures/ConstructorChecks/CheckedThroughMethod.php', 'tests/Fixtures/ConstructorChecks'], ['tests/Fixtures/ConstructorChecks/CheckedByMethod.php:12', 'tests/Fixtures/ConstructorChecks/CheckedInConstructor.php:12', 'tests/Fixtures/ConstructorChecks/CheckedThroughMethod.php:11'])];
+            }
+
             public function test_a_value_class_whose_constructor_throws_is_listed_and_others_are_not(): void
             {
                 $this->assertSame(

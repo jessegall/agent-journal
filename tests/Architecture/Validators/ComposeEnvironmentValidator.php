@@ -6,6 +6,7 @@ namespace Tests\Architecture\Validators;
 
 use Symfony\Component\Yaml\Yaml;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -79,13 +80,22 @@ final readonly class ComposeEnvironmentValidator extends ArchitectureValidator
         return is_array($environment) && array_diff_assoc($shared, $environment) === [];
     }
 
-    // ----------[ Fixtures ]----------
+    // ----------[ Tests ]----------
 
     /**
-     * @return list<FixtureCase>
+     * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function fixtures(): array
+    public function tests(): ArchitectureValidatorTestCase
     {
-        return [new FixtureCase('a service without the shared environment is caught', ['tests/Fixtures/Architecture/Compose/missing-environment.yaml'], ['queue'])];
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a service without the shared environment is caught', ['tests/Fixtures/Architecture/Compose/missing-environment.yaml'], ['queue'])];
+            }
+        };
     }
 }

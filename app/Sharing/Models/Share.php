@@ -10,6 +10,7 @@ use App\Access\Grants\Dtos\Approval;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
+use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\Concerns\FindsForUpdate;
 use App\Models\Support\Concerns\HasNumber;
 use App\Models\Support\Contracts\RootModel;
@@ -19,7 +20,6 @@ use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\Models\Project;
 use App\Records\Contracts\Numbered;
-use App\Records\Models\Link;
 use App\Records\Models\NumberGroup;
 use App\Records\RecordMetadata;
 use App\Sharing\Concerns\BelongsToOneRoot;
@@ -536,6 +536,14 @@ final class Share extends JournalModel implements KeptGrant, Numbered, ProjectOw
         return $this->members()->ofScopeVersion($this->scope_version)->stillApproved();
     }
 
+    /**
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class, 'project_id');
+    }
+
     // ----------[ Asserts ]----------
 
     /**
@@ -645,7 +653,7 @@ final class Share extends JournalModel implements KeptGrant, Numbered, ProjectOw
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function holdingAuditsPastRetention(Builder $query): void
     {
         $limit = ShareAudit::PRUNE_BATCH + 1;
@@ -658,7 +666,7 @@ final class Share extends JournalModel implements KeptGrant, Numbered, ProjectOw
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function withMemberOnLink(Builder $query, string $linkId): void
     {
         $query->whereHas('members', static fn (Builder $member) => $member->onLinks($linkId)->stillApproved());
@@ -738,7 +746,7 @@ final class Share extends JournalModel implements KeptGrant, Numbered, ProjectOw
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function expiryBatch(Builder $query): void
     {
         $query->pastDeadline()->oldestFirst()->limit(self::EXPIRY_BATCH + 1);
@@ -783,7 +791,7 @@ final class Share extends JournalModel implements KeptGrant, Numbered, ProjectOw
     /**
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function proposedNow(Builder $query): void
     {
         $query->where('status', ShareStatus::Proposed->value)->where('expires_at', '>', CarbonImmutable::now());
@@ -803,7 +811,7 @@ final class Share extends JournalModel implements KeptGrant, Numbered, ProjectOw
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function newestProposalsBy(Builder $query, ActorReference $requester): void
     {
         $query->requestedBy($requester)->newestFirst()->limit(self::PROPOSED_LIMIT);

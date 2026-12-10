@@ -8,6 +8,7 @@ use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Identifier;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -142,13 +143,22 @@ final readonly class CommandTestRequestScan extends ArchitectureValidator
             && self::isOnTheTest($target->var);
     }
 
-    // ----------[ Fixtures ]----------
+    // ----------[ Tests ]----------
 
     /**
-     * @return list<FixtureCase>
+     * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function fixtures(): array
+    public function tests(): ArchitectureValidatorTestCase
     {
-        return [new FixtureCase('a command test that posts or calls a tool is named with its lines', ['tests/Fixtures/CommandTests/PostingCommandScenario.php'], [21, 23, 27])];
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a command test that posts or calls a tool is named with its lines', ['tests/Fixtures/CommandTests/PostingCommandScenario.php'], [21, 23, 27])];
+            }
+        };
     }
 }

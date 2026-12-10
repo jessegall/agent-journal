@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Profiles\Models;
 
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\Casts\StringValueCast;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
@@ -405,7 +406,7 @@ final class ProfileDraft extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function ofProfile(Builder $query, StartProfileKey $profile): void
     {
         $query->where('profile_key', $profile->key);
@@ -417,7 +418,7 @@ final class ProfileDraft extends JournalModel implements RootModel
      * @param  Builder<self>  $query
      * @param  list<string>  $profiles
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function ofProfiles(Builder $query, array $profiles): void
     {
         $query->whereIn('profile_key', $profiles);
@@ -428,7 +429,7 @@ final class ProfileDraft extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function inProfileOrder(Builder $query): void
     {
         $query->orderBy('profile_key');

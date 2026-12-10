@@ -6,6 +6,7 @@ namespace Tools\Refactoring\PHP\Tools;
 
 use App\Models\Support\Concerns\HasCreatedScopes;
 use App\Models\Support\Concerns\HasUpdatedScopes;
+use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\PropertyTarget;
@@ -20,7 +21,10 @@ use PhpParser\Node\Expr;
 use PhpParser\Node\Stmt;
 use PhpParser\PrettyPrinter\Standard;
 use RuntimeException;
+use Tests\Architecture\Engine\RefactorToolTestCase;
+use Tests\Architecture\Engine\ToolFixtureCase;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
+use Tools\Refactoring\PHP\Support\ModelRelations;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TreeFile;
 
@@ -78,14 +82,15 @@ final class ResolverScopes extends RefactorTool
         $class = $resolver->namespacedName?->toString() ?? '';
         $model = $this->modelClassOf($class);
         $scopes = $model === null ? [] : $this->scopesOf($model, $model);
+        $relations = $model === null ? [] : $this->relationNarrowingsOf($model);
 
-        if ($scopes === []) {
+        if ($scopes === [] && $relations === []) {
             return;
         }
 
         $trait = self::traitNameOf($class);
         $taken = $this->takenMethodsOf($resolver);
-        $statements = $this->traitStatements($class, $trait, $scopes, $taken);
+        $statements = $this->traitStatements($class, $trait, $scopes, $relations, $taken);
         $this->addTrait(self::traitPathOf($file->path, $class), $trait, $statements);
 
         if (self::usesTrait($resolver, $trait)) {
@@ -287,10 +292,11 @@ final class ResolverScopes extends RefactorTool
      * The statements of the trait: its strict types declaration and its namespace.
      *
      * @param  list<Stmt\ClassMethod>  $scopes
+     * @param  array<string, array{string, string}>  $relations  each relation narrowing's relation and parameter, by name
      * @param  list<string>  $taken  the method names, in lower case, the resolver or its parent already declares
      * @return list<Stmt>
      */
-    private function traitStatements(string $resolver, string $trait, array $scopes, array $taken): array
+    private function traitStatements(string $resolver, string $trait, array $scopes, array $relations, array $taken): array
     {
         $this->imports = [];
         $summary = '/**'."\n".' * The scopes of '.class_basename($resolver).' by name, written by php tools/refactor resolver-scopes.'."\n".' *'."\n".' * @code-commandments-generated'."\n".' */';
@@ -307,6 +313,13 @@ final class ResolverScopes extends RefactorTool
         foreach ($scopes as $scope) {
             if (! in_array($scope->name->toLowerString(), $taken, true)) {
                 $builder->addStmt($this->narrowingOf($scope));
+                $taken[] = $scope->name->toLowerString();
+            }
+        }
+
+        foreach ($relations as $name => [$relation, $parameter]) {
+            if (! in_array(strtolower($name), $taken, true)) {
+                $builder->addStmt($this->relationNarrowingOf($name, $relation, $parameter));
             }
         }
 
@@ -417,6 +430,96 @@ final class ResolverScopes extends RefactorTool
             ->setReturnType('static')
             ->addStmt(new Stmt\Return_($narrowed))
             ->getNode();
+    }
+
+    /**
+     * The resolver method that narrows it to the records reaching one record through a relation of the model:
+     * $sessions->ofAgent($agentId) for a belongsTo, $inboxes->forUser($userId) for any other relation.
+     */
+    private function relationNarrowingOf(string $name, string $relation, string $parameter): Stmt\ClassMethod
+    {
+        $value = new Node\Param(new Expr\Variable($parameter), null, new Node\Identifier('string'));
+        $query = new Node\Param(new Expr\Variable('query'), null, $this->nameFor(JournalBuilder::class));
+        $relationName = new Node\Arg(new Node\Scalar\String_($relation));
+        $call = new Expr\MethodCall(new Expr\Variable('query'), 'whereRelatedKey', [$relationName, new Node\Arg(new Expr\Variable($parameter))]);
+        $closure = new Expr\ArrowFunction(['static' => true, 'params' => [$query, $value], 'expr' => $call]);
+        $scoped = new Expr\New_($this->nameFor(ClosureScope::class), [new Node\Arg($closure), new Node\Arg(new Expr\Variable($parameter))]);
+        $narrowed = new Expr\MethodCall(new Expr\Variable('this'), 'within', [new Node\Arg($scoped)]);
+
+        return $this->factory->method($name)
+            ->makePublic()
+            ->addParam($value)
+            ->setReturnType('static')
+            ->addStmt(new Stmt\Return_($narrowed))
+            ->getNode();
+    }
+
+    /**
+     * The narrowings the model's plain relations to root models give, by name: of<Relation> for a belongsTo, the model
+     * holding the key; for<Model> for any other, named after its relation when the model has two to that model.
+     *
+     * @return array<string, array{string, string}>  each narrowing's relation and parameter
+     */
+    private function relationNarrowingsOf(string $model): array
+    {
+        $relations = array_values(array_filter($this->relationsOf($model), fn (array $relation): bool => $this->isRootModel($relation[2])));
+        $counts = [];
+
+        foreach ($relations as [, $kind, $related]) {
+            $counts[$related] = ($counts[$related] ?? 0) + ($kind === 'belongsTo' ? 0 : 1);
+        }
+
+        $narrowings = [];
+
+        foreach ($relations as [$method, $kind, $related]) {
+            $short = class_basename($related);
+            $isPlain = $counts[$related] === 1 || in_array($method, [lcfirst($short), Str::plural(lcfirst($short))], true);
+            $forName = $isPlain ? 'for'.$short : 'for'.ucfirst($method);
+            $name = $kind === 'belongsTo' ? 'of'.ucfirst($method) : $forName;
+            $parameter = $kind === 'belongsTo' ? $method.'Id' : lcfirst($short).'Id';
+            $narrowings[$name] ??= [$method, $parameter];
+        }
+
+        return $narrowings;
+    }
+
+    /**
+     * The plain relations a model declares itself or inherits from a model class of the project.
+     *
+     * @return list<array{string, string, string, list<string>}>
+     */
+    private function relationsOf(string $model): array
+    {
+        $declaration = $this->declarationOf($model);
+
+        if (! $declaration instanceof Stmt\Class_) {
+            return [];
+        }
+
+        $parent = $declaration->extends === null ? '' : CodebaseTree::resolvedNameOf($declaration->extends);
+        $inherited = self::isProjectClass($parent) ? $this->relationsOf($parent) : [];
+
+        return [...ModelRelations::of($declaration), ...$inherited];
+    }
+
+    /**
+     * Whether the model, or a model class it extends, is marked a root model.
+     */
+    private function isRootModel(string $model): bool
+    {
+        $declaration = $this->declarationOf($model);
+
+        if (! $declaration instanceof Stmt\Class_) {
+            return false;
+        }
+
+        foreach ($declaration->implements as $interface) {
+            if (CodebaseTree::resolvedNameOf($interface) === RootModel::class) {
+                return true;
+            }
+        }
+
+        return $declaration->extends !== null && $this->isRootModel(CodebaseTree::resolvedNameOf($declaration->extends));
     }
 
     /**
@@ -588,5 +691,33 @@ final class ResolverScopes extends RefactorTool
         }
 
         return 'value';
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * The resolver-scopes tool on a resolver whose model has one scope; nothing is written.
+     */
+    public static function tests(): RefactorToolTestCase
+    {
+        return new class extends RefactorToolTestCase
+        {
+            /**
+             * @return list<ToolFixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [
+                    new ToolFixtureCase(
+                        'a resolver whose model has a scope uses a new trait holding the scope by name',
+                        new ResolverScopes(),
+                        [
+                            'tests/Fixtures/RefactorTools/ResolverScopes/Memo.php',
+                            'tests/Fixtures/RefactorTools/ResolverScopes/MemoResolver.php',
+                        ],
+                    ),
+                ];
+            }
+        };
     }
 }

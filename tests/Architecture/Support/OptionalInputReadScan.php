@@ -173,16 +173,6 @@ final readonly class OptionalInputReadScan extends ArchitectureValidator
             && in_array($node->name->toString(), $methods, true);
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('a presence guard and an empty input validation are listed and a default and a plain value are not', ['tests/Fixtures/OptionalInputReads', 'tests/Fixtures/OptionalInputReads/Http/Requests/NoteRequest.php'], [['line' => 9, 'fault' => 'reads an optional field by hand: use optionalString or optionalInteger of ParsesOptionalInput'], ['line' => 20, 'fault' => 'reads an optional field by hand: use optionalString or optionalInteger of ParsesOptionalInput']])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -193,6 +183,14 @@ final readonly class OptionalInputReadScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a presence guard and an empty input validation are listed and a default and a plain value are not', ['tests/Fixtures/OptionalInputReads', 'tests/Fixtures/OptionalInputReads/Http/Requests/NoteRequest.php'], [['line' => 9, 'fault' => 'reads an optional field by hand: use optionalString or optionalInteger of ParsesOptionalInput'], ['line' => 20, 'fault' => 'reads an optional field by hand: use optionalString or optionalInteger of ParsesOptionalInput']])];
+            }
+
             #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
             public function test_no_request_reads_an_optional_field_by_hand(): void
             {

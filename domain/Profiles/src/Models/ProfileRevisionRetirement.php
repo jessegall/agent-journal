@@ -15,6 +15,7 @@ use Domain\Profiles\Resources\ProfileRevisionRetirementResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * The exact retirement of one profile revision: sessions started from it are refused new turns, while sessions of an
@@ -74,6 +75,16 @@ final class ProfileRevisionRetirement extends JournalModel
     public function asResource(): ProfileRevisionRetirementResource
     {
         return ProfileRevisionRetirementResource::from($this);
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<Profile, $this>
+     */
+    public function profile(): BelongsTo
+    {
+        return $this->belongsTo(Profile::class, 'profile_key', 'key');
     }
 
     // ----------[ Scopes ]----------

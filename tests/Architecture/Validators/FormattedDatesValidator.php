@@ -54,16 +54,6 @@ final readonly class FormattedDatesValidator extends ArchitectureValidator
         return 'Pass the date itself; the configured transformer writes its ISO text.';
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('a date formatted before a value is built is listed', ['tests/Fixtures/FormattedDates/DatedValue.php', 'tests/Fixtures/FormattedDates'], ['tests/Fixtures/FormattedDates/DatedValue.php:24'])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -73,6 +63,14 @@ final readonly class FormattedDatesValidator extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a date formatted before a value is built is listed', ['tests/Fixtures/FormattedDates/DatedValue.php', 'tests/Fixtures/FormattedDates'], ['tests/Fixtures/FormattedDates/DatedValue.php:24'])];
+            }
+
             public function test_a_date_formatted_before_a_value_is_built_is_listed(): void
             {
                 $this->assertSame(

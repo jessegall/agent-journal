@@ -58,16 +58,6 @@ final readonly class CoreChatValidator extends ArchitectureValidator
         return 'Move these into domain/Chat or name what they are.';
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('conversation words are found in file names declarations comments and text', ['tests/Fixtures/CoreDomainText/app/Support/ConversationItem.php'], ['1	core file names Chat', '7	/** Counts conversational records. */', '8	final class ConversationItem', '10	public function currentConversations(): string', '12	return \'Open a conversation\';'])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -77,6 +67,14 @@ final readonly class CoreChatValidator extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('conversation words are found in file names declarations comments and text', ['tests/Fixtures/CoreDomainText/app/Support/ConversationItem.php'], ['1	core file names Chat', '7	/** Counts conversational records. */', '8	final class ConversationItem', '10	public function currentConversations(): string', '12	return \'Open a conversation\';'])];
+            }
+
             public function test_no_core_file_names_chat(): void
             {
                 $faults = self::validatorFaults(CoreChatValidator::class, 'app');

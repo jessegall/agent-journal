@@ -9,7 +9,6 @@ use App\Bus\Contracts\Events\Listener;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use Domain\Plans\Exceptions\PlanUnderReview;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Resolvers\PhaseResolver;
@@ -31,7 +30,7 @@ final readonly class RefuseTaskChangeUnderReview implements Listener
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Lock, Load('plan'), Scoped(PhaseResolver::HOLDING_TASK)]
+        #[Optional, Lock, Load('plan')]
         private PhaseResolver $phase,
 
     ) {}
@@ -41,7 +40,7 @@ final readonly class RefuseTaskChangeUnderReview implements Listener
      */
     public function handle(TaskDescribed $event): void
     {
-        $holder = $this->phase->resolve();
+        $holder = $this->phase->holdingTask($event->taskId)->resolve();
         $holder->forAll(static fn (Phase $phase) => $phase->plan->assertNotUnderReview());
     }
 }

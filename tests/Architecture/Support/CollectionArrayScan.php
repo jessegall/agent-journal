@@ -149,16 +149,6 @@ final readonly class CollectionArrayScan extends ArchitectureValidator
         return ! in_array($name, self::ARRAY_CONVERSIONS, true) && self::isResolvedCollection($expression->var, $collections);
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('array functions are found on direct and assigned collection conversions', ['tests/Fixtures/CollectionArrays/CollectionExample.php'], [['line' => 13, 'function' => 'array_filter', 'method' => 'filter'], ['line' => 14, 'function' => 'array_values', 'method' => 'values']])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -168,6 +158,14 @@ final readonly class CollectionArrayScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('array functions are found on direct and assigned collection conversions', ['tests/Fixtures/CollectionArrays/CollectionExample.php'], [['line' => 13, 'function' => 'array_filter', 'method' => 'filter'], ['line' => 14, 'function' => 'array_values', 'method' => 'values']])];
+            }
+
             #[TimeLimit(seconds: 15, reason: 'It scans PHP source for array functions that consume resolved collections.')]
             public function test_collection_operations_use_collection_methods(): void
             {

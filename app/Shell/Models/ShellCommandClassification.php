@@ -6,6 +6,7 @@ namespace App\Shell\Models;
 
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\Contracts\EventSource;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
@@ -22,6 +23,7 @@ use App\Shell\Resources\ShellCommandClassificationResource;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * The group an agent put a program no rule knows into, in one project: once classified, running the program no longer
@@ -114,6 +116,16 @@ final class ShellCommandClassification extends JournalModel implements EventSour
         return ShellCommandClassificationResource::from($this);
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class, 'project_id');
+    }
+
     // ----------[ Internals ]----------
 
     /**
@@ -142,7 +154,7 @@ final class ShellCommandClassification extends JournalModel implements EventSour
     /**
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function ofProgram(Builder $query, string $program): void
     {
         $query->where('program', $program);

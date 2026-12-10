@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\OpenProcessCard;
 
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Scoped;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Models\Chat;
 use Domain\Chat\Models\ProcessCard;
@@ -24,14 +22,14 @@ final readonly class OpenProcessCardHandler extends ChatCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('address.inbox.id'), Lock, Scoped(reset: true)]
+        #[Lock]
         private ChatResolver $chat,
 
     ) {}
 
     public function handle(OpenProcessCardCommand $command): ProcessCard
     {
-        $chat = $this->chat->resolve();
+        $chat = $this->chat->byId($command->address->inbox->id)->resolve();
 
         return $chat->createProcessCard($command->runId);
     }

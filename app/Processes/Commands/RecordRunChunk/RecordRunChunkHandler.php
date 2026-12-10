@@ -11,9 +11,7 @@ use App\Processes\Exceptions\ChunkRefused;
 use App\Processes\Models\ProcessRun;
 use App\Processes\OutputRecorder;
 use App\Resolvers\Processes\ProcessRunResolver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Scoped;
 
 final readonly class RecordRunChunkHandler implements CommandHandler
 {
@@ -26,7 +24,7 @@ final readonly class RecordRunChunkHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('processRunId'), Lock, Scoped(ProcessRunResolver::ACROSS_ACTORS, ProcessRunResolver::ACROSS_PROJECTS)]
+        #[Lock]
         private ProcessRunResolver $run,
 
         // ----------[ Dependencies ]----------
@@ -46,7 +44,7 @@ final readonly class RecordRunChunkHandler implements CommandHandler
         // The run's lock holds every chunk of it in turn, so one offset is published once.
         $stream = $command->stream;
 
-        $processRun = $this->run->resolve();
+        $processRun = $this->run->acrossActors()->acrossProjects()->byId($command->processRunId)->resolve();
 
         $key = new SegmentKey($command->node, $command->attempt, $command->operation);
         $segment = $processRun->segmentAt($key)->get();

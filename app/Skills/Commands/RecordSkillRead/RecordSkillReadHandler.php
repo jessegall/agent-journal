@@ -7,7 +7,6 @@ namespace App\Skills\Commands\RecordSkillRead;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Support\Resolver\Attributes\Bind;
 
 final readonly class RecordSkillReadHandler implements CommandHandler
 {
@@ -18,14 +17,13 @@ final readonly class RecordSkillReadHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind]
         private AgentSessionResolver $session,
 
     ) {}
 
     public function handle(RecordSkillReadCommand $command): bool
     {
-        $session = $this->session->resolve();
+        $session = $this->session->byId($command->sessionId)->resolve();
 
         $skillKey = $command->skillKey;
 

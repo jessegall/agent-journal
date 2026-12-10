@@ -8,7 +8,6 @@ use App\Bus\Attributes\Atomic;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use Domain\Plans\Commands\RecordPhaseProgress\RecordPhaseProgressCommand;
 use Domain\Plans\Commands\RecordPlanProgress\RecordPlanProgressCommand;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
@@ -31,7 +30,7 @@ final readonly class CountPhaseTaskProgressHandler extends PlanCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Lock, Load('plan'), Scoped(PhaseResolver::HOLDING_TASK)]
+        #[Optional, Lock, Load('plan')]
         private PhaseResolver $phase,
 
     ) {}
@@ -41,7 +40,7 @@ final readonly class CountPhaseTaskProgressHandler extends PlanCommandHandler
      */
     public function handle(CountPhaseTaskProgressCommand $command): Generator
     {
-        $holder = $this->phase->resolve();
+        $holder = $this->phase->holdingTask($command->taskId)->resolve();
 
         if ($holder->isEmpty()) {
             return;

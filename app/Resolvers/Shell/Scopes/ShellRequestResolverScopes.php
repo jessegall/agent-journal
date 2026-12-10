@@ -13,7 +13,7 @@ use Carbon\CarbonImmutable;
 use Closure;
 
 /**
- * The scopes of ShellRequestResolver by name, written by tools/refactoring/resolver-scopes.php.
+ * The scopes of ShellRequestResolver by name, written by php tools/refactor resolver-scopes.
  *
  * @code-commandments-generated
  */
@@ -255,5 +255,15 @@ trait ShellRequestResolverScopes
     public function updatedSince(CarbonImmutable $moment): static
     {
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->updatedSince($moment), $moment));
+    }
+
+    public function ofProject(string $projectId): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $projectId) => $query->whereRelatedKey('project', $projectId), $projectId));
+    }
+
+    public function forRuleProposal(string $ruleProposalId): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $ruleProposalId) => $query->whereRelatedKey('ruleProposal', $ruleProposalId), $ruleProposalId));
     }
 }

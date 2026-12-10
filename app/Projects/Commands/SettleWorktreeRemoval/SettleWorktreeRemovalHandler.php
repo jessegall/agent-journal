@@ -7,7 +7,6 @@ namespace App\Projects\Commands\SettleWorktreeRemoval;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Models\Project;
 use App\Resolvers\Projects\ProjectResolver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 
 final readonly class SettleWorktreeRemovalHandler implements CommandHandler
@@ -19,14 +18,14 @@ final readonly class SettleWorktreeRemovalHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock]
+        #[Lock]
         private ProjectResolver $project,
 
     ) {}
 
     public function handle(SettleWorktreeRemovalCommand $command): void
     {
-        $tree = $this->project->resolve()->getProjectWorktree($command->treeId);
+        $tree = $this->project->byId($command->projectId)->resolve()->getProjectWorktree($command->treeId);
 
         $tree->settleRemoval($command->operationId, $command->isRemoved, $command->diagnostic);
     }

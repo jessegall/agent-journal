@@ -17,19 +17,17 @@ use App\Support\IdList;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Jobs\FinishChatRemoval;
 use Domain\Chat\Models\Chat;
 use Domain\Chat\Resolvers\ChatResolver;
-use Domain\Chat\Resolvers\Scopes\AttachedToScope;
 use Generator;
 use Illuminate\Support\Collection;
 
-// ----------[ Scopes ]----------
-
-#[Scoped(Chat::class, new AttachedToScope())]
-
+/**
+ * Removes a group chat the caller is in: its agents are deleted, its viewers leave, and the rest of the removal runs
+ * after the commit.
+ */
 // ----------[ Attributes ]----------
 
 #[Atomic]
@@ -50,10 +48,10 @@ final readonly class RemoveChatHandler extends ChatCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock, Load('inbox'), Scoped(ChatResolver::CONVERSATIONS)]
+        #[Lock, Load('inbox')]
         private ChatResolver $chat,
 
-        #[Many, Lock, Scoped(AgentResolver::ACTIVE_MEMBER_OF_INBOX)]
+        #[Many, Lock]
         private AgentResolver $agents,
 
     ) {}
@@ -63,11 +61,11 @@ final readonly class RemoveChatHandler extends ChatCommandHandler
      */
     public function handle(RemoveChatCommand $command): Generator
     {
-        $inbox = $this->chat->resolve()->inbox;
+        $inbox = $this->chat->attachedTo($command->actor())->forInbox($command->inboxId)->conversations()->resolve()->inbox;
 
         $inbox->beginRemoval();
 
-        $agents = $this->agentsRemovedWith($this->agents->resolve());
+        $agents = $this->agentsRemovedWith($this->agents->activeMemberOfInbox($command->inboxId)->resolve());
         $inboxes = $this->inboxesRemovedWith($inbox, $agents);
 
         foreach ($agents as $agent) {

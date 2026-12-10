@@ -17,6 +17,7 @@ use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\UnionType;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -126,13 +127,22 @@ final readonly class RecordIdentityScan extends ArchitectureValidator
         return $type instanceof Identifier && $type->toString() === 'string';
     }
 
-    // ----------[ Fixtures ]----------
+    // ----------[ Tests ]----------
 
     /**
-     * @return list<FixtureCase>
+     * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function fixtures(): array
+    public function tests(): ArchitectureValidatorTestCase
     {
-        return [new FixtureCase('separate fields are reported on both commands and events', ['tests/Fixtures/RecordIdentities/SplitRecordCommand.php', 'tests/Fixtures/RecordIdentities/SplitRecordEvent.php', 'tests/Fixtures/RecordIdentities/SplitTargetCommand.php'], ['14 Tests\Fixtures\RecordIdentities\SplitRecordCommand takes a separate source type and ID', '12 Tests\Fixtures\RecordIdentities\SplitRecordEvent takes a separate  type and ID', '16 Tests\Fixtures\RecordIdentities\SplitTargetCommand takes a separate target type and ID'])];
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('separate fields are reported on both commands and events', ['tests/Fixtures/RecordIdentities/SplitRecordCommand.php', 'tests/Fixtures/RecordIdentities/SplitRecordEvent.php', 'tests/Fixtures/RecordIdentities/SplitTargetCommand.php'], ['14 Tests\Fixtures\RecordIdentities\SplitRecordCommand takes a separate source type and ID', '12 Tests\Fixtures\RecordIdentities\SplitRecordEvent takes a separate  type and ID', '16 Tests\Fixtures\RecordIdentities\SplitTargetCommand takes a separate target type and ID'])];
+            }
+        };
     }
 }

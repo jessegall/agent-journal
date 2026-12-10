@@ -37,16 +37,6 @@ final readonly class ClassesDeclared extends ArchitectureValidator
         ), fn (string $name) => $name !== ''));
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('every method of an interface or abstract class is described (2)', ['tests/Fixtures/ContractDescriptions/UndescribedContract.php'], []), new FixtureCase('a method without a description is found (2)', ['tests/Fixtures/ContractDescriptions/UndescribedContract.php'], []), new FixtureCase('a trait with a missing requirement is listed (1)', ['tests/Fixtures/TraitInterfaces'], ['Tests\Fixtures\TraitInterfaces\MarkedItem', 'Tests\Fixtures\TraitInterfaces\UnmarkedItem'])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -57,6 +47,14 @@ final readonly class ClassesDeclared extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('every method of an interface or abstract class is described (2)', ['tests/Fixtures/ContractDescriptions/UndescribedContract.php'], []), new FixtureCase('a method without a description is found (2)', ['tests/Fixtures/ContractDescriptions/UndescribedContract.php'], []), new FixtureCase('a trait with a missing requirement is listed (1)', ['tests/Fixtures/TraitInterfaces'], ['Tests\Fixtures\TraitInterfaces\MarkedItem', 'Tests\Fixtures\TraitInterfaces\UnmarkedItem'])];
+            }
+
             private const string HOW_TO_FIX = 'Move the test that needs the database out of the unit tests, or drop the rows:';
 
             public function test_no_unit_test_uses_the_hook_database(): void

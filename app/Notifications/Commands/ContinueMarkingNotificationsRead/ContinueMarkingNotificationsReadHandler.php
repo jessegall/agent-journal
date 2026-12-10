@@ -13,7 +13,6 @@ use App\Notifications\Jobs\ContinueMarkingNotificationsRead;
 use App\Notifications\Models\NotificationReceipt;
 use App\Notifications\Models\NotificationScope;
 use App\Resolvers\Notifications\NotificationScopeResolver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Generator;
 
@@ -39,7 +38,7 @@ final readonly class ContinueMarkingNotificationsReadHandler implements CommandH
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock]
+        #[Lock]
         private NotificationScopeResolver $scope,
 
     ) {}
@@ -49,7 +48,7 @@ final readonly class ContinueMarkingNotificationsReadHandler implements CommandH
      */
     public function handle(ContinueMarkingNotificationsReadCommand $command): Generator
     {
-        $scope = $this->scope->resolve();
+        $scope = $this->scope->byId($command->scopeId)->resolve();
 
         if (! $scope->isMarkingAll()) {
             return true;

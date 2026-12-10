@@ -17,7 +17,7 @@ use Domain\Problems\Enums\ProblemStatus;
 use Domain\Problems\Enums\ProblemType;
 
 /**
- * The scopes of ProblemResolver by name, written by tools/refactoring/resolver-scopes.php.
+ * The scopes of ProblemResolver by name, written by php tools/refactor resolver-scopes.
  *
  * @code-commandments-generated
  */

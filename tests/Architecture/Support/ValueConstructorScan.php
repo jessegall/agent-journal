@@ -201,16 +201,6 @@ final readonly class ValueConstructorScan extends ArchitectureValidator
         return $folders !== [];
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('a method building a value with new or from is found and its constructor is not', ['tests/Fixtures/ValueConstructors/TallyCounter.php', 'tests/Fixtures/ValueConstructors/Data/Tally.php'], ['18 TallyCounter::built builds Tally', '23 TallyCounter::filled builds Tally'])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -221,6 +211,14 @@ final readonly class ValueConstructorScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a method building a value with new or from is found and its constructor is not', ['tests/Fixtures/ValueConstructors/TallyCounter.php', 'tests/Fixtures/ValueConstructors/Data/Tally.php'], ['18 TallyCounter::built builds Tally', '23 TallyCounter::filled builds Tally'])];
+            }
+
             private const string ADVICE = 'Move it onto its value class as a named constructor, such as PlanProgress::ofTasks($progress).';
 
             #[TimeLimit(seconds: 20, reason: 'It scans PHP source across app and every installed domain.')]

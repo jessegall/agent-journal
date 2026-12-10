@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sessions\Models;
 
+use App\Access\Models\User;
 use App\Actors\PresenceWindow;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\JournalModel;
@@ -15,6 +16,7 @@ use Closure;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property string $id
@@ -74,6 +76,16 @@ final class UserPresence extends JournalModel
     public function asResource(): UserPresenceResource
     {
         return UserPresenceResource::from($this);
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
     }
 
     // ----------[ Scopes ]----------

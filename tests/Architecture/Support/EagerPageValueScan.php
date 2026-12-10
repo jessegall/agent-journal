@@ -173,16 +173,6 @@ final readonly class EagerPageValueScan extends ArchitectureValidator
         return $parameter->flags !== 0;
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('a plain object a plain lazy a plain list and a promoted object are listed', ['tests/Fixtures/LazyPageObjects', 'tests/Fixtures/LazyPageObjects/NotePage.php'], [['line' => 50, 'fault' => 'holds more than a scalar but is read at once: type it ClosureLazy or an Inertia prop'], ['line' => 18, 'fault' => 'holds more than a scalar but is read at once: type it ClosureLazy or an Inertia prop'], ['line' => 22, 'fault' => 'typed Lazy, which the page reads at once: type it ClosureLazy or an Inertia prop'], ['line' => 26, 'fault' => 'holds more than a scalar but is read at once: type it ClosureLazy or an Inertia prop']])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -193,6 +183,14 @@ final readonly class EagerPageValueScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a plain object a plain lazy a plain list and a promoted object are listed', ['tests/Fixtures/LazyPageObjects', 'tests/Fixtures/LazyPageObjects/NotePage.php'], [['line' => 50, 'fault' => 'holds more than a scalar but is read at once: type it ClosureLazy or an Inertia prop'], ['line' => 18, 'fault' => 'holds more than a scalar but is read at once: type it ClosureLazy or an Inertia prop'], ['line' => 22, 'fault' => 'typed Lazy, which the page reads at once: type it ClosureLazy or an Inertia prop'], ['line' => 26, 'fault' => 'holds more than a scalar but is read at once: type it ClosureLazy or an Inertia prop']])];
+            }
+
             #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
             public function test_every_page_value_beyond_a_scalar_is_lazy(): void
             {

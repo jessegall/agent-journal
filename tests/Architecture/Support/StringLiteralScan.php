@@ -46,16 +46,6 @@ final readonly class StringLiteralScan extends ArchitectureValidator
         return ['line' => $token->line, 'text' => $token->text];
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('browser labels and server page texts are read', ['tests/Fixtures/MachineTexts'], [['line' => 3, 'text' => '\'Open on another computer\'']])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -65,6 +55,14 @@ final readonly class StringLiteralScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('browser labels and server page texts are read', ['tests/Fixtures/MachineTexts'], [['line' => 3, 'text' => '\'Open on another computer\'']])];
+            }
+
             private const string COMPUTER = '/\bcomputers?\b/i';
 
             public function test_screen_texts_call_a_machine_a_machine(): void

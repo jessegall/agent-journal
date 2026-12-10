@@ -10,7 +10,6 @@ use App\Bus\Contracts\CommandHandler;
 use App\Bus\Results\AfterCommit;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Models\SessionTurn;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Generator;
 use PhpOption\Option;
@@ -27,7 +26,7 @@ final readonly class ConfirmTurnStartHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock]
+        #[Lock]
         private AgentSessionResolver $session,
 
     ) {}
@@ -37,7 +36,7 @@ final readonly class ConfirmTurnStartHandler implements CommandHandler
      */
     public function handle(ConfirmTurnStartCommand $command): Generator
     {
-        $session = $this->session->resolve();
+        $session = $this->session->byId($command->sessionId)->resolve();
 
         $reserved = $session->turnOf($command->turnId)->filter(static fn (SessionTurn $turn) => $turn->isReserved());
 

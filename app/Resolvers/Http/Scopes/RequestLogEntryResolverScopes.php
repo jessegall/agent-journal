@@ -12,7 +12,7 @@ use Carbon\CarbonImmutable;
 use Closure;
 
 /**
- * The scopes of RequestLogEntryResolver by name, written by tools/refactoring/resolver-scopes.php.
+ * The scopes of RequestLogEntryResolver by name, written by php tools/refactor resolver-scopes.
  *
  * @code-commandments-generated
  */
@@ -63,6 +63,12 @@ trait RequestLogEntryResolverScopes
      * Give other properties right after the constant, in this order.
      */
     public const Closure WITH_ID = self::scopeWithId(...);
+
+    /**
+     * Reads moment (CarbonImmutable) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
+    public const Closure UPDATED_SINCE = self::scopeUpdatedSince(...);
 
     /**
      * @param  PropertyTarget<object>  $input
@@ -130,6 +136,14 @@ trait RequestLogEntryResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, array|string ...$ids) => $query->withId($ids), $input->ids);
     }
 
+    /**
+     * @param  PropertyTarget<object>  $input
+     */
+    public static function scopeUpdatedSince(PropertyTarget $input): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->updatedSince($moment), $input->moment);
+    }
+
     public function matching(RequestLogFilter $filter): static
     {
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, RequestLogFilter $filter) => $query->matching($filter), $filter));
@@ -168,5 +182,10 @@ trait RequestLogEntryResolverScopes
     public function oldestFirst(): static
     {
         return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->oldestFirst()));
+    }
+
+    public function updatedSince(CarbonImmutable $moment): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->updatedSince($moment), $moment));
     }
 }

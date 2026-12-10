@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Commands\ProposeRule;
 
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Optional;
 use Domain\Rules\Commands\Support\RuleCommandHandler;
 use Domain\Rules\Exceptions\RuleMissing;
@@ -21,7 +20,7 @@ final readonly class ProposeRuleHandler extends RuleCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Bind('replacedRuleId')]
+        #[Optional]
         private RuleResolver $rule,
 
     ) {}
@@ -49,6 +48,6 @@ final readonly class ProposeRuleHandler extends RuleCommandHandler
     /** @phpstan-assert-if-true =string $ruleId */
     private function hasMissingPreviousRule(string|null $ruleId = null): bool
     {
-        return $ruleId !== null && ! $this->rule->exists();
+        return $ruleId !== null && ! $this->rule->byId($ruleId->replacedRuleId)->exists();
     }
 }

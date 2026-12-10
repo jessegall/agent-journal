@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Commands\UndockSource;
 
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Scoped;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Contracts\ActiveChatHandler;
 use Domain\Chat\Data\DockResult;
@@ -13,13 +12,8 @@ use Domain\Chat\Enums\DockOutcome;
 use Domain\Chat\Models\Chat;
 use Domain\Chat\Models\DockEntry;
 use Domain\Chat\Resolvers\ChatResolver;
-use Domain\Chat\Resolvers\Scopes\AttachedToScope;
 use Domain\Chat\Support\DockRequestValidator;
 use PhpOption\Option;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(Chat::class, new AttachedToScope())]
 
 /**
  * Takes the source out of the chat's dock; an entry that is not there, or docks another source, is answered as
@@ -34,7 +28,7 @@ final readonly class UndockSourceHandler extends ChatCommandHandler implements A
 
         // ----------[ Resolvers ]----------
 
-        #[Lock, Scoped(ChatResolver::WITHOUT_SCRIPT_EDITOR)]
+        #[Lock]
         private ChatResolver $chat,
 
         // ----------[ Dependencies ]----------
@@ -45,7 +39,7 @@ final readonly class UndockSourceHandler extends ChatCommandHandler implements A
 
     public function handle(UndockSourceCommand $command): DockResult
     {
-        $chat = $this->chat->resolve();
+        $chat = $this->chat->attachedTo($command->actor())->forInbox($command->inboxId)->active()->withoutScriptEditor()->resolve();
 
         $entryId = $command->entryId;
 

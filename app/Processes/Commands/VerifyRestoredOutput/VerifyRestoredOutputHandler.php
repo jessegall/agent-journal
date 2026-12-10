@@ -12,8 +12,6 @@ use App\Processes\Data\SegmentCapture;
 use App\Processes\ManifestValidator;
 use App\Processes\Models\ProcessRun;
 use App\Resolvers\Processes\ProcessRunResolver;
-use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 
 #[Atomic]
@@ -31,7 +29,6 @@ final readonly class VerifyRestoredOutputHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Scoped(ProcessRunResolver::ACROSS_ACTORS, ProcessRunResolver::ACROSS_PROJECTS)]
         private ProcessRunResolver $run,
 
         // ----------[ Dependencies ]----------
@@ -45,7 +42,7 @@ final readonly class VerifyRestoredOutputHandler implements CommandHandler
      */
     public function handle(VerifyRestoredOutputCommand $command): Generator
     {
-        $run = $this->run->resolve();
+        $run = $this->run->acrossActors()->acrossProjects()->byId($command->runId)->resolve();
 
         $captures = [];
 

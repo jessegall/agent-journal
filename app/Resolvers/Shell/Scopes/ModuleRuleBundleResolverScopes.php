@@ -12,7 +12,7 @@ use Carbon\CarbonImmutable;
 use Closure;
 
 /**
- * The scopes of ModuleRuleBundleResolver by name, written by tools/refactoring/resolver-scopes.php.
+ * The scopes of ModuleRuleBundleResolver by name, written by php tools/refactor resolver-scopes.
  *
  * @code-commandments-generated
  */
@@ -53,6 +53,12 @@ trait ModuleRuleBundleResolverScopes
      * Give other properties right after the constant, in this order.
      */
     public const Closure WITH_ID = self::scopeWithId(...);
+
+    /**
+     * Reads moment (CarbonImmutable) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
+    public const Closure UPDATED_SINCE = self::scopeUpdatedSince(...);
 
     /**
      * @param  PropertyTarget<object>  $input
@@ -109,6 +115,14 @@ trait ModuleRuleBundleResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, array|string ...$ids) => $query->withId($ids), $input->ids);
     }
 
+    /**
+     * @param  PropertyTarget<object>  $input
+     */
+    public static function scopeUpdatedSince(PropertyTarget $input): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->updatedSince($moment), $input->moment);
+    }
+
     public function ofBundle(RuleBundle $bundle): static
     {
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, RuleBundle $bundle) => $query->ofBundle($bundle), $bundle));
@@ -147,5 +161,15 @@ trait ModuleRuleBundleResolverScopes
     public function withId(array|string ...$ids): static
     {
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, array|string ...$ids) => $query->withId($ids), $ids));
+    }
+
+    public function updatedSince(CarbonImmutable $moment): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->updatedSince($moment), $moment));
+    }
+
+    public function ofProject(string $projectId): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $projectId) => $query->whereRelatedKey('project', $projectId), $projectId));
     }
 }

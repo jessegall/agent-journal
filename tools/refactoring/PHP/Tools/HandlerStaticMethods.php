@@ -11,6 +11,8 @@ use PhpParser\Node\Stmt;
 use PhpParser\NodeFinder;
 use PhpParser\NodeTraverser;
 use PhpParser\NodeVisitorAbstract;
+use Tests\Architecture\Engine\RefactorToolTestCase;
+use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Validators\HandlerStaticMethodsValidator;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
@@ -309,5 +311,43 @@ final class HandlerStaticMethods extends RefactorTool
         }
 
         return array_keys($found);
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * A handler's static method becomes an instance method with its calls and closures following, a static method of the
+     * base class a handler extends too, and a class that is no handler is left alone; nothing is written.
+     */
+    public static function tests(): RefactorToolTestCase
+    {
+        return new class extends RefactorToolTestCase
+        {
+            /**
+             * @return list<ToolFixtureCase>
+             */
+            public function fixtures(): array
+            {
+                $folder = 'tests/Fixtures/RefactorTools/HandlerStaticMethods/';
+
+                return [
+                    new ToolFixtureCase(
+                        'a static method of a handler becomes an instance method and its calls follow',
+                        new HandlerStaticMethods(),
+                        [$folder.'ArchiveHandler.php'],
+                    ),
+                    new ToolFixtureCase(
+                        'a static method of the base class of a handler becomes an instance method too',
+                        new HandlerStaticMethods(),
+                        [$folder.'BaseHandler.php', $folder.'ChildHandler.php'],
+                    ),
+                    new ToolFixtureCase(
+                        'a class that is no handler keeps its static method',
+                        new HandlerStaticMethods(),
+                        [$folder.'PlainFormatter.php'],
+                    ),
+                ];
+            }
+        };
     }
 }

@@ -9,6 +9,7 @@ use App\Actors\Concerns\HasCreator;
 use App\Actors\Contracts\Actor;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
+use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\Concerns\FindsChangedRecords;
 use App\Models\Support\Concerns\HasNumber;
 use App\Models\Support\Contracts\EventSource;
@@ -254,7 +255,7 @@ final class Report extends JournalModel implements
      * @param  Builder<self>  $query
      * @param  string|list<string>  ...$ids
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function filedShareCards(Builder $query, array|string ...$ids): void
     {
         $flatIds = IdList::flatten($ids);
@@ -267,7 +268,7 @@ final class Report extends JournalModel implements
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function openForCaller(Builder $query): void
     {
         $query->sharedPublished()->inAttention(AttentionStatus::Active);
@@ -304,7 +305,7 @@ final class Report extends JournalModel implements
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function sharedPublished(Builder $query): void
     {
         $query->whereNotNull('filed_at');

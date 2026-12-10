@@ -110,16 +110,6 @@ final readonly class ModelClauseValidator extends ArchitectureValidator
         return self::regexMatch(self::CLAUSE, $name) === 1;
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('every model writes its clauses only in scopes and relations', ['tests/Fixtures/ModelClauses/WhereOutsideAScope.php'], ['20	method hasOpenOnes writes where by hand; name it as a scope']), new FixtureCase('a clause outside a scope is listed and the scope is not', ['tests/Fixtures/ModelClauses/WhereOutsideAScope.php'], ['20	method hasOpenOnes writes where by hand; name it as a scope'])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -130,6 +120,14 @@ final readonly class ModelClauseValidator extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('every model writes its clauses only in scopes and relations', ['tests/Fixtures/ModelClauses/WhereOutsideAScope.php'], ['20	method hasOpenOnes writes where by hand; name it as a scope']), new FixtureCase('a clause outside a scope is listed and the scope is not', ['tests/Fixtures/ModelClauses/WhereOutsideAScope.php'], ['20	method hasOpenOnes writes where by hand; name it as a scope'])];
+            }
+
             private const string HOW_TO_FIX = 'Name each clause as a scope under Scopes and chain it: ';
 
             private const string FIXTURE = 'tests/Fixtures/ModelClauses/WhereOutsideAScope.php';

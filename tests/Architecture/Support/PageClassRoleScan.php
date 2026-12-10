@@ -49,16 +49,6 @@ final readonly class PageClassRoleScan extends ArchitectureValidator
         return $findings;
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('a formatter is reported and a data class is allowed', ['tests/Fixtures/PageClassRoles'], ['7	Move Tests\Fixtures\PageClassRoles\NoteFormatter beside the code it supports.'])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -68,6 +58,14 @@ final readonly class PageClassRoleScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a formatter is reported and a data class is allowed', ['tests/Fixtures/PageClassRoles'], ['7	Move Tests\Fixtures\PageClassRoles\NoteFormatter beside the code it supports.'])];
+            }
+
             #[TimeLimit(seconds: 15, reason: 'Reads every Core and domain page class.')]
             public function test_pages_hold_page_objects_resolvers_and_data(): void
             {

@@ -12,7 +12,7 @@ use Carbon\CarbonImmutable;
 use Closure;
 
 /**
- * The scopes of ProjectResolver by name, written by tools/refactoring/resolver-scopes.php.
+ * The scopes of ProjectResolver by name, written by php tools/refactor resolver-scopes.
  *
  * @code-commandments-generated
  */
@@ -230,6 +230,11 @@ trait ProjectResolverScopes
         return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->inLabelOrder()));
     }
 
+    public function listed(): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->listed()));
+    }
+
     public function withKey(string $key): static
     {
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $key) => $query->withKey($key), $key));
@@ -278,5 +283,60 @@ trait ProjectResolverScopes
     public function updatedSince(CarbonImmutable $moment): static
     {
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->updatedSince($moment), $moment));
+    }
+
+    public function forActivityEntry(string $activityEntryId): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $activityEntryId) => $query->whereRelatedKey('activityEntries', $activityEntryId), $activityEntryId));
+    }
+
+    public function forAgent(string $agentId): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $agentId) => $query->whereRelatedKey('agents', $agentId), $agentId));
+    }
+
+    public function forClassificationRule(string $classificationRuleId): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $classificationRuleId) => $query->whereRelatedKey('classificationRules', $classificationRuleId), $classificationRuleId));
+    }
+
+    public function forProjectFolder(string $projectFolderId): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $projectFolderId) => $query->whereRelatedKey('folders', $projectFolderId), $projectFolderId));
+    }
+
+    public function forModuleRuleBundle(string $moduleRuleBundleId): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $moduleRuleBundleId) => $query->whereRelatedKey('moduleRuleBundles', $moduleRuleBundleId), $moduleRuleBundleId));
+    }
+
+    public function forProcessRun(string $processRunId): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $processRunId) => $query->whereRelatedKey('processRuns', $processRunId), $processRunId));
+    }
+
+    public function forRuleProposal(string $ruleProposalId): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $ruleProposalId) => $query->whereRelatedKey('ruleProposals', $ruleProposalId), $ruleProposalId));
+    }
+
+    public function forShare(string $shareId): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $shareId) => $query->whereRelatedKey('shares', $shareId), $shareId));
+    }
+
+    public function forShellCommandClassification(string $shellCommandClassificationId): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $shellCommandClassificationId) => $query->whereRelatedKey('shellCommandClassifications', $shellCommandClassificationId), $shellCommandClassificationId));
+    }
+
+    public function forShellRequest(string $shellRequestId): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $shellRequestId) => $query->whereRelatedKey('shellRequests', $shellRequestId), $shellRequestId));
+    }
+
+    public function forLink(string $linkId): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $linkId) => $query->whereRelatedKey('projectLinks', $linkId), $linkId));
     }
 }

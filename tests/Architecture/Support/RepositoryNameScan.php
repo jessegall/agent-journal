@@ -45,16 +45,6 @@ final readonly class RepositoryNameScan extends ArchitectureValidator
         return str_ends_with($name, 'Repository');
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('a repository is found and a git repository value is not', ['tests/Fixtures/Repositories'], ['GitRepository', 'NoteRepository']), new FixtureCase('no repository is left', ['tests/Fixtures/Repositories'], ['GitRepository', 'NoteRepository'])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -66,6 +56,14 @@ final readonly class RepositoryNameScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a repository is found and a git repository value is not', ['tests/Fixtures/Repositories'], ['GitRepository', 'NoteRepository']), new FixtureCase('no repository is left', ['tests/Fixtures/Repositories'], ['GitRepository', 'NoteRepository'])];
+            }
+
             private const string FIXTURES = 'tests/Fixtures/Repositories';
 
             public function test_a_repository_is_found_and_a_git_repository_value_is_not(): void

@@ -108,6 +108,16 @@ final class ProcessOutput extends JournalModel implements ProjectOwned
         return ProcessOutputResource::from($this);
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class, 'project_id');
+    }
+
     // ----------[ Internals ]----------
 
     private function setRun(ProcessRun $run): void

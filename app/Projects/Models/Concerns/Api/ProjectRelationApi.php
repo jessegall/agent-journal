@@ -10,6 +10,7 @@ namespace App\Projects\Models\Concerns\Api;
 trait ProjectRelationApi
 {
     use ProjectLinkedFolderApi;
+    use ProjectHostMachineFoldersApi;
     use ProjectActivityEntriesApi;
     use ProjectAgentProjectsApi;
     use ProjectAgentsApi;
@@ -40,6 +41,7 @@ trait ProjectRelationApi
     use ProjectAgentRecordAgentProjectsApi;
     use ProjectAgentRunningAgentSessionsApi;
     use ProjectAgentMembershipInboxMembersApi;
+    use ProjectAgentAgentSessionsApi;
     use ProjectAgentAgentStopsApi;
     use ProjectAgentAgentToolCallsApi;
     use ProjectProcessRunRunOutcomesApi;
@@ -47,7 +49,6 @@ trait ProjectRelationApi
     use ProjectProcessRunRecentlyWrittenSegmentRunsApi;
     use ProjectProcessRunProcessEventsApi;
     use ProjectProcessRunRunResultConflictsApi;
-    use ProjectAgentSessionApi;
     use ProjectAgentSessionSessionTurnsApi;
     use ProjectAgentSessionUnwatchedSessionTurnsApi;
     use ProjectAgentSessionFailedSessionTurnsApi;

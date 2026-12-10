@@ -7,8 +7,11 @@ namespace Tests\Architecture;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\TimeLimits\TimeLimit;
+use Tools\Refactoring\PHP\Support\CodebaseTree;
+use Tools\Refactoring\PHP\Support\Committer;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\RefactorTools;
 
@@ -22,13 +25,37 @@ final class ArchitectureTest extends TestCase
     use RefreshHookDatabase;
 
     /**
+     * When the running test began, so its progress line can say how long it took.
+     */
+    private float $startedAt = 0.0;
+
+    protected function setUp(): void
+    {
+        $this->startedAt = microtime(true);
+
+        parent::setUp();
+    }
+
+    /**
+     * Writes one line per finished test into the run's progress file, so a run shows every test as it goes.
+     */
+    protected function tearDown(): void
+    {
+        $seconds = number_format(microtime(true) - $this->startedAt, 2);
+        $result = $this->status()->isSuccess() ? 'passed' : 'failed';
+        ArchitectureTester::notify("Architecture test: {$this->dataName()} {$this->name()} {$seconds}s {$result}");
+
+        parent::tearDown();
+    }
+
+    /**
      * @param  class-string<ArchitectureValidator<mixed>>  $validator
      */
     #[DataProvider('validators')]
     public function test_the_project_keeps_the_rule(string $validator): void
     {
         // A rule with tests of its own judges the project there, against more than its facts.
-        if (ArchitectureTester::validatorFor($validator)->tests() !== null) {
+        if (ArchitectureTester::validatorFor($validator)->tests()->hasTests()) {
             $this->addToAssertionCount(1);
 
             return;
@@ -46,10 +73,21 @@ final class ArchitectureTest extends TestCase
     #[TimeLimit(seconds: 60, reason: 'A rule\'s own tests may judge the whole project the way its old test class did.')]
     public function test_the_rule_s_own_tests_pass(string $validator): void
     {
-        $tests = ArchitectureTester::validatorFor($validator)->tests();
-        $failures = $tests === null ? [] : $tests->failures();
+        $failures = ArchitectureTester::validatorFor($validator)->tests()->failures();
 
         $this->assertSame([], $failures, ArchitectureTester::messageOf($validator));
+    }
+
+    /**
+     * @param  class-string<ArchitectureValidator<mixed>>  $validator
+     */
+    #[DataProvider('validators')]
+    public function test_the_rule_proves_itself(string $validator): void
+    {
+        $rule = ArchitectureTester::validatorFor($validator);
+        $isProven = $rule->tests()->fixtures() !== [] || $rule->tests()->hasTests();
+
+        $this->assertTrue($isProven, "{$validator} has no fixture and no test of its own: write them.");
     }
 
     /**
@@ -94,10 +132,42 @@ final class ArchitectureTest extends TestCase
     #[TimeLimit(seconds: 60, reason: 'A tool\'s own tests run it over whole trees of fixture files.')]
     public function test_the_tool_s_own_tests_pass(string $tool): void
     {
-        $tests = $tool::tests();
-        $failures = $tests === null ? [] : $tests->failures();
+        $this->assertSame([], $tool::tests()->failures());
+    }
 
-        $this->assertSame([], $failures);
+    /**
+     * @param  class-string<RefactorTool>  $tool
+     */
+    #[DataProvider('tools')]
+    public function test_the_tool_proves_itself(string $tool): void
+    {
+        $tests = $tool::tests();
+        $isProven = $tests->fixtures() !== [] || $tests->hasTests();
+
+        $this->assertTrue($isProven, "{$tool} has no fixture and no test of its own: write them.");
+    }
+
+    /**
+     * @param  class-string<RefactorTool>  $tool
+     */
+    #[DataProvider('tools')]
+    #[TimeLimit(seconds: 60, reason: 'Each fixture case runs the tool over a tree of fixture files.')]
+    public function test_the_tool_changes_its_fixtures_as_recorded(string $tool): void
+    {
+        foreach ($tool::tests()->fixtures() as $case) {
+            $paths = array_map(base_path(...), $case->paths);
+            $tree = new CodebaseTree($paths);
+            $case->tool->run($tree, new Committer(false), app());
+
+            foreach ($paths as $path) {
+                $recorded = ToolFixtureCase::afterPathOf($path);
+
+                $this->assertFileExists($recorded, "Record {$case->name}: php tools/refactor record-tool-fixtures");
+                $this->assertSame(file_get_contents($recorded), $tree->codeOf($path), "Fixture case {$case->name}");
+            }
+        }
+
+        $this->addToAssertionCount(1);
     }
 
     /**
@@ -105,8 +175,12 @@ final class ArchitectureTest extends TestCase
      */
     public static function tools(): iterable
     {
+        $place = 0;
+
         foreach (RefactorTools::ALL as $name => $tool) {
-            yield $name => [$tool];
+            if (self::isInShard($place++)) {
+                yield $name => [$tool];
+            }
         }
     }
 
@@ -115,9 +189,30 @@ final class ArchitectureTest extends TestCase
      */
     public static function validators(): iterable
     {
+        $place = 0;
+
         foreach (ArchitectureTester::validators() as $validator) {
-            yield class_basename($validator) => [$validator];
+            if (self::isInShard($place++)) {
+                yield class_basename($validator) => [$validator];
+            }
         }
+    }
+
+    /**
+     * Whether the rule or tool at this place belongs to this process: a run split over several processes names each
+     * one's share as ARCHITECTURE_SHARD=<number>/<count>, since a test runner gives one test class to one process.
+     */
+    private static function isInShard(int $place): bool
+    {
+        $shard = (string) getenv('ARCHITECTURE_SHARD');
+
+        if (! str_contains($shard, '/')) {
+            return true;
+        }
+
+        [$number, $count] = array_map(intval(...), explode('/', $shard, 2));
+
+        return $place % $count === $number - 1;
     }
 
     /**

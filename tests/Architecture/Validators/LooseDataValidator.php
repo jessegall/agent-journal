@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators;
 
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -48,13 +49,22 @@ final readonly class LooseDataValidator extends ArchitectureValidator
         return $this->folder === '' ? app_path('Data') : $this->folder;
     }
 
-    // ----------[ Fixtures ]----------
+    // ----------[ Tests ]----------
 
     /**
-     * @return list<FixtureCase>
+     * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function fixtures(): array
+    public function tests(): ArchitectureValidatorTestCase
     {
-        return [new FixtureCase('a loose data class is pointed out', ['tests/Fixtures/DataFolders'], ['LooseData.php'], judge: new LooseDataValidator(base_path('tests/Fixtures/DataFolders')))];
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a loose data class is pointed out', ['tests/Fixtures/DataFolders'], ['LooseData.php'], judge: new LooseDataValidator(base_path('tests/Fixtures/DataFolders')))];
+            }
+        };
     }
 }

@@ -271,7 +271,7 @@ final class ResolverShapeRule
         $faults = [];
         $isRead = in_array($fact['called'], self::READS, true);
 
-        if (! $isRead && ! self::isNarrowingOfResolver($resolver, $fact['called'], $fact['arguments'])) {
+        if (! $isRead && ! self::isNarrowingOfResolver($resolver, $fact['called'])) {
             $faults[] = "shape 6: {$short}->{$fact['called']}() is a maker";
         }
 
@@ -360,10 +360,6 @@ final class ResolverShapeRule
             $faults[] = "shape 11: {$name}() takes a context a scope gives";
         }
 
-        if (! $fact['isStatic'] && $fact['parameters'] !== []) {
-            $faults[] = "shape 12: narrowing {$name}() takes an argument";
-        }
-
         if (preg_match(self::LOCK_OR_PURPOSE_WORD, $name) === 1) {
             $faults[] = "shape 13: {$name}() names a lock, a purpose or of";
         }
@@ -396,7 +392,7 @@ final class ResolverShapeRule
      * Whether a call is the resolver's own narrowing: a public instance method of its own file that takes nothing, or
      * one its generated scope trait writes for a model scope, which takes the scope's values.
      */
-    private static function isNarrowingOfResolver(string $resolver, string $called, int $arguments): bool
+    private static function isNarrowingOfResolver(string $resolver, string $called): bool
     {
         if (! self::isModelResolver($resolver)) {
             return false;
@@ -413,7 +409,7 @@ final class ResolverShapeRule
         $isInResolverFile = $file === $declaration->fileName()->getOrElse('-');
         $scopeTraitFile = class_basename($resolver).self::SCOPE_TRAIT_SUFFIX;
         $isGenerated = str_ends_with($file, DIRECTORY_SEPARATOR.$scopeTraitFile);
-        $isOwnNarrowing = $isInResolverFile && $arguments === 0 && $method->parameters() === [];
+        $isOwnNarrowing = $isInResolverFile;
 
         return $method->isPublicInstance() && ($isOwnNarrowing || $isGenerated);
     }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators;
 
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\NamesUsedAnywhere;
 use Tests\Architecture\Support\NameUse;
@@ -187,13 +188,22 @@ final readonly class CoreCodeOfOneDomainValidator extends ArchitectureValidator
         return array_values(array_unique(array_map(fn (NameUse $use) => $use->name, $uses)));
     }
 
-    // ----------[ Fixtures ]----------
+    // ----------[ Tests ]----------
 
     /**
-     * @return list<FixtureCase>
+     * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function fixtures(): array
+    public function tests(): ArchitectureValidatorTestCase
     {
-        return [new FixtureCase('a class used by core stays and a class used only by one domain is reported', ['tests/Fixtures/CoreCodeOfOneDomain'], [['class' => 'App\OnlyImported', 'domain' => 'Importer']], judge: new CoreCodeOfOneDomainValidator(base_path('tests/Fixtures/CoreCodeOfOneDomain'))), new FixtureCase('the tool moves exactly the class the fixture reports', ['tests/Fixtures/CoreCodeOfOneDomain'], [['class' => 'App\OnlyImported', 'domain' => 'Importer']], judge: new CoreCodeOfOneDomainValidator(base_path('tests/Fixtures/CoreCodeOfOneDomain')))];
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a class used by core stays and a class used only by one domain is reported', ['tests/Fixtures/CoreCodeOfOneDomain'], [['class' => 'App\OnlyImported', 'domain' => 'Importer']], judge: new CoreCodeOfOneDomainValidator(base_path('tests/Fixtures/CoreCodeOfOneDomain'))), new FixtureCase('the tool moves exactly the class the fixture reports', ['tests/Fixtures/CoreCodeOfOneDomain'], [['class' => 'App\OnlyImported', 'domain' => 'Importer']], judge: new CoreCodeOfOneDomainValidator(base_path('tests/Fixtures/CoreCodeOfOneDomain')))];
+            }
+        };
     }
 }

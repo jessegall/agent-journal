@@ -241,16 +241,6 @@ final readonly class PublicMethodStoryScan extends ArchitectureValidator
         return $ternary->if instanceof CallLike && $ternary->else instanceof CallLike;
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('every public method reads as a short story of named steps', ['tests/Fixtures/PublicMethodStories'], [['line' => 18, 'method' => 'nested', 'fault' => 'an array or string function call inside another: name the inner value as a local or the whole as a private method'], ['line' => 18, 'method' => 'nested', 'fault' => 'a value built from a spread of two calls: name the combined value as a private method'], ['line' => 23, 'method' => 'selected', 'fault' => 'a ternary choosing between calls: name the choice as a private method'], ['line' => 26, 'method' => 'long', 'fault' => 'more statements than a story holds: name the steps as private methods'], ['line' => 40, 'method' => 'nestedLong', 'fault' => 'more statements than a story holds: name the steps as private methods']]), new FixtureCase('a nested call a spread call a ternary between calls and a long method are listed and a story and private steps are not', ['tests/Fixtures/PublicMethodStories'], [['line' => 18, 'method' => 'nested', 'fault' => 'an array or string function call inside another: name the inner value as a local or the whole as a private method'], ['line' => 18, 'method' => 'nested', 'fault' => 'a value built from a spread of two calls: name the combined value as a private method'], ['line' => 23, 'method' => 'selected', 'fault' => 'a ternary choosing between calls: name the choice as a private method'], ['line' => 26, 'method' => 'long', 'fault' => 'more statements than a story holds: name the steps as private methods'], ['line' => 40, 'method' => 'nestedLong', 'fault' => 'more statements than a story holds: name the steps as private methods']])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -261,6 +251,14 @@ final readonly class PublicMethodStoryScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('every public method reads as a short story of named steps', ['tests/Fixtures/PublicMethodStories'], [['line' => 18, 'method' => 'nested', 'fault' => 'an array or string function call inside another: name the inner value as a local or the whole as a private method'], ['line' => 18, 'method' => 'nested', 'fault' => 'a value built from a spread of two calls: name the combined value as a private method'], ['line' => 23, 'method' => 'selected', 'fault' => 'a ternary choosing between calls: name the choice as a private method'], ['line' => 26, 'method' => 'long', 'fault' => 'more statements than a story holds: name the steps as private methods'], ['line' => 40, 'method' => 'nestedLong', 'fault' => 'more statements than a story holds: name the steps as private methods']]), new FixtureCase('a nested call a spread call a ternary between calls and a long method are listed and a story and private steps are not', ['tests/Fixtures/PublicMethodStories'], [['line' => 18, 'method' => 'nested', 'fault' => 'an array or string function call inside another: name the inner value as a local or the whole as a private method'], ['line' => 18, 'method' => 'nested', 'fault' => 'a value built from a spread of two calls: name the combined value as a private method'], ['line' => 23, 'method' => 'selected', 'fault' => 'a ternary choosing between calls: name the choice as a private method'], ['line' => 26, 'method' => 'long', 'fault' => 'more statements than a story holds: name the steps as private methods'], ['line' => 40, 'method' => 'nestedLong', 'fault' => 'more statements than a story holds: name the steps as private methods']])];
+            }
+
             private const string FIXTURE = 'tests/Fixtures/PublicMethodStories';
 
             #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]

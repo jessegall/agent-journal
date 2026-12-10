@@ -92,16 +92,6 @@ final readonly class RequestServiceScan extends ArchitectureValidator
         return array_any(self::VALUE_FOLDERS, static fn (string $folder) => str_contains($path, $folder));
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('a request method taking a repository is listed', ['tests/Fixtures/RequestServices', 'tests/Fixtures/RequestServices/Http/Requests/NoteRequest.php'], [['line' => 12, 'method' => 'target', 'service' => 'NoteRepository']])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -112,6 +102,14 @@ final readonly class RequestServiceScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a request method taking a repository is listed', ['tests/Fixtures/RequestServices', 'tests/Fixtures/RequestServices/Http/Requests/NoteRequest.php'], [['line' => 12, 'method' => 'target', 'service' => 'NoteRepository']])];
+            }
+
             #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
             public function test_no_request_method_takes_a_service(): void
             {

@@ -136,16 +136,6 @@ final readonly class UncheckedOptionScan extends ArchitectureValidator
         return $isProperty && $expression->name->toString() === 'resolve';
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('an option only read with get is found and a checked one passes', ['tests/Fixtures/UncheckedOptions'], ['$note is optional but only read with get(): drop #[Optional] or ask whether the record is there']), new FixtureCase('no class reads an optional resolver only with get', ['tests/Fixtures/UncheckedOptions'], ['$note is optional but only read with get(): drop #[Optional] or ask whether the record is there'])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -156,6 +146,14 @@ final readonly class UncheckedOptionScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('an option only read with get is found and a checked one passes', ['tests/Fixtures/UncheckedOptions'], ['$note is optional but only read with get(): drop #[Optional] or ask whether the record is there']), new FixtureCase('no class reads an optional resolver only with get', ['tests/Fixtures/UncheckedOptions'], ['$note is optional but only read with get(): drop #[Optional] or ask whether the record is there'])];
+            }
+
             private const string FIXTURES = 'tests/Fixtures/UncheckedOptions';
 
             public function test_an_option_only_read_with_get_is_found_and_a_checked_one_passes(): void

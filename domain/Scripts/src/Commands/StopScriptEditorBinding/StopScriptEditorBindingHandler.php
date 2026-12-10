@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Commands\StopScriptEditorBinding;
 
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Carbon\CarbonImmutable;
 use Domain\Scripts\Commands\Support\ScriptCommandHandler;
@@ -23,14 +22,14 @@ final readonly class StopScriptEditorBindingHandler extends ScriptCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('agentId'), Lock]
+        #[Lock]
         private ScriptEditorResolver $editor,
 
     ) {}
 
     public function handle(StopScriptEditorBindingCommand $command): void
     {
-        $editor = $this->editor->resolve();
+        $editor = $this->editor->byId($command->agentId)->resolve();
 
         $bindingId = $command->bindingId;
 

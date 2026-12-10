@@ -113,16 +113,6 @@ final readonly class StackWriteScan extends ArchitectureValidator
         return $name instanceof Node\Identifier ? $name->toString() : '';
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('only the shared path persists a live stack', ['tests/Fixtures/Hooks/StackPersistence'], ['25 calls saveFrames', '23 writes frames']), new FixtureCase('a new action saving frames and a raw frames write are named', ['tests/Fixtures/Hooks/StackPersistence'], ['25 calls saveFrames', '23 writes frames'])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -133,6 +123,14 @@ final readonly class StackWriteScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('only the shared path persists a live stack', ['tests/Fixtures/Hooks/StackPersistence'], ['25 calls saveFrames', '23 writes frames']), new FixtureCase('a new action saving frames and a raw frames write are named', ['tests/Fixtures/Hooks/StackPersistence'], ['25 calls saveFrames', '23 writes frames'])];
+            }
+
             /**
              * The shared path: the push, the engine's own stack changes, the hook pipeline's save, opening and closing a
              * stack, history pruning and the stack row itself.

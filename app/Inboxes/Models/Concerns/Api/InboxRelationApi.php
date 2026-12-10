@@ -12,6 +12,8 @@ trait InboxRelationApi
     use InboxMembersApi;
     use InboxActiveMembersApi;
     use InboxMemberSetApi;
+    use InboxDefaultInboxUsersApi;
+    use InboxDefaultInboxAgentsApi;
     use InboxMessagesApi;
     use InboxUploadsApi;
 }

@@ -12,9 +12,7 @@ use App\Processes\ManifestValidator;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Resolvers\Processes\ProcessRunResolver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 
 #[Atomic]
@@ -31,7 +29,7 @@ final readonly class FinishSegmentRunHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('processRunId'), Lock, Scoped(ProcessRunResolver::ACROSS_ACTORS, ProcessRunResolver::ACROSS_PROJECTS)]
+        #[Lock]
         private ProcessRunResolver $run,
 
         // ----------[ Dependencies ]----------
@@ -45,7 +43,7 @@ final readonly class FinishSegmentRunHandler implements CommandHandler
      */
     public function handle(FinishSegmentRunCommand $command): Generator
     {
-        $segment = $this->run->resolve()->getSegmentRun($command->segmentRunId);
+        $segment = $this->run->acrossActors()->acrossProjects()->byId($command->processRunId)->resolve()->getSegmentRun($command->segmentRunId);
 
         $segment->finishProcess($command->end);
         $segment->finishDraining();

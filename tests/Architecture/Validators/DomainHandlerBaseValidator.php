@@ -8,6 +8,8 @@ use App\Bus\Contracts\CommandHandler;
 use Illuminate\Support\Str;
 use PhpParser\Node\Stmt\Class_;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -108,5 +110,40 @@ final readonly class DomainHandlerBaseValidator extends ArchitectureValidator
         return ParsedFile::isExistingClass($base)
             && ParsedFile::reflectionOf($base)->isAbstract()
             && ParsedFile::extendsType($base, CommandHandler::class);
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * Its own tests, for what its fixtures cannot say: none written yet.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [
+                    new FixtureCase(
+                        'a domain with a handler and no handler base is found',
+                        ['tests/Fixtures/DomainHandlerBaseValidator/Missing'],
+                        ['Planted has no abstract Domain\\Planted\\Commands\\Support\\PlantedCommandHandler implementing CommandHandler'],
+                    ),
+                    new FixtureCase(
+                        'a handler that is not final readonly is found',
+                        ['tests/Fixtures/DomainHandlerBaseValidator/Wrong'],
+                        ['Tests\\Fixtures\\DomainHandlerBaseValidator\\Wrong\\PlantHandler must be final readonly and extend Domain\\Comments\\Commands\\Support\\CommentCommandHandler directly'],
+                    ),
+                    new FixtureCase(
+                        'a final readonly handler extending its base directly passes',
+                        ['tests/Fixtures/DomainHandlerBaseValidator/Right'],
+                        [],
+                    ),
+                ];
+            }
+        };
     }
 }

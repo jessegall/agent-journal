@@ -220,6 +220,15 @@ function processesFor(string $root, array $options, array $paths): int
 
     $tests = testCount($root, $paths, filterOf($options));
 
+    return processesForTests($tests);
+}
+
+/**
+ * How many workers a run of this many tests starts: one for the first TESTS_PER_PROCESS and one more for each
+ * TESTS_PER_PROCESS after them, at most DEFAULT_PROCESSES.
+ */
+function processesForTests(int $tests): int
+{
     return max(1, min(DEFAULT_PROCESSES, intdiv(max(0, $tests - 1), TESTS_PER_PROCESS) + 1));
 }
 

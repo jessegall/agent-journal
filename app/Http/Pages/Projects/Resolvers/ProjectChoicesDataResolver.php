@@ -14,7 +14,6 @@ use App\Resolvers\Projects\ProjectFolderResolver;
 use App\Resolvers\Projects\ProjectResolver;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use Illuminate\Container\Attributes\Scoped as ContainerScoped;
 use Illuminate\Support\Collection;
 
@@ -31,7 +30,7 @@ final class ProjectChoicesDataResolver extends PageDataResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Load('linkedFolder'), Scoped(ProjectResolver::HAVING_LINKED_FOLDER)]
+        #[Many, Load('linkedFolder')]
         private readonly ProjectResolver $linkedProjects,
 
         // ----------[ Dependencies ]----------
@@ -92,7 +91,7 @@ final class ProjectChoicesDataResolver extends PageDataResolver
     {
         $paths = [];
 
-        foreach ($this->linkedProjects->resolve() as $project) {
+        foreach ($this->linkedProjects->havingLinkedFolder()->resolve() as $project) {
             $linked = $project->linkedFolder->asResource();
             $paths[$linked->projectId] = "{$linked->hostMachineName}: {$linked->path}";
         }

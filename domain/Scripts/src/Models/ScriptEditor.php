@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Scripts\Models;
 
 use App\Agents\Models\Agent;
+use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\Concerns\IsReadOnly;
 use App\Models\Support\Contracts\RootModel;
 use Carbon\CarbonImmutable;
@@ -90,7 +91,7 @@ final class ScriptEditor extends Agent implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function editingScript(Builder $query, string $source, string $owner): void
     {
         $query->whereHas('currentScriptEditorBinding', static fn (Builder $binding) => $binding->scopes([

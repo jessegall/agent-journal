@@ -140,16 +140,6 @@ final readonly class PageDeclarationScan extends ArchitectureValidator
         return self::typesFactory($promoted, $name);
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('a render is caught', ['tests/Fixtures/DeclaredPages'], [['line' => 16, 'type' => 'render', 'detail' => '']])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -159,6 +149,14 @@ final readonly class PageDeclarationScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a render is caught', ['tests/Fixtures/DeclaredPages'], [['line' => 16, 'type' => 'render', 'detail' => '']])];
+            }
+
             /**
              * How a page past the declarations is put right, shown with every finding.
              */

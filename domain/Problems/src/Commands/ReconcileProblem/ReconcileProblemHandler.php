@@ -7,7 +7,6 @@ namespace Domain\Problems\Commands\ReconcileProblem;
 use App\Bus\Attributes\Atomic;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use Domain\Problems\Commands\ObserveProblem\ObserveProblemCommand;
 use Domain\Problems\Commands\Support\ProblemCommandHandler;
 use Domain\Problems\Dtos\ProblemFinding;
@@ -15,7 +14,6 @@ use Domain\Problems\Enums\ProblemFindingType;
 use Domain\Problems\Enums\ProblemStatus;
 use Domain\Problems\Models\Problem;
 use Domain\Problems\Resolvers\ProblemResolver;
-use Domain\Problems\Resolvers\Scopes\ProblemSubjectScope;
 use Domain\Problems\Support\InstallationProblemScanner;
 use Generator;
 use PhpOption\Option;
@@ -35,7 +33,7 @@ final readonly class ReconcileProblemHandler extends ProblemCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Lock, Scoped(new ProblemSubjectScope())]
+        #[Optional, Lock]
         private ProblemResolver $problem,
 
         // ----------[ Dependencies ]----------
@@ -51,7 +49,7 @@ final readonly class ReconcileProblemHandler extends ProblemCommandHandler
     {
         $validation = $this->installation->lockSubject($command->subject, $command->scan);
 
-        $problem = $this->problem->resolve();
+        $problem = $this->problem->activeFor($command->subject)->resolve();
 
         if ($validation->type === ProblemFindingType::Unavailable) {
             return;

@@ -9,6 +9,7 @@ use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Scalar\InterpolatedString;
 use PhpParser\Node\Scalar\String_;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -89,13 +90,22 @@ final readonly class HandBuiltRequestScan extends ArchitectureValidator
         return self::regexMatch(self::REQUEST_LINE, $text) === 1;
     }
 
-    // ----------[ Fixtures ]----------
+    // ----------[ Tests ]----------
 
     /**
-     * @return list<FixtureCase>
+     * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function fixtures(): array
+    public function tests(): ArchitectureValidatorTestCase
     {
-        return [new FixtureCase('no request of the project is built by hand', ['tests/Fixtures/HandBuiltRequests'], [['line' => 18, 'fault' => 'a socket opened by hand to send a request: send it through the HTTP client'], ['line' => 19, 'fault' => 'an HTTP request written as text: send it through the HTTP client']]), new FixtureCase('a socket and a written request line are listed and the http client is not', ['tests/Fixtures/HandBuiltRequests'], [['line' => 18, 'fault' => 'a socket opened by hand to send a request: send it through the HTTP client'], ['line' => 19, 'fault' => 'an HTTP request written as text: send it through the HTTP client']])];
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('no request of the project is built by hand', ['tests/Fixtures/HandBuiltRequests'], [['line' => 18, 'fault' => 'a socket opened by hand to send a request: send it through the HTTP client'], ['line' => 19, 'fault' => 'an HTTP request written as text: send it through the HTTP client']]), new FixtureCase('a socket and a written request line are listed and the http client is not', ['tests/Fixtures/HandBuiltRequests'], [['line' => 18, 'fault' => 'a socket opened by hand to send a request: send it through the HTTP client'], ['line' => 19, 'fault' => 'an HTTP request written as text: send it through the HTTP client']])];
+            }
+        };
     }
 }

@@ -11,6 +11,7 @@ use App\Records\RecordMetadata;
 use App\Sharing\Enums\GatewayEndpointStatus;
 use App\Sharing\Events\ShareGatewayEndpointFoundHealthy;
 use App\Sharing\Events\ShareGatewayEndpointMoved;
+use App\Sharing\Models\Concerns\Api\ShareGatewayEndpointRelationApi;
 use App\Sharing\Resources\ShareGatewayEndpointResource;
 use App\Sharing\Support\Gateways\GatewayEndpoint;
 use App\Support\Concerns\OrdersById;
@@ -19,6 +20,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * @property string $id
@@ -40,6 +42,7 @@ final class ShareGatewayEndpoint extends JournalModel
 {
     use Linkable;
     use OrdersById;
+    use ShareGatewayEndpointRelationApi;
 
     /**
      * How long after its last healthy report an endpoint still counts as healthy.
@@ -135,6 +138,16 @@ final class ShareGatewayEndpoint extends JournalModel
     protected function toGatewayEndpoint(): Attribute
     {
         return Accessor::get(fn () => $this->gatewayEndpoint());
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * @return HasMany<ShareGatewayOperation, $this>
+     */
+    public function shareGatewayOperations(): HasMany
+    {
+        return $this->hasMany(ShareGatewayOperation::class, 'share_gateway_endpoint_id');
     }
 
     // ----------[ Internals ]----------

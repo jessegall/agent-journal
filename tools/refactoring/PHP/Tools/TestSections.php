@@ -25,8 +25,8 @@ use Tools\Refactoring\PHP\Support\TestHome;
 use Tools\Refactoring\PHP\Support\TreeFile;
 
 /**
- * Lays out the bottom of every class of a test home in two sections: its fixtures() under a Fixtures divider, then its
- * tests() under a Tests divider. Each old test class of the home moves into the class it tests as that tests(): its
+ * Lays out the bottom of every class of a test home: its tests() under a Tests divider, with the class's fixtures() moved
+ * into the anonymous test class. Each old test class of the home moves into the class it tests as that tests(): its
  * constants, properties and methods, as written, become an anonymous class extending the home's test case, its class
  * comment the comment of tests(), and its file is deleted. A test that cannot move is printed on stderr with why, and
  * stays.
@@ -128,6 +128,13 @@ abstract class TestSections extends RefactorTool implements SkipsFailures
         }
 
         $this->assertMovable($class);
+        $target = $tree->declaringFileOf($validator);
+
+        // An import the validator holds under the same name refuses the move here, so the validator is still laid out.
+        if ($target !== null) {
+            $this->importsFor($target, $file, $short);
+        }
+
         $this->testsByValidator[$validator] = $file;
 
         $judged = $this->home()->judgedList;
@@ -238,13 +245,19 @@ abstract class TestSections extends RefactorTool implements SkipsFailures
         $fixtures = $class->getMethod('fixtures');
         $tests = $class->getMethod('tests');
         $isRegistered = str_contains($this->registered, ' '.ClassNameText::shortName($validator).'::class,');
+        $needsTests = $tests === null && $test === null && ! $class->isAbstract() && $this->isOwner($tree, $class);
 
-        if (! $isRegistered && $fixtures === null && $tests === null && $test === null) {
+        if (! $isRegistered && ! $needsTests && $fixtures === null && $tests === null && $test === null) {
             return;
         }
 
         $imports = $test === null ? [] : $this->importsFor($file, $test, ClassNameText::shortName($validator));
-        $testsText = $test === null ? self::textOf($code, $tests) : $this->testsMethodOf($tree, $test, $file->path);
+        $testsText = match (true) {
+            $test !== null => $this->testsMethodOf($tree, $test, $file->path),
+            $needsTests => $this->emptyTestsMethod(),
+            default => self::textOf($code, $tests),
+        };
+        $imports = $needsTests ? ['use '.$this->home()->testCase.';'] : $imports;
         $kept = self::withoutMembers($code, array_values(array_filter([$fixtures, $tests])), $class, $this->dividers());
         $first = array_values(array_filter($class->getMethods(), self::isOwnMember(...)))[0] ?? null;
 
@@ -252,8 +265,9 @@ abstract class TestSections extends RefactorTool implements SkipsFailures
             $kept['body'] = $this->withBodyDivider($kept['body'], $this->withoutDividers(self::linesOf($code, $first, $first)));
         }
 
-        $tail = self::section(self::FIXTURES_DIVIDER, self::textOf($code, $fixtures))
-            .self::section(self::TESTS_DIVIDER, $testsText);
+        $fixturesText = $this->withoutDividers(self::textOf($code, $fixtures));
+        $testsText = $this->withFixturesInside($testsText, $fixturesText, ClassNameText::shortName($validator));
+        $tail = self::section(self::TESTS_DIVIDER, $testsText);
         $laidOut = self::withImports($kept['before'], $imports).rtrim($kept['body'])."\n".$tail.$kept['after'];
 
         $file->rewriteText($laidOut);
@@ -262,6 +276,76 @@ abstract class TestSections extends RefactorTool implements SkipsFailures
             $testClass = self::classIn($test)->namespacedName?->toString() ?? '';
             $tree->declaringFileOf($testClass)?->delete();
         }
+    }
+
+    /**
+     * The tests() text with the class's own fixtures() moved into its anonymous test class, first among its members:
+     * $this becomes the class the tests are of, and so does self.
+     */
+    private function withFixturesInside(string $testsText, string $fixturesText, string $owner): string
+    {
+        if ($fixturesText === '') {
+            return $testsText;
+        }
+
+        $owned = ['public function fixtures(', '$this->validator', "new {$owner}(", "new {$owner}(", "{$owner}::", "{$owner}::"];
+        $moved = str_replace(['public static function fixtures(', '$this', 'new self(', 'new static(', 'self::', 'static::'], $owned, $fixturesText);
+        $members = self::indented(rtrim($moved, "\n"), 8)."\n";
+        $testCase = ClassNameText::shortName($this->home()->testCase);
+        $empty = "extends {$testCase} {};";
+
+        if (str_contains($testsText, $empty)) {
+            return str_replace($empty, "extends {$testCase}\n        {\n{$members}        };", $testsText);
+        }
+
+        $opening = "extends {$testCase}\n        {\n";
+        $at = strpos($testsText, $opening);
+
+        if ($at === false) {
+            return $testsText;
+        }
+
+        $after = $at + strlen($opening);
+
+        return substr($testsText, 0, $after).$members."\n".substr($testsText, $after);
+    }
+
+    /**
+     * Whether the class is one of the home's kind: it extends the home's base, at any depth.
+     */
+    private function isOwner(CodebaseTree $tree, Class_ $class): bool
+    {
+        $parent = $class->extends?->getAttribute('resolvedName')?->toString();
+
+        while ($parent !== null) {
+            if ($parent === $this->home()->ownerBase) {
+                return true;
+            }
+
+            $declared = $tree->classDeclaration($parent);
+            $parent = $declared instanceof Class_ ? $declared->extends?->getAttribute('resolvedName')?->toString() : null;
+        }
+
+        return false;
+    }
+
+    /**
+     * A tests() whose test case holds no test yet, for a class that has none.
+     */
+    private function emptyTestsMethod(): string
+    {
+        $home = $this->home();
+        $testCase = ClassNameText::shortName($home->testCase);
+        $static = $home->isStatic ? 'static ' : '';
+        $made = $home->isStatic ? 'new class' : 'new class($this)';
+
+        return "    /**\n"
+            ."     * Its own tests, for what its fixtures cannot say: none written yet.\n"
+            ."     */\n"
+            ."    public {$static}function tests(): {$testCase}\n"
+            ."    {\n"
+            ."        return {$made} extends {$testCase} {};\n"
+            ."    }\n";
     }
 
     /**

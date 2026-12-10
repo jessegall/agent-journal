@@ -86,16 +86,6 @@ final readonly class PageComponentLoadScan extends ArchitectureValidator
         return self::regexMatch(self::LOADER_IMPORT, ParsedFile::textOf($component)) === 1;
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('a named component that loads is listed and one that draws its props is not', ['tests/Fixtures/PageComponentLoads', 'tests/Fixtures/PageComponentLoads/Http/Pages/NotePage.php'], [['line' => 11, 'fault' => 'pages/notes/NoteHistory reads its data through a loader: send it from the page\'s own resolver']])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -106,6 +96,14 @@ final readonly class PageComponentLoadScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a named component that loads is listed and one that draws its props is not', ['tests/Fixtures/PageComponentLoads', 'tests/Fixtures/PageComponentLoads/Http/Pages/NotePage.php'], [['line' => 11, 'fault' => 'pages/notes/NoteHistory reads its data through a loader: send it from the page\'s own resolver']])];
+            }
+
             #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
             public function test_no_component_a_page_names_reads_through_a_loader(): void
             {

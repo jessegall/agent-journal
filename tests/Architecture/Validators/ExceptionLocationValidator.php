@@ -59,16 +59,6 @@ final readonly class ExceptionLocationValidator extends ArchitectureValidator
         return ParsedFile::extendsType($class, Throwable::class);
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('an exception outside an exceptions folder is named and one inside passes', ['tests/Fixtures/Exceptions'], ['Tests\Fixtures\Exceptions\Loose\OrderRefused'])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -78,6 +68,14 @@ final readonly class ExceptionLocationValidator extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('an exception outside an exceptions folder is named and one inside passes', ['tests/Fixtures/Exceptions'], ['Tests\Fixtures\Exceptions\Loose\OrderRefused'])];
+            }
+
             public function test_an_exception_outside_an_exceptions_folder_is_named_and_one_inside_passes(): void
             {
                 $this->assertSame(

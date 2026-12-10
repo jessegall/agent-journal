@@ -15,7 +15,6 @@ use App\Sharing\Models\ShareGatewayOperation;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use Illuminate\Support\Collection;
 
 /**
@@ -36,11 +35,9 @@ final readonly class HoldGatewayRunHandler extends SharingCommandHandler
         // ----------[ Resolvers ]----------
 
         #[Many, Lock, Load('runningEndpoints')]
-        #[Scoped(ShareGatewayConfigurationResolver::HAVING_ENDPOINTS_RUNNING_OUTSIDE)]
         private ShareGatewayConfigurationResolver $configurations,
 
         #[Many, Lock]
-        #[Scoped(ShareGatewayOperationResolver::UNFINISHED, ShareGatewayOperationResolver::CLAIMED_BY_OTHER_THAN)]
         private ShareGatewayOperationResolver $operations,
 
     ) {}
@@ -58,11 +55,11 @@ final readonly class HoldGatewayRunHandler extends SharingCommandHandler
             return;
         }
 
-        foreach ($this->configurations->resolve() as $configuration) {
+        foreach ($this->configurations->havingEndpointsRunningOutside($command->runId)->resolve() as $configuration) {
             $this->closeEndpointsOutside($configuration, $runId);
         }
 
-        foreach ($this->operations->resolve() as $operation) {
+        foreach ($this->operations->unfinished()->claimedByOtherThan($command->runId)->resolve() as $operation) {
             $operation->releaseLease();
         }
     }

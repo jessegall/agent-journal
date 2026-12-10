@@ -7,11 +7,9 @@ namespace App\Http\Pages\Settings\Resolvers;
 use App\Http\Contracts\ScrollPageResolver;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Log\Data\OlderRequestsData;
-use App\Http\Requests\Log\Dtos\RequestLogFilter;
 use App\Http\Requests\Log\RequestLogReading;
 use App\Http\Requests\Log\RequestLogRequest;
 use App\Http\Requests\Settings\SettingsRequest;
-use App\Resolvers\Http\RequestLogEntryResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Inertia\ScrollMetadata;
 
@@ -27,6 +25,7 @@ final class OlderRequestsDataResolver extends PageDataResolver implements Scroll
         private readonly SettingsRequest $settings,
         private readonly RequestLogRequest $filters,
         private readonly RequestLogReading $reading,
+        private readonly RequestLogDataResolver $log,
     ) {}
 
     /**
@@ -45,17 +44,9 @@ final class OlderRequestsDataResolver extends PageDataResolver implements Scroll
         }
 
         $this->reading->mark();
-        $limit = RequestLogDataResolver::PAGE_LIMIT;
-        $entries = RequestLogEntryResolver::page(RequestLogFilter::of($filter), $filter->beforeId, $limit + 1)
-            ->many()
-            ->resolve()
-            ->values();
-        $items = $entries->take($limit)->values();
+        $page = $this->log->olderPage($filter);
 
-        return OlderRequestsData::from([
-            'items' => $items->all(),
-            'nextBeforeId' => $entries->count() > $limit ? $items->last()->id : null,
-        ]);
+        return OlderRequestsData::from(['items' => $page->items, 'nextBeforeId' => $page->nextBeforeId]);
     }
 
     public static function itemsField(): string

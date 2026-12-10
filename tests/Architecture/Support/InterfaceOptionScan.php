@@ -54,16 +54,6 @@ final readonly class InterfaceOptionScan extends ArchitectureValidator
         return $type instanceof Name && ltrim($type->toString(), '\\') === Option::class;
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('a contract method that returns an option is caught', ['tests/Fixtures/Architecture/InterfaceOptions', 'tests/Fixtures/Architecture/InterfaceOptions/GivesMaybeText.php'], [['line' => 17, 'method' => 'text']])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -74,6 +64,14 @@ final readonly class InterfaceOptionScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a contract method that returns an option is caught', ['tests/Fixtures/Architecture/InterfaceOptions', 'tests/Fixtures/Architecture/InterfaceOptions/GivesMaybeText.php'], [['line' => 17, 'method' => 'text']])];
+            }
+
             public function test_no_state_contract_method_returns_an_option(): void
             {
                 $contractFiles = $this->contractFilesOfStates();

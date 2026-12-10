@@ -13,6 +13,7 @@ use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use PhpOption\None;
 use PhpOption\Option;
@@ -147,6 +148,23 @@ class JournalBuilder extends Builder
         $key = $this->model->getQualifiedKeyName();
 
         return $this->select($key);
+    }
+
+    /**
+     * The records that reach the record with this id through the relation: the key itself for a belongsTo, a related
+     * record with that key for any other relation.
+     *
+     * @return $this
+     */
+    public function whereRelatedKey(string $relation, string $id): static
+    {
+        $related = $this->model->{$relation}();
+
+        if ($related instanceof BelongsTo) {
+            return $this->where($related->getQualifiedForeignKeyName(), $id);
+        }
+
+        return $this->whereHas($relation, static fn (Builder $records) => $records->whereKey($id));
     }
 
     /**

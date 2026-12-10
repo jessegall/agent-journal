@@ -67,16 +67,6 @@ final readonly class HandlerStringResultScan extends ArchitectureValidator
         return $type instanceof Name && $type->getLast() === 'Generator' && self::regexMatch(self::GENERATOR_RESULT, $comment) === 1;
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('a string result is found and a record result passes', ['tests/Fixtures/HandlerRecordResults'], ['handle() answers with a string: return the record it made or resolved', 'handle() answers with a string: return the record it made or resolved']), new FixtureCase('no handler gives a string result', ['tests/Fixtures/HandlerRecordResults'], ['handle() answers with a string: return the record it made or resolved', 'handle() answers with a string: return the record it made or resolved'])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -87,6 +77,14 @@ final readonly class HandlerStringResultScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a string result is found and a record result passes', ['tests/Fixtures/HandlerRecordResults'], ['handle() answers with a string: return the record it made or resolved', 'handle() answers with a string: return the record it made or resolved']), new FixtureCase('no handler gives a string result', ['tests/Fixtures/HandlerRecordResults'], ['handle() answers with a string: return the record it made or resolved', 'handle() answers with a string: return the record it made or resolved'])];
+            }
+
             private const string FIXTURES = 'tests/Fixtures/HandlerRecordResults';
 
             public function test_a_string_result_is_found_and_a_record_result_passes(): void

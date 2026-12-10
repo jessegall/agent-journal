@@ -4,7 +4,12 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools;
 
+use Closure;
+use Illuminate\Container\Container;
+use ReflectionClass;
+use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
+use Tools\Refactoring\PHP\Support\Committer;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TakesArguments;
 use Tools\Refactoring\PHP\Support\TreeFile;
@@ -88,5 +93,61 @@ final class UnreadLoads extends RefactorTool implements TakesArguments
     private static function linesOf(TreeFile $file): array
     {
         return array_values(array_filter(explode("\n", $file->code), static fn (string $line) => $line !== ''));
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * The tool reads two usage files of a fixture folder: a load is unread only when no line of any run says read,
+     * and clearing marks every usage file deleted. Nothing is written.
+     */
+    public static function tests(): RefactorToolTestCase
+    {
+        return new class extends RefactorToolTestCase
+        {
+            public function test_a_load_is_listed_only_when_no_run_read_it(): void
+            {
+                $tree = new CodebaseTree([]);
+
+                ob_start();
+                $this->toolOn(false)->run($tree, new Committer(false), new Container());
+                $printed = (string) ob_get_clean();
+
+                $this->assertSame(
+                    "App\\ListHandler \$inbox members\nApp\\ShowHandler \$session turns\n",
+                    $printed,
+                );
+                $this->assertSame([], $tree->touchedFiles());
+            }
+
+            public function test_clearing_marks_every_usage_file_deleted(): void
+            {
+                $tree = new CodebaseTree([]);
+
+                $this->toolOn(true)->run($tree, new Committer(false), new Container());
+
+                $files = $tree->touchedFiles();
+
+                $this->assertCount(2, $files);
+                $this->assertSame([true, true], array_map(static fn (TreeFile $file) => $file->isDeleted(), $files));
+            }
+
+            /**
+             * The tool reading the fixture folder in place of the project's usage folder.
+             */
+            private function toolOn(bool $isClearing): UnreadLoads
+            {
+                $tool = new ReflectionClass(UnreadLoads::class)->newInstanceWithoutConstructor();
+                $folder = base_path('tests/Fixtures/RefactorTools/UnreadLoads/usage');
+                $set = function (string $folder, bool $isClearing): void {
+                    $this->folder = $folder;
+                    $this->isClearing = $isClearing;
+                };
+
+                Closure::bind($set, $tool, UnreadLoads::class)($folder, $isClearing);
+
+                return $tool;
+            }
+        };
     }
 }

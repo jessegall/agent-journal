@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Tools;
 
 use PhpToken;
+use Tests\Architecture\Engine\RefactorToolTestCase;
+use Tests\Architecture\Engine\ToolFixtureCase;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TreeFile;
@@ -195,5 +197,31 @@ final class BreakLongConditions extends RefactorTool
         $atOutermost = array_values(array_filter($arrows, static fn (array $arrow) => $arrow[1] === $outermost));
 
         return count($atOutermost) > 2 ? array_slice($atOutermost, 1) : [];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * A long condition breaks before each outermost && with the operator first, a long call chain breaks one call per
+     * line after the first, and a long comment stays; nothing is written.
+     */
+    public static function tests(): RefactorToolTestCase
+    {
+        return new class extends RefactorToolTestCase
+        {
+            /**
+             * @return list<ToolFixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [
+                    new ToolFixtureCase(
+                        'a long condition breaks before each outer operator, a long chain breaks per call and a long comment stays',
+                        new BreakLongConditions(),
+                        ['tests/Fixtures/RefactorTools/BreakLongConditions/Conditions.php'],
+                    ),
+                ];
+            }
+        };
     }
 }

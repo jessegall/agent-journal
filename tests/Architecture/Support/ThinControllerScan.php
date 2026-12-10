@@ -98,16 +98,6 @@ final readonly class ThinControllerScan extends ArchitectureValidator
         return $node instanceof MethodCall && $node->name instanceof Identifier && $node->name->toString() === 'run';
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('a deciding action and one running two commands are listed', ['tests/Fixtures/ThinControllers', 'tests/Fixtures/ThinControllers/Http/Controllers/NoteController.php'], [['line' => 21, 'method' => 'seal', 'fault' => 'decides in the action'], ['line' => 31, 'method' => 'move', 'fault' => 'runs two commands']])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -118,6 +108,14 @@ final readonly class ThinControllerScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a deciding action and one running two commands are listed', ['tests/Fixtures/ThinControllers', 'tests/Fixtures/ThinControllers/Http/Controllers/NoteController.php'], [['line' => 21, 'method' => 'seal', 'fault' => 'decides in the action'], ['line' => 31, 'method' => 'move', 'fault' => 'runs two commands']])];
+            }
+
             #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
             public function test_no_controller_action_decides_or_runs_two_commands(): void
             {

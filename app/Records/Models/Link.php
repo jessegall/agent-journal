@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Records\Models;
 
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\Concerns\BuildsJournalQueries;
 use App\Models\Support\Contracts\EventSource;
 use App\Models\Support\Contracts\Identifiable;
@@ -19,7 +20,9 @@ use App\Projects\Models\Project;
 use App\Records\Concerns\CountsPivotLoads;
 use App\Records\Concerns\RaisesEvents;
 use App\Records\Events\LinkRemoved;
+use App\Records\Models\Concerns\Api\LinkRelationApi;
 use App\Records\Policies\RecordLinkPolicy;
+use App\Sharing\Models\ShareMember;
 use App\Support\Concerns\OrdersById;
 use App\Support\Data\RecordIdentity;
 use Carbon\CarbonImmutable;
@@ -28,6 +31,8 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphPivot;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 
@@ -54,6 +59,7 @@ final class Link extends MorphPivot implements EventSource, Identifiable, Lockin
     use CountsPivotLoads;
     use HasUlidKey;
     use Linkable;
+    use LinkRelationApi;
     use OrdersById;
     use ProjectOrGlobalMembership;
     use RaisesEvents;
@@ -191,6 +197,22 @@ final class Link extends MorphPivot implements EventSource, Identifiable, Lockin
         return $this->morphTo();
     }
 
+    /**
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class, 'project_id');
+    }
+
+    /**
+     * @return HasMany<ShareMember, $this>
+     */
+    public function shareMembers(): HasMany
+    {
+        return $this->hasMany(ShareMember::class);
+    }
+
     // ----------[ Internals ]----------
 
     /**
@@ -303,7 +325,7 @@ final class Link extends MorphPivot implements EventSource, Identifiable, Lockin
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function betweenKeys(Builder $query, RecordIdentity $first, RecordIdentity $second): void
     {
         $query
@@ -318,7 +340,7 @@ final class Link extends MorphPivot implements EventSource, Identifiable, Lockin
     /** @param Builder<self> $query
      * @param  array<string, Model>  $records
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function betweenRecords(Builder $query, array $records): void
     {
         $groups = self::groupEndpoints($records);
@@ -328,7 +350,7 @@ final class Link extends MorphPivot implements EventSource, Identifiable, Lockin
     /** @param Builder<self> $query
      * @param  array<string, Model>  $records
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function touchingRecords(Builder $query, array $records): void
     {
         $groups = self::groupEndpoints($records);

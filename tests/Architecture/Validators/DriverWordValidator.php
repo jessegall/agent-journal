@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators;
 
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
+
 /**
  * Claude Code, Codex and the like are drivers, so no name or text calls one a program. Program keeps its own meaning
  * only where it is an operating-system executable: the command classifier (Processes and Shell) and its classifications
@@ -154,5 +157,38 @@ final readonly class DriverWordValidator extends WordLineValidator
     public function message(): string
     {
         return 'Say driver, not program, for Claude Code, Codex and the like.';
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * Its own tests, for what its fixtures cannot say: none written yet.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [
+                    new FixtureCase(
+                        'a line calling a driver a program is found',
+                        ['tests/Fixtures/DriverWordValidator/SaysProgram.php'],
+                        [
+                            'tests/Fixtures/DriverWordValidator/SaysProgram.php:12',
+                            'tests/Fixtures/DriverWordValidator/SaysProgram.php:8',
+                        ],
+                    ),
+                    new FixtureCase(
+                        'driver, TERM_PROGRAM, the programs folder and ProgramClassifier pass',
+                        ['tests/Fixtures/DriverWordValidator/SaysDriver.php'],
+                        [],
+                    ),
+                ];
+            }
+        };
     }
 }

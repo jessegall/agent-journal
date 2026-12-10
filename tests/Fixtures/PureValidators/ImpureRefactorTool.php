@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\PureValidators;
 
+use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 
@@ -22,5 +23,10 @@ final class ImpureRefactorTool extends RefactorTool
         $code = file_get_contents('app/Note.php');
         file_put_contents('app/Note.php', (string) $code);
         new \PhpParser\ParserFactory()->createForNewestSupportedVersion()->parse((string) $code);
+    }
+
+    public static function tests(): RefactorToolTestCase
+    {
+        return new class extends RefactorToolTestCase {};
     }
 }

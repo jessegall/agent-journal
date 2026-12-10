@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators;
 
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Tools\ExtractChangeCommands;
@@ -70,13 +71,22 @@ final readonly class CommandChangeValidator extends CommandStepGraphValidator
         return new ExtractChangeCommands();
     }
 
-    // ----------[ Fixtures ]----------
+    // ----------[ Tests ]----------
 
     /**
-     * @return list<FixtureCase>
+     * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function fixtures(): array
+    public function tests(): ArchitectureValidatorTestCase
     {
-        return [new FixtureCase('a change two commands reach is found and a yielded one is not (1)', ['tests/Fixtures/CompositeSteps'], ['Order::ship is made by HandOverOrder, ShipOrder', 'Order::unpack is made by HandOverOrder, PackOrder'], leftAfterTool: [CommandChangeValidator::findingOf('Order::ship', ['HandOverOrder', 'ShipOrder']), CommandChangeValidator::findingOf('Order::unpack', ['HandOverOrder', 'PackOrder'])])];
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a change two commands reach is found and a yielded one is not (1)', ['tests/Fixtures/CompositeSteps'], ['Order::ship is made by HandOverOrder, ShipOrder', 'Order::unpack is made by HandOverOrder, PackOrder'], leftAfterTool: [CommandChangeValidator::findingOf('Order::ship', ['HandOverOrder', 'ShipOrder']), CommandChangeValidator::findingOf('Order::unpack', ['HandOverOrder', 'PackOrder'])])];
+            }
+        };
     }
 }

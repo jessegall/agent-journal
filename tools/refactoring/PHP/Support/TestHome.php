@@ -30,6 +30,7 @@ final readonly class TestHome
         public array $targetSuffixes,
         public string $judgedList,
         public string $bodyDivider,
+        public string $ownerBase,
     ) {}
 
     /**
@@ -42,7 +43,7 @@ final readonly class TestHome
             'Tests\\Machinery\\Architecture',
             ['Tests\\Architecture\\TestCase'],
             ['Tests\\Architecture\\Validators', 'Tests\\Architecture\\Support'],
-            ['tests/Architecture/Validators', 'tests/Architecture/Support'],
+            ['tests/Architecture/Validators', 'tests/Architecture/Support', 'tests/Architecture/Support/EntryPoints'],
             'tests/Architecture/Engine/ArchitectureTester.php',
             ['VALIDATORS', 'FACT_SCANS'],
             'Tests\\Architecture\\Engine\\ArchitectureValidatorTestCase',
@@ -50,6 +51,7 @@ final readonly class TestHome
             ['Validator', 'Scan'],
             'VALIDATORS',
             '    // ----------[ Rule ]----------',
+            'Tests\\Architecture\\Engine\\ArchitectureValidator',
         );
     }
 
@@ -71,6 +73,7 @@ final readonly class TestHome
             ['Tool', ''],
             '',
             '    // ----------[ Steps ]----------',
+            'Tools\\Refactoring\\PHP\\Support\\RefactorTool',
         );
     }
 }

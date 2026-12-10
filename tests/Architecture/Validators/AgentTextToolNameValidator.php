@@ -7,6 +7,7 @@ namespace Tests\Architecture\Validators;
 use PhpParser\Node\InterpolatedStringPart;
 use PhpParser\Node\Scalar\String_;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -68,5 +69,53 @@ final readonly class AgentTextToolNameValidator extends ArchitectureValidator
     public function message(): string
     {
         return 'Name the tool in agent text, not a journal command line.';
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * Its own tests, for what its fixtures cannot say: none written yet.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            private const string FIXTURE = 'tests/Fixtures/AgentTextToolNameValidator/AgentTexts.php';
+
+            public function test_a_command_line_in_the_text_of_app_is_found_by_its_line(): void
+            {
+                $found = $this->validator->collect($this->fileAt('app/Planted.php'));
+
+                $this->assertSame(['app/Planted.php:9'], $found);
+            }
+
+            public function test_a_command_line_in_the_language_files_is_found(): void
+            {
+                $found = $this->validator->collect($this->fileAt('lang/en/planted.php'));
+
+                $this->assertSame(['lang/en/planted.php:9'], $found);
+            }
+
+            public function test_a_file_that_writes_for_the_user_is_left_alone(): void
+            {
+                $file = $this->fileAt('app/Api/Connections/RunProjectCommandPayload.php');
+
+                $this->assertSame([], $this->validator->collect($file));
+            }
+
+            public function test_a_file_outside_app_and_the_language_files_is_left_alone(): void
+            {
+                $this->assertSame([], $this->validator->collect($this->fileAt('tests/Planted.php')));
+            }
+
+            private function fileAt(string $relative): ParsedFile
+            {
+                $fixture = (string) file_get_contents(base_path(self::FIXTURE));
+                // The path ends the code, so each file is its own text and the scan cache parses it once.
+                $code = "{$fixture}\n// {$relative}\n";
+
+                return ParsedFile::fromCode(base_path($relative), $code);
+            }
+        };
     }
 }

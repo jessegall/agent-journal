@@ -9,7 +9,6 @@ use App\Processes\Models\ProcessRun;
 use App\Resolvers\Processes\Concerns\ProcessRunResolverIdeSupport;
 use App\Resolvers\Processes\Scopes\ProcessRunResolverScopes;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\ScopedRecordSelection;
 
 /**
  * The ProcessRun records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -56,15 +55,5 @@ class ProcessRunResolver extends ModelResolver
     private static function readIsFullyReadable(JournalBuilder $query, string $runId): bool
     {
         return $query->forActor()->whereKey($runId)->exists();
-    }
-
-    /**
-     * The run with this id whichever actor started it, within the chosen project.
-     *
-     * @return ScopedRecordSelection<ProcessRun>
-     */
-    public static function forAnyoneInProjectWithId(string $runId): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->acrossActors()->whereKey($runId));
     }
 }

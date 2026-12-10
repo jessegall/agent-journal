@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators;
 
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -54,5 +56,24 @@ final readonly class HandWrittenLinkTypeValidator extends ArchitectureValidator
     public function message(): string
     {
         return 'Let MorphAliases give the link type: ';
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * Its own tests, for what its fixtures cannot say: none written yet.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a link type constant under the tests folder is not judged', ['tests/Fixtures/HandWrittenLinkTypeValidator/Registers.php'], [])];
+            }
+        };
     }
 }

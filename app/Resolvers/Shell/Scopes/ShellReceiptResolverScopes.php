@@ -12,7 +12,7 @@ use Carbon\CarbonImmutable;
 use Closure;
 
 /**
- * The scopes of ShellReceiptResolver by name, written by tools/refactoring/resolver-scopes.php.
+ * The scopes of ShellReceiptResolver by name, written by php tools/refactor resolver-scopes.
  *
  * @code-commandments-generated
  */
@@ -259,6 +259,11 @@ trait ShellReceiptResolverScopes
     public function createdSince(CarbonImmutable $since): static
     {
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $since) => $query->createdSince($since), $since));
+    }
+
+    public function withRequestKey(string $requestKey): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $requestKey) => $query->withRequestKey($requestKey), $requestKey));
     }
 
     public function withContractMajor(int $major): static

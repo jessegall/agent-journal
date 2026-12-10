@@ -12,11 +12,9 @@ use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Exceptions\ChatRemovalUnfinished;
 use Illuminate\Database\Eloquent\Collection;
@@ -35,10 +33,10 @@ final readonly class FinishChatRemovalHandler extends ChatCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Bind, Lock, Load('messages', 'uploads')]
+        #[Many, Lock, Load('messages', 'uploads')]
         private InboxResolver $inboxes,
 
-        #[Many, Scoped(AgentSessionResolver::OF_INBOX_MEMBERS, 'inboxIds')]
+        #[Many]
         private AgentSessionResolver $sessions,
 
         // ----------[ Dependencies ]----------
@@ -49,11 +47,11 @@ final readonly class FinishChatRemovalHandler extends ChatCommandHandler
 
     public function handle(FinishChatRemovalCommand $command): void
     {
-        if ($this->sessions->running()->exists()) {
+        if ($this->sessions->ofInboxMembers($command->inboxIds)->running()->exists()) {
             throw ChatRemovalUnfinished::sessionStillRunning();
         }
 
-        foreach ($this->inboxes->resolve() as $inbox) {
+        foreach ($this->inboxes->byIds($command->inboxIds)->resolve() as $inbox) {
             $this->deleteMessagesOf($inbox);
             $inbox->remove();
         }

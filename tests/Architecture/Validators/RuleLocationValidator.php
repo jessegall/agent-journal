@@ -7,6 +7,7 @@ namespace Tests\Architecture\Validators;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Spatie\LaravelData\Support\Validation\ValidationRule as DataValidationRule;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -88,13 +89,22 @@ final readonly class RuleLocationValidator extends ArchitectureValidator
         return self::regexMatch($pattern, $namespace) === 1;
     }
 
-    // ----------[ Fixtures ]----------
+    // ----------[ Tests ]----------
 
     /**
-     * @return list<FixtureCase>
+     * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function fixtures(): array
+    public function tests(): ArchitectureValidatorTestCase
     {
-        return [new FixtureCase('a rule or attribute outside its folder is listed and one inside is not', ['tests/Fixtures/RuleLocation'], ['Tests\Fixtures\RuleLocation\Support\LooseAttribute belongs in its owner\'s Data\Attributes\Rules folder', 'Tests\Fixtures\RuleLocation\Support\LooseRule belongs in its owner\'s Data\Validation\Rules folder'], judge: new RuleLocationValidator(['Tests\Fixtures\RuleLocation']))];
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a rule or attribute outside its folder is listed and one inside is not', ['tests/Fixtures/RuleLocation'], ['Tests\Fixtures\RuleLocation\Support\LooseAttribute belongs in its owner\'s Data\Attributes\Rules folder', 'Tests\Fixtures\RuleLocation\Support\LooseRule belongs in its owner\'s Data\Validation\Rules folder'], judge: new RuleLocationValidator(['Tests\Fixtures\RuleLocation']))];
+            }
+        };
     }
 }

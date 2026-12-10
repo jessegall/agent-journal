@@ -72,16 +72,6 @@ final readonly class HandlerNullScan extends ArchitectureValidator
         return $return->expr instanceof ConstFetch && strtolower($return->expr->name->toString()) === 'null';
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('a null return and a null generator are found and a void one is not', ['tests/Fixtures/HandlerNull'], [['line' => 18, 'class' => 'Tests\Fixtures\HandlerNull\NullGeneratorHandler'], ['line' => 14, 'class' => 'Tests\Fixtures\HandlerNull\NullReturningHandler']]), new FixtureCase('no handler returns null', ['tests/Fixtures/HandlerNull'], [['line' => 18, 'class' => 'Tests\Fixtures\HandlerNull\NullGeneratorHandler'], ['line' => 14, 'class' => 'Tests\Fixtures\HandlerNull\NullReturningHandler']])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -92,6 +82,14 @@ final readonly class HandlerNullScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a null return and a null generator are found and a void one is not', ['tests/Fixtures/HandlerNull'], [['line' => 18, 'class' => 'Tests\Fixtures\HandlerNull\NullGeneratorHandler'], ['line' => 14, 'class' => 'Tests\Fixtures\HandlerNull\NullReturningHandler']]), new FixtureCase('no handler returns null', ['tests/Fixtures/HandlerNull'], [['line' => 18, 'class' => 'Tests\Fixtures\HandlerNull\NullGeneratorHandler'], ['line' => 14, 'class' => 'Tests\Fixtures\HandlerNull\NullReturningHandler']])];
+            }
+
             private const string FIXTURES = 'tests/Fixtures/HandlerNull';
 
             public function test_a_null_return_and_a_null_generator_are_found_and_a_void_one_is_not(): void

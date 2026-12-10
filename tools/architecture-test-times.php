@@ -3,7 +3,8 @@
 declare(strict_types=1);
 
 /*
- * Prints the slowest tests of a JUnit timing log, slowest first: php tools/architecture-test-times.php <log> [count]
+ * Prints the ten slowest tests of one or more JUnit timing logs, slowest first:
+ *   php tools/architecture-test-times.php <log> [<log>...]
  */
 
 $log = $argv[1] ?? '';

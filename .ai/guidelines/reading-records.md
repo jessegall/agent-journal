@@ -63,9 +63,10 @@ Then the class calls only three things on the property:
 - `resolve()` reads the record, the option, the collection or the page.
 - `exists()` asks the database whether such a record exists, without reading it. Ask it instead of resolving and
   counting.
-- A narrowing: one the resolver declares, which takes no argument (`$this->member->active()->exists()`), or one
+- A narrowing: one the resolver declares (`$this->member->active()->exists()`), or one
   `php tools/refactor resolver-scopes` writes for each model scope, which takes the scope's values
-  (`$this->links->between($first, $second)->resolve()`). A class never touches a query itself.
+  (`$this->links->between($first, $second)->resolve()`). A narrowing may take values, and always returns the resolver,
+  never a query: a class never touches a query itself.
 
 ## Which models have a resolver
 
@@ -306,8 +307,8 @@ values it was handed.
 `tests/Architecture/ResolverShapeTest.php` checks every class that uses a resolver and fails on each place that
 breaks a rule.
 
-- A class calls `resolve()`, `exists()` and narrowings on a resolver property, and nothing else. A narrowing that
-  takes values is one the resolver's generated scope trait writes, never one written by hand.
+- A class calls `resolve()`, `exists()` and narrowings on a resolver property, and nothing else. A narrowing returns
+  the resolver, whether the scope trait wrote it or the resolver declares it by hand.
 - A resolver hands out no query: no public method of it returns a builder or a relationship, unless it only narrows a
   query it is handed.
 - It does not carry `#[Resolver]` on a model resolver; that attribute marks the older way.
@@ -327,8 +328,8 @@ order and stop at the first yes.
 3. **Is it the records of the signed-in actor, of the project, or of an agent, session or inbox the command names?**
    Put that scope on the class with `#[Scoped(Model::class, [...])]` and inject the resolver as optional, a
    collection or a page.
-4. **Is it a condition of those records that takes no value, such as active?** Give the resolver a narrowing without
-   arguments, named as the model's condition is named, and call it before `resolve()` or `exists()`.
+4. **Is it a condition of those records, such as active or between two records?** Call the resolver's narrowing named
+   as the model's condition is named, with the values it takes, before `resolve()` or `exists()`.
 5. **Is it a read none of the scopes can say?** Write a scope class for it beside the resolver, using the model's own
    conditions, and name it in `#[Scoped]`.
 6. **Does the value come from an argument of a service or a repository method?** The read belongs to the handler,

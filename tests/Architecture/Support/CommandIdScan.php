@@ -169,16 +169,6 @@ final readonly class CommandIdScan extends ArchitectureValidator
             && $parameter->type->getLast() === 'StackTarget';
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('a command carrying the ids of two related models is found', ['tests/Fixtures/CommandRelatedIds'], [['fact' => 'command', 'class' => 'Tests\Fixtures\CommandRelatedIds\MessageAloneCommand', 'line' => 14, 'ids' => ['messageId']], ['fact' => 'command', 'class' => 'Tests\Fixtures\CommandRelatedIds\MessageOfInboxCommand', 'line' => 14, 'ids' => ['inboxId', 'messageId']], ['fact' => 'command', 'class' => 'Tests\Fixtures\CommandRelatedIds\SessionOfAgentCommand', 'line' => 14, 'ids' => ['agentId', 'sessionId']]]), new FixtureCase('no command carries the ids of two related models', ['tests/Fixtures/CommandRelatedIds'], [['fact' => 'command', 'class' => 'Tests\Fixtures\CommandRelatedIds\MessageAloneCommand', 'line' => 14, 'ids' => ['messageId']], ['fact' => 'command', 'class' => 'Tests\Fixtures\CommandRelatedIds\MessageOfInboxCommand', 'line' => 14, 'ids' => ['inboxId', 'messageId']], ['fact' => 'command', 'class' => 'Tests\Fixtures\CommandRelatedIds\SessionOfAgentCommand', 'line' => 14, 'ids' => ['agentId', 'sessionId']]]), new FixtureCase('a scope reading the id of a child is found', ['tests/Fixtures/ScopeRootIds'], [['fact' => 'scope', 'class' => 'Tests\Fixtures\ScopeRootIds\MessageHoldingScope', 'line' => 17, 'ids' => ['messageId']]]), new FixtureCase('no scope reads the id of a child', ['tests/Fixtures/ScopeRootIds'], [['fact' => 'scope', 'class' => 'Tests\Fixtures\ScopeRootIds\MessageHoldingScope', 'line' => 17, 'ids' => ['messageId']]]), new FixtureCase('core writes no domain model name (2)', ['tests/Fixtures/CoreDomainText', 'tests/Fixtures/CoreDomainModelNames'], []), new FixtureCase('a domain model name in a core name is found (2)', ['tests/Fixtures/CoreDomainText', 'tests/Fixtures/CoreDomainModelNames'], [])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -189,6 +179,14 @@ final readonly class CommandIdScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a command carrying the ids of two related models is found', ['tests/Fixtures/CommandRelatedIds'], [['fact' => 'command', 'class' => 'Tests\Fixtures\CommandRelatedIds\MessageAloneCommand', 'line' => 14, 'ids' => ['messageId']], ['fact' => 'command', 'class' => 'Tests\Fixtures\CommandRelatedIds\MessageOfInboxCommand', 'line' => 14, 'ids' => ['inboxId', 'messageId']], ['fact' => 'command', 'class' => 'Tests\Fixtures\CommandRelatedIds\SessionOfAgentCommand', 'line' => 14, 'ids' => ['agentId', 'sessionId']]]), new FixtureCase('no command carries the ids of two related models', ['tests/Fixtures/CommandRelatedIds'], [['fact' => 'command', 'class' => 'Tests\Fixtures\CommandRelatedIds\MessageAloneCommand', 'line' => 14, 'ids' => ['messageId']], ['fact' => 'command', 'class' => 'Tests\Fixtures\CommandRelatedIds\MessageOfInboxCommand', 'line' => 14, 'ids' => ['inboxId', 'messageId']], ['fact' => 'command', 'class' => 'Tests\Fixtures\CommandRelatedIds\SessionOfAgentCommand', 'line' => 14, 'ids' => ['agentId', 'sessionId']]]), new FixtureCase('a scope reading the id of a child is found', ['tests/Fixtures/ScopeRootIds'], [['fact' => 'scope', 'class' => 'Tests\Fixtures\ScopeRootIds\MessageHoldingScope', 'line' => 17, 'ids' => ['messageId']]]), new FixtureCase('no scope reads the id of a child', ['tests/Fixtures/ScopeRootIds'], [['fact' => 'scope', 'class' => 'Tests\Fixtures\ScopeRootIds\MessageHoldingScope', 'line' => 17, 'ids' => ['messageId']]]), new FixtureCase('core writes no domain model name (2)', ['tests/Fixtures/CoreDomainText', 'tests/Fixtures/CoreDomainModelNames'], []), new FixtureCase('a domain model name in a core name is found (2)', ['tests/Fixtures/CoreDomainText', 'tests/Fixtures/CoreDomainModelNames'], [])];
+            }
+
             private const string FIXTURES = 'tests/Fixtures/CommandRelatedIds';
 
             private const string ADVICE = 'Drop an id the handler can read through another record, and give a child\'s id with its root\'s.';

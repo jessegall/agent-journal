@@ -7,10 +7,8 @@ namespace Domain\Chat\Commands\UpdateChatMark;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\ContinuesGracefully;
 use App\Support\Data\RecordIdentity;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
 use Domain\Chat\Commands\DockActivitySource\DockActivitySourceCommand;
 use Domain\Chat\Commands\ReloadChatMessage\ReloadChatMessageCommand;
@@ -22,17 +20,17 @@ use Domain\Chat\Models\ActivityMark;
 use Domain\Chat\Models\Chat;
 use Domain\Chat\Models\ChatMessage;
 use Domain\Chat\Resolvers\ChatResolver;
-use Domain\Chat\Resolvers\Scopes\AttachedToScope;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Generator;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
 
-// ----------[ Scopes ]----------
-
-#[Scoped(Chat::class, new AttachedToScope(new Bind('change.address.recipient')))]
-
+/**
+ * Keeps the newer view of a mark in the chat its fact named and shows it there: a new line of its own, or the record
+ * it stands for docked once and its one row refreshed after. A chat that is gone, a recipient no longer in it, or a
+ * version already shown changes nothing.
+ */
 // ----------[ Attributes ]----------
 
 #[Atomic]
@@ -55,7 +53,7 @@ final readonly class UpdateChatMarkHandler extends ChatCommandHandler implements
         #[Lock]
         private ChatResolver $chat,
 
-        #[Optional, Scoped(ChatResolver::SHOWING_SOURCE, 'change.source', reset: true)]
+        #[Optional]
         private ChatResolver $holder,
 
     ) {}
@@ -106,7 +104,7 @@ final readonly class UpdateChatMarkHandler extends ChatCommandHandler implements
      */
     private function entryOfSource(MarkChange $change): Option
     {
-        $holder = $this->holder->resolve();
+        $holder = $this->holder->showingSource($change->change->source)->resolve();
 
         return $holder->flatMap(static fn (Chat $chat) => $chat->entryOfSource($change->source));
     }
@@ -119,7 +117,7 @@ final readonly class UpdateChatMarkHandler extends ChatCommandHandler implements
      */
     private function shownMark(MarkChange $change): Option
     {
-        $chat = $this->chat->resolve();
+        $chat = $this->chat->attachedTo($change->change->address->recipient)->forInbox($change->inboxId)->active()->resolve();
         $existing = $chat->markOf($change->source);
 
         if ($existing->isEmpty()) {

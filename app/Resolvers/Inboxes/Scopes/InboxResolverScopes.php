@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Builder;
 use PhpOption\Option;
 
 /**
- * The scopes of InboxResolver by name, written by tools/refactoring/resolver-scopes.php.
+ * The scopes of InboxResolver by name, written by php tools/refactor resolver-scopes.
  *
  * @code-commandments-generated
  */
@@ -313,6 +313,11 @@ trait InboxResolverScopes
         return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->active()));
     }
 
+    public function addressedTo(InboxMemberGroup $members): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, InboxMemberGroup $members) => $query->addressedTo($members), $members));
+    }
+
     public function addressedToIfGiven(Option $members): static
     {
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, Option $members) => $query->addressedToIfGiven($members), $members));
@@ -411,5 +416,15 @@ trait InboxResolverScopes
     public function updatedSince(CarbonImmutable $moment): static
     {
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->updatedSince($moment), $moment));
+    }
+
+    public function forUser(string $userId): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $userId) => $query->whereRelatedKey('defaultInboxUsers', $userId), $userId));
+    }
+
+    public function forAgent(string $agentId): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $agentId) => $query->whereRelatedKey('defaultInboxAgents', $agentId), $agentId));
     }
 }

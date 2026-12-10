@@ -86,16 +86,6 @@ final readonly class ContainerTagScan extends ArchitectureValidator
         return '';
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('a core constant and a tag core collects are listed', ['tests/Fixtures/ContainerTags/Core', 'tests/Fixtures/ContainerTags/Domain', 'tests/Fixtures/ContainerTags/Domain/TaggedServiceProvider.php'], [['line' => 16, 'use' => 'tagged', 'tag' => 'self::EXPORTERS'], ['line' => 17, 'use' => 'tagged', 'tag' => 'notes.printers'], ['line' => 18, 'use' => 'tag', 'tag' => 'notes.core-only'], ['line' => 16, 'use' => 'tag', 'tag' => 'App\Fixtures\NoteServiceProvider::EXPORTERS'], ['line' => 17, 'use' => 'tag', 'tag' => 'notes.printers'], ['line' => 18, 'use' => 'tag', 'tag' => 'shelves.labels'], ['line' => 19, 'use' => 'tagged', 'tag' => 'shelves.labels']])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -107,6 +97,14 @@ final readonly class ContainerTagScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a core constant and a tag core collects are listed', ['tests/Fixtures/ContainerTags/Core', 'tests/Fixtures/ContainerTags/Domain', 'tests/Fixtures/ContainerTags/Domain/TaggedServiceProvider.php'], [['line' => 16, 'use' => 'tagged', 'tag' => 'ContainerTagScan::EXPORTERS'], ['line' => 17, 'use' => 'tagged', 'tag' => 'notes.printers'], ['line' => 18, 'use' => 'tag', 'tag' => 'notes.core-only'], ['line' => 16, 'use' => 'tag', 'tag' => 'App\Fixtures\NoteServiceProvider::EXPORTERS'], ['line' => 17, 'use' => 'tag', 'tag' => 'notes.printers'], ['line' => 18, 'use' => 'tag', 'tag' => 'shelves.labels'], ['line' => 19, 'use' => 'tagged', 'tag' => 'shelves.labels']])];
+            }
+
             #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
             public function test_no_domain_tags_a_class_under_a_tag_core_reads(): void
             {

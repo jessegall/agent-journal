@@ -34,16 +34,6 @@ final readonly class ResolverRelationshipScan extends ArchitectureValidator
         return ['Load the single relationship on the resolver and read the related property.'];
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('a single relationship moves into load and the redundant parameter is removed', ['tests/Fixtures/ResolverRelationships/ReadSessionHandler.php'], ['Load the single relationship on the resolver and read the related property.'])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -53,6 +43,14 @@ final readonly class ResolverRelationshipScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a single relationship moves into load and the redundant parameter is removed', ['tests/Fixtures/ResolverRelationships/ReadSessionHandler.php'], ['Load the single relationship on the resolver and read the related property.'])];
+            }
+
             public function test_the_tool_leaves_the_fixture_with_nothing_to_find(): void
             {
                 $fixture = 'tests/Fixtures/ResolverRelationships';

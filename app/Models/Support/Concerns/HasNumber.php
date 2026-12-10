@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models\Support\Concerns;
 
+use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\Contracts\LockingModel;
 use App\Models\Support\Exceptions\NumberChanged;
 use App\Models\Support\Numbers\NumberObserver;
@@ -47,7 +48,7 @@ trait HasNumber
      *
      * @param  Builder<static>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing, ResolverNarrowing, ResolverNarrowing, ResolverNarrowing]
     protected function numberedInJournal(Builder $query, int $number): void
     {
         $groupIds = NumberGroup::query()->ofJournal($query->getModel()->getMorphClass())->select('id');
@@ -61,7 +62,7 @@ trait HasNumber
      *
      * @param  Builder<static>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing, ResolverNarrowing]
     protected function withReference(Builder $query, int|string $reference): void
     {
         if ($this->isReferenceInteger($reference)) {

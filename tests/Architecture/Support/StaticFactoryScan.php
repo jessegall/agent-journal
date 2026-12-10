@@ -207,16 +207,6 @@ final readonly class StaticFactoryScan extends ArchitectureValidator
         return $hidden && $type instanceof Node\Name && $type->toLowerString() !== 'closure';
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('each planted shape is found and each look alike left alone', ['tests/Fixtures/StaticFactories/StaticFactoryUse.php'], [['line' => 22, 'call' => 'App\Support\Reflection\Reflector::of', 'reason' => 'injectable'], ['line' => 24, 'call' => 'App\Support\Reflection\Reflector::of', 'reason' => 'injectable'], ['line' => 24, 'call' => 'App\Support\Reflection\Reflector::of($this->name)', 'reason' => 'repeated']])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -228,6 +218,14 @@ final readonly class StaticFactoryScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('each planted shape is found and each look alike left alone', ['tests/Fixtures/StaticFactories/StaticFactoryUse.php'], [['line' => 22, 'call' => 'App\Support\Reflection\Reflector::of', 'reason' => 'injectable'], ['line' => 24, 'call' => 'App\Support\Reflection\Reflector::of', 'reason' => 'injectable'], ['line' => 24, 'call' => 'App\Support\Reflection\Reflector::of($this->validator->name)', 'reason' => 'repeated']])];
+            }
+
             private const string REPEATED_ADVICE = 'Hold the first answer in a variable and ask it again:';
 
             private const string INJECTABLE_ADVICE = 'Take App\Support\Reflection\Contracts\ReflectorFactory in the constructor and call make():';

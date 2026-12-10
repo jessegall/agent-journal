@@ -13,7 +13,7 @@ use Closure;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * The scopes of UploadResolver by name, written by tools/refactoring/resolver-scopes.php.
+ * The scopes of UploadResolver by name, written by php tools/refactor resolver-scopes.
  *
  * @code-commandments-generated
  */

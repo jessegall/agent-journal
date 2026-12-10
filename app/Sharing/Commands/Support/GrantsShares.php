@@ -39,7 +39,7 @@ trait GrantsShares
         $configurationId = $preview->share_gateway_configuration_id;
 
         $this->lockedInstallation();
-        $configuration = ShareGatewayConfigurationResolver::enabledWithId($configurationId)->locked()->one()->resolve();
+        $configuration = ShareGatewayConfigurationResolver::one($configurationId)->enabled()->locked()->resolve();
         $candidates = $this->discoverShareScope($preview->root, ShareBudget::forPreview($this->meter));
         $selection = $preview->consumeFor($owner->actorId(), $digest, $candidates, $configuration);
 

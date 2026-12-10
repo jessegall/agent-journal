@@ -127,16 +127,6 @@ final readonly class StateEffectScan extends ArchitectureValidator
         return $name instanceof Node\Identifier ? $name->toString() : '';
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('no production state changes anything itself', ['tests/Fixtures/Hooks/StateEffects'], ['26 RunsTheBus::onStopRequested calls run', '21 WritesARecord::onStopRequested calls save']), new FixtureCase('a state running the bus or writing a record is named and one returning a command passes', ['tests/Fixtures/Hooks/StateEffects'], ['26 RunsTheBus::onStopRequested calls run', '21 WritesARecord::onStopRequested calls save'])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -148,6 +138,14 @@ final readonly class StateEffectScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('no production state changes anything itself', ['tests/Fixtures/Hooks/StateEffects'], ['26 RunsTheBus::onStopRequested calls run', '21 WritesARecord::onStopRequested calls save']), new FixtureCase('a state running the bus or writing a record is named and one returning a command passes', ['tests/Fixtures/Hooks/StateEffects'], ['26 RunsTheBus::onStopRequested calls run', '21 WritesARecord::onStopRequested calls save'])];
+            }
+
             /**
              * Where the states live: Core's areas and every domain's code.
              */

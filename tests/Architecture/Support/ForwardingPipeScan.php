@@ -15,6 +15,7 @@ use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\Return_;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -106,13 +107,22 @@ final readonly class ForwardingPipeScan extends ArchitectureValidator
             && in_array($call->var->name->toString(), $services, true);
     }
 
-    // ----------[ Fixtures ]----------
+    // ----------[ Tests ]----------
 
     /**
-     * @return list<FixtureCase>
+     * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function fixtures(): array
+    public function tests(): ArchitectureValidatorTestCase
     {
-        return [new FixtureCase('a pipe that only forwards is caught', ['tests/Fixtures/Architecture/Pipes/ForwardingPipe.php'], ['tests/Fixtures/Architecture/Pipes/ForwardingPipe.php'])];
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a pipe that only forwards is caught', ['tests/Fixtures/Architecture/Pipes/ForwardingPipe.php'], ['tests/Fixtures/Architecture/Pipes/ForwardingPipe.php'])];
+            }
+        };
     }
 }

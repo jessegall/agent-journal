@@ -104,16 +104,6 @@ final readonly class NestedClosureScan extends ArchitectureValidator
         return $node instanceof Closure || $node instanceof ArrowFunction;
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('no closure of the project is kept nested or a looping side of a condition', ['tests/Fixtures/NestedClosures'], [['line' => 19, 'fault' => 'a closure kept in a local variable: make it a private method'], ['line' => 26, 'fault' => 'a closure that holds another closure: make the inner one a private method'], ['line' => 31, 'fault' => 'a loop with a closure as one side of a condition: name it as a private method']]), new FixtureCase('a kept a nested and a looping closure are listed and a method passed on and one level are not', ['tests/Fixtures/NestedClosures'], [['line' => 19, 'fault' => 'a closure kept in a local variable: make it a private method'], ['line' => 26, 'fault' => 'a closure that holds another closure: make the inner one a private method'], ['line' => 31, 'fault' => 'a loop with a closure as one side of a condition: name it as a private method']]), new FixtureCase('the tool leaves the kept closure and the loop whose type the tree cannot tell', ['tests/Fixtures/NestedClosures'], [['line' => 19, 'fault' => 'a closure kept in a local variable: make it a private method'], ['line' => 26, 'fault' => 'a closure that holds another closure: make the inner one a private method'], ['line' => 31, 'fault' => 'a loop with a closure as one side of a condition: name it as a private method']])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -124,6 +114,14 @@ final readonly class NestedClosureScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('no closure of the project is kept nested or a looping side of a condition', ['tests/Fixtures/NestedClosures'], [['line' => 19, 'fault' => 'a closure kept in a local variable: make it a private method'], ['line' => 26, 'fault' => 'a closure that holds another closure: make the inner one a private method'], ['line' => 31, 'fault' => 'a loop with a closure as one side of a condition: name it as a private method']]), new FixtureCase('a kept a nested and a looping closure are listed and a method passed on and one level are not', ['tests/Fixtures/NestedClosures'], [['line' => 19, 'fault' => 'a closure kept in a local variable: make it a private method'], ['line' => 26, 'fault' => 'a closure that holds another closure: make the inner one a private method'], ['line' => 31, 'fault' => 'a loop with a closure as one side of a condition: name it as a private method']]), new FixtureCase('the tool leaves the kept closure and the loop whose type the tree cannot tell', ['tests/Fixtures/NestedClosures'], [['line' => 19, 'fault' => 'a closure kept in a local variable: make it a private method'], ['line' => 26, 'fault' => 'a closure that holds another closure: make the inner one a private method'], ['line' => 31, 'fault' => 'a loop with a closure as one side of a condition: name it as a private method']])];
+            }
+
             private const string FIX = 'Name each closure as a private method; php tools/refactor name-closures --list=<file of "<file>:<line> <name>" lines> --apply moves most:';
 
             private const string FIXTURE = 'tests/Fixtures/NestedClosures';

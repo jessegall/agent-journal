@@ -16,12 +16,14 @@ use App\Skills\Data\SkillSection;
 use App\Skills\Dtos\SectionDraft;
 use App\Skills\Dtos\SkillDraft;
 use App\Skills\Exceptions\SkillRevisionImmutable;
+use App\Skills\Models\Concerns\Api\SkillRevisionRelationApi;
 use App\Skills\Resources\SkillRevisionResource;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\LaravelData\DataCollection;
 
 /**
@@ -48,6 +50,7 @@ use Spatie\LaravelData\DataCollection;
 final class SkillRevision extends JournalModel
 {
     use Linkable;
+    use SkillRevisionRelationApi;
 
     public const null UPDATED_AT = null;
 
@@ -136,6 +139,24 @@ final class SkillRevision extends JournalModel
     private function assertUnedited(): never
     {
         throw SkillRevisionImmutable::for($this->id);
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * @return HasMany<SkillRefreshRequest, $this>
+     */
+    public function skillRefreshRequests(): HasMany
+    {
+        return $this->hasMany(SkillRefreshRequest::class, 'skill_revision_id');
+    }
+
+    /**
+     * @return HasMany<SkillRequest, $this>
+     */
+    public function skillRequests(): HasMany
+    {
+        return $this->hasMany(SkillRequest::class, 'skill_revision_id');
     }
 
     // ----------[ Internals ]----------

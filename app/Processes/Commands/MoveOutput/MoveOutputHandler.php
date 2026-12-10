@@ -12,20 +12,17 @@ use App\Processes\Exceptions\MoveRefused;
 use App\Processes\Models\ProcessOutput;
 use App\Processes\Models\ProcessRun;
 use App\Resolvers\Processes\ProcessRunResolver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\ActorScope;
 use Carbon\CarbonImmutable;
 use Generator;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
 
-// ----------[ Scopes ]----------
-
-#[Scoped(ProcessRun::class, new ActorScope('actor'))]
-
+/**
+ * Under the run's lock: a run already numbered answers its number again, a run that ended first answers none, and
+ * a timed run that ran longer than the wait it was admitted with gets the next number and its work state.
+ */
 // ----------[ Attributes ]----------
 
 #[Atomic]
@@ -45,7 +42,7 @@ final readonly class MoveOutputHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock, Scoped(ProcessRunResolver::ACROSS_ACTORS, ProcessRunResolver::ACROSS_PROJECTS)]
+        #[Lock]
         private ProcessRunResolver $run,
 
     ) {}
@@ -57,7 +54,7 @@ final readonly class MoveOutputHandler implements CommandHandler
      */
     public function handle(MoveOutputCommand $command): Generator
     {
-        $run = $this->run->resolve();
+        $run = $this->run->ownedBy($command->actor())->acrossActors()->acrossProjects()->byId($command->runId)->resolve();
 
         $numbered = $this->numberedOutput($run);
         $movedOn = $numbered->filter(static fn (ProcessOutput $output) => $output->hasMovedOn());

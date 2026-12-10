@@ -6,6 +6,8 @@ namespace Tools\Refactoring\PHP\Tools;
 
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Identifier;
+use Tests\Architecture\Engine\RefactorToolTestCase;
+use Tests\Architecture\Engine\ToolFixtureCase;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TakesArguments;
@@ -69,5 +71,44 @@ final class ReorderCallArguments extends RefactorTool implements TakesArguments
         $isNamed = $call->name instanceof Identifier && $call->name->toString() === $this->method;
 
         return $isNamed && ! $call->isFirstClassCallable() && count($call->getArgs()) === count($this->order);
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * A call with as many arguments as the order names is reordered and renamed; a call with another count stays.
+     */
+    public static function tests(): RefactorToolTestCase
+    {
+        return new class extends RefactorToolTestCase
+        {
+            /**
+             * @return list<ToolFixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [
+                    new ToolFixtureCase(
+                        'A call with as many arguments as the order names is reordered and renamed, another count stays.',
+                        new ReorderCallArguments('shine', [1, 0], 'glow'),
+                        ['tests/Fixtures/RefactorTools/ReorderCallArguments/Switchboard.php'],
+                    ),
+                ];
+            }
+
+            public function test_options_are_read_into_a_method_an_order_and_a_new_name(): void
+            {
+                $tool = ReorderCallArguments::fromArguments(['method=runAsJournal', 'order=1,0', 'to=asSystem']);
+
+                $this->assertEquals(new ReorderCallArguments('runAsJournal', [1, 0], 'asSystem'), $tool);
+            }
+
+            public function test_the_new_name_defaults_to_the_method(): void
+            {
+                $tool = ReorderCallArguments::fromArguments(['method=shine', 'order=1,0']);
+
+                $this->assertEquals(new ReorderCallArguments('shine', [1, 0], 'shine'), $tool);
+            }
+        };
     }
 }

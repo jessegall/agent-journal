@@ -17,6 +17,7 @@ use App\Processes\Enums\ProblemCode;
 use App\Processes\Enums\ResultOutcome;
 use App\Processes\Exceptions\EvidenceRefused;
 use App\Processes\Exceptions\RevisionImmutable;
+use App\Processes\Models\Concerns\Api\OutputAssessmentRelationApi;
 use App\Processes\Resources\OutputAssessmentResource;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Models\Project;
@@ -27,6 +28,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use PhpOption\Option;
 use Spatie\LaravelData\DataCollection;
 
@@ -56,6 +58,7 @@ use Spatie\LaravelData\DataCollection;
 final class OutputAssessment extends JournalModel implements ProjectOwned
 {
     use Linkable;
+    use OutputAssessmentRelationApi;
     use ProjectMembership;
 
     public const null UPDATED_AT = null;
@@ -145,6 +148,22 @@ final class OutputAssessment extends JournalModel implements ProjectOwned
     public function ruleRevision(): BelongsTo
     {
         return $this->belongsTo(RuleRevision::class);
+    }
+
+    /**
+     * @return HasMany<ResultReceipt, $this>
+     */
+    public function resultReceipts(): HasMany
+    {
+        return $this->hasMany(ResultReceipt::class, 'output_assessment_id');
+    }
+
+    /**
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class, 'project_id');
     }
 
     // ----------[ Asserts ]----------

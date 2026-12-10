@@ -12,7 +12,6 @@ use App\Bus\Contracts\CommandHandler;
 use App\Drivers\DriverService;
 use App\Resolvers\Accounts\AccountResolver;
 use App\Support\Data\RecordIdentity;
-use App\Support\Resolver\Attributes\Bind;
 use Generator;
 
 #[Atomic]
@@ -27,7 +26,6 @@ final readonly class SignInAgainHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind]
         private AccountResolver $account,
 
         // ----------[ Dependencies ]----------
@@ -41,7 +39,7 @@ final readonly class SignInAgainHandler implements CommandHandler
      */
     public function handle(SignInAgainCommand $command): Generator
     {
-        $account = $this->account->resolve();
+        $account = $this->account->byId($command->accountId)->resolve();
 
         $this->drivers->signInProtocolOf($account->driver, $account->sign_in_method);
 

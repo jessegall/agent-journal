@@ -8,6 +8,7 @@ use App\Models\Support\HasUlidKey;
 use App\Models\Support\JournalModel;
 use Illuminate\Database\Eloquent\Model;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -54,13 +55,22 @@ final readonly class JournalModelValidator extends ArchitectureValidator
             .'Laravel base.';
     }
 
-    // ----------[ Fixtures ]----------
+    // ----------[ Tests ]----------
 
     /**
-     * @return list<FixtureCase>
+     * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function fixtures(): array
+    public function tests(): ArchitectureValidatorTestCase
     {
-        return [new FixtureCase('a model on eloquents base is named', ['tests/Fixtures/JournalModels'], ['Tests\Fixtures\JournalModels\Models\LooseRecord'])];
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a model on eloquents base is named', ['tests/Fixtures/JournalModels'], ['Tests\Fixtures\JournalModels\Models\LooseRecord'])];
+            }
+        };
     }
 }

@@ -8,7 +8,6 @@ use App\Access\Models\User;
 use App\Resolvers\Access\UserResolver;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use PhpOption\Option;
@@ -27,7 +26,7 @@ final class FirstAccountResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Scoped(UserResolver::FIRST_MADE)]
+        #[Optional]
         private readonly UserResolver $user,
 
     ) {}
@@ -45,7 +44,7 @@ final class FirstAccountResolver extends AbstractResolver
      */
     public function exists(): bool
     {
-        return $this->user->exists();
+        return $this->user->firstMade()->exists();
     }
 
     /**
@@ -53,6 +52,6 @@ final class FirstAccountResolver extends AbstractResolver
      */
     protected function resolveValue(): Option
     {
-        return $this->user->resolve();
+        return $this->user->firstMade()->resolve();
     }
 }

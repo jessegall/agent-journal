@@ -43,16 +43,6 @@ final readonly class UntypedConstantScan extends ArchitectureValidator
         return $found;
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('every class constant declares its type', ['tests/Fixtures/ClassConstants'], [['line' => 14, 'name' => 'UNTYPED']]), new FixtureCase('a constant without its type is found', ['tests/Fixtures/ClassConstants/UntypedLimit.php', 'tests/Fixtures/ClassConstants'], [['line' => 14, 'name' => 'UNTYPED']])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -62,6 +52,14 @@ final readonly class UntypedConstantScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('every class constant declares its type', ['tests/Fixtures/ClassConstants'], [['line' => 14, 'name' => 'UNTYPED']]), new FixtureCase('a constant without its type is found', ['tests/Fixtures/ClassConstants/UntypedLimit.php', 'tests/Fixtures/ClassConstants'], [['line' => 14, 'name' => 'UNTYPED']])];
+            }
+
             private const string HOW_TO_FIX = 'Write each of these constants with its type, as const <type> NAME:';
 
             private const string FIXTURES = 'tests/Fixtures/ClassConstants';

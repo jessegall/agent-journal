@@ -81,16 +81,6 @@ final readonly class UnusedChildReplyScan extends ArchitectureValidator
         return str_ends_with($class, 'Command') ? $class : null;
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('no handler yields a child whose reply it never uses', ['tests/Fixtures/HandlerAnswerType'], [['line' => 14, 'handler' => 'Tests\Fixtures\HandlerAnswerType\UnusedDrawHandler', 'command' => 'Tests\Fixtures\HandlerAnswerType\DrawCardCommand']]), new FixtureCase('only an unused reply of an unmarked handler is found', ['tests/Fixtures/HandlerAnswerType'], [['line' => 14, 'handler' => 'Tests\Fixtures\HandlerAnswerType\UnusedDrawHandler', 'command' => 'Tests\Fixtures\HandlerAnswerType\DrawCardCommand']])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -101,6 +91,14 @@ final readonly class UnusedChildReplyScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('no handler yields a child whose reply it never uses', ['tests/Fixtures/HandlerAnswerType'], [['line' => 14, 'handler' => 'Tests\Fixtures\HandlerAnswerType\UnusedDrawHandler', 'command' => 'Tests\Fixtures\HandlerAnswerType\DrawCardCommand']]), new FixtureCase('only an unused reply of an unmarked handler is found', ['tests/Fixtures/HandlerAnswerType'], [['line' => 14, 'handler' => 'Tests\Fixtures\HandlerAnswerType\UnusedDrawHandler', 'command' => 'Tests\Fixtures\HandlerAnswerType\DrawCardCommand']])];
+            }
+
             private const string HOW_TO_FIX = 'Each of these handlers yields a child and never uses its reply: run it after the commit, or mark the handler Atomic when it must commit with the handler:';
 
             private const string FIXTURES = 'tests/Fixtures/HandlerAnswerType';

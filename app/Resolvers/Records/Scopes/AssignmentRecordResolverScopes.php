@@ -14,7 +14,7 @@ use Closure;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * The scopes of AssignmentRecordResolver by name, written by tools/refactoring/resolver-scopes.php.
+ * The scopes of AssignmentRecordResolver by name, written by php tools/refactor resolver-scopes.
  *
  * @code-commandments-generated
  */
@@ -296,6 +296,11 @@ trait AssignmentRecordResolverScopes
     public function forRecord(RecordIdentity $record): static
     {
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, RecordIdentity $record) => $query->forRecord($record), $record));
+    }
+
+    public function forRecords(array $records): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, array $records) => $query->forRecords($records), $records));
     }
 
     public function heldRecordIds(string $type, AssigneeIdentity $holder): static

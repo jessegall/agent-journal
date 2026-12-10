@@ -7,6 +7,7 @@ namespace Tests\Architecture\Support;
 use PhpParser\Node;
 use PhpParser\Node\Name;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -45,13 +46,22 @@ final readonly class ModelResolverUseScan extends ArchitectureValidator
         return $node instanceof Name && str_ends_with($node->toString(), 'Resolver');
     }
 
-    // ----------[ Fixtures ]----------
+    // ----------[ Tests ]----------
 
     /**
-     * @return list<FixtureCase>
+     * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function fixtures(): array
+    public function tests(): ArchitectureValidatorTestCase
     {
-        return [new FixtureCase('a model that names a resolver is found', ['tests/Fixtures/Architecture/ModelResolverUse/Models/Note.php'], ['tests/Fixtures/Architecture/ModelResolverUse/Models/Note.php:19 names a resolver'])];
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a model that names a resolver is found', ['tests/Fixtures/Architecture/ModelResolverUse/Models/Note.php'], ['tests/Fixtures/Architecture/ModelResolverUse/Models/Note.php:19 names a resolver'])];
+            }
+        };
     }
 }

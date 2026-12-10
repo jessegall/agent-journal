@@ -37,7 +37,7 @@ final class BoundaryValidatorTest extends TestCase
     /**
      * @return iterable<string, array{string, list<string>}>
      */
-    public static function fixtures(): iterable
+    public static function fixtureFiles(): iterable
     {
         yield 'allowed uses of every type' => ['Plans/UsesAllowed.php', []];
 

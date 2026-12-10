@@ -162,16 +162,6 @@ final readonly class TestsBoundaryValidator extends ArchitectureValidator
         return array_values(array_map(fn (string $class) => $names[$class], $required));
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('a core test naming a domain and a domain test naming an unrequired one are found', ['tests/Fixtures/TestsBoundary'], ['domain/TestOwner/tests/Commands/CrossDomainRecordTest.php:10 names the UnrequiredOwner domain, which TestOwner does not require', 'domain/TestOwner/tests/Commands/CrossDomainRecordTest.php:19 names the UnrequiredOwner domain, which TestOwner does not require', 'tests/Commands/CoreRecordTest.php:17 names the TestOwner domain outside its tests folder', 'tests/Commands/CoreRecordTest.php:7 names the TestOwner domain outside its tests folder'], judge: new TestsBoundaryValidator(base_path('tests/Fixtures/TestsBoundary'), ['TestOwner' => ['RequiredOwner'], 'RequiredOwner' => [], 'UnrequiredOwner' => []]))];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -183,6 +173,14 @@ final readonly class TestsBoundaryValidator extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a core test naming a domain and a domain test naming an unrequired one are found', ['tests/Fixtures/TestsBoundary'], ['domain/TestOwner/tests/Commands/CrossDomainRecordTest.php:10 names the UnrequiredOwner domain, which TestOwner does not require', 'domain/TestOwner/tests/Commands/CrossDomainRecordTest.php:19 names the UnrequiredOwner domain, which TestOwner does not require', 'tests/Commands/CoreRecordTest.php:17 names the TestOwner domain outside its tests folder', 'tests/Commands/CoreRecordTest.php:7 names the TestOwner domain outside its tests folder'], judge: new TestsBoundaryValidator(base_path('tests/Fixtures/TestsBoundary'), ['TestOwner' => ['RequiredOwner'], 'RequiredOwner' => [], 'UnrequiredOwner' => []]))];
+            }
+
             private const string FIXTURE = 'tests/Fixtures/TestsBoundary';
 
             #[TimeLimit(seconds: 10, reason: 'It reads the test references of every installed domain from the one walk.')]

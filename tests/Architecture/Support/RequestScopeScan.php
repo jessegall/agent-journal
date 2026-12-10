@@ -115,16 +115,6 @@ final readonly class RequestScopeScan extends ArchitectureValidator
         return $constructor !== null && $constructor->isPrivate();
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('an unscoped request and resolver are reported', ['tests/Fixtures/RequestScope'], [['line' => 9, 'fault' => 'Add #[Scoped] to Tests\Fixtures\RequestScope\UnscopedRequest.'], ['line' => 13, 'fault' => 'Add #[Scoped] to Tests\Fixtures\RequestScope\UnscopedResolver.']])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -134,6 +124,14 @@ final readonly class RequestScopeScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('an unscoped request and resolver are reported', ['tests/Fixtures/RequestScope'], [['line' => 9, 'fault' => 'Add #[Scoped] to Tests\Fixtures\RequestScope\UnscopedRequest.'], ['line' => 13, 'fault' => 'Add #[Scoped] to Tests\Fixtures\RequestScope\UnscopedResolver.']])];
+            }
+
             public function test_a_resolver_reads_only_once_even_when_its_value_is_null(): void
             {
                 $resolver = new ScopedResolver();

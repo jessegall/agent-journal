@@ -12,7 +12,7 @@ use Carbon\CarbonImmutable;
 use Closure;
 
 /**
- * The scopes of NotificationScopeResolver by name, written by tools/refactoring/resolver-scopes.php.
+ * The scopes of NotificationScopeResolver by name, written by php tools/refactor resolver-scopes.
  *
  * @code-commandments-generated
  */

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Plans\Commands\UndoPlanGraph;
 
 use App\Bus\Attributes\Atomic;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
@@ -29,7 +28,7 @@ final readonly class UndoPlanGraphHandler extends PlanCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock, Load('phaseTasks', 'graphChanges')]
+        #[Lock, Load('phaseTasks', 'graphChanges')]
         private PlanResolver $plan,
 
     ) {}
@@ -41,7 +40,7 @@ final readonly class UndoPlanGraphHandler extends PlanCommandHandler
      */
     public function handle(UndoPlanGraphCommand $command): Generator
     {
-        $plan = $this->plan->resolve();
+        $plan = $this->plan->byId($command->planId)->resolve();
 
         $missing = PlanGraphChangeMissing::undo();
         $change = $plan->graphChangeOf($command->actor())->getOrThrow($missing);

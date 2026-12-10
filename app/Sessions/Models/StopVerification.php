@@ -9,12 +9,12 @@ use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
 use App\Models\Support\AgentSessionScope;
 use App\Models\Support\JournalModel;
-use App\Sessions\Dtos\StopVerificationResult;
 use App\Records\RecordMetadata;
 use App\Sessions\Concerns\FiltersBySessions;
 use App\Sessions\Dtos\StartPolicy;
 use App\Sessions\Dtos\StopIdentity;
 use App\Sessions\Dtos\StopVerificationReference;
+use App\Sessions\Dtos\StopVerificationResult;
 use App\Sessions\Enums\StopVerificationStatus;
 use App\Sessions\Events\StopVerificationCertified;
 use App\Sessions\Events\StopVerificationOpened;
@@ -27,6 +27,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
@@ -203,6 +204,14 @@ final class StopVerification extends JournalModel
     public function results(): HasMany
     {
         return $this->hasMany(StopConditionResult::class);
+    }
+
+    /**
+     * @return BelongsTo<AgentSession, $this>
+     */
+    public function agentSession(): BelongsTo
+    {
+        return $this->belongsTo(AgentSession::class, 'session_id');
     }
 
     // ----------[ Internals ]----------

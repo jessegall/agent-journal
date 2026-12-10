@@ -1,0 +1,635 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tools\Refactoring\PHP\Tools;
+
+use App\Models\Support\Attributes\ResolverNarrowing;
+use App\Models\Support\Concerns\HasCreatedScopes;
+use App\Models\Support\Concerns\HasUpdatedScopes;
+use App\Support\Reflection\ReflectedParameter;
+use App\Support\Reflection\Reflector;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\ClassScopeDeclaration;
+use App\Support\Resolver\Contracts\Scope;
+use App\Support\Resolver\FixedValue;
+use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\Scopes\ClosureScope;
+use App\Support\Resolver\Scopes\IdListScope;
+use App\Support\Resolver\Scopes\IdScope;
+use App\Support\Resolver\Scopes\LoadScope;
+use App\Support\Resolver\Scopes\PageScope;
+use Illuminate\Database\Eloquent\Attributes\Scope as ScopeAttribute;
+use PhpParser\BuilderFactory;
+use PhpParser\Comment;
+use PhpParser\Comment\Doc;
+use PhpParser\Node;
+use PhpParser\Node\Expr;
+use PhpParser\Node\Stmt;
+use ReflectionFunction;
+use ReflectionMethod;
+use ReflectionNamedType;
+use ReflectionProperty;
+use RuntimeException;
+use Throwable;
+use Tests\Architecture\Engine\RefactorToolTestCase;
+use Tests\Architecture\Engine\ToolFixtureCase;
+use Tools\Refactoring\PHP\Steps\DropUnusedImports;
+use Tools\Refactoring\PHP\Support\CodebaseTree;
+use Tools\Refactoring\PHP\Support\RefactorTool;
+use Tools\Refactoring\PHP\Support\SkipsFailures;
+use Tools\Refactoring\PHP\Support\TreeFile;
+
+/**
+ * Moves what a class's #[Scoped] and #[Bind] attributes say into the reads themselves (doc 279): every scope a resolver
+ * parameter carries, its own, its class's, a base class's or an interface's, becomes a narrowing called on it before
+ * each read, with the value the scope took from what the method is handed: #[Bind] on $session becomes
+ * $this->session->byId($command->sessionId)->resolve(). The model scopes it calls are marked #[ResolverNarrowing].
+ * A class it cannot move whole is left as it is and printed on stderr with why; a base class or interface loses its
+ * #[Scoped] only when no class under it was left.
+ */
+final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
+{
+    /**
+     * The model scopes a moved read calls, as [model class, scope name].
+     *
+     * @var array<string, array{string, string}>
+     */
+    private array $calledScopes = [];
+
+    /**
+     * The classes left as they were, by name.
+     *
+     * @var array<string, true>
+     */
+    private array $leftClasses = [];
+
+    private BuilderFactory $factory;
+
+    // ----------[ Steps ]----------
+
+    public function __construct()
+    {
+        $this->factory = new BuilderFactory();
+    }
+
+    protected function steps(): array
+    {
+        return [
+            $this->moveScopesIntoReads(...),
+            $this->dropInheritedScopes(...),
+            $this->markCalledScopes(...),
+            DropUnusedImports::class,
+        ];
+    }
+
+    private function moveScopesIntoReads(CodebaseTree $tree): void
+    {
+        // The tree keeps a file a step changed while it hands the files out, so each is moved as it comes.
+        $this->eachFile($tree->files('Resolver'), $this->moveMovableFile(...));
+    }
+
+    private function moveMovableFile(TreeFile $file): void
+    {
+        if (self::isMovable($file)) {
+            $this->moveFile($file);
+        }
+    }
+
+    private static function isMovable(TreeFile $file): bool
+    {
+        $isTool = str_contains($file->path, '/tools/');
+        $isResolver = str_contains($file->path, '/Resolvers/') && ! str_contains($file->path, '/Http/');
+
+        return ! $isTool && ! $isResolver;
+    }
+
+    private function moveFile(TreeFile $file): void
+    {
+        foreach ($file->nodesOf(Stmt\Class_::class) as $class) {
+            $name = $class->namespacedName?->toString() ?? '';
+
+            if ($name === '' || $class->isAbstract() || ! class_exists($name)) {
+                continue;
+            }
+
+            try {
+                $this->moveClass($file, $class, $name);
+            } catch (Throwable $left) {
+                $this->leftClasses[$name] = true;
+                fwrite(STDERR, "{$name} left: {$left->getMessage()}\n");
+            }
+        }
+    }
+
+    /**
+     * Moves every scope of every resolver parameter of the class into its reads, or none when one cannot be moved.
+     */
+    private function moveClass(TreeFile $file, Stmt\Class_ $class, string $name): void
+    {
+        $reflector = Reflector::of($name);
+        $declaration = ClassScopeDeclaration::of($reflector);
+        $changes = [];
+
+        foreach ($this->resolverParametersOf($class) as [$method, $parameter]) {
+            $reflected = self::reflectedParameterOf($reflector, $method->name->toString(), $parameter);
+            $resolver = self::resolverClassOf($parameter);
+
+            if ($reflected === null || $resolver === null) {
+                continue;
+            }
+
+            $calls = $this->narrowingsOf($declaration->scopesFor($reflected, $resolver), $resolver);
+            $reads = $this->readsOf($class, $method, $parameter);
+
+            if ($calls === [] && ! self::hasScopeAttributes($parameter)) {
+                continue;
+            }
+
+            if ($calls !== [] && $reads === []) {
+                throw new RuntimeException('$'.self::nameOf($parameter).' carries scopes but is never read');
+            }
+
+            $changes[] = [$parameter, $calls, $reads];
+        }
+
+        $hasClassScopes = self::hasClassScopes($class);
+
+        if ($changes === [] && ! $hasClassScopes) {
+            return;
+        }
+
+        // Every read is narrowed before any is replaced, so a class that cannot move is left untouched.
+        $replacements = [];
+
+        foreach ($changes as [, $calls, $reads]) {
+            foreach ($reads as [$read, $input]) {
+                $replacements[] = [$read, $this->narrowed($read, $calls, $input)];
+            }
+        }
+
+        foreach ($replacements as [$read, $narrowed]) {
+            $file->replace($read, $narrowed);
+        }
+
+        foreach ($changes as [$parameter]) {
+            self::dropScopeAttributes($parameter);
+        }
+
+        self::dropClassScopes($class, $file->code);
+        $file->markChanged();
+    }
+
+    /**
+     * Each resolver parameter of the class: those of its constructor, and those of its other methods after the first.
+     *
+     * @return list<array{Stmt\ClassMethod, Node\Param}>
+     */
+    private function resolverParametersOf(Stmt\Class_ $class): array
+    {
+        $found = [];
+
+        foreach ($class->getMethods() as $method) {
+            foreach ($method->params as $parameter) {
+                if (self::resolverClassOf($parameter) !== null) {
+                    $found[] = [$method, $parameter];
+                }
+            }
+        }
+
+        return $found;
+    }
+
+    /**
+     * The model resolver class the parameter is typed as, if it is one.
+     *
+     * @return class-string<ModelResolver<mixed, \Illuminate\Database\Eloquent\Model>>|null
+     */
+    private static function resolverClassOf(Node\Param $parameter): string|null
+    {
+        $type = $parameter->type instanceof Node\Name ? CodebaseTree::resolvedNameOf($parameter->type) : '';
+
+        return $type !== '' && class_exists($type) && is_subclass_of($type, ModelResolver::class) ? $type : null;
+    }
+
+    private static function reflectedParameterOf(Reflector $class, string $method, Node\Param $parameter): ReflectedParameter|null
+    {
+        foreach ($class->method($method)->parameters() as $reflected) {
+            if ($reflected->name() === self::nameOf($parameter)) {
+                return $reflected;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * The narrowing calls the scopes become, in order, as [name, value paths or values].
+     *
+     * @param  list<Scope|class-string<Scope>>  $scopes
+     * @return list<array{string, list<mixed>}>
+     */
+    private function narrowingsOf(array $scopes, string $resolver): array
+    {
+        $model = $resolver::modelClass();
+
+        $narrowed = array_filter($scopes, self::isNarrowing(...));
+
+        return array_values(array_map(fn (Scope|string $scope): array => $this->narrowingOf($scope, $model), $narrowed));
+    }
+
+    /**
+     * Whether the scope narrows which records are read: #[Load] and the page of #[Paged] stay on the parameter.
+     */
+    private static function isNarrowing(Scope|string $scope): bool
+    {
+        return ! $scope instanceof LoadScope && ! $scope instanceof PageScope;
+    }
+
+    /**
+     * The narrowing one scope becomes; a scope that reads who is signed in or any other entry cannot be moved.
+     *
+     * @return array{string, list<mixed>}
+     */
+    private function narrowingOf(Scope|string $scope, string $model): array
+    {
+        $isValueFree = is_string($scope) && ! property_exists($scope, 'source') && new $scope()->predicate() !== '';
+
+        if ($isValueFree) {
+            $predicate = new $scope()->predicate();
+            $this->calledScopes["{$model}::{$predicate}"] = [$model, $predicate];
+
+            return [$predicate, []];
+        }
+
+        if (is_string($scope)) {
+            throw new RuntimeException(class_basename($scope).' takes no value from the method');
+        }
+
+        if ($scope instanceof IdScope || $scope instanceof IdListScope) {
+            return [$scope instanceof IdScope ? 'byId' : 'byIds', [self::pathOf($scope->source)]];
+        }
+
+        if ($scope instanceof ClosureScope) {
+            return $this->closureNarrowingOf($scope, $model);
+        }
+
+        $source = property_exists($scope, 'source') ? new ReflectionProperty($scope, 'source')->getValue($scope) : null;
+
+        if (! $source instanceof Bind || $scope->predicate() === '') {
+            throw new RuntimeException(class_basename($scope).' reads no value by a path');
+        }
+
+        $this->calledScopes["{$model}::{$scope->predicate()}"] = [$model, $scope->predicate()];
+
+        return [$scope->predicate(), [self::pathOf($source)]];
+    }
+
+    /**
+     * The narrowing a scope by name becomes: the model scope its generated closure calls, with its values.
+     *
+     * @return array{string, list<mixed>}
+     */
+    private function closureNarrowingOf(ClosureScope $scope, string $model): array
+    {
+        $narrowing = new ReflectionProperty($scope, 'narrowing')->getValue($scope);
+        $values = new ReflectionProperty($scope, 'values')->getValue($scope);
+        $function = new ReflectionFunction($narrowing);
+        $lines = file((string) $function->getFileName()) ?: [];
+        $line = $lines[$function->getStartLine() - 1] ?? '';
+
+        if (preg_match('/\$query->(\w+)\(/', $line, $match) !== 1) {
+            throw new RuntimeException('a closure scope that calls no model scope');
+        }
+
+        $this->calledScopes["{$model}::{$match[1]}"] = [$model, $match[1]];
+
+        return [$match[1], array_map(self::valueOf(...), $values)];
+    }
+
+    private static function valueOf(mixed $value): mixed
+    {
+        return match (true) {
+            $value instanceof Bind => self::pathOf($value),
+            $value instanceof FixedValue => $value->value,
+            default => $value,
+        };
+    }
+
+    /**
+     * The path a bind reads, as a list of property names; a bind of another entry than the method's input cannot move.
+     *
+     * @return array{path: list<string>}
+     */
+    private static function pathOf(mixed $source): array
+    {
+        if (! $source instanceof Bind || $source->entry !== '' || $source->path === '') {
+            throw new RuntimeException('a scope reads a value outside what the method is handed');
+        }
+
+        return ['path' => explode('.', $source->path)];
+    }
+
+    /**
+     * Each read of the parameter, $this->name for a constructor parameter or $name for a method's own, with the
+     * variable of what the method that reads it is handed.
+     *
+     * @return list<array{Expr, Expr\Variable|null}>
+     */
+    private function readsOf(Stmt\Class_ $class, Stmt\ClassMethod $declaring, Node\Param $parameter): array
+    {
+        $name = self::nameOf($parameter);
+        $isProperty = $declaring->name->toString() === '__construct';
+        $methods = $isProperty ? $class->getMethods() : [$declaring];
+        $reads = [];
+
+        foreach ($methods as $method) {
+            $found = TreeFile::findIn($method->stmts ?? [], static fn (Node $node): bool => $isProperty
+                ? $node instanceof Expr\PropertyFetch && $node->var instanceof Expr\Variable && $node->var->name === 'this'
+                    && $node->name instanceof Node\Identifier && $node->name->toString() === $name
+                : $node instanceof Expr\Variable && $node->name === $name);
+
+            foreach ($found as $read) {
+                $reads[] = [$read, self::inputOf($method, $name)];
+            }
+
+        }
+
+        return $reads;
+    }
+
+    /**
+     * The variable of what the method is handed: its first parameter, which is not the resolver itself; none for a
+     * method handed nothing, which can still take narrowings that read no value.
+     */
+    private static function inputOf(Stmt\ClassMethod $method, string $resolver): Expr\Variable|null
+    {
+        $first = $method->params[0] ?? null;
+        $name = $first === null ? '' : self::nameOf($first);
+        $type = $first?->type instanceof Node\Name ? CodebaseTree::resolvedNameOf($first->type) : '';
+
+        return $name === '' || $name === $resolver ? null : new Expr\Variable($name, ['holderClass' => $type]);
+    }
+
+    /**
+     * The read with each narrowing called on it, in order.
+     *
+     * @param  list<array{string, list<mixed>}>  $calls
+     */
+    private function narrowed(Expr $read, array $calls, Expr\Variable|null $input): Expr
+    {
+        $narrowed = clone $read;
+
+        foreach ($calls as [$name, $values]) {
+            $arguments = array_map(fn (mixed $value): Node\Arg => new Node\Arg($this->expressionOf($value, $input)), $values);
+            $narrowed = new Expr\MethodCall($narrowed, $name, $arguments);
+        }
+
+        return $narrowed;
+    }
+
+    private function expressionOf(mixed $value, Expr\Variable|null $input): Expr
+    {
+        if (is_array($value) && isset($value['path']) && $input === null) {
+            throw new RuntimeException('a read takes a value from what its method is handed, and the method is handed nothing');
+        }
+
+        if (is_array($value) && isset($value['path'])) {
+            return self::fetchOf($input, $value['path']);
+        }
+
+        if (is_object($value)) {
+            throw new RuntimeException('a scope takes an object it was given as it is');
+        }
+
+        return $this->factory->val($value);
+    }
+
+    /**
+     * The value along the path, read the way the resolver read it: a word the holder has a method of is called
+     * ($command->actor()), any other is its property.
+     *
+     * @param  list<string>  $path
+     */
+    private static function fetchOf(Expr\Variable $input, array $path): Expr
+    {
+        $fetched = clone $input;
+        $holder = $input->getAttribute('holderClass', '');
+
+        foreach ($path as $word) {
+            $isGetter = $holder !== '' && method_exists($holder, $word);
+            $fetched = $isGetter ? new Expr\MethodCall($fetched, $word) : new Expr\PropertyFetch($fetched, $word);
+            $holder = self::nextHolderOf($holder, $word, $isGetter);
+        }
+
+        return $fetched;
+    }
+
+    /**
+     * The class of the value a word of the path reads, as declared; empty when it is no class.
+     */
+    private static function nextHolderOf(string $holder, string $word, bool $isGetter): string
+    {
+        $hasProperty = $holder !== '' && property_exists($holder, $word);
+        $type = match (true) {
+            $isGetter => new ReflectionMethod($holder, $word)->getReturnType(),
+            $hasProperty => new ReflectionProperty($holder, $word)->getType(),
+            default => null,
+        };
+
+        return $type instanceof ReflectionNamedType && ! $type->isBuiltin() ? $type->getName() : '';
+    }
+
+    private static function hasScopeAttributes(Node\Param $parameter): bool
+    {
+        return self::attributesIn($parameter->attrGroups, [Bind::class, Scoped::class]) !== [];
+    }
+
+    private static function hasClassScopes(Stmt\ClassLike $class): bool
+    {
+        return self::attributesIn($class->attrGroups, [Scoped::class]) !== [];
+    }
+
+    private static function dropScopeAttributes(Node\Param $parameter): void
+    {
+        $parameter->attrGroups = self::withoutAttributes($parameter->attrGroups, [Bind::class, Scoped::class]);
+    }
+
+    /**
+     * Drops the class's #[Scoped] with the divider above them, keeping its other comments and its doc comment.
+     */
+    private static function dropClassScopes(Stmt\ClassLike $class, string $code): void
+    {
+        if (! self::hasClassScopes($class)) {
+            return;
+        }
+
+        $documentation = self::headerDocumentationOf($class, $code);
+        $class->attrGroups = self::withoutAttributes($class->attrGroups, [Scoped::class]);
+        $kept = array_values(array_filter($class->getComments(), self::isKeptComment(...)));
+        $class->setAttribute('comments', $kept);
+
+        if ($documentation !== '') {
+            $class->setDocComment(new Doc($documentation));
+        }
+    }
+
+    /**
+     * The doc comment written between the class's attributes and its keyword, which the parser gives no node.
+     */
+    private static function headerDocumentationOf(Stmt\ClassLike $class, string $code): string
+    {
+        $start = $class->getStartFilePos();
+        $name = $class->name?->getStartFilePos() ?? $start;
+        $header = substr($code, $start, max(0, $name - $start));
+
+        return preg_match('~/\*\*.*?\*/~s', $header, $match) === 1 ? $match[0] : '';
+    }
+
+    private static function isKeptComment(Comment $comment): bool
+    {
+        return ! str_contains($comment->getText(), '----------[ Scopes ]----------');
+    }
+
+    /**
+     * The attributes of the groups of the given classes.
+     *
+     * @param  list<Node\AttributeGroup>  $groups
+     * @param  list<string>  $classes
+     * @return list<Node\Attribute>
+     */
+    private static function attributesIn(array $groups, array $classes): array
+    {
+        $found = [];
+
+        foreach ($groups as $group) {
+            foreach ($group->attrs as $attribute) {
+                if (in_array(CodebaseTree::resolvedNameOf($attribute->name), $classes, true)) {
+                    $found[] = $attribute;
+                }
+            }
+        }
+
+        return $found;
+    }
+
+    /**
+     * The groups without the attributes of the given classes; a group left empty goes.
+     *
+     * @param  list<Node\AttributeGroup>  $groups
+     * @param  list<string>  $classes
+     * @return list<Node\AttributeGroup>
+     */
+    private static function withoutAttributes(array $groups, array $classes): array
+    {
+        $kept = [];
+
+        foreach ($groups as $group) {
+            $attributes = array_values(array_filter(
+                $group->attrs,
+                static fn (Node\Attribute $attribute): bool => ! in_array(CodebaseTree::resolvedNameOf($attribute->name), $classes, true),
+            ));
+
+            if ($attributes !== []) {
+                $group->attrs = $attributes;
+                $kept[] = $group;
+            }
+        }
+
+        return $kept;
+    }
+
+    /**
+     * Drops #[Scoped] from each base class and interface none of whose classes was left.
+     */
+    private function dropInheritedScopes(CodebaseTree $tree): void
+    {
+        foreach ($tree->files('Scoped') as $file) {
+            foreach ($file->nodesOf(Stmt\ClassLike::class) as $declaration) {
+                $name = $declaration->namespacedName?->toString() ?? '';
+                $isBase = $declaration instanceof Stmt\Interface_ || $declaration instanceof Stmt\Class_ && $declaration->isAbstract();
+
+                if ($isBase && self::hasClassScopes($declaration) && ! $this->hasLeftClassUnder($name)) {
+                    self::dropClassScopes($declaration, $file->code);
+                    $file->markChanged();
+                }
+            }
+        }
+    }
+
+    private function hasLeftClassUnder(string $base): bool
+    {
+        foreach (array_keys($this->leftClasses) as $left) {
+            if (is_subclass_of($left, $base)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Marks each model scope a moved read calls #[ResolverNarrowing], in the class or trait that declares it; the time
+     * scopes every resolver has need no mark.
+     */
+    private function markCalledScopes(CodebaseTree $tree): void
+    {
+        foreach ($this->calledScopes as [$model, $scope]) {
+            $owners = [$model, ...array_values(class_uses_recursive($model)), ...array_values(class_parents($model))];
+
+            foreach ($owners as $owner) {
+                $method = $tree->methodOf($owner, $scope);
+                $file = $tree->declaringFileOf($owner);
+                $isTimeScope = in_array($owner, [HasCreatedScopes::class, HasUpdatedScopes::class], true);
+
+                if ($method !== null && $file !== null && ! $isTimeScope) {
+                    $this->mark($file, $method);
+
+                    break;
+                }
+            }
+        }
+    }
+
+    private function mark(TreeFile $file, Stmt\ClassMethod $method): void
+    {
+        $isMarked = self::attributesIn($method->attrGroups, [ResolverNarrowing::class]) !== [];
+
+        foreach ($method->attrGroups as $group) {
+            $isScopeGroup = self::attributesIn([$group], [ScopeAttribute::class]) !== [];
+
+            if ($isScopeGroup && ! $isMarked) {
+                $group->attrs[] = new Node\Attribute(new Node\Name(class_basename(ResolverNarrowing::class)));
+                $file->import(ResolverNarrowing::class);
+                $file->markChanged();
+
+                return;
+            }
+        }
+    }
+
+    private static function nameOf(Node\Param $parameter): string
+    {
+        return $parameter->var instanceof Expr\Variable && is_string($parameter->var->name) ? $parameter->var->name : '';
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * Its own tests, for what its fixtures cannot say.
+     */
+    public static function tests(): RefactorToolTestCase
+    {
+        return new class extends RefactorToolTestCase
+        {
+            /**
+             * @return list<ToolFixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [];
+            }
+        };
+    }
+}

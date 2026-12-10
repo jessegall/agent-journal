@@ -14,6 +14,8 @@ use PhpParser\Node\Name;
 use PhpParser\Node\NullableType;
 use PhpParser\Node\Stmt;
 use PhpParser\Node\UnionType;
+use Tests\Architecture\Engine\RefactorToolTestCase;
+use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Support\ConstructorShapeScan;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Steps\DropUnusedImports;
@@ -375,5 +377,30 @@ final class ConstructorsAlwaysMake extends RefactorTool
     private static function note(TreeFile $file, string $message): void
     {
         fwrite(STDERR, "{$file->path}: {$message}\n");
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * The constructors tool on a model with one constructor that may give back no row; nothing is written.
+     */
+    public static function tests(): RefactorToolTestCase
+    {
+        return new class extends RefactorToolTestCase
+        {
+            /**
+             * @return list<ToolFixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [
+                    new ToolFixtureCase(
+                        'a constructor that could give back null saves plainly and a constructor that always makes its row keeps its body',
+                        new ConstructorsAlwaysMake(),
+                        ['tests/Fixtures/RefactorTools/ConstructorsAlwaysMake/Models/Reservation.php'],
+                    ),
+                ];
+            }
+        };
     }
 }

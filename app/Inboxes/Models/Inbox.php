@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Inboxes\Models;
 
+use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\StoredActor;
 use App\Agents\Contracts\EditorBinding;
+use App\Agents\Models\Agent;
 use App\Assignments\Contracts\Assignee;
 use App\Inboxes\Contracts\LabelledInbox;
 use App\Inboxes\Dtos\InboxMemberGroup;
@@ -24,6 +26,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Messages\Models\Message;
 use App\Messages\Models\Upload;
 use App\Models\Support\Accessor;
+use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Records\RecordMetadata;
@@ -312,6 +315,22 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
         return $this->hasOne(InboxMemberSet::class);
     }
 
+    /**
+     * @return HasMany<User, $this>
+     */
+    public function defaultInboxUsers(): HasMany
+    {
+        return $this->hasMany(User::class, 'default_inbox_id');
+    }
+
+    /**
+     * @return HasMany<Agent, $this>
+     */
+    public function defaultInboxAgents(): HasMany
+    {
+        return $this->hasMany(Agent::class, 'default_inbox_id');
+    }
+
     // ----------[ Internals ]----------
 
     /**
@@ -347,7 +366,7 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
     /**
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function active(Builder $query): void
     {
         $query->where('is_removing', false);
@@ -358,7 +377,7 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing, ResolverNarrowing]
     protected function addressedTo(Builder $query, InboxMemberGroup $members): void
     {
         $query->addressedBy($members->key());
@@ -398,7 +417,7 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function withExactly(Builder $query, InboxMemberGroup $members): void
     {
         $query->whereIn('id', InboxMember::query()->inboxIdsWithExactly($members));
@@ -418,7 +437,7 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function namedOnIdPage(Builder $query, IdListPage $page): void
     {
         $query->named()->oldestFirst()->onIdPage($page);
@@ -497,7 +516,7 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing, ResolverNarrowing]
     protected function attachedTo(Builder $query, ActorReference $actor): void
     {
         $query->whereIn('id', InboxMember::query()->active()->ownedBy($actor)->inboxIds());
@@ -508,7 +527,7 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function withName(Builder $query, string $name): void
     {
         $query->where('name', $name);
@@ -519,7 +538,7 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function labelHolding(Builder $query, string $words): void
     {
         $pattern = "%{$words}%";

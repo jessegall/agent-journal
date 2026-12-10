@@ -21,7 +21,7 @@ trait ResolvesRunOutcomeSummaries
      */
     private static function outcomeSummaryFor(string $runId, ActorReference $reader): Option
     {
-        $found = ProcessRunResolver::forAnyoneInProjectWithId($runId)->optional()->resolve();
+        $found = ProcessRunResolver::option($runId)->acrossActors()->resolve();
         $canOpenFullRun = ProcessRunResolver::isFullyReadable($runId)->resolve();
         $readable = $found->filter(static fn (ProcessRun $run) => $canOpenFullRun || $run->hasOutcomeFor($reader));
 

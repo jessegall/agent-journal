@@ -8,7 +8,6 @@ use App\Sessions\Exceptions\ProfileMissing;
 use App\Sessions\Support\StartProfileKey;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Time\Contracts\ServerClock;
 use Domain\Profiles\Commands\Support\ProfileCommandHandler;
 use Domain\Profiles\Models\Profile;
@@ -28,7 +27,7 @@ final readonly class RevokeProfilesHandler extends ProfileCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Lock, Scoped(ProfileResolver::WITH_KEYS, ProfileResolver::IN_KEY_ORDER)]
+        #[Many, Lock]
         private ProfileResolver $profiles,
 
         // ----------[ Dependencies ]----------
@@ -44,7 +43,7 @@ final readonly class RevokeProfilesHandler extends ProfileCommandHandler
     {
         $keys = $command->keys;
 
-        $profiles = $this->profiles->resolve();
+        $profiles = $this->profiles->withKeys($command->keys)->inKeyOrder()->resolve();
 
         $this->assertEveryKeyFound($keys, $profiles);
 

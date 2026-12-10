@@ -21,6 +21,7 @@ use Tools\Refactoring\PHP\Tools\HoistArguments;
 use Tools\Refactoring\PHP\Tools\IdOnlyReads;
 use Tools\Refactoring\PHP\Tools\InlineIfConditions;
 use Tools\Refactoring\PHP\Tools\InteractsWithBus;
+use Tools\Refactoring\PHP\Tools\InverseRelations;
 use Tools\Refactoring\PHP\Tools\MergeCommands;
 use Tools\Refactoring\PHP\Tools\ModelAnswersToAccessors;
 use Tools\Refactoring\PHP\Tools\MoveClasses;
@@ -30,14 +31,17 @@ use Tools\Refactoring\PHP\Tools\NameIfConditions;
 use Tools\Refactoring\PHP\Tools\NameTernaries;
 use Tools\Refactoring\PHP\Tools\PlaceClasses;
 use Tools\Refactoring\PHP\Tools\PrintNameWords;
+use Tools\Refactoring\PHP\Tools\RecordToolFixtures;
 use Tools\Refactoring\PHP\Tools\RelationTraits;
 use Tools\Refactoring\PHP\Tools\RemoveDeadClasses;
+use Tools\Refactoring\PHP\Tools\RemoveMethods;
 use Tools\Refactoring\PHP\Tools\RenameDataKeys;
 use Tools\Refactoring\PHP\Tools\RenameMember;
 use Tools\Refactoring\PHP\Tools\RenameNames;
 use Tools\Refactoring\PHP\Tools\ReorderCallArguments;
 use Tools\Refactoring\PHP\Tools\ResolverConstructors;
 use Tools\Refactoring\PHP\Tools\ResolverScopes;
+use Tools\Refactoring\PHP\Tools\ScopedToNarrowings;
 use Tools\Refactoring\PHP\Tools\RuleTestSections;
 use Tools\Refactoring\PHP\Tools\SharedPrefixNames;
 use Tools\Refactoring\PHP\Tools\SplitLongStrings;
@@ -77,6 +81,10 @@ final class RefactorTools
         'tests-into-validators' => TestsIntoValidators::class,
         'rule-test-sections' => RuleTestSections::class,
         'tool-test-sections' => ToolTestSections::class,
+        'record-tool-fixtures' => RecordToolFixtures::class,
+        'remove-methods' => RemoveMethods::class,
+        'inverse-relations' => InverseRelations::class,
+        'scoped-to-narrowings' => ScopedToNarrowings::class,
         'relation-traits' => RelationTraits::class,
         'rename' => RenameNames::class,
         'accept-screen-texts' => AcceptScreenTexts::class,

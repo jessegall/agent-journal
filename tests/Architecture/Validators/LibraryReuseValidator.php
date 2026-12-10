@@ -253,16 +253,6 @@ final readonly class LibraryReuseValidator extends ArchitectureValidator
         return $isKit || array_any(self::SKIPPED, fn (string $folder) => str_contains("/{$path}", $folder));
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('a raw button a textarea opened on its line an menu role and a floating surface are caught', ['tests/Fixtures/LibraryReuse', 'tests/Fixtures/LibraryReuse/LocalMenu.vue'], ['tests/Fixtures/LibraryReuse/LocalMenu.vue:11:floating', 'tests/Fixtures/LibraryReuse/LocalMenu.vue:6:role=menu', 'tests/Fixtures/LibraryReuse/LocalMenu.vue:7:button', 'tests/Fixtures/LibraryReuse/LocalMenu.vue:8:textarea'], judge: new LibraryReuseValidator('/app')), new FixtureCase('library roles are caught on any tag outside the library', ['tests/Fixtures/LibraryRoles'], ['domain/Notes/resources/js/components/Progress.vue:2:role=progressbar', 'domain/Notes/resources/js/components/Progress.vue:3:role=meter', 'domain/Notes/resources/js/components/Progress.vue:4:role=tab', 'domain/Notes/resources/js/components/Progress.vue:5:role=tablist', 'domain/Notes/resources/js/components/Progress.vue:6:role=menuitemcheckbox', 'domain/Notes/resources/js/components/Progress.vue:7:role=alertdialog'], judge: new LibraryReuseValidator(base_path('tests/Fixtures/LibraryRoles')))];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -272,6 +262,14 @@ final readonly class LibraryReuseValidator extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a raw button a textarea opened on its line an menu role and a floating surface are caught', ['tests/Fixtures/LibraryReuse', 'tests/Fixtures/LibraryReuse/LocalMenu.vue'], ['tests/Fixtures/LibraryReuse/LocalMenu.vue:11:floating', 'tests/Fixtures/LibraryReuse/LocalMenu.vue:6:role=menu', 'tests/Fixtures/LibraryReuse/LocalMenu.vue:7:button', 'tests/Fixtures/LibraryReuse/LocalMenu.vue:8:textarea'], judge: new LibraryReuseValidator('/app')), new FixtureCase('library roles are caught on any tag outside the library', ['tests/Fixtures/LibraryRoles'], ['domain/Notes/resources/js/components/Progress.vue:2:role=progressbar', 'domain/Notes/resources/js/components/Progress.vue:3:role=meter', 'domain/Notes/resources/js/components/Progress.vue:4:role=tab', 'domain/Notes/resources/js/components/Progress.vue:5:role=tablist', 'domain/Notes/resources/js/components/Progress.vue:6:role=menuitemcheckbox', 'domain/Notes/resources/js/components/Progress.vue:7:role=alertdialog'], judge: new LibraryReuseValidator(base_path('tests/Fixtures/LibraryRoles')))];
+            }
+
             private const string USE_THE_LIBRARY = 'Use the library component named on each line instead.';
 
             public function test_a_raw_button_a_textarea_opened_on_its_line_an_menu_role_and_a_floating_surface_are_caught(): void

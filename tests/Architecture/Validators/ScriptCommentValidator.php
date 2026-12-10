@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators;
 
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\CommentProse;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -85,5 +87,33 @@ final readonly class ScriptCommentValidator extends ArchitectureValidator
         }
 
         return CommentProse::markedComments($file->code, '//', true);
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * Its own tests, for what its fixtures cannot say: none written yet.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [
+                    new FixtureCase(
+                        'a script comment telling history and one of four lines of prose fail, a plain comment passes',
+                        ['tests/Fixtures/ScriptCommentValidator/sample.ts'],
+                        [
+                            "1\thistory \"previously\": a comment says what the code is, not what it was",
+                            "7\tlong: 4 lines of prose, at most 3: say less, or move it to a document",
+                        ],
+                    ),
+                ];
+            }
+        };
     }
 }

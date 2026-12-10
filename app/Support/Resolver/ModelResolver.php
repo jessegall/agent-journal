@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Support\Resolver;
 
 use App\Models\Support\JournalBuilder;
+use App\Support\Resolver\Scopes\ClosureScope;
 use App\Projects\Exceptions\ModelMissing;
 use App\Support\IdList;
 use App\Support\Resolver\Contracts\RecordScope;
@@ -126,6 +127,24 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
         $scoped = new ModelResolverConfiguration($options->lock, $scopes, $context);
 
         return $this->carrying($scoped);
+    }
+
+    /**
+     * This reader narrowed to the record with the id, which the command names: $this->inbox->byId($command->inboxId).
+     */
+    final public function byId(string $id): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $id) => $query->whereKey($id), $id));
+    }
+
+    /**
+     * This reader narrowed to the records with the ids, which the command names.
+     *
+     * @param  list<string>  $ids
+     */
+    final public function byIds(array $ids): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, array $ids) => $query->whereKey($ids), $ids));
     }
 
     /**

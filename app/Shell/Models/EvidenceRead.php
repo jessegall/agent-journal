@@ -96,6 +96,16 @@ final class EvidenceRead extends JournalModel implements ProjectOwned
         return EvidenceReadResource::from($this);
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class, 'project_id');
+    }
+
     // ----------[ Internals ]----------
 
     private function recordRange(ProcessRun $run, ActorReference $reader, EvidenceRange $range): void

@@ -45,16 +45,6 @@ final readonly class ModelAccessorValidator extends ArchitectureValidator
         return 'Make the answer an accessor: php tools/refactor model-answers-to-accessors --apply.';
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('every parameterless model reply is an accessor and no accessor has a side effect', ['tests/Fixtures/ModelAccessors/ReplyAndAccessor.php'], ['32	answer heading takes nothing and gives a string, int, float, enum or object, so it is an accessor', '53	answer titleWords takes nothing and gives a string, int, float, enum or object, so it is an accessor', '63	accessor savedTitle has a side effect: it writes, throws, asserts, dispatches or runs something, so make it a plain method', '83	accessor checkedTitle has a side effect: it writes, throws, asserts, dispatches or runs something, so make it a plain method', '97	accessor shoutedTitle calls withoutObjectCaching, which App\Models\Support\Accessor already does', '105	accessor plainTitle is built with Laravel\'s Attribute: build it with App\Models\Support\Accessor']), new FixtureCase('replies that belong in an accessor and accessors with side effects or laravels attribute are flagged', ['tests/Fixtures/ModelAccessors/ReplyAndAccessor.php'], ['32	answer heading takes nothing and gives a string, int, float, enum or object, so it is an accessor', '53	answer titleWords takes nothing and gives a string, int, float, enum or object, so it is an accessor', '63	accessor savedTitle has a side effect: it writes, throws, asserts, dispatches or runs something, so make it a plain method', '83	accessor checkedTitle has a side effect: it writes, throws, asserts, dispatches or runs something, so make it a plain method', '97	accessor shoutedTitle calls withoutObjectCaching, which App\Models\Support\Accessor already does', '105	accessor plainTitle is built with Laravel\'s Attribute: build it with App\Models\Support\Accessor']), new FixtureCase('the tool rewrites the replies and leaves only the accessors it cannot judge', ['tests/Fixtures/ModelAccessors/ReplyAndAccessor.php'], ['32	answer heading takes nothing and gives a string, int, float, enum or object, so it is an accessor', '53	answer titleWords takes nothing and gives a string, int, float, enum or object, so it is an accessor', '63	accessor savedTitle has a side effect: it writes, throws, asserts, dispatches or runs something, so make it a plain method', '83	accessor checkedTitle has a side effect: it writes, throws, asserts, dispatches or runs something, so make it a plain method', '97	accessor shoutedTitle calls withoutObjectCaching, which App\Models\Support\Accessor already does', '105	accessor plainTitle is built with Laravel\'s Attribute: build it with App\Models\Support\Accessor'])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -66,6 +56,14 @@ final readonly class ModelAccessorValidator extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('every parameterless model reply is an accessor and no accessor has a side effect', ['tests/Fixtures/ModelAccessors/ReplyAndAccessor.php'], ['32	answer heading takes nothing and gives a string, int, float, enum or object, so it is an accessor', '53	answer titleWords takes nothing and gives a string, int, float, enum or object, so it is an accessor', '63	accessor savedTitle has a side effect: it writes, throws, asserts, dispatches or runs something, so make it a plain method', '83	accessor checkedTitle has a side effect: it writes, throws, asserts, dispatches or runs something, so make it a plain method', '97	accessor shoutedTitle calls withoutObjectCaching, which App\Models\Support\Accessor already does', '105	accessor plainTitle is built with Laravel\'s Attribute: build it with App\Models\Support\Accessor']), new FixtureCase('replies that belong in an accessor and accessors with side effects or laravels attribute are flagged', ['tests/Fixtures/ModelAccessors/ReplyAndAccessor.php'], ['32	answer heading takes nothing and gives a string, int, float, enum or object, so it is an accessor', '53	answer titleWords takes nothing and gives a string, int, float, enum or object, so it is an accessor', '63	accessor savedTitle has a side effect: it writes, throws, asserts, dispatches or runs something, so make it a plain method', '83	accessor checkedTitle has a side effect: it writes, throws, asserts, dispatches or runs something, so make it a plain method', '97	accessor shoutedTitle calls withoutObjectCaching, which App\Models\Support\Accessor already does', '105	accessor plainTitle is built with Laravel\'s Attribute: build it with App\Models\Support\Accessor']), new FixtureCase('the tool rewrites the replies and leaves only the accessors it cannot judge', ['tests/Fixtures/ModelAccessors/ReplyAndAccessor.php'], ['32	answer heading takes nothing and gives a string, int, float, enum or object, so it is an accessor', '53	answer titleWords takes nothing and gives a string, int, float, enum or object, so it is an accessor', '63	accessor savedTitle has a side effect: it writes, throws, asserts, dispatches or runs something, so make it a plain method', '83	accessor checkedTitle has a side effect: it writes, throws, asserts, dispatches or runs something, so make it a plain method', '97	accessor shoutedTitle calls withoutObjectCaching, which App\Models\Support\Accessor already does', '105	accessor plainTitle is built with Laravel\'s Attribute: build it with App\Models\Support\Accessor'])];
+            }
+
             private const string FIXTURE = 'tests/Fixtures/ModelAccessors/ReplyAndAccessor.php';
 
             private const string HOW_TO_FIX = 'Rewrite these with php tools/refactor model-answers-to-accessors --apply: ';

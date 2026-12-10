@@ -8,7 +8,6 @@ use App\Mcp\Contracts\OverviewContribution;
 use App\Mcp\Data\NextAction;
 use App\Mcp\Data\OverviewSection;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use Domain\Rules\Models\Rule;
 use Domain\Rules\Resolvers\RuleResolver;
 use Illuminate\Support\Collection;
@@ -25,7 +24,7 @@ final readonly class ActiveRulesOverview implements OverviewContribution
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Scoped(RuleResolver::ACTIVE)]
+        #[Many]
         private RuleResolver $rules,
 
     ) {}
@@ -39,7 +38,7 @@ final readonly class ActiveRulesOverview implements OverviewContribution
     {
         return OverviewSection::from([
             'title' => 'Rules that hold',
-            'counts' => ['active' => $this->rules->resolve()->count()],
+            'counts' => ['active' => $this->rules->active()->resolve()->count()],
             'nextAction' => new NextAction('rules_list', ['state' => 'active']),
         ]);
     }

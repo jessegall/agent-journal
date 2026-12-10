@@ -179,6 +179,14 @@ final class ScriptTestRun extends JournalModel implements RootModel
             ->acrossActors()->where('actor_type', Agent::storedType())->current();
     }
 
+    /**
+     * @return HasMany<ScriptTestStep, $this>
+     */
+    public function scriptTestSteps(): HasMany
+    {
+        return $this->hasMany(ScriptTestStep::class, 'run_id');
+    }
+
     // ----------[ Internals ]----------
 
     private function isForRunProfile(ScriptEditorBinding $binding): bool

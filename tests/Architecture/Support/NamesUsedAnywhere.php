@@ -6,6 +6,7 @@ namespace Tests\Architecture\Support;
 
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -37,5 +38,15 @@ final readonly class NamesUsedAnywhere extends ArchitectureValidator
     public function collect(ParsedFile $file): array
     {
         return [...NameScan::of($file), ...$file->docblockNames(), ...StringScan::of($file, $this->roots)];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * Its own tests, for what its fixtures cannot say: none written yet.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase {};
     }
 }

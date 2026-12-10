@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Tools;
 
 use App\Support\Reflection\Reflector;
+use Illuminate\Container\Container;
 use PhpParser\Comment\Doc;
 use PhpParser\Modifiers;
 use PhpParser\Node\Arg;
@@ -23,8 +24,10 @@ use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Return_;
+use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Support\NamedIfScan;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
+use Tools\Refactoring\PHP\Support\Committer;
 use Tools\Refactoring\PHP\Support\IfQuestionAssertion;
 use Tools\Refactoring\PHP\Support\IfQuestionName;
 use Tools\Refactoring\PHP\Support\IfQuestionScope;
@@ -325,5 +328,91 @@ final class NameIfConditions extends RefactorTool implements TakesArguments
 
         return $expression instanceof Expr\Instanceof_ || $expression instanceof Expr\Isset_
             || $expression instanceof Expr\Empty_ || $expression instanceof BooleanNot;
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * The tool in its two runs on a class with a joined condition and a named one: without a plan it prints a line for
+     * the joined condition only, and given a reviewed plan it moves that condition into a private question method;
+     * nothing is written.
+     */
+    public static function tests(): RefactorToolTestCase
+    {
+        return new class extends RefactorToolTestCase
+        {
+            private const string FIXTURE = 'tests/Fixtures/RefactorTools/NameIfConditions/Release.php';
+
+            private const string CONDITION = '$version !== null && ! ctype_digit($version)';
+
+            public function test_a_run_without_a_plan_prints_only_the_condition_that_asks_more_than_one_question(): void
+            {
+                $path = (string) realpath(base_path(self::FIXTURE));
+                $code = (string) file_get_contents($path);
+                $start = (int) strpos($code, self::CONDITION);
+                $tree = new CodebaseTree([$path]);
+
+                ob_start();
+                new NameIfConditions()->run($tree, new Committer(false), new Container());
+                $printed = (string) ob_get_clean();
+
+                $lines = array_values(array_filter(explode("\n", $printed)));
+                $entry = json_decode($lines[0] ?? '', true);
+
+                $this->assertCount(1, $lines);
+                $this->assertSame($path, $entry['file']);
+                $this->assertSame(self::CONDITION, $entry['condition']);
+                $this->assertSame($start, $entry['start']);
+                $this->assertSame(substr_count(substr($code, 0, $start), "\n") + 1, $entry['line']);
+                $this->assertSame([], $tree->touchedFiles());
+            }
+
+            public function test_a_reviewed_plan_moves_the_condition_into_a_private_question_method(): void
+            {
+                $path = (string) realpath(base_path(self::FIXTURE));
+                $code = (string) file_get_contents($path);
+                $entry = [
+                    'file' => $path,
+                    'line' => substr_count(substr($code, 0, (int) strpos($code, self::CONDITION)), "\n") + 1,
+                    'start' => (int) strpos($code, self::CONDITION),
+                    'condition' => self::CONDITION,
+                    'name' => 'isValidVersion',
+                    'negated' => false,
+                    'review' => '',
+                ];
+                $tree = new CodebaseTree([$path]);
+
+                NameIfConditions::fromArguments([json_encode($entry, JSON_THROW_ON_ERROR)])->run($tree, new Committer(false), new Container());
+
+                $file = $tree->touchedFiles()[0];
+                $committed = $file->committedCode();
+
+                $this->assertStringContainsString('if ($this->isValidVersion($version))', $committed);
+                $this->assertStringContainsString('private function isValidVersion(', $committed);
+                $this->assertStringContainsString('): bool', $committed);
+                $this->assertStringContainsString('if ($version === null)', $committed);
+                $this->assertSame($code, $file->code);
+            }
+
+            public function test_a_plan_whose_condition_no_longer_matches_changes_nothing(): void
+            {
+                $path = (string) realpath(base_path(self::FIXTURE));
+                $code = (string) file_get_contents($path);
+                $entry = [
+                    'file' => $path,
+                    'line' => 1,
+                    'start' => (int) strpos($code, self::CONDITION),
+                    'condition' => '$version !== null',
+                    'name' => 'isValidVersion',
+                    'negated' => false,
+                    'review' => '',
+                ];
+                $tree = new CodebaseTree([$path]);
+
+                NameIfConditions::fromArguments([json_encode($entry, JSON_THROW_ON_ERROR)])->run($tree, new Committer(false), new Container());
+
+                $this->assertSame([], $tree->touchedFiles());
+            }
+        };
     }
 }

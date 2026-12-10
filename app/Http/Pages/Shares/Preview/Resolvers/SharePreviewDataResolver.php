@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Shares\Preview\Resolvers;
 
+use PhpOption\Option;
 use App\Actors\Contracts\CurrentActor;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Sharing\SharePreviewPageRequest;
@@ -46,7 +47,7 @@ final class SharePreviewDataResolver extends PageDataResolver
     {
         $root = $this->records->identify(RecordReference::parse($this->request->rootReference()));
         $candidates = $this->discoverShareScope($root, ShareBudget::forPreview($this->meter));
-        $live = ShareResolver::liveFor($root)->optional()->resolve();
+        $live = Option::fromValue(Share::query()->ofRoot($root)->liveNow()->newestFirst()->first());
         $approved = $live->map(fn (Share $share) => $share->approvedLinkIds())->getOrElse([]);
         $saved = SharePreviewResolver::openFor($this->actors->actor()->actorId(), $root)->resolve();
 

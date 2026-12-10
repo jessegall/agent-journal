@@ -81,16 +81,6 @@ final readonly class PipelineUseScan extends ArchitectureValidator
         return $named;
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('a small pipeline one other runs is named with the pipeline to merge it into', ['tests/Fixtures/Pipelines/Merged'], ['Tests\Fixtures\Pipelines\Merged\CountAfterTwoWordsPipeline steps Tests\Fixtures\Pipelines\Merged\DropTwoWordsPipeline', 'Tests\Fixtures\Pipelines\Merged\CountAfterTwoWordsPipeline steps Tests\Fixtures\Pipelines\CountWord', 'Tests\Fixtures\Pipelines\Merged\CountAfterTwoWordsPipeline is a pipeline', 'Tests\Fixtures\Pipelines\Merged\DropTwoWordsPipeline steps Tests\Fixtures\Pipelines\DropFirstWord', 'Tests\Fixtures\Pipelines\Merged\DropTwoWordsPipeline is a pipeline'])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -102,6 +92,14 @@ final readonly class PipelineUseScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a small pipeline one other runs is named with the pipeline to merge it into', ['tests/Fixtures/Pipelines/Merged'], ['Tests\Fixtures\Pipelines\Merged\CountAfterTwoWordsPipeline steps Tests\Fixtures\Pipelines\Merged\DropTwoWordsPipeline', 'Tests\Fixtures\Pipelines\Merged\CountAfterTwoWordsPipeline steps Tests\Fixtures\Pipelines\CountWord', 'Tests\Fixtures\Pipelines\Merged\CountAfterTwoWordsPipeline is a pipeline', 'Tests\Fixtures\Pipelines\Merged\DropTwoWordsPipeline steps Tests\Fixtures\Pipelines\DropFirstWord', 'Tests\Fixtures\Pipelines\Merged\DropTwoWordsPipeline is a pipeline'])];
+            }
+
             private const int FEWEST_PIPES = 4;
 
             public function test_no_small_pipeline_is_the_step_of_only_one_other(): void

@@ -18,7 +18,6 @@ use App\Bus\Contracts\CommandHandler;
 use App\Projects\Commands\FollowAgentProjects\FollowAgentProjectsCommand;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Resolvers\Agents\AgentResolver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Generator;
 
@@ -34,7 +33,7 @@ final readonly class ApplyAgentRestartHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock]
+        #[Lock]
         private AgentResolver $agent,
 
         // ----------[ Dependencies ]----------
@@ -51,7 +50,7 @@ final readonly class ApplyAgentRestartHandler implements CommandHandler
      */
     public function handle(ApplyAgentRestartCommand $command): Generator
     {
-        $restart = $this->agent->resolve()->getAgentRestart($command->restartId);
+        $restart = $this->agent->byId($command->agentId)->resolve()->getAgentRestart($command->restartId);
 
         if (! $restart->stage->isOpen()) {
             return;
