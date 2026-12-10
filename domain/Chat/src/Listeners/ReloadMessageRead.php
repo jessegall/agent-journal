@@ -7,6 +7,7 @@ namespace Domain\Chat\Listeners;
 use App\Bus\Attributes\Listeners\InCommandTransaction;
 use App\Bus\Contracts\TransactionResultListener;
 use App\Messages\Events\MessageRead;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Optional;
 use Domain\Chat\Commands\ReloadChatMessage\ReloadChatMessageCommand;
 use Domain\Chat\Models\Chat;
@@ -28,7 +29,7 @@ final readonly class ReloadMessageRead implements TransactionResultListener
 
         // ----------[ Resolvers ]----------
 
-        #[Optional]
+        #[Optional, Bind('inboxId')]
         private ChatResolver $chat,
 
     ) {}
@@ -38,7 +39,7 @@ final readonly class ReloadMessageRead implements TransactionResultListener
      */
     public function handle(MessageRead $event): Generator
     {
-        $chat = $this->chat->byId($event->inboxId)->resolve();
+        $chat = $this->chat->resolve();
         $entry = $chat->flatMap(static fn (Chat $held) => $held->entryOfMessage($event->messageId));
 
         if ($entry->isEmpty()) {

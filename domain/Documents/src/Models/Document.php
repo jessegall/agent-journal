@@ -9,7 +9,6 @@ use App\Actors\Concerns\HasCreator;
 use App\Actors\Contracts\Actor;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
-use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\Concerns\FindsChangedRecords;
 use App\Models\Support\Concerns\HasNumber;
 use App\Models\Support\Contracts\EventSource;
@@ -483,7 +482,7 @@ final class Document extends JournalModel implements
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function sharedPublished(Builder $query): void
     {
         $query->whereHas('revisions', fn (Builder $revisions) => $revisions->whereNotNull('closed_at'));
@@ -506,7 +505,7 @@ final class Document extends JournalModel implements
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function withNumber(Builder $query, int $number): void
     {
         $query->where('number', $number);
@@ -517,7 +516,7 @@ final class Document extends JournalModel implements
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function withDraftHeldBy(Builder $query, ActorReference $author): void
     {
         $query->whereHas('draft', static fn (Builder $draft) => $draft->withAuthorType($author->type)->ofAuthor($author->id));

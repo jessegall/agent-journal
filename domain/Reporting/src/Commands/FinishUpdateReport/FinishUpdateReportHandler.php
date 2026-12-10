@@ -8,6 +8,7 @@ use App\Agents\Commands\StopAgent\StopAgentCommand;
 use App\Bus\Attributes\Atomic;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Scoped;
 use Domain\Reporting\Commands\Support\ReportingCommandHandler;
 use Domain\Reporting\Models\ReporterRun;
 use Domain\Reporting\Resolvers\ReporterRunResolver;
@@ -25,7 +26,7 @@ final readonly class FinishUpdateReportHandler extends ReportingCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Lock]
+        #[Optional, Lock, Scoped(ReporterRunResolver::OF_REPORTER, 'author', ReporterRunResolver::RUNNING)]
         private ReporterRunResolver $run,
 
     ) {}
@@ -35,7 +36,7 @@ final readonly class FinishUpdateReportHandler extends ReportingCommandHandler
      */
     public function handle(FinishUpdateReportCommand $command): Generator
     {
-        $found = $this->run->ofReporter($command->author)->running()->resolve();
+        $found = $this->run->resolve();
 
         if ($found->isEmpty()) {
             return;

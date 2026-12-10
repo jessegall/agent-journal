@@ -14,6 +14,7 @@ use App\Http\Resolvers\Accounts\AccountSessionUsageResolver;
 use App\Resolvers\Accounts\AccountResolver;
 use App\Resolvers\Accounts\SignInAttemptResolver;
 use App\Support\Resolver\Attributes\Many;
+use App\Support\Resolver\Attributes\Scoped;
 use Illuminate\Container\Attributes\Scoped as ContainerScoped;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -33,10 +34,10 @@ final class AccountAddFormDataResolver extends PageDataResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Many]
+        #[Many, Scoped(AccountResolver::BY_LABEL)]
         private readonly AccountResolver $accounts,
 
-        #[Many]
+        #[Many, Scoped(SignInAttemptResolver::SHOWN_NOW)]
         private readonly SignInAttemptResolver $attempts,
 
         // ----------[ Dependencies ]----------
@@ -48,8 +49,8 @@ final class AccountAddFormDataResolver extends PageDataResolver
 
     protected function resolveValue(): AccountListData
     {
-        $accounts = array_values($this->accounts->byLabel()->resolve()->all());
-        $attempts = array_values($this->attempts->shownNow()->resolve()->all());
+        $accounts = array_values($this->accounts->resolve()->all());
+        $attempts = array_values($this->attempts->resolve()->all());
         $accountIds = array_column($accounts, 'id');
         $sessions = AccountSessionUsageResolver::of($accountIds)->resolve();
 

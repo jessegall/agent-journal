@@ -32,7 +32,7 @@ final readonly class EditTaskHandler extends TaskCommandHandler implements TaskT
      */
     public function handle(EditTaskCommand $command): int
     {
-        $task = $this->task->byId($command->taskId)->resolve();
+        $task = $this->task->resolve();
 
         $this->assertRevision($task, $command->expectedRevision);
         $task->describe($command->title ?? $task->title, $command->brief ?? $task->brief);

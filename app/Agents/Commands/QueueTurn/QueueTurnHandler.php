@@ -14,6 +14,7 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Sessions\TurnDispatchResolver;
 use App\Sessions\Commands\QueueTurnDispatch\QueueTurnDispatchCommand;
 use App\Sessions\Models\TurnDispatch;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Optional;
 use Generator;
 use PhpOption\Option;
@@ -29,9 +30,10 @@ final readonly class QueueTurnHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
+        #[Bind('request.sessionId')]
         private AgentSessionResolver $session,
 
-        #[Optional]
+        #[Optional, Bind('request.id')]
         private TurnDispatchResolver $dispatch,
 
         // ----------[ Dependencies ]----------
@@ -47,7 +49,7 @@ final readonly class QueueTurnHandler implements CommandHandler
      */
     public function handle(QueueTurnCommand $command): Generator
     {
-        $session = $this->session->byId($command->request->sessionId)->resolve();
+        $session = $this->session->resolve();
 
         if ($session->isActive()) {
             yield new StartAgentSessionTurnCommand($session->id);
@@ -65,6 +67,6 @@ final readonly class QueueTurnHandler implements CommandHandler
      */
     private function needsDispatch(WorkAdmission $admission): bool
     {
-        return $admission === WorkAdmission::RunByJournal && ! $this->dispatch->byId($admission->request->id)->exists();
+        return $admission === WorkAdmission::RunByJournal && ! $this->dispatch->exists();
     }
 }

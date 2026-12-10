@@ -9,10 +9,12 @@ use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
 use App\Sharing\Commands\HoldGatewayRun\HoldGatewayRunCommand;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Enums\GatewayOperationType;
+use App\Sharing\Models\Share;
 use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Models\ShareGatewayOperation;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
+use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 use Illuminate\Support\Collection;
 
@@ -30,7 +32,7 @@ final readonly class ReopenSharedGatewaysHandler extends SharingCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Lock]
+        #[Many, Lock, Scoped(ShareGatewayConfigurationResolver::REOPEN_BATCH)]
         private ShareGatewayConfigurationResolver $configurations,
 
     ) {}
@@ -42,7 +44,7 @@ final readonly class ReopenSharedGatewaysHandler extends SharingCommandHandler
     {
         yield new HoldGatewayRunCommand($command->runId);
 
-        $reopenable = array_values($this->configurations->reopenBatch()->resolve()->all());
+        $reopenable = array_values($this->configurations->resolve()->all());
 
         ShareGatewayOperation::createManyForConfigurations($reopenable, GatewayOperationType::Open);
 

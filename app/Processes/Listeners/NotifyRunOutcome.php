@@ -13,6 +13,8 @@ use App\Processes\Models\ProcessRun;
 use App\Processes\Queries\RunNotificationTargetQuery;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Support\Data\RecordIdentity;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 
 /**
@@ -30,6 +32,7 @@ final readonly class NotifyRunOutcome implements TransactionResultListener
 
         // ----------[ Resolvers ]----------
 
+        #[Bind, Scoped(ProcessRunResolver::ACROSS_ACTORS, ProcessRunResolver::ACROSS_PROJECTS)]
         private ProcessRunResolver $run,
 
     ) {}
@@ -39,7 +42,7 @@ final readonly class NotifyRunOutcome implements TransactionResultListener
      */
     public function handle(RunOutcomeRecorded $fact): Generator
     {
-        $processRun = $this->run->acrossActors()->acrossProjects()->byId($fact->runId)->resolve();
+        $processRun = $this->run->resolve();
         $recipients = $processRun->outcomeRecipients($fact->result);
 
         if (! $this->hasRecipients($recipients)) {

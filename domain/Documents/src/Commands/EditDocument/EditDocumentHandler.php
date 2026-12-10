@@ -9,6 +9,7 @@ use App\Bus\Concerns\InteractsWithBus;
 use App\Support\MarkdownText;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Scoped;
 use Domain\Documents\Commands\ConsumeUpload\ConsumeUploadCommand;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
 use Domain\Documents\Commands\Support\ResolvesUploads;
@@ -22,6 +23,7 @@ use Domain\Documents\Dtos\TextReplacement;
 use Domain\Documents\Enums\UploadType;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Resolvers\DocumentResolver;
+use Domain\Documents\Resolvers\Scopes\DocumentReferenceScope;
 use Domain\Documents\Support\DraftText;
 use Domain\Documents\Support\RequestEditor;
 use Generator;
@@ -44,7 +46,7 @@ final readonly class EditDocumentHandler extends DocumentCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock, Load('currentRevision', 'draft')]
+        #[Lock, Load('currentRevision', 'draft'), Scoped(new DocumentReferenceScope('documentNumber'))]
         private DocumentResolver $document,
 
         // ----------[ Dependencies ]----------
@@ -61,7 +63,7 @@ final readonly class EditDocumentHandler extends DocumentCommandHandler
         $change = $command->change;
         $target = $command->draft;
 
-        $document = $this->document->withReference($command->documentNumber())->resolve();
+        $document = $this->document->resolve();
 
         $draft = $this->checkedDraftOf($document, $target);
         $edited = $this->edited(DraftText::of($draft), $change);

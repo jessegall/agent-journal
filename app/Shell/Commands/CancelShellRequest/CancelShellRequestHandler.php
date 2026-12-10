@@ -8,6 +8,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Shell\ShellRequestResolver;
 use App\Shell\Exceptions\RequestTransitionRefused;
 use App\Shell\Models\ShellRequest;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 
@@ -20,7 +21,7 @@ final readonly class CancelShellRequestHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock, Load('project')]
+        #[Bind, Lock, Load('project')]
         private ShellRequestResolver $request,
 
     ) {}
@@ -30,7 +31,7 @@ final readonly class CancelShellRequestHandler implements CommandHandler
      */
     public function handle(CancelShellRequestCommand $command): ShellRequest
     {
-        $request = $this->request->byId($command->requestId)->resolve();
+        $request = $this->request->resolve();
 
         $request->cancelEdition();
 

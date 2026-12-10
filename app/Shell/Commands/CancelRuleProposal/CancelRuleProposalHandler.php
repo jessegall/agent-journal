@@ -8,6 +8,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Shell\RuleProposalResolver;
 use App\Shell\Exceptions\RuleProposalRefused;
 use App\Shell\Models\RuleProposal;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 
 final readonly class CancelRuleProposalHandler implements CommandHandler
@@ -19,7 +20,7 @@ final readonly class CancelRuleProposalHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Bind, Lock]
         private RuleProposalResolver $proposal,
 
     ) {}
@@ -29,7 +30,7 @@ final readonly class CancelRuleProposalHandler implements CommandHandler
      */
     public function handle(CancelRuleProposalCommand $command): RuleProposal
     {
-        $proposal = $this->proposal->byId($command->proposalId)->resolve();
+        $proposal = $this->proposal->resolve();
 
         $proposal->cancelEdition();
 

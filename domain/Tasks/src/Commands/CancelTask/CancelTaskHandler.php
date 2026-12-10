@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\CancelTask;
 
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Exceptions\TaskChangedSinceRead;
@@ -19,7 +20,7 @@ final readonly class CancelTaskHandler extends TaskCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Bind, Lock]
         private TaskResolver $task,
 
     ) {}
@@ -32,7 +33,7 @@ final readonly class CancelTaskHandler extends TaskCommandHandler
      */
     public function handle(CancelTaskCommand $command): void
     {
-        $task = $this->task->byId($command->taskId)->resolve();
+        $task = $this->task->resolve();
 
         $this->assertCancellable($task, $command);
         $task->cancel($command->reason);

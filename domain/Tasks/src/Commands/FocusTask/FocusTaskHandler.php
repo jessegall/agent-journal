@@ -11,6 +11,7 @@ use App\States\Contracts\Work\CallerStackTargetReader;
 use App\States\Data\StackTarget;
 use App\States\Frames\Frame;
 use App\States\StackRestorer;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Concerns\MovesAgentFocus;
@@ -34,7 +35,7 @@ final readonly class FocusTaskHandler extends TaskCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Bind, Lock]
         private TaskResolver $task,
 
         // ----------[ Dependencies ]----------
@@ -53,7 +54,7 @@ final readonly class FocusTaskHandler extends TaskCommandHandler
      */
     public function handle(FocusTaskCommand $command): Generator
     {
-        $task = $this->task->byId($command->taskId)->resolve();
+        $task = $this->task->resolve();
 
         $this->focusAgentOn($command->actor(), $task);
 

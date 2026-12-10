@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\LogTaskRun;
 
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Exceptions\TaskRunMissing;
@@ -21,7 +22,7 @@ final readonly class LogTaskRunHandler extends TaskCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Bind, Lock]
         private TaskResolver $task,
 
     ) {}
@@ -34,7 +35,7 @@ final readonly class LogTaskRunHandler extends TaskCommandHandler
      */
     public function handle(LogTaskRunCommand $command): TaskLogEntry
     {
-        $task = $this->task->byId($command->taskId)->resolve();
+        $task = $this->task->resolve();
 
         $run = $this->requireCurrentRun($task, $command->runNumber);
         $sequence = $task->next_log_sequence;

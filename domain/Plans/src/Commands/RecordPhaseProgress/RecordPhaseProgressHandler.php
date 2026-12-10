@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Commands\RecordPhaseProgress;
 
-use App\Support\Resolver\Attributes\Lock;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Lock;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Resolvers\PhaseResolver;
 
@@ -21,14 +22,14 @@ final readonly class RecordPhaseProgressHandler extends PlanCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Bind, Lock]
         private PhaseResolver $phase,
 
     ) {}
 
     public function handle(RecordPhaseProgressCommand $command): void
     {
-        $phase = $this->phase->byId($command->phaseId)->resolve();
+        $phase = $this->phase->resolve();
 
         $phase->recordProgress($command->progress);
     }

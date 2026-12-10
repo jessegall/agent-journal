@@ -9,6 +9,7 @@ use App\Resolvers\Shell\ShellReceiptResolver;
 use App\Shell\Models\ShellReceipt;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
+use App\Support\Resolver\Attributes\Scoped;
 use Illuminate\Support\Collection;
 
 /**
@@ -23,14 +24,14 @@ final readonly class ExpireReceiptsHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Lock]
+        #[Many, Lock, Scoped(ShellReceiptResolver::DUE_FOR_EXPIRY)]
         private ShellReceiptResolver $receipts,
 
     ) {}
 
     public function handle(ExpireReceiptsCommand $command): void
     {
-        foreach ($this->receipts->dueForExpiry($command->limit)->resolve() as $receipt) {
+        foreach ($this->receipts->resolve() as $receipt) {
             $receipt->expire();
         }
     }

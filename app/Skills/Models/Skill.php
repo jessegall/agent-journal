@@ -7,7 +7,6 @@ namespace App\Skills\Models;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
-use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\Concerns\HasNumber;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
@@ -216,7 +215,7 @@ final class Skill extends JournalModel implements Numbered, RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function visibleIn(Builder $query, string $environment): void
     {
         $query->where(
@@ -229,7 +228,7 @@ final class Skill extends JournalModel implements Numbered, RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function withKey(Builder $query, SkillKey $key): void
     {
         $query->where('key', $key->key);

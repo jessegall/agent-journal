@@ -10,6 +10,7 @@ use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Jobs\RemoveProjectCheckout;
 use App\Projects\Models\Project;
 use App\Resolvers\Projects\ProjectResolver;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Generator;
 
@@ -22,7 +23,7 @@ final readonly class RemoveProjectWorktreeHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Bind, Lock]
         private ProjectResolver $project,
 
     ) {}
@@ -34,7 +35,7 @@ final readonly class RemoveProjectWorktreeHandler implements CommandHandler
      */
     public function handle(RemoveProjectWorktreeCommand $command): Generator
     {
-        $tree = $this->project->byId($command->projectId)->resolve()->getProjectWorktree($command->worktreeId);
+        $tree = $this->project->resolve()->getProjectWorktree($command->worktreeId);
 
         if ($tree->agent->liveSession !== null) {
             throw ProjectFolderRefused::worktreeInUse($tree->id);

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Support\Concerns;
 
-use App\Models\Support\Attributes\ResolverNarrowing;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -18,7 +17,7 @@ trait OrdersById
      *
      * @param  Builder<static>  $query
      */
-    #[Scope, ResolverNarrowing, ResolverNarrowing]
+    #[Scope]
     protected function oldestFirst(Builder $query): void
     {
         $query->orderBy($this->getQualifiedKeyName());
@@ -29,7 +28,7 @@ trait OrdersById
      *
      * @param  Builder<static>  $query
      */
-    #[Scope, ResolverNarrowing, ResolverNarrowing]
+    #[Scope]
     protected function newestFirst(Builder $query): void
     {
         $query->orderByDesc($this->getQualifiedKeyName());

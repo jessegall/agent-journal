@@ -14,7 +14,6 @@ use App\Inboxes\Policies\InboxPolicy;
 use App\Messages\Models\Message;
 use App\Messages\Models\Upload;
 use App\Models\Support\Attributes\ReadOnlyRelation;
-use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\Concerns\IsReadOnly;
 use App\Models\Support\Contracts\RootModel;
 use App\Records\RecordMetadata;
@@ -321,7 +320,7 @@ final class Chat extends Inbox implements RootModel
      * @param  Builder<self>  $query
      * @param  string|list<string>  ...$ids
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function withQuestionEntries(Builder $query, array|string ...$ids): void
     {
         $flatIds = IdList::flatten($ids);
@@ -335,7 +334,7 @@ final class Chat extends Inbox implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function showingSource(Builder $query, RecordIdentity $source): void
     {
         $query->whereHas('chatMessages', static fn (Builder $entries) => $entries->forSourceKey($source->type, $source->id));
@@ -346,7 +345,7 @@ final class Chat extends Inbox implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function holdingRunCard(Builder $query, string $runId): void
     {
         $query->whereHas('processCards', static fn (Builder $cards) => $cards->whereKey($runId));
@@ -357,7 +356,7 @@ final class Chat extends Inbox implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function dockingRecord(Builder $query, string $type, string $id): void
     {
         $source = new DockIdentity($type, $id);
@@ -386,7 +385,7 @@ final class Chat extends Inbox implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function withoutScriptEditor(Builder $query): void
     {
         if ($this->relationResolver(self::class, 'scriptEditor') !== null) {
@@ -421,7 +420,7 @@ final class Chat extends Inbox implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function forInbox(Builder $query, string $inboxId): void
     {
         $query->whereKey($inboxId);

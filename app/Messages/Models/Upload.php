@@ -9,7 +9,6 @@ use App\Mcp\Concerns\Linkable;
 use App\Messages\Events\UploadAttached;
 use App\Messages\Events\UploadStored;
 use App\Messages\Resources\UploadResource;
-use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\BelongsToOneActor;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
@@ -142,7 +141,7 @@ final class Upload extends JournalModel implements RootModel
      * @param  Builder<self>  $query
      * @param  string|list<string>  ...$ids
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function unsentAmong(Builder $query, array|string ...$ids): void
     {
         $flatIds = IdList::flatten($ids);

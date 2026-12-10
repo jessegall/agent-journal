@@ -16,6 +16,7 @@ use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Projects\ProjectResolver;
 use App\Sessions\Models\SessionProject;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 
@@ -33,7 +34,7 @@ final readonly class PrepareSessionWorkspacesHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock, Load('projects')]
+        #[Bind, Lock, Load('projects')]
         private AgentSessionResolver $session,
 
         // ----------[ Dependencies ]----------
@@ -48,7 +49,7 @@ final readonly class PrepareSessionWorkspacesHandler implements CommandHandler
      */
     public function handle(PrepareSessionWorkspacesCommand $command): void
     {
-        $session = $this->session->byId($command->sessionId)->resolve();
+        $session = $this->session->resolve();
 
         foreach ($session->projects as $record) {
             $folder = $this->readyFolderOf($record);

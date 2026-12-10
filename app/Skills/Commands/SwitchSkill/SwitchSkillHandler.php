@@ -13,6 +13,7 @@ use App\Skills\Models\DisabledSkill;
 use App\Skills\SwitchableSkillValidator;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Scoped;
 use PhpOption\Option;
 
 final readonly class SwitchSkillHandler implements CommandHandler
@@ -24,7 +25,7 @@ final readonly class SwitchSkillHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Lock]
+        #[Optional, Lock, Scoped(DisabledSkillResolver::OF_SKILL, 'skill')]
         private DisabledSkillResolver $skill,
 
         // ----------[ Dependencies ]----------
@@ -53,7 +54,7 @@ final readonly class SwitchSkillHandler implements CommandHandler
     {
         $this->skills->find($key);
 
-        $disabled = $this->skill->ofSkill($key->skill)->resolve();
+        $disabled = $this->skill->resolve();
 
         if ($disabled->isDefined()) {
             $disabled->get()->enable();
@@ -67,7 +68,7 @@ final readonly class SwitchSkillHandler implements CommandHandler
     {
         $switchable = SwitchableSkillValidator::switchable($this->skills, $key);
 
-        if ($this->skill->ofSkill($key->skill)->resolve()->isEmpty()) {
+        if ($this->skill->resolve()->isEmpty()) {
             DisabledSkill::create($switchable, $command->actor());
         }
     }

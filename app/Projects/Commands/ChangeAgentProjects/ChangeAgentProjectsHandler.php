@@ -14,6 +14,7 @@ use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Exceptions\AgentProjectsStale;
 use App\Resolvers\Agents\AgentResolver;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Generator;
 
@@ -29,7 +30,7 @@ final readonly class ChangeAgentProjectsHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Bind, Lock]
         private AgentResolver $agent,
 
     ) {}
@@ -39,7 +40,7 @@ final readonly class ChangeAgentProjectsHandler implements CommandHandler
      */
     public function handle(ChangeAgentProjectsCommand $command): Generator
     {
-        $agent = $this->agent->byId($command->agentId)->resolve();
+        $agent = $this->agent->resolve();
 
         $this->assertRevision($agent, $command->readAtRevision);
 

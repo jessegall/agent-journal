@@ -7,7 +7,6 @@ namespace App\Shell\Models;
 use App\Bus\CommandName;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
-use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\Contracts\Prunable;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
@@ -315,7 +314,7 @@ final class ShellReceipt extends JournalModel implements Prunable, RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function dueForExpiry(Builder $query, int $limit): void
     {
         $query->pastRetention(CarbonImmutable::now())->oldestFirst()->limit($limit);
@@ -338,7 +337,7 @@ final class ShellReceipt extends JournalModel implements Prunable, RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function ofRequest(Builder $query, string $command, string $requestKey): void
     {
         $query->where('command', $command)
@@ -351,7 +350,7 @@ final class ShellReceipt extends JournalModel implements Prunable, RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function ofCaller(Builder $query, ReceiptCaller $caller): void
     {
         $query->withoutGlobalScope('caller');
@@ -385,7 +384,7 @@ final class ShellReceipt extends JournalModel implements Prunable, RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function withRequestKey(Builder $query, string $requestKey): void
     {
         $query->where('request_key', $requestKey);
@@ -396,7 +395,7 @@ final class ShellReceipt extends JournalModel implements Prunable, RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function withContractMajor(Builder $query, int $major): void
     {
         $query->where('contract_major', $major);
@@ -407,7 +406,7 @@ final class ShellReceipt extends JournalModel implements Prunable, RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function newestCreatedFirst(Builder $query): void
     {
         $query->orderByDesc('created_at');

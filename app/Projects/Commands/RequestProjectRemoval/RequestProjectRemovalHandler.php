@@ -12,6 +12,7 @@ use App\Projects\Exceptions\ProjectOccupancyUncertain;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Support\Resolver\Attributes\Many;
+use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 use Illuminate\Support\Collection;
 
@@ -28,6 +29,7 @@ final readonly class RequestProjectRemovalHandler implements CommandHandler
         // ----------[ Resolvers ]----------
 
         #[Many]
+        #[Scoped(AgentSessionResolver::STAYING, AgentSessionResolver::HOLDING_PROJECT, AgentSessionResolver::WITH_TAKEN_TURNS)]
         private AgentSessionResolver $sessions,
 
     ) {}
@@ -44,7 +46,7 @@ final readonly class RequestProjectRemovalHandler implements CommandHandler
         $projectId = $command->projectId;
 
         $request = new ProjectRemovalRequested($projectId);
-        $expected = $this->sessions->staying()->holdingProject($command->projectId)->withTakenTurns()->resolve()->pluck('id')->all();
+        $expected = $this->sessions->resolve()->pluck('id')->all();
 
         yield $request;
 

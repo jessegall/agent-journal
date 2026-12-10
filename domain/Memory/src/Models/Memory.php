@@ -6,7 +6,6 @@ namespace Domain\Memory\Models;
 
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
-use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\BelongsToOneActor;
 use App\Models\Support\Concerns\FindsForUpdate;
 use App\Models\Support\Concerns\HasNumber;
@@ -153,7 +152,7 @@ final class Memory extends JournalModel implements Numbered, RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function byWeightDescendingThenId(Builder $query): void
     {
         $query->orderByDesc('weight');

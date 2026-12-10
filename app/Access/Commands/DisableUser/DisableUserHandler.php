@@ -11,6 +11,7 @@ use App\Bus\Attributes\Atomic;
 use App\Inboxes\Commands\EndActorInboxParticipation\EndActorInboxParticipationCommand;
 use App\Resolvers\Access\UserResolver;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Scoped;
 use Carbon\CarbonImmutable;
 use Generator;
 
@@ -27,7 +28,7 @@ final readonly class DisableUserHandler extends AccessCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Lock, Scoped(UserResolver::WITH_EMAIL, 'email')]
         private UserResolver $user,
 
     ) {}
@@ -37,7 +38,7 @@ final readonly class DisableUserHandler extends AccessCommandHandler
      */
     public function handle(DisableUserCommand $command): Generator
     {
-        $user = $this->user->withEmail($command->email)->resolve();
+        $user = $this->user->resolve();
 
         $user->disable(CarbonImmutable::now());
 

@@ -9,6 +9,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Exceptions\DriverNotReady;
 use App\Sessions\Models\SessionDriver;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 
@@ -25,7 +26,7 @@ final readonly class StartSessionDriverHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock, Load('driver')]
+        #[Bind, Lock, Load('driver')]
         private AgentSessionResolver $session,
 
     ) {}
@@ -35,7 +36,7 @@ final readonly class StartSessionDriverHandler implements CommandHandler
      */
     public function handle(StartSessionDriverCommand $command): SessionDriver
     {
-        $session = $this->session->byId($command->sessionId)->resolve();
+        $session = $this->session->resolve();
 
         $driver = $session->driver;
 

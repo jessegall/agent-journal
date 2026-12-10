@@ -6,9 +6,11 @@ namespace Domain\Documents\Commands\CommentOnReport;
 
 use App\Bus\Concerns\InteractsWithBus;
 use App\Support\Data\RecordIdentity;
+use App\Support\Resolver\Attributes\Scoped;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
 use Domain\Documents\Models\Report;
 use Domain\Documents\Resolvers\ReportResolver;
+use Domain\Documents\Resolvers\Scopes\ReportReferenceScope;
 use Domain\Documents\Support\RecordCommentPoster;
 use Generator;
 
@@ -23,6 +25,7 @@ final readonly class CommentOnReportHandler extends DocumentCommandHandler
 
         // ----------[ Resolvers ]----------
 
+        #[Scoped(new ReportReferenceScope('reportId'), ReportResolver::SHARED_PUBLISHED)]
         private ReportResolver $report,
 
         // ----------[ Dependencies ]----------
@@ -33,7 +36,7 @@ final readonly class CommentOnReportHandler extends DocumentCommandHandler
 
     public function handle(CommentOnReportCommand $command): Generator
     {
-        $report = $this->report->withReference($command->reportId)->sharedPublished()->resolve();
+        $report = $this->report->resolve();
 
         $comment = $this->comments->commentOn(
             new RecordIdentity(Report::linkType(), $report->id),

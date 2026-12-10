@@ -9,6 +9,7 @@ use App\Projects\Data\ProjectData;
 use App\Projects\Models\Project;
 use App\Resolvers\Projects\ProjectResolver;
 use App\Support\Resolver\Attributes\Many;
+use App\Support\Resolver\Attributes\Scoped;
 use Illuminate\Container\Attributes\Scoped as ContainerScoped;
 use Illuminate\Support\Collection;
 
@@ -27,7 +28,7 @@ final class ProjectsDataResolver extends PageDataResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Many]
+        #[Many, Scoped(ProjectResolver::LISTED)]
         private readonly ProjectResolver $projects,
 
     ) {}
@@ -37,7 +38,7 @@ final class ProjectsDataResolver extends PageDataResolver
      */
     protected function resolveValue(): array
     {
-        $projects = $this->projects->listed()->resolve()->values()->all();
+        $projects = $this->projects->resolve()->values()->all();
 
         return array_values(ProjectData::collect($projects));
     }

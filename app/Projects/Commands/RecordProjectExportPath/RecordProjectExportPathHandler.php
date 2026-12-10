@@ -8,7 +8,9 @@ use App\Bus\Contracts\CommandHandler;
 use App\Projects\Exceptions\FolderReportRefused;
 use App\Projects\Models\ProjectExportAttempt;
 use App\Resolvers\Projects\ProjectExportAttemptResolver;
+use App\Resolvers\Projects\Scopes\WaitingCodeScope;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Scoped;
 
 final readonly class RecordProjectExportPathHandler implements CommandHandler
 {
@@ -19,7 +21,7 @@ final readonly class RecordProjectExportPathHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Lock, Scoped(new WaitingCodeScope('codeDigest'))]
         private ProjectExportAttemptResolver $attempt,
 
     ) {}
@@ -29,11 +31,11 @@ final readonly class RecordProjectExportPathHandler implements CommandHandler
      */
     public function handle(RecordProjectExportPathCommand $command): void
     {
-        if (! $this->attempt->waitingOnCodeOfAnyActor($command->codeDigest)->exists()) {
+        if (! $this->attempt->exists()) {
             throw FolderReportRefused::codeUnknown();
         }
 
-        $attempt = $this->attempt->waitingOnCodeOfAnyActor($command->codeDigest)->resolve();
+        $attempt = $this->attempt->resolve();
 
         $attempt->recordPath($command->path, $command->hostMachineName, $command->folderKeyDigest);
     }

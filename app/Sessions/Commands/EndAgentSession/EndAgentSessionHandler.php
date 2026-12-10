@@ -12,6 +12,7 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Commands\CloseSessionStack\CloseSessionStackCommand;
 use App\Sessions\Commands\OpenSession\OpenSessionCommand;
 use App\Sessions\Dtos\SessionOptions;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use Carbon\CarbonImmutable;
@@ -34,7 +35,7 @@ final readonly class EndAgentSessionHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock, Load('agent')]
+        #[Bind, Lock, Load('agent')]
         private AgentSessionResolver $session,
 
     ) {}
@@ -44,7 +45,7 @@ final readonly class EndAgentSessionHandler implements CommandHandler
      */
     public function handle(EndAgentSessionCommand $command): Generator
     {
-        $session = $this->session->byId($command->sessionId)->resolve();
+        $session = $this->session->resolve();
 
         if (! $session->isDeparting()) {
             return;

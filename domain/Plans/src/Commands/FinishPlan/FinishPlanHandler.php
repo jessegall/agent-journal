@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Commands\FinishPlan;
 
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
@@ -24,7 +25,7 @@ final readonly class FinishPlanHandler extends PlanCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock, Load('phaseTasks')]
+        #[Bind, Lock, Load('phaseTasks')]
         private PlanResolver $plan,
 
         // ----------[ Dependencies ]----------
@@ -39,7 +40,7 @@ final readonly class FinishPlanHandler extends PlanCommandHandler
      */
     public function handle(FinishPlanCommand $command): void
     {
-        $plan = $this->plan->byId($command->planId)->resolve();
+        $plan = $this->plan->resolve();
 
         $plan->assertEditableAtRevision($command->expectedRevision);
         $plan->assertStartedForFinish();

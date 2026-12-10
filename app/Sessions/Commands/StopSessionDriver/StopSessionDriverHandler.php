@@ -8,6 +8,7 @@ use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Models\SessionDriver;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use Carbon\CarbonImmutable;
@@ -26,14 +27,14 @@ final readonly class StopSessionDriverHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock, Load('driver')]
+        #[Bind, Lock, Load('driver')]
         private AgentSessionResolver $session,
 
     ) {}
 
     public function handle(StopSessionDriverCommand $command): void
     {
-        $session = $this->session->byId($command->sessionId)->resolve();
+        $session = $this->session->resolve();
 
         $driver = $session->runningDriverIn($command->generation);
 

@@ -17,6 +17,7 @@ use App\Processes\OutputRecorder;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Many;
+use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 use Illuminate\Contracts\Filesystem\Factory;
 use Illuminate\Support\Collection;
@@ -34,7 +35,7 @@ final readonly class CleanProcessOutputHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Load('segments')]
+        #[Many, Load('segments'), Scoped(ProcessRunResolver::CLEANING_BATCH, 'runIds')]
         private ProcessRunResolver $runs,
 
         // ----------[ Dependencies ]----------
@@ -50,7 +51,7 @@ final readonly class CleanProcessOutputHandler implements CommandHandler
      */
     public function handle(CleanProcessOutputCommand $command): Generator
     {
-        $runs = $this->runs->cleaningBatch($command->runIds)->resolve();
+        $runs = $this->runs->resolve();
 
         $this->assertRunsEnded($runs);
 

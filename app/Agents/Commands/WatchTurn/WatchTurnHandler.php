@@ -13,6 +13,7 @@ use App\Drivers\Dtos\RunExit;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Models\SessionTurn;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Generator;
 
@@ -30,7 +31,7 @@ final readonly class WatchTurnHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Bind, Lock]
         private AgentSessionResolver $session,
 
         // ----------[ Dependencies ]----------
@@ -44,7 +45,7 @@ final readonly class WatchTurnHandler implements CommandHandler
      */
     public function handle(WatchTurnCommand $command): Generator
     {
-        $session = $this->session->byId($command->sessionId)->resolve();
+        $session = $this->session->resolve();
 
         $found = $session->turnOf($command->turnId);
 

@@ -10,6 +10,7 @@ use App\Shell\Exceptions\ShellCommandUnclassified;
 use App\Shell\Models\ShellCommandClassification;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Scoped;
 use PhpOption\Option;
 
 final readonly class WriteShellCommandReaderHandler implements CommandHandler
@@ -21,7 +22,7 @@ final readonly class WriteShellCommandReaderHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Lock]
+        #[Optional, Lock, Scoped(ShellCommandClassificationResolver::OF_PROGRAM)]
         private ShellCommandClassificationResolver $classification,
 
     ) {}
@@ -33,7 +34,7 @@ final readonly class WriteShellCommandReaderHandler implements CommandHandler
      */
     public function handle(WriteShellCommandReaderCommand $command): ShellCommandClassification
     {
-        $found = $this->classification->ofProgram($command->program)->resolve();
+        $found = $this->classification->resolve();
 
         if ($found->isEmpty()) {
             throw ShellCommandUnclassified::program($command->program);

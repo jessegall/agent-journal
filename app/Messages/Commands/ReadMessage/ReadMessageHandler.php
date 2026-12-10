@@ -16,6 +16,7 @@ use App\Messages\Exceptions\InboxUnavailable;
 use App\Messages\Models\Message;
 use App\Messages\ShownMessage;
 use App\Resolvers\Inboxes\InboxResolver;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Time\Contracts\ServerClock;
 use Generator;
@@ -35,7 +36,7 @@ final readonly class ReadMessageHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Bind, Lock]
         private InboxResolver $inbox,
 
         // ----------[ Dependencies ]----------
@@ -55,7 +56,7 @@ final readonly class ReadMessageHandler implements CommandHandler
         $actor = $command->actor();
 
         $reader = $this->participants->reader($actor);
-        $message = $this->inbox->byId($command->inboxId)->resolve()->getMessage($command->messageId);
+        $message = $this->inbox->resolve()->getMessage($command->messageId);
 
         $this->assertActiveMember($message, $reader);
 

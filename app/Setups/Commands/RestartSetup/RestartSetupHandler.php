@@ -8,6 +8,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Setups\SetupRunResolver;
 use App\Setups\Models\SetupRun;
 use App\Setups\SetupCatalogue;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 
 final readonly class RestartSetupHandler implements CommandHandler
@@ -19,7 +20,7 @@ final readonly class RestartSetupHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Bind, Lock]
         private SetupRunResolver $run,
 
         // ----------[ Dependencies ]----------
@@ -30,7 +31,7 @@ final readonly class RestartSetupHandler implements CommandHandler
 
     public function handle(RestartSetupCommand $command): void
     {
-        $run = $this->run->byId($command->runId)->resolve();
+        $run = $this->run->resolve();
 
         $run->assertRevision($command->revision);
 

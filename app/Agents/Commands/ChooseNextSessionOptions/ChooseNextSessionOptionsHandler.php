@@ -7,6 +7,7 @@ namespace App\Agents\Commands\ChooseNextSessionOptions;
 use App\Agents\Models\Agent;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentResolver;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use PhpOption\Option;
@@ -23,14 +24,14 @@ final readonly class ChooseNextSessionOptionsHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock, Load('startChoice')]
+        #[Bind, Lock, Load('startChoice')]
         private AgentResolver $agent,
 
     ) {}
 
     public function handle(ChooseNextSessionOptionsCommand $command): void
     {
-        $agent = $this->agent->byId($command->agentId)->resolve();
+        $agent = $this->agent->resolve();
 
         $this->chooseFor($agent, $command);
     }

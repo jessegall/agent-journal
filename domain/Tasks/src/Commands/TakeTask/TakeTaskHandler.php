@@ -11,6 +11,7 @@ use App\Bus\Results\AfterCommit;
 use App\Inboxes\Models\Inbox;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\Assignment;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Events\TaskHeld;
@@ -36,7 +37,7 @@ final readonly class TakeTaskHandler extends TaskCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Bind, Lock]
         private TaskResolver $task,
 
     ) {}
@@ -48,7 +49,7 @@ final readonly class TakeTaskHandler extends TaskCommandHandler
      */
     public function handle(TakeTaskCommand $command): Generator
     {
-        $task = $this->task->byId($command->taskId)->resolve();
+        $task = $this->task->resolve();
 
         $actor = $command->actor();
 

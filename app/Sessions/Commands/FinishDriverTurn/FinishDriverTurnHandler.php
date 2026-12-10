@@ -12,6 +12,7 @@ use App\Sessions\Data\TurnFailure;
 use App\Sessions\Jobs\StopIdleDriver;
 use App\Sessions\Models\SessionDriver;
 use App\Sessions\Models\SessionTurn;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use Generator;
@@ -30,7 +31,7 @@ final readonly class FinishDriverTurnHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock, Load('driver')]
+        #[Bind, Lock, Load('driver')]
         private AgentSessionResolver $session,
 
     ) {}
@@ -40,7 +41,7 @@ final readonly class FinishDriverTurnHandler implements CommandHandler
      */
     public function handle(FinishDriverTurnCommand $command): Generator
     {
-        $session = $this->session->byId($command->sessionId)->resolve();
+        $session = $this->session->resolve();
 
         $driver = $session->driverRunning($command->generation, $command->turnId);
 

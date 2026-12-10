@@ -9,7 +9,6 @@ use App\Actors\ActorReference;
 use App\Agents\Dtos\EvidenceRange;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
-use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\BelongsToOneActor;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
@@ -985,7 +984,7 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function holdingRecentlyWrittenSegments(Builder $query): void
     {
         $since = CarbonImmutable::now()->subMinutes(SegmentRun::CATCH_UP_LOOKBACK_MINUTES);
@@ -998,7 +997,7 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function holdingOutputNumbered(Builder $query, int $number): void
     {
         $query->whereHas('processOutputs', static fn (Builder $outputs) => $outputs->numbered($number));
@@ -1010,7 +1009,7 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
      * @param  Builder<self>  $query
      * @param  string|list<string>  ...$ids
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function cleaningBatch(Builder $query, array|string ...$ids): void
     {
         $flatIds = IdList::flatten($ids);
@@ -1024,7 +1023,7 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
      * @param  Builder<self>  $query
      * @param  string|list<string>  ...$ids
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function anyActorAmong(Builder $query, array|string ...$ids): void
     {
         $flatIds = IdList::flatten($ids);
@@ -1070,7 +1069,7 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function unfinishedInProject(Builder $query, string $projectId): void
     {
         $query->acrossActors()->inProject($projectId)->unfinished()->limit(self::STALE_BATCH);
@@ -1096,7 +1095,7 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function lostCandidates(Builder $query, int $limit): void
     {
         $moment = CarbonImmutable::now()->subSeconds(self::REPLAY_WINDOW_SECONDS);
@@ -1132,7 +1131,7 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function terminalOf(Builder $query, string $actorId): void
     {
         $query->acrossActors()->ofActorId($actorId)->newestFirst()->withAllSegments()->limit(self::TERMINAL_LIMIT);

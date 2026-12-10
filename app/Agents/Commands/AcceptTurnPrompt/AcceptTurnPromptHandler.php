@@ -6,7 +6,6 @@ namespace App\Agents\Commands\AcceptTurnPrompt;
 
 use App\Actors\ActorReference;
 use App\Actors\AttentionOrigin;
-use App\Agents\Exceptions\TurnPromptRefused;
 use App\Agents\Models\AgentSession;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
@@ -14,7 +13,9 @@ use App\Messages\Commands\ReadMessage\ReadMessageCommand;
 use App\Messages\Models\Message;
 use App\Messages\ShownMessage;
 use App\Resolvers\Agents\AgentSessionResolver;
+use App\Agents\Exceptions\TurnPromptRefused;
 use App\Sessions\Models\SessionTurn;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use Generator;
@@ -36,7 +37,7 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock, Load('agent')]
+        #[Bind, Lock, Load('agent')]
         private AgentSessionResolver $session,
 
     ) {}
@@ -49,7 +50,7 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
      */
     public function handle(AcceptTurnPromptCommand $command): Generator
     {
-        $session = $this->session->byId($command->sessionId)->resolve();
+        $session = $this->session->resolve();
 
         $acceptable = $this->acceptableTurn($session, $command);
 

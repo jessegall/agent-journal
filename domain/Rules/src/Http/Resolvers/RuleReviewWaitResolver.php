@@ -6,6 +6,7 @@ namespace Domain\Rules\Http\Resolvers;
 
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Many;
+use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Domain\Rules\Models\Rule;
@@ -26,7 +27,7 @@ final class RuleReviewWaitResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Many]
+        #[Many, Scoped(RuleResolver::AWAITING_REVIEW)]
         private readonly RuleResolver $rules,
 
     ) {}
@@ -41,6 +42,6 @@ final class RuleReviewWaitResolver extends AbstractResolver
 
     protected function resolveValue(): bool
     {
-        return $this->rules->awaitingReview()->exists();
+        return $this->rules->exists();
     }
 }

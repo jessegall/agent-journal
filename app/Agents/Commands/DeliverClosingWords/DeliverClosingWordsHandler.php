@@ -20,6 +20,7 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Sessions\Enums\TurnStage;
 use App\Sessions\Models\TurnOriginReceipt;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use Generator;
 use PhpOption\None;
@@ -35,7 +36,7 @@ final readonly class DeliverClosingWordsHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Load('agent', 'liveTurn')]
+        #[Bind('stack.sessionId'), Load('agent', 'liveTurn')]
         private AgentSessionResolver $session,
 
         // ----------[ Dependencies ]----------
@@ -52,7 +53,7 @@ final readonly class DeliverClosingWordsHandler implements CommandHandler
      */
     public function handle(DeliverClosingWordsCommand $command): Generator
     {
-        $session = $this->session->byId($command->stack->sessionId)->resolve();
+        $session = $this->session->resolve();
 
         $words = $command->closingWords;
 

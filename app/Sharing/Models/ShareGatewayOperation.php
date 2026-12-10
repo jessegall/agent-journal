@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Sharing\Models;
 
 use App\Mcp\Concerns\Linkable;
-use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Records\RecordMetadata;
@@ -223,7 +222,7 @@ final class ShareGatewayOperation extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function nextClaimable(Builder $query): void
     {
         $query->claimable()->oldestFirst();
@@ -247,7 +246,7 @@ final class ShareGatewayOperation extends JournalModel implements RootModel
     /**
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function unfinished(Builder $query): void
     {
         $query->whereNull('outcome_code');
@@ -274,7 +273,7 @@ final class ShareGatewayOperation extends JournalModel implements RootModel
     /**
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function claimedByOtherThan(Builder $query, string $runId): void
     {
         $query->whereNotNull('run_id')->where('run_id', '!=', $runId);

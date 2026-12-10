@@ -8,6 +8,7 @@ use App\Accounts\Models\Account;
 use App\Resolvers\Accounts\AccountResolver;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Many;
+use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Illuminate\Support\Collection;
@@ -26,7 +27,7 @@ final class LabelledAccountsResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Many]
+        #[Many, Scoped(AccountResolver::BY_LABEL)]
         private readonly AccountResolver $accounts,
 
     ) {}
@@ -44,6 +45,6 @@ final class LabelledAccountsResolver extends AbstractResolver
      */
     protected function resolveValue(): array
     {
-        return array_values($this->accounts->byLabel()->resolve()->all());
+        return array_values($this->accounts->resolve()->all());
     }
 }

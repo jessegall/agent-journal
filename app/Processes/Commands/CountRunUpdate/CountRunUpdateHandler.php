@@ -8,7 +8,9 @@ use App\Bus\Contracts\CommandHandler;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Resolvers\Processes\ProcessRunResolver;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Scoped;
 use PhpOption\Option;
 
 /**
@@ -23,14 +25,14 @@ final readonly class CountRunUpdateHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional]
+        #[Optional, Bind, Scoped(ProcessRunResolver::ACROSS_ACTORS, ProcessRunResolver::ACROSS_PROJECTS)]
         private ProcessRunResolver $run,
 
     ) {}
 
     public function handle(CountRunUpdateCommand $command): void
     {
-        $segment = $this->run->acrossActors()->acrossProjects()->byId($command->runId)->resolve()->flatMap(static fn (ProcessRun $run) => $run->segmentOf($command->segmentId));
+        $segment = $this->run->resolve()->flatMap(static fn (ProcessRun $run) => $run->segmentOf($command->segmentId));
 
         $segment->forAll($this->countUpdate(...));
     }

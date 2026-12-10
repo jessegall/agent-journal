@@ -10,7 +10,6 @@ use App\Agents\Resources\ProfileResource;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
 use App\Models\Support\Attributes\ReadOnlyRelation;
-use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\Casts\StringValueCast;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
@@ -330,7 +329,7 @@ final class Profile extends JournalModel implements RootModel
     /**
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function withKey(Builder $query, StartProfileKey $key): void
     {
         $query->where('key', $key->key);
@@ -341,7 +340,7 @@ final class Profile extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function scriptsEditableBy(Builder $query, StartProfileKey $key, ActorReference $actor): void
     {
         $query->withKey($key);
@@ -355,7 +354,7 @@ final class Profile extends JournalModel implements RootModel
      * @param  Builder<self>  $query
      * @param  list<string>  $keys
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function withKeys(Builder $query, array $keys): void
     {
         $query->whereIn('key', $keys);
@@ -408,7 +407,7 @@ final class Profile extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function inKeyOrder(Builder $query): void
     {
         $query->orderBy('key');

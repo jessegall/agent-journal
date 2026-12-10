@@ -7,9 +7,11 @@ namespace Domain\Chat\Http\Resolvers;
 use App\Records\Dtos\Support\RecordPageSelection;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Paged;
+use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
+use App\Support\Resolver\Scopes\PageScope;
 use Domain\Questions\Models\Question;
 use Domain\Questions\Resolvers\QuestionResolver;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -29,7 +31,7 @@ final class WaitingQuestionResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Paged]
+        #[Paged, Scoped(QuestionResolver::UNANSWERED_NEWEST_FIRST, new PageScope('page'))]
         private readonly QuestionResolver $questions,
 
     ) {}
@@ -51,7 +53,7 @@ final class WaitingQuestionResolver extends AbstractResolver
      */
     protected function resolveValue(): Collection
     {
-        $page = $this->questions->unansweredNewestFirst()->resolve();
+        $page = $this->questions->resolve();
 
         return collect($page->items());
     }

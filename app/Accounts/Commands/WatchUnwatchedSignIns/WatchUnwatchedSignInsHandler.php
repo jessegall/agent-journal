@@ -9,6 +9,7 @@ use App\Accounts\Models\SignInAttempt;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Accounts\SignInAttemptResolver;
 use App\Support\Resolver\Attributes\Many;
+use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -24,7 +25,7 @@ final readonly class WatchUnwatchedSignInsHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Many]
+        #[Many, Scoped(SignInAttemptResolver::UNWATCHED)]
         private SignInAttemptResolver $attempts,
 
     ) {}
@@ -34,7 +35,7 @@ final readonly class WatchUnwatchedSignInsHandler implements CommandHandler
      */
     public function handle(WatchUnwatchedSignInsCommand $command): Generator
     {
-        foreach ($this->attempts->unwatched($command->limit)->resolve() as $attempt) {
+        foreach ($this->attempts->resolve() as $attempt) {
             yield new WatchSignIn($attempt->id);
         }
     }

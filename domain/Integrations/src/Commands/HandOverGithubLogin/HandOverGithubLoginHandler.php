@@ -8,6 +8,7 @@ use App\Bus\Attributes\Atomic;
 use App\Bus\Concerns\InteractsWithBus;
 use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Scoped;
 use Domain\Integrations\Commands\HoldGithubCredential\HoldGithubCredentialCommand;
 use Domain\Integrations\Commands\Support\IntegrationCommandHandler;
 use Domain\Integrations\Exceptions\GithubHandoverRefused;
@@ -28,7 +29,7 @@ final readonly class HandOverGithubLoginHandler extends IntegrationCommandHandle
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Lock, Scoped(GithubHandoverResolver::ACROSS_ACTORS, GithubHandoverResolver::WAITING_ON)]
         private GithubHandoverResolver $handover,
 
     ) {}
@@ -40,7 +41,7 @@ final readonly class HandOverGithubLoginHandler extends IntegrationCommandHandle
      */
     public function handle(HandOverGithubLoginCommand $command): Generator
     {
-        $handover = $this->handover->acrossActors()->waitingOn($command->codeDigest)->resolve();
+        $handover = $this->handover->resolve();
 
         $handover->handOver();
 

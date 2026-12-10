@@ -8,6 +8,7 @@ use App\Bus\Contracts\Events\Listener;
 use App\Http\Navigation\Contracts\ClientUpdate;
 use App\Records\Contracts\RecordChanged;
 use App\Support\Resolver\Attributes\Many;
+use App\Support\Resolver\Attributes\Scoped;
 use Domain\Chat\Events\DockedSourceChanged;
 use Domain\Chat\Models\Chat;
 use Domain\Chat\Resolvers\ChatResolver;
@@ -27,7 +28,7 @@ final readonly class BroadcastDockedSourceChange implements Listener
 
         // ----------[ Resolvers ]----------
 
-        #[Many]
+        #[Many, Scoped(ChatResolver::DOCKING_RECORD, 'recordType', 'recordId')]
         private ChatResolver $chats,
 
     ) {}
@@ -38,7 +39,7 @@ final readonly class BroadcastDockedSourceChange implements Listener
             return;
         }
 
-        foreach ($this->chats->dockingRecord($fact->recordType(), $fact->recordId())->resolve() as $chat) {
+        foreach ($this->chats->resolve() as $chat) {
             yield new DockedSourceChanged($chat->id);
         }
     }

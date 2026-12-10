@@ -14,6 +14,8 @@ use App\Processes\Enums\LifecycleStatus;
 use App\Processes\Exceptions\RetryRefused;
 use App\Processes\Models\ProcessRun;
 use App\Resolvers\Processes\ProcessRunResolver;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 
 #[Atomic]
@@ -29,6 +31,7 @@ final readonly class RetryProcessRunHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
+        #[Bind, Scoped(ProcessRunResolver::ACROSS_ACTORS, ProcessRunResolver::ACROSS_PROJECTS)]
         private ProcessRunResolver $run,
 
     ) {}
@@ -40,7 +43,7 @@ final readonly class RetryProcessRunHandler implements CommandHandler
      */
     public function handle(RetryProcessRunCommand $command): Generator
     {
-        $lost = $this->run->acrossActors()->acrossProjects()->byId($command->runId)->resolve();
+        $lost = $this->run->resolve();
 
         $this->assertCanRetry($command, $lost);
 

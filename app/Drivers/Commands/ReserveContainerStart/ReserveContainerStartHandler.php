@@ -16,6 +16,7 @@ use App\Projects\Concerns\ResolvesProjectMounts;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Models\SessionTurn;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use Generator;
@@ -35,7 +36,7 @@ final readonly class ReserveContainerStartHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock, Load('projects')]
+        #[Bind, Lock, Load('projects')]
         private AgentSessionResolver $session,
 
         // ----------[ Dependencies ]----------
@@ -50,7 +51,7 @@ final readonly class ReserveContainerStartHandler implements CommandHandler
      */
     public function handle(ReserveContainerStartCommand $command): Generator
     {
-        $session = $this->session->byId($command->sessionId)->resolve();
+        $session = $this->session->resolve();
 
         $reservable = $session->turnOf($command->turnId)->filter($this->canReserve(...));
         $driver = $this->drivers->get($session->driver_key);

@@ -11,6 +11,7 @@ use App\Sharing\Models\Share;
 use App\Sharing\Support\ShareExpiry;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
+use App\Support\Resolver\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
@@ -27,14 +28,14 @@ final readonly class ExpireSharesHandler extends SharingCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Lock]
+        #[Many, Lock, Scoped(ShareResolver::EXPIRY_BATCH)]
         private ShareResolver $shares,
 
     ) {}
 
     public function handle(ExpireSharesCommand $command): ShareExpiry
     {
-        $due = $this->shares->expiryBatch()->resolve()->values();
+        $due = $this->shares->resolve()->values();
         $batch = $due->take(Share::EXPIRY_BATCH);
 
         foreach ($batch as $share) {

@@ -49,7 +49,7 @@ final readonly class PostChatMessageHandler extends ChatCommandHandler
     {
         $inboxId = $command->inboxId;
 
-        $binding = $this->chat->forInbox($command->inboxId)->resolve()->editor_binding;
+        $binding = $this->chat->resolve()->editor_binding;
 
         if ($binding->isDefined()) {
             $binding->get()->assertBoundTo($command->actor());

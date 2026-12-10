@@ -9,6 +9,7 @@ use App\Notifications\Models\NotificationScope;
 use App\Resolvers\Notifications\NotificationScopeResolver;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Scoped;
 use PhpOption\Option;
 
 /**
@@ -23,14 +24,14 @@ final readonly class OpenNotificationScopeHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Lock]
+        #[Optional, Lock, Scoped(NotificationScopeResolver::OF_RECIPIENT)]
         private NotificationScopeResolver $scope,
 
     ) {}
 
     public function handle(OpenNotificationScopeCommand $command): NotificationScope
     {
-        $existing = $this->scope->ofRecipient($command->key, $command->recipient)->resolve();
+        $existing = $this->scope->resolve();
 
         if ($existing->isDefined()) {
             return $existing->get();

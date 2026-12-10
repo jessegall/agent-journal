@@ -16,6 +16,7 @@ use App\Resolvers\Projects\ProjectFolderResolver;
 use App\Resolvers\Projects\ProjectResolver;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 use PhpOption\Option;
 
@@ -35,7 +36,7 @@ final readonly class ConnectProjectFolderHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Lock]
+        #[Optional, Lock, Scoped(ProjectFolderResolver::OF_EXPORT)]
         private ProjectFolderResolver $folder,
 
         // ----------[ Dependencies ]----------
@@ -57,7 +58,7 @@ final readonly class ConnectProjectFolderHandler implements CommandHandler
 
         $this->exports->find($exportId)->getOrThrow($unknown);
 
-        $found = $this->folder->ofExport($command->export())->resolve();
+        $found = $this->folder->resolve();
 
         if ($found->isEmpty()) {
             $key = 'folder-'.$exportId.'-'.bin2hex(random_bytes(3));

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Problems\Models;
 
 use App\Mcp\Concerns\Linkable;
-use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\Contracts\Prunable;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
@@ -104,7 +103,7 @@ final class ProblemChange extends JournalModel implements Prunable, RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function newestSequenceFirst(Builder $query): void
     {
         $query->orderByDesc('sequence');
@@ -115,7 +114,7 @@ final class ProblemChange extends JournalModel implements Prunable, RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function oldestSequenceFirst(Builder $query): void
     {
         $query->orderBy('sequence');
@@ -126,7 +125,7 @@ final class ProblemChange extends JournalModel implements Prunable, RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function afterSequence(Builder $query, int $sequence): void
     {
         $query->where('sequence', '>', $sequence)->orderBy('sequence');

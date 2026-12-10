@@ -9,6 +9,7 @@ use App\Installation\Contracts\AppContext;
 use App\Projects\Models\Project;
 use App\Resolvers\Projects\ProjectResolver;
 use App\Support\Resolver\Attributes\Many;
+use App\Support\Resolver\Attributes\Scoped;
 use Illuminate\Container\Attributes\Scoped as ContainerScoped;
 use Illuminate\Support\Collection;
 
@@ -28,7 +29,7 @@ final class ProjectNotesDataResolver extends PageDataResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Many]
+        #[Many, Scoped(ProjectResolver::HAVING_LINKED_FOLDER)]
         private readonly ProjectResolver $projects,
 
         // ----------[ Dependencies ]----------
@@ -46,7 +47,7 @@ final class ProjectNotesDataResolver extends PageDataResolver
             return [];
         }
 
-        $notes = $this->projects->havingLinkedFolder()->resolve()->map(static fn (Project $project) => self::noteOf($project));
+        $notes = $this->projects->resolve()->map(static fn (Project $project) => self::noteOf($project));
 
         return array_values($notes->all());
     }

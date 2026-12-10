@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Commands\CancelSequence;
 
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Scoped;
 use Domain\Sequences\Commands\Support\SequenceCommandHandler;
 use Domain\Sequences\Models\SequenceRun;
 use Domain\Sequences\Resolvers\SequenceRunResolver;
@@ -21,14 +23,14 @@ final readonly class CancelSequenceHandler extends SequenceCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Bind('sequenceRunId'), Lock, Scoped(SequenceRunResolver::FOLLOWED_BY_OR_UNASSIGNED, 'actor', reset: true)]
         private SequenceRunResolver $run,
 
     ) {}
 
     public function handle(CancelSequenceCommand $command): void
     {
-        $sequenceRun = $this->run->followedByOrUnassigned($command->actor())->byId($command->sequenceRunId)->resolve();
+        $sequenceRun = $this->run->resolve();
 
         $sequenceRun->cancel();
     }

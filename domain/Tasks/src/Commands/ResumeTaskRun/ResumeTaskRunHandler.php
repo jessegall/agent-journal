@@ -8,6 +8,7 @@ use App\Bus\Attributes\Atomic;
 use App\Projects\Exceptions\ModelMissing;
 use App\States\Contracts\Work\CallerStackTargetReader;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Scoped;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Commands\TakeTask\TakeTaskCommand;
 use Domain\Tasks\Enums\TaskStatus;
@@ -31,7 +32,7 @@ final readonly class ResumeTaskRunHandler extends TaskCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Lock, Scoped(TaskResolver::HAS_RUN)]
         private TaskResolver $task,
 
         // ----------[ Dependencies ]----------
@@ -52,7 +53,7 @@ final readonly class ResumeTaskRunHandler extends TaskCommandHandler
      */
     public function handle(ResumeTaskRunCommand $command): Generator
     {
-        $task = $this->task->hasRun($command->runId)->resolve();
+        $task = $this->task->resolve();
 
         $run = $this->currentRunOf($task, $command->runId);
         $taskId = $task->id;

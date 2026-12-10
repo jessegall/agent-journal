@@ -7,6 +7,7 @@ namespace App\Agents\Commands\StartAgentSessionTurn;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 
 /**
@@ -21,14 +22,14 @@ final readonly class StartAgentSessionTurnHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Bind('agentSessionId'), Lock]
         private AgentSessionResolver $session,
 
     ) {}
 
     public function handle(StartAgentSessionTurnCommand $command): void
     {
-        $agentSession = $this->session->byId($command->agentSessionId)->resolve();
+        $agentSession = $this->session->resolve();
 
         $agentSession->startTurn();
     }

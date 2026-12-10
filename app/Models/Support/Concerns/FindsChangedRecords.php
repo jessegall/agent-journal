@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Models\Support\Concerns;
 
-use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Records\Dtos\RecordChange;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -25,7 +24,7 @@ trait FindsChangedRecords
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing, ResolverNarrowing, ResolverNarrowing, ResolverNarrowing]
+    #[Scope]
     protected function changedBetween(Builder $query, CarbonImmutable $from, CarbonImmutable $until): void
     {
         $query->where('updated_at', '>=', $from)

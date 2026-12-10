@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\BlockTask;
 
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Exceptions\TaskChangedSinceRead;
@@ -20,7 +21,7 @@ final readonly class BlockTaskHandler extends TaskCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Bind, Lock]
         private TaskResolver $task,
 
     ) {}
@@ -34,7 +35,7 @@ final readonly class BlockTaskHandler extends TaskCommandHandler
      */
     public function handle(BlockTaskCommand $command): void
     {
-        $task = $this->task->byId($command->taskId)->resolve();
+        $task = $this->task->resolve();
 
         $this->assertCurrentTaskRun($task, $command->runNumber);
         $task->block($command->reason);

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Sessions\Models;
 
 use App\Mcp\Concerns\Linkable;
-use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Records\RecordMetadata;
@@ -140,7 +139,7 @@ final class TurnDispatch extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function nextDue(Builder $query): void
     {
         $query->due()->oldestDueFirst();
@@ -167,7 +166,7 @@ final class TurnDispatch extends JournalModel implements RootModel
     /**
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function heldBy(Builder $query, string $claim): void
     {
         $query->where('claim', $claim);
@@ -187,7 +186,7 @@ final class TurnDispatch extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function claimedBatch(Builder $query, int $limit): void
     {
         $query->claimed()->limit($limit);

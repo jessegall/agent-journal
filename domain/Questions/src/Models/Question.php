@@ -8,7 +8,6 @@ use App\Actors\ActorReference;
 use App\Inboxes\Models\Inbox;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
-use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Models\Support\Project\ProjectMembership;
@@ -280,7 +279,7 @@ final class Question extends JournalModel implements AuthoredModel, ProjectOwned
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function involving(Builder $query, ActorReference $actor): void
     {
         $query->where(fn (Builder $either) => $either->sentBy($actor)->orWhere->targetedTo($actor));
@@ -302,7 +301,7 @@ final class Question extends JournalModel implements AuthoredModel, ProjectOwned
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function inInboxOf(Builder $query, ActorReference $member): void
     {
         $query->whereHas('inbox.activeMembers', static fn (Builder $members) => $members->ownedBy($member));
@@ -311,7 +310,7 @@ final class Question extends JournalModel implements AuthoredModel, ProjectOwned
     /**
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function targetedTo(Builder $query, ActorReference $recipient): void
     {
         $query->withTargetType($recipient->type)->ofTarget($recipient->id);
@@ -320,7 +319,7 @@ final class Question extends JournalModel implements AuthoredModel, ProjectOwned
     /**
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function withWaitingAnswer(Builder $query, ActorReference $recipient, int $limit): void
     {
         $waiting = $this->answerNotice()->getRelated()->newQuery()->undeliveredFor($recipient)
@@ -357,7 +356,7 @@ final class Question extends JournalModel implements AuthoredModel, ProjectOwned
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function unansweredNewestFirst(Builder $query): void
     {
         $query->whereNull('answered_at')->orderByDesc('created_at')->orderByDesc('id');
@@ -368,7 +367,7 @@ final class Question extends JournalModel implements AuthoredModel, ProjectOwned
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function forInbox(Builder $query, string $inboxId): void
     {
         $query->where('inbox_id', $inboxId);

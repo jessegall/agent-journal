@@ -14,6 +14,7 @@ use App\Sharing\Enums\GatewayOutcome;
 use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Models\ShareGatewayOperation;
 use App\Sharing\Support\Gateways\GatewayConfiguration;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 
 /**
@@ -33,7 +34,7 @@ final readonly class DisableShareGatewayHandler extends SharingCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Bind, Lock]
         private ShareGatewayConfigurationResolver $configuration,
 
     ) {}
@@ -44,7 +45,7 @@ final readonly class DisableShareGatewayHandler extends SharingCommandHandler
 
         $this->lockedInstallation();
 
-        $configuration = $this->configuration->byId($command->configurationId)->resolve();
+        $configuration = $this->configuration->resolve();
 
         $this->closeAffected($configuration, $owner);
         $configuration->disable();

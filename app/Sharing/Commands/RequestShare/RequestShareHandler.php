@@ -17,6 +17,7 @@ use App\Sharing\Support\ShareProposal;
 use App\Sharing\Support\ShareProposalStatus;
 use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\Attributes\Many;
+use App\Support\Resolver\Attributes\Scoped;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
@@ -35,7 +36,7 @@ final readonly class RequestShareHandler extends SharingCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Many]
+        #[Many, Scoped(ShareResolver::PROPOSED_NOW)]
         private ShareResolver $shares,
 
         // ----------[ Dependencies ]----------
@@ -74,7 +75,7 @@ final readonly class RequestShareHandler extends SharingCommandHandler
     {
         $this->lockedInstallation();
 
-        if ($this->shares->proposedNow()->resolve()->count() >= Share::PROPOSED_LIMIT) {
+        if ($this->shares->resolve()->count() >= Share::PROPOSED_LIMIT) {
             throw ShareQuotaReached::forProposals(Share::PROPOSED_LIMIT);
         }
     }

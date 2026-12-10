@@ -12,10 +12,12 @@ use App\Bus\Contracts\RequestKey;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Inboxes\Contracts\ProblemHandoff;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
+use App\Messages\Models\Message;
 use App\Records\Commands\LinkRecords\LinkRecordsCommand;
 use App\Records\Dtos\RecordPair;
 use App\Resolvers\Agents\AgentResolver;
 use App\Support\Data\RecordIdentity;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Problems\Commands\Support\ProblemCommandHandler;
 use Domain\Problems\Data\ProblemHelpAddress;
@@ -44,9 +46,10 @@ final readonly class RequestProblemHelpHandler extends ProblemCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Bind('problem.id'), Lock]
         private ProblemResolver $problem,
 
+        #[Bind('recipient.actorId')]
         private AgentResolver $agent,
 
         // ----------[ Dependencies ]----------
@@ -64,7 +67,7 @@ final readonly class RequestProblemHelpHandler extends ProblemCommandHandler
     {
         $key = $this->handoffKey();
 
-        $problem = $this->problem->byId($command->problem->id)->resolve();
+        $problem = $this->problem->resolve();
 
         $handedTo = $problem->handoffInboxFor($key, $command->problem->version);
 
@@ -104,7 +107,7 @@ final readonly class RequestProblemHelpHandler extends ProblemCommandHandler
     private function handoffRecipient(RequestProblemHelpCommand $command, Problem $problem): ProblemRecipient
     {
         $problem->assertCurrent($command->problem->version);
-        $agent = $this->agent->byId($command->recipient->actorId)->resolve();
+        $agent = $this->agent->resolve();
 
         if ($agent->isRetired()) {
             throw ProblemRefused::recipientUnavailable();

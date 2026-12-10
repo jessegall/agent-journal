@@ -9,6 +9,7 @@ use App\Resolvers\Shell\RuleProposalResolver;
 use App\Shell\Exceptions\RuleProposalRefused;
 use App\Shell\Models\RuleProposal;
 use App\Shell\Models\RuleProposalRevision;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 
 /**
@@ -23,7 +24,7 @@ final readonly class AddRuleProposalRevisionHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Bind, Lock]
         private RuleProposalResolver $proposal,
 
     ) {}
@@ -35,7 +36,7 @@ final readonly class AddRuleProposalRevisionHandler implements CommandHandler
     {
         $proposed = $command->proposed;
 
-        $proposal = $this->proposal->byId($command->proposalId)->resolve();
+        $proposal = $this->proposal->resolve();
 
         $proposal->assertAcceptsRevision();
 

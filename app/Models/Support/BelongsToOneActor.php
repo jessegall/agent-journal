@@ -6,7 +6,6 @@ namespace App\Models\Support;
 
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
-use App\Models\Support\Attributes\ResolverNarrowing;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -83,7 +82,7 @@ trait BelongsToOneActor
      *
      * @param  Builder<static>  $query
      */
-    #[Scope, ResolverNarrowing, ResolverNarrowing, ResolverNarrowing, ResolverNarrowing]
+    #[Scope]
     protected function acrossActors(Builder $query): void
     {
         $query->withoutGlobalScope(static::ownerScope());
@@ -95,7 +94,7 @@ trait BelongsToOneActor
      *
      * @param  Builder<static>  $query
      */
-    #[Scope, ResolverNarrowing, ResolverNarrowing, ResolverNarrowing, ResolverNarrowing, ResolverNarrowing, ResolverNarrowing]
+    #[Scope]
     protected function ownedBy(Builder $query, ActorReference $actor): void
     {
         $query->withoutGlobalScope(static::ownerScope())

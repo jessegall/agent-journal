@@ -8,6 +8,7 @@ use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Projects\ProjectResolver;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 
 /**
@@ -22,14 +23,14 @@ final readonly class AdmitSessionProjectsHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Load('projects')]
+        #[Bind, Load('projects')]
         private AgentSessionResolver $session,
 
     ) {}
 
     public function handle(AdmitSessionProjectsCommand $command): void
     {
-        $records = $this->session->byId($command->sessionId)->resolve()->projects;
+        $records = $this->session->resolve()->projects;
         $projectIds = $records->pluck('project_id')->all();
         $projects = ProjectResolver::collection($projectIds)->resolve()->keyBy('id');
 

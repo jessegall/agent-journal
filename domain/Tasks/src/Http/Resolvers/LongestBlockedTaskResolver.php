@@ -6,6 +6,7 @@ namespace Domain\Tasks\Http\Resolvers;
 
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Many;
+use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Domain\Tasks\Models\Task;
@@ -26,7 +27,7 @@ final class LongestBlockedTaskResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Many]
+        #[Many, Scoped(TaskResolver::BLOCKED_SHOWN)]
         private readonly TaskResolver $tasks,
 
     ) {}
@@ -44,6 +45,6 @@ final class LongestBlockedTaskResolver extends AbstractResolver
      */
     protected function resolveValue(): Collection
     {
-        return $this->tasks->blockedShown()->resolve();
+        return $this->tasks->resolve();
     }
 }

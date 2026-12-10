@@ -8,7 +8,6 @@ use App\Access\Data\RevokedPatternData;
 use App\Access\Resources\PermissionRevocationResource;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
-use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Records\RecordMetadata;
@@ -115,7 +114,7 @@ final class PermissionRevocation extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope, ResolverNarrowing]
+    #[Scope]
     protected function ofSource(Builder $query, string $source): void
     {
         $query->where('permission_source', $source);

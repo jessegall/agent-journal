@@ -11,6 +11,7 @@ use App\Projects\Models\ProjectExportAttempt;
 use App\Resolvers\Projects\ProjectExportAttemptResolver;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
+use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -27,7 +28,7 @@ final readonly class IssueProjectExportAttemptHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Lock]
+        #[Many, Lock, Scoped(ProjectExportAttemptResolver::OPEN_BATCH)]
         private ProjectExportAttemptResolver $attempts,
 
     ) {}
@@ -37,7 +38,7 @@ final readonly class IssueProjectExportAttemptHandler implements CommandHandler
      */
     public function handle(IssueProjectExportAttemptCommand $command): Generator
     {
-        foreach ($this->attempts->openBatch()->resolve() as $openAttempt) {
+        foreach ($this->attempts->resolve() as $openAttempt) {
             yield new CancelProjectExportAttemptCommand($openAttempt->id);
         }
 

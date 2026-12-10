@@ -16,6 +16,7 @@ use App\Messages\Models\Message;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Sessions\Contracts\ProfileSettingsReader;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Time\Contracts\ServerClock;
 use PhpOption\Option;
@@ -33,7 +34,7 @@ final readonly class GrantMessageWorkHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Bind, Lock]
         private InboxResolver $inbox,
 
         // ----------[ Dependencies ]----------
@@ -53,7 +54,7 @@ final readonly class GrantMessageWorkHandler implements CommandHandler
             return false;
         }
 
-        $message = $this->inbox->byId($command->inboxId)->resolve()->getMessage($command->messageId);
+        $message = $this->inbox->resolve()->getMessage($command->messageId);
 
         if (! $this->canParticipate($message, $reader)) {
             return false;

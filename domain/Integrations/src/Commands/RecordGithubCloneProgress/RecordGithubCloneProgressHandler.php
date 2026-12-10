@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Commands\RecordGithubCloneProgress;
 
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Scoped;
 use Domain\Integrations\Commands\Support\IntegrationCommandHandler;
 use Domain\Integrations\Models\GithubImport;
 use Domain\Integrations\Resolvers\GithubImportResolver;
@@ -20,14 +22,14 @@ final readonly class RecordGithubCloneProgressHandler extends IntegrationCommand
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Lock]
+        #[Optional, Bind, Lock, Scoped(GithubImportResolver::ACROSS_ACTORS)]
         private GithubImportResolver $import,
 
     ) {}
 
     public function handle(RecordGithubCloneProgressCommand $command): bool
     {
-        $import = $this->import->acrossActors()->byId($command->importId)->resolve();
+        $import = $this->import->resolve();
 
         return $import->isDefined() && $import->get()->recordProgress($command->progress);
     }

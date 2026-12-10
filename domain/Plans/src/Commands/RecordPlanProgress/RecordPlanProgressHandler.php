@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Commands\RecordPlanProgress;
 
-use App\Support\Resolver\Attributes\Lock;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Lock;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Resolvers\PlanResolver;
 
@@ -21,14 +22,14 @@ final readonly class RecordPlanProgressHandler extends PlanCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Bind, Lock]
         private PlanResolver $plan,
 
     ) {}
 
     public function handle(RecordPlanProgressCommand $command): void
     {
-        $plan = $this->plan->byId($command->planId)->resolve();
+        $plan = $this->plan->resolve();
 
         $plan->recordProgress($command->progress);
     }
