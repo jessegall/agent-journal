@@ -7,6 +7,8 @@ namespace EngineTests\Fixtures;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\NothingToSearch;
+use App\Engine\Settings\Enums\SettingType;
+use App\Engine\Settings\SettingDeclaration;
 
 /**
  * The engine's own test domain: shelves and their books.
@@ -60,5 +62,10 @@ final readonly class TestDomain implements Domain
     public function searchProvider(): SearchProvider
     {
         return new NothingToSearch();
+    }
+
+    public function settings(): array
+    {
+        return [new SettingDeclaration('shelves.label_prefix', 'Shelf label prefix', SettingType::Text, 'Shelf')];
     }
 }

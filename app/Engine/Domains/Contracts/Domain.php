@@ -7,6 +7,7 @@ namespace App\Engine\Domains\Contracts;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Domains\RootModel;
 use App\Engine\Search\Contracts\SearchProvider;
+use App\Engine\Settings\SettingDeclaration;
 
 /**
  * A domain built on the engine: the one class another domain, a page, a listener or a tool touches. It lists by hand
@@ -65,4 +66,11 @@ interface Domain
      * What finds the domain's records that hold some words.
      */
     public function searchProvider(): SearchProvider;
+
+    /**
+     * The settings the domain reads, each with its default.
+     *
+     * @return list<SettingDeclaration>
+     */
+    public function settings(): array;
 }

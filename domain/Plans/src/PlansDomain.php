@@ -109,6 +109,11 @@ final readonly class PlansDomain implements Domain
         return new PlanSearch();
     }
 
+    public function settings(): array
+    {
+        return [];
+    }
+
     // ----------[ Reads ]----------
 
     /**

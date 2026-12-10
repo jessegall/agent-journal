@@ -81,6 +81,11 @@ final readonly class RemindersDomain implements Domain
         return new ReminderSearch();
     }
 
+    public function settings(): array
+    {
+        return [];
+    }
+
     // ----------[ Reads ]----------
 
     /**

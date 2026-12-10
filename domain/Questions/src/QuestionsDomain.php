@@ -81,6 +81,11 @@ final readonly class QuestionsDomain implements Domain
         return new QuestionSearch();
     }
 
+    public function settings(): array
+    {
+        return [];
+    }
+
     // ----------[ Reads ]----------
 
     /**

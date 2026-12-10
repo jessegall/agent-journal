@@ -81,6 +81,11 @@ final readonly class SkillsDomain implements Domain
         return new SkillSearch();
     }
 
+    public function settings(): array
+    {
+        return [];
+    }
+
     // ----------[ Reads ]----------
 
     /**

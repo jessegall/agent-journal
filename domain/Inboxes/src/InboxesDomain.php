@@ -126,6 +126,11 @@ final readonly class InboxesDomain implements Domain
         return new InboxSearch();
     }
 
+    public function settings(): array
+    {
+        return [];
+    }
+
     // ----------[ Reads ]----------
 
     /**

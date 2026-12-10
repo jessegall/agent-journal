@@ -71,11 +71,6 @@ final class Mount extends Dto
         return new self("{$root}/{$sessionId}/{$generation}", self::DRIVER_STDIO_FOLDER, false);
     }
 
-
-
-
-
-
     /**
      * The session's temporary folder, one volume shared by its turns and its work container, so a file a turn writes
      * there is found by the process it starts.

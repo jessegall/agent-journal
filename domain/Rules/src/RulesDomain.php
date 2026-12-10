@@ -81,6 +81,11 @@ final readonly class RulesDomain implements Domain
         return new RuleSearch();
     }
 
+    public function settings(): array
+    {
+        return [];
+    }
+
     // ----------[ Reads ]----------
 
     /**

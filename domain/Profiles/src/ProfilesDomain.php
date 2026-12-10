@@ -81,6 +81,11 @@ final readonly class ProfilesDomain implements Domain
         return new ProfileSearch();
     }
 
+    public function settings(): array
+    {
+        return [];
+    }
+
     // ----------[ Reads ]----------
 
     /**

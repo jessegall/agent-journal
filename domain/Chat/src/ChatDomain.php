@@ -79,6 +79,11 @@ final readonly class ChatDomain implements Domain
         return new NothingToSearch();
     }
 
+    public function settings(): array
+    {
+        return [];
+    }
+
     // ----------[ Reads ]----------
 
     /**

@@ -81,6 +81,11 @@ final readonly class MemoryDomain implements Domain
         return new MemorySearch();
     }
 
+    public function settings(): array
+    {
+        return [];
+    }
+
     // ----------[ Reads ]----------
 
     /**

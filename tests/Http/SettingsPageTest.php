@@ -1,0 +1,29 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Http;
+
+use App\Engine\Testing\Attributes\Tests;
+use App\Http\Pages\SettingsPage;
+use App\Models\User;
+use EngineTests\TestDomainTestCase;
+use Inertia\Testing\AssertableInertia;
+
+#[Tests(SettingsPage::class)]
+final class SettingsPageTest extends TestDomainTestCase
+{
+    public function test_every_declared_setting_shows_with_its_value(): void
+    {
+        $user = new User();
+        $user->name = 'Ada';
+        $user->email = 'ada@example.com';
+        $user->password = 'secret-words';
+        $user->save();
+
+        $this->actingAs($user)->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('settings/Index')
+            ->where('settings.0.key', 'shelves.label_prefix')
+            ->where('settings.0.value', 'Shelf'));
+    }
+}

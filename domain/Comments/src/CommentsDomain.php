@@ -81,6 +81,11 @@ final readonly class CommentsDomain implements Domain
         return new CommentSearch();
     }
 
+    public function settings(): array
+    {
+        return [];
+    }
+
     // ----------[ Reads ]----------
 
     /**

@@ -79,9 +79,7 @@ final readonly class ExecOutput
     }
 
     /**
-
      * @phpstan-assert-if-true Throwable $reply
-
      */
     private static function isTransferFailure(mixed $reply): bool
     {

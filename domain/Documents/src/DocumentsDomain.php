@@ -81,6 +81,11 @@ final readonly class DocumentsDomain implements Domain
         return new DocumentSearch();
     }
 
+    public function settings(): array
+    {
+        return [];
+    }
+
     // ----------[ Reads ]----------
 
     /**

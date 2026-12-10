@@ -13,6 +13,8 @@ use App\Engine\Records\Commands\CreateLink\CreateLinkHandler;
 use App\Engine\Records\Commands\DeleteLink\DeleteLinkHandler;
 use App\Engine\Reflection\Reflector;
 use App\Engine\Sessions\Commands\RecordAgentSession\RecordAgentSessionHandler;
+use App\Engine\Settings\Commands\ResetSetting\ResetSettingHandler;
+use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingHandler;
 
 /**
  * Which handler runs which command, read from the #[Handles] of every handler the domains list.
@@ -30,6 +32,8 @@ final class HandlerRegistry
         RecordAgentSessionHandler::class,
         CreateAccountHandler::class,
         DeleteAccountHandler::class,
+        UpdateSettingHandler::class,
+        ResetSettingHandler::class,
     ];
 
     /**

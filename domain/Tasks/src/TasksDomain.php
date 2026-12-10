@@ -90,6 +90,11 @@ final readonly class TasksDomain implements Domain
         return new TaskSearch();
     }
 
+    public function settings(): array
+    {
+        return [];
+    }
+
     // ----------[ Reads ]----------
 
     /**

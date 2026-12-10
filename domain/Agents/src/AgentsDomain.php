@@ -86,6 +86,11 @@ final readonly class AgentsDomain implements Domain
         return new AgentSearch();
     }
 
+    public function settings(): array
+    {
+        return [];
+    }
+
     // ----------[ Reads ]----------
 
     /**

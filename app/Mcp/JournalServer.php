@@ -8,7 +8,9 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DomainRegistry;
 use App\Mcp\Tools\CreateLinkTool;
 use App\Mcp\Tools\DeleteLinkTool;
+use App\Mcp\Tools\ResetSettingTool;
 use App\Mcp\Tools\SearchTool;
+use App\Mcp\Tools\UpdateSettingTool;
 use Laravel\Mcp\Server;
 use Laravel\Mcp\Server\ServerContext;
 
@@ -26,6 +28,8 @@ final class JournalServer extends Server
         CreateLinkTool::class,
         DeleteLinkTool::class,
         SearchTool::class,
+        UpdateSettingTool::class,
+        ResetSettingTool::class,
     ];
 
     protected string $name = 'Agent Journal';

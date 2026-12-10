@@ -81,6 +81,11 @@ final readonly class ProjectsDomain implements Domain
         return new ProjectSearch();
     }
 
+    public function settings(): array
+    {
+        return [];
+    }
+
     // ----------[ Reads ]----------
 
     /**

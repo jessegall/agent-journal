@@ -57,6 +57,7 @@ final class RebuiltDomainServiceProvider extends ServiceProvider
         $this->loadMigrationsFrom(dirname(__DIR__).'/Records/migrations');
         $this->loadMigrationsFrom(dirname(__DIR__).'/Sessions/migrations');
         $this->loadMigrationsFrom(dirname(__DIR__).'/Drivers/Accounts/migrations');
+        $this->loadMigrationsFrom(dirname(__DIR__).'/Settings/migrations');
         $recordTypes = [];
 
         foreach ($domains->domains() as $domain) {

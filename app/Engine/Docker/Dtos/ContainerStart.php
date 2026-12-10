@@ -64,9 +64,7 @@ final class ContainerStart extends Dto
     }
 
     /**
-
-     * @param array<string, string> $labels
-
+     * @param  array<string, string>  $labels
      */
     public function withLabels(array $labels): self
     {

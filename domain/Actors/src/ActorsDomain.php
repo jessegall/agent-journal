@@ -85,4 +85,9 @@ final readonly class ActorsDomain implements Domain
     {
         return new NothingToSearch();
     }
+
+    public function settings(): array
+    {
+        return [];
+    }
 }

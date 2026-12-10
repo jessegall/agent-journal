@@ -81,6 +81,11 @@ final readonly class NotificationsDomain implements Domain
         return new NotificationSearch();
     }
 
+    public function settings(): array
+    {
+        return [];
+    }
+
     // ----------[ Reads ]----------
 
     /**
