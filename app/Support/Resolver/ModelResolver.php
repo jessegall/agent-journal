@@ -268,7 +268,7 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
      * @param  string|iterable<mixed>  ...$ids
      * @return ModelResolver<Collection<int, TModel>, TModel>
      */
-    public static function collection(string|iterable<mixed> ...$ids): self
+    public static function collection(string|iterable ...$ids): self
     {
         return static::delegateTo(CollectionResolver::byId(...$ids));
     }
