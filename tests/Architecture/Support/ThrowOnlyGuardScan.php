@@ -19,6 +19,7 @@ use PhpParser\Node\Stmt\Return_;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The methods whose only purpose is to throw when something does not hold, yet are named require, ensure, check,
@@ -107,5 +108,12 @@ final readonly class ThrowOnlyGuardScan extends ArchitectureValidator
     private static function containsThrow(array $statements): bool
     {
         return NodeIndex::findFirstInstanceOf($statements, Throw_::class) !== null;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a throw only require is found and an assert and an replying validation pass', ['tests/Fixtures/ThrowOnlyGuards'], ['Tests\Fixtures\ThrowOnlyGuards\Gate::requireStarted', 'Tests\Fixtures\ThrowOnlyGuards\Gate::requireStartedNow'])];
     }
 }

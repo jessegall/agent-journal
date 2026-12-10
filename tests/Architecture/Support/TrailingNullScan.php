@@ -17,6 +17,7 @@ use PhpParser\Node\UnionType;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Locates nullable parameter declarations and calls with a literal null suffix.
@@ -291,5 +292,12 @@ final readonly class TrailingNullScan extends ArchitectureValidator
     private static function isThis(Expr $expression): bool
     {
         return $expression instanceof Expr\Variable && $expression->name === 'this';
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('only omittable null arguments and trailing nullable declarations are found', ['tests/Fixtures/TrailingNulls/Note.php'], [['line' => 9, 'start' => 180, 'end' => 180, 'text' => ' = null', 'call' => null], ['line' => 9, 'start' => 150, 'end' => 150, 'text' => ' = null', 'call' => null], ['line' => 20, 'start' => 551, 'end' => 576, 'text' => '', 'call' => ['class' => 'Tests\Fixtures\TrailingNulls\Note', 'method' => 'open', 'exact' => true, 'arguments' => [['position' => 1, 'name' => null, 'line' => 20, 'start' => 569, 'end' => 575]], 'end' => 575]], ['line' => 21, 'start' => 586, 'end' => 608, 'text' => '', 'call' => ['class' => 'Tests\Fixtures\TrailingNulls\Note', 'method' => 'open', 'exact' => true, 'arguments' => [['position' => 0, 'name' => 'body', 'line' => 21, 'start' => 597, 'end' => 607]], 'end' => 607]], ['line' => 22, 'start' => 618, 'end' => 640, 'text' => '', 'call' => ['class' => 'Tests\Fixtures\TrailingNulls\Note', 'method' => 'open', 'exact' => true, 'arguments' => [['position' => 1, 'name' => null, 'line' => 22, 'start' => 633, 'end' => 639], ['position' => 0, 'name' => null, 'line' => 22, 'start' => 629, 'end' => 633]], 'end' => 639]], ['line' => 24, 'start' => 686, 'end' => 713, 'text' => '', 'call' => ['class' => 'Tests\Fixtures\TrailingNulls\Note', 'method' => 'write', 'exact' => false, 'arguments' => [['position' => 1, 'name' => null, 'line' => 24, 'start' => 706, 'end' => 712]], 'end' => 712]], ['line' => 25, 'start' => 723, 'end' => 748, 'text' => '', 'call' => ['class' => 'Tests\Fixtures\TrailingNulls\Note', 'method' => 'write', 'exact' => false, 'arguments' => [['position' => 0, 'name' => 'title', 'line' => 25, 'start' => 736, 'end' => 747]], 'end' => 747]]]), new FixtureCase('the tool leaves only the calls no edit can drop', ['tests/Fixtures/TrailingNulls'], [['line' => 9, 'start' => 180, 'end' => 180, 'text' => ' = null', 'call' => null], ['line' => 9, 'start' => 150, 'end' => 150, 'text' => ' = null', 'call' => null], ['line' => 20, 'start' => 551, 'end' => 576, 'text' => '', 'call' => ['class' => 'Tests\Fixtures\TrailingNulls\Note', 'method' => 'open', 'exact' => true, 'arguments' => [['position' => 1, 'name' => null, 'line' => 20, 'start' => 569, 'end' => 575]], 'end' => 575]], ['line' => 21, 'start' => 586, 'end' => 608, 'text' => '', 'call' => ['class' => 'Tests\Fixtures\TrailingNulls\Note', 'method' => 'open', 'exact' => true, 'arguments' => [['position' => 0, 'name' => 'body', 'line' => 21, 'start' => 597, 'end' => 607]], 'end' => 607]], ['line' => 22, 'start' => 618, 'end' => 640, 'text' => '', 'call' => ['class' => 'Tests\Fixtures\TrailingNulls\Note', 'method' => 'open', 'exact' => true, 'arguments' => [['position' => 1, 'name' => null, 'line' => 22, 'start' => 633, 'end' => 639], ['position' => 0, 'name' => null, 'line' => 22, 'start' => 629, 'end' => 633]], 'end' => 639]], ['line' => 24, 'start' => 686, 'end' => 713, 'text' => '', 'call' => ['class' => 'Tests\Fixtures\TrailingNulls\Note', 'method' => 'write', 'exact' => false, 'arguments' => [['position' => 1, 'name' => null, 'line' => 24, 'start' => 706, 'end' => 712]], 'end' => 712]], ['line' => 25, 'start' => 723, 'end' => 748, 'text' => '', 'call' => ['class' => 'Tests\Fixtures\TrailingNulls\Note', 'method' => 'write', 'exact' => false, 'arguments' => [['position' => 0, 'name' => 'title', 'line' => 25, 'start' => 736, 'end' => 747]], 'end' => 747]]])];
     }
 }

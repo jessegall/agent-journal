@@ -216,7 +216,7 @@ final class ReadSkillStateTest extends TestCase
     {
         $entry = new RecordIdentity(SkillReadEntry::linkType(), (string) Str::ulid());
         $agent = ActorReference::forAgent($this->session->agent_id);
-        $origin = ChangeOrigin::of($entry->id, $entry, CarbonImmutable::now(), $agent, null);
+        $origin = ChangeOrigin::of($entry->id, $entry, CarbonImmutable::now(), $agent);
 
         return new SkillRead($sessionId, $key, ReadEvidence::FullFileRead, $moment, $origin);
     }

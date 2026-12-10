@@ -111,10 +111,11 @@ trait InstallsCommandModules
             : $owner, $owners);
 
         $this->registerPoliciesOf($domains, self::MODULES);
-        $this->app->instance(CommandRegistry::class, CommandRegistry::from(
+        $commandRegistry = CommandRegistry::from(
             [CoreCommandCatalogue::owner(), ...$owners],
             $this->app->make(PipelineRunner::class),
-        ));
+        );
+        $this->app->instance(CommandRegistry::class, $commandRegistry);
         $this->app->forgetScopedInstances();
     }
 
@@ -162,10 +163,11 @@ trait InstallsCommandModules
         $domains = $this->domainsWith(...$moduleClasses);
         $this->app->instance(DomainRegistry::class, $domains);
         $this->registerPoliciesOf($domains, array_values($moduleClasses));
-        $this->app->instance(CommandRegistry::class, $domains->commandDeclarations(
+        $commandDeclarations = $domains->commandDeclarations(
             CoreCommandCatalogue::owner(),
             $this->app->make(PipelineRunner::class),
-        ));
+        );
+        $this->app->instance(CommandRegistry::class, $commandDeclarations);
 
         foreach ($moduleClasses as $moduleClass) {
             DomainEntry::fromClass($moduleClass)->boot($this->app);

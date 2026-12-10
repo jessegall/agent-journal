@@ -275,7 +275,7 @@ final readonly class ReleaseSessionProjectsHandler implements CommandHandler
   snapshot; any other child runs either way.
 - A fact, command or job that runs only once the change is saved is yielded with `$this->afterCommit(...)`:
   `yield $this->afterCommit(BundleActivated::forApproval($approval));`. A job that implements Laravel's
-  `ShouldQueueAfterCommit` is yielded bare. `php tools/refactoring/interacts-with-bus.php --apply` rewrites the old
+  `ShouldQueueAfterCommit` is yielded bare. `php tools/refactor interacts-with-bus --apply` rewrites the old
   forms.
 
 ## How it is laid out
@@ -292,7 +292,7 @@ final readonly class ReleaseSessionProjectsHandler implements CommandHandler
 
 - Group promoted constructor parameters in this order: required ids, required value objects and enums, required plain
   values, then optional parameters. Keep the order within each group. Run
-  `php tools/refactoring/command-parameters.php --write` to order the declarations and update affected calls.
+  `php tools/refactor command-parameters --apply` to order the declarations and update affected calls.
 - A command holds ids, small value classes and lists of them. It never holds a database model and never an array used
   as a map. Pass the id, and let the handler read and lock its own row.
 - A command says what its handler gives back in its doc comment: `@extends SessionCommand<string>`. Run

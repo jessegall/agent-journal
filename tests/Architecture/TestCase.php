@@ -8,10 +8,14 @@ use App\Domains\DomainRegistry;
 use App\Models\Support\JournalModel;
 use App\Support\Reflection\Reflector;
 use Tests\Architecture\Engine\ArchitectureTester;
-use Tests\Architecture\Support\ToolFileScan;
+use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Support\ScanCache\ParsedFile;
 use Tests\Support\TimeLimits\TestAlarm;
 use Tests\TestCase as BaseTestCase;
+use Tools\Refactoring\PHP\Support\CodebaseTree;
+use Tools\Refactoring\PHP\Support\Committer;
+use Tools\Refactoring\PHP\Support\RefactorTool;
 
 /**
  * The base of an architecture test that checks the whole project, so it boots every installed domain: their commands,
@@ -62,16 +66,56 @@ abstract class TestCase extends BaseTestCase
     }
 
     /**
-     * The faults a tools/refactoring check finds under the paths, one "path:line<TAB>fault" line each as the tool
-     * prints them, read through the architecture tester's one walk.
+     * The faults a rule finds under the paths, one "path:line<TAB>fault" line each, read through the architecture
+     * tester's one walk.
      *
-     * @param  callable-string  $judge  the tool's function that judges one file
+     * @param  class-string<ArchitectureValidator<string>>  $validator
      */
-    protected static function toolFaults(string $tool, string $judge, string ...$paths): string
+    protected static function validatorFaults(string $validator, string ...$paths): string
     {
-        $findings = self::toolFindings($tool, $judge, array_values($paths));
+        return self::faultLines(self::validatorFindings($validator, array_values($paths)));
+    }
 
-        return self::faultLines($findings);
+    /**
+     * What a rule collects from each PHP file under the paths, by the file's path from the project, read through the
+     * architecture tester's one walk.
+     *
+     * @param  class-string<ArchitectureValidator<mixed>>  $validator
+     * @param  list<string>  $paths
+     * @return array<string, list<mixed>>
+     */
+    protected static function validatorFindings(string $validator, array $paths): array
+    {
+        $findings = ArchitectureTester::findingsByFile($validator, self::phpFilesAt($paths));
+        $relativePaths = array_map(self::relativePath(...), array_keys($findings));
+
+        return array_combine($relativePaths, array_values($findings));
+    }
+
+    /**
+     * What the rule still finds in the files under the paths once the tool ran on them, judged as it judges the
+     * project, with nothing written: a rule's test proves that the tool it names fixes what it finds.
+     *
+     * @param  class-string<ArchitectureValidator<mixed>>  $validator
+     * @param  list<string>  $paths  folders and files relative to the project
+     * @return list<mixed>
+     */
+    protected static function findingsAfterTool(RefactorTool $tool, string $validator, array $paths): array
+    {
+        $rule = new $validator();
+        $absolute = array_map(base_path(...), $paths);
+        $named = array_values(array_filter($absolute, is_file(...)));
+        $files = [...$named, ...DomainFileReader::matching($absolute, $rule->fileNames())];
+        $tree = new CodebaseTree(array_values(array_filter($files, self::isPhp(...))));
+        $tool->run($tree, new Committer(false), app());
+        $findings = [];
+
+        foreach ($files as $path) {
+            $code = $tree->codeOf($path);
+            $findings[$path] = $rule->collect(ParsedFile::fromCode($path, $code));
+        }
+
+        return $rule->validate($findings);
     }
 
     /**
@@ -93,37 +137,6 @@ abstract class TestCase extends BaseTestCase
     }
 
     /**
-     * What a tools/refactoring function finds in each file under the paths, by the file's path from the project, read
-     * through the architecture tester; the tool stays loaded, so its judgement across files can be called next.
-     *
-     * @param  callable-string  $judge  the tool's function that reads one file
-     * @param  list<string>  $paths
-     * @param  array<array-key, mixed>  $context  what the judge needs from the other files
-     * @return array<string, list<mixed>>
-     */
-    protected static function toolFindings(string $tool, string $judge, array $paths, array $context = []): array
-    {
-        $scan = ToolFileScan::of($tool, $judge, $context);
-
-        return self::scannedFindings($scan, $paths);
-    }
-
-    /**
-     * What a scan finds in each PHP file under the paths, by the file's path from the project, read through the
-     * architecture tester.
-     *
-     * @param  list<string>  $paths
-     * @return array<string, list<mixed>>
-     */
-    protected static function scannedFindings(ToolFileScan $scan, array $paths): array
-    {
-        $findings = ArchitectureTester::findingsByFile($scan, self::phpFilesAt($paths));
-        $relativePaths = array_map(self::relativePath(...), array_keys($findings));
-
-        return array_combine($relativePaths, array_values($findings));
-    }
-
-    /**
      * Where the project's models are: every Models folder of app and the domains, and the file of the base every model
      * extends.
      *
@@ -139,6 +152,11 @@ abstract class TestCase extends BaseTestCase
         $paths = [...$folders, $base];
 
         return array_map(self::relativePath(...), $paths);
+    }
+
+    private static function isPhp(string $path): bool
+    {
+        return str_ends_with($path, '.php');
     }
 
     private static function relativePath(string $path): string

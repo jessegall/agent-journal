@@ -56,8 +56,9 @@ final class VerificationContractTest extends TestCase
 
         $this->assertSame(Outcome::Results, $contract->exits->outcomeOf(1));
         $this->assertSame(Outcome::ExecutionError, $contract->exits->outcomeOf(3));
+        $needle = sprintf('exit %s: %s when %s', 0, Outcome::Passed->value, self::PASSING_EXIT_EVIDENCE);
         $this->assertContains(
-            sprintf('exit %s: %s when %s', 0, Outcome::Passed->value, self::PASSING_EXIT_EVIDENCE),
+            $needle,
             $contract->description(),
         );
     }

@@ -16,6 +16,8 @@ use PhpParser\Node\Stmt\ClassLike;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
+use Tools\Refactoring\PHP\Support\RefactorTool;
 
 /**
  * The lines of a file that build an AfterCommit by hand, anywhere but in the InteractsWithBus trait and the bus's own
@@ -43,7 +45,7 @@ final readonly class AfterCommitByHandScan extends ArchitectureValidator
         return $lines;
     }
 
-    private static function isByHand(Node $node): bool
+    public static function isByHand(Node $node): bool
     {
         $buildsAfterCommit = $node instanceof New_ && $node->class instanceof Name && $node->class->toString() === AfterCommit::class;
 
@@ -53,7 +55,7 @@ final readonly class AfterCommitByHandScan extends ArchitectureValidator
     /**
      * Whether the node asks something other than the class itself to defer itself: $fact->afterCommit().
      */
-    private static function defersItself(Node $node): bool
+    public static function defersItself(Node $node): bool
     {
         $isClassMethodCall = $node instanceof MethodCall && $node->var instanceof Variable && $node->var->name === 'this';
 
@@ -64,7 +66,7 @@ final readonly class AfterCommitByHandScan extends ArchitectureValidator
             && $node->getArgs() === [];
     }
 
-    private static function isInBusMachinery(Node $node): bool
+    public static function isInBusMachinery(Node $node): bool
     {
         $parent = $node->getAttribute('parent');
 
@@ -75,5 +77,19 @@ final readonly class AfterCommitByHandScan extends ArchitectureValidator
         $name = $parent instanceof ClassLike ? $parent->namespacedName?->toString() ?? '' : '';
 
         return $name === InteractsWithBus::class || str_starts_with($name, 'App\\Bus\\Results\\');
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('the fixture is found where it builds one by hand and the trait passes', ['tests/Fixtures/AfterCommitByHand/AfterCommitByHand.php'], [21, 23], leftAfterTool: []), new FixtureCase('no code builds an after commit by hand', ['tests/Fixtures/AfterCommitByHand/AfterCommitByHand.php'], [21, 23])];
+    }
+    /**
+     * The tool that fixes what the rule finds.
+     */
+    public function fixingTool(): RefactorTool|null
+    {
+        return new \Tools\Refactoring\PHP\Tools\InteractsWithBus();
     }
 }

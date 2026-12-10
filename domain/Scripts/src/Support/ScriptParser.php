@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Scripts\Support;
 
 use App\Domains\ScriptCatalogue;
-use App\Shell\Enums\SyntaxForm;
 use Domain\Scripts\Data\TextOperand;
 use Domain\Scripts\Dtos\BlockOperand;
 use Domain\Scripts\Dtos\CommandOperand;
@@ -15,6 +14,7 @@ use Domain\Scripts\Dtos\ScriptKeywordDefinition;
 use Domain\Scripts\Dtos\ScriptLine;
 use Domain\Scripts\Enums\DiagnosticCode;
 use Domain\Scripts\Enums\KeywordCategory;
+use Domain\Scripts\Enums\SyntaxForm;
 use Domain\Scripts\Exceptions\ScriptSyntaxError;
 use Domain\Scripts\Support\Keywords\ScriptTrigger;
 

@@ -220,7 +220,11 @@ final readonly class ChatAgentCatalogue
 
         if ($recovery->isDefined()) {
             $reason = $recovery->get()->reason;
-            $recoveryActions = [...$actions, ...self::recoveryActions()];
+
+            $recoveryActions = [
+                ...$actions,
+                ...self::recoveryActions(),
+            ];
 
             return new AgentStatus($activity, self::RECOVERY_LABEL, $reason, null, null, null, null, $recoveryActions);
         }

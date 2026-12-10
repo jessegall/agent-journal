@@ -27,10 +27,12 @@ final class BeginUploadTest extends TestCase
         $this->journal->owner()->agent('Writer', 'writing-subagent')->actAs('Writer');
         $text = "# Goal\nShip it.\n";
 
+        $bytes = strlen($text);
+        $digest = hash('sha256', $text);
         $uploadId = $this->journal->run(new BeginUploadCommand(
             type: UploadType::DocumentBody,
-            bytes: strlen($text),
-            digest: hash('sha256', $text),
+            bytes: $bytes,
+            digest: $digest,
             projectId: TestProjectFactory::local()->id,
         ))->get()->id;
 

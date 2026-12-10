@@ -59,13 +59,15 @@ final class StoredRuleShapeTest extends TestCase
 
         $this->assertSame($stored, json_encode($read->toArray(), JSON_THROW_ON_ERROR));
         $this->assertSame(self::RULE_DIGEST, $read->digest());
+        $actual = json_encode(array_map(fn (ShellRule $rule) => $rule->toArray(), $readList), JSON_THROW_ON_ERROR);
         $this->assertSame(
             $storedList,
-            json_encode(array_map(fn (ShellRule $rule) => $rule->toArray(), $readList), JSON_THROW_ON_ERROR),
+            $actual,
         );
+        $digests = array_map(fn (ShellRule $rule) => $rule->digest(), $readList);
         $this->assertSame(
             [self::RULE_DIGEST, self::REPLACING_DIGEST],
-            array_map(fn (ShellRule $rule) => $rule->digest(), $readList),
+            $digests,
         );
     }
 

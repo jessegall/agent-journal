@@ -19,6 +19,7 @@ use PhpParser\Node\UseItem;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * What one file declares and names, for finding a service only HTTP code uses: each concrete class with whether it
@@ -113,5 +114,12 @@ final readonly class HttpOnlyServiceScan extends ArchitectureValidator
         $names = NodeIndex::findInstanceOf($returned, Name::class);
 
         return $method->isPublic() && array_any($names, fn (Name $name): bool => self::regexMatch(self::RESPONSES, $name->toString()) === 1);
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a response outside http and a service only http uses are listed', ['tests/Fixtures/HttpOnlyServices', 'tests/Fixtures/HttpOnlyServices/Contracts/ListedTitle.php', 'tests/Fixtures/HttpOnlyServices/Support/ListedTitle.php', 'tests/Fixtures/HttpOnlyServices/Support/NoteOpener.php'], [['kind' => 'interface', 'class' => 'App\Notes\Contracts\ListedTitle', 'line' => 7, 'isHttp' => false, 'returnsResponse' => false, 'contracts' => [], 'isWiring' => false], ['kind' => 'class', 'class' => 'App\Notes\NoteReport', 'line' => 12, 'isHttp' => false, 'returnsResponse' => false, 'contracts' => [], 'isWiring' => false], ['kind' => 'names', 'class' => 'App\Notes\Support\NoteCounter', 'line' => 14, 'isHttp' => false, 'returnsResponse' => false, 'contracts' => [], 'isWiring' => false], ['kind' => 'class', 'class' => 'App\Http\Controllers\NoteController', 'line' => 14, 'isHttp' => true, 'returnsResponse' => false, 'contracts' => [], 'isWiring' => false], ['kind' => 'names', 'class' => 'App\Notes\Support\NoteTitle', 'line' => 16, 'isHttp' => true, 'returnsResponse' => false, 'contracts' => [], 'isWiring' => false], ['kind' => 'names', 'class' => 'App\Notes\Support\NoteCounter', 'line' => 16, 'isHttp' => true, 'returnsResponse' => false, 'contracts' => [], 'isWiring' => false], ['kind' => 'names', 'class' => 'App\Notes\Contracts\ListedTitle', 'line' => 16, 'isHttp' => true, 'returnsResponse' => false, 'contracts' => [], 'isWiring' => false], ['kind' => 'class', 'class' => 'App\Notes\Providers\NotesServiceProvider', 'line' => 11, 'isHttp' => false, 'returnsResponse' => false, 'contracts' => [], 'isWiring' => false], ['kind' => 'names', 'class' => 'Illuminate\Support\ServiceProvider', 'line' => 11, 'isHttp' => false, 'returnsResponse' => false, 'contracts' => [], 'isWiring' => false], ['kind' => 'names', 'class' => 'App\Notes\Contracts\ListedTitle', 'line' => 15, 'isHttp' => false, 'returnsResponse' => false, 'contracts' => [], 'isWiring' => true], ['kind' => 'names', 'class' => 'App\Notes\Support\ListedTitle', 'line' => 15, 'isHttp' => false, 'returnsResponse' => false, 'contracts' => [], 'isWiring' => true], ['kind' => 'class', 'class' => 'App\Notes\Support\ListedTitle', 'line' => 9, 'isHttp' => false, 'returnsResponse' => false, 'contracts' => ['App\Notes\Contracts\ListedTitle'], 'isWiring' => false], ['kind' => 'class', 'class' => 'App\Notes\Support\NoteOpener', 'line' => 12, 'isHttp' => false, 'returnsResponse' => true, 'contracts' => [], 'isWiring' => false], ['kind' => 'class', 'class' => 'App\Notes\Support\NoteTitle', 'line' => 20, 'isHttp' => false, 'returnsResponse' => false, 'contracts' => [], 'isWiring' => false], ['kind' => 'class', 'class' => 'App\Notes\Support\NoteCounter', 'line' => 28, 'isHttp' => false, 'returnsResponse' => false, 'contracts' => [], 'isWiring' => false], ['kind' => 'names', 'class' => 'Illuminate\Http\RedirectResponse', 'line' => 14, 'isHttp' => false, 'returnsResponse' => false, 'contracts' => [], 'isWiring' => false], ['kind' => 'names', 'class' => 'Illuminate\Http\RedirectResponse', 'line' => 16, 'isHttp' => false, 'returnsResponse' => false, 'contracts' => [], 'isWiring' => false]])];
     }
 }

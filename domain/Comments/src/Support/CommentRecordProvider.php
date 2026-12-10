@@ -67,6 +67,7 @@ final readonly class CommentRecordProvider implements RecordProvider
     public function visibleCards(array $records): array
     {
         $ids = array_map(fn (RecordIdentity $record) => $record->id, $records);
+
         $targets = CommentResolver::withScope(static fn (JournalBuilder $query) => $query->withId(...$ids))
             ->many()
             ->resolve();

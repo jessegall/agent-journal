@@ -8,6 +8,6 @@ A model makes and changes its own rows. Code outside a model never calls `Model:
   `if (! $user->hasUserPresence()) { $user->createUserPresence($now); }`. Two requests that race past the check
   collide on the unique key, and the bus runs the losing attempt again, which then finds the row.
   `tests/Architecture/ConstructorAlwaysMakesTest.php` fails on a constructor that does otherwise, and
-  `php tools/refactoring/constructor-always-makes.php --apply` rewrites one and lists its callers.
+  `php tools/refactor constructors-always-make --apply` rewrites one and lists its callers.
 - A change is a model method that names it, such as `$task->cancelWith($reason)`, never a column write from a handler or controller.
 - Tests seed rows through the test journal's verbs, which make them with the same named constructors.

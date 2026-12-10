@@ -257,7 +257,6 @@ final class Plan extends JournalModel implements Assignable, Numbered, ProjectOw
         $this->status = PlanStatus::Started;
         $this->saveAndAssert();
         $this->raise(new PlanStarted($this->id, $actor));
-        $this->recordProgress($this->progress);
 
         return true;
     }

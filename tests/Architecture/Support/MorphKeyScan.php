@@ -16,6 +16,7 @@ use Spatie\LaravelData\Contracts\PropertyMorphableData;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Finds each morphed Data class whose MORPHED_BY constant names no #[PropertyForMorph] property of the class, so the
@@ -135,5 +136,12 @@ final readonly class MorphKeyScan extends ArchitectureValidator
         }
 
         return false;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('every morph key constant names a morph property', ['tests/Fixtures/Architecture/MorphKeys'], ['Tests\Fixtures\Architecture\MorphKeys\StaleMorphKey::MORPHED_BY names state, which is no #[PropertyForMorph] property']), new FixtureCase('a constant that names no morph property is found', ['tests/Fixtures/Architecture/MorphKeys'], ['Tests\Fixtures\Architecture\MorphKeys\StaleMorphKey::MORPHED_BY names state, which is no #[PropertyForMorph] property']), new FixtureCase('a constant that names a promoted morph property passes', ['tests/Fixtures/Architecture/MorphKeys'], ['Tests\Fixtures\Architecture\MorphKeys\StaleMorphKey::MORPHED_BY names state, which is no #[PropertyForMorph] property'])];
     }
 }

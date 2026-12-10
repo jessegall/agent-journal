@@ -25,10 +25,10 @@ final class ExpireReceiptsTest extends TestCase
     public function test_a_receipt_past_its_retention_expires_and_a_fresh_one_stays(): void
     {
         $owner = $this->journal->owner();
-        $owner->asOwner(new IssueProjectExportAttemptCommand('digest-1', null));
+        $owner->asOwner(new IssueProjectExportAttemptCommand('digest-1'));
         $oldIds = self::receiptIds();
         $this->travel(ReceiptRetention::STANDARD_DAYS + 1)->days();
-        $owner->asOwner(new IssueProjectExportAttemptCommand('digest-2', null));
+        $owner->asOwner(new IssueProjectExportAttemptCommand('digest-2'));
         $freshIds = array_values(array_diff(self::receiptIds(), $oldIds));
 
         $this->journal->asSystem(new ExpireReceiptsCommand());
@@ -41,8 +41,8 @@ final class ExpireReceiptsTest extends TestCase
     public function test_a_pass_expires_at_most_its_limit(): void
     {
         $owner = $this->journal->owner();
-        $owner->asOwner(new IssueProjectExportAttemptCommand('digest-1', null));
-        $owner->asOwner(new IssueProjectExportAttemptCommand('digest-2', null));
+        $owner->asOwner(new IssueProjectExportAttemptCommand('digest-1'));
+        $owner->asOwner(new IssueProjectExportAttemptCommand('digest-2'));
         $this->travel(ReceiptRetention::STANDARD_DAYS + 1)->days();
 
         $this->journal->asSystem(new ExpireReceiptsCommand(1));

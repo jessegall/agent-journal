@@ -90,9 +90,10 @@ final class ReflectorAttributesTest extends ReflectionTestCase
     public function test_a_class_attribute_is_not_read_from_the_parent(): void
     {
         $this->assertSame('package', Reflector::of(Package::class)->attribute(Marker::class)->label);
+        $actual = array_map(fn (Marker $marker) => $marker->label, iterator_to_array(Reflector::of(MarkedPackage::class)->attributes(Marker::class)));
         $this->assertSame(
             ['first', 'second'],
-            array_map(fn (Marker $marker) => $marker->label, iterator_to_array(Reflector::of(MarkedPackage::class)->attributes(Marker::class))),
+            $actual,
         );
     }
 
@@ -103,9 +104,11 @@ final class ReflectorAttributesTest extends ReflectionTestCase
         $this->assertCount(0, $reflector->attributes(BaseMarker::class));
         $this->assertCount(1, $reflector->attributesImplementing(BaseMarker::class));
         $this->assertInstanceOf(DerivedMarker::class, $reflector->attributesImplementing(Describe::class)->first()->get());
+        $expected = $reflector->attributesImplementing(Describe::class)->first()->get();
+        $actual = $reflector->attribute(DerivedMarker::class);
         $this->assertSame(
-            $reflector->attributesImplementing(Describe::class)->first()->get(),
-            $reflector->attribute(DerivedMarker::class),
+            $expected,
+            $actual,
         );
     }
 

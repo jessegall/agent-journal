@@ -22,11 +22,11 @@ readonly progress?: CloneProgressData,
 readonly stopAddress?: string,
 };
 export type RepositoryPageData = {
+nextPage: number | null,
 readonly repositories: RepositoryData[],
 readonly words: string,
 readonly page: number,
 readonly hasNextPage: boolean,
-readonly nextPage: number | null,
 };
 export type RepositoryPageInput = {
 readonly page: number,

@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\SetAgentProjects;
 
+use App\Agents\Commands\KeepAgentProjects\KeepAgentProjectsCommand;
 use App\Agents\Data\AgentProjectChoiceData;
 use App\Agents\Exceptions\AgentProjectChangeRefused;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\Project;
@@ -16,12 +18,14 @@ use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Projects\ProjectResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
+use Generator;
 use PhpOption\Option;
 
 /**
  * Refuses an agent whose latest session runs in a terminal folder, checks each folder the agent newly works in or
  * works in another mode, and places the agent in the set.
  */
+#[Atomic]
 final readonly class SetAgentProjectsHandler implements CommandHandler
 {
     /**
@@ -37,10 +41,12 @@ final readonly class SetAgentProjectsHandler implements CommandHandler
     ) {}
 
     /**
+     * @return Generator<int, KeepAgentProjectsCommand, mixed, bool>
+     *
      * @throws AgentProjectChangeRefused when the agent's projects are fixed by its terminal folder
      * @throws ProjectFolderRefused when a chosen folder is not ready or does not offer its mode
      */
-    public function handle(SetAgentProjectsCommand $command): bool
+    public function handle(SetAgentProjectsCommand $command): Generator
     {
         $agent = $this->agent->resolve();
 
@@ -55,7 +61,8 @@ final readonly class SetAgentProjectsHandler implements CommandHandler
         }
 
         $this->assertFoldersUsable($projects->changedFrom($before));
-        $agent->setProjects($projects);
+
+        yield new KeepAgentProjectsCommand($agent->id, $projects);
 
         return true;
     }

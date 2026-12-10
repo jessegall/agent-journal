@@ -10,6 +10,7 @@ use PhpParser\Node\Stmt\Namespace_;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Every class or interface whose name ends in Resolver, by its full name, outside an Attributes namespace, where the
@@ -50,5 +51,12 @@ final readonly class ResolverClassScan extends ArchitectureValidator
         }
 
         return $found;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a resolver that takes arguments and extends no resolver is named', ['tests/Fixtures/Resolvers'], [['line' => 14, 'class' => 'Tests\Fixtures\Resolvers\LabelResolver'], ['line' => 10, 'class' => 'Tests\Fixtures\Resolvers\TaskByNumberResolver']])];
     }
 }

@@ -26,8 +26,8 @@ final class FolderReportStatusControllerProjectsFolderReportStatusGetTest extend
         $codes = $this->app->make(OneTimeCode::class);
         $code = $codes->make();
         $digest = $codes->digestOf($code);
-        $journal->owner()->asOwner(new IssueProjectExportAttemptCommand($digest, null));
-        $report = new RecordProjectExportPathCommand($digest, '/home/lee/shop', null, null);
+        $journal->owner()->asOwner(new IssueProjectExportAttemptCommand($digest));
+        $report = new RecordProjectExportPathCommand($digest, '/home/lee/shop');
         $journal->asSystem($report, 'folder report');
 
         return RouteCall::as(Caller::Public)->headers(['Authorization' => "Bearer {$code}"]);
@@ -47,7 +47,7 @@ final class FolderReportStatusControllerProjectsFolderReportStatusGetTest extend
         $codes = $this->app->make(OneTimeCode::class);
         $code = $codes->make();
         $digest = $codes->digestOf($code);
-        $this->journal->owner()->asOwner(new IssueProjectExportAttemptCommand($digest, null));
+        $this->journal->owner()->asOwner(new IssueProjectExportAttemptCommand($digest));
 
         $this->get(route(self::ROUTE), ['Authorization' => "Bearer {$code}"])->assertNotFound();
         $this->get(route(self::ROUTE))->assertNotFound();

@@ -34,7 +34,7 @@ final class ScheduleTest extends TestCase
         $known = array_keys($this->app->make(Kernel::class)->all());
         $missing = array_filter(
             array_map($this->artisanNameOf(...), $this->app->make(Schedule::class)->events()),
-            fn (string|null $name) => $name !== null && ! in_array($name, $known, true),
+            fn (string|null $name = null) => $name !== null && ! in_array($name, $known, true),
         );
 
         $this->assertSame([], array_values($missing));

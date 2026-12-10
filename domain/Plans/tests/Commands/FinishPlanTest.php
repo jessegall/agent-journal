@@ -76,10 +76,11 @@ final class FinishPlanTest extends TestCase
     {
         $plan = $this->startedPlan([TaskStatus::Finished, TaskStatus::Open, TaskStatus::Blocked]);
 
+        $expectedMessage = PlanUnfinishedTaskRefusal::for($plan->number, 2)->getMessage();
         $this->assertThrows(
             fn () => $this->bus()->run(new FinishPlanCommand($plan->id, 1, 'Done.')),
             PlanUnfinishedTaskRefusal::class,
-            PlanUnfinishedTaskRefusal::for($plan->number, 2)->getMessage(),
+            $expectedMessage,
         );
 
         $this->assertSame(PlanStatus::Started, $plan->fresh()?->status);

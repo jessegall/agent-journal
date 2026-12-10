@@ -6,8 +6,8 @@ namespace App\Agents\Inputs;
 
 use App\Access\Dtos\AccessOperationDeclaration;
 use App\Agents\Contracts\HookInput;
+use App\Agents\Dtos\RunningToolChange;
 use App\Agents\Dtos\ToolLine;
-use App\Agents\Models\Agent;
 use App\Bus\Contracts\Command;
 use App\Drivers\Hooks\Enums\ReplyType;
 use App\States\AgentState;
@@ -19,6 +19,7 @@ use App\Support\Inputs\Data\HookIdentity;
 use Generator;
 use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * A native tool call that is neither a shell command nor a file edit, such as a read, a search, a web fetch or an MCP
@@ -77,12 +78,15 @@ final readonly class ToolRequested implements HookInput
         return None::create();
     }
 
-    public function recordTool(Agent $agent, StateReplyDecision $decision): void
+    /**
+     * @return Option<RunningToolChange>
+     */
+    public function runningToolChange(StateReplyDecision $decision): Option
     {
         if ($decision->replyType() === ReplyType::Deny) {
-            return;
+            return None::create();
         }
 
-        $agent->startTool(ToolLine::operation($this->operation));
+        return new Some(RunningToolChange::start(ToolLine::operation($this->operation)));
     }
 }

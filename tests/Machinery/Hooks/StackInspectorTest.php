@@ -38,6 +38,7 @@ final class StackInspectorTest extends TestCase
             [TestId::of(1), TestId::of(10), 'active'],
             [$inspection['agentId'], $inspection['sessionId'], $inspection['status']],
         );
+        $actual = array_column($inspection['frames'], 'typeKey');
         $this->assertSame(
             [
                 'core.root',
@@ -49,7 +50,7 @@ final class StackInspectorTest extends TestCase
                 'test.tasks',
                 'guide',
             ],
-            array_column($inspection['frames'], 'typeKey'),
+            $actual,
         );
         $session = ['id' => TestId::of(10), 'runNumber' => 0];
         $this->assertSame(
@@ -70,10 +71,11 @@ final class StackInspectorTest extends TestCase
             '/hooks/stacks/'.TestId::of(1).'/'.TestId::of(10),
         )->json('lastCall.steps');
 
-        $this->assertSame([['guide', 'delegate'], ['test.tasks', 'deny']], array_map(
+        $actual = array_map(
             fn (array $step) => [$step['stateType'], $step['reply']],
             $steps,
-        ));
+        );
+        $this->assertSame([['guide', 'delegate'], ['test.tasks', 'deny']], $actual);
     }
 
     public function test_a_stack_without_replied_calls_shows_no_last_call(): void

@@ -154,7 +154,7 @@ final readonly class MethodReceiverReader
         };
     }
 
-    private static function nameOf(Expr|null $variable): string|null
+    private static function nameOf(Expr|null $variable = null): string|null
     {
         return $variable instanceof Expr\Variable && is_string($variable->name) ? $variable->name : null;
     }

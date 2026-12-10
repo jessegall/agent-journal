@@ -45,12 +45,13 @@ final class RequestProjectRemovalTest extends TestCase
     public function test_a_project_an_agent_works_in_is_refused_with_its_name(): void
     {
         $writer = $this->journal->agentCalled('Writer');
-        $this->journal->pushState('Writer', $this->app->make(StateBuilder::class)->makeAs(ProjectState::class, new ProjectStart(
+        $state = $this->app->make(StateBuilder::class)->makeAs(ProjectState::class, new ProjectStart(
             new StackTarget($writer->id, $this->journal->sessionOf('Writer')->id),
             $this->journal->projectCalled('Orchard')->id,
             '/projects/orchard',
             0,
-        )));
+        ));
+        $this->journal->pushState('Writer', $state);
 
         $this->assertThrows(
             fn () => $this->journal->asSystem(new RequestProjectRemovalCommand($this->journal->projectCalled('Orchard')->id)),

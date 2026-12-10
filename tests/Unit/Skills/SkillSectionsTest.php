@@ -46,9 +46,10 @@ final class SkillSectionsTest extends TestCase
         try {
             $resolved = SkillSectionList::fromFile('guide.md')->resolve($this->app->make(FileMarkdownExcerptReader::class), $owner, 'Guide');
             $this->assertEquals($this->app->make(FileMarkdownExcerptReader::class)->sectionsOf('guide.md', $owner, 'Guide'), $resolved);
+            $actual = array_map(fn (SkillSection $section) => $section->key, $resolved);
             $this->assertSame(
                 ['purpose', 'retrying'],
-                array_map(fn (SkillSection $section) => $section->key, $resolved),
+                $actual,
             );
 
             $this->expectException(SkillSourceInvalid::class);

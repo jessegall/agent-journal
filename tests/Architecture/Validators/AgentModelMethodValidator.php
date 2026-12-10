@@ -1,0 +1,92 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Validators;
+
+use App\Agents\AgentContext;
+use App\States\Data\StackTarget;
+use PhpParser\Node;
+use PhpParser\Node\Name;
+use PhpParser\Node\NullableType;
+use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\Node\UnionType;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\NodeIndex;
+use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
+
+/**
+ * A model method that takes or returns a stack target or an agent context; a domain model names an actor or a state
+ * instead. Each fault is "line<TAB>Class::method()".
+ *
+ * @extends ArchitectureValidator<string>
+ */
+final readonly class AgentModelMethodValidator extends ArchitectureValidator
+{
+    private const array AGENT_TYPES = [StackTarget::class, AgentContext::class];
+
+    public function key(): string
+    {
+        return 'agent-model-methods:1';
+    }
+
+    public function paths(): array
+    {
+        return [base_path('domain')];
+    }
+
+    public function collect(ParsedFile $file): array
+    {
+        if (self::regexMatch('#/Models/[^/]+\.php$#', $file->path) !== 1) {
+            return [];
+        }
+
+        $faults = [];
+
+        foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
+            foreach ($class->getMethods() as $method) {
+                if (self::namesAnAgent($method)) {
+                    $name = $class->name?->toString().'::'.$method->name->toString().'()';
+                    $faults[] = $method->getStartLine()."\t".$name;
+                }
+            }
+        }
+
+        return $faults;
+    }
+
+    public function message(): string
+    {
+        return 'A domain model names an agent stack or request; it should name an actor or a state instead.';
+    }
+
+    private static function namesAnAgent(ClassMethod $method): bool
+    {
+        $types = [$method->returnType, ...array_map(fn (Node\Param $parameter) => $parameter->type, $method->params)];
+        $names = array_merge([], ...array_map(self::typeNames(...), $types));
+
+        return array_intersect($names, self::AGENT_TYPES) !== [];
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function typeNames(Node|null $type): array
+    {
+        return match (true) {
+            $type instanceof Name => [$type->toString()],
+            $type instanceof NullableType => self::typeNames($type->type),
+            $type instanceof UnionType => array_merge([], ...array_map(self::typeNames(...), $type->types)),
+            default => [],
+        };
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a planted agent column and model method are found (2)', ['tests/Fixtures/Boundary/AgentColumns'], ['16	PlantedJob::startFor()', '18	PlantedJob::worker()'])];
+    }
+}

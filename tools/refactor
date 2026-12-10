@@ -1,0 +1,93 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * Runs refactor tools one after another on one shared tree of the codebase, parsed once, and writes the changed files
+ * once at the end; without --apply it shows each change as a diff.
+ *
+ *   php tools/refactor <tool> [<tool>...] [--apply | --check] [--in=<folder>,<folder>]
+ *   php tools/refactor move-classes <Old> <New> [<Old> <New>...] [--list=<file>] [--apply]
+ *       --in limits the tree to those folders of the project, for a quick try on part of it; a tool that takes
+ *       arguments gets the words after its name, its own --options and the lines of each --list file; --check shows
+ *       the diffs and exits with 1 when a file would change.
+ */
+
+require __DIR__.'/../vendor/autoload.php';
+
+use Illuminate\Contracts\Console\Kernel;
+use Tools\Refactoring\PHP\Support\CodebaseTree;
+use Tools\Refactoring\PHP\Support\Committer;
+use Tools\Refactoring\PHP\Support\Refactorer;
+use Tools\Refactoring\PHP\Support\RefactorTool;
+use Tools\Refactoring\PHP\Support\RefactorTools;
+use Tools\Refactoring\PHP\Support\TakesArguments;
+
+ini_set('memory_limit', '4G');
+
+$app = require __DIR__.'/../bootstrap/app.php';
+$app->make(Kernel::class)->bootstrap();
+
+/**
+ * The value of an option such as --in=a,b, empty when it is not given.
+ *
+ * @param  list<string>  $arguments
+ */
+function optionValue(array $arguments, string $option): string
+{
+    foreach ($arguments as $argument) {
+        if (str_starts_with($argument, "--{$option}=")) {
+            return substr($argument, strlen($option) + 3);
+        }
+    }
+
+    return '';
+}
+
+/**
+ * Whether the argument is an option of the tool itself, such as --since=<commit>, not one of the run's own.
+ */
+function isToolOption(string $argument): bool
+{
+    $isRunOption = in_array($argument, ['--apply', '--check'], true)
+        || str_starts_with($argument, '--in=') || str_starts_with($argument, '--list=');
+
+    return str_starts_with($argument, '--') && ! $isRunOption;
+}
+
+/**
+ * The tools the run names: one tool that takes arguments, built from them, or every named tool from the container.
+ *
+ * @param  list<string>  $words
+ * @param  list<string>  $options  the tool's own options, such as --since=<commit>
+ * @param  list<string>  $listed
+ * @return list<RefactorTool>
+ */
+function toolsOf(array $words, array $options, array $listed, Illuminate\Contracts\Container\Container $app): array
+{
+    $first = RefactorTools::classOf($words[0] ?? '');
+
+    if (is_subclass_of($first, TakesArguments::class)) {
+        return [$first::fromArguments([...array_slice($words, 1), ...$options, ...$listed])];
+    }
+
+    return array_map(static fn (string $name) => $app->make(RefactorTools::classOf($name)), $words);
+}
+
+$arguments = array_slice($argv, 1);
+$isApplying = in_array('--apply', $arguments, true);
+$isChecking = in_array('--check', $arguments, true);
+$words = array_values(array_filter($arguments, static fn (string $argument) => ! str_starts_with($argument, '--')));
+$listFile = optionValue($arguments, 'list');
+$listed = $listFile === '' ? [] : array_values(array_filter(array_map(trim(...), (array) file($listFile))));
+$options = array_values(array_filter($arguments, isToolOption(...)));
+$only = array_values(array_filter(explode(',', optionValue($arguments, 'in'))));
+$tree = CodebaseTree::ofProject(dirname(__DIR__), $only);
+$paths = new Refactorer($app)->run(toolsOf($words, $options, $listed, $app), $tree, new Committer($isApplying));
+
+$verb = $isApplying ? 'wrote' : 'would write';
+echo "\n{$verb} ".count($paths)." files\n";
+
+if ($isChecking && $paths !== []) {
+    exit(1);
+}

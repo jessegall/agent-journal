@@ -77,14 +77,15 @@ final class DisableShareGatewayTest extends SharingTestCase
 
         $this->asOwner(new DisableShareGatewayCommand($configuration->id, (string) Str::ulid()));
 
+        $actual = array_values(
+            array_unique(
+                Share::query()->get()->map(fn (Share $share) => $share->status)->all(),
+                SORT_REGULAR,
+            ),
+        );
         $this->assertSame(
             [ShareStatus::Revoked],
-            array_values(
-                array_unique(
-                    Share::query()->get()->map(fn (Share $share) => $share->status)->all(),
-                    SORT_REGULAR,
-                ),
-            ),
+            $actual,
         );
 
         $this->assertSame(3, ShareAudit::query()->where('type', ShareAuditType::Revoked->value)->count());
@@ -128,9 +129,10 @@ final class DisableShareGatewayTest extends SharingTestCase
         $this->grantForADay(TestActorFactory::record('binders.binder', 2), $configuration);
         ShareGatewayOperation::create($configuration, GatewayOperationType::Open);
 
+        $actual = $this->journal->asSystem(new ClaimGatewayOperationCommand(self::RUN))->get()?->operation->endpointVersion;
         $this->assertSame(
             2,
-            $this->journal->asSystem(new ClaimGatewayOperationCommand(self::RUN))->get()?->operation->endpointVersion,
+            $actual,
         );
     }
 

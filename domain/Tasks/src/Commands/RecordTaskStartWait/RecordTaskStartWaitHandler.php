@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\RecordTaskStartWait;
 
+use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\AdvisoryLock;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
+use Domain\Tasks\Commands\EndTaskStartWait\EndTaskStartWaitCommand;
 use Domain\Tasks\Commands\Support\LocksTaskGraph;
 use Domain\Tasks\Commands\Support\ResolvesTaskWaits;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
@@ -14,7 +16,9 @@ use Domain\Tasks\Enums\TaskStartWaitEnd;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resolvers\TaskResolver;
+use Generator;
 
+#[Atomic]
 /**
  * Keeps the wait of an agent whose start was refused, once that start rolled back: the task is read again under the
  * graph lock, and a wait is kept only while it is still unstarted and still waits; it replaces the agent's older one.
@@ -40,7 +44,10 @@ final readonly class RecordTaskStartWaitHandler extends TaskCommandHandler
 
     ) {}
 
-    public function handle(RecordTaskStartWaitCommand $command): void
+    /**
+     * @return Generator<int, EndTaskStartWaitCommand, mixed, void>
+     */
+    public function handle(RecordTaskStartWaitCommand $command): Generator
     {
         $task = $this->task->resolve();
 
@@ -52,15 +59,11 @@ final readonly class RecordTaskStartWaitHandler extends TaskCommandHandler
             return;
         }
 
-        $this->supersedeOpenWaits($task);
-        $task->createTaskStartWait($command->actor(), $unmet);
-    }
-
-    private function supersedeOpenWaits(Task $task): void
-    {
         foreach ($task->openStartWaits as $older) {
-            $older->endWith(TaskStartWaitEnd::Superseded);
+            yield new EndTaskStartWaitCommand($task->id, $older->id, TaskStartWaitEnd::Superseded);
         }
+
+        $task->createTaskStartWait($command->actor(), $unmet);
     }
 
     /**

@@ -8,6 +8,7 @@ use PhpParser\Node\Stmt\Class_;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The page data resolvers not named for data: each class that extends PageDataResolver and whose name does not end
@@ -58,5 +59,12 @@ final readonly class PageDataResolverNameScan extends ArchitectureValidator
         $name = (string) $class->name?->toString();
 
         return $isPageDataResolver && ! str_ends_with($name, self::SUFFIX);
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a page data resolver named without data is found and one named for data is not', ['tests/Fixtures/PageDataResolverNames'], ['Tests\Fixtures\PageDataResolverNames\ProjectsResolver']), new FixtureCase('every page data resolver is named for data', ['tests/Fixtures/PageDataResolverNames'], ['Tests\Fixtures\PageDataResolverNames\ProjectsResolver'])];
     }
 }

@@ -11,6 +11,7 @@ use PhpParser\Node\Stmt;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The writes of an assignment's holder and record fields in a file that names its model, and the assignment writers
@@ -124,5 +125,12 @@ final readonly class AssignmentWriteScan extends ArchitectureValidator
     {
         return str_starts_with($name, self::ASSIGNMENT_CONTRACTS)
             || in_array($name, [...self::MODELS, ...self::WRITERS], true);
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('only the assignment model writes holders', ['tests/Fixtures/Assignments/WriteBoundary'], ['15 state names App\Assignments\Contracts\AssignmentStorage', '17 writes holder_id']), new FixtureCase('a listener writing a holder and a state reaching a writer are named', ['tests/Fixtures/Assignments/WriteBoundary'], ['15 state names App\Assignments\Contracts\AssignmentStorage', '17 writes holder_id'])];
     }
 }

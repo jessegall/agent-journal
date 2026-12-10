@@ -6,10 +6,10 @@ namespace App\Models\Support\Concerns;
 
 use App\Models\Support\Contracts\LockingModel;
 use App\Models\Support\Exceptions\NumberChanged;
+use App\Models\Support\Numbers\NumberObserver;
 use App\Records\Contracts\Numbered;
 use App\Records\Models\GlobalGroup;
 use App\Records\Models\NumberGroup;
-use App\Records\Observers\NumberObserver;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;

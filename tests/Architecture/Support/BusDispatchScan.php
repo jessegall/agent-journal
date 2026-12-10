@@ -16,6 +16,10 @@ use PhpParser\Node\Stmt\ClassLike;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
+use Tests\Fixtures\BusDispatch\Support\FactSendingSupport;
+use Tools\Refactoring\PHP\Tools\DispatchToYield;
+use Tools\Refactoring\PHP\Support\RefactorTool;
 
 /**
  * Code that sends a fact or a command itself: a handler, a listener or a state that calls dispatch on an injected
@@ -39,7 +43,7 @@ final readonly class BusDispatchScan extends ArchitectureValidator
 
     public function key(): string
     {
-        return 'bus-dispatch-3';
+        return 'bus-dispatch:1';
     }
 
     public function collect(ParsedFile $file): array
@@ -99,7 +103,7 @@ final readonly class BusDispatchScan extends ArchitectureValidator
      * Whether the node sends something itself: event(), Event::dispatch or Bus::dispatch, or dispatch on a property
      * that holds a dispatcher.
      */
-    private static function isDispatch(Node $node): bool
+    public static function isDispatch(Node $node): bool
     {
         if ($node instanceof FuncCall) {
             return $node->name instanceof Name && $node->name->toString() === 'event';
@@ -125,5 +129,19 @@ final readonly class BusDispatchScan extends ArchitectureValidator
     private static function isNamed(Node $name, string $expected): bool
     {
         return $name instanceof Identifier && $name->toString() === $expected;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a dispatching handler listener and support are found and a yielding handler is not', ['tests/Fixtures/BusDispatch'], ['Tests\Fixtures\BusDispatch\Commands\DispatchingHandler', 'Tests\Fixtures\BusDispatch\Listeners\RaiseFactListener', 'Tests\Fixtures\BusDispatch\Support\FactSendingSupport'], leftAfterTool: [FactSendingSupport::class]), new FixtureCase('no bus code dispatches itself', ['tests/Fixtures/BusDispatch'], ['Tests\Fixtures\BusDispatch\Commands\DispatchingHandler', 'Tests\Fixtures\BusDispatch\Listeners\RaiseFactListener', 'Tests\Fixtures\BusDispatch\Support\FactSendingSupport'])];
+    }
+    /**
+     * The tool that fixes what the rule finds.
+     */
+    public function fixingTool(): RefactorTool|null
+    {
+        return new DispatchToYield();
     }
 }

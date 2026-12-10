@@ -14,11 +14,22 @@ use Tests\Support\ScanCache\Exceptions\ParsedTwice;
 use Tests\Support\ScanCache\Exceptions\ParseFailed;
 
 /**
- * The one place a PHP file of this project is parsed: each file's tree is kept on disk by its content, so every scan, test,
- * refactoring tool and parallel worker reads the tree made once; a file this process already parsed throws ParsedTwice.
+ * The one place a PHP file of this project is parsed: each file's tree is kept on Redis, in the store the scan facts
+ * share, keyed by its code alone, so every scan, test, refactor tool, parallel worker, checkout and container reads the
+ * tree made once; a file this process already parsed throws ParsedTwice.
  */
 final class ParsedTreeCache
 {
+    /**
+     * The start of a tree's key; the rest is the sha1 of the file's code.
+     */
+    private const string KEY_PREFIX = 'tree:';
+
+    /**
+     * How long a tree is kept: a tree of code that no longer exists drops out by itself.
+     */
+    private const int TREE_SECONDS = 30 * 24 * 3600;
+
     /**
      * The content hashes this process parsed.
      *
@@ -41,25 +52,38 @@ final class ParsedTreeCache
     }
 
     /**
+     * The file's tree with names kept as written and each full name noted beside them as resolvedName, every
+     * declaration knowing its namespacedName, as the refactoring tools read it.
+     *
+     * @return list<Node>
+     */
+    public static function written(string $path, string $code): array
+    {
+        $traverser = new NodeTraverser(new NameResolver(null, ['replaceNodes' => false]), new ParentConnectingVisitor());
+
+        return array_values($traverser->traverse(self::raw($path, $code)));
+    }
+
+    /**
      * The file's tree as the parser made it, before any visitor, for a reader that resolves it its own way.
      *
      * @return list<Node>
      */
     public static function raw(string $path, string $code): array
     {
-        $digest = sha1($code);
-        $cacheFile = self::folder()."/{$digest}.raw";
+        $digest = FileFingerprint::of($code);
 
-        if (is_file($cacheFile)) {
-            $cached = @unserialize((string) file_get_contents($cacheFile));
+        // Without Redis a process keeps no trees: it parses what it reads, as nothing else would share them.
+        if (! FactCache::isShared()) {
+            return self::parse($path, $code);
+        }
 
-            if (is_array($cached)) {
-                // A tree read stays fresh, so the prune of untouched trees keeps it.
-                @touch($cacheFile);
+        $key = self::KEY_PREFIX.$digest;
+        $cached = FactCache::repository()->get($key);
 
-                /** @var list<Node> $cached */
-                return $cached;
-            }
+        if (is_array($cached)) {
+            /** @var list<Node> $cached */
+            return $cached;
         }
 
         if (isset(self::$parsed[$digest])) {
@@ -69,7 +93,7 @@ final class ParsedTreeCache
         self::$parsed[$digest] = true;
         self::$parseCount++;
         $statements = self::parse($path, $code);
-        self::write($cacheFile, $statements);
+        FactCache::repository()->put($key, $statements, self::TREE_SECONDS);
 
         return $statements;
     }
@@ -98,24 +122,5 @@ final class ParsedTreeCache
         }
 
         return array_values($statements);
-    }
-
-    /**
-     * @param  list<Node>  $statements
-     */
-    private static function write(string $cacheFile, array $statements): void
-    {
-        if (! is_dir(dirname($cacheFile))) {
-            @mkdir(dirname($cacheFile), 0777, true);
-        }
-
-        $temporary = $cacheFile.'.'.getmypid().'.'.bin2hex(random_bytes(4));
-        file_put_contents($temporary, serialize($statements));
-        rename($temporary, $cacheFile);
-    }
-
-    private static function folder(): string
-    {
-        return dirname(__DIR__, 3).'/storage/framework/testing/parsed-trees';
     }
 }

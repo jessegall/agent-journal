@@ -11,6 +11,9 @@ use App\Docker\Dtos\ExecState;
 use App\Docker\Exceptions\ExecStreamFailed;
 use App\Drivers\AgentContainerService;
 use App\Drivers\DriverService;
+use App\Processes\Commands\ClaimWatchedRun\ClaimWatchedRunCommand;
+use App\Processes\Commands\RecordWatchedExec\RecordWatchedExecCommand;
+use App\Processes\Commands\RecordWatchedProcessGroup\RecordWatchedProcessGroupCommand;
 use App\Processes\Data\PlanStep;
 use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\OutputStream;
@@ -20,8 +23,6 @@ use App\Processes\Support\Docker\Dtos\ExecFrame;
 use App\Processes\Support\Docker\ExecFrameCollector;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Processes\ProcessRunResolver;
-use App\States\StackTransaction;
-use Illuminate\Container\Attributes\Config;
 use Illuminate\Process\Factory as ProcessFactory;
 use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
@@ -58,11 +59,8 @@ final readonly class WatchedProcessService
         private Docker $docker,
         private JournalCommandDispatcher $commands,
         private ProcessFactory $processes,
-        private StackTransaction $transaction,
         private AgentContainerService $containers,
         private DriverService $drivers,
-        #[Config('app.key')]
-        private string $appKey,
     ) {}
 
     /**
@@ -92,9 +90,10 @@ final readonly class WatchedProcessService
      */
     public function supervise(string $runId): void
     {
-        $claim = $this->transaction->run(fn () => $this->claim($runId));
+        $claim = new ClaimWatchedRunCommand($runId, (string) Str::ulid());
+        $eventKey = $this->commands->run(WatchedRunReport::ENTRY, $claim);
 
-        if ($claim === null) {
+        if ($eventKey->isEmpty()) {
             return;
         }
 
@@ -113,21 +112,6 @@ final readonly class WatchedProcessService
         $driver = $this->drivers->containerDriver($session->driver_key);
 
         return $this->containers->workContainerOf($driver, $session)->id;
-    }
-
-    /**
-     * The event key of the run claimed under the row's lock, or none when another supervisor holds it or the run was
-     * stopped or made stale before it could start.
-     */
-    private function claim(string $runId): string|null
-    {
-        $run = ProcessRunResolver::one($runId)->acrossOwners()->locked()->resolve();
-
-        if ($run->isStale()) {
-            return null;
-        }
-
-        return $run->consumeFor((string) Str::ulid(), $this->appKey);
     }
 
     /**
@@ -209,7 +193,7 @@ final readonly class WatchedProcessService
      */
     private function recordStart(int $group, ProcessRun $run, WatchedRunReport $report, string $host): void
     {
-        $this->transaction->run(fn () => $run->recordProcessGroup($group));
+        $this->commands->run(WatchedRunReport::ENTRY, new RecordWatchedProcessGroupCommand($run->id, $group));
         $report->started($host);
     }
 
@@ -226,7 +210,8 @@ final readonly class WatchedProcessService
     {
         $containerId = $this->workContainerIdOf($run);
         $execId = $this->docker->createExec($containerId, ExecStart::watched($command->literalArguments()));
-        $this->transaction->run(fn () => $run->recordExec($containerId, $execId));
+        $exec = new RecordWatchedExecCommand($run->id, $containerId, $execId);
+        $this->commands->run(WatchedRunReport::ENTRY, $exec);
 
         try {
             $stop = new WatchedStop($this->docker, $run, $containerId, $execId);

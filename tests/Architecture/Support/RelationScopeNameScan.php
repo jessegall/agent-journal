@@ -9,6 +9,7 @@ use PhpParser\Node\Stmt\ClassMethod;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The scopes of a model named with<Relation> for one of its own relationships, as Class::method: such a name reads like
@@ -73,5 +74,12 @@ final readonly class RelationScopeNameScan extends ArchitectureValidator
         }
 
         return false;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a scope named for a relationship is found and one named for a column is not', ['tests/Fixtures/RelationScopeNames'], ['Note::withLines']), new FixtureCase('no model scope is named for its relationship', ['tests/Fixtures/RelationScopeNames'], ['Note::withLines'])];
     }
 }

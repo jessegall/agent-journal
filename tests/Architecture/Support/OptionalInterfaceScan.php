@@ -13,6 +13,7 @@ use PhpParser\PrettyPrinter\Standard;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /** @extends ArchitectureValidator<int> */
 final readonly class OptionalInterfaceScan extends ArchitectureValidator
@@ -116,7 +117,7 @@ final readonly class OptionalInterfaceScan extends ArchitectureValidator
         return null;
     }
 
-    private static function isDefault(Expr|null $value): bool
+    private static function isDefault(Expr|null $value = null): bool
     {
         return match (true) {
             $value instanceof Expr\Array_ => $value->items === [],
@@ -125,5 +126,12 @@ final readonly class OptionalInterfaceScan extends ArchitectureValidator
             $value instanceof Scalar\Int_ => $value->value === 0,
             default => false,
         };
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('defaults for the checked receiver are found', ['tests/Fixtures/OptionalInterfaces/Provider.php'], [12, 17, 26])];
     }
 }

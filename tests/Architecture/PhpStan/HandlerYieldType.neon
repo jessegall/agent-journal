@@ -1,5 +1,0 @@
-services:
-    -
-        class: Tests\Architecture\PhpStan\HandlerYieldType
-        tags:
-            - phpstan.broker.expressionTypeResolverExtension

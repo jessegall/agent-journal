@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Domain\Integrations\Resolvers;
 
 use App\Actors\ActorReference;
-use App\Actors\Dtos\Support\ActorRecordSelection;
 use App\Support\IdList;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
+use Domain\Integrations\Dtos\Support\ActorRecordSelection;
 use Domain\Integrations\Models\GithubImport;
 use Illuminate\Support\Collection;
 

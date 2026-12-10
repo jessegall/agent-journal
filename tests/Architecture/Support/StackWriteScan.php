@@ -10,6 +10,7 @@ use PhpParser\Node\Scalar\String_;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The calls that persist a live stack (insert, save its frames, close it) and, in a file that names the stack row, the
@@ -106,5 +107,12 @@ final readonly class StackWriteScan extends ArchitectureValidator
     private static function identifier(Expr|Node\Identifier $name): string
     {
         return $name instanceof Node\Identifier ? $name->toString() : '';
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('only the shared path persists a live stack', ['tests/Fixtures/Hooks/StackPersistence'], ['25 calls saveFrames', '23 writes frames']), new FixtureCase('a new action saving frames and a raw frames write are named', ['tests/Fixtures/Hooks/StackPersistence'], ['25 calls saveFrames', '23 writes frames'])];
     }
 }

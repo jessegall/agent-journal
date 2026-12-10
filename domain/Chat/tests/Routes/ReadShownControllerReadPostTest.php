@@ -32,10 +32,12 @@ final class ReadShownControllerReadPostTest extends GuardedRouteEntryTestCase
     {
         $messageId = $this->questionOfAda($this->journal);
 
-        $this->assertReachedAndDispatchesItsCommands($this->readOf(RouteCall::recorded('chat-refuse', [
+        $recorded = RouteCall::recorded('chat-refuse', [
             '01JPAGEREQUESTINBOX0000000' => Message::query()->findOrFail($messageId)->inbox_id,
             '01JPAGEREQUESTMESSAGE00000' => $messageId,
-        ]), [$messageId]));
+        ]);
+        $read = $this->readOf($recorded, [$messageId]);
+        $this->assertReachedAndDispatchesItsCommands($read);
     }
 
     public function test_two_messages_shown_at_once_are_read_in_one_action(): void
@@ -56,10 +58,12 @@ final class ReadShownControllerReadPostTest extends GuardedRouteEntryTestCase
     {
         $messageId = $this->questionOfAda($journal);
 
-        return $this->readOf(RouteCall::recorded('chat-read', [
+        $recorded = RouteCall::recorded('chat-read', [
             '01JPAGEREQUESTINBOX0000000' => Message::query()->findOrFail($messageId)->inbox_id,
             '01JPAGEREQUESTMESSAGE00000' => $messageId,
-        ]), [$messageId]);
+        ]);
+
+        return $this->readOf($recorded, [$messageId]);
     }
 
     /**

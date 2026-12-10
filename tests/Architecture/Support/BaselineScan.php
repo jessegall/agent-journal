@@ -8,6 +8,7 @@ use PhpParser\Node\Scalar\String_;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Every string in a file that names a baseline file, such as 'tests/Architecture/Support/x-baseline.json': a list of
@@ -39,5 +40,12 @@ final readonly class BaselineScan extends ArchitectureValidator
         }
 
         return $found;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('no architecture test keeps a baseline', ['tests/Fixtures/Baselines'], [['line' => 12, 'text' => 'tests/Architecture/Support/fixture-baseline.json']]), new FixtureCase('a string that names a baseline is found and another string is not', ['tests/Fixtures/Baselines/BaselineReadingValidator.php', 'tests/Fixtures/Baselines'], [['line' => 12, 'text' => 'tests/Architecture/Support/fixture-baseline.json']])];
     }
 }

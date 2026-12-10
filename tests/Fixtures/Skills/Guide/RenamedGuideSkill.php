@@ -47,9 +47,11 @@ final readonly class RenamedGuideSkill implements Skill
 
     public function sections(): SkillSectionList
     {
+        $sections = SkillSection::text('purpose', 'Purpose', "A guide to retrying.\r\n");
+        $markdown = SkillSection::markdown('retry', 'Retrying', MarkdownExcerpt::heading($this->file, $this->headingPath));
         return SkillSectionList::listed(
-            SkillSection::text('purpose', 'Purpose', "A guide to retrying.\r\n"),
-            SkillSection::markdown('retry', 'Retrying', MarkdownExcerpt::heading($this->file, $this->headingPath)),
+            $sections,
+            $markdown,
         );
     }
 }

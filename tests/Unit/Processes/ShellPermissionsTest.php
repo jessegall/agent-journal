@@ -26,11 +26,12 @@ final class ShellPermissionsTest extends TestCase
             $permissions->admits(ShellClassSet::of(ShellClass::Read, ShellClass::VersionControl), ['git', 'status']),
         );
         $this->assertFalse($permissions->admits(ShellClassSet::of(ShellClass::Write), ['touch', 'a']));
+        $condition = $permissions->admits(
+            ShellClassSet::of(ShellClass::Read, ShellClass::Verification),
+            ['phpstan', 'analyse'],
+        );
         $this->assertFalse(
-            $permissions->admits(
-                ShellClassSet::of(ShellClass::Read, ShellClass::Verification),
-                ['phpstan', 'analyse'],
-            ),
+            $condition,
         );
     }
 
@@ -42,11 +43,12 @@ final class ShellPermissionsTest extends TestCase
 
         $this->assertTrue($permissions->admits($network, ['curl', '--head', 'https://example.org/']));
         $this->assertFalse($permissions->admits($network, ['curl', '--head', 'https://example.com/']));
+        $condition = $permissions->admits(
+            ShellClassSet::of(ShellClass::Network, ShellClass::Write),
+            ['curl', '-o', 'page', 'https://example.org/'],
+        );
         $this->assertFalse(
-            $permissions->admits(
-                ShellClassSet::of(ShellClass::Network, ShellClass::Write),
-                ['curl', '-o', 'page', 'https://example.org/'],
-            ),
+            $condition,
         );
     }
 
@@ -62,11 +64,13 @@ final class ShellPermissionsTest extends TestCase
     {
         $grant = ProcessGrant::readingOnly();
 
+        $allowedPatterns = ShellPatternSet::of($pattern);
+
         return new ProcessGrant(
             $grant->allowed,
             $grant->refused,
             $grant->ceiling,
-            ShellPatternSet::of($pattern),
+            $allowedPatterns,
             $grant->refusedPatterns,
         );
     }

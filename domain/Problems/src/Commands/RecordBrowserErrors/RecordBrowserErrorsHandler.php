@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Domain\Problems\Commands\RecordBrowserErrors;
 
 use App\Bus\Attributes\Atomic;
-use Domain\Problems\Commands\RecordBrowserError\RecordBrowserErrorCommand;
+use Carbon\CarbonImmutable;
+use Domain\Problems\Commands\ObserveProblem\ObserveProblemCommand;
 use Domain\Problems\Commands\Support\ProblemCommandHandler;
 use Generator;
 
@@ -16,12 +17,14 @@ use Generator;
 final readonly class RecordBrowserErrorsHandler extends ProblemCommandHandler
 {
     /**
-     * @return Generator<int, RecordBrowserErrorCommand, mixed, void>
+     * @return Generator<int, ObserveProblemCommand, mixed, void>
      */
     public function handle(RecordBrowserErrorsCommand $command): Generator
     {
+        $now = CarbonImmutable::now();
+
         foreach ($command->errors as $error) {
-            yield new RecordBrowserErrorCommand($error);
+            yield ObserveProblemCommand::of($error->observedAt($now));
         }
     }
 }

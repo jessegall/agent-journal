@@ -144,11 +144,12 @@ final class ApproveRuleTest extends TestCase
 
         $global->approve(ProjectOwner::global());
 
+        $proposer = ActorReference::of($this->journal->agentCalled('Planner'));
         $replacement = Rule::create(
             'Every phase ends with its tests and its checks.',
             'The checks were forgotten.',
             $global->id,
-            ActorReference::of($this->journal->agentCalled('Planner')),
+            $proposer,
             TestProjectFactory::localOwner(),
         );
 

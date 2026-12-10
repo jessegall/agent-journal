@@ -63,7 +63,7 @@ final class ScenarioDriverTest extends TestCase
         $sessionId = $start->session->id;
         $agentId = $start->agent->id;
         $this->useRecordedDockerExec($sessionId);
-        $this->journal->asOwner(new ChangeAgentRunSettingsCommand($sessionId, 'scenario-standard', null));
+        $this->journal->asOwner(new ChangeAgentRunSettingsCommand($sessionId, 'scenario-standard'));
         $this->journal->refreshSkills();
         $this->journal->handSkillsTo($start->session);
         self::assertTrue($start->session->hasSkill(self::SKILL));
@@ -72,7 +72,7 @@ final class ScenarioDriverTest extends TestCase
         $message = $this->journal->postMessage('Owner', $inbox, 'Check the scenario');
 
         $first = $this->replay($start, 'scenario-standard', 'low', isResumed: false);
-        $this->journal->asOwner(new ChangeAgentRunSettingsCommand($sessionId, 'scenario-detailed', null));
+        $this->journal->asOwner(new ChangeAgentRunSettingsCommand($sessionId, 'scenario-detailed'));
         $this->journal->asOwner(new ChangeAgentRunSettingsCommand($sessionId, null, 'high'));
         $settings = $start->session->refresh();
         $followUp = $this->journal->postMessage('Owner', $inbox, 'Check the resumed scenario');

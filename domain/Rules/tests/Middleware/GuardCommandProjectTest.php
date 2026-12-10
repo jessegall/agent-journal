@@ -51,8 +51,9 @@ final class GuardCommandProjectTest extends TestCase
 
         $this->journal->assertRefused(CrossProjectWrite::class, fn () => $this->journal->run($command, 'key-1')->get());
 
+        $receipt = $this->journal->commandReceipt($command, 'key-1');
         $this->journal->assertReceiptStatus(
-            $this->journal->commandReceipt($command, 'key-1'),
+            $receipt,
             ReceiptStatus::Refused,
         );
 
@@ -99,7 +100,8 @@ final class GuardCommandProjectTest extends TestCase
         $agentProject = $this->journal->agentCalled('Ada')->project_id;
         $store = $this->app->make(CurrentProject::class);
 
-        $store->within(ProjectSelection::of($agentProject), function () use ($agentProject): void {
+        $projectSelection = ProjectSelection::of($agentProject);
+        $store->within($projectSelection, function () use ($agentProject): void {
             $this->assertSame(self::PASSED, $this->guard(ProjectOwner::forProject($agentProject)));
             $this->assertGuardRefuses(ProjectOwner::forProject($this->projectId('Shop')));
         });
@@ -135,11 +137,13 @@ final class GuardCommandProjectTest extends TestCase
 
     private function guard(ProjectOwner $owner): mixed
     {
+        $command = new OwnedWrite($owner);
+        $actor = $this->app->make(CurrentActor::class)->actor();
         $call = CommandCall::of(
-            new OwnedWrite($owner),
+            $command,
             'core',
             false,
-            $this->app->make(CurrentActor::class)->actor(),
+            $actor,
         );
 
         return $this->app->make(GuardCommandProject::class)->handle($call, fn (): string => self::PASSED);

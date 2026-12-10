@@ -2,7 +2,7 @@ import { GatewayOperationType, GatewayOutcome, ShareAuditType, ShareStatus, Gate
 import { RequestPauseReason, RequestStatus, ClassificationStatus, EvidenceSource, ProposalStatus, RecordRole, ResultOutcome, OutputStream, PositionPurpose, InterpretationStatus, RunLogicalResult, RunResultSource, SegmentEndType, LifecycleStatus, CaptureStatus, RunMode, ShellDialect, RunRequestIntent, RunOutcomeSummaryData, RequestWindowData, RequestSort, RequestList, ClassificationRuleListItemData, BundleListSectionData, RunListItemData, RunWindowData } from '../processes';
 import { RepositoryImportData } from '../connections';
 import { SignInMethod, SignInStatus, SignInReceiptData, AccountSummaryData, AccountListData } from '../accounts';
-import { RequestLogListItemData, StringChoiceOptionData, ServiceGroup, ServiceLogData, ServicesPageData, ServiceSummaryData, RequestLogPageData, RequestLogPageInput, RequestLogEntryData } from '../settings';
+import { RequestLogListItemData, StringChoiceOptionData, ServiceGroup, ServiceLogData, ServiceSummaryData, ServicesPageData, RequestLogPageData, RequestLogPageInput, RequestLogEntryData } from '../settings';
 import { RecordMenuTargetData } from '../shell';
 import { SetupOptionData } from '../setups';
 import { LoginInput } from '../web';
@@ -176,13 +176,13 @@ sheet: AgentSheetData | null,
 layout: ListPageLayoutData,
 title?: string | null,
 };
-export type AgentListFilter = '' | 'all';
 export type AgentHeaderData = {
 readonly id: string,
 readonly name: string,
 readonly isRetired: boolean,
 readonly tabs: ChildPageTabData[],
 };
+export type AgentListFilter = '' | 'all';
 export type AgentPresence = 'working' | 'idle' | 'retired';
 export type AgentProjectResource = {
 projectId: string,
@@ -1110,12 +1110,6 @@ startedAt: string | null,
 endedAt: string | null,
 };
 export type ProfileAudience = 'anyone' | 'owner' | 'coordinator' | 'writable';
-export type ProfileDriverChoice = {
-readonly key: string,
-readonly label: string,
-readonly models: string[],
-readonly efforts: string[],
-};
 export type ProfileDriverDefault = {
 readonly driver: string,
 readonly model: string | null,
@@ -1123,9 +1117,6 @@ readonly effort: string | null,
 };
 export type ProfileDriverDefaultSet = {
 readonly drivers: ProfileDriverDefault[],
-};
-export type ProfileDriverPreference = {
-readonly driver: string | null,
 };
 export type ProfileResource = {
 readonly key: string,
@@ -1605,6 +1596,7 @@ readonly line: string | null,
 readonly isRunning: boolean,
 readonly changedAt: string,
 };
+export type RunningToolStep = 'start' | 'finish' | 'clear';
 export type ScopeOutput = 'everywhere' | 'resolved' | 'ambiguous' | 'unknown';
 export type ScoreTier = 500 | 400 | 300 | 200 | 100;
 export type SearchRequestType = 'fresh' | 'continuation' | 'discovery';

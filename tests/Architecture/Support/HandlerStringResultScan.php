@@ -11,6 +11,7 @@ use PhpParser\Node\Stmt\ClassMethod;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Finds the command handlers whose handle() answers with a string, declared as its return type or as the last type
@@ -59,5 +60,12 @@ final readonly class HandlerStringResultScan extends ArchitectureValidator
         $comment = $handle->getDocComment()?->getText() ?? '';
 
         return $type instanceof Name && $type->getLast() === 'Generator' && self::regexMatch(self::GENERATOR_RESULT, $comment) === 1;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a string result is found and a record result passes', ['tests/Fixtures/HandlerRecordResults'], ['handle() answers with a string: return the record it made or resolved', 'handle() answers with a string: return the record it made or resolved']), new FixtureCase('no handler gives a string result', ['tests/Fixtures/HandlerRecordResults'], ['handle() answers with a string: return the record it made or resolved', 'handle() answers with a string: return the record it made or resolved'])];
     }
 }

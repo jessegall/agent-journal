@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\StartTurn;
 
+use App\Agents\Commands\StartAgentSessionTurn\StartAgentSessionTurnCommand;
 use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\AgentSession;
 use App\Bus\Attributes\Atomic;
@@ -42,7 +43,7 @@ final readonly class StartTurnHandler implements CommandHandler
     ) {}
 
     /**
-     * @return Generator<int, AdmitSessionProjectsCommand, mixed, TurnAdmission>
+     * @return Generator<int, StartAgentSessionTurnCommand|AdmitSessionProjectsCommand, mixed, TurnAdmission>
      */
     public function handle(StartTurnCommand $command): Generator
     {
@@ -58,6 +59,7 @@ final readonly class StartTurnHandler implements CommandHandler
         $admission = $this->reserveTurn($request, $session);
 
         if ($this->hasNewAdmittedTurn($isNewTurn, $admission)) {
+            yield new StartAgentSessionTurnCommand($session->id);
             yield new AdmitSessionProjectsCommand($session->id);
         }
 
@@ -103,8 +105,6 @@ final readonly class StartTurnHandler implements CommandHandler
         foreach (array_unique($request->originKeys) as $originKey) {
             $turn->createTurnOriginReceipt($originKey);
         }
-
-        $session->startTurn();
 
         return TurnAdmission::Admitted;
     }

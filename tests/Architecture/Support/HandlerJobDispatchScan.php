@@ -20,6 +20,7 @@ use PhpParser\Node\Stmt\Class_;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /** @extends ArchitectureValidator<int> */
 final readonly class HandlerJobDispatchScan extends ArchitectureValidator
@@ -82,5 +83,12 @@ final readonly class HandlerJobDispatchScan extends ArchitectureValidator
         return $job instanceof New_
             && $job->class instanceof Name
             && ParsedFile::matchesType($job->class->toString(), ShouldQueue::class);
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a dispatcher and a direct job dispatch are found', ['tests/Fixtures/HandlerJobs/Commands/StopSessionHandler.php'], [13, 17])];
     }
 }

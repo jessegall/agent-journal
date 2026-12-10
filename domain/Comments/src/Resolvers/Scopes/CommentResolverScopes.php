@@ -146,4 +146,54 @@ trait CommentResolverScopes
     {
         return new ClosureScope(static fn (JournalBuilder $query, array|string ...$ids) => $query->withId($ids), $input->ids);
     }
+
+    public function onTargetIdPage(RecordIdentity $target, IdListPage $page): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, RecordIdentity $target, IdListPage $page) => $query->onTargetIdPage($target, $page), $target, $page));
+    }
+
+    public function onTarget(string $type, string $id): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $type, string $id) => $query->onTarget($type, $id), $type, $id));
+    }
+
+    public function publicExcerpts(RecordIdentity $parent, Option $cursor, int $characters, int $count): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, RecordIdentity $parent, Option $cursor, int $characters, int $count) => $query->publicExcerpts($parent, $cursor, $characters, $count), $parent, $cursor, $characters, $count));
+    }
+
+    public function submittedAs(ActorReference $author, string $key): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, ActorReference $author, string $key) => $query->submittedAs($author, $key), $author, $key));
+    }
+
+    public function laterThan(CarbonImmutable $writtenAt, string $id): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $writtenAt, string $id) => $query->laterThan($writtenAt, $id), $writtenAt, $id));
+    }
+
+    public function createdBefore(CarbonImmutable $moment): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->createdBefore($moment), $moment));
+    }
+
+    public function createdAfter(CarbonImmutable $moment): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->createdAfter($moment), $moment));
+    }
+
+    public function oldestFirst(): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->oldestFirst()));
+    }
+
+    public function newestFirst(): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->newestFirst()));
+    }
+
+    public function withId(array|string ...$ids): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, array|string ...$ids) => $query->withId($ids), $ids));
+    }
 }

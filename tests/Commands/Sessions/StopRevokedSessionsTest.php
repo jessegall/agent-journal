@@ -32,12 +32,13 @@ final class StopRevokedSessionsTest extends TestCase
         $session = $this->journal->sessionOf('Writer');
         $revision = (int) $session->profile_revision;
 
-        $this->assertSame(0, $this->journal->asSystem(new StopRevokedSessionsCommand(
+        $actual = $this->journal->asSystem(new StopRevokedSessionsCommand(
             StartProfileKey::fromString('agent'),
             $revision,
         ),
             'retired profile revision',
-        )->get());
+        )->get();
+        $this->assertSame(0, $actual);
 
         $this->journal->retireProfile(StartProfileKey::fromString('agent'));
 

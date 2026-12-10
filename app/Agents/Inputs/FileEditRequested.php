@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Agents\Inputs;
 
 use App\Agents\Contracts\HookInput;
+use App\Agents\Dtos\RunningToolChange;
 use App\Agents\Dtos\ToolLine;
 use App\Agents\Inputs\Dtos\FileChangeList;
-use App\Agents\Models\Agent;
 use App\Bus\Contracts\Command;
 use App\Drivers\Hooks\Enums\ReplyType;
 use App\States\AgentState;
@@ -19,6 +19,7 @@ use App\Support\Inputs\Data\HookIdentity;
 use Generator;
 use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 
 final readonly class FileEditRequested implements HookInput
 {
@@ -65,12 +66,15 @@ final readonly class FileEditRequested implements HookInput
         return None::create();
     }
 
-    public function recordTool(Agent $agent, StateReplyDecision $decision): void
+    /**
+     * @return Option<RunningToolChange>
+     */
+    public function runningToolChange(StateReplyDecision $decision): Option
     {
         if ($decision->replyType() === ReplyType::Deny) {
-            return;
+            return None::create();
         }
 
-        $agent->startTool(ToolLine::files($this->changes));
+        return new Some(RunningToolChange::start(ToolLine::files($this->changes)));
     }
 }

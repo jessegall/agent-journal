@@ -7,16 +7,18 @@ namespace App\Processes\Commands\RecordRunEvents;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\Commands\AssessSegmentOutput\AssessSegmentOutputCommand;
-use App\Processes\Commands\MarkSegmentRunCapture\MarkSegmentRunCaptureCommand;
+use App\Processes\Commands\CountRunUpdate\CountRunUpdateCommand;
+use App\Processes\Commands\FinishSegmentRun\FinishSegmentRunCommand;
+use App\Processes\Commands\LoseSegmentRun\LoseSegmentRunCommand;
+use App\Processes\Commands\MarkProcessRunStopped\MarkProcessRunStoppedCommand;
 use App\Processes\Commands\RecordRunOutcome\RecordRunOutcomeCommand;
+use App\Processes\Commands\StartSegmentRun\StartSegmentRunCommand;
 use App\Processes\Data\ProcessEventFact;
 use App\Processes\Dtos\RunEvent;
 use App\Processes\Dtos\SegmentKey;
-use App\Processes\Enums\CaptureStatus;
 use App\Processes\Enums\RunEventType;
 use App\Processes\Enums\RunLogicalResult;
 use App\Processes\Enums\RunResultSource;
-use App\Processes\ManifestValidator;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Resolvers\Processes\ProcessRunResolver;
@@ -44,14 +46,10 @@ final readonly class RecordRunEventsHandler implements CommandHandler
         #[Bind('processRunId'), Lock, Scoped(ProcessRunResolver::ACROSS_ACTORS, ProcessRunResolver::ACROSS_PROJECTS)]
         private ProcessRunResolver $run,
 
-        // ----------[ Dependencies ]----------
-
-        private ManifestValidator $manifests,
-
     ) {}
 
     /**
-     * @return Generator<int, MarkSegmentRunCaptureCommand|RecordRunOutcomeCommand|AssessSegmentOutputCommand, mixed, int>
+     * @return Generator<int, StartSegmentRunCommand|LoseSegmentRunCommand|FinishSegmentRunCommand|MarkProcessRunStoppedCommand|RecordRunOutcomeCommand|AssessSegmentOutputCommand|CountRunUpdateCommand, mixed, int>
      */
     public function handle(RecordRunEventsCommand $command): Generator
     {
@@ -71,15 +69,18 @@ final readonly class RecordRunEventsHandler implements CommandHandler
             yield new AssessSegmentOutputCommand($ended->process_run_id, $ended->id);
         }
 
-        $this->publishSettlement($processRun, $batch);
+        foreach ($this->settledSegmentsOf($processRun, $batch) as $segment) {
+            yield new CountRunUpdateCommand($processRun->id, $segment->id);
+        }
 
         return count($batch);
     }
 
     /**
-     * Records one event and gives the commands it leaves to run: a segment's capture, the run's result.
+     * Records one event and gives the commands it leaves to run: a segment's start, end or loss, the run's stop and
+     * result.
      *
-     * @return list<MarkSegmentRunCaptureCommand|RecordRunOutcomeCommand>
+     * @return list<StartSegmentRunCommand|LoseSegmentRunCommand|FinishSegmentRunCommand|MarkProcessRunStoppedCommand|RecordRunOutcomeCommand>
      */
     private function apply(ProcessRun $run, RunEvent $event): array
     {
@@ -120,82 +121,63 @@ final readonly class RecordRunEventsHandler implements CommandHandler
     /**
      * Records a segment's start: a process with its pid, or one started inside another with none of its own.
      *
-     * @return list<never>
+     * @return list<StartSegmentRunCommand>
      */
     private function started(ProcessRun $run, RunEvent $event): array
     {
         $pid = $event->type === RunEventType::SegmentStarted ? (int) $event->pid : null;
-
-        $this->segmentOf($run, $event)->start((string) $event->host, $pid);
+        $segment = $this->segmentOf($run, $event);
         $run->recordSpawn();
 
-        return [];
+        return [new StartSegmentRunCommand($run->id, $segment->id, (string) $event->host, $pid)];
     }
 
     /**
      * Records a segment that ends without its process ending on its own: skipped, failed to start, stopped or lost.
      *
-     * @return list<never>
+     * @return list<LoseSegmentRunCommand>
      */
     private function closed(SegmentRun $segment, RunEvent $event): array
     {
+        if ($event->type === RunEventType::SegmentLost) {
+            return [new LoseSegmentRunCommand($segment->process_run_id, $segment->id)];
+        }
+
         match ($event->type) {
             RunEventType::SegmentSkipped => $segment->skip((string) $event->because),
             RunEventType::SegmentStartFailed => $segment->failToSpawn((string) $event->reason),
-            RunEventType::SegmentStopped => $segment->stop((string) $event->reason),
-            default => $segment->lose(),
+            default => $segment->stop((string) $event->reason),
         };
 
         return [];
     }
 
     /**
-     * @return list<MarkSegmentRunCaptureCommand>
+     * @return list<FinishSegmentRunCommand>
      */
     private function ended(ProcessRun $run, RunEvent $event): array
     {
         $segment = $this->segmentOf($run, $event);
-        $segment->finishProcess($event->segmentEnd());
-        $segment->finishDraining();
+        $isDrained = $event->drained === true;
 
-        $capture = $this->captureAfterDraining($segment, $event);
-
-        return [new MarkSegmentRunCaptureCommand($run->id, $segment->id, $capture)];
+        return [new FinishSegmentRunCommand($run->id, $segment->id, $event->segmentEnd(), $isDrained)];
     }
 
     /**
-     * How complete the segment's capture is: incomplete when its output did not drain.
-     */
-    private function captureAfterDraining(SegmentRun $segment, RunEvent $event): CaptureStatus
-    {
-        if ($event->drained !== true) {
-            return CaptureStatus::Incomplete;
-        }
-
-        return $this->captureOf($segment);
-    }
-
-    private function captureOf(SegmentRun $segment): CaptureStatus
-    {
-        $resource = $segment->load('chunks')->asResource();
-
-        return $this->manifests->stateOf($resource, $resource->chunks);
-    }
-
-    /**
-     * @return list<RecordRunOutcomeCommand>
+     * @return list<MarkProcessRunStoppedCommand|RecordRunOutcomeCommand>
      */
     private function runStopped(ProcessRun $run, string $reason): array
     {
-        $run->markStopped($reason);
-
-        return [new RecordRunOutcomeCommand($run->id, RunLogicalResult::Stopped, RunResultSource::Signed)];
+        return [
+            new MarkProcessRunStoppedCommand($run->id, $reason),
+            new RecordRunOutcomeCommand($run->id, RunLogicalResult::Stopped, RunResultSource::Signed),
+        ];
     }
 
     /**
      * Records the attempt's signed root result; a run already stopped keeps Stopped as its result.
      *
-     * @return list<RecordRunOutcomeCommand>
+     * @return list<MarkProcessRunStoppedCommand|RecordRunOutcomeCommand>
      */
     private function runFinished(ProcessRun $run, int $rootStatus): array
     {
@@ -249,15 +231,18 @@ final readonly class RecordRunEventsHandler implements CommandHandler
     }
 
     /**
+     * The segments whose settlement a batch with a terminal event publishes; none for any other batch.
+     *
      * @param  list<RunEvent>  $batch
+     * @return iterable<SegmentRun>
      */
-    private function publishSettlement(ProcessRun $processRun, array $batch): void
+    private function settledSegmentsOf(ProcessRun $processRun, array $batch): iterable
     {
-        if ($this->hasTerminalEvent($batch)) {
-            foreach ($processRun->segmentsAtMost(ProcessRun::SEGMENT_LIMIT) as $segment) {
-                $processRun->countUpdateOf($segment->id);
-            }
+        if (! $this->hasTerminalEvent($batch)) {
+            return [];
         }
+
+        return $processRun->segmentsAtMost(ProcessRun::SEGMENT_LIMIT);
     }
 
     /**

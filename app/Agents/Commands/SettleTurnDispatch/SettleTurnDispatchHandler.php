@@ -4,21 +4,25 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\SettleTurnDispatch;
 
+use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Sessions\TurnDispatchResolver;
+use App\Sessions\Commands\FinishTurnDispatch\FinishTurnDispatchCommand;
+use App\Sessions\Commands\WaitTurnDispatchUntil\WaitTurnDispatchUntilCommand;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\Models\TurnDispatch;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
-use Carbon\CarbonImmutable;
+use Generator;
 use PhpOption\Option;
 
 /**
  * Settles a dispatch the claim still holds: a turn still reserved after its start is tried again shortly, and any
  * other dispatch is finished.
  */
+#[Atomic]
 final readonly class SettleTurnDispatchHandler implements CommandHandler
 {
     /**
@@ -38,7 +42,10 @@ final readonly class SettleTurnDispatchHandler implements CommandHandler
 
     ) {}
 
-    public function handle(SettleTurnDispatchCommand $command): void
+    /**
+     * @return Generator<int, WaitTurnDispatchUntilCommand|FinishTurnDispatchCommand, mixed, void>
+     */
+    public function handle(SettleTurnDispatchCommand $command): Generator
     {
         $found = $this->dispatch->resolve();
 
@@ -47,21 +54,15 @@ final readonly class SettleTurnDispatchHandler implements CommandHandler
         }
 
         $dispatch = $found->get();
-
-        $this->settle($dispatch);
-    }
-
-    private function settle(TurnDispatch $dispatch): void
-    {
         $turn = Option::fromValue($dispatch->turn);
         $reserved = $turn->filter(static fn (SessionTurn $started) => $started->isReserved());
 
         if ($reserved->isDefined()) {
-            $dispatch->waitUntil(CarbonImmutable::now()->addSeconds(self::SECONDS_BEFORE_RETRY));
+            yield new WaitTurnDispatchUntilCommand($dispatch->id, self::SECONDS_BEFORE_RETRY);
 
             return;
         }
 
-        $dispatch->finish();
+        yield new FinishTurnDispatchCommand($dispatch->id);
     }
 }

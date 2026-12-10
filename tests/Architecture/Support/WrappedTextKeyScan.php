@@ -10,6 +10,7 @@ use PhpParser\Node\Expr\StaticCall;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The renders that wrap a bare key in AgentText::of('<key>') with no values: render() takes the key itself.
@@ -48,5 +49,12 @@ final readonly class WrappedTextKeyScan extends ArchitectureValidator
             && $call->name instanceof Node\Identifier
             && $call->name->toString() === 'of'
             && count($call->getArgs()) === 1;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a wrapped key is listed and a plain key or a text with values is not', ['tests/Fixtures/WrappedTextKeys', 'tests/Fixtures/WrappedTextKeys/AttentionPrompt.php'], [['line' => 19, 'fault' => 'a bare key wrapped in AgentText::of(): pass the key to render() itself']])];
     }
 }

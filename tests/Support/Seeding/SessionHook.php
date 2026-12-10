@@ -108,8 +108,10 @@ final readonly class SessionHook
     {
         $changes = array_map(fn (string $path) => new FileChange($path, FileOperation::Edit), array_values($paths));
 
+        $signed = implode(',', $paths);
+
         return new self(
-            implode(',', $paths),
+            $signed,
             'hook-input',
             fn (HookIdentity $identity) => new FileEditRequested($identity, new FileChangeList($changes)),
         );
@@ -169,11 +171,12 @@ final readonly class SessionHook
      */
     public function inputFor(StackTarget $target): HookInput
     {
+        $inputDigest = hash('sha256', $this->signed);
         $identity = new HookIdentity(
             $target->agentId,
             $target->sessionId,
             $this->hookId,
-            hash('sha256', $this->signed),
+            $inputDigest,
             $this->contextPercent,
         );
 

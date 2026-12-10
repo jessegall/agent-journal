@@ -40,9 +40,10 @@ final class SwitchAgentTest extends TestCase
             new SwitchAgentCommand($session->agent_id, driver: DriverKey::fromString('claude'), accountId: $session->account_id, model: 'opus'),
         );
 
+        $actual = AgentResolver::one($session->agent_id)->resolve()->liveSession?->id;
         $this->assertSame(
             $session->id,
-            AgentResolver::one($session->agent_id)->resolve()->liveSession?->id,
+            $actual,
         );
         $this->assertSame('opus', $session->refresh()->model);
     }
@@ -58,9 +59,10 @@ final class SwitchAgentTest extends TestCase
         );
 
         $this->assertTrue($session->refresh()->isDeparting());
+        $actual = AgentResolver::one($session->agent_id)->resolve()->liveSession?->id;
         $this->assertSame(
             $session->id,
-            AgentResolver::one($session->agent_id)->resolve()->liveSession?->id,
+            $actual,
         );
 
         $this->journal->asSystem(new EndAgentSessionCommand($session->id));

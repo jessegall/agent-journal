@@ -1,0 +1,158 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Validators;
+
+use PhpParser\Node;
+use PhpParser\Node\Expr\Assign;
+use PhpParser\Node\Expr\FuncCall;
+use PhpParser\Node\Expr\Variable;
+use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\ClassMethod;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Support\ModelClasses;
+use Tests\Support\ScanCache\NodeIndex;
+use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
+
+/**
+ * The JSON a model or an Eloquent cast writes or reads by hand, which belongs to a Laravel Data cast instead. A method
+ * marked #[DecodesAnyJson] is left to JsonIntoDataTest's list, JSON handed straight to hash() is a digest, and a
+ * domain's tests are left out. Each fault is "line<TAB>fault".
+ *
+ * @extends ArchitectureValidator<string>
+ */
+final readonly class ColumnJsonValidator extends ArchitectureValidator
+{
+    /**
+     * The contract of a class that casts a column.
+     */
+    private const string CAST_CONTRACT = 'CastsAttributes';
+
+    public function key(): string
+    {
+        return 'column-json:1';
+    }
+
+    public function collect(ParsedFile $file): array
+    {
+        if (self::regexMatch('#(^|/)domain/[^/]+/tests/#', $file->path) === 1) {
+            return [];
+        }
+
+        $faults = [];
+
+        foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
+            if (self::keepsColumns($class)) {
+                array_push($faults, ...self::faultsOf($class));
+            }
+        }
+
+        return $faults;
+    }
+
+    public function message(): string
+    {
+        return 'Cast each JSON column to its Data class and let Laravel Data read and write it.';
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function faultsOf(Class_ $class): array
+    {
+        $faults = [];
+
+        foreach ($class->getMethods() as $method) {
+            if (self::decodesAnyJson($method)) {
+                continue;
+            }
+
+            $digests = self::digestedJson($method);
+
+            foreach (NodeIndex::find([$method], self::isJsonCall(...)) as $call) {
+                if (! in_array($call, $digests, true)) {
+                    $faults[] = "{$call->getStartLine()}\t{$class->name}::{$method->name} writes or reads "
+                        .'JSON by hand: cast the column to its Data class and let Laravel Data do it';
+                }
+            }
+        }
+
+        return $faults;
+    }
+
+    /**
+     * Whether the class is a model or implements an Eloquent cast.
+     */
+    private static function keepsColumns(Class_ $class): bool
+    {
+        $contracts = array_map(static fn (Node\Name $name) => $name->getLast(), $class->implements);
+
+        return ModelClasses::isModel($class) || in_array(self::CAST_CONTRACT, $contracts, true);
+    }
+
+    private static function decodesAnyJson(ClassMethod $method): bool
+    {
+        foreach ($method->attrGroups as $group) {
+            foreach ($group->attrs as $attribute) {
+                if ($attribute->name->getLast() === 'DecodesAnyJson') {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * The JSON calls of the method that only make a digest: handed to hash(), straight or through a local variable.
+     *
+     * @return list<Node>
+     */
+    private static function digestedJson(ClassMethod $method): array
+    {
+        $digests = [];
+        $hashedNames = [];
+
+        foreach (NodeIndex::find([$method], self::isHashCall(...)) as $hash) {
+            foreach ($hash->getArgs() as $argument) {
+                if (self::isJsonCall($argument->value)) {
+                    $digests[] = $argument->value;
+                }
+
+                if ($argument->value instanceof Variable && is_string($argument->value->name)) {
+                    $hashedNames[] = $argument->value->name;
+                }
+            }
+        }
+
+        foreach (NodeIndex::findInstanceOf([$method], Assign::class) as $assign) {
+            $isHashedLocal = $assign->var instanceof Variable && in_array($assign->var->name, $hashedNames, true);
+
+            if ($isHashedLocal && self::isJsonCall($assign->expr)) {
+                $digests[] = $assign->expr;
+            }
+        }
+
+        return $digests;
+    }
+
+    private static function isHashCall(Node $node): bool
+    {
+        return $node instanceof FuncCall && $node->name instanceof Node\Name && $node->name->getLast() === 'hash';
+    }
+
+    private static function isJsonCall(Node $node): bool
+    {
+        return $node instanceof FuncCall && $node->name instanceof Node\Name
+            && in_array($node->name->getLast(), ['json_encode', 'json_decode'], true);
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('no model or cast writes a column as json by hand', ['tests/Fixtures/ColumnJson'], ['22	Receipt::keep writes or reads JSON by hand: cast the column to its Data class and let Laravel Data do it', '23	ReceiptLinesCast::get writes or reads JSON by hand: cast the column to its Data class and let Laravel Data do it']), new FixtureCase('hand json is listed and digests and plain classes are not', ['tests/Fixtures/ColumnJson'], ['22	Receipt::keep writes or reads JSON by hand: cast the column to its Data class and let Laravel Data do it', '23	ReceiptLinesCast::get writes or reads JSON by hand: cast the column to its Data class and let Laravel Data do it'])];
+    }
+}

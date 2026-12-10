@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Commands\ApplyAgentRestart;
 
 use App\Actors\Contracts\AgentTextRenderer;
+use App\Agents\Commands\FailAgentRestart\FailAgentRestartCommand;
 use App\Agents\Commands\NotifyAgent\NotifyAgentCommand;
 use App\Agents\Dtos\AgentText;
 use App\Agents\Enums\RestartFailure;
@@ -46,7 +47,7 @@ final readonly class ApplyAgentRestartHandler implements CommandHandler
      * Applies an open restart once: its session follows the agent's projects, and an agent whose turn was stopped is
      * woken on the new settings; a project folder that is not ready, or an agent that cannot be woken, fails it.
      *
-     * @return Generator<int, FollowAgentProjectsCommand|NotifyAgentCommand, mixed, void>
+     * @return Generator<int, FollowAgentProjectsCommand|NotifyAgentCommand|FailAgentRestartCommand, mixed, void>
      */
     public function handle(ApplyAgentRestartCommand $command): Generator
     {
@@ -59,7 +60,7 @@ final readonly class ApplyAgentRestartHandler implements CommandHandler
         try {
             yield new FollowAgentProjectsCommand($restart->session_id);
         } catch (ProjectFolderRefused $refused) {
-            $restart->fail($refused->getMessage(), $this->restoreProjects($restart));
+            yield new FailAgentRestartCommand($restart->agent_id, $restart->id, $refused->getMessage());
 
             return;
         }
@@ -67,34 +68,19 @@ final readonly class ApplyAgentRestartHandler implements CommandHandler
         $notice = $this->wakeNotice($restart);
         $isWoken = $restart->turn_id === null || (yield from $this->childResult($notice));
 
-        if ($this->settle($restart, $isWoken)) {
-            yield new FollowAgentProjectsCommand($restart->session_id);
-        }
-    }
-
-    /**
-     * Marks the restart applied, or failed when its agent could not be woken; says whether the agent's projects were
-     * put back, so its session has to follow them again.
-     */
-    private function settle(AgentRestart $restart, bool $isWoken): bool
-    {
         if ($isWoken) {
             $restart->markApplied();
 
-            return false;
+            return;
         }
 
-        $restored = $this->restoreProjects($restart);
-        $restart->fail(RestartFailure::NotWoken->sentence(), $restored);
+        $notWoken = new FailAgentRestartCommand($restart->agent_id, $restart->id, RestartFailure::NotWoken->sentence());
 
-        return $restored;
-    }
+        $isRestored = yield from $this->childResult($notWoken);
 
-    private function restoreProjects(AgentRestart $restart): bool
-    {
-        $change = $restart->project_change;
-
-        return $change !== null && $restart->agent->restoreProjects($change);
+        if ($isRestored) {
+            yield new FollowAgentProjectsCommand($restart->session_id);
+        }
     }
 
     /**

@@ -10,6 +10,7 @@ use PhpParser\Node\Stmt\ClassMethod;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The methods of a form request, or of a trait a request uses, that take a service or a repository: a request only
@@ -83,5 +84,12 @@ final readonly class RequestServiceScan extends ArchitectureValidator
     private static function isValueFile(string $path): bool
     {
         return array_any(self::VALUE_FOLDERS, static fn (string $folder) => str_contains($path, $folder));
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a request method taking a repository is listed', ['tests/Fixtures/RequestServices', 'tests/Fixtures/RequestServices/Http/Requests/NoteRequest.php'], [['line' => 12, 'method' => 'target', 'service' => 'NoteRepository']])];
     }
 }

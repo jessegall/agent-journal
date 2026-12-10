@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Resolvers\Scopes;
 
-use App\Support\Resolver\Scopes\ReferenceScope;
 use Domain\Documents\Exceptions\ReportMissing;
 use Exception;
 

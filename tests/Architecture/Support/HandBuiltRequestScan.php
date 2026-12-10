@@ -11,6 +11,7 @@ use PhpParser\Node\Scalar\String_;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The places of a file that build an HTTP request by hand instead of through the HTTP client: a socket opened with
@@ -86,5 +87,12 @@ final readonly class HandBuiltRequestScan extends ArchitectureValidator
         };
 
         return self::regexMatch(self::REQUEST_LINE, $text) === 1;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('no request of the project is built by hand', ['tests/Fixtures/HandBuiltRequests'], [['line' => 18, 'fault' => 'a socket opened by hand to send a request: send it through the HTTP client'], ['line' => 19, 'fault' => 'an HTTP request written as text: send it through the HTTP client']]), new FixtureCase('a socket and a written request line are listed and the http client is not', ['tests/Fixtures/HandBuiltRequests'], [['line' => 18, 'fault' => 'a socket opened by hand to send a request: send it through the HTTP client'], ['line' => 19, 'fault' => 'an HTTP request written as text: send it through the HTTP client']])];
     }
 }

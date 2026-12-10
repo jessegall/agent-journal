@@ -352,10 +352,10 @@ read_database_manifest() {
 }
 
 verify_migration() {
-    local provenance migration_history
-    provenance=$(run_docker inspect --type container --format \
+    local container_state migration_history
+    container_state=$(run_docker inspect --type container --format \
         '{{.State.Status}} {{.State.ExitCode}} {{index .Config.Labels "com.docker.compose.project"}} {{index .Config.Labels "com.docker.compose.service"}} {{.Image}}' "$attempt") || return
-    [ "$provenance" = "exited 0 $project app $(sed -n '1p' "$version/app")" ] || return 1
+    [ "$container_state" = "exited 0 $project app $(sed -n '1p' "$version/app")" ] || return 1
     verify_database || return
     migration_history=$(read_database 'SELECT migration FROM migrations ORDER BY migration') || return
     [ -n "$migration_history" ] || return 1

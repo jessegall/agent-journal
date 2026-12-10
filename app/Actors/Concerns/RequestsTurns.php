@@ -14,9 +14,9 @@ use App\Agents\Support\EditorInbox;
 use App\Messages\Models\Message;
 use App\Messages\Models\Upload;
 use App\Resolvers\Agents\AgentResolver;
+use App\Sessions\Commands\QueueTurnDispatch\QueueTurnDispatchCommand;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Events\TurnWorkArrived;
-use App\Sessions\Models\TurnDispatch;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -28,10 +28,10 @@ use PhpOption\Some;
 trait RequestsTurns
 {
     /**
-     * Starts the turn of an ended session itself, and gives the fact a running session listens to; none when the actor
-     * works in no session or has none to resume.
+     * What asks the actor for its turn: the fact a running session listens to, or the dispatch that starts the turn of
+     * an ended session; none when the actor works in no session or has none to resume.
      *
-     * @return Option<TurnWorkArrived>
+     * @return Option<TurnWorkArrived|QueueTurnDispatchCommand>
      */
     private function requestTurnOf(ActorReference $actor, AttentionOrigin $origin): Option
     {
@@ -55,9 +55,8 @@ trait RequestsTurns
         }
 
         $request = TurnRequest::forSession($session, $prompt, [$key], $replyInbox);
-        TurnDispatch::create($request);
 
-        return None::create();
+        return new Some(new QueueTurnDispatchCommand($request));
     }
 
     /**

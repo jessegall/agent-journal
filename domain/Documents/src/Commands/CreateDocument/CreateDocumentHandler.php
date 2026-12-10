@@ -8,11 +8,13 @@ use App\Actors\ActorReference;
 use App\Bus\Attributes\Atomic;
 use App\Records\Commands\LinkRecords\LinkRecordsCommand;
 use App\Records\Dtos\RecordPair;
-use App\Sessions\Concerns\RecordsSessionOrigins;
+use App\Sessions\Commands\LinkSessionOrigin\LinkSessionOriginCommand;
 use App\Sessions\Contracts\CurrentSession;
 use App\Support\Data\RecordIdentity;
+use Domain\Documents\Commands\ConsumeUpload\ConsumeUploadCommand;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
 use Domain\Documents\Commands\Support\ResolvesUploads;
+use Domain\Documents\Concerns\RecordsSessionOrigins;
 use Domain\Documents\Data\CreatedRecord;
 use Domain\Documents\Enums\UploadType;
 use Domain\Documents\Models\Document;
@@ -20,7 +22,7 @@ use Domain\Documents\Support\MarkdownValidator;
 use Generator;
 
 /**
- * Publishes the document with its first revision and provenance, then links it to each record it is about, in one
+ * Publishes the document with its first revision and the session it came from, then links it to each record it is about, in one
  * transaction: a target the author may not read leaves no document.
  */
 #[Atomic]
@@ -34,17 +36,33 @@ final readonly class CreateDocumentHandler extends DocumentCommandHandler
     ) {}
 
     /**
-     * @return Generator<int, LinkRecordsCommand, null, CreatedRecord>
+     * @return Generator<int, ConsumeUploadCommand|LinkSessionOriginCommand|LinkRecordsCommand, null, CreatedRecord>
      */
     public function handle(CreateDocumentCommand $command): Generator
     {
         $actor = $command->actor();
 
-        $body = $this->bodyOf($command->body, $command->uploadId, UploadType::DocumentBody);
+        $body = $this->bodyOf($command->body, $command->uploadId);
+
+        if ($command->uploadId !== null) {
+            yield new ConsumeUploadCommand($command->uploadId, UploadType::DocumentBody);
+        }
+
         $document = Document::create($actor, $command->owner());
 
         $this->publishInitialRevision($document, $command, $actor, $body);
-        $this->recordProvenance($document);
+        $document->assertHasCurrentRevision();
+
+        $documentLinks = $this->sessionOriginLinksOf($document);
+        $revisionLinks = $this->sessionOriginLinksOf($document->currentRevision);
+        $links = [
+            ...$documentLinks,
+            ...$revisionLinks,
+        ];
+
+        foreach ($links as $link) {
+            yield $link;
+        }
 
         $source = RecordIdentity::of($document);
 
@@ -73,13 +91,5 @@ final readonly class CreateDocumentHandler extends DocumentCommandHandler
             $actor->actorId());
 
         $document->startWith($documentRevision);
-    }
-
-    private function recordProvenance(Document $document): void
-    {
-        $this->recordSessionOrigin($document);
-        $document->assertHasCurrentRevision();
-        $revision = $document->currentRevision;
-        $this->recordSessionOrigin($revision);
     }
 }

@@ -36,6 +36,7 @@ final readonly class RightlyShapedNoteHandler
     public function handle(): bool
     {
         $this->notes->removed()->resolve();
+        $this->notes->withTitle('groceries')->resolve();
         NoteRecordResolver::one('note-1')->resolve();
 
         return $this->notes->exists();

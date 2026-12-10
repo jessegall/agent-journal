@@ -71,9 +71,10 @@ final class ChangeAgentProjectsTest extends TestCase
         $stale = new ChangeAgentProjectsCommand($writer->id, readAtRevision: $revision, projects: $scratch);
 
         $this->assertThrows(fn () => $this->journal->asOwner($stale), AgentProjectsStale::class);
+        $actual = array_column(array_values(AgentResolver::one($writer->id)->resolve()->projectRecords->all()), 'project_id');
         $this->assertSame(
             [$folder->project_id],
-            array_column(array_values(AgentResolver::one($writer->id)->resolve()->projectRecords->all()), 'project_id'),
+            $actual,
         );
     }
 }

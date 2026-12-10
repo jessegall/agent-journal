@@ -26,9 +26,10 @@ final class ReflectorLineageTest extends ReflectionTestCase
     {
         $child = Reflector::of(MemberPackageChild::class);
 
+        $actual = array_map(fn (Reflector $class) => $class->name(), $child->lineage());
         $this->assertSame(
             [MemberPackageChild::class, MemberPackage::class],
-            array_map(fn (Reflector $class) => $class->name(), $child->lineage()),
+            $actual,
         );
         $this->assertSame(Reflector::of(MemberPackage::class), $child->parent()->get());
         $this->assertTrue(Reflector::of(MemberPackage::class)->parent()->isEmpty());
@@ -37,10 +38,11 @@ final class ReflectorLineageTest extends ReflectionTestCase
 
     public function test_the_closest_declaration_is_picked_by_walking_the_lineage(): void
     {
-        $closest = array_values(array_filter(
+        $lineage = array_filter(
             Reflector::of(MemberPackageChild::class)->lineage(),
             fn (Reflector $class) => $class->method('overridden')->declaringClass() === $class,
-        ))[0];
+        );
+        $closest = array_values($lineage)[0];
 
         $this->assertSame(MemberPackageChild::class, $closest->name());
         $this->assertSame('child', $closest->method('overridden')->attribute(MemberMarker::class)->label);
@@ -49,10 +51,11 @@ final class ReflectorLineageTest extends ReflectionTestCase
     public function test_methods_list_inherited_members_with_their_declaring_class(): void
     {
         $child = Reflector::of(MemberPackageChild::class);
-        $inherited = array_values(array_filter(
+        $methods = array_filter(
             $child->methods(),
             fn (ReflectedMethod $method) => $method->name() === 'inherited',
-        ))[0];
+        );
+        $inherited = array_values($methods)[0];
 
         $this->assertSame(MemberPackage::class, $inherited->declaringClass()->name());
         $this->assertSame($child->method('inherited'), $inherited);
@@ -72,9 +75,10 @@ final class ReflectorLineageTest extends ReflectionTestCase
     public function test_class_questions_reply_as_php_declares_them(): void
     {
         $this->assertSame('MemberPackageChild', Reflector::of(MemberPackageChild::class)->shortName());
+        $actual = array_map(fn (Reflector $trait) => $trait->name(), Reflector::of(Package::class)->traits());
         $this->assertSame(
             [Stamped::class],
-            array_map(fn (Reflector $trait) => $trait->name(), Reflector::of(Package::class)->traits()),
+            $actual,
         );
         $this->assertSame([], Reflector::of(MemberPackage::class)->traits());
         $this->assertTrue(Reflector::of(Labelled::class)->isInterface());

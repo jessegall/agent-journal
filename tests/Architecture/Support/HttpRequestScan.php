@@ -10,6 +10,7 @@ use PhpParser\Node\Stmt;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Every HTTP request a file sends, on a chain from the HTTP client, a Factory or PendingRequest member or the Http
@@ -228,5 +229,12 @@ final readonly class HttpRequestScan extends ArchitectureValidator
         }
 
         return is_string($parent->var->name) ? $parent->var->name : null;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('an inline request and a response named otherwise are caught', ['tests/Fixtures/Architecture/HttpRequests/SendsRequest.php'], [['line' => 22, 'class' => 'SendsRequest', 'method' => 'inlineRequest', 'isPrivate' => false, 'requestCount' => 1, 'variable' => null], ['line' => 27, 'class' => 'SendsRequest', 'method' => 'heldAsReply', 'isPrivate' => false, 'requestCount' => 1, 'variable' => 'reply'], ['line' => 41, 'class' => 'SendsRequest', 'method' => 'fetchStatus', 'isPrivate' => true, 'requestCount' => 1, 'variable' => 'response'], ['line' => 48, 'class' => 'SendsRequest', 'method' => 'pingTwice', 'isPrivate' => true, 'requestCount' => 2, 'variable' => null], ['line' => 49, 'class' => 'SendsRequest', 'method' => 'pingTwice', 'isPrivate' => true, 'requestCount' => 2, 'variable' => null]])];
     }
 }

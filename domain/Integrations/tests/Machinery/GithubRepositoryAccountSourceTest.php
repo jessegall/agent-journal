@@ -47,9 +47,10 @@ final class GithubRepositoryAccountSourceTest extends TestCase
 
         $page = $this->read(1, '');
 
+        $actual = $this->namesOf($page->repositories);
         $this->assertSame(
             ['octo-owner/shop', 'octo-owner/notes', 'octo-org/handbook'],
-            $this->namesOf($page->repositories),
+            $actual,
         );
         $this->assertTrue($page->hasNextPage);
     }

@@ -33,13 +33,14 @@ final class StartSequenceRunTest extends TestCase
         $condition = $this->journal->run(new SaveScriptTemplateCommand(name: 'Skip the first step', description: '', source: ScriptSource::from([
             'text' => "ON EVENT Sequences.Events.SequenceStepReached\nREQUIRE event.step != 1\nEND",
         ])))->get();
-        $action = $this->journal->run(new SaveScriptTemplateCommand(name: 'Post a message', description: '', source: ScriptSource::from([
+        $source = ScriptSource::from([
             'text' => <<<SCRIPT
                 ON EVENT Sequences.Events.SequenceStepReached
                     DISPATCH Core.Messages.Commands.SendMessage.SendMessageCommand(inboxId: "{$inbox->id}", body: "The scripted step ran.")
                 END
                 SCRIPT,
-        ])))->get();
+        ]);
+        $action = $this->journal->run(new SaveScriptTemplateCommand(name: 'Post a message', description: '', source: $source))->get();
         $sequence = $this->journal->run(new DefineSequenceCommand('Release', [
             SequenceStepData::from([
                 'id' => 'skip',

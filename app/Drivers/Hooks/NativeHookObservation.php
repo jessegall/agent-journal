@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers\Hooks;
 
 use App\Agents\Contracts\HookInput;
-use App\Agents\Models\Agent;
+use App\Agents\Dtos\RunningToolChange;
 use App\Drivers\Hooks\Contracts\HookResponder;
 use App\Drivers\Hooks\Dtos\HookPayload;
 use App\Drivers\Hooks\Enums\ContextStartType;
@@ -97,5 +97,11 @@ final readonly class NativeHookObservation implements HookInput, HookResponder
         return None::create();
     }
 
-    public function recordTool(Agent $agent, StateReplyDecision $decision): void {}
+    /**
+     * @return Option<RunningToolChange>
+     */
+    public function runningToolChange(StateReplyDecision $decision): Option
+    {
+        return None::create();
+    }
 }

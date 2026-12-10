@@ -1,0 +1,68 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Validators;
+
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
+
+/**
+ * A page drawn on the list page layout never supplies its own list or header: the layout draws them. Each fault is the
+ * page's path from the project.
+ *
+ * @extends ArchitectureValidator<string>
+ */
+final readonly class ListPageLayoutValidator extends ArchitectureValidator
+{
+    private const string OVERRIDE = '~<(?:ListReaderLayout|PageHeader|HeaderActions)\b|\s#(?:top|list|empty)\b~';
+
+    public function key(): string
+    {
+        return 'list-page-layout:1';
+    }
+
+    /**
+     * @return non-empty-list<string>
+     */
+    public function fileNames(): array
+    {
+        return ['*.vue'];
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function paths(): array
+    {
+        return [base_path('resources'), base_path('domain')];
+    }
+
+    public function collect(ParsedFile $file): array
+    {
+        $isPage = str_contains($file->path, '/pages/') && ! str_contains($file->path, '/partials/');
+
+        if (! $isPage || ! str_contains($file->code, '<ListPageLayout')) {
+            return [];
+        }
+
+        if (self::regexMatch(self::OVERRIDE, $file->code) !== 1) {
+            return [];
+        }
+
+        return [substr($file->path, strlen(base_path()) + 1)];
+    }
+
+    public function message(): string
+    {
+        return 'Let the list page layout draw the header and the list.';
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a list page cannot supply its list or header', ['tests/Fixtures/ListPageLayout'], ['tests/Fixtures/ListPageLayout' . '/domain/Notes/resources/js/pages/notes/Index.vue'])];
+    }
+}

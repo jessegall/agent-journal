@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Scripts\Support;
 
 use App\Access\Contracts\OperationNameCatalogue;
-use App\Access\Dtos\OperationKey;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\ReflectedParameter;
@@ -15,6 +14,7 @@ use Domain\Scripts\Attributes\ScriptMember;
 use Domain\Scripts\Attributes\ScriptObject;
 use Domain\Scripts\Dtos\ObjectDefinition;
 use Domain\Scripts\Dtos\ObjectMember;
+use Domain\Scripts\Dtos\OperationKey;
 use Domain\Scripts\Dtos\ScriptContext;
 use Domain\Scripts\Exceptions\ScriptDefinitionRefused;
 use PhpOption\Option;

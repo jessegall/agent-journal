@@ -252,9 +252,11 @@ final class SendMessageTest extends TestCase
         $buildersId = $this->journal->run(new SendMessageCommand($this->ownedInboxId, 'The build is green.'))->get()->id;
 
         $this->assertNull(Message::query()->findOrFail($ownersId)->driver_key);
+        $expected = AgentResolver::one($builder->id)->resolve()->liveSession->driver_key;
+        $actual = Message::query()->findOrFail($buildersId)->driver_key;
         $this->assertEquals(
-            AgentResolver::one($builder->id)->resolve()->liveSession->driver_key,
-            Message::query()->findOrFail($buildersId)->driver_key,
+            $expected,
+            $actual,
         );
         $this->assertNotNull(Message::query()->findOrFail($buildersId)->driver_key);
     }

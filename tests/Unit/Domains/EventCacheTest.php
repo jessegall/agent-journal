@@ -31,7 +31,7 @@ final class EventCacheTest extends TestCase
 
     protected function tearDown(): void
     {
-        $this->useEventCachePath(null);
+        $this->useEventCachePath();
         @unlink($this->cachePath);
 
         parent::tearDown();

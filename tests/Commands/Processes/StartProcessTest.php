@@ -142,8 +142,9 @@ final class StartProcessTest extends TestCase
         $run = $this->journal->runOfOutput($started->output);
 
         $this->assertSame(['bash', '-c', $read], $run->plan->watchedCommand()->literalArguments());
+        $expected = $this->app->make(AgentTextRenderer::class)->render('core.processes.pipe_dropped');
         $this->assertSame(
-            $this->app->make(AgentTextRenderer::class)->render('core.processes.pipe_dropped'),
+            $expected,
             $started->notice,
         );
     }

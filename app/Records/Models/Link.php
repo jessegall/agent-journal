@@ -298,6 +298,23 @@ final class Link extends MorphPivot implements EventSource, Identifiable, Lockin
         $query->where(fn (Builder $either) => $either->betweenEitherWay($first, $second));
     }
 
+    /**
+     * The links between two records named by their link type and id, in either direction.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function betweenKeys(Builder $query, RecordIdentity $first, RecordIdentity $second): void
+    {
+        $query
+            ->where(fn (Builder $forward) => $forward
+                ->withSourceKey($first->type, $first->id)
+                ->withTargetKey($second->type, $second->id))
+            ->orWhere(fn (Builder $backward) => $backward
+                ->withSourceKey($second->type, $second->id)
+                ->withTargetKey($first->type, $first->id));
+    }
+
     /** @param Builder<self> $query
      * @param  array<string, Model>  $records
      */

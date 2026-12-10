@@ -11,6 +11,7 @@ use PhpParser\Node\Stmt\Class_;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The HTTP requests that send a body written as an array in place, or held in a variable the class fills with one:
@@ -63,5 +64,12 @@ final readonly class RawRequestBodyScan extends ArchitectureValidator
         }
 
         return $names;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('no request sends an array as its body', ['tests/Fixtures/HandBuiltRequests'], [['line' => 21, 'fault' => 'a request body written as an array: send a Data object'], ['line' => 28, 'fault' => 'a request body written as an array: send a Data object']]), new FixtureCase('an array body written inline or in a variable is listed and a data body is not', ['tests/Fixtures/HandBuiltRequests'], [['line' => 21, 'fault' => 'a request body written as an array: send a Data object'], ['line' => 28, 'fault' => 'a request body written as an array: send a Data object']])];
     }
 }

@@ -12,6 +12,7 @@ use PhpParser\Node\Name;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Every X::fromString($object->property) call: what StringValueWrapTest reads to find a property that should hold its
@@ -55,5 +56,12 @@ final readonly class StringValueWrapScan extends ArchitectureValidator
         $class = $call->class instanceof Name ? $call->class->toString() : '';
 
         return ['line' => $call->getStartLine(), 'class' => $class];
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a property wrapped in its string value is found and plain text is not', ['tests/Fixtures/StringValueWraps'], [['line' => 16, 'class' => 'Tests\Fixtures\StringValueWraps\NoteKey']]), new FixtureCase('no caller wraps a property in its string value', ['tests/Fixtures/StringValueWraps'], [['line' => 16, 'class' => 'Tests\Fixtures\StringValueWraps\NoteKey']])];
     }
 }

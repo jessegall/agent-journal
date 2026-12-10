@@ -124,7 +124,7 @@ final readonly class HttpRequestCallScan
         return array_values(array_map(fn (ClassMethod $method) => $method->name->toString(), $makers));
     }
 
-    private static function isClientType(Node|null $type): bool
+    private static function isClientType(Node|null $type = null): bool
     {
         return $type instanceof Node\Name && in_array($type->getLast(), self::CLIENT_TYPES, true);
     }

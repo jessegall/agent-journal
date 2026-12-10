@@ -200,4 +200,84 @@ trait SignInAttemptResolverScopes
     {
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->updatedSince($moment), $input->moment);
     }
+
+    public function ofAccount(string $accountId): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $accountId) => $query->ofAccount($accountId), $accountId));
+    }
+
+    public function lastSeenBefore(CarbonImmutable $before): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $before) => $query->lastSeenBefore($before), $before));
+    }
+
+    public function needsCleanup(): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->needsCleanup()));
+    }
+
+    public function orphanedGeneration(): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->orphanedGeneration()));
+    }
+
+    public function oldestFirst(): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->oldestFirst()));
+    }
+
+    public function live(): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->live()));
+    }
+
+    public function unwatched(int $limit): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, int $limit) => $query->unwatched($limit), $limit));
+    }
+
+    public function liveOfDriver(DriverKey $driver): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, DriverKey $driver) => $query->liveOfDriver($driver), $driver));
+    }
+
+    public function ofSignIn(DriverKey $driver, SignInMethod $method, string|null $accountId = null): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, DriverKey $driver, SignInMethod $method, string|null $accountId = null) => $query->ofSignIn($driver, $method, $accountId), $driver, $method, $accountId));
+    }
+
+    public function shownNow(): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->shownNow()));
+    }
+
+    public function shown(CarbonImmutable $now): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $now) => $query->shown($now), $now));
+    }
+
+    public function newestFirst(): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->newestFirst()));
+    }
+
+    public function createdBefore(CarbonImmutable $moment): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->createdBefore($moment), $moment));
+    }
+
+    public function createdAfter(CarbonImmutable $moment): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->createdAfter($moment), $moment));
+    }
+
+    public function withId(array|string ...$ids): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, array|string ...$ids) => $query->withId($ids), $ids));
+    }
+
+    public function updatedSince(CarbonImmutable $moment): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->updatedSince($moment), $moment));
+    }
 }

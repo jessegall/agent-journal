@@ -11,58 +11,41 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 
 /**
- * Removes links one at a time, each raising its own fact: every link of some records, or the link between two.
+ * Finds the links a handler removes: every link of some records, or the link between two.
  */
 trait RemovesLinks
 {
     /**
-     * Removes every link to or from the given records, and gives the ids of the links it removed.
+     * The ids of every link to or from the given records.
      *
      * @param  list<Model>  $records
      * @return list<string>
      */
-    private function removeLinksOf(array $records): array
+    private function linkIdsOf(array $records): array
     {
-        if ($this->hasNoRecords($records)) {
+        if ($records === []) {
             return [];
         }
 
-        return $this->removeEachLink(TouchingRecordLinkResolver::forModels($records)->resolve());
+        return $this->idsOf(TouchingRecordLinkResolver::forModels($records)->resolve());
     }
 
     /**
-     * Removes the link between the two records, in either direction, and gives the ids of the links it removed.
+     * The ids of the links between the two records, in either direction.
      *
      * @return list<string>
      */
-    private function removeLinksBetween(Model $first, Model $second): array
+    private function linkIdsBetween(Model $first, Model $second): array
     {
-        return $this->removeEachLink(LinkBetweenResolver::of($first, $second)->resolve());
+        return $this->idsOf(LinkBetweenResolver::of($first, $second)->resolve());
     }
 
     /**
      * @param  Collection<int, Link>  $links
      * @return list<string>
      */
-    private function removeEachLink(Collection $links): array
+    private function idsOf(Collection $links): array
     {
-        $removedIds = [];
-
-        foreach ($links as $link) {
-            $link->remove();
-            $removedIds[] = $link->id;
-        }
-
-        return $removedIds;
-    }
-
-    /**
-     * @param  array<array-key, mixed>  $records
-     *
-     * @phpstan-assert-if-true array{} $records
-     */
-    private function hasNoRecords(array $records): bool
-    {
-        return $records === [];
+        return array_values($links->pluck('id')->all());
     }
 }

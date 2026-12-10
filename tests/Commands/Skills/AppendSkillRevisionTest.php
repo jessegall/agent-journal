@@ -1,0 +1,34 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Commands\Skills;
+
+use App\Actors\ActorReference;
+use App\Skills\Commands\AppendSkillRevision\AppendSkillRevisionCommand;
+use App\Skills\Dtos\SkillDraft;
+use App\Skills\Dtos\SkillKey;
+use App\Skills\Models\Skill;
+use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Support\RefreshHookDatabase;
+use Tests\TestCase;
+
+/**
+ * A skill's next revision is written after its last and becomes current.
+ */
+#[TestsCommand(AppendSkillRevisionCommand::class)]
+final class AppendSkillRevisionTest extends TestCase
+{
+    use RefreshHookDatabase;
+
+    public function test_the_next_revision_becomes_current(): void
+    {
+        $owner = $this->journal->owner()->skill('user-notes', new SkillDraft('Notes', 'Read.', [], ''));
+        $skill = Skill::query()->withoutGlobalScopes()->withKey(SkillKey::fromString('user-notes'))->sole();
+        $author = ActorReference::of($this->journal->ownerUser());
+
+        $this->journal->asSystem(new AppendSkillRevisionCommand($skill->id, new SkillDraft('Notes', 'Read again.', [], ''), $author));
+
+        $this->assertSame(2, $owner->skillRevisionOf('user-notes')->revision);
+    }
+}

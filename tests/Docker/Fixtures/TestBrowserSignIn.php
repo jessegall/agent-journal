@@ -28,7 +28,7 @@ final readonly class TestBrowserSignIn implements ContainerSignIn
 
     public function card(): SignInCard
     {
-        return new SignInCard('Test sign-in', 'Open the test sign-in page.', 'Nothing is billed.', null);
+        return new SignInCard('Test sign-in', 'Open the test sign-in page.', 'Nothing is billed.');
     }
 
     public function command(): array

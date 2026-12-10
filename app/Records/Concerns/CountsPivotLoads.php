@@ -22,7 +22,7 @@ trait CountsPivotLoads
         $pivot = parent::fromRawAttributes($parent, $attributes, $table, $exists);
 
         if ($exists) {
-            ReadMeter::ofCurrentScope()->recordModel(static::class);
+            ReadMeter::ofCurrentScope()->recordModel();
         }
 
         return $pivot;

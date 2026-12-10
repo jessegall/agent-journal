@@ -8,6 +8,7 @@ use App\Bus\Attributes\Atomic;
 use App\States\Contracts\Work\CallerStackTargetReader;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
+use Domain\Plans\Commands\RecordPlanProgress\RecordPlanProgressCommand;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Events\PlanWorkAccepted;
 use Domain\Plans\Models\Plan;
@@ -44,6 +45,8 @@ final readonly class StartPlanHandler extends PlanCommandHandler
         if (! $plan->startOnce($command->actor())) {
             return;
         }
+
+        yield new RecordPlanProgressCommand($plan->id, $plan->progress);
 
         foreach ($this->targets->ofCaller() as $target) {
             yield new PlanWorkAccepted($target, $plan->id);

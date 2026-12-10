@@ -217,12 +217,13 @@ final class DockSourceTest extends TestCase
             ->of($inbox, DockPager::LARGEST_CARD_LIMIT)
             ->toArray();
 
+        $actual = array_map(fn (array $entry) => [
+            $entry['status'],
+            $entry['title'],
+        ], $listed['entries']);
         $this->assertSame(
             [['unavailable', ''], ['shown', self::TASK_TITLE]],
-            array_map(fn (array $entry) => [
-                $entry['status'],
-                $entry['title'],
-            ], $listed['entries']),
+            $actual,
         );
 
         $entry = DockEntry::query()->where('dockable_id', $agentsNote->id)->sole();

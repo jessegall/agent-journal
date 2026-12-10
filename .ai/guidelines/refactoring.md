@@ -1,31 +1,66 @@
 # Refactoring goes through the refactoring tools
 
-A rename, a move or any change that repeats across files is made by a tool in `tools/refactoring`, never by hand,
-by search and replace, or by a one-off script. The tools read the syntax tree, so they change every reference and
-nothing else.
+A rename, a move or any change that repeats across files is made by a tool run through `php tools/refactor`, never
+by hand, by search and replace, or by a one-off script. A tool works on the syntax tree, so it changes every reference
+and nothing else.
 
-- Run a tool first without `--apply` (or `--write`) and read the list it prints. Then run it again with `--apply`.
-- Make every rename of a piece of work in one run, never one by one. Collect them first, then give them all to the
-  one rename tool, `php tools/refactoring/rename.php --map=old:new,old2:new2,...`, without `--apply` first.
-- After a tool runs, rerun the check that asked for the change, and the tests of the files it touched.
-- When no tool does the job, or a tool refuses a case, extend the tool or add one beside it, with its fixture. Never
-  finish the job by hand. A tool that cannot reach a file is the fault to fix.
+## Running a tool
+
+- `php tools/refactor <tool> [<tool>...] [--in=<folder>,...]` shows each change as a diff and writes nothing. Read it,
+  then run the same line with `--apply`. `--check` shows the diffs and exits with 1 when a file would change, for
+  `composer lint:check`.
+- Several tools in one line run one after another on one tree, each seeing what the one before changed, and the
+  files are written once at the end.
+- A tool that takes arguments gets the words after its name, its own `--name=value` options and the lines of each
+  `--list=<file>`.
+- Make every rename of a piece of work in one run: collect them first, then give them all to
+  `php tools/refactor rename --map=old:new,old2:new2,...`.
+- After a tool runs, rerun the rule that asked for the change and the tests of the files it touched.
+- When no tool does the job, or a tool refuses a case, extend the tool or add one beside it. Never finish the job by
+  hand.
+
+## How a tool is built
+
+- A tool is a `final` class in `tools/refactoring/PHP/Tools` that extends `RefactorTool` and lists its work in
+  `steps()`, registered by its kebab name in `RefactorTools::ALL`. A tool that takes arguments implements
+  `TakesArguments`.
+- A step is a closure (a method of the tool), a `RefactorStep` object, or a step's class. A tree operation more than
+  one tool needs is a `RefactorStep` class in `tools/refactoring/PHP/Steps`, built with its settings:
+  `new MoveClassesStep($moves, $root)`, `new RenameMembersStep($renames, $with, $root)`.
+- A step works only on the tree it is handed: `$tree->files()`, `nodesOf()`, `classDeclaration()`, and on each file
+  `import()`, `replace()`, `rewriteText()`, `delete()`, `$tree->textFile($path)` for a file that is not PHP. The tree
+  decides the scope: a tool never filters by folder and never reads the project root itself.
+- The base parses each file once, commits after each step, checks every changed PHP file still parses and writes
+  once at the end. A tool never parses, reads or writes a file, never commits and never runs a process:
+  `RefactorToolsTest` and `PureValidatorValidator` fail on one that does. No tool, step or support class runs PHPStan,
+  node or any other program: what the tree cannot tell is left for a person.
+- `rewriteText()` replaces a file's code with text, for a change of layout the tree cannot print; no later step may
+  change that file's tree.
+
+## A rule names the tool that fixes it
+
+- A rule whose fault a tool can fix says so in its message: `Move them all with php tools/refactor place-classes
+  --apply`.
+- Its test proves it: `findingsAfterTool(new XTool(), XValidator::class, [fixture])` runs the tool on the fixture
+  without writing and returns what the rule still finds, `[]` or exactly the cases the tool leaves for a person.
 
 ## Which tool for which change
 
-- **Any rename** of a class, method, property, constant, variable, TypeScript or Vue name: the one rename tool,
-  `php tools/refactoring/rename.php --map=old:new,... [--type=] [--namespace=] [--path=] [--verb]`. Each old part is
-  a word or a phrase of a name (`answered`, `answerMessage`), and every name holding it is renamed.
-- **A class moved or merged** with every reference and its file: `php tools/refactoring/move.php`.
-- **The keys that fill a Data class** after its property is renamed: `php tools/refactoring/rename-data-keys.php`.
-- **A command's parameter order** and its callers: `php tools/refactoring/command-parameters.php --write`.
+- **Any rename** of a class, method, property, constant, variable, TypeScript or Vue name: `rename`
+  (`--map=old:new,... [--type=] [--namespace=] [--path=] [--verb]`). Members alone: `rename-member`.
+- **A class moved** with every reference and its file, one by one or a whole namespace: `move-classes <Old> <New>`.
+  Classes to where their users meet: `place-classes`. Core classes one domain uses: `core-classes-into-their-domains`.
+- **The keys that fill a Data class** after its property is renamed: `rename-data-keys`.
+- **A command's parameter order** and its callers: `command-parameters`. A call's arguments: `reorder-call-arguments`.
 - **Inline arguments, ternaries, if conditions, nested closures** named as locals or private methods:
-  `hoist-arguments.php`, `name-ternaries.php`, `name-if-conditions.php`, `name-closures.php`.
-- **Long lines**: `break-long-calls.php`, `break-long-conditions.php`, `split-long-strings.php`.
-- **Resolver scope constants**: `php tools/refactoring/resolver-scopes.php --apply app/Resolvers domain/*/src/Resolvers`.
-- **Spatie value class bases**: `php tools/refactoring/data-bases.php --apply`. **Bus forms**:
-  `php tools/refactoring/interacts-with-bus.php --apply`. **Named constructors**:
-  `php tools/refactoring/constructor-always-makes.php --apply`.
-- **Guideline code blocks**: `php tools/refactoring/guideline-code.php`, which `composer lint` runs.
+  `hoist-arguments`, `name-ternaries`, `name-if-conditions`, `name-closures`, `inline-if-conditions`.
+- **Long lines**: `break-long-calls`, `break-long-conditions`, `split-long-strings`.
+- **Reads and resolvers**: `id-only-reads`, `resolver-constructors`, `resolver-scopes`.
+- **Commands and the bus**: `dispatch-to-yield`, `interacts-with-bus`, `extract-change-commands`, `merge-commands`,
+  `handler-static-methods`, `variadic-ids`.
+- **Models and values**: `constructors-always-make`, `model-answers-to-accessors`, `data-bases`, `trailing-nulls`.
+- **Names and tests**: `shared-prefix-names`, `test-names-after-subjects`, `name-words` (prints the words in use).
+- **Dead code**: `remove-dead-classes`. **Frontend files moved**: `move-frontend`.
+- **Guideline code blocks**: `guideline-code`, which `composer lint` runs. **Screen texts**: `accept-screen-texts`.
 
-Each tool's first doc comment says what it does and which flags it takes: read it before you run the tool.
+Each tool's first doc comment says what it does and which arguments it takes: read it before you run the tool.

@@ -22,6 +22,7 @@ use PhpParser\Node\Stmt\Switch_;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The fixed values code compares a value with: the string or class constant on a side of ==, ===, != or !==, a switch
@@ -94,5 +95,12 @@ final readonly class ComparedValueScan extends ArchitectureValidator
             $operand instanceof Name => $operand->toString(),
             default => null,
         };
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('no code validations which driver it runs on', ['tests/Fixtures/DriverChecks'], [['line' => 18, 'value' => 'Claude Code'], ['line' => 24, 'value' => 'codex'], ['line' => 31, 'value' => 'App\Drivers\Claude\ClaudeDriver']]), new FixtureCase('a validation by label key or class is found and matching two records passes', ['tests/Fixtures/DriverChecks'], [['line' => 18, 'value' => 'Claude Code'], ['line' => 24, 'value' => 'codex'], ['line' => 31, 'value' => 'App\Drivers\Claude\ClaudeDriver']])];
     }
 }

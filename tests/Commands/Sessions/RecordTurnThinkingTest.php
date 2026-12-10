@@ -84,7 +84,7 @@ final class RecordTurnThinkingTest extends TestCase
     /**
      * @return Closure(TurnThinkingChanged): bool
      */
-    private function repliesIn(string|null $inboxId): Closure
+    private function repliesIn(string|null $inboxId = null): Closure
     {
         return fn (TurnThinkingChanged $event) => $inboxId !== null && $event->replyInboxId === $inboxId;
     }

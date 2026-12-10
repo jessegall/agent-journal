@@ -10,10 +10,13 @@ use PhpParser\Node\Stmt;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
+use Tools\Refactoring\PHP\Tools\IdOnlyReads;
+use Tools\Refactoring\PHP\Support\RefactorTool;
 
 /**
  * A handler's read of a #[Bind] resolver used only for the id its command carries, and a #[Bind] resolver it never
- * reads. IdOnlyReadsTest reads it; tools/refactoring/id-only-reads.php fixes both.
+ * reads. IdOnlyQueriesTest reads it; `php tools/refactor id-only-reads` fixes both.
  *
  * @extends ArchitectureValidator<string>
  */
@@ -21,7 +24,7 @@ final readonly class IdOnlyReadScan extends ArchitectureValidator
 {
     public function key(): string
     {
-        return 'id-only-reads-2';
+        return 'id-only-reads:1';
     }
 
     /**
@@ -29,8 +32,8 @@ final readonly class IdOnlyReadScan extends ArchitectureValidator
      */
     public function collect(ParsedFile $file): array
     {
-        $reads = array_map(self::findingOf(...), self::readsIn($file));
-        $unread = array_map(self::unreadFindingOf(...), self::unreadIn($file));
+        $reads = array_map(self::findingOf(...), self::readsIn($file->statements));
+        $unread = array_map(self::unreadFindingOf(...), self::unreadIn($file->statements));
 
         return [...$reads, ...$unread];
     }
@@ -40,13 +43,14 @@ final readonly class IdOnlyReadScan extends ArchitectureValidator
      * the resolver's short name, whether it locks, and the command value a class lock reads when it is not the usual
      * one.
      *
+     * @param  list<Stmt>  $statements
      * @return list<array{handler: string, name: string, parameter: Node\Param, constructor: Stmt\ClassMethod, class: Stmt\Class_, resolver: string, locked: bool, id: string}>
      */
-    public static function unreadIn(ParsedFile $file): array
+    public static function unreadIn(array $statements): array
     {
         $unread = [];
 
-        $classes = NodeIndex::findInstanceOf($file->statements, Stmt\Class_::class);
+        $classes = NodeIndex::findInstanceOf($statements, Stmt\Class_::class);
 
         foreach (array_filter($classes, self::isHandler(...)) as $class) {
             $constructor = $class->getMethod('__construct');
@@ -125,13 +129,14 @@ final readonly class IdOnlyReadScan extends ArchitectureValidator
      * Each id-only read of the file: the handler, the read statement, its variable, its id uses and the command's
      * value that holds the id.
      *
-     * @return list<array{handler: string, read: Stmt\Expression, variable: string, uses: list<Expr\PropertyFetch>, id: string}>
+     * @param  list<Stmt>  $statements
+     * @return list<array{handler: string, method: Stmt\ClassMethod, read: Stmt\Expression, variable: string, uses: list<Expr\PropertyFetch>, id: string}>
      */
-    public static function readsIn(ParsedFile $file): array
+    public static function readsIn(array $statements): array
     {
         $reads = [];
 
-        $classes = NodeIndex::findInstanceOf($file->statements, Stmt\Class_::class);
+        $classes = NodeIndex::findInstanceOf($statements, Stmt\Class_::class);
 
         foreach (array_filter($classes, self::isHandler(...)) as $class) {
             $handle = $class->getMethod('handle');
@@ -210,7 +215,7 @@ final readonly class IdOnlyReadScan extends ArchitectureValidator
 
     /**
      * @param  array<string, string>  $boundIds
-     * @return list<array{handler: string, read: Stmt\Expression, variable: string, uses: list<Expr\PropertyFetch>, id: string}>
+     * @return list<array{handler: string, method: Stmt\ClassMethod, read: Stmt\Expression, variable: string, uses: list<Expr\PropertyFetch>, id: string}>
      */
     private static function readsOf(string $handler, Stmt\ClassMethod $handle, array $boundIds): array
     {
@@ -232,7 +237,7 @@ final readonly class IdOnlyReadScan extends ArchitectureValidator
 
             if ($uses !== null) {
                 $id = "\${$command}->{$boundIds[$property]}";
-                $reads[] = ['handler' => $handler, 'read' => $statement, 'variable' => $variable, 'uses' => $uses, 'id' => $id];
+                $reads[] = ['handler' => $handler, 'method' => $handle, 'read' => $statement, 'variable' => $variable, 'uses' => $uses, 'id' => $id];
             }
         }
 
@@ -287,5 +292,19 @@ final readonly class IdOnlyReadScan extends ArchitectureValidator
         $isOnlyForId = $ids !== [] && count($names) === count($ids) + 1;
 
         return $isOnlyForId ? array_values($ids) : null;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a read used only for its id and an unread resolver are found and a read that changes its record is not', ['tests/Fixtures/IdOnlyReads'], ['ForwardNoteHandler::$note is read nowhere: delete it and lock its record with #[Lock(NoteResolver::class)] on the class', 'HandOverNoteHandler::handle reads $note only for its id: use $command->noteId'], leftAfterTool: []), new FixtureCase('no handler reads a record only for its id', ['tests/Fixtures/IdOnlyReads'], ['ForwardNoteHandler::$note is read nowhere: delete it and lock its record with #[Lock(NoteResolver::class)] on the class', 'HandOverNoteHandler::handle reads $note only for its id: use $command->noteId'])];
+    }
+    /**
+     * The tool that fixes what the rule finds.
+     */
+    public function fixingTool(): RefactorTool|null
+    {
+        return new IdOnlyReads();
     }
 }

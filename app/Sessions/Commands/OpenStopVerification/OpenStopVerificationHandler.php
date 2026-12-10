@@ -5,13 +5,17 @@ declare(strict_types=1);
 namespace App\Sessions\Commands\OpenStopVerification;
 
 use App\Agents\Models\AgentSession;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
+use App\Sessions\Commands\CertifyStopVerification\CertifyStopVerificationCommand;
 use App\Sessions\Dtos\StartPolicy;
 use App\Sessions\Enums\StopVerificationStatus;
 use App\Sessions\Models\StopVerification;
 use App\Support\Resolver\Attributes\Bind;
+use Generator;
 
+#[Atomic]
 final readonly class OpenStopVerificationHandler implements CommandHandler
 {
     private const string NO_CONDITIONS_SUBMISSION = 'no-conditions';
@@ -28,7 +32,10 @@ final readonly class OpenStopVerificationHandler implements CommandHandler
 
     ) {}
 
-    public function handle(OpenStopVerificationCommand $command): void
+    /**
+     * @return Generator<int, CertifyStopVerificationCommand, mixed, void>
+     */
+    public function handle(OpenStopVerificationCommand $command): Generator
     {
         $stopId = $command->stopId;
 
@@ -43,21 +50,25 @@ final readonly class OpenStopVerificationHandler implements CommandHandler
         $policy = $session->frozen_policy->get();
         $attempt = $session->createStopVerification($stopId, $policy);
 
-        $this->passWithoutConditions($policy, $attempt);
+        if ($this->settleWithoutConditions($policy, $attempt)) {
+            yield new CertifyStopVerificationCommand($session->id, $stopId);
+        }
     }
 
     /**
-     * A stop with no conditions has nothing to wait on: it passes and its work is certified as it opens.
+     * A stop with no conditions has nothing to wait on: it passes as it opens, and answers whether it did, so its work
+     * is certified.
      */
-    private function passWithoutConditions(StartPolicy $policy, StopVerification $attempt): void
+    private function settleWithoutConditions(StartPolicy $policy, StopVerification $attempt): bool
     {
         $isWaitingOnNothing = $policy->stopConditions->isEmpty() && ! $attempt->isSettled();
 
         if (! $isWaitingOnNothing) {
-            return;
+            return false;
         }
 
         $attempt->settle(StopVerificationStatus::Passed, self::NO_CONDITIONS_SUBMISSION, '');
-        $attempt->certify();
+
+        return true;
     }
 }

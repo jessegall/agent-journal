@@ -15,6 +15,7 @@ use PhpParser\Node\Stmt\Class_;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * @extends ArchitectureValidator<array{line: int, fault: string}>
@@ -107,5 +108,12 @@ final readonly class RequestScopeScan extends ArchitectureValidator
         $constructor = $class->getMethod('__construct');
 
         return $constructor !== null && $constructor->isPrivate();
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('an unscoped request and resolver are reported', ['tests/Fixtures/RequestScope'], [['line' => 9, 'fault' => 'Add #[Scoped] to Tests\Fixtures\RequestScope\UnscopedRequest.'], ['line' => 13, 'fault' => 'Add #[Scoped] to Tests\Fixtures\RequestScope\UnscopedResolver.']])];
     }
 }

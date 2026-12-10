@@ -26,13 +26,15 @@ final class WriteShellCommandReaderTest extends TestCase
 
     public function test_the_classified_program_keeps_the_reader_it_was_given(): void
     {
+        $agentId = $this->journal->localAgentId('agent-1');
         $this->journal->runAsAgentId(
-            $this->journal->localAgentId('agent-1'),
+            $agentId,
             new ClassifyShellCommandCommand(program: 'acme-check', group: ShellCommandGroup::Inspection),
         );
 
+        $localAgentId = $this->journal->localAgentId('agent-1');
         $this->journal->runAsAgentId(
-            $this->journal->localAgentId('agent-1'),
+            $localAgentId,
             new WriteShellCommandReaderCommand(program: 'acme-check', reader: $this->reader()),
         );
 

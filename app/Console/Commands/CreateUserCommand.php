@@ -4,30 +4,66 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
-use App\Access\Actions\CreateNewUser;
+use App\Access\Commands\RegisterUser\RegisterUserCommand;
+use App\Access\Concerns\PasswordValidationRules;
+use App\Access\Models\User;
+use App\Bus\Contracts\JournalCommandDispatcher;
 use Illuminate\Console\Command;
+use Illuminate\Contracts\Validation\Factory as ValidationFactory;
+use Illuminate\Validation\Rule;
 
 final class CreateUserCommand extends Command
 {
+    use PasswordValidationRules;
+
     protected $signature = 'access:user-create
         {name : The name the user is shown by}
         {email : The address the user signs in with}';
 
     protected $description = 'Create a user account with its own service; the password is asked for';
 
-    public function handle(CreateNewUser $users): int
+    public function handle(ValidationFactory $validation, JournalCommandDispatcher $commands): int
     {
         $password = (string) $this->secret('Password');
+        $name = (string) $this->argument('name');
+        $email = (string) $this->argument('email');
 
-        $user = $users->create([
-            'name' => (string) $this->argument('name'),
-            'email' => (string) $this->argument('email'),
+        $input = [
+            'name' => $name,
+            'email' => $email,
             'password' => $password,
             'password_confirmation' => $password,
-        ]);
+        ];
+
+        $validation->make($input, $this->rules())->validate();
+
+        $command = new RegisterUserCommand($name, $email, $password);
+        $user = $commands->run(RegisterUserCommand::WORK, $command)->get();
 
         $this->info("Created user {$user->id}.");
 
         return self::SUCCESS;
+    }
+
+    /**
+     * @return array<string, list<mixed>>
+     */
+    private function rules(): array
+    {
+        return [
+            'name' => [
+                'required',
+                'string',
+                'max:255',
+            ],
+            'email' => [
+                'required',
+                'string',
+                'email',
+                'max:255',
+                Rule::unique(User::class),
+            ],
+            'password' => $this->passwordRules(),
+        ];
     }
 }

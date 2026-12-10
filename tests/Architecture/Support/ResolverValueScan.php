@@ -15,6 +15,7 @@ use PhpParser\Node\Stmt\Property;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The places where a resolver wraps its own value in a lazy or Inertia prop, and the #[DataResolver] properties typed with
@@ -148,5 +149,12 @@ final readonly class ResolverValueScan extends ArchitectureValidator
         $names = NodeIndex::findInstanceOf($type, Name::class);
 
         return array_any($names, fn (Name $name): bool => $name->getLast() === 'Lazy');
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a wrapping resolver and a bare lazy property are listed', ['tests/Fixtures/ResolverValues', 'tests/Fixtures/ResolverValues/NotePages.php'], [['line' => 19, 'fault' => 'a resolver returns the value; the #[Resolver] attribute wraps it'], ['line' => 17, 'fault' => 'a resolver returns the value, not a prop'], ['line' => 35, 'fault' => 'a resolver returns the value; the #[Resolver] attribute wraps it'], ['line' => 42, 'fault' => 'type it with the type that says when it is sent, such as InertiaLazy or MergeProp']])];
     }
 }

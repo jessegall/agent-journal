@@ -50,9 +50,10 @@ final class RevokeRunOutcomeAccessTest extends TestCase
         $this->journal->actAs('Kim');
 
         $this->assertFalse($run->refresh()->hasOutcomeFor($kim));
+        $actual = NotificationScope::query()->where('recipient_id', $kim->id)->sole()->unread_count;
         $this->assertSame(
             0,
-            NotificationScope::query()->where('recipient_id', $kim->id)->sole()->unread_count,
+            $actual,
         );
     }
 }

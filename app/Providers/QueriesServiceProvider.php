@@ -62,10 +62,7 @@ final class QueriesServiceProvider extends ServiceProvider
 
         $events->listen(
             'eloquent.retrieved: *',
-            static fn (
-                string $event,
-                array $models,
-            ) => ReadMeter::ofCurrentScope()->recordModel($models[0]::class),
+            static fn () => ReadMeter::ofCurrentScope()->recordModel(),
         );
     }
 
@@ -87,25 +84,9 @@ final class QueriesServiceProvider extends ServiceProvider
         $connection->beforeExecuting(self::recordQuery(...));
     }
 
-    /**
-     * @param  array<mixed>  $bindings
-     */
-    private static function recordQuery(string $query, array $bindings, Connection $on): void
+    private static function recordQuery(): void
     {
-        $isWrite = ! self::doesOnlyRead($query);
-
-        ReadMeter::ofCurrentScope()->recordQuery((string) $on->getName(), $isWrite);
-    }
-
-    /**
-     * A statement that only reads: a select, or a with that ends in one.
-     */
-    private static function doesOnlyRead(string $query): bool
-    {
-        return preg_match(
-            '/^\\s*(select|with|show|explain)\\b/i',
-            $query,
-        ) === 1 && preg_match('/\\b(insert|update|delete)\\b/i', $query) !== 1;
+        ReadMeter::ofCurrentScope()->recordQuery();
     }
 
     /**

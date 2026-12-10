@@ -12,8 +12,6 @@ use App\Access\ReadGrant;
 use App\Accounts\AccountSignInService;
 use App\Accounts\Commands\WatchUnwatchedSignIns\WatchUnwatchedSignInsCommand;
 use App\Accounts\Policies\AccountPolicy;
-use App\Actors\ActorAttention;
-use App\Actors\Contracts\ActorAttention as ActorAttentionContract;
 use App\Actors\Contracts\ActorProviderRegistration;
 use App\Agents\AgentActorProvider;
 use App\Agents\AgentAssigneeProvider;
@@ -44,10 +42,10 @@ use App\Sessions\Commands\StopIdleDrivers\StopIdleDriversCommand;
 use App\Sessions\Contracts\AgentCallContext;
 use App\Sessions\Contracts\AgentCatalogue as AgentCatalogueContract;
 use App\Sessions\Contracts\CurrentSession;
-use App\Sessions\Contracts\SessionProvenance as SessionProvenanceContract;
+use App\Sessions\Contracts\SessionOriginProvider as ProviderContract;
 use App\Sessions\Contracts\SessionTokenSource as SessionTokenSourceContract;
 use App\Sessions\Exceptions\AgentContextMissing;
-use App\Sessions\SessionProvenance;
+use App\Sessions\SessionOriginProvider;
 use App\Sessions\SessionTokenSource;
 use App\Sessions\StartEnvironment;
 use Illuminate\Console\Scheduling\Schedule;
@@ -73,7 +71,6 @@ final class AgentsServiceProvider extends ServiceProvider
 
         $this->bindSessionContext();
 
-        $this->app->scoped(ActorAttentionContract::class, ActorAttention::class);
         $this->app->scoped(AgentContext::class, AgentContextMissing::throwing()->forRequest());
         $this->app->scoped(AgentAssigneeProvider::class);
 
@@ -183,7 +180,7 @@ final class AgentsServiceProvider extends ServiceProvider
 
     private function bindSessionAdmission(): void
     {
-        $this->app->bind(SessionProvenanceContract::class, SessionProvenance::class);
+        $this->app->bind(ProviderContract::class, SessionOriginProvider::class);
 
         $this->app->bind(StartEnvironment::class, StartEnvironment::ofCurrentProcess(...));
         $this->app->bind(SessionTokenSourceContract::class, SessionTokenSource::class);

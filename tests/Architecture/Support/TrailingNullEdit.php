@@ -6,7 +6,7 @@ namespace Tests\Architecture\Support;
 
 use App\Support\Reflection\ReflectedParameter;
 use App\Support\Reflection\Reflector;
-use Tools\Refactoring\SourceEdit;
+use Tools\Refactoring\PHP\Support\SourceEdit;
 
 /**
  * Checks the cached call locations against current signatures so changes to a callee take effect on unchanged callers.

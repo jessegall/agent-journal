@@ -1,0 +1,295 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tools\Refactoring\PHP\Steps;
+
+use Composer\Autoload\ClassLoader;
+use PhpParser\Comment;
+use PhpParser\Comment\Doc;
+use PhpParser\Node;
+use PhpParser\Node\Identifier;
+use PhpParser\Node\Name;
+use PhpParser\Node\Name\FullyQualified;
+use PhpParser\Node\Scalar\String_;
+use PhpParser\Node\UseItem;
+use Tools\Refactoring\PHP\Support\ClassNameText;
+use Tools\Refactoring\PHP\Support\CodebaseTree;
+use Tools\Refactoring\PHP\Support\Exceptions\ClassMoveRefused;
+use Tools\Refactoring\PHP\Support\RefactorStep;
+use Tools\Refactoring\PHP\Support\TreeFile;
+
+/**
+ * Moves or renames classes on the shared tree: every name that points at a moved class, its imports, the strings and
+ * comments that write it, the declaration's name and namespace, and its file's place by the project's PSR-4 map. Built
+ * with its moves, it is a step any tool lists: new MoveClassesStep($moves, $root).
+ */
+final readonly class MoveClassesStep implements RefactorStep
+{
+    /**
+     * @param  array<string, string>  $moves  old full class name to new full class name
+     */
+    public function __construct(private array $moves, private string $root) {}
+
+    public function __invoke(CodebaseTree $tree): void
+    {
+        $moves = $this->moves;
+        $paths = $this->pathMoves($moves);
+        $shortNames = array_values(array_unique(array_map(ClassNameText::shortName(...), array_keys($moves))));
+
+        foreach ($tree->files($shortNames) as $file) {
+            $this->rewrite($file, $moves, $paths);
+        }
+
+        foreach ($moves as $old => $new) {
+            $this->moveDeclaration($tree, $old, $new);
+        }
+    }
+
+    /**
+     * Each moved class's file, relative to the root, to its new place.
+     *
+     * @param  array<string, string>  $moves
+     * @return array<string, string>
+     */
+    private function pathMoves(array $moves): array
+    {
+        $paths = [];
+
+        foreach ($moves as $old => $new) {
+            $paths[$this->relative($this->pathOf($old))] = $this->relative($this->pathOf($new));
+        }
+
+        return $paths;
+    }
+
+    /**
+     * @param  array<string, string>  $moves
+     * @param  array<string, string>  $paths
+     */
+    private function rewrite(TreeFile $file, array $moves, array $paths): void
+    {
+        $namespace = $file->namespaceNode()?->name?->toString() ?? '';
+        $shortRenames = $this->renameImports($file, $moves);
+        $imported = $file->imports();
+
+        foreach ($file->nodesOf(Name::class) as $name) {
+            $this->renameName($file, $name, $moves, $namespace, $shortRenames);
+        }
+
+        foreach ($file->nodesOf(String_::class) as $string) {
+            $renamed = ClassNameText::renamedText($string->value, $moves, $paths);
+
+            if ($renamed !== $string->value) {
+                $string->value = $renamed;
+                $string->setAttribute('rawValue', null);
+                $file->markChanged();
+            }
+        }
+
+        foreach ($file->find(static fn (Node $node) => $node->getComments() !== []) as $node) {
+            $this->renameComments($file, $node, $moves, $paths, $shortRenames, $namespace, $imported);
+        }
+    }
+
+    /**
+     * Points each import of a moved class at its new name, and answers the short names a moved import now gives.
+     *
+     * @param  array<string, string>  $moves
+     * @return array<string, string> old short name, lowercase, to new short name
+     */
+    private function renameImports(TreeFile $file, array $moves): array
+    {
+        $shortRenames = [];
+
+        foreach ($file->nodesOf(UseItem::class) as $item) {
+            $full = $item->name->toString();
+            $new = $moves[$full] ?? null;
+
+            if ($new === null) {
+                continue;
+            }
+
+            $oldShort = ClassNameText::shortName($full);
+            $newShort = ClassNameText::shortName($new);
+
+            if ($item->alias === null && $oldShort !== $newShort) {
+                $shortRenames[strtolower($oldShort)] = $newShort;
+            }
+
+            $item->name = new Name($new, $item->name->getAttributes());
+            $file->markChanged();
+        }
+
+        return $shortRenames;
+    }
+
+    /**
+     * @param  array<string, string>  $moves
+     * @param  array<string, string>  $shortRenames
+     */
+    private function renameName(TreeFile $file, Name $name, array $moves, string $namespace, array $shortRenames): void
+    {
+        if ($name->getAttribute('parent') instanceof UseItem) {
+            return;
+        }
+
+        $new = $moves[CodebaseTree::resolvedNameOf($name)] ?? null;
+
+        if ($new === null) {
+            return;
+        }
+
+        $file->markChanged();
+
+        if ($name instanceof FullyQualified) {
+            $name->name = $new;
+
+            return;
+        }
+
+        $first = strtolower($name->getFirst());
+
+        if (isset($file->imports()[$first])) {
+            $renamedFirst = $shortRenames[$first] ?? $name->getFirst();
+            $name->name = implode('\\', [$renamedFirst, ...array_slice($name->getParts(), 1)]);
+
+            return;
+        }
+
+        if (ClassNameText::namespaceOf($new) !== $namespace) {
+            $file->import($new);
+        }
+
+        $name->name = ClassNameText::shortName($new);
+    }
+
+    /**
+     * @param  array<string, string>  $moves
+     * @param  array<string, string>  $paths
+     * @param  array<string, string>  $shortRenames
+     * @param  array<string, string>  $imported
+     */
+    private function renameComments(
+        TreeFile $file,
+        Node $node,
+        array $moves,
+        array $paths,
+        array $shortRenames,
+        string $namespace,
+        array $imported,
+    ): void {
+        $comments = $node->getComments();
+        $renamed = [];
+
+        foreach ($comments as $comment) {
+            $text = ClassNameText::renamedText($comment->getText(), $moves, $paths);
+            $text = ClassNameText::renamedBareNames($text, $shortRenames, $moves, $namespace, $imported);
+            $renamed[] = $text === $comment->getText() ? $comment : self::commentLike($comment, $text);
+        }
+
+        if ($renamed === $comments) {
+            return;
+        }
+
+        $node->setAttribute('comments', $renamed);
+        $file->markChanged();
+    }
+
+    private static function commentLike(Comment $comment, string $text): Comment
+    {
+        $place = [$comment->getStartLine(), $comment->getStartFilePos(), $comment->getStartTokenPos()];
+
+        return $comment instanceof Doc ? new Doc($text, ...$place) : new Comment($text, ...$place);
+    }
+
+    /**
+     * Renames the declaration, gives it its new namespace, and moves its file by the PSR-4 map.
+     */
+    private function moveDeclaration(CodebaseTree $tree, string $old, string $new): void
+    {
+        $declaration = $tree->classDeclaration($old);
+        $file = $tree->declaringFileOf($old);
+
+        if ($declaration === null || $file === null) {
+            throw ClassMoveRefused::notInCodebase($old);
+        }
+
+        $declaration->name = new Identifier(ClassNameText::shortName($new));
+        $namespace = $file->namespaceNode();
+        $newNamespace = ClassNameText::namespaceOf($new);
+
+        if ($namespace !== null && $namespace->name?->toString() !== $newNamespace) {
+            $this->importOldNeighbours($file, $namespace->name?->toString() ?? '', $old);
+            $namespace->name = new Name($newNamespace);
+        }
+
+        $file->moveTo($this->pathOf($new));
+    }
+
+    /**
+     * Imports each class of the old namespace the moved file names without a namespace, as it no longer sits beside
+     * them.
+     */
+    private function importOldNeighbours(TreeFile $file, string $oldNamespace, string $moved): void
+    {
+        foreach ($file->nodesOf(Name::class) as $name) {
+            $resolved = CodebaseTree::resolvedNameOf($name);
+            $isNeighbour = ! $name->isQualified() && ! $name->isFullyQualified() && ! $name->isSpecialClassName()
+                && ClassNameText::namespaceOf($resolved) === $oldNamespace && $resolved !== $moved;
+
+            if ($isNeighbour && ! $name->getAttribute('parent') instanceof UseItem) {
+                $file->import($resolved);
+            }
+        }
+    }
+
+    /**
+     * Where a class's file lives, or would live, by the project's PSR-4 map: the longest prefix that names it.
+     */
+    private function pathOf(string $class): string
+    {
+        $found = '';
+        $folder = '';
+
+        foreach (ClassLoader::getRegisteredLoaders() as $loader) {
+            foreach ($loader->getPrefixesPsr4() as $prefix => $folders) {
+                if (str_starts_with($class, $prefix) && strlen($prefix) > strlen($found)) {
+                    $found = $prefix;
+                    $folder = self::normalized($folders[0]);
+                }
+            }
+        }
+
+        if ($found === '') {
+            throw ClassMoveRefused::noPlace($class);
+        }
+
+        $rest = str_replace('\\', '/', substr($class, strlen($found)));
+
+        return "{$folder}/{$rest}.php";
+    }
+
+    /**
+     * The path with its . and .. parts worked out, also for a folder that does not exist yet.
+     */
+    private static function normalized(string $path): string
+    {
+        $parts = [];
+
+        foreach (explode('/', $path) as $part) {
+            if ($part === '..') {
+                array_pop($parts);
+            } elseif ($part !== '.' && $part !== '') {
+                $parts[] = $part;
+            }
+        }
+
+        return '/'.implode('/', $parts);
+    }
+
+    private function relative(string $path): string
+    {
+        return str_starts_with($path, $this->root.'/') ? substr($path, strlen($this->root) + 1) : $path;
+    }
+}

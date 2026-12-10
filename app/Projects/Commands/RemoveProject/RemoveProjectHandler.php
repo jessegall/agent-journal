@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Projects\Commands\RemoveProject;
 
+use App\Agents\Commands\KeepAgentProjects\KeepAgentProjectsCommand;
 use App\Agents\Models\Agent;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
@@ -69,7 +70,13 @@ final readonly class RemoveProjectHandler implements CommandHandler
             throw ProjectFolderRefused::worktreesRetained($projectId);
         }
 
-        $this->removeFolders($projectId, $folder, $linked);
+        foreach ($this->agents->resolve() as $agent) {
+            $projects = $agent->project_set->withoutProject($projectId);
+
+            yield new KeepAgentProjectsCommand($agent->id, $projects);
+        }
+
+        $this->removeFolders($folder, $linked);
     }
 
     /** @return Option<HostMachineFolder> */
@@ -84,13 +91,8 @@ final readonly class RemoveProjectHandler implements CommandHandler
      * @param  Option<ProjectFolder>  $folder
      * @param  Option<HostMachineFolder>  $linked
      */
-    private function removeFolders(string $projectId, Option $folder, Option $linked): void
+    private function removeFolders(Option $folder, Option $linked): void
     {
-        foreach ($this->agents->resolve() as $agent) {
-            $projects = $agent->project_set->withoutProject($projectId);
-            $agent->setProjects($projects);
-        }
-
         $folder->forAll(static fn (ProjectFolder $removed) => $removed->remove());
         $linked->forAll(static fn (HostMachineFolder $removed) => $removed->remove());
     }

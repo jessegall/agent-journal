@@ -6,15 +6,16 @@ namespace App\Processes\Listeners;
 
 use App\Actors\ActorReference;
 use App\Actors\AttentionOrigin;
-use App\Actors\Contracts\ActorAttention;
+use App\Actors\Commands\RequestActorAttention\RequestActorAttentionCommand;
 use App\Actors\Enums\ActorAbility;
 use App\Bus\Attributes\Listeners\InCommandTransaction;
-use App\Bus\Contracts\Events\Listener;
+use App\Bus\Contracts\TransactionResultListener;
 use App\Processes\Events\RunOutcomeRecorded;
 use App\Processes\Models\ProcessRun;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Scoped;
+use Generator;
 
 #[InCommandTransaction]
 
@@ -22,7 +23,7 @@ use App\Support\Resolver\Attributes\Scoped;
  * Asks the agent whose command went on past its wait under a number for its attention once that command ended, so an
  * idle agent takes a turn and is told the output ended; a run of no agent, or one that never moved on, asks nobody.
  */
-final readonly class RequestTurnForEndedOutput implements Listener
+final readonly class RequestTurnForEndedOutput implements TransactionResultListener
 {
     /**
      * @param  ProcessRunResolver<ProcessRun>  $run
@@ -34,19 +35,20 @@ final readonly class RequestTurnForEndedOutput implements Listener
         #[Bind, Scoped(ProcessRunResolver::ACROSS_ACTORS, ProcessRunResolver::ACROSS_PROJECTS)]
         private ProcessRunResolver $run,
 
-        // ----------[ Dependencies ]----------
-
-        private ActorAttention $attention,
-
     ) {}
 
-    public function handle(RunOutcomeRecorded $event): void
+    /**
+     * @return Generator<int, RequestActorAttentionCommand, mixed, void>
+     */
+    public function handle(RunOutcomeRecorded $event): Generator
     {
         $run = $this->run->resolve();
         $actor = $run->owningActor();
 
         if ($this->hasExistingSessionOutput($run, $actor)) {
-            $this->attention->request($actor, AttentionOrigin::output($event->runId, $event->attemptId));
+            $origin = AttentionOrigin::output($event->runId, $event->attemptId);
+
+            yield new RequestActorAttentionCommand($actor, $origin);
         }
     }
 

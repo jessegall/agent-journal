@@ -53,9 +53,11 @@ final class SessionBaseStateFactoryTest extends TestCase
         $baseStates = $this->app->make(SessionBaseStateFactory::class);
         $upgraded = $baseStates->rooted(new FrameRecordList($withoutRoot), $session->target);
 
+        $expected = array_map(fn (FrameRecord $record) => $record->typeKey, $opened);
+        $actual = array_map(fn (FrameRecord $record) => $record->typeKey, $upgraded->all());
         $this->assertSame(
-            array_map(fn (FrameRecord $record) => $record->typeKey, $opened),
-            array_map(fn (FrameRecord $record) => $record->typeKey, $upgraded->all()),
+            $expected,
+            $actual,
         );
         $kept = array_values(array_filter(
             $upgraded->all(),

@@ -56,9 +56,10 @@ final class ProposeRuleDeclarationTest extends TestCase
 
         $request = ShellRequest::query()->findOrFail($requestId);
         $this->assertSame(RequestStatus::AwaitingSampleApproval, $request->status);
+        $actual = RuleProposal::query()->where('shell_request_id', $requestId)->sole()->id;
         $this->assertSame(
             $receipt->proposalId,
-            RuleProposal::query()->where('shell_request_id', $requestId)->sole()->id,
+            $actual,
         );
     }
 

@@ -23,6 +23,7 @@ use PhpParser\Node\Stmt\Return_;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Finds where code chooses behaviour by the kind of actor: an actor class's stored type compared or matched on, a call
@@ -173,7 +174,7 @@ final readonly class ActorCategoryScan extends ArchitectureValidator
         return false;
     }
 
-    private static function isPermissionOutcome(Expr|null $outcome): bool
+    private static function isPermissionOutcome(Expr|null $outcome = null): bool
     {
         return $outcome instanceof Expr\Throw_
             || ($outcome instanceof Expr\ConstFetch && in_array($outcome->name->toLowerString(), ['true', 'false'], true));
@@ -203,5 +204,12 @@ final readonly class ActorCategoryScan extends ArchitectureValidator
     private static function at(ParsedFile $file, Node $node, string $what): string
     {
         return "{$file->path}:{$node->getStartLine()} {$what}";
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('the scan finds a choice on the agent type', ['tests/Fixtures/Architecture/ActorCategory/AgentOnlyGreeting.php'], ['tests/Fixtures/Architecture/ActorCategory/AgentOnlyGreeting.php:17 chooses behaviour by the stored type of an actor class']), new FixtureCase('the scan finds predicates that choose behaviour and leaves identity matching', ['tests/Fixtures/Architecture/ActorCategory/ActorChoice.php'], ['tests/Fixtures/Architecture/ActorCategory/ActorChoice.php:13 chooses behaviour by an actor category predicate', 'tests/Fixtures/Architecture/ActorCategory/ActorChoice.php:17 chooses behaviour by an actor category predicate', 'tests/Fixtures/Architecture/ActorCategory/ActorChoice.php:21 chooses behaviour by an actor category predicate', 'tests/Fixtures/Architecture/ActorCategory/ActorChoice.php:26 chooses behaviour by an actor category predicate'])];
     }
 }

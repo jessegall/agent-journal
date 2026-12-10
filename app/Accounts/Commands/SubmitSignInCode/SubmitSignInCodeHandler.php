@@ -6,8 +6,12 @@ namespace App\Accounts\Commands\SubmitSignInCode;
 
 use App\Accounts\AccountLoginService;
 use App\Accounts\AgentUserService;
+use App\Accounts\Commands\EndSignIn\EndSignInCommand;
+use App\Accounts\Commands\PublishSignIn\PublishSignInCommand;
 use App\Accounts\Concerns\RunsSignIns;
+use App\Accounts\Dtos\SignInStep;
 use App\Accounts\Models\SignInAttempt;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\AdvisoryLock;
 use App\Bus\Contracts\CommandHandler;
 use App\Docker\Contracts\DockerService as Docker;
@@ -17,7 +21,10 @@ use App\Resolvers\Accounts\SignInAttemptResolver;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
+use Generator;
 use Illuminate\Container\Attributes\Config;
+
+#[Atomic]
 
 final readonly class SubmitSignInCodeHandler implements CommandHandler
 {
@@ -47,13 +54,21 @@ final readonly class SubmitSignInCodeHandler implements CommandHandler
 
     ) {}
 
-    public function handle(SubmitSignInCodeCommand $command): void
+    /**
+     * @return Generator<int, EndSignInCommand|PublishSignInCommand, mixed, void>
+     */
+    public function handle(SubmitSignInCodeCommand $command): Generator
     {
-        $this->withinAttempt($command->attemptId, fn () => $this->submit($command->code));
+        $step = $this->withinAttempt($command->attemptId, fn () => $this->submit($command->code));
+        $child = $step->commandFor($command->attemptId);
+
+        if ($child->isDefined()) {
+            yield $child->get();
+        }
     }
 
-    private function submit(string $code): void
+    private function submit(string $code): SignInStep
     {
-        $this->submitSignIn($this->attempt->resolve(), $code);
+        return $this->submitSignIn($this->attempt->resolve(), $code);
     }
 }

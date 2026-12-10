@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\WatchTurn;
 
+use App\Agents\Commands\EndAgentSessionTurn\EndAgentSessionTurnCommand;
 use App\Agents\Models\AgentSession;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Drivers\DriverService;
 use App\Drivers\Dtos\RunExit;
@@ -13,11 +15,13 @@ use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Models\SessionTurn;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
+use Generator;
 
 /**
  * Settles this very turn when its container exits, never another: a later turn of the session is its own. A run killed
  * for a restart ends as stopped, not failed.
  */
+#[Atomic]
 final readonly class WatchTurnHandler implements CommandHandler
 {
     /**
@@ -36,7 +40,10 @@ final readonly class WatchTurnHandler implements CommandHandler
 
     ) {}
 
-    public function handle(WatchTurnCommand $command): bool
+    /**
+     * @return Generator<int, EndAgentSessionTurnCommand, mixed, bool>
+     */
+    public function handle(WatchTurnCommand $command): Generator
     {
         $session = $this->session->resolve();
 
@@ -52,11 +59,6 @@ final readonly class WatchTurnHandler implements CommandHandler
             return false;
         }
 
-        return $this->watch($turn, $session);
-    }
-
-    private function watch(SessionTurn $turn, AgentSession $session): bool
-    {
         $exit = $this->drivers->get($session->driver_key)->exitOf($turn->asResource());
 
         if ($exit->isEmpty()) {
@@ -66,10 +68,11 @@ final readonly class WatchTurnHandler implements CommandHandler
         }
 
         $turn->exit();
+
         $run = $exit->get();
 
         if ($this->hasNoUnexpectedFailure($run, $turn)) {
-            $session->endTurn(true);
+            yield new EndAgentSessionTurnCommand($session->id, true);
 
             return false;
         }

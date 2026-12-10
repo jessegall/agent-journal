@@ -9,8 +9,8 @@ use App\Agents\Models\AgentStackRecord;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\States\Concerns\ResolvesTargetStacks;
 use App\States\Data\StackTarget;
+use App\States\Engine\StatePush;
 use App\States\Exceptions\StackTargetRefused;
-use App\States\Mutations\StatePush;
 
 /**
  * Pushes a state onto the running stack of an actor work is addressed to, inside the caller's stack transaction; a

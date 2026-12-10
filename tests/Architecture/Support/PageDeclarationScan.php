@@ -12,6 +12,7 @@ use PhpParser\Node\Expr;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Each Inertia render entry point a file holds: Inertia::render, Route::inertia, inertia() and a ResponseFactory's
@@ -129,5 +130,12 @@ final readonly class PageDeclarationScan extends ArchitectureValidator
         $promoted = $constructor === null ? [] : array_filter($constructor->params, fn (Node\Param $parameter) => $parameter->flags !== 0);
 
         return self::typesFactory($promoted, $name);
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a render is caught', ['tests/Fixtures/DeclaredPages'], [['line' => 16, 'type' => 'render', 'detail' => '']])];
     }
 }

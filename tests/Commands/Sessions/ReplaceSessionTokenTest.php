@@ -24,9 +24,10 @@ final class ReplaceSessionTokenTest extends TestCase
     {
         $this->journal->owner()->idleAgent('Writer');
         $account = $this->journal->createAccount('Start');
+        $agentId = $this->journal->agentCalled('Writer')->id;
         $id = $this->journal->asSystem(
             new OpenSessionCommand(
-                $this->journal->agentCalled('Writer')->id,
+                $agentId,
                 new SessionOptions($account->driver, $account->id, 'haiku', 'low'),
             ),
         )->get()->id;

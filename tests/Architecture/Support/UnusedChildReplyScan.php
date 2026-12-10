@@ -14,6 +14,7 @@ use PhpParser\Node\Stmt\Expression;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The child commands a command handler yields as a bare statement, so their reply is never used, in a handler that
@@ -56,9 +57,10 @@ final readonly class UnusedChildReplyScan extends ArchitectureValidator
     private static function isUnmarkedHandler(Class_ $class): bool
     {
         $implements = array_map(fn (Node\Name $name) => $name->toString(), $class->implements);
+        $attrs = array_merge(...array_map(fn (Node\AttributeGroup $group) => $group->attrs, $class->attrGroups));
         $attributes = array_map(
             fn (Node\Attribute $attribute) => $attribute->name->toString(),
-            array_merge(...array_map(fn (Node\AttributeGroup $group) => $group->attrs, $class->attrGroups)),
+            $attrs,
         );
 
         return in_array(CommandHandler::class, $implements, true) && ! in_array(Atomic::class, $attributes, true);
@@ -73,5 +75,12 @@ final readonly class UnusedChildReplyScan extends ArchitectureValidator
         $class = $yielded instanceof New_ && $yielded->class instanceof Node\Name ? $yielded->class->toString() : '';
 
         return str_ends_with($class, 'Command') ? $class : null;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('no handler yields a child whose reply it never uses', ['tests/Fixtures/HandlerAnswerType'], [['line' => 14, 'handler' => 'Tests\Fixtures\HandlerAnswerType\UnusedDrawHandler', 'command' => 'Tests\Fixtures\HandlerAnswerType\DrawCardCommand']]), new FixtureCase('only an unused reply of an unmarked handler is found', ['tests/Fixtures/HandlerAnswerType'], [['line' => 14, 'handler' => 'Tests\Fixtures\HandlerAnswerType\UnusedDrawHandler', 'command' => 'Tests\Fixtures\HandlerAnswerType\DrawCardCommand']])];
     }
 }

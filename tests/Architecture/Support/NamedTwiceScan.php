@@ -10,6 +10,7 @@ use PhpParser\Node\Scalar\String_;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The chains that make a record under a name and read it back by the same name at once: a call x('A', ...) followed
@@ -73,5 +74,12 @@ final readonly class NamedTwiceScan extends ArchitectureValidator
         $first = $call->isFirstClassCallable() ? null : ($call->getArgs()[0] ?? null);
 
         return $first !== null && $first->value instanceof String_ ? $first->value->value : '';
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('no test names a record twice to make and read it', ['tests/Fixtures/Architecture/NamedTwice/NamedTwiceChain.php'], [['line' => 17, 'verb' => 'task', 'name' => 'Ship']]), new FixtureCase('the scan finds a name read back at once and passes the others', ['tests/Fixtures/Architecture/NamedTwice/NamedTwiceChain.php'], [['line' => 17, 'verb' => 'task', 'name' => 'Ship']])];
     }
 }

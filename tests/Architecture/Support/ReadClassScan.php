@@ -13,6 +13,7 @@ use PhpParser\Node\Stmt\ClassMethod;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Every class named for a read (a Reader, a Query, a Finder or a Repository), with the classes it calls statically, makes with new
@@ -105,7 +106,7 @@ final readonly class ReadClassScan extends ArchitectureValidator
     /**
      * @return list<string>
      */
-    private static function namesIn(Node|null $type): array
+    private static function namesIn(Node|null $type = null): array
     {
         if ($type === null) {
             return [];
@@ -116,5 +117,12 @@ final readonly class ReadClassScan extends ArchitectureValidator
         $written = array_map(static fn (Name $name) => $name->toString(), $names);
 
         return $written;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a read class that reads records is found and one that reads none is not', ['tests/Fixtures/ReadClasses'], [['line' => 12, 'class' => 'Tests\Fixtures\ReadClasses\NoteReader', 'reaches' => ['Tests\Fixtures\ModelQueryOwnership\Note']], ['line' => 12, 'class' => 'Tests\Fixtures\ReadClasses\NoteRepository', 'reaches' => ['Tests\Fixtures\ModelQueryOwnership\Note']], ['line' => 12, 'class' => 'Tests\Fixtures\ReadClasses\NoteTitleQuery', 'reaches' => ['Tests\Fixtures\ModelQueryOwnership\Resolvers\NoteCountResolver']], ['line' => 10, 'class' => 'Tests\Fixtures\ReadClasses\WordReader', 'reaches' => []]]), new FixtureCase('every read class is a resolver', ['tests/Fixtures/ReadClasses'], [['line' => 12, 'class' => 'Tests\Fixtures\ReadClasses\NoteReader', 'reaches' => ['Tests\Fixtures\ModelQueryOwnership\Note']], ['line' => 12, 'class' => 'Tests\Fixtures\ReadClasses\NoteRepository', 'reaches' => ['Tests\Fixtures\ModelQueryOwnership\Note']], ['line' => 12, 'class' => 'Tests\Fixtures\ReadClasses\NoteTitleQuery', 'reaches' => ['Tests\Fixtures\ModelQueryOwnership\Resolvers\NoteCountResolver']], ['line' => 10, 'class' => 'Tests\Fixtures\ReadClasses\WordReader', 'reaches' => []]])];
     }
 }

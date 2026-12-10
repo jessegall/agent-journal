@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Tests\Architecture\Support\ProjectNames;
 use Tests\Architecture\TestCase;
 use Tests\Support\AffectedTestPicker;
 
@@ -42,9 +43,7 @@ foreach ($arguments as $argument) {
 }
 
 if ($files === []) {
-    require_once $root.'/tools/refactoring/project-names.php';
-
-    $gitCommand = implode(' ', array_map(escapeshellarg(...), projectGit()));
+    $gitCommand = implode(' ', array_map(escapeshellarg(...), ProjectNames::projectGit()));
     $git = static function (string $command) use ($root, $gitCommand): array {
         exec($gitCommand.' -C '.escapeshellarg($root).' '.$command.' 2>/dev/null', $lines, $status);
 

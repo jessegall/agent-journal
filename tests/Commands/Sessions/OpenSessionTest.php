@@ -49,9 +49,10 @@ final class OpenSessionTest extends TestCase
         $this->journal->startSession('Main', 'First');
 
         $records = array_values(AgentSessionResolver::one($this->journal->sessionOf('Main')->id)->resolve()->projects->all());
+        $actual = array_map(fn (SessionProject $record) => [$record->project_id, $record->mode, $record->is_main, $record->worktree !== null], $records);
         $this->assertSame(
             [[$orchard, WorkspaceMode::Direct, true, false], [$books, WorkspaceMode::Worktree, false, true]],
-            array_map(fn (SessionProject $record) => [$record->project_id, $record->mode, $record->is_main, $record->worktree !== null], $records),
+            $actual,
         );
     }
 

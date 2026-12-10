@@ -197,7 +197,7 @@ final class TurnStateTest extends TestCase
         $this->journal->stateOn('Writer', $this->turnState(), fn (StateHandle $turns) => $turns
             ->event($this->work('message:1'), fn (StateAssert $state) => $state->isLive()));
         $turnId = $this->lastRequestId();
-        $requested = $this->restartRequested(null);
+        $requested = $this->restartRequested();
 
         $this->journal->stateOn('Writer', $this->turnState(), fn (StateHandle $turns) => $turns
             ->event($requested, fn (StateAssert $state) => $state->isLive())
@@ -214,7 +214,7 @@ final class TurnStateTest extends TestCase
 
     public function test_a_failed_restart_lets_the_waiting_work_run(): void
     {
-        $requested = $this->restartRequested(null);
+        $requested = $this->restartRequested();
         $session = $this->journal->sessionCalled('Writer');
         $failed = new AgentRestartFailed($requested->restartId, $session->agent_id, $session->id);
 
@@ -229,7 +229,7 @@ final class TurnStateTest extends TestCase
         $this->assertSame(1, TurnDispatch::query()->count());
     }
 
-    private function restartRequested(string|null $turnId): AgentRestartRequested
+    private function restartRequested(string|null $turnId = null): AgentRestartRequested
     {
         $session = $this->journal->sessionCalled('Writer');
         $restartId = Str::lower((string) Str::ulid());

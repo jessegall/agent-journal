@@ -9,6 +9,7 @@ use PhpParser\Node\Stmt\Namespace_;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Every concrete class of a Data or Values namespace, with the folder word it sits under, so a test can ask whether
@@ -68,5 +69,12 @@ final readonly class DataClassScan extends ArchitectureValidator
         $next = $dataAt === false ? null : ($pieces[$dataAt + 1] ?? null);
 
         return in_array($next, self::SUPPORT_FOLDERS, true);
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a plain class in a data folder and any class in a values folder are named', ['tests/Fixtures/DataClasses'], [['line' => 12, 'class' => 'Tests\Fixtures\DataClasses\Data\LabelDto', 'folder' => 'Data'], ['line' => 10, 'class' => 'Tests\Fixtures\DataClasses\Data\PlainLabel', 'folder' => 'Data'], ['line' => 12, 'class' => 'Tests\Fixtures\DataClasses\Values\OldLabel', 'folder' => 'Values']])];
     }
 }

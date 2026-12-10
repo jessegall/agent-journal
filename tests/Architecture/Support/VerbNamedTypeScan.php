@@ -11,6 +11,7 @@ use PhpParser\Node\Stmt\Interface_;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The classes, interfaces and enums a file declares whose name opens with a verb about what the implementer does
@@ -43,8 +44,9 @@ final readonly class VerbNamedTypeScan extends ArchitectureValidator
 
     public function collect(ParsedFile $file): array
     {
+        $findInstance = NodeIndex::findInstanceOf($file->statements, ClassLike::class);
         $named = array_filter(
-            NodeIndex::findInstanceOf($file->statements, ClassLike::class),
+            $findInstance,
             fn (ClassLike $type): bool => self::isJudged($type) && self::isVerbPhrase((string) $type->name),
         );
 
@@ -83,5 +85,12 @@ final readonly class VerbNamedTypeScan extends ArchitectureValidator
         }
 
         return false;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a type opening with a verb is named and a noun a trait and an attribute pass', ['tests/Fixtures/TypeNames'], ['Tests\Fixtures\TypeNames\RunsLap'])];
     }
 }

@@ -235,9 +235,12 @@ final readonly class EventCallScan extends ArchitectureValidator
         $class = $call->class instanceof Name ? $call->class->toString() : '';
         $method = $call->name instanceof Identifier ? $call->name->toString() : '';
 
+        $startLine = $call->getStartLine();
+        $site = self::siteOf($call);
+
         return new EventCall(
             $file->path,
-            $call->getStartLine(),
+            $startLine,
             "{$class}::{$method}()",
             true,
             false,
@@ -245,7 +248,7 @@ final readonly class EventCallScan extends ArchitectureValidator
             $class,
             $class,
             null,
-            self::siteOf($call),
+            $site,
         );
     }
 
@@ -316,17 +319,22 @@ final readonly class EventCallScan extends ArchitectureValidator
     {
         $class = $event->class instanceof Name ? $event->class->toString() : null;
 
+        $startLine = $yieldFrom->getStartLine();
+        $argument = self::argumentType($event, $yieldFrom);
+        $eventText = self::eventText($event);
+        $site = self::siteOf($yieldFrom);
+
         return new EventCall(
             $file->path,
-            $yieldFrom->getStartLine(),
+            $startLine,
             'yield from',
             true,
             false,
-            self::argumentType($event, $yieldFrom),
-            self::eventText($event),
+            $argument,
+            $eventText,
             $class,
             null,
-            self::siteOf($yieldFrom),
+            $site,
         );
     }
 
@@ -354,17 +362,22 @@ final readonly class EventCallScan extends ArchitectureValidator
 
         [$eventClass, $eventMethod] = $event === null ? [null, null] : self::sentEventOf($event, $call);
 
+        $startLine = $call->getStartLine();
+        $argument = self::argumentType($event, $call);
+        $eventText = self::eventText($event);
+        $site = self::siteOf($call);
+
         return new EventCall(
             $file->path,
-            $call->getStartLine(),
+            $startLine,
             $label,
             $raises,
             $takesOnlyEvents,
-            self::argumentType($event, $call),
-            self::eventText($event),
+            $argument,
+            $eventText,
             $eventClass,
             $eventMethod,
-            self::siteOf($call),
+            $site,
         );
     }
 
@@ -482,7 +495,7 @@ final readonly class EventCallScan extends ArchitectureValidator
         return is_string($parameter->var->name) ? $parameter->var->name : null;
     }
 
-    private static function eventText(Expr|null $event): string
+    private static function eventText(Expr|null $event = null): string
     {
         return match (true) {
             $event === null => '',

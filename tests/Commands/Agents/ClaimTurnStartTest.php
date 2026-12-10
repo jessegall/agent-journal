@@ -40,9 +40,10 @@ final class ClaimTurnStartTest extends TestCase
             'turn start',
         )->get();
         $this->assertFalse($claimed);
+        $actual = AgentSessionResolver::one($request->sessionId)->resolve()->turns()->find($request->id)?->status;
         $this->assertNotSame(
             SessionTurnStatus::Running,
-            AgentSessionResolver::one($request->sessionId)->resolve()->turns()->find($request->id)?->status,
+            $actual,
         );
     }
 
@@ -71,13 +72,15 @@ final class ClaimTurnStartTest extends TestCase
             'turn failure',
         );
 
-        $this->assertFalse($this->journal->asSystem(new ClaimTurnStartCommand($request->sessionId, $request->id),
+        $condition = $this->journal->asSystem(new ClaimTurnStartCommand($request->sessionId, $request->id),
             'turn start',
-        )->get());
+        )->get();
+        $this->assertFalse($condition);
 
+        $actual = AgentSessionResolver::one($request->sessionId)->resolve()->turns()->find($request->id)?->status;
         $this->assertSame(
             SessionTurnStatus::Failed,
-            AgentSessionResolver::one($request->sessionId)->resolve()->turns()->find($request->id)?->status,
+            $actual,
         );
     }
 

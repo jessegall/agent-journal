@@ -16,6 +16,7 @@ use PhpParser\Node\Name;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * @extends ArchitectureValidator<array{line: int, function: string, method: string}>
@@ -140,5 +141,12 @@ final readonly class CollectionArrayScan extends ArchitectureValidator
         }
 
         return ! in_array($name, self::ARRAY_CONVERSIONS, true) && self::isResolvedCollection($expression->var, $collections);
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('array functions are found on direct and assigned collection conversions', ['tests/Fixtures/CollectionArrays/CollectionExample.php'], [['line' => 13, 'function' => 'array_filter', 'method' => 'filter'], ['line' => 14, 'function' => 'array_values', 'method' => 'values']])];
     }
 }

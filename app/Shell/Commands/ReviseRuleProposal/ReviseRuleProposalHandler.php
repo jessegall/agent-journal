@@ -9,6 +9,7 @@ use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Shell\RuleProposalResolver;
 use App\Shell\Commands\AddRuleProposalRevision\AddRuleProposalRevisionCommand;
+use App\Shell\Commands\AnswerShellRequest\AnswerShellRequestCommand;
 use App\Shell\Data\ProposalReceipt;
 use App\Shell\Exceptions\RequestTransitionRefused;
 use App\Shell\Exceptions\RuleProposalRefused;
@@ -44,7 +45,7 @@ final readonly class ReviseRuleProposalHandler implements CommandHandler
     ) {}
 
     /**
-     * @return Generator<int, AddRuleProposalRevisionCommand, mixed, ProposalReceipt>
+     * @return Generator<int, AddRuleProposalRevisionCommand|AnswerShellRequestCommand, mixed, ProposalReceipt>
      *
      * @throws RuleProposalRefused
      * @throws RequestTransitionRefused
@@ -61,8 +62,11 @@ final readonly class ReviseRuleProposalHandler implements CommandHandler
 
         yield new AddRuleProposalRevisionCommand($proposal->id, $command->actor(), $proposed);
 
+        if ($request !== null) {
+            yield new AnswerShellRequestCommand($request->id, $proposal->id);
+        }
+
         $proposal->refresh();
-        $request?->replyWith($proposal);
 
         return ProposalReceipt::of($proposal, $proposed);
     }

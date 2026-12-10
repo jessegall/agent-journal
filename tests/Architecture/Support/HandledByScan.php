@@ -12,6 +12,7 @@ use PhpParser\Node\Stmt\Class_;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /** @extends ArchitectureValidator<array{line: int, parent: string, handler: string|null}> */
 final readonly class HandledByScan extends ArchitectureValidator
@@ -67,5 +68,12 @@ final readonly class HandledByScan extends ArchitectureValidator
         }
 
         return null;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a missing attribute or class is found', ['tests/Fixtures/HandledBy/Commands.php.fixture'], [['line' => 11, 'parent' => 'App\Bus\Command', 'handler' => null], ['line' => 13, 'parent' => 'App\Bus\Command', 'handler' => 'Tests\Fixtures\HandledBy\MissingHandler'], ['line' => 16, 'parent' => 'App\Bus\Command', 'handler' => 'stdClass']])];
     }
 }

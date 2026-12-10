@@ -69,9 +69,10 @@ final class GiveProjectToAgentTest extends TestCase
         );
 
         $records = array_values(AgentResolver::one($reader->id)->resolve()->projectRecords->all());
+        $actual = array_map(self::recordOf(...), $records);
         $this->assertSame(
             [[$this->projectId, WorkspaceMode::Direct, true], [$plain->project_id, WorkspaceMode::Direct, false]],
-            array_map(self::recordOf(...), $records),
+            $actual,
         );
         $this->assertSame($this->projectId, $reader->refresh()->project_id);
     }

@@ -42,20 +42,23 @@ final class SettingCodecTest extends TestCase
         $settings = $this->settings;
 
         foreach (['Reviews', ' spaced ', str_repeat('é', 10)] as $text) {
+            $encodeString = $this->codec->encodeString('Reviews', $settings->title, $text);
+            $actual = $settings->title->valueDecodedBy(
+                $this->codec,
+                'Reviews',
+                $encodeString,
+            );
             $this->assertSame(
                 $text,
-                $settings->title->valueDecodedBy(
-                    $this->codec,
-                    'Reviews',
-                    $this->codec->encodeString('Reviews', $settings->title, $text),
-                ),
+                $actual,
             );
         }
 
         foreach ([true, false] as $flag) {
+            $valueDecodedBy = $settings->notifyOwner->valueDecodedBy($this->codec, 'Reviews', $this->codec->encodeBoolean($flag));
             $this->assertSame(
                 $flag,
-                $settings->notifyOwner->valueDecodedBy($this->codec, 'Reviews', $this->codec->encodeBoolean($flag)),
+                $valueDecodedBy,
             );
         }
 
@@ -71,10 +74,11 @@ final class SettingCodecTest extends TestCase
         }
 
         foreach (['0.50', '999.99', '1'] as $text) {
+            $encodeDecimal = $this->codec->encodeDecimal('Reviews', $settings->weight, Decimal::parse($text));
             $decoded = $settings->weight->valueDecodedBy(
                 $this->codec,
                 'Reviews',
-                $this->codec->encodeDecimal('Reviews', $settings->weight, Decimal::parse($text)),
+                $encodeDecimal,
             );
             $this->assertInstanceOf(Decimal::class, $decoded);
             $this->assertSame(Decimal::parse($text)->toScale(2)->text, $decoded->text);
@@ -134,26 +138,30 @@ final class SettingCodecTest extends TestCase
             [Choice::make('01', 'Zero one'), Choice::make('1', 'One')],
         );
 
+        $actual = $setting->valueDecodedBy($this->codec, 'Reviews', $this->codec->encodeOption('Reviews', $setting, '01'));
         $this->assertSame(
             '01',
-            $setting->valueDecodedBy($this->codec, 'Reviews', $this->codec->encodeOption('Reviews', $setting, '01')),
+            $actual,
         );
+        $valueDecodedBy = $setting->valueDecodedBy($this->codec, 'Reviews', $this->codec->encodeOption('Reviews', $setting, '1'));
         $this->assertSame(
             '1',
-            $setting->valueDecodedBy($this->codec, 'Reviews', $this->codec->encodeOption('Reviews', $setting, '1')),
+            $valueDecodedBy,
         );
     }
 
     public function test_an_int_backed_enum_is_stored_as_its_number_and_read_as_its_case(): void
     {
-        $this->assertTrue(
-            EncodedValue::of(2)->equals(
-                $this->codec->encodeOption('Reviews', $this->settings->reviewLevel, ReviewLevel::SecondPass->value),
-            ),
+        $condition = EncodedValue::of(2)->equals(
+            $this->codec->encodeOption('Reviews', $this->settings->reviewLevel, ReviewLevel::SecondPass->value),
         );
+        $this->assertTrue(
+            $condition,
+        );
+        $actual = $this->settings->reviewLevel->valueDecodedBy($this->codec, 'Reviews', EncodedValue::of(2));
         $this->assertSame(
             ReviewLevel::SecondPass,
-            $this->settings->reviewLevel->valueDecodedBy($this->codec, 'Reviews', EncodedValue::of(2)),
+            $actual,
         );
     }
 

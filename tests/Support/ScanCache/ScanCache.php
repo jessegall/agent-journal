@@ -191,7 +191,7 @@ final class ScanCache
             foreach ($indexes as $index) {
                 $fingerprint = self::fingerprintOf($scans[$index], $path, $code);
                 $checkoutPath = FactCache::checkoutPathOf($path);
-                $keys[$path][$index] = sha1("{$identities[$index]}\0{$checkoutPath}\0{$fingerprint}");
+                $keys[$path][$index] = FileFingerprint::combined([$identities[$index], $checkoutPath, $fingerprint]);
             }
         }
 
@@ -205,7 +205,7 @@ final class ScanCache
             return true;
         }
 
-        $lockName = 'scan-batch:'.sha1(implode("\0", array_keys($missing)));
+        $lockName = 'scan-batch:'.FileFingerprint::combined(array_keys($missing));
         $lock = FactCache::lock($lockName, self::BATCH_LOCK_SECONDS);
 
         if (! $lock->get()) {
@@ -279,14 +279,14 @@ final class ScanCache
     private static function fingerprintOf(FileScan $scan, string $path, string $code): string
     {
         if (! $scan instanceof DependentFileScan) {
-            return sha1($code);
+            return FileFingerprint::of($code);
         }
 
         $dependencies = array_values(array_filter($scan->dependenciesOf($path), is_file(...)));
         $contents = array_map(self::contentsOf(...), $dependencies);
         $checkoutPaths = array_map(FactCache::checkoutPathOf(...), $dependencies);
 
-        return sha1(implode("\0", [$code, ...$checkoutPaths, ...$contents]));
+        return FileFingerprint::combined([$code, ...$checkoutPaths, ...$contents]);
     }
 
     /**
@@ -325,9 +325,9 @@ final class ScanCache
      */
     private static function versionedKeyOf(FileScan $scan): string
     {
-        $code = self::codeFileOf($scan)->map(fn (string $file) => (string) sha1_file($file))->getOrElse('');
+        $code = self::codeFileOf($scan)->map(fn (string $file) => FileFingerprint::ofFile($file))->getOrElse('');
         $others = $scan instanceof CodeDependentScan ? self::codeOf($scan->codeFiles()) : '';
-        $version = $others === '' ? $code : sha1($code.$others);
+        $version = $others === '' ? $code : FileFingerprint::combined([$code, $others]);
 
         return $scan->key().'@'.(substr($version, 0, 12) ?: 'none');
     }
@@ -346,9 +346,9 @@ final class ScanCache
         }
 
         sort($paths);
-        $digests = array_map(fn (string $path) => $path.':'.sha1_file($path), $paths);
+        $digests = array_map(fn (string $path) => $path.':'.FileFingerprint::ofFile($path), $paths);
 
-        return $digests === [] ? '' : sha1(implode("\0", $digests));
+        return $digests === [] ? '' : FileFingerprint::combined($digests);
     }
 
     /**

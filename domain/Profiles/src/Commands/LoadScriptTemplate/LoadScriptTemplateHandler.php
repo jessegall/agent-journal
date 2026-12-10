@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Domain\Profiles\Commands\LoadScriptTemplate;
 
 use App\Bus\Attributes\Atomic;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
+use Domain\Profiles\Commands\EditScriptDraft\EditScriptDraftCommand;
 use Domain\Profiles\Commands\OpenProfileDrafts\OpenProfileDraftsCommand;
 use Domain\Profiles\Commands\Support\ProfileCommandHandler;
 use Domain\Profiles\Data\ProfileDraftData;
@@ -16,8 +18,8 @@ use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use Domain\Profiles\Models\ProfileDraft;
 use Domain\Profiles\Resolvers\ProfileDraftResolver;
 use Domain\Profiles\Resolvers\Scopes\ProfileDraftScope;
-use Domain\Profiles\Support\ProfileDraftValidator;
 use Domain\Scripts\Data\ScriptSource;
+use Domain\Scripts\Dtos\ScriptTemplateLoad;
 use Domain\Scripts\Enums\TemplateInsertion;
 use Domain\Scripts\Resolvers\ScriptTemplateResolver;
 use Domain\Scripts\Support\ScriptExampleLibrary;
@@ -28,6 +30,8 @@ use Illuminate\Support\Str;
 
 final readonly class LoadScriptTemplateHandler extends ProfileCommandHandler
 {
+    use InteractsWithBus;
+
     /**
      * @param  ProfileDraftResolver<ProfileDraft>  $draft
      */
@@ -41,12 +45,11 @@ final readonly class LoadScriptTemplateHandler extends ProfileCommandHandler
         // ----------[ Dependencies ]----------
 
         private ScriptExampleLibrary $examples,
-        private ProfileDraftValidator $drafts,
 
     ) {}
 
     /**
-     * @return Generator<int, OpenProfileDraftsCommand, mixed, ProfileDraftData>
+     * @return Generator<int, OpenProfileDraftsCommand|EditScriptDraftCommand, mixed, ProfileDraftData>
      */
     public function handle(LoadScriptTemplateCommand $command): Generator
     {
@@ -57,16 +60,17 @@ final readonly class LoadScriptTemplateHandler extends ProfileCommandHandler
         $load = $command->load;
 
         $draft->assertWorkingVersion($load->version);
-        $this->applyTemplate($draft, $command);
 
-        $source = $draft->workingSource();
+        $change = $this->templateChange($draft, $load);
 
-        return $this->drafts->checked($draft->profile_key, $draft->revision, $source, $draft->working_version);
+        return yield from $this->childResult(new EditScriptDraftCommand($command->profile, $change));
     }
 
-    private function applyTemplate(ProfileDraft $draft, LoadScriptTemplateCommand $command): void
+    /**
+     * The edit that puts the template in place of the working source, or after it.
+     */
+    private function templateChange(ProfileDraft $draft, ScriptTemplateLoad $load): DraftReplacement
     {
-        $load = $command->load;
         $working = $draft->workingSource();
         $template = $this->templateSource($load->template);
 
@@ -75,9 +79,7 @@ final readonly class LoadScriptTemplateHandler extends ProfileCommandHandler
             TemplateInsertion::Append => $working->appending($template),
         };
 
-        $change = new DraftReplacement($load->version, 0, $working->text, $source->text);
-        $draft->replaceWorkingSource($source);
-        $draft->createProfileDraftEdit($change, $command->actor());
+        return new DraftReplacement($load->version, 0, $working->text, $source->text);
     }
 
     /**

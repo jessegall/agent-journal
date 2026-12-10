@@ -6,8 +6,12 @@ namespace App\Accounts\Commands\CancelSignIn;
 
 use App\Accounts\AccountLoginService;
 use App\Accounts\AgentUserService;
+use App\Accounts\Commands\EndSignIn\EndSignInCommand;
+use App\Accounts\Commands\PublishSignIn\PublishSignInCommand;
 use App\Accounts\Concerns\RunsSignIns;
+use App\Accounts\Dtos\SignInStep;
 use App\Accounts\Models\SignInAttempt;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\AdvisoryLock;
 use App\Bus\Contracts\CommandHandler;
 use App\Docker\Contracts\DockerService as Docker;
@@ -17,7 +21,10 @@ use App\Resolvers\Accounts\SignInAttemptResolver;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
+use Generator;
 use Illuminate\Container\Attributes\Config;
+
+#[Atomic]
 
 final readonly class CancelSignInHandler implements CommandHandler
 {
@@ -47,17 +54,27 @@ final readonly class CancelSignInHandler implements CommandHandler
 
     ) {}
 
-    public function handle(CancelSignInCommand $command): void
+    /**
+     * @return Generator<int, EndSignInCommand|PublishSignInCommand, mixed, void>
+     */
+    public function handle(CancelSignInCommand $command): Generator
     {
-        $this->withinAttempt($command->attemptId, $this->cancelLive(...));
+        $step = $this->withinAttempt($command->attemptId, $this->cancelLive(...));
+        $child = $step->commandFor($command->attemptId);
+
+        if ($child->isDefined()) {
+            yield $child->get();
+        }
     }
 
-    private function cancelLive(): void
+    private function cancelLive(): SignInStep
     {
         $attempt = $this->attempt->resolve();
 
         if ($attempt->isLive()) {
-            $this->cancelSignIn($attempt);
+            return $this->cancelSignIn();
         }
+
+        return SignInStep::done();
     }
 }

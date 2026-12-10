@@ -15,6 +15,7 @@ use PhpParser\Node\Stmt\Class_;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Finds the optional resolver properties whose option is only ever read with get(): the class never asks whether the
@@ -128,5 +129,12 @@ final readonly class UncheckedOptionScan extends ArchitectureValidator
             && $holder->name->toString() === $property;
 
         return $isProperty && $expression->name->toString() === 'resolve';
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('an option only read with get is found and a checked one passes', ['tests/Fixtures/UncheckedOptions'], ['$note is optional but only read with get(): drop #[Optional] or ask whether the record is there']), new FixtureCase('no class reads an optional resolver only with get', ['tests/Fixtures/UncheckedOptions'], ['$note is optional but only read with get(): drop #[Optional] or ask whether the record is there'])];
     }
 }

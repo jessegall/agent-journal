@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
-use App\Access\Models\User;
-use App\Actors\ActorReference;
-use App\Actors\Commands\ProvisionActorInbox\ProvisionActorInboxCommand;
+use App\Access\Commands\RestoreFactoryResetOwner\RestoreFactoryResetOwnerCommand;
 use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Installation\Data\FactoryResetAccount;
 use App\Installation\FactoryResetAccountFile;
@@ -37,9 +35,15 @@ final class RestoreResetAccountCommand extends Command
 
     private function restoreOwner(FactoryResetAccount $account, JournalCommandDispatcher $commands): void
     {
-        User::createForFactoryReset($account->userId, $account->name, $account->email, $account->passwordHash, $account->verifiedAt);
+        $command = new RestoreFactoryResetOwnerCommand(
+            $account->userId,
+            $account->name,
+            $account->email,
+            $account->passwordHash,
+            $account->verifiedAt?->toIso8601String(),
+        );
 
-        $commands->run('provision actor inbox', new ProvisionActorInboxCommand(ActorReference::forUser($account->userId), $account->name));
+        $commands->run(RestoreFactoryResetOwnerCommand::WORK, $command);
     }
 
     private function restoreSession(FactoryResetAccount $account, Session $session): void

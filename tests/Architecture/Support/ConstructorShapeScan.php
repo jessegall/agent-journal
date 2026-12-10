@@ -10,6 +10,7 @@ use PhpParser\Node\Stmt;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The named constructors of a file's classes that may make no row: one that can give back null, an option or a yes or
@@ -147,7 +148,7 @@ final readonly class ConstructorShapeScan extends ArchitectureValidator
      *
      * @return list<string>
      */
-    private static function typeNamesOf(Node|null $type): array
+    private static function typeNamesOf(Node|null $type = null): array
     {
         return match (true) {
             $type instanceof Node\NullableType => ['null', ...self::typeNamesOf($type->type)],
@@ -165,5 +166,12 @@ final readonly class ConstructorShapeScan extends ArchitectureValidator
     private static function faultAt(Node $node, string $class, Stmt\ClassMethod $method, string $fault): array
     {
         return ['line' => $node->getStartLine(), 'class' => $class, 'method' => $method->name->toString(), 'fault' => $fault];
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('each constructor that does not always make its record is found', ['tests/Fixtures/ConstructorShapes'], [['line' => 26, 'class' => 'Tests\Fixtures\ConstructorShapes\Models\Booking', 'method' => 'reserve', 'fault' => 'can give back no row'], ['line' => 31, 'class' => 'Tests\Fixtures\ConstructorShapes\Models\Booking', 'method' => 'reserve', 'fault' => 'inserts only when its key is free'], ['line' => 41, 'class' => 'Tests\Fixtures\ConstructorShapes\Models\Booking', 'method' => 'claim', 'fault' => 'can give back no row'], ['line' => 46, 'class' => 'Tests\Fixtures\ConstructorShapes\Models\Booking', 'method' => 'claim', 'fault' => 'inserts only when its key is free'], ['line' => 57, 'class' => 'Tests\Fixtures\ConstructorShapes\Models\Booking', 'method' => 'stamp', 'fault' => 'inserts only when its key is free'], ['line' => 62, 'class' => 'Tests\Fixtures\ConstructorShapes\Models\Booking', 'method' => 'copy', 'fault' => 'reads its table before it makes the row']]), new FixtureCase('the tool leaves only the read for a person', ['tests/Fixtures/ConstructorShapes'], [['line' => 26, 'class' => 'Tests\Fixtures\ConstructorShapes\Models\Booking', 'method' => 'reserve', 'fault' => 'can give back no row'], ['line' => 31, 'class' => 'Tests\Fixtures\ConstructorShapes\Models\Booking', 'method' => 'reserve', 'fault' => 'inserts only when its key is free'], ['line' => 41, 'class' => 'Tests\Fixtures\ConstructorShapes\Models\Booking', 'method' => 'claim', 'fault' => 'can give back no row'], ['line' => 46, 'class' => 'Tests\Fixtures\ConstructorShapes\Models\Booking', 'method' => 'claim', 'fault' => 'inserts only when its key is free'], ['line' => 57, 'class' => 'Tests\Fixtures\ConstructorShapes\Models\Booking', 'method' => 'stamp', 'fault' => 'inserts only when its key is free'], ['line' => 62, 'class' => 'Tests\Fixtures\ConstructorShapes\Models\Booking', 'method' => 'copy', 'fault' => 'reads its table before it makes the row']]), new FixtureCase('every model constructor makes its record', ['tests/Fixtures/ConstructorShapes'], [['line' => 26, 'class' => 'Tests\Fixtures\ConstructorShapes\Models\Booking', 'method' => 'reserve', 'fault' => 'can give back no row'], ['line' => 31, 'class' => 'Tests\Fixtures\ConstructorShapes\Models\Booking', 'method' => 'reserve', 'fault' => 'inserts only when its key is free'], ['line' => 41, 'class' => 'Tests\Fixtures\ConstructorShapes\Models\Booking', 'method' => 'claim', 'fault' => 'can give back no row'], ['line' => 46, 'class' => 'Tests\Fixtures\ConstructorShapes\Models\Booking', 'method' => 'claim', 'fault' => 'inserts only when its key is free'], ['line' => 57, 'class' => 'Tests\Fixtures\ConstructorShapes\Models\Booking', 'method' => 'stamp', 'fault' => 'inserts only when its key is free'], ['line' => 62, 'class' => 'Tests\Fixtures\ConstructorShapes\Models\Booking', 'method' => 'copy', 'fault' => 'reads its table before it makes the row']])];
     }
 }

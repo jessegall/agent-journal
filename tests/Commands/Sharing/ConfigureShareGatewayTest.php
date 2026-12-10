@@ -55,9 +55,11 @@ final class ConfigureShareGatewayTest extends SharingTestCase
     {
         $first = $this->configure(FakeShareGateway::KEY, false);
 
+        $root = TestActorFactory::record('binders.binder', 1);
+        $configuration = ShareGatewayConfiguration::query()->findOrFail($first->configurationId);
         $share = $this->grantForADay(
-            TestActorFactory::record('binders.binder', 1),
-            ShareGatewayConfiguration::query()->findOrFail($first->configurationId),
+            $root,
+            $configuration,
         );
 
         $second = $this->configure(FakeShareGateway::KEY, true);
@@ -129,9 +131,10 @@ final class ConfigureShareGatewayTest extends SharingTestCase
             (string) json_encode(ShareGatewayConfiguration::query()->sole()->getAttributes()),
         );
 
+        $haystack = (string) json_encode(ShellReceipt::query()->withoutGlobalScopes()->get()->map->getAttributes()->all());
         $this->assertStringNotContainsString(
             self::SECRET,
-            (string) json_encode(ShellReceipt::query()->withoutGlobalScopes()->get()->map->getAttributes()->all()),
+            $haystack,
         );
 
         $this->assertStringNotContainsString(self::SECRET, implode("\n", $logged));

@@ -10,6 +10,7 @@ use PhpParser\Node\Stmt;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Where a class makes a hook answer, read from the syntax tree: a decision built (Decision::allow, deny, rewrite or
@@ -63,5 +64,12 @@ final readonly class HookReplyScan extends ArchitectureValidator
         }
 
         return null;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a class that makes a reply without being a responder is named', ['tests/Fixtures/HookResponders/UndeclaredResponder.php', 'tests/Fixtures/HookResponders'], ['17 Tests\Fixtures\HookResponders\UndeclaredResponder builds Decision::deny', '20 Tests\Fixtures\HookResponders\DeclaredResponder makes a MessageLine', '20 Tests\Fixtures\HookResponders\RequiresResponder builds Decision::deny'])];
     }
 }

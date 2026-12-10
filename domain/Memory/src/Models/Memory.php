@@ -103,17 +103,11 @@ final class Memory extends JournalModel implements Numbered, RootModel
     }
 
     /**
-     * One compaction later: one lighter, and removed once it weighs nothing.
+     * A memory that weighs nothing any more is removed when it fades.
      */
-    public function fade(): void
+    public function fadeAway(): void
     {
-        if ($this->weight <= MemoryWeightLimit::Lightest->value) {
-            $this->delete();
-
-            return;
-        }
-
-        $this->revise(null, $this->weight - 1);
+        $this->delete();
     }
 
     /**
@@ -127,6 +121,14 @@ final class Memory extends JournalModel implements Numbered, RootModel
     }
 
     // ----------[ Predicates ]----------
+
+    /**
+     * Whether the memory weighs the least a memory can, so fading removes it.
+     */
+    public function isLightest(): bool
+    {
+        return $this->weight <= MemoryWeightLimit::Lightest->value;
+    }
 
     public function isAtRevision(int $expectedRevision): bool
     {

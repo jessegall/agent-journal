@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Support\Reads;
 
 use App\Support\Reads\Dtos\ReadCount;
-use PhpOption\Option;
 
 /**
  * The running counts of one open measurement.
@@ -20,29 +19,9 @@ final class ReadTally
 
     private int $queriesCompleted = 0;
 
-    /**
-     * @var array<class-string, int>
-     */
-    private array $modelsByClass = [];
-
-    /**
-     * @var array<string, int>
-     */
-    private array $queriesByConnection = [];
-
-    /**
-     * @var array{read: int, write: int}
-     */
-    private array $queriesByCategory = [
-        'read' => 0,
-        'write' => 0,
-    ];
-
-    public function addQuery(string $connection, bool $writes): void
+    public function addQuery(): void
     {
         $this->queriesRun++;
-        $this->queriesByConnection[$connection] = (Option::fromArraysValue($this->queriesByConnection, $connection)->getOrElse(0)) + 1;
-        $this->queriesByCategory[$writes ? 'write' : 'read']++;
     }
 
     public function addRefusedQuery(): void
@@ -55,13 +34,9 @@ final class ReadTally
         $this->queriesCompleted++;
     }
 
-    /**
-     * @param  class-string  $model
-     */
-    public function addModel(string $model): void
+    public function addModel(): void
     {
         $this->modelsLoaded++;
-        $this->modelsByClass[$model] = (Option::fromArraysValue($this->modelsByClass, $model)->getOrElse(0)) + 1;
     }
 
     public function counts(): ReadCount
@@ -71,9 +46,6 @@ final class ReadTally
             queriesRun: $this->queriesRun,
             queriesRefused: $this->queriesRefused,
             queriesCompleted: $this->queriesCompleted,
-            modelsByClass: $this->modelsByClass,
-            queriesByConnection: $this->queriesByConnection,
-            queriesByCategory: $this->queriesByCategory,
         );
     }
 }

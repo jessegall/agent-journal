@@ -38,11 +38,13 @@ final class TestJournalLinksTest extends TestCase
     {
         $this->journal->owner();
 
+        $creator = $this->journal->ownerUser();
+        $owner = TestProjectFactory::ownerOf($this->journal->ownerUser());
         $first = Task::create(
             'First',
             'One.',
-            $this->journal->ownerUser(),
-            TestProjectFactory::ownerOf($this->journal->ownerUser()),
+            $creator,
+            $owner,
         );
 
         $second = Task::create(

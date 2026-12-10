@@ -9,6 +9,7 @@ use App\Bus\Attributes\Atomic;
 use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Results\AfterCommit;
+use App\Processes\Commands\CountRunUpdate\CountRunUpdateCommand;
 use App\Processes\Concerns\FindsApprovedPairs;
 use App\Processes\Data\ReaderCheckpoint;
 use App\Processes\Dtos\ApprovedPair;
@@ -67,7 +68,7 @@ final readonly class RecordSegmentAssessmentHandler implements CommandHandler
     ) {}
 
     /**
-     * @return Generator<int, AfterCommit, mixed, Option<ResultReceipt>>
+     * @return Generator<int, CountRunUpdateCommand|AfterCommit, mixed, Option<ResultReceipt>>
      */
     public function handle(RecordSegmentAssessmentCommand $command): Generator
     {
@@ -79,6 +80,8 @@ final readonly class RecordSegmentAssessmentHandler implements CommandHandler
         }
 
         [$result, $validation] = $this->assessed($segment, $pairs[0]);
+
+        yield new CountRunUpdateCommand($segment->process_run_id, $segment->id);
 
         if (! $validation->isValid()) {
             yield $this->afterCommit(new EvidenceFoundInvalid(
@@ -95,7 +98,7 @@ final readonly class RecordSegmentAssessmentHandler implements CommandHandler
     }
 
     /**
-     * The segment's new assessment by the pair and its validation, with the segment's run updated as settled.
+     * The segment's new assessment by the pair and its validation.
      *
      * @return array{0: OutputAssessment, 1: OutputValidation}
      */
@@ -112,7 +115,6 @@ final readonly class RecordSegmentAssessmentHandler implements CommandHandler
         );
 
         $result = $this->newAssessment($segment, $pair, $replayed, $validation);
-        $segment->run->countUpdateOf($segment->id);
 
         return [
             $result,

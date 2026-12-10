@@ -6,6 +6,7 @@ namespace Tests\Architecture\Support;
 
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The lines of a file where a comment stands inside a method's parameter list, by line number; a parameter's meaning
@@ -58,5 +59,12 @@ final readonly class ParameterCommentScan extends ArchitectureValidator
         $isComment = self::regexMatch(self::COMMENT, $line) === 1;
 
         return $isComment && ! str_contains($line, self::DIVIDER);
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a comment among parameters is reported and a divider is not', ['tests/Fixtures/ParameterComments'], [16])];
     }
 }

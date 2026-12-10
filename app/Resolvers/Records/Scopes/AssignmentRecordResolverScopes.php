@@ -292,4 +292,109 @@ trait AssignmentRecordResolverScopes
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->newestFirst());
     }
+
+    public function forRecord(RecordIdentity $record): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, RecordIdentity $record) => $query->forRecord($record), $record));
+    }
+
+    public function heldRecordIds(string $type, AssigneeIdentity $holder): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $type, AssigneeIdentity $holder) => $query->heldRecordIds($type, $holder), $type, $holder));
+    }
+
+    public function assignedAmong(string $type, Builder $ids): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $type, Builder $ids) => $query->assignedAmong($type, $ids), $type, $ids));
+    }
+
+    public function heldOrShared(AssigneeIdentity $holder, array $shared): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, AssigneeIdentity $holder, array $shared) => $query->heldOrShared($holder, $shared), $holder, $shared));
+    }
+
+    public function heldBy(AssigneeIdentity $holder): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, AssigneeIdentity $holder) => $query->heldBy($holder), $holder));
+    }
+
+    public function assignedRecordIds(string $type): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $type) => $query->assignedRecordIds($type), $type));
+    }
+
+    public function heldForRetirement(AssigneeIdentity $holder): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, AssigneeIdentity $holder) => $query->heldForRetirement($holder), $holder));
+    }
+
+    public function ofRecordIds(string $type, array|string ...$ids): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $type, array|string ...$ids) => $query->ofRecordIds($type, $ids), $type, $ids));
+    }
+
+    public function heldOrSharedOnPage(AssigneeIdentity $holder, array $shared, string $recordType, IdListPage $page): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, AssigneeIdentity $holder, array $shared, string $recordType, IdListPage $page) => $query->heldOrSharedOnPage($holder, $shared, $recordType, $page), $holder, $shared, $recordType, $page));
+    }
+
+    public function ofAnyRecordsOldest(array $idsByType, int $limit): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, array $idsByType, int $limit) => $query->ofAnyRecordsOldest($idsByType, $limit), $idsByType, $limit));
+    }
+
+    public function ofAnyRecords(array $idsByType): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, array $idsByType) => $query->ofAnyRecords($idsByType), $idsByType));
+    }
+
+    public function recordAfter(string $recordId): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $recordId) => $query->recordAfter($recordId), $recordId));
+    }
+
+    public function byRecordId(): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->byRecordId()));
+    }
+
+    public function withRecordType(string $recordType): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $recordType) => $query->withRecordType($recordType), $recordType));
+    }
+
+    public function acrossSignIns(): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->acrossSignIns()));
+    }
+
+    public function recordIds(): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->recordIds()));
+    }
+
+    public function forAnyRecord(array $records): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, array $records) => $query->forAnyRecord($records), $records));
+    }
+
+    public function heldOrSharedBy(AssigneeIdentity $holder, array $shared): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, AssigneeIdentity $holder, array $shared) => $query->heldOrSharedBy($holder, $shared), $holder, $shared));
+    }
+
+    public function ofAnyRecordIds(array $byType): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, array $byType) => $query->ofAnyRecordIds($byType), $byType));
+    }
+
+    public function oldestFirst(): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->oldestFirst()));
+    }
+
+    public function newestFirst(): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->newestFirst()));
+    }
 }

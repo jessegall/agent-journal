@@ -157,7 +157,7 @@ final class JournalHookScriptTest extends TestCase
     /**
      * @param  array<string, mixed>|null  $record
      */
-    private function isAssistantRecord(array|null $record): bool
+    private function isAssistantRecord(array|null $record = null): bool
     {
         return ($record['type'] ?? null) === 'assistant' && isset($record['message']['usage']);
     }

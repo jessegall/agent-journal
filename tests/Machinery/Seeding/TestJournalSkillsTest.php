@@ -102,9 +102,11 @@ final class TestJournalSkillsTest extends TestCase
     {
         $this->journal->actAs('Writer')->processRun('Read', 'cat composer.json')->outputNumbered('Read');
 
+        $expected = $this->journal->processRunCalled('Read')->id;
+        $actual = ProcessOutput::query()->ofRun($this->journal->processRunCalled('Read')->id)->first()?->process_run_id;
         $this->assertSame(
-            $this->journal->processRunCalled('Read')->id,
-            ProcessOutput::query()->ofRun($this->journal->processRunCalled('Read')->id)->first()?->process_run_id,
+            $expected,
+            $actual,
         );
     }
 }

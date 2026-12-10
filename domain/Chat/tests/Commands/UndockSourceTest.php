@@ -122,10 +122,11 @@ final class UndockSourceTest extends TestCase
     {
         $this->runKeyed($this->dockNote(), (string) Str::ulid());
 
+        $entryId = strtolower((string) Str::ulid());
         $guessed = $this->runKeyed(
             new UndockSourceCommand(
                 $this->conversationId,
-                strtolower((string) Str::ulid()),
+                $entryId,
                 $this->note,
             ),
             (string) Str::ulid(),

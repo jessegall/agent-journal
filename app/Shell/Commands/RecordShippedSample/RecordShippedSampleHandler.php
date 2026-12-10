@@ -8,14 +8,13 @@ use App\Agents\Dtos\EvidenceRange;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
-use App\Processes\Commands\MarkSegmentRunCapture\MarkSegmentRunCaptureCommand;
-use App\Processes\Concerns\AppendsOutput;
+use App\Processes\Commands\FinishSegmentRun\FinishSegmentRunCommand;
+use App\Processes\Commands\RecordRunChunk\RecordRunChunkCommand;
+use App\Processes\Commands\StartSegmentRun\StartSegmentRunCommand;
 use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\OutputStream;
-use App\Processes\ManifestValidator;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
-use App\Processes\OutputRecorder;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Resolvers\Shell\ShellRequestResolver;
 use App\Shell\Commands\ApproveSample\ApproveSampleCommand;
@@ -34,8 +33,12 @@ use Generator;
 #[Atomic]
 final readonly class RecordShippedSampleHandler implements CommandHandler
 {
-    use AppendsOutput;
     use InteractsWithBus;
+
+    /**
+     * The host a shipped sample's segment ran on: none, its bytes were shipped with the journal.
+     */
+    private const string HOST = 'shipped';
 
     /**
      * @param  ShellRequestResolver<ShellRequest>  $request
@@ -47,15 +50,10 @@ final readonly class RecordShippedSampleHandler implements CommandHandler
         #[Bind]
         private ShellRequestResolver $request,
 
-        // ----------[ Dependencies ]----------
-
-        private OutputRecorder $recorder,
-        private ManifestValidator $manifests,
-
     ) {}
 
     /**
-     * @return Generator<int, ApproveSampleCommand|StartSampleCommand|MarkSegmentRunCaptureCommand|RecordEvidenceViewsCommand|SettleSampleCommand, mixed, ProcessRun>
+     * @return Generator<int, ApproveSampleCommand|StartSampleCommand|StartSegmentRunCommand|RecordRunChunkCommand|FinishSegmentRunCommand|RecordEvidenceViewsCommand|SettleSampleCommand, mixed, ProcessRun>
      */
     public function handle(RecordShippedSampleCommand $command): Generator
     {
@@ -73,12 +71,19 @@ final readonly class RecordShippedSampleHandler implements CommandHandler
 
         $bytes = $command->reader->outputOf($command->sample);
 
-        $segment = $this->recordSegment($run, $command, $bytes);
+        $key = new SegmentKey(1, 1, $command->reader->invocation);
+        $segment = $run->createSegmentRun($key);
         $ranges = $this->readRanges($segment, $bytes);
-        $resource = $segment->load('chunks')->asResource();
-        $capture = $this->manifests->stateOf($resource, $resource->chunks);
+        $output = new RecordRunChunkCommand($run->id, OutputStream::Stdout, 1, 1, $key->operation, 0, base64_encode($bytes));
 
-        yield new MarkSegmentRunCaptureCommand($run->id, $segment->id, $capture);
+        yield new StartSegmentRunCommand($run->id, $segment->id, self::HOST);
+        yield $output;
+        yield new FinishSegmentRunCommand(
+            $run->id,
+            $segment->id,
+            $command->sample->end(),
+            true,
+        );
         yield new RecordEvidenceViewsCommand($run->id, $ranges, $run->outcome_version);
         yield new SettleSampleCommand($requestId);
 
@@ -88,21 +93,6 @@ final readonly class RecordShippedSampleHandler implements CommandHandler
     private function sampleKey(RecordShippedSampleCommand $command): string
     {
         return "shipped-{$command->reader->tool}-{$command->sample->file}";
-    }
-
-    private function recordSegment(
-        ProcessRun $run,
-        RecordShippedSampleCommand $command,
-        string $bytes,
-    ): SegmentRun {
-        $sample = $command->sample;
-        $segment = $run->createSegmentRun(new SegmentKey(1, 1, $command->reader->invocation));
-        $segment->start('shipped');
-        $this->appendOutput($segment, OutputStream::Stdout, $bytes);
-        $segment->finishProcess($sample->end());
-        $segment->finishDraining();
-
-        return $segment;
     }
 
     /** @return list<EvidenceRange> */

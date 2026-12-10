@@ -56,6 +56,11 @@ final class SignInAttempt extends JournalModel implements EventSource, RootModel
      */
     public const int MINUTE_LIMIT = 15;
 
+    /**
+     * The most sign-ins the add-account form shows.
+     */
+    public const int SHOWN_LIMIT = 50;
+
     protected function casts(): array
     {
         return [
@@ -67,11 +72,6 @@ final class SignInAttempt extends JournalModel implements EventSource, RootModel
             'credentials_pruned_at' => 'immutable_datetime',
         ];
     }
-
-    /**
-     * The most sign-ins the add-account form shows.
-     */
-    public const int SHOWN_LIMIT = 50;
 
     // ----------[ Constructors ]----------
 

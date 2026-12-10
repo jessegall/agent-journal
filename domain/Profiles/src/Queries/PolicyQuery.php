@@ -14,7 +14,7 @@ use App\Access\Exceptions\ProfilePolicyRefused;
 use App\Agents\Enums\ExecutionModeType;
 use App\Bus\Contracts\Command;
 use App\Sessions\Data\ExecutionPolicy;
-use App\Sessions\Data\ProfileProvenance;
+use App\Sessions\Data\ProfileOrigin;
 use App\Sessions\Data\ProfileStartPolicy;
 use App\Sessions\Data\StopCondition;
 use App\Sessions\Data\StopConditionList;
@@ -262,7 +262,7 @@ final readonly class PolicyQuery
         $stopConditions = $this->stopConditions($profile);
         $execution = $this->execution($profile);
 
-        $provenance = ProfileProvenance::from([
+        $origin = ProfileOrigin::from([
             'configuration_digest' => $configurationDigest,
             'origins' => [
                 ['field' => 'preferredDriver', 'origin' => PolicyOriginType::Profile],
@@ -287,7 +287,7 @@ final readonly class PolicyQuery
             $access,
             $stopConditions,
             $execution,
-            $provenance,
+            $origin,
         );
     }
 

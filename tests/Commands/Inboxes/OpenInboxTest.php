@@ -43,9 +43,11 @@ final class OpenInboxTest extends TestCase
     {
         $inboxId = $this->open(['Owner'], 'Notes');
 
+        $expected = [$this->journal->actorCalled('Owner')->text()];
+        $actual = array_map(fn (ActorReference $member) => $member->text(), InboxResolver::one($inboxId)->resolve()->activeActors());
         $this->assertSame(
-            [$this->journal->actorCalled('Owner')->text()],
-            array_map(fn (ActorReference $member) => $member->text(), InboxResolver::one($inboxId)->resolve()->activeActors()),
+            $expected,
+            $actual,
         );
     }
 

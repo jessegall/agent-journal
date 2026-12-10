@@ -90,9 +90,10 @@ final class ProjectExportsTest extends HostSupervisorTestCase
         $this->runPass();
 
         $receipt = implode("\n", ['orchard', 'work', self::DISPOSABLE]);
+        $actual = $this->host->reading('session-admission');
         $this->assertSame(
             'open',
-            $this->host->reading('session-admission'),
+            $actual,
             implode("\n", $this->installation->docker->calls()),
         );
         $this->assertSame($receipt, $this->host->reading('export-receipt'));

@@ -28,8 +28,9 @@ final class ShowProfileRunControllerRunsShowPostTest extends GuardedRouteEntryTe
 
     protected function arrange(TestJournal $journal): RouteCall
     {
+        $actor = ActorReference::of($journal->owner()->ownerUser());
         $run = ProfileRun::create(
-            ActorReference::of($journal->owner()->ownerUser()),
+            $actor,
             WorkReference::free('ask'),
             StartProfileKey::fromString('journal-worker'),
             1,

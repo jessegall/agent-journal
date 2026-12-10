@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\ResolverShapes;
 
 use App\Actors\ActorReference;
+use Illuminate\Database\Eloquent\Builder;
 use App\Support\Resolver\ModelResolver;
 
 /**
@@ -16,6 +17,8 @@ use App\Support\Resolver\ModelResolver;
  */
 abstract class NoteRecordResolver extends ModelResolver
 {
+    use NoteRecordResolverScopes;
+
     public static function modelClass(): string
     {
         return NoteRecord::class;
@@ -44,5 +47,13 @@ abstract class NoteRecordResolver extends ModelResolver
     public function restrictToOwner(): static
     {
         return $this;
+    }
+
+    /**
+     * @return Builder<NoteRecord>
+     */
+    public function noteQuery(): Builder
+    {
+        return NoteRecord::query();
     }
 }

@@ -94,13 +94,14 @@ final class BindTaskVerificationTest extends TestCase
 
         $proofs = Task::query()->findOrFail($task->id)->proofPage(null, 10)->proofs;
 
+        $actual = array_map(fn (TaskProof $proof) => [
+            $proof->operation,
+            $proof->outcome,
+            $proof->runNumber,
+        ], $proofs);
         $this->assertSame(
             [[$command, 'passed', 1]],
-            array_map(fn (TaskProof $proof) => [
-                $proof->operation,
-                $proof->outcome,
-                $proof->runNumber,
-            ], $proofs),
+            $actual,
         );
     }
 

@@ -28,10 +28,10 @@ final class ProfileDefinition extends Dto
 
     /**
      * Whether this definition configures the profile differently from the revision it would follow: its key, label and
-     * revision name it, and the provenance of its start policy and whether a start awaits review do not configure it.
+     * revision name it, and the origin of its start policy and whether a start awaits review do not configure it.
      */
     public function differsFrom(ProfileSnapshot $active): bool
     {
-        return ! Reflector::propertiesMatch($this->content, $active->content, ['start.provenance']);
+        return ! Reflector::propertiesMatch($this->content, $active->content, ['start.origin']);
     }
 }

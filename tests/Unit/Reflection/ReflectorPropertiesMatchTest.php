@@ -26,14 +26,16 @@ final class ReflectorPropertiesMatchTest extends TestCase
     {
         $draft = $this->draft('Notes', 'sonnet', $this->policy('codex', 'drafted'));
 
-        $this->assertFalse(Reflector::propertiesMatch(
+        $condition = Reflector::propertiesMatch(
             $draft,
             $this->saved('Notes', 'opus', $this->policy('codex', 'drafted'), 3),
-        ));
-        $this->assertFalse(Reflector::propertiesMatch(
+        );
+        $this->assertFalse($condition);
+        $propertiesMatch = Reflector::propertiesMatch(
             $draft,
             $this->saved('Notes', 'sonnet', $this->policy('claude-code', 'drafted'), 3),
-        ));
+        );
+        $this->assertFalse($propertiesMatch);
     }
 
     public function test_a_left_out_path_skips_a_property_and_a_dotted_one_a_nested_property(): void

@@ -30,7 +30,6 @@ $sampleOrigin = fn () => ChangeOrigin::of(
     new RecordIdentity(SkillReadEntry::linkType(), '01jzzzzzzzzzzzzzzzzzzzzzzz'),
     CarbonImmutable::now(),
     ActorReference::forAgent('agent'),
-    null,
 );
 
 return [

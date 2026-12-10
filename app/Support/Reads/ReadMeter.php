@@ -102,7 +102,7 @@ final class ReadMeter implements ReadMeterContract
     /**
      * @throws QueryInValueRead when a query-free boundary is open
      */
-    public function recordQuery(string $connection, bool $writes): void
+    public function recordQuery(): void
     {
         $boundary = end($this->queryFreeBoundaries);
 
@@ -113,7 +113,7 @@ final class ReadMeter implements ReadMeterContract
         }
 
         foreach ($this->open as $tally) {
-            $tally->addQuery($connection, $writes);
+            $tally->addQuery();
         }
     }
 
@@ -131,13 +131,10 @@ final class ReadMeter implements ReadMeterContract
         }
     }
 
-    /**
-     * @param  class-string  $model
-     */
-    public function recordModel(string $model): void
+    public function recordModel(): void
     {
         foreach ($this->open as $tally) {
-            $tally->addModel($model);
+            $tally->addModel();
         }
     }
 

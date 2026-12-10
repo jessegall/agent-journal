@@ -38,9 +38,10 @@ final class UnpinMessageTest extends TestCase
         $this->journal->fixtures(ChatFixtureBuilder::class)->pairChatBetween('Owner', 'Planner');
         $this->chatId = $this->journal->fixtures(ChatFixtureBuilder::class)->pairChatOf('Owner', 'Planner')->id;
 
+        $inbox = $this->journal->fixtures(ChatFixtureBuilder::class)->pairChatOf('Owner', 'Planner');
         $this->message = $this->journal->postMessage(
             'Planner',
-            $this->journal->fixtures(ChatFixtureBuilder::class)->pairChatOf('Owner', 'Planner'),
+            $inbox,
             'Keep this.',
         );
     }

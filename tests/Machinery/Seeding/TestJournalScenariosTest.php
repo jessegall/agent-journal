@@ -141,9 +141,11 @@ final class TestJournalScenariosTest extends TestCase
 
     private function assertActing(string $name): void
     {
+        $expected = $this->journal->actorCalled($name);
+        $actual = $this->app->make(CurrentActor::class)->actor();
         $this->assertEquals(
-            $this->journal->actorCalled($name),
-            $this->app->make(CurrentActor::class)->actor(),
+            $expected,
+            $actual,
         );
     }
 }

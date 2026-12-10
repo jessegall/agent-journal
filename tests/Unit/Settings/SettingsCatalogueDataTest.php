@@ -131,8 +131,9 @@ final class SettingsCatalogueDataTest extends TestCase
                 $this->assertTrue($property->isReadOnly(), "{$class->name()}::\${$property->name()}");
 
                 if ($names === ['array']) {
+                    $condition = $property->hasAttribute(DataCollectionOf::class);
                     $this->assertTrue(
-                        $property->hasAttribute(DataCollectionOf::class),
+                        $condition,
                         "{$class->name()}::\${$property->name()}",
                     );
                 }

@@ -33,7 +33,7 @@ final class SettleProjectFolderTest extends TestCase
 
     public function test_a_verified_readable_folder_is_ready(): void
     {
-        $this->settle($this->receipt($this->folder->operation_id, 'device:inode', null));
+        $this->settle($this->receipt($this->folder->operation_id, 'device:inode'));
 
         $this->assertSame(ProjectFolderStatus::Ready, $this->folder->refresh()->status);
     }
@@ -51,7 +51,7 @@ final class SettleProjectFolderTest extends TestCase
 
     public function test_a_receipt_of_another_operation_changes_nothing(): void
     {
-        $this->settle($this->receipt('01m8other0000000000000000a', 'device:inode', null));
+        $this->settle($this->receipt('01m8other0000000000000000a', 'device:inode'));
 
         $this->assertSame(ProjectFolderStatus::Preparing, $this->folder->refresh()->status);
     }

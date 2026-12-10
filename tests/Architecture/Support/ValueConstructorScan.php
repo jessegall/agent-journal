@@ -12,6 +12,7 @@ use PhpParser\Node\Stmt;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Finds a method outside a value class that builds the value class it returns from its parameters alone, so it belongs
@@ -192,5 +193,12 @@ final readonly class ValueConstructorScan extends ArchitectureValidator
         $folders = array_intersect($name->getParts(), self::VALUE_FOLDERS);
 
         return $folders !== [];
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a method building a value with new or from is found and its constructor is not', ['tests/Fixtures/ValueConstructors/TallyCounter.php', 'tests/Fixtures/ValueConstructors/Data/Tally.php'], ['18 TallyCounter::built builds Tally', '23 TallyCounter::filled builds Tally'])];
     }
 }

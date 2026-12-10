@@ -51,17 +51,19 @@ final class LocalFilesListTest extends TestCase
     public function test_a_list_gives_one_level_unless_more_is_requested(): void
     {
         $this->assertSame(['app/Tasks', 'app/readme.md'], $this->relativePaths($this->files->list($this->path('app'))));
+        $actual = $this->relativePaths($this->files->list($this->path('app'), Depth::levels(3), '*.php'));
         $this->assertSame(
             ['app/Tasks/Console/Close.php', 'app/Tasks/Task.php'],
-            $this->relativePaths($this->files->list($this->path('app'), Depth::levels(3), '*.php')),
+            $actual,
         );
     }
 
     public function test_a_pattern_matches_one_name_per_star(): void
     {
+        $actual = $this->relativePaths($this->files->matching($this->path('app/*/Console/*.php')));
         $this->assertSame(
             ['app/Tasks/Console/Close.php'],
-            $this->relativePaths($this->files->matching($this->path('app/*/Console/*.php'))),
+            $actual,
         );
     }
 

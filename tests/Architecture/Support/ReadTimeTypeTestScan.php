@@ -16,6 +16,7 @@ use PhpParser\Node\Stmt\If_;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Finds loops that skip registered class names based on a type check.
@@ -78,5 +79,12 @@ final readonly class ReadTimeTypeTestScan extends ArchitectureValidator
             && $condition->class->toString() === Reflector::class
             && $condition->name instanceof Node\Identifier
             && in_array($condition->name->toString(), ['extendsType', 'matchesType'], true);
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a loop that skips class names of the wrong type is listed and one that skips on a value or an object is not', ['tests/Fixtures/RegisteredTypesChecked/TabReader.php', 'tests/Fixtures/RegisteredTypesChecked'], [['line' => 20]])];
     }
 }

@@ -127,10 +127,12 @@ final readonly class EntryTestFileList
             ? "        return ToolCall::by(\$journal->owner()->signedStart('Agent'));"
             : self::throwing($short, $missing);
 
+        $path = EntryPoint::folderOf($tool, EntryType::McpTool)."/{$short}Test.php";
+
         return new EntryTestFile(
             EntryType::McpTool,
             $tool,
-            EntryPoint::folderOf($tool, EntryType::McpTool)."/{$short}Test.php",
+            $path,
             $this->text(
                 $namespace,
                 [
@@ -189,7 +191,9 @@ final readonly class EntryTestFileList
 
         sort($imports);
 
-        return strtr($this->files->read(FilePath::in(RootFolder::Project, self::TEMPLATE)), [
+        $read = $this->files->read(FilePath::in(RootFolder::Project, self::TEMPLATE));
+
+        return strtr($read, [
             '{namespace}' => $namespace,
             '{imports}' => implode("\n", array_map(fn (string $import) => "use {$import};", array_unique($imports))),
             '{entry}' => $entry,

@@ -10,7 +10,7 @@ use SplFileInfo;
 
 /**
  * The tests' own corner of storage/framework/testing: each test's temporary files live in a folder of its process,
- * removed when the test ends, and every six hours a run removes the kept trees, scan caches and leftover files that no
+ * removed when the test ends, and every six hours a run removes the kept scan caches and leftover files that no
  * run touched for some days.
  */
 final class TestStorage
@@ -20,7 +20,7 @@ final class TestStorage
     /**
      * The folders a run keeps between runs, each pruned of what no run touched for a while.
      */
-    private const array KEPT_FOLDERS = ['parsed-trees', 'scan-cache', 'disks', 'installation', self::TEST_FILES];
+    private const array KEPT_FOLDERS = ['scan-cache', 'disks', 'installation', self::TEST_FILES];
 
     /**
      * The folder of each test process's temporary files.
@@ -67,7 +67,7 @@ final class TestStorage
     }
 
     /**
-     * Removes, at most every six hours, the trees and scan caches untouched for some days and every leftover file of the
+     * Removes, at most every six hours, the scan caches untouched for some days and every leftover file of the
      * folder that is not one it keeps.
      */
     public static function pruneWhenDue(string $projectRoot): void
@@ -81,7 +81,6 @@ final class TestStorage
 
         @touch($marker);
         $oldest = time() - self::UNTOUCHED_DAYS * self::SECONDS_A_DAY;
-        self::pruneTrees("{$root}/parsed-trees", $oldest);
         self::pruneScanCaches("{$root}/scan-cache", $oldest);
         self::pruneLeftovers($root, time() - self::LEFTOVER_SECONDS);
         self::pruneLeftovers("{$root}/".self::TEST_FILES, time() - self::LEFTOVER_SECONDS);
@@ -101,15 +100,6 @@ final class TestStorage
         $prunedAt = is_file($marker) ? (int) filemtime($marker) : 0;
 
         return $prunedAt < time() - self::SECONDS_BETWEEN_PRUNES;
-    }
-
-    private static function pruneTrees(string $folder, int $oldest): void
-    {
-        foreach (self::entriesOf($folder) as $tree) {
-            if ($tree->getMTime() < $oldest) {
-                @unlink($tree->getPathname());
-            }
-        }
     }
 
     /**

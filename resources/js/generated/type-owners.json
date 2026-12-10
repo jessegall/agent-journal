@@ -306,6 +306,12 @@
         "module": "generated/types/core/index.ts"
     },
     {
+        "class": "App\\Agents\\Enums\\RunningToolStep",
+        "owner": "core",
+        "symbol": "RunningToolStep",
+        "module": "generated/types/core/index.ts"
+    },
+    {
         "class": "App\\Agents\\Enums\\StackStatus",
         "owner": "core",
         "symbol": "StackStatus",
@@ -1314,6 +1320,12 @@
         "module": "generated/types/core/index.ts"
     },
     {
+        "class": "App\\Http\\Requests\\Services\\Data\\ServiceCountData",
+        "owner": "settings",
+        "symbol": "ServiceCountData",
+        "module": "generated/types/settings/index.ts"
+    },
+    {
         "class": "App\\Http\\Requests\\Services\\Data\\ServiceListItemData",
         "owner": "settings",
         "symbol": "ServiceListItemData",
@@ -1329,12 +1341,6 @@
         "class": "App\\Http\\Requests\\Services\\Data\\ServiceLogInput",
         "owner": "settings",
         "symbol": "ServiceLogInput",
-        "module": "generated/types/settings/index.ts"
-    },
-    {
-        "class": "App\\Http\\Requests\\Services\\Data\\ServiceCountData",
-        "owner": "settings",
-        "symbol": "ServiceCountData",
         "module": "generated/types/settings/index.ts"
     },
     {
@@ -2190,12 +2196,6 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Sessions\\Data\\ProfileDriverChoice",
-        "owner": "core",
-        "symbol": "ProfileDriverChoice",
-        "module": "generated/types/core/index.ts"
-    },
-    {
         "class": "App\\Sessions\\Data\\ProfileDriverDefault",
         "owner": "core",
         "symbol": "ProfileDriverDefault",
@@ -2205,12 +2205,6 @@
         "class": "App\\Sessions\\Data\\ProfileDriverDefaultSet",
         "owner": "core",
         "symbol": "ProfileDriverDefaultSet",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Sessions\\Data\\ProfileDriverPreference",
-        "owner": "core",
-        "symbol": "ProfileDriverPreference",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -2992,12 +2986,6 @@
         "owner": "processes",
         "symbol": "SummaryRule",
         "module": "generated/types/processes/index.ts"
-    },
-    {
-        "class": "App\\Shell\\Enums\\SyntaxForm",
-        "owner": "scripts",
-        "symbol": "SyntaxForm",
-        "module": "generated/types/scripts/index.ts"
     },
     {
         "class": "App\\Shell\\Enums\\TokenType",
@@ -4716,6 +4704,18 @@
         "module": "generated/types/profiles/index.ts"
     },
     {
+        "class": "Domain\\Profiles\\Data\\ProfileDriverChoice",
+        "owner": "profiles",
+        "symbol": "ProfileDriverChoice",
+        "module": "generated/types/profiles/index.ts"
+    },
+    {
+        "class": "Domain\\Profiles\\Data\\ProfileDriverPreference",
+        "owner": "profiles",
+        "symbol": "ProfileDriverPreference",
+        "module": "generated/types/profiles/index.ts"
+    },
+    {
         "class": "Domain\\Profiles\\Data\\ProfileLanguageData",
         "owner": "profiles",
         "symbol": "ProfileLanguageData",
@@ -4980,6 +4980,12 @@
         "module": "generated/types/scripts/index.ts"
     },
     {
+        "class": "Domain\\Scripts\\Data\\SavedTemplatesData",
+        "owner": "scripts",
+        "symbol": "SavedTemplatesData",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
         "class": "Domain\\Scripts\\Data\\ScriptDiagnostic",
         "owner": "scripts",
         "symbol": "ScriptDiagnostic",
@@ -5037,12 +5043,6 @@
         "class": "Domain\\Scripts\\Data\\ScriptTemplateChoice",
         "owner": "scripts",
         "symbol": "ScriptTemplateChoice",
-        "module": "generated/types/scripts/index.ts"
-    },
-    {
-        "class": "Domain\\Scripts\\Data\\SavedTemplatesData",
-        "owner": "scripts",
-        "symbol": "SavedTemplatesData",
         "module": "generated/types/scripts/index.ts"
     },
     {
@@ -5127,6 +5127,12 @@
         "class": "Domain\\Scripts\\Enums\\ScriptOperandType",
         "owner": "scripts",
         "symbol": "ScriptOperandType",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Enums\\SyntaxForm",
+        "owner": "scripts",
+        "symbol": "SyntaxForm",
         "module": "generated/types/scripts/index.ts"
     },
     {

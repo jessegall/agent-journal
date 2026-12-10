@@ -13,7 +13,6 @@ use App\Http\Navigation\Contracts\NavigationProvider;
 use App\Http\Navigation\Declarations\NavigationItem;
 use App\Http\Navigation\Enums\Icon;
 use App\Records\Contracts\TypeProvider;
-use App\Shell\Enums\SyntaxForm;
 use App\States\Engine\Enums\StepStatus;
 use Domain\Scripts\Data\Flows\FlowEdgeData;
 use Domain\Scripts\Data\Flows\FlowGraphData;
@@ -26,6 +25,7 @@ use Domain\Scripts\Enums\DiagnosticCode;
 use Domain\Scripts\Enums\FlowNodeType;
 use Domain\Scripts\Enums\KeywordCategory;
 use Domain\Scripts\Enums\ScriptEffect;
+use Domain\Scripts\Enums\SyntaxForm;
 use Domain\Scripts\Policies\ScriptTemplatePolicy;
 
 /** The script language, its editor, and the execution and rehearsal of scripts. */

@@ -57,9 +57,11 @@ final class TestJournalSharesTest extends TestCase
             ->shareForADay('First', TestActorFactory::record('binders.binder', 1), $configuration)
             ->shareForADay('Second', TestActorFactory::record('binders.binder', 2), $configuration);
 
+        $expected = $this->journal->shareCalled('First')->token_digest;
+        $actual = $this->journal->shareCalled('Second')->token_digest;
         $this->assertNotSame(
-            $this->journal->shareCalled('First')->token_digest,
-            $this->journal->shareCalled('Second')->token_digest,
+            $expected,
+            $actual,
         );
     }
 

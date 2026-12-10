@@ -11,6 +11,7 @@ use PhpParser\Node\Name;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Finds domain code that asks whether a domain is on: only the bus and Core's registries decide what runs, and a
@@ -49,5 +50,12 @@ final readonly class DomainSwitchQuestionScan extends ArchitectureValidator
         $name = $node->toString();
 
         return $name === DomainAvailabilityContract::class || $name === DomainAvailability::class;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('no domain code reads whether a domain is on', ['tests/Fixtures/Architecture/OptionalDomains'], ['tests/Fixtures/Architecture/OptionalDomains/Reports/SwitchValidator.php:7 asks whether a domain is on', 'tests/Fixtures/Architecture/OptionalDomains/Reports/SwitchValidator.php:11 asks whether a domain is on']), new FixtureCase('code that reads whether a domain is on is found', ['tests/Fixtures/Architecture/OptionalDomains'], ['tests/Fixtures/Architecture/OptionalDomains/Reports/SwitchValidator.php:7 asks whether a domain is on', 'tests/Fixtures/Architecture/OptionalDomains/Reports/SwitchValidator.php:11 asks whether a domain is on'])];
     }
 }

@@ -13,7 +13,7 @@ use App\Bus\Attributes\HandledBy;
 /**
  * The restart cannot be applied, for the reason given.
  *
- * @extends AgentCommand<null>
+ * @extends AgentCommand<bool>
  */
 #[HandledBy(FailAgentRestartHandler::class)]
 #[Authorize(AgentPolicy::class, AccessType::Edit)]

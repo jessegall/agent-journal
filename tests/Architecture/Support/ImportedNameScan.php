@@ -8,6 +8,7 @@ use PhpParser\Node\Stmt\Use_;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Each class a file imports, as the name it is used by and its full name joined by a bar, so a name written in a doc
@@ -37,5 +38,12 @@ final readonly class ImportedNameScan extends ArchitectureValidator
         }
 
         return $imported;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a trait with a missing requirement is listed (2)', ['tests/Fixtures/TraitInterfaces'], [])];
     }
 }

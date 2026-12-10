@@ -1,0 +1,449 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Validators;
+
+use PhpParser\Node;
+use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\StaticCall;
+use PhpParser\Node\Name;
+use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\ClassLike;
+use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\Node\Stmt\Trait_;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Support\ModelClasses;
+use Tests\Support\ScanCache\NodeIndex;
+use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
+
+/**
+ * Queries written outside their model do no more than chain its scopes and read, since every filter or order is a
+ * named scope. Per file it gives the scopes, relations and traits of its models and traits, and each query chain as
+ * data: its line, the class that writes it, the model its query() starts from or the name of its first call, and the
+ * names of its calls; across files it judges the chains.
+ *
+ * @phpstan-type Chain array{0: 'chain', 1: int, 2: string|null, 3: string|null, 4: string|null, 5: list<string|null>}
+ *
+ * @extends ArchitectureValidator<list<mixed>>
+ */
+final readonly class OutsideQueryValidator extends ArchitectureValidator
+{
+    /**
+     * The calls a query outside its model may end in or pass through: reads, bounds, locks and aggregates, and the key
+     * reads, which name rows by their identity as find does; no filter on another column.
+     */
+    private const array ALLOWED_READS = [
+        'first',
+        'firstOr',
+        'firstOrFail',
+        'option',
+        'sole',
+        'find',
+        'findOr',
+        'findOrFail',
+        'findMany',
+        'get',
+        'exists',
+        'doesntExist',
+        'count',
+        'max',
+        'min',
+        'sum',
+        'avg',
+        'pluck',
+        'value',
+        'cursor',
+        'paginate',
+        'simplePaginate',
+        'cursorPaginate',
+        'chunk',
+        'chunkById',
+        'each',
+        'lazy',
+        'lazyById',
+        'readLimit',
+        'readUpTo',
+        'readExactly',
+        'readExactlyOf',
+        'readAll',
+        'readInChunks',
+        'lockForUpdate',
+        'locked',
+        'sharedLock',
+        'getModels',
+        'whereKey',
+        'whereKeyNot',
+        'limit',
+        'lock',
+        'when',
+        'keys',
+    ];
+
+    /**
+     * The reads that hand back rows or a value, and the writes to the rows the scopes chose: the chain past one of them
+     * works on what it read, not on the query.
+     */
+    private const array ENDING_READS = [
+        'first',
+        'firstOr',
+        'firstOrFail',
+        'option',
+        'sole',
+        'find',
+        'findOr',
+        'findOrFail',
+        'findMany',
+        'get',
+        'exists',
+        'doesntExist',
+        'count',
+        'max',
+        'min',
+        'sum',
+        'avg',
+        'pluck',
+        'value',
+        'paginate',
+        'simplePaginate',
+        'cursorPaginate',
+        'getModels',
+        'cursor',
+        'update',
+        'delete',
+        'insert',
+        'upsert',
+        'increment',
+        'decrement',
+    ];
+
+    /** The builder calls that filter, order, join or shape a query, which a relation read from outside never makes. */
+    private const string BUILDER_FILTER = '/^(where|orWhere|orderBy|latest|oldest|select|limit|take|skip|offset|join|leftJoin|rightJoin'
+        .'|crossJoin|groupBy|having|with|has|doesntHave|distinct|inRandomOrder|reorder)/';
+
+    public function key(): string
+    {
+        return 'outside-queries:1';
+    }
+
+    public function collect(ParsedFile $file): array
+    {
+        if (self::isDomainTest($file->path)) {
+            return [];
+        }
+
+        $facts = [];
+
+        foreach (NodeIndex::findInstanceOf($file->statements, Trait_::class) as $trait) {
+            if ($trait->namespacedName === null) {
+                continue;
+            }
+
+            $name = $trait->namespacedName->toString();
+            $facts[] = ['traitTraits', $name, self::traitsOf($trait)];
+
+            foreach ($trait->getMethods() as $method) {
+                if (self::isScopeMethod($method)) {
+                    $facts[] = ['traitScope', $name, $method->name->toString()];
+                }
+            }
+        }
+
+        foreach (ModelClasses::in($file) as $class) {
+            if ($class->namespacedName === null) {
+                continue;
+            }
+
+            $model = $class->namespacedName->toString();
+            $facts[] = ['modelTraits', $model, self::traitsOf($class)];
+
+            foreach ($class->getMethods() as $method) {
+                if (self::isScopeMethod($method)) {
+                    $facts[] = ['scope', $model, $method->name->toString()];
+                }
+
+                if (self::isRelation($method)) {
+                    $facts[] = ['relation', $method->name->toString()];
+                }
+            }
+        }
+
+        foreach (NodeIndex::findInstanceOf($file->statements, MethodCall::class) as $call) {
+            $parent = $call->getAttribute('parent');
+
+            if (! ($parent instanceof MethodCall && $parent->var === $call)) {
+                $facts[] = self::chainOf($call);
+            }
+        }
+
+        return $facts;
+    }
+
+    public function message(): string
+    {
+        return 'Filter and order through a scope of the model, then read.';
+    }
+
+    /**
+     * The chains that reach into a model from outside, as "file:line<TAB>fault", from each file's facts.
+     *
+     * @param  array<string, list<list<mixed>>>  $factsByFile
+     * @return list<string>
+     */
+    public static function faultsOf(array $factsByFile): array
+    {
+        [$scopes, $relations, $modelTraits] = self::contextOf($factsByFile);
+        $faults = [];
+
+        foreach ($factsByFile as $file => $facts) {
+            foreach ($facts as $fact) {
+                if ($fact[0] !== 'chain') {
+                    continue;
+                }
+
+                $fault = self::faultOfChain($fact, $scopes, $relations, $modelTraits);
+
+                if ($fault !== null) {
+                    $faults[] = "{$file}:{$fact[1]}\t{$fault}";
+                }
+            }
+        }
+
+        return $faults;
+    }
+
+    /**
+     * Every model's scopes, its own and its traits', every relation name, and every model's traits.
+     *
+     * @param  array<string, list<list<mixed>>>  $factsByFile
+     * @return array{array<string, list<string>>, array<string, true>, array<string, list<string>>}
+     */
+    private static function contextOf(array $factsByFile): array
+    {
+        $scopes = [];
+        $traitScopes = [];
+        $modelTraits = [];
+        $relations = [];
+        $traitTraits = [];
+
+        foreach ($factsByFile as $facts) {
+            foreach ($facts as $fact) {
+                match ($fact[0]) {
+                    'traitTraits' => $traitTraits[$fact[1]] = $fact[2],
+                    'traitScope' => $traitScopes[$fact[1]][] = $fact[2],
+                    'modelTraits' => $modelTraits[$fact[1]] = $fact[2],
+                    'scope' => $scopes[$fact[1]][] = $fact[2],
+                    'relation' => $relations[$fact[1]] = true,
+                    default => null,
+                };
+            }
+        }
+
+        foreach ($modelTraits as $model => $traits) {
+            $modelTraits[$model] = self::allTraits($traits, $traitTraits);
+            $scopes[$model] ??= [];
+
+            foreach ($modelTraits[$model] as $trait) {
+                array_push($scopes[$model], ...($traitScopes[$trait] ?? []));
+            }
+        }
+
+        return [$scopes, $relations, $modelTraits];
+    }
+
+    /**
+     * The chain that ends in the call, as data: its line, its writer, the model its query() names, its first call's
+     * name and the names of its calls, a dynamic one as null.
+     *
+     * @return Chain
+     */
+    private static function chainOf(MethodCall $last): array
+    {
+        $names = [];
+        $root = $last;
+
+        while ($root instanceof MethodCall) {
+            array_unshift($names, $root->name instanceof Node\Identifier ? $root->name->toString() : null);
+            $root = $root->var;
+        }
+
+        $isQuery = $root instanceof StaticCall && $root->class instanceof Name && $root->name instanceof Node\Identifier
+            && $root->name->toString() === 'query';
+        $model = $isQuery ? ltrim($root->class->toString(), '\\') : null;
+
+        return ['chain', $last->getStartLine(), self::enclosingClassName($last), $model, $names[0] ?? null, $names];
+    }
+
+    /**
+     * Why the chain reaches into a model from outside, or null when it does not.
+     *
+     * @param  Chain  $chain
+     * @param  array<string, list<string>>  $scopes
+     * @param  array<string, true>  $relations
+     * @param  array<string, list<string>>  $modelTraits
+     */
+    private static function faultOfChain(array $chain, array $scopes, array $relations, array $modelTraits): string|null
+    {
+        [, , $writer, $model, $first, $links] = $chain;
+
+        if ($model !== null && in_array($model, ['self', 'static', 'parent'], true)) {
+            return null;
+        }
+
+        if ($model === null && $first !== null && isset($relations[$first])) {
+            $model = 'a relation '.$first;
+            $links = array_slice($links, 1);
+        }
+
+        if ($model === null || ! isset($scopes[$model]) && ! str_starts_with($model, 'a relation ')) {
+            return null;
+        }
+
+        $isOwnModel = $writer === $model || in_array($writer, $modelTraits[$model] ?? [], true);
+
+        if ($isOwnModel || self::isTraitOfAModel($writer, $modelTraits)) {
+            return null;
+        }
+
+        foreach ($links as $name) {
+            if ($name === null || in_array($name, self::ENDING_READS, true)) {
+                return null;
+            }
+
+            if (in_array($name, self::ALLOWED_READS, true)) {
+                continue;
+            }
+
+            if (! isset($scopes[$model]) && self::regexMatch(self::BUILDER_FILTER, $name) !== 1) {
+                return null;
+            }
+
+            if (isset($scopes[$model]) && in_array($name, $scopes[$model], true)) {
+                continue;
+            }
+
+            if (! isset($scopes[$model]) && self::isAnyScope($name, $scopes)) {
+                continue;
+            }
+
+            return "query of {$model} calls {$name}: filter and order through a scope of the model, then read";
+        }
+
+        return null;
+    }
+
+    /**
+     * Whether the file is one of a domain's tests, which arrange rows as they need; the rule is for the code.
+     */
+    private static function isDomainTest(string $file): bool
+    {
+        return self::regexMatch('#(^|/)domain/[^/]+/tests/#', $file) === 1;
+    }
+
+    /**
+     * Whether a method is a query scope: marked #[Scope].
+     */
+    private static function isScopeMethod(ClassMethod $method): bool
+    {
+        foreach ($method->attrGroups as $group) {
+            foreach ($group->attrs as $attribute) {
+                if ($attribute->name->getLast() === 'Scope') {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Whether a model method returns one of Laravel's relations.
+     */
+    private static function isRelation(ClassMethod $method): bool
+    {
+        $returned = $method->returnType;
+
+        return $returned instanceof Name && in_array($returned->getLast(), ModelClasses::RELATION_TYPES, true);
+    }
+
+    /**
+     * Whether a name is a scope of any model, as a relation's chain may call its related model's scopes.
+     *
+     * @param  array<string, list<string>>  $scopes
+     */
+    private static function isAnyScope(string $name, array $scopes): bool
+    {
+        return array_any($scopes, static fn (array $names) => in_array($name, $names, true));
+    }
+
+    /**
+     * @param  array<string, list<string>>  $modelTraits
+     */
+    private static function isTraitOfAModel(string|null $writer, array $modelTraits): bool
+    {
+        return $writer !== null && array_any($modelTraits, static fn (array $traits) => in_array($writer, $traits, true));
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function traitsOf(Class_|Trait_ $class): array
+    {
+        $names = [];
+
+        foreach ($class->getTraitUses() as $use) {
+            foreach ($use->traits as $trait) {
+                $names[] = $trait->toString();
+            }
+        }
+
+        return $names;
+    }
+
+    /**
+     * The traits and the traits they use in turn.
+     *
+     * @param  list<string>  $traits
+     * @param  array<string, list<string>>  $traitTraits
+     * @return list<string>
+     */
+    private static function allTraits(array $traits, array $traitTraits): array
+    {
+        $all = [];
+
+        while ($traits !== []) {
+            $trait = array_shift($traits);
+
+            if (in_array($trait, $all, true)) {
+                continue;
+            }
+
+            $all[] = $trait;
+            array_push($traits, ...($traitTraits[$trait] ?? []));
+        }
+
+        return $all;
+    }
+
+    /**
+     * The class or trait a node is written in, or null outside one.
+     */
+    private static function enclosingClassName(Node $node): string|null
+    {
+        $parent = $node->getAttribute('parent');
+
+        while ($parent !== null && ! $parent instanceof ClassLike) {
+            $parent = $parent->getAttribute('parent');
+        }
+
+        return $parent?->namespacedName?->toString();
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('no query filters or orders outside its model', ['tests/Fixtures/OutsideQueries'], [['modelTraits', 'Tests\Fixtures\OutsideQueries\Note', []], ['scope', 'Tests\Fixtures\OutsideQueries\Note', 'byAuthor'], ['scope', 'Tests\Fixtures\OutsideQueries\Note', 'newestFirst'], ['chain', 25, 'Tests\Fixtures\OutsideQueries\Note', 'self', 'where', ['where', 'latest', 'limit', 'get', 'all']], ['chain', 36, 'Tests\Fixtures\OutsideQueries\Note', null, 'where', ['where']], ['chain', 45, 'Tests\Fixtures\OutsideQueries\Note', null, 'latest', ['latest']], ['chain', 15, 'Tests\Fixtures\OutsideQueries\NoteReader', 'Tests\Fixtures\OutsideQueries\Note', 'byAuthor', ['byAuthor', 'newestFirst', 'first']], ['chain', 20, 'Tests\Fixtures\OutsideQueries\NoteReader', 'Tests\Fixtures\OutsideQueries\Note', 'whereKey', ['whereKey', 'lockForUpdate', 'firstOrFail']], ['chain', 25, 'Tests\Fixtures\OutsideQueries\NoteReader', 'Tests\Fixtures\OutsideQueries\Note', 'where', ['where', 'first']], ['chain', 30, 'Tests\Fixtures\OutsideQueries\NoteReader', 'Tests\Fixtures\OutsideQueries\Note', 'byAuthor', ['byAuthor', 'orderBy', 'first']]]), new FixtureCase('a raw filter or order from outside is listed and scopes key reads and the models are not', ['tests/Fixtures/OutsideQueries'], [['modelTraits', 'Tests\Fixtures\OutsideQueries\Note', []], ['scope', 'Tests\Fixtures\OutsideQueries\Note', 'byAuthor'], ['scope', 'Tests\Fixtures\OutsideQueries\Note', 'newestFirst'], ['chain', 25, 'Tests\Fixtures\OutsideQueries\Note', 'self', 'where', ['where', 'latest', 'limit', 'get', 'all']], ['chain', 36, 'Tests\Fixtures\OutsideQueries\Note', null, 'where', ['where']], ['chain', 45, 'Tests\Fixtures\OutsideQueries\Note', null, 'latest', ['latest']], ['chain', 15, 'Tests\Fixtures\OutsideQueries\NoteReader', 'Tests\Fixtures\OutsideQueries\Note', 'byAuthor', ['byAuthor', 'newestFirst', 'first']], ['chain', 20, 'Tests\Fixtures\OutsideQueries\NoteReader', 'Tests\Fixtures\OutsideQueries\Note', 'whereKey', ['whereKey', 'lockForUpdate', 'firstOrFail']], ['chain', 25, 'Tests\Fixtures\OutsideQueries\NoteReader', 'Tests\Fixtures\OutsideQueries\Note', 'where', ['where', 'first']], ['chain', 30, 'Tests\Fixtures\OutsideQueries\NoteReader', 'Tests\Fixtures\OutsideQueries\Note', 'byAuthor', ['byAuthor', 'orderBy', 'first']]])];
+    }
+}

@@ -55,8 +55,9 @@ final class FailTurnTest extends TestCase
     {
         $this->journal->owner()->createAgent('Main');
 
+        $sessionId = $this->journal->sessionOf('Main')->id;
         $this->journal->asSystem(new FailTurnCommand(
-            $this->journal->sessionOf('Main')->id,
+            $sessionId,
             '01jnoturn000000000000000000',
             self::failure(),
         ),

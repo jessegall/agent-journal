@@ -11,6 +11,7 @@ use PhpParser\Node\Expr\Ternary;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The ternaries of a file that do work in a branch: a branch holds a call with arguments, such as a query chain, while
@@ -73,5 +74,12 @@ final readonly class TernaryWorkScan extends ArchitectureValidator
         }
 
         return false;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('no ternary does work in a branch', ['tests/Fixtures/TernaryWork'], [['line' => 16, 'fault' => 'a ternary doing work in a branch: name it as a private method that returns early'], ['line' => 21, 'fault' => 'a ternary doing work in a branch: name it as a private method that returns early'], ['line' => 35, 'fault' => 'a ternary doing work in a branch: name it as a private method that returns early']]), new FixtureCase('a ternary with a call in one branch is listed and plain ones and a named method are not', ['tests/Fixtures/TernaryWork'], [['line' => 16, 'fault' => 'a ternary doing work in a branch: name it as a private method that returns early'], ['line' => 21, 'fault' => 'a ternary doing work in a branch: name it as a private method that returns early'], ['line' => 35, 'fault' => 'a ternary doing work in a branch: name it as a private method that returns early']]), new FixtureCase('the tool leaves the ternary whose value type the tree cannot tell', ['tests/Fixtures/TernaryWork'], [['line' => 16, 'fault' => 'a ternary doing work in a branch: name it as a private method that returns early'], ['line' => 21, 'fault' => 'a ternary doing work in a branch: name it as a private method that returns early'], ['line' => 35, 'fault' => 'a ternary doing work in a branch: name it as a private method that returns early']])];
     }
 }

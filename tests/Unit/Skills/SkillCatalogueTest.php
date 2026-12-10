@@ -45,11 +45,14 @@ final class SkillCatalogueTest extends TestCase
 
     private function catalogue(SkillRegistry $registry): SkillCatalogue
     {
+        $renderer = new CanonicalRenderer($this->app->make(FileMarkdownExcerptReader::class));
+        $conditions = $this->app->make(ConditionTree::class);
+
         return SkillCatalogue::build(
             $registry,
             $this->app,
-            new CanonicalRenderer($this->app->make(FileMarkdownExcerptReader::class)),
-            $this->app->make(ConditionTree::class),
+            $renderer,
+            $conditions,
             [],
         );
     }

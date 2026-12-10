@@ -63,10 +63,11 @@ final class CancelPlanReviewTest extends TestCase
 
     public function test_a_plan_with_no_review_open_is_refused(): void
     {
+        $expectedMessage = PlanReviewRefused::notReviewing($this->plan->number, PlanStatus::Planned->value)->getMessage();
         $this->assertThrows(
             fn () => $this->journal->run(new CancelPlanReviewCommand($this->plan->id)),
             PlanReviewRefused::class,
-            PlanReviewRefused::notReviewing($this->plan->number, PlanStatus::Planned->value)->getMessage(),
+            $expectedMessage,
         );
     }
 }

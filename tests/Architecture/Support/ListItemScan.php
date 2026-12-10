@@ -15,6 +15,7 @@ use PhpParser\Node\Stmt\Property;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The properties that hold a list of list items (a DataCollectionOf a *ListItemData or ListPageItemData) but are not named
@@ -98,5 +99,12 @@ final readonly class ListItemScan extends ArchitectureValidator
         }
 
         return $first->value->class->getLast();
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a record name and a resolver not named for items are listed', ['tests/Fixtures/ListItems', 'tests/Fixtures/ListItems/NoteLists.php'], [['line' => 15, 'fault' => '$records holds list items: name it items or <subject>Items'], ['line' => 17, 'fault' => 'NotesDataResolver resolves list items: name it <subject>ItemsDataResolver']])];
     }
 }

@@ -104,10 +104,11 @@ final class ApprovePlanReviewTest extends TestCase
 
         $this->runCommand(new CancelPlanReviewCommand($this->plan->id));
 
+        $expectedMessage = PlanReviewRefused::alreadyDecided($this->plan->number, 1, PlanReviewStatus::Cancelled->value)->getMessage();
         $this->assertThrows(
             fn () => $this->runCommand(new ApprovePlanReviewCommand($this->plan->id, 1, (string) Str::uuid())),
             PlanReviewRefused::class,
-            PlanReviewRefused::alreadyDecided($this->plan->number, 1, PlanReviewStatus::Cancelled->value)->getMessage(),
+            $expectedMessage,
         );
     }
 

@@ -96,9 +96,10 @@ final class HookDatabaseTest extends TestCase
 
         $refusal = $this->refusalOf(fn () => HookDatabase::select($this->app));
 
+        $expected = HookDatabaseRefused::baseDatabaseInWorker(HookDatabase::NAME, HookDatabase::expectedName($this->app))
+            ->getMessage();
         $this->assertSame(
-            HookDatabaseRefused::baseDatabaseInWorker(HookDatabase::NAME, HookDatabase::expectedName($this->app))
-                ->getMessage(),
+            $expected,
             $refusal->getMessage(),
         );
     }
@@ -108,9 +109,11 @@ final class HookDatabaseTest extends TestCase
         $this->runAs('journal_hooks_test', false);
         $this->app['env'] = 'local';
 
+        $expected = HookDatabaseRefused::outsideTesting()->getMessage();
+        $actual = $this->refusalOf(fn () => HookDatabase::select($this->app))->getMessage();
         $this->assertSame(
-            HookDatabaseRefused::outsideTesting()->getMessage(),
-            $this->refusalOf(fn () => HookDatabase::select($this->app))->getMessage(),
+            $expected,
+            $actual,
         );
         $this->assertNothingWasTouched();
     }
@@ -119,9 +122,11 @@ final class HookDatabaseTest extends TestCase
     {
         $this->runAs('journal', false);
 
+        $expected = HookDatabaseRefused::otherDatabase('journal', 'journal_hooks_test')->getMessage();
+        $actual = $this->refusalOf(fn () => HookDatabase::validateBase($this->app))->getMessage();
         $this->assertSame(
-            HookDatabaseRefused::otherDatabase('journal', 'journal_hooks_test')->getMessage(),
-            $this->refusalOf(fn () => HookDatabase::validateBase($this->app))->getMessage(),
+            $expected,
+            $actual,
         );
 
         $this->assertNothingWasTouched();

@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace App\Skills\Commands\ReviseSkill;
 
+use App\Bus\Attributes\Atomic;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Skills\SkillResolver;
 use App\Skills\CanonicalRenderer;
+use App\Skills\Commands\AppendSkillRevision\AppendSkillRevisionCommand;
+use App\Skills\Commands\RecordSkillRequest\RecordSkillRequestCommand;
 use App\Skills\Commands\Support\WritesStoredSkills;
 use App\Skills\ConditionTree;
 use App\Skills\Data\SkillRecipient;
@@ -18,9 +22,12 @@ use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\FixedValue;
+use Generator;
 
+#[Atomic]
 final readonly class ReviseSkillHandler implements CommandHandler
 {
+    use InteractsWithBus;
     use WritesStoredSkills;
 
     /**
@@ -41,16 +48,35 @@ final readonly class ReviseSkillHandler implements CommandHandler
 
     ) {}
 
-    public function handle(ReviseSkillCommand $command): SkillRevisionResult
+    /**
+     * @return Generator<int, AppendSkillRevisionCommand|RecordSkillRequestCommand, mixed, SkillRevisionResult>
+     */
+    public function handle(ReviseSkillCommand $command): Generator
     {
-        $inputDigest = $this->inputDigest($command);
+        $author = $command->actor();
+        $requestId = $command->requestId;
 
-        return $this->once(
-            $command->actor(),
-            $command->requestId,
-            $inputDigest,
-            fn (): mixed => $this->reviseOnce($command),
+        $inputDigest = $this->inputDigest($command);
+        $repeated = $this->repeatedResult($author, $requestId, $inputDigest);
+
+        if ($repeated->isDefined()) {
+            return $repeated->get();
+        }
+
+        $skill = $this->skill->resolve();
+
+        $append = $this->nextRevision($skill, $command);
+
+        $written = yield from $this->childResult($append);
+        yield new RecordSkillRequestCommand(
+            $skill->id,
+            $written->id,
+            author: $author,
+            requestId: $requestId,
+            inputDigest: $inputDigest,
         );
+
+        return $this->revisionResultOf($skill->revisions()->findOrFail($written->id), $requestId);
     }
 
     /**
@@ -74,9 +100,12 @@ final readonly class ReviseSkillHandler implements CommandHandler
         return hash('sha256', $restoreInput);
     }
 
-    private function reviseOnce(ReviseSkillCommand $command): mixed
+    /**
+     * The revision the request writes: the draft given, or an earlier revision's content restored with its source, its
+     * condition checked again today.
+     */
+    private function nextRevision(Skill $skill, ReviseSkillCommand $command): AppendSkillRevisionCommand
     {
-        $skill = $this->skill->resolve();
         $skillKey = $skill->key;
         $draft = $command->draft;
         $skill->assertHasRevision();
@@ -84,15 +113,21 @@ final readonly class ReviseSkillHandler implements CommandHandler
         $author = $command->actor();
 
         if ($this->hasSkillDraft($draft)) {
-            $condition = $this->checkedCondition($skillKey, $draft);
+            $this->assertDraftRenders($skillKey, $draft);
 
-            return $this->appendRevision($skill, $draft, $condition, $author);
+            return new AppendSkillRevisionCommand($skill->id, $draft, $author);
         }
 
         $restored = $skill->revisions()->atRevision((int) $command->fromRevision)->firstOrFail();
-        $condition = $this->checkedCondition($skillKey, $restored->draft);
+        $this->assertDraftRenders($skillKey, $restored->draft);
 
-        return $this->restoreFrom($skill, $restored, $condition, $author);
+        return new AppendSkillRevisionCommand(
+            $skill->id,
+            $restored->draft,
+            $author,
+            $restored->source_key,
+            $restored->source_digest,
+        );
     }
 
     /** @phpstan-assert-if-true SkillDraft $draft */

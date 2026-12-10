@@ -14,7 +14,7 @@ use App\Notifications\Contracts\NotificationTargetRegistry as NotificationTarget
 use App\Records\Contracts\ChangeFeed;
 use App\Records\Contracts\RecordSummaryRegistry as RecordSummaryRegistryContract;
 use App\Sessions\Contracts\CurrentSession;
-use App\Sessions\Contracts\SessionProvenance;
+use App\Sessions\Contracts\SessionOriginProvider;
 use App\Support\ProjectCode;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\CreateReport\CreateReportCommand;
@@ -51,9 +51,6 @@ use Domain\Documents\Support\ReportNotificationTargetSource;
 use Domain\Documents\Support\ReportPager;
 use Domain\Documents\Support\ReportSource;
 use Domain\Documents\Support\ReportSummaryProvider;
-use Domain\Documents\Support\UploadStore;
-use Illuminate\Console\Scheduling\CallbackEvent;
-use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\ServiceProvider;
@@ -102,7 +99,6 @@ final class DocumentsServiceProvider extends ServiceProvider
     private function registerUploads(): void
     {
         $this->registerUploadScopes();
-        $this->callAfterResolving(Schedule::class, $this->pruneUploadsDaily(...));
     }
 
     /**
@@ -132,12 +128,7 @@ final class DocumentsServiceProvider extends ServiceProvider
             return;
         }
 
-        $this->app->make(SessionProvenance::class)->limitToCurrentSession($drafts);
-    }
-
-    private function pruneUploadsDaily(Schedule $schedule): CallbackEvent
-    {
-        return $schedule->call(fn (UploadStore $uploads) => $uploads->pruneExpired())->daily();
+        $this->app->make(SessionOriginProvider::class)->limitToCurrentSession($drafts);
     }
 
     private function registerChangeFeeds(ChangeFeed $changes): void
@@ -159,11 +150,11 @@ final class DocumentsServiceProvider extends ServiceProvider
     {
         TextUpload::addGlobalScope(
             TextUpload::SESSION_SCOPE,
-            fn (Builder $uploads) => $this->app->make(SessionProvenance::class)->limitToCurrentSession($uploads),
+            fn (Builder $uploads) => $this->app->make(SessionOriginProvider::class)->limitToCurrentSession($uploads),
         );
 
         TextUploadChunk::addGlobalScope(TextUpload::SESSION_SCOPE, fn (Builder $chunks) => $chunks->whereHas('upload'));
-        TextUpload::deleting(fn (TextUpload $upload) => $this->app->make(SessionProvenance::class)->forget($upload));
+        TextUpload::deleting(fn (TextUpload $upload) => $this->app->make(SessionOriginProvider::class)->forget($upload));
         RetainedDraft::addGlobalScope(RetainedDraft::DRAFT_SCOPE, $this->limitDrafts(...));
     }
 

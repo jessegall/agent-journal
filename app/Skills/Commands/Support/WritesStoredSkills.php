@@ -9,103 +9,58 @@ use App\Resolvers\Skills\ActorSkillRequestResolver;
 use App\Resolvers\Skills\SkillResolver;
 use App\Skills\CanonicalRenderer;
 use App\Skills\ConditionTree;
-use App\Skills\Contracts\SkillCondition;
 use App\Skills\Data\SkillRevisionResult;
 use App\Skills\DraftSkill;
 use App\Skills\Dtos\SkillDraft;
 use App\Skills\Dtos\SkillOwner;
 use App\Skills\Exceptions\SkillRequestReused;
-use App\Skills\Models\Skill;
-use App\Skills\Models\SkillRequest;
 use App\Skills\Models\SkillRevision;
-use Closure;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * What every stored skill write shares: the replay of a request id it already answered, the check of a draft against
- * the condition tree and the renderer's limits, and appending a revision. The handler using it takes a ConditionTree
- * named conditions and a CanonicalRenderer named renderer.
+ * the condition tree and the renderer's limits, and the answer of a written revision. The handler using it takes a
+ * ConditionTree named conditions and a CanonicalRenderer named renderer.
  *
  * @property-read ConditionTree $conditions
  * @property-read CanonicalRenderer $renderer
  */
 trait WritesStoredSkills
 {
-    private const string EVERYONE_CONDITION = '{"type":"everyone","version":1}';
-
     /**
-     * The result of the request id when it was answered before with the same input, or of the write it runs now.
+     * The answer of the request id when it was answered before with the same input; none for a new request.
      *
-     * @param  Closure(): SkillRevision  $write
+     * @return Option<SkillRevisionResult>
      *
      * @throws SkillRequestReused when the id was used for other input
      */
-    private function once(
-        ActorReference $author,
-        string $requestId,
-        string $inputDigest,
-        Closure $write,
-    ): SkillRevisionResult {
+    private function repeatedResult(ActorReference $author, string $requestId, string $inputDigest): Option
+    {
         $found = ActorSkillRequestResolver::of($author, $requestId)->resolve();
 
-        if ($found->isDefined()) {
-            $repeatedRequest = $found->get();
-
-            return $this->repeatRequest($repeatedRequest, $requestId, $inputDigest);
+        if ($found->isEmpty()) {
+            return None::create();
         }
 
-        $revision = $write();
-        SkillRequest::create($author, $requestId, $inputDigest, $revision);
+        $repeatedRequest = $found->get();
 
-        return $this->revisionResultOf($revision, $requestId);
+        if (! $repeatedRequest->hasInputDigest($inputDigest)) {
+            throw SkillRequestReused::for($requestId);
+        }
+
+        return new Some($this->revisionResultOf($repeatedRequest->revision, $requestId));
     }
 
     /**
-     * Writes the draft as the skill's next revision and makes it current.
+     * Refuses a draft whose condition or content the renderer does not take.
      */
-    private function appendRevision(
-        Skill $skill,
-        SkillDraft $draft,
-        SkillCondition $condition,
-        ActorReference $author,
-        string|null $sourceKey = null,
-        string|null $sourceDigest = null,
-    ): SkillRevision {
-        $number = $skill->next_revision_number;
-        $revision = $skill->createSkillRevision($draft, $condition, $author, $sourceKey, $sourceDigest, $number);
-        $skill->makeCurrent($revision);
-
-        return $revision;
-    }
-
-    /**
-     * Appends an earlier revision's content as the next revision, with its condition checked again today.
-     */
-    private function restoreFrom(
-        Skill $skill,
-        SkillRevision $repeatedRequest,
-        SkillCondition $condition,
-        ActorReference $author,
-    ): SkillRevision {
-        return $this->appendRevision(
-            $skill,
-            $repeatedRequest->draft,
-            $condition,
-            $author,
-            $repeatedRequest->source_key,
-            $repeatedRequest->source_digest,
-        );
-    }
-
-    /**
-     * The draft's condition, Everyone when it names none, after the draft passed every limit the renderer checks.
-     */
-    private function checkedCondition(string $key, SkillDraft $draft): SkillCondition
+    private function assertDraftRenders(string $key, SkillDraft $draft): void
     {
-        $conditionJson = trim($draft->condition) === '' ? self::EVERYONE_CONDITION : $draft->condition;
-        $condition = $this->conditions->fromJson($conditionJson);
-        $this->renderer->render(new DraftSkill($key, $draft, $condition), SkillOwner::stored());
+        $condition = $this->conditions->fromJson($draft->conditionJson());
 
-        return $condition;
+        $this->renderer->render(new DraftSkill($key, $draft, $condition), SkillOwner::stored());
     }
 
     private function revisionResultOf(SkillRevision $revision, string $requestId): SkillRevisionResult
@@ -122,19 +77,5 @@ trait WritesStoredSkills
             true,
             $requestId,
         );
-    }
-
-    private function repeatRequest(
-        SkillRequest $repeatedRequest,
-        string $requestId,
-        string $inputDigest,
-    ): SkillRevisionResult {
-        if ($repeatedRequest->hasInputDigest($inputDigest)) {
-            $repeatedRevision = $repeatedRequest->revision;
-
-            return $this->revisionResultOf($repeatedRevision, $requestId);
-        }
-
-        throw SkillRequestReused::for($requestId);
     }
 }

@@ -16,6 +16,7 @@ use PhpParser\Node\UnionType;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Every page prop whose value is not a scalar but whose type names no lazy: a partial reload that leaves such a prop out
@@ -114,7 +115,7 @@ final readonly class EagerPageValueScan extends ArchitectureValidator
         return false;
     }
 
-    private static function isLazyOrScalar(Node|null $type): bool
+    private static function isLazyOrScalar(Node|null $type = null): bool
     {
         $members = self::membersOf($type);
         $isScalar = $members !== [] && array_diff($members, self::SCALAR_TYPES) === [];
@@ -122,7 +123,7 @@ final readonly class EagerPageValueScan extends ArchitectureValidator
         return $isScalar || array_intersect($members, self::LAZY_TYPES) !== [];
     }
 
-    private static function faultOf(Node|null $type): string
+    private static function faultOf(Node|null $type = null): string
     {
         if (in_array('Lazy', self::membersOf($type), true)) {
             return 'typed Lazy, which the page reads at once: type it ClosureLazy or an Inertia prop';
@@ -136,7 +137,7 @@ final readonly class EagerPageValueScan extends ArchitectureValidator
      *
      * @return list<string>
      */
-    private static function membersOf(Node|null $type): array
+    private static function membersOf(Node|null $type = null): array
     {
         return match (true) {
             $type instanceof UnionType => array_merge(...array_map(self::membersOf(...), $type->types)),
@@ -164,5 +165,12 @@ final readonly class EagerPageValueScan extends ArchitectureValidator
     private static function isPromoted(Param $parameter): bool
     {
         return $parameter->flags !== 0;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a plain object a plain lazy a plain list and a promoted object are listed', ['tests/Fixtures/LazyPageObjects', 'tests/Fixtures/LazyPageObjects/NotePage.php'], [['line' => 50, 'fault' => 'holds more than a scalar but is read at once: type it ClosureLazy or an Inertia prop'], ['line' => 18, 'fault' => 'holds more than a scalar but is read at once: type it ClosureLazy or an Inertia prop'], ['line' => 22, 'fault' => 'typed Lazy, which the page reads at once: type it ClosureLazy or an Inertia prop'], ['line' => 26, 'fault' => 'holds more than a scalar but is read at once: type it ClosureLazy or an Inertia prop']])];
     }
 }

@@ -9,6 +9,7 @@ use PhpParser\Node\Expr\BooleanNot;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The negations of a file that say less plainly what a condition without them says: a ! in front of a comparison,
@@ -54,5 +55,12 @@ final readonly class NegatedConditionScan extends ArchitectureValidator
         }
 
         return $results;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('no comparison or and or is negated', ['tests/Fixtures/NegatedConditions'], [['line' => 14, 'fault' => 'a negated comparison: write the opposite operator'], ['line' => 19, 'fault' => 'a negated && or ||: negate each side and swap the operator']]), new FixtureCase('a negated comparison and a negated and are listed and plain conditions are not', ['tests/Fixtures/NegatedConditions'], [['line' => 14, 'fault' => 'a negated comparison: write the opposite operator'], ['line' => 19, 'fault' => 'a negated && or ||: negate each side and swap the operator']])];
     }
 }

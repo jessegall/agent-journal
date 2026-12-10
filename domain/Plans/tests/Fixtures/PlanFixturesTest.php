@@ -54,11 +54,13 @@ final class PlanFixturesTest extends TestCase
     {
         $this->journal->owner();
 
+        $creator = $this->journal->ownerUser();
+        $owner = TestProjectFactory::ownerOf($this->journal->ownerUser());
         $task = Task::create(
             'Write it',
             'The first step.',
-            $this->journal->ownerUser(),
-            TestProjectFactory::ownerOf($this->journal->ownerUser()),
+            $creator,
+            $owner,
         )->assignmentIdentity();
 
         $this->journal->fixtures(PlanFixtureBuilder::class)
@@ -130,11 +132,13 @@ final class PlanFixturesTest extends TestCase
     {
         $this->journal->owner();
 
+        $creator = $this->journal->ownerUser();
+        $owner = TestProjectFactory::ownerOf($this->journal->ownerUser());
         $first = Task::create(
             'Design',
             'The first step.',
-            $this->journal->ownerUser(),
-            TestProjectFactory::ownerOf($this->journal->ownerUser()),
+            $creator,
+            $owner,
         )->assignmentIdentity();
 
         $second = Task::create(
@@ -155,11 +159,13 @@ final class PlanFixturesTest extends TestCase
     {
         $this->journal->owner();
 
+        $creator = $this->journal->ownerUser();
+        $owner = TestProjectFactory::ownerOf($this->journal->ownerUser());
         $task = Task::create(
             'Write it',
             'The first step.',
-            $this->journal->ownerUser(),
-            TestProjectFactory::ownerOf($this->journal->ownerUser()),
+            $creator,
+            $owner,
         )->assignmentIdentity();
 
         $plans = $this->journal->fixtures(PlanFixtureBuilder::class)

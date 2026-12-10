@@ -230,6 +230,7 @@ final class CreateSkillTest extends TestCase
 
         Artisan::call('skill:revision', ['number' => 'user-codex-main', 'revision' => 1]);
         preg_match('/^Condition: (.+)$/m', Artisan::output(), $condition);
+        $actual = json_decode($condition[1], true, flags: JSON_THROW_ON_ERROR);
         $this->assertEquals([
             'type' => 'all',
             'version' => 1,
@@ -237,7 +238,7 @@ final class CreateSkillTest extends TestCase
                 ['type' => 'drivers', 'version' => 1, 'keys' => ['codex']],
                 ['type' => 'abilities', 'version' => 1, 'keys' => [self::DISPATCH]],
             ],
-        ], json_decode($condition[1], true, flags: JSON_THROW_ON_ERROR));
+        ], $actual);
     }
 
     public function test_copying_journal_plans_snapshots_its_text_and_source_digest(): void

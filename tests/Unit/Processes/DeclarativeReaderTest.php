@@ -92,9 +92,10 @@ final class DeclarativeReaderTest extends TestCase
             TEXT),
         );
 
+        $actual = array_map(fn ($problem) => $problem->code, $result->problems);
         $this->assertSame(
             [ProblemCode::OutputUnrecognized],
-            array_map(fn ($problem) => $problem->code, $result->problems),
+            $actual,
         );
         $this->assertSame(OutputStream::Stderr, $result->problems[0]->stream);
     }

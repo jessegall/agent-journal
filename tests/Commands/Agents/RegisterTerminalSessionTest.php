@@ -60,9 +60,11 @@ final class RegisterTerminalSessionTest extends TestCase
             $agent->project_id,
         ];
         $this->assertSame(['terminal-claude', $this->folder->id, 'tty-a1b2', $this->folder->project_id], $position);
+        $expected = SessionToken::digestOf(self::TOKEN);
+        $actual = $session->load('sessionToken')->sessionToken?->token_hash;
         $this->assertSame(
-            SessionToken::digestOf(self::TOKEN),
-            $session->load('sessionToken')->sessionToken?->token_hash,
+            $expected,
+            $actual,
         );
     }
 

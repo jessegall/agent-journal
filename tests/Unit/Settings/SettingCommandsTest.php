@@ -50,9 +50,11 @@ final class SettingCommandsTest extends TestCase
     {
         $reviews = $this->reviews;
 
+        $expected = new SetSettingCommand(new SettingReference('Reviews', 'title'), new TextSettingValue('Weekly'), 3);
+        $actual = $this->commands->string($reviews->title, 'Weekly', 3);
         $this->assertEquals(
-            new SetSettingCommand(new SettingReference('Reviews', 'title'), new TextSettingValue('Weekly'), 3),
-            $this->commands->string($reviews->title, 'Weekly', 3),
+            $expected,
+            $actual,
         );
         $this->assertEquals(
             new SetSettingCommand(new SettingReference('Reviews', 'notify_owner'), new BooleanSettingValue(false), 3),

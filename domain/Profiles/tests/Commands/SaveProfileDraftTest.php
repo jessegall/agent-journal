@@ -68,9 +68,10 @@ final class SaveProfileDraftTest extends TestCase
             ),
             InvalidScript::class,
         );
+        $actual = $commands->run(new SaveProfileDraftCommand($profile, expectedRevision: 0, source: ScriptSource::none()))->get();
         $this->assertSame(
             1,
-            $commands->run(new SaveProfileDraftCommand($profile, expectedRevision: 0, source: ScriptSource::none()))->get(),
+            $actual,
         );
 
         $draft = ScriptSource::fromDefinitions("ON STOP\nRUN tests\nEND", self::COMMANDS);

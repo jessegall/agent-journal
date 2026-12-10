@@ -6,6 +6,7 @@ namespace App\Processes\Commands\ReconcileLostRuns;
 
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
+use App\Processes\Commands\LoseSegmentRun\LoseSegmentRunCommand;
 use App\Processes\Commands\RecordRunOutcome\RecordRunOutcomeCommand;
 use App\Processes\Enums\RunLogicalResult;
 use App\Processes\Enums\RunResultSource;
@@ -25,7 +26,6 @@ use Illuminate\Database\Eloquent\Collection;
  * result may still correct it. The answer is the number of runs marked lost.
  */
 #[Atomic]
-#[Atomic]
 final readonly class ReconcileLostRunsHandler implements CommandHandler
 {
     /**
@@ -41,14 +41,18 @@ final readonly class ReconcileLostRunsHandler implements CommandHandler
     ) {}
 
     /**
-     * @return Generator<int, RecordRunOutcomeCommand, mixed, int>
+     * @return Generator<int, LoseSegmentRunCommand|RecordRunOutcomeCommand, mixed, int>
      */
     public function handle(ReconcileLostRunsCommand $command): Generator
     {
         $runs = $this->runs->resolve();
 
         foreach ($runs as $run) {
-            $this->markRunLost($run);
+            foreach ($this->openSegmentsOf($run) as $segment) {
+                yield new LoseSegmentRunCommand($run->id, $segment->id);
+            }
+
+            $run->markLost();
 
             yield new RecordRunOutcomeCommand($run->id, RunLogicalResult::Unknown, RunResultSource::Provisional);
         }
@@ -56,15 +60,15 @@ final readonly class ReconcileLostRunsHandler implements CommandHandler
         return $runs->count();
     }
 
-    private function markRunLost(ProcessRun $run): void
+    /**
+     * The run's segments that have not ended, which are lost with it.
+     *
+     * @return iterable<SegmentRun>
+     */
+    private function openSegmentsOf(ProcessRun $run): iterable
     {
         $segments = $run->segmentsAtMost(ProcessRun::SEGMENT_LIMIT);
-        $open = $segments->reject(static fn (SegmentRun $segment) => $segment->lifecycle->isFinal());
 
-        foreach ($open as $segment) {
-            $segment->lose();
-        }
-
-        $run->markLost();
+        return $segments->reject(static fn (SegmentRun $segment) => $segment->lifecycle->isFinal());
     }
 }

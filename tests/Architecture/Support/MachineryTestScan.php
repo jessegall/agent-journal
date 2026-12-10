@@ -67,9 +67,10 @@ final readonly class MachineryTestScan
             return [];
         }
 
+        $entries = Reflector::of($class)->attributes(TestsMachinery::class)->entries();
         $subjects = array_map(
             fn ($attribute) => $attribute->instance()->subject,
-            Reflector::of($class)->attributes(TestsMachinery::class)->entries(),
+            $entries,
         );
 
         if ($subjects === []) {

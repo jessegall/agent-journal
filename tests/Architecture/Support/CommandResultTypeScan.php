@@ -10,6 +10,7 @@ use PhpParser\Node\Stmt\ClassMethod;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The result type faults of a file's commands and handlers: a command that declares no result type in its extends
@@ -83,7 +84,7 @@ final readonly class CommandResultTypeScan extends ArchitectureValidator
         return [['line' => $handle->getStartLine(), 'fault' => self::NULLABLE_HANDLER]];
     }
 
-    private static function canReturnNull(Node|null $type): bool
+    private static function canReturnNull(Node|null $type = null): bool
     {
         if ($type instanceof Node\NullableType) {
             return true;
@@ -109,5 +110,12 @@ final readonly class CommandResultTypeScan extends ArchitectureValidator
         $parent = $class->extends?->toString() ?? '';
 
         return str_ends_with($parent, 'Command') && ! str_starts_with($parent, 'Illuminate\\');
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('an undeclared result a nullable result and a nullable handler are found', ['tests/Fixtures/CommandResultTypes'], [['line' => 14, 'fault' => 'declares a result that holds null: declare the value and return an Option'], ['line' => 12, 'fault' => 'handle() may return null: return an Option of the value'], ['line' => 9, 'fault' => 'declares no result type: add @extends <Base>Command<TResult>']]), new FixtureCase('every command declares a result that holds no null', ['tests/Fixtures/CommandResultTypes'], [['line' => 14, 'fault' => 'declares a result that holds null: declare the value and return an Option'], ['line' => 12, 'fault' => 'handle() may return null: return an Option of the value'], ['line' => 9, 'fault' => 'declares no result type: add @extends <Base>Command<TResult>']])];
     }
 }

@@ -6,10 +6,10 @@ namespace Domain\Profiles\Http\Controllers\Skills;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
-use App\Http\Requests\Skills\SetSkillAccessRequest;
 use App\Http\Responses\PageActionResponder;
 use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
+use Domain\Profiles\Http\Requests\Skills\SetSkillAccessRequest;
 use Illuminate\Http\RedirectResponse;
 
 /**

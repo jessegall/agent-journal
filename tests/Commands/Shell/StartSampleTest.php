@@ -60,8 +60,9 @@ final class StartSampleTest extends TestCase
             );
             $this->fail('The sample started without an approval.');
         } catch (SampleRefused $refusal) {
+            $needle = RequestStatus::AwaitingSampleApproval->nextStep($this->requestId, 'acme verify')->command;
             $this->assertStringContainsString(
-                RequestStatus::AwaitingSampleApproval->nextStep($this->requestId, 'acme verify')->command,
+                $needle,
                 $refusal->getMessage(),
             );
         }

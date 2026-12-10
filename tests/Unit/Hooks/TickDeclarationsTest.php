@@ -71,9 +71,12 @@ final class TickDeclarationsTest extends TestCase
 
     private function command(int $number): UnlinkRecordsCommand
     {
+        $source = TestActorFactory::record('tasks.task', $number);
+        $target = TestActorFactory::record('tasks.task', $number + 100);
+
         return new UnlinkRecordsCommand(new RecordPair(
-            TestActorFactory::record('tasks.task', $number),
-            TestActorFactory::record('tasks.task', $number + 100),
+            $source,
+            $target,
         ));
     }
 }

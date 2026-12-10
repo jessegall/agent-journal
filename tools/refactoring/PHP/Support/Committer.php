@@ -1,0 +1,126 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tools\Refactoring\PHP\Support;
+
+use PhpParser\Error;
+use PhpParser\Parser;
+use PhpParser\ParserFactory;
+use PhpParser\PrettyPrinter\Standard;
+use Tests\Support\ScanCache\NodeIndex;
+use SebastianBergmann\Diff\Differ;
+use SebastianBergmann\Diff\Output\StrictUnifiedDiffOutputBuilder;
+use Tools\Refactoring\PHP\Support\Exceptions\RefactorStepBroke;
+
+/**
+ * Commits what the steps changed: after each step it prints every changed file with the format-preserving printer
+ * against the file's one parse and refuses code that no longer parses; once every tool has run it writes the files,
+ * or, on a dry run, shows each change as a diff. It never parses the tree again.
+ */
+final readonly class Committer
+{
+    private Standard $printer;
+
+    private Parser $parser;
+
+    public function __construct(private bool $isApplying)
+    {
+        $this->printer = new Standard();
+        $this->parser = new ParserFactory()->createForNewestSupportedVersion();
+    }
+
+    /**
+     * Prints each file the step changed and records its code. A file that would no longer parse stops the run, or, for a
+     * tool that skips failures, is reported and keeps its code from before the step.
+     */
+    public function commit(CodebaseTree $tree, string $step, bool $skipsFailures = false): void
+    {
+        $changed = $tree->changedFiles();
+
+        if ($changed !== []) {
+            NodeIndex::forgetLayouts();
+        }
+
+        foreach ($changed as $file) {
+            $code = $file->printed($this->printer);
+
+            try {
+                $this->assertParses($file, $code, $step);
+                $file->commit($code);
+            } catch (RefactorStepBroke $broken) {
+                if (! $skipsFailures) {
+                    throw $broken;
+                }
+
+                fwrite(STDERR, $broken->getMessage()." The file keeps its code from before the step.\n");
+                $file->dropChange();
+            }
+        }
+    }
+
+    /**
+     * Writes every file the tools changed, removing the old place of a moved one, or shows the diffs on a dry run;
+     * answers the paths it wrote or would write.
+     *
+     * @return list<string>
+     */
+    public function writeAll(CodebaseTree $tree): array
+    {
+        $paths = [];
+
+        foreach ($tree->touchedFiles() as $file) {
+            $this->isApplying ? self::write($file) : self::showDiff($file);
+            $paths[] = $file->path;
+        }
+
+        return $paths;
+    }
+
+    /**
+     * @throws RefactorStepBroke
+     */
+    private function assertParses(TreeFile $file, string $code, string $step): void
+    {
+        if (pathinfo($file->path, PATHINFO_EXTENSION) !== 'php') {
+            return;
+        }
+
+        try {
+            $this->parser->parse($code);
+        } catch (Error $error) {
+            throw RefactorStepBroke::file($step, $file->path, $error);
+        }
+    }
+
+    private static function write(TreeFile $file): void
+    {
+        if ($file->isDeleted()) {
+            unlink($file->readPath);
+
+            return;
+        }
+
+        $folder = dirname($file->path);
+
+        if (! is_dir($folder)) {
+            mkdir($folder, 0755, true);
+        }
+
+        file_put_contents($file->path, $file->committedCode());
+
+        if ($file->isMoved()) {
+            unlink($file->readPath);
+        }
+    }
+
+    private static function showDiff(TreeFile $file): void
+    {
+        $options = ['fromFile' => $file->readPath, 'toFile' => $file->path];
+        $differ = new Differ(new StrictUnifiedDiffOutputBuilder($options));
+
+        $code = $file->isDeleted() ? '' : $file->committedCode();
+
+        echo $differ->diff($file->code, $code);
+    }
+}

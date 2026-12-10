@@ -19,6 +19,7 @@ use PhpParser\Node\Stmt\ClassMethod;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Where a file renders a page past JournalController::renderPage, by line: Inertia's render called, a page object
@@ -126,5 +127,12 @@ final readonly class PageRendersByHand extends ArchitectureValidator
     private function lineOf(Node $node): int
     {
         return $node->getStartLine();
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a render call a built page object and a page object return of any page are found and render page is not', ['tests/Fixtures/PageActions/Controllers'], [12, 14, 19, 25, 17, 22])];
     }
 }

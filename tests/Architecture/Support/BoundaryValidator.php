@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use Tests\Architecture\Validators\TableUseValidator;
 use App\Domains\DomainEntry;
 
 /**
@@ -88,7 +89,7 @@ final readonly class BoundaryValidator
                     $use->line,
                     $use->name,
                     $userName,
-                    TableValidator::NO_DOMAIN,
+                    TableUseValidator::NO_DOMAIN,
                     ViolationType::OutsideEveryDomain,
                 ),
             ];
@@ -187,12 +188,13 @@ final readonly class BoundaryValidator
             }
 
             if ($this->raisesAnotherDomainsEvent($call, $userName)) {
+                $owner = $this->domainOwning($call->event)->name;
                 $violations[] = new Violation(
                     $call->file,
                     $call->line,
                     $call->event,
                     $userName,
-                    $this->domainOwning($call->event)->name,
+                    $owner,
                     ViolationType::ReRaisedEvent,
                 );
             }

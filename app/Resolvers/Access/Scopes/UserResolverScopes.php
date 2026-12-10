@@ -101,4 +101,44 @@ trait UserResolverScopes
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->defaultInboxIds());
     }
+
+    public function presentAt(CarbonImmutable $observedAt, PresenceWindow $window): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $observedAt, PresenceWindow $window) => $query->presentAt($observedAt, $window), $observedAt, $window));
+    }
+
+    public function enabled(): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->enabled()));
+    }
+
+    public function byName(): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->byName()));
+    }
+
+    public function byId(): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->byId()));
+    }
+
+    public function firstMade(): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->firstMade()));
+    }
+
+    public function setupOwner(): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->setupOwner()));
+    }
+
+    public function holdingDefaultInbox(string $inboxId): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $inboxId) => $query->holdingDefaultInbox($inboxId), $inboxId));
+    }
+
+    public function defaultInboxIds(): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->defaultInboxIds()));
+    }
 }

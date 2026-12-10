@@ -1,4 +1,4 @@
-# Words no declared name may hold, one to a line, a tab, then why. name-faults.php refuses a name that holds one. A
+# Words no declared name may hold, one to a line, a tab, then why. NamesFollowTheRulesTest refuses a name that holds one. A
 # word is matched whole, after a name is split at its capitals and underscores. A line starting with verb: names an
 # action's first word (its verb) that has a better coding word; the word stays free as a noun elsewhere. A line
 # starting with name: holds a word only names may not hold; comments and texts keep it. A line allow:<word> <folder>
@@ -222,3 +222,4 @@ name:checks	vague: say what they are, as for check (owner 64820, 65104)
 name:checker	vague: a class that refuses bad input is a Validator with validate() (owner 64820, 65104)
 name:checkers	vague: a class that refuses bad input is a Validator with validate() (owner 64820, 65104)
 verb:check	an action that refuses bad input validates: say validate, or say what it asserts (owner 64820, 65104)
+name:provenance	not plain: say origin, or where it came from (owner 67936)

@@ -12,6 +12,7 @@ use PhpParser\Node\Stmt\Class_;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The HTTP requests of a class that write the same route prefix again, such as two requests to "/containers/...":
@@ -75,7 +76,7 @@ final readonly class RepeatedRoutePrefixScan extends ArchitectureValidator
     /**
      * The address as written, each interpolated value shown as {}.
      */
-    private static function addressOf(Node|null $value): string|null
+    private static function addressOf(Node|null $value = null): string|null
     {
         return match (true) {
             $value instanceof String_ => $value->value,
@@ -85,5 +86,12 @@ final readonly class RepeatedRoutePrefixScan extends ArchitectureValidator
             )),
             default => null,
         };
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('no class writes a route prefix twice', ['tests/Fixtures/HandBuiltRequests'], [['line' => 28, 'fault' => 'the route prefix /exec is written again: make a method that holds it as a base address'], ['line' => 33, 'fault' => 'the route prefix /exec is written again: make a method that holds it as a base address']]), new FixtureCase('two requests on one prefix are listed and a request on a held base is not', ['tests/Fixtures/HandBuiltRequests'], [['line' => 28, 'fault' => 'the route prefix /exec is written again: make a method that holds it as a base address'], ['line' => 33, 'fault' => 'the route prefix /exec is written again: make a method that holds it as a base address']])];
     }
 }

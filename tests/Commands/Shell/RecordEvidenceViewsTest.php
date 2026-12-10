@@ -101,13 +101,15 @@ final class RecordEvidenceViewsTest extends TestCase
 
     private function sampleRun(): ProcessRun
     {
+        $actor = ActorReference::ofClass(Agent::class, $this->start->agent->id);
+        $admission = TestRunAdmissionFactory::of(
+            admissionId: 'sample',
+            mode: RunMode::Evidence,
+            projectId: $this->request->project_id,
+        );
         $run = ProcessRun::create(
-            ActorReference::ofClass(Agent::class, $this->start->agent->id),
-            TestRunAdmissionFactory::of(
-                admissionId: 'sample',
-                mode: RunMode::Evidence,
-                projectId: $this->request->project_id,
-            ),
+            $actor,
+            $admission,
         );
         $segment = $run->createSegmentRun(new SegmentKey(1, 1, self::OPERATION));
         $segment->start('host', 1);

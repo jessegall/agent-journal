@@ -14,6 +14,7 @@ use PhpParser\Node\Stmt\Return_;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The hook methods whose name is not on followed by the exact name of the input they take: a method that takes one
@@ -98,5 +99,12 @@ final readonly class HookMethodNameScan extends ArchitectureValidator
             fn (array $named) => ['line' => $named[0], 'name' => $named[1], 'expected' => $expected],
             array_filter($names, fn (array $named) => $named[1] !== $expected),
         ));
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('every hook method is named after its input', ['tests/Fixtures/HookMethodNames'], [['line' => 17, 'name' => 'onCompaction', 'expected' => 'onContextCompacted']]), new FixtureCase('a hook method named otherwise is found', ['tests/Fixtures/HookMethodNames'], [['line' => 17, 'name' => 'onCompaction', 'expected' => 'onContextCompacted']])];
     }
 }

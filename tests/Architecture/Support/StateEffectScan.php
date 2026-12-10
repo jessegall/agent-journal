@@ -11,6 +11,7 @@ use PhpParser\Node\Stmt;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The calls inside a state's methods that change something directly: running a command, writing a row, sending an
@@ -120,5 +121,12 @@ final readonly class StateEffectScan extends ArchitectureValidator
     private static function identifier(Expr|Node\Identifier $name): string
     {
         return $name instanceof Node\Identifier ? $name->toString() : '';
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('no production state changes anything itself', ['tests/Fixtures/Hooks/StateEffects'], ['26 RunsTheBus::onStopRequested calls run', '21 WritesARecord::onStopRequested calls save']), new FixtureCase('a state running the bus or writing a record is named and one returning a command passes', ['tests/Fixtures/Hooks/StateEffects'], ['26 RunsTheBus::onStopRequested calls run', '21 WritesARecord::onStopRequested calls save'])];
     }
 }

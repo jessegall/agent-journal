@@ -44,6 +44,15 @@ final class NodeIndex
     private static WeakMap|null $types = null;
 
     /**
+     * Forgets every layout, so trees a refactor step edited in place are laid out again when next searched.
+     */
+    public static function forgetLayouts(): void
+    {
+        self::$layouts = null;
+        self::$types = null;
+    }
+
+    /**
      * Every node in the nodes' subtrees, the nodes themselves included, that is of the kind.
      *
      * @template TNode of Node
@@ -178,7 +187,7 @@ final class NodeIndex
      */
     private static function subtreeOf(Node $node): array
     {
-        if (! $node->hasAttribute(self::START)) {
+        if (! self::isLaidOut($node)) {
             self::layOut($node);
         }
 
@@ -188,6 +197,19 @@ final class NodeIndex
         $end = (int) $node->getAttribute(self::END);
 
         return array_slice($layout, $start, $end - $start);
+    }
+
+    /**
+     * Whether the node sits in a layout at the place its marks name: a copy of a node carries the marks of the tree
+     * it was copied from, and is laid out again in its own tree.
+     */
+    private static function isLaidOut(Node $node): bool
+    {
+        $top = $node->getAttribute(self::TOP);
+        $start = $node->getAttribute(self::START);
+        $layout = $top instanceof Node ? (self::$layouts[$top] ?? []) : [];
+
+        return is_int($start) && ($layout[$start] ?? null) === $node;
     }
 
     /**

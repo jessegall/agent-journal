@@ -302,4 +302,124 @@ trait ProblemResolverScopes
     {
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->updatedSince($moment), $input->moment);
     }
+
+    public function ofActiveKeys(array $keys): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, array $keys) => $query->ofActiveKeys($keys), $keys));
+    }
+
+    public function oldestFirst(): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->oldestFirst()));
+    }
+
+    public function activeFor(ProblemSubject $subject): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, ProblemSubject $subject) => $query->activeFor($subject), $subject));
+    }
+
+    public function active(): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->active()));
+    }
+
+    public function closedAsCleared(): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->closedAsCleared()));
+    }
+
+    public function closedAsFixed(): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->closedAsFixed()));
+    }
+
+    public function ignoredBy(ActorReference $owner): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, ActorReference $owner) => $query->ignoredBy($owner), $owner));
+    }
+
+    public function closedAs(ProblemStatus $status): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, ProblemStatus $status) => $query->closedAs($status), $status));
+    }
+
+    public function openOfType(ProblemType $type): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, ProblemType $type) => $query->openOfType($type), $type));
+    }
+
+    public function open(): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->open()));
+    }
+
+    public function shownTo(ActorReference $owner): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, ActorReference $owner) => $query->shownTo($owner), $owner));
+    }
+
+    public function hiddenFrom(ActorReference $owner): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, ActorReference $owner) => $query->hiddenFrom($owner), $owner));
+    }
+
+    public function withIgnoresBy(ActorReference $owner): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, ActorReference $owner) => $query->withIgnoresBy($owner), $owner));
+    }
+
+    public function ofSeverity(ProblemSeverity $severity): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, ProblemSeverity $severity) => $query->ofSeverity($severity), $severity));
+    }
+
+    public function closedSince(CarbonImmutable $time, bool $isBefore): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $time, bool $isBefore) => $query->closedSince($time, $isBefore), $time, $isBefore));
+    }
+
+    public function handedTo(ActorReference $recipient): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, ActorReference $recipient) => $query->handedTo($recipient), $recipient));
+    }
+
+    public function withMessage(RecordIdentity $message): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, RecordIdentity $message) => $query->withMessage($message), $message));
+    }
+
+    public function selectHandoffMessage(): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->selectHandoffMessage()));
+    }
+
+    public function newestFirst(): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->newestFirst()));
+    }
+
+    public function latestClosedFirst(): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->latestClosedFirst()));
+    }
+
+    public function createdBefore(CarbonImmutable $moment): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->createdBefore($moment), $moment));
+    }
+
+    public function createdAfter(CarbonImmutable $moment): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->createdAfter($moment), $moment));
+    }
+
+    public function withId(array|string ...$ids): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, array|string ...$ids) => $query->withId($ids), $ids));
+    }
+
+    public function updatedSince(CarbonImmutable $moment): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->updatedSince($moment), $moment));
+    }
 }

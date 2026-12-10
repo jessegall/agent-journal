@@ -5,9 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Middleware\Support;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Http\Enums\PageData;
-use App\Http\Events\PageDataChanged;
-use App\Http\Models\RequestLogEntry;
+use App\Bus\Contracts\JournalCommandDispatcher;
+use App\Http\Commands\RecordRequest\RecordRequestCommand;
 use App\Http\Requests\Log\Dtos\RecordedRequest;
 use App\Http\Requests\Log\RequestLogReading;
 use App\Http\Requests\Log\RequestMask;
@@ -16,7 +15,6 @@ use App\Support\Reads\Dtos\ReadCount;
 use Closure;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Debug\ExceptionHandler;
-use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
@@ -38,7 +36,7 @@ final readonly class RecordRequest
         private ReadMeter $meter,
         private RequestMask $mask,
         private ExceptionHandler $exceptions,
-        private Dispatcher $events,
+        private JournalCommandDispatcher $commands,
         #[Config('journal.request_log.body_character_limit')]
         private int $bodyLimit,
     ) {}
@@ -90,11 +88,9 @@ final readonly class RecordRequest
             $this->bodyLimit,
         );
 
-        RequestLogEntry::create($recordedRequest);
+        $isLogRead = RequestLogReading::isMarked($request);
 
-        if (! RequestLogReading::isMarked($request)) {
-            $this->events->dispatch(new PageDataChanged(PageData::RequestLog));
-        }
+        $this->commands->run(RecordRequestCommand::WORK, new RecordRequestCommand($recordedRequest, $isLogRead));
     }
 
     /**

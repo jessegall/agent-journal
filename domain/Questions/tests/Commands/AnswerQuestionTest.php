@@ -76,10 +76,11 @@ final class AnswerQuestionTest extends TestCase
         $this->journal->actAs('Owner');
         $this->journal->run(new AnswerQuestionCommand($question->id, 'Postgres.'));
 
+        $expectedMessage = QuestionRefused::alreadyAnswered($question->id)->getMessage();
         $this->assertThrows(
             fn () => $this->journal->run(new AnswerQuestionCommand($question->id, 'SQLite.')),
             QuestionRefused::class,
-            QuestionRefused::alreadyAnswered($question->id)->getMessage(),
+            $expectedMessage,
         );
 
         $this->assertSame('Postgres.', $question->refresh()->answer);
@@ -89,10 +90,11 @@ final class AnswerQuestionTest extends TestCase
     {
         $question = $this->requested(QuestionType::Choice, ['Postgres', 'SQLite']);
 
+        $expectedMessage = QuestionRefused::notAnOption($question->id)->getMessage();
         $this->assertThrows(
             fn () => $this->journal->run(new AnswerQuestionCommand($question->id, 'MySQL')),
             QuestionRefused::class,
-            QuestionRefused::notAnOption($question->id)->getMessage(),
+            $expectedMessage,
         );
 
         $this->assertNull($question->refresh()->answer);

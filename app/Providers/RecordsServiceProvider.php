@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Access\Contracts\GrantRegistry;
 use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Dtos\PolicyDefinition;
 use App\Agents\Enums\AccessType;
+use App\Drivers\Hooks\Pipelines\ReplyHookPipeline;
 use App\Http\Contracts\RecordHolderLabel;
 use App\Http\NoRecordHolderLabel;
 use App\Providers\Concerns\LoadsCoreRoutes;
@@ -38,12 +40,14 @@ final class RecordsServiceProvider extends ServiceProvider
         $this->app->bindIf(RecordHolderLabel::class, NoRecordHolderLabel::class);
     }
 
-    public function boot(PolicyCatalogue $policies): void
+    public function boot(PolicyCatalogue $policies, GrantRegistry $grants): void
     {
         $policies->register(
             'Core',
             new PolicyDefinition(RecordLinkPolicy::class, [AccessType::Create, AccessType::Edit]),
         );
+
+        $grants->allowAccesses(ReplyHookPipeline::WORK, RecordLinkPolicy::class, [AccessType::Create]);
 
         $this->loadCoreRoutes('records/links.php');
     }

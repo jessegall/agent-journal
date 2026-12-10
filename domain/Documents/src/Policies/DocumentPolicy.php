@@ -8,7 +8,7 @@ use App\Access\Contracts\WorkspacePolicy;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\Actor;
 use App\Agents\Enums\AccessType;
-use App\Sessions\SessionProvenance;
+use App\Sessions\SessionOriginProvider;
 use Domain\Documents\Dtos\RetainedDraftAddress;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\RetainedDraft;
@@ -22,7 +22,7 @@ use Illuminate\Contracts\Auth\Access\Gate;
  */
 final readonly class DocumentPolicy implements WorkspacePolicy
 {
-    public function __construct(private Gate $gate, private SessionProvenance $provenance) {}
+    public function __construct(private Gate $gate, private SessionOriginProvider $origin) {}
 
     public static function model(): string
     {
@@ -45,8 +45,8 @@ final readonly class DocumentPolicy implements WorkspacePolicy
     private function canRecover(Actor $caller, RetainedDraft $draft): bool
     {
         $administers = $this->gate->forUser($caller)->allows(AccessType::AdministerDocuments->ability(), Document::class);
-        $isKeepingSession = $this->provenance->isFromCurrentSession($draft);
-        $isChildSession = $this->provenance->isFromEndedChildSession($draft, ActorReference::of($caller));
+        $isKeepingSession = $this->origin->isFromCurrentSession($draft);
+        $isChildSession = $this->origin->isFromEndedChildSession($draft, ActorReference::of($caller));
 
         return $administers || $isKeepingSession || $isChildSession;
     }

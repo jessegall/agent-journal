@@ -1,0 +1,135 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Validators;
+
+use PhpParser\Comment;
+use PhpParser\Node;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Support\CommentProse;
+use Tests\Support\ScanCache\NodeIndex;
+use Tests\Support\ScanCache\ParsedFile;
+
+/**
+ * A comment of a PHP file that tells history, narrates the code's steps, holds a forbidden word or runs past three lines
+ * of prose. The words come from tools/refactoring/naming; the comments of the other languages are judged by
+ * ScriptCommentValidator. Each fault is "line<TAB>kind "word": why".
+ *
+ * @extends ArchitectureValidator<string>
+ */
+final readonly class CommentValidator extends ArchitectureValidator
+{
+    private const string WORDS = 'tools/refactoring/naming';
+
+    public function key(): string
+    {
+        return 'comments:1';
+    }
+
+    public function paths(): array
+    {
+        return array_map(base_path(...), ['app', 'domain', 'tests', 'database', 'config', 'routes', 'bootstrap', 'tools']);
+    }
+
+    public function codeFiles(): array
+    {
+        return [
+            base_path('tests/Architecture/Support/CommentProse.php'),
+            base_path(self::WORDS.'/comment-words.txt'),
+            base_path(self::WORDS.'/forbidden-words.txt'),
+        ];
+    }
+
+    public function collect(ParsedFile $file): array
+    {
+        $path = substr($file->path, strlen(base_path()) + 1);
+
+        if (! CommentProse::isChecked($path)) {
+            return [];
+        }
+
+        $rules = CommentProse::rulesFrom(
+            ParsedFile::textOf(base_path(self::WORDS.'/comment-words.txt')),
+            ParsedFile::textOf(base_path(self::WORDS.'/forbidden-words.txt')),
+        );
+        $faults = [];
+
+        foreach (self::commentsOf($file, str_starts_with($path, 'config/')) as [$line, $prose]) {
+            foreach (CommentProse::faultsOf($prose, $rules) as $fault) {
+                $faults[] = "{$line}\t{$fault}";
+            }
+        }
+
+        return $faults;
+    }
+
+    public function message(): string
+    {
+        return 'Rewrite each comment to say what its code is for, in the present tense and in at most three lines.';
+    }
+
+    /**
+     * Each comment of the file with the line it starts on and its prose: consecutive // lines are one comment; a
+     * config file's block comments document its settings as the packages ship them and are kept as written.
+     *
+     * @return list<array{int, list<string>}>
+     */
+    private static function commentsOf(ParsedFile $file, bool $isConfig): array
+    {
+        $comments = [];
+        $run = [];
+        $runStart = 0;
+        $lastLine = 0;
+
+        foreach (self::commentsInOrder($file) as $comment) {
+            $line = $comment->getStartLine();
+            $isLineComment = str_starts_with($comment->getText(), '//');
+
+            if ($run !== [] && ! ($isLineComment && $line === $lastLine + 1)) {
+                $comments[] = [$runStart, CommentProse::prose($run)];
+                $run = [];
+            }
+
+            if ($isLineComment) {
+                $runStart = $run === [] ? $line : $runStart;
+                $run[] = trim(substr($comment->getText(), 2));
+                $lastLine = $line;
+            } elseif (! $isConfig) {
+                $comments[] = [$line, CommentProse::prose(CommentProse::blockLines($comment->getText()))];
+            }
+        }
+
+        if ($run !== []) {
+            $comments[] = [$runStart, CommentProse::prose($run)];
+        }
+
+        return $comments;
+    }
+
+    /**
+     * The comments the tree holds, each once, in the order they stand in the file.
+     *
+     * @return list<Comment>
+     */
+    private static function commentsInOrder(ParsedFile $file): array
+    {
+        $nodes = NodeIndex::find($file->statements, self::hasComments(...));
+        $byPosition = [];
+
+        foreach ($nodes as $node) {
+            foreach ($node->getComments() as $comment) {
+                $byPosition[$comment->getStartFilePos()] = $comment;
+            }
+        }
+
+        ksort($byPosition);
+
+        return array_values($byPosition);
+    }
+
+    private static function hasComments(Node $node): bool
+    {
+        return $node->getComments() !== [];
+    }
+}

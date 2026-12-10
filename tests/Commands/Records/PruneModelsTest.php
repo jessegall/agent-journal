@@ -29,9 +29,9 @@ final class PruneModelsTest extends TestCase
     public function test_an_expired_record_goes_and_a_live_one_stays(): void
     {
         $owner = $this->journal->owner();
-        $expiredId = $owner->asOwner(new IssueProjectExportAttemptCommand('digest-1', null))->get()->id;
+        $expiredId = $owner->asOwner(new IssueProjectExportAttemptCommand('digest-1'))->get()->id;
         $this->travel(ProjectExportAttempt::MINUTE_LIMIT + 1)->minutes();
-        $liveId = $owner->asOwner(new IssueProjectExportAttemptCommand('digest-2', null))->get()->id;
+        $liveId = $owner->asOwner(new IssueProjectExportAttemptCommand('digest-2'))->get()->id;
 
         $this->journal->asSystem(new PruneModelsCommand());
 
@@ -41,7 +41,7 @@ final class PruneModelsTest extends TestCase
 
     public function test_a_receipt_past_its_refusal_window_goes(): void
     {
-        $this->journal->owner()->asOwner(new IssueProjectExportAttemptCommand('digest-1', null));
+        $this->journal->owner()->asOwner(new IssueProjectExportAttemptCommand('digest-1'));
         $receiptIds = ShellReceipt::query()->withoutGlobalScopes()->pluck('id')->all();
         $this->travel(ReceiptRetention::STANDARD_DAYS + 1)->days();
 
@@ -54,7 +54,7 @@ final class PruneModelsTest extends TestCase
     public function test_pruning_with_nothing_due_keeps_every_record(): void
     {
         $owner = $this->journal->owner();
-        $liveId = $owner->asOwner(new IssueProjectExportAttemptCommand('digest-1', null))->get()->id;
+        $liveId = $owner->asOwner(new IssueProjectExportAttemptCommand('digest-1'))->get()->id;
 
         $this->journal->asSystem(new PruneModelsCommand());
 

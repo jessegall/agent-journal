@@ -141,9 +141,11 @@ final class TypedSettingsTest extends TestCase
         $level = EnumSetting::make('level', 'Level', ReviewLevel::class, ReviewLevel::FirstPass);
 
         $this->assertSame(SettingType::String, $mode->backing);
+        $expected = [['quick', ReviewMode::Quick->label()], ['thorough', ReviewMode::Thorough->label()]];
+        $actual = array_map(fn (Choice $choice) => [$choice->optionKey, $choice->label], $mode->options());
         $this->assertSame(
-            [['quick', ReviewMode::Quick->label()], ['thorough', ReviewMode::Thorough->label()]],
-            array_map(fn (Choice $choice) => [$choice->optionKey, $choice->label], $mode->options()),
+            $expected,
+            $actual,
         );
         $this->assertSame(SettingType::Integer, $level->backing);
         $this->assertSame(

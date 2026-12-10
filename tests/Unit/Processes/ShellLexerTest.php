@@ -51,6 +51,7 @@ final class ShellLexerTest extends TestCase
     {
         $line = $this->lex('git log | grep fix && wc -l > out.log 2>&1; true');
 
+        $actual = $this->types($line);
         $this->assertSame(
             [
                 TokenType::Word,
@@ -68,7 +69,7 @@ final class ShellLexerTest extends TestCase
                 TokenType::Semicolon,
                 TokenType::Word,
             ],
-            $this->types($line),
+            $actual,
         );
         $this->assertSame(RedirectType::Output, $line->tokens[8]->redirect);
         $this->assertSame(2, $line->tokens[10]->descriptor);
@@ -87,9 +88,10 @@ final class ShellLexerTest extends TestCase
     {
         $line = $this->lex("echo '\$(rm a)'");
 
+        $actual = array_map(fn ($segment) => $segment->type, $line->tokens[1]->word->segments ?? []);
         $this->assertSame(
             [WordSegmentType::SingleQuoted],
-            array_map(fn ($segment) => $segment->type, $line->tokens[1]->word->segments ?? []),
+            $actual,
         );
     }
 
@@ -120,11 +122,12 @@ final class ShellLexerTest extends TestCase
 
         $this->assertTrue($body->hereDocument?->isQuoted);
         $this->assertNull($body->word);
-        $this->assertSame(self::SUBSTITUTION_BODY, $body->range->slice(<<<'TEXT'
+        $actual = $body->range->slice(<<<'TEXT'
         cat <<'EOF'
         $(rm a)
         EOF
-        TEXT));
+        TEXT);
+        $this->assertSame(self::SUBSTITUTION_BODY, $actual);
     }
 
     public function test_an_unquoted_here_document_exposes_its_substitution(): void
@@ -174,9 +177,11 @@ final class ShellLexerTest extends TestCase
         $line = $this->lex($source);
 
         $this->assertSame(ParseOutcome::Complete, $line->outcome);
+        $expected = ['echo', implode(' ', ['#', 'note']), "\n", 'cat', '<<', 'EOF', "\n", "body\n", 'next'];
+        $actual = array_map(fn (Token $token) => $token->range->slice($source), $line->tokens);
         $this->assertSame(
-            ['echo', implode(' ', ['#', 'note']), "\n", 'cat', '<<', 'EOF', "\n", "body\n", 'next'],
-            array_map(fn (Token $token) => $token->range->slice($source), $line->tokens),
+            $expected,
+            $actual,
         );
         $this->assertSame(TokenType::HereDocumentBody, $line->tokens[7]->type);
         $this->assertSame(['again'], array_map(

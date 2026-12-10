@@ -31,9 +31,11 @@ final class InboxMembersTest extends TestCase
     {
         $ada = ActorReference::forUser(self::ADA);
 
+        $expected = InboxMemberGroup::of([$ada])->key();
+        $actual = InboxMemberGroup::of([$ada, ActorReference::forAgent(self::BOB)])->key();
         $this->assertNotSame(
-            InboxMemberGroup::of([$ada])->key(),
-            InboxMemberGroup::of([$ada, ActorReference::forAgent(self::BOB)])->key(),
+            $expected,
+            $actual,
         );
     }
 

@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Commands\AddPhaseTasks;
 
+use App\Bus\Attributes\Atomic;
 use App\Support\IdList;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
+use Domain\Plans\Commands\MarkApprovalHistorical\MarkApprovalHistoricalCommand;
+use Domain\Plans\Commands\RecordPhaseProgress\RecordPhaseProgressCommand;
+use Domain\Plans\Commands\RecordPlanProgress\RecordPlanProgressCommand;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Commands\Support\ResolvesTasks;
 use Domain\Plans\Dtos\PlanProgress;
@@ -18,6 +22,7 @@ use Domain\Plans\Models\Phase;
 use Domain\Plans\Resolvers\PhaseResolver;
 use Domain\Tasks\Contracts\TaskProgressCounter;
 use Domain\Tasks\Models\Task;
+use Generator;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Collection as SupportCollection;
 use PhpOption\Option;
@@ -27,6 +32,7 @@ use PhpOption\Option;
  * for the actor and is of the phase's project and none is in a phase yet; it counts their progress into the phase
  * and the plan and makes the phase's next revision.
  */
+#[Atomic]
 final readonly class AddPhaseTasksHandler extends PlanCommandHandler
 {
     use ResolvesTasks;
@@ -51,7 +57,10 @@ final readonly class AddPhaseTasksHandler extends PlanCommandHandler
 
     ) {}
 
-    public function handle(AddPhaseTasksCommand $command): void
+    /**
+     * @return Generator<int, RecordPhaseProgressCommand|RecordPlanProgressCommand|MarkApprovalHistoricalCommand, mixed, void>
+     */
+    public function handle(AddPhaseTasksCommand $command): Generator
     {
         $taskIds = $command->taskIds;
 
@@ -69,17 +78,23 @@ final readonly class AddPhaseTasksHandler extends PlanCommandHandler
         }
 
         $this->assertTasksUnplaced($taskIds);
-        $this->insertTasks($phase, $tasks, $taskIds);
-        $plan->currentApproval?->markHistorical();
+
+        $added = $this->insertTasks($phase, $tasks, $taskIds);
+        $phaseProgress = $phase->progress->plus($added);
+        $planProgress = $plan->progress->plus($added);
+
+        yield new RecordPhaseProgressCommand($phase->id, $phaseProgress);
+        yield new RecordPlanProgressCommand($plan->id, $planProgress);
+        yield new MarkApprovalHistoricalCommand($plan->id);
     }
 
     /**
-     * Places each task after the phase's last one and counts their progress into the phase and its plan.
+     * Places each task after the phase's last one and moves the phase on a revision; answers the progress the tasks add.
      *
      * @param  string|list<string>  ...$ids
      * @param  SupportCollection<string, Task>  $tasks
      */
-    private function insertTasks(Phase $phase, SupportCollection $tasks, array|string ...$ids): void
+    private function insertTasks(Phase $phase, SupportCollection $tasks, array|string ...$ids): PlanProgress
     {
         $flatIds = IdList::flatten($ids);
 
@@ -90,13 +105,9 @@ final readonly class AddPhaseTasksHandler extends PlanCommandHandler
         }
 
         $count = $this->taskCounts->progressOf($tasks->map->asResource());
-        $added = PlanProgress::ofTasks($count);
-        $phaseProgress = $phase->progress->plus($added);
-        $phase->recordProgress($phaseProgress);
         $phase->advanceRevision();
-        $plan = $phase->plan;
-        $planProgress = $plan->progress->plus($added);
-        $plan->recordProgress($planProgress);
+
+        return PlanProgress::ofTasks($count);
     }
 
     /**

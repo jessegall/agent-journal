@@ -48,9 +48,10 @@ final class ConfirmProjectExportAttemptTest extends TestCase
             $this->app->make(ProjectExportCatalogue::class)->waiting(),
         );
         $this->assertContains(['my-shop-2', $folder], $waiting);
+        $actual = ProjectExportAttemptResolver::one($attemptId)->resolve()->status;
         $this->assertSame(
             ProjectExportAttemptStatus::Confirmed,
-            ProjectExportAttemptResolver::one($attemptId)->resolve()->status,
+            $actual,
         );
     }
 

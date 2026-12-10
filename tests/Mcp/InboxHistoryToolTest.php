@@ -34,10 +34,11 @@ final class InboxHistoryToolTest extends McpToolEntryTestCase
             $this->journal->postMessage('Owner', $inbox, $body);
         }
 
-        $newest = $this->messagesOf($this->journal->mcpTool($start, 'inbox_history', [
+        $json = $this->journal->mcpTool($start, 'inbox_history', [
             'inbox_id' => $inbox->id,
             'limit' => 2,
-        ])->json('result.structuredContent'));
+        ])->json('result.structuredContent');
+        $newest = $this->messagesOf($json);
         $before = $this->messagesOf($this->journal->mcpTool($start, 'inbox_history', [
             'continuation' => $newest['continuation'],
         ])->json('result.structuredContent'));

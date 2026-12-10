@@ -52,21 +52,6 @@ final class ShareInstallation extends JournalModel implements RootModel
         ];
     }
 
-    // ----------[ Constructors ]----------
-
-    /**
-     * The installation row. The caller has asked, under its lock, that there is none yet; two first writers collide
-     * on the unique name, and the bus runs the second again.
-     */
-    public static function create(): self
-    {
-        $installation = new self();
-        $installation->setRawAttributes(['id' => self::INSTALLATION_ID, 'name' => self::NAME]);
-        $installation->save();
-
-        return $installation;
-    }
-
     // ----------[ Mutations ]----------
 
     /**

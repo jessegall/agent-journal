@@ -1,0 +1,147 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tools\Refactoring\PHP\Steps;
+
+use PhpParser\Comment;
+use PhpParser\Node;
+use PhpParser\Node\Name;
+use PhpParser\Node\Stmt\Namespace_;
+use PhpParser\Node\Stmt\Use_;
+use PhpParser\Node\UseItem;
+use Tools\Refactoring\PHP\Support\CodebaseTree;
+use Tools\Refactoring\PHP\Support\RefactorStep;
+use Tools\Refactoring\PHP\Support\TreeFile;
+
+/**
+ * Drops every class import that no name and no comment of its file uses any more, in each file a step changed.
+ */
+final readonly class DropUnusedImports implements RefactorStep
+{
+    public function __invoke(CodebaseTree $tree): void
+    {
+        foreach ($tree->touchedFiles() as $file) {
+            $this->dropUnusedIn($file);
+        }
+    }
+
+    private function dropUnusedIn(TreeFile $file): void
+    {
+        $used = self::usedFirstParts($file);
+        $comments = self::commentTexts($file);
+
+        foreach ($file->nodesOf(Use_::class) as $import) {
+            if ($import->type !== Use_::TYPE_NORMAL) {
+                continue;
+            }
+
+            $kept = array_values(array_filter(
+                $import->uses,
+                static fn (UseItem $item) => self::isUsed($item, $used, $comments),
+            ));
+
+            if (count($kept) === count($import->uses)) {
+                continue;
+            }
+
+            $import->uses = $kept;
+            $file->markChanged();
+
+            if ($kept === []) {
+                self::removeStatement($file, $import);
+            }
+        }
+    }
+
+    /**
+     * The first part of every name the file writes outside its imports, as written: the alias an import gives.
+     *
+     * @return array<string, true>
+     */
+    private static function usedFirstParts(TreeFile $file): array
+    {
+        $used = [];
+
+        foreach ($file->nodesOf(Name::class) as $name) {
+            if (! $name->getAttribute('parent') instanceof UseItem) {
+                $used[$name->getFirst()] = true;
+            }
+        }
+
+        return $used;
+    }
+
+    /**
+     * The text of every comment of the file, doc comments included, where a type may name an import.
+     *
+     * @return list<string>
+     */
+    private static function commentTexts(TreeFile $file): array
+    {
+        $texts = [];
+
+        foreach ($file->find(static fn (Node $node) => $node->getComments() !== []) as $node) {
+            array_push($texts, ...array_map(static fn (Comment $comment) => $comment->getText(), $node->getComments()));
+        }
+
+        return $texts;
+    }
+
+    /**
+     * @param  array<string, true>  $used
+     * @param  list<string>  $comments
+     */
+    private static function isUsed(UseItem $item, array $used, array $comments): bool
+    {
+        $alias = $item->getAlias()->toString();
+
+        if (isset($used[$alias])) {
+            return true;
+        }
+
+        return array_any($comments, static fn (string $comment) => self::holdsWord($comment, $alias));
+    }
+
+    /**
+     * Whether the text holds the word on its own, not as part of a longer name.
+     */
+    private static function holdsWord(string $text, string $word): bool
+    {
+        $offset = 0;
+
+        while (($found = strpos($text, $word, $offset)) !== false) {
+            $before = $found === 0 ? ' ' : $text[$found - 1];
+            $after = $text[$found + strlen($word)] ?? ' ';
+
+            if (! self::isNamePart($before) && ! self::isNamePart($after)) {
+                return true;
+            }
+
+            $offset = $found + 1;
+        }
+
+        return false;
+    }
+
+    private static function isNamePart(string $character): bool
+    {
+        return ctype_alnum($character) || $character === '_' || $character === '\\';
+    }
+
+    /**
+     * Takes the empty import out of the statements that hold it.
+     */
+    private static function removeStatement(TreeFile $file, Use_ $import): void
+    {
+        $parent = $import->getAttribute('parent');
+
+        if ($parent instanceof Namespace_) {
+            $parent->stmts = array_values(array_filter($parent->stmts, static fn (Node $statement) => $statement !== $import));
+
+            return;
+        }
+
+        $file->statements = array_values(array_filter($file->statements, static fn (Node $statement) => $statement !== $import));
+    }
+}

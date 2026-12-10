@@ -41,11 +41,14 @@ final class NameScan
 
         foreach (NodeIndex::findInstanceOf($file->statements, Stmt\Use_::class) as $import) {
             foreach ($import->uses as $item) {
+                $startLine = $item->getStartLine();
+                $toString = $item->name->toString();
+                $forImportType = NameType::forImportType($import->type);
                 $uses[] = new NameUse(
                     $file->path,
-                    $item->getStartLine(),
-                    $item->name->toString(),
-                    NameType::forImportType($import->type),
+                    $startLine,
+                    $toString,
+                    $forImportType,
                 );
             }
         }
@@ -65,11 +68,14 @@ final class NameScan
                 $type = $item->type === Stmt\Use_::TYPE_UNKNOWN ? $group->type : $item->type;
                 $name = Name::concat($group->prefix, $item->name);
 
+                $startLine = $item->getStartLine();
+                $toString = $name->toString();
+                $forImportType = NameType::forImportType($type);
                 $uses[] = new NameUse(
                     $file->path,
-                    $item->getStartLine(),
-                    $name->toString(),
-                    NameType::forImportType($type),
+                    $startLine,
+                    $toString,
+                    $forImportType,
                 );
             }
         }

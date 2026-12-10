@@ -26,9 +26,10 @@ final class TestJournalSessionsTest extends TestCase
         $this->journal->owner()->idleAgent('Writer')->startSession('Writer', 'First')->startSession('Writer', 'Second');
 
         $this->assertNotSame($this->journal->sessionCalled('First')->id, $this->journal->sessionCalled('Second')->id);
+        $actual = AgentSession::query()->where('agent_id', $this->journal->agentCalled('Writer')->id)->count();
         $this->assertSame(
             2,
-            AgentSession::query()->where('agent_id', $this->journal->agentCalled('Writer')->id)->count(),
+            $actual,
         );
         $this->expectExceptionObject(FixtureRefused::notOneStart('Writer', 2));
         $this->journal->sessionOf('Writer');

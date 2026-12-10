@@ -11,17 +11,18 @@ use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Tokenizer\Tokens;
 use PhpParser\Error;
 use PhpParser\Node\Stmt\Class_;
+use PhpParser\NodeFinder;
 use PhpParser\NodeTraverser;
 use PhpParser\NodeVisitor\NameResolver;
 use PhpParser\Parser;
 use PhpParser\ParserFactory;
 use RuntimeException;
 use SplFileInfo;
-
-require_once dirname(__DIR__).'/refactoring/model-sections.php';
+use Tests\Architecture\Support\ModelClasses;
+use Tests\Architecture\Support\ModelSections;
 
 /**
- * An Eloquent model's methods sit in their marked sections, in the order, as model-sections.php sorts
+ * An Eloquent model's methods sit in their marked sections, in the order, as ModelSections sorts
  * them: a method stays in the section it sits in, an accessor goes to Accessors, and a method without a section goes
  * where its looks put it. A model with a member below its first method is left for its author.
  */
@@ -84,7 +85,7 @@ final class ModelSectionsFixer implements FixerInterface
             }
 
             try {
-                $sorted = \sorted($sorted, $model);
+                $sorted = ModelSections::sorted($sorted, $model);
             } catch (RuntimeException) {
                 // A member below the first method stays where its author put it; the model is left as it is.
                 continue;
@@ -112,6 +113,8 @@ final class ModelSectionsFixer implements FixerInterface
         $traverser->addVisitor(new NameResolver());
         $resolved = $traverser->traverse($ast);
 
-        return \modelsIn($resolved);
+        $classes = new NodeFinder()->findInstanceOf($resolved, Class_::class);
+
+        return array_values(array_filter($classes, ModelClasses::isModel(...)));
     }
 }

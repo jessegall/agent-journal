@@ -16,8 +16,8 @@ use App\Bus\Attributes\HandledBy;
  *
  * @extends AgentCommand<null>
  */
-#[HandledBy(StartNewProviderSessionHandler::class)]
 #[Authorize(AgentPolicy::class, AccessType::Edit)]
+#[HandledBy(StartNewProviderSessionHandler::class)]
 final readonly class StartNewProviderSessionCommand extends AgentCommand
 {
     public function __construct(public string $agentId) {}

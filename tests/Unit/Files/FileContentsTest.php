@@ -196,7 +196,9 @@ final class FileContentsTest extends TestCase
 
     private function read(FileContentCache $contents, string $name): string
     {
-        return $contents->kept($this->digest($name), function () use ($name) {
+        $digest = $this->digest($name);
+
+        return $contents->kept($digest, function () use ($name) {
             $this->loads++;
 
             return (string) file_get_contents($this->real($name));
@@ -208,8 +210,10 @@ final class FileContentsTest extends TestCase
      */
     private function decode(FileContentCache $contents, string $name): array
     {
+        $digest = $this->digest($name);
+
         return $contents->decoded(
-            $this->digest($name),
+            $digest,
             fn (string $bytes) => (array) json_decode($bytes, true, 64, JSON_THROW_ON_ERROR),
             function () use ($name) {
                 $this->loads++;

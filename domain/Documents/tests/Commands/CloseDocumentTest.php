@@ -268,9 +268,10 @@ final class CloseDocumentTest extends TestCase
 
         $documentClose = DocumentClose::query()->orderBy('closed_at')->get();
 
+        $actual = $documentClose->pluck('cause')->all();
         $this->assertSame(
             [CloseCause::Lifecycle, CloseCause::Lifecycle],
-            $documentClose->pluck('cause')->all(),
+            $actual,
         );
     }
 

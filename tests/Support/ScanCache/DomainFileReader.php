@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Support\ScanCache;
 
+use App\Support\Files\Dtos\Depth;
+use App\Support\Files\Dtos\FilePath;
+use App\Support\Files\Enums\RootFolder;
+use App\Support\Files\FolderWalker;
+use App\Support\Files\RootFolderPathReader;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use SplFileInfo;
@@ -67,6 +72,48 @@ final class DomainFileReader
     }
 
     /**
+     * The files under the folders whose base name matches one of the patterns, such as *.sh or Dockerfile; PHP is
+     * read through in(), which leaves out the generated relation API.
+     *
+     * @param  list<string>  $folders
+     * @param  non-empty-list<string>  $patterns
+     * @return list<string>
+     */
+    public static function matching(array $folders, array $patterns): array
+    {
+        if ($patterns === ['*.php']) {
+            return self::in($folders);
+        }
+
+        $files = array_merge(...array_map(self::allIn(...), array_values(array_filter($folders, is_dir(...)))));
+        $matching = [];
+
+        foreach ($files as $file) {
+            if (self::isNamedLike($file, $patterns)) {
+                $matching[] = $file;
+            }
+        }
+
+        return $matching;
+    }
+
+    /**
+     * @param  list<string>  $patterns
+     */
+    private static function isNamedLike(string $file, array $patterns): bool
+    {
+        $name = basename($file);
+
+        foreach ($patterns as $pattern) {
+            if (fnmatch($pattern, $name)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * The relation API files under the folders, which tools/refactoring/relation-traits.php writes.
      *
      * @param  list<string>  $folders
@@ -113,12 +160,53 @@ final class DomainFileReader
      */
     public static function filesUnder(string $folder): array
     {
+        $roots = app(RootFolderPathReader::class);
+
+        foreach ($roots->available() as $rootFolder) {
+            $root = $roots->root($rootFolder);
+
+            if ($folder === $root || str_starts_with($folder, $root.'/')) {
+                return self::walked($rootFolder, $root, substr($folder, strlen($root) + 1));
+            }
+        }
+
+        return self::unwalked($folder);
+    }
+
+    /**
+     * The files the project's folder walker lists under a folder of a root folder: links are never entered or listed,
+     * and closed folders such as .git, vendor and node_modules are left out.
+     *
+     * @return list<SplFileInfo>
+     */
+    private static function walked(RootFolder $rootFolder, string $root, string $relative): array
+    {
+        $folder = FilePath::in($rootFolder, $relative);
+        $entries = app(FolderWalker::class)->walk($folder, Depth::levels(Depth::LEVEL_LIMIT), '*');
+        $files = [];
+
+        foreach ($entries->entries as $entry) {
+            if ($entry->isFile()) {
+                $files[] = new SplFileInfo($root.'/'.$entry->path->relative);
+            }
+        }
+
+        return $files;
+    }
+
+    /**
+     * The files under a folder outside every root folder, such as a test's temporary copy, links left out.
+     *
+     * @return list<SplFileInfo>
+     */
+    private static function unwalked(string $folder): array
+    {
         $files = [];
 
         foreach (new RecursiveIteratorIterator(
             new RecursiveDirectoryIterator($folder, RecursiveDirectoryIterator::SKIP_DOTS),
         ) as $entry) {
-            if ($entry instanceof SplFileInfo && $entry->isFile()) {
+            if ($entry instanceof SplFileInfo && $entry->isFile() && ! $entry->isLink()) {
                 $files[] = $entry;
             }
         }

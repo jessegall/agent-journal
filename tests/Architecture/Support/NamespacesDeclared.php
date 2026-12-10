@@ -23,12 +23,14 @@ final readonly class NamespacesDeclared extends ArchitectureValidator
 
     public function collect(ParsedFile $file): array
     {
+        $findInstance = NodeIndex::findInstanceOf($file->statements, Namespace_::class);
+
         return array_map(
             fn (Namespace_ $namespace) => [
                 'name' => $namespace->name?->toString() ?? '',
                 'line' => $namespace->getStartLine(),
             ],
-            NodeIndex::findInstanceOf($file->statements, Namespace_::class),
+            $findInstance,
         );
     }
 }

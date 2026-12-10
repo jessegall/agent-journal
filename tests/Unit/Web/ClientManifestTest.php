@@ -51,7 +51,8 @@ final class ClientManifestTest extends TestCase
             'vite.domains.ts',
             'resources/css/generated/domain-sources.css',
         ] as $file) {
-            $this->assertStringContainsString($digest, File::get("{$this->root}/{$file}"), $file);
+            $haystack = File::get("{$this->root}/{$file}");
+            $this->assertStringContainsString($digest, $haystack, $file);
         }
 
         $config = json_decode(File::get("{$this->root}/tsconfig.domains.json"), true);
@@ -89,9 +90,10 @@ final class ClientManifestTest extends TestCase
         $this->manifest([$this->clientDeclaration()])->write($this->root);
 
         $this->assertStringNotContainsString('@domain/page-selection', File::get("{$this->root}/vite.domains.ts"));
+        $haystack = File::get("{$this->root}/resources/css/generated/domain-sources.css");
         $this->assertStringNotContainsString(
             'PageSelection',
-            File::get("{$this->root}/resources/css/generated/domain-sources.css"),
+            $haystack,
         );
     }
 
@@ -112,10 +114,13 @@ final class ClientManifestTest extends TestCase
     {
         $declarations = ClientDeclarationSet::validate($domains);
 
+        $views = $this->app->make('view');
+        $files = $this->app->make(FileService::class);
+
         return new ClientManifest(
             $declarations,
-            $this->app->make('view'),
-            $this->app->make(FileService::class),
+            $views,
+            $files,
         );
     }
 

@@ -66,7 +66,7 @@ final class TestStartAuthority
     public static function granting(ProfileBase $type, array $definitions): StartProfileAuthority
     {
 
-        return new StartProfileAuthority(ProfileSnapshot::from([
+        $profile = ProfileSnapshot::from([
             'key' => $type->key,
             'revision' => 1,
             'content' => [
@@ -76,6 +76,8 @@ final class TestStartAuthority
                 'start' => TestStartPolicy::for($type),
                 'authorization' => BuiltInAuthorizationCatalogue::for($type, $definitions),
             ],
-        ]));
+        ]);
+
+        return new StartProfileAuthority($profile);
     }
 }

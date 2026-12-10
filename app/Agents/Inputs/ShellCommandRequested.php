@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Agents\Inputs;
 
 use App\Agents\Contracts\HookInput;
+use App\Agents\Dtos\RunningToolChange;
 use App\Agents\Dtos\ToolLine;
-use App\Agents\Models\Agent;
 use App\Bus\Contracts\Command;
 use App\Drivers\Hooks\Enums\ReplyType;
 use App\Processes\Dtos\ShellCommand;
@@ -19,6 +19,7 @@ use App\Support\Inputs\Data\HookIdentity;
 use Generator;
 use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 
 final readonly class ShellCommandRequested implements HookInput
 {
@@ -85,15 +86,18 @@ final readonly class ShellCommandRequested implements HookInput
         return None::create();
     }
 
-    public function recordTool(Agent $agent, StateReplyDecision $decision): void
+    /**
+     * @return Option<RunningToolChange>
+     */
+    public function runningToolChange(StateReplyDecision $decision): Option
     {
         if ($decision->replyType() === ReplyType::Deny) {
-            return;
+            return None::create();
         }
 
         $line = $this->line($decision);
 
-        $agent->startTool($line);
+        return new Some(RunningToolChange::start($line));
     }
 
     private function line(StateReplyDecision $decision): ToolLine

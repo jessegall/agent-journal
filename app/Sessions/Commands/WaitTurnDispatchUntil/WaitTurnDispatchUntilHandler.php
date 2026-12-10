@@ -32,6 +32,8 @@ final readonly class WaitTurnDispatchUntilHandler implements CommandHandler
     {
         $turnDispatch = $this->dispatch->resolve();
 
-        $turnDispatch->waitUntil(CarbonImmutable::now());
+        $until = CarbonImmutable::now()->addSeconds($command->delaySeconds);
+
+        $turnDispatch->waitUntil($until);
     }
 }

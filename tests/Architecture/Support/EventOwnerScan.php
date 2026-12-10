@@ -127,10 +127,12 @@ final readonly class EventOwnerScan
         }
 
         foreach ($expected as $event => $expectation) {
+            $missingBuilders = $this->missingBuilders($event, $expectation);
+            $payloadFaults = self::payloadFaults($event, $expectation);
             array_push(
                 $violations,
-                ...$this->missingBuilders($event, $expectation),
-                ...self::payloadFaults($event, $expectation),
+                ...$missingBuilders,
+                ...$payloadFaults,
             );
         }
 
@@ -186,9 +188,10 @@ final readonly class EventOwnerScan
      */
     private function missingBuilders(string $event, array $expectation): array
     {
+        $builders = array_filter($this->builders, fn (EventOwner $builder) => $builder->event === $event);
         $sending = array_map(
             fn (EventOwner $builder) => $builder->path,
-            array_filter($this->builders, fn (EventOwner $builder) => $builder->event === $event),
+            $builders,
         );
         $short = ModelWriteScan::shortName($event);
 

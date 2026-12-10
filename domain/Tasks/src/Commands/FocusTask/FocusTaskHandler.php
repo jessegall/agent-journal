@@ -6,7 +6,6 @@ namespace Domain\Tasks\Commands\FocusTask;
 
 use App\Agents\Exceptions\FrameNotHeld;
 use App\Agents\Models\AgentStackRecord;
-use App\States\Concerns\MovesAgentFocus;
 use App\States\Concerns\ResolvesTargetStacks;
 use App\States\Contracts\Work\CallerStackTargetReader;
 use App\States\Data\StackTarget;
@@ -15,6 +14,7 @@ use App\States\StackRestorer;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
+use Domain\Tasks\Concerns\MovesAgentFocus;
 use Domain\Tasks\Events\TaskFocusChanged;
 use Domain\Tasks\Exceptions\TaskChangedSinceRead;
 use Domain\Tasks\Models\Task;

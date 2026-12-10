@@ -34,8 +34,9 @@ final readonly class FrontendLayout
     public static function forProject(string $project): self
     {
         /** @var array{owners: array<string, string>} $written */
+        $json = (string) file_get_contents($project.'/resources/js/generated/domain-roots.json');
         $written = json_decode(
-            (string) file_get_contents($project.'/resources/js/generated/domain-roots.json'),
+            $json,
             true,
             flags: JSON_THROW_ON_ERROR,
         );

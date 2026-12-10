@@ -4,19 +4,16 @@ declare(strict_types=1);
 
 namespace App\Sessions\Commands\CertifyStopVerification;
 
-use App\Agents\Enums\AccessType;
-use App\Agents\Policies\AgentPolicy;
-use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\HandledBy;
 use App\Sessions\Dtos\StopIdentity;
 use App\Sessions\SessionCommand;
 
 /**
- * Certifies the work of a stop whose attempt passed its stop conditions.
+ * Certifies the work of a stop whose attempt passed its stop conditions. Only a session's profile state, opening a
+ * stop that waits on nothing and the passed-stops sweep run it.
  *
  * @extends SessionCommand<null>
  */
-#[Authorize(AgentPolicy::class, AccessType::Edit)]
 #[HandledBy(CertifyStopVerificationHandler::class)]
 final readonly class CertifyStopVerificationCommand extends SessionCommand
 {

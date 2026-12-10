@@ -6,16 +6,20 @@ namespace App\Sessions\Commands\CertifyPassedStops;
 
 use App\Access\Contracts\CleanupAdmission;
 use App\Agents\Models\AgentSession;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
+use App\Sessions\Commands\CertifyStopVerification\CertifyStopVerificationCommand;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
+use Generator;
 use Illuminate\Support\Collection;
 
 /**
  * Certifies a bounded batch of passed, uncertified stops under the engine's hooks.certify grant.
  */
+#[Atomic]
 final readonly class CertifyPassedStopsHandler implements CommandHandler
 {
     /**
@@ -35,19 +39,17 @@ final readonly class CertifyPassedStopsHandler implements CommandHandler
 
     ) {}
 
-    public function handle(CertifyPassedStopsCommand $command): void
+    /**
+     * @return Generator<int, CertifyStopVerificationCommand, mixed, void>
+     */
+    public function handle(CertifyPassedStopsCommand $command): Generator
     {
         $this->access->assertCleanupGranted(CertifyPassedStopsCommand::CLEANUP_SCOPE);
 
         foreach ($this->sessions->resolve() as $session) {
-            $this->certifyPassedStops($session);
-        }
-    }
-
-    private function certifyPassedStops(AgentSession $session): void
-    {
-        foreach ($session->passedUncertifiedStopVerifications as $attempt) {
-            $attempt->certify();
+            foreach ($session->passedUncertifiedStopVerifications as $attempt) {
+                yield new CertifyStopVerificationCommand($session->id, $attempt->stop_id);
+            }
         }
     }
 }

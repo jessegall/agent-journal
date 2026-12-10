@@ -32,6 +32,10 @@ readonly effects: AccessType[],
 readonly timeoutSeconds: number,
 type: ScriptOperandType,
 };
+export type SavedTemplatesData = {
+readonly search: string,
+readonly saved: { data: ScriptTemplateChoice[]; meta: { current_page: number; prev_page_url: string | null; next_page_url: string | null }; links: unknown[] },
+};
 export type ScriptDiagnostic = {
 readonly code: string,
 readonly message: string,
@@ -154,10 +158,6 @@ export type ScriptTemplateChoice = {
 readonly key: string,
 readonly name: string,
 readonly description: string,
-};
-export type SavedTemplatesData = {
-readonly search: string,
-readonly saved: { data: ScriptTemplateChoice[]; meta: { current_page: number; prev_page_url: string | null; next_page_url: string | null }; links: unknown[] },
 };
 export type ScriptTemplatePageTargetData = {
 readonly key: string,

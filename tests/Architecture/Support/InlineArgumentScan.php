@@ -18,6 +18,7 @@ use PhpParser\Node\Scalar\InterpolatedString;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The arguments of a file's calls that work something out inline, and the objects built with new for a returned or
@@ -40,9 +41,10 @@ final readonly class InlineArgumentScan extends ArchitectureValidator
 
     public function collect(ParsedFile $file): array
     {
+        $inlineArgumentsIn = self::inlineArgumentsIn($file->statements);
         $hoistable = array_map(
             fn (array $found) => ['line' => $found['argument']->value->getStartLine(), 'fault' => $found['fault']],
-            self::inlineArgumentsIn($file->statements),
+            $inlineArgumentsIn,
         );
 
         $results = [...$hoistable, ...self::unwrappedNewsIn($file->statements)];
@@ -119,7 +121,7 @@ final readonly class InlineArgumentScan extends ArchitectureValidator
 
         return array_values(array_filter(
             $returned,
-            fn (Expr|null $value) => $value instanceof CallLike && ! $value instanceof New_ && ! $value->isFirstClassCallable(),
+            fn (Expr|null $value = null) => $value instanceof CallLike && ! $value instanceof New_ && ! $value->isFirstClassCallable(),
         ));
     }
 
@@ -332,5 +334,12 @@ final readonly class InlineArgumentScan extends ArchitectureValidator
         }
 
         return $value instanceof Node\Scalar ? 0 : 1;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('no call takes an argument that works something out inline', ['tests/Fixtures/InlineArguments'], [['line' => 16, 'fault' => 'a call over several lines passed as an argument: name it as a private method'], ['line' => 24, 'fault' => 'a call building a string from several values passed as an argument: name it as a private method'], ['line' => 29, 'fault' => 'a call building a string from several values passed as an argument: name it as a private method'], ['line' => 35, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method'], ['line' => 69, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method'], ['line' => 77, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method'], ['line' => 33, 'fault' => 'a new with more than two arguments in a returned or yielded call: wrap one argument per line'], ['line' => 38, 'fault' => 'a new with more than two arguments in a returned or yielded call: wrap one argument per line'], ['line' => 48, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method']]), new FixtureCase('a spread call a built string a call in a spread call and an unwrapped returned new are listed and the allowed shapes are not', ['tests/Fixtures/InlineArguments'], [['line' => 16, 'fault' => 'a call over several lines passed as an argument: name it as a private method'], ['line' => 24, 'fault' => 'a call building a string from several values passed as an argument: name it as a private method'], ['line' => 29, 'fault' => 'a call building a string from several values passed as an argument: name it as a private method'], ['line' => 35, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method'], ['line' => 69, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method'], ['line' => 77, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method'], ['line' => 33, 'fault' => 'a new with more than two arguments in a returned or yielded call: wrap one argument per line'], ['line' => 38, 'fault' => 'a new with more than two arguments in a returned or yielded call: wrap one argument per line'], ['line' => 48, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method']]), new FixtureCase('the tool leaves only the unwrapped news it does not hoist', ['tests/Fixtures/InlineArguments'], [['line' => 16, 'fault' => 'a call over several lines passed as an argument: name it as a private method'], ['line' => 24, 'fault' => 'a call building a string from several values passed as an argument: name it as a private method'], ['line' => 29, 'fault' => 'a call building a string from several values passed as an argument: name it as a private method'], ['line' => 35, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method'], ['line' => 69, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method'], ['line' => 77, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method'], ['line' => 33, 'fault' => 'a new with more than two arguments in a returned or yielded call: wrap one argument per line'], ['line' => 38, 'fault' => 'a new with more than two arguments in a returned or yielded call: wrap one argument per line'], ['line' => 48, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method']])];
     }
 }

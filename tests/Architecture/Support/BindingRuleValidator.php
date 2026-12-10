@@ -157,10 +157,13 @@ final readonly class BindingRuleValidator
             return [];
         }
 
+        $ownerName = $this->ownerNameOf($singleton->file);
+        $ownerNameOfClass = $this->ownerNameOfClass($captured);
+
         return [
             $singleton->violation(
-                $this->ownerNameOf($singleton->file),
-                $this->ownerNameOfClass($captured),
+                $ownerName,
+                $ownerNameOfClass,
                 "the singleton {$class} keeps the per-request {$captured} beyond its request",
             ),
         ];
@@ -294,20 +297,23 @@ final readonly class BindingRuleValidator
             }
 
             $concrete = self::classStringOf($call->getArgs()[1]->value ?? null);
+            $startLine = $call->getStartLine();
+            $isScoped = in_array($method, self::SCOPED_METHODS, true);
+            $isSingleton = in_array($method, self::SINGLETON_METHODS, true);
             $definitions[] = new BindingDefinition(
                 $file->path,
-                $call->getStartLine(),
+                $startLine,
                 $abstract,
                 $concrete,
-                in_array($method, self::SCOPED_METHODS, true),
-                in_array($method, self::SINGLETON_METHODS, true),
+                $isScoped,
+                $isSingleton,
             );
         }
 
         return $definitions;
     }
 
-    private static function classStringOf(Node|null $argument): string|null
+    private static function classStringOf(Node|null $argument = null): string|null
     {
         if (! $argument instanceof ClassConstFetch
             || ! $argument->class instanceof Name
@@ -330,7 +336,7 @@ final readonly class BindingRuleValidator
             ->getOrElse(null);
     }
 
-    private static function isScopedClass(string|null $name): bool
+    private static function isScopedClass(string|null $name = null): bool
     {
         return $name !== null && self::exists($name) && Reflector::of($name)->hasAttribute(Scoped::class);
     }

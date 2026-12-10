@@ -56,8 +56,9 @@ class Assert
         $actual = $this->value($key);
 
         if ($expected instanceof Closure) {
+            $condition = $expected($actual);
             PHPUnit::assertTrue(
-                $expected($actual),
+                $condition,
                 "{$this->pathOf($key)}: the check refused {$this->describe($actual)}.",
             );
 

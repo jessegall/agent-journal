@@ -1,0 +1,66 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Validators;
+
+use App\Support\Reflection\Reflector;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\CommitsHookRecords;
+use Tests\Support\RefreshHookDatabase;
+use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
+
+/**
+ * A unit test class that uses a database trait, which a unit test may not: it runs without the database, so it stays
+ * fast.
+ *
+ * @extends ArchitectureValidator<string>
+ */
+final readonly class UnitTestDatabaseTraitValidator extends ArchitectureValidator
+{
+    private const array TRAITS = [RefreshHookDatabase::class, CommitsHookRecords::class];
+
+    public function key(): string
+    {
+        return 'unit-test-database-trait:1';
+    }
+
+    public function paths(): array
+    {
+        return [base_path('tests/Unit'), ...ParsedFile::filesMatching(base_path('domain/*/tests/Unit'))];
+    }
+
+    public function collect(ParsedFile $file): array
+    {
+        $location = substr($file->path, strlen(base_path()) + 1);
+        $found = [];
+
+        foreach ($file->reflectors() as $class) {
+            if (! $class->isClass()) {
+                continue;
+            }
+
+            $used = array_map(fn (Reflector $trait) => $trait->name(), $class->allTraits());
+
+            foreach (array_intersect(self::TRAITS, $used) as $trait) {
+                $name = ParsedFile::reflectionOf($trait)->shortName();
+                $found[] = "{$location} uses {$name}: ".$this->message();
+            }
+        }
+
+        return $found;
+    }
+
+    public function message(): string
+    {
+        return 'a unit test runs without the database, so move it to its entry test or to tests/Machinery.';
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a unit test with a database trait is listed', ['tests/Fixtures/UnitTests/tests/Unit', 'tests/Fixtures/UnitTests/tests/Unit/DatabaseUnitTest.php'], ['tests/Fixtures/UnitTests/tests/Unit/DatabaseUnitTest.php uses RefreshHookDatabase: a unit test runs without the database, so move it to its entry test or to tests/Machinery.'])];
+    }
+}

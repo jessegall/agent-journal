@@ -73,11 +73,12 @@ final class SaveSharePreviewTest extends SharingTestCase
             102,
             103,
         ] as $number) {
+            $targetId = TestId::of($number);
             Link::create(
                 $this->root->type,
                 $this->root->id,
                 'binders.sheet',
-                TestId::of($number),
+                $targetId,
                 ProjectOwner::global(),
             );
         }
@@ -92,9 +93,11 @@ final class SaveSharePreviewTest extends SharingTestCase
         $this->assertCount(3, $saved->candidates->linked);
         $this->assertSame($preview->checksum, $saved->digest);
 
+        $expected = [TestId::of(101), TestId::of(103)];
+        $actual = array_map(fn (ShareSelectedTarget $target) => $target->record->id, $preview->selection->items());
         $this->assertSame(
-            [TestId::of(101), TestId::of(103)],
-            array_map(fn (ShareSelectedTarget $target) => $target->record->id, $preview->selection->items()),
+            $expected,
+            $actual,
         );
 
         $this->assertSame($this->configuration->configuration_version, $preview->configuration_version);
@@ -137,15 +140,17 @@ final class SaveSharePreviewTest extends SharingTestCase
         $saved = $this->save([TestId::of(101)]);
         $preview = SharePreview::query()->findOrFail($saved->previewId);
 
+        $haystack = $preview->consumeFor($this->journal->ownerUser()->id, $saved->digest, $this->current(), $this->configuration);
         $this->assertCount(
             1,
-            $preview->consumeFor($this->journal->ownerUser()->id, $saved->digest, $this->current(), $this->configuration),
+            $haystack,
         );
 
+        $expectedMessage = SharePreviewRefused::consumed($saved->previewId)->getMessage();
         $this->assertThrows(
             fn () => $preview->consumeFor($this->journal->ownerUser()->id, $saved->digest, $this->current(), $this->configuration),
             SharePreviewRefused::class,
-            SharePreviewRefused::consumed($saved->previewId)->getMessage(),
+            $expectedMessage,
         );
     }
 
@@ -155,10 +160,11 @@ final class SaveSharePreviewTest extends SharingTestCase
 
         $preview = SharePreview::query()->findOrFail($saved->previewId);
 
+        $expectedMessage = SharePreviewRefused::foreign($saved->previewId)->getMessage();
         $this->assertThrows(
             fn () => $preview->consumeFor(TestId::of(8), $saved->digest, $this->current(), $this->configuration),
             SharePreviewRefused::class,
-            SharePreviewRefused::foreign($saved->previewId)->getMessage(),
+            $expectedMessage,
         );
 
         $this->assertThrows(

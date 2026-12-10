@@ -23,11 +23,12 @@ final class KeptReplyOriginTest extends TestCase
 
     public function test_the_tenth_effect_and_the_terminal_null_pass(): void
     {
-        $effects = $this->drive((function (): Generator {
+        $reply = (function (): Generator {
             foreach (range(1, self::LIMIT) as $number) {
                 yield new InboxOpened("inbox {$number}");
             }
-        })());
+        })();
+        $effects = $this->drive($reply);
 
         $this->assertCount(self::LIMIT, $effects);
     }
@@ -36,11 +37,12 @@ final class KeptReplyOriginTest extends TestCase
     {
         $this->expectException(StateReplyRefused::class);
 
-        $this->drive((function (): Generator {
+        $reply = (function (): Generator {
             foreach (range(1, self::LIMIT + 1) as $number) {
                 yield new WriteNoteCommand("note {$number}");
             }
-        })());
+        })();
+        $this->drive($reply);
     }
 
     public function test_a_delegate_is_the_empty_reply(): void

@@ -10,6 +10,7 @@ use PhpParser\Node\Stmt;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The static calls and the new of a file on a named class, each with its line, the class it stands in and the class
@@ -66,5 +67,12 @@ final readonly class StaticModelCallScan extends ArchitectureValidator
         $class = $call->class instanceof Node\Name ? $call->class->toString() : '';
 
         return ['line' => $call->getStartLine(), 'site' => $site, 'class' => $class, 'method' => $method];
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a child made by hand is found and one made through its parent is not', ['tests/Fixtures/ChildConstructors'], [['line' => 18, 'site' => 'Tests\Fixtures\ChildConstructors\Commands\WriteNoteHandler', 'class' => 'Tests\Fixtures\ChildConstructors\Models\Note', 'method' => 'write'], ['line' => 21, 'site' => 'Tests\Fixtures\ChildConstructors\Commands\WriteNoteHandler', 'class' => 'Tests\Fixtures\ChildConstructors\Models\NoteLine', 'method' => 'create'], ['line' => 22, 'site' => 'Tests\Fixtures\ChildConstructors\Commands\WriteNoteHandler', 'class' => 'Tests\Fixtures\ChildConstructors\Models\NoteLine', 'method' => 'new'], ['line' => 24, 'site' => 'Tests\Fixtures\ChildConstructors\Commands\WriteNoteHandler', 'class' => 'Tests\Fixtures\ChildConstructors\Models\NoteLine', 'method' => 'lengthOf']]), new FixtureCase('no code makes a child outside its parent', ['tests/Fixtures/ChildConstructors'], [['line' => 18, 'site' => 'Tests\Fixtures\ChildConstructors\Commands\WriteNoteHandler', 'class' => 'Tests\Fixtures\ChildConstructors\Models\Note', 'method' => 'write'], ['line' => 21, 'site' => 'Tests\Fixtures\ChildConstructors\Commands\WriteNoteHandler', 'class' => 'Tests\Fixtures\ChildConstructors\Models\NoteLine', 'method' => 'create'], ['line' => 22, 'site' => 'Tests\Fixtures\ChildConstructors\Commands\WriteNoteHandler', 'class' => 'Tests\Fixtures\ChildConstructors\Models\NoteLine', 'method' => 'new'], ['line' => 24, 'site' => 'Tests\Fixtures\ChildConstructors\Commands\WriteNoteHandler', 'class' => 'Tests\Fixtures\ChildConstructors\Models\NoteLine', 'method' => 'lengthOf']])];
     }
 }

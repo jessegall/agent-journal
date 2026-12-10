@@ -10,6 +10,7 @@ use PhpParser\Node\Stmt;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The command handlers whose handle() only hands on to one other command: it yields one new command, outside any
@@ -140,5 +141,12 @@ final readonly class PassThroughHandlerScan extends ArchitectureValidator
     private static function isNamedCall(Expr\StaticCall $call, string $name): bool
     {
         return $call->name instanceof Node\Identifier && $call->name->toString() === $name;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a pass through is found and a composite or a handler that works is not', ['tests/Fixtures/PassThroughHandlers'], ['pass-through ForwardNoteHandler yields only ArchiveNoteCommand']), new FixtureCase('no handler only hands on to one other command', ['tests/Fixtures/PassThroughHandlers'], ['pass-through ForwardNoteHandler yields only ArchiveNoteCommand'])];
     }
 }

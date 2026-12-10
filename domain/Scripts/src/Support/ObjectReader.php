@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Support;
 
-use App\Support\Files\Exceptions\WorkspaceReadPending;
 use Domain\Scripts\Dtos\ObjectRead;
 use Domain\Scripts\Dtos\ScriptContext;
+use Domain\Scripts\Files\Exceptions\WorkspaceReadPending;
 use Throwable;
 
 /**
