@@ -13,6 +13,6 @@ final readonly class MessageCreated implements MessageEvent
         public string $inboxId,
         public string $messageId,
         public int $number,
-        public string $writerKey,
+        public string $writerId,
     ) {}
 }

@@ -20,7 +20,7 @@ final readonly class CreateInboxCommand extends InboxCommand
      */
     public function __construct(
         #[AuthenticatedActor]
-        public string $actorKey,
+        public string $actorId,
         public CreateInboxData $data,
         #[Target(Actor::class)]
         public array $memberKeys = [],

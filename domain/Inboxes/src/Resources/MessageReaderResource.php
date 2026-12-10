@@ -14,6 +14,6 @@ final class MessageReaderResource extends Data
     public function __construct(
         public readonly string $id,
         public readonly string $messageId,
-        public readonly string $actorKey,
+        public readonly string $actorId,
     ) {}
 }

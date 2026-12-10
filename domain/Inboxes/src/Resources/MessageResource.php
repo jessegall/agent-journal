@@ -14,7 +14,7 @@ final class MessageResource extends Data
     public function __construct(
         public readonly string $id,
         public readonly string $inboxId,
-        public readonly string $actorKey,
+        public readonly string $actorId,
         public readonly int $number,
         public readonly string $body,
         public readonly string|null $answersMessageId,

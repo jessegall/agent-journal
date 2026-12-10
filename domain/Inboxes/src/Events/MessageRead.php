@@ -12,6 +12,6 @@ final readonly class MessageRead implements MessageEvent
     public function __construct(
         public string $inboxId,
         public string $messageId,
-        public string $readerKey,
+        public string $readerId,
     ) {}
 }

@@ -17,10 +17,10 @@ final readonly class AddInboxMemberCommand extends InboxCommand
 {
     public function __construct(
         #[AuthenticatedActor]
-        public string $actorKey,
+        public string $actorId,
         #[Target(Inbox::class)]
         public string $inboxId,
         #[Target(Actor::class)]
-        public string $memberKey,
+        public string $memberId,
     ) {}
 }

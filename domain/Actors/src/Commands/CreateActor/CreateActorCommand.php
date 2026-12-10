@@ -14,6 +14,6 @@ final readonly class CreateActorCommand extends ActorCommand
 {
     public function __construct(
         #[AuthenticatedActor]
-        public string $actorKey,
+        public string $actorId,
     ) {}
 }

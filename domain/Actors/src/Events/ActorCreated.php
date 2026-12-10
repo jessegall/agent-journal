@@ -11,5 +11,5 @@ use App\Engine\Bus\Contracts\BusMessage;
  */
 final readonly class ActorCreated implements BusMessage
 {
-    public function __construct(public string $actorKey) {}
+    public function __construct(public string $actorId) {}
 }

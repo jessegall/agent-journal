@@ -18,7 +18,7 @@ final readonly class ReadMessageCommand extends MessageCommand
 {
     public function __construct(
         #[AuthenticatedActor]
-        public string $actorKey,
+        public string $actorId,
         #[Target(Inbox::class)]
         public string $inboxId,
         #[Child(Message::class)]

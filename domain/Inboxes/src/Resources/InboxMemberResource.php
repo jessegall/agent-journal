@@ -14,6 +14,6 @@ final class InboxMemberResource extends Data
     public function __construct(
         public readonly string $id,
         public readonly string $inboxId,
-        public readonly string $actorKey,
+        public readonly string $actorId,
     ) {}
 }

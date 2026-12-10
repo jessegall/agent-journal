@@ -15,7 +15,7 @@ final class UploadResource extends Data
         public readonly string $id,
         public readonly string $inboxId,
         public readonly string|null $messageId,
-        public readonly string $actorKey,
+        public readonly string $actorId,
         public readonly string $name,
         public readonly string $mimeType,
         public readonly int $size,

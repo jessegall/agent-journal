@@ -11,6 +11,6 @@ final readonly class InboxMemberAdded implements InboxEvent
 {
     public function __construct(
         public string $inboxId,
-        public string $memberKey,
+        public string $memberId,
     ) {}
 }
