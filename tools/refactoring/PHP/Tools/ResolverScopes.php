@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools;
 
+use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\Concerns\HasCreatedScopes;
 use App\Models\Support\Concerns\HasUpdatedScopes;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\PropertyTarget;
 use App\Support\Resolver\Scopes\ClosureScope;
-use Closure;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Support\Str;
 use PhpParser\BuilderFactory;
@@ -29,13 +28,17 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TreeFile;
 
 /**
- * Fixes what ResolverShapeTest finds of scopes by name: writes each model resolver's trait of scopes by name: per
- * #[Scope] method of its model a static scopeX building a ClosureScope that binds each value by its parameter's name, a
- * constant X naming it, so that #[Scoped(InboxResolver::ATTACHED_TO)] reads it, and a narrowing x(...$values) the
- * resolver does not declare itself, so that a handler writes $this->links->between($first, $second)->resolve().
+ * Writes each model resolver's narrowings (doc 279) into its generated trait: of<Relation>/for<Model> for its model's
+ * relations to root models, and a narrowing of the same name for each time scope and each scope the model marks
+ * #[ResolverNarrowing], so a handler writes $this->links->between($first, $second)->resolve().
  */
 final class ResolverScopes extends RefactorTool
 {
+    /**
+     * The scopes of time every resolver whose model has the columns narrows by.
+     */
+    private const array TIME_SCOPES = ['createdBefore', 'createdAfter', 'oldestFirst', 'newestFirst', 'updatedSince'];
+
     private BuilderFactory $factory;
 
     private CodebaseTree $tree;
@@ -81,7 +84,7 @@ final class ResolverScopes extends RefactorTool
     {
         $class = $resolver->namespacedName?->toString() ?? '';
         $model = $this->modelClassOf($class);
-        $scopes = $model === null ? [] : $this->scopesOf($model, $model);
+        $scopes = $model === null ? [] : array_values(array_filter($this->scopesOf($model, $model), self::isResolverNarrowing(...)));
         $relations = $model === null ? [] : $this->relationNarrowingsOf($model);
 
         if ($scopes === [] && $relations === []) {
@@ -252,6 +255,25 @@ final class ResolverScopes extends RefactorTool
         return str_starts_with($class, 'App\\') || str_starts_with($class, 'Domain\\');
     }
 
+    /**
+     * Whether the scope is a narrowing of its model's resolver: one of the time scopes every resolver has, or one the
+     * model marks #[ResolverNarrowing] (doc 279).
+     */
+    private static function isResolverNarrowing(Stmt\ClassMethod $scope): bool
+    {
+        $isTime = in_array($scope->name->toString(), self::TIME_SCOPES, true);
+
+        foreach ($scope->attrGroups as $group) {
+            foreach ($group->attrs as $attribute) {
+                if (CodebaseTree::resolvedNameOf($attribute->name) === ResolverNarrowing::class) {
+                    return true;
+                }
+            }
+        }
+
+        return $isTime;
+    }
+
     private static function isScope(Stmt\ClassMethod $method): bool
     {
         foreach ($method->attrGroups as $group) {
@@ -301,16 +323,8 @@ final class ResolverScopes extends RefactorTool
     private function traitStatements(string $resolver, string $trait, array $scopes, array $relations, array $taken): array
     {
         $this->imports = [];
-        $summary = '/**'."\n".' * The scopes of '.class_basename($resolver).' by name, written by php tools/refactor resolver-scopes.'."\n".' *'."\n".' * @code-commandments-generated'."\n".' */';
+        $summary = '/**'."\n".' * The narrowings of '.class_basename($resolver).': its model\'s relations, its time and the scopes it marks, written by php tools/refactor resolver-scopes.'."\n".' *'."\n".' * @code-commandments-generated'."\n".' */';
         $builder = $this->factory->trait(class_basename($trait))->setDocComment(new Doc($summary));
-
-        foreach ($scopes as $scope) {
-            $builder->addStmt($this->constantOf($scope));
-        }
-
-        foreach ($scopes as $scope) {
-            $builder->addStmt($this->methodOf($scope));
-        }
 
         foreach ($scopes as $scope) {
             if (! in_array($scope->name->toLowerString(), $taken, true)) {
@@ -339,77 +353,6 @@ final class ResolverScopes extends RefactorTool
             $strict,
             $namespace->addStmt($builder)->getNode(),
         ];
-    }
-
-    private function constantOf(Stmt\ClassMethod $scope): Stmt\ClassConst
-    {
-        $name = Str::upper(Str::snake($scope->name->toString()));
-        $callable = new Expr\StaticCall(new Node\Name('self'), self::methodNameOf($scope), [new Node\VariadicPlaceholder()]);
-
-        $constant = $this->factory->classConst($name, $callable)->makePublic()->setType($this->nameFor(Closure::class));
-        $values = array_slice($scope->params, 1);
-
-        if ($values !== []) {
-            $constant->setDocComment(new Doc(self::valueCommentOf($values)));
-        }
-
-        return $constant->getNode();
-    }
-
-    /**
-     * The doc comment that names the scope's values in order, for the IDE to show where the constant is used.
-     *
-     * @param  list<Node\Param>  $values
-     */
-    private static function valueCommentOf(array $values): string
-    {
-        $named = array_map(static fn (Node\Param $value) => self::nameOf($value).' ('.self::typeTextOf($value->type).')', $values);
-        $listed = count($named) === 1 ? $named[0] : implode(', ', array_slice($named, 0, -1)).' and '.end($named);
-
-        return "/**\n * Reads {$listed} from the handler's input.\n * Give other properties right after the constant, in this order.\n */";
-    }
-
-    private static function typeTextOf(Node|null $type): string
-    {
-        return match (true) {
-            $type instanceof Node\NullableType => '?'.self::typeTextOf($type->type),
-            $type instanceof Node\UnionType => implode('|', array_map(self::typeTextOf(...), $type->types)),
-            $type instanceof Node\IntersectionType => implode('&', array_map(self::typeTextOf(...), $type->types)),
-            $type instanceof Node\Name => class_basename($type->toString()),
-            $type instanceof Node\Identifier => $type->toString(),
-            default => 'mixed',
-        };
-    }
-
-    private function methodOf(Stmt\ClassMethod $scope): Stmt\ClassMethod
-    {
-        $values = array_slice($scope->params, 1);
-        $query = new Node\Param(new Expr\Variable('query'), null, $this->nameFor(JournalBuilder::class));
-        $arguments = array_map(self::argumentOf(...), $values);
-        $call = new Expr\MethodCall(new Expr\Variable('query'), $scope->name->toString(), $arguments);
-        $parameters = [
-            $query,
-            ...array_map($this->closureParameterOf(...), $values),
-        ];
-        $closure = new Expr\ArrowFunction(['static' => true, 'params' => $parameters, 'expr' => $call]);
-        $binds = array_map(self::bindOf(...), $values);
-        $scopeClass = $this->nameFor(ClosureScope::class);
-
-        $method = $this->factory->method(self::methodNameOf($scope))
-            ->makePublic()
-            ->makeStatic()
-            ->setReturnType($scopeClass)
-            ->addStmt(new Stmt\Return_(new Expr\New_($scopeClass, [new Node\Arg($closure), ...$binds])));
-
-        if ($values === []) {
-            return $method->getNode();
-        }
-
-        $proxy = $this->nameFor(PropertyTarget::class);
-
-        return $method->addParam($this->factory->param('input')->setType($proxy))
-            ->setDocComment(new Doc('/**'."\n".' * @param  PropertyTarget<object>  $input'."\n".' */'))
-            ->getNode();
     }
 
     /**
@@ -682,11 +625,6 @@ final class ResolverScopes extends RefactorTool
         };
     }
 
-    private static function methodNameOf(Stmt\ClassMethod $scope): string
-    {
-        return 'scope'.Str::ucfirst($scope->name->toString());
-    }
-
     private static function argumentOf(Node\Param $value): Node\Arg
     {
         return new Node\Arg(new Expr\Variable(self::nameOf($value)));
@@ -697,11 +635,6 @@ final class ResolverScopes extends RefactorTool
         $type = $this->typeFor($value->type);
 
         return new Node\Param(new Expr\Variable(self::nameOf($value)), $value->default, $type, variadic: $value->variadic);
-    }
-
-    private static function bindOf(Node\Param $value): Node\Arg
-    {
-        return new Node\Arg(new Expr\PropertyFetch(new Expr\Variable('input'), self::nameOf($value)));
     }
 
     private static function nameOf(Node\Param $value): string
