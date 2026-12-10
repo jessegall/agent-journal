@@ -1,0 +1,119 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Comments;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Domains\Contracts\Domain;
+use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
+use Domain\Comments\Commands\CreateComment\CreateCommentHandler;
+use Domain\Comments\Commands\DeleteComment\DeleteCommentCommand;
+use Domain\Comments\Commands\DeleteComment\DeleteCommentHandler;
+use Domain\Comments\Commands\UpdateComment\UpdateCommentCommand;
+use Domain\Comments\Commands\UpdateComment\UpdateCommentHandler;
+use Domain\Comments\Data\CreateCommentData;
+use Domain\Comments\Data\UpdateCommentData;
+use Domain\Comments\Mcp\Tools\CreateCommentTool;
+use Domain\Comments\Mcp\Tools\DeleteCommentTool;
+use Domain\Comments\Mcp\Tools\UpdateCommentTool;
+use Domain\Comments\Models\Comment;
+use Domain\Comments\Resources\CommentResource;
+use Illuminate\Database\Eloquent\Builder;
+use PhpOption\Option;
+
+/**
+ * The Comments domain: a remark written on a record of any domain, such as a task or a document. The one way in for every other part.
+ */
+final readonly class CommentsDomain implements Domain
+{
+    public function __construct(private CommandBus $commands) {}
+
+    // ----------[ Registration ]----------
+
+    public function requires(): array
+    {
+        return [];
+    }
+
+    public function handlers(): array
+    {
+        return [
+            CreateCommentHandler::class,
+            UpdateCommentHandler::class,
+            DeleteCommentHandler::class,
+        ];
+    }
+
+    public function mcpTools(): array
+    {
+        return [
+            CreateCommentTool::class,
+            UpdateCommentTool::class,
+            DeleteCommentTool::class,
+        ];
+    }
+
+    public function listeners(): array
+    {
+        return [];
+    }
+
+    public function migrations(): string
+    {
+        return dirname(__DIR__).'/database/migrations';
+    }
+
+    public function routes(): array
+    {
+        return [dirname(__DIR__).'/routes/web.php'];
+    }
+
+    public function recordTypes(): array
+    {
+        return ['comment' => Comment::class];
+    }
+
+    // ----------[ Reads ]----------
+
+    /**
+     * @return Option<Comment>
+     */
+    public function find(string $id): Option
+    {
+        return Comment::findById($id);
+    }
+
+    public function findOrFail(string $id): Comment
+    {
+        return Comment::query()->withId($id)->firstOrFail();
+    }
+
+    /**
+     * Every comment, newest number first, for a list page to page.
+     *
+     * @return Builder<Comment>
+     */
+    public function listQuery(): Builder
+    {
+        return Comment::query()->newestNumberFirst();
+    }
+
+    // ----------[ Writes ]----------
+
+    public function create(Actor $actor, CreateCommentData $data): CommentResource
+    {
+        return $this->commands->dispatch(new CreateCommentCommand($actor->getKey(), $data));
+    }
+
+    public function update(Actor $actor, string $commentId, UpdateCommentData $data): CommentResource
+    {
+        return $this->commands->dispatch(new UpdateCommentCommand($actor->getKey(), $commentId, $data));
+    }
+
+    public function delete(Actor $actor, string $commentId): void
+    {
+        $this->commands->dispatch(new DeleteCommentCommand($actor->getKey(), $commentId));
+    }
+}

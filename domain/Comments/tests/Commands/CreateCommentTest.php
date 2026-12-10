@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Comments\Tests\Commands;
+
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
+use Domain\Comments\Data\CreateCommentData;
+use Domain\Comments\Events\CommentCreated;
+use Domain\Comments\Exceptions\CommentRefused;
+
+#[Tests(CreateCommentCommand::class)]
+final class CreateCommentTest extends EngineTestCase
+{
+    public function test_a_comment_gets_the_next_number(): void
+    {
+        $this->recordEvents();
+        $actor = $this->actor()->getKey();
+
+        $first = $this->dispatch(new CreateCommentCommand($actor, new CreateCommentData('This needs a test.', 'task:01JAAAAAAAAAAAAAAAAAAAAAAA')));
+        $second = $this->dispatch(new CreateCommentCommand($actor, new CreateCommentData('This needs a test.', 'task:01JAAAAAAAAAAAAAAAAAAAAAAA')));
+
+        $this->assertSame('This needs a test.', $first->text);
+        $this->assertSame($first->number + 1, $second->number);
+        $this->assertRaised(CommentCreated::class, fn (CommentCreated $event) => $event->number === $second->number);
+    }
+
+    public function test_a_blank_text_is_refused(): void
+    {
+        $command = new CreateCommentCommand($this->actor()->getKey(), new CreateCommentData('  ', 'task:01JAAAAAAAAAAAAAAAAAAAAAAA'));
+
+        $this->assertThrows(fn () => $this->dispatch($command), CommentRefused::class);
+        $this->assertDatabaseCount('comments', 0);
+    }
+}

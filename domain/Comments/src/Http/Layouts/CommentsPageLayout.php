@@ -1,0 +1,60 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Comments\Http\Layouts;
+
+use App\Http\Data\ListPageItemData;
+use App\Http\Data\PageNoticeData;
+use App\Http\Enums\Icon;
+use App\Http\Layouts\ListPageLayout;
+use Domain\Comments\CommentsDomain;
+use Domain\Comments\Models\Comment;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+
+/**
+ * Every comment, newest number first: the list every comment page shows.
+ *
+ * @extends ListPageLayout<Comment>
+ */
+abstract class CommentsPageLayout extends ListPageLayout
+{
+    public function __construct(protected readonly CommentsDomain $comments) {}
+
+    final protected function component(): string
+    {
+        return 'comments/Index';
+    }
+
+    final protected function title(): string
+    {
+        return 'Comments';
+    }
+
+    final protected function query(): Builder
+    {
+        return $this->comments->listQuery();
+    }
+
+    /**
+     * @param  Comment  $record
+     */
+    final protected function itemOf(Model $record): ListPageItemData
+    {
+        $href = route('comments.show', $record->id);
+        $label = "#{$record->number} {$record->text}";
+
+        return new ListPageItemData($record->id, $label, null, $href, Icon::Speech);
+    }
+
+    final protected function emptyNotice(): PageNoticeData
+    {
+        return new PageNoticeData(Icon::Speech, 'No comments yet', 'A comment is written on a record, such as a task or a document.');
+    }
+
+    final protected function listHref(): string
+    {
+        return route('comments.index');
+    }
+}
