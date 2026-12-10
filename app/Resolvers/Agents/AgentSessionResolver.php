@@ -10,6 +10,11 @@ use App\Resolvers\Agents\Concerns\AgentSessionResolverIdeSupport;
 use App\Resolvers\Agents\Scopes\AgentSessionResolverScopes;
 use App\Support\IdList;
 use App\Support\Resolver\ModelResolver;
+use PhpOption\Option;
+use Illuminate\Support\Collection;
+use App\Support\Resolver\Enums\ReadLock;
+use Carbon\CarbonImmutable;
+use App\Sessions\Support\StartProfileKey;
 
 /**
  * The AgentSession records a caller may read: every method reads within them.
@@ -17,12 +22,54 @@ use App\Support\Resolver\ModelResolver;
  * @template T = mixed
  *
  * @extends ModelResolver<T, AgentSession>
+ *
+ * Written by php tools/refactor resolver-methods:
+ * @method static AgentSessionResolver<AgentSession> one(string $id)
+ * @method static AgentSessionResolver<Option<AgentSession>> option(string $id)
+ * @method static AgentSessionResolver<Collection<int, AgentSession>> collection(string|iterable ...$ids)
+ * @method AgentSessionResolver<T> byId(string $id)
+ * @method AgentSessionResolver<T> byIds(list<string> $ids)
+ * @method AgentSessionResolver<T> locked(ReadLock $mode = ReadLock::Update)
+ * @method AgentSessionResolver<T> ignoringMissing()
+ * @method AgentSessionResolver<T> withRunningDriver()
+ * @method AgentSessionResolver<T> havingUnwatchedTurns()
+ * @method AgentSessionResolver<T> departingBatch()
+ * @method AgentSessionResolver<T> idleDriverBatch()
+ * @method AgentSessionResolver<T> stoppingDriverBatch()
+ * @method AgentSessionResolver<T> ofAccounts(string|list<string> ...$ids)
+ * @method AgentSessionResolver<T> recentOfEachAccount(int $limit, string|list<string> ...$ids)
+ * @method AgentSessionResolver<T> holdingProject(string $projectId)
+ * @method AgentSessionResolver<T> withTakenTurns()
+ * @method AgentSessionResolver<T> staying()
+ * @method AgentSessionResolver<T> oldestFirst()
+ * @method AgentSessionResolver<T> holdingPassedUncertifiedStops()
+ * @method AgentSessionResolver<T> liveForAgent(string $agentId)
+ * @method AgentSessionResolver<T> runningFor(string $agentId)
+ * @method AgentSessionResolver<T> runningInInbox(string $inboxId)
+ * @method AgentSessionResolver<T> countingTurnsSince(CarbonImmutable $moment)
+ * @method AgentSessionResolver<T> failedRecentFirst()
+ * @method AgentSessionResolver<T> running()
+ * @method AgentSessionResolver<T> ofInboxMembers(string|list<string> ...$ids)
+ * @method AgentSessionResolver<T> revocationBatch(StartProfileKey $key, int $revision)
+ * @method AgentSessionResolver<T> ofAgent(string $agentId)
+ * @method AgentSessionResolver<T> historyOf(string $agentId)
+ * @method AgentSessionResolver<T> withSessionTokenDigest(string $digest)
+ * @method AgentSessionResolver<T> newestFirst()
+ * @method AgentSessionResolver<T> createdBefore(CarbonImmutable $moment)
+ * @method AgentSessionResolver<T> createdAfter(CarbonImmutable $moment)
+ * @method AgentSessionResolver<T> updatedSince(CarbonImmutable $moment)
+ * @method AgentSessionResolver<T> ofSkillGeneration(string $skillGenerationId)
+ * @method AgentSessionResolver<T> forAgentStackRecord(string $agentStackRecordId)
  */
 class AgentSessionResolver extends ModelResolver
 {
-    use AgentSessionResolverIdeSupport;
-    use AgentSessionResolverScopes;
-
+    /**
+     * @return class-string<AgentSession>
+     */
+    public static function modelClass(): string
+    {
+        return AgentSession::class;
+    }
     /**
      * Each account's newest sessions, newest first, by account id; at most the limit per account.
      *

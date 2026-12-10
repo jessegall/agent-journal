@@ -9,6 +9,11 @@ use App\Models\Support\JournalBuilder;
 use App\Resolvers\Accounts\Concerns\SignInAttemptResolverIdeSupport;
 use App\Resolvers\Accounts\Scopes\SignInAttemptResolverScopes;
 use App\Support\Resolver\ModelResolver;
+use PhpOption\Option;
+use Illuminate\Support\Collection;
+use App\Support\Resolver\Enums\ReadLock;
+use App\Drivers\DriverKey;
+use Carbon\CarbonImmutable;
 
 /**
  * The SignInAttempt records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -17,12 +22,33 @@ use App\Support\Resolver\ModelResolver;
  * @template T = mixed
  *
  * @extends ModelResolver<T, SignInAttempt>
+ *
+ * Written by php tools/refactor resolver-methods:
+ * @method static SignInAttemptResolver<SignInAttempt> one(string $id)
+ * @method static SignInAttemptResolver<Option<SignInAttempt>> option(string $id)
+ * @method static SignInAttemptResolver<Collection<int, SignInAttempt>> collection(string|iterable ...$ids)
+ * @method SignInAttemptResolver<T> byId(string $id)
+ * @method SignInAttemptResolver<T> byIds(list<string> $ids)
+ * @method SignInAttemptResolver<T> locked(ReadLock $mode = ReadLock::Update)
+ * @method SignInAttemptResolver<T> ignoringMissing()
+ * @method SignInAttemptResolver<T> oldestFirst()
+ * @method SignInAttemptResolver<T> unwatched(int $limit)
+ * @method SignInAttemptResolver<T> liveOfDriver(DriverKey $driver)
+ * @method SignInAttemptResolver<T> shownNow()
+ * @method SignInAttemptResolver<T> newestFirst()
+ * @method SignInAttemptResolver<T> createdBefore(CarbonImmutable $moment)
+ * @method SignInAttemptResolver<T> createdAfter(CarbonImmutable $moment)
+ * @method SignInAttemptResolver<T> updatedSince(CarbonImmutable $moment)
  */
 class SignInAttemptResolver extends ModelResolver
 {
-    use SignInAttemptResolverIdeSupport;
-    use SignInAttemptResolverScopes;
-
+    /**
+     * @return class-string<SignInAttempt>
+     */
+    public static function modelClass(): string
+    {
+        return SignInAttempt::class;
+    }
     /**
      * The sign-in attempts that need cleaning up, oldest first, at most a hundred.
      *

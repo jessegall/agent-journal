@@ -10,6 +10,10 @@ use App\Models\Support\JournalBuilder;
 use App\Resolvers\Http\Concerns\RequestLogEntryResolverIdeSupport;
 use App\Resolvers\Http\Scopes\RequestLogEntryResolverScopes;
 use App\Support\Resolver\ModelResolver;
+use PhpOption\Option;
+use Illuminate\Support\Collection;
+use App\Support\Resolver\Enums\ReadLock;
+use Carbon\CarbonImmutable;
 
 /**
  * The RequestLogEntry records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -18,12 +22,30 @@ use App\Support\Resolver\ModelResolver;
  * @template T = mixed
  *
  * @extends ModelResolver<T, RequestLogEntry>
+ *
+ * Written by php tools/refactor resolver-methods:
+ * @method static RequestLogEntryResolver<RequestLogEntry> one(string $id)
+ * @method static RequestLogEntryResolver<Option<RequestLogEntry>> option(string $id)
+ * @method static RequestLogEntryResolver<Collection<int, RequestLogEntry>> collection(string|iterable ...$ids)
+ * @method RequestLogEntryResolver<T> byId(string $id)
+ * @method RequestLogEntryResolver<T> byIds(list<string> $ids)
+ * @method RequestLogEntryResolver<T> locked(ReadLock $mode = ReadLock::Update)
+ * @method RequestLogEntryResolver<T> ignoringMissing()
+ * @method RequestLogEntryResolver<T> newestFirst()
+ * @method RequestLogEntryResolver<T> createdBefore(CarbonImmutable $moment)
+ * @method RequestLogEntryResolver<T> createdAfter(CarbonImmutable $moment)
+ * @method RequestLogEntryResolver<T> oldestFirst()
+ * @method RequestLogEntryResolver<T> updatedSince(CarbonImmutable $moment)
  */
 class RequestLogEntryResolver extends ModelResolver
 {
-    use RequestLogEntryResolverIdeSupport;
-    use RequestLogEntryResolverScopes;
-
+    /**
+     * @return class-string<RequestLogEntry>
+     */
+    public static function modelClass(): string
+    {
+        return RequestLogEntry::class;
+    }
     /**
      * The request log entry with this id.
      *

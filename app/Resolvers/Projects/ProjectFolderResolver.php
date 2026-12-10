@@ -10,6 +10,11 @@ use App\Resolvers\Projects\Concerns\ProjectFolderResolverIdeSupport;
 use App\Resolvers\Projects\Scopes\ProjectFolderResolverScopes;
 use App\Support\IdList;
 use App\Support\Resolver\ModelResolver;
+use PhpOption\Option;
+use Illuminate\Support\Collection;
+use App\Support\Resolver\Enums\ReadLock;
+use App\Projects\Dtos\ProjectOwner;
+use Carbon\CarbonImmutable;
 
 /**
  * The ProjectFolder records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -18,12 +23,34 @@ use App\Support\Resolver\ModelResolver;
  * @template T = mixed
  *
  * @extends ModelResolver<T, ProjectFolder>
+ *
+ * Written by php tools/refactor resolver-methods:
+ * @method static ProjectFolderResolver<ProjectFolder> one(string $id)
+ * @method static ProjectFolderResolver<Option<ProjectFolder>> option(string $id)
+ * @method static ProjectFolderResolver<Collection<int, ProjectFolder>> collection(string|iterable ...$ids)
+ * @method ProjectFolderResolver<T> byId(string $id)
+ * @method ProjectFolderResolver<T> byIds(list<string> $ids)
+ * @method ProjectFolderResolver<T> locked(ReadLock $mode = ReadLock::Update)
+ * @method ProjectFolderResolver<T> ignoringMissing()
+ * @method ProjectFolderResolver<T> inProject(ProjectOwner $owner)
+ * @method ProjectFolderResolver<T> forProject(string $projectId)
+ * @method ProjectFolderResolver<T> ofExport(string $export)
+ * @method ProjectFolderResolver<T> createdBefore(CarbonImmutable $moment)
+ * @method ProjectFolderResolver<T> createdAfter(CarbonImmutable $moment)
+ * @method ProjectFolderResolver<T> oldestFirst()
+ * @method ProjectFolderResolver<T> newestFirst()
+ * @method ProjectFolderResolver<T> updatedSince(CarbonImmutable $moment)
+ * @method ProjectFolderResolver<T> ofProject(string $projectId)
  */
 class ProjectFolderResolver extends ModelResolver
 {
-    use ProjectFolderResolverIdeSupport;
-    use ProjectFolderResolverScopes;
-
+    /**
+     * @return class-string<ProjectFolder>
+     */
+    public static function modelClass(): string
+    {
+        return ProjectFolder::class;
+    }
     /**
      * The folders of these exports, by export id; an export no project holds is left out.
      *

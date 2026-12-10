@@ -10,6 +10,10 @@ use App\Resolvers\Sharing\Scopes\ShareGatewayConfigurationResolverScopes;
 use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Support\IdList;
 use App\Support\Resolver\ModelResolver;
+use PhpOption\Option;
+use Illuminate\Support\Collection;
+use App\Support\Resolver\Enums\ReadLock;
+use Carbon\CarbonImmutable;
 
 /**
  * The ShareGatewayConfiguration records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -18,12 +22,41 @@ use App\Support\Resolver\ModelResolver;
  * @template T = mixed
  *
  * @extends ModelResolver<T, ShareGatewayConfiguration>
+ *
+ * Written by php tools/refactor resolver-methods:
+ * @method static ShareGatewayConfigurationResolver<ShareGatewayConfiguration> one(string $id)
+ * @method static ShareGatewayConfigurationResolver<Option<ShareGatewayConfiguration>> option(string $id)
+ * @method static ShareGatewayConfigurationResolver<Collection<int, ShareGatewayConfiguration>> collection(string|iterable ...$ids)
+ * @method ShareGatewayConfigurationResolver<T> byId(string $id)
+ * @method ShareGatewayConfigurationResolver<T> byIds(list<string> $ids)
+ * @method ShareGatewayConfigurationResolver<T> locked(ReadLock $mode = ReadLock::Update)
+ * @method ShareGatewayConfigurationResolver<T> ignoringMissing()
+ * @method ShareGatewayConfigurationResolver<T> havingOpenEndpointsOf(string $runId)
+ * @method ShareGatewayConfigurationResolver<T> havingEndpointsRunningOutside(string $runId)
+ * @method ShareGatewayConfigurationResolver<T> defaultOtherThan(string $configurationId)
+ * @method ShareGatewayConfigurationResolver<T> enabled()
+ * @method ShareGatewayConfigurationResolver<T> reopenBatch()
+ * @method ShareGatewayConfigurationResolver<T> forGateway(string $gatewayKey)
+ * @method ShareGatewayConfigurationResolver<T> newestVersion()
+ * @method ShareGatewayConfigurationResolver<T> markedDefault()
+ * @method ShareGatewayConfigurationResolver<T> oldestFirst()
+ * @method ShareGatewayConfigurationResolver<T> newestFirst()
+ * @method ShareGatewayConfigurationResolver<T> createdBefore(CarbonImmutable $moment)
+ * @method ShareGatewayConfigurationResolver<T> createdAfter(CarbonImmutable $moment)
+ * @method ShareGatewayConfigurationResolver<T> updatedSince(CarbonImmutable $moment)
+ * @method ShareGatewayConfigurationResolver<T> forShareGatewayOperation(string $shareGatewayOperationId)
+ * @method ShareGatewayConfigurationResolver<T> forSharePreview(string $sharePreviewId)
+ * @method ShareGatewayConfigurationResolver<T> forShare(string $shareId)
  */
 class ShareGatewayConfigurationResolver extends ModelResolver
 {
-    use ShareGatewayConfigurationResolverIdeSupport;
-    use ShareGatewayConfigurationResolverScopes;
-
+    /**
+     * @return class-string<ShareGatewayConfiguration>
+     */
+    public static function modelClass(): string
+    {
+        return ShareGatewayConfiguration::class;
+    }
     /**
      * Every gateway revision, newest first, for the owner's gateway settings.
      *

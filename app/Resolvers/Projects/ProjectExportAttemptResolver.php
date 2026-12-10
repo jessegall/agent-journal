@@ -11,6 +11,11 @@ use App\Resolvers\Projects\Concerns\ProjectExportAttemptResolverIdeSupport;
 use App\Resolvers\Projects\Scopes\ProjectExportAttemptResolverScopes;
 use App\Support\Resolver\ModelResolver;
 use Exception;
+use PhpOption\Option;
+use Illuminate\Support\Collection;
+use App\Support\Resolver\Enums\ReadLock;
+use App\Actors\ActorReference;
+use Carbon\CarbonImmutable;
 
 /**
  * The ProjectExportAttempt records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -19,12 +24,38 @@ use Exception;
  * @template T = mixed
  *
  * @extends ModelResolver<T, ProjectExportAttempt>
+ *
+ * Written by php tools/refactor resolver-methods:
+ * @method static ProjectExportAttemptResolver<ProjectExportAttempt> one(string $id)
+ * @method static ProjectExportAttemptResolver<Option<ProjectExportAttempt>> option(string $id)
+ * @method static ProjectExportAttemptResolver<Collection<int, ProjectExportAttempt>> collection(string|iterable ...$ids)
+ * @method ProjectExportAttemptResolver<T> byId(string $id)
+ * @method ProjectExportAttemptResolver<T> byIds(list<string> $ids)
+ * @method ProjectExportAttemptResolver<T> locked(ReadLock $mode = ReadLock::Update)
+ * @method ProjectExportAttemptResolver<T> ignoringMissing()
+ * @method ProjectExportAttemptResolver<T> waitingOn(string $codeDigest)
+ * @method ProjectExportAttemptResolver<T> waitingOnCodeOfAnyActor(string $digest)
+ * @method ProjectExportAttemptResolver<T> openBatch()
+ * @method ProjectExportAttemptResolver<T> newestFirst()
+ * @method ProjectExportAttemptResolver<T> reportedWith(string $codeDigest)
+ * @method ProjectExportAttemptResolver<T> acrossActors()
+ * @method ProjectExportAttemptResolver<T> ownedBy(ActorReference $actor)
+ * @method ProjectExportAttemptResolver<T> byActor(ActorReference $actor)
+ * @method ProjectExportAttemptResolver<T> acrossOwners()
+ * @method ProjectExportAttemptResolver<T> createdBefore(CarbonImmutable $moment)
+ * @method ProjectExportAttemptResolver<T> createdAfter(CarbonImmutable $moment)
+ * @method ProjectExportAttemptResolver<T> oldestFirst()
+ * @method ProjectExportAttemptResolver<T> updatedSince(CarbonImmutable $moment)
  */
 class ProjectExportAttemptResolver extends ModelResolver
 {
-    use ProjectExportAttemptResolverIdeSupport;
-    use ProjectExportAttemptResolverScopes;
-
+    /**
+     * @return class-string<ProjectExportAttempt>
+     */
+    public static function modelClass(): string
+    {
+        return ProjectExportAttempt::class;
+    }
     /**
      * A request that is not there has ended: its folder was confirmed, refused or given up.
      */

@@ -11,6 +11,11 @@ use Domain\Sequences\Models\SequenceRun;
 use Domain\Sequences\Resolvers\Concerns\SequenceRunResolverIdeSupport;
 use Domain\Sequences\Resolvers\Scopes\SequenceRunResolverScopes;
 use Exception;
+use PhpOption\Option;
+use Illuminate\Support\Collection;
+use App\Support\Resolver\Enums\ReadLock;
+use App\Actors\ActorReference;
+use Carbon\CarbonImmutable;
 
 /**
  * The SequenceRun records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -19,12 +24,39 @@ use Exception;
  * @template T = mixed
  *
  * @extends ModelResolver<T, SequenceRun>
+ *
+ * Written by php tools/refactor resolver-methods:
+ * @method static SequenceRunResolver<SequenceRun> one(string $id)
+ * @method static SequenceRunResolver<Option<SequenceRun>> option(string $id)
+ * @method static SequenceRunResolver<Collection<int, SequenceRun>> collection(string|iterable ...$ids)
+ * @method SequenceRunResolver<T> byId(string $id)
+ * @method SequenceRunResolver<T> byIds(list<string> $ids)
+ * @method SequenceRunResolver<T> locked(ReadLock $mode = ReadLock::Update)
+ * @method SequenceRunResolver<T> ignoringMissing()
+ * @method SequenceRunResolver<T> newestFirst()
+ * @method SequenceRunResolver<T> followedByOrUnassigned(ActorReference $actor)
+ * @method SequenceRunResolver<T> acrossActors()
+ * @method SequenceRunResolver<T> ownedBy(ActorReference $actor)
+ * @method SequenceRunResolver<T> byActor(ActorReference $actor)
+ * @method SequenceRunResolver<T> acrossOwners()
+ * @method SequenceRunResolver<T> numberedInJournal(int $number)
+ * @method SequenceRunResolver<T> withReference(string|int $reference)
+ * @method SequenceRunResolver<T> createdBefore(CarbonImmutable $moment)
+ * @method SequenceRunResolver<T> createdAfter(CarbonImmutable $moment)
+ * @method SequenceRunResolver<T> oldestFirst()
+ * @method SequenceRunResolver<T> updatedSince(CarbonImmutable $moment)
+ * @method SequenceRunResolver<T> ofSequence(string $sequenceId)
+ * @method SequenceRunResolver<T> ofNumberGroup(string $numberGroupId)
  */
 class SequenceRunResolver extends ModelResolver
 {
-    use SequenceRunResolverIdeSupport;
-    use SequenceRunResolverScopes;
-
+    /**
+     * @return class-string<SequenceRun>
+     */
+    public static function modelClass(): string
+    {
+        return SequenceRun::class;
+    }
     /**
      * The run of this number among those the caller may read.
      *

@@ -12,6 +12,12 @@ use App\Sharing\Models\Share;
 use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\ModelResolver;
 use Exception;
+use PhpOption\Option;
+use Illuminate\Support\Collection;
+use App\Support\Resolver\Enums\ReadLock;
+use App\Actors\ActorReference;
+use App\Sharing\Support\ShareListSelection;
+use Carbon\CarbonImmutable;
 
 /**
  * The Share records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -20,12 +26,44 @@ use Exception;
  * @template T = mixed
  *
  * @extends ModelResolver<T, Share>
+ *
+ * Written by php tools/refactor resolver-methods:
+ * @method static ShareResolver<Share> one(string $id)
+ * @method static ShareResolver<Option<Share>> option(string $id)
+ * @method static ShareResolver<Collection<int, Share>> collection(string|iterable ...$ids)
+ * @method ShareResolver<T> byId(string $id)
+ * @method ShareResolver<T> byIds(list<string> $ids)
+ * @method ShareResolver<T> locked(ReadLock $mode = ReadLock::Update)
+ * @method ShareResolver<T> ignoringMissing()
+ * @method ShareResolver<T> holdingAuditsPastRetention()
+ * @method ShareResolver<T> withMemberOnLink(string $linkId)
+ * @method ShareResolver<T> expiryBatch()
+ * @method ShareResolver<T> proposedNow()
+ * @method ShareResolver<T> newestProposalsBy(ActorReference $requester)
+ * @method ShareResolver<T> grantedByOwner(string $userId)
+ * @method ShareResolver<T> openedByDigest(string $digest)
+ * @method ShareResolver<T> listPage(ShareListSelection $filters)
+ * @method ShareResolver<T> numberedInJournal(int $number)
+ * @method ShareResolver<T> withReference(string|int $reference)
+ * @method ShareResolver<T> oldestFirst()
+ * @method ShareResolver<T> newestFirst()
+ * @method ShareResolver<T> acrossProjects()
+ * @method ShareResolver<T> createdBefore(CarbonImmutable $moment)
+ * @method ShareResolver<T> createdAfter(CarbonImmutable $moment)
+ * @method ShareResolver<T> updatedSince(CarbonImmutable $moment)
+ * @method ShareResolver<T> ofProject(string $projectId)
+ * @method ShareResolver<T> ofNumberGroup(string $numberGroupId)
+ * @method ShareResolver<T> ofShareGatewayConfiguration(string $shareGatewayConfigurationId)
  */
 class ShareResolver extends ModelResolver
 {
-    use ShareResolverIdeSupport;
-    use ShareResolverScopes;
-
+    /**
+     * @return class-string<Share>
+     */
+    public static function modelClass(): string
+    {
+        return Share::class;
+    }
     /**
      * Whether a live share approves a member that targets the record.
      *

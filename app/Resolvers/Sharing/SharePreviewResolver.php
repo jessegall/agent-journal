@@ -13,6 +13,9 @@ use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\ModelResolver;
 use Exception;
 use PhpOption\Option;
+use Illuminate\Support\Collection;
+use App\Support\Resolver\Enums\ReadLock;
+use Carbon\CarbonImmutable;
 
 /**
  * The SharePreview records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -21,12 +24,31 @@ use PhpOption\Option;
  * @template T = mixed
  *
  * @extends ModelResolver<T, SharePreview>
+ *
+ * Written by php tools/refactor resolver-methods:
+ * @method static SharePreviewResolver<SharePreview> one(string $id)
+ * @method static SharePreviewResolver<Option<SharePreview>> option(string $id)
+ * @method static SharePreviewResolver<Collection<int, SharePreview>> collection(string|iterable ...$ids)
+ * @method SharePreviewResolver<T> byId(string $id)
+ * @method SharePreviewResolver<T> byIds(list<string> $ids)
+ * @method SharePreviewResolver<T> locked(ReadLock $mode = ReadLock::Update)
+ * @method SharePreviewResolver<T> ignoringMissing()
+ * @method SharePreviewResolver<T> oldestFirst()
+ * @method SharePreviewResolver<T> newestFirst()
+ * @method SharePreviewResolver<T> createdBefore(CarbonImmutable $moment)
+ * @method SharePreviewResolver<T> createdAfter(CarbonImmutable $moment)
+ * @method SharePreviewResolver<T> updatedSince(CarbonImmutable $moment)
+ * @method SharePreviewResolver<T> ofShareGatewayConfiguration(string $shareGatewayConfigurationId)
  */
 class SharePreviewResolver extends ModelResolver
 {
-    use SharePreviewResolverIdeSupport;
-    use SharePreviewResolverScopes;
-
+    /**
+     * @return class-string<SharePreview>
+     */
+    public static function modelClass(): string
+    {
+        return SharePreview::class;
+    }
     /**
      * The owner's newest preview of the root that is neither used nor expired, if there is one.
      *

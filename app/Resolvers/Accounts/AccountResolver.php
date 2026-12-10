@@ -11,6 +11,12 @@ use App\Resolvers\Accounts\Concerns\AccountResolverIdeSupport;
 use App\Resolvers\Accounts\Scopes\AccountResolverScopes;
 use App\Support\Resolver\ModelResolver;
 use Illuminate\Pagination\LengthAwarePaginator;
+use PhpOption\Option;
+use Illuminate\Support\Collection;
+use App\Support\Resolver\Enums\ReadLock;
+use App\Drivers\DriverKey;
+use App\Accounts\Enums\SignInMethod;
+use Carbon\CarbonImmutable;
 
 /**
  * The Account records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -19,12 +25,37 @@ use Illuminate\Pagination\LengthAwarePaginator;
  * @template T = mixed
  *
  * @extends ModelResolver<T, Account>
+ *
+ * Written by php tools/refactor resolver-methods:
+ * @method static AccountResolver<Account> one(string $id)
+ * @method static AccountResolver<Option<Account>> option(string $id)
+ * @method static AccountResolver<Collection<int, Account>> collection(string|iterable ...$ids)
+ * @method AccountResolver<T> byId(string $id)
+ * @method AccountResolver<T> byIds(list<string> $ids)
+ * @method AccountResolver<T> locked(ReadLock $mode = ReadLock::Update)
+ * @method AccountResolver<T> ignoringMissing()
+ * @method AccountResolver<T> byLabel()
+ * @method AccountResolver<T> ofDriver(DriverKey $driver)
+ * @method AccountResolver<T> ofDriverAcrossOwners(string $driver)
+ * @method AccountResolver<T> ofDriverOfAccount(string $accountId)
+ * @method AccountResolver<T> signedInBy(SignInMethod $method)
+ * @method AccountResolver<T> labelled(string $label)
+ * @method AccountResolver<T> startDefault()
+ * @method AccountResolver<T> createdBefore(CarbonImmutable $moment)
+ * @method AccountResolver<T> createdAfter(CarbonImmutable $moment)
+ * @method AccountResolver<T> oldestFirst()
+ * @method AccountResolver<T> newestFirst()
+ * @method AccountResolver<T> updatedSince(CarbonImmutable $moment)
  */
 class AccountResolver extends ModelResolver
 {
-    use AccountResolverIdeSupport;
-    use AccountResolverScopes;
-
+    /**
+     * @return class-string<Account>
+     */
+    public static function modelClass(): string
+    {
+        return Account::class;
+    }
     /**
      * One page of the accounts, by label.
      *
