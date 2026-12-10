@@ -39,6 +39,14 @@ abstract class AbstractResolver implements Resolver
     }
 
     /**
+     * A copy of this resolver that has not read yet, for a narrowed copy that must read its own records.
+     */
+    final protected function unread(): static
+    {
+        return clone ($this, ['hasValue' => false]);
+    }
+
+    /**
      * What the resolver gave when it was read; none while it was never read.
      *
      * @return Option<T>

@@ -103,7 +103,8 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
      */
     final public function carrying(ModelResolverConfiguration $options): static
     {
-        return clone ($this, ['options' => $options]);
+        // A narrowed copy reads its own records, never the ones this reader already read.
+        return clone ($this->unread(), ['options' => $options]);
     }
 
     /**
@@ -137,7 +138,26 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
         // Ids are kept in lower case; a command may carry one as a caller wrote it.
         $key = strtolower($id);
 
-        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $key) => $query->whereKey($key), $key));
+        $narrowed = $this->within(new ClosureScope(static fn (JournalBuilder $query, string $key) => $query->whereKey($key), $key));
+
+        return $narrowed->readingId($key);
+    }
+
+    /**
+     * This reader reading one record by its id, so a missing one is refused by the target's own refusal of that id.
+     */
+    private function readingId(string $id): static
+    {
+        $delegate = $this->delegate->getOrElse(null);
+        $readsOne = $delegate instanceof OneResolver || $delegate instanceof OptionResolver;
+
+        if (! $readsOne) {
+            return $this;
+        }
+
+        $byId = $delegate::byId($id)->refusingWith(static::missing(...), static::missingInScope(...));
+
+        return clone ($this->unread(), ['delegate' => Some::create($byId)]);
     }
 
     /**

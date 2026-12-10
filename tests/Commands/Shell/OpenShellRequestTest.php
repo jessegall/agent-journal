@@ -69,7 +69,10 @@ final class OpenShellRequestTest extends TestCase
 
     private function open(string $agent, string $folder): string
     {
-        $agentId = $this->journal->agentCalled($agent)->id;
+        $called = $this->journal->agentCalled($agent);
+        $agentId = $called->id;
+        // The agent's own project is the one its tool calls select.
+        $selection = $called->project_id === null ? ProjectSelection::all() : ProjectSelection::of($called->project_id);
 
         return $this->journal->runAsAgentId(
             $agentId,
@@ -79,7 +82,7 @@ final class OpenShellRequestTest extends TestCase
                 line: 'acme verify --all',
                 workingFolder: $folder,
                 reason: RequestPauseReason::UnknownCommand,
-                projectSelectionKey: ProjectSelection::all()->key(),
+                projectSelectionKey: $selection->key(),
             ),
         )->id;
     }

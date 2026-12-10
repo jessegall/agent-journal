@@ -18,7 +18,7 @@ use App\Support\Data\RecordIdentity;
  * @extends ProcessCommand<RecordIdentity>
  */
 #[HandledBy(ReassessSegmentOutputHandler::class)]
-#[Authorize(ProcessRunPolicy::class, AccessType::Test)]
+#[Authorize(ProcessRunPolicy::class, AccessType::Test, across: ['acrossActors', 'acrossProjects'])]
 final readonly class ReassessSegmentOutputCommand extends ProcessCommand
 {
     public function __construct(public string $processRunId, public string $segmentRunId) {}
