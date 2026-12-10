@@ -75,9 +75,11 @@ final readonly class ClaimTurnStartHandler implements CommandHandler
         if ($this->hasRetiredProfile($session)) {
             throw ProfileRefused::retiredRevision();
         }
+    }
 
     /**
-     * Whether the session was started on a profile revision that is retired since; a session without a profile has none.
+     * Whether the session was started on a profile revision that is retired since; a session without a profile has
+     * none.
      */
     private function hasRetiredProfile(AgentSession $session): bool
     {
@@ -86,7 +88,6 @@ final readonly class ClaimTurnStartHandler implements CommandHandler
         }
 
         return $this->profiles->isRevisionRetired($session->profile_key, $session->profile_revision);
-    }
     }
 
     /**
