@@ -1,0 +1,237 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Reflection;
+
+use App\Engine\Reflection\Concerns\InspectsDeclaredAttributes;
+use App\Engine\Reflection\Concerns\InspectsDeclaredType;
+use Closure;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
+use ReflectionMethod;
+use ReflectionParameter;
+use App\Engine\Reflection\DeclarationAttributeList;
+use App\Engine\Reflection\ReflectedParameter;
+use App\Engine\Reflection\DeclaredType;
+use App\Engine\Reflection\DocumentationComment;
+use App\Engine\Reflection\Reflector;
+
+/**
+ * One method of a reflected class as PHP reflects it for that class, inherited or its own: its name, visibility,
+ * parameters, return type, docblock, declaring class and attributes, read once.
+ *
+ * @deprecated
+ */
+final class ReflectedMethod
+{
+    use InspectsDeclaredAttributes;
+    use InspectsDeclaredType;
+
+    private DeclarationAttributeList $declaredAttributes;
+
+    /**
+     * @var list<ReflectedParameter>
+     */
+    private array $parameters;
+
+    /**
+     * @var Option<DeclaredType>
+     */
+    private Option $returnType;
+
+    private readonly string $label;
+
+    /**
+     * @param  Closure(class-string): Reflector<object>  $reflectorOf  answers the Reflector of a declaring class
+     */
+    public function __construct(private readonly ReflectionMethod $method, private readonly Closure $reflectorOf)
+    {
+        $this->label = "method {$method->getDeclaringClass()->getName()}::{$method->getName()}()";
+    }
+
+    public function name(): string
+    {
+        return $this->method->getName();
+    }
+
+    public function isPublic(): bool
+    {
+        return $this->method->isPublic();
+    }
+
+    public function isPrivate(): bool
+    {
+        return $this->method->isPrivate();
+    }
+
+    public function isProtected(): bool
+    {
+        return $this->method->isProtected();
+    }
+
+    public function isStatic(): bool
+    {
+        return $this->method->isStatic();
+    }
+
+    /**
+     * Whether the method is public and called on an instance, not statically.
+     */
+    public function isPublicInstance(): bool
+    {
+        return $this->method->isPublic() && ! $this->method->isStatic();
+    }
+
+    public function isAbstract(): bool
+    {
+        return $this->method->isAbstract();
+    }
+
+    public function isFinal(): bool
+    {
+        return $this->method->isFinal();
+    }
+
+    /**
+     * Calls the method on the object with these arguments, on every call, whatever its visibility.
+     */
+    public function invokeOn(object $target, mixed ...$arguments): mixed
+    {
+        return $this->method->invoke($target, ...$arguments);
+    }
+
+    /**
+     * The method as a closure bound to the object, whatever its visibility, for the container to call with what it
+     * asks for.
+     */
+    public function closureOn(object $target): Closure
+    {
+        return $this->method->getClosure($target);
+    }
+
+    /**
+     * @return list<ReflectedParameter>
+     */
+    public function parameters(): array
+    {
+        return $this->parameters ??= array_map(
+            fn (ReflectionParameter $parameter) => new ReflectedParameter($parameter, $this->label),
+            $this->method->getParameters(),
+        );
+    }
+
+    /**
+     * The class or interface the first parameter is typed on; none for no parameter, a builtin or a union type.
+     *
+     * @return Option<string>
+     */
+    public function firstParameterClass(): Option
+    {
+        return $this->firstParameterType()
+            ->filter(fn (DeclaredType $type) => $type->namesClass())
+            ->map(fn (DeclaredType $type) => $type->name());
+    }
+
+    public function requiredParameterCount(): int
+    {
+        return $this->method->getNumberOfRequiredParameters();
+    }
+
+    /**
+     * The declared return type; none when the method declares none.
+     *
+     * @return Option<DeclaredType>
+     */
+    public function returnType(): Option
+    {
+        if ($this->hasReadReturnType()) {
+            return $this->returnType;
+        }
+
+        $type = $this->method->getReturnType();
+        $this->returnType = $this->declaredType($type);
+
+        return $this->returnType;
+    }
+
+    /**
+     * @return Option<string>
+     */
+    public function documentationComment(): Option
+    {
+        return DocumentationComment::of($this->method->getDocComment());
+    }
+
+    /**
+     * The line the method starts on in its file; 0 for one PHP declares.
+     */
+    public function startLine(): int
+    {
+        return (int) $this->method->getStartLine();
+    }
+
+    /**
+     * The file that declares the method, which for a trait method is the trait's file; none for one PHP declares.
+     *
+     * @return Option<string>
+     */
+    public function fileName(): Option
+    {
+        $file = $this->method->getFileName();
+
+        if ($file === false) {
+            return None::create();
+        }
+
+        return new Some($file);
+    }
+
+    /**
+     * The class that declares the method, which may be a parent of the class it was read from.
+     *
+     * @return Reflector<object>
+     */
+    public function declaringClass(): Reflector
+    {
+        return ($this->reflectorOf)($this->method->getDeclaringClass()->getName());
+    }
+
+    /** @return Option<DeclaredType> */
+    private function firstParameterType(): Option
+    {
+        $parameters = $this->parameters();
+
+        if (! $this->hasParameters($parameters)) {
+            return None::create();
+        }
+
+        return $parameters[0]->type();
+    }
+
+    private function declaredAttributes(): DeclarationAttributeList
+    {
+        $method = $this->method;
+
+        return $this->declaredAttributes ??= new DeclarationAttributeList(
+            static fn () => $method->getAttributes(),
+            $this->label,
+        );
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $parameters
+     *
+     * @phpstan-assert-if-true !array{} $parameters
+     */
+    private function hasParameters(array $parameters): bool
+    {
+        return $parameters !== [];
+    }
+
+    private function hasReadReturnType(): bool
+    {
+        return isset($this->returnType);
+    }
+}

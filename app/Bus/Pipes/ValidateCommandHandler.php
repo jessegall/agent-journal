@@ -9,10 +9,10 @@ use App\Bus\Contracts\Pipe;
 use App\Bus\DeclaredCommand;
 use App\Bus\Exceptions\CommandDeclarationInvalid;
 use App\Bus\Support\Bootstrap\SharedBindingValidator;
-use App\Support\Reflection\Contracts\ReflectorFactory;
-use App\Support\Reflection\DeclaredType;
-use App\Support\Reflection\ReflectedMethod;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Contracts\ReflectorFactory;
+use App\Engine\Reflection\DeclaredType;
+use App\Engine\Reflection\ReflectedMethod;
+use App\Engine\Reflection\Reflector;
 use PhpOption\Option;
 
 /**

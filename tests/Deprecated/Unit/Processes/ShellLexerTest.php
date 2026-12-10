@@ -15,7 +15,7 @@ use App\Shell\Enums\ParseOutcome;
 use App\Shell\Enums\RedirectType;
 use App\Shell\Enums\TokenType;
 use App\Shell\Enums\WordSegmentType;
-use App\Support\Reflection\CatalogueReflectorFactory;
+use App\Engine\Reflection\CatalogueReflectorFactory;
 use Tests\Deprecated\TestCase;
 
 /**

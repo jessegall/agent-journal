@@ -11,7 +11,7 @@ use App\Bus\Dtos\GuardedReply;
 use App\Bus\Exceptions\CommandNotRegistered;
 use App\States\Engine\Enums\CommandOriginStatus;
 use App\Support\CommandRegistry;
-use App\Support\Reflection\Contracts\ReflectorFactory;
+use App\Engine\Reflection\Contracts\ReflectorFactory;
 use Closure;
 use Illuminate\Bus\Dispatcher;
 use Illuminate\Contracts\Container\Container;

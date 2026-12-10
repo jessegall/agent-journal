@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus\Support\Bootstrap;
 
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Reflector;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Container\Container;

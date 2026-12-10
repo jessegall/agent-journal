@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Reflection;
 
-use App\Support\Reflection\Exceptions\ClassMissing;
-use App\Support\Reflection\ReflectionCatalogue;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Exceptions\ClassMissing;
+use App\Engine\Reflection\ReflectionCatalogue;
+use App\Engine\Reflection\Reflector;
 use ArrayObject;
 use Illuminate\Container\Container;
 use Symfony\Component\Process\Process;
@@ -96,7 +96,7 @@ final class ReflectorCatalogueTest extends ReflectionTestCase
 
     public function test_reflection_works_before_any_application_exists(): void
     {
-        $script = 'require "vendor/autoload.php"; echo App\Support\Reflection\Reflector::of("arrayobject")->name();';
+        $script = 'require "vendor/autoload.php"; echo App\Engine\Reflection\Reflector::of("arrayobject")->name();';
         $process = new Process([PHP_BINARY, '-r', $script], dirname(__DIR__, 3));
 
         $process->mustRun();

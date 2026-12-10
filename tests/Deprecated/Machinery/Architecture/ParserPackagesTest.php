@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Architecture;
 
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Reflector;
 use PHPStan\PhpDocParser\Parser\PhpDocParser;
 use PHPUnit\Framework\TestCase;
 use Tests\Deprecated\Support\ScanCache\ParsedTreeCache;

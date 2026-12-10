@@ -14,7 +14,7 @@ use App\States\Declarations\StateMethod;
 use App\States\Declarations\StateMethodRegistry;
 use App\States\StateCatalog\StateTypeRegistry;
 use App\States\StateLoading\RegisteredStateType;
-use App\Support\Reflection\Contracts\ReflectorFactory;
+use App\Engine\Reflection\Contracts\ReflectorFactory;
 
 /**
  * Collects state listeners from the registered state types and checks the owners of their methods and source files.

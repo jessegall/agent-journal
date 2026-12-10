@@ -14,7 +14,7 @@ use App\Settings\Setting\SettingCodec;
 use App\Settings\Setting\SettingCommandFactory;
 use App\Settings\Setting\SettingsCatalogue;
 use App\Settings\SettingsSource;
-use App\Support\Reflection\Contracts\TypeReflector;
+use App\Engine\Reflection\Contracts\TypeReflector;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;

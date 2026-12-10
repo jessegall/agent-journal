@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support\ScanCache;
 
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Reflector;
 use PhpOption\Option;
 use PhpParser\Node;
 use PhpParser\Node\Stmt\ClassLike;

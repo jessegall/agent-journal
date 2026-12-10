@@ -6,7 +6,7 @@ namespace Tests\Architecture\Support;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Models\Support\Concerns\IsReadOnly;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Model;
 use PhpParser\Node;
 use PhpParser\Node\Expr;

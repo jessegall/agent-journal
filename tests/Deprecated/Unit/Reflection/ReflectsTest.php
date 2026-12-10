@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Reflection;
 
-use App\Support\Reflection\ReflectedProperty;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\ReflectedProperty;
+use App\Engine\Reflection\Reflector;
 use Tests\Fixtures\Reflection\Package;
 use Tests\Fixtures\Reflection\ReadonlyReflectingPackage;
 use Tests\Fixtures\Reflection\ReflectingPackage;

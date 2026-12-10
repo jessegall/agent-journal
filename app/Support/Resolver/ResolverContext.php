@@ -8,7 +8,7 @@ use App\Actors\ActorProviderRegistry;
 use App\Actors\Contracts\Actor;
 use App\Actors\Contracts\CurrentActor;
 use App\Actors\Exceptions\ActorContextMissing;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Reflector;
 use App\Support\Resolver\Exceptions\EntryValueRefused;
 use Illuminate\Container\Container;
 use PhpOption\Option;

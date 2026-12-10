@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domains;
 
-use App\Access\Contracts\PolicyProvider;
-use App\Access\Dtos\PolicyDefinition;
 use App\Assignments\AssigneeDefinition;
 use App\Assignments\Contracts\AssignableContributor;
 use App\Assignments\Contracts\AssignableProvider;
@@ -51,7 +49,7 @@ use App\States\Contracts\Work\IncomingWork;
 use App\States\Contracts\Work\IncomingWorkProvider;
 use App\Support\Files\Contracts\FileService;
 use App\Support\ProjectCode;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Reflector;
 use App\Support\SearchSource;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\ServiceProvider;

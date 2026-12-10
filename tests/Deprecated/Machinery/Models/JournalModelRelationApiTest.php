@@ -6,9 +6,9 @@ namespace Tests\Deprecated\Machinery\Models;
 
 use App\Actors\ActorReference;
 use App\Models\Support\JournalModel;
-use App\Support\Reflection\ReflectedMethod;
-use App\Support\Reflection\ReflectedParameter;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\ReflectedMethod;
+use App\Engine\Reflection\ReflectedParameter;
+use App\Engine\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\MissingAttributeException;
 use Illuminate\Database\Eloquent\Model;

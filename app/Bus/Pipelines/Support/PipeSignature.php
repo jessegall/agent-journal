@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Bus\Pipelines\Support;
 
 use App\Bus\Contracts\PipelineContext;
-use App\Support\Reflection\DeclaredType;
-use App\Support\Reflection\ReflectedParameter;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\DeclaredType;
+use App\Engine\Reflection\ReflectedParameter;
+use App\Engine\Reflection\Reflector;
 use PhpOption\None;
 use PhpOption\Option;
 

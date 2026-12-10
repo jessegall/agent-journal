@@ -13,7 +13,7 @@ use App\States\StateCatalog\StateTypeRegistry;
 use App\States\StateListenerDeclarationCollector;
 use App\States\StateLoading\RegisteredStateType;
 use App\Support\Files\Contracts\FileService;
-use App\Support\Reflection\CatalogueReflectorFactory;
+use App\Engine\Reflection\CatalogueReflectorFactory;
 use Domain\Plans\PlansDomain;
 use Tests\Fixtures\Hooks\Declarations\OwnerlessState;
 use Tests\Deprecated\Support\DomainBoot;

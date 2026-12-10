@@ -10,7 +10,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Contracts\Prunable;
 use App\Records\Commands\RemoveLinks\RemoveLinksCommand;
 use App\Records\Concerns\RemovesLinks;
-use App\Support\Reflection\Contracts\ReflectorFactory;
+use App\Engine\Reflection\Contracts\ReflectorFactory;
 use Generator;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;

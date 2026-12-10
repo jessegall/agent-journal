@@ -6,7 +6,7 @@ namespace Tests\Deprecated\Unit\Mcp;
 
 use App\Domains\DomainRegistry;
 use App\Mcp\Support\McpCatalogue;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Reflector;
 use Tests\Deprecated\TestCase;
 
 /**

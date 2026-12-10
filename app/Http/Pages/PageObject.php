@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Pages;
 
 use App\Http\PagePropertySet;
-use App\Support\Reflection\ReflectedProperty;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\ReflectedProperty;
+use App\Engine\Reflection\Reflector;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Data;

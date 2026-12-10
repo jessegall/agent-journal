@@ -21,7 +21,7 @@ use App\Actors\Exceptions\ActorUnavailable;
 use App\Actors\Exceptions\CrossOwnerReadRefused;
 use App\States\Contracts\Work\ActorStackSessionProvider;
 use App\States\Contracts\Work\ActorStackSessionReader;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Reflector;
 use App\Support\Registry;
 use Closure;
 use Illuminate\Container\Container;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Data;
 
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Reflector;
 use Domain\Scripts\Data\ScriptSource;
 use Spatie\LaravelData\Data;
 

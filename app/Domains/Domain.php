@@ -11,7 +11,7 @@ use App\Domains\Contracts\DomainBootstrapper;
 use App\Domains\Support\McpToolDiscovery;
 use App\Http\Navigation\Contracts\DraftBuilderProvider;
 use App\Mcp\Tools\JournalTool;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Reflector;
 use App\Support\SearchSource;
 
 /**

@@ -9,7 +9,7 @@ use App\Actors\Contracts\Actor;
 use App\Actors\Contracts\ActorTypeRegistry;
 use App\Actors\Contracts\DefaultInboxHolder;
 use App\Messages\Exceptions\InboxUnavailable;
-use App\Support\Reflection\Contracts\ReflectorFactory;
+use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Support\Resolver\AbstractResolver;
 
 /**

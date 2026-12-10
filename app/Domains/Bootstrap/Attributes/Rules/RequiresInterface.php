@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domains\Bootstrap\Attributes\Rules;
 
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Reflector;
 use Attribute;
 
 /**

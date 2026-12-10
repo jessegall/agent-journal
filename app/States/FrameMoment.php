@@ -9,7 +9,7 @@ use App\States\Contracts\Events\Event;
 use App\States\Declarations\StateMethod;
 use App\States\Engine\Enums\StackMoment;
 use App\States\Frames\Frame;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Reflector;
 
 /**
  * @deprecated

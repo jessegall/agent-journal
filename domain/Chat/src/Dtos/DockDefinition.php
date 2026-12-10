@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Dtos;
 
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Reflector;
 use Domain\Chat\Contracts\Docking\Dockable;
 use Domain\Chat\Contracts\Docking\DockableProvider;
 use Domain\Chat\Exceptions\DockDefinitionInvalid;

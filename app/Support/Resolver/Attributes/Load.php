@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Resolver\Attributes;
 
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Reflector;
 use App\Support\Resolver\Exceptions\ResolverInjectionRefused;
 use App\Support\Resolver\Scopes\LoadScope;
 use Attribute;

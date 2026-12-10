@@ -12,7 +12,7 @@ use App\Http\Listeners\BroadcastPageChange;
 use App\Http\Navigation\Contracts\ClientUpdate;
 use App\Providers\DomainEventServiceProvider;
 use App\Support\Bootstrap\CoreListenerFolderList;
-use App\Support\Reflection\CatalogueReflectorFactory;
+use App\Engine\Reflection\CatalogueReflectorFactory;
 use App\Support\Registration\ListenerRegistration;
 use Domain\Plans\Events\PlanProgressChanged;
 use Domain\Plans\PlansDomain as InstalledPlansDomain;

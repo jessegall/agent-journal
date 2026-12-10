@@ -7,7 +7,7 @@ namespace Tests\Architecture\Support;
 use App\Drivers\Contracts\AgentDriver;
 use App\Drivers\Contracts\DriverAdapter;
 use App\Drivers\Contracts\DriverAdapterRegistry as DriverAdapterRegistryContract;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Reflector;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\ArrayItem;

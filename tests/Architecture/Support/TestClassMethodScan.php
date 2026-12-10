@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Reflector;
 use Illuminate\Foundation\Testing\TestCase as LaravelTestCase;
 use PhpParser\Node\Stmt\Class_;
 use PHPUnit\Framework\TestCase as PhpUnitTestCase;

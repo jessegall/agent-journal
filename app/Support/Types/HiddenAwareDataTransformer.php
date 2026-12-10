@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Support\Types;
 
 use App\Http\Attributes\DataResolver;
-use App\Support\Reflection\SourceNodeAttributeValidator;
+use App\Engine\Reflection\SourceNodeAttributeValidator;
 use PHPStan\PhpDocParser\Ast\Type\GenericTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\IdentifierTypeNode;
 use Spatie\LaravelData\Attributes\DataCollectionOf;

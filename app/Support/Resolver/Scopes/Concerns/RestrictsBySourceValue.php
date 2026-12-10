@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Support\Resolver\Scopes\Concerns;
 
 use App\Models\Support\JournalBuilder;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Reflector;
 use App\Support\Resolver\Contracts\ScopeSource;
 use App\Support\Resolver\Contracts\SourcedScope;
 use App\Support\Resolver\EntryPath;

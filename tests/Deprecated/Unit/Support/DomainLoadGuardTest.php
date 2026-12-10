@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Support;
 
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Reflector;
 use Tests\Deprecated\Support\Exceptions\DomainNotBooted;
 use Tests\Deprecated\TestCase;
 

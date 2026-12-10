@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support\TimeLimits;
 
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Reflector;
 use Tests\Deprecated\Support\TimeLimits\Exceptions\ProcessorTimeUnreadable;
 use Tests\Deprecated\Support\TimeLimits\Exceptions\TestTimedOut;
 use Tests\Deprecated\Support\UnitTestClass;

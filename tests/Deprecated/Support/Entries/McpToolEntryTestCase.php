@@ -7,7 +7,7 @@ namespace Tests\Deprecated\Support\Entries;
 use App\Agents\Commands\RecordToolCall\RecordToolCallCommand;
 use App\Mcp\Support\McpCatalogue;
 use App\Mcp\Tools\JournalTool;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Reflector;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Deprecated\Support\Bus\ExpectedCommand;
 use Tests\Deprecated\Support\CommitsHookRecords;

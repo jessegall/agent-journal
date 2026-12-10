@@ -22,7 +22,7 @@ use App\Bus\Support\Exceptions\CommandHandlerMissing;
 use App\Bus\Support\Exceptions\CommandListedTwice;
 use App\Bus\Support\Exceptions\CommandOperationListedTwice;
 use App\Support\ProjectCode;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Reflector;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Support\Str;
 use ReflectionMethod;

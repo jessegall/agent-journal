@@ -6,7 +6,7 @@ namespace App\States\Support\StateLoading;
 
 use App\States\StateLoading\RegisteredStateType;
 use App\States\StateLoading\StatePropertyAccess;
-use App\Support\Reflection\DeclaredType;
+use App\Engine\Reflection\DeclaredType;
 
 /**
  * A state's saved values on their way to its constructor: the values as stored, those cast so far for its constructor,

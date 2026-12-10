@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
-use App\Support\Reflection\CatalogueReflectorFactory;
-use App\Support\Reflection\Contracts\ReflectorFactory;
-use App\Support\Reflection\Contracts\TypeReflector;
-use App\Support\Reflection\ReflectionCatalogue;
+use App\Engine\Reflection\CatalogueReflectorFactory;
+use App\Engine\Reflection\Contracts\ReflectorFactory;
+use App\Engine\Reflection\Contracts\TypeReflector;
+use App\Engine\Reflection\ReflectionCatalogue;
 use Illuminate\Support\ServiceProvider;
 
 /**

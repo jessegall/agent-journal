@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Reflection;
 
-use App\Support\Reflection\ReflectedMethod;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\ReflectedMethod;
+use App\Engine\Reflection\Reflector;
 use Tests\Fixtures\Reflection\Attributes\MemberMarker;
 use Tests\Fixtures\Reflection\DefaultsPackage;
 use Tests\Fixtures\Reflection\Labelled;

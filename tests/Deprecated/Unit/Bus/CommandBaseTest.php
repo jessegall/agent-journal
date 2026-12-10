@@ -9,8 +9,8 @@ use App\Bus\Command;
 use App\Bus\CommandGrammar;
 use App\Bus\Exceptions\CommandDispatcherMissing;
 use App\Support\PlainValue;
-use App\Support\Reflection\ReflectedProperty;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\ReflectedProperty;
+use App\Engine\Reflection\Reflector;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\Bus\Proof\BoundItem;
 

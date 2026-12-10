@@ -25,7 +25,7 @@ use App\States\StateTypeCatalogue;
 use App\States\StateTypeRegistryBuilder;
 use App\Support\Bootstrap\CoreListenerFolderList;
 use App\Support\Files\Contracts\FileService;
-use App\Support\Reflection\Contracts\ReflectorFactory;
+use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Support\Registration\ListenerRegistration;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Foundation\Support\Providers\EventServiceProvider;

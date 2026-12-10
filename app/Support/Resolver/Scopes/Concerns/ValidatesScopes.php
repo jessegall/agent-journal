@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Resolver\Scopes\Concerns;
 
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Reflector;
 use App\Support\Resolver\Contracts\Scope;
 use App\Support\Resolver\Contracts\ScopeValidator;
 use App\Support\Resolver\Exceptions\ScopeRefused;

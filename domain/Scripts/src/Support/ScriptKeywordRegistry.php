@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Scripts\Support;
 
 use App\Domains\ScriptCatalogue;
-use App\Support\Reflection\Contracts\ReflectorFactory;
+use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Support\Registry;
 use Domain\Scripts\Contracts\ScriptKeywordDefinition as ScriptKeywordDefinitionContract;
 use Domain\Scripts\Contracts\ScriptKeywordRegistry as ScriptKeywordRegistryContract;

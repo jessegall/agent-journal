@@ -6,7 +6,7 @@ namespace Tests\Architecture\Validators\Wording;
 
 use App\Engine\Bus\Command;
 use App\Engine\Bus\CommandHandler;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Reflector;
 use Illuminate\Console\Command as ConsoleCommand;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\ServiceProvider;

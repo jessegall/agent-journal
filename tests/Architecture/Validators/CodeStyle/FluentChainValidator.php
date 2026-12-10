@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\CodeStyle;
 
-use App\Support\Reflection\DeclaredType;
-use App\Support\Reflection\ReflectedMethod;
+use App\Engine\Reflection\DeclaredType;
+use App\Engine\Reflection\ReflectedMethod;
 use Illuminate\Database\Eloquent\Model;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;

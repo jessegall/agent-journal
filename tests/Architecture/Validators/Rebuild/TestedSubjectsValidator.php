@@ -7,7 +7,7 @@ namespace Tests\Architecture\Validators\Rebuild;
 use App\Engine\Bus\Command;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Testing\Attributes\Tests;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Reflector;
 use PhpParser\Node\Attribute;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Name;

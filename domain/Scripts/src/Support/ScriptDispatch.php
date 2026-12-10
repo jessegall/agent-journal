@@ -6,11 +6,11 @@ namespace Domain\Scripts\Support;
 
 use App\Bus\Contracts\Command;
 use App\Domains\ScriptCatalogue;
-use App\Support\Reflection\Contracts\ReflectorFactory;
-use App\Support\Reflection\DeclaredType;
-use App\Support\Reflection\ReflectedEnumCase;
-use App\Support\Reflection\ReflectedParameter;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Contracts\ReflectorFactory;
+use App\Engine\Reflection\DeclaredType;
+use App\Engine\Reflection\ReflectedEnumCase;
+use App\Engine\Reflection\ReflectedParameter;
+use App\Engine\Reflection\Reflector;
 use BackedEnum;
 use Domain\Scripts\Data\DispatchArgument;
 use Domain\Scripts\Data\DispatchOperand;

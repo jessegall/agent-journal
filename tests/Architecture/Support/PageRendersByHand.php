@@ -6,7 +6,7 @@ namespace Tests\Architecture\Support;
 
 use App\Http\Controllers\JournalController;
 use App\Http\Pages\PageObject;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Reflector;
 use Inertia\Inertia;
 use PhpParser\Node;
 use PhpParser\Node\Arg;

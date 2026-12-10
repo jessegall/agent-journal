@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Reflector;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\EntryPath;
 use App\Support\Resolver\ModelResolver;

@@ -7,9 +7,9 @@ namespace App\Bus\Pipelines\Support;
 use App\Bus\Contracts\Pipable;
 use App\Bus\Contracts\Pipe;
 use App\Bus\Contracts\PipelineDefinition;
-use App\Support\Reflection\Contracts\ReflectorFactory;
-use App\Support\Reflection\DeclaredType;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Contracts\ReflectorFactory;
+use App\Engine\Reflection\DeclaredType;
+use App\Engine\Reflection\Reflector;
 use Illuminate\Contracts\Container\Container;
 use PhpOption\Option;
 

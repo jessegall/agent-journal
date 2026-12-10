@@ -16,7 +16,7 @@ use App\States\Declarations\StateMethodRegistry;
 use App\States\Frames\Frame;
 use App\States\StateMethodSelector;
 use App\Support\Files\Contracts\FileService;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Reflector;
 use Carbon\CarbonImmutable;
 use Tests\Fixtures\StateBehaviours\InboxBehaviour;
 use Tests\Fixtures\StateBehaviours\InheritedInboxBehaviourState;

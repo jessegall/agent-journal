@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Sharing\Models\Share;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Reflector;
 use App\Support\Registry;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
@@ -223,12 +223,12 @@ final readonly class StaticFactoryScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('each planted shape is found and each look alike left alone', ['tests/Deprecated/Fixtures/StaticFactories/StaticFactoryUse.php'], [['line' => 22, 'call' => 'App\Support\Reflection\Reflector::of', 'reason' => 'injectable'], ['line' => 24, 'call' => 'App\Support\Reflection\Reflector::of', 'reason' => 'injectable'], ['line' => 24, 'call' => 'App\Support\Reflection\Reflector::of($this->validator->name)', 'reason' => 'repeated']])];
+                return [new FixtureCase('each planted shape is found and each look alike left alone', ['tests/Deprecated/Fixtures/StaticFactories/StaticFactoryUse.php'], [['line' => 22, 'call' => 'App\Engine\Reflection\Reflector::of', 'reason' => 'injectable'], ['line' => 24, 'call' => 'App\Engine\Reflection\Reflector::of', 'reason' => 'injectable'], ['line' => 24, 'call' => 'App\Engine\Reflection\Reflector::of($this->validator->name)', 'reason' => 'repeated']])];
             }
 
             private const string REPEATED_ADVICE = 'Hold the first answer in a variable and ask it again:';
 
-            private const string INJECTABLE_ADVICE = 'Take App\Support\Reflection\Contracts\ReflectorFactory in the constructor and call make():';
+            private const string INJECTABLE_ADVICE = 'Take App\Engine\Reflection\Contracts\ReflectorFactory in the constructor and call make():';
 
             public function test_no_function_calls_one_static_factory_twice_with_the_same_arguments(): void
             {

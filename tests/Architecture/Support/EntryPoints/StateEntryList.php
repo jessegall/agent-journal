@@ -6,7 +6,7 @@ namespace Tests\Architecture\Support\EntryPoints;
 
 use App\States\Contracts\StateTypeCatalogue;
 use App\States\StateLoading\RegisteredStateType;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Reflector;
 
 /**
  * Every state type the booted journal registers, each with its one test file under the states folder of core or of

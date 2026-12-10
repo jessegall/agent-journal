@@ -1,0 +1,1165 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Reflection;
+
+use App\Engine\Reflection\Exceptions\MethodMissing;
+use App\Engine\Reflection\Exceptions\PropertyMissing;
+use App\Engine\Reflection\Concerns\InspectsDeclaredAttributes;
+use App\Engine\Reflection\Contracts\Reflector as ReflectorContract;
+use App\Engine\Reflection\Contracts\ReflectorFactory;
+use App\Engine\Reflection\Exceptions\ClassMissing;
+use App\Engine\Reflection\Exceptions\ParameterNotNative;
+use Closure;
+use Illuminate\Container\Container;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
+use ReflectionClass;
+use ReflectionEnum;
+use ReflectionEnumUnitCase;
+use ReflectionFunction;
+use ReflectionMethod;
+use ReflectionNamedType;
+use ReflectionParameter;
+use ReflectionProperty;
+use Traversable;
+use UnitEnum;
+use App\Engine\Reflection\DeclarationAttributeList;
+use App\Engine\Reflection\ReflectionCatalogue;
+use App\Engine\Reflection\ReflectedClosure;
+use App\Engine\Reflection\DeclaredType;
+use App\Engine\Reflection\ReflectedParameter;
+use App\Engine\Reflection\CatalogueReflectorFactory;
+use App\Engine\Reflection\DocumentationComment;
+use App\Engine\Reflection\ReflectorNegation;
+use App\Engine\Reflection\ReflectedEnumCase;
+use App\Engine\Reflection\ReflectedProperty;
+use App\Engine\Reflection\ReflectedMethod;
+
+/**
+ * What PHP declares about one class, interface, trait or enum, read once by the catalogue.
+ *
+ * @template-covariant T of object
+ *
+ * @implements ReflectorContract<T>
+ *
+ * @deprecated
+ */
+final class Reflector implements ReflectorContract
+{
+    use InspectsDeclaredAttributes;
+
+    /**
+     * @var ReflectionClass<T>
+     */
+    private readonly ReflectionClass $type;
+
+    private readonly DeclarationAttributeList $declaredAttributes;
+
+    /**
+     * @var list<ReflectedProperty>
+     */
+    private array $properties;
+
+    /**
+     * Each method asked for, by its lowercase name.
+     *
+     * @var array<string, ReflectedMethod>
+     */
+    private array $methods = [];
+
+    /**
+     * @var Option<ReflectedMethod>
+     */
+    private Option $constructor;
+
+    /**
+     * @var list<ReflectedMethod>
+     */
+    private array $allMethods;
+
+    /**
+     * @var Option<Reflector<object>>
+     */
+    private Option $parent;
+
+    /**
+     * @var Option<string>
+     */
+    private Option $fileName;
+
+    /**
+     * @var list<ReflectedEnumCase>
+     */
+    private array $cases;
+
+    /**
+     * @var Option<string>
+     */
+    private Option $backingType;
+
+    /**
+     * @param  class-string<T>  $name
+     */
+    private function __construct(string $name)
+    {
+        $this->type = new ReflectionClass($name);
+
+        $this->declaredAttributes = new DeclarationAttributeList(
+            fn () => $this->type->getAttributes(),
+            "class {$this->type->getName()}",
+        );
+    }
+
+    /**
+     * The Reflector of the target's type in the active application.
+     *
+     * @template U of object
+     *
+     * @param  class-string<U>|U  $target
+     * @return self<U>
+     *
+     * @throws ClassMissing
+     */
+    public static function of(string|object $target): self
+    {
+        $name = is_object($target) ? $target::class : $target;
+        $reflector = self::catalogue()->reflector($name, fn (string $canonical) => new self($canonical));
+
+        /**
+         * The catalogue answers the Reflector of exactly the type the name names, which is U.
+         *
+         * @var self<U> $reflector
+         */
+        return $reflector;
+    }
+
+    private static function catalogue(): ReflectionCatalogue
+    {
+        $container = Container::getInstance();
+
+        if ($container->bound(ReflectionCatalogue::class)) {
+            return $container->make(ReflectionCatalogue::class);
+        }
+
+        return new ReflectionCatalogue();
+    }
+
+    /**
+     * Whether any autoloader can load a class, interface, trait or enum of this name; nothing is kept for a name that
+     * does not load.
+     *
+     * @phpstan-assert-if-true class-string $name
+     */
+    public static function exists(string $name): bool
+    {
+        return self::isExistingClass($name) || interface_exists($name) || trait_exists($name);
+    }
+
+    /**
+     * @phpstan-assert-if-true class-string $name
+     */
+    public static function isExistingClass(string $name): bool
+    {
+        return class_exists($name);
+    }
+
+    /**
+     * The Reflector of the type a name names; none when no autoloader can load it, and nothing is kept for such a
+     * name.
+     *
+     * @return Option<self<object>>
+     */
+    public static function find(string $name): Option
+    {
+        if (self::exists($name)) {
+            return new Some(self::of($name));
+        }
+
+        return None::create();
+    }
+
+    /**
+     * The value a closure captured under the name, such as the class a container binding builds; none when it captured
+     * nothing of that name.
+     *
+     * @return Option<mixed>
+     */
+    public static function capturedBy(Closure $closure, string $name): Option
+    {
+        $captured = new ReflectionFunction($closure)->getStaticVariables();
+
+        if (self::hasCapturedVariable($name, $captured)) {
+            return new Some($captured[$name]);
+        }
+
+        return None::create();
+    }
+
+    public static function isTypeAssignableTo(string $name, string $type): bool
+    {
+        return is_a($name, $type, true);
+    }
+
+    public static function closureSignature(Closure $closure): ReflectedClosure
+    {
+        $function = new ReflectionFunction($closure);
+        $parameters = self::functionParameters($function);
+        $return = $function->getReturnType();
+        $type = None::create();
+
+        if ($return !== null) {
+            $type = Some::create(new DeclaredType($return));
+        }
+
+        return new ReflectedClosure($parameters, $type);
+    }
+
+    /**
+     * @return list<ReflectedParameter>
+     */
+    private static function functionParameters(ReflectionFunction $function): array
+    {
+        $parameters = [];
+        $name = $function->getName();
+
+        foreach ($function->getParameters() as $parameter) {
+            $parameters[] = new ReflectedParameter($parameter, $name);
+        }
+
+        return $parameters;
+    }
+
+    /**
+     * The class a closure was made in, such as the resolver whose static method a first-class callable names; none
+     * for a closure made outside a class.
+     *
+     * @return Option<class-string>
+     */
+    public static function closureClass(Closure $closure): Option
+    {
+        $class = new ReflectionFunction($closure)->getClosureScopeClass();
+
+        return Option::fromValue($class?->getName());
+    }
+
+    /**
+     * Whether the closure's parameter at the position is declared to take an Option.
+     */
+    public static function acceptsOptionAt(Closure $closure, int $position): bool
+    {
+        $parameter = new ReflectionFunction($closure)->getParameters()[$position] ?? null;
+        $type = $parameter?->getType();
+
+        return $type !== null && str_contains((string) $type, Option::class);
+    }
+
+    /**
+     * Where a closure is written, as its file and first line, such as /app/Listeners/Probe.php:12.
+     */
+    public static function locationOf(Closure $closure): string
+    {
+        $function = new ReflectionFunction($closure);
+
+        return "{$function->getFileName()}:{$function->getStartLine()}";
+    }
+
+    /**
+     * Whether two objects hold the same values in the public properties both declare: a nested object is compared whole
+     * with ==, or by property when a left-out path reaches inside it, and every other value with ===. A left-out path
+     * is dotted for a nested property, such as start.origin.
+     *
+     * @param  list<string>  $leftOut
+     */
+    public static function propertiesMatch(object $first, object $second, array $leftOut = []): bool
+    {
+        $secondClass = self::of($second);
+
+        foreach (self::of($first)->properties() as $property) {
+            $name = $property->name();
+
+            if (! self::isComparableProperty($property, $secondClass, $name, $leftOut)) {
+                continue;
+            }
+
+            if (! self::hasMatchingPropertyValues($property, $secondClass, $first, $second, $leftOut, $name)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * The process's ReflectorFactory, for code that has nothing to inject it into: a static method, a value object or
+     * a test factory. A class the container builds takes the factory in its constructor instead.
+     */
+    public static function factory(): ReflectorFactory
+    {
+        return new CatalogueReflectorFactory();
+    }
+
+    /**
+     * The type's name as PHP declared it.
+     *
+     * @return class-string<T>
+     */
+    public function name(): string
+    {
+        return $this->type->getName();
+    }
+
+    /**
+     * The name without its namespace.
+     */
+    public function shortName(): string
+    {
+        return $this->type->getShortName();
+    }
+
+    /**
+     * The type's own docblock; none when it has none.
+     *
+     * @return Option<string>
+     */
+    public function documentationComment(): Option
+    {
+        return DocumentationComment::of($this->type->getDocComment());
+    }
+
+    /**
+     * The line the declaration starts on in its file; 0 for a type PHP or an extension declares.
+     */
+    public function startLine(): int
+    {
+        return (int) $this->type->getStartLine();
+    }
+
+    public function namespaceName(): string
+    {
+        return $this->type->getNamespaceName();
+    }
+
+    /**
+     * The file that declares the type; none for a class PHP or an extension declares.
+     *
+     * @return Option<string>
+     */
+    public function fileName(): Option
+    {
+        if ($this->hasReadFileName()) {
+            return $this->fileName;
+        }
+
+        $file = $this->type->getFileName();
+
+        return $this->fileName = $this->sourceFileName($file);
+    }
+
+    /**
+     * The same questions turned around: $type->not()->is(X) answers whether it is no X.
+     *
+     * @return ReflectorNegation<T>
+     */
+    public function not(): ReflectorNegation
+    {
+        return new ReflectorNegation($this);
+    }
+
+    /**
+     * Whether it is a class: not an interface, a trait or an enum.
+     */
+    public function isClass(): bool
+    {
+        return ! $this->isInterface() && ! $this->isTrait() && ! $this->isEnum();
+    }
+
+    /**
+     * Whether it is this type or a subtype of it: the same class, a class that extends it, or one that implements it.
+     *
+     * @template S of object
+     *
+     * @param  class-string<S>  $type
+     *
+     * @phpstan-assert-if-true self<S> $this
+     */
+    public function is(string $type): bool
+    {
+        return self::matchesType($this->name(), $type);
+    }
+
+    /**
+     * Whether the value is an object of this type or of a subtype of it.
+     *
+     * @phpstan-assert-if-true T $value
+     */
+    public function isInstance(mixed $value): bool
+    {
+        return $value instanceof $this->type->name;
+    }
+
+    /**
+     * The value as an object of this type; none when it is no such object.
+     *
+     * @return Option<T>
+     */
+    public function asInstance(mixed $value): Option
+    {
+        if ($this->isInstance($value)) {
+            return new Some($value);
+        }
+
+        return None::create();
+    }
+
+    /**
+     * Whether it extends or implements this type, as a strict subtype: the type itself is not its own subclass.
+     *
+     * @template S of object
+     *
+     * @param  class-string<S>  $type
+     *
+     * @phpstan-assert-if-true self<S> $this
+     */
+    public function isSubclassOf(string $type): bool
+    {
+        return is_subclass_of($this->name(), $type);
+    }
+
+    /**
+     * The parameter Laravel's container hands a contextual attribute, as the native parameter it is.
+     *
+     * @throws ParameterNotNative
+     */
+    public static function containerParameter(object $parameter): ReflectedParameter
+    {
+        if (! self::isReflectionParameter($parameter)) {
+            throw ParameterNotNative::of($parameter);
+        }
+
+        $method = $parameter->getDeclaringFunction()->getName();
+
+        return new ReflectedParameter($parameter, $method);
+    }
+
+    /**
+     * Whether the named class exists and extends or implements the type, read from its name alone, for a name a
+     * declaration or a scan hands over as plain text.
+     *
+     * @template S of object
+     *
+     * @param  class-string<S>  $type
+     *
+     * @phpstan-assert-if-true class-string<S> $name
+     */
+    public static function extendsType(string $name, string $type): bool
+    {
+        return is_subclass_of($name, $type);
+    }
+
+    /**
+     * Whether a name names the type or one of its subtypes.
+     */
+    public static function matchesType(string $name, string $type): bool
+    {
+        return is_a($name, $type, true);
+    }
+
+    /**
+     * Whether it implements this interface, itself or through a parent or another interface.
+     *
+     * @template S of object
+     *
+     * @param  class-string<S>  $interface
+     *
+     * @phpstan-assert-if-true self<S> $this
+     */
+    public function implements(string $interface): bool
+    {
+        return interface_exists($interface) && $this->type->implementsInterface($interface);
+    }
+
+    /**
+     * Whether it, a class it extends or a trait any of them uses uses this trait.
+     *
+     * @param  class-string  $trait
+     */
+    public function uses(string $trait): bool
+    {
+        return array_any(
+            $this->lineage(),
+            fn (self $class) => $this->usesTrait($class, $trait),
+        );
+    }
+
+    public function isAbstract(): bool
+    {
+        return $this->type->isAbstract();
+    }
+
+    public function isInterface(): bool
+    {
+        return $this->type->isInterface();
+    }
+
+    public function isEnum(): bool
+    {
+        return $this->type->isEnum();
+    }
+
+    public function isTrait(): bool
+    {
+        return $this->type->isTrait();
+    }
+
+    /**
+     * The scalar type a backed enum's cases carry, int or string; none for a pure enum or a class.
+     *
+     * @return Option<string>
+     */
+    public function backingType(): Option
+    {
+        if ($this->hasReadBackingType()) {
+            return $this->backingType;
+        }
+
+        $name = $this->name();
+
+        if (! self::hasEnumType($name)) {
+            return $this->backingType = None::create();
+        }
+
+        $backing = new ReflectionEnum($name)->getBackingType();
+
+        return $this->backingType = $this->backingTypeName($backing);
+    }
+
+    /**
+     * An enum's cases in declaration order, each with its attributes; none for a class.
+     *
+     * @return list<ReflectedEnumCase>
+     */
+    public function cases(): array
+    {
+        $this->cases ??= self::casesOfType($this->name());
+
+        return $this->cases;
+    }
+
+    /**
+     * @return list<ReflectedEnumCase>
+     */
+    private static function casesOfType(string $name): array
+    {
+        if (! self::hasEnumType($name)) {
+            return [];
+        }
+
+        return self::enumCasesOf($name);
+    }
+
+    /**
+     * @param  class-string<UnitEnum>  $name
+     * @return list<ReflectedEnumCase>
+     */
+    private static function enumCasesOf(string $name): array
+    {
+        $cases = array_map(
+            fn (ReflectionEnumUnitCase $case) => new ReflectedEnumCase($case),
+            new ReflectionEnum($name)->getCases(),
+        );
+
+        return array_values($cases);
+    }
+
+    public function isFinal(): bool
+    {
+        return $this->type->isFinal();
+    }
+
+    public function isReadOnly(): bool
+    {
+        return $this->type->isReadOnly();
+    }
+
+    /**
+     * Whether nothing of it changes once built: a readonly class, or a class whose own properties are all readonly, as
+     * a Laravel Data class declares them over a base class that is not readonly.
+     */
+    public function isImmutable(): bool
+    {
+        if ($this->type->isReadOnly()) {
+            return true;
+        }
+
+        return array_all(
+            $this->declaredProperties(),
+            fn (ReflectedProperty $property) => $property->isReadOnly() || $property->isReadOnlyView(),
+        );
+    }
+
+    /**
+     * Whether new can build it: a class that is not abstract, an interface, a trait or an enum, with a public
+     * constructor or none.
+     */
+    public function isInstantiable(): bool
+    {
+        return $this->type->isInstantiable();
+    }
+
+    /**
+     * A new object of the class with no constructor run, built on every call and never kept.
+     *
+     * @return T
+     */
+    public function newInstanceWithoutConstructor(): object
+    {
+        return $this->type->newInstanceWithoutConstructor();
+    }
+
+    /**
+     * A new object of the class built through its constructor with these arguments, on every call and never kept.
+     *
+     * @return T
+     */
+    public function newInstance(mixed ...$arguments): object
+    {
+        return $this->type->newInstance(...$arguments);
+    }
+
+    /**
+     * A new lazy ghost of the class that runs the initializer on first use, built on every call; neither the ghost
+     * nor the initializer is kept.
+     *
+     * @param  callable(T): void  $initializer
+     * @return T
+     */
+    public function newLazyGhost(callable $initializer): object
+    {
+        return $this->type->newLazyGhost($initializer);
+    }
+
+    /**
+     * A new lazy ghost whose initializer runs only when a property its constructor promotes is first read; every other
+     * property keeps its default without initializing it.
+     *
+     * @param  callable(T): void  $initializer
+     * @return T
+     */
+    public function newLazilyConstructed(callable $initializer): object
+    {
+        $ghost = $this->type->newLazyGhost($initializer);
+
+        foreach ($this->properties() as $property) {
+            if ($this->usesDeclaredPropertyType($property)) {
+                continue;
+            }
+
+            $property->skipLazyInitialization($ghost);
+        }
+
+        return $ghost;
+    }
+
+    /**
+     * Every property, its own and inherited, in the order PHP lists them.
+     *
+     * @return list<ReflectedProperty>
+     */
+    public function properties(): array
+    {
+        return $this->properties ??= array_map(
+            fn (ReflectionProperty $property) => new ReflectedProperty($property, self::of(...)),
+            $this->type->getProperties(),
+        );
+    }
+
+    /**
+     * The properties the class declares itself, without those of the classes it extends.
+     *
+     * @return list<ReflectedProperty>
+     */
+    public function declaredProperties(): array
+    {
+        $declared = array_filter(
+            $this->properties(),
+            fn (ReflectedProperty $property) => $property->declaringClass()->name() === $this->type->getName(),
+        );
+
+        return array_values($declared);
+    }
+
+    public function hasProperty(string $name): bool
+    {
+        return $this->type->hasProperty($name);
+    }
+
+    /**
+     * The class that declares the constant of this name, its own or one up its lineage; none when no class does.
+     *
+     * @return Option<class-string>
+     */
+    public function constantDeclarer(string $name): Option
+    {
+        $constant = $this->type->getReflectionConstant($name);
+
+        if ($constant === false) {
+            return None::create();
+        }
+
+        return Some::create($constant->getDeclaringClass()->getName());
+    }
+
+    /**
+     * The property of this name, its own or inherited, read from the kept list.
+     *
+     * @throws PropertyMissing
+     */
+    public function property(string $name): ReflectedProperty
+    {
+        $property = array_find($this->properties(), fn (ReflectedProperty $candidate) => $candidate->name() === $name);
+
+        if ($property === null) {
+            throw PropertyMissing::on($this->name(), $name);
+        }
+
+        return $property;
+    }
+
+    public function hasMethod(string $name): bool
+    {
+        return $this->type->hasMethod($name);
+    }
+
+    public function hasPublicInstanceMethod(string $name): bool
+    {
+        if (! $this->hasMethod($name)) {
+            return false;
+        }
+
+        return $this->method($name)->isPublicInstance();
+    }
+
+    public function invokeMethod(string $name, object $target, mixed ...$arguments): mixed
+    {
+        return $this->method($name)->invokeOn($target, ...$arguments);
+    }
+
+    /**
+     * Every method, its own and inherited, in the order PHP lists them.
+     *
+     * @return list<ReflectedMethod>
+     */
+    public function methods(): array
+    {
+        return $this->allMethods ??= array_map(
+            fn (ReflectionMethod $method) => $this->methods[strtolower($method->getName())]
+                ??= self::reflectMethod($method),
+            $this->type->getMethods(),
+        );
+    }
+
+    /**
+     * Streams the class's public instance methods, excluding its constructor, without retaining the descriptors.
+     *
+     * @return iterable<ReflectedMethod>
+     */
+    public function declaredPublicInstanceMethods(): iterable
+    {
+        $class = $this->name();
+
+        foreach ($this->type->getMethods(ReflectionMethod::IS_PUBLIC) as $method) {
+            if (! $this->isDeclaredInstanceMethod($method, $class)) {
+                continue;
+            }
+
+            yield self::reflectMethod($method);
+        }
+    }
+
+    /**
+     * The class it extends; none for a class that extends nothing, an interface, a trait or an enum.
+     *
+     * @return Option<Reflector<object>>
+     */
+    public function parent(): Option
+    {
+        if ($this->hasReadParent()) {
+            return $this->parent;
+        }
+
+        $parent = $this->type->getParentClass();
+
+        return $this->parent = $this->parentReflector($parent);
+    }
+
+    /**
+     * This class and then each class it extends, nearest first, for a reader that walks the parents itself.
+     *
+     * @return list<Reflector<object>>
+     */
+    public function lineage(): array
+    {
+        return [
+            $this,
+            ...$this->parent()->map(fn (self $parent) => $parent->lineage())->getOrElse([]),
+        ];
+    }
+
+    /**
+     * The names of every type it is: itself, each class it extends and each interface it implements, for a reader
+     * that holds the other type only as a name.
+     *
+     * @return list<class-string>
+     */
+    public function typeNames(): array
+    {
+        $types = $this->classAndInterfaceTypes();
+
+        return array_map(fn (self $type) => $type->name(), $types);
+    }
+
+    /**
+     * Every interface it implements, itself or through a parent or another interface.
+     *
+     * @return list<Reflector<object>>
+     */
+    public function interfaces(): array
+    {
+        return array_map(fn (string $interface) => self::of($interface), $this->type->getInterfaceNames());
+    }
+
+    /**
+     * Every trait the class uses: its own, its parents' and those its traits use, each once.
+     *
+     * @return list<Reflector<object>>
+     */
+    public function allTraits(): array
+    {
+        $traits = [];
+
+        foreach ($this->lineage() as $type) {
+            foreach ($type->traits() as $trait) {
+                $traits[$trait->name()] = $trait;
+
+                foreach ($trait->allTraits() as $used) {
+                    $traits[$used->name()] = $used;
+                }
+            }
+        }
+
+        return array_values($traits);
+    }
+
+    /**
+     * The traits the class itself uses, in the order it names them; not those of its parents or of other traits.
+     *
+     * @return list<Reflector<object>>
+     */
+    public function traits(): array
+    {
+        return array_map(fn (string $trait) => self::of($trait), $this->type->getTraitNames());
+    }
+
+    /**
+     * The name of the class that declares the method, which may be a parent of this one.
+     */
+    public function declaringClassOf(string $method): string
+    {
+        return $this->method($method)->declaringClass()->name();
+    }
+
+    /**
+     * The method of this name as PHP reflects it for this class: its own, an override, or the one it inherits.
+     *
+     * @throws MethodMissing
+     */
+    public function method(string $name): ReflectedMethod
+    {
+        if (! $this->hasMethod($name)) {
+            throw MethodMissing::on($this->name(), $name);
+        }
+
+        return $this->methods[strtolower($name)] ??= self::reflectMethod($this->type->getMethod($name));
+    }
+
+    /**
+     * The constructor, its own or inherited; none when no class in its line declares one.
+     *
+     * @return Option<ReflectedMethod>
+     */
+    public function constructor(): Option
+    {
+        if ($this->hasReadConstructor()) {
+            return $this->constructor;
+        }
+
+        $constructor = $this->type->getConstructor();
+
+        return $this->constructor = $this->constructorMethod($constructor);
+    }
+
+    private static function reflectMethod(ReflectionMethod $method): ReflectedMethod
+    {
+        return new ReflectedMethod($method, self::of(...));
+    }
+
+    private function declaredAttributes(): DeclarationAttributeList
+    {
+        return $this->declaredAttributes;
+    }
+
+    /**
+     * @param  list<string>  $leftOut  the left-out paths inside these values
+     */
+    private static function valuesMatch(mixed $first, mixed $second, array $leftOut): bool
+    {
+        if (self::areArrays($first, $second)) {
+            return self::listsMatch($first, $second, $leftOut);
+        }
+
+        if (self::shouldCompareDirectly($first, $second)) {
+            return $first === $second;
+        }
+
+        if (self::areTraversable($first, $second)) {
+            return $first::class === $second::class
+                && self::listsMatch(iterator_to_array($first), iterator_to_array($second), $leftOut);
+        }
+
+        // Public properties only, so state an object keeps for itself, such as a Data class's transform context, is
+        // never part of the comparison.
+        return $first::class === $second::class && self::propertiesMatch($first, $second, $leftOut);
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $first
+     * @param  array<array-key, mixed>  $second
+     * @param  list<string>  $leftOut
+     */
+    private static function listsMatch(array $first, array $second, array $leftOut): bool
+    {
+        if (self::haveDifferentKeys($first, $second)) {
+            return false;
+        }
+
+        foreach ($first as $key => $value) {
+            if (! self::valuesMatch($value, $second[$key], $leftOut)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * The left-out paths below a property, without its name: start.origin below start is origin.
+     *
+     * @param  list<string>  $out
+     * @return list<string>
+     */
+    private static function leftOutBelow(array $out, string $name): array
+    {
+        $prefix = "{$name}.";
+
+        $below = array_filter($out, fn (string $path) => str_starts_with($path, $prefix));
+
+        return array_values(array_map(fn (string $path) => substr($path, strlen($prefix)), $below));
+    }
+
+    /**
+     * @param  ReflectionClass<object>|false  $parent
+     * @return None|Some<Reflector<object>>
+     */
+    private function parentReflector(ReflectionClass|false $parent): None|Some
+    {
+        if ($parent === false) {
+            return None::create();
+        }
+
+        return new Some(self::of($parent->getName()));
+    }
+
+    /**
+     * @return None|Some<ReflectedMethod>
+     */
+    private function constructorMethod(ReflectionMethod|null $constructor = null): None|Some
+    {
+        if ($constructor === null) {
+            return None::create();
+        }
+
+        return new Some($this->method($constructor->getName()));
+    }
+
+    /**
+     * @return None|Some<string>
+     */
+    private function sourceFileName(string|false $file): None|Some
+    {
+        if ($file === false) {
+            return None::create();
+        }
+
+        return new Some($file);
+    }
+
+    /**
+     * @return None|Some<string>
+     */
+    private function backingTypeName(ReflectionNamedType|null $backing = null): None|Some
+    {
+        if ($backing === null) {
+            return None::create();
+        }
+
+        return new Some((string) $backing);
+    }
+
+    /**
+     * @param  self<object>  $class
+     * @param  class-string  $trait
+     */
+    private function usesTrait(self $class, string $trait): bool
+    {
+        return array_any(
+            $class->traits(),
+            fn (self $used) => strcasecmp($used->name(), $trait) === 0 || $used->uses($trait),
+        );
+    }
+
+    /** @return list<Reflector<object>> */
+    private function classAndInterfaceTypes(): array
+    {
+        return [
+            ...$this->lineage(),
+            ...$this->interfaces(),
+        ];
+    }
+
+    /**
+     * @param  self<object>  $secondClass
+     * @param  list<string>  $leftOut
+     */
+    private static function isComparableProperty(
+        ReflectedProperty $property,
+        self $secondClass,
+        string $name,
+        array $leftOut,
+    ): bool {
+        return $property->isPublic()
+            && ! $property->isStatic()
+            && ! in_array($name, $leftOut, true)
+            && $secondClass->hasProperty($name)
+            && $secondClass->property($name)->isPublic();
+    }
+
+    /**
+     * @param  self<object>  $secondClass
+     * @param  list<string>  $leftOut
+     */
+    private static function hasMatchingPropertyValues(
+        ReflectedProperty $property,
+        self $secondClass,
+        object $first,
+        object $second,
+        array $leftOut,
+        string $name,
+    ): bool {
+        $firstValue = $property->readFrom($first);
+        $secondValue = $secondClass->property($name)->readFrom($second);
+        $leftOutBelow = self::leftOutBelow($leftOut, $name);
+
+        return self::valuesMatch($firstValue, $secondValue, $leftOutBelow);
+    }
+
+    /**
+     * @phpstan-assert-if-true ReflectionParameter $parameter
+     *
+     * @phpstan-assert-if-false !\ReflectionParameter $parameter
+     */
+    private static function isReflectionParameter(object $parameter): bool
+    {
+        return $parameter instanceof ReflectionParameter;
+    }
+
+    private function hasReadFileName(): bool
+    {
+        return isset($this->fileName);
+    }
+
+    private function hasReadBackingType(): bool
+    {
+        return isset($this->backingType);
+    }
+
+    private function hasReadParent(): bool
+    {
+        return isset($this->parent);
+    }
+
+    private function hasReadConstructor(): bool
+    {
+        return isset($this->constructor);
+    }
+
+    /** @param  array<array-key, mixed>  $captured */
+    private static function hasCapturedVariable(string $name, array $captured): bool
+    {
+        return array_key_exists($name, $captured);
+    }
+
+    /** @phpstan-assert-if-true class-string<UnitEnum> $name */
+    private static function hasEnumType(string $name): bool
+    {
+        return enum_exists($name);
+    }
+
+    private function usesDeclaredPropertyType(ReflectedProperty $property): bool
+    {
+        return $property->isPromoted() || $property->isStatic();
+    }
+
+    private function isDeclaredInstanceMethod(ReflectionMethod $method, string $class): bool
+    {
+        return ! $method->isStatic() && ! $method->isConstructor() && $method->getDeclaringClass()->getName() === $class;
+    }
+
+    /**
+     * @phpstan-assert-if-true =array<array-key, mixed> $first
+     * @phpstan-assert-if-true =array<array-key, mixed> $second
+     */
+    private static function areArrays(mixed $first, mixed $second): bool
+    {
+        return is_array($first) && is_array($second);
+    }
+
+    /**
+     * @phpstan-assert-if-false =object $first
+     * @phpstan-assert-if-false =object $second
+     */
+    private static function shouldCompareDirectly(mixed $first, mixed $second): bool
+    {
+        return ! is_object($first) || ! is_object($second) || $first instanceof UnitEnum;
+    }
+
+    /**
+     * @phpstan-assert-if-true =\Traversable<array-key, mixed> $first
+     * @phpstan-assert-if-true =\Traversable<array-key, mixed> $second
+     */
+    private static function areTraversable(mixed $first, mixed $second): bool
+    {
+        return $first instanceof Traversable && $second instanceof Traversable;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $first
+     * @param  array<array-key, mixed>  $second
+     */
+    private static function haveDifferentKeys(array $first, array $second): bool
+    {
+        return array_keys($first) !== array_keys($second);
+    }
+}

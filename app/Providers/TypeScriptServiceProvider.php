@@ -9,7 +9,7 @@ use App\Domains\DomainRegistry;
 use App\Drivers\DriverKey;
 use App\Sessions\Support\StartProfileKey;
 use App\Support\ClientDeclarationSet;
-use App\Support\Reflection\SourceNodeAttributeValidator;
+use App\Engine\Reflection\SourceNodeAttributeValidator;
 use App\Support\Types\DomainTypeWriter;
 use App\Support\Types\HiddenAwareDataTransformer;
 use App\Support\Types\TypeOwnerMap;

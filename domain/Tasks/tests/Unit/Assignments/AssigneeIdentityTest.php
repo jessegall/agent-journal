@@ -6,7 +6,7 @@ namespace Domain\Tasks\Tests\Unit\Assignments;
 
 use App\Actors\Contracts\Actor;
 use App\Assignments\Contracts\Assignee;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Reflector;
 use Domain\Tasks\TasksDomain;
 use Tests\Deprecated\Support\DomainBoot;
 use Tests\Deprecated\TestCase;

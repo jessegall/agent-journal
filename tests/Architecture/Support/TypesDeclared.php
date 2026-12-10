@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Support\Reflection\DeclaredType;
-use App\Support\Reflection\ReflectedProperty;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\DeclaredType;
+use App\Engine\Reflection\ReflectedProperty;
+use App\Engine\Reflection\Reflector;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\Enum_;
 use Spatie\LaravelData\Attributes\Computed;

@@ -11,7 +11,7 @@ use App\Mcp\Tools\JournalReadTool;
 use App\Mcp\Tools\JournalWriteTool;
 use App\Skills\Contracts\Work\StackTransactionRunner;
 use App\States\Contracts\Work\StackEditor;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Reflector;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\DatabaseManager;

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Profiles\Http\Profiles\Script;
 
 use App\Domains\ScriptCatalogue;
-use App\Support\Reflection\Contracts\ReflectorFactory;
-use App\Support\Reflection\ReflectedParameter;
+use App\Engine\Reflection\Contracts\ReflectorFactory;
+use App\Engine\Reflection\ReflectedParameter;
 use Domain\Profiles\Data\ProfileLanguageData;
 use Domain\Scripts\Data\ScriptKeywordData;
 use Domain\Scripts\Data\ScriptObjectData;

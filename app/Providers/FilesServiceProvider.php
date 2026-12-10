@@ -8,7 +8,7 @@ use App\Support\Bootstrap\Psr4ClassNameReader;
 use App\Support\Files\Contracts\FileService as FilesContract;
 use App\Support\Files\FileService;
 use App\Support\ProjectCode;
-use App\Support\Reflection\Contracts\ReflectorFactory;
+use App\Engine\Reflection\Contracts\ReflectorFactory;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
 

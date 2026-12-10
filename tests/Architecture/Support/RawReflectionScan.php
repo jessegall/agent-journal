@@ -32,18 +32,18 @@ final readonly class RawReflectionScan extends ArchitectureValidator
      * The files that implement the wrapper on native reflection, relative to the project root.
      */
     public const array WRAPPER_FILES = [
-        'app/States/Engine/Enums/AttributeMatch.php',
-        'app/Support/Reflection/AttributeEntry.php',
-        'app/Support/Reflection/Concerns/InspectsDeclaredType.php',
-        'app/Support/Reflection/DeclarationAttributeList.php',
-        'app/Support/Reflection/DeclaredType.php',
-        'app/Support/Reflection/ReflectedEnumCase.php',
-        'app/Support/Reflection/ReflectedMethod.php',
-        'app/Support/Reflection/ReflectedParameter.php',
-        'app/Support/Reflection/ReflectedProperty.php',
-        'app/Support/Reflection/ReflectionCatalogue.php',
-        'app/Support/Reflection/SourceNodeAttributeValidator.php',
-        'app/Support/Reflection/Reflector.php',
+        'app/Engine/Reflection/Enums/AttributeMatch.php',
+        'app/Engine/Reflection/AttributeEntry.php',
+        'app/Engine/Reflection/Concerns/InspectsDeclaredType.php',
+        'app/Engine/Reflection/DeclarationAttributeList.php',
+        'app/Engine/Reflection/DeclaredType.php',
+        'app/Engine/Reflection/ReflectedEnumCase.php',
+        'app/Engine/Reflection/ReflectedMethod.php',
+        'app/Engine/Reflection/ReflectedParameter.php',
+        'app/Engine/Reflection/ReflectedProperty.php',
+        'app/Engine/Reflection/ReflectionCatalogue.php',
+        'app/Engine/Reflection/SourceNodeAttributeValidator.php',
+        'app/Engine/Reflection/Reflector.php',
     ];
 
     /**

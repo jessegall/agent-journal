@@ -6,7 +6,7 @@ namespace App\Domains;
 
 use App\Domains\Attributes\DependsOn;
 use App\Domains\Contracts\DomainAvailability;
-use App\Support\Reflection\Contracts\ReflectorFactory;
+use App\Engine\Reflection\Contracts\ReflectorFactory;
 
 /**
  * Whether a handler or listener marked #[DependsOn] may run now: every domain it names is installed and on.

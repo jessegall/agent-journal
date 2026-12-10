@@ -10,7 +10,7 @@ use App\Mcp\Tools\JournalWriteTool;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Reflector;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
 use Tests\Deprecated\Support\Entries\Caller;

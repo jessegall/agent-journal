@@ -6,7 +6,7 @@ namespace Tests\Architecture\Support;
 
 use App\Domains\DomainEntry;
 use App\States\Contracts\Events\Event;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Reflector;
 
 /**
  * One call that raises or listens to an event: the call as written, what it passes, and whether a string there is surely an

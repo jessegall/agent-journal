@@ -12,9 +12,9 @@ use App\States\Contracts\Events\Event;
 use App\States\Inputs\Contracts\HookHandler;
 use App\States\ScriptEventCatalogue;
 use App\Support\CommandRegistry;
-use App\Support\Reflection\Contracts\ReflectorFactory;
-use App\Support\Reflection\DeclaredType;
-use App\Support\Reflection\ReflectedProperty;
+use App\Engine\Reflection\Contracts\ReflectorFactory;
+use App\Engine\Reflection\DeclaredType;
+use App\Engine\Reflection\ReflectedProperty;
 
 /**
  * @deprecated

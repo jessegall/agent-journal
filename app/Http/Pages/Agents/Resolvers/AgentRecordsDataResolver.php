@@ -13,7 +13,7 @@ use App\Http\Layouts\Agents\AgentShowPageLayout;
 use App\Http\Pages\ChildPages\Contracts\ChildPage;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Agents\AgentsRequest;
-use App\Support\Reflection\Contracts\ReflectorFactory;
+use App\Engine\Reflection\Contracts\ReflectorFactory;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\ItemNotFoundException;
 use Inertia\ScrollMetadata;

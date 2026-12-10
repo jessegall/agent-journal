@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Scripts\Support;
 
 use App\Domains\ScriptCatalogue;
-use App\Support\Reflection\DeclaredType;
+use App\Engine\Reflection\DeclaredType;
 use Domain\Scripts\Data\BooleanOperand;
 use Domain\Scripts\Dtos\ObjectRead;
 use Spatie\LaravelData\Optional;

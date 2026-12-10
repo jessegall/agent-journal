@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support\Seeding;
 
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Reflector;
 use Closure;
 use PHPUnit\Framework\Assert;
 use Throwable;

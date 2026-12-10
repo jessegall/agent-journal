@@ -7,7 +7,7 @@ namespace Domain\Scripts\Support\Rehearsal;
 use App\Actors\ActorReference;
 use App\Domains\ScriptCatalogue;
 use App\States\Contracts\Events\Event;
-use App\Support\Reflection\Contracts\ReflectorFactory;
+use App\Engine\Reflection\Contracts\ReflectorFactory;
 use BackedEnum;
 use DateTimeImmutable;
 use DateTimeInterface;

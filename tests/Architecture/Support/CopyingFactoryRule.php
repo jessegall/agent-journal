@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Reflector;
 use Spatie\LaravelData\Contracts\BaseData;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Deprecated\Support\ScanCache\DomainFileReader;

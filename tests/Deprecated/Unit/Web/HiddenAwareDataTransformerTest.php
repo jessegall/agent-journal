@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Web;
 
-use App\Support\Reflection\SourceNodeAttributeValidator;
+use App\Engine\Reflection\SourceNodeAttributeValidator;
 use App\Support\Types\HiddenAwareDataTransformer;
 use Spatie\TypeScriptTransformer\Actions\LoadPhpClassNodeAction;
 use Spatie\TypeScriptTransformer\Data\TransformationContext;

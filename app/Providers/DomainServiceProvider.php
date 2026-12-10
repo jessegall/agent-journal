@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
-use App\Access\Contracts\PolicyCatalogue;
 use App\Bus\Contracts\PipelineRunner;
 use App\CoreCommandCatalogue;
 use App\CoreMcpToolCatalogue;
@@ -28,7 +27,7 @@ use App\Skills\SkillRegistry;
 use App\Support\Bootstrap\Psr4ClassNameReader;
 use App\Support\CommandRegistry;
 use App\Support\Files\Contracts\FileService;
-use App\Support\Reflection\Contracts\ReflectorFactory;
+use App\Engine\Reflection\Contracts\ReflectorFactory;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Migrations\Migrator;

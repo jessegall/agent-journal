@@ -1,0 +1,105 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Reflection;
+
+use App\Engine\Reflection\Contracts\Reflector as ReflectorContract;
+use App\Engine\Reflection\Contracts\ReflectorFactory;
+use App\Engine\Reflection\Contracts\TypeReflector;
+use Closure;
+use PhpOption\Option;
+use PhpOption\Some;
+use App\Engine\Reflection\Reflector;
+use App\Engine\Reflection\ReflectedClosure;
+
+/**
+ * The ReflectorFactory over the process's one catalogue, the same Reflectors Reflector::of() answers; to a domain it
+ * answers only what TypeReflector lets it ask.
+ *
+ * @deprecated
+ */
+final readonly class CatalogueReflectorFactory implements ReflectorFactory, TypeReflector
+{
+    public function of(string|object $type): ReflectorContract
+    {
+        return $this->make($type);
+    }
+
+    public function make(string|object $type): Reflector
+    {
+        if ($this->isTypeObject($type)) {
+            return $this->makeForInstance($type);
+        }
+
+        return $this->makeForClass($type);
+    }
+
+    public function closureSignature(Closure $closure): ReflectedClosure
+    {
+        return Reflector::closureSignature($closure);
+    }
+
+    public function isSubclassOf(string|object $subject, string $type): bool
+    {
+        return $this->found($subject)->filter(fn (Reflector $found) => $found->isSubclassOf($type))->isDefined();
+    }
+
+    public function find(string $name): Option
+    {
+        return Reflector::find($name);
+    }
+
+    public function is(string|object $subject, string $type): bool
+    {
+        return $this->found($subject)->filter(fn (Reflector $found) => $found->is($type))->isDefined();
+    }
+
+    /**
+     * The Reflector of the subject's type; none for a name no autoloader can load.
+     *
+     * @return Option<Reflector<object>>
+     */
+    private function found(string|object $subject): Option
+    {
+        if ($this->isSubjectObject($subject)) {
+            return new Some(Reflector::of($subject));
+        }
+
+        return $this->find($subject);
+    }
+
+    /**
+     * @template T of object
+     *
+     * @param  class-string<T>  $class
+     * @return Reflector<T>
+     */
+    private function makeForClass(string $class): Reflector
+    {
+        return Reflector::of($class);
+    }
+
+    /**
+     * @template T of object
+     *
+     * @param  T  $value
+     * @return Reflector<T>
+     */
+    private function makeForInstance(object $value): Reflector
+    {
+        return Reflector::of($value);
+    }
+
+    /** @phpstan-assert-if-true object $type */
+    private function isTypeObject(string|object $type): bool
+    {
+        return is_object($type);
+    }
+
+    /** @phpstan-assert-if-true object $subject */
+    private function isSubjectObject(string|object $subject): bool
+    {
+        return is_object($subject);
+    }
+}

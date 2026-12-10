@@ -8,7 +8,7 @@ use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Contracts\JobPermissionReader;
 use App\Mcp\Exceptions\ToolArgumentUnknown;
 use App\Mcp\Support\ToolArgumentSet;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Reflector;
 use BackedEnum;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\JsonSchemaTypeFactory;

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\States\Contracts\StateTypeCatalogue;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Reflector;
 use PhpOption\Option;
 use PhpParser\Node\Name;
 use PhpParser\Node\NullableType;

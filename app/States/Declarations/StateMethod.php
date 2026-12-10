@@ -6,7 +6,7 @@ namespace App\States\Declarations;
 
 use App\States\AgentState;
 use App\States\StateParticipant;
-use App\Support\Reflection\ReflectedMethod;
+use App\Engine\Reflection\ReflectedMethod;
 
 /**
  * An effective method on a registered state class.

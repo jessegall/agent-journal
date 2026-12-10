@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Models\Support\Contracts\RootModel;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Reflector;
 use Illuminate\Support\Str;
 use Tests\Architecture\Engine\ArchitectureTester;
 

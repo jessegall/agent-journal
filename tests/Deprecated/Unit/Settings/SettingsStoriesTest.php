@@ -17,7 +17,7 @@ use App\Settings\Declarations\StringSetting;
 use App\Settings\Exceptions\SettingDeclarationInvalid;
 use App\Settings\Setting\SettingCommandFactory;
 use App\Settings\Setting\SettingRegistry;
-use App\Support\Reflection\CatalogueReflectorFactory;
+use App\Engine\Reflection\CatalogueReflectorFactory;
 use Tests\Fixtures\Domains\Migration\MigrationDomain;
 use Tests\Fixtures\Domains\Reviews\ReviewsDomain;
 use Tests\Fixtures\Domains\Reviews\Settings\ReviewSetting;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\States\Exceptions;
 
-use App\Support\Reflection\ReflectedMethod;
+use App\Engine\Reflection\ReflectedMethod;
 use LogicException;
 
 /**

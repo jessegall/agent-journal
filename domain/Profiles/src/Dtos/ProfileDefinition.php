@@ -8,7 +8,7 @@ use App\Sessions\Concerns\IncludesProfileContent;
 use App\Sessions\Data\ProfileSnapshot;
 use App\Sessions\Dtos\ProfileContent;
 use App\Sessions\Support\StartProfileKey;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Reflector;
 use Spatie\LaravelData\Dto;
 
 /**

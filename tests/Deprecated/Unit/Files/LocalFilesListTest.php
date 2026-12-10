@@ -13,7 +13,7 @@ use App\Support\Files\Enums\RootFolder;
 use App\Support\Files\Exceptions\FileReadReentered;
 use App\Support\Files\Exceptions\RootFolderUnavailable;
 use App\Support\Files\FileService;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Reflector;
 use Illuminate\Filesystem\Filesystem;
 use Tests\Deprecated\TestCase;
 

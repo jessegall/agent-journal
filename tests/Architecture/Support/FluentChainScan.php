@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Support\Reflection\DeclaredType;
-use App\Support\Reflection\ReflectedMethod;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\DeclaredType;
+use App\Engine\Reflection\ReflectedMethod;
+use App\Engine\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Model;
 use Tests\Deprecated\Support\ScanCache\DomainFileReader;
 

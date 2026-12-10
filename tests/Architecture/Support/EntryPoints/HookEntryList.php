@@ -9,7 +9,7 @@ use App\Drivers\Codex\CodexAdapter;
 use App\Drivers\Contracts\DriverAdapterRegistry as DriverAdapterRegistryContract;
 use App\Drivers\Hooks\Enums\HookEvent;
 use App\Http\Controllers\Hooks\NarrationController;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Reflector;
 use Tests\Deprecated\Support\Entries\JournalHook;
 use Tests\Deprecated\Support\ScanCache\ScanCache;
 

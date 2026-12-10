@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\Domains;
 
 use App\States\Contracts\Events\Event;
-use App\Support\Reflection\DeclaredType;
-use App\Support\Reflection\ReflectedProperty;
+use App\Engine\Reflection\DeclaredType;
+use App\Engine\Reflection\ReflectedProperty;
 use Illuminate\Contracts\Events\Dispatcher;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;

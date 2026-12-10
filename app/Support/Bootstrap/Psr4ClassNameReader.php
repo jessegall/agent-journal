@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Support\Bootstrap;
 
 use App\Support\Bootstrap\Exceptions\FileOutsideAutoload;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Reflector;
 use Composer\Autoload\ClassLoader;
 
 /**

@@ -7,7 +7,7 @@ namespace Tests\Deprecated\Machinery\Resolvers;
 use App\Agents\Models\ActivityEntry;
 use App\Agents\Models\AgentSession;
 use App\Console\Commands\MakeResolverCommand;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Reflector;
 use App\Support\Resolver\ModelResolver;
 use Illuminate\Filesystem\Filesystem;
 use Tests\Fixtures\ModelReads\Models\NoteLine;

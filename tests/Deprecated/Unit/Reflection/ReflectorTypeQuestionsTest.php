@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Reflection;
 
-use App\Support\Reflection\CatalogueReflectorFactory;
-use App\Support\Reflection\Contracts\ReflectorFactory;
-use App\Support\Reflection\Exceptions\QuestionNotNegatable;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\CatalogueReflectorFactory;
+use App\Engine\Reflection\Contracts\ReflectorFactory;
+use App\Engine\Reflection\Exceptions\QuestionNotNegatable;
+use App\Engine\Reflection\Reflector;
 use Tests\Fixtures\Reflection\Labelled;
 use Tests\Fixtures\Reflection\MarkedPackage;
 use Tests\Fixtures\Reflection\Package;

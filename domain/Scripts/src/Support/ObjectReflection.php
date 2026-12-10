@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Scripts\Support;
 
 use App\Access\Contracts\OperationNameCatalogue;
-use App\Support\Reflection\Contracts\ReflectorFactory;
-use App\Support\Reflection\DeclaredType;
-use App\Support\Reflection\ReflectedParameter;
-use App\Support\Reflection\ReflectedProperty;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Contracts\ReflectorFactory;
+use App\Engine\Reflection\DeclaredType;
+use App\Engine\Reflection\ReflectedParameter;
+use App\Engine\Reflection\ReflectedProperty;
+use App\Engine\Reflection\Reflector;
 use Domain\Scripts\Attributes\ScriptMember;
 use Domain\Scripts\Attributes\ScriptObject;
 use Domain\Scripts\Dtos\ObjectDefinition;

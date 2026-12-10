@@ -6,8 +6,8 @@ namespace Tools\Refactoring\PHP\Support;
 
 use App\States\AgentState;
 use App\States\Contracts\Events\Event;
-use App\Support\Reflection\DeclaredType;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\DeclaredType;
+use App\Engine\Reflection\Reflector;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\FunctionLike;

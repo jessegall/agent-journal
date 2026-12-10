@@ -7,7 +7,7 @@ namespace Tests\Architecture\Support;
 use App\States\AgentState;
 use App\States\Contracts\Events\Event;
 use App\States\Declarations\StateMethodRegistry;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Reflector;
 use PhpParser\Node\Name;
 use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\ClassLike;

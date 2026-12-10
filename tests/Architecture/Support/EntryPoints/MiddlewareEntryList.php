@@ -7,7 +7,7 @@ namespace Tests\Architecture\Support\EntryPoints;
 use App\Bus\CommandFrame;
 use App\Bus\RegisteredMiddleware;
 use App\Support\CommandRegistry;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Reflector;
 
 /**
  * Every middleware a command passes: the frame's own, read from CommandFrame, and each module middleware the booted

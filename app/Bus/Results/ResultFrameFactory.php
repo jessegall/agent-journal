@@ -11,7 +11,7 @@ use App\Bus\Exceptions\EventUnitRefused;
 use App\Bus\OutsideCommandAllowance;
 use App\States\Contracts\Events\Event;
 use App\Support\ActiveEventUnitRegistry;
-use App\Support\Reflection\Contracts\ReflectorFactory;
+use App\Engine\Reflection\Contracts\ReflectorFactory;
 use Generator;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\ConnectionInterface;

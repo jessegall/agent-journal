@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Support;
 
-use App\Support\Reflection\DeclaredType;
+use App\Engine\Reflection\DeclaredType;
 use Domain\Scripts\Contracts\ScriptStatement;
 use Domain\Scripts\Data\BooleanOperand;
 use Domain\Scripts\Data\DispatchOperand;

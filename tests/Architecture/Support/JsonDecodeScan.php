@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Shell\Attributes\DecodesAnyJson;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Reflector;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use Spatie\LaravelData\Contracts\BaseData;

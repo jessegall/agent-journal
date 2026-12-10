@@ -7,7 +7,7 @@ namespace Tests\Architecture\Support;
 use App\Bus\Command;
 use App\Bus\Contracts\CommandMiddleware as CommandMiddlewareContract;
 use App\States\AgentState;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Reflector;
 use App\Support\Resolver\Contracts\Resolver;
 use Illuminate\Console\Command as ArtisanCommand;
 use Illuminate\Database\Eloquent\Model;

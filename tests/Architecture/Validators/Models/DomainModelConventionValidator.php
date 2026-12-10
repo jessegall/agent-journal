@@ -6,8 +6,8 @@ namespace Tests\Architecture\Validators\Models;
 
 use App\Domains\DomainRegistry;
 use App\Mcp\Concerns\Linkable;
-use App\Support\Reflection\ReflectedProperty;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\ReflectedProperty;
+use App\Engine\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;

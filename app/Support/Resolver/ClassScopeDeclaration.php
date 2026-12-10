@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Support\Resolver;
 
-use App\Support\Reflection\ReflectedParameter;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\ReflectedParameter;
+use App\Engine\Reflection\Reflector;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Contracts\Scope;

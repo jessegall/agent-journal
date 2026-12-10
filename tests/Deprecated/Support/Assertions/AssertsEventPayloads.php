@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Deprecated\Support\Assertions;
 
 use App\Bus\Contracts\Events\RepliedAtOnce;
-use App\Support\Reflection\DeclaredType;
-use App\Support\Reflection\ReflectedMethod;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\DeclaredType;
+use App\Engine\Reflection\ReflectedMethod;
+use App\Engine\Reflection\Reflector;
 use Closure;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Database\Eloquent\Model;

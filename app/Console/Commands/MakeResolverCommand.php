@@ -9,7 +9,7 @@ use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 use App\Support\ProjectCode;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Reflector;
 use App\Support\Resolver\ModelResolver;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Model;

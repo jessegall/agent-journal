@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Engine;
 
 use App\Models\Support\JournalModel;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Reflector;
 use Tests\Deprecated\Support\ScanCache\DomainFileReader;
 use Tests\Deprecated\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\CodebaseTree;

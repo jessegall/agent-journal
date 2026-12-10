@@ -6,7 +6,7 @@ namespace App\Records;
 
 use App\Models\Support\JournalModel;
 use App\Records\Exceptions\UnknownLinkType;
-use App\Support\Reflection\Contracts\ReflectorFactory;
+use App\Engine\Reflection\Contracts\ReflectorFactory;
 use Illuminate\Database\Eloquent\Relations\Relation;
 
 /**

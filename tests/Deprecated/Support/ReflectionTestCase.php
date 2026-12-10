@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Support;
 
-use App\Support\Reflection\ReflectionCatalogue;
+use App\Engine\Reflection\ReflectionCatalogue;
 use Illuminate\Container\Container;
 use PHPUnit\Framework\TestCase;
 

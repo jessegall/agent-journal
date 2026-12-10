@@ -13,7 +13,7 @@ use App\Bus\Concerns\Reflects;
 use App\Bus\Exceptions\CommandDeclarationInvalid;
 use App\States\Engine\Enums\CommandEffectType;
 use App\Support\ReceiptRetention;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Reflector;
 
 /**
  * One command an owner lists, with the handler found for it.

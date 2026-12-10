@@ -12,7 +12,7 @@ use App\Drivers\Hooks\NativeHookObservation;
 use App\States\Contracts\Events\Event;
 use App\States\Contracts\ScriptMomentRunner;
 use App\States\Engine\Dtos\StepOutcome;
-use App\Support\Reflection\Contracts\ReflectorFactory;
+use App\Engine\Reflection\Contracts\ReflectorFactory;
 use Domain\Scripts\Contracts\SessionScriptReader;
 use Domain\Scripts\Data\CompiledScript;
 use Domain\Scripts\Data\Instruction;

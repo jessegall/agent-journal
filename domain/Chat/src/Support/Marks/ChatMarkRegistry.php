@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Support\Marks;
 
 use App\States\Contracts\Events\Event;
-use App\Support\Reflection\Contracts\ReflectorFactory;
+use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Support\Registry;
 use Domain\Chat\Contracts\Marks\ChatMark;
 use Domain\Chat\Exceptions\AmbiguousChatMark;

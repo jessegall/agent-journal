@@ -6,7 +6,7 @@ namespace App\Http\Navigation\Declarations;
 
 use App\Http\Navigation\Exceptions\ClientKeyInvalid;
 use App\Http\Navigation\Exceptions\ClientResolverInvalid;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Reflector;
 use Illuminate\Support\Str;
 
 /**

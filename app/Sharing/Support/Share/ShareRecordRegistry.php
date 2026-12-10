@@ -17,7 +17,7 @@ use App\Sharing\Exceptions\ShareRelationInvalid;
 use App\Sharing\Exceptions\UnknownShareRecordType;
 use App\Sharing\Exceptions\UnknownShareRelation;
 use App\Support\Data\RecordIdentity;
-use App\Support\Reflection\Reflector;
+use App\Engine\Reflection\Reflector;
 use App\Support\Registry;
 use Illuminate\Container\Container;
 
