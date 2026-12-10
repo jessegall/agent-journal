@@ -22,6 +22,8 @@ use App\Support\Resolver\Scopes\LoadScope;
 use App\Support\Resolver\Scopes\PageScope;
 use Illuminate\Database\Eloquent\Attributes\Scope as ScopeAttribute;
 use PhpParser\BuilderFactory;
+use PhpParser\Comment;
+use PhpParser\Comment\Doc;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Stmt;
@@ -81,9 +83,15 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
 
     private function moveScopesIntoReads(CodebaseTree $tree): void
     {
-        $files = array_values(array_filter(iterator_to_array($tree->files('Resolver'), false), self::isMovable(...)));
+        // The tree keeps a file a step changed while it hands the files out, so each is moved as it comes.
+        $this->eachFile($tree->files('Resolver'), $this->moveMovableFile(...));
+    }
 
-        $this->eachFile($files, fn (TreeFile $file) => $this->moveFile($file));
+    private function moveMovableFile(TreeFile $file): void
+    {
+        if (self::isMovable($file)) {
+            $this->moveFile($file);
+        }
     }
 
     private static function isMovable(TreeFile $file): bool
@@ -157,7 +165,7 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
             self::dropScopeAttributes($parameter);
         }
 
-        self::dropClassScopes($class);
+        self::dropClassScopes($class, $file->code);
         $file->markChanged();
     }
 
@@ -395,9 +403,40 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
         $parameter->attrGroups = self::withoutAttributes($parameter->attrGroups, [Bind::class, Scoped::class]);
     }
 
-    private static function dropClassScopes(Stmt\ClassLike $class): void
+    /**
+     * Drops the class's #[Scoped] with the divider above them, keeping its other comments and its doc comment.
+     */
+    private static function dropClassScopes(Stmt\ClassLike $class, string $code): void
     {
+        if (! self::hasClassScopes($class)) {
+            return;
+        }
+
+        $documentation = self::headerDocumentationOf($class, $code);
         $class->attrGroups = self::withoutAttributes($class->attrGroups, [Scoped::class]);
+        $kept = array_values(array_filter($class->getComments(), self::isKeptComment(...)));
+        $class->setAttribute('comments', $kept);
+
+        if ($documentation !== '') {
+            $class->setDocComment(new Doc($documentation));
+        }
+    }
+
+    /**
+     * The doc comment written between the class's attributes and its keyword, which the parser gives no node.
+     */
+    private static function headerDocumentationOf(Stmt\ClassLike $class, string $code): string
+    {
+        $start = $class->getStartFilePos();
+        $name = $class->name?->getStartFilePos() ?? $start;
+        $header = substr($code, $start, max(0, $name - $start));
+
+        return preg_match('~/\*\*.*?\*/~s', $header, $match) === 1 ? $match[0] : '';
+    }
+
+    private static function isKeptComment(Comment $comment): bool
+    {
+        return ! str_contains($comment->getText(), '----------[ Scopes ]----------');
     }
 
     /**
@@ -459,7 +498,7 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
                 $isBase = $declaration instanceof Stmt\Interface_ || $declaration instanceof Stmt\Class_ && $declaration->isAbstract();
 
                 if ($isBase && self::hasClassScopes($declaration) && ! $this->hasLeftClassUnder($name)) {
-                    self::dropClassScopes($declaration);
+                    self::dropClassScopes($declaration, $file->code);
                     $file->markChanged();
                 }
             }
