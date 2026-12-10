@@ -6,7 +6,6 @@ namespace Tests\Fixtures\Resolvers;
 
 use App\Agents\Models\Agent;
 use App\Resolvers\Agents\AgentResolver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 
@@ -19,7 +18,7 @@ final readonly class LoadedAgentReader
      * @param  AgentResolver<Agent>  $agent
      */
     public function __construct(
-        #[Bind, Lock, Load('restarts')]
+        #[Lock, Load('restarts')]
         private AgentResolver $agent,
     ) {}
 

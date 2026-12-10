@@ -9,7 +9,6 @@ use App\Resolvers\Agents\AgentResolver;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -26,7 +25,7 @@ final readonly class ContainerBuiltAgentReader
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Load('restarts'), Scoped(AgentResolver::UNRETIRED)]
+        #[Many, Load('restarts')]
         private AgentResolver $agents,
 
         #[Optional]
