@@ -6,18 +6,19 @@ namespace Tools\Refactoring\PHP\Tools;
 
 use PhpParser\Node;
 use PhpParser\Node\Attribute;
+use PhpParser\Node\AttributeGroup;
 use PhpParser\NodeFinder;
-use PhpParser\Node\Stmt\ClassLike;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
-use Tools\Refactoring\PHP\Steps\DropUnusedImports;
 use Tools\Refactoring\PHP\Support\ClassNameText;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TakesArguments;
+use Tools\Refactoring\PHP\Support\TextCuts;
 
 /**
- * Takes every use of an attribute class off the classes that carry it, and the imports left unused:
+ * Takes every use of an attribute class off what carries it, cutting only its text; run Pint after it for the imports
+ * left unused:
  *
  *   php tools/refactor remove-attribute App\\Some\\Attribute [--folder=Commands] [--apply]
  *
@@ -53,7 +54,6 @@ final class RemoveAttribute extends RefactorTool implements TakesArguments
     {
         return [
             $this->removeAttributes(...),
-            DropUnusedImports::class,
         ];
     }
 
@@ -62,53 +62,50 @@ final class RemoveAttribute extends RefactorTool implements TakesArguments
         foreach ($this->attributes as $attribute) {
             $short = ClassNameText::shortName($attribute);
 
-            foreach ($tree->nodesOf(ClassLike::class, $short) as [$file, $class]) {
+            foreach ($tree->files($short) as $file) {
                 $isOutside = $this->folder !== '' && ! str_contains($file->path, '/'.$this->folder.'/');
+                $code = $file->committedCode();
+                $cuts = $isOutside ? [] : self::cutsOf($file->statements, $code, $attribute);
 
-                if (! $isOutside && self::takeOff($class, $attribute)) {
-                    $file->markChanged();
+                if ($cuts !== []) {
+                    $file->rewriteText(TextCuts::applied($code, $cuts));
                 }
             }
         }
     }
 
     /**
-     * Takes the attribute off the class and everything in it that carries attributes (its properties, constructor
-     * parameters, methods and constants), dropping a group left empty; whether anything carried it.
+     * The spans of the file's text that hold the attribute: a whole group on lines of its own with those lines, or
+     * the attribute and its comma inside a group that keeps others. Only these characters change, so the rest of the
+     * file keeps its layout.
+     *
+     * @param  list<Node>  $statements
+     * @return list<array{int, int}>
      */
-    private static function takeOff(ClassLike $class, string $attribute): bool
+    private static function cutsOf(array $statements, string $code, string $attribute): array
     {
-        $isCarried = false;
-        $holders = new NodeFinder()->find([$class], static fn (Node $node) => property_exists($node, 'attrGroups'));
+        $cuts = [];
+        $groups = new NodeFinder()->findInstanceOf($statements, AttributeGroup::class);
 
-        foreach ($holders as $holder) {
-            $isCarried = self::takeOffNode($holder, $attribute) || $isCarried;
-        }
+        foreach ($groups as $group) {
+            $carried = array_filter($group->attrs, static fn (Attribute $each) => CodebaseTree::resolvedNameOf($each->name) === $attribute);
 
-        return $isCarried;
-    }
+            if ($carried === []) {
+                continue;
+            }
 
-    private static function takeOffNode(Node $holder, string $attribute): bool
-    {
-        $isCarried = false;
-        $kept = [];
+            if (count($carried) === count($group->attrs)) {
+                $cuts[] = TextCuts::linesOf($code, $group->getStartFilePos(), $group->getEndFilePos());
 
-        foreach ($holder->attrGroups as $group) {
-            $others = array_values(array_filter(
-                $group->attrs,
-                static fn (Attribute $each) => CodebaseTree::resolvedNameOf($each->name) !== $attribute,
-            ));
-            $isCarried = $isCarried || count($others) !== count($group->attrs);
+                continue;
+            }
 
-            if ($others !== []) {
-                $group->attrs = $others;
-                $kept[] = $group;
+            foreach ($carried as $each) {
+                $cuts[] = TextCuts::listItemOf($code, $each->getStartFilePos(), $each->getEndFilePos());
             }
         }
 
-        $holder->attrGroups = $kept;
-
-        return $isCarried;
+        return $cuts;
     }
 
     // ----------[ Tests ]----------

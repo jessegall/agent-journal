@@ -4,20 +4,22 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools;
 
-use PhpParser\Node\Name;
+use PhpParser\Node;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\Enum_;
 use PhpParser\Node\Stmt\Interface_;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
-use Tools\Refactoring\PHP\Steps\DropUnusedImports;
 use Tools\Refactoring\PHP\Support\ClassNameText;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TakesArguments;
+use Tools\Refactoring\PHP\Support\TextCuts;
+use PhpParser\NodeFinder;
 
 /**
- * Takes an interface off every class, enum and interface that implements or extends it, and the imports left unused:
+ * Takes an interface off every class, enum and interface that implements or extends it, cutting only its text; run
+ * Pint after it for the imports left unused:
  *
  *   php tools/refactor remove-interface App\\Some\\Contract [--apply]
  */
@@ -41,7 +43,6 @@ final class RemoveInterface extends RefactorTool implements TakesArguments
     {
         return [
             $this->removeInterfaces(...),
-            DropUnusedImports::class,
         ];
     }
 
@@ -50,36 +51,62 @@ final class RemoveInterface extends RefactorTool implements TakesArguments
         foreach ($this->interfaces as $interface) {
             $short = ClassNameText::shortName($interface);
 
-            foreach ([Class_::class, Enum_::class, Interface_::class] as $type) {
-                foreach ($tree->nodesOf($type, $short) as [$file, $declaration]) {
-                    if (self::takeOff($declaration, $interface)) {
-                        $file->markChanged();
-                    }
+            foreach ($tree->files($short) as $file) {
+                $code = $file->committedCode();
+                $cuts = self::cutsOf($file->statements, $code, $interface);
+
+                if ($cuts !== []) {
+                    $file->rewriteText(TextCuts::applied($code, $cuts));
                 }
             }
         }
     }
 
     /**
-     * Takes the interface off the declaration's implements or extends list; whether it named it.
+     * The spans of the file's text that name the interface in an implements or extends list: the name with its comma,
+     * or the whole clause when it is the only name.
+     *
+     * @param  list<Node>  $statements
+     * @return list<array{int, int}>
      */
-    private static function takeOff(Class_|Enum_|Interface_ $declaration, string $interface): bool
+    private static function cutsOf(array $statements, string $code, string $interface): array
     {
-        $isOther = static fn (Name $name) => CodebaseTree::resolvedNameOf($name) !== $interface;
+        $cuts = [];
+        $declarations = new NodeFinder()->find(
+            $statements,
+            static fn (Node $node) => $node instanceof Class_ || $node instanceof Enum_ || $node instanceof Interface_,
+        );
 
-        if ($declaration instanceof Interface_) {
-            $kept = array_values(array_filter($declaration->extends, $isOther));
-            $isNamed = count($kept) !== count($declaration->extends);
-            $declaration->extends = $kept;
+        foreach ($declarations as $declaration) {
+            $names = $declaration instanceof Interface_ ? $declaration->extends : $declaration->implements;
 
-            return $isNamed;
+            foreach ($names as $name) {
+                if (CodebaseTree::resolvedNameOf($name) !== $interface) {
+                    continue;
+                }
+
+                $cuts[] = count($names) === 1
+                    ? self::clauseOf($code, $name->getStartFilePos(), $name->getEndFilePos())
+                    : TextCuts::listItemOf($code, $name->getStartFilePos(), $name->getEndFilePos());
+            }
         }
 
-        $kept = array_values(array_filter($declaration->implements, $isOther));
-        $isNamed = count($kept) !== count($declaration->implements);
-        $declaration->implements = $kept;
+        return $cuts;
+    }
 
-        return $isNamed;
+    /**
+     * The span of an implements or extends clause holding one name: from the space before its keyword to the name's
+     * end.
+     *
+     * @return array{int, int}
+     */
+    private static function clauseOf(string $code, int $start, int $end): array
+    {
+        $head = substr($code, 0, $start);
+        preg_match('/\s+(?:implements|extends)\s+$/', $head, $clause);
+        $length = strlen($clause[0] ?? '');
+
+        return [$start - $length, $end];
     }
 
     // ----------[ Tests ]----------
