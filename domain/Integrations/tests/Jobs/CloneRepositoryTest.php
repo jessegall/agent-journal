@@ -18,7 +18,11 @@ use Domain\Integrations\Jobs\CloneRepository;
 use Domain\Integrations\Resources\RepositoryImportResource;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Contracts\Bus\Dispatcher;
+use Illuminate\Contracts\Process\ProcessResult;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Str;
 use Mockery;
 
 #[Tests(CloneRepository::class)]
@@ -26,12 +30,37 @@ final class CloneRepositoryTest extends EngineTestCase
 {
     use SeedsIntegrations;
 
+    private const string TOKEN = 'ghp_a-fake-token-for-the-test';
+
     private FakeSecretStore $secrets;
 
     /**
      * @var list<ContainerStart>
      */
     private array $started = [];
+
+    public function test_the_clone_script_clones_into_its_folder_and_keeps_no_token(): void
+    {
+        $folder = $this->temporaryFolder();
+        $host = $this->repositoryHostWith('jessegall/journal');
+
+        $this->runCloneScript($host, 'jessegall/journal', $folder)->throw();
+
+        $this->assertFileExists("{$folder}/README.md");
+        $this->assertStringNotContainsString(self::TOKEN, File::get("{$folder}/.git/config"));
+    }
+
+    public function test_the_clone_script_refuses_a_folder_that_is_not_empty(): void
+    {
+        $folder = $this->temporaryFolder();
+        File::put("{$folder}/kept.txt", 'kept');
+        $host = $this->repositoryHostWith('jessegall/journal');
+
+        $result = $this->runCloneScript($host, 'jessegall/journal', $folder);
+
+        $this->assertTrue($result->failed());
+        $this->assertFileDoesNotExist("{$folder}/README.md");
+    }
 
     public function test_a_clone_that_succeeds_marks_the_import_cloned_and_makes_its_project(): void
     {
@@ -124,5 +153,52 @@ final class CloneRepositoryTest extends EngineTestCase
         $docker->shouldReceive('waitForExit')->andReturn($exitCode);
 
         return $docker;
+    }
+
+    /**
+     * An empty folder of its own under the system's temporary folder.
+     */
+    private function temporaryFolder(): string
+    {
+        $folder = sys_get_temp_dir().'/clone-'.Str::random(8);
+        File::ensureDirectoryExists($folder);
+
+        return $folder;
+    }
+
+    /**
+     * A local host serving one bare repository by its owner and name, holding one commit with a README.
+     */
+    private function repositoryHostWith(string $repository): string
+    {
+        $work = $this->temporaryFolder();
+        $host = $this->temporaryFolder();
+        File::put("{$work}/README.md", 'A repository to clone.');
+        Process::path($work)->run(['git', 'init', '--quiet'])->throw();
+        Process::path($work)->run(['git', 'add', 'README.md'])->throw();
+        Process::path($work)
+            ->run(['git', '-c', 'user.name=Tester', '-c', 'user.email=tester@example.com', 'commit', '--quiet', '-m', 'First'])
+            ->throw();
+        Process::run(['git', 'clone', '--quiet', '--bare', $work, "{$host}/{$repository}.git"])->throw();
+
+        return "file://{$host}";
+    }
+
+    /**
+     * Runs the clone image's script with the environment the image and the job give it.
+     */
+    private function runCloneScript(string $host, string $repository, string $folder): ProcessResult
+    {
+        $owner = getmyuid().':'.getmygid();
+        $environment = [
+            'GIT_HOST' => $host,
+            'REPOSITORY' => $repository,
+            'CLONE_FOLDER' => $folder,
+            'GITHUB_TOKEN' => self::TOKEN,
+            'AGENT_OWNER' => $owner,
+        ];
+        $script = base_path('domain/Integrations/resources/git-clone/clone.sh');
+
+        return Process::env($environment)->run(['sh', $script]);
     }
 }
