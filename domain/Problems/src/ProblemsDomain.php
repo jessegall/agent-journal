@@ -30,6 +30,6 @@ final class ProblemsDomain extends Domain implements PolicyProvider
 
     public function policies(): array
     {
-        return [new PolicyDefinition(ProblemPolicy::class, [AccessType::Read, AccessType::Edit])];
+        return [new PolicyDefinition(ProblemPolicy::class, [AccessType::View, AccessType::Update])];
     }
 }

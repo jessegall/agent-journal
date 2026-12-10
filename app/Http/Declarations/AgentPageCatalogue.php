@@ -24,7 +24,7 @@ final class AgentPageCatalogue implements NavigationProvider, TypeProvider
     {
         return [
             NavigationItem::link('agents', 'Agents', AgentsPageLayout::ROUTE, Icon::Agents, position: 45)
-                ->visibleWhen(AccessType::Read, Account::class),
+                ->visibleWhen(AccessType::View, Account::class),
         ];
     }
 

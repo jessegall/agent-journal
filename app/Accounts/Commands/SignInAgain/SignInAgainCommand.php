@@ -16,7 +16,7 @@ use App\Support\Data\RecordIdentity;
  *
  * @extends AccountCommand<RecordIdentity>
  */
-#[Authorize(AccountPolicy::class, AccessType::Edit)]
+#[Authorize(AccountPolicy::class, AccessType::Update)]
 final readonly class SignInAgainCommand extends AccountCommand implements ReceiptCommand
 {
     public function __construct(public string $accountId) {}

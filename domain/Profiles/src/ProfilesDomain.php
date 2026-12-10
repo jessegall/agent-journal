@@ -75,7 +75,7 @@ final class ProfilesDomain extends Domain implements McpToolProvider, Navigation
     {
         return [
             NavigationItem::link('profiles', 'Profiles', 'accounts.profiles', Icon::Profiles, position: 50)
-                ->visibleWhen(AccessType::Read, Account::class),
+                ->visibleWhen(AccessType::View, Account::class),
         ];
     }
 

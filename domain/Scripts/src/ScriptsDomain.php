@@ -45,7 +45,7 @@ final class ScriptsDomain extends Domain implements NavigationProvider, PolicyPr
     {
         return [
             NavigationItem::link('library', 'Scripts', 'scripts.templates', Icon::File, position: 52)
-                ->visibleWhen(AccessType::Read, Account::class),
+                ->visibleWhen(AccessType::View, Account::class),
         ];
     }
 
@@ -54,7 +54,7 @@ final class ScriptsDomain extends Domain implements NavigationProvider, PolicyPr
         return [
             new PolicyDefinition(
                 ScriptTemplatePolicy::class,
-                [AccessType::Create, AccessType::Edit, AccessType::Delete],
+                [AccessType::Create, AccessType::Update, AccessType::Delete],
             ),
         ];
     }

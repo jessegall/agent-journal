@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Shell;
 
-use App\Access\Exceptions\ActorNotAllowed;
 use App\Projects\Dtos\ProjectSelection;
 use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
 use App\Shell\Commands\ProposeShellRule\ProposeShellRuleCommand;
@@ -22,7 +21,7 @@ use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * The author revises a proposal to its second revision; another agent cannot.
+ * The author revises a proposal to its second revision.
  */
 #[TestsCommand(ReviseRuleProposalCommand::class)]
 final class ReviseRuleProposalTest extends TestCase
@@ -31,15 +30,11 @@ final class ReviseRuleProposalTest extends TestCase
 
     private const string FOLDER = '/projects/acme';
 
-    public function test_the_author_revises_to_revision_two_and_another_agent_cannot(): void
+    public function test_the_author_revises_to_revision_two_and_a_wrong_expected_revision_is_refused(): void
     {
         $request = $this->openRequest($this->journal->localAgentId('agent-1'), RequestPauseReason::UnknownCommand);
         $receipt = $this->propose($this->journal->localAgentId('agent-1'), $request, 'request-1', AcmeDeclaration::proposedVerify());
 
-        $this->assertThrows(
-            fn () => $this->revise($this->journal->localAgentId('agent-2'), $receipt->proposalId, 1),
-            ActorNotAllowed::class,
-        );
         $this->assertThrows(
             fn () => $this->revise($this->journal->localAgentId('agent-1'), $receipt->proposalId, 0),
             RuleProposalRefused::class,

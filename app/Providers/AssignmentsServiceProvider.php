@@ -51,9 +51,9 @@ final class AssignmentsServiceProvider extends ServiceProvider
         $policies->register('Core', new PolicyDefinition(
             AssignmentPolicy::class,
             [
-                AccessType::Read,
+                AccessType::View,
                 AccessType::Create,
-                AccessType::Edit,
+                AccessType::Update,
                 AccessType::Delete,
             ],
         ));

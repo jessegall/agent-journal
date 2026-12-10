@@ -14,7 +14,7 @@ use Domain\Tasks\TaskCommand;
  *
  * @extends TaskCommand<null>
  */
-#[Authorize(TaskPolicy::class, AccessType::Edit)]
+#[Authorize(TaskPolicy::class, AccessType::Update)]
 final readonly class FinishTaskCommand extends TaskCommand
 {
     public function __construct(

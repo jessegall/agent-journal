@@ -16,7 +16,7 @@ use App\Processes\ProcessCommand;
  *
  * @extends ProcessCommand<LiveSegmentInterpretation>
  */
-#[Authorize(ProcessPolicy::class, AccessType::Read)]
+#[Authorize(ProcessPolicy::class, AccessType::View)]
 final readonly class ReadSegmentLiveCommand extends ProcessCommand
 {
     public function __construct(public string $segmentRunId) {}

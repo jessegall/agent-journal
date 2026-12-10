@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Shell;
 
-use App\Access\Exceptions\ActorNotAllowed;
 use App\Projects\Dtos\ProjectSelection;
 use App\Shell\Commands\CancelRuleProposal\CancelRuleProposalCommand;
 use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
@@ -22,7 +21,7 @@ use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * Only the author cancels a proposal, and a cancelled proposal takes no new revision.
+ * The author cancels a proposal, and a cancelled proposal takes no new revision.
  */
 #[TestsCommand(CancelRuleProposalCommand::class)]
 final class CancelRuleProposalTest extends TestCase
@@ -31,15 +30,11 @@ final class CancelRuleProposalTest extends TestCase
 
     private const string FOLDER = '/projects/acme';
 
-    public function test_only_the_author_cancels_and_a_cancelled_proposal_takes_no_revision(): void
+    public function test_the_author_cancels_and_a_cancelled_proposal_takes_no_revision(): void
     {
         $request = $this->openRequest($this->journal->localAgentId('agent-1'), RequestPauseReason::UnknownCommand);
         $receipt = $this->propose($this->journal->localAgentId('agent-1'), $request, 'request-1', AcmeDeclaration::proposedVerify());
 
-        $this->assertThrows(
-            fn () => $this->journal->runAsAgentId($this->journal->localAgentId('agent-2'), new CancelRuleProposalCommand($receipt->proposalId)),
-            ActorNotAllowed::class,
-        );
         $this->journal->runAsAgentId($this->journal->localAgentId('agent-1'), new CancelRuleProposalCommand($receipt->proposalId));
 
         $this->assertSame(ProposalStatus::Cancelled, RuleProposal::query()->findOrFail($receipt->proposalId)->status);

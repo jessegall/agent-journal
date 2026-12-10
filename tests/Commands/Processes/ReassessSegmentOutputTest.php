@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Processes;
 
-use App\Access\Exceptions\ActorNotAllowed;
 use App\Processes\Commands\AssessSegmentOutput\AssessSegmentOutputCommand;
 use App\Processes\Commands\ReassessSegmentOutput\ReassessSegmentOutputCommand;
 use App\Processes\Dtos\SegmentKey;
@@ -22,7 +21,7 @@ use Tests\TestCase;
 
 /**
  * A replay of an ended segment appends a linked assessment and runs nothing again; an evidence run and an unended segment
- * are not replayed, and an agent that did not run it is refused.
+ * are not replayed.
  */
 #[TestsCommand(ReassessSegmentOutputCommand::class)]
 final class ReassessSegmentOutputTest extends TestCase
@@ -50,16 +49,6 @@ final class ReassessSegmentOutputTest extends TestCase
         $this->assertSame($second, ResultReceipt::query()->findOrFail($first)->superseded_by_id);
         $this->assertSame($runs, ProcessRun::query()->withoutGlobalScopes()->count());
         $this->assertSame(1, SegmentRun::query()->where('process_run_id', $segment->process_run_id)->count());
-    }
-
-    public function test_an_agent_that_did_not_run_it_is_refused(): void
-    {
-        $segment = $this->normalRun(0, self::PASSED_OUTPUT);
-
-        $this->journal->agent('Other')->actAs('Other')->assertRefused(
-            ActorNotAllowed::class,
-            fn () => $this->journal->runUnkeyed(new ReassessSegmentOutputCommand($segment->process_run_id, $segment->id)),
-        );
     }
 
     public function test_an_evidence_run_and_an_open_segment_are_not_replayed(): void

@@ -17,7 +17,7 @@ use App\Settings\SettingCommand;
  *
  * @extends SettingCommand<SettingsChange>
  */
-#[Authorize(SettingPolicy::class, AccessType::Edit)]
+#[Authorize(SettingPolicy::class, AccessType::Update)]
 final readonly class SwitchSettingGroupCommand extends SettingCommand
 {
     public function __construct(

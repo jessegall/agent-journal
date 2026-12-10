@@ -16,7 +16,7 @@ use Domain\Tasks\TaskCommand;
  *
  * @extends TaskCommand<RecordIdentity>
  */
-#[Authorize(TaskPolicy::class, AccessType::Edit)]
+#[Authorize(TaskPolicy::class, AccessType::Update)]
 #[RequiresRequestKey(retentionDays: 31, refusalDays: 365)]
 final readonly class AddTaskDependencyCommand extends TaskCommand
 {

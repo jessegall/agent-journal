@@ -51,11 +51,11 @@ final class SequencesDomain extends Domain implements
         return [
             new PolicyDefinition(
                 SequenceRunPolicy::class,
-                [AccessType::Create, AccessType::Edit],
+                [AccessType::Create, AccessType::Update],
             ),
             new PolicyDefinition(
                 SequencePolicy::class,
-                [AccessType::Read, AccessType::Create, AccessType::Edit],
+                [AccessType::View, AccessType::Create, AccessType::Update],
             ),
         ];
     }

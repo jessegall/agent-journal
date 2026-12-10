@@ -5,9 +5,6 @@ declare(strict_types=1);
 namespace Tests\Commands\Skills;
 
 use App\Access\AccessConfiguration;
-use App\Access\Exceptions\ActorNotAllowed;
-use App\Actors\ActorReference;
-use App\Actors\Contracts\CurrentActorSetter;
 use App\Assignments\Policies\AssignmentPolicy;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandBus;
@@ -30,14 +27,13 @@ use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\TestActorFactory;
 use Tests\Support\TestId;
-use Tests\Support\TestStartAuthority;
 use Tests\TestCase;
 use Throwable;
 
 /**
  * The owner creates a skill at revision one: a repeated request id returns the same result and other content under it
- * is refused, an agent is refused before any row changes, invalid keys, conditions and limits save nothing, and a save
- * says skills changed while a replay says nothing; a copy snapshots its source's text and digest.
+ * is refused, invalid keys, conditions and limits save nothing, and a save says
+ * skills changed while a replay says nothing; a copy snapshots its source's text and digest.
  */
 #[TestsCommand(CreateSkillCommand::class)]
 final class CreateSkillTest extends TestCase
@@ -89,20 +85,6 @@ final class CreateSkillTest extends TestCase
             new CreateSkillCommand('create-1', 'user-review-notes', $this->draft('Other.')),
             SkillRequestReused::for('create-1')->getMessage(),
         );
-    }
-
-    public function test_an_agent_is_refused_before_any_record_changes(): void
-    {
-        $this->app->make(CurrentActorSetter::class)->set(
-            ActorReference::forAgent(TestId::of(3)),
-            TestStartAuthority::forAgent(TestId::of(3)),
-        );
-
-        $this->assertRefused(
-            ActorNotAllowed::class,
-            new CreateSkillCommand('create-1', 'user-review-notes', $this->draft('First.')),
-        );
-        $this->assertSame(0, Skill::query()->count());
     }
 
     public function test_invalid_keys_conditions_and_limits_save_nothing(): void

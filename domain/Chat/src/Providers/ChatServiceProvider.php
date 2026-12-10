@@ -144,7 +144,7 @@ final class ChatServiceProvider extends ServiceProvider
         InboxMemberRouteRegistry $routes,
         NotificationTargetRegistryContract $notificationTargets,
     ): void {
-        $members->allowAccesses(GrantRegistry::INBOX_MEMBER, InboxPolicy::class, [AccessType::Edit]);
+        $members->allowAccesses(GrantRegistry::INBOX_MEMBER, InboxPolicy::class, [AccessType::Update]);
         $routes->open('chat.');
         $notificationTargets->register(QuestionNotificationKey::target(), QuestionNotificationTargetSource::class);
     }

@@ -14,9 +14,9 @@ use Domain\Tasks\Models\Task;
 final readonly class TaskPolicy implements Policy
 {
     public const array AUTHOR_ACCESSES = [
-        AccessType::Read,
+        AccessType::View,
         AccessType::Create,
-        AccessType::Edit,
+        AccessType::Update,
         AccessType::Admin,
     ];
 

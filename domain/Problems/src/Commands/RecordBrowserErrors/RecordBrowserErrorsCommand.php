@@ -16,7 +16,7 @@ use Domain\Problems\ProblemCommand;
  *
  * @extends ProblemCommand<null>
  */
-#[Authorize(ProblemPolicy::class, AccessType::Edit)]
+#[Authorize(ProblemPolicy::class, AccessType::Update)]
 final readonly class RecordBrowserErrorsCommand extends ProblemCommand
 {
     /**

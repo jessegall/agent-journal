@@ -45,7 +45,7 @@ final class RemindersDomain extends Domain implements
         return [
             new PolicyDefinition(
                 ReminderPolicy::class,
-                [AccessType::Read, AccessType::Create, AccessType::Edit],
+                [AccessType::View, AccessType::Create, AccessType::Update],
             ),
         ];
     }

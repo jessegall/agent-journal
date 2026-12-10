@@ -14,9 +14,9 @@ use App\Shell\Models\ShellRequest;
 final readonly class ProcessPolicy implements Policy
 {
     public const array RUN_ACCESSES = [
-        AccessType::Read,
+        AccessType::View,
         AccessType::Create,
-        AccessType::Edit,
+        AccessType::Update,
         AccessType::Execute,
         AccessType::Test,
     ];

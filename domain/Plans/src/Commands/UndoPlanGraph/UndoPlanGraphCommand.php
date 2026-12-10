@@ -15,7 +15,7 @@ use Domain\Plans\Policies\PlanPolicy;
  *
  * @extends PlanCommand<null>
  */
-#[Authorize(PlanPolicy::class, AccessType::Edit)]
+#[Authorize(PlanPolicy::class, AccessType::Update)]
 #[RequiresRequestKey(retentionDays: 31, refusalDays: 365)]
 final readonly class UndoPlanGraphCommand extends PlanCommand
 {

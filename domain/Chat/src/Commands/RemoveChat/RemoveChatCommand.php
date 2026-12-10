@@ -14,7 +14,7 @@ use Domain\Chat\ChatCommand;
  *
  * @extends ChatCommand<null>
  */
-#[Authorize(InboxPolicy::class, AccessType::Edit)]
+#[Authorize(InboxPolicy::class, AccessType::Update)]
 final readonly class RemoveChatCommand extends ChatCommand
 {
     public function __construct(public string $inboxId) {}

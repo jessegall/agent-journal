@@ -15,7 +15,7 @@ use App\Inboxes\Policies\InboxPolicy;
  *
  * @extends InboxCommand<null>
  */
-#[Authorize(InboxPolicy::class, AccessType::Edit)]
+#[Authorize(InboxPolicy::class, AccessType::Update)]
 final readonly class JoinInboxCommand extends InboxCommand
 {
     public function __construct(public string $inboxId, public ActorReference $actor) {}

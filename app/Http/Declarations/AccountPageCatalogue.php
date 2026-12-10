@@ -47,9 +47,9 @@ final class AccountPageCatalogue implements NavigationProvider, TypeProvider
     {
         return [
             NavigationItem::link('skills', 'Skills', 'accounts.skills', Icon::Skills, position: 55)
-                ->visibleWhen(AccessType::Read, Account::class),
+                ->visibleWhen(AccessType::View, Account::class),
             NavigationItem::link('accounts', 'Accounts', 'accounts.accounts', Icon::Accounts, position: 60)
-                ->visibleWhen(AccessType::Read, Account::class),
+                ->visibleWhen(AccessType::View, Account::class),
         ];
     }
 

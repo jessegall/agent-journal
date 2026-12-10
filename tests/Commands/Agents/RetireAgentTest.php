@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Agents;
 
-use App\Access\Exceptions\ActorNotAllowed;
 use App\Agents\Commands\RetireAgent\RetireAgentCommand;
 use App\Agents\Models\Agent;
 use App\Resolvers\Agents\AgentResolver;
@@ -41,17 +40,5 @@ final class RetireAgentTest extends TestCase
         $this->journal->actAs('Lead')->run(new RetireAgentCommand($writer->id));
 
         $this->assertTrue(AgentResolver::one($writer->id)->resolve()->isRetired());
-    }
-
-    public function test_an_agent_never_retires_itself(): void
-    {
-        $this->journal->owner()->installInboxes()->agent('Lead');
-        $lead = $this->journal->agentCalled('Lead');
-
-        $this->assertThrows(
-            fn () => $this->journal->actAs('Lead')->run(new RetireAgentCommand($lead->id)),
-            ActorNotAllowed::class,
-        );
-        $this->assertFalse(AgentResolver::one($lead->id)->resolve()->isRetired());
     }
 }

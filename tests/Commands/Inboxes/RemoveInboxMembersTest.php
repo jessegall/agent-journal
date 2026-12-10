@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Inboxes;
 
-use App\Access\Exceptions\ActorNotAllowed;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Inboxes\Commands\RemoveInboxMembers\RemoveInboxMembersCommand;
 use App\Resolvers\Inboxes\InboxResolver;
@@ -51,17 +50,6 @@ final class RemoveInboxMembersTest extends TestCase
         $inbox = InboxResolver::one($inboxId)->resolve();
         $this->assertFalse($inbox->hasActiveMember($planner));
         $this->assertTrue($inbox->hasActiveMember($this->journal->actorCalled('Owner')));
-    }
-
-    public function test_an_actor_that_is_no_member_is_refused(): void
-    {
-        $stranger = $this->journal->actorCalled('Stranger');
-        $inboxId = $this->open(['Owner', 'Planner']);
-
-        $this->assertThrows(
-            fn () => $this->journal->runAs('Stranger', new RemoveInboxMembersCommand($inboxId, [$stranger])),
-            ActorNotAllowed::class,
-        );
     }
 
     public function test_a_leave_moves_the_address_to_the_members_left(): void

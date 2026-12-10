@@ -193,7 +193,7 @@ final class AgentsServiceProvider extends ServiceProvider
 
     private function registerAgentPolicies(PolicyCatalogue $policies): void
     {
-        $policies->register('Core', new PolicyDefinition(ActivityPolicy::class, [AccessType::Read]));
+        $policies->register('Core', new PolicyDefinition(ActivityPolicy::class, [AccessType::View]));
 
         $policies->register('Core', new PolicyDefinition(AgentPolicy::class, AgentPolicy::AGENT_ACCESSES));
 

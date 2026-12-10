@@ -58,8 +58,8 @@ final class RemindersPage extends ListPageLayout
      */
     protected function query(): Builder
     {
-        if ($this->gate->denies(AccessType::Read->ability(), Reminder::class)) {
-            throw ActorNotAllowed::to(AccessType::Read, 'reminder');
+        if ($this->gate->denies(AccessType::View->ability(), Reminder::class)) {
+            throw ActorNotAllowed::to(AccessType::View, 'reminder');
         }
 
         return Reminder::query()->ownedBy($this->actors->actor())->inDueOrder();

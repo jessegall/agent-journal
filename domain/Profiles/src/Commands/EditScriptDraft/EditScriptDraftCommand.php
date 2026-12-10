@@ -17,7 +17,7 @@ use Domain\Profiles\ProfileCommand;
  * @extends ProfileCommand<ProfileDraftData>
  */
 #[RetainedActorRequestKey]
-#[Authorize(ProfilePolicy::class, AccessType::Edit)]
+#[Authorize(ProfilePolicy::class, AccessType::Update)]
 final readonly class EditScriptDraftCommand extends ProfileCommand
 {
     public function __construct(public StartProfileKey $profile, public DraftReplacement $change) {}

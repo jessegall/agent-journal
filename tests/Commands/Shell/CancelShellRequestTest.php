@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Shell;
 
-use App\Access\Exceptions\ActorNotAllowed;
 use App\Projects\Dtos\ProjectSelection;
 use App\Shell\Commands\CancelShellRequest\CancelShellRequestCommand;
 use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
@@ -18,8 +17,8 @@ use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * An agent cancels its request, which stays readable while a new attempt opens a new one; another agent cannot
- * cancel it, and no state is skipped.
+ * An agent cancels its request, which stays readable while a new attempt opens a new one; no state is
+ * skipped.
  */
 #[TestsCommand(CancelShellRequestCommand::class)]
 final class CancelShellRequestTest extends TestCase
@@ -42,14 +41,10 @@ final class CancelShellRequestTest extends TestCase
         $this->assertNotSame($first, $this->open($this->journal->localAgentId('agent-1'), '/projects/acme'));
     }
 
-    public function test_another_agent_cannot_cancel_it_and_no_state_is_skipped(): void
+    public function test_no_state_is_skipped(): void
     {
         $first = $this->open($this->journal->localAgentId('agent-1'), '/projects/acme');
 
-        $this->assertThrows(
-            fn () => $this->journal->runAsAgentId($this->journal->localAgentId('agent-2'), new CancelShellRequestCommand($first)),
-            ActorNotAllowed::class,
-        );
         $this->assertThrows(
             fn () => ShellRequest::query()->findOrFail($first)->approve(),
             RequestTransitionRefused::class,

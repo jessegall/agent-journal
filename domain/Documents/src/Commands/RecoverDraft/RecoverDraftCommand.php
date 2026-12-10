@@ -14,7 +14,7 @@ use Domain\Documents\Policies\DocumentPolicy;
 /**
  * @extends DocumentCommand<DraftReference>
  */
-#[Authorize(DocumentPolicy::class, AccessType::Edit, argument: 'draft')]
+#[Authorize(DocumentPolicy::class, AccessType::Update, argument: 'draft')]
 final readonly class RecoverDraftCommand extends DocumentCommand
 {
     public function __construct(public RetainedDraftAddress $draft, public int $expectedRevision) {}

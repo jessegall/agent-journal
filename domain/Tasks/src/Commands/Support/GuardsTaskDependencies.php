@@ -31,7 +31,7 @@ trait GuardsTaskDependencies
      */
     private function canChangeWaits(Task $task): bool
     {
-        $canEdit = $this->gate->allows(AccessType::Edit->ability(), $task);
+        $canEdit = $this->gate->allows(AccessType::Update->ability(), $task);
 
         return $canEdit && ! $task->status->hasEnded();
     }

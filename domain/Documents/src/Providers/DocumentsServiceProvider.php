@@ -87,7 +87,7 @@ final class DocumentsServiceProvider extends ServiceProvider
         $this->registerChangeFeeds($changes);
 
         $this->registerRecordReaders($notificationTargets, $summaries);
-        $reads->declare('retained_drafts_read', ReadEntitlement::grant(DocumentPolicy::class, AccessType::Edit));
+        $reads->declare('retained_drafts_read', ReadEntitlement::grant(DocumentPolicy::class, AccessType::Update));
 
         $this->registerUploads();
 

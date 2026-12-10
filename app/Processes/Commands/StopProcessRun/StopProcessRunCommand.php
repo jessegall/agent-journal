@@ -15,7 +15,7 @@ use App\Support\Data\RecordIdentity;
  *
  * @extends ProcessCommand<RecordIdentity>
  */
-#[Authorize(ProcessRunPolicy::class, AccessType::Edit, record: 'runId', across: ['acrossActors', 'acrossProjects'])]
+#[Authorize(ProcessRunPolicy::class, AccessType::Update, record: 'runId', across: ['acrossActors', 'acrossProjects'])]
 final readonly class StopProcessRunCommand extends ProcessCommand
 {
     public function __construct(public string $runId, public string $reason) {}

@@ -15,7 +15,7 @@ use App\Skills\SkillCommand;
  *
  * @extends SkillCommand<RequestedSkillRead>
  */
-#[Authorize(SkillPolicy::class, AccessType::Read)]
+#[Authorize(SkillPolicy::class, AccessType::View)]
 final readonly class RequestSkillReadCommand extends SkillCommand
 {
     /**

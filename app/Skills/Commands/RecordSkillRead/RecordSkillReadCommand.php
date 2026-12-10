@@ -16,7 +16,7 @@ use App\States\Data\FactAddress;
  *
  * @extends SkillCommand<bool>
  */
-#[Authorize(SkillPolicy::class, AccessType::Read)]
+#[Authorize(SkillPolicy::class, AccessType::View)]
 final readonly class RecordSkillReadCommand extends SkillCommand
 {
     public function __construct(

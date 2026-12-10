@@ -14,7 +14,7 @@ use Domain\Scripts\Data\ScriptSource;
 /**
  * @extends ProfileCommand<int>
  */
-#[Authorize(ProfilePolicy::class, AccessType::Edit)]
+#[Authorize(ProfilePolicy::class, AccessType::Update)]
 final readonly class SaveProfileDraftCommand extends ProfileCommand
 {
     public function __construct(

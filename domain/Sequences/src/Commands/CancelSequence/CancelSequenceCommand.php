@@ -14,7 +14,7 @@ use Domain\Sequences\SequenceCommand;
  *
  * @extends SequenceCommand<null>
  */
-#[Authorize(SequenceRunPolicy::class, AccessType::Edit)]
+#[Authorize(SequenceRunPolicy::class, AccessType::Update)]
 final readonly class CancelSequenceCommand extends SequenceCommand
 {
     public function __construct(

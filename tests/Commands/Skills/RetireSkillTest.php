@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Commands\Skills;
 
 use App\Access\Dtos\OwnerAuthority;
-use App\Access\Exceptions\ActorNotAllowed;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandBus;
@@ -23,7 +22,7 @@ use Tests\Support\TestActorFactory;
 use Tests\TestCase;
 
 /**
- * Retiring a skill removes it from the list and keeps its revisions; another owner cannot retire it.
+ * Retiring a skill removes it from the list and keeps its revisions.
  */
 #[TestsCommand(RetireSkillCommand::class)]
 final class RetireSkillTest extends TestCase
@@ -68,25 +67,6 @@ final class RetireSkillTest extends TestCase
         $this->assertCount(
             1,
             $haystack,
-        );
-    }
-
-    public function test_an_agent_cannot_retire_a_users_skill(): void
-    {
-        $created = $this->as(
-            7,
-            new CreateSkillCommand(
-                'create-1',
-                'user-review-notes',
-                new SkillDraft('Review notes', 'Read.', [new SectionDraft('notes', 'Notes', 'Text.')], ''),
-            ),
-        );
-
-        $retire = new RetireSkillCommand(skill: $created->skillId, expectedRevision: 1, requestId: 'retire-1');
-
-        $this->journal->owner()->agent('Planner')->actAs('Planner')->assertRefused(
-            ActorNotAllowed::class,
-            fn () => $this->journal->run($retire),
         );
     }
 

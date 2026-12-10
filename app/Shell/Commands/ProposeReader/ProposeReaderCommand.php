@@ -17,7 +17,7 @@ use App\Support\Data\RecordIdentity;
  *
  * @extends ShellCommand<RecordIdentity>
  */
-#[Authorize(ProcessPolicy::class, AccessType::Edit)]
+#[Authorize(ProcessPolicy::class, AccessType::Update)]
 final readonly class ProposeReaderCommand extends ShellCommand
 {
     public function __construct(

@@ -63,7 +63,7 @@ final readonly class SettingQuery
      */
     public function anySetting(SettingReference $reference): Setting
     {
-        $this->gate->authorize(AccessType::Edit->ability(), SettingsRecord::class);
+        $this->gate->authorize(AccessType::Update->ability(), SettingsRecord::class);
 
         return $this->registry->settingAt($reference->owner, $reference->key);
     }
@@ -77,7 +77,7 @@ final readonly class SettingQuery
      */
     public function toggleGroup(GroupReference $reference): ToggleGroup
     {
-        $this->gate->authorize(AccessType::Edit->ability(), SettingsRecord::class);
+        $this->gate->authorize(AccessType::Update->ability(), SettingsRecord::class);
         $group = $this->registry->groupAt($reference->owner, $reference->key);
 
         if ($this->isToggleGroup($group)) {

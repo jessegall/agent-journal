@@ -139,7 +139,7 @@ final class ProfileBase extends Data
             'Script editor',
             'Edits and rehearses the working script of the profile you opened.',
             ModelTier::General,
-            [AccessType::Read, AccessType::Edit, AccessType::Create],
+            [AccessType::View, AccessType::Update, AccessType::Create],
             [],
             ExecutionModeType::RequiredContainer,
             true,
@@ -314,10 +314,10 @@ final class ProfileBase extends Data
     private static function journalWork(): array
     {
         return [
-            AccessType::Read,
-            AccessType::Search,
+            AccessType::View,
+            AccessType::ViewAny,
             AccessType::Create,
-            AccessType::Edit,
+            AccessType::Update,
         ];
     }
 

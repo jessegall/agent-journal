@@ -29,7 +29,7 @@ final class ReadEntitlement extends Dto
      *
      * @param  class-string<Policy>  $policy
      */
-    public static function grant(string $policy, AccessType $access = AccessType::Read): self
+    public static function grant(string $policy, AccessType $access = AccessType::View): self
     {
         return new self(ReadEntitlementType::Grant, $policy, $access);
     }

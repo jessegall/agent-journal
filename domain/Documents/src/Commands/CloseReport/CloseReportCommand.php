@@ -15,7 +15,7 @@ use Domain\Documents\Policies\ReportPolicy;
  *
  * @extends DocumentCommand<null>
  */
-#[Authorize(ReportPolicy::class, AccessType::Edit)]
+#[Authorize(ReportPolicy::class, AccessType::Update)]
 final readonly class CloseReportCommand extends DocumentCommand
 {
     public function __construct(

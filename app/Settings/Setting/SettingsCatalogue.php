@@ -48,7 +48,7 @@ final readonly class SettingsCatalogue implements SettingsCatalogueContract
 
     public function owner(string $owner): SettingsCatalogueData
     {
-        $this->gate->authorize(AccessType::Edit->ability(), SettingsRecord::class);
+        $this->gate->authorize(AccessType::Update->ability(), SettingsRecord::class);
 
         if (! $this->hasOwnerDefinition($owner)) {
             throw SettingsOwnerUnknown::for($owner);
@@ -59,7 +59,7 @@ final readonly class SettingsCatalogue implements SettingsCatalogueContract
 
     public function everyOwner(): array
     {
-        $this->gate->authorize(AccessType::Edit->ability(), SettingsRecord::class);
+        $this->gate->authorize(AccessType::Update->ability(), SettingsRecord::class);
         $owners = array_keys($this->registry->definitions());
         $stored = array_map($this->settings->ofOwner(...), $owners);
 

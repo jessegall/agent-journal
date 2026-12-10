@@ -16,7 +16,7 @@ use App\Support\Data\RecordIdentity;
  *
  * @extends SetupCommand<RecordIdentity>
  */
-#[Authorize(SetupsPolicy::class, AccessType::Edit)]
+#[Authorize(SetupsPolicy::class, AccessType::Update)]
 final readonly class IssueSetupCommandLineCommand extends SetupCommand
 {
     public function __construct(

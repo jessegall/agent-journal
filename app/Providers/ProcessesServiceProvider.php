@@ -120,23 +120,23 @@ final class ProcessesServiceProvider extends ServiceProvider
             [
                 ...ProcessPolicy::RUN_ACCESSES,
                 AccessType::Admin,
-                AccessType::Edit,
+                AccessType::Update,
             ],
         ));
 
         $policies->register('Core', new PolicyDefinition(ProcessRunPolicy::class, [
-            AccessType::Edit,
+            AccessType::Update,
             AccessType::Test,
         ]));
 
-        $policies->register('Core', new PolicyDefinition(RuleProposalPolicy::class, [AccessType::Edit]));
+        $policies->register('Core', new PolicyDefinition(RuleProposalPolicy::class, [AccessType::Update]));
 
         $entries->allowAccesses(WatchedRunReport::ENTRY, ProcessPolicy::class, ProcessPolicy::RUN_ACCESSES);
 
         // An approved reader activates its rules, which marks the project's unfinished runs stale.
         $approval = [
             AccessType::Admin,
-            AccessType::Edit,
+            AccessType::Update,
         ];
 
         $entries->allowAccesses(ApproveProvenReaderCommand::APPROVAL_ENTRY, ProcessPolicy::class, $approval);

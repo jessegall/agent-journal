@@ -44,7 +44,7 @@ final class RecordsServiceProvider extends ServiceProvider
     {
         $policies->register(
             'Core',
-            new PolicyDefinition(RecordLinkPolicy::class, [AccessType::Create, AccessType::Edit]),
+            new PolicyDefinition(RecordLinkPolicy::class, [AccessType::Create, AccessType::Update]),
         );
 
         $grants->allowAccesses(ReplyHookPipeline::WORK, RecordLinkPolicy::class, [AccessType::Create]);

@@ -24,7 +24,7 @@ use App\Support\Data\RecordIdentity;
  */
 #[NeedsOneSnapshot]
 #[RetainedActorRequestKey]
-#[Authorize(AssignmentPolicy::class, AccessType::Edit)]
+#[Authorize(AssignmentPolicy::class, AccessType::Update)]
 final readonly class ReassignCommand extends AssignmentCommand
 {
     public function __construct(

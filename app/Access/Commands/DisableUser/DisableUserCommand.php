@@ -14,7 +14,7 @@ use App\Bus\Attributes\Authorize;
  *
  * @extends AccessCommand<null>
  */
-#[Authorize(UserAccountPolicy::class, AccessType::Edit)]
+#[Authorize(UserAccountPolicy::class, AccessType::Update)]
 final readonly class DisableUserCommand extends AccessCommand
 {
     public function __construct(public string $email) {}

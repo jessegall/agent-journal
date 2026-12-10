@@ -18,7 +18,7 @@ use Domain\Problems\ProblemCommand;
  * @extends ProblemCommand<null>
  */
 #[RetainedActorRequestKey]
-#[Authorize(ProblemPolicy::class, AccessType::Edit)]
+#[Authorize(ProblemPolicy::class, AccessType::Update)]
 final readonly class ChangeProblemCommand extends ProblemCommand
 {
     public function __construct(

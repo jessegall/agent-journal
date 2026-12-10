@@ -14,7 +14,7 @@ use Domain\Reminders\ReminderCommand;
  *
  * @extends ReminderCommand<null>
  */
-#[Authorize(ReminderPolicy::class, AccessType::Edit)]
+#[Authorize(ReminderPolicy::class, AccessType::Update)]
 final readonly class FinishReminderCommand extends ReminderCommand
 {
     public function __construct(public string $reminderId) {}

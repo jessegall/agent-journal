@@ -14,9 +14,9 @@ use App\Agents\Models\Agent;
 final readonly class AgentPolicy implements Policy
 {
     public const array AGENT_ACCESSES = [
-        AccessType::Read,
+        AccessType::View,
         AccessType::Create,
-        AccessType::Edit,
+        AccessType::Update,
         AccessType::Delete,
         AccessType::Admin,
     ];

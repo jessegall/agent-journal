@@ -16,7 +16,7 @@ use Domain\Chat\ChatCommand;
  * @extends ChatCommand<null>
  */
 #[RetainedActorRequestKey]
-#[Authorize(InboxPolicy::class, AccessType::Edit)]
+#[Authorize(InboxPolicy::class, AccessType::Update)]
 final readonly class UnpinMessageCommand extends ChatCommand
 {
     public function __construct(

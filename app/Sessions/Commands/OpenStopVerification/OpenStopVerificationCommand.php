@@ -16,7 +16,7 @@ use App\Sessions\SessionCommand;
  *
  * @extends SessionCommand<null>
  */
-#[Authorize(AgentPolicy::class, AccessType::Edit)]
+#[Authorize(AgentPolicy::class, AccessType::Update)]
 final readonly class OpenStopVerificationCommand extends SessionCommand
 {
     public function __construct(

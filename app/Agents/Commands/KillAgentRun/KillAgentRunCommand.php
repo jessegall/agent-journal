@@ -14,7 +14,7 @@ use App\Bus\Attributes\Authorize;
  *
  * @extends AgentCommand<null>
  */
-#[Authorize(AgentPolicy::class, AccessType::Edit)]
+#[Authorize(AgentPolicy::class, AccessType::Update)]
 final readonly class KillAgentRunCommand extends AgentCommand
 {
     public function __construct(public string $agentId, public string $restartId) {}

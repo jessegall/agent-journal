@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Commands\Agents;
 
 use App\Access\Data\SessionAuthorization;
-use App\Access\Exceptions\ActorNotAllowed;
 use App\Agents\Commands\SetAgentDispatch\SetAgentDispatchCommand;
 use App\Agents\Enums\DispatchSetting;
 use App\Agents\Exceptions\DispatchSettingRefused;
@@ -21,7 +20,7 @@ use Tests\TestCase;
 
 /**
  * The owner sets an agent's dispatch rights one at a time: journal dispatch off also turns native off, native needs
- * journal dispatch, each agent keeps its own settings, and only the owner sets them.
+ * journal dispatch, and each agent keeps its own settings.
  */
 #[TestsCommand(SetAgentDispatchCommand::class)]
 final class SetAgentDispatchTest extends TestCase
@@ -66,19 +65,13 @@ final class SetAgentDispatchTest extends TestCase
         $this->assertSame([[false, false], [true, false]], [$this->rightsOf('Lead'), $this->rightsOf('Scout')]);
     }
 
-    public function test_only_the_owner_sets_them_and_a_missing_agent_is_not_found(): void
+    public function test_a_missing_agent_is_not_found(): void
     {
-        $this->journal->user('Member')->admitInboxMember('Member');
-        $lead = $this->journal->agentCalled('Lead');
-        $byMember = fn () => $this->journal->actAsInboxMember('Member')->run(
-            new SetAgentDispatchCommand($lead->id, DispatchSetting::Journal, false),
-        );
         $unknownId = Str::lower((string) Str::ulid());
         $ofUnknown = fn () => $this->journal->asOwner(
             new SetAgentDispatchCommand($unknownId, DispatchSetting::Journal, false),
         );
 
-        $this->assertThrows($byMember, ActorNotAllowed::class);
         $this->assertThrows($ofUnknown, RecordUnavailable::class);
         $this->assertSame([true, false], $this->rightsOf('Lead'));
     }

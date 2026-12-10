@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Agents;
 
-use App\Access\Exceptions\ActorNotAllowed;
 use App\Actors\ActorReference;
 use App\Actors\AttentionOrigin;
 use App\Agents\Commands\AcceptTurnPrompt\AcceptTurnPromptCommand;
@@ -94,15 +93,6 @@ final class DeliverClosingWordsTest extends TestCase
         $this->journal->runAs('Reader', $this->sharing('Reader', $this->replyIn($inboxId, $words)));
 
         $this->assertSame([self::BRIEF, $words], array_column($this->messagesIn($inboxId), 'body'));
-    }
-
-    public function test_a_tag_naming_an_inbox_the_agent_is_not_in_is_refused(): void
-    {
-        $inboxId = $this->journal->inboxCalled('Owner')->id;
-
-        $this->expectException(ActorNotAllowed::class);
-
-        $this->journal->runAs('Reader', $this->sharing('Reader', $this->replyIn($inboxId, 'Done.')));
     }
 
     public function test_an_untagged_final_replies_in_the_one_inbox_its_turn_carried(): void

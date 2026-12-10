@@ -14,7 +14,7 @@ use App\Setups\SetupCommand;
  *
  * @extends SetupCommand<null>
  */
-#[Authorize(SetupsPolicy::class, AccessType::Edit)]
+#[Authorize(SetupsPolicy::class, AccessType::Update)]
 final readonly class OpenSetupCommand extends SetupCommand
 {
     public function __construct(

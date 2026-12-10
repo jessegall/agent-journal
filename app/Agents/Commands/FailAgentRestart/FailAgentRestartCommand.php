@@ -14,7 +14,7 @@ use App\Bus\Attributes\Authorize;
  *
  * @extends AgentCommand<bool>
  */
-#[Authorize(AgentPolicy::class, AccessType::Edit)]
+#[Authorize(AgentPolicy::class, AccessType::Update)]
 final readonly class FailAgentRestartCommand extends AgentCommand
 {
     public function __construct(public string $agentId, public string $restartId, public string $reason) {}

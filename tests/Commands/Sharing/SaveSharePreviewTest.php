@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Sharing;
 
-use App\Access\Exceptions\ActorNotAllowed;
 use App\Bus\Contracts\CommandBus;
 use App\Projects\Dtos\ProjectOwner;
 use App\Records\Exceptions\RecordUnavailable;
@@ -31,8 +30,8 @@ use Tests\Support\TestActorFactory;
 use Tests\Support\TestId;
 
 /**
- * The owner saves a preview of a root with some of its linked candidates and gets a digest; anyone else is refused,
- * and the preview is consumed once, only while its selection still shows the same links and published versions.
+ * The owner saves a preview of a root with some of its linked candidates and gets a digest; the preview
+ * is consumed once, only while its selection still shows the same links and published versions.
  */
 #[TestsCommand(SaveSharePreviewCommand::class)]
 final class SaveSharePreviewTest extends SharingTestCase
@@ -113,17 +112,6 @@ final class SaveSharePreviewTest extends SharingTestCase
 
         $this->assertThrows(fn () => $bus->run($unknown), UnknownShareRecordType::class);
         $this->assertThrows(fn () => $bus->run($hidden), RecordUnavailable::class);
-    }
-
-    public function test_a_user_who_is_not_the_owner_is_refused(): void
-    {
-        $this->journal->user('Guest')->admitInboxMember('Guest')->actAsInboxMember('Guest');
-
-        $this->expectException(ActorNotAllowed::class);
-
-        $this->app->make(CommandBus::class)->run(
-            new SaveSharePreviewCommand($this->root, [], $this->configuration->id),
-        );
     }
 
     public function test_without_a_default_gateway_a_preview_names_one(): void

@@ -16,7 +16,7 @@ use Domain\Profiles\ProfileCommand;
  * @extends ProfileCommand<ProfileDraftData>
  */
 #[RetainedActorRequestKey]
-#[Authorize(ProfilePolicy::class, AccessType::Read)]
+#[Authorize(ProfilePolicy::class, AccessType::View)]
 final readonly class ReadScriptDraftCommand extends ProfileCommand
 {
     public function __construct(public StartProfileKey $profile) {}

@@ -13,7 +13,7 @@ use Domain\Scripts\ScriptCommand;
 /**
  * @extends ScriptCommand<null>
  */
-#[Authorize(ScriptTemplatePolicy::class, AccessType::Edit)]
+#[Authorize(ScriptTemplatePolicy::class, AccessType::Update)]
 final readonly class RenameScriptTemplateCommand extends ScriptCommand
 {
     public function __construct(public RecordIdentity $template, public string $name) {}

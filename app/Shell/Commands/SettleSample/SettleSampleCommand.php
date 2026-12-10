@@ -16,7 +16,7 @@ use App\Shell\ShellCommand;
  *
  * @extends ShellCommand<SampleOutcome>
  */
-#[Authorize(ProcessPolicy::class, AccessType::Edit)]
+#[Authorize(ProcessPolicy::class, AccessType::Update)]
 final readonly class SettleSampleCommand extends ShellCommand
 {
     public function __construct(public string $shellRequestId) {}

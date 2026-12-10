@@ -13,7 +13,7 @@ use Domain\Documents\Policies\UploadPolicy;
 /**
  * @extends DocumentCommand<RecordIdentity>
  */
-#[Authorize(UploadPolicy::class, AccessType::Edit)]
+#[Authorize(UploadPolicy::class, AccessType::Update)]
 final readonly class CommitUploadCommand extends DocumentCommand
 {
     public function __construct(

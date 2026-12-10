@@ -108,7 +108,7 @@ final class StartPolicyServiceProvider extends ServiceProvider
 
         $policies->register('Core', new PolicyDefinition(
             AccountPolicy::class,
-            [AccessType::Read, AccessType::Create, AccessType::Edit, AccessType::Delete],
+            [AccessType::View, AccessType::Create, AccessType::Update, AccessType::Delete],
         ));
     }
 }

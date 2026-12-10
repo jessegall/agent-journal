@@ -16,7 +16,7 @@ use Domain\Memory\Policies\MemoryPolicy;
  *
  * @extends MemoryCommand<RecordIdentity>
  */
-#[Authorize(MemoryPolicy::class, AccessType::Edit)]
+#[Authorize(MemoryPolicy::class, AccessType::Update)]
 final readonly class EditMemoryCommand extends MemoryCommand
 {
     public function __construct(

@@ -39,11 +39,11 @@ enum FileOperation: string
     {
         return match ($this) {
             self::Create => [AccessType::Create],
-            self::Edit => [AccessType::Edit],
+            self::Edit => [AccessType::Update],
             self::Delete => [AccessType::Delete],
             self::Write => [
                 AccessType::Create,
-                AccessType::Edit,
+                AccessType::Update,
             ],
         };
     }

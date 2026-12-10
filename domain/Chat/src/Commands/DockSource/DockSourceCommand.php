@@ -23,7 +23,7 @@ use Domain\Chat\Support\Cards\DockIdentity;
  */
 #[NeedsOneSnapshot]
 #[RetainedActorRequestKey]
-#[Authorize(InboxPolicy::class, AccessType::Edit)]
+#[Authorize(InboxPolicy::class, AccessType::Update)]
 final readonly class DockSourceCommand extends ChatCommand
 {
     public DockIdentity $source;

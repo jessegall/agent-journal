@@ -14,7 +14,7 @@ use Domain\Sequences\SequenceCommand;
  * @extends SequenceCommand<string>
  */
 #[NeedsOneSnapshot]
-#[Authorize(SequencePolicy::class, AccessType::Read)]
+#[Authorize(SequencePolicy::class, AccessType::View)]
 final readonly class StartSequenceRunCommand extends SequenceCommand
 {
     public function __construct(public string $sequenceId, public string $sessionId) {}

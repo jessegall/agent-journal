@@ -16,7 +16,7 @@ use App\Settings\SettingCommand;
  *
  * @extends SettingCommand<int>
  */
-#[Authorize(SettingPolicy::class, AccessType::Edit)]
+#[Authorize(SettingPolicy::class, AccessType::Update)]
 final readonly class SaveSettingsCommand extends SettingCommand
 {
     /**

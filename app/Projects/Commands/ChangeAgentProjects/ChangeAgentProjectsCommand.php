@@ -15,7 +15,7 @@ use App\Projects\ProjectCommand;
  * @extends ProjectCommand<null>
  */
 #[RetainedActorRequestKey]
-#[Authorize(AgentPolicy::class, AccessType::Edit)]
+#[Authorize(AgentPolicy::class, AccessType::Update)]
 final readonly class ChangeAgentProjectsCommand extends ProjectCommand
 {
     public function __construct(

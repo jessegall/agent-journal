@@ -14,7 +14,7 @@ use App\Bus\Attributes\Authorize;
  *
  * @extends AccountCommand<null>
  */
-#[Authorize(AccountPolicy::class, AccessType::Edit)]
+#[Authorize(AccountPolicy::class, AccessType::Update)]
 final readonly class RenameAccountCommand extends AccountCommand
 {
     public function __construct(public string $accountId, public string $label) {}

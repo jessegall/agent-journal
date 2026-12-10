@@ -15,7 +15,7 @@ use App\Records\RecordCommand;
  *
  * @extends RecordCommand<null>
  */
-#[Authorize(RecordLinkPolicy::class, AccessType::Edit, argument: 'records')]
+#[Authorize(RecordLinkPolicy::class, AccessType::Update, argument: 'records')]
 final readonly class UnlinkRecordsCommand extends RecordCommand
 {
     public function __construct(public RecordPair $records) {}

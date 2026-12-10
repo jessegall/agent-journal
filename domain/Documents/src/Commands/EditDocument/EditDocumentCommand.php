@@ -21,7 +21,7 @@ use Domain\Documents\Policies\DocumentPolicy;
  *
  * @extends DocumentCommand<DraftReference>
  */
-#[Authorize(DocumentPolicy::class, AccessType::Edit)]
+#[Authorize(DocumentPolicy::class, AccessType::Update)]
 final readonly class EditDocumentCommand extends DocumentCommand
 {
     public function __construct(

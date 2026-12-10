@@ -15,7 +15,7 @@ use App\Sessions\Data\TurnRequest;
  *
  * @extends AgentCommand<null>
  */
-#[Authorize(AgentPolicy::class, AccessType::Edit)]
+#[Authorize(AgentPolicy::class, AccessType::Update)]
 final readonly class QueueTurnCommand extends AgentCommand
 {
     public function __construct(public TurnRequest $request) {}

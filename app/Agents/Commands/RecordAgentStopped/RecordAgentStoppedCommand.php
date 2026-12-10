@@ -18,7 +18,7 @@ use App\States\Data\StackTarget;
  * @extends AgentCommand<null>
  */
 #[NeedsOneSnapshot]
-#[Authorize(AgentPolicy::class, AccessType::Edit)]
+#[Authorize(AgentPolicy::class, AccessType::Update)]
 final readonly class RecordAgentStoppedCommand extends AgentCommand
 {
     public function __construct(public string $turnId, public StackTarget $stack) {}

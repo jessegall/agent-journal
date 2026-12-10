@@ -23,7 +23,7 @@ use Domain\Plans\Policies\PlanPolicy;
  */
 #[NeedsOneSnapshot]
 #[RetainedActorRequestKey]
-#[Authorize(PlanPolicy::class, AccessType::Edit)]
+#[Authorize(PlanPolicy::class, AccessType::Update)]
 final readonly class ReassignPlanWorkCommand extends PlanCommand
 {
     public function __construct(

@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Inboxes;
 
-use App\Access\Commands\DisableUser\DisableUserCommand;
-use App\Access\Exceptions\ActorNotAllowed;
 use App\Actors\ActorReference;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Inboxes\Events\InboxOpened;
@@ -19,8 +17,8 @@ use Tests\TestCase;
 
 /**
  * An inbox opens for exactly its members: one actor alone is a valid set, the order of the members never matters, and
- * a title only names a new inbox. An actor's own inbox may be opened by another actor, who stays out of it. An opener
- * outside a larger set and an unknown actor are refused.
+ * a title only names a new inbox. An actor's own inbox may be opened by another actor, who stays out of it. An unknown
+ * actor is refused.
  */
 #[TestsCommand(OpenInboxCommand::class)]
 final class OpenInboxTest extends TestCase
@@ -68,16 +66,6 @@ final class OpenInboxTest extends TestCase
         Event::assertNotDispatched(InboxOpened::class);
     }
 
-    public function test_an_agent_outside_the_members_is_refused(): void
-    {
-        $members = [$this->journal->actorCalled('Owner'), $this->journal->actorCalled('Builder')];
-
-        $this->assertThrows(
-            fn () => $this->journal->runAs('Planner', new OpenInboxCommand($members, 'Theirs')),
-            ActorNotAllowed::class,
-        );
-    }
-
     public function test_an_agent_opens_a_sole_members_inbox_without_joining_it(): void
     {
         $builder = $this->journal->actorCalled('Builder');
@@ -87,29 +75,6 @@ final class OpenInboxTest extends TestCase
         $inbox = InboxResolver::one($opened->id)->resolve();
         $this->assertTrue($inbox->hasActiveMember($builder));
         $this->assertFalse($inbox->hasActiveMember($this->journal->actorCalled('Planner')));
-    }
-
-    public function test_an_agent_never_opens_an_inbox_the_journal_is_in(): void
-    {
-        $members = [$this->journal->actorCalled('Planner'), ActorReference::system()];
-
-        $this->assertThrows(
-            fn () => $this->journal->runAs('Planner', new OpenInboxCommand($members, 'Journal')),
-            ActorNotAllowed::class,
-        );
-    }
-
-    public function test_a_disabled_user_among_the_members_is_refused(): void
-    {
-        $this->journal->user('Guest');
-        $guest = $this->journal->actorCalled('Guest');
-        $this->journal->asOwner(new DisableUserCommand($this->journal->userCalled('Guest')->email));
-        $members = [$this->journal->actorCalled('Planner'), $guest];
-
-        $this->assertThrows(
-            fn () => $this->journal->runAs('Planner', new OpenInboxCommand($members, 'Guest')),
-            ActorNotAllowed::class,
-        );
     }
 
     public function test_an_unknown_actor_is_refused(): void

@@ -15,7 +15,7 @@ use App\Processes\ProcessCommand;
  *
  * @extends ProcessCommand<int>
  */
-#[Authorize(ProcessPolicy::class, AccessType::Edit)]
+#[Authorize(ProcessPolicy::class, AccessType::Update)]
 final readonly class MoveOutputCommand extends ProcessCommand
 {
     public function __construct(public string $runId) {}

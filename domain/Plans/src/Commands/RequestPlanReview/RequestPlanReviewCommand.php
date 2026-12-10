@@ -17,7 +17,7 @@ use Domain\Plans\Policies\PlanPolicy;
  *
  * @extends PlanCommand<RecordIdentity>
  */
-#[Authorize(PlanPolicy::class, AccessType::Edit)]
+#[Authorize(PlanPolicy::class, AccessType::Update)]
 final readonly class RequestPlanReviewCommand extends PlanCommand
 {
     /**

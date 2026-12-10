@@ -15,7 +15,7 @@ use App\Processes\ProcessCommand;
  *
  * @extends ProcessCommand<null>
  */
-#[Authorize(ProcessPolicy::class, AccessType::Edit)]
+#[Authorize(ProcessPolicy::class, AccessType::Update)]
 final readonly class RevokeRunOutcomeAccessCommand extends ProcessCommand
 {
     public function __construct(public string $runId) {}

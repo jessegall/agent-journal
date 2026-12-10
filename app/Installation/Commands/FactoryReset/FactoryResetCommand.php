@@ -14,5 +14,5 @@ use App\Settings\Policies\SettingPolicy;
  *
  * @extends InstallationCommand<null>
  */
-#[Authorize(SettingPolicy::class, AccessType::Edit)]
+#[Authorize(SettingPolicy::class, AccessType::Update)]
 final readonly class FactoryResetCommand extends InstallationCommand {}

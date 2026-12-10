@@ -69,7 +69,7 @@ final readonly class TaskSummaryProvider implements SummaryProvider
 
     private function isReadable(Task $task): bool
     {
-        return $this->gate->allows(AccessType::Read->ability(), $task);
+        return $this->gate->allows(AccessType::View->ability(), $task);
     }
 
     private function summaryOf(Task $task, AssignmentHolderReader $holders): RecordSummary

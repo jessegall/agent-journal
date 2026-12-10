@@ -47,6 +47,6 @@ final readonly class ListAudience implements ListAudienceContract
      */
     private function canRead(User $user, string $model): bool
     {
-        return $this->gate->forUser($user)->allows(AccessType::Read->ability(), $model);
+        return $this->gate->forUser($user)->allows(AccessType::View->ability(), $model);
     }
 }

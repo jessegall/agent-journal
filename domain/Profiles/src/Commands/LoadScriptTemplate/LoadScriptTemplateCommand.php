@@ -17,7 +17,7 @@ use Domain\Scripts\Policies\ScriptTemplatePolicy;
  * @extends ProfileCommand<ProfileDraftData>
  */
 #[RetainedActorRequestKey]
-#[Authorize(ScriptTemplatePolicy::class, AccessType::Edit)]
+#[Authorize(ScriptTemplatePolicy::class, AccessType::Update)]
 final readonly class LoadScriptTemplateCommand extends ProfileCommand
 {
     public function __construct(public StartProfileKey $profile, public ScriptTemplateLoad $load) {}

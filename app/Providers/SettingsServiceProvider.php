@@ -46,7 +46,7 @@ final class SettingsServiceProvider extends ServiceProvider
     {
         $policies->register('Core', new PolicyDefinition(
             SettingPolicy::class,
-            [AccessType::Edit],
+            [AccessType::Update],
         ));
     }
 

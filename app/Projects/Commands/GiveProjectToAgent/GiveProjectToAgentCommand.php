@@ -18,7 +18,7 @@ use App\Projects\ProjectTarget;
  *
  * @extends ProjectCommand<null>
  */
-#[Authorize(ConnectionsPolicy::class, AccessType::Edit)]
+#[Authorize(ConnectionsPolicy::class, AccessType::Update)]
 final readonly class GiveProjectToAgentCommand extends ProjectCommand implements ProjectTarget
 {
     public function __construct(

@@ -267,7 +267,7 @@ class AccessServiceProvider extends ServiceProvider
         $assignments->registerAssignees(new AssigneeDefinition(User::storedType(), UserAssigneeProvider::class));
 
         $policies->register('Core', new PolicyDefinition(UserAccountPolicy::class, [
-            AccessType::Edit,
+            AccessType::Update,
             AccessType::Admin,
         ]));
 

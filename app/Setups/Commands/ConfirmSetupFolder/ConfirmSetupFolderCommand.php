@@ -15,7 +15,7 @@ use App\Setups\SetupCommand;
  *
  * @extends SetupCommand<null>
  */
-#[Authorize(SetupsPolicy::class, AccessType::Edit)]
+#[Authorize(SetupsPolicy::class, AccessType::Update)]
 final readonly class ConfirmSetupFolderCommand extends SetupCommand
 {
     public const string CONNECTED = 'connected';

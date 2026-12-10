@@ -26,7 +26,7 @@ final readonly class OpenSetupOnEntry
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if ($this->gate->denies(AccessType::Edit->ability(), SettingsRecord::class)) {
+        if ($this->gate->denies(AccessType::Update->ability(), SettingsRecord::class)) {
             return $next($request);
         }
 

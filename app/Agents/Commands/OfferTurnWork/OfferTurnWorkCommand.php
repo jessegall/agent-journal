@@ -15,7 +15,7 @@ use App\Bus\Attributes\Authorize;
  *
  * @extends AgentCommand<null>
  */
-#[Authorize(AgentPolicy::class, AccessType::Edit)]
+#[Authorize(AgentPolicy::class, AccessType::Update)]
 final readonly class OfferTurnWorkCommand extends AgentCommand
 {
     /**

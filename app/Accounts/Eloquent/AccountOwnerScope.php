@@ -48,6 +48,6 @@ final readonly class AccountOwnerScope implements Scope
 
         $gate = ($this->gate)();
 
-        return $gate->allows(AccessType::Read->ability(), Account::class);
+        return $gate->allows(AccessType::View->ability(), Account::class);
     }
 }

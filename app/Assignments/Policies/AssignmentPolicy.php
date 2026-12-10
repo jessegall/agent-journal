@@ -28,7 +28,7 @@ final readonly class AssignmentPolicy implements Policy
         return match (true) {
             $recipient === null => AccessType::Delete,
             $recipient->isSameAs($caller) => AccessType::Create,
-            default => AccessType::Edit,
+            default => AccessType::Update,
         };
     }
 }

@@ -16,7 +16,7 @@ use App\States\Engine\Enums\CommandEffectType;
  *
  * @extends AgentCommand<null>
  */
-#[Authorize(AgentPolicy::class, AccessType::Edit)]
+#[Authorize(AgentPolicy::class, AccessType::Update)]
 #[CommandEffectAttribute(CommandEffectType::Recovery)]
 final readonly class RecordHeartbeatCommand extends AgentCommand
 {

@@ -91,9 +91,9 @@ final class TasksDomain extends Domain implements
             new PolicyDefinition(
                 TaskPolicy::class,
                 [
-                    AccessType::Read,
+                    AccessType::View,
                     AccessType::Create,
-                    AccessType::Edit,
+                    AccessType::Update,
                     AccessType::Admin,
                 ],
             ),

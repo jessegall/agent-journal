@@ -46,7 +46,7 @@ final class ReportingDomain extends Domain implements McpToolProvider, PolicyPro
 
     public function policies(): array
     {
-        return [new PolicyDefinition(ReporterRunPolicy::class, [AccessType::Read, AccessType::Create])];
+        return [new PolicyDefinition(ReporterRunPolicy::class, [AccessType::View, AccessType::Create])];
     }
 
     public function settings(): ReporterConfiguration

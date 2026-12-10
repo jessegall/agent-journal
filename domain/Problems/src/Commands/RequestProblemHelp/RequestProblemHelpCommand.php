@@ -23,7 +23,7 @@ use Domain\Problems\ProblemCommand;
  */
 #[NeedsOneSnapshot]
 #[RetainedActorRequestKey]
-#[Authorize(ProblemPolicy::class, AccessType::Edit)]
+#[Authorize(ProblemPolicy::class, AccessType::Update)]
 final readonly class RequestProblemHelpCommand extends ProblemCommand
 {
     public function __construct(

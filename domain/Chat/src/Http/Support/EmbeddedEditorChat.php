@@ -44,7 +44,7 @@ final readonly class EmbeddedEditorChat
 
     private function profile(string $record): string|null
     {
-        if (! $this->gate->allows(AccessType::Read->ability(), Account::class)) {
+        if (! $this->gate->allows(AccessType::View->ability(), Account::class)) {
             return null;
         }
 

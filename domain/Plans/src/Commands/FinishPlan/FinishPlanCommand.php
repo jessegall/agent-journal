@@ -14,7 +14,7 @@ use Domain\Plans\Policies\PlanPolicy;
  *
  * @extends PlanCommand<null>
  */
-#[Authorize(PlanPolicy::class, AccessType::Edit)]
+#[Authorize(PlanPolicy::class, AccessType::Update)]
 final readonly class FinishPlanCommand extends PlanCommand
 {
     public function __construct(

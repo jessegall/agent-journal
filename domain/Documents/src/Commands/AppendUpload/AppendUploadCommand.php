@@ -13,7 +13,7 @@ use Domain\Documents\Policies\UploadPolicy;
 /**
  * @extends DocumentCommand<null>
  */
-#[Authorize(UploadPolicy::class, AccessType::Edit)]
+#[Authorize(UploadPolicy::class, AccessType::Update)]
 final readonly class AppendUploadCommand extends DocumentCommand
 {
     /**

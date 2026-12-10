@@ -60,7 +60,7 @@ final class SettingPageCatalogue implements NavigationProvider, TypeProvider
     {
         return [
             NavigationItem::link('settings', 'Settings', 'settings.settings', Icon::Settings, position: 90)
-                ->visibleWhen(AccessType::Edit, SettingsRecord::class),
+                ->visibleWhen(AccessType::Update, SettingsRecord::class),
         ];
     }
 

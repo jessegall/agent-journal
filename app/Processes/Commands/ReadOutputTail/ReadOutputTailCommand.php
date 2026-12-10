@@ -16,7 +16,7 @@ use App\Processes\ProcessCommand;
  *
  * @extends ProcessCommand<OutputTail>
  */
-#[Authorize(ProcessPolicy::class, AccessType::Read)]
+#[Authorize(ProcessPolicy::class, AccessType::View)]
 final readonly class ReadOutputTailCommand extends ProcessCommand
 {
     public function __construct(

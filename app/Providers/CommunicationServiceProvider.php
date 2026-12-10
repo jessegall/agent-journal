@@ -129,7 +129,7 @@ final class CommunicationServiceProvider extends ServiceProvider
 
     private function declareMessageReads(ReadEntitlementRegistry $reads): void
     {
-        $readGrant = ReadEntitlement::grant(InboxPolicy::class, AccessType::Read);
+        $readGrant = ReadEntitlement::grant(InboxPolicy::class, AccessType::View);
 
         $reads->declare('messages_read', $readGrant);
         $reads->declare('messages_read_unread', $readGrant);

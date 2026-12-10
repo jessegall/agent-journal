@@ -39,7 +39,7 @@ final class IntegrationsDomain extends Domain implements NavigationProvider, Pol
     public function policies(): array
     {
         return [
-            new PolicyDefinition(IntegrationPolicy::class, [AccessType::Read, AccessType::Create, AccessType::Delete]),
+            new PolicyDefinition(IntegrationPolicy::class, [AccessType::View, AccessType::Create, AccessType::Delete]),
         ];
     }
 }

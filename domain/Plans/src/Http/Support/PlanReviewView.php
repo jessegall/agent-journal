@@ -41,7 +41,7 @@ final readonly class PlanReviewView
     {
         $plan = PlanResolver::one($planId)->resolve();
 
-        $canEdit = $this->gate->allows(AccessType::Edit->ability(), $plan);
+        $canEdit = $this->gate->allows(AccessType::Update->ability(), $plan);
         $canDecide = $this->gate->allows(AccessType::Admin->ability(), $plan);
 
         $changes = Option::fromValue($plan->latestReview)->filter(

@@ -14,7 +14,7 @@ use Domain\Documents\Policies\DocumentPolicy;
  *
  * @extends DocumentCommand<null>
  */
-#[Authorize(DocumentPolicy::class, AccessType::Edit)]
+#[Authorize(DocumentPolicy::class, AccessType::Update)]
 final readonly class SettleDocumentCommand extends DocumentCommand
 {
     public function __construct(

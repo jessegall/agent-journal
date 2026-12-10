@@ -15,7 +15,7 @@ use Domain\Sequences\SequenceCommand;
  *
  * @extends SequenceCommand<null>
  */
-#[Authorize(SequencePolicy::class, AccessType::Edit)]
+#[Authorize(SequencePolicy::class, AccessType::Update)]
 final readonly class ChangeSequenceCommand extends SequenceCommand
 {
     /**

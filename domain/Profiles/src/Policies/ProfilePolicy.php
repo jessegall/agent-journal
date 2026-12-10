@@ -12,8 +12,8 @@ use Domain\Profiles\Models\Profile;
 final readonly class ProfilePolicy implements ScriptEditorPolicy
 {
     public const array EDITOR_ACCESSES = [
-        AccessType::Read,
-        AccessType::Edit,
+        AccessType::View,
+        AccessType::Update,
         AccessType::Create,
         AccessType::Execute,
         AccessType::Test,

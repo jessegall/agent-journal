@@ -88,8 +88,8 @@ final class BuiltInAuthorizationCatalogue
     private static function scriptEditor(array $definitions): SessionAuthorization
     {
         $grants = [
-            new PolicyGrant(AgentPolicy::class, AccessType::Edit),
-            new PolicyGrant(InboxPolicy::class, AccessType::Read),
+            new PolicyGrant(AgentPolicy::class, AccessType::Update),
+            new PolicyGrant(InboxPolicy::class, AccessType::View),
             new PolicyGrant(InboxPolicy::class, AccessType::Create),
         ];
 

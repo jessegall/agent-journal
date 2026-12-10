@@ -16,7 +16,7 @@ use App\Support\Data\RecordIdentity;
  *
  * @extends ProcessCommand<RecordIdentity>
  */
-#[Authorize(ProcessPolicy::class, AccessType::Edit)]
+#[Authorize(ProcessPolicy::class, AccessType::Update)]
 final readonly class AssessSegmentOutputCommand extends ProcessCommand
 {
     public function __construct(public string $processRunId, public string $segmentRunId) {}

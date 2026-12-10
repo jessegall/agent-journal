@@ -17,9 +17,9 @@ use App\Inboxes\Models\Inbox;
 final readonly class InboxPolicy implements Policy
 {
     public const array MESSAGE_ACCESSES = [
-        AccessType::Read,
+        AccessType::View,
         AccessType::Create,
-        AccessType::Edit,
+        AccessType::Update,
     ];
 
     public const array MEMBER_ACCESSES = [
@@ -29,9 +29,9 @@ final readonly class InboxPolicy implements Policy
     ];
 
     public const array ACCESSES = [
-        AccessType::Read,
+        AccessType::View,
         AccessType::Create,
-        AccessType::Edit,
+        AccessType::Update,
         AccessType::Delete,
         AccessType::Admin,
     ];

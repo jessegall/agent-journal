@@ -15,7 +15,7 @@ use App\Inboxes\Policies\InboxPolicy;
  *
  * @extends InboxCommand<null>
  */
-#[Authorize(InboxPolicy::class, AccessType::Edit)]
+#[Authorize(InboxPolicy::class, AccessType::Update)]
 final readonly class RemoveInboxMembersCommand extends InboxCommand
 {
     /**

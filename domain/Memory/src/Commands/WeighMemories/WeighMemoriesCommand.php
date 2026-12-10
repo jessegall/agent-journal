@@ -17,7 +17,7 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
  *
  * @extends MemoryCommand<int>
  */
-#[Authorize(MemoryPolicy::class, AccessType::Edit)]
+#[Authorize(MemoryPolicy::class, AccessType::Update)]
 final readonly class WeighMemoriesCommand extends MemoryCommand
 {
     /**

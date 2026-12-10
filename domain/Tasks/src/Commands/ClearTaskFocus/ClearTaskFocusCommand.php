@@ -15,7 +15,7 @@ use Domain\Tasks\TaskCommand;
  *
  * @extends TaskCommand<null>
  */
-#[Authorize(TaskPolicy::class, AccessType::Read)]
+#[Authorize(TaskPolicy::class, AccessType::View)]
 final readonly class ClearTaskFocusCommand extends TaskCommand
 {
     public function __construct(public string $taskId) {}

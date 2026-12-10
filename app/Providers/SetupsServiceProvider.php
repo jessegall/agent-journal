@@ -23,6 +23,6 @@ final class SetupsServiceProvider extends ServiceProvider
 
     public function boot(PolicyCatalogue $policies): void
     {
-        $policies->register('Core', new PolicyDefinition(SetupsPolicy::class, [AccessType::Create, AccessType::Edit]));
+        $policies->register('Core', new PolicyDefinition(SetupsPolicy::class, [AccessType::Create, AccessType::Update]));
     }
 }
