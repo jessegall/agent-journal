@@ -14,7 +14,7 @@ final readonly class UpdateInboxHandler extends CommandHandler
 {
     public function handle(Inbox $inbox, UpdateInboxData $data): Inbox
     {
-        $inbox->update($data);
+        $inbox->updateWith($data);
 
         return $inbox;
     }

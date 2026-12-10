@@ -46,7 +46,7 @@ final class Inbox extends RootModel
 
     // ----------[ Mutations ]----------
 
-    public function update(UpdateInboxData $data): void
+    public function updateWith(UpdateInboxData $data): void
     {
         $this->label = $data->label;
         $this->save();

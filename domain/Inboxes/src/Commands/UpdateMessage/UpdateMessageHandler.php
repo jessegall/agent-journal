@@ -15,7 +15,7 @@ final readonly class UpdateMessageHandler extends CommandHandler
 {
     public function handle(Message $message, Actor $actor, UpdateMessageData $data): Message
     {
-        $message->update($actor, $data);
+        $message->updateWith($actor, $data);
 
         return $message;
     }

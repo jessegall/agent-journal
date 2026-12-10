@@ -63,7 +63,7 @@ final class Message extends ChildModel
 
     // ----------[ Mutations ]----------
 
-    public function update(Actor $actor, UpdateMessageData $data): void
+    public function updateWith(Actor $actor, UpdateMessageData $data): void
     {
         $this->assertWriter($actor);
         $this->body = $data->body;
