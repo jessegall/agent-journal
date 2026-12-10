@@ -12,6 +12,9 @@ use Domain\Documents\Models\Report;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
+use App\Support\Resolver\Delegates\OneResolver;
+use App\Support\Resolver\Delegates\OptionResolver;
+use App\Support\Resolver\Delegates\CollectionResolver;
 
 /**
  * The Report records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -23,9 +26,6 @@ use PhpOption\Option;
  *
  * Written by php tools/refactor resolver-methods:
  *
- * @method static ReportResolver<Report> one(string $id)
- * @method static ReportResolver<Option<Report>> option(string $id)
- * @method static ReportResolver<Collection<int, Report>> collection(string|iterable<mixed> ...$ids)
  * @method ReportResolver<T> byId(string $id)
  * @method ReportResolver<T> byIds(list<string> $ids)
  * @method ReportResolver<T> locked(ReadLock $mode = ReadLock::Update)
@@ -54,5 +54,33 @@ class ReportResolver extends ModelResolver
     public static function modelClass(): string
     {
         return Report::class;
+    }
+    /**
+     * The record of the id; a missing one is refused by name.
+     *
+     * @return ReportResolver<Report>
+     */
+    public static function one(string $id): self
+    {
+        return self::delegateTo(OneResolver::byId($id));
+    }
+    /**
+     * The record of the id, or none.
+     *
+     * @return ReportResolver<Option<Report>>
+     */
+    public static function option(string $id): self
+    {
+        return self::delegateTo(OptionResolver::byId($id));
+    }
+    /**
+     * Every record of the ids, in key order; a missing one is refused by name.
+     *
+     * @param  string|iterable<mixed>  ...$ids  ids one by one, in lists or in nested lists
+     * @return ReportResolver<Collection<int, Report>>
+     */
+    public static function collection(string|iterable ...$ids): self
+    {
+        return self::delegateTo(CollectionResolver::byId(...$ids));
     }
 }

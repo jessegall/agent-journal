@@ -13,6 +13,9 @@ use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
+use App\Support\Resolver\Delegates\OneResolver;
+use App\Support\Resolver\Delegates\OptionResolver;
+use App\Support\Resolver\Delegates\CollectionResolver;
 
 /**
  * The Link records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -24,9 +27,6 @@ use PhpOption\Option;
  *
  * Written by php tools/refactor resolver-methods:
  *
- * @method static LinkResolver<Link> one(string $id)
- * @method static LinkResolver<Option<Link>> option(string $id)
- * @method static LinkResolver<Collection<int, Link>> collection(string|iterable<mixed> ...$ids)
  * @method LinkResolver<T> byId(string $id)
  * @method LinkResolver<T> byIds(list<string> $ids)
  * @method LinkResolver<T> locked(ReadLock $mode = ReadLock::Update)
@@ -50,6 +50,34 @@ class LinkResolver extends ModelResolver
     public static function modelClass(): string
     {
         return Link::class;
+    }
+    /**
+     * The record of the id; a missing one is refused by name.
+     *
+     * @return LinkResolver<Link>
+     */
+    public static function one(string $id): self
+    {
+        return self::delegateTo(OneResolver::byId($id));
+    }
+    /**
+     * The record of the id, or none.
+     *
+     * @return LinkResolver<Option<Link>>
+     */
+    public static function option(string $id): self
+    {
+        return self::delegateTo(OptionResolver::byId($id));
+    }
+    /**
+     * Every record of the ids, in key order; a missing one is refused by name.
+     *
+     * @param  string|iterable<mixed>  ...$ids  ids one by one, in lists or in nested lists
+     * @return LinkResolver<Collection<int, Link>>
+     */
+    public static function collection(string|iterable ...$ids): self
+    {
+        return self::delegateTo(CollectionResolver::byId(...$ids));
     }
 
     /**

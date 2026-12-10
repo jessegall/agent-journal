@@ -11,6 +11,9 @@ use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
+use App\Support\Resolver\Delegates\OneResolver;
+use App\Support\Resolver\Delegates\OptionResolver;
+use App\Support\Resolver\Delegates\CollectionResolver;
 
 /**
  * The Upload records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -22,9 +25,6 @@ use PhpOption\Option;
  *
  * Written by php tools/refactor resolver-methods:
  *
- * @method static UploadResolver<Upload> one(string $id)
- * @method static UploadResolver<Option<Upload>> option(string $id)
- * @method static UploadResolver<Collection<int, Upload>> collection(string|iterable<mixed> ...$ids)
  * @method UploadResolver<T> byId(string $id)
  * @method UploadResolver<T> byIds(list<string> $ids)
  * @method UploadResolver<T> locked(ReadLock $mode = ReadLock::Update)
@@ -48,5 +48,33 @@ class UploadResolver extends ModelResolver
     public static function modelClass(): string
     {
         return Upload::class;
+    }
+    /**
+     * The record of the id; a missing one is refused by name.
+     *
+     * @return UploadResolver<Upload>
+     */
+    public static function one(string $id): self
+    {
+        return self::delegateTo(OneResolver::byId($id));
+    }
+    /**
+     * The record of the id, or none.
+     *
+     * @return UploadResolver<Option<Upload>>
+     */
+    public static function option(string $id): self
+    {
+        return self::delegateTo(OptionResolver::byId($id));
+    }
+    /**
+     * Every record of the ids, in key order; a missing one is refused by name.
+     *
+     * @param  string|iterable<mixed>  ...$ids  ids one by one, in lists or in nested lists
+     * @return UploadResolver<Collection<int, Upload>>
+     */
+    public static function collection(string|iterable ...$ids): self
+    {
+        return self::delegateTo(CollectionResolver::byId(...$ids));
     }
 }

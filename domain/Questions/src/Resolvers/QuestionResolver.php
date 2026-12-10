@@ -11,6 +11,9 @@ use Carbon\CarbonImmutable;
 use Domain\Questions\Models\Question;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
+use App\Support\Resolver\Delegates\OneResolver;
+use App\Support\Resolver\Delegates\OptionResolver;
+use App\Support\Resolver\Delegates\CollectionResolver;
 
 /**
  * The Question records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -22,9 +25,6 @@ use PhpOption\Option;
  *
  * Written by php tools/refactor resolver-methods:
  *
- * @method static QuestionResolver<Question> one(string $id)
- * @method static QuestionResolver<Option<Question>> option(string $id)
- * @method static QuestionResolver<Collection<int, Question>> collection(string|iterable<mixed> ...$ids)
  * @method QuestionResolver<T> byId(string $id)
  * @method QuestionResolver<T> byIds(list<string> $ids)
  * @method QuestionResolver<T> locked(ReadLock $mode = ReadLock::Update)
@@ -52,5 +52,33 @@ class QuestionResolver extends ModelResolver
     public static function modelClass(): string
     {
         return Question::class;
+    }
+    /**
+     * The record of the id; a missing one is refused by name.
+     *
+     * @return QuestionResolver<Question>
+     */
+    public static function one(string $id): self
+    {
+        return self::delegateTo(OneResolver::byId($id));
+    }
+    /**
+     * The record of the id, or none.
+     *
+     * @return QuestionResolver<Option<Question>>
+     */
+    public static function option(string $id): self
+    {
+        return self::delegateTo(OptionResolver::byId($id));
+    }
+    /**
+     * Every record of the ids, in key order; a missing one is refused by name.
+     *
+     * @param  string|iterable<mixed>  ...$ids  ids one by one, in lists or in nested lists
+     * @return QuestionResolver<Collection<int, Question>>
+     */
+    public static function collection(string|iterable ...$ids): self
+    {
+        return self::delegateTo(CollectionResolver::byId(...$ids));
     }
 }

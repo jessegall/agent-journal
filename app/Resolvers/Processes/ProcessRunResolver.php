@@ -12,6 +12,9 @@ use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
+use App\Support\Resolver\Delegates\OneResolver;
+use App\Support\Resolver\Delegates\OptionResolver;
+use App\Support\Resolver\Delegates\CollectionResolver;
 
 /**
  * The ProcessRun records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -23,9 +26,6 @@ use PhpOption\Option;
  *
  * Written by php tools/refactor resolver-methods:
  *
- * @method static ProcessRunResolver<ProcessRun> one(string $id)
- * @method static ProcessRunResolver<Option<ProcessRun>> option(string $id)
- * @method static ProcessRunResolver<Collection<int, ProcessRun>> collection(string|iterable<mixed> ...$ids)
  * @method ProcessRunResolver<T> byId(string $id)
  * @method ProcessRunResolver<T> byIds(list<string> $ids)
  * @method ProcessRunResolver<T> locked(ReadLock $mode = ReadLock::Update)
@@ -59,6 +59,34 @@ class ProcessRunResolver extends ModelResolver
     public static function modelClass(): string
     {
         return ProcessRun::class;
+    }
+    /**
+     * The record of the id; a missing one is refused by name.
+     *
+     * @return ProcessRunResolver<ProcessRun>
+     */
+    public static function one(string $id): self
+    {
+        return self::delegateTo(OneResolver::byId($id));
+    }
+    /**
+     * The record of the id, or none.
+     *
+     * @return ProcessRunResolver<Option<ProcessRun>>
+     */
+    public static function option(string $id): self
+    {
+        return self::delegateTo(OptionResolver::byId($id));
+    }
+    /**
+     * Every record of the ids, in key order; a missing one is refused by name.
+     *
+     * @param  string|iterable<mixed>  ...$ids  ids one by one, in lists or in nested lists
+     * @return ProcessRunResolver<Collection<int, ProcessRun>>
+     */
+    public static function collection(string|iterable ...$ids): self
+    {
+        return self::delegateTo(CollectionResolver::byId(...$ids));
     }
 
     /**

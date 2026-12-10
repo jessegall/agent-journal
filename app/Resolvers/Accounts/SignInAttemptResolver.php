@@ -12,6 +12,9 @@ use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
+use App\Support\Resolver\Delegates\OneResolver;
+use App\Support\Resolver\Delegates\OptionResolver;
+use App\Support\Resolver\Delegates\CollectionResolver;
 
 /**
  * The SignInAttempt records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -23,9 +26,6 @@ use PhpOption\Option;
  *
  * Written by php tools/refactor resolver-methods:
  *
- * @method static SignInAttemptResolver<SignInAttempt> one(string $id)
- * @method static SignInAttemptResolver<Option<SignInAttempt>> option(string $id)
- * @method static SignInAttemptResolver<Collection<int, SignInAttempt>> collection(string|iterable<mixed> ...$ids)
  * @method SignInAttemptResolver<T> byId(string $id)
  * @method SignInAttemptResolver<T> byIds(list<string> $ids)
  * @method SignInAttemptResolver<T> locked(ReadLock $mode = ReadLock::Update)
@@ -47,6 +47,34 @@ class SignInAttemptResolver extends ModelResolver
     public static function modelClass(): string
     {
         return SignInAttempt::class;
+    }
+    /**
+     * The record of the id; a missing one is refused by name.
+     *
+     * @return SignInAttemptResolver<SignInAttempt>
+     */
+    public static function one(string $id): self
+    {
+        return self::delegateTo(OneResolver::byId($id));
+    }
+    /**
+     * The record of the id, or none.
+     *
+     * @return SignInAttemptResolver<Option<SignInAttempt>>
+     */
+    public static function option(string $id): self
+    {
+        return self::delegateTo(OptionResolver::byId($id));
+    }
+    /**
+     * Every record of the ids, in key order; a missing one is refused by name.
+     *
+     * @param  string|iterable<mixed>  ...$ids  ids one by one, in lists or in nested lists
+     * @return SignInAttemptResolver<Collection<int, SignInAttempt>>
+     */
+    public static function collection(string|iterable ...$ids): self
+    {
+        return self::delegateTo(CollectionResolver::byId(...$ids));
     }
 
     /**

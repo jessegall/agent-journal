@@ -10,6 +10,9 @@ use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
+use App\Support\Resolver\Delegates\OneResolver;
+use App\Support\Resolver\Delegates\OptionResolver;
+use App\Support\Resolver\Delegates\CollectionResolver;
 
 /**
  * The AgentStackRecord records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -21,9 +24,6 @@ use PhpOption\Option;
  *
  * Written by php tools/refactor resolver-methods:
  *
- * @method static AgentStackRecordResolver<AgentStackRecord> one(string $id)
- * @method static AgentStackRecordResolver<Option<AgentStackRecord>> option(string $id)
- * @method static AgentStackRecordResolver<Collection<int, AgentStackRecord>> collection(string|iterable<mixed> ...$ids)
  * @method AgentStackRecordResolver<T> byId(string $id)
  * @method AgentStackRecordResolver<T> byIds(list<string> $ids)
  * @method AgentStackRecordResolver<T> locked(ReadLock $mode = ReadLock::Update)
@@ -45,5 +45,33 @@ class AgentStackRecordResolver extends ModelResolver
     public static function modelClass(): string
     {
         return AgentStackRecord::class;
+    }
+    /**
+     * The record of the id; a missing one is refused by name.
+     *
+     * @return AgentStackRecordResolver<AgentStackRecord>
+     */
+    public static function one(string $id): self
+    {
+        return self::delegateTo(OneResolver::byId($id));
+    }
+    /**
+     * The record of the id, or none.
+     *
+     * @return AgentStackRecordResolver<Option<AgentStackRecord>>
+     */
+    public static function option(string $id): self
+    {
+        return self::delegateTo(OptionResolver::byId($id));
+    }
+    /**
+     * Every record of the ids, in key order; a missing one is refused by name.
+     *
+     * @param  string|iterable<mixed>  ...$ids  ids one by one, in lists or in nested lists
+     * @return AgentStackRecordResolver<Collection<int, AgentStackRecord>>
+     */
+    public static function collection(string|iterable ...$ids): self
+    {
+        return self::delegateTo(CollectionResolver::byId(...$ids));
     }
 }

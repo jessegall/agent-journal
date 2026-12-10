@@ -16,6 +16,9 @@ use App\Support\Resolver\Enums\ReadLock;
 use App\Support\Resolver\ModelResolver;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
+use App\Support\Resolver\Delegates\OneResolver;
+use App\Support\Resolver\Delegates\OptionResolver;
+use App\Support\Resolver\Delegates\CollectionResolver;
 
 /**
  * The AssignmentRecord records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -27,9 +30,6 @@ use PhpOption\Option;
  *
  * Written by php tools/refactor resolver-methods:
  *
- * @method static AssignmentRecordResolver<AssignmentRecord> one(string $id)
- * @method static AssignmentRecordResolver<Option<AssignmentRecord>> option(string $id)
- * @method static AssignmentRecordResolver<Collection<int, AssignmentRecord>> collection(string|iterable<mixed> ...$ids)
  * @method AssignmentRecordResolver<T> byId(string $id)
  * @method AssignmentRecordResolver<T> byIds(list<string> $ids)
  * @method AssignmentRecordResolver<T> locked(ReadLock $mode = ReadLock::Update)
@@ -49,6 +49,34 @@ class AssignmentRecordResolver extends ModelResolver
     public static function modelClass(): string
     {
         return AssignmentRecord::class;
+    }
+    /**
+     * The record of the id; a missing one is refused by name.
+     *
+     * @return AssignmentRecordResolver<AssignmentRecord>
+     */
+    public static function one(string $id): self
+    {
+        return self::delegateTo(OneResolver::byId($id));
+    }
+    /**
+     * The record of the id, or none.
+     *
+     * @return AssignmentRecordResolver<Option<AssignmentRecord>>
+     */
+    public static function option(string $id): self
+    {
+        return self::delegateTo(OptionResolver::byId($id));
+    }
+    /**
+     * Every record of the ids, in key order; a missing one is refused by name.
+     *
+     * @param  string|iterable<mixed>  ...$ids  ids one by one, in lists or in nested lists
+     * @return AssignmentRecordResolver<Collection<int, AssignmentRecord>>
+     */
+    public static function collection(string|iterable ...$ids): self
+    {
+        return self::delegateTo(CollectionResolver::byId(...$ids));
     }
 
     /**

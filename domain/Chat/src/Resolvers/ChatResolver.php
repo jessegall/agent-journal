@@ -16,6 +16,9 @@ use Domain\Chat\Models\Chat;
 use Exception;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
+use App\Support\Resolver\Delegates\OneResolver;
+use App\Support\Resolver\Delegates\OptionResolver;
+use App\Support\Resolver\Delegates\CollectionResolver;
 
 /**
  * The Chat records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -27,9 +30,6 @@ use PhpOption\Option;
  *
  * Written by php tools/refactor resolver-methods:
  *
- * @method static ChatResolver<Chat> one(string $id)
- * @method static ChatResolver<Option<Chat>> option(string $id)
- * @method static ChatResolver<Collection<int, Chat>> collection(string|iterable<mixed> ...$ids)
  * @method ChatResolver<T> byId(string $id)
  * @method ChatResolver<T> byIds(list<string> $ids)
  * @method ChatResolver<T> locked(ReadLock $mode = ReadLock::Update)
@@ -70,6 +70,34 @@ class ChatResolver extends ModelResolver
     public static function modelClass(): string
     {
         return Chat::class;
+    }
+    /**
+     * The record of the id; a missing one is refused by name.
+     *
+     * @return ChatResolver<Chat>
+     */
+    public static function one(string $id): self
+    {
+        return self::delegateTo(OneResolver::byId($id));
+    }
+    /**
+     * The record of the id, or none.
+     *
+     * @return ChatResolver<Option<Chat>>
+     */
+    public static function option(string $id): self
+    {
+        return self::delegateTo(OptionResolver::byId($id));
+    }
+    /**
+     * Every record of the ids, in key order; a missing one is refused by name.
+     *
+     * @param  string|iterable<mixed>  ...$ids  ids one by one, in lists or in nested lists
+     * @return ChatResolver<Collection<int, Chat>>
+     */
+    public static function collection(string|iterable ...$ids): self
+    {
+        return self::delegateTo(CollectionResolver::byId(...$ids));
     }
 
     /**

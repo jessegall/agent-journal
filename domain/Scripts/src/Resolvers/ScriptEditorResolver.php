@@ -11,6 +11,9 @@ use Carbon\CarbonImmutable;
 use Domain\Scripts\Models\ScriptEditor;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
+use App\Support\Resolver\Delegates\OneResolver;
+use App\Support\Resolver\Delegates\OptionResolver;
+use App\Support\Resolver\Delegates\CollectionResolver;
 
 /**
  * The script editor records a caller may read: every method reads within them. The standard makers stand on
@@ -22,9 +25,6 @@ use PhpOption\Option;
  *
  * Written by php tools/refactor resolver-methods:
  *
- * @method static ScriptEditorResolver<ScriptEditor> one(string $id)
- * @method static ScriptEditorResolver<Option<ScriptEditor>> option(string $id)
- * @method static ScriptEditorResolver<Collection<int, ScriptEditor>> collection(string|iterable<mixed> ...$ids)
  * @method ScriptEditorResolver<T> byId(string $id)
  * @method ScriptEditorResolver<T> byIds(list<string> $ids)
  * @method ScriptEditorResolver<T> locked(ReadLock $mode = ReadLock::Update)
@@ -58,5 +58,33 @@ class ScriptEditorResolver extends ModelResolver
     public static function modelClass(): string
     {
         return ScriptEditor::class;
+    }
+    /**
+     * The record of the id; a missing one is refused by name.
+     *
+     * @return ScriptEditorResolver<ScriptEditor>
+     */
+    public static function one(string $id): self
+    {
+        return self::delegateTo(OneResolver::byId($id));
+    }
+    /**
+     * The record of the id, or none.
+     *
+     * @return ScriptEditorResolver<Option<ScriptEditor>>
+     */
+    public static function option(string $id): self
+    {
+        return self::delegateTo(OptionResolver::byId($id));
+    }
+    /**
+     * Every record of the ids, in key order; a missing one is refused by name.
+     *
+     * @param  string|iterable<mixed>  ...$ids  ids one by one, in lists or in nested lists
+     * @return ScriptEditorResolver<Collection<int, ScriptEditor>>
+     */
+    public static function collection(string|iterable ...$ids): self
+    {
+        return self::delegateTo(CollectionResolver::byId(...$ids));
     }
 }

@@ -9,6 +9,9 @@ use App\Support\Resolver\Enums\ReadLock;
 use App\Support\Resolver\ModelResolver;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
+use App\Support\Resolver\Delegates\OneResolver;
+use App\Support\Resolver\Delegates\OptionResolver;
+use App\Support\Resolver\Delegates\CollectionResolver;
 
 /**
  * The PendingFactDelivery records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -20,9 +23,6 @@ use PhpOption\Option;
  *
  * Written by php tools/refactor resolver-methods:
  *
- * @method static PendingFactDeliveryResolver<PendingFactDelivery> one(string $id)
- * @method static PendingFactDeliveryResolver<Option<PendingFactDelivery>> option(string $id)
- * @method static PendingFactDeliveryResolver<Collection<int, PendingFactDelivery>> collection(string|iterable<mixed> ...$ids)
  * @method PendingFactDeliveryResolver<T> byId(string $id)
  * @method PendingFactDeliveryResolver<T> byIds(list<string> $ids)
  * @method PendingFactDeliveryResolver<T> locked(ReadLock $mode = ReadLock::Update)
@@ -37,5 +37,33 @@ class PendingFactDeliveryResolver extends ModelResolver
     public static function modelClass(): string
     {
         return PendingFactDelivery::class;
+    }
+    /**
+     * The record of the id; a missing one is refused by name.
+     *
+     * @return PendingFactDeliveryResolver<PendingFactDelivery>
+     */
+    public static function one(string $id): self
+    {
+        return self::delegateTo(OneResolver::byId($id));
+    }
+    /**
+     * The record of the id, or none.
+     *
+     * @return PendingFactDeliveryResolver<Option<PendingFactDelivery>>
+     */
+    public static function option(string $id): self
+    {
+        return self::delegateTo(OptionResolver::byId($id));
+    }
+    /**
+     * Every record of the ids, in key order; a missing one is refused by name.
+     *
+     * @param  string|iterable<mixed>  ...$ids  ids one by one, in lists or in nested lists
+     * @return PendingFactDeliveryResolver<Collection<int, PendingFactDelivery>>
+     */
+    public static function collection(string|iterable ...$ids): self
+    {
+        return self::delegateTo(CollectionResolver::byId(...$ids));
     }
 }

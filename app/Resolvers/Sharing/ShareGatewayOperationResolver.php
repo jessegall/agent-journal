@@ -12,6 +12,9 @@ use Carbon\CarbonImmutable;
 use Exception;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
+use App\Support\Resolver\Delegates\OneResolver;
+use App\Support\Resolver\Delegates\OptionResolver;
+use App\Support\Resolver\Delegates\CollectionResolver;
 
 /**
  * The ShareGatewayOperation records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -23,9 +26,6 @@ use PhpOption\Option;
  *
  * Written by php tools/refactor resolver-methods:
  *
- * @method static ShareGatewayOperationResolver<ShareGatewayOperation> one(string $id)
- * @method static ShareGatewayOperationResolver<Option<ShareGatewayOperation>> option(string $id)
- * @method static ShareGatewayOperationResolver<Collection<int, ShareGatewayOperation>> collection(string|iterable<mixed> ...$ids)
  * @method ShareGatewayOperationResolver<T> byId(string $id)
  * @method ShareGatewayOperationResolver<T> byIds(list<string> $ids)
  * @method ShareGatewayOperationResolver<T> locked(ReadLock $mode = ReadLock::Update)
@@ -48,6 +48,34 @@ class ShareGatewayOperationResolver extends ModelResolver
     public static function modelClass(): string
     {
         return ShareGatewayOperation::class;
+    }
+    /**
+     * The record of the id; a missing one is refused by name.
+     *
+     * @return ShareGatewayOperationResolver<ShareGatewayOperation>
+     */
+    public static function one(string $id): self
+    {
+        return self::delegateTo(OneResolver::byId($id));
+    }
+    /**
+     * The record of the id, or none.
+     *
+     * @return ShareGatewayOperationResolver<Option<ShareGatewayOperation>>
+     */
+    public static function option(string $id): self
+    {
+        return self::delegateTo(OptionResolver::byId($id));
+    }
+    /**
+     * Every record of the ids, in key order; a missing one is refused by name.
+     *
+     * @param  string|iterable<mixed>  ...$ids  ids one by one, in lists or in nested lists
+     * @return ShareGatewayOperationResolver<Collection<int, ShareGatewayOperation>>
+     */
+    public static function collection(string|iterable ...$ids): self
+    {
+        return self::delegateTo(CollectionResolver::byId(...$ids));
     }
 
     protected static function missing(string $id): Exception
