@@ -67,16 +67,6 @@ final class MemoryDomain extends Domain implements
         return [];
     }
 
-    public function policies(): array
-    {
-        return [
-            new PolicyDefinition(
-                MemoryPolicy::class,
-                [AccessType::View, AccessType::Create, AccessType::Update],
-            ),
-        ];
-    }
-
     public function searchSources(): array
     {
         return [SearchSource::make('memory', 'Memories', Icon::Memory, MemorySearchAccess::class, MemorySearchProvider::class)];

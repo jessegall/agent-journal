@@ -116,31 +116,15 @@ final class CommunicationServiceProvider extends ServiceProvider
     ): void {
         $routes->open('communication.');
         $changes->register(MessageChangeSource::class);
-        $grants->allowAccesses(GrantRegistry::INBOX_MEMBER, InboxPolicy::class, InboxPolicy::MEMBER_ACCESSES);
-        $grants->allowAccesses('provision actor inbox', InboxPolicy::class, [AccessType::Create]);
-        $grants->allowAccesses('installation owner', InboxPolicy::class, [AccessType::Create]);
-        $grants->allowAccesses(CreateFirstAccountCommand::WORK, InboxPolicy::class, [AccessType::Create]);
-        $grants->allowAccesses(RegisterUserCommand::WORK, InboxPolicy::class, [AccessType::Create]);
-        $grants->allowAccesses(RestoreFactoryResetOwnerCommand::WORK, InboxPolicy::class, [AccessType::Create]);
-        $grants->allowAccesses('terminal registration', InboxPolicy::class, [AccessType::Create]);
-        $grants->allowAccesses('driver switch', InboxPolicy::class, InboxPolicy::MESSAGE_ACCESSES);
-        $grants->allowAccesses('child stopped', InboxPolicy::class, InboxPolicy::MESSAGE_ACCESSES);
     }
 
     private function declareMessageReads(ReadEntitlementRegistry $reads): void
     {
-        $readGrant = ReadEntitlement::grant(InboxPolicy::class, AccessType::View);
 
-        $reads->declare('messages_read', $readGrant);
-        $reads->declare('messages_read_unread', $readGrant);
-        $reads->declare('questions_read', $readGrant);
-        $reads->declare('inbox_history', $readGrant);
-        $reads->declare('attachments_read', $readGrant);
     }
 
     private function registerMessagePolicies(PolicyCatalogue $policies): void
     {
-        $policies->register('Core', new PolicyDefinition(InboxPolicy::class, InboxPolicy::ACCESSES));
     }
 
     private function registerDestinations(DestinationRegistry $destinations, ActorTypeRegistry $actorTypes): void

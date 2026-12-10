@@ -66,11 +66,6 @@ final class SkillsServiceProvider extends ServiceProvider
             fn (Schedule $schedule) => $schedule->command('skill:refresh')->everyFiveMinutes()->withoutOverlapping(),
         );
 
-        $policies->register('Core', new PolicyDefinition(
-            SkillPolicy::class,
-            [AccessType::View, AccessType::Update],
-        ));
-
     }
 
     private function skillRepository(Application $app): LazySkillCatalogue

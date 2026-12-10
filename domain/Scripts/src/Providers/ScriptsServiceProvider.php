@@ -81,7 +81,6 @@ final class ScriptsServiceProvider extends ServiceProvider
         ScriptDefinitionsBootstrapper $definitions,
     ): void {
         $classes->exposeCoreClasses();
-        $grants->allowAccesses('idle script editor', AgentPolicy::class, AgentPolicy::AGENT_ACCESSES);
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');
         $objects->register(WorkspaceScriptObject::class);
         $this->registerScriptKeywords($keywords);

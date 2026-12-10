@@ -464,18 +464,6 @@ final readonly class DomainEntry
     }
 
     /**
-     * The policies this domain registers; none without PolicyProvider.
-     *
-     * @return list<PolicyDefinition>
-     */
-    public function policies(): array
-    {
-        return $this->provided(PolicyProvider::class)
-            ->map(fn (PolicyProvider $domain) => $domain->policies())
-            ->getOrElse([]);
-    }
-
-    /**
      * Adds this domain's MCP tools, resources and overview sections to the registration; none without McpToolProvider.
      */
     public function registerMcpToolsIn(McpRegistration $registration): void

@@ -77,12 +77,7 @@ final class PlansServiceProvider extends ServiceProvider
 
     private function declareReads(ReadEntitlementRegistry $reads): void
     {
-        $grant = ReadEntitlement::grant(PlanPolicy::class);
 
-        $reads->declare('plans_read', $grant);
-        $reads->declare('plans_list', $grant);
-        $reads->declare('plans_assigned', $grant);
-        $reads->declare('phases_read', $grant);
     }
 
     private function registerChildPages(ChildPageRegistry $children): void

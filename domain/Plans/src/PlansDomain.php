@@ -103,16 +103,6 @@ final class PlansDomain extends Domain implements
         ];
     }
 
-    public function policies(): array
-    {
-        return [
-            new PolicyDefinition(
-                PlanPolicy::class,
-                [AccessType::View, AccessType::Create, AccessType::Update],
-            ),
-        ];
-    }
-
     public function skills(): array
     {
         return [PlanSkill::class];

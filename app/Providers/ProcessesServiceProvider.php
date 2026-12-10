@@ -115,28 +115,12 @@ final class ProcessesServiceProvider extends ServiceProvider
 
     private function registerProcessPolicies(PolicyCatalogue $policies, GrantRegistry $entries): void
     {
-        $policies->register('Core', new PolicyDefinition(
-            ProcessPolicy::class,
-            [
-                ...ProcessPolicy::RUN_ACCESSES,
-                AccessType::Update,
-            ],
-        ));
-
-        $policies->register('Core', new PolicyDefinition(ProcessRunPolicy::class, [
-            AccessType::Update,
-        ]));
-
-        $policies->register('Core', new PolicyDefinition(RuleProposalPolicy::class, [AccessType::Update]));
-
-        $entries->allowAccesses(WatchedRunReport::ENTRY, ProcessPolicy::class, ProcessPolicy::RUN_ACCESSES);
 
         // An approved reader activates its rules, which marks the project's unfinished runs stale.
         $approval = [
             AccessType::Update,
         ];
 
-        $entries->allowAccesses(ApproveProvenReaderCommand::APPROVAL_ENTRY, ProcessPolicy::class, $approval);
     }
 
     private function scheduleProcessMaintenance(): void

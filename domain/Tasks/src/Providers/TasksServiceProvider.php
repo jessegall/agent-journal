@@ -79,12 +79,6 @@ final class TasksServiceProvider extends ServiceProvider
 
         $this->registerRecordReads($reads, $summaries);
 
-        $systemEntries->allowAccesses(
-            BindTaskVerificationResult::ENTRY,
-            TaskPolicy::class,
-            TaskPolicy::AUTHOR_ACCESSES,
-        );
-
         $homeSources->add(TasksHomeSource::class);
         $this->registerChildPages($children);
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');
@@ -95,16 +89,12 @@ final class TasksServiceProvider extends ServiceProvider
      */
     private function registerRecordReads(ReadEntitlementRegistry $reads, RecordSummaryRegistryContract $summaries): void
     {
-        $readGrant = ReadEntitlement::grant(TaskPolicy::class);
         $summaries->register(Task::linkType(), TaskSummaryProvider::class);
         $this->declareReads($reads, $readGrant);
     }
 
     private function declareReads(ReadEntitlementRegistry $reads, ReadEntitlement $grant): void
     {
-        $reads->declare('tasks_read', $grant);
-        $reads->declare('tasks_list', $grant);
-        $reads->declare('tasks_assigned', $grant);
     }
 
     private function registerChildPages(ChildPageRegistry $children): void

@@ -109,20 +109,6 @@ final class NotesDomain extends Domain implements
         ];
     }
 
-    public function policies(): array
-    {
-        return [
-            new PolicyDefinition(
-                NotePolicy::class,
-                [AccessType::View, AccessType::Create, AccessType::Update, AccessType::Delete],
-            ),
-            new PolicyDefinition(
-                NoteWorkPolicy::class,
-                [AccessType::View, AccessType::Create, AccessType::Update, AccessType::Delete],
-            ),
-        ];
-    }
-
     public function states(): array
     {
         return [

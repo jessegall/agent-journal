@@ -32,8 +32,6 @@ final class ReportingServiceProvider extends ServiceProvider
         HomeSourceRegistry $homeSources,
         SetupProviderRegistry $setups,
     ): void {
-        $reads->declare(ReporterChangesReadResult::TOOL, ReadEntitlement::grant(ReporterRunPolicy::class));
-        $systemEntries->allowAccesses(ReportingDomain::JOURNAL_ENTRY, AgentPolicy::class, AgentPolicy::AGENT_ACCESSES);
         $homeSources->add(UpdateReportHomeSource::class);
         $setups->add(UpdateReportsSetup::class);
         $this->callAfterResolving(Schedule::class, self::scheduleReports(...));

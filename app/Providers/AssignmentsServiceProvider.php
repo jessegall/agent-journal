@@ -43,20 +43,6 @@ final class AssignmentsServiceProvider extends ServiceProvider
 
     public function boot(PolicyCatalogue $policies, ReadEntitlementRegistry $reads): void
     {
-        $readGrant = ReadEntitlement::grant(AssignmentPolicy::class);
-
-        $reads->declare('assignees_list', $readGrant);
-        $reads->declare('assignments_read', $readGrant);
-
-        $policies->register('Core', new PolicyDefinition(
-            AssignmentPolicy::class,
-            [
-                AccessType::View,
-                AccessType::Create,
-                AccessType::Update,
-                AccessType::Delete,
-            ],
-        ));
 
         $this->loadCoreRoutes('assignments/assignments.php');
 

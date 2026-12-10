@@ -43,10 +43,6 @@ final class SharingServiceProvider extends ServiceProvider
 
     public function boot(ShareGatewayRegistry $gateways, DomainRegistry $domains, PolicyCatalogue $policies, ChildPageRegistry $children): void
     {
-        $policies->register('Core', new PolicyDefinition(
-            SharingPolicy::class,
-            [AccessType::Create],
-        ));
 
         $this->registerCoreGateways($gateways);
         $this->registerSharePages($children);

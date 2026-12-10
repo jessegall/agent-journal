@@ -49,16 +49,6 @@ final class ScriptsDomain extends Domain implements NavigationProvider, TypeProv
         ];
     }
 
-    public function policies(): array
-    {
-        return [
-            new PolicyDefinition(
-                ScriptTemplatePolicy::class,
-                [AccessType::Create, AccessType::Update, AccessType::Delete],
-            ),
-        ];
-    }
-
     public function types(): array
     {
         return [

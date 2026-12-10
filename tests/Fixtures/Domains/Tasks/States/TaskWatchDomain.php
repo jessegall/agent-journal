@@ -42,9 +42,4 @@ final class TaskWatchDomain extends Domain implements CommandProvider, StateProv
     {
         return [RecordTaskFinishedCommand::class, RecordTaskCancelledCommand::class];
     }
-
-    public function policies(): array
-    {
-        return [new PolicyDefinition(TaskWatchPolicy::class, [AccessType::View, AccessType::Create, AccessType::Update, AccessType::Delete])];
-    }
 }

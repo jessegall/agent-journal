@@ -68,19 +68,12 @@ class DomainServiceProvider extends ServiceProvider
     }
 
     /**
-     * The domains' policies are registered during boot like Core's; once every provider has booted, the command and
-     * settings registries, the MCP catalogue, the search sources and the record policy mappings are checked, so a
-     * declaration the application cannot start with fails the boot whichever provider registered its policy.
+     * Once every provider has booted, the command and settings registries, the MCP catalogue and the search sources
+     * are checked, so a declaration the application cannot start with fails the boot.
      */
-    public function boot(
-        DomainRegistry $registry,
-        PolicyCatalogue $policies,
-    ): void {
+    public function boot(DomainRegistry $registry): void
+    {
         foreach ($registry->all() as $entry) {
-            foreach ($entry->policies() as $policy) {
-                $policies->register($entry->name, $policy);
-            }
-
             // A domain's texts for agents sit in its own lang folder, under its name in snake case.
             $this->loadTranslationsFrom(dirname($entry->folder).'/lang', Str::snake($entry->name));
         }

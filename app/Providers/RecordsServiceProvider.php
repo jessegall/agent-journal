@@ -47,8 +47,6 @@ final class RecordsServiceProvider extends ServiceProvider
             new PolicyDefinition(RecordLinkPolicy::class, [AccessType::Create, AccessType::Update]),
         );
 
-        $grants->allowAccesses(ReplyHookPipeline::WORK, RecordLinkPolicy::class, [AccessType::Create]);
-
         $this->loadCoreRoutes('records/links.php');
     }
 }

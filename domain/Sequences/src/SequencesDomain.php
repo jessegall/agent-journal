@@ -45,20 +45,6 @@ final class SequencesDomain extends Domain implements
         return ['sequence' => SequenceDraftBuilder::class];
     }
 
-    public function policies(): array
-    {
-        return [
-            new PolicyDefinition(
-                SequenceRunPolicy::class,
-                [AccessType::Create, AccessType::Update],
-            ),
-            new PolicyDefinition(
-                SequencePolicy::class,
-                [AccessType::View, AccessType::Create, AccessType::Update],
-            ),
-        ];
-    }
-
     /**
      * @return list<class-string<Domain>>
      */

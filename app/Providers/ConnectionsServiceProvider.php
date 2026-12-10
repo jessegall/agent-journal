@@ -56,12 +56,7 @@ final class ConnectionsServiceProvider extends ServiceProvider
     public function boot(PolicyCatalogue $policies, GrantRegistry $entries, ListReadRegistry $lists): void
     {
         $lists->register(PageData::Projects, ConnectionsPolicy::model());
-        $entries->allow(ConnectFoundFolder::ENTRY, ConnectionsPolicy::class);
 
-        $policies->register('Core', new PolicyDefinition(
-            ConnectionsPolicy::class,
-            [AccessType::View, AccessType::Create, AccessType::Update, AccessType::Delete],
-        ));
     }
 
     private function bindProjectAccess(): void

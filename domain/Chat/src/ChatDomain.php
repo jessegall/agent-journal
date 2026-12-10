@@ -96,12 +96,6 @@ final class ChatDomain extends Domain implements
         ];
     }
 
-    public function policies(): array
-    {
-        return [
-        ];
-    }
-
     public function skills(): array
     {
         return [ChatSkill::class];

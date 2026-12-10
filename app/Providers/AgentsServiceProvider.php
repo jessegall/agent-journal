@@ -193,22 +193,12 @@ final class AgentsServiceProvider extends ServiceProvider
 
     private function registerAgentPolicies(PolicyCatalogue $policies): void
     {
-        $policies->register('Core', new PolicyDefinition(ActivityPolicy::class, [AccessType::View]));
-
-        $policies->register('Core', new PolicyDefinition(AgentPolicy::class, AgentPolicy::AGENT_ACCESSES));
 
     }
 
     private function allowSystemEntries(GrantRegistry $entries): void
     {
-        $entries->allowAccesses('account reconciliation', AgentPolicy::class, []);
 
-        $entries->allowAccesses('driver switch', AgentPolicy::class, [
-            ...AgentPolicy::AGENT_ACCESSES,
-        ]);
-
-        $entries->allowAccesses('terminal registration', AgentPolicy::class, AgentPolicy::AGENT_ACCESSES);
-        $entries->allow(TurnStartService::CLAIM_ENTRY, AccountPolicy::class);
     }
 
     private function registerAgentActors(ActorProviderRegistration $actors): void

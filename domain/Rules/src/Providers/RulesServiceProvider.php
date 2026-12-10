@@ -32,11 +32,6 @@ final class RulesServiceProvider extends ServiceProvider
     {
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');
 
-        $readGrant = ReadEntitlement::grant(RulePolicy::class);
-
-        $reads->declare('rules_read', $readGrant);
-        $reads->declare('rules_list', $readGrant);
-
         // A missing rule is not found; a rule no longer proposed is a review error on the review buttons.
         if ($this->isHandler($exceptions)) {
             $exceptions->map(

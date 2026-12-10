@@ -20,10 +20,6 @@ final class MemoryServiceProvider extends ServiceProvider
 
     public function boot(ReadEntitlementRegistry $reads): void
     {
-        $readGrant = ReadEntitlement::grant(MemoryPolicy::class);
-
-        $reads->declare('memories_read', $readGrant);
-        $reads->declare('memories_list', $readGrant);
 
     }
 }

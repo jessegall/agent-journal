@@ -33,11 +33,6 @@ final class QuestionsDomain extends Domain implements BaseStateProvider, McpTool
         return [];
     }
 
-    public function policies(): array
-    {
-        return [new PolicyDefinition(QuestionPolicy::class, [AccessType::Create])];
-    }
-
     public function mcpResources(): array
     {
         return [];

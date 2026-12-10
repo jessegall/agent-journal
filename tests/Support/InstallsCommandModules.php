@@ -110,46 +110,12 @@ trait InstallsCommandModules
             )
             : $owner, $owners);
 
-        $this->registerPoliciesOf($domains, self::MODULES);
         $commandRegistry = CommandRegistry::from(
             [CoreCommandCatalogue::owner(), ...$owners],
             $this->app->make(PipelineRunner::class),
         );
         $this->app->instance(CommandRegistry::class, $commandRegistry);
         $this->app->forgetScopedInstances();
-    }
-
-    /**
-     * Registers the test modules' policies as the application's boot does, so their commands' declarations can be
-     * granted; the booted domains and an earlier install registered their own policies already.
-     *
-     * @param  list<class-string>  $moduleClasses
-     */
-    private function registerPoliciesOf(DomainRegistry $domains, array $moduleClasses): void
-    {
-        $catalogue = $this->app->make(PolicyCatalogue::class);
-        $registered = array_map(fn (PolicyDefinition $policy) => $policy->policy, $catalogue->definitions());
-
-        if (! in_array(FixturePolicy::class, $registered, true)) {
-            $catalogue->register(
-                'Core',
-                new PolicyDefinition(FixturePolicy::class, [AccessType::View, AccessType::Create, AccessType::Update, AccessType::Delete]),
-            );
-        }
-
-        foreach ($domains->all() as $entry) {
-            if (! in_array($entry->className(), $moduleClasses, true)) {
-                continue;
-            }
-
-            foreach ($entry->policies() as $policy) {
-                if (in_array($policy->policy, $registered, true)) {
-                    continue;
-                }
-
-                $catalogue->register($entry->name, $policy);
-            }
-        }
     }
 
     /**
@@ -162,7 +128,6 @@ trait InstallsCommandModules
     {
         $domains = $this->domainsWith(...$moduleClasses);
         $this->app->instance(DomainRegistry::class, $domains);
-        $this->registerPoliciesOf($domains, array_values($moduleClasses));
         $commandDeclarations = $domains->commandDeclarations(
             CoreCommandCatalogue::owner(),
             $this->app->make(PipelineRunner::class),

@@ -98,17 +98,11 @@ final class StartPolicyServiceProvider extends ServiceProvider
     private function declareOrientationReads(ReadEntitlementRegistry $reads): void
     {
         foreach (BuiltInAuthorizationCatalogue::ORIENTATION_READS as $read) {
-            $reads->declare($read, ReadEntitlement::named());
         }
     }
 
     private function registerProfilePolicies(PolicyCatalogue $policies, GrantRegistry $entries): void
     {
-        $entries->allow('driver switch', AccountPolicy::class);
 
-        $policies->register('Core', new PolicyDefinition(
-            AccountPolicy::class,
-            [AccessType::View, AccessType::Create, AccessType::Update, AccessType::Delete],
-        ));
     }
 }

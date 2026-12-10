@@ -65,8 +65,6 @@ final class ProfileScriptsServiceProvider extends ServiceProvider
 
     public function boot(GrantRegistry $grants): void
     {
-        $grants->allowAccesses('driver switch', ProfilePolicy::class, []);
-        $grants->allowAccesses('script rehearsal', ProfilePolicy::class, []);
 
         $routes = dirname(__DIR__, 2).'/routes';
         $this->loadRoutesFrom($routes.'/pages.php');

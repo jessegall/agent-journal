@@ -84,20 +84,6 @@ final class TasksDomain extends Domain implements
         return [NavigationItem::link('list', 'Tasks', 'tasks.list', Icon::Tasks, position: 10)];
     }
 
-    public function policies(): array
-    {
-        return [
-            new PolicyDefinition(
-                TaskPolicy::class,
-                [
-                    AccessType::View,
-                    AccessType::Create,
-                    AccessType::Update,
-                ],
-            ),
-        ];
-    }
-
     /**
      * An agent's start refused on unfinished prerequisites keeps its wait once the start rolled back.
      */

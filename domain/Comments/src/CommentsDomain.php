@@ -44,11 +44,6 @@ final class CommentsDomain extends Domain implements
         return [Comment::linkType() => CommentRecordProvider::class];
     }
 
-    public function policies(): array
-    {
-        return [new PolicyDefinition(CommentPolicy::class, [AccessType::Create])];
-    }
-
     public function shareRecords(): array
     {
         return [

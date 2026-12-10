@@ -44,10 +44,6 @@ final class SettingsServiceProvider extends ServiceProvider
 
     public function boot(PolicyCatalogue $policies): void
     {
-        $policies->register('Core', new PolicyDefinition(
-            SettingPolicy::class,
-            [AccessType::Update],
-        ));
     }
 
     /**

@@ -27,9 +27,4 @@ final class ProblemsDomain extends Domain
     {
         return [];
     }
-
-    public function policies(): array
-    {
-        return [new PolicyDefinition(ProblemPolicy::class, [AccessType::View, AccessType::Update])];
-    }
 }

@@ -104,13 +104,4 @@ final class ProfilesDomain extends Domain implements McpToolProvider, Navigation
             ScriptEditorSkill::class,
         ];
     }
-
-    public function policies(): array
-    {
-        return [
-            new PolicyDefinition(ProfilePolicy::class, [
-                ...ProfilePolicy::EDITOR_ACCESSES,
-            ]),
-        ];
-    }
 }

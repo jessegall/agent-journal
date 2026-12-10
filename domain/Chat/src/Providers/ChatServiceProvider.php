@@ -100,7 +100,6 @@ final class ChatServiceProvider extends ServiceProvider
         $this->registerDockSources($docks);
         $this->registerMembership($members, $memberRoutes, $notificationTargets);
 
-        $reads->declare('dock_list', ReadEntitlement::resolver());
         $this->registerPages($children);
         $this->commands(ProjectCode::consoleCommandsBeside(__DIR__));
     }
@@ -144,7 +143,6 @@ final class ChatServiceProvider extends ServiceProvider
         InboxMemberRouteRegistry $routes,
         NotificationTargetRegistryContract $notificationTargets,
     ): void {
-        $members->allowAccesses(GrantRegistry::INBOX_MEMBER, InboxPolicy::class, [AccessType::Update]);
         $routes->open('chat.');
         $notificationTargets->register(QuestionNotificationKey::target(), QuestionNotificationTargetSource::class);
     }

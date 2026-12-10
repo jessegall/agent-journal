@@ -39,16 +39,6 @@ final class RemindersDomain extends Domain implements
         return [];
     }
 
-    public function policies(): array
-    {
-        return [
-            new PolicyDefinition(
-                ReminderPolicy::class,
-                [AccessType::View, AccessType::Create, AccessType::Update],
-            ),
-        ];
-    }
-
     public function skills(): array
     {
         return [RemindersSkill::class];

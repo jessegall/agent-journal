@@ -32,9 +32,4 @@ final class NumberAllocationDomain extends Domain implements CommandProvider
     {
         return [CreateNumberedGroupCommand::class, CreateNumberedEntryCommand::class];
     }
-
-    public function policies(): array
-    {
-        return [new PolicyDefinition(NumberAllocationPolicy::class, [AccessType::View, AccessType::Create, AccessType::Update, AccessType::Delete])];
-    }
 }

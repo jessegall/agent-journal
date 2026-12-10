@@ -134,24 +134,6 @@ final class DocumentsDomain extends Domain implements
         ];
     }
 
-    public function policies(): array
-    {
-        return [
-            new PolicyDefinition(
-                DocumentPolicy::class,
-                [AccessType::Create, AccessType::Update],
-            ),
-            new PolicyDefinition(
-                ReportPolicy::class,
-                [AccessType::Create, AccessType::Update],
-            ),
-            new PolicyDefinition(
-                UploadPolicy::class,
-                [AccessType::Create, AccessType::Update],
-            ),
-        ];
-    }
-
     public function mcpTools(): array
     {
         return ProjectCode::in($this->mcpRoot('Tools'), JournalTool::class);

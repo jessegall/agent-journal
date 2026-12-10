@@ -74,16 +74,6 @@ final class RulesDomain extends Domain implements
         return [];
     }
 
-    public function policies(): array
-    {
-        return [
-            new PolicyDefinition(
-                RulePolicy::class,
-                [AccessType::View, AccessType::Create, AccessType::Update, AccessType::Delete],
-            ),
-        ];
-    }
-
     public function mcpTools(): array
     {
         return [

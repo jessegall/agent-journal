@@ -44,11 +44,6 @@ final class ReportingDomain extends Domain implements McpToolProvider, SettingsP
         return [];
     }
 
-    public function policies(): array
-    {
-        return [new PolicyDefinition(ReporterRunPolicy::class, [AccessType::View, AccessType::Create])];
-    }
-
     public function settings(): ReporterConfiguration
     {
         return new ReporterConfiguration();
