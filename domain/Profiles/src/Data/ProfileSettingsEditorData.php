@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Data;
 
-use App\Access\Data\PolicyGrant;
 use App\Http\Pages\ListPage\Data\FormData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
@@ -15,7 +14,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ProfileSettingsEditorData extends Data
 {
     /** @param list<ProfileDriverChoice> $drivers
-     * @param  list<PolicyGrant>  $grantChoices
      * @param  array<int, string>  $tiers
      */
     public function __construct(
@@ -25,8 +23,6 @@ final class ProfileSettingsEditorData extends Data
         public readonly ProfileSettingsData $settings,
         #[DataCollectionOf(ProfileDriverChoice::class)]
         public readonly array $drivers,
-        #[DataCollectionOf(PolicyGrant::class)]
-        public readonly array $grantChoices,
         public readonly FormData $save,
         public readonly FormData $apply,
         public readonly string $scriptAddress,

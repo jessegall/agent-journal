@@ -18,7 +18,6 @@ import { fillText } from "@shared/fillText";
 import { useKeyedForm } from "@shared/keyedPost";
 import { computed, ref, watch } from "vue";
 import ProfileDriverSettings from "./ProfileDriverSettings.vue";
-import ProfileGrantSettings from "./ProfileGrantSettings.vue";
 import ProfileSkillSettings from "./ProfileSkillSettings.vue";
 
 const props = defineProps<{
@@ -149,7 +148,6 @@ function reload(): void {
                     Object.assign(next, { [key]: local[key] });
             }
             if (JSON.stringify(local.defaults) !== JSON.stringify(previous.defaults)) next.defaults = local.defaults;
-            if (JSON.stringify(local.grants) !== JSON.stringify(previous.grants)) next.grants = local.grants;
             if (local.skills.length) next.skills = local.skills;
             rendered.value = props.editor;
             form.value = next;
@@ -375,26 +373,6 @@ const changed = (field: keyof Settings) =>
                 :disabled="isBusy"
                 :model-value="defaultsFor(driver.key)"
                 @update:model-value="updateDriver"
-            />
-        </template>
-        <template v-if="editing">
-            <ProfileGrantSettings
-                v-model="form.grants"
-                :choices="editor.grantChoices"
-                :active="active.grants"
-                :editing="true"
-                :locked="editor.isBuiltIn || isBusy"
-                :texts="texts"
-            />
-        </template>
-        <template v-else>
-            <ProfileGrantSettings
-                :model-value="active.grants"
-                :choices="editor.grantChoices"
-                :active="active.grants"
-                :editing="false"
-                :locked="editor.isBuiltIn"
-                :texts="texts"
             />
         </template>
         <template v-if="skills">

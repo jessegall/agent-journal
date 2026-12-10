@@ -20,7 +20,6 @@ final class ProfileSettingsAmendment extends Dto
 
     public function definition(ProfileSnapshot $active): ProfileDefinition
     {
-        $authorization = $active->authorization->withGrants($this->settings->grants);
         $start = $this->startPolicyOver($active);
 
         return ProfileDefinition::from([
@@ -31,7 +30,7 @@ final class ProfileSettingsAmendment extends Dto
                 'instructions' => $active->instructions,
                 'preferredTier' => $this->settings->preferredTier ?? $active->preferredTier,
                 'start' => $start,
-                'authorization' => $authorization,
+                'authorization' => $active->authorization,
                 'driverDefaults' => $this->settings->defaults,
             ],
             'description' => $this->settings->description,

@@ -33,18 +33,12 @@ final class ProfileSettingsEditorDataResolver extends PageDataResolver
 {
     public function __construct(
         private readonly ProfilesRequest $request,
-        private readonly Gate $gate,
-        private readonly ProfileSettingsService $settings,
         private readonly DriverService $drivers,
         private readonly UrlGenerator $urls,
     ) {}
 
     protected function resolveValue(): ProfileSettingsEditorData|Optional
     {
-        if (! $this->canEditProfiles()) {
-            return Optional::create();
-        }
-
         $key = $this->request->targetProfileKey()->start;
         $profile = KeyedProfileResolver::withKey($key)->resolve();
 
@@ -53,11 +47,6 @@ final class ProfileSettingsEditorDataResolver extends PageDataResolver
         }
 
         return $this->editorFor($profile);
-    }
-
-    private function canEditProfiles(): bool
-    {
-        return $this->gate->allows(AccessType::Update->ability(), Profile::class);
     }
 
     private function editorFor(Profile $profile): ProfileSettingsEditorData
@@ -81,7 +70,6 @@ final class ProfileSettingsEditorDataResolver extends PageDataResolver
             'label' => $resource->label,
             'description' => $resource->description,
             'defaults' => $active->driverDefaults,
-            'grants' => $active->authorization->grants,
             'skills' => [],
             'preferredTier' => $active->preferredTier,
             'preferredDriver' => ['driver' => $active->start->preferredDriver],
@@ -96,7 +84,6 @@ final class ProfileSettingsEditorDataResolver extends PageDataResolver
 
         $parameters = ['profile' => $key->key];
         $availableDrivers = $this->drivers->containerDrivers();
-        $grants = $this->settings->grantChoices($active);
         $saveUrl = $this->urls->route('accounts.profile-stage', $parameters, false);
         $applyUrl = $this->urls->route('accounts.profile-apply', $parameters, false);
         $scriptUrl = $this->urls->route('scripts.profile-script', $parameters, false);
@@ -109,7 +96,6 @@ final class ProfileSettingsEditorDataResolver extends PageDataResolver
             'baseActiveRevision' => $draftResource->baseActiveRevision,
             'settings' => $settings,
             'drivers' => $availableDrivers,
-            'grantChoices' => $grants,
             'save' => $save,
             'apply' => $apply,
             'scriptAddress' => $scriptUrl,
