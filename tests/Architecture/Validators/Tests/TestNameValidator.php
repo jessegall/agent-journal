@@ -13,9 +13,6 @@ use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\EntryPoints\RouteEntryList;
-use Tests\Fixtures\TestNames\OrderedDispatchTest;
-use Tests\Fixtures\TestNames\PostMessageTest;
-use Tests\Fixtures\TestNames\WrongRouteTest;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\Entries\Attributes\TestsHook;
 use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
@@ -29,6 +26,9 @@ use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Support\ScanCache\DomainFileReader;
 use Tests\Deprecated\Support\ScanCache\NodeIndex;
 use Tests\Deprecated\Support\ScanCache\ParsedFile;
+use Tests\Fixtures\TestNames\OrderedDispatchTest;
+use Tests\Fixtures\TestNames\PostMessageTest;
+use Tests\Fixtures\TestNames\WrongRouteTest;
 use Tools\Refactoring\PHP\Tools\TestNamesAfterSubjects;
 
 /**

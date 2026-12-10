@@ -11,6 +11,7 @@ use Illuminate\Contracts\Events\Dispatcher;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Deprecated\Support\ScanCache\ParsedFile;
 use Tests\Fixtures\EventGroups\Contracts\LonelyGroup;
 use Tests\Fixtures\EventGroups\Empty\Events\ItemHappened;
 use Tests\Fixtures\EventGroups\ForeignBase\Events\ForeignRecordRecorded;
@@ -19,7 +20,6 @@ use Tests\Fixtures\EventGroups\Membership\Events\MembershipEvent;
 use Tests\Fixtures\EventGroups\Membership\Events\RecordAddedWithoutBase;
 use Tests\Fixtures\EventGroups\Membership\Events\WrongBaseAttached;
 use Tests\Fixtures\EventGroups\Membership\Listeners\RecordEvent;
-use Tests\Deprecated\Support\ScanCache\ParsedFile;
 
 /**
  * Judges how events form groups: each implements the one base event of its domain, or of its subject in Core; every

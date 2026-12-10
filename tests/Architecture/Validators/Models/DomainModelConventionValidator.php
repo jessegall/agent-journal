@@ -18,9 +18,9 @@ use Tests\Architecture\Support\BoundaryReport;
 use Tests\Architecture\Support\CallScan;
 use Tests\Architecture\Support\Violation;
 use Tests\Architecture\Support\ViolationType;
-use Tests\Fixtures\Models\ModelConvention\ModelConventionDomain;
 use Tests\Deprecated\Support\ScanCache\ParsedFile;
 use Tests\Deprecated\Support\TimeLimits\TimeLimit;
+use Tests\Fixtures\Models\ModelConvention\ModelConventionDomain;
 
 /**
  * Every model declares no fillable columns, is never open to mass assignment, is keyed by a ULID and can be linked, and

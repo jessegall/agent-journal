@@ -206,6 +206,7 @@ use Tests\Architecture\Validators\Pages\PageLayoutBaseValidator;
 use Tests\Architecture\Validators\Pages\PageLayoutNameValidator;
 use Tests\Architecture\Validators\Pages\PageTextValidator;
 use Tests\Architecture\Validators\Rebuild\DeprecatedUseValidator;
+use Tests\Architecture\Validators\Rebuild\TestedSubjectsValidator;
 use Tests\Architecture\Validators\Tests\ArchitectureTestValidator;
 use Tests\Architecture\Validators\Tests\PureValidatorValidator;
 use Tests\Architecture\Validators\Tests\RefactorToolValidator;
@@ -362,6 +363,7 @@ final class ArchitectureTester
         NullableOptionScan::class,
         OldCodeWordsValidator::class,
         DeprecatedUseValidator::class,
+        TestedSubjectsValidator::class,
         ClassTermValidator::class,
         OptionalInputReadScan::class,
         OptionalInterfaceScan::class,

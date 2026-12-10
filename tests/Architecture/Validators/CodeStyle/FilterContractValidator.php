@@ -10,9 +10,9 @@ use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
-use Tests\Fixtures\FiltersExtendFilter\DemoOwnerFilter;
 use Tests\Deprecated\Support\ScanCache\NodeIndex;
 use Tests\Deprecated\Support\ScanCache\ParsedFile;
+use Tests\Fixtures\FiltersExtendFilter\DemoOwnerFilter;
 
 /**
  * Every class or enum named a filter implements the one Filter contract. Each fault is "line<TAB>class ...".

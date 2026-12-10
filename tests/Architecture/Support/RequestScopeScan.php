@@ -16,9 +16,9 @@ use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
-use Tests\Fixtures\RequestScope\ScopedResolver;
 use Tests\Deprecated\Support\ScanCache\NodeIndex;
 use Tests\Deprecated\Support\ScanCache\ParsedFile;
+use Tests\Fixtures\RequestScope\ScopedResolver;
 
 /**
  * @extends ArchitectureValidator<array{line: int, fault: string}>
