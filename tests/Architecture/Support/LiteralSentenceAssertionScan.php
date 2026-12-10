@@ -74,7 +74,7 @@ final readonly class LiteralSentenceAssertionScan extends ArchitectureValidator
         }
 
         $files = [
-            ...(ParsedFile::filesMatching(base_path('tests/Support/Seeding/*.php'))),
+            ...(ParsedFile::filesMatching(base_path('tests/Deprecated/Support/Seeding/*.php'))),
             ...(ParsedFile::filesMatching(base_path('domain/*/tests/Fixtures/*FixtureCatalogue.php'))),
         ];
         $declared = [];

@@ -7,7 +7,7 @@ namespace Tests\Deprecated\Support\Installation;
 use Illuminate\Support\Facades\File;
 
 /**
- * The mock docker program of tests/Support/Installation/bin, through the folder it keeps its record in: every
+ * The mock docker program of tests/Deprecated/Support/Installation/bin, through the folder it keeps its record in: every
  * call a script made, and what the test notifies it to do next.
  */
 final readonly class MockDocker

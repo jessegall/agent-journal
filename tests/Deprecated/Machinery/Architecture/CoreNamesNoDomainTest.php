@@ -57,7 +57,7 @@ final class CoreNamesNoDomainTest extends TestCase
                 'app/Support/DomainReference.php:8',
                 'config/external.php:6',
                 'resources/js/pages/DomainRecord.ts:2',
-                'tests/Support/DomainFixtureCall.php:6',
+                'tests/Deprecated/Support/DomainFixtureCall.php:6',
             ],
             $actual,
         );
