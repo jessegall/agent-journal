@@ -1,0 +1,280 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Install;
+
+use App\Engine\Testing\RecordedDocker;
+use App\Engine\Testing\ShellRun;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Process\Process;
+
+/**
+ * The one-line installer, run for real as a shell script against a docker that answers from a recording, with the
+ * branch's tarball served from a local folder.
+ */
+final class InstallScriptTest extends TestCase
+{
+    private RecordedDocker|null $docker = null;
+
+    /**
+     * @var list<resource>
+     */
+    private array $listeners = [];
+
+    protected function tearDown(): void
+    {
+        $this->docker?->stop();
+        $this->listeners = [];
+        parent::tearDown();
+    }
+
+    public function test_a_fresh_install_starts_the_journal_and_says_the_first_user_is_made_on_the_setup_page(): void
+    {
+        $docker = $this->installedDocker();
+        $port = $this->freePort();
+
+        $run = $this->install($docker, ['APP_PORT' => (string) $port]);
+
+        $this->assertTrue($run->succeeded(), $run->errorOutput);
+        $this->assertFileExists($this->folder($docker).'/compose.yaml');
+        $this->assertContains('compose up -d --build', $docker->calls());
+        $this->assertStringContainsString("http://localhost:$port/setup", $run->output);
+    }
+
+    public function test_the_folder_defaults_to_agent_journal_in_the_home_folder(): void
+    {
+        $docker = $this->installedDocker();
+
+        $run = $this->install($docker, ['APP_PORT' => (string) $this->freePort()], withFolder: false);
+
+        $this->assertTrue($run->succeeded(), $run->errorOutput);
+        $this->assertFileExists($docker->home.'/agent-journal/compose.yaml');
+    }
+
+    public function test_an_existing_folder_is_refused_and_left_as_it_was(): void
+    {
+        $docker = $this->installedDocker();
+        mkdir($this->folder($docker));
+        file_put_contents($this->folder($docker).'/keep.txt', 'mine');
+
+        $run = $this->install($docker, ['APP_PORT' => (string) $this->freePort()]);
+
+        $this->assertSame(1, $run->exitCode);
+        $this->assertStringContainsString('JOURNAL_REPLACE=yes', $run->errorOutput);
+        $this->assertSame('mine', file_get_contents($this->folder($docker).'/keep.txt'));
+        $this->assertNotContains('compose up -d --build', $docker->calls());
+    }
+
+    public function test_an_existing_folder_is_replaced_with_its_containers_and_volumes_when_replacing_is_named(): void
+    {
+        $docker = $this->installedDocker();
+        mkdir($this->folder($docker));
+        file_put_contents($this->folder($docker).'/compose.yaml', "services: {}\n");
+        file_put_contents($this->folder($docker).'/old.txt', 'old');
+
+        $run = $this->install($docker, ['APP_PORT' => (string) $this->freePort(), 'JOURNAL_REPLACE' => 'yes']);
+
+        $this->assertTrue($run->succeeded(), $run->errorOutput);
+        $this->assertContains('compose down --volumes --remove-orphans', $docker->calls());
+        $this->assertFileDoesNotExist($this->folder($docker).'/old.txt');
+        $this->assertContains('compose up -d --build', $docker->calls());
+    }
+
+    public function test_the_first_free_port_is_taken_when_the_first_is_in_use(): void
+    {
+        $docker = $this->installedDocker();
+        $first = $this->takeTwoAdjacentPorts();
+
+        $run = $this->install($docker, ['JOURNAL_FIRST_PORT' => (string) $first]);
+
+        $this->assertTrue($run->succeeded(), $run->errorOutput);
+        $this->assertSame((string) ($first + 1), $this->settings($docker)['APP_PORT']);
+        $this->assertSame('http://localhost:'.($first + 1), $this->settings($docker)['APP_URL']);
+    }
+
+    public function test_a_port_that_is_named_and_in_use_is_refused_before_anything_is_written(): void
+    {
+        $docker = $this->installedDocker();
+        $taken = $this->takeTwoAdjacentPorts();
+
+        $run = $this->install($docker, ['APP_PORT' => (string) $taken]);
+
+        $this->assertSame(1, $run->exitCode);
+        $this->assertStringContainsString('APP_PORT=', $run->errorOutput);
+        $this->assertDirectoryDoesNotExist($this->folder($docker));
+    }
+
+    public function test_nothing_is_installed_when_docker_is_missing(): void
+    {
+        $docker = RecordedDocker::missing();
+        $this->docker = $docker;
+
+        $run = $this->install($docker, ['APP_PORT' => (string) $this->freePort()]);
+
+        $this->assertSame(1, $run->exitCode);
+        $this->assertStringContainsString('Docker', $run->errorOutput);
+        $this->assertDirectoryDoesNotExist($this->folder($docker));
+    }
+
+    public function test_nothing_is_installed_when_the_docker_daemon_is_stopped(): void
+    {
+        $docker = RecordedDocker::fromFile($this->recording('daemon-stopped'));
+        $this->docker = $docker;
+
+        $run = $this->install($docker, ['APP_PORT' => (string) $this->freePort()]);
+
+        $this->assertSame(1, $run->exitCode);
+        $this->assertSame(['info --format {{.ServerVersion}}'], $docker->calls());
+        $this->assertDirectoryDoesNotExist($this->folder($docker));
+    }
+
+    public function test_the_written_settings_hold_every_key_and_stay_private(): void
+    {
+        $docker = $this->installedDocker();
+        $port = $this->freePort();
+
+        $run = $this->install($docker, ['APP_PORT' => (string) $port]);
+
+        $this->assertTrue($run->succeeded(), $run->errorOutput);
+        $settings = $this->settings($docker);
+        $this->assertMatchesRegularExpression('/^base64:[A-Za-z0-9+\/]{43}=$/', $settings['APP_KEY']);
+        $this->assertMatchesRegularExpression('/^[0-9a-f]{8}$/', $settings['REVERB_APP_ID']);
+        $this->assertMatchesRegularExpression('/^[0-9a-f]{32}$/', $settings['REVERB_APP_KEY']);
+        $this->assertMatchesRegularExpression('/^[0-9a-f]{32}$/', $settings['REVERB_APP_SECRET']);
+        $this->assertSame($settings['REVERB_APP_KEY'], $settings['VITE_REVERB_APP_KEY']);
+        $this->assertMatchesRegularExpression('/^[0-9a-f]{32}$/', $settings['DB_PASSWORD']);
+        $this->assertSame((string) $port, $settings['APP_PORT']);
+        $this->assertSame("http://localhost:$port", $settings['APP_URL']);
+        $this->assertSame('compose.yaml', $settings['COMPOSE_FILE']);
+        $this->assertSame('', $settings['LOCAL_SIGN_IN_PASSWORD']);
+        $this->assertArrayNotHasKey('INTEGRATION_CREDENTIALS_KEY', $settings);
+        $credentials = (string) file_get_contents($this->folder($docker).'/.credentials.env');
+        $this->assertMatchesRegularExpression('/^INTEGRATION_CREDENTIALS_KEY=[A-Za-z0-9+\/]{43}=$/', trim($credentials));
+        $this->assertSame('0600', $this->modeOf($this->folder($docker).'/.env'));
+        $this->assertSame('0600', $this->modeOf($this->folder($docker).'/.credentials.env'));
+    }
+
+    // ----------[ Support methods ]----------
+
+    /**
+     * A world whose docker answers as the installed recording says.
+     */
+    private function installedDocker(): RecordedDocker
+    {
+        $this->docker = RecordedDocker::fromFile($this->recording('installed'));
+
+        return $this->docker;
+    }
+
+    /**
+     * The path of a recording of the real docker's answers.
+     */
+    private function recording(string $name): string
+    {
+        return dirname(__DIR__)."/Recordings/Docker/$name.json";
+    }
+
+    /**
+     * Runs install.sh in the world, installing from a repository folder holding the branch's tarball.
+     *
+     * @param  array<string, string>  $environment
+     */
+    private function install(RecordedDocker $docker, array $environment, bool $withFolder = true): ShellRun
+    {
+        $given = [
+            'JOURNAL_REPOSITORY' => 'file://'.$this->repositoryFor($docker),
+            'JOURNAL_BRANCH' => 'version-6',
+        ];
+
+        if ($withFolder) {
+            $given['JOURNAL_FOLDER'] = $this->folder($docker);
+        }
+
+        return $docker->run(dirname(__DIR__, 2).'/install.sh', $given + $environment);
+    }
+
+    /**
+     * Builds a repository folder with the branch tarball the way GitHub serves it: one top folder with the files.
+     */
+    private function repositoryFor(RecordedDocker $docker): string
+    {
+        $repository = $docker->home.'/repository';
+        $top = $docker->home.'/source/agent-journal-version-6';
+        mkdir($top, 0777, true);
+        mkdir($repository.'/archive/refs/heads', 0777, true);
+        $root = dirname(__DIR__, 2);
+
+        foreach (['.env.example', 'compose.yaml', 'scripts/lib', 'installer'] as $path) {
+            is_dir(dirname("$top/$path")) || mkdir(dirname("$top/$path"), 0777, true);
+            new Process(['cp', '-R', "$root/$path", "$top/$path"])->mustRun();
+        }
+
+        new Process(['tar', '-czf', $repository.'/archive/refs/heads/version-6.tar.gz', '-C', $docker->home.'/source', 'agent-journal-version-6'])->mustRun();
+
+        return $repository;
+    }
+
+    /**
+     * The folder the journal is installed in.
+     */
+    private function folder(RecordedDocker $docker): string
+    {
+        return $docker->home.'/journal';
+    }
+
+    /**
+     * The settings of the installed .env, by name.
+     *
+     * @return array<string, string>
+     */
+    private function settings(RecordedDocker $docker): array
+    {
+        $settings = [];
+
+        foreach (explode("\n", (string) file_get_contents($this->folder($docker).'/.env')) as $line) {
+            if (preg_match('/^([A-Z_]+)=(.*)$/', $line, $found) === 1) {
+                $settings[$found[1]] = $found[2];
+            }
+        }
+
+        return $settings;
+    }
+
+    /**
+     * The file's permissions as four octal digits.
+     */
+    private function modeOf(string $path): string
+    {
+        return substr(sprintf('%o', fileperms($path)), -4);
+    }
+
+    /**
+     * A port nothing listens on.
+     */
+    private function freePort(): int
+    {
+        $socket = stream_socket_server('tcp://127.0.0.1:0');
+        $port = (int) substr(strrchr((string) stream_socket_get_name($socket, false), ':'), 1);
+        fclose($socket);
+
+        return $port;
+    }
+
+    /**
+     * Listens on a port whose next one is free, and gives that port.
+     */
+    private function takeTwoAdjacentPorts(): int
+    {
+        do {
+            $port = $this->freePort();
+            $next = @stream_socket_server('tcp://127.0.0.1:'.($port + 1));
+        } while ($next === false);
+
+        fclose($next);
+        $taken = stream_socket_server('tcp://127.0.0.1:'.$port);
+        $this->listeners[] = $taken;
+
+        return $port;
+    }
+}

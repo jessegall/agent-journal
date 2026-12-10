@@ -1,0 +1,41 @@
+#!/bin/sh
+# A docker that answers from a recording: each recorded call is a numbered folder in FAKE_DOCKER_STATE/answers.
+set -eu
+
+main() {
+    local state=${FAKE_DOCKER_STATE:?Name the fake docker state folder in FAKE_DOCKER_STATE.} answer
+    printf '%s\n' "$*" >> "$state/calls.log"
+    answer=$(find_answer "$state" "$@") || {
+        echo "The recording has no answer for: docker $*" >&2
+        exit 99
+    }
+    cat "$answer/output"
+    cat "$answer/error" >&2
+    if [ -f "$answer/serves" ]; then
+        serve_up_page "$state"
+    fi
+    exit "$(cat "$answer/exit")"
+}
+
+# Prints the folder of the first recorded call with exactly these arguments.
+find_answer() {
+    local state=$1 asked folder
+    shift
+    asked=$(printf '%s\n' "$@")
+    for folder in "$state"/answers/*; do
+        [ "$(cat "$folder/arguments")" = "$asked" ] || continue
+        echo "$folder"
+        return 0
+    done
+    return 1
+}
+
+# What a started journal does: answer /up on the port the .env of this folder names.
+serve_up_page() {
+    local port
+    port=$(sed -n 's/^APP_PORT=//p' .env | tail -n 1)
+    php -S "127.0.0.1:$port" "$1/router.php" >/dev/null 2>&1 </dev/null &
+    echo "$!" >> "$1/servers.pid"
+}
+
+main "$@"

@@ -40,6 +40,7 @@
             <directory>tests/Http</directory>
             <directory>tests/Mcp</directory>
             <directory>tests/Drivers</directory>
+            <directory>tests/Install</directory>
         </testsuite>
         <!-- The old code's suites below run only when named by their testsuite option. -->
         <testsuite name="Unit">

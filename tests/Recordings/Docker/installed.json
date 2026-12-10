@@ -1,0 +1,27 @@
+[
+    {
+        "arguments": ["info", "--format", "{{.ServerVersion}}"],
+        "output": "29.8.2\n",
+        "error": "",
+        "exit": 0
+    },
+    {
+        "arguments": ["compose", "version", "--short"],
+        "output": "5.5.0\n",
+        "error": "",
+        "exit": 0
+    },
+    {
+        "arguments": ["compose", "down", "--volumes", "--remove-orphans"],
+        "output": "",
+        "error": " Container journal-fake-web-1  Stopping\n Container journal-fake-web-1  Removed\n Network journal-fake_default  Removed\n",
+        "exit": 0
+    },
+    {
+        "arguments": ["compose", "up", "-d", "--build"],
+        "output": "",
+        "error": " Image journal-fake-app  Built\n Network journal-fake_default  Created\n Container journal-fake-postgres-1  Started\n Container journal-fake-app-1  Started\n Container journal-fake-web-1  Started\n",
+        "exit": 0,
+        "serves": true
+    }
+]

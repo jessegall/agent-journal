@@ -1,0 +1,47 @@
+#!/bin/sh
+# Shared by the install and update scripts: the settings files of an installation and waiting for it to answer.
+#   . scripts/lib/settings.sh; . scripts/lib/random.sh; . scripts/lib/installation.sh
+
+# Writes .env from .env.example, with this installation's keys, database password, project name, port and address.
+write_environment() {
+    local folder=$1 port=$2 key
+    cp .env.example .env
+    set_setting COMPOSE_PROJECT_NAME "$(project_name_of "$folder")"
+    set_setting COMPOSE_FILE compose.yaml
+    set_setting APP_KEY "base64:$(random_base64 32)"
+    set_setting APP_DEBUG false
+    set_setting APP_PORT "$port"
+    set_setting APP_URL "http://localhost:$port"
+    set_setting DB_PASSWORD "$(random_hex 16)"
+    set_setting REVERB_APP_ID "$(random_hex 4)"
+    key=$(random_hex 16)
+    set_setting REVERB_APP_KEY "$key"
+    set_setting VITE_REVERB_APP_KEY "$key"
+    set_setting REVERB_APP_SECRET "$(random_hex 16)"
+    set_setting LOCAL_SIGN_IN_EMAIL ""
+    set_setting LOCAL_SIGN_IN_PASSWORD ""
+    chmod 600 .env
+}
+
+# Writes the credentials key into .credentials.env, the one file only the credentials service reads.
+write_credentials_key() {
+    printf 'INTEGRATION_CREDENTIALS_KEY=%s\n' "$(random_base64 32)" > .credentials.env
+    chmod 600 .credentials.env
+}
+
+# Prints the Compose project name of the folder: its own name in lowercase letters, digits, dashes and underscores.
+project_name_of() {
+    local name
+    name=$(basename "$1" | tr '[:upper:]' '[:lower:]' | tr -c 'a-z0-9_\n-' '-')
+    echo "journal-$name"
+}
+
+# Waits until the address answers its /up page, for at most the given seconds; fails when it never does.
+wait_for_up() {
+    local address=$1 seconds=$2 waited=0
+    until curl -fsS --max-time 3 --output /dev/null "$address/up" 2>/dev/null; do
+        [ "$waited" -lt "$seconds" ] || return 1
+        sleep 1
+        waited=$((waited + 1))
+    done
+}
