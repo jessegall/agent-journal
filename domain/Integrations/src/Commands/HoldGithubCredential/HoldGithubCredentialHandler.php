@@ -6,8 +6,6 @@ namespace Domain\Integrations\Commands\HoldGithubCredential;
 
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\ActorScope;
 use Domain\Integrations\Commands\Support\IntegrationCommandHandler;
 use Domain\Integrations\Contracts\GithubCredentialClient;
 use Domain\Integrations\Data\HeldCredentialData;
@@ -16,10 +14,6 @@ use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Resolvers\IntegrationAccountResolver;
 use PhpOption\Option;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(IntegrationAccount::class, new ActorScope('owner'))]
 
 final readonly class HoldGithubCredentialHandler extends IntegrationCommandHandler
 {
@@ -30,7 +24,7 @@ final readonly class HoldGithubCredentialHandler extends IntegrationCommandHandl
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Lock, Scoped(IntegrationAccountResolver::OF, IntegrationProvider::Github)]
+        #[Optional, Lock]
         private IntegrationAccountResolver $account,
 
         // ----------[ Dependencies ]----------
@@ -41,7 +35,7 @@ final readonly class HoldGithubCredentialHandler extends IntegrationCommandHandl
 
     public function handle(HoldGithubCredentialCommand $command): IntegrationAccount
     {
-        $found = $this->account->resolve();
+        $found = $this->account->ownedBy($command->owner)->of(IntegrationProvider::Github)->resolve();
 
         $credential = $command->credential;
 

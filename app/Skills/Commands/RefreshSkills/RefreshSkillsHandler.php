@@ -24,7 +24,6 @@ use App\Skills\Support\SkillCatalogue;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Resolver;
-use App\Support\Resolver\Attributes\Scoped;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\Collection;
@@ -40,11 +39,10 @@ final readonly class RefreshSkillsHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Scoped(SkillRefreshRequestResolver::PENDING_BATCH)]
+        #[Many]
         private SkillRefreshRequestResolver $requests,
 
         #[Optional]
-        #[Scoped(SkillGenerationResolver::IN_STATE, GenerationStatus::Ready, SkillGenerationResolver::NEWEST_FIRST)]
         private SkillGenerationResolver $generation,
 
         // ----------[ Dependencies ]----------
@@ -66,7 +64,7 @@ final readonly class RefreshSkillsHandler implements CommandHandler
 
     private function refresh(): RefreshResult
     {
-        $requests = $this->requests->resolve();
+        $requests = $this->requests->pendingBatch()->resolve();
         $registrationDigest = $this->registry->digest();
 
         try {
@@ -160,7 +158,7 @@ final readonly class RefreshSkillsHandler implements CommandHandler
      */
     private function reusableGeneration(string $catalogueDigest): Option
     {
-        $latest = $this->generation->resolve();
+        $latest = $this->generation->inState(GenerationStatus::Ready)->newestFirst()->resolve();
 
         return $latest->filter(fn (SkillGeneration $ready) => $ready->catalogue_digest === $catalogueDigest);
     }
