@@ -6,6 +6,9 @@ namespace Domain\Tasks\Models;
 
 use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Concerns\MatchesWords;
+use App\Engine\Domains\NumberAllocator;
+use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
@@ -38,6 +41,10 @@ use Spatie\LaravelData\Optional;
 #[Table('tasks')]
 final class Task extends RootModel
 {
+    use MatchesWords;
+
+    protected const string WORDS_COLUMN = 'title';
+
     private const int TITLE_MAX_LENGTH = 200;
 
     /**
@@ -69,7 +76,7 @@ final class Task extends RootModel
 
         $task = new self();
         $task->actor_id = $actor->getKey();
-        $task->number = self::nextNumber();
+        $task->number = NumberAllocator::of(self::class)->next();
         $task->title = $title;
         $task->brief = $data->brief;
         $task->save();
@@ -153,9 +160,7 @@ final class Task extends RootModel
      */
     private static function assertValidTitle(string $title): void
     {
-        if ($title === '' || mb_strlen($title) > self::TITLE_MAX_LENGTH) {
-            throw TaskRefused::invalidTitle($title);
-        }
+        RequiredText::assertFits($title, self::TITLE_MAX_LENGTH, TaskRefused::invalidTitle(...));
     }
 
     // ----------[ Internals ]----------
@@ -173,16 +178,6 @@ final class Task extends RootModel
         }
     }
 
-    /**
-     * The next value of the tasks' own sequence: journal-wide, never given twice, gaps allowed after a rollback.
-     */
-    private static function nextNumber(): int
-    {
-        $next = new self()->getConnection()->selectOne("select nextval('tasks_number_seq') as number");
-
-        return (int) $next->number;
-    }
-
     // ----------[ Scopes ]----------
 
     /**
@@ -194,16 +189,5 @@ final class Task extends RootModel
     protected function newestNumberFirst(Builder $query): void
     {
         $query->orderByDesc('number');
-    }
-
-    /**
-     * Keeps the tasks whose title holds the words.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function matching(Builder $query, string $words): void
-    {
-        $query->whereLike('title', '%'.$words.'%');
     }
 }

@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Enums;
 
+use App\Engine\Domains\Concerns\EndsOnce;
+
 /**
  * Where a plan stands. Completed and Cancelled end it.
  */
 enum PlanStatus: string
 {
+    use EndsOnce;
+
     case Draft = 'draft';
     case Started = 'started';
     case Completed = 'completed';

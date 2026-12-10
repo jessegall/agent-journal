@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Inboxes\Models;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\RootModel;
 use Domain\Inboxes\Data\CreateInboxData;
 use Domain\Inboxes\Data\UpdateInboxData;
@@ -29,6 +30,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Table('inboxes')]
 final class Inbox extends RootModel
 {
+    use MatchesWords;
+
+    protected const string WORDS_COLUMN = 'label';
+
     // ----------[ Constructors ]----------
 
     /**
@@ -181,16 +186,5 @@ final class Inbox extends RootModel
     protected function newestFirst(Builder $query): void
     {
         $query->orderByDesc('created_at')->orderByDesc('id');
-    }
-
-    /**
-     * Keeps the inboxes whose label holds the words.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function matching(Builder $query, string $words): void
-    {
-        $query->whereLike('label', '%'.$words.'%');
     }
 }

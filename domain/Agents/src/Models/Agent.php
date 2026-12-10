@@ -7,6 +7,9 @@ namespace Domain\Agents\Models;
 use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\KeyedActor;
+use App\Engine\Domains\Concerns\MatchesWords;
+use App\Engine\Domains\NumberAllocator;
+use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
 use Domain\Agents\Data\CreateAgentData;
 use Domain\Agents\Data\UpdateAgentData;
@@ -35,6 +38,10 @@ use Spatie\LaravelData\Optional;
 #[Table('agents')]
 final class Agent extends RootModel
 {
+    use MatchesWords;
+
+    protected const string WORDS_COLUMN = 'name';
+
     private const int NAME_MAX_LENGTH = 120;
 
     /**
@@ -58,7 +65,7 @@ final class Agent extends RootModel
 
         $agent = new self();
         $agent->actor_id = $actor->getKey();
-        $agent->number = self::nextNumber();
+        $agent->number = NumberAllocator::of(self::class)->next();
         $agent->name = $name;
         $agent->driver = $data->driver;
         $agent->model = $data->model;
@@ -121,9 +128,7 @@ final class Agent extends RootModel
      */
     private static function assertValidName(string $name): void
     {
-        if ($name === '' || mb_strlen($name) > self::NAME_MAX_LENGTH) {
-            throw AgentRefused::invalidName($name);
-        }
+        RequiredText::assertFits($name, self::NAME_MAX_LENGTH, AgentRefused::invalidName(...));
     }
 
     /**
@@ -144,16 +149,6 @@ final class Agent extends RootModel
     private static function isLeftOut(mixed $value): bool
     {
         return $value instanceof Optional;
-    }
-
-    /**
-     * The next value of the agents' own sequence: journal-wide, never given twice, gaps allowed after a rollback.
-     */
-    private static function nextNumber(): int
-    {
-        $next = new self()->getConnection()->selectOne("select nextval('agents_number_seq') as number");
-
-        return (int) $next->number;
     }
 
     // ----------[ Scopes ]----------
@@ -189,16 +184,5 @@ final class Agent extends RootModel
     protected function newestNumberFirst(Builder $query): void
     {
         $query->orderByDesc('number');
-    }
-
-    /**
-     * Keeps the agents whose name holds the words.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function matching(Builder $query, string $words): void
-    {
-        $query->whereLike('name', '%'.$words.'%');
     }
 }

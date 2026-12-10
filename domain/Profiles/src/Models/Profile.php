@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Domain\Profiles\Models;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Concerns\MatchesWords;
+use App\Engine\Domains\NumberAllocator;
+use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Data\UpdateProfileData;
@@ -32,6 +35,10 @@ use Spatie\LaravelData\Optional;
 #[Table('profiles')]
 final class Profile extends RootModel
 {
+    use MatchesWords;
+
+    protected const string WORDS_COLUMN = 'name';
+
     private const int NAME_MAX_LENGTH = 120;
 
     // ----------[ Constructors ]----------
@@ -46,7 +53,7 @@ final class Profile extends RootModel
 
         $profile = new self();
         $profile->actor_id = $actor->getKey();
-        $profile->number = self::nextNumber();
+        $profile->number = NumberAllocator::of(self::class)->next();
         $profile->name = $label;
         $profile->program = $data->program;
         $profile->model = $data->model;
@@ -107,22 +114,10 @@ final class Profile extends RootModel
      */
     private static function assertValidName(string $value): void
     {
-        if ($value === '' || mb_strlen($value) > self::NAME_MAX_LENGTH) {
-            throw ProfileRefused::invalidName($value);
-        }
+        RequiredText::assertFits($value, self::NAME_MAX_LENGTH, ProfileRefused::invalidName(...));
     }
 
     // ----------[ Internals ]----------
-
-    /**
-     * The next value of the profile sequence: journal-wide, never given twice, gaps allowed after a rollback.
-     */
-    private static function nextNumber(): int
-    {
-        $next = new self()->getConnection()->selectOne("select nextval('profiles_number_seq') as number");
-
-        return (int) $next->number;
-    }
 
     // ----------[ Scopes ]----------
 
@@ -135,16 +130,5 @@ final class Profile extends RootModel
     protected function newestNumberFirst(Builder $query): void
     {
         $query->orderByDesc('number');
-    }
-
-    /**
-     * Keeps the profiles whose name holds the words.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function matching(Builder $query, string $words): void
-    {
-        $query->whereLike('name', '%'.$words.'%');
     }
 }

@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Domain\Comments\Models;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Concerns\MatchesWords;
+use App\Engine\Domains\NumberAllocator;
+use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\RecordReference;
 use Domain\Comments\Data\CreateCommentData;
@@ -31,6 +34,10 @@ use Spatie\LaravelData\Optional;
 #[Table('comments')]
 final class Comment extends RootModel
 {
+    use MatchesWords;
+
+    protected const string WORDS_COLUMN = 'text';
+
     private const int TEXT_MAX_LENGTH = 4000;
 
     // ----------[ Constructors ]----------
@@ -45,7 +52,7 @@ final class Comment extends RootModel
 
         $comment = new self();
         $comment->actor_id = $actor->getKey();
-        $comment->number = self::nextNumber();
+        $comment->number = NumberAllocator::of(self::class)->next();
         $comment->text = $label;
         $comment->record = RecordReference::fromText($data->record)->toText();
         $comment->save();
@@ -96,22 +103,10 @@ final class Comment extends RootModel
      */
     private static function assertValidText(string $value): void
     {
-        if ($value === '' || mb_strlen($value) > self::TEXT_MAX_LENGTH) {
-            throw CommentRefused::invalidText($value);
-        }
+        RequiredText::assertFits($value, self::TEXT_MAX_LENGTH, CommentRefused::invalidText(...));
     }
 
     // ----------[ Internals ]----------
-
-    /**
-     * The next value of the comment sequence: journal-wide, never given twice, gaps allowed after a rollback.
-     */
-    private static function nextNumber(): int
-    {
-        $next = new self()->getConnection()->selectOne("select nextval('comments_number_seq') as number");
-
-        return (int) $next->number;
-    }
 
     // ----------[ Scopes ]----------
 
@@ -124,16 +119,5 @@ final class Comment extends RootModel
     protected function newestNumberFirst(Builder $query): void
     {
         $query->orderByDesc('number');
-    }
-
-    /**
-     * Keeps the comments whose text holds the words.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function matching(Builder $query, string $words): void
-    {
-        $query->whereLike('text', '%'.$words.'%');
     }
 }

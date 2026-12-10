@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Domain\Rules\Models;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Concerns\MatchesWords;
+use App\Engine\Domains\NumberAllocator;
+use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
 use Domain\Rules\Data\CreateRuleData;
 use Domain\Rules\Data\UpdateRuleData;
@@ -31,6 +34,10 @@ use Spatie\LaravelData\Optional;
 #[Table('rules')]
 final class Rule extends RootModel
 {
+    use MatchesWords;
+
+    protected const string WORDS_COLUMN = 'text';
+
     private const int TEXT_MAX_LENGTH = 2000;
 
     /**
@@ -59,7 +66,7 @@ final class Rule extends RootModel
 
         $rule = new self();
         $rule->actor_id = $actor->getKey();
-        $rule->number = self::nextNumber();
+        $rule->number = NumberAllocator::of(self::class)->next();
         $rule->text = $label;
         $rule->save();
         $rule->raise(new RuleCreated($rule->id, $rule->number));
@@ -110,9 +117,7 @@ final class Rule extends RootModel
      */
     private function assertMayMoveTo(RuleStatus $status): void
     {
-        if ($this->status->isEnded() && $status !== $this->status) {
-            throw RuleRefused::ended($this->number, $status->value);
-        }
+        $this->status->assertMayMoveTo($status, fn () => RuleRefused::ended($this->number, $status->value));
     }
 
     /**
@@ -120,22 +125,10 @@ final class Rule extends RootModel
      */
     private static function assertValidText(string $value): void
     {
-        if ($value === '' || mb_strlen($value) > self::TEXT_MAX_LENGTH) {
-            throw RuleRefused::invalidText($value);
-        }
+        RequiredText::assertFits($value, self::TEXT_MAX_LENGTH, RuleRefused::invalidText(...));
     }
 
     // ----------[ Internals ]----------
-
-    /**
-     * The next value of the rule sequence: journal-wide, never given twice, gaps allowed after a rollback.
-     */
-    private static function nextNumber(): int
-    {
-        $next = new self()->getConnection()->selectOne("select nextval('rules_number_seq') as number");
-
-        return (int) $next->number;
-    }
 
     // ----------[ Scopes ]----------
 
@@ -148,16 +141,5 @@ final class Rule extends RootModel
     protected function newestNumberFirst(Builder $query): void
     {
         $query->orderByDesc('number');
-    }
-
-    /**
-     * Keeps the rules whose text holds the words.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function matching(Builder $query, string $words): void
-    {
-        $query->whereLike('text', '%'.$words.'%');
     }
 }

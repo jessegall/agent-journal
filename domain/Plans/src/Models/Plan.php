@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Domain\Plans\Models;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Concerns\MatchesWords;
+use App\Engine\Domains\NumberAllocator;
+use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
 use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Data\UpdatePlanData;
@@ -34,6 +37,10 @@ use Spatie\LaravelData\Optional;
 #[Table('plans')]
 final class Plan extends RootModel
 {
+    use MatchesWords;
+
+    protected const string WORDS_COLUMN = 'title';
+
     private const int TITLE_MAX_LENGTH = 200;
 
     /**
@@ -62,7 +69,7 @@ final class Plan extends RootModel
 
         $plan = new self();
         $plan->actor_id = $actor->getKey();
-        $plan->number = self::nextNumber();
+        $plan->number = NumberAllocator::of(self::class)->next();
         $plan->title = $title;
         $plan->brief = $data->brief;
         $plan->save();
@@ -171,9 +178,7 @@ final class Plan extends RootModel
      */
     private function assertMayMoveTo(PlanStatus $status): void
     {
-        if ($this->status->isEnded() && $status !== $this->status) {
-            throw PlanRefused::ended($this->number, $status->value);
-        }
+        $this->status->assertMayMoveTo($status, fn () => PlanRefused::ended($this->number, $status->value));
     }
 
     /**
@@ -191,22 +196,10 @@ final class Plan extends RootModel
      */
     public static function assertValidTitle(string $title): void
     {
-        if ($title === '' || mb_strlen($title) > self::TITLE_MAX_LENGTH) {
-            throw PlanRefused::invalidTitle($title);
-        }
+        RequiredText::assertFits($title, self::TITLE_MAX_LENGTH, PlanRefused::invalidTitle(...));
     }
 
     // ----------[ Internals ]----------
-
-    /**
-     * The next value of the plans' own sequence: journal-wide, never given twice, gaps allowed after a rollback.
-     */
-    private static function nextNumber(): int
-    {
-        $next = new self()->getConnection()->selectOne("select nextval('plans_number_seq') as number");
-
-        return (int) $next->number;
-    }
 
     // ----------[ Scopes ]----------
 
@@ -230,16 +223,5 @@ final class Plan extends RootModel
     protected function holdingTask(Builder $query, string $taskId): void
     {
         $query->whereHas('phaseTasks', static fn (Builder $places) => $places->where('task_id', $taskId));
-    }
-
-    /**
-     * Keeps the plans whose title holds the words.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function matching(Builder $query, string $words): void
-    {
-        $query->whereLike('title', '%'.$words.'%');
     }
 }

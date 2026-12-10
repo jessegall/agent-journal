@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Domain\Memory\Models;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Concerns\MatchesWords;
+use App\Engine\Domains\NumberAllocator;
+use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
 use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Data\UpdateMemoryData;
@@ -32,6 +35,10 @@ use Spatie\LaravelData\Optional;
 #[Table('memories')]
 final class Memory extends RootModel
 {
+    use MatchesWords;
+
+    protected const string WORDS_COLUMN = 'text';
+
     private const int TEXT_MAX_LENGTH = 400;
 
     /**
@@ -60,7 +67,7 @@ final class Memory extends RootModel
 
         $memory = new self();
         $memory->actor_id = $actor->getKey();
-        $memory->number = self::nextNumber();
+        $memory->number = NumberAllocator::of(self::class)->next();
         $memory->text = $label;
         $memory->weight = $data->weight;
         $memory->save();
@@ -116,9 +123,7 @@ final class Memory extends RootModel
      */
     private function assertMayMoveTo(MemoryStatus $status): void
     {
-        if ($this->status->isEnded() && $status !== $this->status) {
-            throw MemoryRefused::ended($this->number, $status->value);
-        }
+        $this->status->assertMayMoveTo($status, fn () => MemoryRefused::ended($this->number, $status->value));
     }
 
     /**
@@ -126,22 +131,10 @@ final class Memory extends RootModel
      */
     private static function assertValidText(string $value): void
     {
-        if ($value === '' || mb_strlen($value) > self::TEXT_MAX_LENGTH) {
-            throw MemoryRefused::invalidText($value);
-        }
+        RequiredText::assertFits($value, self::TEXT_MAX_LENGTH, MemoryRefused::invalidText(...));
     }
 
     // ----------[ Internals ]----------
-
-    /**
-     * The next value of the memory sequence: journal-wide, never given twice, gaps allowed after a rollback.
-     */
-    private static function nextNumber(): int
-    {
-        $next = new self()->getConnection()->selectOne("select nextval('memories_number_seq') as number");
-
-        return (int) $next->number;
-    }
 
     // ----------[ Scopes ]----------
 
@@ -154,16 +147,5 @@ final class Memory extends RootModel
     protected function newestNumberFirst(Builder $query): void
     {
         $query->orderByDesc('number');
-    }
-
-    /**
-     * Keeps the memories whose text holds the words.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function matching(Builder $query, string $words): void
-    {
-        $query->whereLike('text', '%'.$words.'%');
     }
 }

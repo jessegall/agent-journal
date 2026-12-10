@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Domain\Projects\Models;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Concerns\MatchesWords;
+use App\Engine\Domains\NumberAllocator;
+use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\UpdateProjectData;
@@ -30,6 +33,10 @@ use Spatie\LaravelData\Optional;
 #[Table('projects')]
 final class Project extends RootModel
 {
+    use MatchesWords;
+
+    protected const string WORDS_COLUMN = 'name';
+
     private const int NAME_MAX_LENGTH = 120;
 
     // ----------[ Constructors ]----------
@@ -44,7 +51,7 @@ final class Project extends RootModel
 
         $project = new self();
         $project->actor_id = $actor->getKey();
-        $project->number = self::nextNumber();
+        $project->number = NumberAllocator::of(self::class)->next();
         $project->name = $label;
         $project->folder = $data->folder;
         $project->save();
@@ -95,22 +102,10 @@ final class Project extends RootModel
      */
     private static function assertValidName(string $value): void
     {
-        if ($value === '' || mb_strlen($value) > self::NAME_MAX_LENGTH) {
-            throw ProjectRefused::invalidName($value);
-        }
+        RequiredText::assertFits($value, self::NAME_MAX_LENGTH, ProjectRefused::invalidName(...));
     }
 
     // ----------[ Internals ]----------
-
-    /**
-     * The next value of the project sequence: journal-wide, never given twice, gaps allowed after a rollback.
-     */
-    private static function nextNumber(): int
-    {
-        $next = new self()->getConnection()->selectOne("select nextval('projects_number_seq') as number");
-
-        return (int) $next->number;
-    }
 
     // ----------[ Scopes ]----------
 
@@ -123,16 +118,5 @@ final class Project extends RootModel
     protected function newestNumberFirst(Builder $query): void
     {
         $query->orderByDesc('number');
-    }
-
-    /**
-     * Keeps the projects whose name holds the words.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function matching(Builder $query, string $words): void
-    {
-        $query->whereLike('name', '%'.$words.'%');
     }
 }

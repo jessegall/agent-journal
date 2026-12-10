@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Scripts\Models;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Concerns\MatchesWords;
+use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Data\UpdateScriptData;
@@ -32,6 +34,10 @@ use Spatie\LaravelData\Optional;
 #[Table('scripts')]
 final class Script extends RootModel
 {
+    use MatchesWords;
+
+    protected const string WORDS_COLUMN = 'name';
+
     private const int NAME_MAX_LENGTH = 120;
 
     // ----------[ Constructors ]----------
@@ -98,9 +104,7 @@ final class Script extends RootModel
      */
     private static function assertValidName(string $name): void
     {
-        if ($name === '' || mb_strlen($name) > self::NAME_MAX_LENGTH) {
-            throw ScriptRefused::invalidName($name);
-        }
+        RequiredText::assertFits($name, self::NAME_MAX_LENGTH, ScriptRefused::invalidName(...));
     }
 
     /**
@@ -126,16 +130,5 @@ final class Script extends RootModel
     protected function newestFirst(Builder $query): void
     {
         $query->orderByDesc('created_at')->orderByDesc('id');
-    }
-
-    /**
-     * Keeps the scripts whose name holds the words.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function matching(Builder $query, string $words): void
-    {
-        $query->whereLike('name', '%'.$words.'%');
     }
 }

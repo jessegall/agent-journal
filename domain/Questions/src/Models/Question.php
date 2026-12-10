@@ -6,6 +6,9 @@ namespace Domain\Questions\Models;
 
 use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Concerns\MatchesWords;
+use App\Engine\Domains\NumberAllocator;
+use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
 use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Data\UpdateQuestionData;
@@ -36,6 +39,10 @@ use Spatie\LaravelData\Optional;
 #[Table('questions')]
 final class Question extends RootModel
 {
+    use MatchesWords;
+
+    protected const string WORDS_COLUMN = 'title';
+
     private const int TITLE_MAX_LENGTH = 60;
 
     /**
@@ -67,7 +74,7 @@ final class Question extends RootModel
 
         $question = new self();
         $question->actor_id = $actor->getKey();
-        $question->number = self::nextNumber();
+        $question->number = NumberAllocator::of(self::class)->next();
         $question->title = $label;
         $question->context = $data->context;
         $question->save();
@@ -127,9 +134,7 @@ final class Question extends RootModel
      */
     private function assertMayMoveTo(QuestionStatus $status): void
     {
-        if ($this->status->isEnded() && $status !== $this->status) {
-            throw QuestionRefused::ended($this->number, $status->value);
-        }
+        $this->status->assertMayMoveTo($status, fn () => QuestionRefused::ended($this->number, $status->value));
     }
 
     /**
@@ -137,22 +142,10 @@ final class Question extends RootModel
      */
     private static function assertValidTitle(string $value): void
     {
-        if ($value === '' || mb_strlen($value) > self::TITLE_MAX_LENGTH) {
-            throw QuestionRefused::invalidTitle($value);
-        }
+        RequiredText::assertFits($value, self::TITLE_MAX_LENGTH, QuestionRefused::invalidTitle(...));
     }
 
     // ----------[ Internals ]----------
-
-    /**
-     * The next value of the question sequence: journal-wide, never given twice, gaps allowed after a rollback.
-     */
-    private static function nextNumber(): int
-    {
-        $next = new self()->getConnection()->selectOne("select nextval('questions_number_seq') as number");
-
-        return (int) $next->number;
-    }
 
     // ----------[ Scopes ]----------
 
@@ -165,16 +158,5 @@ final class Question extends RootModel
     protected function newestNumberFirst(Builder $query): void
     {
         $query->orderByDesc('number');
-    }
-
-    /**
-     * Keeps the questions whose title holds the words.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function matching(Builder $query, string $words): void
-    {
-        $query->whereLike('title', '%'.$words.'%');
     }
 }

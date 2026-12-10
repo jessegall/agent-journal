@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Domain\Documents\Models;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Concerns\MatchesWords;
+use App\Engine\Domains\NumberAllocator;
+use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\Data\UpdateDocumentData;
@@ -33,6 +36,10 @@ use Spatie\LaravelData\Optional;
 #[Table('documents')]
 final class Document extends RootModel
 {
+    use MatchesWords;
+
+    protected const string WORDS_COLUMN = 'title';
+
     private const int TITLE_MAX_LENGTH = 200;
 
     /**
@@ -61,7 +68,7 @@ final class Document extends RootModel
 
         $document = new self();
         $document->actor_id = $actor->getKey();
-        $document->number = self::nextNumber();
+        $document->number = NumberAllocator::of(self::class)->next();
         $document->title = $label;
         $document->abstract = $data->abstract;
         $document->body = $data->body;
@@ -122,9 +129,7 @@ final class Document extends RootModel
      */
     private function assertMayMoveTo(DocumentStatus $status): void
     {
-        if ($this->status->isEnded() && $status !== $this->status) {
-            throw DocumentRefused::ended($this->number, $status->value);
-        }
+        $this->status->assertMayMoveTo($status, fn () => DocumentRefused::ended($this->number, $status->value));
     }
 
     /**
@@ -132,22 +137,10 @@ final class Document extends RootModel
      */
     private static function assertValidTitle(string $value): void
     {
-        if ($value === '' || mb_strlen($value) > self::TITLE_MAX_LENGTH) {
-            throw DocumentRefused::invalidTitle($value);
-        }
+        RequiredText::assertFits($value, self::TITLE_MAX_LENGTH, DocumentRefused::invalidTitle(...));
     }
 
     // ----------[ Internals ]----------
-
-    /**
-     * The next value of the document sequence: journal-wide, never given twice, gaps allowed after a rollback.
-     */
-    private static function nextNumber(): int
-    {
-        $next = new self()->getConnection()->selectOne("select nextval('documents_number_seq') as number");
-
-        return (int) $next->number;
-    }
 
     // ----------[ Scopes ]----------
 
@@ -160,16 +153,5 @@ final class Document extends RootModel
     protected function newestNumberFirst(Builder $query): void
     {
         $query->orderByDesc('number');
-    }
-
-    /**
-     * Keeps the documents whose title holds the words.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function matching(Builder $query, string $words): void
-    {
-        $query->whereLike('title', '%'.$words.'%');
     }
 }

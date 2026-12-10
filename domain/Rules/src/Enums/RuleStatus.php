@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Enums;
 
+use App\Engine\Domains\Concerns\EndsOnce;
+
 /**
  * Where a rule stands. Refused end it.
  */
 enum RuleStatus: string
 {
+    use EndsOnce;
+
     case Proposed = 'proposed';
     case Active = 'active';
     case Refused = 'refused';

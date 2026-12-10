@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Domain\Reminders\Models;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Concerns\MatchesWords;
+use App\Engine\Domains\NumberAllocator;
+use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
 use Carbon\CarbonImmutable;
 use Domain\Reminders\Data\CreateReminderData;
@@ -33,6 +36,10 @@ use Spatie\LaravelData\Optional;
 #[Table('reminders')]
 final class Reminder extends RootModel
 {
+    use MatchesWords;
+
+    protected const string WORDS_COLUMN = 'title';
+
     private const int TITLE_MAX_LENGTH = 400;
 
     /**
@@ -64,7 +71,7 @@ final class Reminder extends RootModel
 
         $reminder = new self();
         $reminder->actor_id = $actor->getKey();
-        $reminder->number = self::nextNumber();
+        $reminder->number = NumberAllocator::of(self::class)->next();
         $reminder->title = $label;
         $reminder->due_at = $data->dueAt;
         $reminder->save();
@@ -120,9 +127,7 @@ final class Reminder extends RootModel
      */
     private function assertMayMoveTo(ReminderStatus $status): void
     {
-        if ($this->status->isEnded() && $status !== $this->status) {
-            throw ReminderRefused::ended($this->number, $status->value);
-        }
+        $this->status->assertMayMoveTo($status, fn () => ReminderRefused::ended($this->number, $status->value));
     }
 
     /**
@@ -130,22 +135,10 @@ final class Reminder extends RootModel
      */
     private static function assertValidTitle(string $value): void
     {
-        if ($value === '' || mb_strlen($value) > self::TITLE_MAX_LENGTH) {
-            throw ReminderRefused::invalidTitle($value);
-        }
+        RequiredText::assertFits($value, self::TITLE_MAX_LENGTH, ReminderRefused::invalidTitle(...));
     }
 
     // ----------[ Internals ]----------
-
-    /**
-     * The next value of the reminder sequence: journal-wide, never given twice, gaps allowed after a rollback.
-     */
-    private static function nextNumber(): int
-    {
-        $next = new self()->getConnection()->selectOne("select nextval('reminders_number_seq') as number");
-
-        return (int) $next->number;
-    }
 
     // ----------[ Scopes ]----------
 
@@ -158,16 +151,5 @@ final class Reminder extends RootModel
     protected function newestNumberFirst(Builder $query): void
     {
         $query->orderByDesc('number');
-    }
-
-    /**
-     * Keeps the reminders whose title holds the words.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function matching(Builder $query, string $words): void
-    {
-        $query->whereLike('title', '%'.$words.'%');
     }
 }

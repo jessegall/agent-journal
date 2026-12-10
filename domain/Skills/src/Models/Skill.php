@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Domain\Skills\Models;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Concerns\MatchesWords;
+use App\Engine\Domains\NumberAllocator;
+use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
 use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Data\UpdateSkillData;
@@ -31,6 +34,10 @@ use Spatie\LaravelData\Optional;
 #[Table('skills')]
 final class Skill extends RootModel
 {
+    use MatchesWords;
+
+    protected const string WORDS_COLUMN = 'name';
+
     private const int NAME_MAX_LENGTH = 120;
 
     // ----------[ Constructors ]----------
@@ -45,7 +52,7 @@ final class Skill extends RootModel
 
         $skill = new self();
         $skill->actor_id = $actor->getKey();
-        $skill->number = self::nextNumber();
+        $skill->number = NumberAllocator::of(self::class)->next();
         $skill->name = $label;
         $skill->description = $data->description;
         $skill->body = $data->body;
@@ -101,22 +108,10 @@ final class Skill extends RootModel
      */
     private static function assertValidName(string $value): void
     {
-        if ($value === '' || mb_strlen($value) > self::NAME_MAX_LENGTH) {
-            throw SkillRefused::invalidName($value);
-        }
+        RequiredText::assertFits($value, self::NAME_MAX_LENGTH, SkillRefused::invalidName(...));
     }
 
     // ----------[ Internals ]----------
-
-    /**
-     * The next value of the skill sequence: journal-wide, never given twice, gaps allowed after a rollback.
-     */
-    private static function nextNumber(): int
-    {
-        $next = new self()->getConnection()->selectOne("select nextval('skills_number_seq') as number");
-
-        return (int) $next->number;
-    }
 
     // ----------[ Scopes ]----------
 
@@ -129,16 +124,5 @@ final class Skill extends RootModel
     protected function newestNumberFirst(Builder $query): void
     {
         $query->orderByDesc('number');
-    }
-
-    /**
-     * Keeps the skills whose name holds the words.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function matching(Builder $query, string $words): void
-    {
-        $query->whereLike('name', '%'.$words.'%');
     }
 }

@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Enums;
 
+use App\Engine\Domains\Concerns\EndsOnce;
+
 /**
  * Where a reminder stands. Done and Cancelled end it.
  */
 enum ReminderStatus: string
 {
+    use EndsOnce;
+
     case Waiting = 'waiting';
     case Done = 'done';
     case Cancelled = 'cancelled';

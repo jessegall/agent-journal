@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Enums;
 
+use App\Engine\Domains\Concerns\EndsOnce;
+
 /**
  * Where a question stands. Answered and Withdrawn end it.
  */
 enum QuestionStatus: string
 {
+    use EndsOnce;
+
     case Open = 'open';
     case Answered = 'answered';
     case Withdrawn = 'withdrawn';
