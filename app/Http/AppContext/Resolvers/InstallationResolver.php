@@ -1,0 +1,36 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\AppContext\Resolvers;
+
+use App\Http\AppContext\InstallationData;
+use App\Http\Pages\Contracts\PageResolver;
+use Illuminate\Container\Attributes\Config;
+use Illuminate\Http\Request;
+
+/**
+ * The journal installation the page is served from: its name, version and host.
+ *
+ * @implements PageResolver<InstallationData>
+ */
+final readonly class InstallationResolver implements PageResolver
+{
+    private const string VERSION = '6';
+
+    public function __construct(
+        private Request $request,
+        #[Config('app.name')]
+        private string $installationName,
+    ) {}
+
+    /**
+     * The installation's name, version and host.
+     */
+    public function resolve(): InstallationData
+    {
+        $host = $this->request->getHost();
+
+        return new InstallationData($this->installationName, self::VERSION, $host, false, true);
+    }
+}

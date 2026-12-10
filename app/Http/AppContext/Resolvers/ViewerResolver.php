@@ -1,0 +1,35 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\AppContext\Resolvers;
+
+use App\Http\AppContext\ViewerData;
+use App\Http\Pages\Contracts\PageResolver;
+use App\Models\User;
+use Illuminate\Contracts\Auth\Guard;
+
+/**
+ * The signed-in person who views the page.
+ *
+ * @implements PageResolver<ViewerData>
+ */
+final readonly class ViewerResolver implements PageResolver
+{
+    private const string ROLE = 'owner';
+
+    public function __construct(private Guard $guard) {}
+
+    /**
+     * The viewer's id and name.
+     */
+    public function resolve(): ViewerData
+    {
+        /**
+         * @var User $user
+         */
+        $user = $this->guard->user();
+
+        return new ViewerData(self::ROLE, $user->getKey(), $user->name, false);
+    }
+}

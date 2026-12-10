@@ -31,4 +31,21 @@ final class PageActionData extends Data
         public readonly string|null $optionsLabel,
         public readonly array $only,
     ) {}
+
+    /**
+     * An action that visits an address.
+     */
+    public static function visit(string $label, string $href): self
+    {
+        return self::from([
+            'label' => $label,
+            'icon' => null,
+            'href' => $href,
+            'dialog' => null,
+            'options' => [],
+            'isDrafted' => false,
+            'optionsLabel' => null,
+            'only' => [],
+        ]);
+    }
 }

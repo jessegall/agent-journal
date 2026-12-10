@@ -1,0 +1,131 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\AppContext\Resolvers;
+
+use App\Engine\Domains\DomainRegistry;
+use App\Engine\Domains\NavigationEntry;
+use App\Engine\Domains\NavigationGroup;
+use App\Engine\Domains\NavigationItem;
+use App\Http\AppContext\NavigationData;
+use App\Http\AppContext\NavigationGroupData;
+use App\Http\AppContext\NavigationItemData;
+use App\Http\Enums\Icon;
+use App\Http\Pages\Contracts\PageResolver;
+use Illuminate\Http\Request;
+use Illuminate\Routing\Router;
+use Illuminate\Routing\UrlGenerator;
+
+/**
+ * The side navigation: the pages each enabled domain declares, then the app's own, the one the request is on marked
+ * current.
+ *
+ * @implements PageResolver<NavigationData>
+ */
+final readonly class NavigationResolver implements PageResolver
+{
+    private const string GROUP = 'journal';
+
+    public function __construct(
+        private DomainRegistry $domains,
+        private Router $router,
+        private UrlGenerator $urls,
+        private Request $request,
+    ) {}
+
+    /**
+     * The navigation of the request's page.
+     */
+    public function resolve(): NavigationData
+    {
+        return $this->navigationOf($this->request);
+    }
+
+    /**
+     * The side navigation: what each registered domain puts in it, then the app's own pages, the one the request is on
+     * marked current.
+     */
+    private function navigationOf(Request $request): NavigationData
+    {
+        $entries = [];
+
+        foreach ($this->domains->domains() as $domain) {
+            $entries = [...$entries, ...$domain->navigation()->entries];
+        }
+
+        $appPages = new NavigationItem('settings', 'Settings', Icon::Settings);
+        $items = [];
+        $groups = [new NavigationGroupData(self::GROUP, 'Journal')];
+
+        foreach ([...$entries, $appPages] as $entry) {
+            if ($entry instanceof NavigationGroup) {
+                $groups[] = new NavigationGroupData($entry->key, $entry->label);
+                $items = [...$items, ...$this->itemsOf($entry->items, $entry->key)];
+
+                continue;
+            }
+
+            $items = [...$items, ...$this->itemsOf([$entry], self::GROUP)];
+        }
+
+        $current = $this->currentKeysOf($items, $request);
+
+        return NavigationData::from(['items' => $items, 'groups' => $groups, 'current' => $current]);
+    }
+
+    /**
+     * The sidebar's items of a domain's pages whose routes exist, in their group.
+     *
+     * @param  list<NavigationEntry>  $pages
+     * @return list<NavigationItemData>
+     */
+    private function itemsOf(array $pages, string $group): array
+    {
+        $items = [];
+
+        foreach ($pages as $page) {
+            if (! $page instanceof NavigationItem || ! $this->router->has($page->routeName)) {
+                continue;
+            }
+
+            $url = $this->urls->route($page->routeName, absolute: false);
+            $children = $this->itemsOf($page->children, $group);
+            $key = $page->routeName;
+            $items[] = NavigationItemData::from([
+                'key' => $key,
+                'label' => $page->label,
+                'children' => $children,
+                'isAtBottom' => false,
+                'isCounted' => false,
+                'isInSidebar' => true,
+                'icon' => $page->icon,
+                'url' => $url,
+                'group' => $group,
+            ]);
+        }
+
+        return $items;
+    }
+
+    /**
+     * The keys of the items the request's route is, children included.
+     *
+     * @param  list<NavigationItemData>  $items
+     * @return list<string>
+     */
+    private function currentKeysOf(array $items, Request $request): array
+    {
+        $keys = [];
+
+        foreach ($items as $item) {
+            $childKeys = $this->currentKeysOf($item->children, $request);
+
+            if ($childKeys !== [] || $request->routeIs($item->key)) {
+                $keys = [...$keys, $item->key, ...$childKeys];
+            }
+        }
+
+        return $keys;
+    }
+}

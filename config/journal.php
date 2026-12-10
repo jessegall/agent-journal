@@ -106,4 +106,22 @@ return [
         'journal_address' => env('JOURNAL_DOCKER_JOURNAL_ADDRESS', '172.30.209.10'),
     ],
 
+    'web' => [
+
+        /*
+        |--------------------------------------------------------------------------
+        | Local sign-in
+        |--------------------------------------------------------------------------
+        |
+        | The email and password the sign-in form is filled with in the local
+        | environment, so a developer signs in with Enter. Never used elsewhere.
+        |
+        */
+
+        'local_sign_in' => [
+            'email' => env('LOCAL_SIGN_IN_EMAIL', ''),
+            'password' => env('LOCAL_SIGN_IN_PASSWORD', ''),
+        ],
+    ],
+
 ];

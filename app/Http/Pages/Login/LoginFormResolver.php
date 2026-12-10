@@ -5,19 +5,34 @@ declare(strict_types=1);
 namespace App\Http\Pages\Login;
 
 use App\Http\Pages\Contracts\PageResolver;
+use Illuminate\Container\Attributes\Config;
+use Illuminate\Contracts\Foundation\Application;
 
 /**
- * The sign-in form's starting values: empty.
+ * The sign-in form's starting values: the local sign-in in the local environment, so a developer signs in with Enter,
+ * and empty everywhere else.
  *
  * @implements PageResolver<LoginFormData>
  */
 final readonly class LoginFormResolver implements PageResolver
 {
+    public function __construct(
+        private Application $app,
+        #[Config('journal.web.local_sign_in.email')]
+        private string $localEmail,
+        #[Config('journal.web.local_sign_in.password')]
+        private string $localPassword,
+    ) {}
+
     /**
-     * An empty form that does not keep the user signed in.
+     * The form filled for the local environment, empty otherwise, never keeping the user signed in.
      */
     public function resolve(): LoginFormData
     {
-        return LoginFormData::from(['email' => '', 'password' => '', 'shouldRemember' => false]);
+        $isLocal = $this->app->isLocal();
+        $email = $isLocal ? $this->localEmail : '';
+        $password = $isLocal ? $this->localPassword : '';
+
+        return LoginFormData::from(['email' => $email, 'password' => $password, 'shouldRemember' => false]);
     }
 }

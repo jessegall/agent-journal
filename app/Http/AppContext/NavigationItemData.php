@@ -7,10 +7,12 @@ namespace App\Http\AppContext;
 use App\Http\Enums\Icon;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One entry of the side navigation: its label and icon, the address it opens, and the group it stands in.
  */
+#[TypeScript]
 final class NavigationItemData extends Data
 {
     /**

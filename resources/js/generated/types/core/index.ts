@@ -17,14 +17,14 @@ readonly driver: string,
 readonly providerSessionId: string,
 };
 export type AppContextData = {
-readonly installation: InstallationData,
-readonly viewer: ViewerData,
-readonly shell: ShellData,
-readonly navigation: NavigationData,
-readonly drivers: Record<string, any>[],
-readonly startAccounts: Record<string, any>[],
-readonly projects: Record<string, any>[],
-readonly selectedProject: string | null,
+installation?: InstallationData,
+viewer?: ViewerData,
+shell?: ShellData,
+navigation: NavigationData,
+drivers: Record<string, any>[],
+startAccounts: Record<string, any>[],
+projects: Record<string, any>[],
+selectedProject: string | null,
 };
 export type AttributeMatch = 'exact' | 'implementing';
 export type BindOptionData = {

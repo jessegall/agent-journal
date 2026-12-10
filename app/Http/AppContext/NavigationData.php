@@ -6,10 +6,12 @@ namespace App\Http\AppContext;
 
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The side navigation: its entries, its groups, and the keys of the entries the page stands under.
  */
+#[TypeScript]
 final class NavigationData extends Data
 {
     /**

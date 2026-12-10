@@ -4,27 +4,73 @@ declare(strict_types=1);
 
 namespace App\Http\AppContext;
 
+use App\Http\AppContext\Resolvers\InstallationResolver;
+use App\Http\AppContext\Resolvers\NavigationResolver;
+use App\Http\AppContext\Resolvers\ShellResolver;
+use App\Http\AppContext\Resolvers\ViewerResolver;
+use App\Http\Attributes\DataResolver;
+use Inertia\OnceProp;
 use Spatie\LaravelData\Data;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * What every signed-in page receives beside its own props: the installation, the viewer, the shell's texts, the side
- * navigation, and the projects the viewer may choose from with the one chosen.
+ * What every signed-in page receives beside its own props: the installation, the viewer and the frame's texts, sent
+ * once per client, and the side navigation of the page.
  */
+#[TypeScript]
 final class AppContextData extends Data
 {
+    #[DataResolver(InstallationResolver::class)]
+    public OnceProp|InstallationData $installation;
+
+    #[DataResolver(ViewerResolver::class)]
+    public OnceProp|ViewerData $viewer;
+
+    #[DataResolver(ShellResolver::class)]
+    public OnceProp|ShellData $shell;
+
+    #[DataResolver(NavigationResolver::class)]
+    public NavigationData $navigation;
+
     /**
-     * @param  list<array<string, mixed>>  $drivers
-     * @param  list<array<string, mixed>>  $startAccounts
-     * @param  list<array<string, mixed>>  $projects
+     * The drivers an agent may start on; none until drivers are rebuilt as a page part.
+     *
+     * @var list<array<string, mixed>>
      */
-    public function __construct(
-        public readonly InstallationData $installation,
-        public readonly ViewerData $viewer,
-        public readonly ShellData $shell,
-        public readonly NavigationData $navigation,
-        public readonly array $drivers,
-        public readonly array $startAccounts,
-        public readonly array $projects,
-        public readonly string|null $selectedProject,
-    ) {}
+    public array $drivers = [];
+
+    /**
+     * The accounts a start may use; none until accounts are rebuilt as a page part.
+     *
+     * @var list<array<string, mixed>>
+     */
+    public array $startAccounts = [];
+
+    /**
+     * The projects the viewer may choose from; none until projects are rebuilt as a page part.
+     *
+     * @var list<array<string, mixed>>
+     */
+    public array $projects = [];
+
+    public string|null $selectedProject = null;
+
+    /**
+     * The context as the props every page shares, each a top-level prop of its own.
+     *
+     * @return array<string, mixed>
+     */
+    public function props(): array
+    {
+        return [
+            'installation' => $this->installation,
+            'viewer' => $this->viewer,
+            'shell' => $this->shell,
+            'navigation' => $this->navigation,
+            'drivers' => $this->drivers,
+            'startAccounts' => $this->startAccounts,
+            'projects' => $this->projects,
+            'selectedProject' => $this->selectedProject,
+        ];
+    }
 }
