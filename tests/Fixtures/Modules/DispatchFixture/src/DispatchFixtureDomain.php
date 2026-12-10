@@ -57,6 +57,6 @@ final class DispatchFixtureDomain extends Domain implements CommandMiddlewarePro
 
     public function policies(): array
     {
-        return [new PolicyDefinition(DispatchFixturePolicy::class, [AccessType::Read, AccessType::Create, AccessType::Edit, AccessType::Delete])];
+        return [new PolicyDefinition(DispatchFixturePolicy::class, [AccessType::View, AccessType::Create, AccessType::Update, AccessType::Delete])];
     }
 }

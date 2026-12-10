@@ -15,7 +15,7 @@ use Tests\Fixtures\Modules\Notes\Policies\NoteWorkPolicy;
  *
  * @extends Command<int>
  */
-#[Authorize(NoteWorkPolicy::class, AccessType::Edit)]
+#[Authorize(NoteWorkPolicy::class, AccessType::Update)]
 #[RequiresRequestKey(retentionDays: 31, refusalDays: 365)]
 final readonly class KeepNoteCommand extends Command
 {

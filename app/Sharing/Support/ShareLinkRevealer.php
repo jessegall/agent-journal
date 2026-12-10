@@ -28,7 +28,7 @@ final readonly class ShareLinkRevealer
      */
     public function linkFor(Actor $resolver, string $shareId): Option
     {
-        if ($this->gate->forUser($resolver)->denies(AccessType::Admin->ability(), Share::class)) {
+        if ($this->gate->forUser($resolver)->denies(AccessType::View->ability(), Share::class)) {
             return None::create();
         }
 

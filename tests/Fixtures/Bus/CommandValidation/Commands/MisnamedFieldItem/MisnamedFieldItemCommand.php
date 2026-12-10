@@ -14,7 +14,7 @@ use Tests\Fixtures\Bus\Policies\FixturePolicy;
  *
  * @extends Command<mixed>
  */
-#[Authorize(FixturePolicy::class, AccessType::Edit)]
+#[Authorize(FixturePolicy::class, AccessType::Update)]
 final readonly class MisnamedFieldItemCommand extends Command
 {
     public function __construct(

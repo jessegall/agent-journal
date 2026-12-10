@@ -14,7 +14,7 @@ use Tests\Fixtures\Modules\DispatchFixture\Policies\DispatchFixturePolicy;
  *
  * @extends Command<string>
  */
-#[Authorize(DispatchFixturePolicy::class, AccessType::Edit)]
+#[Authorize(DispatchFixturePolicy::class, AccessType::Update)]
 final readonly class QueueDispatchCommand extends Command
 {
     public function __construct(public string $deck, public string $acknowledgement) {}

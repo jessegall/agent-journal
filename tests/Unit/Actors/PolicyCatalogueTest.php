@@ -60,7 +60,7 @@ final class PolicyCatalogueTest extends TestCase
     {
         $this->registerNotes();
 
-        $this->app->make(PolicyCatalogue::class)->assertGrantable(NotePolicy::class, AccessType::Edit);
+        $this->app->make(PolicyCatalogue::class)->assertGrantable(NotePolicy::class, AccessType::Update);
         $this->assertSame(Note::class, $this->app->make(PolicyCatalogue::class)->definitionOf(NotePolicy::class)->model());
     }
 
@@ -73,7 +73,7 @@ final class PolicyCatalogueTest extends TestCase
 
         $this->app->make(PolicyCatalogue::class)->register(
             'Cards',
-            new PolicyDefinition(OtherNotePolicy::class, [AccessType::Read, AccessType::Create, AccessType::Edit, AccessType::Delete]),
+            new PolicyDefinition(OtherNotePolicy::class, [AccessType::View, AccessType::Create, AccessType::Update, AccessType::Delete]),
         );
     }
 
@@ -83,14 +83,14 @@ final class PolicyCatalogueTest extends TestCase
 
         $this->expectExceptionObject(PolicyDefinitionConflict::forName('NotePolicy', NotePolicy::class, MovedNotePolicy::class));
 
-        $this->app->make(PolicyCatalogue::class)->register('Notes', new PolicyDefinition(MovedNotePolicy::class, [AccessType::Read]));
+        $this->app->make(PolicyCatalogue::class)->register('Notes', new PolicyDefinition(MovedNotePolicy::class, [AccessType::View]));
     }
 
     public function test_a_grant_kept_under_a_class_path_that_moved_reads_as_the_policy_of_its_name(): void
     {
         $this->registerNotes();
 
-        $grant = PolicyGrant::from(['policy' => 'Old\\Place\\NotePolicy', 'access' => AccessType::Edit->value]);
+        $grant = PolicyGrant::from(['policy' => 'Old\\Place\\NotePolicy', 'access' => AccessType::Update->value]);
 
         $this->assertSame(NotePolicy::class, $grant->policy);
         $this->assertSame('NotePolicy', $grant->toArray()['policy']);
@@ -112,15 +112,15 @@ final class PolicyCatalogueTest extends TestCase
 
         $this->expectException(GrantNotRegistered::class);
 
-        $this->app->make(PolicyCatalogue::class)->assertGrantable(NotePolicy::class, AccessType::Read);
+        $this->app->make(PolicyCatalogue::class)->assertGrantable(NotePolicy::class, AccessType::View);
     }
 
     public function test_a_refused_actor_is_replied_as_forbidden(): void
     {
-        $response = ActorNotAllowed::to(AccessType::Read, 'task')->render();
+        $response = ActorNotAllowed::to(AccessType::View, 'task')->render();
 
         $this->assertSame(403, $response->getStatusCode());
-        $this->assertSame(['message' => ActorNotAllowed::to(AccessType::Read, 'task')->getMessage()], $response->getData(true));
+        $this->assertSame(['message' => ActorNotAllowed::to(AccessType::View, 'task')->getMessage()], $response->getData(true));
     }
 
     public function test_a_second_policy_of_the_same_owner_cannot_guard_the_same_model(): void
@@ -132,7 +132,7 @@ final class PolicyCatalogueTest extends TestCase
         );
 
         $catalogue = $this->app->make(PolicyCatalogue::class);
-        $catalogue->register('Notes', new PolicyDefinition(OtherNotePolicy::class, [AccessType::Read]));
+        $catalogue->register('Notes', new PolicyDefinition(OtherNotePolicy::class, [AccessType::View]));
     }
 
     public function test_saved_share_grants_keep_their_distinct_abilities(): void
@@ -148,12 +148,12 @@ final class PolicyCatalogueTest extends TestCase
 
     public function test_a_saved_run_grant_cannot_become_a_task_authoring_grant(): void
     {
-        $run = PolicyGrant::from(['policy' => 'TaskRunPolicy', 'access' => AccessType::Edit->value]);
-        $text = PolicyGrant::from(['policy' => 'TaskPolicy', 'access' => AccessType::Edit->value]);
+        $run = PolicyGrant::from(['policy' => 'TaskRunPolicy', 'access' => AccessType::Update->value]);
+        $text = PolicyGrant::from(['policy' => 'TaskPolicy', 'access' => AccessType::Update->value]);
 
         $this->assertSame($text->policy, $run->policy);
-        $this->assertSame(AccessType::Edit, $run->access);
-        $this->assertSame(AccessType::Edit, $text->access);
+        $this->assertSame(AccessType::Update, $run->access);
+        $this->assertSame(AccessType::Update, $text->access);
     }
 
     public function test_an_unsupported_access_on_an_old_policy_still_fails(): void

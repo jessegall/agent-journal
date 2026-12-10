@@ -18,7 +18,6 @@ final readonly class AgentPolicy implements Policy
         AccessType::Create,
         AccessType::Update,
         AccessType::Delete,
-        AccessType::Admin,
     ];
 
     public static function model(): string

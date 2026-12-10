@@ -12,7 +12,7 @@ use Tests\Fixtures\Modules\Notes\Policies\NoteWorkPolicy;
 /**
  * @extends Command<void>
  */
-#[Authorize(NoteWorkPolicy::class, AccessType::Edit)]
+#[Authorize(NoteWorkPolicy::class, AccessType::Update)]
 final readonly class RecordNoteEffectCommand extends Command
 {
     public function __construct(public string $label) {}

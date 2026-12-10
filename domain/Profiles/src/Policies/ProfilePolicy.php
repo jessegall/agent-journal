@@ -15,8 +15,6 @@ final readonly class ProfilePolicy implements ScriptEditorPolicy
         AccessType::View,
         AccessType::Update,
         AccessType::Create,
-        AccessType::Execute,
-        AccessType::Test,
     ];
 
     public static function editorAccesses(): array

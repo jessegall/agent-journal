@@ -17,7 +17,6 @@ final readonly class TaskPolicy implements Policy
         AccessType::View,
         AccessType::Create,
         AccessType::Update,
-        AccessType::Admin,
     ];
 
     public static function model(): string

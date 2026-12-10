@@ -12,18 +12,18 @@ final readonly class AccessQuestion
     /** @param list<Access> $allowed */
     public function validations(array $allowed): bool
     {
-        return in_array(Access::Edit, $allowed, true);
+        return in_array(Access::Update, $allowed, true);
     }
 
     /** @param list<Access> $allowed */
     public function hasNamedAccess(array $allowed): bool
     {
-        return \in_array(haystack: $allowed, needle: Access::Edit, strict: true);
+        return \in_array(haystack: $allowed, needle: Access::Update, strict: true);
     }
 
     public function canRead(Gate $gate, object $record): bool
     {
-        return $gate->allows(Access::Read->ability(), $record);
+        return $gate->allows(Access::View->ability(), $record);
     }
 
     /** @param list<Access> $allowed */

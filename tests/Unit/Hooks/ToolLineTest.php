@@ -81,7 +81,7 @@ final class ToolLineTest extends TestCase
     private static function operation(string $name, string $target): ToolLine
     {
         return ToolLine::operation(
-            new AccessOperationDeclaration('claude', $name, [AccessType::Read], [ResourceRequest::path($target)], [], 1),
+            new AccessOperationDeclaration('claude', $name, [AccessType::View], [ResourceRequest::path($target)], [], 1),
         );
     }
 }

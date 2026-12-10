@@ -268,7 +268,6 @@ class AccessServiceProvider extends ServiceProvider
 
         $policies->register('Core', new PolicyDefinition(UserAccountPolicy::class, [
             AccessType::Update,
-            AccessType::Admin,
         ]));
 
         $actors->registerVisibility(User::class, UserVisibility::class);

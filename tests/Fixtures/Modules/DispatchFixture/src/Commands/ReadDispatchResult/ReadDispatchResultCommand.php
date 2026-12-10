@@ -12,7 +12,7 @@ use Tests\Fixtures\Modules\DispatchFixture\Policies\DispatchFixturePolicy;
 /**
  * @extends Command<string>
  */
-#[Authorize(DispatchFixturePolicy::class, AccessType::Edit)]
+#[Authorize(DispatchFixturePolicy::class, AccessType::Update)]
 final readonly class ReadDispatchResultCommand extends Command
 {
     public function __construct(public string $deck) {}

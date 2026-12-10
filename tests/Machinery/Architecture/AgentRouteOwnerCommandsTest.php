@@ -45,7 +45,7 @@ final class AgentRouteOwnerCommandsTest extends TestCase
                 $authorize = $registry->authorizeOf($command);
 
                 if ($authorize !== null
-                    && ($authorize->access === AccessType::Admin || Reflector::factory()->is($authorize->policy, OwnerPolicy::class))) {
+                    && (Reflector::factory()->is($authorize->policy, OwnerPolicy::class))) {
                     $found[] = "{$route->getName()} sends {$command}";
                 }
             }

@@ -16,7 +16,7 @@ use Tests\Fixtures\Modules\Notes\Policies\NoteWorkPolicy;
  * @extends Command<int>
  */
 #[RetainedActorRequestKey]
-#[Authorize(NoteWorkPolicy::class, AccessType::Edit)]
+#[Authorize(NoteWorkPolicy::class, AccessType::Update)]
 final readonly class RetainNoteCommand extends Command
 {
     public function __construct(public string $text) {}

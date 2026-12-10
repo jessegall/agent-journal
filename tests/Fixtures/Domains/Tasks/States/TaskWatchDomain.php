@@ -45,6 +45,6 @@ final class TaskWatchDomain extends Domain implements CommandProvider, PolicyPro
 
     public function policies(): array
     {
-        return [new PolicyDefinition(TaskWatchPolicy::class, [AccessType::Read, AccessType::Create, AccessType::Edit, AccessType::Delete])];
+        return [new PolicyDefinition(TaskWatchPolicy::class, [AccessType::View, AccessType::Create, AccessType::Update, AccessType::Delete])];
     }
 }

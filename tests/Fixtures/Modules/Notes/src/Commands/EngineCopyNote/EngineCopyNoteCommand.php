@@ -14,7 +14,7 @@ use Tests\Fixtures\Modules\Notes\Policies\NoteWorkPolicy;
  *
  * @extends Command<int>
  */
-#[Authorize(NoteWorkPolicy::class, AccessType::Edit)]
+#[Authorize(NoteWorkPolicy::class, AccessType::Update)]
 final readonly class EngineCopyNoteCommand extends Command
 {
     public function __construct(public string $text) {}

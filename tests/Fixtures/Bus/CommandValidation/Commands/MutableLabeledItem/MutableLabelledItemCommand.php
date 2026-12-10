@@ -15,7 +15,7 @@ use Tests\Fixtures\Bus\Policies\FixturePolicy;
  *
  * @extends Command<int>
  */
-#[Authorize(FixturePolicy::class, AccessType::Edit)]
+#[Authorize(FixturePolicy::class, AccessType::Update)]
 final readonly class MutableLabelledItemCommand extends Command
 {
     public function __construct(public MutableLabel $label) {}

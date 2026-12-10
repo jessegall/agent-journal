@@ -50,7 +50,7 @@ final class TaskDependencyActionsDataResolver extends PageDataResolver
         $task = TaskResolver::one($taskId)->resolve();
 
         $canEdit = $this->gate->allows(AccessType::Update->ability(), $task);
-        $canSkip = $this->gate->allows(AccessType::Admin->ability(), $task);
+        $canSkip = $this->gate->allows(AccessType::Update->ability(), $task);
 
         $hasEnded = $task->status->hasEnded();
         $search = $input->prerequisiteSearch();

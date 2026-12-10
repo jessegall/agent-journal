@@ -201,11 +201,10 @@ final class AgentsServiceProvider extends ServiceProvider
 
     private function allowSystemEntries(GrantRegistry $entries): void
     {
-        $entries->allowAccesses('account reconciliation', AgentPolicy::class, [AccessType::Admin]);
+        $entries->allowAccesses('account reconciliation', AgentPolicy::class, []);
 
         $entries->allowAccesses('driver switch', AgentPolicy::class, [
             ...AgentPolicy::AGENT_ACCESSES,
-            AccessType::Admin,
         ]);
 
         $entries->allowAccesses('terminal registration', AgentPolicy::class, AgentPolicy::AGENT_ACCESSES);

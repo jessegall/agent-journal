@@ -16,7 +16,7 @@ use Tests\Fixtures\Modules\Notes\Policies\NoteWorkPolicy;
  * @extends Command<string>
  */
 #[NeedsOneSnapshot]
-#[Authorize(NoteWorkPolicy::class, AccessType::Edit)]
+#[Authorize(NoteWorkPolicy::class, AccessType::Update)]
 final readonly class PinNoteCommand extends Command
 {
     public function __construct(public int $recordId) {}

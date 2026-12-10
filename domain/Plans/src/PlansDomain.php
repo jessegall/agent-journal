@@ -109,7 +109,7 @@ final class PlansDomain extends Domain implements
         return [
             new PolicyDefinition(
                 PlanPolicy::class,
-                [AccessType::View, AccessType::Create, AccessType::Update, AccessType::Admin],
+                [AccessType::View, AccessType::Create, AccessType::Update],
             ),
         ];
     }

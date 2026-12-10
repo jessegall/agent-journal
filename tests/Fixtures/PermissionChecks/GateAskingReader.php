@@ -19,7 +19,7 @@ final readonly class GateAskingReader
 
     public function canEdit(): bool
     {
-        return $this->gate->allows(AccessType::Edit->ability(), Inbox::class);
+        return $this->gate->allows(AccessType::Update->ability(), Inbox::class);
     }
 
     public function isRefusedFor(Actor $actor): bool
@@ -29,7 +29,7 @@ final readonly class GateAskingReader
 
     public function refuseUnlessAllowed(Actor $actor): void
     {
-        if (! $this->gate->forUser($actor)->allows(AccessType::Edit->ability(), Inbox::class)) {
+        if (! $this->gate->forUser($actor)->allows(AccessType::Update->ability(), Inbox::class)) {
             throw new RuntimeException('Refused.');
         }
     }

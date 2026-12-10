@@ -15,6 +15,6 @@ final readonly class AccessAskingHandler
 
     public function canEdit(): bool
     {
-        return $this->holder->allows(AccessType::Edit);
+        return $this->holder->allows(AccessType::Update);
     }
 }

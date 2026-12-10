@@ -14,7 +14,7 @@ use Tests\Fixtures\Modules\DispatchFixture\Policies\DispatchFixturePolicy;
  *
  * @extends Command<list<string>>
  */
-#[Authorize(DispatchFixturePolicy::class, AccessType::Edit)]
+#[Authorize(DispatchFixturePolicy::class, AccessType::Update)]
 final readonly class RunCommandPairCommand extends Command
 {
     public function __construct(public string $deck, public bool $fails = false) {}

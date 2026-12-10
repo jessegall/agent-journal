@@ -15,7 +15,7 @@ use Tests\Fixtures\Modules\Notes\Policies\NoteWorkPolicy;
  *
  * @extends Command<null>
  */
-#[Authorize(NoteWorkPolicy::class, AccessType::Edit)]
+#[Authorize(NoteWorkPolicy::class, AccessType::Update)]
 final readonly class SetIntegerSettingThenFailCommand extends Command
 {
     public function __construct(

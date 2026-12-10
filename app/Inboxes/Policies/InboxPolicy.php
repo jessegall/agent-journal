@@ -33,7 +33,6 @@ final readonly class InboxPolicy implements Policy
         AccessType::Create,
         AccessType::Update,
         AccessType::Delete,
-        AccessType::Admin,
     ];
 
     public static function model(): string

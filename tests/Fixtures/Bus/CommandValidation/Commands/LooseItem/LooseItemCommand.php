@@ -16,7 +16,7 @@ use Tests\Fixtures\Bus\Policies\FixturePolicy;
  *
  * @implements Command<mixed>
  */
-#[Authorize(FixturePolicy::class, AccessType::Edit)]
+#[Authorize(FixturePolicy::class, AccessType::Update)]
 final class LooseItemCommand implements Command
 {
     private ActorReference|null $dispatcher = null;

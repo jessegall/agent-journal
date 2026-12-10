@@ -16,7 +16,7 @@ use Tests\Fixtures\Bus\Policies\FixturePolicy;
  *
  * @extends Command<mixed>
  */
-#[Authorize(FixturePolicy::class, AccessType::Read)]
+#[Authorize(FixturePolicy::class, AccessType::View)]
 final readonly class BrokenFindItemCommand extends Command
 {
     public function __construct(

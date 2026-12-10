@@ -25,8 +25,8 @@ final readonly class UserStack implements UserStackContract
 
     public function push(StackTarget $target, AgentState $state): void
     {
-        if ($this->gate->denies(AccessType::Admin->ability(), Agent::class)) {
-            throw ActorNotAllowed::to(AccessType::Admin, 'agent');
+        if ($this->gate->denies(AccessType::Update->ability(), Agent::class)) {
+            throw ActorNotAllowed::to(AccessType::Update, 'agent');
         }
 
         $this->addressed->push($target, $state);

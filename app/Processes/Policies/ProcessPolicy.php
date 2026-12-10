@@ -17,8 +17,6 @@ final readonly class ProcessPolicy implements Policy
         AccessType::View,
         AccessType::Create,
         AccessType::Update,
-        AccessType::Execute,
-        AccessType::Test,
     ];
 
     public static function model(): string

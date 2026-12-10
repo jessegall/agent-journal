@@ -115,11 +115,11 @@ final class NotesDomain extends Domain implements
         return [
             new PolicyDefinition(
                 NotePolicy::class,
-                [AccessType::Read, AccessType::Create, AccessType::Edit, AccessType::Delete],
+                [AccessType::View, AccessType::Create, AccessType::Update, AccessType::Delete],
             ),
             new PolicyDefinition(
                 NoteWorkPolicy::class,
-                [AccessType::Read, AccessType::Create, AccessType::Edit, AccessType::Delete],
+                [AccessType::View, AccessType::Create, AccessType::Update, AccessType::Delete],
             ),
         ];
     }

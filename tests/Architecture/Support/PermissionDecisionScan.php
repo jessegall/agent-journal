@@ -272,7 +272,7 @@ final readonly class PermissionDecisionScan extends ArchitectureValidator
     }
 
     /**
-     * An access case, or the Gate ability of one: AccessType::Edit or AccessType::Edit->ability().
+     * An access case, or the Gate ability of one: AccessType::Update or AccessType::Update->ability().
      */
     private static function isPermissionCase(Expr $value): bool
     {

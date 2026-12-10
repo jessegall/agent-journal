@@ -133,7 +133,7 @@ trait InstallsCommandModules
         if (! in_array(FixturePolicy::class, $registered, true)) {
             $catalogue->register(
                 'Core',
-                new PolicyDefinition(FixturePolicy::class, [AccessType::Read, AccessType::Create, AccessType::Edit, AccessType::Delete]),
+                new PolicyDefinition(FixturePolicy::class, [AccessType::View, AccessType::Create, AccessType::Update, AccessType::Delete]),
             );
         }
 

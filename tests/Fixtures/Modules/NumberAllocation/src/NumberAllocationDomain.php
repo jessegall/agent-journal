@@ -35,6 +35,6 @@ final class NumberAllocationDomain extends Domain implements CommandProvider, Po
 
     public function policies(): array
     {
-        return [new PolicyDefinition(NumberAllocationPolicy::class, [AccessType::Read, AccessType::Create, AccessType::Edit, AccessType::Delete])];
+        return [new PolicyDefinition(NumberAllocationPolicy::class, [AccessType::View, AccessType::Create, AccessType::Update, AccessType::Delete])];
     }
 }
