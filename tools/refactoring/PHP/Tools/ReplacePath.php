@@ -1,0 +1,110 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tools\Refactoring\PHP\Tools;
+
+use PhpParser\Node;
+use PhpParser\Node\Scalar\String_;
+use PhpParser\NodeFinder;
+use Tests\Architecture\Engine\RefactorToolTestCase;
+use Tests\Architecture\Engine\ToolFixtureCase;
+use Tools\Refactoring\PHP\Support\CodebaseTree;
+use Tools\Refactoring\PHP\Support\RefactorTool;
+use Tools\Refactoring\PHP\Support\TakesArguments;
+
+/**
+ * Points the paths a file names in its strings at a folder's new place: every string literal that holds the old path
+ * gets the new one, the rest of the file unchanged. For a folder moved with its classes:
+ *
+ *   php tools/refactor replace-path tests/Fixtures/ tests/Deprecated/Fixtures/ [--apply]
+ */
+final class ReplacePath extends RefactorTool implements TakesArguments
+{
+    // ----------[ Steps ]----------
+
+    public function __construct(private readonly string $old, private readonly string $new) {}
+
+    public static function fromArguments(array $arguments): static
+    {
+        $named = array_values(array_filter($arguments, static fn (string $argument) => trim($argument) !== '' && ! str_starts_with($argument, '--')));
+
+        return new self($named[0] ?? '', $named[1] ?? '');
+    }
+
+    protected function steps(): array
+    {
+        return [
+            $this->replacePaths(...),
+        ];
+    }
+
+    private function replacePaths(CodebaseTree $tree): void
+    {
+        if ($this->old === '') {
+            return;
+        }
+
+        foreach ($tree->files($this->old) as $file) {
+            $code = $file->committedCode();
+            $spans = $this->spansIn($file->statements);
+
+            if ($spans === []) {
+                continue;
+            }
+
+            krsort($spans);
+
+            foreach ($spans as $start => $end) {
+                $text = substr($code, $start, $end - $start + 1);
+                $code = substr($code, 0, $start).str_replace($this->old, $this->new, $text).substr($code, $end + 1);
+            }
+
+            $file->rewriteText($code);
+        }
+    }
+
+    /**
+     * The start and end of every string literal that holds the old path, by its start.
+     *
+     * @param  list<Node>  $statements
+     * @return array<int, int>
+     */
+    private function spansIn(array $statements): array
+    {
+        $spans = [];
+
+        foreach (new NodeFinder()->findInstanceOf($statements, String_::class) as $string) {
+            if (str_contains($string->value, $this->old)) {
+                $spans[$string->getStartFilePos()] = $string->getEndFilePos();
+            }
+        }
+
+        return $spans;
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * The tool on a file naming a moved folder in a string and in a comment: only the string changes.
+     */
+    public static function tests(): RefactorToolTestCase
+    {
+        return new class extends RefactorToolTestCase
+        {
+            /**
+             * @return list<ToolFixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [
+                    new ToolFixtureCase(
+                        'the path in a string follows the folder, and a comment stays',
+                        ReplacePath::fromArguments(['tests/Fixtures/Shelves/', 'tests/Deprecated/Fixtures/Shelves/']),
+                        ['tests/Fixtures/RefactorTools/ReplacePath/Shelf.php'],
+                    ),
+                ];
+            }
+        };
+    }
+}
