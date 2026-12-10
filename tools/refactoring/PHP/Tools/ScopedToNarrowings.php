@@ -15,6 +15,8 @@ use App\Support\Resolver\ClassScopeDeclaration;
 use App\Support\Resolver\Contracts\Scope;
 use App\Support\Resolver\FixedValue;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\ResolverContext;
+use App\Support\Resolver\ResolverFactory;
 use App\Support\Resolver\Scopes\ClosureScope;
 use App\Support\Resolver\Scopes\IdListScope;
 use App\Support\Resolver\Scopes\IdScope;
@@ -25,6 +27,7 @@ use PhpParser\BuilderFactory;
 use PhpParser\Comment;
 use PhpParser\Comment\Doc;
 use PhpParser\Node;
+use PhpParser\Modifiers;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Stmt;
 use ReflectionFunction;
@@ -130,6 +133,7 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
     {
         $reflector = Reflector::of($name);
         $declaration = ClassScopeDeclaration::of($reflector);
+        $built = self::builtInputOf($class);
         $changes = [];
 
         foreach ($this->resolverParametersOf($class) as [$method, $parameter]) {
@@ -141,7 +145,7 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
             }
 
             $calls = $this->narrowingsOf($declaration->scopesFor($reflected, $resolver), $resolver);
-            $reads = $this->readsOf($class, $method, $parameter);
+            $reads = $this->readsOf($class, $method, $parameter, $built);
 
             if ($calls === [] && ! self::hasScopeAttributes($parameter)) {
                 continue;
@@ -171,6 +175,10 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
 
         foreach ($replacements as [$read, $narrowed]) {
             $file->replace($read, $narrowed);
+        }
+
+        if ($built !== null && self::readsBuiltInput($replacements)) {
+            self::takeBuiltInput($file, $class, $built);
         }
 
         foreach ($changes as [$parameter]) {
@@ -335,9 +343,10 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
      * Each read of the parameter, $this->name for a constructor parameter or $name for a method's own, with the
      * variable of what the method that reads it is handed.
      *
-     * @return list<array{Expr, Expr\Variable|null}>
+     * @param  array{string, string, Expr\StaticCall, Expr\Variable}|null  $built
+     * @return list<array{Expr, Expr|null}>
      */
-    private function readsOf(Stmt\Class_ $class, Stmt\ClassMethod $declaring, Node\Param $parameter): array
+    private function readsOf(Stmt\Class_ $class, Stmt\ClassMethod $declaring, Node\Param $parameter, array|null $built): array
     {
         $name = self::nameOf($parameter);
         $isProperty = $declaring->name->toString() === '__construct';
@@ -351,12 +360,128 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
                 : $node instanceof Expr\Variable && $node->name === $name);
 
             foreach ($found as $read) {
-                $reads[] = [$read, self::inputOf($method, $name)];
+                $reads[] = [$read, self::inputOf($method, $name) ?? self::builtInputFetch($built)];
             }
-
         }
 
         return $reads;
+    }
+
+    /**
+     * What a resolver built by its own static maker is handed: the one context entry the maker builds, such as
+     * ResolverContext::of(['page' => $selection]) after $selection = new AgentSelection($agentId), as [entry name,
+     * its class, the ResolverFactory::build call, the variable]; none when the class has no such maker.
+     *
+     * @return array{string, string, Expr\StaticCall, Expr\Variable}|null
+     */
+    private static function builtInputOf(Stmt\Class_ $class): array|null
+    {
+        foreach ($class->getMethods() as $method) {
+            $contexts = TreeFile::findIn($method->stmts ?? [], self::isContextOfOneEntry(...));
+            $builds = TreeFile::findIn($method->stmts ?? [], self::isFactoryBuild(...));
+            $context = $contexts[0] ?? null;
+
+            if (! $context instanceof Expr\StaticCall || ! ($builds[0] ?? null) instanceof Expr\StaticCall) {
+                continue;
+            }
+
+            $item = $context->getArgs()[0]->value->items[0];
+            $variable = $item->value;
+            $type = self::constructedTypeOf($method, $variable->name);
+
+            if ($type !== '') {
+                return [$item->key->value, $type, $builds[0], $variable];
+            }
+        }
+
+        return null;
+    }
+
+    private static function isContextOfOneEntry(Node $node): bool
+    {
+        $array = $node instanceof Expr\StaticCall && $node->class instanceof Node\Name && $node->name instanceof Node\Identifier
+            && CodebaseTree::resolvedNameOf($node->class) === ResolverContext::class && $node->name->toString() === 'of'
+            ? ($node->getArgs()[0]->value ?? null) : null;
+        $item = $array instanceof Expr\Array_ && count($array->items) === 1 ? $array->items[0] : null;
+
+        return $item?->key instanceof Node\Scalar\String_ && $item->value instanceof Expr\Variable && is_string($item->value->name);
+    }
+
+    private static function isFactoryBuild(Node $node): bool
+    {
+        return $node instanceof Expr\StaticCall && $node->class instanceof Node\Name && $node->name instanceof Node\Identifier
+            && CodebaseTree::resolvedNameOf($node->class) === ResolverFactory::class && $node->name->toString() === 'build'
+            && count($node->args) === 2;
+    }
+
+    /**
+     * The class the method assigns to the variable with new, empty when it does not.
+     */
+    private static function constructedTypeOf(Stmt\ClassMethod $method, string $variable): string
+    {
+        foreach (TreeFile::findIn($method->stmts ?? [], static fn (Node $node): bool => $node instanceof Expr\Assign) as $assign) {
+            $isVariable = $assign->var instanceof Expr\Variable && $assign->var->name === $variable;
+
+            if ($isVariable && $assign->expr instanceof Expr\New_ && $assign->expr->class instanceof Node\Name) {
+                return CodebaseTree::resolvedNameOf($assign->expr->class);
+            }
+        }
+
+        return '';
+    }
+
+    /**
+     * $this-><entry>, the property the built input is kept in, read with its class; none without a built input.
+     *
+     * @param  array{string, string, Expr\StaticCall, Expr\Variable}|null  $built
+     */
+    private static function builtInputFetch(array|null $built): Expr|null
+    {
+        if ($built === null) {
+            return null;
+        }
+
+        return new Expr\PropertyFetch(new Expr\Variable('this'), $built[0], ['holderClass' => $built[1], 'isBuiltInput' => true]);
+    }
+
+    /**
+     * Whether a narrowed read takes a value from the built input.
+     *
+     * @param  list<array{Expr, Expr}>  $replacements
+     */
+    private static function readsBuiltInput(array $replacements): bool
+    {
+        foreach ($replacements as [, $narrowed]) {
+            $fetches = TreeFile::findIn($narrowed, static fn (Node $node): bool => $node->getAttribute('isBuiltInput') === true);
+
+            if ($fetches !== []) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Keeps the built input in a constructor property of its entry's name, and hands it from the maker:
+     * ResolverFactory::build(self::class, $context, ['page' => $selection]).
+     *
+     * @param  array{string, string, Expr\StaticCall, Expr\Variable}  $built
+     */
+    private static function takeBuiltInput(TreeFile $file, Stmt\Class_ $class, array $built): void
+    {
+        [$entry, $type, $build, $variable] = $built;
+        $constructor = $class->getMethod('__construct');
+
+        if ($constructor === null) {
+            throw new RuntimeException('a built input needs a constructor to keep it');
+        }
+
+        $flags = Modifiers::PRIVATE | Modifiers::READONLY;
+        $constructor->params[] = new Node\Param(new Expr\Variable($entry), null, new Node\Name(class_basename($type)), flags: $flags);
+        $inputs = new Expr\Array_([new Node\ArrayItem(clone $variable, new Node\Scalar\String_($entry))]);
+        $build->args[] = new Node\Arg($inputs);
+        $file->import($type);
     }
 
     /**
@@ -377,7 +502,7 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
      *
      * @param  list<array{string, list<mixed>}>  $calls
      */
-    private function narrowed(Expr $read, array $calls, Expr\Variable|null $input): Expr
+    private function narrowed(Expr $read, array $calls, Expr|null $input): Expr
     {
         $narrowed = clone $read;
 
@@ -389,7 +514,7 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
         return $narrowed;
     }
 
-    private function expressionOf(mixed $value, Expr\Variable|null $input): Expr
+    private function expressionOf(mixed $value, Expr|null $input): Expr
     {
         if (is_array($value) && isset($value['path']) && $input === null) {
             throw new RuntimeException('a read takes a value from what its method is handed, and the method is handed nothing');
@@ -412,7 +537,7 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
      *
      * @param  list<string>  $path
      */
-    private static function fetchOf(Expr\Variable $input, array $path): Expr
+    private static function fetchOf(Expr $input, array $path): Expr
     {
         $fetched = clone $input;
         $holder = $input->getAttribute('holderClass', '');
