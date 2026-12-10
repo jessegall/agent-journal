@@ -5,11 +5,10 @@ declare(strict_types=1);
 namespace App\Resolvers\Notifications;
 
 use App\Actors\ActorReference;
-use App\Resolvers\Dtos\Support\RecipientScopeSelection;
 use App\Notifications\Models\NotificationScope;
+use App\Resolvers\Dtos\Support\RecipientScopeSelection;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use PhpOption\Option;
@@ -28,8 +27,8 @@ final class RecipientScopeResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Scoped(NotificationScopeResolver::OF_RECIPIENT)]
-        private readonly NotificationScopeResolver $scope,
+        #[Optional]
+        private readonly NotificationScopeResolver $scope, private readonly RecipientScopeSelection $page,
 
     ) {}
 
@@ -41,7 +40,7 @@ final class RecipientScopeResolver extends AbstractResolver
         $selection = new RecipientScopeSelection($key, $recipient);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -49,6 +48,6 @@ final class RecipientScopeResolver extends AbstractResolver
      */
     protected function resolveValue(): Option
     {
-        return $this->scope->resolve();
+        return $this->scope->ofRecipient($this->page->key, $this->page->recipient)->resolve();
     }
 }

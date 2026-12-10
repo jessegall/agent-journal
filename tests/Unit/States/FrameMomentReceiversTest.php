@@ -28,30 +28,25 @@ final class FrameMomentReceiversTest extends TestCase
         $state = new class extends AgentState
         {
             public int $enters = 0;
-
             public function onEnter(): void
             {
                 $this->enters++;
             }
-
             public function behaviours(): array
             {
                 return [new class($this) extends Behaviour
                 {
                     public function __construct(private readonly AgentState $owner) {}
-
                     /** @return Generator<int, InboxOpened> */
                     public function onEnter(): Generator
                     {
                         yield new InboxOpened((string) $this->owner->enters);
                         $this->owner->enters++;
                     }
-
                     public function onResume(): InboxOpened
                     {
                         return new InboxOpened('resumed');
                     }
-
                     public function onExit(): InboxOpened
                     {
                         return new InboxOpened('exited');
@@ -59,6 +54,7 @@ final class FrameMomentReceiversTest extends TestCase
                 }];
             }
         };
+
         $frame = new Frame('frame', 'test.frame', $state, CarbonImmutable::now());
         $enter = new FrameMoment($frame, StackMoment::Enter);
         [$owner, $behaviour] = $enter->selections();

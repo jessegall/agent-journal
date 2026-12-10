@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Machinery\Architecture;
 
 use Tests\Architecture\Support\DeadCode;
-use Tests\Support\TimeLimits\TimeLimit;
 use Tests\Architecture\TestCase;
+use Tests\Support\TimeLimits\TimeLimit;
 
 final class DeadCodeTest extends TestCase
 {

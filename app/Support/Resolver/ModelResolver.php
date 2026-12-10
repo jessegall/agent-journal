@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Support\Resolver;
 
 use App\Models\Support\JournalBuilder;
-use App\Support\Resolver\Scopes\ClosureScope;
 use App\Projects\Exceptions\ModelMissing;
 use App\Support\IdList;
 use App\Support\Resolver\Contracts\RecordScope;
@@ -25,6 +24,7 @@ use App\Support\Resolver\Exceptions\EntryValueRefused;
 use App\Support\Resolver\Exceptions\RecordSelectionRefused;
 use App\Support\Resolver\Exceptions\ScopedModelMissing;
 use App\Support\Resolver\Exceptions\ScopeRefused;
+use App\Support\Resolver\Scopes\ClosureScope;
 use App\Support\Resolver\Scopes\ScopeTargetValidator;
 use Closure;
 use Exception;

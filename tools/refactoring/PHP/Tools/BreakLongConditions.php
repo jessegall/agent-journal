@@ -22,7 +22,13 @@ final class BreakLongConditions extends RefactorTool
     /**
      * The operators a long line breaks before, besides a ternary's question mark.
      */
-    private const array BREAK_BEFORE = [T_BOOLEAN_AND, T_BOOLEAN_OR, T_LOGICAL_AND, T_LOGICAL_OR, T_COALESCE];
+    private const array BREAK_BEFORE = [
+        T_BOOLEAN_AND,
+        T_BOOLEAN_OR,
+        T_LOGICAL_AND,
+        T_LOGICAL_OR,
+        T_COALESCE,
+    ];
 
     // ----------[ Steps ]----------
 
@@ -135,7 +141,10 @@ final class BreakLongConditions extends RefactorTool
             }
 
             if (self::breaksBefore($token)) {
-                $candidates[] = [$index, $depth];
+                $candidates[] = [
+                    $index,
+                    $depth,
+                ];
 
                 if ($token->text === '?') {
                     $openTernaries[$depth] = ($openTernaries[$depth] ?? 0) + 1;
@@ -144,7 +153,10 @@ final class BreakLongConditions extends RefactorTool
 
             if ($token->text === ':' && $token->id < 256 && ($openTernaries[$depth] ?? 0) > 0) {
                 $openTernaries[$depth]--;
-                $candidates[] = [$index, $depth];
+                $candidates[] = [
+                    $index,
+                    $depth,
+                ];
             }
         }
 
@@ -185,7 +197,10 @@ final class BreakLongConditions extends RefactorTool
             }
 
             if ($token->id === T_OBJECT_OPERATOR || $token->id === T_NULLSAFE_OBJECT_OPERATOR) {
-                $arrows[] = [$index, $depth];
+                $arrows[] = [
+                    $index,
+                    $depth,
+                ];
             }
         }
 
@@ -196,7 +211,11 @@ final class BreakLongConditions extends RefactorTool
         $outermost = min(array_column($arrows, 1));
         $atOutermost = array_values(array_filter($arrows, static fn (array $arrow) => $arrow[1] === $outermost));
 
-        return count($atOutermost) > 2 ? array_slice($atOutermost, 1) : [];
+        if (count($atOutermost) > 2) {
+            return array_slice($atOutermost, 1);
+        }
+
+        return [];
     }
 
     // ----------[ Tests ]----------

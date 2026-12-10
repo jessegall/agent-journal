@@ -10,7 +10,6 @@ use App\Agents\Resources\AgentSessionResource;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use PhpOption\Option;
@@ -29,8 +28,12 @@ final class NewestRunningSessionResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Scoped(AgentSessionResolver::RUNNING_FOR), Scoped(AgentSessionResolver::NEWEST_FIRST)]
+        #[Optional]
         private readonly AgentSessionResolver $session,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly AgentSelection $page,
 
     ) {}
 
@@ -42,7 +45,7 @@ final class NewestRunningSessionResolver extends AbstractResolver
         $selection = new AgentSelection($agentId);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -50,7 +53,7 @@ final class NewestRunningSessionResolver extends AbstractResolver
      */
     protected function resolveValue(): Option
     {
-        return $this->session->resolve()->map(self::resourceOf(...));
+        return $this->session->runningFor($this->page->agentId)->newestFirst()->resolve()->map(self::resourceOf(...));
     }
 
     private static function resourceOf(AgentSession $session): AgentSessionResource

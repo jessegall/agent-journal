@@ -50,12 +50,12 @@ final class ReplyFrameTest extends TestCase
     public function test_a_returned_a_yielded_and_a_terminal_command_give_the_same_reply(): void
     {
         $returned = $this->drive(new WriteNoteCommand('returned'));
+
         $yielded = $this->drive((function (): Generator {
             return yield new WriteNoteCommand('yielded');
         })());
         $terminal = $this->drive((function (): Generator {
             yield from [];
-
             return new WriteNoteCommand('terminal');
         })());
 
@@ -80,11 +80,10 @@ final class ReplyFrameTest extends TestCase
 
         $returned = (function () use ($wrapped, $plain): Generator {
             $sent = yield new AfterCommit($wrapped);
-
             yield $plain;
-
             return $sent;
         })();
+
         $reply = $this->drive($returned);
 
         $this->assertNull($reply);
@@ -154,6 +153,7 @@ final class ReplyFrameTest extends TestCase
         $returned = (function (): Generator {
             yield [new WriteNoteCommand('one'), new WriteNoteCommand('two')];
         })();
+
         $yielded = $this->refusal($returned);
         $declared = $this->refusal(HandlerResult::of('result')->then([new WriteNoteCommand('one')]));
 
@@ -166,10 +166,11 @@ final class ReplyFrameTest extends TestCase
         $returned = (function (): Generator {
             yield 'not work';
         })();
+
         $scalar = $this->refusal($returned);
+
         $nothing = $this->drive((function (): Generator {
             yield null;
-
             return 'done';
         })());
 
@@ -183,6 +184,7 @@ final class ReplyFrameTest extends TestCase
         $returned = (function () use ($decision): Generator {
             yield $decision;
         })();
+
         $this->drive($returned);
         $deferred = $this->refusal(HandlerResult::of('result')->then(StateReplyDecision::allow()));
 
@@ -196,6 +198,7 @@ final class ReplyFrameTest extends TestCase
         $returned = (function () use ($state): Generator {
             yield $state;
         })();
+
         $this->drive($returned);
 
         $this->assertSame($state, $this->work->takeNextPush()?->state);
@@ -213,9 +216,9 @@ final class ReplyFrameTest extends TestCase
             } catch (RuntimeException $failed) {
                 return $failed;
             }
-
             return null;
         })();
+
         $caught = $this->drive($returned);
 
         $this->assertSame($failure, $caught);
@@ -225,9 +228,9 @@ final class ReplyFrameTest extends TestCase
     {
         $returned = (function (): Generator {
             yield from [];
-
             return 'terminal';
         })();
+
         $reply = $this->drive($returned);
 
         $this->assertSame('terminal', $reply);

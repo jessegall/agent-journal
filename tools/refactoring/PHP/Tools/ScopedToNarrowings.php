@@ -15,15 +15,19 @@ use App\Support\Resolver\ClassScopeDeclaration;
 use App\Support\Resolver\Contracts\Scope;
 use App\Support\Resolver\FixedValue;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\ResolverContext;
+use App\Support\Resolver\ResolverFactory;
 use App\Support\Resolver\Scopes\ClosureScope;
 use App\Support\Resolver\Scopes\IdListScope;
 use App\Support\Resolver\Scopes\IdScope;
 use App\Support\Resolver\Scopes\LoadScope;
 use App\Support\Resolver\Scopes\PageScope;
 use Illuminate\Database\Eloquent\Attributes\Scope as ScopeAttribute;
+use Illuminate\Database\Eloquent\Model;
 use PhpParser\BuilderFactory;
 use PhpParser\Comment;
 use PhpParser\Comment\Doc;
+use PhpParser\Modifiers;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Stmt;
@@ -32,9 +36,10 @@ use ReflectionMethod;
 use ReflectionNamedType;
 use ReflectionProperty;
 use RuntimeException;
-use Throwable;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
+use Throwable;
+use UnitEnum;
 use Tools\Refactoring\PHP\Steps\DropUnusedImports;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
@@ -100,9 +105,9 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
     private static function isMovable(TreeFile $file): bool
     {
         $isTool = str_contains($file->path, '/tools/');
-        $isResolver = str_contains($file->path, '/Resolvers/') && ! str_contains($file->path, '/Http/');
+        $isMachinery = str_contains($file->path, '/app/Support/Resolver/') || str_contains($file->path, '/Resolvers/Scopes/');
 
-        return ! $isTool && ! $isResolver;
+        return ! $isTool && ! $isMachinery;
     }
 
     private function moveFile(TreeFile $file): void
@@ -130,6 +135,7 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
     {
         $reflector = Reflector::of($name);
         $declaration = ClassScopeDeclaration::of($reflector);
+        $built = self::builtInputOf($class);
         $changes = [];
 
         foreach ($this->resolverParametersOf($class) as [$method, $parameter]) {
@@ -141,7 +147,7 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
             }
 
             $calls = $this->narrowingsOf($declaration->scopesFor($reflected, $resolver), $resolver);
-            $reads = $this->readsOf($class, $method, $parameter);
+            $reads = $this->readsOf($class, $method, $parameter, $built);
 
             if ($calls === [] && ! self::hasScopeAttributes($parameter)) {
                 continue;
@@ -151,7 +157,11 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
                 throw new RuntimeException('$'.self::nameOf($parameter).' carries scopes but is never read');
             }
 
-            $changes[] = [$parameter, $calls, $reads];
+            $changes[] = [
+                $parameter,
+                $calls,
+                $reads,
+            ];
         }
 
         $hasClassScopes = self::hasClassScopes($class);
@@ -165,12 +175,23 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
 
         foreach ($changes as [, $calls, $reads]) {
             foreach ($reads as [$read, $input]) {
-                $replacements[] = [$read, $this->narrowed($read, $calls, $input)];
+                $replacements[] = [
+                    $read,
+                    $this->narrowed($read, $calls, $input),
+                ];
             }
         }
 
         foreach ($replacements as [$read, $narrowed]) {
             $file->replace($read, $narrowed);
+        }
+
+        if ($built !== null && self::readsBuiltInput($replacements)) {
+            self::takeBuiltInput($file, $class, $built);
+        }
+
+        foreach (self::methodsHandedInput($replacements) as $method) {
+            self::handInput($class, $method);
         }
 
         foreach ($changes as [$parameter]) {
@@ -193,7 +214,10 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
         foreach ($class->getMethods() as $method) {
             foreach ($method->params as $parameter) {
                 if (self::resolverClassOf($parameter) !== null) {
-                    $found[] = [$method, $parameter];
+                    $found[] = [
+                        $method,
+                        $parameter,
+                    ];
                 }
             }
         }
@@ -204,13 +228,17 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
     /**
      * The model resolver class the parameter is typed as, if it is one.
      *
-     * @return class-string<ModelResolver<mixed, \Illuminate\Database\Eloquent\Model>>|null
+     * @return class-string<ModelResolver<mixed, Model>>|null
      */
     private static function resolverClassOf(Node\Param $parameter): string|null
     {
         $type = $parameter->type instanceof Node\Name ? CodebaseTree::resolvedNameOf($parameter->type) : '';
 
-        return $type !== '' && class_exists($type) && is_subclass_of($type, ModelResolver::class) ? $type : null;
+        if ($type !== '' && class_exists($type) && is_subclass_of($type, ModelResolver::class)) {
+            return $type;
+        }
+
+        return null;
     }
 
     private static function reflectedParameterOf(Reflector $class, string $method, Node\Param $parameter): ReflectedParameter|null
@@ -258,9 +286,15 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
 
         if ($isValueFree) {
             $predicate = new $scope()->predicate();
-            $this->calledScopes["{$model}::{$predicate}"] = [$model, $predicate];
+            $this->calledScopes["{$model}::{$predicate}"] = [
+                $model,
+                $predicate,
+            ];
 
-            return [$predicate, []];
+            return [
+                $predicate,
+                [],
+            ];
         }
 
         if (is_string($scope)) {
@@ -268,7 +302,10 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
         }
 
         if ($scope instanceof IdScope || $scope instanceof IdListScope) {
-            return [$scope instanceof IdScope ? 'byId' : 'byIds', [self::pathOf($scope->source)]];
+            return [
+                $scope instanceof IdScope ? 'byId' : 'byIds',
+                [self::pathOf($scope->source)],
+            ];
         }
 
         if ($scope instanceof ClosureScope) {
@@ -281,9 +318,15 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
             throw new RuntimeException(class_basename($scope).' reads no value by a path');
         }
 
-        $this->calledScopes["{$model}::{$scope->predicate()}"] = [$model, $scope->predicate()];
+        $this->calledScopes["{$model}::{$scope->predicate()}"] = [
+            $model,
+            $scope->predicate(),
+        ];
 
-        return [$scope->predicate(), [self::pathOf($source)]];
+        return [
+            $scope->predicate(),
+            [self::pathOf($source)],
+        ];
     }
 
     /**
@@ -303,9 +346,15 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
             throw new RuntimeException('a closure scope that calls no model scope');
         }
 
-        $this->calledScopes["{$model}::{$match[1]}"] = [$model, $match[1]];
+        $this->calledScopes["{$model}::{$match[1]}"] = [
+            $model,
+            $match[1],
+        ];
 
-        return [$match[1], array_map(self::valueOf(...), $values)];
+        return [
+            $match[1],
+            array_map(self::valueOf(...), $values),
+        ];
     }
 
     private static function valueOf(mixed $value): mixed
@@ -335,9 +384,10 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
      * Each read of the parameter, $this->name for a constructor parameter or $name for a method's own, with the
      * variable of what the method that reads it is handed.
      *
-     * @return list<array{Expr, Expr\Variable|null}>
+     * @param  array{string, string, Expr\StaticCall, Expr\Variable}|null  $built
+     * @return list<array{Expr, Expr|null}>
      */
-    private function readsOf(Stmt\Class_ $class, Stmt\ClassMethod $declaring, Node\Param $parameter): array
+    private function readsOf(Stmt\Class_ $class, Stmt\ClassMethod $declaring, Node\Param $parameter, array|null $built): array
     {
         $name = self::nameOf($parameter);
         $isProperty = $declaring->name->toString() === '__construct';
@@ -351,12 +401,215 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
                 : $node instanceof Expr\Variable && $node->name === $name);
 
             foreach ($found as $read) {
-                $reads[] = [$read, self::inputOf($method, $name)];
+                $reads[] = [
+                    $read,
+                    self::inputOf($method, $name) ?? self::builtInputFetch($built) ?? self::handedInputOf($class, $method),
+                ];
             }
-
         }
 
         return $reads;
+    }
+
+    /**
+     * What a resolver built by its own static maker is handed: the one context entry the maker builds, such as
+     * ResolverContext::of(['page' => $selection]) after $selection = new AgentSelection($agentId), as [entry name,
+     * its class, the ResolverFactory::build call, the variable]; none when the class has no such maker.
+     *
+     * @return array{string, string, Expr\StaticCall, Expr\Variable}|null
+     */
+    private static function builtInputOf(Stmt\Class_ $class): array|null
+    {
+        foreach ($class->getMethods() as $method) {
+            $contexts = TreeFile::findIn($method->stmts ?? [], self::isContextOfOneEntry(...));
+            $builds = TreeFile::findIn($method->stmts ?? [], self::isFactoryBuild(...));
+            $context = $contexts[0] ?? null;
+
+            if (! $context instanceof Expr\StaticCall || ! ($builds[0] ?? null) instanceof Expr\StaticCall) {
+                continue;
+            }
+
+            $item = $context->getArgs()[0]->value->items[0];
+            $variable = $item->value;
+            $type = self::constructedTypeOf($method, $variable->name);
+
+            if ($type !== '') {
+                return [
+                    $item->key->value,
+                    $type,
+                    $builds[0],
+                    $variable,
+                ];
+            }
+        }
+
+        return null;
+    }
+
+    private static function isContextOfOneEntry(Node $node): bool
+    {
+        $array = $node instanceof Expr\StaticCall && $node->class instanceof Node\Name && $node->name instanceof Node\Identifier
+            && CodebaseTree::resolvedNameOf($node->class) === ResolverContext::class && $node->name->toString() === 'of'
+            ? ($node->getArgs()[0]->value ?? null) : null;
+        $item = $array instanceof Expr\Array_ && count($array->items) === 1 ? $array->items[0] : null;
+
+        return $item?->key instanceof Node\Scalar\String_ && $item->value instanceof Expr\Variable && is_string($item->value->name);
+    }
+
+    private static function isFactoryBuild(Node $node): bool
+    {
+        return $node instanceof Expr\StaticCall && $node->class instanceof Node\Name && $node->name instanceof Node\Identifier
+            && CodebaseTree::resolvedNameOf($node->class) === ResolverFactory::class && $node->name->toString() === 'build'
+            && count($node->args) === 2;
+    }
+
+    /**
+     * The class the method assigns to the variable with new, empty when it does not.
+     */
+    private static function constructedTypeOf(Stmt\ClassMethod $method, string $variable): string
+    {
+        foreach (TreeFile::findIn($method->stmts ?? [], static fn (Node $node): bool => $node instanceof Expr\Assign) as $assign) {
+            $isVariable = $assign->var instanceof Expr\Variable && $assign->var->name === $variable;
+
+            if ($isVariable && $assign->expr instanceof Expr\New_ && $assign->expr->class instanceof Node\Name) {
+                return CodebaseTree::resolvedNameOf($assign->expr->class);
+            }
+        }
+
+        return '';
+    }
+
+    /**
+     * $this-><entry>, the property the built input is kept in, read with its class; none without a built input.
+     *
+     * @param  array{string, string, Expr\StaticCall, Expr\Variable}|null  $built
+     */
+    private static function builtInputFetch(array|null $built): Expr|null
+    {
+        if ($built === null) {
+            return null;
+        }
+
+        return new Expr\PropertyFetch(new Expr\Variable('this'), $built[0], [
+            'holderClass' => $built[1],
+            'isBuiltInput' => true,
+        ]);
+    }
+
+    /**
+     * What handle() is handed, for a private method only handle() calls: the method then takes it as a parameter of its
+     * own. None for any other method.
+     */
+    private static function handedInputOf(Stmt\Class_ $class, Stmt\ClassMethod $method): Expr\Variable|null
+    {
+        $handle = $class->getMethod('handle');
+        $first = $handle?->params[0] ?? null;
+        $isOnlyCalledByHandle = $handle !== null && $method->isPrivate() && self::callsOf($class, $method) !== []
+            && count(self::callsOf($class, $method)) === count(self::callsOf($handle, $method));
+
+        $isPassedOn = array_any(self::callsOf($class, $method), static fn (Expr\MethodCall $call): bool => $call->isFirstClassCallable());
+
+        if ($first === null || ! $first->type instanceof Node\Name || ! $isOnlyCalledByHandle || $isPassedOn) {
+            return null;
+        }
+
+        $type = CodebaseTree::resolvedNameOf($first->type);
+
+        return new Expr\Variable(self::nameOf($first), ['holderClass' => $type, 'handedTo' => $method->name->toString()]);
+    }
+
+    /**
+     * Each $this->method(...) call under the node.
+     *
+     * @return list<Expr\MethodCall>
+     */
+    private static function callsOf(Node $node, Stmt\ClassMethod $method): array
+    {
+        $name = $method->name->toString();
+
+        return TreeFile::findIn($node, static fn (Node $call): bool => $call instanceof Expr\MethodCall
+            && $call->var instanceof Expr\Variable && $call->var->name === 'this'
+            && $call->name instanceof Node\Identifier && $call->name->toString() === $name);
+    }
+
+    /**
+     * The names of the private methods a narrowed read hands handle()'s input to.
+     *
+     * @param  list<array{Expr, Expr}>  $replacements
+     * @return list<string>
+     */
+    private static function methodsHandedInput(array $replacements): array
+    {
+        $methods = [];
+
+        foreach ($replacements as [, $narrowed]) {
+            foreach (TreeFile::findIn($narrowed, static fn (Node $node): bool => $node->getAttribute('handedTo') !== null) as $input) {
+                $methods[$input->getAttribute('handedTo')] = true;
+            }
+        }
+
+        return array_keys($methods);
+    }
+
+    /**
+     * Gives the private method handle()'s input as its last parameter, and passes it at each call in handle().
+     */
+    private static function handInput(Stmt\Class_ $class, string $name): void
+    {
+        $handle = $class->getMethod('handle');
+        $method = $class->getMethod($name);
+        $input = $handle?->params[0] ?? null;
+
+        if ($handle === null || $method === null || $input === null) {
+            return;
+        }
+
+        $inputName = self::nameOf($input);
+        $method->params[] = new Node\Param(new Expr\Variable($inputName), null, clone $input->type);
+
+        foreach (self::callsOf($handle, $method) as $call) {
+            $call->args[] = new Node\Arg(new Expr\Variable($inputName));
+        }
+    }
+
+    /**
+     * Whether a narrowed read takes a value from the built input.
+     *
+     * @param  list<array{Expr, Expr}>  $replacements
+     */
+    private static function readsBuiltInput(array $replacements): bool
+    {
+        foreach ($replacements as [, $narrowed]) {
+            $fetches = TreeFile::findIn($narrowed, static fn (Node $node): bool => $node->getAttribute('isBuiltInput') === true);
+
+            if ($fetches !== []) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Keeps the built input in a constructor property of its entry's name, and hands it from the maker:
+     * ResolverFactory::build(self::class, $context, ['page' => $selection]).
+     *
+     * @param  array{string, string, Expr\StaticCall, Expr\Variable}  $built
+     */
+    private static function takeBuiltInput(TreeFile $file, Stmt\Class_ $class, array $built): void
+    {
+        [$entry, $type, $build, $variable] = $built;
+        $constructor = $class->getMethod('__construct');
+
+        if ($constructor === null) {
+            throw new RuntimeException('a built input needs a constructor to keep it');
+        }
+
+        $flags = Modifiers::PRIVATE | Modifiers::READONLY;
+        $constructor->params[] = new Node\Param(new Expr\Variable($entry), null, new Node\Name(class_basename($type)), flags: $flags);
+        $inputs = new Expr\Array_([new Node\ArrayItem(clone $variable, new Node\Scalar\String_($entry))]);
+        $build->args[] = new Node\Arg($inputs);
+        $file->import($type);
     }
 
     /**
@@ -369,7 +622,14 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
         $name = $first === null ? '' : self::nameOf($first);
         $type = $first?->type instanceof Node\Name ? CodebaseTree::resolvedNameOf($first->type) : '';
 
-        return $name === '' || $name === $resolver ? null : new Expr\Variable($name, ['holderClass' => $type]);
+        // A first parameter that holds no object, such as an id, is not what the method is handed.
+        $isObject = $type !== '' && (class_exists($type) || interface_exists($type));
+
+        if ($name === '' || $name === $resolver || ! $isObject) {
+            return null;
+        }
+
+        return new Expr\Variable($name, ['holderClass' => $type]);
     }
 
     /**
@@ -377,7 +637,7 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
      *
      * @param  list<array{string, list<mixed>}>  $calls
      */
-    private function narrowed(Expr $read, array $calls, Expr\Variable|null $input): Expr
+    private function narrowed(Expr $read, array $calls, Expr|null $input): Expr
     {
         $narrowed = clone $read;
 
@@ -389,7 +649,7 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
         return $narrowed;
     }
 
-    private function expressionOf(mixed $value, Expr\Variable|null $input): Expr
+    private function expressionOf(mixed $value, Expr|null $input): Expr
     {
         if (is_array($value) && isset($value['path']) && $input === null) {
             throw new RuntimeException('a read takes a value from what its method is handed, and the method is handed nothing');
@@ -397,6 +657,10 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
 
         if (is_array($value) && isset($value['path'])) {
             return self::fetchOf($input, $value['path']);
+        }
+
+        if ($value instanceof UnitEnum) {
+            return new Expr\ClassConstFetch(new Node\Name\FullyQualified($value::class), $value->name);
         }
 
         if (is_object($value)) {
@@ -412,7 +676,7 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
      *
      * @param  list<string>  $path
      */
-    private static function fetchOf(Expr\Variable $input, array $path): Expr
+    private static function fetchOf(Expr $input, array $path): Expr
     {
         $fetched = clone $input;
         $holder = $input->getAttribute('holderClass', '');
@@ -438,7 +702,11 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
             default => null,
         };
 
-        return $type instanceof ReflectionNamedType && ! $type->isBuiltin() ? $type->getName() : '';
+        if ($type instanceof ReflectionNamedType && ! $type->isBuiltin()) {
+            return $type->getName();
+        }
+
+        return '';
     }
 
     private static function hasScopeAttributes(Node\Param $parameter): bool
@@ -470,7 +738,8 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
         $kept = array_values(array_filter($class->getComments(), self::isKeptComment(...)));
         $class->setAttribute('comments', $kept);
 
-        if ($documentation !== '') {
+        // With other attributes left, the header keeps its own text and the doc comment in it.
+        if ($documentation !== '' && $class->attrGroups === []) {
             $class->setDocComment(new Doc($documentation));
         }
     }
@@ -484,7 +753,11 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
         $name = $class->name?->getStartFilePos() ?? $start;
         $header = substr($code, $start, max(0, $name - $start));
 
-        return preg_match('~/\*\*.*?\*/~s', $header, $match) === 1 ? $match[0] : '';
+        if (preg_match('~/\*\*.*?\*/~s', $header, $match) === 1) {
+            return $match[0];
+        }
+
+        return '';
     }
 
     private static function isKeptComment(Comment $comment): bool
@@ -576,7 +849,11 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
     private function markCalledScopes(CodebaseTree $tree): void
     {
         foreach ($this->calledScopes as [$model, $scope]) {
-            $owners = [$model, ...array_values(class_uses_recursive($model)), ...array_values(class_parents($model))];
+            $owners = [
+                $model,
+                ...array_values(class_uses_recursive($model)),
+                ...array_values(class_parents($model)),
+            ];
 
             foreach ($owners as $owner) {
                 $method = $tree->methodOf($owner, $scope);
@@ -611,7 +888,11 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
 
     private static function nameOf(Node\Param $parameter): string
     {
-        return $parameter->var instanceof Expr\Variable && is_string($parameter->var->name) ? $parameter->var->name : '';
+        if ($parameter->var instanceof Expr\Variable && is_string($parameter->var->name)) {
+            return $parameter->var->name;
+        }
+
+        return '';
     }
 
     // ----------[ Tests ]----------

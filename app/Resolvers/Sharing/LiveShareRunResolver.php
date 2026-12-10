@@ -7,7 +7,6 @@ namespace App\Resolvers\Sharing;
 use App\Sharing\Models\ShareInstallation;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use PhpOption\Option;
@@ -26,7 +25,7 @@ final class LiveShareRunResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Scoped(ShareInstallationResolver::LIVE_RUN)]
+        #[Optional]
         private readonly ShareInstallationResolver $installation,
 
     ) {}
@@ -41,6 +40,6 @@ final class LiveShareRunResolver extends AbstractResolver
 
     protected function resolveValue(): bool
     {
-        return $this->installation->exists();
+        return $this->installation->liveRun()->exists();
     }
 }

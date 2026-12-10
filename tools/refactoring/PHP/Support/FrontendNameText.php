@@ -12,7 +12,12 @@ use Tests\Architecture\Support\FrontendLayout;
  */
 final class FrontendNameText
 {
-    private const array LEFT_OUT_FOLDERS = ['generated', 'actions', 'routes', 'wayfinder'];
+    private const array LEFT_OUT_FOLDERS = [
+        'generated',
+        'actions',
+        'routes',
+        'wayfinder',
+    ];
 
     /**
      * @var array<string, string>|null the text of each script file by its absolute path
@@ -59,7 +64,10 @@ final class FrontendNameText
                 continue;
             }
 
-            foreach ([$declaring, ...$this->importersOf($declaring, $old)] as $path) {
+            foreach ([
+                $declaring,
+                ...$this->importersOf($declaring, $old),
+            ] as $path) {
                 $current = $edited[$path] ?? $this->textOf($path);
                 $renamed = self::renamed($current, $path, $old, $new);
 
@@ -196,7 +204,11 @@ final class FrontendNameText
         $written = json_decode($json, true, flags: JSON_THROW_ON_ERROR);
         $aliases = ['@/' => $shell.'/'];
 
-        foreach (['components', 'layouts', 'shared'] as $folder) {
+        foreach ([
+            'components',
+            'layouts',
+            'shared',
+        ] as $folder) {
             $aliases["@{$folder}/"] = "{$shell}/{$folder}/";
         }
 
@@ -216,7 +228,12 @@ final class FrontendNameText
             ? '/'.FrontendLayout::joined(dirname($file), $specifier)
             : $this->unaliased($specifier);
 
-        foreach ($base === null ? [] : [$base, "{$base}.ts", "{$base}.vue", "{$base}/index.ts"] as $candidate) {
+        foreach ($base === null ? [] : [
+            $base,
+            "{$base}.ts",
+            "{$base}.vue",
+            "{$base}/index.ts",
+        ] as $candidate) {
             if (is_file($candidate)) {
                 return $candidate;
             }
@@ -300,7 +317,10 @@ final class FrontendNameText
     private static function bracesAfter(string $char, array $braces): array
     {
         if ($braces === []) {
-            return ['', $braces];
+            return [
+                '',
+                $braces,
+            ];
         }
 
         $last = array_key_last($braces);
@@ -313,10 +333,16 @@ final class FrontendNameText
         if ($braces[$last] === 0) {
             array_pop($braces);
 
-            return ['`', $braces];
+            return [
+                '`',
+                $braces,
+            ];
         }
 
-        return ['', $braces];
+        return [
+            '',
+            $braces,
+        ];
     }
 
     /**
@@ -328,7 +354,14 @@ final class FrontendNameText
     {
         $matched = preg_match('/^<template\b.*?^<\/template>/ms', $text, $found, PREG_OFFSET_CAPTURE);
 
-        return $matched === 1 ? [$found[0][1], $found[0][1] + strlen($found[0][0])] : null;
+        if ($matched === 1) {
+            return [
+                $found[0][1],
+                $found[0][1] + strlen($found[0][0]),
+            ];
+        }
+
+        return null;
     }
 
     /**

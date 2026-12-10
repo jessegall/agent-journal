@@ -9,7 +9,6 @@ use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Illuminate\Support\Collection;
@@ -28,8 +27,8 @@ final class RunGatewayConfigurationResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Load('runningEndpoints'), Scoped(ShareGatewayConfigurationResolver::HAVING_OPEN_ENDPOINTS_OF)]
-        private readonly ShareGatewayConfigurationResolver $configurations,
+        #[Many, Load('runningEndpoints')]
+        private readonly ShareGatewayConfigurationResolver $configurations, private readonly SupervisorRunSelection $page,
 
     ) {}
 
@@ -41,7 +40,7 @@ final class RunGatewayConfigurationResolver extends AbstractResolver
         $selection = new SupervisorRunSelection($runId);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -49,6 +48,6 @@ final class RunGatewayConfigurationResolver extends AbstractResolver
      */
     protected function resolveValue(): Collection
     {
-        return $this->configurations->resolve();
+        return $this->configurations->havingOpenEndpointsOf($this->page->runId)->resolve();
     }
 }

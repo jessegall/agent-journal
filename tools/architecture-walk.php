@@ -71,7 +71,11 @@ $running = Process::pool(static function (Pool $pool) use ($walkers, $run): void
 // A stop of the run stops every walker before this script ends.
 pcntl_async_signals(true);
 
-foreach ([SIGTERM, SIGINT, SIGHUP] as $signal) {
+foreach ([
+    SIGTERM,
+    SIGINT,
+    SIGHUP,
+] as $signal) {
     pcntl_signal($signal, static function () use ($running): void {
         $running->stop(5);
 

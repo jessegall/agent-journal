@@ -51,7 +51,7 @@ final readonly class RecordPhaseVerificationHandler extends PlanCommandHandler
     {
         $phase = $this->phase->byId($command->phaseId)->resolve();
 
-        $receipt = $this->availableReceipt($command->receiptId);
+        $receipt = $this->availableReceipt($command->receiptId, $command->runId);
 
         $this->assertCurrentFor($phase, $receipt);
 
@@ -67,10 +67,10 @@ final readonly class RecordPhaseVerificationHandler extends PlanCommandHandler
     /**
      * @throws PhaseVerificationRefused when there is no such receipt or its result is unavailable
      */
-    private function availableReceipt(string $receiptId): PublishedResult
+    private function availableReceipt(string $receiptId, string $runId): PublishedResult
     {
         $missingReceipt = PhaseVerificationRefused::noReceipt($receiptId);
-        $current = $this->run->byId($receiptId->runId)->resolve()->flatMap(static fn (ProcessRun $run) => $run->currentResultOf($receiptId));
+        $current = $this->run->byId($runId)->resolve()->flatMap(static fn (ProcessRun $run) => $run->currentResultOf($receiptId));
         $receipt = $current->getOrThrow($missingReceipt);
 
         if ($receipt->outcome === ResultOutcome::Unavailable) {

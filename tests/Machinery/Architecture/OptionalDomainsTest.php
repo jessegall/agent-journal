@@ -10,9 +10,9 @@ use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\DependsOnResultScan;
 use Tests\Architecture\Support\DomainSwitchQuestionScan;
 use Tests\Architecture\Support\OptionalDomainUseScan;
+use Tests\Architecture\TestCase;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
-use Tests\Architecture\TestCase;
 
 /**
  * A domain uses a domain it optionally requires only from handlers and listeners marked #[DependsOn], such a handler

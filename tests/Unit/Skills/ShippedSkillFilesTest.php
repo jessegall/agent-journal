@@ -30,20 +30,14 @@ final class ShippedSkillFilesTest extends TestCase
     public static function shippedSkills(): iterable
     {
         yield 'Journal' => [JournalSkill::class, 'resources/skills/core/journal.md'];
-
         yield 'Processes' => [ProcessesSkill::class, 'resources/skills/core/processes.md'];
-
         yield 'Shell readers' => [ShellReadersSkill::class, 'resources/skills/core/shell-readers.md'];
-
         yield 'Shell' => [
             ShellSkill::class,
             'resources/skills/core/shell.md',
         ];
-
         yield 'Skills' => [SkillsSkill::class, 'resources/skills/core/skills.md'];
-
         yield 'Inboxes' => [InboxesSkill::class, 'resources/skills/core/inboxes.md'];
-
         yield 'Access' => [
             AccessSkill::class,
             'resources/skills/core/access.md',

@@ -9,9 +9,9 @@ use Tests\Architecture\Support\DecodedResponseBodyScan;
 use Tests\Architecture\Support\HandBuiltRequestScan;
 use Tests\Architecture\Support\RawRequestBodyScan;
 use Tests\Architecture\Support\RepeatedRoutePrefixScan;
+use Tests\Architecture\TestCase;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
-use Tests\Architecture\TestCase;
 
 /**
  * Every HTTP request goes through Laravel's HTTP client, the Docker socket included: nothing opens a socket to write a

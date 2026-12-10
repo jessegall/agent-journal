@@ -34,7 +34,6 @@ final class PlansEventPayloadTest extends TestCase
                 'cancelledBy' => 'App\\Actors\\ActorReference',
             ],
         ];
-
         yield 'PlanFinished' => [
             PlanFinished::class,
             [
@@ -42,7 +41,6 @@ final class PlansEventPayloadTest extends TestCase
                 'finishedBy' => 'App\\Actors\\ActorReference',
             ],
         ];
-
         yield 'PlanReviewCancelled' => [
             PlanReviewCancelled::class,
             [
@@ -50,7 +48,6 @@ final class PlansEventPayloadTest extends TestCase
                 'editionId' => 'string',
             ],
         ];
-
         yield 'PlanReviewDecided' => [
             PlanReviewDecided::class,
             [
@@ -59,7 +56,6 @@ final class PlansEventPayloadTest extends TestCase
                 'decision' => 'Domain\\Plans\\Enums\\PlanReviewStatus',
             ],
         ];
-
         yield 'PlanReviewRequested' => [
             PlanReviewRequested::class,
             [
@@ -69,7 +65,6 @@ final class PlansEventPayloadTest extends TestCase
                 'planNumber' => 'int',
             ],
         ];
-
         yield 'PlanStarted' => [
             PlanStarted::class,
             [

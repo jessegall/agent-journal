@@ -11,7 +11,6 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Support\IdList;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Illuminate\Support\Collection;
@@ -36,11 +35,15 @@ final class AccountSessionUsageResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Scoped(AgentSessionResolver::RUNNING, AgentSessionResolver::OF_ACCOUNTS, 'ids')]
+        #[Many]
         private readonly AgentSessionResolver $running,
 
-        #[Many, Scoped(AgentSessionResolver::RECENT_OF_EACH_ACCOUNT, 'limit', 'ids')]
+        #[Many]
         private readonly AgentSessionResolver $recent,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly AccountSessionSelection $page,
 
     ) {}
 
@@ -56,13 +59,13 @@ final class AccountSessionUsageResolver extends AbstractResolver
         $selection = new AccountSessionSelection($flatAccountIds, self::RECENT_LIMIT);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     protected function resolveValue(): AccountSessionUsage
     {
-        $running = $this->running->resolve();
-        $recent = $this->recent->resolve();
+        $running = $this->running->running()->ofAccounts($this->page->ids)->resolve();
+        $recent = $this->recent->recentOfEachAccount($this->page->limit, $this->page->ids)->resolve();
 
         return new AccountSessionUsage($running, $recent);
     }

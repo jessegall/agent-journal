@@ -30,14 +30,12 @@ final class RulesEventPayloadTest extends TestCase
                 'ruleId' => 'string',
             ],
         ];
-
         yield 'RuleRefused' => [
             RuleRefused::class,
             [
                 'ruleId' => 'string',
             ],
         ];
-
         yield 'RuleRemoved' => [
             RuleRemoved::class,
             [

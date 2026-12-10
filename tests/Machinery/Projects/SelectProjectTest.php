@@ -72,7 +72,6 @@ final class SelectProjectTest extends TestCase
     public static function refusedChoices(): iterable
     {
         yield 'a malformed id' => ['not-a-project'];
-
         yield 'a project not listed' => [self::UNLISTED];
     }
 

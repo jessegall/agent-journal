@@ -7,11 +7,9 @@ namespace Domain\Problems\Http\Resolvers;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Paged;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
-use App\Support\Resolver\Scopes\PageScope;
 use Domain\Problems\Dtos\Support\ProblemChangePage;
 use Domain\Problems\Dtos\Support\ProblemChangeSelection;
 use Domain\Problems\Models\ProblemChange;
@@ -34,11 +32,15 @@ final class ProblemChangePageResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Paged, Scoped(ProblemChangeResolver::AFTER_SEQUENCE, new PageScope('page'))]
+        #[Paged]
         private readonly ProblemChangeResolver $changes,
 
-        #[Optional, Scoped(ProblemChangeResolver::OLDEST_SEQUENCE_FIRST)]
+        #[Optional]
         private readonly ProblemChangeResolver $oldestKept,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly ProblemChangeSelection $page,
 
     ) {}
 
@@ -51,13 +53,13 @@ final class ProblemChangePageResolver extends AbstractResolver
         $selection = new ProblemChangeSelection($sequence, $page);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     protected function resolveValue(): ProblemChangePage
     {
-        $changes = collect($this->changes->resolve()->items());
-        $oldest = $this->oldestKept->resolve();
+        $changes = collect($this->changes->afterSequence($this->page->sequence)->resolve()->items());
+        $oldest = $this->oldestKept->oldestSequenceFirst()->resolve();
         $oldestSequence = $oldest->map(static fn (ProblemChange $change) => $change->sequence)->getOrElse(0);
 
         return new ProblemChangePage($changes, $oldestSequence);

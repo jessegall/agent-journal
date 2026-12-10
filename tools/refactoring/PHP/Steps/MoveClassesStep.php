@@ -198,9 +198,17 @@ final readonly class MoveClassesStep implements RefactorStep
 
     private static function commentLike(Comment $comment, string $text): Comment
     {
-        $place = [$comment->getStartLine(), $comment->getStartFilePos(), $comment->getStartTokenPos()];
+        $place = [
+            $comment->getStartLine(),
+            $comment->getStartFilePos(),
+            $comment->getStartTokenPos(),
+        ];
 
-        return $comment instanceof Doc ? new Doc($text, ...$place) : new Comment($text, ...$place);
+        if ($comment instanceof Doc) {
+            return new Doc($text, ...$place);
+        }
+
+        return new Comment($text, ...$place);
     }
 
     /**
@@ -290,6 +298,10 @@ final readonly class MoveClassesStep implements RefactorStep
 
     private function relative(string $path): string
     {
-        return str_starts_with($path, $this->root.'/') ? substr($path, strlen($this->root) + 1) : $path;
+        if (str_starts_with($path, $this->root.'/')) {
+            return substr($path, strlen($this->root) + 1);
+        }
+
+        return $path;
     }
 }

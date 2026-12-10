@@ -13,7 +13,6 @@ use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Accounts\AccountResolver;
 use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 use PhpOption\Option;
 
@@ -33,7 +32,6 @@ final readonly class OpenTerminalAccountHandler implements CommandHandler
         // ----------[ Resolvers ]----------
 
         #[Optional]
-        #[Scoped(AccountResolver::OF_DRIVER, AccountResolver::SIGNED_IN_BY, SignInMethod::Terminal, AccountResolver::LABELLED)]
         private AccountResolver $account,
 
     ) {}
@@ -43,7 +41,7 @@ final readonly class OpenTerminalAccountHandler implements CommandHandler
      */
     public function handle(OpenTerminalAccountCommand $command): Generator
     {
-        $existing = $this->account->resolve();
+        $existing = $this->account->ofDriver($command->driver)->signedInBy(SignInMethod::Terminal)->labelled($command->label)->resolve();
 
         if ($existing->isDefined()) {
             return $existing->get();

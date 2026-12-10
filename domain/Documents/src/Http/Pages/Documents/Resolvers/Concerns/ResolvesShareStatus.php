@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Pages\Documents\Resolvers\Concerns;
 
-use App\Sharing\Models\Share;
-use PhpOption\Option;
 use App\Resolvers\Sharing\ShareResolver;
+use App\Sharing\Models\Share;
 use App\Support\Data\RecordIdentity;
+use PhpOption\Option;
 
 /**
  * Reads whether a record is public from the live shares: as their root, or as an approved member of their current

@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Records;
 
-use App\Resolvers\Dtos\Support\RecordTypeSelection;
 use App\Records\Models\Link;
+use App\Resolvers\Dtos\Support\RecordTypeSelection;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -28,8 +27,8 @@ final class TypedLinkResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Scoped(LinkResolver::FROM_RECORD_TO_TYPE, 'record', 'type')]
-        private readonly LinkResolver $links,
+        #[Many]
+        private readonly LinkResolver $links, private readonly RecordTypeSelection $page,
 
     ) {}
 
@@ -41,7 +40,7 @@ final class TypedLinkResolver extends AbstractResolver
         $selection = new RecordTypeSelection($record, $type);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -49,6 +48,6 @@ final class TypedLinkResolver extends AbstractResolver
      */
     protected function resolveValue(): Collection
     {
-        return $this->links->resolve();
+        return $this->links->fromRecordToType($this->page->record, $this->page->type)->resolve();
     }
 }

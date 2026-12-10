@@ -7,12 +7,10 @@ namespace Domain\Profiles\Resolvers;
 use App\Sessions\Support\StartProfileKey;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Domain\Profiles\Dtos\Support\ProfileKeySelection;
 use Domain\Profiles\Models\Profile;
-use Domain\Profiles\Resolvers\Scopes\ProfileScope;
 use PhpOption\Option;
 
 /**
@@ -29,8 +27,8 @@ final class InUseProfileResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Scoped(new ProfileScope(), ProfileResolver::UNRETIRED)]
-        private readonly ProfileResolver $profile,
+        #[Optional]
+        private readonly ProfileResolver $profile, private readonly ProfileKeySelection $page,
 
     ) {}
 
@@ -42,11 +40,11 @@ final class InUseProfileResolver extends AbstractResolver
         $selection = new ProfileKeySelection($key);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     protected function resolveValue(): bool
     {
-        return $this->profile->exists();
+        return $this->profile->withKey($this->page->profile)->unretired()->exists();
     }
 }

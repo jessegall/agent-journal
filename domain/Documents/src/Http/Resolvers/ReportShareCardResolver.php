@@ -8,7 +8,6 @@ use App\Records\Dtos\Support\RecordIdSelection;
 use App\Support\IdList;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Domain\Documents\Models\Report;
@@ -29,8 +28,12 @@ final class ReportShareCardResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Scoped(ReportResolver::FILED_SHARE_CARDS)]
+        #[Many]
         private readonly ReportResolver $reports,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly RecordIdSelection $page,
 
     ) {}
 
@@ -46,7 +49,7 @@ final class ReportShareCardResolver extends AbstractResolver
         $selection = new RecordIdSelection($flatIds);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -54,6 +57,6 @@ final class ReportShareCardResolver extends AbstractResolver
      */
     protected function resolveValue(): Collection
     {
-        return $this->reports->resolve();
+        return $this->reports->filedShareCards($this->page->ids)->resolve();
     }
 }

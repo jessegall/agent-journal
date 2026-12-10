@@ -7,11 +7,11 @@ namespace App\Bus\Resolver;
 use App\Bus\Contracts\Command;
 use App\Support\ProjectCode;
 use App\Support\Reflection\Reflector;
+use App\Support\Resolver\ModelResolver;
 use Illuminate\Database\Eloquent\Model;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
-use App\Support\Resolver\ModelResolver;
 
 /**
  * Reads the record a command's policy decides on when its handler reads none: the model's own resolver reads it by

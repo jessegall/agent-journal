@@ -39,7 +39,10 @@ final class RemoveMethods extends RefactorTool implements SkipsFailures, TakesAr
 
             if (str_contains($named, '::')) {
                 [$class, $method] = explode('::', ltrim($named, '\\'), 2);
-                $methods[] = [$class, $method];
+                $methods[] = [
+                    $class,
+                    $method,
+                ];
             }
         }
 
@@ -91,7 +94,11 @@ final class RemoveMethods extends RefactorTool implements SkipsFailures, TakesAr
 
         $own = $tree->codeOf($file->path);
 
-        foreach (["self::{$method}(", "static::{$method}(", "\$this->{$method}("] as $call) {
+        foreach ([
+            "self::{$method}(",
+            "static::{$method}(",
+            "\$this->{$method}(",
+        ] as $call) {
             if (str_contains($own, $call)) {
                 return true;
             }
@@ -137,7 +144,11 @@ final class RemoveMethods extends RefactorTool implements SkipsFailures, TakesAr
 
             public function test_the_methods_are_read_as_class_and_name_with_comments_left_out(): void
             {
-                $tool = RemoveMethods::fromArguments(['App\\Shelf::unused # nothing calls it', '', '\\App\\Shelf::called']);
+                $tool = RemoveMethods::fromArguments([
+                    'App\\Shelf::unused # nothing calls it',
+                    '',
+                    '\\App\\Shelf::called',
+                ]);
                 $methods = new ReflectionProperty($tool, 'methods');
 
                 $this->assertSame([['App\\Shelf', 'unused'], ['App\\Shelf', 'called']], $methods->getValue($tool));

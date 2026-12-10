@@ -171,7 +171,10 @@ final class ConstructorsAlwaysMake extends RefactorTool
         $kept = DocumentationComment::withoutReturn($comment->getText());
         $others = array_values(array_filter($method->getComments(), static fn ($each) => $each !== $comment));
 
-        $method->setAttribute('comments', $kept === null ? $others : [...$others, new Doc($kept)]);
+        $method->setAttribute('comments', $kept === null ? $others : [
+            ...$others,
+            new Doc($kept),
+        ]);
     }
 
     /**
@@ -198,7 +201,10 @@ final class ConstructorsAlwaysMake extends RefactorTool
         }
 
         if (self::isInsertIfAbsent($condition) && $statement->stmts !== []) {
-            return [self::saveOf($condition, $save), ...$statement->stmts];
+            return [
+                self::saveOf($condition, $save),
+                ...$statement->stmts,
+            ];
         }
 
         return null;

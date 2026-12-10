@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models\Support;
 
 use App\Actors\ActorReference;
+use App\Models\Support\Attributes\ResolverNarrowing;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -18,7 +19,7 @@ trait HasActorColumns
      *
      * @param  Builder<static>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function byActor(Builder $query, ActorReference $actor): void
     {
         $type = $query->qualifyColumn('actor_type');

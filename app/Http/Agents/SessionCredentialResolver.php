@@ -11,7 +11,6 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Models\SessionToken;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use PhpOption\Option;
@@ -30,8 +29,12 @@ final class SessionCredentialResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Scoped(AgentSessionResolver::WITH_SESSION_TOKEN_DIGEST)]
+        #[Optional]
         private readonly AgentSessionResolver $session,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly SessionCredentialSelection $page,
 
     ) {}
 
@@ -44,7 +47,7 @@ final class SessionCredentialResolver extends AbstractResolver
         $selection = new SessionCredentialSelection($digest);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -52,7 +55,7 @@ final class SessionCredentialResolver extends AbstractResolver
      */
     protected function resolveValue(): AgentSession
     {
-        $found = $this->session->resolve();
+        $found = $this->session->withSessionTokenDigest($this->page->digest)->resolve();
 
         if ($found->isEmpty()) {
             throw CredentialRefused::unknown();

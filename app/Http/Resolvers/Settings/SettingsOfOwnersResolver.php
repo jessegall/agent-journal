@@ -9,7 +9,6 @@ use App\Resolvers\Records\SettingsRecordResolver;
 use App\Settings\Dtos\Support\SettingsOwnerSelection;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Illuminate\Support\Collection;
@@ -28,8 +27,12 @@ final class SettingsOfOwnersResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Scoped(SettingsRecordResolver::OF_OWNERS)]
+        #[Many]
         private readonly SettingsRecordResolver $records,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly SettingsOwnerSelection $page,
 
     ) {}
 
@@ -43,7 +46,7 @@ final class SettingsOfOwnersResolver extends AbstractResolver
         $selection = new SettingsOwnerSelection($owners);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -51,6 +54,6 @@ final class SettingsOfOwnersResolver extends AbstractResolver
      */
     protected function resolveValue(): Collection
     {
-        return $this->records->resolve();
+        return $this->records->ofOwners($this->page->owners)->resolve();
     }
 }

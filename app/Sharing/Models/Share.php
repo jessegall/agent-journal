@@ -820,7 +820,7 @@ final class Share extends JournalModel implements KeptGrant, Numbered, ProjectOw
     /**
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function grantedByOwner(Builder $query, string $userId): void
     {
         $query->where('owner_user_id', $userId);
@@ -840,7 +840,7 @@ final class Share extends JournalModel implements KeptGrant, Numbered, ProjectOw
     /**
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function openedByDigest(Builder $query, string $digest): void
     {
         $query->where('token_digest', $digest);
@@ -888,7 +888,7 @@ final class Share extends JournalModel implements KeptGrant, Numbered, ProjectOw
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function listPage(Builder $query, ShareListSelection $filters): void
     {
         $query->newestFirst()->filteredBy($filters)->limit(self::LIST_PAGE_SIZE + 1);

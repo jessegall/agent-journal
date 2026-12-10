@@ -30,7 +30,12 @@ final class RenameDataKeys extends RefactorTool implements TakesArguments
     /**
      * The methods that fill a Data class from an array.
      */
-    private const array FILLING_METHODS = ['from', 'collect', 'validateAndCreate', 'optional'];
+    private const array FILLING_METHODS = [
+        'from',
+        'collect',
+        'validateAndCreate',
+        'optional',
+    ];
 
     // ----------[ Steps ]----------
 
@@ -102,7 +107,11 @@ final class RenameDataKeys extends RefactorTool implements TakesArguments
             $node = $node->getAttribute('parent');
         }
 
-        return $node instanceof ClassLike ? $node->namespacedName?->toString() : null;
+        if ($node instanceof ClassLike) {
+            return $node->namespacedName?->toString();
+        }
+
+        return null;
     }
 
     /**
@@ -167,7 +176,10 @@ final class RenameDataKeys extends RefactorTool implements TakesArguments
                 $class = 'Tests\Fixtures\RefactorTools\RenameDataKeys\Crate';
                 $tool = RenameDataKeys::fromArguments(["property \\{$class} mass weight", 'property Other\Thing a b']);
 
-                $this->assertEquals(new RenameDataKeys([$class => ['mass' => 'weight'], 'Other\Thing' => ['a' => 'b']]), $tool);
+                $this->assertEquals(new RenameDataKeys([
+                    $class => ['mass' => 'weight'],
+                    'Other\Thing' => ['a' => 'b'],
+                ]), $tool);
             }
         };
     }

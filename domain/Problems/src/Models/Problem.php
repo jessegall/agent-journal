@@ -248,7 +248,7 @@ final class Problem extends JournalModel implements RootModel
      * @param  Builder<self>  $query
      * @param  list<string>  $keys
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function ofActiveKeys(Builder $query, array $keys): void
     {
         $query->whereIn('active_key', $keys);
@@ -281,7 +281,7 @@ final class Problem extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function active(Builder $query): void
     {
         $query->whereNotNull('active_key');

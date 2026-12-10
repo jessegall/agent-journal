@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Machinery\Architecture;
 
 use Tests\Architecture\Support\EventOwnerScan;
-use Tests\Support\TimeLimits\TimeLimit;
 use Tests\Architecture\TestCase;
+use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * A migrated event has one producer, its model: every send of an event is the raise of its owning model method or a

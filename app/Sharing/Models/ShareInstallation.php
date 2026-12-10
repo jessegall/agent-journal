@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Sharing\Models;
 
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Records\RecordMetadata;
@@ -131,7 +132,7 @@ final class ShareInstallation extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function liveRun(Builder $query): void
     {
         $query->named(self::NAME)->leasedNow();

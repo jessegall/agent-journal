@@ -31,7 +31,16 @@ final class CodebaseTree
     /**
      * The folders of the project that hold its PHP code.
      */
-    public const array CODE_FOLDERS = ['app', 'domain', 'tests', 'database', 'routes', 'config', 'bootstrap', 'tools'];
+    public const array CODE_FOLDERS = [
+        'app',
+        'domain',
+        'tests',
+        'database',
+        'routes',
+        'config',
+        'bootstrap',
+        'tools',
+    ];
 
     /**
      * The folders of fixtures, which keep the faults their tests prove a rule finds: a tool never changes them, unless
@@ -173,7 +182,10 @@ final class CodebaseTree
 
         foreach ($this->files($mentioning, $holds) as $file) {
             foreach ($this->finder->find($file->statements, $isWanted) as $node) {
-                yield [$file, $node];
+                yield [
+                    $file,
+                    $node,
+                ];
             }
         }
     }
@@ -242,7 +254,11 @@ final class CodebaseTree
     {
         $resolved = $name->getAttribute('resolvedName', $name);
 
-        return $resolved instanceof Name ? $resolved->toString() : $name->toString();
+        if ($resolved instanceof Name) {
+            return $resolved->toString();
+        }
+
+        return $name->toString();
     }
 
     /**
@@ -291,7 +307,11 @@ final class CodebaseTree
             return ParsedFile::fromPath($path)->code;
         }
 
-        return $file->isDeleted() ? '' : $file->committedCode();
+        if ($file->isDeleted()) {
+            return '';
+        }
+
+        return $file->committedCode();
     }
 
     /**

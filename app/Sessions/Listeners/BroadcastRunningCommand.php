@@ -14,7 +14,6 @@ use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\IdList;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 use Illuminate\Support\Collection;
 
@@ -31,14 +30,14 @@ final readonly class BroadcastRunningCommand implements Listener
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Load('activeMembers'), Scoped(InboxResolver::ATTACHED_TO, 'agent')]
+        #[Many, Load('activeMembers')]
         private InboxResolver $inboxes,
 
     ) {}
 
     public function handle(RunningToolChanged $change): Generator
     {
-        $userIds = $this->watchingUserIds();
+        $userIds = $this->watchingUserIds($change);
 
         if (! IdList::hasAny($userIds)) {
             return;
@@ -54,9 +53,9 @@ final readonly class BroadcastRunningCommand implements Listener
      *
      * @return list<string>
      */
-    private function watchingUserIds(): array
+    private function watchingUserIds(RunningToolChanged $change): array
     {
-        $inboxes = $this->inboxes->resolve();
+        $inboxes = $this->inboxes->attachedTo($change->agent())->resolve();
         $users = $inboxes->flatMap(static fn (Inbox $inbox) => $inbox->activeActorsOfType(User::class));
         $byId = [];
 

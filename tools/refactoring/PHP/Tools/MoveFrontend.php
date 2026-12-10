@@ -19,9 +19,15 @@ use Tools\Refactoring\PHP\Support\TreeFile;
  */
 final class MoveFrontend extends RefactorTool implements TakesArguments
 {
-    private const array FRONTEND_FOLDERS = ['resources/js', 'domain'];
+    private const array FRONTEND_FOLDERS = [
+        'resources/js',
+        'domain',
+    ];
 
-    private const array PATTERNS = ['*.vue', '*.ts'];
+    private const array PATTERNS = [
+        '*.vue',
+        '*.ts',
+    ];
 
     // ----------[ Steps ]----------
 
@@ -227,7 +233,11 @@ final class MoveFrontend extends RefactorTool implements TakesArguments
 
         $path = str_repeat('../', count($fromFolders)).implode('/', $toFolders);
 
-        return str_starts_with($path, '../') ? $path : './'.$path;
+        if (str_starts_with($path, '../')) {
+            return $path;
+        }
+
+        return './'.$path;
     }
 
     private function normalized(string $path): string

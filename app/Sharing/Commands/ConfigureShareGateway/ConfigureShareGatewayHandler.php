@@ -18,7 +18,6 @@ use App\Sharing\Support\Gateways\GatewaySecretStore;
 use App\Sharing\Support\ShareGatewayRegistry;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 use PhpOption\Option;
 
@@ -40,7 +39,6 @@ final readonly class ConfigureShareGatewayHandler extends SharingCommandHandler
         // ----------[ Resolvers ]----------
 
         #[Optional]
-        #[Scoped(ShareGatewayConfigurationResolver::FOR_GATEWAY, ShareGatewayConfigurationResolver::NEWEST_VERSION)]
         private ShareGatewayConfigurationResolver $configuration,
 
         // ----------[ Dependencies ]----------
@@ -81,7 +79,7 @@ final readonly class ConfigureShareGatewayHandler extends SharingCommandHandler
         );
 
         $this->lockedInstallation();
-        $version = $this->nextVersion();
+        $version = $this->nextVersion($command);
 
         return ShareGatewayConfiguration::create($settings, $version);
     }
@@ -89,9 +87,9 @@ final readonly class ConfigureShareGatewayHandler extends SharingCommandHandler
     /**
      * The version after the gateway's latest configuration; 1 for its first.
      */
-    private function nextVersion(): int
+    private function nextVersion(ConfigureShareGatewayCommand $command): int
     {
-        $latest = $this->configuration->resolve();
+        $latest = $this->configuration->forGateway($command->gatewayKey)->newestVersion()->resolve();
 
         return $latest->map($this->versionAfter(...))->getOrElse(1);
     }

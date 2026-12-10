@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Commands\HideLeftInboxNotifications;
 
+use Domain\Questions\Models\Question;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Concerns\InteractsWithBus;
 use App\Models\Support\JournalBuilder;
@@ -14,8 +15,6 @@ use Domain\Questions\Dtos\QuestionNotificationKey;
 use Domain\Questions\Resolvers\QuestionResolver;
 use Generator;
 use Illuminate\Database\Eloquent\Model;
-
-// ----------[ Attributes ]----------
 
 #[Atomic]
 

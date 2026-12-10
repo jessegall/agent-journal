@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Actors\Commands\RequestActorAttention;
 
-use App\Bus\Attributes\Atomic;
-use App\Sessions\Commands\QueueTurnDispatch\QueueTurnDispatchCommand;
 use App\Actors\Concerns\RequestsTurns;
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Contracts\EditorInboxReader;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
+use App\Sessions\Commands\QueueTurnDispatch\QueueTurnDispatchCommand;
 use App\Sessions\Events\TurnWorkArrived;
 use Generator;
 

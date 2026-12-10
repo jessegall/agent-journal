@@ -9,7 +9,6 @@ use App\Resolvers\Dtos\Support\ActorRequestSelection;
 use App\Skills\Models\SkillRequest;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use PhpOption\Option;
@@ -28,8 +27,8 @@ final class ActorSkillRequestResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Scoped(SkillRequestResolver::BY_ACTOR), Scoped(SkillRequestResolver::OF_REQUEST)]
-        private readonly SkillRequestResolver $request,
+        #[Optional]
+        private readonly SkillRequestResolver $request, private readonly ActorRequestSelection $page,
 
     ) {}
 
@@ -41,7 +40,7 @@ final class ActorSkillRequestResolver extends AbstractResolver
         $selection = new ActorRequestSelection($actor, $requestId);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -49,6 +48,6 @@ final class ActorSkillRequestResolver extends AbstractResolver
      */
     protected function resolveValue(): Option
     {
-        return $this->request->resolve();
+        return $this->request->byActor($this->page->actor)->ofRequest($this->page->requestId)->resolve();
     }
 }

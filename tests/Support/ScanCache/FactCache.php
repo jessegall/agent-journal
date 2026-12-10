@@ -6,11 +6,11 @@ namespace Tests\Support\ScanCache;
 
 use Illuminate\Cache\ArrayStore;
 use Illuminate\Cache\RedisStore;
-use Illuminate\Redis\Connections\Connection;
-use Illuminate\Redis\RedisManager;
 use Illuminate\Cache\Repository;
 use Illuminate\Contracts\Cache\Lock;
 use Illuminate\Contracts\Cache\LockProvider;
+use Illuminate\Redis\Connections\Connection;
+use Illuminate\Redis\RedisManager;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Facade;
 use LogicException;
@@ -97,7 +97,7 @@ final class FactCache
      * checkout's folder; one HSET per scan, all sent in one pipeline.
      *
      * @param  array<string, array<string, array{string, list<mixed>}>>  $entries  by scan identity, then by the file's
-     *     checkout path: its fingerprint and its facts
+     *                                                                             checkout path: its fingerprint and its facts
      */
     public static function putMany(array $entries): void
     {

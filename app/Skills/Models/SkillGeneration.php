@@ -136,6 +136,16 @@ final class SkillGeneration extends JournalModel implements RootModel
         );
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * @return HasMany<AgentSession, $this>
+     */
+    public function agentSessions(): HasMany
+    {
+        return $this->hasMany(AgentSession::class);
+    }
+
     // ----------[ Asserts ]----------
 
     /**
@@ -148,16 +158,6 @@ final class SkillGeneration extends JournalModel implements RootModel
         if ($this->isDirty(['entries', 'catalogue_digest', 'registration_digest'])) {
             throw SkillGenerationImmutable::for($this->id);
         }
-    }
-
-    // ----------[ Relations ]----------
-
-    /**
-     * @return HasMany<AgentSession, $this>
-     */
-    public function agentSessions(): HasMany
-    {
-        return $this->hasMany(AgentSession::class);
     }
 
     // ----------[ Scopes ]----------

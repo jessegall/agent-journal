@@ -33,35 +33,26 @@ final class ToolLineTest extends TestCase
     public static function lines(): iterable
     {
         yield 'a shell command' => [ToolLine::shell('npm test'), 'Bash npm test'];
-
         yield 'a rewritten command' => [ToolLine::rewritten('journal run npm test'), 'Bash journal run npm test'];
-
         yield 'a command with a secret' => [
             ToolLine::shell('curl --token=abc https://x.test'),
             'Bash curl with a private value',
         ];
-
         yield 'a long path in a command' => [ToolLine::shell('cat /Users/x/p/src/Pages.php'), 'Bash cat …/Pages.php'];
-
         yield 'an address in a command' => [
             ToolLine::shell('curl https://example.test/a/b/c'),
             'Bash curl https://example.test/a/b/c',
         ];
-
         yield 'a file read' => [self::operation('claude:Read', '/Users/x/p/src/Chat/Pages.php'), 'Read …/Pages.php'];
-
         yield 'a search' => [self::operation('claude:Grep', 'src'), 'Grep src'];
-
         yield 'a fetch' => [
             self::operation('claude:WebFetch', 'https://example.test/docs'),
             'WebFetch https://example.test/docs',
         ];
-
         yield 'an edit of one file' => [
             ToolLine::files(new FileChangeList([new FileChange('/Users/x/p/a.php', FileOperation::Edit)])),
             'Edit …/a.php',
         ];
-
         yield 'a patch of two files' => [
             ToolLine::files(new FileChangeList([
                 new FileChange('src/a.php', FileOperation::Edit),

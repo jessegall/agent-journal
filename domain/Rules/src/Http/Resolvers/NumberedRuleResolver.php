@@ -7,7 +7,6 @@ namespace Domain\Rules\Http\Resolvers;
 use App\Records\Dtos\Support\RecordNumberSelection;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Domain\Rules\Models\Rule;
@@ -28,8 +27,12 @@ final class NumberedRuleResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Scoped(RuleResolver::NUMBERED_IN_JOURNAL)]
+        #[Optional]
         private readonly RuleResolver $rule,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly RecordNumberSelection $page,
 
     ) {}
 
@@ -41,7 +44,7 @@ final class NumberedRuleResolver extends AbstractResolver
         $selection = new RecordNumberSelection($number);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -49,6 +52,6 @@ final class NumberedRuleResolver extends AbstractResolver
      */
     protected function resolveValue(): Option
     {
-        return $this->rule->resolve();
+        return $this->rule->numberedInJournal($this->page->number)->resolve();
     }
 }

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Architecture;
 
+use Tests\Architecture\TestCase;
 use Tests\Support\ScanCache\ParsedTreeCache;
 use Tests\Support\TimeLimits\TimeLimit;
-use Tests\Architecture\TestCase;
 
 /**
  * A run parses each PHP file once: ParsedTreeCache keeps every tree by its content for every scan, test, refactoring tool

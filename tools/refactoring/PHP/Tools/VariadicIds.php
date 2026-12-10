@@ -177,7 +177,10 @@ final class VariadicIds extends RefactorTool
      */
     private static function faultyMethods(CodebaseTree $tree): array
     {
-        $words = ['ids', 'Ids'];
+        $words = [
+            'ids',
+            'Ids',
+        ];
         $hasFault = static fn (Stmt\ClassMethod|Stmt\Function_ $method): bool => VariadicIdParameter::faultsOf($method) !== [];
         $found = [];
 
@@ -226,7 +229,10 @@ final class VariadicIds extends RefactorTool
     {
         $parameters = $method->params;
         $ids = array_splice($parameters, $move['index'], 1);
-        $method->params = [...$parameters, ...$ids];
+        $method->params = [
+            ...$parameters,
+            ...$ids,
+        ];
     }
 
     /**
@@ -243,7 +249,11 @@ final class VariadicIds extends RefactorTool
     {
         $isCall = $call instanceof Expr\MethodCall || $call instanceof Expr\NullsafeMethodCall || $call instanceof Expr\StaticCall;
 
-        return $isCall && $call->name instanceof Identifier ? $call->name->toString() : '';
+        if ($isCall && $call->name instanceof Identifier) {
+            return $call->name->toString();
+        }
+
+        return '';
     }
 
     /**
@@ -275,7 +285,10 @@ final class VariadicIds extends RefactorTool
         }
 
         $ids = array_splice($arguments, $move['index'], 1);
-        $call->args = [...$arguments, ...$ids];
+        $call->args = [
+            ...$arguments,
+            ...$ids,
+        ];
 
         return true;
     }
@@ -322,7 +335,10 @@ final class VariadicIds extends RefactorTool
 
         $flatten = new Expr\StaticCall(new Name('IdList'), 'flatten', [new Arg(new Variable($name))]);
         $assignment = new Stmt\Expression(new Expr\Assign(new Variable($flatName), $flatten));
-        $method->stmts = [$assignment, ...$method->stmts];
+        $method->stmts = [
+            $assignment,
+            ...$method->stmts,
+        ];
 
         if ($file->namespaceNode()?->name?->toString() !== self::IDLIST_NAMESPACE) {
             $file->import(IdList::class);

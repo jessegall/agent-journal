@@ -8,7 +8,6 @@ use App\Records\Dtos\Support\RecordNumberSelection;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Domain\Documents\Models\Document;
@@ -29,8 +28,12 @@ final class PublishedDocumentResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Load('draft'), Scoped(DocumentResolver::SHARED_PUBLISHED, DocumentResolver::WITH_NUMBER)]
+        #[Optional, Load('draft')]
         private readonly DocumentResolver $document,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly RecordNumberSelection $page,
 
     ) {}
 
@@ -42,7 +45,7 @@ final class PublishedDocumentResolver extends AbstractResolver
         $selection = new RecordNumberSelection($number);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -50,6 +53,6 @@ final class PublishedDocumentResolver extends AbstractResolver
      */
     protected function resolveValue(): Option
     {
-        return $this->document->resolve();
+        return $this->document->sharedPublished()->withNumber($this->page->number)->resolve();
     }
 }

@@ -72,7 +72,10 @@ final class MoveClasses extends RefactorTool implements TakesArguments
         $moves = [];
 
         foreach ($this->moves as $old => $new) {
-            $moves = [...$moves, ...self::expanded($tree, $old, $new)];
+            $moves = [
+                ...$moves,
+                ...self::expanded($tree, $old, $new),
+            ];
         }
 
         new MoveClassesStep($moves, $this->root)($tree);
@@ -151,7 +154,10 @@ final class MoveClasses extends RefactorTool implements TakesArguments
 
             public function test_pairs_may_span_lines_and_a_comment_after_the_hash_is_dropped(): void
             {
-                $tool = MoveClasses::fromArguments(['\App\Notes\Memo \App\Archive\Memo # why', 'App\Notes\Entry App\Notes\Item']);
+                $tool = MoveClasses::fromArguments([
+                    '\App\Notes\Memo \App\Archive\Memo # why',
+                    'App\Notes\Entry App\Notes\Item',
+                ]);
 
                 $this->assertSame([
                     'App\Notes\Memo' => 'App\Archive\Memo',

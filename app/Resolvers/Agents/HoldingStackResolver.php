@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Agents;
 
-use App\Resolvers\Dtos\Support\StateTypeSelection;
 use App\Agents\Models\AgentStackRecord;
+use App\Resolvers\Dtos\Support\StateTypeSelection;
 use App\States\Data\StackTarget;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Illuminate\Support\Collection;
@@ -29,8 +28,8 @@ final class HoldingStackResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Scoped(AgentStackRecordResolver::RUNNING_HOLDING_ANY_OF)]
-        private readonly AgentStackRecordResolver $records,
+        #[Many]
+        private readonly AgentStackRecordResolver $records, private readonly StateTypeSelection $page,
 
     ) {}
 
@@ -44,7 +43,7 @@ final class HoldingStackResolver extends AbstractResolver
         $selection = new StateTypeSelection($typeKeys);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -52,7 +51,7 @@ final class HoldingStackResolver extends AbstractResolver
      */
     protected function resolveValue(): array
     {
-        return array_values($this->records->resolve()->map(self::targetOf(...))->all());
+        return array_values($this->records->runningHoldingAnyOf($this->page->typeKeys)->resolve()->map(self::targetOf(...))->all());
     }
 
     private static function targetOf(AgentStackRecord $record): StackTarget

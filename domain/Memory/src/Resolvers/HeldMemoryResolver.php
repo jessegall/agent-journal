@@ -8,7 +8,6 @@ use App\Actors\ActorReference;
 use App\Resolvers\Dtos\Support\ActorSelection;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Domain\Memory\Models\Memory;
@@ -28,8 +27,8 @@ final class HeldMemoryResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Scoped(MemoryResolver::OWNED_BY, 'actor', MemoryResolver::BY_WEIGHT_DESCENDING_THEN_ID)]
-        private readonly MemoryResolver $memories,
+        #[Many]
+        private readonly MemoryResolver $memories, private readonly ActorSelection $page,
 
     ) {}
 
@@ -41,7 +40,7 @@ final class HeldMemoryResolver extends AbstractResolver
         $selection = new ActorSelection($actor);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -49,6 +48,6 @@ final class HeldMemoryResolver extends AbstractResolver
      */
     protected function resolveValue(): Collection
     {
-        return $this->memories->resolve();
+        return $this->memories->ownedBy($this->page->actor)->byWeightDescendingThenId()->resolve();
     }
 }

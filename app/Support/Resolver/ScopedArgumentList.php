@@ -41,6 +41,7 @@ final readonly class ScopedArgumentList
     public function assertNoNamedValues(): void
     {
         $names = $this->namedValues();
+
         if ($names !== []) {
             throw ResolverInjectionRefused::namedScopeValue($names[0]);
         }
@@ -84,6 +85,7 @@ final readonly class ScopedArgumentList
     private function firstArgument(): array
     {
         $positional = $this->positional();
+
         if ($positional === []) {
             return [];
         }

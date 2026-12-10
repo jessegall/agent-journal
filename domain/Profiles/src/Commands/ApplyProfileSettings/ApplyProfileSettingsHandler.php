@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Profiles\Commands\ApplyProfileSettings;
 
 use App\Bus\Attributes\Atomic;
+use App\Sessions\Support\StartProfileKey;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
 use Domain\Profiles\Commands\OpenProfileDrafts\OpenProfileDraftsCommand;
@@ -64,7 +65,7 @@ final readonly class ApplyProfileSettingsHandler extends ProfileCommandHandler
 
         $settings = $draft->settingsAt($command->settingsVersion, $activeRevision);
 
-        $this->assertCanSaveSettings($activeRevision, $settings);
+        $this->assertCanSaveSettings($activeRevision, $settings, $command->profile);
 
         $proposal = ProfileProposal::amendSettings(new ProfileSettingsAmendment(
             $profileKey,
@@ -81,9 +82,9 @@ final readonly class ApplyProfileSettingsHandler extends ProfileCommandHandler
         return $draft->finishSettings();
     }
 
-    private function assertCanSaveSettings(int $activeRevision, ProfileSettingsData $settings): void
+    private function assertCanSaveSettings(int $activeRevision, ProfileSettingsData $settings, StartProfileKey $profileKey): void
     {
-        $profile = $this->profile->withKey($activeRevision->profile)->resolve();
+        $profile = $this->profile->withKey($profileKey)->resolve();
         $profile->assertSettingsCurrent($activeRevision, $settings);
 
         $active = $profile->activeSnapshot();

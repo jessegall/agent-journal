@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Dtos;
 
-use App\Data\Casts\PolicyNameCast;
 use App\Access\Contracts\Policy;
 use App\Access\Dtos\RefusedGrant;
 use App\Access\StoredPolicyGrant;
 use App\Agents\Enums\AccessType;
+use App\Data\Casts\PolicyNameCast;
 use Spatie\LaravelData\Attributes\WithCast;
 use Spatie\LaravelData\Dto;
 

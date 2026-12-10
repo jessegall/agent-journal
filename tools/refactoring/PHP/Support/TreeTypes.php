@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support;
 
-use PhpParser\Comment\Doc;
-use PhpParser\Modifiers;
 use PhpParser\Node;
-use PhpParser\Node\Arg;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\BinaryOp;
 use PhpParser\Node\Expr\Ternary;
@@ -17,8 +14,6 @@ use PhpParser\Node\Param;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt;
 use PhpParser\NodeFinder;
-use PhpParser\NodeTraverser;
-use PhpParser\NodeVisitor\ParentConnectingVisitor;
 
 /**
  * The types the tree itself tells: of a value from its literal, its declared types and the class around it, with no
@@ -35,7 +30,11 @@ final class TreeTypes
     {
         $variable = $site['variables'][$place] ?? null;
 
-        return $variable === null ? 'the value' : "\${$variable}";
+        if ($variable === null) {
+            return 'the value';
+        }
+
+        return "\${$variable}";
     }
 
     /**
@@ -57,7 +56,11 @@ final class TreeTypes
 
         $types = array_unique($types);
 
-        return $bindings === [] && count($types) === 1 ? $types[0] : null;
+        if ($bindings === [] && count($types) === 1) {
+            return $types[0];
+        }
+
+        return null;
     }
 
     /**
@@ -67,7 +70,10 @@ final class TreeTypes
     public static function bindsVariable(Node $node, string $name): bool
     {
         $targets = match (true) {
-            $node instanceof Stmt\Foreach_ => [$node->keyVar, $node->valueVar],
+            $node instanceof Stmt\Foreach_ => [
+                $node->keyVar,
+                $node->valueVar,
+            ],
             $node instanceof Expr\AssignRef, $node instanceof Expr\AssignOp => [$node->var],
             $node instanceof Expr\Assign && ! $node->var instanceof Expr\Variable => [$node->var],
             $node instanceof Stmt\Catch_ => [$node->var],
@@ -93,7 +99,7 @@ final class TreeTypes
     {
         return match (true) {
             $value instanceof Expr\ConstFetch => self::constantTypeOf($value),
-            $value instanceof Node\Scalar\String_, $value instanceof Node\Scalar\InterpolatedString, $value instanceof BinaryOp\Concat => 'string',
+            $value instanceof String_, $value instanceof Node\Scalar\InterpolatedString, $value instanceof BinaryOp\Concat => 'string',
             $value instanceof Node\Scalar\Int_ => 'int',
             $value instanceof Node\Scalar\Float_ => 'float',
             $value instanceof Expr\Array_ => 'array',
@@ -167,7 +173,10 @@ final class TreeTypes
     public static function methodTypeOf(Expr\MethodCall|Expr\StaticCall $call, Stmt\Class_|Stmt\Trait_|Stmt\Enum_ $class): string|null
     {
         $receiver = $call instanceof Expr\MethodCall ? $call->var : $call->class;
-        $isOwn = $receiver instanceof Expr\Variable ? $receiver->name === 'this' : $receiver instanceof Name && in_array($receiver->toLowerString(), ['self', 'static'], true);
+        $isOwn = $receiver instanceof Expr\Variable ? $receiver->name === 'this' : $receiver instanceof Name && in_array($receiver->toLowerString(), [
+            'self',
+            'static',
+        ], true);
 
         if (! $isOwn || ! $call->name instanceof Identifier) {
             return null;
@@ -178,9 +187,16 @@ final class TreeTypes
 
     public static function joinedTypeOf(Expr $first, Expr $second, Stmt\Class_|Stmt\Trait_|Stmt\Enum_ $class): string|null
     {
-        $types = [self::valueTypeOf($first, $class), self::valueTypeOf($second, $class)];
+        $types = [
+            self::valueTypeOf($first, $class),
+            self::valueTypeOf($second, $class),
+        ];
 
-        return in_array(null, $types, true) ? null : self::joined($types);
+        if (in_array(null, $types, true)) {
+            return null;
+        }
+
+        return self::joined($types);
     }
 
     /**
@@ -191,12 +207,19 @@ final class TreeTypes
         $parts = match (true) {
             $type instanceof Identifier => [$type->name],
             $type instanceof Name => [self::classNameOf($type, $class)],
-            $type instanceof Node\NullableType => [self::declaredTypeOf($type->type, $class), 'null'],
+            $type instanceof Node\NullableType => [
+                self::declaredTypeOf($type->type, $class),
+                'null',
+            ],
             $type instanceof Node\UnionType => array_map(static fn (Node $part) => self::declaredTypeOf($part, $class), $type->types),
             default => [null],
         };
 
-        return in_array(null, $parts, true) ? null : self::joined($parts);
+        if (in_array(null, $parts, true)) {
+            return null;
+        }
+
+        return self::joined($parts);
     }
 
     public static function classNameOf(Name $name, Stmt\Class_|Stmt\Trait_|Stmt\Enum_ $class): string|null
@@ -218,7 +241,10 @@ final class TreeTypes
         $pieces = array_values(array_unique(array_merge(...array_map(static fn (string $type) => explode('|', $type), $types))));
         $withoutNull = array_values(array_diff($pieces, ['null']));
 
-        return implode('|', in_array('null', $pieces, true) ? [...$withoutNull, 'null'] : $withoutNull);
+        return implode('|', in_array('null', $pieces, true) ? [
+            ...$withoutNull,
+            'null',
+        ] : $withoutNull);
     }
 
     /**
@@ -246,6 +272,10 @@ final class TreeTypes
 
     public static function parameterTypeOf(Param $parameter, Stmt\Class_|Stmt\Trait_|Stmt\Enum_ $class): string|null
     {
-        return $parameter->variadic ? 'array' : self::declaredTypeOf($parameter->type, $class);
+        if ($parameter->variadic) {
+            return 'array';
+        }
+
+        return self::declaredTypeOf($parameter->type, $class);
     }
 }

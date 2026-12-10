@@ -6,7 +6,6 @@ namespace Domain\Profiles\Resolvers;
 
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Domain\Profiles\Models\Profile;
@@ -26,7 +25,7 @@ final class ListedProfileResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Scoped(ProfileResolver::LIST_PAGE)]
+        #[Many]
         private readonly ProfileResolver $profiles,
 
     ) {}
@@ -44,6 +43,6 @@ final class ListedProfileResolver extends AbstractResolver
      */
     protected function resolveValue(): Collection
     {
-        return $this->profiles->resolve();
+        return $this->profiles->listPage()->resolve();
     }
 }

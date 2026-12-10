@@ -143,7 +143,12 @@ final class NameIfConditions extends RefactorTool implements TakesArguments
         }
 
         $key = $scope->class->namespacedName?->toString().'|'.strtolower($name);
-        $definition = [$entry['condition'], $entry['negated'], $scope->isStatic, $scope->parameters];
+        $definition = [
+            $entry['condition'],
+            $entry['negated'],
+            $scope->isStatic,
+            $scope->parameters,
+        ];
         $previous = $names[$key] ?? null;
 
         if (! self::isAvailableName($name, $scope->class) && $previous === null || $previous !== null && $previous !== $definition) {
@@ -176,9 +181,15 @@ final class NameIfConditions extends RefactorTool implements TakesArguments
         $found = [];
         $isUnnamed = static fn (Stmt\If_|Stmt\ElseIf_ $statement): bool => ! NamedIfScan::isNamedQuestion($statement->cond);
 
-        foreach ([Stmt\If_::class, Stmt\ElseIf_::class] as $class) {
+        foreach ([
+            Stmt\If_::class,
+            Stmt\ElseIf_::class,
+        ] as $class) {
             foreach ($tree->nodesOf($class, $mentioning, $isUnnamed) as [$file, $statement]) {
-                $found[] = [$file, $statement->cond];
+                $found[] = [
+                    $file,
+                    $statement->cond,
+                ];
             }
         }
 
@@ -251,7 +262,10 @@ final class NameIfConditions extends RefactorTool implements TakesArguments
             'returnType' => new Identifier('bool'),
             'stmts' => [new Return_($result)],
         ]);
-        $tags = [...$parameterTags, ...IfQuestionAssertion::for($question, $inverse)];
+        $tags = [
+            ...$parameterTags,
+            ...IfQuestionAssertion::for($question, $inverse),
+        ];
 
         if ($tags !== []) {
             $method->setDocComment(new Doc("/**\n * ".implode("\n * ", $tags)."\n */"));
@@ -313,15 +327,39 @@ final class NameIfConditions extends RefactorTool implements TakesArguments
     private static function returnsBoolean(Expr $expression): bool
     {
         if ($expression instanceof BinaryOp) {
-            $sigils = ['===', '!==', '==', '!=', '<', '>', '<=', '>=', '&&', '||', 'and', 'or', 'xor'];
+            $sigils = [
+                '===',
+                '!==',
+                '==',
+                '!=',
+                '<',
+                '>',
+                '<=',
+                '>=',
+                '&&',
+                '||',
+                'and',
+                'or',
+                'xor',
+            ];
 
             return in_array($expression->getOperatorSigil(), $sigils, true);
         }
 
         if ($expression instanceof Expr\FuncCall && $expression->name instanceof Name) {
             $name = $expression->name->getLast();
-            $booleans = ['str_starts_with', 'str_ends_with', 'str_contains', 'in_array', 'array_key_exists', 'file_exists',
-                'method_exists', 'class_exists', 'interface_exists', 'trait_exists'];
+            $booleans = [
+                'str_starts_with',
+                'str_ends_with',
+                'str_contains',
+                'in_array',
+                'array_key_exists',
+                'file_exists',
+                'method_exists',
+                'class_exists',
+                'interface_exists',
+                'trait_exists',
+            ];
 
             return str_starts_with($name, 'is_') || str_starts_with($name, 'ctype_') || in_array($name, $booleans, true);
         }

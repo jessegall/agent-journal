@@ -6,6 +6,7 @@ namespace App\Skills\Models;
 
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\Attributes\ResolverNarrowing;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\HasActorColumns;
 use App\Models\Support\JournalModel;
@@ -113,7 +114,7 @@ final class SkillRequest extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function ofRequest(Builder $query, string $requestId): void
     {
         $query->where('request_id', $requestId);

@@ -110,7 +110,10 @@ final class ExtractChangeCommands extends RefactorTool
      */
     private function readGraph(): array
     {
-        $folders = [app_path(), ...DomainFileReader::domainCode()];
+        $folders = [
+            app_path(),
+            ...DomainFileReader::domainCode(),
+        ];
         $entries = [];
 
         foreach (ArchitectureTester::findings(CallGraphScan::class, $folders) as $fact) {
@@ -240,7 +243,11 @@ final class ExtractChangeCommands extends RefactorTool
         $handler = explode('::', $entry)[0];
         $command = substr($handler, 0, -strlen('Handler')).'Command';
 
-        return class_exists($command) ? $command : null;
+        if (class_exists($command)) {
+            return $command;
+        }
+
+        return null;
     }
 
     /**
@@ -398,7 +405,11 @@ final class ExtractChangeCommands extends RefactorTool
             ...DomainFileReader::pathsMatching(base_path("domain/*/src/Resolvers/{$short}.php")),
         ];
 
-        return $candidates === [] ? null : self::classOfFile($candidates[0]);
+        if ($candidates === []) {
+            return null;
+        }
+
+        return self::classOfFile($candidates[0]);
     }
 
     /**
@@ -413,7 +424,11 @@ final class ExtractChangeCommands extends RefactorTool
             ? 'Domain\\'.$folders[1].'\\'.implode('\\', array_slice($folders, 3))
             : 'App\\'.implode('\\', array_slice($folders, 1));
 
-        return class_exists($class) ? $class : null;
+        if (class_exists($class)) {
+            return $class;
+        }
+
+        return null;
     }
 
     private static function commandsNamespaceOf(string $model): string

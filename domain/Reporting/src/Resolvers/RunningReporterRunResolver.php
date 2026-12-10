@@ -8,7 +8,6 @@ use App\Actors\ActorReference;
 use App\Resolvers\Dtos\Support\ActorSelection;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Domain\Reporting\Models\ReporterRun;
@@ -28,8 +27,8 @@ final class RunningReporterRunResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Scoped(ReporterRunResolver::OF_REPORTER, 'actor'), Scoped(ReporterRunResolver::RUNNING)]
-        private readonly ReporterRunResolver $run,
+        #[Optional]
+        private readonly ReporterRunResolver $run, private readonly ActorSelection $page,
 
     ) {}
 
@@ -41,7 +40,7 @@ final class RunningReporterRunResolver extends AbstractResolver
         $selection = new ActorSelection($reporter);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -49,6 +48,6 @@ final class RunningReporterRunResolver extends AbstractResolver
      */
     protected function resolveValue(): Option
     {
-        return $this->run->resolve();
+        return $this->run->ofReporter($this->page->actor)->running()->resolve();
     }
 }

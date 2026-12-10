@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Architecture;
 
+use Tests\Architecture\TestCase;
 use Tests\Architecture\Validators\AgentColumnValidator;
 use Tests\Architecture\Validators\AgentModelMethodValidator;
 use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Architecture\TestCase;
 
 /**
  * A domain record names actors, never agents: a holder is a Core assignment to an actor and an agent's work is a frame

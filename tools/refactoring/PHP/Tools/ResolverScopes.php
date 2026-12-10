@@ -333,7 +333,10 @@ final class ResolverScopes extends RefactorTool
 
         $strict = new Stmt\Declare_([new Node\DeclareItem('strict_types', new Node\Scalar\Int_(1))]);
 
-        return [$strict, $namespace->addStmt($builder)->getNode()];
+        return [
+            $strict,
+            $namespace->addStmt($builder)->getNode(),
+        ];
     }
 
     private function constantOf(Stmt\ClassMethod $scope): Stmt\ClassConst
@@ -441,9 +444,15 @@ final class ResolverScopes extends RefactorTool
         $value = new Node\Param(new Expr\Variable($parameter), null, new Node\Identifier('string'));
         $query = new Node\Param(new Expr\Variable('query'), null, $this->nameFor(JournalBuilder::class));
         $relationName = new Node\Arg(new Node\Scalar\String_($relation));
-        $call = new Expr\MethodCall(new Expr\Variable('query'), 'whereRelatedKey', [$relationName, new Node\Arg(new Expr\Variable($parameter))]);
+        $call = new Expr\MethodCall(new Expr\Variable('query'), 'whereRelatedKey', [
+            $relationName,
+            new Node\Arg(new Expr\Variable($parameter)),
+        ]);
         $closure = new Expr\ArrowFunction(['static' => true, 'params' => [$query, $value], 'expr' => $call]);
-        $scoped = new Expr\New_($this->nameFor(ClosureScope::class), [new Node\Arg($closure), new Node\Arg(new Expr\Variable($parameter))]);
+        $scoped = new Expr\New_($this->nameFor(ClosureScope::class), [
+            new Node\Arg($closure),
+            new Node\Arg(new Expr\Variable($parameter)),
+        ]);
         $narrowed = new Expr\MethodCall(new Expr\Variable('this'), 'within', [new Node\Arg($scoped)]);
 
         return $this->factory->method($name)
@@ -458,7 +467,7 @@ final class ResolverScopes extends RefactorTool
      * The narrowings the model's plain relations to root models give, by name: of<Relation> for a belongsTo, the model
      * holding the key; for<Model> for any other, named after its relation when the model has two to that model.
      *
-     * @return array<string, array{string, string}>  each narrowing's relation and parameter
+     * @return array<string, array{string, string}> each narrowing's relation and parameter
      */
     private function relationNarrowingsOf(string $model): array
     {
@@ -473,11 +482,17 @@ final class ResolverScopes extends RefactorTool
 
         foreach ($relations as [$method, $kind, $related]) {
             $short = class_basename($related);
-            $isPlain = $counts[$related] === 1 || in_array($method, [lcfirst($short), Str::plural(lcfirst($short))], true);
+            $isPlain = $counts[$related] === 1 || in_array($method, [
+                lcfirst($short),
+                Str::plural(lcfirst($short)),
+            ], true);
             $forName = $isPlain ? 'for'.$short : 'for'.ucfirst($method);
             $name = $kind === 'belongsTo' ? 'of'.ucfirst($method) : $forName;
             $parameter = $kind === 'belongsTo' ? $method.'Id' : lcfirst($short).'Id';
-            $narrowings[$name] ??= [$method, $parameter];
+            $narrowings[$name] ??= [
+                $method,
+                $parameter,
+            ];
         }
 
         return $narrowings;
@@ -499,7 +514,10 @@ final class ResolverScopes extends RefactorTool
         $parent = $declaration->extends === null ? '' : CodebaseTree::resolvedNameOf($declaration->extends);
         $inherited = self::isProjectClass($parent) ? $this->relationsOf($parent) : [];
 
-        return [...ModelRelations::of($declaration), ...$inherited];
+        return [
+            ...ModelRelations::of($declaration),
+            ...$inherited,
+        ];
     }
 
     /**

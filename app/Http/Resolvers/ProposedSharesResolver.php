@@ -10,7 +10,6 @@ use App\Sharing\Dtos\Support\RequesterSelection;
 use App\Sharing\Models\Share;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Illuminate\Support\Collection;
@@ -29,8 +28,12 @@ final class ProposedSharesResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Scoped(ShareResolver::NEWEST_PROPOSALS_BY)]
+        #[Many]
         private readonly ShareResolver $shares,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly RequesterSelection $page,
 
     ) {}
 
@@ -42,7 +45,7 @@ final class ProposedSharesResolver extends AbstractResolver
         $selection = new RequesterSelection($requester);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -50,6 +53,6 @@ final class ProposedSharesResolver extends AbstractResolver
      */
     protected function resolveValue(): Collection
     {
-        return $this->shares->resolve();
+        return $this->shares->newestProposalsBy($this->page->requester)->resolve();
     }
 }

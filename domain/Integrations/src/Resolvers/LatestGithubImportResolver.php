@@ -8,7 +8,6 @@ use App\Actors\ActorReference;
 use App\Resolvers\Dtos\Support\ActorSelection;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Domain\Integrations\Models\GithubImport;
@@ -28,8 +27,8 @@ final class LatestGithubImportResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Scoped(GithubImportResolver::OWNED_BY), Scoped(GithubImportResolver::NEWEST_FIRST)]
-        private readonly GithubImportResolver $import,
+        #[Optional]
+        private readonly GithubImportResolver $import, private readonly ActorSelection $page,
 
     ) {}
 
@@ -41,7 +40,7 @@ final class LatestGithubImportResolver extends AbstractResolver
         $selection = new ActorSelection($owner);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -49,6 +48,6 @@ final class LatestGithubImportResolver extends AbstractResolver
      */
     protected function resolveValue(): Option
     {
-        return $this->import->resolve();
+        return $this->import->ownedBy($this->page->actor)->newestFirst()->resolve();
     }
 }

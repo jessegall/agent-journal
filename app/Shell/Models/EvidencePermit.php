@@ -138,6 +138,16 @@ final class EvidencePermit extends JournalModel implements ProjectOwned
         return EvidencePermitResource::from($this);
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class, 'project_id');
+    }
+
     // ----------[ Asserts ]----------
 
     /**
@@ -159,16 +169,6 @@ final class EvidencePermit extends JournalModel implements ProjectOwned
         if ($this->hasChangedClassification($classificationDigest)) {
             throw EvidencePermitRefused::changed();
         }
-    }
-
-    // ----------[ Relations ]----------
-
-    /**
-     * @return BelongsTo<Project, $this>
-     */
-    public function project(): BelongsTo
-    {
-        return $this->belongsTo(Project::class, 'project_id');
     }
 
     // ----------[ Internals ]----------

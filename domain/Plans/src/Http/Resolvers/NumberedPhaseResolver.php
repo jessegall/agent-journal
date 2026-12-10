@@ -6,7 +6,6 @@ namespace Domain\Plans\Http\Resolvers;
 
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Domain\Plans\Dtos\Support\PlanPhaseSelection;
@@ -28,8 +27,12 @@ final class NumberedPhaseResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Scoped(PhaseResolver::OF_PLAN, PhaseResolver::NUMBERED)]
+        #[Optional]
         private readonly PhaseResolver $phase,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly PlanPhaseSelection $page,
 
     ) {}
 
@@ -41,7 +44,7 @@ final class NumberedPhaseResolver extends AbstractResolver
         $selection = new PlanPhaseSelection($planId, $number);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -49,6 +52,6 @@ final class NumberedPhaseResolver extends AbstractResolver
      */
     protected function resolveValue(): Option
     {
-        return $this->phase->resolve();
+        return $this->phase->ofPlan($this->page->planId)->numbered($this->page->number)->resolve();
     }
 }

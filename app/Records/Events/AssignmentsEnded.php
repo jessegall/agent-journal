@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Records\Events;
 
-use App\Support\IdList;
 use App\Assignments\Events\AssignmentEvent;
+use App\Support\IdList;
 
 /**
  * These assignments ended: released, replaced by a new one, or removed. Raised once the change has committed, so a

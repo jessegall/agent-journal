@@ -39,7 +39,6 @@ final class DocumentsEventPayloadTest extends TestCase
                 'draftId' => 'string',
             ],
         ];
-
         yield 'DocumentCreated' => [
             DocumentCreated::class,
             [
@@ -48,7 +47,6 @@ final class DocumentsEventPayloadTest extends TestCase
                 'actor' => 'App\\Actors\\ActorReference',
             ],
         ];
-
         yield 'DocumentDraftSaved' => [
             DocumentDraftSaved::class,
             [
@@ -57,7 +55,6 @@ final class DocumentsEventPayloadTest extends TestCase
                 'draftId' => 'string',
             ],
         ];
-
         yield 'DocumentOpened' => [
             DocumentOpened::class,
             [
@@ -68,7 +65,6 @@ final class DocumentsEventPayloadTest extends TestCase
                 'version' => 'int',
             ],
         ];
-
         yield 'DocumentPublished' => [
             DocumentPublished::class,
             [
@@ -77,7 +73,6 @@ final class DocumentsEventPayloadTest extends TestCase
                 'revisionNumber' => 'int',
             ],
         ];
-
         yield 'DraftKept' => [
             DraftKept::class,
             [
@@ -86,14 +81,12 @@ final class DocumentsEventPayloadTest extends TestCase
                 'keptDraftId' => 'string',
             ],
         ];
-
         yield 'RecordSettled' => [
             RecordSettled::class,
             [
                 'record' => Identifiable::class,
             ],
         ];
-
         yield 'ReportFiled' => [
             ReportFiled::class,
             [

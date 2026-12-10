@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Machinery\Architecture;
 
 use Tests\Architecture\Support\MappedCollectionRule;
+use Tests\Architecture\TestCase;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
-use Tests\Architecture\TestCase;
 
 /**
  * A Data, Dto or Resource is handed the raw items of a #[DataCollectionOf] property and hydrates them itself, through

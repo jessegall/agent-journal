@@ -1144,7 +1144,7 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function ofAdmission(Builder $query, string $admissionId): void
     {
         $query->where('admission_id', $admissionId);

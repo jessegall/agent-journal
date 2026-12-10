@@ -238,7 +238,7 @@ final class GithubImport extends JournalModel implements RootModel
      * @param  Builder<self>  $query
      * @param  string|list<string>  ...$ids
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function pendingExports(Builder $query, array|string ...$ids): void
     {
         $flatIds = IdList::flatten($ids);

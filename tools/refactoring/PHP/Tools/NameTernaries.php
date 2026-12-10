@@ -186,7 +186,11 @@ final class NameTernaries extends RefactorTool implements TakesArguments
     {
         $name = lcfirst(str_replace(' ', '', ucwords(str_replace(['_', '-', '.'], ' ', $key))));
 
-        return preg_match('/^[a-z][A-Za-z0-9]*$/', $name) === 1 ? $name : null;
+        if (preg_match('/^[a-z][A-Za-z0-9]*$/', $name) === 1) {
+            return $name;
+        }
+
+        return null;
     }
 
     /**
@@ -296,10 +300,7 @@ final class NameTernaries extends RefactorTool implements TakesArguments
             'flags' => $flags,
             'params' => $parameters,
             'returnType' => new Identifier($returnNative),
-            'stmts' => [
-                new Stmt\If_($condition, ['stmts' => [new Stmt\Return_($plain)]]),
-                new Stmt\Return_($work),
-            ],
+            'stmts' => [new Stmt\If_($condition, ['stmts' => [new Stmt\Return_($plain)]]), new Stmt\Return_($work)],
         ]);
 
         if ($tags !== []) {

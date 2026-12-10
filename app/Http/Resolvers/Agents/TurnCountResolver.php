@@ -9,7 +9,6 @@ use App\Records\Dtos\Support\MomentSelection;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Carbon\CarbonImmutable;
@@ -29,8 +28,12 @@ final class TurnCountResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Scoped(AgentSessionResolver::COUNTING_TURNS_SINCE)]
+        #[Many]
         private readonly AgentSessionResolver $sessions,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly MomentSelection $page,
 
     ) {}
 
@@ -42,11 +45,11 @@ final class TurnCountResolver extends AbstractResolver
         $selection = new MomentSelection($moment);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     protected function resolveValue(): int
     {
-        return (int) $this->sessions->resolve()->sum('turns_since');
+        return (int) $this->sessions->countingTurnsSince($this->page->moment)->resolve()->sum('turns_since');
     }
 }

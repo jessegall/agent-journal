@@ -180,7 +180,10 @@ final class TrailingNulls extends RefactorTool
             return null;
         }
 
-        return [$class->namespacedName->toString(), $method];
+        return [
+            $class->namespacedName->toString(),
+            $method,
+        ];
     }
 
     /**
@@ -199,10 +202,20 @@ final class TrailingNulls extends RefactorTool
         if ($written === 'self') {
             $class = self::enclosingClass($site)?->namespacedName?->toString();
 
-            return $class === null ? null : [$class, $method];
+            if ($class === null) {
+                return null;
+            }
+
+            return [
+                $class,
+                $method,
+            ];
         }
 
-        return [CodebaseTree::resolvedNameOf($name), $method];
+        return [
+            CodebaseTree::resolvedNameOf($name),
+            $method,
+        ];
     }
 
     private static function enclosingClass(Node $node): ClassLike|null
@@ -213,7 +226,11 @@ final class TrailingNulls extends RefactorTool
             $parent = $parent->getAttribute('parent');
         }
 
-        return $parent instanceof ClassLike ? $parent : null;
+        if ($parent instanceof ClassLike) {
+            return $parent;
+        }
+
+        return null;
     }
 
     /**

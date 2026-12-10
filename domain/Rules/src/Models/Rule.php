@@ -314,7 +314,7 @@ final class Rule extends JournalModel implements Numbered, ProjectOwned, RootMod
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function remindedOldestFirst(Builder $query): void
     {
         $query->active()->oldestFirst()->select(['id', 'number', 'text']);

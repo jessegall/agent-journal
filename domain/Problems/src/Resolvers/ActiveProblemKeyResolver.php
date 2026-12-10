@@ -6,7 +6,6 @@ namespace Domain\Problems\Resolvers;
 
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Domain\Problems\Dtos\Support\ProblemKeySelection;
@@ -27,8 +26,8 @@ final class ActiveProblemKeyResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Scoped(ProblemResolver::ACTIVE), Scoped(ProblemResolver::OF_ACTIVE_KEYS)]
-        private readonly ProblemResolver $problems,
+        #[Many]
+        private readonly ProblemResolver $problems, private readonly ProblemKeySelection $page,
 
     ) {}
 
@@ -42,7 +41,7 @@ final class ActiveProblemKeyResolver extends AbstractResolver
         $selection = new ProblemKeySelection($keys);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -50,7 +49,7 @@ final class ActiveProblemKeyResolver extends AbstractResolver
      */
     protected function resolveValue(): array
     {
-        $keys = $this->problems->resolve()->pluck('active_key')->unique();
+        $keys = $this->problems->active()->ofActiveKeys($this->page->keys)->resolve()->pluck('active_key')->unique();
 
         return array_values($keys->all());
     }

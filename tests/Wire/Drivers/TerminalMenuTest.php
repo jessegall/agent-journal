@@ -158,7 +158,6 @@ final class TerminalMenuTest extends TestCase
     public static function pushTargets(): iterable
     {
         yield 'mounted volume' => [''];
-
         yield 'over SSH' => ['journal-host'];
     }
 

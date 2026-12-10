@@ -6,12 +6,12 @@ namespace App\Models\Support\Numbers;
 
 use App\Bus\Contracts\CommandTransaction;
 use App\Bus\OutsideCommandAllowance;
+use App\Models\Exceptions\NumberHolderUnsaved;
 use App\Models\Support\Contracts\LockingModel;
 use App\Records\Contracts\Numbered;
-use App\Models\Exceptions\NumberHolderUnsaved;
 use App\Records\Models\NumberGroup;
-use Illuminate\Database\Eloquent\Model;
 use App\Records\Numbers\NumberedTypeRegistry;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * Numbers a record inside the running bus command: it locks the holder's row, then the group's, creating a missing

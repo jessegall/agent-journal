@@ -16,12 +16,10 @@ use App\Projects\Models\ProjectFolder;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Projects\ProjectFolderResolver;
 use App\Resolvers\Projects\ProjectResolver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -38,13 +36,13 @@ final readonly class RemoveProjectHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Lock, Scoped(ProjectFolderResolver::FOR_PROJECT)]
+        #[Optional, Lock]
         private ProjectFolderResolver $folder,
 
-        #[Bind, Lock, Load('linkedFolder')]
+        #[Lock, Load('linkedFolder')]
         private ProjectResolver $project,
 
-        #[Many, Scoped(AgentResolver::PROJECT_REMOVAL_BATCH)]
+        #[Many]
         private AgentResolver $agents,
 
     ) {}
@@ -54,9 +52,9 @@ final readonly class RemoveProjectHandler implements CommandHandler
      */
     public function handle(RemoveProjectCommand $command): \Generator
     {
-        $folder = $this->folder->resolve();
+        $folder = $this->folder->forProject($command->projectId)->resolve();
 
-        $linked = $this->linkedFolder();
+        $linked = $this->linkedFolder($command);
 
         $projectId = $command->projectId;
 
@@ -66,11 +64,11 @@ final readonly class RemoveProjectHandler implements CommandHandler
 
         yield new RequestProjectRemovalCommand($projectId);
 
-        if ($this->project->resolve()->hasRetainedProjectWorktrees()) {
+        if ($this->project->byId($command->projectId)->resolve()->hasRetainedProjectWorktrees()) {
             throw ProjectFolderRefused::worktreesRetained($projectId);
         }
 
-        foreach ($this->agents->resolve() as $agent) {
+        foreach ($this->agents->projectRemovalBatch($command->projectId)->resolve() as $agent) {
             $projects = $agent->project_set->withoutProject($projectId);
 
             yield new KeepAgentProjectsCommand($agent->id, $projects);
@@ -80,9 +78,9 @@ final readonly class RemoveProjectHandler implements CommandHandler
     }
 
     /** @return Option<HostMachineFolder> */
-    private function linkedFolder(): Option
+    private function linkedFolder(RemoveProjectCommand $command): Option
     {
-        $project = $this->project->resolve();
+        $project = $this->project->byId($command->projectId)->resolve();
 
         return Option::fromValue($project->linkedFolder);
     }

@@ -8,9 +8,9 @@ use PhpParser\Error;
 use PhpParser\Parser;
 use PhpParser\ParserFactory;
 use PhpParser\PrettyPrinter\Standard;
-use Tests\Support\ScanCache\NodeIndex;
 use SebastianBergmann\Diff\Differ;
 use SebastianBergmann\Diff\Output\StrictUnifiedDiffOutputBuilder;
+use Tests\Support\ScanCache\NodeIndex;
 use Tools\Refactoring\PHP\Support\Exceptions\RefactorStepBroke;
 
 /**
@@ -116,7 +116,10 @@ final readonly class Committer
 
     private static function showDiff(TreeFile $file): void
     {
-        $options = ['fromFile' => $file->readPath, 'toFile' => $file->path];
+        $options = [
+            'fromFile' => $file->readPath,
+            'toFile' => $file->path,
+        ];
         $differ = new Differ(new StrictUnifiedDiffOutputBuilder($options));
 
         $code = $file->isDeleted() ? '' : $file->committedCode();

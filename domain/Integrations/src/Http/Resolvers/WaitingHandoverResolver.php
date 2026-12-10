@@ -6,7 +6,6 @@ namespace Domain\Integrations\Http\Resolvers;
 
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Domain\Integrations\Dtos\Support\CodeDigestSelection;
@@ -28,8 +27,12 @@ final class WaitingHandoverResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Scoped(GithubHandoverResolver::ACROSS_ACTORS), Scoped(GithubHandoverResolver::WAITING_ON)]
+        #[Optional]
         private readonly GithubHandoverResolver $handover,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly CodeDigestSelection $page,
 
     ) {}
 
@@ -41,11 +44,11 @@ final class WaitingHandoverResolver extends AbstractResolver
         $selection = new CodeDigestSelection($codeDigest);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     protected function resolveValue(): bool
     {
-        return $this->handover->exists();
+        return $this->handover->acrossActors()->waitingOn($this->page->codeDigest)->exists();
     }
 }

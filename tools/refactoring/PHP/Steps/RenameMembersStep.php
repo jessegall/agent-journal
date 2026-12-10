@@ -31,7 +31,15 @@ final readonly class RenameMembersStep implements RefactorStep
     /**
      * The folders whose files a member rename searches.
      */
-    private const array SEARCHED = ['app', 'domain', 'tests', 'routes', 'bootstrap', 'config', 'database'];
+    private const array SEARCHED = [
+        'app',
+        'domain',
+        'tests',
+        'routes',
+        'bootstrap',
+        'config',
+        'database',
+    ];
 
     /**
      * @param  list<list<string>>  $renames  the member kind word, the class or folder, the old name and the new name
@@ -48,7 +56,10 @@ final readonly class RenameMembersStep implements RefactorStep
         $all = [];
 
         foreach ($tree->files() as $file) {
-            $all[substr($file->path, strlen($this->root) + 1)] = ['code' => $file->code, 'statements' => $file->statements];
+            $all[substr($file->path, strlen($this->root) + 1)] = [
+                'code' => $file->code,
+                'statements' => $file->statements,
+            ];
         }
 
         ksort($all);
@@ -68,7 +79,10 @@ final readonly class RenameMembersStep implements RefactorStep
             }
 
             foreach ($changes['edits'] as $path => $edits) {
-                $editsByFile[$path] = [...$editsByFile[$path] ?? [], ...$edits];
+                $editsByFile[$path] = [
+                    ...$editsByFile[$path] ?? [],
+                    ...$edits,
+                ];
             }
 
             $this->report($rename, $changes);
@@ -121,7 +135,13 @@ final readonly class RenameMembersStep implements RefactorStep
     private function renameMember(array $all, array $searched, array $index, array $namedIndex, array $rename): array
     {
         [$what, $owner, $old, $new] = array_pad($rename, 4, '');
-        $kinds = ['method', 'property', 'constant', 'variable', 'argument'];
+        $kinds = [
+            'method',
+            'property',
+            'constant',
+            'variable',
+            'argument',
+        ];
 
         if (! in_array($what, $kinds, true) || $owner === '' || $old === '' || $new === '') {
             throw self::malformed();
@@ -154,18 +174,27 @@ final readonly class RenameMembersStep implements RefactorStep
         $files = $what === 'variable' ? self::under($all, $path) : $searched;
         $named = $what === 'variable' ? self::nameIndex($files)[$old] ?? [] : $namedIndex[$old] ?? [];
         $changes = $what === 'variable'
-            ? ['edits' => self::variableEdits($files, $old, $new, $line), 'unresolved' => []]
+            ? [
+                'edits' => self::variableEdits($files, $old, $new, $line),
+                'unresolved' => [],
+            ]
             : self::memberEdits($files, $named, $index, $what, ltrim($owner, '\\'), $old, $new, $this->with);
 
         if ($what === 'variable' && $line > 0) {
             [$function] = self::parameterScope($files[$path]['statements'], $path, $line, $old);
 
             foreach (self::namedArgumentEdits($namedIndex[$old] ?? [], $function, $old, $new) as $file => $sites) {
-                $changes['edits'][$file] = [...$changes['edits'][$file] ?? [], ...$sites];
+                $changes['edits'][$file] = [
+                    ...$changes['edits'][$file] ?? [],
+                    ...$sites,
+                ];
             }
         }
 
-        return [...$changes, 'strings' => self::stringsSpelling($named, $old)];
+        return [
+            ...$changes,
+            'strings' => self::stringsSpelling($named, $old),
+        ];
     }
 
     /**

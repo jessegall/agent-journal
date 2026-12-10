@@ -58,7 +58,7 @@ final readonly class SubmitSignInCodeHandler implements CommandHandler
      */
     public function handle(SubmitSignInCodeCommand $command): Generator
     {
-        $step = $this->withinAttempt($command->attemptId, fn () => $this->submit($command->code));
+        $step = $this->withinAttempt($command->attemptId, fn () => $this->submit($command->code, $command->attemptId));
         $child = $step->commandFor($command->attemptId);
 
         if ($child->isDefined()) {
@@ -66,8 +66,8 @@ final readonly class SubmitSignInCodeHandler implements CommandHandler
         }
     }
 
-    private function submit(string $code): SignInStep
+    private function submit(string $code, string $attemptId): SignInStep
     {
-        return $this->submitSignIn($this->attempt->byId($code->attemptId)->resolve(), $code);
+        return $this->submitSignIn($this->attempt->byId($attemptId)->resolve(), $code);
     }
 }

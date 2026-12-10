@@ -62,7 +62,7 @@ final readonly class OpenInboxHandler implements CommandHandler
         $this->assertMembersValid($members);
 
         $key = $members->key();
-        $existing = $this->existingInbox($key);
+        $existing = $this->existingInbox($key, $members);
 
         if ($existing->isDefined()) {
             return $existing->get();
@@ -118,15 +118,15 @@ final readonly class OpenInboxHandler implements CommandHandler
      *
      * @return Option<Inbox>
      */
-    private function existingInbox(string $key): Option
+    private function existingInbox(string $key, InboxMemberGroup $members): Option
     {
-        $found = $this->addressed->addressedTo($key->memberGroup)->resolve();
+        $found = $this->addressed->addressedTo($members)->resolve();
 
         if ($found->isDefined()) {
             return $found;
         }
 
-        $oldest = $this->inbox->withExactly($key->memberGroup)->oldestFirst()->resolve();
+        $oldest = $this->inbox->withExactly($members)->oldestFirst()->resolve();
         $oldest->forAll(static fn (Inbox $inbox) => $inbox->createInboxMemberSet($key));
 
         return $oldest;

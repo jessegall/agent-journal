@@ -105,7 +105,7 @@ final class DisabledSkill extends JournalModel implements RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function listed(Builder $query): void
     {
         $query->limit(self::MOST_LISTED);

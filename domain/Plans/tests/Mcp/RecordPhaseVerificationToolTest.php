@@ -52,9 +52,9 @@ final class RecordPhaseVerificationToolTest extends McpToolEntryTestCase
                 new RecordIdentity('plans.phase-verification', 'verification-1'),
             )
             ->expects(RecordPhaseVerificationCommand::class, [
-                            'phaseId' => $phase->id,
-                            'runId' => self::RUN,
-                            'receiptId' => self::RECEIPT,
-                        ]);
+                'phaseId' => $phase->id,
+                'runId' => self::RUN,
+                'receiptId' => self::RECEIPT,
+            ]);
     }
 }

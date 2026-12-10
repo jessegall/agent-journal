@@ -189,6 +189,7 @@ final class DomainFileReader
         } catch (FolderClosed) {
             return [];
         }
+
         $files = [];
 
         foreach ($entries->entries as $entry) {

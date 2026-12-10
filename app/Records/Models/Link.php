@@ -283,7 +283,7 @@ final class Link extends MorphPivot implements EventSource, Identifiable, Lockin
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function shownFor(Builder $query, Model $record): void
     {
         $query->touching($record)->limit(self::MOST_SHOWN);
@@ -305,7 +305,7 @@ final class Link extends MorphPivot implements EventSource, Identifiable, Lockin
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function fromRecordToType(Builder $query, Model $record, string $type): void
     {
         $query->where(fn (Builder $either) => $either->fromRecordToTypeEitherWay($record, $type));
@@ -314,7 +314,7 @@ final class Link extends MorphPivot implements EventSource, Identifiable, Lockin
     /**
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function between(Builder $query, Model $first, Model $second): void
     {
         $query->where(fn (Builder $either) => $either->betweenEitherWay($first, $second));

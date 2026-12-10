@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Machinery\Architecture;
 
 use Symfony\Component\Process\Process;
-use Tests\Support\TimeLimits\TimeLimit;
 use Tests\Architecture\TestCase;
+use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * The project's own code rules still run and still find exactly what their samples mark: the tool proves every rule

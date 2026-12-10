@@ -7,7 +7,6 @@ namespace App\Resolvers\Skills;
 use App\Skills\Models\DisabledSkill;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Illuminate\Support\Collection;
@@ -26,7 +25,7 @@ final class DisabledSkillKeysResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Scoped(DisabledSkillResolver::LISTED)]
+        #[Many]
         private readonly DisabledSkillResolver $skills,
 
     ) {}
@@ -44,6 +43,6 @@ final class DisabledSkillKeysResolver extends AbstractResolver
      */
     protected function resolveValue(): array
     {
-        return array_values($this->skills->resolve()->pluck('skill_key')->all());
+        return array_values($this->skills->listed()->resolve()->pluck('skill_key')->all());
     }
 }

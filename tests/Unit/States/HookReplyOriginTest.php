@@ -35,6 +35,7 @@ final class HookReplyOriginTest extends TestCase
     public function test_a_returned_and_a_yielded_decision_give_the_same_reply(): void
     {
         $returned = $this->reply(StateReplyDecision::deny('no'));
+
         $yielded = $this->reply((function (): Generator {
             yield StateReplyDecision::deny('no');
         })());
@@ -55,13 +56,13 @@ final class HookReplyOriginTest extends TestCase
 
         $returned = (function () use ($fact, $command): Generator {
             yield $fact;
-
             yield $command;
         })();
+
         $plain = $this->reply($returned);
+
         $wrapped = $this->reply((function () use ($fact, $command): Generator {
             yield new AfterCommit($fact);
-
             yield $command;
         })());
 
@@ -76,11 +77,10 @@ final class HookReplyOriginTest extends TestCase
 
         $returned = (function () use ($state, $line): Generator {
             yield StateReplyDecision::deny('no');
-
             yield $state;
-
             yield $line;
         })();
+
         $reply = $this->reply($returned);
 
         $this->assertSame(
@@ -93,7 +93,6 @@ final class HookReplyOriginTest extends TestCase
     {
         $this->assertReplyRefused(fn () => $this->reply((function (): Generator {
             yield StateReplyDecision::delegate();
-
             yield StateReplyDecision::deny('no');
         })()), HookReplyRefused::class);
     }
@@ -112,6 +111,7 @@ final class HookReplyOriginTest extends TestCase
     public function test_an_array_is_refused_returned_or_yielded(): void
     {
         $this->assertReplyRefused(fn () => $this->reply([StateReplyDecision::deny('no')]), HookReplyRefused::class);
+
         $this->assertReplyRefused(fn () => $this->reply((function (): Generator {
             yield [StateReplyDecision::deny('no')];
         })()), HandlerResultRefused::class);

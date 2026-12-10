@@ -19,7 +19,6 @@ use App\Drivers\AgentImageService;
 use App\Drivers\DriverService;
 use App\Resolvers\Accounts\SignInAttemptResolver;
 use App\Support\Files\Contracts\FileService;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Generator;
 use Illuminate\Container\Attributes\Config;
@@ -37,7 +36,7 @@ final readonly class CancelSignInHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock]
+        #[Lock]
         private SignInAttemptResolver $attempt,
 
         // ----------[ Dependencies ]----------
@@ -59,7 +58,7 @@ final readonly class CancelSignInHandler implements CommandHandler
      */
     public function handle(CancelSignInCommand $command): Generator
     {
-        $step = $this->withinAttempt($command->attemptId, $this->cancelLive(...));
+        $step = $this->withinAttempt($command->attemptId, fn (): SignInStep => $this->cancelLive($command));
         $child = $step->commandFor($command->attemptId);
 
         if ($child->isDefined()) {
@@ -67,9 +66,9 @@ final readonly class CancelSignInHandler implements CommandHandler
         }
     }
 
-    private function cancelLive(): SignInStep
+    private function cancelLive(CancelSignInCommand $command): SignInStep
     {
-        $attempt = $this->attempt->resolve();
+        $attempt = $this->attempt->byId($command->attemptId)->resolve();
 
         if ($attempt->isLive()) {
             return $this->cancelSignIn();

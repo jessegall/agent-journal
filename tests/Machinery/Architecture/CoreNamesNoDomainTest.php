@@ -9,10 +9,10 @@ use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\CommandIdScan;
 use Tests\Architecture\Support\CoreDomainText;
 use Tests\Architecture\Support\IdentifierScan;
+use Tests\Architecture\TestCase;
 use Tests\Architecture\Validators\CoreNamesDomainValidator;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
-use Tests\Architecture\TestCase;
 
 /**
  * Core never names a domain, read as text, in its code, config, routes, migrations, frontend or test support, and its

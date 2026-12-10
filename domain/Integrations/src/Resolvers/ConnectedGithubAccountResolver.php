@@ -7,7 +7,6 @@ namespace Domain\Integrations\Resolvers;
 use App\Actors\ActorReference;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Domain\Integrations\Dtos\Support\ProviderAccountSelection;
@@ -29,8 +28,8 @@ final class ConnectedGithubAccountResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Scoped(IntegrationAccountResolver::OWNED_BY), Scoped(IntegrationAccountResolver::OF)]
-        private readonly IntegrationAccountResolver $account,
+        #[Optional]
+        private readonly IntegrationAccountResolver $account, private readonly ProviderAccountSelection $page,
 
     ) {}
 
@@ -42,7 +41,7 @@ final class ConnectedGithubAccountResolver extends AbstractResolver
         $selection = new ProviderAccountSelection($owner, IntegrationProvider::Github);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -50,6 +49,6 @@ final class ConnectedGithubAccountResolver extends AbstractResolver
      */
     protected function resolveValue(): Option
     {
-        return $this->account->resolve();
+        return $this->account->ownedBy($this->page->actor)->of($this->page->provider)->resolve();
     }
 }

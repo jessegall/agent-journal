@@ -187,17 +187,14 @@ final class MarkdownExcerptsSectionsTest extends TestCase
             'Starting, blocking and finishing',
             'starting-blocking-and-finishing',
         ];
-
         yield 'code and dashes' => [
             'Use `--permit` safely',
             'use-permit-safely',
         ];
-
         yield 'accent' => [
             'Café rules',
             'cafe-rules',
         ];
-
         yield 'plan' => [
             'Holding plan work',
             'holding-plan-work',
@@ -230,70 +227,49 @@ final class MarkdownExcerptsSectionsTest extends TestCase
         yield 'no title' => [
             <<<'TEXT'
             ## States
-    
             Text.
-    
             TEXT,
             SkillSourceInvalid::missingTitle('shell.md'),
         ];
-
         yield 'text before the title' => [
             <<<'TEXT'
             Intro.
-
             # Shell
-
             ## States
-
             TEXT,
             SkillSourceInvalid::missingTitle('shell.md'),
         ];
-
         yield 'a deeper heading first' => [
             <<<'TEXT'
             ### States
-
             # Shell
-
             ## One
-
             TEXT,
             SkillSourceInvalid::missingTitle('shell.md'),
         ];
-
         yield 'no heading at all' => [
             "Just text.\n",
             SkillSourceInvalid::missingTitle('shell.md'),
         ];
-
         yield 'second title' => [
             <<<'TEXT'
             # Shell
-    
             ## States
-    
             # Notes
-    
             TEXT,
             SkillSourceInvalid::secondTitle('shell.md', 'Notes'),
         ];
-
         yield 'title differs' => [
             <<<'TEXT'
             # Shells
-    
             ## States
-    
             TEXT,
             SkillSourceInvalid::titleDiffers('shell.md', 'Shells', 'Shell'),
         ];
-
         yield 'heading without key' => [
             <<<'TEXT'
             # Shell
-    
             ## ???
-    
             TEXT,
             SkillSourceInvalid::headingWithoutKey('shell.md', '???'),
         ];
@@ -320,7 +296,6 @@ final class MarkdownExcerptsSectionsTest extends TestCase
             'nope.md',
             'nope.md does not exist',
         ];
-
         yield 'a file outside the folder' => [
             '../secrets.md',
             'is not a relative path inside',

@@ -4,14 +4,6 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support;
 
-use ReflectionClass;
-use ReflectionIntersectionType;
-use ReflectionMethod;
-use ReflectionNamedType;
-use ReflectionParameter;
-use ReflectionType;
-use ReflectionUnionType;
-use RuntimeException;
 use App\Models\Support\Attributes\ReadOnlyRelation;
 use App\Models\Support\BelongsToOneActor;
 use App\Models\Support\Contracts\RootModel;
@@ -28,9 +20,15 @@ use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Str;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\NodeFinder;
+use ReflectionClass;
+use ReflectionIntersectionType;
+use ReflectionMethod;
+use ReflectionNamedType;
+use ReflectionParameter;
+use ReflectionType;
+use ReflectionUnionType;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ParsedTreeCache;
-use Tools\Refactoring\PHP\Support\SourceEdit;
 
 /**
  * Works out each model's generated relation API: the trait files it should have, the model code that uses them, and
@@ -121,7 +119,10 @@ final class RelationApi
      */
     public static function staleFiles(array $expected): array
     {
-        $folders = [base_path('app'), ...DomainFileReader::domainCode()];
+        $folders = [
+            base_path('app'),
+            ...DomainFileReader::domainCode(),
+        ];
         $stale = [];
 
         foreach (DomainFileReader::generatedIn($folders) as $path) {
@@ -1250,5 +1251,4 @@ final class RelationApi
 
         return $code;
     }
-
 }

@@ -543,13 +543,10 @@ final readonly class EventCallScan extends ArchitectureValidator
                     [19, $byString, $closed],
                     [20, $byString, $closed],
                 ]];
-
                 yield 'an action raising its own events by class' => ['Plans/Actions/ClassEvent.php', [
                     [16, $byHand, PlanStarted::class],
                 ]];
-
                 yield 'a listener receiving an event by class' => ['Plans/Listeners/QuietListener.php', []];
-
                 yield 'listeners registered by hand' => ['Plans/Providers/RegistersByHand.php', [
                     [16, $byHand, PlanStarted::class],
                     [17, $byString, 'plans.*'],

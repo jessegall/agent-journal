@@ -9,11 +9,11 @@ use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\ClassesDeclared;
 use Tests\Architecture\Support\ImportedNameScan;
 use Tests\Architecture\Support\TraitInterfaceScan;
+use Tests\Architecture\TestCase;
 use Tests\Fixtures\TraitInterfaces\Labelled;
 use Tests\Fixtures\TraitInterfaces\UnmarkedLabel;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
-use Tests\Architecture\TestCase;
 
 #[TimeLimit(seconds: 30, reason: 'Reads all production trait uses and their interfaces.')]
 final class TraitInterfacesTest extends TestCase

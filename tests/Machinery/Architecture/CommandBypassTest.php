@@ -6,8 +6,8 @@ namespace Tests\Machinery\Architecture;
 
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\CallScan;
-use Tests\Support\TimeLimits\TimeLimit;
 use Tests\Architecture\TestCase;
+use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * Commands run only through the CommandBus and entry adapters write only by dispatching a command

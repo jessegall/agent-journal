@@ -6,7 +6,6 @@ namespace Domain\Integrations\Http\Resolvers;
 
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Domain\Integrations\Dtos\Support\CredentialDigestSelection;
@@ -28,8 +27,12 @@ final class CloningImportResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Scoped(GithubImportResolver::ANY_CLONING_WITH)]
+        #[Optional]
         private readonly GithubImportResolver $import,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly CredentialDigestSelection $page,
 
     ) {}
 
@@ -41,7 +44,7 @@ final class CloningImportResolver extends AbstractResolver
         $selection = new CredentialDigestSelection($credentialDigest);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -49,6 +52,6 @@ final class CloningImportResolver extends AbstractResolver
      */
     protected function resolveValue(): Option
     {
-        return $this->import->resolve();
+        return $this->import->anyCloningWith($this->page->credentialDigest)->resolve();
     }
 }

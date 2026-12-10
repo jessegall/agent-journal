@@ -121,7 +121,7 @@ final class AssignmentRecord extends MorphPivot implements EventSource, Identifi
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function forRecord(Builder $query, RecordIdentity $record): void
     {
         $query->withoutGlobalScope(SignedInScope::class)
@@ -214,7 +214,7 @@ final class AssignmentRecord extends MorphPivot implements EventSource, Identifi
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function heldForRetirement(Builder $query, AssigneeIdentity $holder): void
     {
         $query->withoutGlobalScope(SignedInScope::class)

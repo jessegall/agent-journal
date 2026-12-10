@@ -24,12 +24,6 @@ use Domain\Chat\Resolvers\ChatResolver;
 use Generator;
 use Illuminate\Support\Collection;
 
-/**
- * Removes a group chat the caller is in: its agents are deleted, its viewers leave, and the rest of the removal runs
- * after the commit.
- */
-// ----------[ Attributes ]----------
-
 #[Atomic]
 
 /**

@@ -28,17 +28,14 @@ final class ShellCommandTest extends TestCase
             self::line(ParseOutcome::Complete, ShellEffect::ReadsOnly, ShellEffect::ReadsOnly),
             true,
         ];
-
         yield 'a line with one segment that changes files' => [
             self::line(ParseOutcome::Complete, ShellEffect::ReadsOnly, ShellEffect::ChangesFiles),
             false,
         ];
-
         yield 'a line with a segment whose effect is unknown' => [
             self::line(ParseOutcome::Complete, ShellEffect::Unknown),
             false,
         ];
-
         yield 'a line the parser could not read' => [self::line(ParseOutcome::Unparsed), false];
     }
 

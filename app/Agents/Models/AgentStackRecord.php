@@ -286,7 +286,7 @@ final class AgentStackRecord extends JournalModel implements Prunable, RootModel
      * @param  Builder<self>  $query
      * @param  list<string>  $typeKeys
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function runningHoldingAnyOf(Builder $query, array $typeKeys): void
     {
         $query->runningOpen()->where(function (Builder $holding) use ($typeKeys): void {

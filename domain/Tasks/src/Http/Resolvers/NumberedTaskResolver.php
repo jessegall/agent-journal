@@ -7,7 +7,6 @@ namespace Domain\Tasks\Http\Resolvers;
 use App\Records\Dtos\Support\RecordNumberSelection;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Domain\Tasks\Models\Task;
@@ -28,8 +27,12 @@ final class NumberedTaskResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Scoped(TaskResolver::NUMBERED_IN_JOURNAL)]
+        #[Optional]
         private readonly TaskResolver $task,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly RecordNumberSelection $page,
 
     ) {}
 
@@ -41,7 +44,7 @@ final class NumberedTaskResolver extends AbstractResolver
         $selection = new RecordNumberSelection($number);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -49,6 +52,6 @@ final class NumberedTaskResolver extends AbstractResolver
      */
     protected function resolveValue(): Option
     {
-        return $this->task->resolve();
+        return $this->task->numberedInJournal($this->page->number)->resolve();
     }
 }

@@ -5,11 +5,10 @@ declare(strict_types=1);
 namespace App\Resolvers\Processes;
 
 use App\Actors\ActorReference;
-use App\Resolvers\Dtos\Support\ActorRequestSelection;
 use App\Processes\Models\ProcessRun;
+use App\Resolvers\Dtos\Support\ActorRequestSelection;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use PhpOption\Option;
@@ -28,8 +27,8 @@ final class AdmittedRunResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Scoped(ProcessRunResolver::OWNED_BY), Scoped(ProcessRunResolver::OF_ADMISSION, 'requestId')]
-        private readonly ProcessRunResolver $run,
+        #[Optional]
+        private readonly ProcessRunResolver $run, private readonly ActorRequestSelection $page,
 
     ) {}
 
@@ -41,7 +40,7 @@ final class AdmittedRunResolver extends AbstractResolver
         $selection = new ActorRequestSelection($actor, $requestKey);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -49,6 +48,6 @@ final class AdmittedRunResolver extends AbstractResolver
      */
     protected function resolveValue(): Option
     {
-        return $this->run->resolve();
+        return $this->run->ownedBy($this->page->actor)->ofAdmission($this->page->requestId)->resolve();
     }
 }

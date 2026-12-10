@@ -10,9 +10,9 @@ use Illuminate\Support\Str;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\CommandIdScan;
 use Tests\Architecture\Support\ModelIndex;
+use Tests\Architecture\TestCase;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
-use Tests\Architecture\TestCase;
 
 /**
  * No scope reads the id of a model that is no root: a child is read through its root, so a scope class

@@ -11,7 +11,6 @@ use App\Support\IdList;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Illuminate\Support\Collection;
@@ -30,8 +29,12 @@ final class AnyActorRunsResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Load('segments'), Scoped(ProcessRunResolver::ANY_ACTOR_AMONG)]
+        #[Many, Load('segments')]
         private readonly ProcessRunResolver $runs,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly RecordIdSelection $page,
 
     ) {}
 
@@ -46,7 +49,7 @@ final class AnyActorRunsResolver extends AbstractResolver
         $selection = new RecordIdSelection($flatIds);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -54,6 +57,6 @@ final class AnyActorRunsResolver extends AbstractResolver
      */
     protected function resolveValue(): Collection
     {
-        return $this->runs->resolve();
+        return $this->runs->anyActorAmong($this->page->ids)->resolve();
     }
 }

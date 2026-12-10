@@ -21,10 +21,8 @@ use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Commands\OpenSession\OpenSessionCommand;
 use App\Sessions\Dtos\SessionOptions;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 use PhpOption\Option;
 
@@ -41,13 +39,12 @@ final readonly class SwitchAgentHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind]
         private AccountResolver $account,
 
-        #[Optional, Lock, Scoped(AgentSessionResolver::LIVE_FOR_AGENT)]
+        #[Optional, Lock]
         private AgentSessionResolver $session,
 
-        #[Bind, Lock]
+        #[Lock]
         private AgentResolver $agent,
 
         // ----------[ Dependencies ]----------
@@ -67,9 +64,9 @@ final readonly class SwitchAgentHandler implements CommandHandler
      */
     public function handle(SwitchAgentCommand $command): Generator
     {
-        $agent = $this->liveAgent();
+        $agent = $this->liveAgent($command);
         $options = $this->startableOptions($command);
-        $session = $this->changeableSession();
+        $session = $this->changeableSession($command);
 
         if ($this->isSessionModelChange($session, $options)) {
             yield new ChangeAgentRunSettingsCommand($session->id, $command->model);
@@ -119,7 +116,7 @@ final readonly class SwitchAgentHandler implements CommandHandler
 
     private function accountFor(SwitchAgentCommand $command, AgentDriver $driver): Account
     {
-        $account = $this->account->resolve();
+        $account = $this->account->byId($command->accountId)->resolve();
 
         if (! $account->driver->equals($driver->key())) {
             throw StartRefused::accountOfOtherDriver($account->label, $driver->label());
@@ -135,9 +132,9 @@ final readonly class SwitchAgentHandler implements CommandHandler
      *
      * @throws StartRefused
      */
-    private function liveAgent(): Agent
+    private function liveAgent(SwitchAgentCommand $command): Agent
     {
-        $agent = $this->agent->resolve();
+        $agent = $this->agent->byId($command->agentId)->resolve();
         $agent->assertNotRetired();
 
         return $agent;
@@ -169,9 +166,9 @@ final readonly class SwitchAgentHandler implements CommandHandler
         }
     }
 
-    private function changeableSession(): AgentSession|null
+    private function changeableSession(SwitchAgentCommand $command): AgentSession|null
     {
-        $session = $this->session->resolve()->getOrElse(null);
+        $session = $this->session->liveForAgent($command->agentId)->resolve()->getOrElse(null);
         $this->assertChangeable($session);
 
         return $session;

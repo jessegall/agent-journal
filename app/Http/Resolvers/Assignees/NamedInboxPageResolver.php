@@ -11,7 +11,6 @@ use App\Support\IdListPage;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Illuminate\Support\Collection;
@@ -30,8 +29,12 @@ final class NamedInboxPageResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Lock, Scoped(InboxResolver::NAMED_ON_ID_PAGE)]
+        #[Many, Lock]
         private readonly InboxResolver $inboxes,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly IdPageSelection $page,
 
     ) {}
 
@@ -43,7 +46,7 @@ final class NamedInboxPageResolver extends AbstractResolver
         $selection = new IdPageSelection($page);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -51,6 +54,6 @@ final class NamedInboxPageResolver extends AbstractResolver
      */
     protected function resolveValue(): Collection
     {
-        return $this->inboxes->resolve();
+        return $this->inboxes->namedOnIdPage($this->page->page)->resolve();
     }
 }

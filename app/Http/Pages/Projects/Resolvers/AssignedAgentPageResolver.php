@@ -9,11 +9,9 @@ use App\Projects\Dtos\Support\ProjectPageSelection;
 use App\Resolvers\Agents\AgentResolver;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Paged;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
-use App\Support\Resolver\Scopes\PageScope;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 /**
@@ -35,8 +33,12 @@ final class AssignedAgentPageResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Paged, Scoped(AgentResolver::ASSIGNED_LISTING_IN), Scoped(new PageScope('page'))]
+        #[Paged]
         private readonly AgentResolver $agents,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly ProjectPageSelection $page,
 
     ) {}
 
@@ -49,7 +51,7 @@ final class AssignedAgentPageResolver extends AbstractResolver
         $selection = new ProjectPageSelection($projectId, $page);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -57,6 +59,6 @@ final class AssignedAgentPageResolver extends AbstractResolver
      */
     protected function resolveValue(): LengthAwarePaginator
     {
-        return $this->agents->resolve();
+        return $this->agents->assignedListingIn($this->page->projectId)->resolve();
     }
 }

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Machinery\Architecture;
 
 use App\Bus\Pipelines\Support\PipelineValidator;
+use Tests\Architecture\TestCase;
 use Tests\Fixtures\Pipelines\Broken\CountDroppedCountPipeline;
 use Tests\Fixtures\Pipelines\CountTextPipeline;
-use Tests\Architecture\TestCase;
 
 /**
  * Every pipeline's steps chain from its input to its output, read from their declarations without running them;

@@ -8,11 +8,9 @@ use App\Actors\ActorReference;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Paged;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
-use App\Support\Resolver\Scopes\PageScope;
 use Domain\Problems\Dtos\Support\ProblemCountSelection;
 use Domain\Problems\Enums\ProblemSeverity;
 use Domain\Problems\Models\Problem;
@@ -25,7 +23,9 @@ use PhpOption\Option;
 /**
  * The open, closed and ignored problem counts an owner's console shows, with the sequence of the newest change.
  *
- * @extends AbstractResolver<array{errors: int, warnings: int, cleared: int, fixed: int, ignored: int, transitionSequence: int}>
+ * @extends AbstractResolver<array{
+ *     errors: int, warnings: int, cleared: int, fixed: int, ignored: int, transitionSequence: int,
+ * }>
  */
 final class ProblemCountsResolver extends AbstractResolver
 {
@@ -41,37 +41,24 @@ final class ProblemCountsResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Paged, Scoped(
-            ProblemResolver::ACTIVE,
-            ProblemResolver::OPEN,
-            ProblemResolver::SHOWN_TO,
-            ProblemResolver::OF_SEVERITY,
-            ProblemSeverity::Error,
-            new PageScope('page'),
-        )]
-        private readonly ProblemResolver $errors,
+        #[Paged]
+        private readonly ProblemResolver $open,
 
-        #[Paged, Scoped(
-            ProblemResolver::ACTIVE,
-            ProblemResolver::OPEN,
-            ProblemResolver::SHOWN_TO,
-            ProblemResolver::OF_SEVERITY,
-            ProblemSeverity::Warning,
-            new PageScope('page'),
-        )]
-        private readonly ProblemResolver $warnings,
-
-        #[Paged, Scoped(ProblemResolver::CLOSED_AS_CLEARED, new PageScope('page'))]
+        #[Paged]
         private readonly ProblemResolver $cleared,
 
-        #[Paged, Scoped(ProblemResolver::CLOSED_AS_FIXED, new PageScope('page'))]
+        #[Paged]
         private readonly ProblemResolver $fixed,
 
-        #[Paged, Scoped(ProblemResolver::IGNORED_BY, 'owner', new PageScope('page'))]
+        #[Paged]
         private readonly ProblemResolver $ignored,
 
-        #[Optional, Scoped(ProblemChangeResolver::NEWEST_SEQUENCE_FIRST)]
+        #[Optional]
         private readonly ProblemChangeResolver $change,
+
+        // ----------[ Dependencies ]----------
+
+        private readonly ProblemCountSelection $page,
 
     ) {}
 
@@ -84,7 +71,7 @@ final class ProblemCountsResolver extends AbstractResolver
         $selection = new ProblemCountSelection($owner, $page);
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -92,15 +79,23 @@ final class ProblemCountsResolver extends AbstractResolver
      */
     protected function resolveValue(): array
     {
-        $newest = $this->change->resolve();
+        $newest = $this->change->newestSequenceFirst()->resolve();
 
         return [
-            'errors' => $this->errors->resolve()->total(),
-            'warnings' => $this->warnings->resolve()->total(),
-            'cleared' => $this->cleared->resolve()->total(),
-            'fixed' => $this->fixed->resolve()->total(),
-            'ignored' => $this->ignored->resolve()->total(),
+            'errors' => $this->openCount(ProblemSeverity::Error),
+            'warnings' => $this->openCount(ProblemSeverity::Warning),
+            'cleared' => $this->cleared->closedAsCleared()->resolve()->total(),
+            'fixed' => $this->fixed->closedAsFixed()->resolve()->total(),
+            'ignored' => $this->ignored->ignoredBy($this->page->owner)->resolve()->total(),
             'transitionSequence' => $newest->map(static fn (ProblemChange $change) => $change->sequence)->getOrElse(0),
         ];
+    }
+
+    /**
+     * How many active open problems of the severity the owner is shown.
+     */
+    private function openCount(ProblemSeverity $severity): int
+    {
+        return $this->open->active()->open()->shownTo($this->page->owner)->ofSeverity($severity)->resolve()->total();
     }
 }

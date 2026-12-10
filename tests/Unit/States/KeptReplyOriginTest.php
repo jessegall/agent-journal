@@ -28,6 +28,7 @@ final class KeptReplyOriginTest extends TestCase
                 yield new InboxOpened("inbox {$number}");
             }
         })();
+
         $effects = $this->drive($reply);
 
         $this->assertCount(self::LIMIT, $effects);
@@ -42,6 +43,7 @@ final class KeptReplyOriginTest extends TestCase
                 yield new WriteNoteCommand("note {$number}");
             }
         })();
+
         $this->drive($reply);
     }
 

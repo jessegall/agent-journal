@@ -129,18 +129,6 @@ final class SkillRevision extends JournalModel
         return Accessor::get(fn () => $this->skillDraft());
     }
 
-    // ----------[ Asserts ]----------
-
-    /**
-     * Refuses every edit: a revision stays as it was written.
-     *
-     * @throws SkillRevisionImmutable
-     */
-    private function assertUnedited(): never
-    {
-        throw SkillRevisionImmutable::for($this->id);
-    }
-
     // ----------[ Relations ]----------
 
     /**
@@ -157,6 +145,18 @@ final class SkillRevision extends JournalModel
     public function skillRequests(): HasMany
     {
         return $this->hasMany(SkillRequest::class, 'skill_revision_id');
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * Refuses every edit: a revision stays as it was written.
+     *
+     * @throws SkillRevisionImmutable
+     */
+    private function assertUnedited(): never
+    {
+        throw SkillRevisionImmutable::for($this->id);
     }
 
     // ----------[ Internals ]----------

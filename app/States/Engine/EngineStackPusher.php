@@ -7,11 +7,11 @@ namespace App\States\Engine;
 use App\Access\Contracts\EngineTargetAccess;
 use App\Agents\Models\AgentStackRecord;
 use App\Resolvers\Agents\AgentSessionResolver;
+use App\States\AgentStack;
+use App\States\AgentState;
 use App\States\Concerns\ResolvesTargetStacks;
 use App\States\Data\StackTarget;
 use App\States\Exceptions\StackTargetRefused;
-use App\States\AgentStack;
-use App\States\AgentState;
 use App\States\StackTransaction;
 use App\States\StateTypeCatalogue;
 
