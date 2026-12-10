@@ -1,4 +1,4 @@
-import { AgentResource, InboxResource, WorkspaceMode, ActivityEntryResource, AgentFocusResource, InboxMemberResource, MessageResource, AgentSessionResource, AgentRestartResource, ProjectResource, AgentProjectResource, ProjectWorktreeResource, AgentRunningToolResource, SkillReadEntryResource, AgentStartChoiceResource, AgentStopResource, AgentToolCallResource, PendingAgentMessageResource, ListResultsData, ListFrameData, ListFiltersData, FormData, AccessType } from '../core';
+import { AgentResource, InboxResource, WorkspaceMode, ActivityEntryResource, AgentFocusResource, InboxMemberResource, MessageResource, AgentSessionResource, AgentRestartResource, ProjectResource, AgentProjectResource, ProjectWorktreeResource, AgentRunningToolResource, SkillReadEntryResource, AgentStartChoiceResource, AgentStopResource, AgentToolCallResource, PendingAgentMessageResource, ListResultsData, ListFrameData, ListFiltersData, FormData, ShellAccess } from '../core';
 export type CommandFolder = 'workspace';
 export type ComparisonOperator = '==' | '!=';
 export type DiagnosticCode = 'unknown_keyword' | 'invalid_form' | 'unknown_trigger' | 'unclosed_block' | 'unexpected_end' | 'unknown_object' | 'unknown_member' | 'non_boolean_member' | 'type_mismatch' | 'unknown_command' | 'unavailable_definition' | 'duplicate_handler' | 'statement_limit' | 'nesting_limit' | 'command_not_allowed' | 'invalid_command' | 'execution_budget';
@@ -28,7 +28,7 @@ readonly key: string,
 readonly executable: string,
 readonly arguments: string[],
 readonly folder: CommandFolder,
-readonly effects: AccessType[],
+readonly effects: ShellAccess[],
 readonly timeoutSeconds: number,
 type: ScriptOperandType,
 };

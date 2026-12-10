@@ -1,4 +1,4 @@
-import { ModelTier, ReaderAction, ProfileResource, SkillAccess, ListResultsData, ListFrameData, ListFiltersData, FormData, PagePanelData, PolicyGrant, ProfileRuleGroupResult, SkillItem, ProfileDriverDefaultSet } from '../core';
+import { ModelTier, ReaderAction, ProfileResource, SkillAccess, ListResultsData, ListFrameData, ListFiltersData, FormData, PagePanelData, ProfileRuleGroupResult, SkillItem, ProfileDriverDefaultSet } from '../core';
 import { StepStatus, SavedTemplatesData, ScriptTestSummaryData, ScriptKeywordData, ScriptObjectData, NamedCommand, ScriptDiagnostic, FlowGraphData } from '../scripts';
 export type GivenSkill = {
 readonly skill: SkillItem,
@@ -156,7 +156,6 @@ export type ProfileSettingsData = {
 readonly label: string,
 readonly description: string,
 readonly defaults: ProfileDriverDefaultSet,
-readonly grants: PolicyGrant[],
 readonly skills: ProfileSkillChange[],
 readonly preferredTier: ModelTier | null,
 readonly preferredDriver: ProfileDriverPreference | null,
@@ -167,7 +166,6 @@ readonly activeRevision: number,
 readonly baseActiveRevision: number | null,
 readonly settings: ProfileSettingsData,
 readonly drivers: ProfileDriverChoice[],
-readonly grantChoices: PolicyGrant[],
 readonly save: FormData,
 readonly apply: FormData,
 readonly scriptAddress: string,

@@ -68,7 +68,6 @@ readonly windowMinutes: number | null,
 readonly resetsAt: string | null,
 readonly observedAt: string,
 };
-export type AuthorizationType = 'allows_everything' | 'policies';
 export type DriverMethodsData = {
 readonly driver: string,
 readonly methods: SignInMethodData[],

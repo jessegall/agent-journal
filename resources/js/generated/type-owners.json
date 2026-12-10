@@ -1,32 +1,8 @@
 [
     {
-        "class": "App\\Access\\Data\\PolicyGrant",
-        "owner": "core",
-        "symbol": "PolicyGrant",
-        "module": "generated/types/core/index.ts"
-    },
-    {
         "class": "App\\Access\\Enums\\AccessRuleType",
         "owner": "core",
         "symbol": "AccessRuleType",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Access\\Enums\\AuthorizationType",
-        "owner": "accounts",
-        "symbol": "AuthorizationType",
-        "module": "generated/types/accounts/index.ts"
-    },
-    {
-        "class": "App\\Access\\Enums\\ProfileAudience",
-        "owner": "core",
-        "symbol": "ProfileAudience",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Access\\Enums\\ReadEntitlementType",
-        "owner": "core",
-        "symbol": "ReadEntitlementType",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -238,12 +214,6 @@
         "owner": "web",
         "symbol": "StartReceiptInput",
         "module": "generated/types/web/index.ts"
-    },
-    {
-        "class": "App\\Agents\\Enums\\AccessType",
-        "owner": "core",
-        "symbol": "AccessType",
-        "module": "generated/types/core/index.ts"
     },
     {
         "class": "App\\Agents\\Enums\\ActivityLevel",
@@ -2968,6 +2938,12 @@
         "owner": "processes",
         "symbol": "ScopeType",
         "module": "generated/types/processes/index.ts"
+    },
+    {
+        "class": "App\\Shell\\Enums\\ShellAccess",
+        "owner": "core",
+        "symbol": "ShellAccess",
+        "module": "generated/types/core/index.ts"
     },
     {
         "class": "App\\Shell\\Enums\\ShellClass",
