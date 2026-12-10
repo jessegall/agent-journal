@@ -25,6 +25,11 @@ enum AccessType: string
     case Network = 'network';
     case Publish = 'publish';
     case Admin = 'admin';
+    case ViewAny = 'view_any';
+    case View = 'view';
+    case Update = 'update';
+    case Restore = 'restore';
+    case ForceDelete = 'force_delete';
 
     /**
      * @throws UnknownAccessType
