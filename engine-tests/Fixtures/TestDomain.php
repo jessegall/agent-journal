@@ -1,0 +1,52 @@
+<?php
+
+declare(strict_types=1);
+
+namespace EngineTests\Fixtures;
+
+use App\Engine\Domains\Contracts\Domain;
+
+/**
+ * The engine's own test domain: shelves and their books.
+ */
+final readonly class TestDomain implements Domain
+{
+    public function requires(): array
+    {
+        return [];
+    }
+
+    public function handlers(): array
+    {
+        return [
+            StockShelfHandler::class,
+            ShelveBookHandler::class,
+            FindBookHandler::class,
+            NameReadersHandler::class,
+            FailAfterStockingHandler::class,
+            StockTwoShelvesHandler::class,
+            NestHandler::class,
+            ShelfKeeperOnlyHandler::class,
+        ];
+    }
+
+    public function mcpTools(): array
+    {
+        return [];
+    }
+
+    public function listeners(): array
+    {
+        return [];
+    }
+
+    public function migrations(): string
+    {
+        return __DIR__.'/migrations';
+    }
+
+    public function routes(): array
+    {
+        return [];
+    }
+}

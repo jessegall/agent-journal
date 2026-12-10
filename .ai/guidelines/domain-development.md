@@ -63,6 +63,11 @@ example. Read both whole before writing or changing a domain. These are its rule
   69312). The engine's own tests live in `engine-tests`, each marked `#[EngineTest(<EngineClass>::class)]`; `composer
   test` runs only the engine suite and the rebuilt domains' tests, and the old suites run only when named.
 
+## Running tests
+
+- While working on a domain, run only that domain's tests: `journal engine-tests --filter` on its test folder, or
+  `php artisan test domain/<Name>/tests`. Run the engine's suite too only when you changed the engine (owner 69354).
+
 ## Old code
 
 - Every old class carries `@deprecated`; new code never uses it, and `DeprecatedUseValidator` fails on a rebuilt

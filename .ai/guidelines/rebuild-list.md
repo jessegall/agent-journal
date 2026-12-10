@@ -37,8 +37,12 @@ Core subjects, each becoming a domain or an engine part when it is rebuilt:
 
 Domains:
 
-- **Chat**, **Comments**, **Documents**, **Integrations**, **Memory**, **Plans**, **Problems**, **Profiles**,
-  **Questions**, **Reminders**, **Reporting**, **Rules**, **Scripts**, **Sequences**, **Tasks**.
+- **Chat**, **Comments**, **Documents**, **Integrations**, **Memory**, **Plans**, **Profiles**,
+  **Questions**, **Reminders**, **Rules**, **Scripts**, **Sequences**, **Tasks**.
+
+## Not rebuilt
+
+- **Problems** and **Reporting** (owner 69351, 69353): deleted outright.
 
 ## Done
 

@@ -7,11 +7,9 @@ use Domain\Documents\DocumentsDomain;
 use Domain\Integrations\IntegrationsDomain;
 use Domain\Memory\MemoryDomain;
 use Domain\Plans\PlansDomain;
-use Domain\Problems\ProblemsDomain;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Questions\QuestionsDomain;
 use Domain\Reminders\RemindersDomain;
-use Domain\Reporting\ReportingDomain;
 use Domain\Rules\RulesDomain;
 use Domain\Scripts\ScriptsDomain;
 use Domain\Sequences\SequencesDomain;
@@ -31,6 +29,4 @@ return [
     QuestionsDomain::class,
     RemindersDomain::class,
     IntegrationsDomain::class,
-    ReportingDomain::class,
-    ProblemsDomain::class,
 ];
