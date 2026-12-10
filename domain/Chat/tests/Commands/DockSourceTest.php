@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Commands;
 
+use App\Agents\Models\Agent;
 use App\Deprecated\Access\Models\User;
 use App\Deprecated\Actors\ActorReference;
-use App\Agents\Models\Agent;
 use App\Deprecated\Bus\Command;
 use App\Deprecated\Bus\Contracts\CommandBus;
 use App\Deprecated\Bus\RequestKey;
-use App\Inboxes\Models\Inbox;
 use App\Deprecated\Records\Exceptions\RecordUnavailable;
+use App\Inboxes\Models\Inbox;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Commands\DockSource\DockSourceCommand;
 use Domain\Chat\Commands\UndockSource\UndockSourceCommand;
@@ -23,14 +23,14 @@ use Domain\Chat\Support\Wire\EncodedCard;
 use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
 use Domain\Chat\Tests\TestCase;
 use Illuminate\Support\Str;
-use Tests\Fixtures\Agents\TestStart;
-use Tests\Fixtures\Modules\DispatchFixture\DispatchFixtureDomain;
-use Tests\Fixtures\Modules\Notes\Models\Note;
-use Tests\Fixtures\Modules\Notes\NotesDomain;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\DomainBoot;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\InstallsNotesModule;
+use Tests\Fixtures\Agents\TestStart;
+use Tests\Fixtures\Modules\DispatchFixture\DispatchFixtureDomain;
+use Tests\Fixtures\Modules\Notes\Models\Note;
+use Tests\Fixtures\Modules\Notes\NotesDomain;
 
 /**
  * A user docks a source in a conversation once: a second dock of it answers the entry it has, and an agent the

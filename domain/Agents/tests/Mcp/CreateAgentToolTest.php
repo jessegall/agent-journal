@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Agents\Tests\Mcp;
 
-use App\Mcp\JournalServer;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use App\Mcp\JournalServer;
 use Domain\Actors\ActorsDomain;
 use Domain\Agents\Mcp\Tools\CreateAgentTool;
 

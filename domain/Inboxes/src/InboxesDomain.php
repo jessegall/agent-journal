@@ -115,6 +115,11 @@ final readonly class InboxesDomain implements Domain
         return [dirname(__DIR__).'/routes/web.php'];
     }
 
+    public function recordTypes(): array
+    {
+        return ['inbox' => Inbox::class];
+    }
+
     // ----------[ Reads ]----------
 
     /**

@@ -13,7 +13,6 @@ use App\Deprecated\Support\Resolver\ResolverFactory;
 use Domain\Scripts\Dtos\Support\ScriptTriggerSelection;
 use Domain\Scripts\Models\ScriptRun;
 use PhpOption\Option;
-use Domain\Scripts\Resolvers\ScriptRunResolver;
 
 /**
  * The sequence the actor's next run on this work takes, after the others.

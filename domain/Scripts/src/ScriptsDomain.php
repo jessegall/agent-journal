@@ -4,28 +4,28 @@ declare(strict_types=1);
 
 namespace Domain\Scripts;
 
-use Domain\Scripts\Data\ScriptRunData;
-use Domain\Scripts\Enums\ScriptRunStatus;
 use App\Deprecated\Domains\Domain;
 use App\Deprecated\Http\Navigation\Contracts\NavigationProvider;
 use App\Deprecated\Http\Navigation\Declarations\NavigationItem;
-use App\Http\Enums\Icon;
 use App\Deprecated\Records\Contracts\TypeProvider;
 use App\Deprecated\States\Engine\Enums\StepStatus;
+use App\Http\Enums\Icon;
 use Domain\Scripts\Data\Flows\FlowEdgeData;
 use Domain\Scripts\Data\Flows\FlowGraphData;
 use Domain\Scripts\Data\Flows\FlowNodeData;
 use Domain\Scripts\Data\ScriptDiagnostic;
 use Domain\Scripts\Data\ScriptKeywordData;
 use Domain\Scripts\Data\ScriptObjectData;
+use Domain\Scripts\Data\ScriptRunData;
 use Domain\Scripts\Enums\CommandFolder;
 use Domain\Scripts\Enums\DiagnosticCode;
 use Domain\Scripts\Enums\FlowNodeType;
 use Domain\Scripts\Enums\KeywordCategory;
 use Domain\Scripts\Enums\ScriptEffect;
+use Domain\Scripts\Enums\ScriptRunStatus;
 use Domain\Scripts\Enums\SyntaxForm;
 
-/** The script language, its editor, and the execution and rehearsal of scripts. 
+/** The script language, its editor, and the execution and rehearsal of scripts.
  * @deprecated
  */
 final class ScriptsDomain extends Domain implements NavigationProvider, TypeProvider

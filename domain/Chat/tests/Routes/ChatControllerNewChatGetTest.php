@@ -6,18 +6,18 @@ namespace Domain\Chat\Tests\Routes;
 
 use App\Deprecated\Http\Enums\PageData;
 use App\Deprecated\Http\View\Projects\ProjectListItemData;
-use App\Inboxes\Models\Inbox;
 use App\Deprecated\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCommand;
+use App\Inboxes\Models\Inbox;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Http\Pages\NewChat\NewChatPage;
 use Inertia\Testing\AssertableInertia;
-use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Deprecated\Support\DomainBoot;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
 use Tests\Deprecated\Support\Entries\Caller;
 use Tests\Deprecated\Support\Entries\GuardedRouteEntryTestCase;
 use Tests\Deprecated\Support\Entries\RouteCall;
 use Tests\Deprecated\Support\Seeding\TestJournal;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 
 /**
  * New chat is a page of its own: the chat bar's agents, the profiles a chat starts on with the main agent's chosen, and

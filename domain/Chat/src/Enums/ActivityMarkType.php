@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Enums;
 
-use App\Http\Enums\Icon;
 use App\Deprecated\Processes\Enums\Tone;
+use App\Http\Enums\Icon;
 use Domain\Chat\Data\MarkSnapshot;
 use Domain\Chat\Data\MarkSubject;
 

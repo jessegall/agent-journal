@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Routes;
 
 use App\Deprecated\Drivers\DriverKey;
-use App\Inboxes\Models\Inbox;
 use App\Deprecated\Sessions\Support\StartProfileKey;
 use App\Deprecated\Support\Data\RecordIdentity;
+use App\Inboxes\Models\Inbox;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Commands\StartAgentChat\StartAgentChatCommand;
 use Domain\Chat\Dtos\StartAgentChatInput;

@@ -6,9 +6,9 @@ namespace Domain\Inboxes\Tests\Mcp;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\KeyedActor;
-use App\Mcp\JournalServer;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use App\Mcp\JournalServer;
 use Domain\Inboxes\Data\CreateInboxData;
 use Domain\Inboxes\InboxesDomain;
 use Domain\Inboxes\Mcp\Tools\RemoveInboxMemberTool;

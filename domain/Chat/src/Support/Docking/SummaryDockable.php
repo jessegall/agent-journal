@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Docking;
 
-use App\Http\Enums\Icon;
 use App\Deprecated\Records\Dtos\RecordStanding;
 use App\Deprecated\Records\Dtos\RecordSummary;
 use App\Deprecated\Records\Dtos\SummaryLine;
+use App\Http\Enums\Icon;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
 use Domain\Chat\Contracts\Docking\DockElement;
@@ -123,9 +123,7 @@ final readonly class SummaryDockable implements Dockable
     }
 
     /**
-
      * @return list<DockElement>
-
      */
     private function elementsFor(CardContext $context): array
     {

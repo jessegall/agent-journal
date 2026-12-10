@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Unit\Docking;
 
-use App\Http\Enums\Icon;
-use App\Messages\Models\Message;
 use App\Deprecated\Processes\Enums\Tone;
 use App\Deprecated\Records\Contracts\RecordRegistry;
 use App\Deprecated\Records\Contracts\RecordSummaryRegistry as RecordSummaryRegistryContract;
@@ -16,6 +14,8 @@ use App\Deprecated\Records\Dtos\SummaryPage;
 use App\Deprecated\Records\Dtos\SummaryPeriod;
 use App\Deprecated\Records\Dtos\SummaryProgress;
 use App\Deprecated\Records\Pages\Data\RecordCard;
+use App\Http\Enums\Icon;
+use App\Messages\Models\Message;
 use DateTimeImmutable;
 use Domain\Chat\Contracts\Docking\DockRegistry as DockRegistrationContract;
 use Domain\Chat\Exceptions\DockDefinitionInvalid;

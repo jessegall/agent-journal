@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Resources;
 
-use App\Inboxes\Models\Inbox;
-use App\Inboxes\Resources\InboxResource;
 use App\Deprecated\Models\Support\Attributes\RelatedResourceOf;
 use App\Deprecated\Models\Support\RelatedResource;
+use App\Inboxes\Models\Inbox;
+use App\Inboxes\Resources\InboxResource;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Enums\RunPresentation;
 use Spatie\LaravelData\Attributes\Validation\Ulid;

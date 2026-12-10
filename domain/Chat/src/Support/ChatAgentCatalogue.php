@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
-use App\Deprecated\Access\Data\SessionAuthorization;
 use App\Agents\Dtos\AgentSessionDisplay;
 use App\Agents\Enums\AgentPresence;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Agents\Models\AgentStartChoice;
+use App\Deprecated\Access\Data\SessionAuthorization;
 use App\Deprecated\Drivers\DriverService;
 use App\Deprecated\Sessions\Contracts\AgentCatalogue;
 use App\Deprecated\Sessions\Contracts\AgentProfileReader;

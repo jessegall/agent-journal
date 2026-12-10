@@ -4,26 +4,26 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Commands\Messages;
 
-use App\Deprecated\Actors\ActorReference;
 use App\Agents\Enums\ActivityType;
 use App\Agents\Models\ActivityEntry;
 use App\Agents\Models\AgentSession;
+use App\Deprecated\Actors\ActorReference;
 use App\Deprecated\Domains\DomainRegistry;
+use App\Deprecated\Records\Exceptions\RecordUnavailable;
+use App\Deprecated\Resolvers\Agents\AgentResolver;
+use App\Deprecated\Resolvers\Inboxes\InboxResolver;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\Events\MessageSent;
 use App\Messages\Exceptions\InboxUnavailable;
 use App\Messages\Models\Message;
-use App\Deprecated\Records\Exceptions\RecordUnavailable;
-use App\Deprecated\Resolvers\Agents\AgentResolver;
-use App\Deprecated\Resolvers\Inboxes\InboxResolver;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
-use Tests\Fixtures\Communication\FailingMessageListener;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\TestCase;
+use Tests\Fixtures\Communication\FailingMessageListener;
 
 /**
  * A member sends to an inbox under its next number, a reply names its target and a resend gives back the same message;

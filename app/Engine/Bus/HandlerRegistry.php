@@ -7,6 +7,8 @@ namespace App\Engine\Bus;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\Exceptions\HandlerMissing;
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\Records\Commands\CreateLink\CreateLinkHandler;
+use App\Engine\Records\Commands\DeleteLink\DeleteLinkHandler;
 use App\Engine\Reflection\Reflector;
 
 /**
@@ -14,6 +16,16 @@ use App\Engine\Reflection\Reflector;
  */
 final class HandlerRegistry
 {
+    /**
+     * The handlers of the engine's own commands, beside the domains' handlers.
+     *
+     * @var list<class-string<CommandHandler>>
+     */
+    private const array ENGINE_HANDLERS = [
+        CreateLinkHandler::class,
+        DeleteLinkHandler::class,
+    ];
+
     /**
      * @var array<class-string<Command>, class-string<CommandHandler>>|null
      */
@@ -40,6 +52,10 @@ final class HandlerRegistry
         }
 
         $handlers = [];
+
+        foreach (self::ENGINE_HANDLERS as $handler) {
+            $handlers[self::commandOf($handler)] = $handler;
+        }
 
         foreach ($this->domains->domains() as $domain) {
             foreach ($domain->handlers() as $handler) {

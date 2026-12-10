@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Support;
 
-use App\Deprecated\Actors\ActorReference;
 use App\Agents\Contracts\AgentRecordList;
 use App\Agents\Data\AgentItemPageData;
 use App\Agents\Models\Agent;
+use App\Deprecated\Actors\ActorReference;
 use App\Deprecated\Http\LiveEventList;
-use App\Http\Enums\Icon;
 use App\Deprecated\Http\Pages\ListPage\Data\ListPageItemData;
-use App\Inboxes\Models\Inbox;
 use App\Deprecated\Support\NumberedPage;
+use App\Http\Enums\Icon;
+use App\Inboxes\Models\Inbox;
 use Domain\Chat\Dtos\Support\ActorChatSelection;
 use Domain\Chat\Http\Resolvers\ActorChatResolver;
 use Domain\Chat\Models\Chat;

@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Docking;
 
-use App\Deprecated\Actors\ActorReference;
-use App\Deprecated\Actors\Enums\ActorAbility;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentRestart;
+use App\Deprecated\Actors\ActorReference;
+use App\Deprecated\Actors\Enums\ActorAbility;
+use App\Deprecated\Resolvers\Agents\AgentResolver;
+use App\Deprecated\Support\IdList;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Resources\InboxMemberResource;
 use App\Inboxes\Resources\InboxResource;
-use App\Deprecated\Resolvers\Agents\AgentResolver;
-use App\Deprecated\Support\IdList;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
 use Domain\Chat\Contracts\Docking\DockableProvider;

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Support;
 
-use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Deprecated\Support\Resolver\AbstractResolver;
 use App\Deprecated\Support\Resolver\Attributes\Optional;
 use App\Deprecated\Support\Resolver\ResolverContext;
 use App\Deprecated\Support\Resolver\ResolverFactory;
+use App\Inboxes\Dtos\InboxMemberGroup;
 use Domain\Chat\Dtos\Support\MemberChatSelection;
 use Domain\Chat\Models\Chat;
 use Domain\Chat\Resolvers\ChatResolver;

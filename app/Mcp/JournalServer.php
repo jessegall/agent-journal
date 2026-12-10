@@ -6,6 +6,8 @@ namespace App\Mcp;
 
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DomainRegistry;
+use App\Mcp\Tools\CreateLinkTool;
+use App\Mcp\Tools\DeleteLinkTool;
 use Laravel\Mcp\Server;
 use Laravel\Mcp\Server\ServerContext;
 
@@ -14,6 +16,16 @@ use Laravel\Mcp\Server\ServerContext;
  */
 final class JournalServer extends Server
 {
+    /**
+     * The tools of the engine's own commands, beside the domains' tools.
+     *
+     * @var list<class-string>
+     */
+    private const array ENGINE_TOOLS = [
+        CreateLinkTool::class,
+        DeleteLinkTool::class,
+    ];
+
     protected string $name = 'Agent Journal';
 
     protected string $version = '6.0.0';
@@ -35,6 +47,6 @@ final class JournalServer extends Server
         $domains = DomainRegistry::fromBootstrap(base_path())->domains();
         $tools = array_map(static fn (Domain $domain): array => $domain->mcpTools(), $domains);
 
-        return array_values(array_merge(...$tools));
+        return array_values(array_merge(self::ENGINE_TOOLS, ...$tools));
     }
 }

@@ -79,6 +79,11 @@ final readonly class TasksDomain implements Domain
         return [dirname(__DIR__).'/routes/web.php'];
     }
 
+    public function recordTypes(): array
+    {
+        return ['task' => Task::class];
+    }
+
     // ----------[ Reads ]----------
 
     /**

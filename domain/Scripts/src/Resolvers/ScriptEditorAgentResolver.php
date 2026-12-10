@@ -13,7 +13,7 @@ use Domain\Scripts\Dtos\Support\EditorSource;
 use Domain\Scripts\Models\ScriptEditor;
 use PhpOption\Option;
 
-/** @extends AbstractResolver<Option<ScriptEditor>> 
+/** @extends AbstractResolver<Option<ScriptEditor>>
  * @deprecated
  */
 final class ScriptEditorAgentResolver extends AbstractResolver

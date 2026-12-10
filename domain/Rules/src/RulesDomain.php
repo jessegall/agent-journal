@@ -70,6 +70,11 @@ final readonly class RulesDomain implements Domain
         return [dirname(__DIR__).'/routes/web.php'];
     }
 
+    public function recordTypes(): array
+    {
+        return ['rule' => Rule::class];
+    }
+
     // ----------[ Reads ]----------
 
     /**

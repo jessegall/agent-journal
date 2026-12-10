@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Machinery;
 
+use App\Deprecated\Support\MarkdownText;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\Models\Message;
-use App\Deprecated\Support\MarkdownText;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Data\MessageEntryData;
 use Domain\Chat\Enums\DeliveryStatus;

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Drivers\ScriptTest;
 
-use App\Deprecated\Access\Data\AccessPolicy;
-use App\Deprecated\Access\Data\SessionAuthorization;
-use App\Deprecated\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Contracts\HookInput;
 use App\Agents\Dtos\AgentText;
 use App\Agents\Inputs\StopRequested;
 use App\Agents\SignedCall;
+use App\Deprecated\Access\Data\AccessPolicy;
+use App\Deprecated\Access\Data\SessionAuthorization;
+use App\Deprecated\Actors\Contracts\AgentTextRenderer;
 use App\Deprecated\Drivers\Contracts\DriverAdapterRegistry;
 use App\Deprecated\Drivers\Hooks\Contracts\HookResponder;
 use App\Deprecated\Drivers\Hooks\DriverReply;

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Commands;
 
+use App\Agents\Models\Agent;
 use App\Deprecated\Access\Models\User;
 use App\Deprecated\Actors\ActorReference;
-use App\Agents\Models\Agent;
 use App\Deprecated\Bus\Command;
 use App\Deprecated\Bus\Contracts\CommandBus;
 use App\Deprecated\Bus\RequestKey;
@@ -18,13 +18,13 @@ use Domain\Chat\Models\DockEntry;
 use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
 use Domain\Chat\Tests\TestCase;
 use Illuminate\Support\Str;
-use Tests\Fixtures\Modules\DispatchFixture\DispatchFixtureDomain;
-use Tests\Fixtures\Modules\Notes\Models\Note;
-use Tests\Fixtures\Modules\Notes\NotesDomain;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\DomainBoot;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\Support\InstallsNotesModule;
+use Tests\Fixtures\Modules\DispatchFixture\DispatchFixtureDomain;
+use Tests\Fixtures\Modules\Notes\Models\Note;
+use Tests\Fixtures\Modules\Notes\NotesDomain;
 
 /**
  * A user undocks a entry: undocking on chat's own page returns there, a retried dock under the first key answers

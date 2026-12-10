@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Routes;
 
+use App\Deprecated\Support\IdList;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\Models\Message;
-use App\Deprecated\Support\IdList;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Commands\ReadShownMessages\ReadShownMessagesCommand;
 use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;

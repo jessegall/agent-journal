@@ -7,13 +7,13 @@ namespace Domain\Chat\Tests\Routes;
 use App\Deprecated\Http\Layouts\Agents\AgentsPageLayout;
 use Domain\Chat\ChatDomain;
 use Inertia\Testing\AssertableInertia;
-use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Deprecated\Support\DomainBoot;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
 use Tests\Deprecated\Support\Entries\Caller;
 use Tests\Deprecated\Support\Entries\GuardedRouteEntryTestCase;
 use Tests\Deprecated\Support\Entries\RouteCall;
 use Tests\Deprecated\Support\Seeding\TestJournal;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 
 /**
  * The owner opens an agent's Chats tab, which the Chat domain adds to every agent's page, at its own address.

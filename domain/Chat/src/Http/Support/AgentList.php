@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Support;
 
-use App\Deprecated\Access\AccessConfiguration;
-use App\Deprecated\Actors\Contracts\CurrentActor;
 use App\Agents\Contracts\EditorInboxReader;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentRestart;
-use App\Inboxes\Models\InboxMember;
-use App\Messages\Contracts\MessageParticipantSource;
+use App\Deprecated\Access\AccessConfiguration;
+use App\Deprecated\Actors\Contracts\CurrentActor;
 use App\Deprecated\Resolvers\Agents\AgentResolver;
 use App\Deprecated\Support\IdList;
+use App\Inboxes\Models\InboxMember;
+use App\Messages\Contracts\MessageParticipantSource;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Data\AgentOptionData;
 use Domain\Chat\Data\AgentPageCursorData;

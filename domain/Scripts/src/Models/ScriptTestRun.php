@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Models;
 
+use App\Agents\Models\Agent;
 use App\Deprecated\Access\Data\AccessPolicy;
 use App\Deprecated\Access\Data\SessionAuthorization;
 use App\Deprecated\Actors\ActorReference;
 use App\Deprecated\Actors\Enums\ActorAbility;
-use App\Agents\Models\Agent;
 use App\Deprecated\Mcp\Concerns\Linkable;
 use App\Deprecated\Models\Support\Attributes\ReadOnlyRelation;
 use App\Deprecated\Models\Support\Contracts\RootModel;

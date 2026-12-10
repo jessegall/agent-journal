@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Commands;
 
-use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Deprecated\States\Contracts\StateBuilder;
 use App\Deprecated\States\StartPayloads\InboxReading;
+use App\Messages\Commands\SendMessage\SendMessageCommand;
 use Domain\Chat\Commands\PresentProcessCard\PresentProcessCardCommand;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Enums\RunPresentation;

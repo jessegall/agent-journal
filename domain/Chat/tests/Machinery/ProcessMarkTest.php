@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Machinery;
 
 use App\Deprecated\Bus\Contracts\CommandBus;
-use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Deprecated\Processes\Commands\RecordRunEvents\RecordRunEventsCommand;
 use App\Deprecated\Processes\Commands\StartProcess\StartProcessCommand;
 use App\Deprecated\Processes\Dtos\RunEventBatch;
@@ -16,6 +15,7 @@ use App\Deprecated\Projects\Dtos\ProjectSelection;
 use App\Deprecated\Shell\Enums\ShellCommandGroup;
 use App\Deprecated\States\Contracts\StateBuilder;
 use App\Deprecated\States\StartPayloads\InboxReading;
+use App\Messages\Commands\SendMessage\SendMessageCommand;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Enums\RunPresentation;

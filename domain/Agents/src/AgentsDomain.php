@@ -71,6 +71,11 @@ final readonly class AgentsDomain implements Domain
         return [dirname(__DIR__).'/routes/web.php'];
     }
 
+    public function recordTypes(): array
+    {
+        return ['agent' => Agent::class];
+    }
+
     // ----------[ Reads ]----------
 
     /**

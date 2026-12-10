@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Domain\Integrations\Jobs;
 
 use App\Deprecated\Bus\Contracts\JournalCommandDispatcher;
-use App\Engine\Docker\Exceptions\ImageBuildFailed;
-use App\Engine\Docker\Exceptions\MountsRefused;
 use App\Deprecated\Projects\Contracts\ProjectCheckoutStore;
 use App\Deprecated\Projects\Data\CloneProgressData;
 use App\Deprecated\Projects\Exceptions\ProjectFolderReceiptMissing;
 use App\Deprecated\Projects\Exceptions\ProjectFolderRefused;
+use App\Engine\Docker\Exceptions\ImageBuildFailed;
+use App\Engine\Docker\Exceptions\MountsRefused;
 use Domain\Integrations\Commands\FailGithubClone\FailGithubCloneCommand;
 use Domain\Integrations\Commands\FinishGithubClone\FinishGithubCloneCommand;
 use Domain\Integrations\Commands\RecordGithubCloneProgress\RecordGithubCloneProgressCommand;

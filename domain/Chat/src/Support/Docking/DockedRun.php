@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Docking;
 
-use App\Http\Enums\Icon;
 use App\Deprecated\Processes\Enums\SegmentEndType;
 use App\Deprecated\Processes\Enums\Tone;
 use App\Deprecated\Processes\Models\ProcessRun;
 use App\Deprecated\Processes\Models\SegmentRun;
+use App\Http\Enums\Icon;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
@@ -130,9 +130,7 @@ final readonly class DockedRun implements Dockable
     }
 
     /**
-
      * @phpstan-assert-if-true !=null $last
-
      */
     private function hasFinalSegment(bool $hasEnded, SegmentRun|null $last = null): bool
     {

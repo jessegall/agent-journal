@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Support;
 
+use App\Agents\Models\Agent;
 use App\Deprecated\Actors\ActorReference;
 use App\Deprecated\Actors\Contracts\CurrentActor;
-use App\Agents\Models\Agent;
 use App\Deprecated\States\Exceptions\StackTargetRefused;
 use Domain\Chat\Data\AgentOptionData;
 use Domain\Chat\Dtos\Support\AttachedChatSelection;

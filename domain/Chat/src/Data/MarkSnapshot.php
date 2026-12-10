@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
-use App\Http\Enums\Icon;
 use App\Deprecated\Processes\Enums\Tone;
 use App\Deprecated\Support\Data\RecordIdentity;
+use App\Http\Enums\Icon;
 use Domain\Chat\Enums\CardWidth;
 use Domain\Chat\Enums\StateMark;
 use Domain\Chat\Support\Marks\SnapshotText;
@@ -141,9 +141,7 @@ final class MarkSnapshot extends Data
     }
 
     /**
-
      * @phpstan-assert-if-true !'' $this->detail
-
      */
     private function hasDetail(): bool
     {

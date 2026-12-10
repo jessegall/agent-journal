@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Dtos;
 
-use App\Http\Enums\Icon;
 use App\Deprecated\Processes\Enums\OutputStream;
 use App\Deprecated\Processes\Models\ProcessRun;
 use App\Deprecated\Processes\Models\SegmentRun;
+use App\Http\Enums\Icon;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
 use Domain\Chat\Data\TerminalSelectorData;

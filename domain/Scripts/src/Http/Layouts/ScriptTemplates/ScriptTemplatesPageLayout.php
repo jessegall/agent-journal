@@ -8,7 +8,6 @@ use App\Deprecated\Http\Dtos\ListSubject;
 use App\Deprecated\Http\Enums\PageData;
 use App\Deprecated\Http\Layouts\ListPage\ListPageLayout;
 use App\Deprecated\Http\ListPage\ItemQuery;
-use App\Http\Enums\Icon;
 use App\Deprecated\Http\Pages\ListPage\Concerns\MakesItemsOneByOne;
 use App\Deprecated\Http\Pages\ListPage\Data\CreationFieldData;
 use App\Deprecated\Http\Pages\ListPage\Data\FormData;
@@ -17,6 +16,7 @@ use App\Deprecated\Http\Pages\ListPage\Data\PageActionData;
 use App\Deprecated\Http\Pages\ListPage\Data\PageActionSetData;
 use App\Deprecated\Http\Pages\ListPage\Data\PageLinkData;
 use App\Deprecated\Http\Pages\ListPage\Data\PageNoticeData;
+use App\Http\Enums\Icon;
 use Domain\Scripts\Data\ScriptExample;
 use Domain\Scripts\Data\ScriptTemplateChoice;
 use Domain\Scripts\Http\Pages\ScriptTemplates\ScriptExampleShowPage;
@@ -178,9 +178,7 @@ abstract class ScriptTemplatesPageLayout extends ListPageLayout
     }
 
     /**
-
      * @phpstan-assert-if-true ScriptExample $script
-
      */
     private function isScriptExample(
         ScriptTemplate|ScriptExample $script,

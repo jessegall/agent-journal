@@ -7,10 +7,10 @@ namespace Domain\Scripts\Tests\Commands;
 use App\Deprecated\Sessions\Support\StartProfileKey;
 use Carbon\CarbonImmutable;
 use Domain\Scripts\Commands\StopIdleScriptEditor\StopIdleScriptEditorCommand;
-use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\TestCase;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 
 #[TestsCommand(StopIdleScriptEditorCommand::class)]
 final class StopIdleScriptEditorTest extends TestCase

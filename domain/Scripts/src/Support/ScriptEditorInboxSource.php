@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Support;
 
-use App\Deprecated\Actors\ActorReference;
 use App\Agents\Contracts\EditorInboxReader;
 use App\Agents\Dtos\AgentText;
 use App\Agents\Support\EditorInbox;
+use App\Deprecated\Actors\ActorReference;
 use App\Deprecated\Bus\Command;
-use App\Messages\Models\Message;
 use App\Deprecated\Models\Support\JournalBuilder;
+use App\Messages\Models\Message;
 use Domain\Scripts\Commands\AdmitEditorMessage\AdmitEditorMessageCommand;
 use Domain\Scripts\Models\ScriptEditor;
 use Domain\Scripts\Models\ScriptEditorBinding;

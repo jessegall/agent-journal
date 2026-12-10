@@ -6,8 +6,8 @@ namespace Domain\Chat\Commands\PostChatMessage;
 
 use App\Deprecated\Bus\Attributes\NeedsOneSnapshot;
 use App\Deprecated\Bus\Attributes\RetainedActorRequestKey;
-use App\Messages\Dtos\IncomingFile;
 use App\Deprecated\Support\Data\RecordIdentity;
+use App\Messages\Dtos\IncomingFile;
 use Domain\Chat\ChatCommand;
 
 /**

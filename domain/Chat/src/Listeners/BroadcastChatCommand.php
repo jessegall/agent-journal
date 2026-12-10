@@ -6,9 +6,9 @@ namespace Domain\Chat\Listeners;
 
 use App\Agents\Events\RunningToolChanged;
 use App\Deprecated\Bus\Contracts\Events\Listener;
-use App\Inboxes\Models\Inbox;
 use App\Deprecated\Resolvers\Inboxes\InboxResolver;
 use App\Deprecated\Support\Resolver\Attributes\Many;
+use App\Inboxes\Models\Inbox;
 use Domain\Chat\Events\ChatCommandChanged;
 use Generator;
 use Illuminate\Support\Collection;

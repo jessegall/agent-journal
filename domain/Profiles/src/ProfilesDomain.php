@@ -70,6 +70,11 @@ final readonly class ProfilesDomain implements Domain
         return [dirname(__DIR__).'/routes/web.php'];
     }
 
+    public function recordTypes(): array
+    {
+        return ['profile' => Profile::class];
+    }
+
     // ----------[ Reads ]----------
 
     /**

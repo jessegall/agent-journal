@@ -6,7 +6,7 @@ namespace Domain\Scripts\Dtos\Support;
 
 use Carbon\CarbonImmutable;
 
-/** The cut-off time and batch size of the due editor scan. 
+/** The cut-off time and batch size of the due editor scan.
  * @deprecated
  */
 final readonly class EditorDeadline

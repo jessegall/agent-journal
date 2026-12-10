@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Docking;
 
-use App\Http\Enums\Icon;
-use App\Inboxes\Models\Inbox;
-use App\Inboxes\Resources\InboxResource;
 use App\Deprecated\Records\Contracts\RecordSummaryRegistry as RecordSummaryRegistryContract;
 use App\Deprecated\Records\Dtos\RecordSummary;
 use App\Deprecated\Records\Exceptions\RecordUnavailable;
 use App\Deprecated\Support\IdList;
+use App\Http\Enums\Icon;
+use App\Inboxes\Models\Inbox;
+use App\Inboxes\Resources\InboxResource;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
 use Domain\Chat\Contracts\Docking\DockableProvider;

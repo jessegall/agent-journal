@@ -6,10 +6,10 @@ namespace Domain\Chat\Resources;
 
 use App\Deprecated\Actors\ActorReference;
 use App\Deprecated\Actors\Concerns\IncludesActorFields;
-use App\Messages\Models\Message;
-use App\Messages\Resources\MessageResource;
 use App\Deprecated\Models\Support\Attributes\RelatedResourceOf;
 use App\Deprecated\Models\Support\RelatedResource;
+use App\Messages\Models\Message;
+use App\Messages\Resources\MessageResource;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Models\Chat;
 use Spatie\LaravelData\Attributes\Hidden;

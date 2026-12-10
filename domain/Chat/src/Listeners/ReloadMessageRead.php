@@ -6,8 +6,8 @@ namespace Domain\Chat\Listeners;
 
 use App\Deprecated\Bus\Attributes\Listeners\InCommandTransaction;
 use App\Deprecated\Bus\Contracts\TransactionResultListener;
-use App\Messages\Events\MessageRead;
 use App\Deprecated\Support\Resolver\Attributes\Optional;
+use App\Messages\Events\MessageRead;
 use Domain\Chat\Commands\ReloadChatMessage\ReloadChatMessageCommand;
 use Domain\Chat\Models\Chat;
 use Domain\Chat\Resolvers\ChatResolver;

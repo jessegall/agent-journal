@@ -6,11 +6,11 @@ namespace Domain\Chat\Support\Menus;
 
 use App\Deprecated\Actors\Contracts\CurrentActor;
 use App\Deprecated\Http\Navigation\Layout\Data\RecordMenuTargetData;
-use App\Messages\Models\Message;
 use App\Deprecated\Records\Contracts\RecordRegistry;
 use App\Deprecated\Records\Exceptions\RecordUnavailable;
 use App\Deprecated\Support\Data\RecordIdentity;
 use App\Deprecated\Support\Resolver\AbstractResolver;
+use App\Messages\Models\Message;
 use Domain\Chat\Dtos\Support\AttachedChatSelection;
 use Domain\Chat\Exceptions\ChatUnavailable;
 use Domain\Chat\Http\Support\AttachedChatResolver;

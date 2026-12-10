@@ -15,7 +15,6 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
-use Domain\Scripts\Resources\ScriptStepResource;
 
 /**
  * A script run as it is sent out: the one value the model gives through asResource().

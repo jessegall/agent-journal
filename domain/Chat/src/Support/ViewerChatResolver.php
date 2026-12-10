@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Domain\Chat\Support;
 
 use App\Deprecated\Actors\ActorReference;
-use App\Inboxes\Models\InboxMember;
 use App\Deprecated\Support\Resolver\AbstractResolver;
 use App\Deprecated\Support\Resolver\Attributes\Load;
 use App\Deprecated\Support\Resolver\Attributes\Many;
 use App\Deprecated\Support\Resolver\ResolverContext;
 use App\Deprecated\Support\Resolver\ResolverFactory;
+use App\Inboxes\Models\InboxMember;
 use Domain\Chat\Models\Chat;
 use Domain\Chat\Resolvers\ChatResolver;
 use Illuminate\Support\Collection;

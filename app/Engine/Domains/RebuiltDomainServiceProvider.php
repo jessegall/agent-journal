@@ -18,6 +18,7 @@ use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Engine\Reflection\Reflector;
 use App\Engine\Reflection\ReflectorCache;
 use Illuminate\Contracts\Events\Dispatcher;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
@@ -53,7 +54,11 @@ final class RebuiltDomainServiceProvider extends ServiceProvider
 
     public function boot(DomainRegistry $domains, Dispatcher $events): void
     {
+        $this->loadMigrationsFrom(dirname(__DIR__).'/Records/migrations');
+        $recordTypes = [];
+
         foreach ($domains->domains() as $domain) {
+            $recordTypes = [...$recordTypes, ...$domain->recordTypes()];
             $this->loadMigrationsFrom($domain->migrations());
 
             foreach ($domain->routes() as $routes) {
@@ -69,6 +74,8 @@ final class RebuiltDomainServiceProvider extends ServiceProvider
                 }
             }
         }
+
+        Relation::enforceMorphMap($recordTypes);
     }
 
     /**

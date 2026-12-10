@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Support;
 
+use App\Agents\Models\Agent;
 use App\Deprecated\Actors\ActorReference;
 use App\Deprecated\Actors\Contracts\CurrentActor;
-use App\Agents\Models\Agent;
 use App\Deprecated\Http\ChildPages\ChildPagePropertyReader;
-use App\Http\Enums\Icon;
 use App\Deprecated\Http\Pages\ChildPages\Contracts\PageActionSource;
 use App\Deprecated\Http\Pages\ListPage\Data\PageActionData;
+use App\Http\Enums\Icon;
 use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Inboxes\Models\Inbox;
 use Domain\Chat\Http\Pages\Agents\Sheets\AgentActivitySheetPage;

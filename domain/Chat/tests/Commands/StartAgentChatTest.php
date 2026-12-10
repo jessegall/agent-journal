@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Commands;
 
-use App\Deprecated\Actors\ActorReference;
 use App\Agents\Data\AgentProjectChoiceData;
 use App\Agents\Models\Agent;
+use App\Deprecated\Actors\ActorReference;
 use App\Deprecated\Drivers\DriverKey;
 use App\Deprecated\Projects\Enums\WorkspaceMode;
 use App\Deprecated\Records\Models\NumberGroup;
@@ -18,10 +18,10 @@ use Domain\Chat\Dtos\StartAgentChatInput;
 use Domain\Chat\Enums\NumberedName;
 use Domain\Chat\Tests\TestCase;
 use Illuminate\Support\Str;
-use Tests\Fixtures\Profiles\ProfileFixtureBoot;
-use Tests\Fixtures\Profiles\TestProposal;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
+use Tests\Fixtures\Profiles\TestProposal;
 
 /**
  * The owner starts an agent and its chat in one action: the chat holds the owner and the new agent, a replay returns

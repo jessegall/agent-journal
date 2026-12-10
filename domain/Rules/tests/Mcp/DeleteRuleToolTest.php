@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Tests\Mcp;
 
-use App\Mcp\JournalServer;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use App\Mcp\JournalServer;
 use Domain\Rules\Data\CreateRuleData;
 use Domain\Rules\Mcp\Tools\DeleteRuleTool;
 use Domain\Rules\Resources\RuleResource;

@@ -49,4 +49,9 @@ final readonly class TestDomain implements Domain
     {
         return [];
     }
+
+    public function recordTypes(): array
+    {
+        return ['shelf' => Shelf::class];
+    }
 }

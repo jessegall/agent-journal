@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Resolvers;
 
+use App\Agents\Models\Agent;
 use App\Deprecated\Actors\ActorReference;
 use App\Deprecated\Actors\Enums\ActorAbility;
-use App\Agents\Models\Agent;
 use App\Deprecated\Drivers\DriverKey;
 use App\Deprecated\Support\Resolver\AbstractResolver;
 use Illuminate\Container\Attributes\Scoped;

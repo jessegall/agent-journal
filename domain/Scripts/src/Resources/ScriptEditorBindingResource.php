@@ -6,10 +6,10 @@ namespace Domain\Scripts\Resources;
 
 use App\Agents\Models\Agent;
 use App\Agents\Resources\AgentResource;
-use App\Inboxes\Models\Inbox;
-use App\Inboxes\Resources\InboxResource;
 use App\Deprecated\Models\Support\Attributes\RelatedResourceOf;
 use App\Deprecated\Models\Support\RelatedResource;
+use App\Inboxes\Models\Inbox;
+use App\Inboxes\Resources\InboxResource;
 use Carbon\CarbonImmutable;
 use Domain\Scripts\Models\ScriptEditor;
 use Spatie\LaravelData\Attributes\Validation\Ulid;

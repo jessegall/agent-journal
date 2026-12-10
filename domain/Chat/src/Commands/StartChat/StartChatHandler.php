@@ -6,9 +6,9 @@ namespace Domain\Chat\Commands\StartChat;
 
 use App\Deprecated\Bus\Attributes\Atomic;
 use App\Deprecated\Bus\Concerns\InteractsWithBus;
+use App\Deprecated\Support\Data\RecordIdentity;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
-use App\Deprecated\Support\Data\RecordIdentity;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Generator;
 

@@ -11,7 +11,7 @@ use Domain\Scripts\Data\CompiledScript;
 use Domain\Scripts\Data\ScriptScenario;
 use Domain\Scripts\Data\ScriptSource;
 
-/** A checked script and the inputs its rehearsal uses. 
+/** A checked script and the inputs its rehearsal uses.
  * @deprecated
  */
 final readonly class ScriptTestStart

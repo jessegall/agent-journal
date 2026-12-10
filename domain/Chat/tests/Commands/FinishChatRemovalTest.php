@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Commands;
 
+use App\Deprecated\Support\Files\Dtos\FilePath;
+use App\Deprecated\Support\Files\Enums\RootFolder;
+use App\Deprecated\Support\Files\FileService;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Commands\AttachUploads\AttachUploadsCommand;
 use App\Messages\Commands\StoreUpload\StoreUploadCommand;
 use App\Messages\Dtos\IncomingFile;
 use App\Messages\Models\Message;
 use App\Messages\Models\Upload;
-use App\Deprecated\Support\Files\Dtos\FilePath;
-use App\Deprecated\Support\Files\Enums\RootFolder;
-use App\Deprecated\Support\Files\FileService;
 use Domain\Chat\Commands\FinishChatRemoval\FinishChatRemovalCommand;
 use Domain\Chat\Exceptions\ChatRemovalUnfinished;
 use Domain\Chat\Tests\TestCase;

@@ -13,7 +13,6 @@ use App\Deprecated\Support\Resolver\ResolverFactory;
 use Domain\Scripts\Dtos\Support\ScriptTriggerSelection;
 use Domain\Scripts\Models\ScriptRun;
 use PhpOption\Option;
-use Domain\Scripts\Resolvers\ScriptRunResolver;
 
 /**
  * The run a trigger is answered by: the run it started, else the actor's unfinished run on this work, which the new

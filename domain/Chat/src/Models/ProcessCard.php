@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Models;
 
-use App\Inboxes\Models\Inbox;
 use App\Deprecated\Mcp\Concerns\Linkable;
 use App\Deprecated\Models\Support\JournalModel;
 use App\Deprecated\Processes\Models\ProcessRun;
@@ -12,6 +11,7 @@ use App\Deprecated\Records\RecordMetadata;
 use App\Deprecated\States\Data\ChangeOrigin;
 use App\Deprecated\States\Data\FactAddress;
 use App\Deprecated\Support\Data\RecordIdentity;
+use App\Inboxes\Models\Inbox;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Enums\RunPresentation;
 use Domain\Chat\Events\RunPresentationChanged;

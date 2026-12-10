@@ -14,7 +14,7 @@ use Domain\Scripts\Dtos\Support\EditorDeadline;
 use Domain\Scripts\Models\ScriptEditor;
 use Illuminate\Support\Collection;
 
-/** @extends AbstractResolver<Collection<int, ScriptEditor>> 
+/** @extends AbstractResolver<Collection<int, ScriptEditor>>
  * @deprecated
  */
 final class DueScriptEditorResolver extends AbstractResolver

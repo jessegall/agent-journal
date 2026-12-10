@@ -1,0 +1,35 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Records;
+
+use App\Engine\Domains\RootModel;
+use App\Engine\Records\Exceptions\RecordTypeUnknown;
+use Illuminate\Database\Eloquent\Relations\Relation;
+
+/**
+ * The record types the listed domains offer, by the short word that names each: Laravel's enforced morph map, filled
+ * by the engine's service provider from each domain's recordTypes().
+ */
+final readonly class RecordTypes
+{
+    public function typeOf(RootModel $record): string
+    {
+        return $record->getMorphClass();
+    }
+
+    /**
+     * @return class-string<RootModel>
+     */
+    public function classOf(string $type): string
+    {
+        $class = Relation::getMorphedModel($type);
+
+        if ($class === null || ! is_a($class, RootModel::class, true)) {
+            throw RecordTypeUnknown::for($type);
+        }
+
+        return $class;
+    }
+}

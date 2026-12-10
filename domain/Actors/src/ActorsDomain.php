@@ -52,6 +52,11 @@ final readonly class ActorsDomain implements Domain
         return [];
     }
 
+    public function recordTypes(): array
+    {
+        return ['actor' => Actor::class];
+    }
+
     // ----------[ Reads ]----------
 
     /**

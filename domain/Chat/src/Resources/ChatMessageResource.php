@@ -6,12 +6,12 @@ namespace Domain\Chat\Resources;
 
 use App\Deprecated\Actors\ActorReference;
 use App\Deprecated\Actors\Concerns\IncludesAuthorFields;
-use App\Inboxes\Models\Inbox;
-use App\Inboxes\Resources\InboxResource;
 use App\Deprecated\Models\Support\Attributes\RelatedResourceOf;
 use App\Deprecated\Models\Support\RelatedResource;
 use App\Deprecated\Records\Concerns\IncludesRecordMetadata;
 use App\Deprecated\Records\RecordMetadata;
+use App\Inboxes\Models\Inbox;
+use App\Inboxes\Resources\InboxResource;
 use Domain\Chat\Enums\ChatMessageType;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;

@@ -6,11 +6,11 @@ namespace Domain\Chat\Support;
 
 use App\Deprecated\Actors\Contracts\CurrentActor;
 use App\Deprecated\Http\Navigation\Contracts\DeclaredPageCatalogue;
-use App\Inboxes\Models\Inbox;
 use App\Deprecated\Notifications\Contracts\NotificationTargetQuery;
 use App\Deprecated\Notifications\Dtos\NotificationLink;
 use App\Deprecated\Resolvers\Inboxes\InboxResolver;
 use App\Deprecated\Support\IdList;
+use App\Inboxes\Models\Inbox;
 use Domain\Questions\Dtos\QuestionSummary;
 use Domain\Questions\Models\Question;
 use Domain\Questions\Resolvers\QuestionResolver;

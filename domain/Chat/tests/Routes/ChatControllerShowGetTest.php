@@ -24,13 +24,13 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
-use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Deprecated\Support\DomainBoot;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
 use Tests\Deprecated\Support\Entries\Caller;
 use Tests\Deprecated\Support\Entries\GuardedRouteEntryTestCase;
 use Tests\Deprecated\Support\Entries\RouteCall;
 use Tests\Deprecated\Support\Seeding\TestJournal;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 
 /**
  * The owner opens a chat on its own page, by its inbox.

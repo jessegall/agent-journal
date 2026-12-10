@@ -6,8 +6,8 @@ namespace Domain\Chat\Tests\Machinery;
 
 use App\Agents\Commands\StopAgent\StopAgentCommand;
 use App\Agents\Models\Agent;
-use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Deprecated\Resolvers\Agents\AgentResolver;
+use App\Messages\Commands\SendMessage\SendMessageCommand;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Data\AgentOptionData;
 use Domain\Chat\Data\AgentPageCursorData;

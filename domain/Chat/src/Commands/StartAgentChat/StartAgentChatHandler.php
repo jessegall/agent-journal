@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\StartAgentChat;
 
-use App\Deprecated\Actors\ActorReference;
 use App\Agents\Commands\StartAgent\StartAgentCommand;
+use App\Deprecated\Actors\ActorReference;
 use App\Deprecated\Bus\Concerns\InteractsWithBus;
 use App\Deprecated\Records\Models\GlobalGroup;
 use App\Deprecated\Records\Models\NumberGroup;

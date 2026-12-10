@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Routes;
 
-use App\Messages\Models\Message;
 use App\Deprecated\Support\Data\RecordIdentity;
+use App\Messages\Models\Message;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Commands\PostChatMessage\PostChatMessageCommand;
 use Illuminate\Support\Str;

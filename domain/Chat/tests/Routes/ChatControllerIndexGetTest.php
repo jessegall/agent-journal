@@ -7,13 +7,13 @@ namespace Domain\Chat\Tests\Routes;
 use App\Inboxes\Models\Inbox;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
-use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Deprecated\Support\DomainBoot;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
 use Tests\Deprecated\Support\Entries\Caller;
 use Tests\Deprecated\Support\Entries\GuardedRouteEntryTestCase;
 use Tests\Deprecated\Support\Entries\RouteCall;
 use Tests\Deprecated\Support\Seeding\TestJournal;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 
 /**
  * The chats index opens the owner's newest chat by its inbox; with no chat at all it opens New chat, and makes no chat

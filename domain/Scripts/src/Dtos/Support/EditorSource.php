@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Dtos\Support;
 
-/** The script and owner whose current editor is requested. 
+/** The script and owner whose current editor is requested.
  * @deprecated
  */
 final readonly class EditorSource

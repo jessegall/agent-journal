@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Support;
 
 use App\Agents\Models\Agent;
-use App\Inboxes\Models\Inbox;
 use App\Deprecated\Projects\Exceptions\ModelMissing;
 use App\Deprecated\Resolvers\Agents\AgentResolver;
+use App\Inboxes\Models\Inbox;
 use Domain\Chat\Data\ChatItemsPageData;
 use Domain\Chat\Exceptions\SubagentViewRefused;
 use Domain\Chat\Support\ChatAgentCatalogue;

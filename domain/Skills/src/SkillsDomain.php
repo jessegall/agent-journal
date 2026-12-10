@@ -70,6 +70,11 @@ final readonly class SkillsDomain implements Domain
         return [dirname(__DIR__).'/routes/web.php'];
     }
 
+    public function recordTypes(): array
+    {
+        return ['skill' => Skill::class];
+    }
+
     // ----------[ Reads ]----------
 
     /**

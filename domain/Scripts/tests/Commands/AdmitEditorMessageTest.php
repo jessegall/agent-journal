@@ -8,10 +8,10 @@ use App\Deprecated\Sessions\Support\StartProfileKey;
 use Domain\Scripts\Commands\AdmitEditorMessage\AdmitEditorMessageCommand;
 use Domain\Scripts\Commands\StopScriptEditorBinding\StopScriptEditorBindingCommand;
 use Illuminate\Support\Str;
-use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\Deprecated\TestCase;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 
 /**
  * A message through an editor's inbox moves its idle deadline on from now, wakes a stopped binding and lets a save

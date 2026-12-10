@@ -9,13 +9,13 @@ use Domain\Chat\ChatDomain;
 use Domain\Chat\Http\Pages\Chat\ChatPage;
 use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
 use Inertia\Testing\AssertableInertia;
-use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Deprecated\Support\DomainBoot;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
 use Tests\Deprecated\Support\Entries\Caller;
 use Tests\Deprecated\Support\Entries\GuardedRouteEntryTestCase;
 use Tests\Deprecated\Support\Entries\RouteCall;
 use Tests\Deprecated\Support\Seeding\TestJournal;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 
 /**
  * The owner opens a chat with one of its agents' terminal next to it: a child page of the chat at its own address.

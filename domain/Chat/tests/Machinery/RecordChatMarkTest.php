@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Machinery;
 
-use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Deprecated\Records\Commands\DeliverDueFacts\DeliverDueFactsCommand;
 use App\Deprecated\Records\Enums\FactDeliveryStatus;
 use App\Deprecated\Records\Models\PendingFactDelivery;
@@ -19,6 +18,7 @@ use App\Deprecated\States\StartPayloads\SessionStart;
 use App\Deprecated\States\ToolWorkRootState;
 use App\Deprecated\Support\Data\RecordIdentity;
 use App\Deprecated\Support\Files\Enums\RootFolder;
+use App\Messages\Commands\SendMessage\SendMessageCommand;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Enums\ChatMessageType;

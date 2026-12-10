@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\RemoveChat;
 
-use App\Deprecated\Access\Models\User;
 use App\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use App\Agents\Models\Agent;
+use App\Deprecated\Access\Models\User;
 use App\Deprecated\Bus\Attributes\Atomic;
 use App\Deprecated\Bus\Concerns\InteractsWithBus;
 use App\Deprecated\Bus\Results\AfterCommit;
-use App\Inboxes\Commands\RemoveInboxMembers\RemoveInboxMembersCommand;
-use App\Inboxes\Models\Inbox;
 use App\Deprecated\Resolvers\Agents\AgentResolver;
 use App\Deprecated\Support\IdList;
 use App\Deprecated\Support\Resolver\Attributes\Load;
 use App\Deprecated\Support\Resolver\Attributes\Lock;
 use App\Deprecated\Support\Resolver\Attributes\Many;
+use App\Inboxes\Commands\RemoveInboxMembers\RemoveInboxMembersCommand;
+use App\Inboxes\Models\Inbox;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Jobs\FinishChatRemoval;
 use Domain\Chat\Models\Chat;

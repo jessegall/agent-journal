@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages\Chat\Resolvers;
 
-use App\Deprecated\Actors\Contracts\CurrentActor;
 use App\Agents\Models\Agent;
+use App\Deprecated\Actors\Contracts\CurrentActor;
 use App\Deprecated\Http\Pages\PageDataResolver;
 use Domain\Chat\Data\SubagentsData;
 use Domain\Chat\Dtos\Support\AttachedChatSelection;

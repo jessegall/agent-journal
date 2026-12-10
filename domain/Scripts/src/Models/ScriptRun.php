@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Models;
 
-use Domain\Scripts\Models\Concerns\Api\ScriptRunRelationApi;
 use App\Deprecated\Actors\ActorReference;
 use App\Deprecated\Mcp\Concerns\Linkable;
 use App\Deprecated\Models\Support\Attributes\ResolverNarrowing;
@@ -22,6 +21,7 @@ use Domain\Scripts\Enums\ScriptRunStatus;
 use Domain\Scripts\Events\ScriptRunFinished;
 use Domain\Scripts\Events\ScriptRunStarted;
 use Domain\Scripts\Events\ScriptRunSuspended;
+use Domain\Scripts\Models\Concerns\Api\ScriptRunRelationApi;
 use Domain\Scripts\Resources\ScriptRunResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -31,7 +31,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
-use Domain\Scripts\Models\ScriptStep;
 
 /**
  * @property string $id
@@ -61,10 +60,10 @@ use Domain\Scripts\Models\ScriptStep;
 #[Table('script_runs')]
 final class ScriptRun extends JournalModel implements RootModel
 {
-    use ScriptRunRelationApi;
     use BelongsToOneActor;
     use HasActorColumns;
     use Linkable;
+    use ScriptRunRelationApi;
 
     /**
      * @return array<string, string>

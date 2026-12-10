@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Tests\Mcp;
 
-use App\Mcp\JournalServer;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use App\Mcp\JournalServer;
 use Domain\Questions\Mcp\Tools\CreateQuestionTool;
 
 #[Tests(CreateQuestionTool::class)]

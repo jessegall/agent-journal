@@ -7,7 +7,7 @@ namespace Domain\Scripts\Exceptions;
 use App\Deprecated\Bus\Contracts\CommandRefusal;
 use RuntimeException;
 
-/** A script editor or its grant cannot be used for this change. 
+/** A script editor or its grant cannot be used for this change.
  * @deprecated
  */
 final class ScriptEditorRefused extends RuntimeException implements CommandRefusal

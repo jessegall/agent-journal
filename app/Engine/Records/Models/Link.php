@@ -1,0 +1,118 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Records\Models;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\RootModel;
+use App\Engine\Records\Events\LinkCreated;
+use App\Engine\Records\Events\LinkDeleted;
+use App\Engine\Records\Exceptions\LinkRefused;
+use App\Engine\Records\RecordReference;
+use App\Engine\Records\Resources\LinkResource;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
+
+/**
+ * Two records of any domains joined, in either direction: the engine's own root.
+ *
+ * @property string $id
+ * @property string $actor_id
+ * @property string $source_type
+ * @property string $source_id
+ * @property string $target_type
+ * @property string $target_id
+ */
+#[Table('record_links')]
+final class Link extends RootModel
+{
+    // ----------[ Constructors ]----------
+
+    /**
+     * A new link between two records not linked yet, either way round.
+     */
+    public static function create(Actor $actor, RecordReference $source, RecordReference $target): self
+    {
+        self::assertNotItself($source, $target);
+        self::assertNotLinked($source, $target);
+
+        $link = new self();
+        $link->actor_id = $actor->getKey();
+        $link->source_type = $source->type;
+        $link->source_id = $source->id;
+        $link->target_type = $target->type;
+        $link->target_id = $target->id;
+        $link->save();
+        $link->raise(new LinkCreated($link->id, $source->toText(), $target->toText()));
+
+        return $link;
+    }
+
+    // ----------[ Mutations ]----------
+
+    public function delete(): bool
+    {
+        $deleted = (bool) parent::delete();
+        $this->raise(new LinkDeleted($this->id, $this->source()->toText(), $this->target()->toText()));
+
+        return $deleted;
+    }
+
+    // ----------[ Answers ]----------
+
+    public function asResource(): LinkResource
+    {
+        return new LinkResource($this->id, $this->source()->toText(), $this->target()->toText());
+    }
+
+    public function source(): RecordReference
+    {
+        return new RecordReference($this->source_type, $this->source_id);
+    }
+
+    public function target(): RecordReference
+    {
+        return new RecordReference($this->target_type, $this->target_id);
+    }
+
+    // ----------[ Rules ]----------
+
+    private static function assertNotItself(RecordReference $source, RecordReference $target): void
+    {
+        if ($source->is($target)) {
+            throw LinkRefused::toItself($source->toText());
+        }
+    }
+
+    private static function assertNotLinked(RecordReference $source, RecordReference $target): void
+    {
+        if (self::query()->joining($source, $target)->exists()) {
+            throw LinkRefused::alreadyLinked($source->toText(), $target->toText());
+        }
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function touching(Builder $query, RecordReference $record): void
+    {
+        $asSource = [['source_type', $record->type], ['source_id', $record->id]];
+        $asTarget = [['target_type', $record->type], ['target_id', $record->id]];
+
+        $query->where(static fn (Builder $either) => $either->where($asSource)->orWhere($asTarget));
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function joining(Builder $query, RecordReference $one, RecordReference $other): void
+    {
+        $query->touching($one)->touching($other);
+    }
+}

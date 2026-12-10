@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Commands;
 
-use App\Messages\Dtos\IncomingFile;
-use App\Messages\Models\Message;
-use App\Messages\Models\Upload;
 use App\Deprecated\Support\Files\Dtos\FilePath;
 use App\Deprecated\Support\Files\Enums\RootFolder;
 use App\Deprecated\Support\Files\FileService;
+use App\Messages\Dtos\IncomingFile;
+use App\Messages\Models\Message;
+use App\Messages\Models\Upload;
 use Domain\Chat\Commands\PostChatMessage\PostChatMessageCommand;
 use Domain\Chat\Tests\TestCase;
 use Tests\Deprecated\Support\CommitsHookRecords;

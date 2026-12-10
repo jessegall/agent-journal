@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Controllers\Membership;
 
+use App\Agents\Models\Agent;
 use App\Deprecated\Actors\ActorReference;
 use App\Deprecated\Actors\Contracts\CurrentActor;
-use App\Agents\Models\Agent;
 use App\Deprecated\Bus\Attributes\DispatchesCommand;
 use App\Deprecated\Bus\Contracts\CommandBus;
 use Domain\Chat\Commands\StartChat\StartChatCommand;

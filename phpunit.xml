@@ -32,6 +32,7 @@
         <!-- The app's own parts beside the engine: sign-in. -->
         <testsuite name="App">
             <directory>tests/Http</directory>
+            <directory>tests/Mcp</directory>
         </testsuite>
         <!-- The old code's suites below run only when named by their testsuite option. -->
         <testsuite name="Unit">

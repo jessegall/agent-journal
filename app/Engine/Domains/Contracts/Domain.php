@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Domains\Contracts;
 
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Domains\RootModel;
 
 /**
  * A domain built on the engine: the one class another domain, a page, a listener or a tool touches. It lists by hand
@@ -51,4 +52,11 @@ interface Domain
      * @return list<string>
      */
     public function routes(): array;
+
+    /**
+     * The roots the domain offers as records, by the short word that names their type.
+     *
+     * @return array<string, class-string<RootModel>>
+     */
+    public function recordTypes(): array;
 }

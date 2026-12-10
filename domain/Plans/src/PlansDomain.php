@@ -98,6 +98,11 @@ final readonly class PlansDomain implements Domain
         return [dirname(__DIR__).'/routes/web.php'];
     }
 
+    public function recordTypes(): array
+    {
+        return ['plan' => Plan::class];
+    }
+
     // ----------[ Reads ]----------
 
     /**

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Inboxes\Tests\Mcp;
 
 use App\Engine\Actors\KeyedActor;
-use App\Mcp\JournalServer;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use App\Mcp\JournalServer;
 use Domain\Inboxes\Mcp\Tools\CreateInboxTool;
 
 #[Tests(CreateInboxTool::class)]

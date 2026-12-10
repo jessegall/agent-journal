@@ -10,13 +10,13 @@ use App\Deprecated\Http\Layouts\Agents\AgentsPageLayout;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Http\Pages\Agents\Sheets\AgentActivitySheetPage;
 use Inertia\Testing\AssertableInertia;
-use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Deprecated\Support\DomainBoot;
 use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
 use Tests\Deprecated\Support\Entries\Caller;
 use Tests\Deprecated\Support\Entries\GuardedRouteEntryTestCase;
 use Tests\Deprecated\Support\Entries\RouteCall;
 use Tests\Deprecated\Support\Seeding\TestJournal;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 
 /**
  * The owner opens an agent's Recent activity in a sheet beside the agent's own page, its General tab still chosen under it; a

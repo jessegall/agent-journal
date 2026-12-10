@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Commands\FinishChatRemoval;
 
 use App\Agents\Models\AgentSession;
-use App\Inboxes\Models\Inbox;
-use App\Messages\Models\Upload;
 use App\Deprecated\Resolvers\Agents\AgentSessionResolver;
 use App\Deprecated\Resolvers\Inboxes\InboxResolver;
 use App\Deprecated\Support\Files\Contracts\FileService;
@@ -15,6 +13,8 @@ use App\Deprecated\Support\Files\Enums\RootFolder;
 use App\Deprecated\Support\Resolver\Attributes\Load;
 use App\Deprecated\Support\Resolver\Attributes\Lock;
 use App\Deprecated\Support\Resolver\Attributes\Many;
+use App\Inboxes\Models\Inbox;
+use App\Messages\Models\Upload;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Exceptions\ChatRemovalUnfinished;
 use Illuminate\Database\Eloquent\Collection;

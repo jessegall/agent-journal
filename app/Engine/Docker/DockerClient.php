@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Docker;
 
+use App\Deprecated\Support\Files\Contracts\FileService;
+use App\Deprecated\Support\Files\Dtos\FilePath;
 use App\Engine\Docker\Contracts\DockerImage;
 use App\Engine\Docker\Data\ContainerConfigData;
 use App\Engine\Docker\Data\ContainerUsageData;
@@ -17,8 +19,6 @@ use App\Engine\Docker\Dtos\ContainerSummary;
 use App\Engine\Docker\Dtos\ExecStart;
 use App\Engine\Docker\Dtos\ExecState;
 use App\Engine\Docker\Support\DockerLogText;
-use App\Deprecated\Support\Files\Contracts\FileService;
-use App\Deprecated\Support\Files\Dtos\FilePath;
 use GuzzleHttp\Handler\CurlMultiHandler;
 use GuzzleHttp\Psr7\BufferStream;
 use Illuminate\Container\Attributes\Config;

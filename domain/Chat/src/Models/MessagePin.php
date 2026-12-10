@@ -6,10 +6,10 @@ namespace Domain\Chat\Models;
 
 use App\Deprecated\Actors\ActorReference;
 use App\Deprecated\Mcp\Concerns\Linkable;
-use App\Messages\Models\Message;
 use App\Deprecated\Models\Support\BelongsToOneActor;
 use App\Deprecated\Models\Support\JournalModel;
 use App\Deprecated\Records\RecordMetadata;
+use App\Messages\Models\Message;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Events\MessagePinRemoved;
 use Domain\Chat\Models\Concerns\BelongsToChat;

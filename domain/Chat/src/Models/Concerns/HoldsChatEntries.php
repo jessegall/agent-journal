@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Models\Concerns;
 
-use App\Messages\Models\Message;
 use App\Deprecated\Support\Data\RecordIdentity;
+use App\Messages\Models\Message;
 use Domain\Chat\Models\ChatMessage;
 use Domain\Questions\Dtos\QuestionNotificationKey;
 use Illuminate\Database\Eloquent\Collection;

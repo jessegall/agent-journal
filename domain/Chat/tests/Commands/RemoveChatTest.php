@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Commands;
 
-use App\Inboxes\Models\Inbox;
-use App\Messages\Models\Message;
 use App\Deprecated\Resolvers\Agents\AgentResolver;
 use App\Deprecated\Resolvers\Inboxes\InboxResolver;
 use App\Deprecated\Sessions\Jobs\StopDepartingSession;
+use App\Inboxes\Models\Inbox;
+use App\Messages\Models\Message;
 use Domain\Chat\Commands\RemoveChat\RemoveChatCommand;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Jobs\FinishChatRemoval;
 use Domain\Chat\Tests\TestCase;
 use Illuminate\Support\Facades\Queue;
-use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Deprecated\Support\CommitsHookRecords;
 use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 
 #[TestsCommand(RemoveChatCommand::class)]
 final class RemoveChatTest extends TestCase

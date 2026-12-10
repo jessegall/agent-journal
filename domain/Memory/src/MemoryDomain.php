@@ -70,6 +70,11 @@ final readonly class MemoryDomain implements Domain
         return [dirname(__DIR__).'/routes/web.php'];
     }
 
+    public function recordTypes(): array
+    {
+        return ['memory' => Memory::class];
+    }
+
     // ----------[ Reads ]----------
 
     /**
