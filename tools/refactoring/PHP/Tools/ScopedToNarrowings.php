@@ -39,6 +39,7 @@ use RuntimeException;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Throwable;
+use UnitEnum;
 use Tools\Refactoring\PHP\Steps\DropUnusedImports;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
@@ -653,6 +654,10 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
 
         if (is_array($value) && isset($value['path'])) {
             return self::fetchOf($input, $value['path']);
+        }
+
+        if ($value instanceof UnitEnum) {
+            return new Expr\ClassConstFetch(new Node\Name\FullyQualified($value::class), $value->name);
         }
 
         if (is_object($value)) {
