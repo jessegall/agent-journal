@@ -16,7 +16,6 @@ use App\Support\Reflection\Reflector;
 use Illuminate\Contracts\Container\Container;
 use PhpOption\Option;
 use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -62,7 +61,7 @@ final readonly class PipelineRulesValidator extends ArchitectureValidator
      */
     public function paths(): array
     {
-        return [base_path('app'), ...DomainFileReader::domainCode(), base_path('tests/Fixtures/Modules')];
+        return [base_path('app'), ...self::domainCode(), base_path('tests/Fixtures/Modules')];
     }
 
     public function collect(ParsedFile $file): array

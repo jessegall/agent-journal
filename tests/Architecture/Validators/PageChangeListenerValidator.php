@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators;
 
 use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ParsedFile;
 use Tests\Architecture\Engine\FixtureCase;
 
@@ -34,7 +33,7 @@ final readonly class PageChangeListenerValidator extends ArchitectureValidator
 
     public function paths(): array
     {
-        return [resource_path('js'), ...DomainFileReader::domainFolders('resources/js')];
+        return [resource_path('js'), ...self::domainFolders('resources/js')];
     }
 
     public function collect(ParsedFile $file): array

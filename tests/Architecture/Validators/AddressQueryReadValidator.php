@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators;
 
 use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ParsedFile;
 use Tests\Architecture\Engine\FixtureCase;
 
@@ -57,7 +56,7 @@ final readonly class AddressQueryReadValidator extends ArchitectureValidator
     {
         $root = $this->rootFolder();
 
-        return [$root.'/resources/js', ...DomainFileReader::pathsMatching($root.'/domain/*/resources/js')];
+        return [$root.'/resources/js', ...self::pathsMatching($root.'/domain/*/resources/js')];
     }
 
     public function collect(ParsedFile $file): array

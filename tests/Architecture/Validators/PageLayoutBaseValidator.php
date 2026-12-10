@@ -13,7 +13,6 @@ use PhpParser\Node\Stmt\ClassConst;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Return_;
 use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -55,8 +54,8 @@ final readonly class PageLayoutBaseValidator extends ArchitectureValidator
         return [
             $root.'/app',
             $root.'/resources/js',
-            ...DomainFileReader::pathsMatching($root.'/domain/*/src'),
-            ...DomainFileReader::pathsMatching($root.'/domain/*/resources/js'),
+            ...self::pathsMatching($root.'/domain/*/src'),
+            ...self::pathsMatching($root.'/domain/*/resources/js'),
         ];
     }
 

@@ -143,7 +143,7 @@ final readonly class EventGroupValidator extends ArchitectureValidator
     {
         $faults = [];
 
-        foreach ($this->domainFolders() as $folder) {
+        foreach ($this->baseFolders() as $folder) {
             $count = count(self::baseNamesIn($facts, $folder));
 
             if ($count !== 1) {
@@ -285,7 +285,7 @@ final readonly class EventGroupValidator extends ArchitectureValidator
         return [
             ...ParsedFile::filesMatching(base_path('app/*/Events')),
             ...ParsedFile::filesMatching(base_path('app/*/Events/*')),
-            ...$this->domainFolders(),
+            ...$this->baseFolders(),
         ];
     }
 
@@ -294,7 +294,7 @@ final readonly class EventGroupValidator extends ArchitectureValidator
      *
      * @return list<string>
      */
-    private function domainFolders(): array
+    private function baseFolders(): array
     {
         if ($this->domainEventFolders !== []) {
             return $this->domainEventFolders;

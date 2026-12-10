@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators;
 
 use Tests\Architecture\Engine\ArchitectureValidator;
-use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ParsedFile;
 use Tests\Architecture\Engine\FixtureCase;
 
@@ -66,7 +65,7 @@ final readonly class ScriptShapeValidator extends ArchitectureValidator
     {
         return [
             base_path(self::SHELL),
-            ...DomainFileReader::pathsMatching(base_path('domain/*/resources/js')),
+            ...self::pathsMatching(base_path('domain/*/resources/js')),
         ];
     }
 

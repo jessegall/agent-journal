@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators;
 
-use Tests\Support\ScanCache\DomainFileReader;
 
 /**
  * Claude Code, Codex and the like are drivers, so no name or text calls one a program. Program keeps its own meaning
@@ -140,9 +139,9 @@ final readonly class DriverWordValidator extends WordLineValidator
     {
         return [
             app_path(),
-            ...DomainFileReader::domainCode(),
+            ...self::domainCode(),
             resource_path('js'),
-            ...DomainFileReader::domainFolders('resources/js'),
+            ...self::domainFolders('resources/js'),
         ];
     }
 

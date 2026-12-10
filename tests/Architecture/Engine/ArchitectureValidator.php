@@ -39,7 +39,37 @@ abstract readonly class ArchitectureValidator implements CodeDependentScan, File
      */
     public function paths(): array
     {
-        return [base_path('app'), ...DomainFileReader::domainCode()];
+        return [base_path('app'), ...self::domainCode()];
+    }
+
+    /**
+     * The src folder of every domain: what a rule names in paths() beside app.
+     *
+     * @return list<string>
+     */
+    protected static function domainCode(): array
+    {
+        return DomainFileReader::domainCode();
+    }
+
+    /**
+     * The folder of that path inside every domain that has one, such as domain/<Name>/resources/js for 'resources/js'.
+     *
+     * @return list<string>
+     */
+    protected static function domainFolders(string $inside): array
+    {
+        return DomainFileReader::domainFolders($inside);
+    }
+
+    /**
+     * The files and folders that match the pattern, as glob reads it: what a rule names in paths().
+     *
+     * @return list<string>
+     */
+    protected static function pathsMatching(string $pattern): array
+    {
+        return DomainFileReader::pathsMatching($pattern);
     }
 
     /**

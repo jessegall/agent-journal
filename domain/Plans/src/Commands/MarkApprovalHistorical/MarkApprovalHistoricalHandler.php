@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Commands\MarkApprovalHistorical;
 
-use App\Bus\Contracts\CommandHandler;
+use Domain\Plans\Commands\Support\PlanCommandHandler;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
@@ -14,7 +14,7 @@ use Domain\Plans\Resolvers\PlanResolver;
 /**
  * Marks the plan's current approval historical.
  */
-final readonly class MarkApprovalHistoricalHandler implements CommandHandler
+final readonly class MarkApprovalHistoricalHandler extends PlanCommandHandler
 {
     /**
      * @param  PlanResolver<Plan>  $plan
