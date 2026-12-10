@@ -506,7 +506,9 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
         $isOnlyCalledByHandle = $handle !== null && $method->isPrivate() && self::callsOf($class, $method) !== []
             && count(self::callsOf($class, $method)) === count(self::callsOf($handle, $method));
 
-        if ($first === null || ! $first->type instanceof Node\Name || ! $isOnlyCalledByHandle) {
+        $isPassedOn = array_any(self::callsOf($class, $method), static fn (Expr\MethodCall $call): bool => $call->isFirstClassCallable());
+
+        if ($first === null || ! $first->type instanceof Node\Name || ! $isOnlyCalledByHandle || $isPassedOn) {
             return null;
         }
 
