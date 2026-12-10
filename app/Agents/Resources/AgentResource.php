@@ -67,7 +67,7 @@ class AgentResource extends Resource
         public readonly string $name,
         #[Ulid]
         public readonly string|null $projectId,
-        public readonly StartProfileKey $profileKey,
+        public readonly StartProfileKey|null $profileKey,
         public readonly WorkspaceMode|null $workspaceMode,
         public readonly int $workspaceRevision,
         public readonly int $projectRevision,

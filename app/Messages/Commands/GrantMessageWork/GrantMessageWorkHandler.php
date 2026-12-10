@@ -83,6 +83,10 @@ final readonly class GrantMessageWorkHandler implements CommandHandler
 
         $session = $found->get();
 
+        if ($session->profile_key === null || $session->profile_revision === null) {
+            return ReaderAction::Participate;
+        }
+
         return $this->profiles->messageWork($session->profile_key, $session->profile_revision);
     }
 

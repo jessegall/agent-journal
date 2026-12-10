@@ -254,7 +254,7 @@ final readonly class ChatAgentCatalogue
 
     /**
      * The profile the agent's rights are weighed against: its live session's pin, or the profile it would start on;
-     * each pin is read once for the whole list.
+     * each pin is read once for the whole list. An agent without a profile is limited by none.
      *
      * @param  array<string, SessionAuthorization>  $read
      */
@@ -262,6 +262,11 @@ final readonly class ChatAgentCatalogue
     {
         $key = $session->profile_key ?? $agent->profile_key;
         $revision = $session?->profile_revision;
+
+        if ($key === null) {
+            return new SessionAuthorization();
+        }
+
         $readKey = "{$key}@{$revision}";
 
         $read[$readKey] ??= $this->snapshotOf($key, $revision)->authorization;

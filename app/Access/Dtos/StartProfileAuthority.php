@@ -13,10 +13,17 @@ use Spatie\LaravelData\Dto;
  */
 final class StartProfileAuthority extends Dto implements AuthoritySource
 {
-    public function __construct(public readonly ProfileSnapshot $profile) {}
+    /**
+     * @param  ProfileSnapshot|null  $profile  the profile revision the start was pinned to; none for an agent without one
+     */
+    public function __construct(public readonly ProfileSnapshot|null $profile = null) {}
 
     public function description(): string
     {
+        if ($this->profile === null) {
+            return 'an agent without a profile';
+        }
+
         return "revision {$this->profile->revision} of profile {$this->profile->key->key}";
     }
 
@@ -33,11 +40,6 @@ final class StartProfileAuthority extends Dto implements AuthoritySource
     public function canUseAgentProject(): bool
     {
         return true;
-    }
-
-    public function profileKey(): string
-    {
-        return (string) $this->profile->key;
     }
 
     public function isOwner(): bool

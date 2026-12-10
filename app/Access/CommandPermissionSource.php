@@ -68,15 +68,17 @@ final readonly class CommandPermissionSource implements CommandPermissionResolve
         return $this->grantedBy($profile);
     }
 
-    private function admittedProfile(AgentSession $session): ProfileSnapshot
+    private function admittedProfile(AgentSession $session): ProfileSnapshot|null
     {
-        try {
-            $profileKey = $session->profile_key;
+        $profileKey = $session->profile_key;
+        $revision = $session->profile_revision;
 
-            return $this->profiles->admittedPin(
-                $profileKey,
-                $session->profile_revision,
-            );
+        if ($profileKey === null || $revision === null) {
+            return null;
+        }
+
+        try {
+            return $this->profiles->admittedPin($profileKey, $revision);
         } catch (ProfileRetired|ProfileMissing $cause) {
             throw ActorNotAllowed::withoutStoredAuthority(
                 'agent whose profile is no longer admitted',
@@ -86,8 +88,14 @@ final readonly class CommandPermissionSource implements CommandPermissionResolve
 
     }
 
-    private function grantedBy(ProfileSnapshot $profile): ShellPermission
+    private function grantedBy(ProfileSnapshot|null $profile): ShellPermission
     {
+        if ($profile === null) {
+            $everything = ShellPermission::granted('no profile', ProcessGrant::everything());
+
+            return self::afterRevocations($everything);
+        }
+
         $source = "profile:{$profile->key}@{$profile->revision}";
 
         $granted = ShellPermission::granted($source, $profile->processGrants());

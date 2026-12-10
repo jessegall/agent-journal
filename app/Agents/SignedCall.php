@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Agents;
 
 use App\Agents\Exceptions\ApiFieldInvalid;
-use App\Sessions\Support\StartProfilePin;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 
@@ -62,31 +61,6 @@ final readonly class SignedCall
         );
 
         return self::sign($token, $signedFields);
-    }
-
-    /**
-     * An agent call's signature: the signed fields with the start's pinned profile key and revision after it, so a call
-     * cannot claim another profile than the one it was started with.
-     *
-     * @throws ApiFieldInvalid
-     */
-    public static function agentSignatureFor(
-        string $token,
-        string $method,
-        string $url,
-        string $callId,
-        int $issuedAt,
-        string $body,
-        StartProfilePin $profile,
-    ): string {
-        return self::sign(
-            $token,
-            [
-                ...self::signedFields($method, $url, $callId, $issuedAt, $body),
-                $profile->key->key,
-                (string) $profile->revision,
-            ],
-        );
     }
 
     /**

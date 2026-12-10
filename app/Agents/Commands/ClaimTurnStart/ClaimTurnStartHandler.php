@@ -72,9 +72,21 @@ final readonly class ClaimTurnStartHandler implements CommandHandler
     {
         $this->drivers->get($session->driver_key)->assertStartableByJournal();
 
-        if ($this->profiles->isRevisionRetired($session->profile_key, $session->profile_revision)) {
+        if ($this->hasRetiredProfile($session)) {
             throw ProfileRefused::retiredRevision();
         }
+
+    /**
+     * Whether the session was started on a profile revision that is retired since; a session without a profile has none.
+     */
+    private function hasRetiredProfile(AgentSession $session): bool
+    {
+        if ($session->profile_key === null || $session->profile_revision === null) {
+            return false;
+        }
+
+        return $this->profiles->isRevisionRetired($session->profile_key, $session->profile_revision);
+    }
     }
 
     /**

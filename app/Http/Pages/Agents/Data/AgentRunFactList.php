@@ -31,7 +31,7 @@ final class AgentRunFactList extends Data
         public readonly AgentSessionDisplay $sessionDetails,
         public readonly DriverKey|null $sessionDriver,
         public readonly string $project,
-        public readonly StartProfileKey $profileKey,
+        public readonly StartProfileKey|null $profileKey,
         public readonly string|null $startedBy,
         public readonly CarbonImmutable|null $createdAt,
         public readonly CarbonImmutable|null $lastWorkedAt,

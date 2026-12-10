@@ -44,8 +44,8 @@ final class AgentStart extends Dto
         public readonly string $name,
         #[Hidden]
         public readonly AgentStartConfiguration $configuration,
-        #[Required, Max(100)]
-        public readonly StartProfileKey $profileKey,
+        #[Max(100)]
+        public readonly StartProfileKey|null $profileKey = null,
         #[DataCollectionOf(AgentProjectChoiceData::class), Max(20), DistinctList('projectId')]
         public readonly array $projects = [],
         #[Ulid, WithCast(LowercaseCast::class), RequiredWith('projects'), SelectedFrom('projects', 'projectId')]

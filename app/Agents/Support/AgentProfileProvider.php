@@ -23,11 +23,27 @@ final readonly class AgentProfileProvider
     public function profileAuthorizationOf(AgentResource $agent): SessionAuthorization
     {
         if ($agent->liveSession->doesNotExist()) {
-            return $this->profiles->snapshotFor($agent->profileKey)->authorization;
+            return $this->currentAuthorizationOf($agent);
         }
 
         $session = $agent->liveSession->resolve();
 
+        if ($session->profileKey === null || $session->startRevision === null) {
+            return new SessionAuthorization();
+        }
+
         return $this->profiles->admittedPin($session->profileKey, $session->startRevision)->authorization;
+    }
+
+    /**
+     * The authorization of the agent's profile as it stands now; an agent without a profile is limited by none.
+     */
+    private function currentAuthorizationOf(AgentResource $agent): SessionAuthorization
+    {
+        if ($agent->profileKey === null) {
+            return new SessionAuthorization();
+        }
+
+        return $this->profiles->snapshotFor($agent->profileKey)->authorization;
     }
 }

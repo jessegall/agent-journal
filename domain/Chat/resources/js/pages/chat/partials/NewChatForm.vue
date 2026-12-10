@@ -21,13 +21,12 @@ import NewChatAccountSetup from "./NewChatAccountSetup.vue";
 import NewChatProjectPicker from "./NewChatProjectPicker.vue";
 
 /**
- * New chat, centered on its page: it starts an agent of the chosen profile, the main agent unless another is picked,
- * on the chosen account with an optional name, and the start opens the new chat.
+ * New chat, centered on its page: it starts an agent without a profile unless one is picked, on the chosen account
+ * with an optional name, and the start opens the new chat.
  */
 const props = defineProps<{
     chatName: string;
     profiles: NewChatPage["profiles"];
-    defaultProfileKey: NewChatPage["defaultProfileKey"];
     projectChoices: NewChatPage["projectChoices"];
     startProjectId: NewChatPage["startProjectId"];
 }>();
@@ -36,7 +35,8 @@ const TITLE_MAXIMUM = 120;
 
 const { viewer, startAccounts } = useAppContext();
 const viewerId = viewer.value.id ?? "guest";
-const profileKey = ref<string | null>(props.defaultProfileKey);
+const NO_PROFILE = "";
+const profileKey = ref<string>(NO_PROFILE);
 const choice = useStartDriverChoice(
     () => takeNewChatDraft(viewerId),
     (driver) => props.profiles.find((profile) => profile.key === profileKey.value)
@@ -61,7 +61,10 @@ const readyProjects = computed(() => props.projectChoices.filter((project) => pr
 if (props.startProjectId !== null && readyProjects.value.some((project) => project.id === props.startProjectId)) {
     projects.setMode(props.startProjectId, "direct");
 }
-const profileOptions = computed(() => props.profiles.map((profile) => ({ value: profile.key, label: profile.label })));
+const profileOptions = computed(() => [
+    { value: NO_PROFILE, label: "No profile" },
+    ...props.profiles.map((profile) => ({ value: profile.key, label: profile.label })),
+]);
 const starting = useKeyedForm();
 const isStarting = computed(() => starting.form.processing || starting.checkingReceipt.value);
 const refusal = ref<string | null>(null);
@@ -72,7 +75,6 @@ const refusal = ref<string | null>(null);
 const notReady = computed<string | null>(() => {
     if (startAccounts.value.length === 0) return "Connect an account to start an agent.";
     if (choice.choice() === null) return "Choose a signed-in account, a model and an effort.";
-    if (profileKey.value === null) return "Choose the profile the agent starts on.";
 
     return null;
 });
@@ -120,7 +122,7 @@ function start(): void {
         startAgent.url(),
         {
             title: title.value.trim() || null,
-            profileKey: profileKey.value,
+            profileKey: profileKey.value === NO_PROFILE ? null : profileKey.value,
             driver: selected.family,
             accountId: selected.accountId,
             model: selected.model,

@@ -26,17 +26,14 @@ use App\Http\Support\ListReadRegistry;
 use App\Inboxes\Contracts\DepartingInboxSource;
 use App\Inboxes\KeptInboxParticipation;
 use App\Providers\Concerns\LoadsCoreRoutes;
-use App\Sessions\AgentClientConfiguration;
 use App\Sessions\Commands\StopDepartingSessions\StopDepartingSessionsCommand;
 use App\Sessions\Commands\StopIdleDrivers\StopIdleDriversCommand;
 use App\Sessions\Contracts\AgentCallContext;
 use App\Sessions\Contracts\AgentCatalogue as AgentCatalogueContract;
 use App\Sessions\Contracts\CurrentSession;
 use App\Sessions\Contracts\SessionOriginProvider as ProviderContract;
-use App\Sessions\Contracts\SessionTokenSource as SessionTokenSourceContract;
 use App\Sessions\Exceptions\AgentContextMissing;
 use App\Sessions\SessionOriginProvider;
-use App\Sessions\SessionTokenSource;
 use App\Sessions\StartEnvironment;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Container\Container;
@@ -166,12 +163,6 @@ final class AgentsServiceProvider extends ServiceProvider
         $this->app->bind(ProviderContract::class, SessionOriginProvider::class);
 
         $this->app->bind(StartEnvironment::class, StartEnvironment::ofCurrentProcess(...));
-        $this->app->bind(SessionTokenSourceContract::class, SessionTokenSource::class);
-
-        $this->app->bind(
-            AgentClientConfiguration::class,
-            fn ($app) => $app->make(SessionTokenSourceContract::class)->forCurrentStart(),
-        );
     }
 
     private function registerAgentActors(ActorProviderRegistration $actors): void

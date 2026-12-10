@@ -10,7 +10,6 @@ use App\Agents\Dtos\AgentStart;
 use App\Agents\Dtos\AgentStartConfiguration;
 use App\Drivers\DriverKey;
 use App\Drivers\DriverService;
-use App\Sessions\Data\ProfileBase;
 use App\Settings\Contracts\EnabledSettingsGroup as EnabledGroupValues;
 use App\Settings\Contracts\SettingsSource;
 use App\Settings\DisabledSettingsGroup;
@@ -102,7 +101,6 @@ final readonly class ReporterStart
                 model: $model,
                 effort: $account->startEffort ?? $driver->defaultEffort(),
             ),
-            profileKey: ProfileBase::reporter()->key,
         );
     }
 

@@ -24,7 +24,6 @@ use App\Projects\Models\Project;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Projects\ProjectResolver;
 use App\Sessions\Commands\OpenSession\OpenSessionCommand;
-use App\Sessions\Data\ProfileBase;
 use App\Sessions\Dtos\SessionOptions;
 use App\Skills\Commands\HandSessionSkills\HandSessionSkillsCommand;
 use App\Skills\SessionSkillService;
@@ -111,12 +110,11 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
     }
 
     /**
-     * The agent the terminal session runs, on the base agent profile, in the project.
+     * The agent the terminal session runs, without a profile, in the project.
      */
     private function newAgent(RegisterTerminalSessionCommand $command, Project $project): Agent
     {
-        $profileKey = ProfileBase::agent()->key;
-        $agent = Agent::create($command->agentName, $profileKey, $project);
+        $agent = Agent::create($command->agentName, $project);
 
         return $agent;
     }

@@ -29,10 +29,10 @@ final class AgentDispatch extends Dto
         public readonly string $name,
         #[Hidden]
         public readonly AgentStartConfiguration $configuration,
-        #[Required, Max(100)]
-        public readonly StartProfileKey $profileKey,
         #[Required]
         public readonly string $brief,
+        #[Max(100)]
+        public readonly StartProfileKey|null $profileKey = null,
     ) {}
 
     /**

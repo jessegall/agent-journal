@@ -162,7 +162,6 @@ function form() {
         props: {
             chatName: "Chat 4",
             profiles: [{ key: "agent", label: "Main agent", description: "Talks with you." }],
-            defaultProfileKey: "agent",
             startProjectId: null,
             projectChoices: [
                 { id: "project-one", label: "Library", isReady: true, allowsWorktrees: true, item: itemOf("project-one", "Library") },

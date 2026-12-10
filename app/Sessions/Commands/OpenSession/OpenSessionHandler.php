@@ -15,6 +15,7 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Commands\OpenSessionStack\OpenSessionStackCommand;
 use App\Sessions\Contracts\AgentProfileReader;
 use App\Sessions\Data\ProfileSnapshot;
+use App\Sessions\Data\ProfileStartPolicy;
 use App\Sessions\Dtos\SessionOptions;
 use App\Sessions\Dtos\StartPolicy;
 use App\Sessions\Exceptions\AgentNotAvailable;
@@ -63,6 +64,13 @@ final readonly class OpenSessionHandler implements CommandHandler
     private function reserve(Agent $agent, SessionOptions $options): AgentSession
     {
         $key = $agent->profile_key;
+
+        if ($key === null) {
+            $policy = ProfileStartPolicy::defaults()->startPolicyOf();
+
+            return $this->lockForStart($agent, fn (): AgentSession => $this->opened($agent, $options, null, $policy));
+        }
+
         $profile = $this->profileForStart($key);
         $revision = $profile->revision;
 
@@ -113,7 +121,7 @@ final readonly class OpenSessionHandler implements CommandHandler
     private function opened(
         Agent $agent,
         SessionOptions $options,
-        StartProfilePin $pin,
+        StartProfilePin|null $pin,
         StartPolicy $policy,
     ): AgentSession {
         $session = $agent->createAgentSession($options, $pin);

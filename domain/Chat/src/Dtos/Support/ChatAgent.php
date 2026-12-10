@@ -24,7 +24,7 @@ final readonly class ChatAgent
     public function __construct(
         public string $agentId,
         public string $name,
-        public StartProfileKey $profileKey,
+        public StartProfileKey|null $profileKey,
         public AssigneeIdentity $assignee,
         public bool $isRetired,
         public AgentPresence $presence,

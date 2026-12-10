@@ -50,13 +50,20 @@ final class SkillRecipientResolver extends AbstractResolver
     }
 
     /**
-     * The profile revision the session was started with, and that profile's skill access.
+     * The profile revision the session was started with, and that profile's skill access; none for a session started
+     * without a profile.
      */
     private function profile(): StartProfile
     {
         $key = $this->session->profile_key;
-        $snapshot = $this->profiles->snapshotAt($key, $this->session->profile_revision);
+        $revision = $this->session->profile_revision;
         $availability = SkillAvailabilityResolver::forProfile($key)->resolve();
+
+        if ($key === null || $revision === null) {
+            return new StartProfile(null, $availability);
+        }
+
+        $snapshot = $this->profiles->snapshotAt($key, $revision);
 
         return StartProfile::of($snapshot, $availability);
     }

@@ -10,7 +10,6 @@ import NewChatForm from "./partials/NewChatForm.vue";
 defineProps<{
     conversation: NewChatPage["conversation"];
     profiles: NewChatPage["profiles"];
-    defaultProfileKey: NewChatPage["defaultProfileKey"];
     projectChoices: NewChatPage["projectChoices"];
     suggestedName: NewChatPage["suggestedName"];
     startProjectId: NewChatPage["startProjectId"];
@@ -28,7 +27,6 @@ defineProps<{
             <NewChatForm
                 :chat-name="suggestedName"
                 :profiles="profiles"
-                :default-profile-key="defaultProfileKey"
                 :project-choices="projectChoices"
                 :start-project-id="startProjectId"
             />

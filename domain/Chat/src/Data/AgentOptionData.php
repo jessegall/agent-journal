@@ -47,7 +47,7 @@ final class AgentOptionData extends Data
         public readonly string $name,
         #[Hidden]
         public readonly AgentSessionDisplay $sessionDetails,
-        public readonly StartProfileKey $profileKey,
+        public readonly StartProfileKey|null $profileKey,
         public readonly bool $isRetired,
         public readonly AgentPresence $presence,
         public readonly string $presenceLabel,

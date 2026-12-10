@@ -77,7 +77,7 @@ use PhpOption\Option;
  * @property string $id
  * @property string $name
  * @property string|null $project_id
- * @property StartProfileKey $profile_key
+ * @property StartProfileKey|null $profile_key
  * @property int $project_revision
  * @property int $workspace_revision
  * @property CarbonImmutable|null $retired_at
@@ -187,14 +187,14 @@ class Agent extends JournalModel implements
     // ----------[ Constructors ]----------
 
     /**
-     * A new agent on the profile it uses by default, working in scratch until it is given a folder; its records belong
-     * to the project given, as the local project's do, or to none.
+     * A new agent, working in scratch until it is given a folder, on the profile given or on none; its records belong to
+     * the project given, as the local project's do, or to none.
      */
     public static function create(
         string $name,
-        StartProfileKey $profileKey,
         Project|null $recordProject = null,
         int|null $number = null,
+        StartProfileKey|null $profileKey = null,
     ): self {
         $agent = self::named($name, $profileKey, $number);
         $agent->project_id = $recordProject?->id;
@@ -209,8 +209,8 @@ class Agent extends JournalModel implements
     public static function createForParent(
         self $parent,
         string $name,
-        StartProfileKey $profileKey,
         int|null $number = null,
+        StartProfileKey|null $profileKey = null,
     ): self {
         $agent = self::named($name, $profileKey, $number);
         $agent->parent_agent_id = $parent->id;
@@ -887,7 +887,7 @@ class Agent extends JournalModel implements
 
     // ----------[ Queries ]----------
 
-    private static function named(string $name, StartProfileKey $profileKey, int|null $number = null): self
+    private static function named(string $name, StartProfileKey|null $profileKey, int|null $number = null): self
     {
         $agent = new self();
         $agent->name = $name;

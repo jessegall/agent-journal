@@ -52,8 +52,7 @@ final readonly class StartAgentHandler implements CommandHandler
 
         $driver = $this->startableDriver($start);
         $parent = $this->parentFor($start, $driver, $command->actor());
-        $profile = $this->profiles->snapshotFor($start->profileKey);
-        $agent = $this->agentStartedBy($parent, $start, $profile->key);
+        $agent = $this->agentStartedBy($parent, $start);
 
         yield new SetAgentProjectsCommand($agent->id, $start->projectSet());
         yield new ProvisionActorInboxCommand(ActorReference::of($agent), $agent->name);
@@ -101,13 +100,27 @@ final readonly class StartAgentHandler implements CommandHandler
     /**
      * @param  Option<Agent>  $parent
      */
-    private function agentStartedBy(Option $parent, AgentStart $start, StartProfileKey $profileKey): Agent
+    private function agentStartedBy(Option $parent, AgentStart $start): Agent
     {
+        $profileKey = $this->startableProfileKey($start);
+
         if ($parent->isDefined()) {
-            return Agent::createForParent($parent->get(), $start->name, $profileKey, $start->number);
+            return Agent::createForParent($parent->get(), $start->name, $start->number, $profileKey);
         }
 
-        return Agent::create($start->name, $profileKey, number: $start->number);
+        return Agent::create($start->name, number: $start->number, profileKey: $profileKey);
+    }
+
+    /**
+     * The key of the profile the start names, once the profile is found; none when it names none.
+     */
+    private function startableProfileKey(AgentStart $start): StartProfileKey|null
+    {
+        if ($start->profileKey === null) {
+            return null;
+        }
+
+        return $this->profiles->snapshotFor($start->profileKey)->key;
     }
 
     private function startableDriver(AgentStart $start): AgentDriver

@@ -30,7 +30,6 @@ use Domain\Chat\Http\Pages\Chat\Resolvers\ChatRunningCommandDataResolver;
 use Domain\Chat\Http\Pages\Chat\Resolvers\ChatUnreadCountDataResolver;
 use Domain\Chat\Http\Pages\Chat\Resolvers\ConversationHeaderDataResolver;
 use Domain\Chat\Http\Pages\NewChat\Resolvers\SuggestedNameDataResolver;
-use Domain\Chat\Http\Pages\Resolvers\DefaultProfileKeyDataResolver;
 use Domain\Chat\Http\Pages\Resolvers\ProfilesDataResolver;
 use Domain\Chat\Http\Projects\ProjectDialogProvider;
 use Domain\Chat\Http\Requests\ChatRequest;
@@ -63,8 +62,6 @@ final class NewChatPage extends PageObject
     public function __construct(
         #[DataCollectionOf(StartableProfileData::class), DataResolver(ProfilesDataResolver::class)]
         public readonly ClosureLazy|Collection $profiles,
-        #[DataResolver(DefaultProfileKeyDataResolver::class)]
-        public readonly ClosureLazy|StartProfileKey $defaultProfileKey,
         #[DataCollectionOf(ProjectChoiceData::class), DataResolver(ProjectChoicesDataResolver::class, invalidatedBy: [PageData::Projects])]
         public readonly LiveProp|array $projectChoices,
         #[Ulid, DataResolver(StartProjectIdDataResolver::class)]

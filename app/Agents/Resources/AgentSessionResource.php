@@ -78,9 +78,9 @@ final class AgentSessionResource extends Resource
         public readonly string $accountId,
         public readonly string $model,
         public readonly string $effort,
-        public readonly StartProfileKey $profileKey,
+        public readonly StartProfileKey|null $profileKey,
         #[MapInputName('profile_revision')]
-        public readonly int $startRevision,
+        public readonly int|null $startRevision,
         public readonly string|null $turnFailure,
         #[Ulid]
         public readonly string|null $skillGenerationId,

@@ -8,7 +8,6 @@ use App\Agents\AgentContext;
 use App\Agents\Exceptions\CredentialRefused;
 use App\Agents\Models\AgentSession;
 use App\Agents\SignedCall;
-use App\Sessions\Support\StartProfilePin;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -42,11 +41,10 @@ final readonly class AgentContextFactory
      */
     public function admitSession(AgentSession $session, string $body): AdmittedAgent
     {
-        $pin = new StartProfilePin($session->profile_key, (int) $session->profile_revision);
         $call = new SignedCall((string) Str::ulid(), CarbonImmutable::now(), SignedCall::digestOf($body));
 
         $context = AgentContext::ofSession($session, $call);
-        $authority = $this->profiles->admit($pin->key, $pin->revision);
+        $authority = $this->profiles->admit($session->profile_key, $session->profile_revision);
 
         return new AdmittedAgent(
             $context,

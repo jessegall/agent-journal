@@ -12,7 +12,7 @@ use Illuminate\Container\Attributes\Scoped;
 
 /**
  * What a profile's sessions may be given now: the skills switched off for the whole journal, and the profile's own
- * access to each skill.
+ * access to each skill; a session without a profile has no access of its own.
  *
  * @extends AbstractResolver<SkillAvailability>
  */
@@ -20,11 +20,14 @@ use Illuminate\Container\Attributes\Scoped;
 final class SkillAvailabilityResolver extends AbstractResolver
 {
     private function __construct(
-        private readonly StartProfileKey $key,
+        private readonly StartProfileKey|null $key,
         private readonly ProfileSettingsReader $profiles,
     ) {}
 
-    public static function forProfile(StartProfileKey $key): self
+    /**
+     * The availability for a session on the profile, or on none.
+     */
+    public static function forProfile(StartProfileKey|null $key): self
     {
         return self::construct(key: $key);
     }
@@ -32,7 +35,7 @@ final class SkillAvailabilityResolver extends AbstractResolver
     protected function resolveValue(): SkillAvailability
     {
         $disabledKeys = DisabledSkillKeysResolver::all()->resolve();
-        $accesses = $this->profiles->skillAccesses($this->key);
+        $accesses = $this->key === null ? [] : $this->profiles->skillAccesses($this->key);
 
         return SkillAvailability::of($disabledKeys, $accesses);
     }

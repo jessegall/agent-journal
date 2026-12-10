@@ -31,7 +31,7 @@ trait AgentLatestSessionApi
     /**
      * Makes a agent session of the record through AgentSession::create.
      */
-    public function createAgentSession(\App\Sessions\Dtos\SessionOptions $options, \App\Sessions\Support\StartProfilePin $pin): AgentSession
+    public function createAgentSession(\App\Sessions\Dtos\SessionOptions $options, \App\Sessions\Support\StartProfilePin|null $pin = null): AgentSession
     {
         return AgentSession::create($this, $options, $pin);
     }

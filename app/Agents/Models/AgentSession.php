@@ -72,8 +72,8 @@ use PhpOption\Option;
  * @property string $account_id
  * @property string $model
  * @property string $effort
- * @property StartProfileKey $profile_key
- * @property int $profile_revision
+ * @property StartProfileKey|null $profile_key
+ * @property int|null $profile_revision
  * @property string|null $skill_generation_id
  * @property list<string> $skill_keys
  * @property string|null $container_id
@@ -232,10 +232,10 @@ final class AgentSession extends JournalModel implements RootModel
     }
 
     /**
-     * A new session of the agent on the driver and account, with the model and effort chosen and its profile pinned;
-     * its stack opens on the base states once it is saved.
+     * A new session of the agent on the driver and account, with the model and effort chosen and its profile pinned
+     * when it has one; its stack opens on the base states once it is saved.
      */
-    public static function create(Agent $agent, SessionOptions $options, StartProfilePin $pin): self
+    public static function create(Agent $agent, SessionOptions $options, StartProfilePin|null $pin = null): self
     {
         $session = new self();
         $session->setOpening($agent, $options, $pin);
@@ -742,15 +742,15 @@ final class AgentSession extends JournalModel implements RootModel
         return new SessionOptions($this->driver_key, $this->account_id, $this->model, $this->effort);
     }
 
-    private function setOpening(Agent $agent, SessionOptions $options, StartProfilePin $pin): void
+    private function setOpening(Agent $agent, SessionOptions $options, StartProfilePin|null $pin): void
     {
         $this->agent_id = $agent->id;
         $this->driver_key = $options->driver;
         $this->account_id = $options->accountId;
         $this->model = $options->model;
         $this->effort = $options->effort;
-        $this->profile_key = $pin->key;
-        $this->profile_revision = $pin->revision;
+        $this->profile_key = $pin?->key;
+        $this->profile_revision = $pin?->revision;
         $this->status = SessionStatus::Active;
         $this->turn_status = TurnStatus::Idle;
     }

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { provideChatScrollScopes } from "../composables/useChatScrollScopes";
 import Button from "@components/button/Button.vue";
-import Chip from "@components/display/Chip.vue";
 import SettingGroup from "@components/display/SettingGroup.vue";
 import SkeletonBar from "@components/feedback/SkeletonBar.vue";
 import ChatSkeleton from "../components/chat/ChatSkeleton.vue";
@@ -28,14 +27,12 @@ const words = {
     title: "Write this script with the script editor agent",
     detail: "A chat of its own, just for this script. It appears only here.",
     agent: "Script editor agent",
-    profile: "script-editor",
     knowledge: "Knows the keywords, hook moments, events, objects and commands for this script.",
     reads: "Reads this draft",
     writes: "Writes into this draft as changes you can undo",
     checks: "Checks the script before it answers",
     tests: "Tests against the fake driver, with results under Test",
     saves: "Saves a revision when you ask it to",
-    limits: "Its tools are limited to this draft and chat.",
     start: "Start the chat",
     newChat: "New chat",
     remove: "End and remove",
@@ -188,12 +185,7 @@ function change(address: string): void {
                     <p class="text-small text-text-3">{{ words.detail }}</p>
                     <SettingGroup :label="words.agent">
                         <div class="space-y-2 p-3">
-                            <div class="flex items-center justify-between gap-2">
-                                <p class="text-field font-semibold">{{ words.agent }}</p>
-                                <Chip
-                                    ><code>{{ words.profile }}</code></Chip
-                                >
-                            </div>
+                            <p class="text-field font-semibold">{{ words.agent }}</p>
                             <p class="text-small text-text-2">{{ words.knowledge }}</p>
                             <ul class="space-y-1 text-small">
                                 <template v-for="capability in capabilities" :key="capability">
@@ -201,9 +193,6 @@ function change(address: string): void {
                                         <Icon name="tick" :size="13" class="text-tone-good" /> {{ capability }}
                                     </li>
                                 </template>
-                                <li class="flex items-start gap-2 text-text-3">
-                                    <Icon name="lock" :size="13" /> {{ words.limits }}
-                                </li>
                             </ul>
                         </div>
                     </SettingGroup>

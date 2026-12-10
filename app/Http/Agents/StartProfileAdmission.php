@@ -14,15 +14,19 @@ use App\Sessions\Support\StartProfileKey;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 /**
- * Loads the admitted profile revision an agent's start was pinned to; any reason it cannot is the same refused
- * credential, so a reply never says whether a profile exists.
+ * Loads the admitted profile revision an agent's start was pinned to, or none for a start without a profile; any
+ * reason it cannot is the same refused credential, so a reply never says whether a profile exists.
  */
 final readonly class StartProfileAdmission
 {
     public function __construct(private AgentProfileReader $profiles) {}
 
-    public function admit(StartProfileKey $profileKey, int $revision): AuthoritySource
+    public function admit(StartProfileKey|null $profileKey, int|null $revision): AuthoritySource
     {
+        if ($profileKey === null || $revision === null) {
+            return new StartProfileAuthority();
+        }
+
         try {
             return new StartProfileAuthority(
                 $this->profiles->admittedPin($profileKey, $revision),

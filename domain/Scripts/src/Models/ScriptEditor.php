@@ -45,7 +45,7 @@ use PhpOption\Option;
  * @property string $id
  * @property string $name
  * @property string|null $project_id
- * @property StartProfileKey $profile_key
+ * @property StartProfileKey|null $profile_key
  * @property int $project_revision
  * @property int $workspace_revision
  * @property CarbonImmutable|null $retired_at

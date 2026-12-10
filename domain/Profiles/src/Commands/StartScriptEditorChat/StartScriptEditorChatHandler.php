@@ -16,7 +16,6 @@ use App\Bus\Results\AfterCommit;
 use App\Drivers\DriverService;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Resolvers\Accounts\AccountResolver;
-use App\Sessions\Data\ProfileBase;
 use App\Sessions\Support\StartProfileKey;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
@@ -125,8 +124,6 @@ final readonly class StartScriptEditorChatHandler extends ProfileCommandHandler
 
     private function startFor(StartProfileKey $profile): AgentStart
     {
-        $base = ProfileBase::scriptEditor();
-
         $accounts = $this->accounts->byLabel()->resolve()->map(static fn (Account $account) => $account->asResource());
 
         foreach ($this->drivers->containerDrivers() as $driver) {
@@ -148,7 +145,6 @@ final readonly class StartScriptEditorChatHandler extends ProfileCommandHandler
                     model: $account->startModel ?? $driver->models()[0],
                     effort: $account->startEffort ?? $driver->defaultEffort(),
                 ),
-                profileKey: $base->key,
             );
         }
 
