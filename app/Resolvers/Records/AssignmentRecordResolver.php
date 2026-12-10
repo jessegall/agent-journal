@@ -15,12 +15,12 @@ use App\Support\IdListPage;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
+use App\Support\Resolver\Delegates\PaginatorResolver;
 use App\Support\Resolver\Enums\ReadLock;
 use App\Support\Resolver\ModelResolver;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
-use Illuminate\Pagination\LengthAwarePaginator;
-use App\Support\Resolver\Delegates\PaginatorResolver;
 
 /**
  * The AssignmentRecord records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -83,6 +83,7 @@ class AssignmentRecordResolver extends ModelResolver
     {
         return self::delegateTo(CollectionResolver::byId(...$ids));
     }
+
     /**
      * One page of the records of the ids, the page the request asks for; a missing one is refused by name.
      *

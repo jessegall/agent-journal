@@ -9,15 +9,15 @@ use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
+use App\Support\Resolver\Delegates\PaginatorResolver;
 use App\Support\Resolver\Enums\ReadLock;
 use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
 use Domain\Problems\Data\ProblemSubject;
 use Domain\Problems\Models\Problem;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
-use Illuminate\Pagination\LengthAwarePaginator;
-use App\Support\Resolver\Delegates\PaginatorResolver;
 
 /**
  * The Problem records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -88,6 +88,7 @@ class ProblemResolver extends ModelResolver
     {
         return self::delegateTo(CollectionResolver::byId(...$ids));
     }
+
     /**
      * One page of the records of the ids, the page the request asks for; a missing one is refused by name.
      *
