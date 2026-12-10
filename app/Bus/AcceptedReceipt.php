@@ -9,6 +9,8 @@ use Closure;
 
 /**
  * The receipt the outermost command of this request was accepted under, for a write that keeps it as its origin.
+ *
+ * @deprecated
  */
 final class AcceptedReceipt
 {

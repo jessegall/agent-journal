@@ -8,6 +8,8 @@ use App\Search\Dtos\SourcePosition;
 
 /**
  * How a provider's batch ends: the range exhausted, more after these hits, still scanning, failed, or refreshed.
+ *
+ * @deprecated
  */
 interface BatchOutcome
 {

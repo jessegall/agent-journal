@@ -7,6 +7,9 @@ namespace App\Bus\Exceptions;
 use RuntimeException;
 use Throwable;
 
+/**
+ * @deprecated
+ */
 final class MiddlewareSwallowedFailure extends RuntimeException
 {
     public static function by(string $middleware, Throwable $failure): self

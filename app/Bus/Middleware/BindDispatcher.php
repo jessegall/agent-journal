@@ -12,6 +12,8 @@ use Closure;
 /**
  * Binds the actor of this request to the command as its dispatcher, so a handler reads who dispatched it from the
  * command; a call without an actor is refused here, before the stack is admitted.
+ *
+ * @deprecated
  */
 final readonly class BindDispatcher implements CommandMiddleware
 {

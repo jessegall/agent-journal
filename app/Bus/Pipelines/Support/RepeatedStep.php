@@ -9,6 +9,8 @@ use Closure;
 
 /**
  * Steps run round after round while a condition holds for the value.
+ *
+ * @deprecated
  */
 final readonly class RepeatedStep extends Step
 {

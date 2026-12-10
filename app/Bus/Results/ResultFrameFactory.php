@@ -20,6 +20,8 @@ use Illuminate\Database\ConnectionInterface;
  * Makes the answer frames of producers: a resolved command handler named by the method that declares handle, a
  * required transaction listener, and a held callback driven inside its scope, each with the answer work of the
  * transaction attempt it runs in.
+ *
+ * @deprecated
  */
 final readonly class ResultFrameFactory
 {

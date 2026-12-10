@@ -12,6 +12,8 @@ use RuntimeException;
 
 /**
  * A command would write a record outside the project its sender works in.
+ *
+ * @deprecated
  */
 final class CrossProjectWrite extends RuntimeException implements CodedRefusal, CommandRefusal
 {

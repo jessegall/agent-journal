@@ -7,6 +7,9 @@ namespace App\Bus\Exceptions;
 use RuntimeException;
 use Throwable;
 
+/**
+ * @deprecated
+ */
 final class CommandRetryExhausted extends RuntimeException
 {
     public static function for(string $command, int $attempts, Throwable|null $previous = null): self

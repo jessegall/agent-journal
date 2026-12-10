@@ -21,6 +21,8 @@ use Illuminate\Database\ConnectionInterface;
  * A command that comes while a transaction is open joins it, with no savepoint, once its isolation and limits fit: a
  * command inside a running one runs joined to it, the first inside a stack transaction becomes the running command, and
  * the first inside a registered outer owner's transaction owns its unit.
+ *
+ * @deprecated
  */
 final readonly class JoinOpenTransaction implements Pipe
 {

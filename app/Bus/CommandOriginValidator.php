@@ -10,6 +10,8 @@ use Closure;
 
 /**
  * A precondition and its outcome for one submitted command instance.
+ *
+ * @deprecated
  */
 final class CommandOriginValidator
 {

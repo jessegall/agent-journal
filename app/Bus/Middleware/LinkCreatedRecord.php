@@ -16,6 +16,9 @@ use Closure;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @deprecated
+ */
 final readonly class LinkCreatedRecord implements CommandMiddleware
 {
     public function __construct(

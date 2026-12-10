@@ -7,6 +7,8 @@ namespace App\Bus;
 /**
  * What the registry's checks have read so far of every owner's declarations: the owners in order, each command with
  * its handler and the checked middleware. Each pipe of the registry's pipeline adds its part.
+ *
+ * @deprecated
  */
 final readonly class CommandDeclarationSet
 {

@@ -12,6 +12,8 @@ use Illuminate\Database\Eloquent\Model;
  * Removes the links of records deleted during a command, for the middleware that unlinks a deleted record and for a
  * record removed in its own deleting event, then runs the transaction listeners at once, so what rested on the links
  * ends before the caller reads on.
+ *
+ * @deprecated
  */
 final readonly class LinkRemoval
 {

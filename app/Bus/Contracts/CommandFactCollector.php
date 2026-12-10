@@ -9,6 +9,8 @@ use Closure;
 /**
  * What a command's own code asks of the facts its transaction collects: run the required work now, and hold an
  * operation's facts until it returns.
+ *
+ * @deprecated
  */
 interface CommandFactCollector
 {

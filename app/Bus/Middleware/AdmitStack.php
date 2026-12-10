@@ -13,6 +13,8 @@ use Closure;
 /**
  * Admits a command of a signed agent to its own session's stack before any transaction starts, so the operations on
  * one stack run one after another; a nested command joins the admission of its outer one.
+ *
+ * @deprecated
  */
 final readonly class AdmitStack implements CommandMiddleware
 {

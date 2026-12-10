@@ -24,6 +24,8 @@ use Illuminate\Contracts\Container\Container;
  * Runs the transaction listeners of a unit's facts inside the transaction: it closes the open slot, takes the facts
  * first in first out and runs each one's listeners in order, never through the dispatcher, counting each fact against
  * its attempt's limit. One run of the listeners runs at a time, and a listener's failure marks the unit failed.
+ *
+ * @deprecated
  */
 final readonly class TransactionListenerRunner
 {

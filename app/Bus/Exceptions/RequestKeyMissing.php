@@ -14,6 +14,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * A command that runs only under a request key was sent without one.
+ *
+ * @deprecated
  */
 final class RequestKeyMissing extends InvalidArgumentException implements CodedRefusal, CommandRefusal
 {

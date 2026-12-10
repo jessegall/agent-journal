@@ -14,6 +14,8 @@ use Spatie\LaravelData\Dto;
 /**
  * What a transaction is opened with: its isolation, or the database's own when it names none, whether it only reads, and
  * how long it waits for a lock and lets a statement run, where 0 is no limit.
+ *
+ * @deprecated
  */
 final class TransactionSetup extends Dto
 {

@@ -14,6 +14,8 @@ use App\Bus\Exceptions\CommandDispatcherMissing;
  * @template TResult
  *
  * @implements CommandContract<TResult>
+ *
+ * @deprecated
  */
 abstract readonly class Command implements CommandContract
 {

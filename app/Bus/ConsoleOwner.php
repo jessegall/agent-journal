@@ -15,6 +15,8 @@ use Illuminate\Support\Str;
 /**
  * A console command acting as the journal's configured owner: the owner the access settings name, under an owner
  * authority, until the command finishes, so the next command starts with no actor.
+ *
+ * @deprecated
  */
 final readonly class ConsoleOwner
 {

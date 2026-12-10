@@ -23,6 +23,8 @@ use Throwable;
 /**
  * The one place a producer's parts are told apart: a command runs now or at the attempt's end, a fact takes its place
  * in the ordered stream, a pending state is queued, a hook's control is recorded and a plain value is the result.
+ *
+ * @deprecated
  */
 final readonly class ResultFrame
 {

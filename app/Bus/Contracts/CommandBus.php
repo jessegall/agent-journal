@@ -10,6 +10,8 @@ use PhpOption\Option;
 /**
  * Runs a command through the middleware and its handler, and gives back the handler's result as an Option: Some of a
  * value, None for a handler that returns nothing; a listener that fails after the commit never reaches the caller.
+ *
+ * @deprecated
  */
 interface CommandBus
 {

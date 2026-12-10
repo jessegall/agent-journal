@@ -9,6 +9,8 @@ use App\Shell\Dtos\ShellPermission;
 
 /**
  * What the current session, or a given actor, may run.
+ *
+ * @deprecated
  */
 interface CommandPermissionQuery
 {

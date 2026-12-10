@@ -10,6 +10,8 @@ use RuntimeException;
 /**
  * The origin a child was declared under is no longer eligible: the producer is discarded, and its delivery owner
  * decides what follows.
+ *
+ * @deprecated
  */
 final class DroppedResultOrigin extends RuntimeException
 {

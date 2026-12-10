@@ -8,6 +8,8 @@ use LogicException;
 
 /**
  * A pipeline lists a class that is neither a pipe nor a pipeline.
+ *
+ * @deprecated
  */
 final class NotAPipelineStep extends LogicException
 {

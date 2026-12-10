@@ -9,6 +9,8 @@ use RuntimeException;
 
 /**
  * A command run while a skill condition evaluates; conditions only read.
+ *
+ * @deprecated
  */
 final class ReadOnlyWriteRefused extends RuntimeException implements CommandRefusal
 {

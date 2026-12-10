@@ -10,6 +10,8 @@ use PhpOption\Option;
 /**
  * Runs a command on the bus as the journal's configured owner, for a console command that changes what only the
  * owner may change.
+ *
+ * @deprecated
  */
 interface OwnerCommandDispatcher
 {

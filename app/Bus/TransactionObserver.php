@@ -13,6 +13,8 @@ use Illuminate\Support\Collection;
 /**
  * Marks the event unit of a connection committed once its outermost transaction commits, so work that runs after the
  * commit may open an owner of its own.
+ *
+ * @deprecated
  */
 final class TransactionObserver extends DatabaseTransactionsManager
 {

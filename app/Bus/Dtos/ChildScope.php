@@ -14,6 +14,8 @@ use Spatie\LaravelData\Dto;
 /**
  * The scopes a child command was declared under: its actor and authority, the signed call context and the engine
  * frame grant. Project and request key are the request's own and stay as they are.
+ *
+ * @deprecated
  */
 final class ChildScope extends Dto
 {

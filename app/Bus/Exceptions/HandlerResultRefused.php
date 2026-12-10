@@ -8,6 +8,8 @@ use LogicException;
 
 /**
  * A handler, hook or state answered with a part its slot does not take; it names the method and the part's type.
+ *
+ * @deprecated
  */
 final class HandlerResultRefused extends LogicException
 {

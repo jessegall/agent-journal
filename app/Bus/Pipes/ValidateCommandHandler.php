@@ -18,6 +18,8 @@ use PhpOption\Option;
 /**
  * Checks every command's handler: a final class built fresh beside its command, whose public handle takes only
  * the command and returns what the grammar allows.
+ *
+ * @deprecated
  */
 final readonly class ValidateCommandHandler implements Pipe
 {

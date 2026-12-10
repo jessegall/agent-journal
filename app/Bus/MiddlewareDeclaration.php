@@ -8,6 +8,8 @@ use App\States\Engine\Enums\MiddlewareStage;
 
 /**
  * A middleware a module adds to the bus: its class, the commands it acts on and the stage it runs in.
+ *
+ * @deprecated
  */
 final readonly class MiddlewareDeclaration
 {

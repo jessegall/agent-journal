@@ -11,6 +11,8 @@ use Spatie\LaravelData\Dto;
 /**
  * A child command an attempt runs at its end, bound to its admitted scopes, with the producer that declared it and its
  * place in the attempt.
+ *
+ * @deprecated
  */
 final class QueuedCommand extends Dto
 {

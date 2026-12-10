@@ -10,6 +10,8 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
  * A result part that publishes a fact, runs a child command or queues a job after commit.
+ *
+ * @deprecated
  */
 final readonly class AfterCommit
 {

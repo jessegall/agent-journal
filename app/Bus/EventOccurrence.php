@@ -9,6 +9,8 @@ use App\States\Contracts\Events\Event;
 /**
  * One fact in an event unit: the event, the chain of facts whose transaction listeners raised it, and the delivery
  * context staged for it while its command ran.
+ *
+ * @deprecated
  */
 final readonly class EventOccurrence
 {

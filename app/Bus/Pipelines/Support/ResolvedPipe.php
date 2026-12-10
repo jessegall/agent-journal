@@ -15,6 +15,8 @@ use Closure;
 /**
  * A pipe of a resolved pipeline, with how its handle method is called, read once by reflection: with the carried
  * value or the context, and with or without the rest of the pipeline as $next.
+ *
+ * @deprecated
  */
 final readonly class ResolvedPipe
 {

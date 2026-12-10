@@ -14,6 +14,8 @@ use Illuminate\Database\DatabaseManager;
 /**
  * Opens a database transaction with its options and runs work in it: the options hold only for that transaction, so
  * nothing is set or reset around it.
+ *
+ * @deprecated
  */
 final readonly class Transaction
 {

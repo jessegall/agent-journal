@@ -12,6 +12,8 @@ use Illuminate\Contracts\Events\Dispatcher;
 /**
  * Stages nothing and delivers a committed fact through the dispatcher bound at delivery, so a dispatcher swapped in
  * later, such as a test's fake, receives it: Core's staging while no area binds one that keeps more.
+ *
+ * @deprecated
  */
 final readonly class DispatcherFactStaging implements FactStaging
 {

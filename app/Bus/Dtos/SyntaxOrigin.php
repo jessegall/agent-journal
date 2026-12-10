@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * A fact the shell syntax gives by itself, such as a > redirect writing its target.
+ *
+ * @deprecated
  */
 final class SyntaxOrigin extends Dto implements FactOrigin
 {

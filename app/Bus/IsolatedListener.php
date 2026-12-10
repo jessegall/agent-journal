@@ -25,6 +25,8 @@ use Throwable;
 /**
  * Runs one listener of a committed fact apart from the others: its failure is handed to the publication and
  * reported, retried when the listener is marked for it, and never thrown to the caller or to the listeners after it.
+ *
+ * @deprecated
  */
 final readonly class IsolatedListener
 {

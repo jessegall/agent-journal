@@ -8,6 +8,8 @@ use App\Bus\Pipelines\Support\Step;
 
 /**
  * What other Core areas use of the Pipelines area's Pipelines.
+ *
+ * @deprecated
  */
 interface PipelineRunner
 {

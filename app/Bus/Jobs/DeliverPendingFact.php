@@ -10,6 +10,8 @@ use Illuminate\Foundation\Queue\Queueable;
 
 /**
  * Hands over the durable deliveries one commit wrote; one that fails waits for the due scan.
+ *
+ * @deprecated
  */
 final class DeliverPendingFact implements ShouldQueue
 {

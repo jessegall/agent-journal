@@ -11,6 +11,8 @@ use App\States\Contracts\Events\RecordedChange;
 /**
  * Writes each recorded change a durable listener takes into the pending deliveries, inside the transaction that raised
  * it, so the delivery commits and rolls back with the change. Keeps the ids it wrote.
+ *
+ * @deprecated
  */
 final class PendingFactWriter
 {

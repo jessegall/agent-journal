@@ -10,6 +10,8 @@ use App\States\Data\StackTarget;
 /**
  * The one owner of an attempt's stack pushes, named by the attempt: it prepares each push on the target's working
  * stack and persists each changed stack once, as the last write of a finalizer pass.
+ *
+ * @deprecated
  */
 interface StatePushOwner
 {

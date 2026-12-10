@@ -9,6 +9,8 @@ use Attribute;
 /**
  * The command runs only under a request key. Its receipt answers a repeat for retentionDays; after that the key is
  * kept as an expired receipt, refused when used again, until refusalDays.
+ *
+ * @deprecated
  */
 #[Attribute(Attribute::TARGET_CLASS)]
 final readonly class RequiresRequestKey

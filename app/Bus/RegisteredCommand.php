@@ -12,6 +12,8 @@ use App\Support\ReceiptRetention;
  * One registered command as the bus runs it: its handler, owner, whether it is exported, its isolation, the actor
  * type it requires, whether the engine may run it, whether it runs only under a request key, how long its receipt
  * is kept, and its ordered module middleware.
+ *
+ * @deprecated
  */
 final readonly class RegisteredCommand
 {

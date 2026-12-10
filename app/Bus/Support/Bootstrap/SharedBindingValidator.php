@@ -12,6 +12,8 @@ use RuntimeException;
 
 /**
  * Refuses a handler or middleware class the container shares: each command builds its own, so none is kept.
+ *
+ * @deprecated
  */
 final readonly class SharedBindingValidator
 {

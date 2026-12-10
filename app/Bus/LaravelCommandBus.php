@@ -21,6 +21,8 @@ use PhpOption\Option;
  * The command bus of one request: a Laravel dispatcher of its own on this request's container, mapped to the registered
  * handlers and piped only through MiddlewareRunner. The shared dispatcher keeps its boot container under Octane, so
  * commands never go through it.
+ *
+ * @deprecated
  */
 final readonly class LaravelCommandBus implements CommandBus, GuardedCommandBus
 {

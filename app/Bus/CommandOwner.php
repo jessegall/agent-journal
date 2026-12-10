@@ -9,6 +9,8 @@ use App\Domains\Domain;
 /**
  * One owner of commands as the registry reads it: its name, its commands, the middleware it adds and the owners it
  * requires; an owner that requires another may use any class of it. The domain foundation builds one per domain; Core is one more.
+ *
+ * @deprecated
  */
 final readonly class CommandOwner
 {

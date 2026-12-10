@@ -9,6 +9,8 @@ use RuntimeException;
 
 /**
  * A command of a domain that is switched off, or that requires one that is: it stays registered but does not run.
+ *
+ * @deprecated
  */
 final class DomainDisabled extends RuntimeException implements CommandRefusal
 {

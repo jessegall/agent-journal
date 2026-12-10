@@ -23,6 +23,8 @@ use Illuminate\Contracts\Queue\ShouldQueue;
  * The work one transaction attempt still owes its producers: queued child commands and pending pushes, each first in
  * first out, and the count of parts the attempt accepted. Facts are not queued here: they take their place in the
  * active unit's ordered stream as they are accepted.
+ *
+ * @deprecated
  */
 final class ResultWork
 {

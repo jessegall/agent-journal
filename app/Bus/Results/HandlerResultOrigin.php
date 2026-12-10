@@ -20,6 +20,8 @@ use Closure;
  * A command handler, held work or a required transaction listener as an answer origin: its result is its public
  * value, which PHPStan checks against Command<TResult> for a handler; its children run as its own actor or through
  * their audited edge; a hook's control is refused. Only a handler's return may carry a business result.
+ *
+ * @deprecated
  */
 final readonly class HandlerResultOrigin implements ResultOrigin
 {

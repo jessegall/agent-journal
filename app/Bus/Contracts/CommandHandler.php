@@ -7,5 +7,7 @@ namespace App\Bus\Contracts;
 /**
  * Marks a class as a command handler: it carries out the one command that names it. Every class in a Handlers folder
  * is one.
+ *
+ * @deprecated
  */
 interface CommandHandler {}

@@ -25,6 +25,8 @@ use Throwable;
  * finishes its unit before it ends.
  *
  * @implements PipelineDefinition<CommandTransactionRun, CommandOutcome>
+ *
+ * @deprecated
  */
 final readonly class RunCommandTransactionPipeline implements PipelineDefinition
 {

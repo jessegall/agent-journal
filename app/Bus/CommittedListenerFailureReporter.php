@@ -10,6 +10,8 @@ use Illuminate\Contracts\Debug\ExceptionHandler;
 
 /**
  * Reports the failure of a listener on a committed fact once, as the write stands.
+ *
+ * @deprecated
  */
 final readonly class CommittedListenerFailureReporter implements CommittedListenerFailuresContract
 {

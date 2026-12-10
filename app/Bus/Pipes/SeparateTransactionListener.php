@@ -22,6 +22,8 @@ use PhpOption\Option;
  * Takes the listeners marked InCommandTransaction out of the dispatcher's map into the transaction map, each event's in
  * the order of their full names, and refuses a transaction listener that defers its work, is registered twice, or
  * belongs to a domain other than the event's owner unless the type it listens through carries the owner's consent.
+ *
+ * @deprecated
  */
 final readonly class SeparateTransactionListener implements Pipe
 {

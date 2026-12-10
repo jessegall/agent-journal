@@ -12,6 +12,8 @@ use App\Sessions\Enums\StartUnavailableReason;
 
 /**
  * A start refused with a stable reason code, which the start's record keeps as its receipt after the rollback.
+ *
+ * @deprecated
  */
 interface StartRefusal extends CommandRefusal
 {

@@ -15,6 +15,9 @@ use Closure;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @deprecated
+ */
 final readonly class UnlinkDeletedRecord implements CommandMiddleware
 {
     public function __construct(

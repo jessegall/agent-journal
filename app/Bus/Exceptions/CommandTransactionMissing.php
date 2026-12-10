@@ -8,6 +8,8 @@ use RuntimeException;
 
 /**
  * Work that must run inside a bus command's transaction ran outside one.
+ *
+ * @deprecated
  */
 final class CommandTransactionMissing extends RuntimeException
 {

@@ -6,6 +6,9 @@ namespace App\Bus\Exceptions;
 
 use RuntimeException;
 
+/**
+ * @deprecated
+ */
 final class ContinuationCalledTwice extends RuntimeException
 {
     public static function by(string $middleware): self

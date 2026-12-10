@@ -6,6 +6,9 @@ namespace App\Bus\Exceptions;
 
 use RuntimeException;
 
+/**
+ * @deprecated
+ */
 final class CommandNestingTooDeep extends RuntimeException
 {
     public static function at(int $depth): self

@@ -9,6 +9,8 @@ use Closure;
 
 /**
  * A lock on a name, so the work of every holder of one name runs one at a time.
+ *
+ * @deprecated
  */
 interface AdvisoryLock
 {

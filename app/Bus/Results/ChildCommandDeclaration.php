@@ -19,6 +19,8 @@ use Closure;
 /**
  * Declares a producer's child commands: each captures the scopes in place now and runs later through the full bus as
  * the producer's actor, or under its origin's check.
+ *
+ * @deprecated
  */
 final readonly class ChildCommandDeclaration
 {

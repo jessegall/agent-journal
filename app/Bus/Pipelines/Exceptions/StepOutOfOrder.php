@@ -9,6 +9,8 @@ use LogicException;
 /**
  * A pipe was handed an input it does not take, or a pipeline ended on an output other than the one its caller reads: a
  * step is missing or stands in the wrong place, which is a definition to read rather than a value to debug.
+ *
+ * @deprecated
  */
 final class StepOutOfOrder extends LogicException
 {

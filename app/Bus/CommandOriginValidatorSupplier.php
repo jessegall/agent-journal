@@ -12,6 +12,8 @@ use PhpOption\Option;
 
 /**
  * Supplies the innermost submitted command's origin check to its transaction.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class CommandOriginValidatorSupplier

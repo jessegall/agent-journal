@@ -14,6 +14,8 @@ use App\Support\Reflection\Reflector;
 /**
  * Wraps domain listeners for availability, in both lanes; the dispatcher runs each after-commit listener isolated,
  * and a transaction listener's failure reaches the command's unit.
+ *
+ * @deprecated
  */
 final readonly class GateListenersByDomain implements Pipe
 {

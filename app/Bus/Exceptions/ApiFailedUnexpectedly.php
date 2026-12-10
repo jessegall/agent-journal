@@ -9,6 +9,8 @@ use Throwable;
 
 /**
  * A call failed with nothing a caller could act on; it is reported under the correlation id the caller is shown.
+ *
+ * @deprecated
  */
 final class ApiFailedUnexpectedly extends RuntimeException
 {

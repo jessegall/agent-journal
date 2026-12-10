@@ -10,6 +10,8 @@ use Closure;
 /**
  * A step every command passes before its handler: it may look at the call, replace the command with a changed copy of
  * the same class, refuse it, or see the result, and it calls the next step once.
+ *
+ * @deprecated
  */
 interface CommandMiddleware
 {

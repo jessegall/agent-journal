@@ -6,6 +6,9 @@ namespace App\Bus\Exceptions;
 
 use RuntimeException;
 
+/**
+ * @deprecated
+ */
 final class FactFieldsMissing extends RuntimeException
 {
     public static function forDelivery(string $id): self

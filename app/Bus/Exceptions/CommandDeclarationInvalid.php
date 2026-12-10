@@ -7,6 +7,9 @@ namespace App\Bus\Exceptions;
 use RuntimeException;
 use Throwable;
 
+/**
+ * @deprecated
+ */
 final class CommandDeclarationInvalid extends RuntimeException
 {
     public static function for(string $class, string $problem): self

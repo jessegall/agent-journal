@@ -6,6 +6,9 @@ namespace App\Bus\Support\Exceptions;
 
 use RuntimeException;
 
+/**
+ * @deprecated
+ */
 final class MiddlewareDeclarationInvalid extends RuntimeException
 {
     public static function for(string $middleware, string $problem): self

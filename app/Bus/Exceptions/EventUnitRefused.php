@@ -9,6 +9,8 @@ use RuntimeException;
 /**
  * The event unit of a transaction refuses to go on: a failure crossed one of its commands, so it may not commit, or
  * its batch was marked ready a second time.
+ *
+ * @deprecated
  */
 final class EventUnitRefused extends RuntimeException
 {

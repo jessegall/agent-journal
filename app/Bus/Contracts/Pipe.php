@@ -10,5 +10,7 @@ namespace App\Bus\Contracts;
  * output itself. Each pipe types its own handle, so the method is declared here only for callers.
  *
  * @method object handle(object $input, \Closure $next = null)
+ *
+ * @deprecated
  */
 interface Pipe extends Pipable {}

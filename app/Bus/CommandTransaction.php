@@ -12,6 +12,8 @@ use Illuminate\Database\ConnectionInterface;
 /**
  * The bus's own answer: a command runs and the connection is the bus's, inside the transaction the bus opened, which
  * a nested command joins. It never opens, commits or retries a transaction.
+ *
+ * @deprecated
  */
 final readonly class CommandTransaction implements CommandTransactionContract
 {

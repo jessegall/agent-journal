@@ -9,6 +9,8 @@ use App\States\Contracts\Events\Event;
 /**
  * What a fact's release needs from the moment its command ran: captured while the command's admission is open, and
  * handed back when the fact is delivered after the commit.
+ *
+ * @deprecated
  */
 interface FactStaging
 {

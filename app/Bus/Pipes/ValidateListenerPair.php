@@ -18,6 +18,8 @@ use PhpOption\Option;
 
 /**
  * Checks each listener declaration against its callable, concrete event and owner.
+ *
+ * @deprecated
  */
 final readonly class ValidateListenerPair implements Pipe
 {

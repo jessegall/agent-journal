@@ -14,6 +14,8 @@ use Illuminate\Database\Eloquent\Model;
  * Opens a slot in the active unit of a saved or deleted event source's connection, and refuses a fact raised with no
  * unit unless the seeder or a test's own seeding allows writes outside commands. It never dispatches and never runs listeners,
  * so no lifecycle observer may run a business mutation between a save and its raise.
+ *
+ * @deprecated
  */
 final readonly class EventUnitCapture implements RecordCapture
 {

@@ -10,6 +10,8 @@ use Illuminate\Container\Attributes\Scoped;
 
 /**
  * How deep commands dispatched from handlers are nested in this request; eight levels at most.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class CommandNesting

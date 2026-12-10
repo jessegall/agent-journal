@@ -17,6 +17,8 @@ use Throwable;
  * One module middleware held to the bus's contract: it calls the next step once, replaces the command only with a copy
  * of the same class it may replace, always runs the command, never swallows a failure and returns the result unchanged.
  * A middleware that refuses by throwing is let through.
+ *
+ * @deprecated
  */
 final readonly class MiddlewareStep
 {

@@ -13,6 +13,8 @@ use Spatie\LaravelData\Dto;
  * One command on its way through the command transaction pipeline: the call, the command itself to run at the end,
  * whether a transaction was open when it came, and what the steps before learned: the isolation it runs in and its
  * attempt.
+ *
+ * @deprecated
  */
 final class CommandTransactionRun extends Dto
 {

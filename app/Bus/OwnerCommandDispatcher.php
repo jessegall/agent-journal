@@ -11,6 +11,8 @@ use PhpOption\Option;
 
 /**
  * Runs a console command's bus command as the configured owner, and ends the owner's turn when it is done.
+ *
+ * @deprecated
  */
 final readonly class OwnerCommandDispatcher implements OwnerCommandsContract
 {

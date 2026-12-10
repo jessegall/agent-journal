@@ -12,6 +12,8 @@ use Closure;
 
 /**
  * Refuses every command run while something only reads, a skill condition or a read tool, before anything is written.
+ *
+ * @deprecated
  */
 final readonly class RefuseWriteDuringRead implements CommandMiddleware
 {

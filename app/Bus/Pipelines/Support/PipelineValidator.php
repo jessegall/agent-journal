@@ -17,6 +17,8 @@ use PhpOption\Option;
 /**
  * Checks every pipeline of core and the domains without running it: each step must take what the one before carries
  * and the last must carry the declared output (PipelineChain). php artisan journal:pipelines and a test run it.
+ *
+ * @deprecated
  */
 final readonly class PipelineValidator
 {

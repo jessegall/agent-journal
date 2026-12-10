@@ -18,6 +18,8 @@ use Throwable;
  * Hands the recorded changes written for durable listeners to them after the commit: a delivery is claimed for a short
  * while, its listener's commands run as the journal itself, and it is closed as taken, or put back with a growing wait
  * until it fails for good. A listener no installed domain declares has its deliveries cancelled.
+ *
+ * @deprecated
  */
 final readonly class PendingFactDeliverer
 {

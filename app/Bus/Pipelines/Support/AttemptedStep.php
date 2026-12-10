@@ -11,6 +11,8 @@ use Throwable;
 /**
  * Steps and the rest of the pipeline after them, run again from the value of each attempt while a failure is one the
  * caller retries; any other failure ends the run as it came.
+ *
+ * @deprecated
  */
 final readonly class AttemptedStep extends Step
 {

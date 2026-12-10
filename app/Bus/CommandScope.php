@@ -9,6 +9,8 @@ use App\States\Engine\Enums\CommandScopeType;
 
 /**
  * The commands a middleware acts on.
+ *
+ * @deprecated
  */
 final readonly class CommandScope
 {

@@ -9,6 +9,8 @@ use Throwable;
 
 /**
  * What other Core areas use of the Bus area's RefusalMapper.
+ *
+ * @deprecated
  */
 interface RefusalMapper
 {

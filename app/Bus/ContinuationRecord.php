@@ -9,6 +9,8 @@ use Throwable;
 /**
  * What one middleware's continuation saw while it ran: whether it was called, what the next step returned, and what
  * it threw.
+ *
+ * @deprecated
  */
 final class ContinuationRecord
 {

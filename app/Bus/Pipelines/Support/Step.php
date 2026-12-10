@@ -10,6 +10,8 @@ use Closure;
 /**
  * A step a pipeline lists inline beside its pipes and pipelines: steps repeated round after round, steps attempted
  * again after a failure, one of two steps run on a condition, or a step a resolver names for each value. It only says what runs; the runner runs it.
+ *
+ * @deprecated
  */
 abstract readonly class Step implements Pipable
 {

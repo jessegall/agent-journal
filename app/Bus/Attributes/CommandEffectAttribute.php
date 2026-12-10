@@ -7,6 +7,9 @@ namespace App\Bus\Attributes;
 use App\States\Engine\Enums\CommandEffectType;
 use Attribute;
 
+/**
+ * @deprecated
+ */
 #[Attribute(Attribute::TARGET_CLASS)]
 final readonly class CommandEffectAttribute
 {

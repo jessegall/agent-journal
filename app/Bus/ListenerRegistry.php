@@ -11,6 +11,8 @@ use PhpOption\Option;
  * Every event listener, by event and by lane, each a Class@method name or an invokable that gates it by its domain's
  * availability, built once at boot. The after-commit lane is what Laravel's dispatcher registers; the command's
  * transaction runs the in-command-transaction lane, in the order of the listeners' full names.
+ *
+ * @deprecated
  */
 final readonly class ListenerRegistry
 {

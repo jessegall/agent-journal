@@ -12,6 +12,8 @@ use Illuminate\Contracts\Events\Dispatcher;
 /**
  * A domain's listener as the dispatcher holds it: it runs the real listener only while the domain that owns the
  * listener is available, asked when the event is delivered; otherwise the event passes it by.
+ *
+ * @deprecated
  */
 final readonly class AvailableListener
 {

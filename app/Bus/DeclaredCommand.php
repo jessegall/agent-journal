@@ -17,6 +17,8 @@ use App\Support\Reflection\Reflector;
 
 /**
  * One command an owner lists, with the handler found for it.
+ *
+ * @deprecated
  */
 final readonly class DeclaredCommand
 {

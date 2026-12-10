@@ -19,6 +19,8 @@ use Illuminate\Database\QueryException;
  * Starts one attempt's transaction in the command's isolation, with lock and statement limits from the time the
  * operation has left, and commits it once the rest succeeds or rolls it back; a lock or statement timeout ends it as
  * timed out. A retry runs as a declared schedule, so its repeated reads are allowed.
+ *
+ * @deprecated
  */
 final readonly class StartTransaction implements Pipe
 {

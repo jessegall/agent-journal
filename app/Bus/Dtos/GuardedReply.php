@@ -10,6 +10,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * What a guarded command answered: its origin's status under the command's locks and the value the command returned.
+ *
+ * @deprecated
  */
 final class GuardedReply extends Dto
 {

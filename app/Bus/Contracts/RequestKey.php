@@ -6,6 +6,9 @@ namespace App\Bus\Contracts;
 
 use Closure;
 
+/**
+ * @deprecated
+ */
 interface RequestKey
 {
     public const int LONGEST = 128;

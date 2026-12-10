@@ -42,6 +42,8 @@ use PhpOption\Option;
  * Classifies every node of a shell tree: each simple command by its program's rule, a wrapper with the child it runs, a
  * literal sh -c source as a tree of its own, redirects and background jobs by their syntax, and the rest as unresolved.
  * A line that could not be read is unknown as a whole.
+ *
+ * @deprecated
  */
 final readonly class CommandClassifier implements CommandClassifierContract
 {

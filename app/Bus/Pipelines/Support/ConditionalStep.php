@@ -9,6 +9,8 @@ use Closure;
 
 /**
  * One of two steps, picked for each value by a condition: the first when it holds, the second when it does not.
+ *
+ * @deprecated
  */
 final readonly class ConditionalStep extends Step
 {

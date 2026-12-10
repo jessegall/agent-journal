@@ -7,7 +7,9 @@ namespace App\Bus\Dtos;
 use App\Shell\Enums\ReceiptStatus;
 use Spatie\LaravelData\Dto;
 
-/** The caller’s receipt status, typed reply and refusal under one request key. */
+/** The caller’s receipt status, typed reply and refusal under one request key. 
+ * @deprecated
+ */
 final class ReceiptResult extends Dto
 {
     public function __construct(

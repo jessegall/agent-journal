@@ -12,6 +12,8 @@ use App\Bus\Exceptions\CommandReplacedWithOtherClass;
 /**
  * One command on its way through the bus: the command as it is now, the command as the caller passed it, its owner,
  * whether it is exported, whether it needs a snapshot, and the actor running it, read once at dispatch.
+ *
+ * @deprecated
  */
 final readonly class CommandCall
 {

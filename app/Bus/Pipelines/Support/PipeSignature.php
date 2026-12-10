@@ -15,6 +15,8 @@ use PhpOption\Option;
  * How a pipe's handle method is called, read from its declaration: with the carried value it types or with the
  * context, with or without the rest of the pipeline as $next, and what it returns. The runner and the validator read
  * the same signature.
+ *
+ * @deprecated
  */
 final readonly class PipeSignature
 {

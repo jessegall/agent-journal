@@ -9,6 +9,8 @@ use Illuminate\Database\Connection;
 
 /**
  * Says whether the work at hand runs inside the transaction of a bus command, opened or joined by the bus.
+ *
+ * @deprecated
  */
 interface CommandTransaction
 {

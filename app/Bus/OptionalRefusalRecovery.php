@@ -8,6 +8,9 @@ use App\Bus\Contracts\Refusals\RefusalRecovery;
 use App\Processes\Data\RecoveryCall;
 use Throwable;
 
+/**
+ * @deprecated
+ */
 final readonly class OptionalRefusalRecovery implements RefusalRecovery
 {
     private RefusalRecovery|null $failure;

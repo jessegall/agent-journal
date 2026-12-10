@@ -12,6 +12,8 @@ use Attribute;
  * A command whose receipt has a partition of its own inside the request's key, made from the admitted values of the
  * properties named: two such commands of one request keep distinct receipts, a nested one has its own, and the
  * request's key itself never changes. A property left out, such as a title, does not part the receipt.
+ *
+ * @deprecated
  */
 #[Attribute(Attribute::TARGET_CLASS)]
 final readonly class ReceiptPartition

@@ -14,6 +14,8 @@ use Throwable;
 /**
  * The transaction this request is in, if any: the run of the command that entered it, and which command joined to it
  * failed, if one did. Scoped, so a worker serving the next request starts with none.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class CurrentTransaction

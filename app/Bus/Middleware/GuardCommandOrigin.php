@@ -11,6 +11,8 @@ use Closure;
 
 /**
  * Checks a guarded command inside its transaction, before authorization and effects.
+ *
+ * @deprecated
  */
 final readonly class GuardCommandOrigin implements CommandMiddleware
 {

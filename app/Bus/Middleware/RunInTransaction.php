@@ -16,6 +16,8 @@ use Closure;
 /**
  * The one place a command transaction starts: each command runs through the command transaction pipeline, which
  * joins a transaction already open or begins its own, retried on a conflict.
+ *
+ * @deprecated
  */
 final readonly class RunInTransaction implements CommandMiddleware
 {

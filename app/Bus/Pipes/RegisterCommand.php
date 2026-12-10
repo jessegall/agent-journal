@@ -15,6 +15,8 @@ use App\Support\CommandRegistry;
 /**
  * Registers every checked command with its handler, owner, attributes and the middleware it passes,
  * ordered by stage, then owner order, then declaration order.
+ *
+ * @deprecated
  */
 final readonly class RegisterCommand implements Pipe
 {

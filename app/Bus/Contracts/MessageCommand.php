@@ -10,6 +10,8 @@ namespace App\Bus\Contracts;
  * @template TResult
  *
  * @extends Command<TResult>
+ *
+ * @deprecated
  */
 interface MessageCommand extends Command
 {

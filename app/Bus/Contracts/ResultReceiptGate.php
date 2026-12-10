@@ -10,6 +10,8 @@ use PhpOption\Option;
 /**
  * The one gate every consumer reads results through: a current receipt of the
  * project, or none; a superseded receipt is never answered.
+ *
+ * @deprecated
  */
 interface ResultReceiptGate
 {

@@ -12,6 +12,8 @@ use Generator;
  * A command handler's business result with the work it declares for the end of the attempt: of(value)->then(...).
  *
  * @template TResult
+ *
+ * @deprecated
  */
 final readonly class HandlerResult
 {

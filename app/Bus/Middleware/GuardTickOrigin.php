@@ -13,6 +13,8 @@ use Closure;
  * Inside the command's transaction and before its handler, a command a tick produced takes the locks of its origin and
  * of the subjects it declared, in order, and checks their work is still live; the locks are held until it commits, and
  * a retried attempt checks again first.
+ *
+ * @deprecated
  */
 final readonly class GuardTickOrigin implements CommandMiddleware
 {

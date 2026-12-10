@@ -19,6 +19,8 @@ use Throwable;
  * The facts one physical transaction's saves raised, in save order. Each save opens a slot for its row and closes the
  * slot before it, so only the row saved last is held; a closed slot keeps only its immutable facts, each with the
  * chain of facts whose transaction listeners raised it. Drained facts wait in the public batch for release.
+ *
+ * @deprecated
  */
 final class EventUnit
 {

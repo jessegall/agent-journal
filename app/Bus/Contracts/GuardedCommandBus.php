@@ -10,6 +10,8 @@ use Closure;
 
 /**
  * Runs an application command only if its origin remains eligible under the command transaction's locks.
+ *
+ * @deprecated
  */
 interface GuardedCommandBus
 {

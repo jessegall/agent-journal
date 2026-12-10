@@ -9,6 +9,8 @@ use Closure;
 
 /**
  * Hands a command that passed every middleware to its handler.
+ *
+ * @deprecated
  */
 final readonly class CommandEnd implements CommandEndContract
 {

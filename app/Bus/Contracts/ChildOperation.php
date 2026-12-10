@@ -6,6 +6,8 @@ namespace App\Bus\Contracts;
 
 /**
  * A child command bound to the scopes it was declared under, run through the full bus.
+ *
+ * @deprecated
  */
 interface ChildOperation
 {

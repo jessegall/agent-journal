@@ -13,6 +13,8 @@ use App\Bus\Pipelines\Support\Step;
  *
  * @template-covariant TInput of object
  * @template-covariant TOutput of object
+ *
+ * @deprecated
  */
 interface PipelineDefinition extends Pipable
 {

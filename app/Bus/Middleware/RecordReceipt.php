@@ -22,6 +22,8 @@ use Closure;
  * Inside the outermost transaction: a request key used for the same write answers its stored result, one used for
  * another write conflicts and an expired one is refused; an unused key stores its result. A receipt partition keys a
  * command at any depth; a command that requires a key is refused without one.
+ *
+ * @deprecated
  */
 final readonly class RecordReceipt implements CommandMiddleware
 {

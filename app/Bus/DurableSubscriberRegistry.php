@@ -14,6 +14,8 @@ use Illuminate\Contracts\Container\Container;
 /**
  * The durable listeners of the installed domains: which of them take a recorded change, under which key, and the one
  * a delivery names by its key. A listener of a domain switched off takes nothing.
+ *
+ * @deprecated
  */
 final readonly class DurableSubscriberRegistry
 {

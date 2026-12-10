@@ -11,6 +11,8 @@ use App\States\Contracts\Events\RecordedChange;
  * never a class name, and only the fields the change carries.
  *
  * @template TEvent of RecordedChange
+ *
+ * @deprecated
  */
 interface FactCodec
 {

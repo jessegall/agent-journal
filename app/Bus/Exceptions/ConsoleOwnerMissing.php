@@ -8,6 +8,8 @@ use RuntimeException;
 
 /**
  * The owner commands run as the journal's one configured owner, and there is none.
+ *
+ * @deprecated
  */
 final class ConsoleOwnerMissing extends RuntimeException
 {

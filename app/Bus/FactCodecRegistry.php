@@ -13,6 +13,8 @@ use Illuminate\Contracts\Container\Container;
 /**
  * The codecs producers register for the recorded changes a durable listener may take, found by the change's class to
  * write one and by its key to read one back.
+ *
+ * @deprecated
  */
 final class FactCodecRegistry
 {

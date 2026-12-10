@@ -14,6 +14,8 @@ use PhpOption\Option;
 /**
  * What a command handler, a listener or a state yields to the bus beside its own commands and facts: work that runs
  * once the transaction commits, and a child command whose result it reads.
+ *
+ * @deprecated
  */
 trait InteractsWithBus
 {

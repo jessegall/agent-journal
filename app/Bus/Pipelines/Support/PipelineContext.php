@@ -8,6 +8,8 @@ use App\Bus\Contracts\PipelineContext as PipelineContextContract;
 
 /**
  * The context a pipe that takes one is handed: the value carried to it.
+ *
+ * @deprecated
  */
 final readonly class PipelineContext implements PipelineContextContract
 {

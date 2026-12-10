@@ -11,6 +11,8 @@ use Illuminate\Container\Attributes\Scoped;
 /**
  * The pipes and pipelines the pipeline runner built during the request in hand, each built once and kept until the
  * request ends, so a pipe may take services that hold that request.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class BuiltStepCache

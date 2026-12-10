@@ -22,6 +22,8 @@ use PhpOption\Option;
 /**
  * Writes, after each handler runs in the tests, whether each relationship its #[Load] names was read; a load no run
  * ever reads is listed by php tools/refactor unread-loads.
+ *
+ * @deprecated
  */
 final readonly class LoadUsageLog
 {

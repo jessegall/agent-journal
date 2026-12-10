@@ -23,6 +23,8 @@ use Throwable;
  * Turns a failure inside an MCP call into the refusal its caller is shown. A failure the journal did not name is
  * reported and shown only as a generic message with the call's correlation id; in the local and testing environments
  * the details also name the failure's class and message.
+ *
+ * @deprecated
  */
 final readonly class RefusalMapper implements RefusalMapperContract
 {

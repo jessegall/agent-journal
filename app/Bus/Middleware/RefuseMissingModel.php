@@ -15,6 +15,8 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 /**
  * Answers a row a model could not find as the command's refusal: the record does not exist or is not available to the
  * actor, worded the same either way, so models never know about commands.
+ *
+ * @deprecated
  */
 final readonly class RefuseMissingModel implements CommandMiddleware
 {

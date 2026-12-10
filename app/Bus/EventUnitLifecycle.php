@@ -22,6 +22,8 @@ use Throwable;
  * What a transaction owner does with its event unit: open it with its attempt's answer work, run its queued children
  * and required work, refuse a failed unit before commit, mark the batch ready after commit, erase it on rollback and
  * detach it on every exit; a joining command runs the listeners of its own facts before it returns.
+ *
+ * @deprecated
  */
 final readonly class EventUnitLifecycle implements CommandFactCollector, UnitOfWork
 {

@@ -22,6 +22,8 @@ use Throwable;
  * Logs one line per command: name, owner, actor, models loaded, queries run and outcome, at debug for the journal's
  * own; a refused authorization is also audited with its authority and request key. No field of the command is
  * logged, since a message body or a rule's text is private.
+ *
+ * @deprecated
  */
 final readonly class LogCommand implements CommandMiddleware
 {

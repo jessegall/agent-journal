@@ -11,6 +11,8 @@ use Illuminate\Database\ConnectionInterface;
 /**
  * One transaction together with the events its rows raise: run() gives work a unit and a transaction of its own,
  * the unit's facts published after the commit, and within() runs work inside the unit already open.
+ *
+ * @deprecated
  */
 interface UnitOfWork
 {

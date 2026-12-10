@@ -10,6 +10,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * A fact that comes from a line of a package script: the script binding beside the origin of the fact inside it.
+ *
+ * @deprecated
  */
 final class ScriptOrigin extends Dto implements FactOrigin
 {

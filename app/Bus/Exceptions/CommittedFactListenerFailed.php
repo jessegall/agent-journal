@@ -11,6 +11,8 @@ use Throwable;
 /**
  * A listener of a committed fact failed. The producer stays committed and the other facts still go out; the failure is
  * reported, retried when its listener is marked, and never thrown to the command's caller.
+ *
+ * @deprecated
  */
 final class CommittedFactListenerFailed extends RuntimeException
 {

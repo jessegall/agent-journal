@@ -13,6 +13,8 @@ use PhpOption\Option;
 /**
  * Wires a listener typed on a group of events, a base class or an interface, to every event of that group, so a new
  * event is received by joining the group, with no list of events to add it to.
+ *
+ * @deprecated
  */
 final readonly class ExpandGroupListener implements Pipe
 {

@@ -12,6 +12,8 @@ use App\Shell\Exceptions\ShellRuleConflict;
 
 /**
  * Classifies every executable part of a shell tree by the declared behaviour of its program. It executes nothing; what it cannot place it reports as unresolved facts.
+ *
+ * @deprecated
  */
 interface CommandClassifier
 {

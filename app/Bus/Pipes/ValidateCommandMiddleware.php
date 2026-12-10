@@ -20,6 +20,8 @@ use App\Support\Reflection\Reflector;
 /**
  * Checks every middleware declaration: a CommandMiddleware in its owner's Middleware folder, built fresh,
  * listed once per scope, and scoped to an installed owner or to a command its owner may name.
+ *
+ * @deprecated
  */
 final readonly class ValidateCommandMiddleware implements Pipe
 {

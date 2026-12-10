@@ -13,6 +13,8 @@ use Illuminate\Container\Attributes\Scoped;
 /**
  * The request key of this request's write, set by the transport that received it, and which command dispatch is the
  * outermost one: only that one is receipted under the key. Scoped, so the next request starts with none.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class RequestKey implements RequestKeyContract

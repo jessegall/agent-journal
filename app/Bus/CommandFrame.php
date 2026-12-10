@@ -21,6 +21,8 @@ use App\Sharing\Middleware\PinShareReach;
 
 /**
  * The core middleware frame around the module middleware and handler.
+ *
+ * @deprecated
  */
 final class CommandFrame
 {

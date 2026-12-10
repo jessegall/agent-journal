@@ -9,6 +9,8 @@ use RuntimeException;
 /**
  * A command or stack operation that may not join the transaction open now: another isolation, no limits, or no owner
  * that enlisted an event unit.
+ *
+ * @deprecated
  */
 final class CommandTransactionMismatch extends RuntimeException
 {

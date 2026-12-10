@@ -15,6 +15,8 @@ use Closure;
 
 /**
  * Who answers with parts and what each kind of producer allows: a command handler, a hook, a moment or a state event.
+ *
+ * @deprecated
  */
 interface ResultOrigin
 {

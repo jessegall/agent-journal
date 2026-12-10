@@ -22,6 +22,8 @@ use Closure;
 /**
  * Refuses a command that writes a project's record outside the sender's selection: one project writes only there,
  * Global only for the owner; All writes any existing project or Global; None writes nothing.
+ *
+ * @deprecated
  */
 final readonly class GuardCommandProject implements CommandMiddleware
 {

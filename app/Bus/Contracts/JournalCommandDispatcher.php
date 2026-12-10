@@ -9,6 +9,8 @@ use PhpOption\Option;
 /**
  * Runs a command as the journal itself, under the named work, for work no actor asked for, such as a listener's own
  * command after a fact committed.
+ *
+ * @deprecated
  */
 interface JournalCommandDispatcher
 {

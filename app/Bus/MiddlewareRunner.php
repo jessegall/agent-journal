@@ -20,6 +20,8 @@ use Illuminate\Contracts\Container\Container;
  * The one pipe on the bus's dispatcher: it builds the command's call, walks Core's steps and the module middleware in
  * their stages, marks each on the call's passed middleware, and hands the command to its end. The steps inside the transaction are
  * built afresh for each attempt.
+ *
+ * @deprecated
  */
 final readonly class MiddlewareRunner
 {

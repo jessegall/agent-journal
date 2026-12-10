@@ -6,5 +6,7 @@ namespace App\Bus\Contracts;
 
 /**
  * A refusal a keyed write got from the receipt already under its key, not from running: it stores no new receipt.
+ *
+ * @deprecated
  */
 interface ReceiptRefusal {}

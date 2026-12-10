@@ -6,6 +6,8 @@ namespace App\Bus\Contracts;
 
 /**
  * A domain or module that has commands: it lists them, and each has its handler by name beside it in its own folder.
+ *
+ * @deprecated
  */
 interface CommandProvider
 {

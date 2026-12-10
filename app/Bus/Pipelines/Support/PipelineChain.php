@@ -17,6 +17,8 @@ use PhpOption\Option;
  * One pipeline's steps read from their declarations, from its input to its output: each pipe must take what the step
  * before carries, a pipe that takes $next must return the pipeline's output and hands on what it takes, and the last
  * value carried must be the declared output. Mixed and object stand for a type only a run can show, and pass.
+ *
+ * @deprecated
  */
 final class PipelineChain
 {

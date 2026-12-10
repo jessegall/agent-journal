@@ -10,6 +10,8 @@ use Closure;
 
 /**
  * The pipe or pipeline a resolver names for each value.
+ *
+ * @deprecated
  */
 final readonly class ResolverStep extends Step
 {

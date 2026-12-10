@@ -30,6 +30,8 @@ use ReflectionNamedType;
 
 /**
  * Checks each owner's commands against the command grammar and reads their declared handlers.
+ *
+ * @deprecated
  */
 final readonly class ReadCommandHandler implements Pipe
 {

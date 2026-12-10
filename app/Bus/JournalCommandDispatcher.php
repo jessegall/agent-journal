@@ -13,6 +13,8 @@ use PhpOption\Option;
 /**
  * Runs the journal's own work: a command a job, a listener, a schedule or a transport runs as the journal, under the
  * authority of the work it names.
+ *
+ * @deprecated
  */
 final readonly class JournalCommandDispatcher implements JournalCommandsContract
 {

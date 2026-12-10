@@ -8,6 +8,8 @@ use LogicException;
 
 /**
  * A recorded change a durable listener takes, or a delivery waiting, has no codec to write or read it.
+ *
+ * @deprecated
  */
 final class FactCodecMissing extends LogicException
 {

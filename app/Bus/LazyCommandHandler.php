@@ -34,6 +34,8 @@ use PhpOption\Option;
  * Builds a command's handler only when the command reaches it, after every middleware let it through, so a refused
  * command never constructs its handler; it drives the handler's return or generator through its answer frame, so the
  * receipt and the caller see the public value.
+ *
+ * @deprecated
  */
 final readonly class LazyCommandHandler
 {

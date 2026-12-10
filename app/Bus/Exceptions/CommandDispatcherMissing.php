@@ -6,6 +6,9 @@ namespace App\Bus\Exceptions;
 
 use RuntimeException;
 
+/**
+ * @deprecated
+ */
 final class CommandDispatcherMissing extends RuntimeException
 {
     public static function forCommand(string $command): self

@@ -6,6 +6,8 @@ namespace App\Bus;
 
 /**
  * The declared listeners by event and the ownership rules for their registration.
+ *
+ * @deprecated
  */
 final readonly class ListenerDeclarationSet
 {

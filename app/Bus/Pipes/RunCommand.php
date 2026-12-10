@@ -10,6 +10,8 @@ use App\Bus\Dtos\CommandTransactionRun;
 
 /**
  * Runs the command itself, at the end of its transaction's steps.
+ *
+ * @deprecated
  */
 final readonly class RunCommand implements Pipe
 {

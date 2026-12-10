@@ -8,6 +8,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * What a command answered, carried out of the command transaction pipeline.
+ *
+ * @deprecated
  */
 final class CommandOutcome extends Dto
 {

@@ -8,6 +8,8 @@ use App\Bus\CommandCall;
 
 /**
  * The isolation a command transaction runs in, as the database names it.
+ *
+ * @deprecated
  */
 enum TransactionIsolation: string
 {

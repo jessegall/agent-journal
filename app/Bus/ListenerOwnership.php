@@ -17,6 +17,8 @@ use PhpOption\Option;
 
 /**
  * Finds the owners of listener and event declarations and checks their event permissions.
+ *
+ * @deprecated
  */
 final readonly class ListenerOwnership
 {

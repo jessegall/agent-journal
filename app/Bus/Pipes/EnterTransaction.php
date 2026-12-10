@@ -16,6 +16,8 @@ use Illuminate\Database\ConnectionInterface;
  * Enters the command into the current transaction while the rest runs, so a command it runs joins it and a joined
  * failure is not passed over, and finishes its unit before it leaves: queued children join its isolation, and work
  * added while outer middleware unwound has its listeners run with them.
+ *
+ * @deprecated
  */
 final readonly class EnterTransaction implements Pipe
 {

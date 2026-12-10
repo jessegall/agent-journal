@@ -14,6 +14,8 @@ use Throwable;
 /**
  * A failure as a caller is shown it: its refusal code, its safe message and the details that help it act, such as the
  * fields that failed validation.
+ *
+ * @deprecated
  */
 final class MappedRefusal extends Dto implements JsonSerializable
 {

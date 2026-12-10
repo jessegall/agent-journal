@@ -6,6 +6,9 @@ namespace App\Bus\Exceptions;
 
 use RuntimeException;
 
+/**
+ * @deprecated
+ */
 final class CommandReplacedWithOtherClass extends RuntimeException
 {
     public static function for(string $command, string $replacement): self

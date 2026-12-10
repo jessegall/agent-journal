@@ -13,6 +13,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * A request key that is not an opaque id of letters, digits and dashes of at most 128 characters.
+ *
+ * @deprecated
  */
 final class RequestKeyInvalid extends InvalidArgumentException implements CodedRefusal, CommandRefusal
 {

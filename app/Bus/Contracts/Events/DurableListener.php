@@ -10,6 +10,8 @@ use App\States\Contracts\Events\RecordedChange;
 /**
  * A listener marked Durable: it says which recorded changes it takes, and answers the commands that take one, which
  * the journal runs once the change is delivered.
+ *
+ * @deprecated
  */
 interface DurableListener extends Listener
 {

@@ -24,6 +24,8 @@ use Throwable;
  * Before the transaction: counts how deep each dispatch is nested, so only the outermost command is receipted, and
  * stores the refusal an outermost keyed write got once its transaction has rolled back, in one statement, so a retry
  * with the same key gets the same refusal. A failure that is no refusal stores nothing and the key stays free.
+ *
+ * @deprecated
  */
 final readonly class RecordRefusalReceipt implements CommandMiddleware
 {

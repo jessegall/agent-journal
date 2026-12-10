@@ -9,6 +9,8 @@ use Throwable;
 
 /**
  * A yielded child command failed; the failure is thrown back into the producer at its yield, where it may catch it.
+ *
+ * @deprecated
  */
 final class ChildDispatchFailed extends RuntimeException
 {

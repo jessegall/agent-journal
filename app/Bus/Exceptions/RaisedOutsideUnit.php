@@ -9,6 +9,8 @@ use RuntimeException;
 /**
  * An event source was written with no event unit open, outside every command: the facts it raised would reach no
  * listener, so the write is refused.
+ *
+ * @deprecated
  */
 final class RaisedOutsideUnit extends RuntimeException
 {

@@ -25,6 +25,8 @@ use Spatie\LaravelData\Contracts\PropertyMorphableData;
  * What a command may carry and a handler may return: whole numbers, text, yes or no and
  * decimals, backed enums, their nullable forms, allowed values (final readonly classes the owner may name whose own
  * properties follow the same grammar), unions of allowed value classes, and lists of whole numbers, text, one enum or one allowed value.
+ *
+ * @deprecated
  */
 final readonly class CommandGrammar
 {

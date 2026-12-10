@@ -9,6 +9,8 @@ use App\States\Engine\Enums\MiddlewareStage;
 
 /**
  * A middleware as the registry ordered it for one command, with the owner that declared it.
+ *
+ * @deprecated
  */
 final readonly class RegisteredMiddleware
 {
