@@ -8,6 +8,7 @@ use App\Engine\Records\RecordReference;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\SearchHit;
 use Domain\Reminders\Models\Reminder;
+use PhpOption\Some;
 
 /**
  * Finds the reminder records whose title holds the words.
@@ -26,6 +27,6 @@ final readonly class ReminderSearch implements SearchProvider
      */
     private static function hitOf(Reminder $reminder): SearchHit
     {
-        return new SearchHit(RecordReference::of($reminder), "#{$reminder->number} {$reminder->title}", $reminder->status->value);
+        return new SearchHit(RecordReference::of($reminder), "#{$reminder->number} {$reminder->title}", Some::create($reminder->status->value));
     }
 }

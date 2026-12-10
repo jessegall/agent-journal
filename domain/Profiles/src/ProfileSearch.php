@@ -8,6 +8,7 @@ use App\Engine\Records\RecordReference;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\SearchHit;
 use Domain\Profiles\Models\Profile;
+use PhpOption\None;
 
 /**
  * Finds the profile records whose name holds the words.
@@ -26,6 +27,6 @@ final readonly class ProfileSearch implements SearchProvider
      */
     private static function hitOf(Profile $profile): SearchHit
     {
-        return new SearchHit(RecordReference::of($profile), "#{$profile->number} {$profile->name}", '');
+        return new SearchHit(RecordReference::of($profile), "#{$profile->number} {$profile->name}", None::create());
     }
 }

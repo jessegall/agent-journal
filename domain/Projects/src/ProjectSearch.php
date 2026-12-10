@@ -8,6 +8,7 @@ use App\Engine\Records\RecordReference;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\SearchHit;
 use Domain\Projects\Models\Project;
+use PhpOption\None;
 
 /**
  * Finds the project records whose name holds the words.
@@ -26,6 +27,6 @@ final readonly class ProjectSearch implements SearchProvider
      */
     private static function hitOf(Project $project): SearchHit
     {
-        return new SearchHit(RecordReference::of($project), "#{$project->number} {$project->name}", '');
+        return new SearchHit(RecordReference::of($project), "#{$project->number} {$project->name}", None::create());
     }
 }

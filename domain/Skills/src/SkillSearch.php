@@ -8,6 +8,7 @@ use App\Engine\Records\RecordReference;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\SearchHit;
 use Domain\Skills\Models\Skill;
+use PhpOption\None;
 
 /**
  * Finds the skill records whose name holds the words.
@@ -26,6 +27,6 @@ final readonly class SkillSearch implements SearchProvider
      */
     private static function hitOf(Skill $skill): SearchHit
     {
-        return new SearchHit(RecordReference::of($skill), "#{$skill->number} {$skill->name}", '');
+        return new SearchHit(RecordReference::of($skill), "#{$skill->number} {$skill->name}", None::create());
     }
 }

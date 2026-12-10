@@ -8,6 +8,7 @@ use App\Engine\Records\RecordReference;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\SearchHit;
 use Domain\Comments\Models\Comment;
+use PhpOption\None;
 
 /**
  * Finds the comment records whose text holds the words.
@@ -26,6 +27,6 @@ final readonly class CommentSearch implements SearchProvider
      */
     private static function hitOf(Comment $comment): SearchHit
     {
-        return new SearchHit(RecordReference::of($comment), "#{$comment->number} {$comment->text}", '');
+        return new SearchHit(RecordReference::of($comment), "#{$comment->number} {$comment->text}", None::create());
     }
 }

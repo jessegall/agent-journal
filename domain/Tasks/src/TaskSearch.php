@@ -8,6 +8,7 @@ use App\Engine\Records\RecordReference;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\SearchHit;
 use Domain\Tasks\Models\Task;
+use PhpOption\Some;
 
 /**
  * Finds the task records whose title holds the words.
@@ -26,6 +27,6 @@ final readonly class TaskSearch implements SearchProvider
      */
     private static function hitOf(Task $task): SearchHit
     {
-        return new SearchHit(RecordReference::of($task), "#{$task->number} {$task->title}", $task->status->value);
+        return new SearchHit(RecordReference::of($task), "#{$task->number} {$task->title}", Some::create($task->status->value));
     }
 }

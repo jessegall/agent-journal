@@ -41,16 +41,21 @@ final class SearchTool extends Tool
     }
 
     /**
-     * Gives a hit as its record, title and line.
+     * Gives a hit as its record, title and line, the line left out when the hit has none.
      *
-     * @return array{record: string, title: string, line: string}
+     * @return array{record: string, title: string, line?: string}
      */
     private static function hitOf(SearchHit $hit): array
     {
-        return [
+        $fields = [
             'record' => $hit->record->toText(),
             'title' => $hit->title,
-            'line' => $hit->line,
         ];
+
+        foreach ($hit->line as $line) {
+            $fields['line'] = $line;
+        }
+
+        return $fields;
     }
 }

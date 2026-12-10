@@ -8,6 +8,7 @@ use App\Engine\Records\RecordReference;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\SearchHit;
 use Domain\Notifications\Models\Notification;
+use PhpOption\Some;
 
 /**
  * Finds the notification records whose title holds the words.
@@ -26,6 +27,6 @@ final readonly class NotificationSearch implements SearchProvider
      */
     private static function hitOf(Notification $notification): SearchHit
     {
-        return new SearchHit(RecordReference::of($notification), "#{$notification->number} {$notification->title}", $notification->status->value);
+        return new SearchHit(RecordReference::of($notification), "#{$notification->number} {$notification->title}", Some::create($notification->status->value));
     }
 }

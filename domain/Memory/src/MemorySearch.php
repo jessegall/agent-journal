@@ -8,6 +8,7 @@ use App\Engine\Records\RecordReference;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\SearchHit;
 use Domain\Memory\Models\Memory;
+use PhpOption\Some;
 
 /**
  * Finds the memory records whose text holds the words.
@@ -26,6 +27,6 @@ final readonly class MemorySearch implements SearchProvider
      */
     private static function hitOf(Memory $memory): SearchHit
     {
-        return new SearchHit(RecordReference::of($memory), "#{$memory->number} {$memory->text}", $memory->status->value);
+        return new SearchHit(RecordReference::of($memory), "#{$memory->number} {$memory->text}", Some::create($memory->status->value));
     }
 }

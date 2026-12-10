@@ -8,6 +8,7 @@ use App\Engine\Records\RecordReference;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\SearchHit;
 use Domain\Agents\Models\Agent;
+use PhpOption\None;
 
 /**
  * Finds the agent records whose name holds the words.
@@ -26,6 +27,6 @@ final readonly class AgentSearch implements SearchProvider
      */
     private static function hitOf(Agent $agent): SearchHit
     {
-        return new SearchHit(RecordReference::of($agent), "#{$agent->number} {$agent->name}", '');
+        return new SearchHit(RecordReference::of($agent), "#{$agent->number} {$agent->name}", None::create());
     }
 }

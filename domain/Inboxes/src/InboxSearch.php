@@ -8,6 +8,7 @@ use App\Engine\Records\RecordReference;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\SearchHit;
 use Domain\Inboxes\Models\Inbox;
+use PhpOption\None;
 
 /**
  * Finds the inbox records whose label holds the words.
@@ -26,6 +27,6 @@ final readonly class InboxSearch implements SearchProvider
      */
     private static function hitOf(Inbox $inbox): SearchHit
     {
-        return new SearchHit(RecordReference::of($inbox), $inbox->label, '');
+        return new SearchHit(RecordReference::of($inbox), $inbox->label, None::create());
     }
 }

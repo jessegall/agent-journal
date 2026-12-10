@@ -8,6 +8,7 @@ use App\Engine\Records\RecordReference;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\SearchHit;
 use Domain\Questions\Models\Question;
+use PhpOption\Some;
 
 /**
  * Finds the question records whose title holds the words.
@@ -26,6 +27,6 @@ final readonly class QuestionSearch implements SearchProvider
      */
     private static function hitOf(Question $question): SearchHit
     {
-        return new SearchHit(RecordReference::of($question), "#{$question->number} {$question->title}", $question->status->value);
+        return new SearchHit(RecordReference::of($question), "#{$question->number} {$question->title}", Some::create($question->status->value));
     }
 }

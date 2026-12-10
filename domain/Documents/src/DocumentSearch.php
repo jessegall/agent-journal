@@ -8,6 +8,7 @@ use App\Engine\Records\RecordReference;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\SearchHit;
 use Domain\Documents\Models\Document;
+use PhpOption\Some;
 
 /**
  * Finds the document records whose title holds the words.
@@ -26,6 +27,6 @@ final readonly class DocumentSearch implements SearchProvider
      */
     private static function hitOf(Document $document): SearchHit
     {
-        return new SearchHit(RecordReference::of($document), "#{$document->number} {$document->title}", $document->status->value);
+        return new SearchHit(RecordReference::of($document), "#{$document->number} {$document->title}", Some::create($document->status->value));
     }
 }
