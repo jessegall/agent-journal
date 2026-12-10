@@ -32,6 +32,7 @@
             <directory>domain/Notifications/tests</directory>
             <directory>domain/Chat/tests</directory>
             <directory>domain/Tasks/tests</directory>
+            <directory>domain/Scripts/tests</directory>
         </testsuite>
         <!-- The app's own parts beside the engine: sign-in. -->
         <testsuite name="App">
@@ -51,6 +52,7 @@
             <exclude>domain/Memory/tests</exclude>
             <exclude>domain/Questions/tests</exclude>
             <exclude>domain/Documents/tests</exclude>
+            <exclude>domain/Scripts/tests</exclude>
             <exclude>domain/Profiles/tests</exclude>
             <exclude>domain/Skills/tests</exclude>
             <exclude>domain/Reminders/tests</exclude>
