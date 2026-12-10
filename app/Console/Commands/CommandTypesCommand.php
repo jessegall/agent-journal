@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
-use App\Bus\Attributes\HandledBy;
 use App\Support\CommandRegistry;
 use App\Support\Data\RecordIdentity;
 use App\Support\Files\Contracts\FileService;
@@ -240,7 +239,7 @@ final class CommandTypesCommand extends Command
         $differing = [];
 
         foreach ($registry->handlerMap() as $command => $handler) {
-            $declaration = HandledBy::declarationOf($handler);
+            $declaration = Reflector::find($handler);
 
             if ($declaration->isEmpty()) {
                 continue;

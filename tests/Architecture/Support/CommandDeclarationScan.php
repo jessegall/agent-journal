@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Bus\Attributes\HandledBy;
+use App\Support\CommandRegistry;
+use Illuminate\Container\Container;
 use App\Bus\Command;
 use App\Bus\CommandEntity;
 use App\Entity;
@@ -212,39 +213,15 @@ final readonly class CommandDeclarationScan extends ArchitectureValidator
             }
 
             /**
-             * The handler the command names in HandledBy, when it names one.
+             * The handler the bus found for the command, when it found one.
              *
              * @return list<string>
              */
             private static function handlersOf(string $command): array
             {
-                return Reflector::find($command)
-                    ->flatMap(self::handledByOf(...))
-                    ->map(self::handlerNameOf(...))
-                    ->map(self::listOf(...))
-                    ->getOrElse([]);
-            }
+                $handler = Container::getInstance()->make(CommandRegistry::class)->handlerMap()[$command] ?? null;
 
-            /**
-             * @param  Reflector<object>  $command
-             * @return Option<HandledBy>
-             */
-            private static function handledByOf(Reflector $command): Option
-            {
-                return $command->attributes(HandledBy::class)->first();
-            }
-
-            private static function handlerNameOf(HandledBy $attribute): string
-            {
-                return $attribute->handler;
-            }
-
-            /**
-             * @return list<string>
-             */
-            private static function listOf(string $handler): array
-            {
-                return [$handler];
+                return $handler === null ? [] : [$handler];
             }
 
             private static function groupFault(string $command, string $group): string

@@ -7,7 +7,6 @@ namespace App\Bus\Pipes;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\CommandEffectAttribute;
 use App\Bus\Attributes\Commands\RequiresRequestKey;
-use App\Bus\Attributes\HandledBy;
 use App\Bus\Attributes\NeedsOneSnapshot;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Bus\Command as BaseCommand;
@@ -16,14 +15,19 @@ use App\Bus\CommandGrammar;
 use App\Bus\CommandName;
 use App\Bus\CommandOwner;
 use App\Bus\Contracts\Command;
+use App\Bus\Contracts\CommandHandler;
 use App\Bus\Contracts\Pipe;
 use App\Bus\DeclaredCommand;
 use App\Bus\Exceptions\CommandDeclarationInvalid;
 use App\Bus\Support\Exceptions\CommandHandlerMissing;
 use App\Bus\Support\Exceptions\CommandListedTwice;
 use App\Bus\Support\Exceptions\CommandOperationListedTwice;
+use App\Support\ProjectCode;
 use App\Support\Reflection\Reflector;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Support\Str;
+use ReflectionMethod;
+use ReflectionNamedType;
 
 /**
  * Checks each owner's commands against the command grammar and reads their declared handlers.
@@ -36,7 +40,6 @@ final readonly class ReadCommandHandler implements Pipe
         RequiresRequestKey::class,
         RetainedActorRequestKey::class,
         Authorize::class,
-        HandledBy::class,
     ];
 
     public function handle(CommandDeclarationSet $declarations): CommandDeclarationSet
@@ -130,17 +133,41 @@ final readonly class ReadCommandHandler implements Pipe
             throw CommandDeclarationInvalid::for($command, $problem);
         }
 
-        if (! $declaration->hasAttribute(HandledBy::class)) {
-            throw CommandDeclarationInvalid::for($command, 'it declares no HandledBy attribute');
+        return $this->handlerBeside($command);
+    }
+
+    /**
+     * The one CommandHandler in the command's folder whose handle() takes the command.
+     *
+     * @return class-string
+     */
+    private function handlerBeside(string $command): string
+    {
+        $file = Reflector::of($command)->fileName()->get();
+        $beside = ProjectCode::in(dirname($file), CommandHandler::class);
+        $handlers = array_values(array_filter($beside, static fn (string $handler) => self::handles($handler, $command)));
+        $named = Str::replaceLast('Command', 'Handler', $command);
+
+        return match (count($handlers)) {
+            1 => $handlers[0],
+            0 => throw CommandHandlerMissing::for($command, $named),
+            default => throw CommandDeclarationInvalid::for($command, 'more than one handler takes it'),
+        };
+    }
+
+    /**
+     * Whether the handler's handle() takes the command as its first parameter.
+     */
+    private static function handles(string $handler, string $command): bool
+    {
+        if (! method_exists($handler, 'handle')) {
+            return false;
         }
 
-        $handler = $declaration->attribute(HandledBy::class)->handler;
+        $first = new ReflectionMethod($handler, 'handle')->getParameters()[0] ?? null;
+        $type = $first?->getType();
 
-        if (! Reflector::isExistingClass($handler)) {
-            throw CommandHandlerMissing::for($command, $handler);
-        }
-
-        return $handler;
+        return $type instanceof ReflectionNamedType && $type->getName() === $command;
     }
 
     private function hasCommandSuffix(string $command): bool
