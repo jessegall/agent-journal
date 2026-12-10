@@ -730,7 +730,8 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
         $kept = array_values(array_filter($class->getComments(), self::isKeptComment(...)));
         $class->setAttribute('comments', $kept);
 
-        if ($documentation !== '') {
+        // With other attributes left, the header keeps its own text and the doc comment in it.
+        if ($documentation !== '' && $class->attrGroups === []) {
             $class->setDocComment(new Doc($documentation));
         }
     }
