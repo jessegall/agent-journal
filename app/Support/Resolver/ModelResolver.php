@@ -132,12 +132,9 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
 
     /**
      * This reader narrowed to the record with the id, which the command names: $this->inbox->byId($command->inboxId).
-     *
-     * @return $this
-     *
-     * @phpstan-return static
+
      */
-    final public function byId(string $id): static
+    final protected function narrowedToId(string $id): static
     {
         // Ids are kept in lower case; a command may carry one as a caller wrote it.
         $key = strtolower($id);
@@ -168,11 +165,8 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
      * This reader narrowed to the records with the ids, which the command names.
      *
      * @param  list<string>  $ids
-     * @return $this
-     *
-     * @phpstan-return static
      */
-    final public function byIds(array $ids): static
+    final protected function narrowedToIds(array $ids): static
     {
         $keys = array_map(strtolower(...), $ids);
 
@@ -199,12 +193,9 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     /**
      * This reader reading its records under the lock, for code the container does not build, such as a state:
      * InboxResolver::one($id)->locked().
-     *
-     * @return $this
-     *
-     * @phpstan-return static
+
      */
-    public function locked(ReadLock $mode = ReadLock::Update): static
+    final protected function lockedCopy(ReadLock $mode): static
     {
         $lock = Some::create($mode);
         $options = new ModelResolverConfiguration($lock, $this->options->scopes, $this->options->context);
@@ -215,12 +206,9 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     /**
      * This reader skipping the ids no record has, where a missing record is no fault, such as a list of the records
      * among these ids that still exist: TaskResolver::collection($ids)->ignoringMissing().
-     *
-     * @return $this
-     *
-     * @phpstan-return static
+
      */
-    public function ignoringMissing(): static
+    final protected function copyIgnoringMissing(): static
     {
         $delegate = $this->delegate->map(static fn (ModelResolverDelegate $found) => $found->ignoringMissing());
 

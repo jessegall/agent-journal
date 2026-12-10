@@ -9,6 +9,7 @@ use App\Models\Support\Concerns\HasCreatedScopes;
 use App\Models\Support\Concerns\HasUpdatedScopes;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalBuilder;
+use App\Support\Resolver\Enums\ReadLock;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\ClosureScope;
 use App\Support\Resolver\Scopes\RefusingClosureScope;
@@ -56,6 +57,11 @@ final class ResolverScopes extends RefactorTool
     private string $model = '';
 
     /**
+     * What a narrowing of the resolver being written returns, as the editor reads it: TaskResolver<T>.
+     */
+    private string $narrowedType = '';
+
+    /**
      * The classes the trait in hand imports, by short name.
      *
      * @var array<string, string>
@@ -100,11 +106,8 @@ final class ResolverScopes extends RefactorTool
         $scopes = $model === null ? [] : array_values(array_filter($this->scopesOf($model, $model), self::isResolverNarrowing(...)));
         $relations = $model === null ? [] : $this->relationNarrowingsOf($model);
 
-        if ($scopes === [] && $relations === []) {
-            return;
-        }
-
         $trait = self::traitNameOf($class);
+        $this->narrowedType = self::narrowedTypeOf($resolver);
         $taken = $this->takenMethodsOf($resolver);
         $statements = $this->traitStatements($class, $trait, $scopes, $relations, $taken);
         $this->addTrait(self::traitPathOf($file->path, $class), $trait, $statements);
@@ -339,6 +342,10 @@ final class ResolverScopes extends RefactorTool
         $summary = '/**'."\n".' * The narrowings of '.class_basename($resolver).': its model\'s relations, its time and the scopes it marks, written by php tools/refactor resolver-scopes.'."\n".' *'."\n".' * @code-commandments-generated'."\n".' */';
         $builder = $this->factory->trait(class_basename($trait))->setDocComment(new Doc($summary));
 
+        foreach ($this->standardReadsOf($taken) as $read) {
+            $builder->addStmt($read);
+        }
+
         foreach ($scopes as $scope) {
             if (! in_array($scope->name->toLowerString(), $taken, true)) {
                 $builder->addStmt($this->narrowingOf($scope));
@@ -402,7 +409,7 @@ final class ResolverScopes extends RefactorTool
             ->addParams(array_map($this->closureParameterOf(...), $values))
             ->setReturnType('static')
             ->addStmt(new Stmt\Return_($narrowed));
-        $method->setDocComment(self::narrowingDoc(self::valueTypesOf($scope)));
+        $method->setDocComment($this->narrowingDoc(self::valueTypesOf($scope)));
 
         return $method->getNode();
     }
@@ -455,26 +462,81 @@ final class ResolverScopes extends RefactorTool
             ->addParam($value)
             ->setReturnType('static')
             ->addStmt(new Stmt\Return_($narrowed))
-            ->setDocComment(self::narrowingDoc([]))
+            ->setDocComment($this->narrowingDoc([]))
             ->getNode();
     }
 
     /**
-     * A narrowing's doc: its value types, then $this for the editor, which keeps the resolver's template through it,
-     * and static for PHPStan, as the narrowing returns a narrowed copy.
+     * A narrowing's doc: its value types, then the resolver's own type for the editor, which keeps a template through
+     * a named class but not through static, and static for PHPStan, as the narrowing returns a narrowed copy.
      *
      * @param  list<string>  $valueTypes
      */
-    private static function narrowingDoc(array $valueTypes): Doc
+    private function narrowingDoc(array $valueTypes): Doc
     {
         $returns = [
-            '     * @return $this',
+            "     * @return {$this->narrowedType}",
             '     *',
             '     * @phpstan-return static',
         ];
         $lines = $valueTypes === [] ? $returns : [...$valueTypes, ...$returns];
 
         return new Doc("/**\n".implode("\n", $lines)."\n     */");
+    }
+
+    /**
+     * The reads every resolver chains, each a typed door to the model resolver's own: byId, byIds, locked and
+     * ignoringMissing, left out where the resolver or its parent already has them.
+     *
+     * @param  list<string>  $taken
+     * @return list<Stmt\ClassMethod>
+     */
+    private function standardReadsOf(array $taken): array
+    {
+        $id = new Node\Param(new Expr\Variable('id'), null, new Node\Identifier('string'));
+        $ids = new Node\Param(new Expr\Variable('ids'), null, new Node\Identifier('array'));
+        $lockType = $this->nameFor(ReadLock::class);
+        $updateLock = new Expr\ClassConstFetch($lockType, 'Update');
+        $mode = new Node\Param(new Expr\Variable('mode'), $updateLock, $lockType);
+        $reads = [
+            'byId' => [[$id], 'narrowedToId', [], 'This reader narrowed to the record with the id: $this->inbox->byId($command->inboxId).'],
+            'byIds' => [[$ids], 'narrowedToIds', ['     * @param  list<string>  $ids'], 'This reader narrowed to the records with the ids.'],
+            'locked' => [[$mode], 'lockedCopy', [], 'This reader reading its records under the lock.'],
+            'ignoringMissing' => [[], 'copyIgnoringMissing', [], 'This reader skipping the ids no record has.'],
+        ];
+        $methods = [];
+
+        foreach ($reads as $name => [$parameters, $door, $valueTypes, $summary]) {
+            if (in_array(strtolower($name), $taken, true)) {
+                continue;
+            }
+
+            $arguments = array_map(static fn (Node\Param $parameter) => new Node\Arg($parameter->var), $parameters);
+            $call = new Expr\MethodCall(new Expr\Variable('this'), $door, $arguments);
+            $doc = $this->narrowingDoc($valueTypes)->getText();
+            $documented = str_replace("/**\n", "/**\n     * {$summary}\n     *\n", $doc);
+            $methods[] = $this->factory->method($name)
+                ->makePublic()
+                ->addParams($parameters)
+                ->setReturnType('static')
+                ->addStmt(new Stmt\Return_($call))
+                ->setDocComment(new Doc($documented))
+                ->getNode();
+        }
+
+        return $methods;
+    }
+
+    /**
+     * The resolver's class with its templates, as its narrowings name what they return: TaskResolver<T>.
+     */
+    private static function narrowedTypeOf(Stmt\Class_ $resolver): string
+    {
+        $doc = $resolver->getDocComment()?->getText() ?? '';
+        preg_match_all('/@template(?:-covariant)?\s+(\w+)/', $doc, $matches);
+        $name = $resolver->name?->toString() ?? 'static';
+
+        return $matches[1] === [] ? $name : $name.'<'.implode(', ', $matches[1]).'>';
     }
 
     /**
