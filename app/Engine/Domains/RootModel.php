@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace App\Engine\Domains;
 
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
+use PhpOption\Option;
+
 /**
  * The root of a domain: a model with a life of its own, addressed by its own id. Only a root is a command's target.
  */
@@ -15,5 +19,26 @@ abstract class RootModel extends DomainModel
     public static function lockedFind(string $id): static
     {
         return new static()->newQuery()->whereKey($id)->lockForUpdate()->firstOrFail();
+    }
+
+    /**
+     * The root with this id; none when there is none.
+     *
+     * @return Option<static>
+     */
+    public static function findById(string $id): Option
+    {
+        $root = static::query()->withId($id)->first();
+
+        return Option::fromValue($root);
+    }
+
+    /**
+     * @param  Builder<static>  $query
+     */
+    #[Scope]
+    protected function withId(Builder $query, string $id): void
+    {
+        $query->whereKey($id);
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Bus;
 
 use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Bus\Contracts\CommandBus as CommandBusContract;
 use App\Engine\Bus\Contracts\CommandMiddleware;
 use App\Engine\Bus\Exceptions\NestedCommandRefused;
 use App\Engine\Domains\DomainModel;
@@ -21,7 +22,7 @@ use Throwable;
  * Runs a command through its middleware to its handler in a transaction of its own, then sends what the command's models raised and what its
  * handler yielded, in order, once the transaction has committed.
  */
-final class CommandBus
+final class CommandBus implements CommandBusContract
 {
     private Command|null $running = null;
 
@@ -34,6 +35,8 @@ final class CommandBus
         private readonly HandlerRegistry $handlers,
         private readonly MessageCollector $messages,
         private readonly ConnectionInterface $database,
+        private readonly EventDispatcher $events,
+        private readonly JobDispatcher $jobs,
         private readonly array $middleware,
     ) {}
 
@@ -97,16 +100,12 @@ final class CommandBus
         return $result->getReturn();
     }
 
-    /**
-     * Sends one collected message through the dispatcher bound now, so a test that fakes events after the bus was made
-     * still sees them.
-     */
     private function send(BusMessage $message): void
     {
         match (true) {
             $message instanceof Command => $this->dispatch($message),
-            $message instanceof ShouldQueue => $this->container->make(JobDispatcher::class)->dispatch($message),
-            default => $this->container->make(EventDispatcher::class)->dispatch($message),
+            $message instanceof ShouldQueue => $this->jobs->dispatch($message),
+            default => $this->events->dispatch($message),
         };
     }
 }

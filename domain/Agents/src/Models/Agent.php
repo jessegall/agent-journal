@@ -13,7 +13,6 @@ use Domain\Agents\Events\AgentDeleted;
 use Domain\Agents\Events\AgentUpdated;
 use Domain\Agents\Exceptions\AgentRefused;
 use Domain\Agents\Resources\AgentResource;
-use Domain\Agents\Support\AgentNumberAllocator;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -44,7 +43,7 @@ final class Agent extends RootModel
 
         $agent = new self();
         $agent->actor_id = $actor->getKey();
-        $agent->number = AgentNumberAllocator::next();
+        $agent->number = self::nextNumber();
         $agent->name = $name;
         $agent->save();
         $agent->raise(new AgentCreated($agent->id, $agent->actor_id, $agent->number, $agent->name));
@@ -86,6 +85,18 @@ final class Agent extends RootModel
         return new AgentResource($this->id, $this->actor_id, $this->number, $this->name);
     }
 
+    // ----------[ Numbers ]----------
+
+    /**
+     * The next value of the agents' own sequence: journal-wide, never given twice, gaps allowed after a rollback.
+     */
+    private static function nextNumber(): int
+    {
+        $next = new self()->getConnection()->selectOne("select nextval('agents_number_seq') as number");
+
+        return (int) $next->number;
+    }
+
     // ----------[ Rules ]----------
 
     private static function assertValidName(string $name): void
@@ -103,15 +114,6 @@ final class Agent extends RootModel
     }
 
     // ----------[ Scopes ]----------
-
-    /**
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function withId(Builder $query, string $id): void
-    {
-        $query->whereKey($id);
-    }
 
     /**
      * @param  Builder<self>  $query

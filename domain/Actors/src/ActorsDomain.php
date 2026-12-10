@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Actors;
 
 use App\Engine\Actors\Contracts\Actor as ActorContract;
-use App\Engine\Bus\CommandBus;
+use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\Domain;
 use Domain\Actors\Commands\CreateActor\CreateActorCommand;
 use Domain\Actors\Commands\CreateActor\CreateActorHandler;
@@ -18,7 +18,7 @@ use PhpOption\Option;
  */
 final readonly class ActorsDomain implements Domain
 {
-    public function __construct(private CommandBus $bus) {}
+    public function __construct(private CommandBus $commands) {}
 
     // ----------[ Registration ]----------
 
@@ -59,7 +59,7 @@ final readonly class ActorsDomain implements Domain
      */
     public function find(string $id): Option
     {
-        return Option::fromValue(Actor::query()->withId($id)->first());
+        return Actor::findById($id);
     }
 
     public function findOrFail(string $id): Actor
@@ -71,6 +71,6 @@ final readonly class ActorsDomain implements Domain
 
     public function create(ActorContract $actor): ActorResource
     {
-        return $this->bus->dispatch(new CreateActorCommand($actor->getKey()));
+        return $this->commands->dispatch(new CreateActorCommand($actor->getKey()));
     }
 }

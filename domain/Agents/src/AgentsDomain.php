@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Agents;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Bus\CommandBus;
+use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\Domain;
 use Domain\Actors\ActorsDomain;
 use Domain\Agents\Commands\CreateAgent\CreateAgentCommand;
@@ -26,7 +26,7 @@ use PhpOption\Option;
  */
 final readonly class AgentsDomain implements Domain
 {
-    public function __construct(private CommandBus $bus) {}
+    public function __construct(private CommandBus $commands) {}
 
     // ----------[ Registration ]----------
 
@@ -71,7 +71,7 @@ final readonly class AgentsDomain implements Domain
      */
     public function find(string $id): Option
     {
-        return Option::fromValue(Agent::query()->withId($id)->first());
+        return Agent::findById($id);
     }
 
     public function findOrFail(string $id): Agent
@@ -84,7 +84,9 @@ final readonly class AgentsDomain implements Domain
      */
     public function forActor(Actor $actor): Option
     {
-        return Option::fromValue(Agent::query()->withActor($actor)->first());
+        $agent = Agent::query()->withActor($actor)->first();
+
+        return Option::fromValue($agent);
     }
 
     /**
@@ -99,16 +101,16 @@ final readonly class AgentsDomain implements Domain
 
     public function create(Actor $actor, Actor $participant, CreateAgentData $data): AgentResource
     {
-        return $this->bus->dispatch(new CreateAgentCommand($actor->getKey(), $participant->getKey(), $data));
+        return $this->commands->dispatch(new CreateAgentCommand($actor->getKey(), $participant->getKey(), $data));
     }
 
     public function update(Actor $actor, string $agentId, UpdateAgentData $data): AgentResource
     {
-        return $this->bus->dispatch(new UpdateAgentCommand($actor->getKey(), $agentId, $data));
+        return $this->commands->dispatch(new UpdateAgentCommand($actor->getKey(), $agentId, $data));
     }
 
     public function delete(Actor $actor, string $agentId): void
     {
-        $this->bus->dispatch(new DeleteAgentCommand($actor->getKey(), $agentId));
+        $this->commands->dispatch(new DeleteAgentCommand($actor->getKey(), $agentId));
     }
 }

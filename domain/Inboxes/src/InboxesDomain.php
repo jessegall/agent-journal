@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Inboxes;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Bus\CommandBus;
+use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\Domain;
 use Domain\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Inboxes\Commands\AddInboxMember\AddInboxMemberHandler;
@@ -47,7 +47,7 @@ use PhpOption\Option;
  */
 final readonly class InboxesDomain implements Domain
 {
-    public function __construct(private CommandBus $bus) {}
+    public function __construct(private CommandBus $commands) {}
 
     // ----------[ Registration ]----------
 
@@ -100,7 +100,7 @@ final readonly class InboxesDomain implements Domain
      */
     public function find(string $id): Option
     {
-        return Option::fromValue(Inbox::query()->withId($id)->first());
+        return Inbox::findById($id);
     }
 
     public function findOrFail(string $id): Inbox
@@ -135,56 +135,62 @@ final readonly class InboxesDomain implements Domain
     {
         $memberIds = array_map(static fn (Actor $member) => $member->getKey(), $members);
 
-        return $this->bus->dispatch(new CreateInboxCommand($actor->getKey(), $data, $memberIds));
+        return $this->commands->dispatch(new CreateInboxCommand($actor->getKey(), $data, $memberIds));
     }
 
     public function update(Actor $actor, string $inboxId, UpdateInboxData $data): InboxResource
     {
-        return $this->bus->dispatch(new UpdateInboxCommand($actor->getKey(), $inboxId, $data));
+        return $this->commands->dispatch(new UpdateInboxCommand($actor->getKey(), $inboxId, $data));
     }
 
     public function delete(Actor $actor, string $inboxId): void
     {
-        $this->bus->dispatch(new DeleteInboxCommand($actor->getKey(), $inboxId));
+        $this->commands->dispatch(new DeleteInboxCommand($actor->getKey(), $inboxId));
     }
 
     public function addMember(Actor $actor, string $inboxId, Actor $member): InboxResource
     {
-        return $this->bus->dispatch(new AddInboxMemberCommand($actor->getKey(), $inboxId, $member->getKey()));
+        return $this->commands->dispatch(new AddInboxMemberCommand($actor->getKey(), $inboxId, $member->getKey()));
     }
 
     public function removeMember(Actor $actor, string $inboxId, Actor $member): InboxResource
     {
-        return $this->bus->dispatch(new RemoveInboxMemberCommand($actor->getKey(), $inboxId, $member->getKey()));
+        return $this->commands->dispatch(new RemoveInboxMemberCommand($actor->getKey(), $inboxId, $member->getKey()));
     }
 
     public function createMessage(Actor $actor, string $inboxId, CreateMessageData $data): MessageResource
     {
-        return $this->bus->dispatch(new CreateMessageCommand($actor->getKey(), $inboxId, $data));
+        return $this->commands->dispatch(new CreateMessageCommand($actor->getKey(), $inboxId, $data));
     }
 
     public function readMessage(Actor $actor, string $inboxId, string $messageId): MessageResource
     {
-        return $this->bus->dispatch(new ReadMessageCommand($actor->getKey(), $inboxId, $messageId));
+        return $this->commands->dispatch(new ReadMessageCommand($actor->getKey(), $inboxId, $messageId));
     }
 
-    public function updateMessage(Actor $actor, string $inboxId, string $messageId, UpdateMessageData $data): MessageResource
-    {
-        return $this->bus->dispatch(new UpdateMessageCommand($actor->getKey(), $inboxId, $messageId, $data));
+    public function updateMessage(
+        Actor $actor,
+        string $inboxId,
+        string $messageId,
+        UpdateMessageData $data,
+    ): MessageResource {
+        $command = new UpdateMessageCommand($actor->getKey(), $inboxId, $messageId, $data);
+
+        return $this->commands->dispatch($command);
     }
 
     public function deleteMessage(Actor $actor, string $inboxId, string $messageId): void
     {
-        $this->bus->dispatch(new DeleteMessageCommand($actor->getKey(), $inboxId, $messageId));
+        $this->commands->dispatch(new DeleteMessageCommand($actor->getKey(), $inboxId, $messageId));
     }
 
     public function removeMessageReader(Actor $actor, string $inboxId, string $messageId): MessageResource
     {
-        return $this->bus->dispatch(new RemoveMessageReaderCommand($actor->getKey(), $inboxId, $messageId));
+        return $this->commands->dispatch(new RemoveMessageReaderCommand($actor->getKey(), $inboxId, $messageId));
     }
 
     public function createUpload(Actor $actor, string $inboxId, CreateUploadData $data): UploadResource
     {
-        return $this->bus->dispatch(new CreateUploadCommand($actor->getKey(), $inboxId, $data));
+        return $this->commands->dispatch(new CreateUploadCommand($actor->getKey(), $inboxId, $data));
     }
 }

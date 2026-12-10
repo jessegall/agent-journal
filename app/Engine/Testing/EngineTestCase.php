@@ -8,7 +8,8 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Actors\KeyedActor;
 use App\Engine\Bus\Command;
-use App\Engine\Bus\CommandBus;
+use App\Engine\Bus\CommandBus as EngineCommandBus;
+use App\Engine\Bus\Contracts\CommandBus;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -28,7 +29,9 @@ abstract class EngineTestCase extends TestCase
 
     public function createApplication(): Application
     {
-        /** @var Application $app */
+        /**
+         * @var Application $app
+         */
         $app = require dirname(__DIR__, 3).'/bootstrap/app.php';
         $app->make(Kernel::class)->bootstrap();
 
@@ -73,6 +76,10 @@ abstract class EngineTestCase extends TestCase
     protected function recordEvents(): void
     {
         $this->events = Event::fake();
+
+        // The bus took the event dispatcher when it was made; the next command is sent by a bus that records.
+        $this->app->forgetInstance(CommandBus::class);
+        $this->app->forgetInstance(EngineCommandBus::class);
     }
 
     /**

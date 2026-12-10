@@ -6,6 +6,7 @@ namespace App\Engine\Domains;
 
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Bus\CommandBus;
+use App\Engine\Bus\Contracts\CommandBus as CommandBusContract;
 use App\Engine\Bus\Contracts\CommandMiddleware;
 use App\Engine\Bus\HandlerRegistry;
 use App\Engine\Bus\MessageCollector;
@@ -42,6 +43,7 @@ final class RebuiltDomainServiceProvider extends ServiceProvider
         $this->app->scoped(MessageCollector::class);
         $this->app->scoped(CurrentActor::class);
         $this->app->scoped(CommandBus::class);
+        $this->app->alias(CommandBus::class, CommandBusContract::class);
     }
 
     public function boot(DomainRegistry $domains, Dispatcher $events): void
