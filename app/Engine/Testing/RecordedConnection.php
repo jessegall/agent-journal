@@ -14,6 +14,8 @@ use PHPUnit\Framework\Assert;
  */
 final class RecordedConnection implements ProgramConnection
 {
+    private const string FAKE_PREFIX = 'fake-';
+
     public bool $isClosed = false;
 
     /**
@@ -41,7 +43,9 @@ final class RecordedConnection implements ProgramConnection
         $expectedValue = json_decode($expected, true, flags: JSON_THROW_ON_ERROR);
         $writtenValue = json_decode($line, true, flags: JSON_THROW_ON_ERROR);
 
-        Assert::assertEquals($expectedValue, $writtenValue, 'A line was written that the recording does not hold.');
+        $comparable = self::withFakesFilled($expectedValue, $writtenValue);
+
+        Assert::assertEquals($comparable, $writtenValue, 'A line was written that the recording does not hold.');
     }
 
     public function readLine(): Option
@@ -54,6 +58,27 @@ final class RecordedConnection implements ProgramConnection
     public function close(): void
     {
         $this->isClosed = true;
+    }
+
+    /**
+     * The recorded value with each sanitized value (a string starting fake-) taken from the written one, as a real run
+     * writes its own values where the recording holds fakes.
+     */
+    private static function withFakesFilled(mixed $expected, mixed $written): mixed
+    {
+        if (is_string($expected) && str_starts_with($expected, self::FAKE_PREFIX)) {
+            return $written;
+        }
+
+        if (! is_array($expected) || ! is_array($written)) {
+            return $expected;
+        }
+
+        foreach ($expected as $key => $value) {
+            $expected[$key] = self::withFakesFilled($value, $written[$key] ?? null);
+        }
+
+        return $expected;
     }
 
     /**

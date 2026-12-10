@@ -1,0 +1,58 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Drivers\Codex;
+
+use App\Drivers\Codex\AppServerDriver;
+use App\Engine\Drivers\DriverStart;
+use App\Engine\Drivers\Enums\DriverExitReason;
+use App\Engine\Drivers\Enums\DriverOutputType;
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use App\Engine\Testing\RecordedProgram;
+use PhpOption\None;
+use PhpOption\Some;
+use Tests\Drivers\HeardEvents;
+
+#[Tests(AppServerDriver::class)]
+final class AppServerDriverTest extends EngineTestCase
+{
+    private const string THREAD = '00000000-0000-4000-8000-000000000002';
+
+    public function test_two_turns_are_answered_and_a_third_is_stopped(): void
+    {
+        $events = new HeardEvents();
+        $driver = new AppServerDriver($this->recordedCodex());
+
+        $run = $driver->start(new DriverStart('gpt-6-luna', 'fake-cwd', None::create(), 'unused'), $events);
+        $run->send('Reply with exactly the word: apple');
+        $run->send('Reply with exactly the word: banana');
+        $run->send('Count slowly from 1 to 200, one number per line, with no other words.');
+        $run->stop();
+        $run->stop();
+
+        $this->assertSame(['apple', 'apple', 'banana', 'banana'], array_slice($events->texts, 0, 4));
+        $this->assertSame([DriverOutputType::TurnCompleted, DriverOutputType::TurnCompleted, DriverOutputType::TurnFailed], $events->turnEnds);
+        $this->assertSame([DriverExitReason::Stopped], $events->exits);
+    }
+
+    public function test_a_resumed_thread_answers_from_its_history(): void
+    {
+        $program = $this->recordedCodex();
+        $driver = new AppServerDriver($program);
+        $driver->start(new DriverStart('gpt-6-luna', 'fake-cwd', None::create(), 'unused'), new HeardEvents());
+        $events = new HeardEvents();
+
+        $run = $driver->start(new DriverStart('gpt-6-luna', 'fake-cwd', new Some(self::THREAD), 'unused'), $events);
+        $run->send('Which fruit word did you reply with first? Reply with that one word only.');
+
+        $this->assertSame(['app-server', '--stdio'], $program->launches[1]->arguments);
+        $this->assertSame(['apple', 'apple'], $events->texts);
+    }
+
+    private function recordedCodex(): RecordedProgram
+    {
+        return RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/codex-app-server.jsonl'));
+    }
+}

@@ -1,0 +1,74 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Drivers;
+
+/**
+ * One JSON line a program wrote, read by the path to a value inside it.
+ */
+final readonly class JsonLine
+{
+    /**
+     * @param  array<array-key, mixed>  $value
+     */
+    private function __construct(private array $value) {}
+
+    public static function fromText(string $text): self
+    {
+        $value = json_decode($text, true, flags: JSON_THROW_ON_ERROR);
+
+        return new self(is_array($value) ? $value : []);
+    }
+
+    /**
+     * The text at this path; empty when there is none.
+     */
+    public function text(string ...$path): string
+    {
+        $value = $this->at($path);
+
+        return is_scalar($value) ? (string) $value : '';
+    }
+
+    public function isTrue(string ...$path): bool
+    {
+        return $this->at($path) === true;
+    }
+
+    /**
+     * The list at this path, each entry its own line; none when there is no list.
+     *
+     * @return list<self>
+     */
+    public function lines(string ...$path): array
+    {
+        $value = $this->at($path);
+
+        if (! is_array($value)) {
+            return [];
+        }
+
+        $entries = array_values(array_filter($value, is_array(...)));
+
+        return array_map(static fn (array $entry): self => new self($entry), $entries);
+    }
+
+    /**
+     * @param  list<string>  $path
+     */
+    private function at(array $path): mixed
+    {
+        $value = $this->value;
+
+        foreach ($path as $key) {
+            if (! is_array($value) || ! array_key_exists($key, $value)) {
+                return null;
+            }
+
+            $value = $value[$key];
+        }
+
+        return $value;
+    }
+}

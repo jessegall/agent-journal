@@ -4,33 +4,22 @@ declare(strict_types=1);
 
 namespace App\Drivers\Claude;
 
-use App\Engine\Drivers\Contracts\DriverEvents;
-use App\Engine\Drivers\Contracts\ProgramConnection;
-use App\Engine\Drivers\Contracts\RunningDriver;
-use App\Engine\Drivers\DriverExit;
-use App\Engine\Drivers\DriverOutput;
-use App\Engine\Drivers\Enums\DriverExitReason;
+use App\Drivers\JsonLine;
+use App\Drivers\JsonLinesRun;
 use App\Engine\Drivers\Enums\DriverOutputType;
 
 /**
  * One running Claude in stream-json mode: it writes user messages and control requests as JSON lines and reads the
  * answers until each turn's result.
  */
-final class StreamJsonRun implements RunningDriver
+final class StreamJsonRun extends JsonLinesRun
 {
-    private bool $hasEnded = false;
-
-    public function __construct(
-        private readonly ProgramConnection $connection,
-        private readonly DriverEvents $events,
-    ) {}
-
     /**
      * Asks the program to initialize and reads until it answers.
      */
     public function initialize(): void
     {
-        $this->writeJson(['type' => 'control_request', 'request_id' => 'initialize', 'request' => ['subtype' => 'initialize']]);
+        $this->writeJson(self::controlRequest('initialize'));
         $this->readUntil('control_response');
     }
 
@@ -41,92 +30,66 @@ final class StreamJsonRun implements RunningDriver
         $this->readUntil('result');
     }
 
-    public function stop(): void
+    protected function stopRequest(): array
     {
-        if ($this->hasEnded) {
-            return;
-        }
-
-        $this->writeJson(['type' => 'control_request', 'request_id' => 'interrupt', 'request' => ['subtype' => 'interrupt']]);
-        $this->connection->close();
-        $this->end(DriverExitReason::Stopped);
+        return self::controlRequest('interrupt');
     }
 
     /**
-     * Reads lines, delivering the assistant's text, until a line of this type; the program's end on the way ends the run.
+     * Reads lines, delivering the assistant's text and the turn's result, until a line of this type or the end.
      */
     private function readUntil(string $type): void
     {
+        foreach ($this->linesUntil($type) as $line) {
+            match ($line->text('type')) {
+                'assistant' => $this->deliverText($line),
+                'result' => $this->deliverResult($line),
+                default => null,
+            };
+        }
+    }
+
+    /**
+     * @return iterable<JsonLine>
+     */
+    private function linesUntil(string $type): iterable
+    {
         while (true) {
-            $line = $this->connection->readLine();
+            $line = $this->readJson();
 
             if ($line->isEmpty()) {
-                $this->end(DriverExitReason::Finished);
-
                 return;
             }
 
-            $message = json_decode($line->get(), true, flags: JSON_THROW_ON_ERROR);
-            $this->deliver($message);
+            yield $line->get();
 
-            if (($message['type'] ?? '') === $type) {
+            if ($line->get()->text('type') === $type) {
                 return;
             }
         }
     }
 
-    /**
-     * @param  array<string, mixed>  $message
-     */
-    private function deliver(array $message): void
+    private function deliverText(JsonLine $line): void
     {
-        match ($message['type'] ?? '') {
-            'assistant' => $this->deliverText($message),
-            'result' => $this->deliverResult($message),
-            default => null,
-        };
-    }
-
-    /**
-     * @param  array<string, mixed>  $message
-     */
-    private function deliverText(array $message): void
-    {
-        $blocks = $message['message']['content'] ?? [];
-        $texts = array_column(array_filter($blocks, static fn (array $block): bool => ($block['type'] ?? '') === 'text'), 'text');
-
-        foreach ($texts as $text) {
-            $this->events->output(new DriverOutput(DriverOutputType::Text, $text));
+        foreach ($line->lines('message', 'content') as $block) {
+            if ($block->text('type') === 'text') {
+                $this->deliver(DriverOutputType::Text, $block->text('text'));
+            }
         }
     }
 
-    /**
-     * @param  array<string, mixed>  $message
-     */
-    private function deliverResult(array $message): void
+    private function deliverResult(JsonLine $line): void
     {
-        $type = ($message['is_error'] ?? false) === true ? DriverOutputType::TurnFailed : DriverOutputType::TurnCompleted;
-        $text = (string) ($message['result'] ?? '');
+        $type = $line->isTrue('is_error') ? DriverOutputType::TurnFailed : DriverOutputType::TurnCompleted;
 
-        $this->events->output(new DriverOutput($type, $text));
-    }
-
-    private function end(DriverExitReason $reason): void
-    {
-        if ($this->hasEnded) {
-            return;
-        }
-
-        $this->hasEnded = true;
-        $this->events->ended(new DriverExit($reason));
+        $this->deliver($type, $line->text('result'));
     }
 
     /**
-     * @param  array<string, mixed>  $value
+     * @return array<string, mixed>
      */
-    private function writeJson(array $value): void
+    private static function controlRequest(string $subtype): array
     {
-        $line = json_encode($value, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-        $this->connection->write($line);
+        return ['type' => 'control_request', 'request_id' => $subtype, 'request' => ['subtype' => $subtype]];
     }
 }
