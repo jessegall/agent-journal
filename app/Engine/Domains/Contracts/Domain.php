@@ -8,6 +8,7 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Domains\RootModel;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Settings\SettingDeclaration;
+use App\Engine\States\ActorState;
 
 /**
  * A domain built on the engine: the one class another domain, a page, a listener or a tool touches. It lists by hand
@@ -73,4 +74,11 @@ interface Domain
      * @return list<SettingDeclaration>
      */
     public function settings(): array;
+
+    /**
+     * The domain's actor states, its roots among them.
+     *
+     * @return list<class-string<ActorState>>
+     */
+    public function states(): array;
 }

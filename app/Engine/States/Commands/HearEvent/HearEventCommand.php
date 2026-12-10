@@ -1,0 +1,21 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\States\Commands\HearEvent;
+
+use App\Engine\Bus\Attributes\AuthenticatedActor;
+use App\Engine\Bus\Command;
+use App\Engine\Bus\Contracts\BusMessage;
+
+/**
+ * Walks the actor's stack for one event its states hear.
+ */
+final readonly class HearEventCommand extends Command
+{
+    public function __construct(
+        #[AuthenticatedActor]
+        public string $actorId,
+        public BusMessage $event,
+    ) {}
+}

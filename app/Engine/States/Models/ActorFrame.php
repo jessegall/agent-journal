@@ -1,0 +1,135 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\States\Models;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\RootModel;
+use App\Engine\States\Resources\ActorFrameResource;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
+
+/**
+ * One frame of an actor's stack: the state's stored name and its own values, the lowest depth at the bottom.
+ *
+ * @property string $id
+ * @property string $actor_id
+ * @property int $depth
+ * @property string $type
+ * @property array<string, mixed> $data
+ */
+#[Table('actor_frames')]
+final class ActorFrame extends RootModel
+{
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return ['data' => 'array'];
+    }
+
+    /**
+     * A frame on top of the actor's stack.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public static function pushOn(Actor $actor, string $type, array $data): self
+    {
+        $top = self::query()->ofActor($actor->getKey())->max('depth');
+
+        return self::make($actor, is_int($top) ? $top + 1 : 0, $type, $data);
+    }
+
+    /**
+     * A frame below every frame of the actor's stack, for a root it was missing.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public static function putUnder(Actor $actor, string $type, array $data): self
+    {
+        $bottom = self::query()->ofActor($actor->getKey())->min('depth');
+
+        return self::make($actor, is_int($bottom) ? $bottom - 1 : 0, $type, $data);
+    }
+
+    /**
+     * The actor's frames, top first.
+     *
+     * @return list<self>
+     */
+    public static function stackOf(Actor $actor): array
+    {
+        return self::query()->ofActor($actor->getKey())->topFirst()->get()->all();
+    }
+
+    /**
+     * The actors whose stacks hold a state of these names.
+     *
+     * @param  list<string>  $types
+     * @return list<string>
+     */
+    public static function actorsHolding(array $types): array
+    {
+        return self::query()->ofTypes($types)->distinct()->pluck('actor_id')->all();
+    }
+
+    public function asResource(): ActorFrameResource
+    {
+        return new ActorFrameResource($this->id, $this->actor_id, $this->depth, $this->type);
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    public function store(array $data): void
+    {
+        $this->data = $data;
+        $this->save();
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofActor(Builder $query, string $actorId): void
+    {
+        $query->where('actor_id', $actorId);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     * @param  list<string>  $types
+     */
+    #[Scope]
+    protected function ofTypes(Builder $query, array $types): void
+    {
+        $query->whereIn('type', $types);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function topFirst(Builder $query): void
+    {
+        $query->orderByDesc('depth');
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private static function make(Actor $actor, int $depth, string $type, array $data): self
+    {
+        $frame = new self();
+        $frame->actor_id = $actor->getKey();
+        $frame->depth = $depth;
+        $frame->type = $type;
+        $frame->data = $data;
+        $frame->save();
+
+        return $frame;
+    }
+}

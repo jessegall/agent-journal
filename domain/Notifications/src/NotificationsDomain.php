@@ -86,6 +86,11 @@ final readonly class NotificationsDomain implements Domain
         return [];
     }
 
+    public function states(): array
+    {
+        return [];
+    }
+
     // ----------[ Reads ]----------
 
     /**

@@ -38,7 +38,7 @@ abstract readonly class JsonHooks implements ProviderHooks
             return ['stdout' => '', 'stderr' => $answer->reason, 'exitCode' => self::DENIED_EXIT_CODE];
         }
 
-        return ['stdout' => '', 'stderr' => '', 'exitCode' => 0];
+        return ['stdout' => $answer->context, 'stderr' => '', 'exitCode' => 0];
     }
 
     /**

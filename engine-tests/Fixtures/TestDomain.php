@@ -68,4 +68,9 @@ final readonly class TestDomain implements Domain
     {
         return [new SettingDeclaration('shelves.label_prefix', 'Shelf label prefix', SettingType::Text, 'Shelf')];
     }
+
+    public function states(): array
+    {
+        return [ShelfRootState::class, ShelfCheckState::class, ShelfNoteState::class];
+    }
 }

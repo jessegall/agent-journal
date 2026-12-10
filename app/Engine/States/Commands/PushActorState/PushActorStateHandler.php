@@ -1,0 +1,26 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\States\Commands\PushActorState;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\Attributes\Handles;
+use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\States\StackHandler;
+use Generator;
+
+#[Handles(PushActorStateCommand::class)]
+final readonly class PushActorStateHandler extends StackHandler
+{
+    /**
+     * @return Generator<int, BusMessage>
+     */
+    public function handle(Actor $actor, PushActorStateCommand $command): Generator
+    {
+        $class = $this->types->classOf($command->type);
+        $state = $this->builder->build($class, $command->values);
+
+        yield from $this->push($actor, $state);
+    }
+}

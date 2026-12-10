@@ -20,6 +20,10 @@ use App\Engine\Settings\Commands\ResetSetting\ResetSettingHandler;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingHandler;
 use App\Engine\Shell\Commands\CreateProcess\CreateProcessHandler;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessHandler;
+use App\Engine\States\Commands\HearEvent\HearEventHandler;
+use App\Engine\States\Commands\HearHook\HearHookHandler;
+use App\Engine\States\Commands\PushActorState\PushActorStateHandler;
+use App\Engine\States\Commands\PushRootStates\PushRootStatesHandler;
 
 /**
  * Which handler runs which command, read from the #[Handles] of every handler the domains list.
@@ -44,6 +48,10 @@ final class HandlerRegistry
         RecordHookCallHandler::class,
         CreateProcessHandler::class,
         FinishProcessHandler::class,
+        HearHookHandler::class,
+        HearEventHandler::class,
+        PushActorStateHandler::class,
+        PushRootStatesHandler::class,
     ];
 
     /**

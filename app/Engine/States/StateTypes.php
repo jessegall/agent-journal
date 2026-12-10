@@ -1,0 +1,197 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\States;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Domains\DomainRegistry;
+use App\Engine\Reflection\DeclaredType;
+use App\Engine\Reflection\ReflectedMethod;
+use App\Engine\Reflection\Reflector;
+use App\Engine\States\Attributes\RootState;
+use App\Engine\States\Attributes\StateType;
+use App\Engine\States\Exceptions\StateRefused;
+
+/**
+ * Every state the domains register, by the name each is stored under, with the roots of each actor type and the events
+ * the states hear.
+ */
+final readonly class StateTypes
+{
+    public function __construct(private DomainRegistry $domains) {}
+
+    /**
+     * @return class-string<ActorState>
+     */
+    public function classOf(string $name): string
+    {
+        foreach ($this->all() as $class) {
+            if (self::nameOfClass($class) === $name) {
+                return $class;
+            }
+        }
+
+        throw StateRefused::unknownType($name);
+    }
+
+    public function nameOf(ActorState $state): string
+    {
+        return self::nameOfClass($state::class);
+    }
+
+    /**
+     * The roots registered for the actor's type, in domain order.
+     *
+     * @return list<class-string<ActorState>>
+     */
+    public function rootsOf(Actor $actor): array
+    {
+        $roots = [];
+
+        foreach ($this->all() as $class) {
+            if (self::isRootOf($class, $actor)) {
+                $roots[] = $class;
+            }
+        }
+
+        return $roots;
+    }
+
+    /**
+     * The actor types some root is registered for.
+     *
+     * @return list<class-string<Actor>>
+     */
+    public function actorTypes(): array
+    {
+        return $this->gatheredFrom(self::actorTypeOf(...));
+    }
+
+    /**
+     * The names of the states that hear this event.
+     *
+     * @param  class-string  $event
+     * @return list<string>
+     */
+    public function hearersOf(string $event): array
+    {
+        $hearers = [];
+
+        foreach ($this->all() as $class) {
+            if (in_array($event, self::eventsOf($class), true)) {
+                $hearers[] = self::nameOfClass($class);
+            }
+        }
+
+        return $hearers;
+    }
+
+    /**
+     * Every event some state hears.
+     *
+     * @return list<class-string>
+     */
+    public function events(): array
+    {
+        return $this->gatheredFrom(self::eventsOf(...));
+    }
+
+    /**
+     * What each state names, gathered once each.
+     *
+     * @param  callable(class-string<ActorState>): list<string>  $namesOf
+     * @return list<string>
+     */
+    private function gatheredFrom(callable $namesOf): array
+    {
+        $names = array_map($namesOf, $this->all());
+
+        return array_values(array_unique(array_merge(...$names)));
+    }
+
+    /**
+     * @return list<class-string<ActorState>>
+     */
+    private function all(): array
+    {
+        $states = [];
+
+        foreach ($this->domains->domains() as $domain) {
+            $states = [...$states, ...$domain->states()];
+        }
+
+        return $states;
+    }
+
+    private static function nameOfClass(string $class): string
+    {
+        $reflector = Reflector::of($class);
+
+        if (! $reflector->hasAttribute(StateType::class)) {
+            throw StateRefused::unnamed($class);
+        }
+
+        return $reflector->attribute(StateType::class)->name;
+    }
+
+    private static function isRootOf(string $class, Actor $actor): bool
+    {
+        return array_any(self::actorTypeOf($class), static fn (string $type): bool => $actor instanceof $type);
+    }
+
+    /**
+     * @return list<class-string<Actor>>
+     */
+    private static function actorTypeOf(string $class): array
+    {
+        $reflector = Reflector::of($class);
+
+        if (! $reflector->hasAttribute(RootState::class)) {
+            return [];
+        }
+
+        return [$reflector->attribute(RootState::class)->actorType];
+    }
+
+    /**
+     * The events a state's on<Event> methods take.
+     *
+     * @return list<class-string>
+     */
+    private static function eventsOf(string $class): array
+    {
+        $events = [];
+
+        foreach (Reflector::of($class)->methods() as $method) {
+            $events = [...$events, ...self::eventOf($method)];
+        }
+
+        return $events;
+    }
+
+    /**
+     * The event an on<Event> method takes; none for any other method.
+     *
+     * @return list<class-string>
+     */
+    private static function eventOf(ReflectedMethod $method): array
+    {
+        $parameters = $method->parameters();
+        $isHearing = str_starts_with($method->name(), 'on') && count($parameters) === 1;
+
+        if (! $isHearing) {
+            return [];
+        }
+
+        $type = $parameters[0]->type()->filter(self::namesEvent(...));
+
+        return $type->map(static fn (DeclaredType $declared): array => [$declared->className()])->getOrElse([]);
+    }
+
+    private static function namesEvent(DeclaredType $type): bool
+    {
+        return $type->namesClass() && Reflector::isTypeAssignableTo($type->className(), BusMessage::class);
+    }
+}

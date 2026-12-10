@@ -1,0 +1,111 @@
+<?php
+
+declare(strict_types=1);
+
+namespace EngineTests;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Drivers\Enums\HookDecision;
+use App\Engine\Drivers\HookAnswer;
+use App\Engine\Drivers\HookCall;
+use App\Engine\States\Commands\HearHook\HearHookCommand;
+use App\Engine\States\Commands\PushActorState\PushActorStateCommand;
+use App\Engine\States\Models\ActorFrame;
+use App\Engine\States\StackWalk;
+use App\Engine\Testing\Attributes\EngineTest;
+use EngineTests\Fixtures\StockShelfCommand;
+use PhpOption\None;
+
+#[EngineTest(StackWalk::class)]
+final class StatesTest extends TestDomainTestCase
+{
+    private Actor $someone;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->someone = $this->actor();
+    }
+
+    public function test_the_first_hook_puts_the_root_of_the_actor_s_type_under_its_stack(): void
+    {
+        $this->hear('SessionStart');
+
+        $this->assertSame(['shelves.root'], $this->stackTypes());
+    }
+
+    public function test_an_event_reaches_the_root_which_pushes_a_child(): void
+    {
+        $this->hear('SessionStart');
+
+        $this->dispatch(new StockShelfCommand($this->someone->getKey(), 'First'));
+        $this->dispatch(new StockShelfCommand($this->someone->getKey(), 'Second'));
+
+        $this->assertSame(['shelves.check', 'shelves.root'], $this->stackTypes());
+    }
+
+    public function test_a_denying_frame_answers_with_its_reason_and_the_context_gathered(): void
+    {
+        $this->pushShelfCheck();
+
+        $answer = $this->hear('PreToolUse', 'Rm');
+
+        $this->assertSame(HookDecision::Deny, $answer->decision);
+        $this->assertSame('No Rm', $answer->reason);
+        $this->assertSame('Tool use 1', $answer->context);
+    }
+
+    public function test_a_behaviour_answers_on_its_state_s_frame(): void
+    {
+        $this->pushShelfCheck();
+
+        $answer = $this->hear('Stop');
+
+        $this->assertSame(HookDecision::Deny, $answer->decision);
+        $this->assertSame('Check the shelf first', $answer->reason);
+    }
+
+    public function test_a_child_that_allows_ends_the_walk_above_its_parent(): void
+    {
+        $this->pushShelfCheck();
+        $this->hear('UserPromptSubmit');
+
+        $answer = $this->hear('PreToolUse', 'Rm');
+
+        $this->assertSame(HookDecision::Allow, $answer->decision);
+        $this->assertSame(['shelves.note', 'shelves.check', 'shelves.root'], $this->stackTypes());
+    }
+
+    public function test_a_finished_state_goes_and_what_it_yields_is_sent_after_the_commit(): void
+    {
+        $this->pushShelfCheck();
+
+        $this->hear('PostToolUse');
+
+        $this->assertSame(['shelves.root'], $this->stackTypes());
+        $this->assertDatabaseHas('engine_shelves', ['label' => 'Checked shelf']);
+    }
+
+    private function hear(string $event, string $toolName = ''): HookAnswer
+    {
+        $call = new HookCall($event, $toolName, None::create(), []);
+
+        return $this->dispatch(new HearHookCommand($this->someone->getKey(), $call));
+    }
+
+    private function pushShelfCheck(): void
+    {
+        $this->hear('SessionStart');
+        $values = ['actorId' => $this->someone->getKey()];
+        $this->dispatch(new PushActorStateCommand($this->someone->getKey(), 'shelves.check', $values));
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function stackTypes(): array
+    {
+        return array_map(static fn (ActorFrame $frame): string => $frame->type, ActorFrame::stackOf($this->someone));
+    }
+}

@@ -131,6 +131,11 @@ final readonly class InboxesDomain implements Domain
         return [];
     }
 
+    public function states(): array
+    {
+        return [];
+    }
+
     // ----------[ Reads ]----------
 
     /**

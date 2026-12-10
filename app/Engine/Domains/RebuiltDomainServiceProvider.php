@@ -19,6 +19,7 @@ use App\Engine\Reflection\Reflector;
 use App\Engine\Reflection\ReflectorCache;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Shell\Listeners\RecordShellCall;
+use App\Engine\States\StateListeners;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Route;
@@ -70,6 +71,7 @@ final class RebuiltDomainServiceProvider extends ServiceProvider
         $this->loadMigrationsFrom(dirname(__DIR__).'/Drivers/Accounts/migrations');
         $this->loadMigrationsFrom(dirname(__DIR__).'/Settings/migrations');
         $this->loadMigrationsFrom(dirname(__DIR__).'/Shell/migrations');
+        $this->loadMigrationsFrom(dirname(__DIR__).'/States/migrations');
         $this->listenAll($events, self::ENGINE_LISTENERS);
         $recordTypes = [];
 
@@ -88,6 +90,7 @@ final class RebuiltDomainServiceProvider extends ServiceProvider
         }
 
         Relation::enforceMorphMap($recordTypes);
+        $this->app->make(StateListeners::class)->listenOn($events);
     }
 
     /**

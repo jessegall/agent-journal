@@ -90,4 +90,9 @@ final readonly class ActorsDomain implements Domain
     {
         return [];
     }
+
+    public function states(): array
+    {
+        return [];
+    }
 }

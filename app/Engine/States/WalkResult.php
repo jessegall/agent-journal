@@ -1,0 +1,92 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\States;
+
+use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Drivers\Enums\HookDecision;
+use App\Engine\Drivers\HookAnswer;
+use App\Engine\States\Exceptions\StateRefused;
+
+/**
+ * What a walk of a stack gathered: the answer of the frame that decided, the context lines, the child states to push
+ * and the commands to send after the commit, and how many frames from the top it reached.
+ */
+final class WalkResult
+{
+    public HookDecision $decision = HookDecision::Neutral;
+
+    public string $reason = '';
+
+    public int $reachedFrames = 0;
+
+    /**
+     * @var list<string>
+     */
+    public array $context = [];
+
+    /**
+     * @var list<ActorState>
+     */
+    public array $children = [];
+
+    /**
+     * @var list<BusMessage>
+     */
+    public array $messages = [];
+
+    private HookDecision $frameDecision = HookDecision::Neutral;
+
+    private string $frameReason = '';
+
+    /**
+     * Takes what one receiver yielded.
+     */
+    public function take(StateReceiver $receiver, mixed $yielded): void
+    {
+        match (true) {
+            $yielded instanceof StateAnswer => $this->decideFrame($yielded),
+            $yielded instanceof ContextLine => $this->context[] = $yielded->text,
+            $yielded instanceof ActorState => $this->children[] = $yielded,
+            $yielded instanceof BusMessage => $this->messages[] = $yielded,
+            default => throw StateRefused::strangeYield($receiver::class, get_debug_type($yielded)),
+        };
+    }
+
+    /**
+     * Ends a frame: whether its receivers allowed or denied, which ends the walk.
+     */
+    public function endFrame(): bool
+    {
+        $this->reachedFrames++;
+        $hasDecided = $this->frameDecision !== HookDecision::Neutral;
+
+        if ($hasDecided) {
+            $this->decision = $this->frameDecision;
+            $this->reason = $this->frameReason;
+        }
+
+        return $hasDecided;
+    }
+
+    public function answer(): HookAnswer
+    {
+        $context = implode("\n", $this->context);
+
+        return new HookAnswer($this->decision, $this->reason, $context);
+    }
+
+    /**
+     * A deny of any receiver of the frame wins over an allow.
+     */
+    private function decideFrame(StateAnswer $answer): void
+    {
+        if ($this->frameDecision === HookDecision::Deny) {
+            return;
+        }
+
+        $this->frameDecision = $answer->decision;
+        $this->frameReason = $answer->reason;
+    }
+}
