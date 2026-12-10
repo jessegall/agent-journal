@@ -31,6 +31,6 @@ final readonly class RecordSkillRequestHandler implements CommandHandler
     {
         $revision = $this->skill->byId($command->skillId)->resolve()->revisions()->findOrFail($command->revisionId);
 
-        return SkillRequest::create($command->author, $command->requestId, $command->inputDigest, $revision);
+        return $revision->createSkillRequest($command->author, $command->requestId, $command->inputDigest);
     }
 }

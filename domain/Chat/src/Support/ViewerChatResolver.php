@@ -32,7 +32,7 @@ final class ViewerChatResolver extends AbstractResolver
 
         // ----------[ Dependencies ]----------
 
-        private readonly ActorReference $viewer,
+        private readonly ResolverContext $context,
 
     ) {}
 
@@ -46,9 +46,7 @@ final class ViewerChatResolver extends AbstractResolver
         /** @var ChatResolver<Collection<int, Chat>> $chats */
         $chats = $readers['chats'];
 
-        $viewer = ActorReference::of($context->authenticatedActor());
-
-        return new self($chats, $viewer);
+        return new self($chats, $context);
     }
 
     /**
@@ -56,6 +54,9 @@ final class ViewerChatResolver extends AbstractResolver
      */
     protected function resolveValue(): Collection
     {
-        return $this->chats->attachedTo($this->viewer)->conversations()->oldestUpTo(InboxMember::ATTACHED_LIMIT)->resolve();
+        // Who views is read when the chats are, as the resolver may be built before anyone signs in.
+        $viewer = ActorReference::of($this->context->authenticatedActor());
+
+        return $this->chats->attachedTo($viewer)->conversations()->oldestUpTo(InboxMember::ATTACHED_LIMIT)->resolve();
     }
 }

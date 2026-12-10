@@ -127,7 +127,7 @@ final class InverseRelations extends RefactorTool implements SkipsFailures
             $relatedPairs["{$related}|{$owner}"] = true;
             $missing[$file->path][] = [
                 $name,
-                self::inverseText($kind, $owner, $name, $arguments),
+                self::inverseText($kind, $owner, $method, $name, $arguments),
                 ucfirst(self::INVERSE_OF[$kind]),
                 $owner,
             ];
@@ -194,13 +194,16 @@ final class InverseRelations extends RefactorTool implements SkipsFailures
      *
      * @param  list<string>  $arguments
      */
-    private static function inverseText(string $kind, string $owner, string $name, array $arguments): string
+    private static function inverseText(string $kind, string $owner, string $method, string $name, array $arguments): string
     {
         $inverse = self::INVERSE_OF[$kind];
         $short = ClassNameText::shortName($owner);
         $type = ucfirst($inverse);
         $keys = match ($kind) {
             'belongsToMany' => array_filter([$arguments[0] ?? '', $arguments[2] ?? '', $arguments[1] ?? '']),
+            // A belongsTo that names no key reads its method's name with _id; its inverse names that key, as the other
+            // model may name its foreign key differently.
+            'belongsTo' => array_filter([($arguments[0] ?? '') === '' ? Str::snake($method).'_id' : $arguments[0], $arguments[1] ?? '']),
             default => array_filter([$arguments[0] ?? '', $arguments[1] ?? '']),
         };
         $quoted = array_map(static fn (string $key): string => "'{$key}'", array_values($keys));

@@ -213,7 +213,7 @@ final class Link extends MorphPivot implements EventSource, Identifiable, Lockin
      */
     public function shareMembers(): HasMany
     {
-        return $this->hasMany(ShareMember::class);
+        return $this->hasMany(ShareMember::class, 'link_id');
     }
 
     // ----------[ Internals ]----------
