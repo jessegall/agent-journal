@@ -49,14 +49,13 @@ final readonly class StreamJsonDriver implements Driver
     public function start(DriverStart $start, DriverEvents $events): RunningDriver
     {
         $arguments = self::argumentsFor($start);
-        $environment = ContextWindow::addTo($start)->environment;
 
         $program = new ProgramStart(
             self::PROGRAM,
             $arguments,
             $start->workingDirectory,
             $start->accountId,
-            $environment,
+            $start->environment,
         );
 
         $connection = $this->launcher->launch($program);

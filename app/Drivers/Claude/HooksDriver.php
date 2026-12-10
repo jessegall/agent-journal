@@ -25,8 +25,6 @@ final readonly class HooksDriver implements Driver
      */
     public function start(DriverStart $start, DriverEvents $events): RunningDriver
     {
-        $windowedStart = ContextWindow::addTo($start);
-
-        return new HooksRun($this->launcher, $windowedStart, $events);
+        return new HooksRun($this->launcher, $start, $events);
     }
 }

@@ -25,8 +25,6 @@ final readonly class TerminalDriver implements Driver
      */
     public function start(DriverStart $start, DriverEvents $events): RunningDriver
     {
-        $windowedStart = ContextWindow::addTo($start);
-
-        return new TerminalRun($this->launcher, $this->hookLog, $windowedStart, $events);
+        return new TerminalRun($this->launcher, $this->hookLog, $start, $events);
     }
 }

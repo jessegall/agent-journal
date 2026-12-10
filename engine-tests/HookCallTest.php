@@ -19,6 +19,17 @@ final class HookCallTest extends EngineTestCase
         $this->assertSame(80, $call->contextPercent()->get());
     }
 
+    public function test_a_percent_the_program_reported_comes_before_one_worked_out(): void
+    {
+        $call = $this->callWith([
+            'journal_context_percent' => 42.5,
+            'journal_context_tokens' => 160_000,
+            'journal_context_window' => 200_000,
+        ]);
+
+        $this->assertSame(42, $call->contextPercent()->get());
+    }
+
     public function test_a_call_without_a_window_has_no_context_percent(): void
     {
         $call = $this->callWith(['journal_context_tokens' => 160_000]);

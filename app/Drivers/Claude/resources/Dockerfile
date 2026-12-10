@@ -12,3 +12,6 @@ COPY --chown=agent:agent claude.json /home/agent/.claude.json
 # The provider marks its working folder trusted through this script before the program starts.
 COPY trust-folder.sh /usr/local/bin/journal-trust-folder
 RUN chmod 0755 /usr/local/bin/journal-trust-folder
+# Claude reports its context window only to its status line, which keeps it for the hook relay.
+COPY status-line.sh /usr/local/bin/journal-status-line
+RUN chmod 0755 /usr/local/bin/journal-status-line

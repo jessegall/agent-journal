@@ -20,6 +20,7 @@ main() {
     trap 'rm -rf "$folder"' EXIT
     cat > "$folder/payload"
     add_context_usage "$folder/payload"
+    add_reported_window "$folder/payload"
     status=$(relay_hook "$origin" "$protocol" "$folder" "$limit") || explain_curl_exit "$?" "$failure"
     verify_status "$status" "$failure"
     code=$(read_exit_code "$folder/reply") || fail "the journal's reply was unreadable" "$failure"
@@ -61,6 +62,19 @@ add_context_usage() {
     tokens=$(tail -c 262144 "$transcript" | tail -n 100 | jq -cR 'fromjson? // empty' | jq -s -f "$reader" 2> /dev/null) || return 0
     [ -n "$tokens" ] || return 0
     jq --argjson usage "$tokens" "$CONTEXT_MERGE" "$1" > "$1.measured" && mv "$1.measured" "$1"
+}
+
+# A program that reports how full its context is elsewhere, such as Claude in its status line, leaves the percent and
+# the window in a file per session.
+add_reported_window() {
+    local session window
+    session=$(jq -r '.session_id // empty' "$1" 2> /dev/null) || return 0
+    window="${JOURNAL_CONTEXT_FOLDER:-$HOME/.journal-context}/$session.json"
+    [ -n "$session" ] && [ -f "$window" ] || return 0
+    jq --slurpfile reported "$window" \
+        '. + ($reported[0] | {journal_context_percent: .percent, journal_context_window: .window}
+            | with_entries(select(.value != null)))' "$1" > "$1.windowed" \
+        && mv "$1.windowed" "$1"
 }
 
 # The bearer reaches curl on its standard input, so no process listing shows it; -q skips every .curlrc.

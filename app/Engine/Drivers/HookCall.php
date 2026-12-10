@@ -21,6 +21,8 @@ final readonly class HookCall
 
     private const string CONTEXT_WINDOW = 'journal_context_window';
 
+    private const string CONTEXT_PERCENT = 'journal_context_percent';
+
     /**
      * The payload key and value a session start carries when it follows a compaction.
      */
@@ -72,13 +74,19 @@ final readonly class HookCall
     }
 
     /**
-     * How full the agent's context is, in whole percent of its window; none when the call carries no token count or
-     * no window.
+     * How full the agent's context is, in whole percent of its window: as the program reported it against the window
+     * the user set, else worked out from the tokens in use and the window; none when the call carries neither.
      *
      * @return Option<int>
      */
     public function contextPercent(): Option
     {
+        $reported = $this->payload[self::CONTEXT_PERCENT] ?? null;
+
+        if (is_int($reported) || is_float($reported)) {
+            return Some::create((int) $reported);
+        }
+
         $tokens = $this->payload[self::CONTEXT_TOKENS] ?? null;
         $window = $this->payload[self::CONTEXT_WINDOW] ?? null;
 
