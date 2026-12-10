@@ -35,7 +35,7 @@ final class SkillConditionFactory
      */
     public static function dispatchesWork(): SkillGrantCondition
     {
-        return self::granted(new AccessRequirement(AssignmentPolicy::class, AccessType::Delegate));
+        return self::granted(new AccessRequirement(AssignmentPolicy::class, AccessType::Edit));
     }
 
     public static function profiles(StartProfileKey ...$keys): SkillProfileCondition

@@ -19,11 +19,6 @@ final readonly class ProfilePolicy implements ScriptEditorPolicy
         AccessType::Test,
     ];
 
-    public const array OWNER_ACCESSES = [
-        AccessType::Admin,
-        AccessType::Admin,
-    ];
-
     public static function editorAccesses(): array
     {
         return self::EDITOR_ACCESSES;

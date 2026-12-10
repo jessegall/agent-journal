@@ -24,13 +24,6 @@ final readonly class AgentPolicy implements Policy
         AccessType::Admin,
     ];
 
-    public const array CLEANUP_ACCESSES = [
-        AccessType::Admin,
-        AccessType::Admin,
-        AccessType::Admin,
-        AccessType::Admin,
-    ];
-
     public static function model(): string
     {
         return Agent::class;

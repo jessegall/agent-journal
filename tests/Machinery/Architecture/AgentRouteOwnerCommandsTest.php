@@ -7,6 +7,7 @@ namespace Tests\Machinery\Architecture;
 use App\Access\Contracts\OwnerPolicy;
 use App\Http\Middleware\Agents\AuthenticateAgent;
 use App\Support\CommandRegistry;
+use App\Agents\Enums\AccessType;
 use App\Support\Reflection\Reflector;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
@@ -44,7 +45,7 @@ final class AgentRouteOwnerCommandsTest extends TestCase
                 $authorize = $registry->authorizeOf($command);
 
                 if ($authorize !== null
-                    && ($authorize->access->isOwnerOnly() || Reflector::factory()->is($authorize->policy, OwnerPolicy::class))) {
+                    && ($authorize->access === AccessType::Admin || Reflector::factory()->is($authorize->policy, OwnerPolicy::class))) {
                     $found[] = "{$route->getName()} sends {$command}";
                 }
             }

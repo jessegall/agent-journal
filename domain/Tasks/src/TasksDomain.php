@@ -95,9 +95,6 @@ final class TasksDomain extends Domain implements
                     AccessType::Create,
                     AccessType::Edit,
                     AccessType::Admin,
-                    AccessType::Create,
-                    AccessType::Edit,
-                    AccessType::Edit,
                 ],
             ),
         ];

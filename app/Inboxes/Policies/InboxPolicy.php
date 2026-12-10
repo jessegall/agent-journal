@@ -36,13 +36,10 @@ final readonly class InboxPolicy implements Policy
     ];
 
     public const array ACCESSES = [
+        AccessType::Read,
         AccessType::Create,
         AccessType::Edit,
         AccessType::Delete,
-        ...self::MESSAGE_ACCESSES,
-        AccessType::Edit,
-        AccessType::Edit,
-        AccessType::Admin,
         AccessType::Admin,
     ];
 

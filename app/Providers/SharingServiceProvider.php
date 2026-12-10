@@ -45,7 +45,7 @@ final class SharingServiceProvider extends ServiceProvider
     {
         $policies->register('Core', new PolicyDefinition(
             SharingPolicy::class,
-            [AccessType::Admin, AccessType::Admin, AccessType::Create],
+            [AccessType::Admin, AccessType::Create],
         ));
 
         $this->registerCoreGateways($gateways);

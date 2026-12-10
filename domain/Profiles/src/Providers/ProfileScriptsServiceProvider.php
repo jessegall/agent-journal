@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Providers;
 
+use App\Agents\Enums\AccessType;
 use App\Access\Contracts\GrantRegistry;
 use App\Domains\DomainServiceSelection;
 use App\Processes\Contracts\StopPlanner;
@@ -64,8 +65,8 @@ final class ProfileScriptsServiceProvider extends ServiceProvider
 
     public function boot(GrantRegistry $grants): void
     {
-        $grants->allowAccesses('driver switch', ProfilePolicy::class, ProfilePolicy::OWNER_ACCESSES);
-        $grants->allowAccesses('script rehearsal', ProfilePolicy::class, ProfilePolicy::OWNER_ACCESSES);
+        $grants->allowAccesses('driver switch', ProfilePolicy::class, [AccessType::Admin]);
+        $grants->allowAccesses('script rehearsal', ProfilePolicy::class, [AccessType::Admin]);
 
         $routes = dirname(__DIR__, 2).'/routes';
         $this->loadRoutesFrom($routes.'/pages.php');

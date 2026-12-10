@@ -120,8 +120,6 @@ final class ProcessesServiceProvider extends ServiceProvider
             [
                 ...ProcessPolicy::RUN_ACCESSES,
                 AccessType::Admin,
-                AccessType::Admin,
-                AccessType::Admin,
                 AccessType::Edit,
             ],
         ));

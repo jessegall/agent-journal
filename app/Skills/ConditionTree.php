@@ -6,7 +6,6 @@ namespace App\Skills;
 
 use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Dtos\PolicyDefinition;
-use App\Access\StoredPolicyGrant;
 use App\Agents\Enums\AccessType;
 use App\Drivers\DriverKey;
 use App\Sessions\Data\ProfileBase;
@@ -204,14 +203,11 @@ final readonly class ConditionTree
     {
         [$policy, $access] = $this->keyPieces($key);
 
-        $grant = StoredPolicyGrant::read($policy, $access);
-        $accessType = AccessType::tryFrom($grant->access);
-        $usesOldName = $grant->policy !== $policy;
+        $accessType = AccessType::tryFrom($access);
 
         $definition = array_find(
             $this->policies->grantable(),
-            fn (PolicyDefinition $definition) => ($definition->policy === $grant->policy
-                || ($usesOldName && class_basename($definition->policy) === $grant->policy))
+            fn (PolicyDefinition $definition) => $definition->policy === $policy
                 && $accessType !== null
                 && $definition->supports($accessType),
         );

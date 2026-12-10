@@ -195,22 +195,13 @@ final class AgentsServiceProvider extends ServiceProvider
     {
         $policies->register('Core', new PolicyDefinition(ActivityPolicy::class, [AccessType::Read]));
 
-        $policies->register('Core', new PolicyDefinition(
-            AgentPolicy::class,
-            [
-                ...AgentPolicy::AGENT_ACCESSES,
-                ...AgentPolicy::CLEANUP_ACCESSES,
-                AccessType::Admin,
-                AccessType::Admin,
-                AccessType::Admin,
-            ],
-        ));
+        $policies->register('Core', new PolicyDefinition(AgentPolicy::class, AgentPolicy::AGENT_ACCESSES));
 
     }
 
     private function allowSystemEntries(GrantRegistry $entries): void
     {
-        $entries->allowAccesses('account reconciliation', AgentPolicy::class, AgentPolicy::CLEANUP_ACCESSES);
+        $entries->allowAccesses('account reconciliation', AgentPolicy::class, [AccessType::Admin]);
 
         $entries->allowAccesses('driver switch', AgentPolicy::class, [
             ...AgentPolicy::AGENT_ACCESSES,

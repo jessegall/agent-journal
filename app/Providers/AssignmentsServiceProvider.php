@@ -54,8 +54,6 @@ final class AssignmentsServiceProvider extends ServiceProvider
                 AccessType::Read,
                 AccessType::Create,
                 AccessType::Edit,
-                AccessType::Create,
-                AccessType::Delegate,
                 AccessType::Delete,
             ],
         ));

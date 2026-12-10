@@ -6,7 +6,6 @@ namespace Domain\Profiles\Dtos;
 
 use App\Access\Contracts\Policy;
 use App\Access\Dtos\RefusedGrant;
-use App\Access\StoredPolicyGrant;
 use App\Agents\Enums\AccessType;
 use App\Data\Casts\PolicyNameCast;
 use Spatie\LaravelData\Attributes\WithCast;
@@ -25,15 +24,6 @@ final class ProposedRefusedGrant extends Dto
         public readonly string $policy,
         public readonly AccessType $access,
     ) {}
-
-    /**
-     * @param  array<string, mixed>  $properties
-     * @return array<string, mixed>
-     */
-    public static function prepareForPipeline(array $properties): array
-    {
-        return StoredPolicyGrant::fields($properties);
-    }
 
     public function toRefusedGrant(): RefusedGrant
     {

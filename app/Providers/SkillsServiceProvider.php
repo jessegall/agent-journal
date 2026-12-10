@@ -68,7 +68,7 @@ final class SkillsServiceProvider extends ServiceProvider
 
         $policies->register('Core', new PolicyDefinition(
             SkillPolicy::class,
-            [AccessType::Read, AccessType::Admin, AccessType::Admin, AccessType::Edit],
+            [AccessType::Read, AccessType::Admin, AccessType::Edit],
         ));
 
     }

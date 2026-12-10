@@ -110,7 +110,7 @@ final class ProfilesDomain extends Domain implements McpToolProvider, Navigation
         return [
             new PolicyDefinition(ProfilePolicy::class, [
                 ...ProfilePolicy::EDITOR_ACCESSES,
-                ...ProfilePolicy::OWNER_ACCESSES,
+                AccessType::Admin,
             ]),
         ];
     }
