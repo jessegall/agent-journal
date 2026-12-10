@@ -73,7 +73,7 @@ export type AgentLogLineType = 'start-asked' | 'start-refused' | 'start-ended' |
 export type AgentOptionData = {
 readonly id: string,
 readonly name: string,
-readonly profileKey: string,
+readonly profileKey: string | null,
 readonly isRetired: boolean,
 readonly presence: AgentPresence,
 readonly presenceLabel: string,
@@ -396,7 +396,6 @@ readonly number: number,
 export type MessagesExcerptNode = {type: 'messages-excerpt'; key: string; messages: {speaker: string; sentAt: string; preview: string}[]; open: DockLink | null};
 export type NewChatPage = {
 readonly profiles: StartableProfileData[],
-readonly defaultProfileKey: string,
 readonly projectChoices: ProjectChoiceData[],
 readonly startProjectId: string | null,
 readonly conversation: ConversationHeaderData,

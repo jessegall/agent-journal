@@ -1494,12 +1494,6 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Mcp\\Enums\\DiscoveryProfile",
-        "owner": "core",
-        "symbol": "DiscoveryProfile",
-        "module": "generated/types/core/index.ts"
-    },
-    {
         "class": "App\\Mcp\\Resources\\RetainedPageResource",
         "owner": "core",
         "symbol": "RetainedPageResource",
@@ -2229,12 +2223,6 @@
         "class": "App\\Sessions\\Enums\\DriverLifecycle",
         "owner": "core",
         "symbol": "DriverLifecycle",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Sessions\\Enums\\OfflineReplyMode",
-        "owner": "core",
-        "symbol": "OfflineReplyMode",
         "module": "generated/types/core/index.ts"
     },
     {

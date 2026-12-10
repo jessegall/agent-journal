@@ -66,7 +66,7 @@ readonly editor?: ScriptEditorResource,
 export type ScriptEditorResource = {
 readonly name: string,
 readonly projectId: string | null,
-readonly profileKey: string,
+readonly profileKey: string | null,
 readonly workspaceMode: WorkspaceMode | null,
 readonly workspaceRevision: number,
 readonly projectRevision: number,
