@@ -41,7 +41,7 @@ final readonly class EndAgentSessionHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock, Load('agent')]
+        #[Lock, Load('agent')]
         private AgentSessionResolver $session,
 
     ) {}
@@ -51,7 +51,7 @@ final readonly class EndAgentSessionHandler implements CommandHandler
      */
     public function handle(EndAgentSessionCommand $command): Generator
     {
-        $session = $this->session->resolve();
+        $session = $this->session->byId($command->sessionId)->resolve();
 
         if (! $session->isDeparting()) {
             return;
@@ -163,14 +163,14 @@ final readonly class ReleaseSessionProjectsHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Load('projects')]
+        #[Load('projects')]
         private AgentSessionResolver $session,
 
     ) {}
 
     public function handle(ReleaseSessionProjectsCommand $command): void
     {
-        $session = $this->session->resolve();
+        $session = $this->session->byId($command->sessionId)->resolve();
 
         // A session that never had a turn admitted never took its projects.
         if (! $session->hasTakenTurns()) {

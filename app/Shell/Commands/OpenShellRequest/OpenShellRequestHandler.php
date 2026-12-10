@@ -11,7 +11,6 @@ use App\Resolvers\Shell\ShellRequestResolver;
 use App\Shell\Models\ShellRequest;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use PhpOption\Option;
 
 /**
@@ -30,7 +29,6 @@ final readonly class OpenShellRequestHandler implements CommandHandler
         private ProjectResolver $project,
 
         #[Optional, Lock]
-        #[Scoped(ShellRequestResolver::BY_ACTOR, ShellRequestResolver::FOR_OPERATION, ShellRequestResolver::STILL_OPEN)]
         private ShellRequestResolver $request,
 
     ) {}
@@ -39,7 +37,7 @@ final readonly class OpenShellRequestHandler implements CommandHandler
     {
         $actor = $command->actor();
 
-        $open = $this->request->resolve();
+        $open = $this->request->byActor($command->actor())->forOperation($command->operation, $command->bindingDigest)->stillOpen()->resolve();
 
         if ($open->isDefined()) {
             return $open->get();

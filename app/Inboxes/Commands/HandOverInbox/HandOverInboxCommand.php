@@ -20,5 +20,9 @@ use App\Inboxes\Policies\InboxPolicy;
 #[Authorize(InboxPolicy::class, AccessType::Edit)]
 final readonly class HandOverInboxCommand extends InboxCommand
 {
-    public function __construct(public string $inboxId, public ActorReference $from, public ActorReference $to) {}
+    public function __construct(
+        public string $inboxId,
+        public ActorReference $from,
+        public ActorReference $to
+    ) {}
 }

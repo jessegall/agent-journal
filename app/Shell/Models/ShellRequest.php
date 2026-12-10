@@ -426,7 +426,7 @@ final class ShellRequest extends JournalModel implements ProjectOwned, RootModel
     /**
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function forOperation(Builder $query, string $operation, string $bindingDigest): void
     {
         $query->where('operation', $operation)->where('binding_digest', $bindingDigest);
