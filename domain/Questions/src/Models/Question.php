@@ -10,7 +10,10 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
+use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordReaderData;
+use App\Http\Enums\Icon;
+use App\Http\Pages\Contracts\ShowsAsListItem;
 use App\Http\Pages\Contracts\ShowsAsRecordReader;
 use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Data\UpdateQuestionData;
@@ -39,7 +42,7 @@ use Spatie\LaravelData\Optional;
  * @property QuestionStatus $status
  */
 #[Table('questions')]
-final class Question extends RootModel implements ShowsAsRecordReader
+final class Question extends RootModel implements ShowsAsListItem, ShowsAsRecordReader
 {
     use MatchesWords;
 
@@ -143,6 +146,18 @@ final class Question extends RootModel implements ShowsAsRecordReader
             ->withField(self::READER_STATUS, $this->status->value)
             ->withFieldWhenSet(self::READER_ANSWER, $this->answer)
             ->withBody($this->context);
+    }
+
+    /**
+     * The question as an item of the questions list.
+     */
+    public function toListItem(): ListPageItemData
+    {
+        $href = route('questions.show', $this->id);
+        $label = "#{$this->number} {$this->title}";
+
+        return ListPageItemData::of($this->id, $label, Icon::Speech, $href)
+            ->withLine($this->status->value);
     }
 
     // ----------[ Asserts ]----------

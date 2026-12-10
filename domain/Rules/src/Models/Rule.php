@@ -9,7 +9,10 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
+use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordReaderData;
+use App\Http\Enums\Icon;
+use App\Http\Pages\Contracts\ShowsAsListItem;
 use App\Http\Pages\Contracts\ShowsAsRecordReader;
 use Domain\Rules\Data\CreateRuleData;
 use Domain\Rules\Data\UpdateRuleData;
@@ -34,7 +37,7 @@ use Spatie\LaravelData\Optional;
  * @property RuleStatus $status
  */
 #[Table('rules')]
-final class Rule extends RootModel implements ShowsAsRecordReader
+final class Rule extends RootModel implements ShowsAsListItem, ShowsAsRecordReader
 {
     use MatchesWords;
 
@@ -122,6 +125,18 @@ final class Rule extends RootModel implements ShowsAsRecordReader
         return RecordReaderData::titled("Rule {$this->number}")
             ->withField(self::READER_STATUS, $this->status->value)
             ->withBody($this->text);
+    }
+
+    /**
+     * The rule as an item of the rules list.
+     */
+    public function toListItem(): ListPageItemData
+    {
+        $href = route('rules.show', $this->id);
+        $label = "#{$this->number} {$this->text}";
+
+        return ListPageItemData::of($this->id, $label, Icon::Rules, $href)
+            ->withLine($this->status->value);
     }
 
     // ----------[ Asserts ]----------

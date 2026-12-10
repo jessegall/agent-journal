@@ -11,7 +11,10 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
+use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordReaderData;
+use App\Http\Enums\Icon;
+use App\Http\Pages\Contracts\ShowsAsListItem;
 use App\Http\Pages\Contracts\ShowsAsRecordReader;
 use Domain\Agents\Data\CreateAgentData;
 use Domain\Agents\Data\UpdateAgentData;
@@ -38,7 +41,7 @@ use Spatie\LaravelData\Optional;
  * @property Option<string> $account_id
  */
 #[Table('agents')]
-final class Agent extends RootModel implements ShowsAsRecordReader
+final class Agent extends RootModel implements ShowsAsListItem, ShowsAsRecordReader
 {
     use MatchesWords;
 
@@ -139,6 +142,14 @@ final class Agent extends RootModel implements ShowsAsRecordReader
             ->withField(self::READER_DRIVER, $this->driver)
             ->withField(self::READER_MODEL, $this->model)
             ->withField(self::READER_ACTOR, $this->actor_id);
+    }
+
+    /**
+     * An agent as an item of the agents list, with its number and name.
+     */
+    public function toListItem(): ListPageItemData
+    {
+        return ListPageItemData::of($this->id, "#{$this->number} {$this->name}", Icon::Agents, route('agents.show', $this->id));
     }
 
     // ----------[ Asserts ]----------

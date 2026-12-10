@@ -9,7 +9,10 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
+use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordReaderData;
+use App\Http\Enums\Icon;
+use App\Http\Pages\Contracts\ShowsAsListItem;
 use App\Http\Pages\Contracts\ShowsAsRecordReader;
 use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Data\UpdateMemoryData;
@@ -35,7 +38,7 @@ use Spatie\LaravelData\Optional;
  * @property MemoryStatus $status
  */
 #[Table('memories')]
-final class Memory extends RootModel implements ShowsAsRecordReader
+final class Memory extends RootModel implements ShowsAsListItem, ShowsAsRecordReader
 {
     use MatchesWords;
 
@@ -131,6 +134,15 @@ final class Memory extends RootModel implements ShowsAsRecordReader
             ->withField(self::READER_STATUS, $this->status->value)
             ->withField(self::READER_WEIGHT, (string) $this->weight)
             ->withBody($this->text);
+    }
+
+    /**
+     * A memory as an item of the memories list, with its number, text and status.
+     */
+    public function toListItem(): ListPageItemData
+    {
+        return ListPageItemData::of($this->id, "#{$this->number} {$this->text}", Icon::Memory, route('memories.show', $this->id))
+            ->withLine($this->status->value);
     }
 
     // ----------[ Asserts ]----------

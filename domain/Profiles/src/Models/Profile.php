@@ -9,7 +9,10 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
+use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordReaderData;
+use App\Http\Enums\Icon;
+use App\Http\Pages\Contracts\ShowsAsListItem;
 use App\Http\Pages\Contracts\ShowsAsRecordReader;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Data\UpdateProfileData;
@@ -35,7 +38,7 @@ use Spatie\LaravelData\Optional;
  * @property string $brief
  */
 #[Table('profiles')]
-final class Profile extends RootModel implements ShowsAsRecordReader
+final class Profile extends RootModel implements ShowsAsListItem, ShowsAsRecordReader
 {
     use MatchesWords;
 
@@ -123,6 +126,14 @@ final class Profile extends RootModel implements ShowsAsRecordReader
             ->withField(self::READER_PROGRAM, $this->program)
             ->withField(self::READER_MODEL, $this->model)
             ->withBody($this->brief);
+    }
+
+    /**
+     * A profile as an item of the profiles list, with its number and name.
+     */
+    public function toListItem(): ListPageItemData
+    {
+        return ListPageItemData::of($this->id, "#{$this->number} {$this->name}", Icon::Profiles, route('profiles.show', $this->id));
     }
 
     // ----------[ Asserts ]----------

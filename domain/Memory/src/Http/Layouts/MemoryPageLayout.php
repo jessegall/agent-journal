@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Http\Layouts;
 
-use App\Http\Data\ListPageItemData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Memory\MemoryStore;
 use Domain\Memory\Models\Memory;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Model;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 
@@ -44,19 +42,6 @@ abstract class MemoryPageLayout extends ListPageLayout
     final protected function query(): Builder
     {
         return $this->memories->listQuery();
-    }
-
-    /**
-     * Makes the list item for a memory.
-     *
-     * @param  Memory  $record
-     */
-    final protected function itemOf(Model $record): ListPageItemData
-    {
-        $href = route('memories.show', $record->id);
-        $label = "#{$record->number} {$record->text}";
-
-        return new ListPageItemData($record->id, $label, $record->status->value, $href, Icon::Memory);
     }
 
     /**

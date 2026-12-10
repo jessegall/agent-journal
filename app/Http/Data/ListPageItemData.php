@@ -24,4 +24,20 @@ final class ListPageItemData extends Data
         public readonly string|null $mark = null,
         public readonly string|null $markLabel = null,
     ) {}
+
+    /**
+     * An item with its key, label, icon and address, and no line yet.
+     */
+    public static function of(string $key, string $label, Icon $icon, string $href): self
+    {
+        return self::from(['key' => $key, 'label' => $label, 'line' => null, 'href' => $href, 'icon' => $icon]);
+    }
+
+    /**
+     * The item with a line under its label.
+     */
+    public function withLine(string $line): self
+    {
+        return clone ($this, ['line' => $line]);
+    }
 }

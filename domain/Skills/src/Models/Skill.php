@@ -9,7 +9,10 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
+use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordReaderData;
+use App\Http\Enums\Icon;
+use App\Http\Pages\Contracts\ShowsAsListItem;
 use App\Http\Pages\Contracts\ShowsAsRecordReader;
 use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Data\UpdateSkillData;
@@ -35,7 +38,7 @@ use Spatie\LaravelData\Optional;
  * @property string $body
  */
 #[Table('skills')]
-final class Skill extends RootModel implements ShowsAsRecordReader
+final class Skill extends RootModel implements ShowsAsListItem, ShowsAsRecordReader
 {
     use MatchesWords;
 
@@ -115,6 +118,17 @@ final class Skill extends RootModel implements ShowsAsRecordReader
             ->withSubtitle($this->name)
             ->withField(self::READER_DESCRIPTION, $this->description)
             ->withBody($this->body);
+    }
+
+    /**
+     * The skill as an item of the skills list.
+     */
+    public function toListItem(): ListPageItemData
+    {
+        $href = route('skills.show', $this->id);
+        $label = "#{$this->number} {$this->name}";
+
+        return ListPageItemData::of($this->id, $label, Icon::Skills, $href);
     }
 
     // ----------[ Asserts ]----------

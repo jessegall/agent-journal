@@ -7,7 +7,10 @@ namespace Domain\Inboxes\Models;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\RootModel;
+use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordReaderData;
+use App\Http\Enums\Icon;
+use App\Http\Pages\Contracts\ShowsAsListItem;
 use App\Http\Pages\Contracts\ShowsAsRecordReader;
 use Domain\Inboxes\Data\CreateInboxData;
 use Domain\Inboxes\Data\UpdateInboxData;
@@ -30,7 +33,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $label
  */
 #[Table('inboxes')]
-final class Inbox extends RootModel implements ShowsAsRecordReader
+final class Inbox extends RootModel implements ShowsAsListItem, ShowsAsRecordReader
 {
     use MatchesWords;
 
@@ -127,6 +130,14 @@ final class Inbox extends RootModel implements ShowsAsRecordReader
         return RecordReaderData::titled($this->label)
             ->withSection(self::READER_MESSAGES, $messages)
             ->withSection(self::READER_MEMBERS, $members);
+    }
+
+    /**
+     * An inbox as an item of the inboxes list, linking to its page.
+     */
+    public function toListItem(): ListPageItemData
+    {
+        return ListPageItemData::of($this->id, $this->label, Icon::Speech, route('inboxes.show', $this->id));
     }
 
     // ----------[ Relations ]----------

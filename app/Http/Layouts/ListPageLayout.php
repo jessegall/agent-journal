@@ -12,6 +12,8 @@ use App\Http\Data\ListResultsData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\PageNoticeData;
+use App\Http\Layouts\Exceptions\ListItemMissing;
+use App\Http\Pages\Contracts\ShowsAsListItem;
 use App\Http\Pages\PageObject;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -86,11 +88,18 @@ abstract class ListPageLayout extends PageObject
     abstract protected function query(): Builder;
 
     /**
-     * How one record shows as an item of the list.
+     * How one record shows as an item of the list: as the record shows itself, unless the page lists it its own way.
      *
      * @param  TModel  $record
      */
-    abstract protected function itemOf(Model $record): ListPageItemData;
+    protected function itemOf(Model $record): ListPageItemData
+    {
+        if (! $record instanceof ShowsAsListItem) {
+            throw ListItemMissing::of($record::class);
+        }
+
+        return $record->toListItem();
+    }
 
     /**
      * What the page says while it lists nothing.

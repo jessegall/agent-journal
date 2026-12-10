@@ -9,7 +9,10 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
+use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordReaderData;
+use App\Http\Enums\Icon;
+use App\Http\Pages\Contracts\ShowsAsListItem;
 use App\Http\Pages\Contracts\ShowsAsRecordReader;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\Data\UpdateDocumentData;
@@ -36,7 +39,7 @@ use Spatie\LaravelData\Optional;
  * @property DocumentStatus $status
  */
 #[Table('documents')]
-final class Document extends RootModel implements ShowsAsRecordReader
+final class Document extends RootModel implements ShowsAsListItem, ShowsAsRecordReader
 {
     use MatchesWords;
 
@@ -138,6 +141,15 @@ final class Document extends RootModel implements ShowsAsRecordReader
             ->withField(self::READER_STATUS, $this->status->value)
             ->withField(self::READER_ABSTRACT, $this->abstract)
             ->withBody($this->body);
+    }
+
+    /**
+     * A document as an item of the documents list, with its number, title and status.
+     */
+    public function toListItem(): ListPageItemData
+    {
+        return ListPageItemData::of($this->id, "#{$this->number} {$this->title}", Icon::Documents, route('documents.show', $this->id))
+            ->withLine($this->status->value);
     }
 
     // ----------[ Asserts ]----------

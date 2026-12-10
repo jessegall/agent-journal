@@ -10,7 +10,10 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
+use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordReaderData;
+use App\Http\Enums\Icon;
+use App\Http\Pages\Contracts\ShowsAsListItem;
 use App\Http\Pages\Contracts\ShowsAsRecordReader;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
@@ -41,7 +44,7 @@ use Spatie\LaravelData\Optional;
  * @property Option<string> $outcome
  */
 #[Table('tasks')]
-final class Task extends RootModel implements ShowsAsRecordReader
+final class Task extends RootModel implements ShowsAsListItem, ShowsAsRecordReader
 {
     use MatchesWords;
 
@@ -152,6 +155,18 @@ final class Task extends RootModel implements ShowsAsRecordReader
             ->withFieldWhenSet(self::READER_OUTCOME, $this->outcome)
             ->withBody($this->brief)
             ->withSection(self::READER_LOG, $lines);
+    }
+
+    /**
+     * The task as an item of the tasks list.
+     */
+    public function toListItem(): ListPageItemData
+    {
+        $href = route('tasks.show', $this->id);
+        $label = "#{$this->number} {$this->title}";
+
+        return ListPageItemData::of($this->id, $label, Icon::Tasks, $href)
+            ->withLine($this->status->value);
     }
 
     // ----------[ Relations ]----------

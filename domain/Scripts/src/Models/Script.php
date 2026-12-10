@@ -8,7 +8,10 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
+use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordReaderData;
+use App\Http\Enums\Icon;
+use App\Http\Pages\Contracts\ShowsAsListItem;
 use App\Http\Pages\Contracts\ShowsAsRecordReader;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Data\UpdateScriptData;
@@ -34,7 +37,7 @@ use Spatie\LaravelData\Optional;
  * @property string $source
  */
 #[Table('scripts')]
-final class Script extends RootModel implements ShowsAsRecordReader
+final class Script extends RootModel implements ShowsAsListItem, ShowsAsRecordReader
 {
     use MatchesWords;
 
@@ -109,6 +112,16 @@ final class Script extends RootModel implements ShowsAsRecordReader
         return RecordReaderData::titled($this->name)
             ->withField(self::READER_OWNER, $this->actor_id)
             ->withBody($this->source);
+    }
+
+    /**
+     * The script as an item of the scripts list.
+     */
+    public function toListItem(): ListPageItemData
+    {
+        $href = route('scripts.show', $this->id);
+
+        return ListPageItemData::of($this->id, $this->name, Icon::Command, $href);
     }
 
     // ----------[ Asserts ]----------

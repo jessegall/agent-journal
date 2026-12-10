@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Layouts;
 
-use App\Http\Data\ListPageItemData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsStore;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Model;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 
@@ -44,19 +42,6 @@ abstract class ProjectsPageLayout extends ListPageLayout
     final protected function query(): Builder
     {
         return $this->projects->listQuery();
-    }
-
-    /**
-     * Makes the list item for a project.
-     *
-     * @param  Project  $record
-     */
-    final protected function itemOf(Model $record): ListPageItemData
-    {
-        $href = route('projects.show', $record->id);
-        $label = "#{$record->number} {$record->name}";
-
-        return new ListPageItemData($record->id, $label, null, $href, Icon::Project);
     }
 
     /**

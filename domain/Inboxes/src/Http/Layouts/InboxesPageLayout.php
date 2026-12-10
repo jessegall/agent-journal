@@ -5,14 +5,12 @@ declare(strict_types=1);
 namespace Domain\Inboxes\Http\Layouts;
 
 use App\Engine\Actors\Contracts\CurrentActor;
-use App\Http\Data\ListPageItemData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Inboxes\InboxesStore;
 use Domain\Inboxes\Models\Inbox;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Model;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 
@@ -48,18 +46,6 @@ abstract class InboxesPageLayout extends ListPageLayout
     final protected function query(): Builder
     {
         return $this->inboxes->listQuery($this->current->actor());
-    }
-
-    /**
-     * The list item for an inbox, linking to its page.
-     *
-     * @param  Inbox  $record
-     */
-    final protected function itemOf(Model $record): ListPageItemData
-    {
-        $href = route('inboxes.show', $record->id);
-
-        return new ListPageItemData($record->id, $record->label, null, $href, Icon::Speech);
     }
 
     /**

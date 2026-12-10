@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Http\Layouts;
 
-use App\Http\Data\ListPageItemData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Scripts\Models\Script;
 use Domain\Scripts\ScriptsStore;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Model;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 
@@ -44,18 +42,6 @@ abstract class ScriptsPageLayout extends ListPageLayout
     final protected function query(): Builder
     {
         return $this->scripts->listQuery();
-    }
-
-    /**
-     * The list item for a script, linking to its page.
-     *
-     * @param  Script  $record
-     */
-    final protected function itemOf(Model $record): ListPageItemData
-    {
-        $href = route('scripts.show', $record->id);
-
-        return new ListPageItemData($record->id, $record->name, null, $href, Icon::Command);
     }
 
     /**

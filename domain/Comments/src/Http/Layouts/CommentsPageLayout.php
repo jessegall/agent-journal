@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Http\Layouts;
 
-use App\Http\Data\ListPageItemData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Comments\CommentsStore;
 use Domain\Comments\Models\Comment;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Model;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 
@@ -44,19 +42,6 @@ abstract class CommentsPageLayout extends ListPageLayout
     final protected function query(): Builder
     {
         return $this->comments->listQuery();
-    }
-
-    /**
-     * Draws a comment as a list item with its number and text.
-     *
-     * @param  Comment  $record
-     */
-    final protected function itemOf(Model $record): ListPageItemData
-    {
-        $href = route('comments.show', $record->id);
-        $label = "#{$record->number} {$record->text}";
-
-        return new ListPageItemData($record->id, $label, null, $href, Icon::Speech);
     }
 
     /**

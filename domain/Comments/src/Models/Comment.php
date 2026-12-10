@@ -10,7 +10,10 @@ use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\RecordReference;
+use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordReaderData;
+use App\Http\Enums\Icon;
+use App\Http\Pages\Contracts\ShowsAsListItem;
 use App\Http\Pages\Contracts\ShowsAsRecordReader;
 use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Data\UpdateCommentData;
@@ -34,7 +37,7 @@ use Spatie\LaravelData\Optional;
  * @property string $record
  */
 #[Table('comments')]
-final class Comment extends RootModel implements ShowsAsRecordReader
+final class Comment extends RootModel implements ShowsAsListItem, ShowsAsRecordReader
 {
     use MatchesWords;
 
@@ -111,6 +114,14 @@ final class Comment extends RootModel implements ShowsAsRecordReader
             ->withField(self::READER_RECORD, $this->record)
             ->withField(self::READER_AUTHOR, $this->actor_id)
             ->withBody($this->text);
+    }
+
+    /**
+     * A comment as an item of the comments list, with its number and text.
+     */
+    public function toListItem(): ListPageItemData
+    {
+        return ListPageItemData::of($this->id, "#{$this->number} {$this->text}", Icon::Speech, route('comments.show', $this->id));
     }
 
     // ----------[ Asserts ]----------

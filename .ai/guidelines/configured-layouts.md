@@ -58,8 +58,9 @@ lists and how; the base pages the query in the database, and makes items of only
 
 - `query()`: every record the page may list, in its order, as an Eloquent query. Records the code holds in memory, such as
   the skills it ships, are an `ItemQuery`.
-- `itemsOf(Collection $items)`: one page of items as `ListPageItemData` (key, label, line, address, icon, state mark),
-  read together so a page reads what they show in one go. An item component's data extends `ListPageItemData`.
+- The items: a listed model implements `ShowsAsListItem` (`toListItem()`: key, label, line, address, icon, state mark),
+  and the base makes the items of the one page it fetched. A page that lists a model its own way, such as Chat listing
+  inboxes as chats, overrides `itemOf()`. An item component's data extends `ListPageItemData`.
 - `searchProvider()`: the class that filters the query to the words searched for (`SearchProvider` for a database
   query, `ItemSearch` for an item query), named by class string; `searchLabel()` null searches only from outside.
 - `filterType()`: the enum of the list's filters (`ListFilter` or `ItemFilter`), both extending the one `Filter` contract whose `filter()` applies them; every class named a filter implements `Filter` (`FiltersExtendFilterTest`); its case of value `''`, or else its

@@ -9,7 +9,10 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
+use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordReaderData;
+use App\Http\Enums\Icon;
+use App\Http\Pages\Contracts\ShowsAsListItem;
 use App\Http\Pages\Contracts\ShowsAsRecordReader;
 use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Data\UpdatePlanData;
@@ -37,7 +40,7 @@ use Spatie\LaravelData\Optional;
  * @property PlanStatus $status
  */
 #[Table('plans')]
-final class Plan extends RootModel implements ShowsAsRecordReader
+final class Plan extends RootModel implements ShowsAsListItem, ShowsAsRecordReader
 {
     use MatchesWords;
 
@@ -159,6 +162,15 @@ final class Plan extends RootModel implements ShowsAsRecordReader
             ->withField(self::READER_STATUS, $this->status->value)
             ->withBody($this->brief)
             ->withSection(self::READER_PHASES, $phases);
+    }
+
+    /**
+     * A plan as an item of the plans list, with its number, title and status.
+     */
+    public function toListItem(): ListPageItemData
+    {
+        return ListPageItemData::of($this->id, "#{$this->number} {$this->title}", Icon::Plan, route('plans.show', $this->id))
+            ->withLine($this->status->value);
     }
 
     /**

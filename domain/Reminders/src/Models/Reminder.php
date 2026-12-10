@@ -9,7 +9,10 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
+use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordReaderData;
+use App\Http\Enums\Icon;
+use App\Http\Pages\Contracts\ShowsAsListItem;
 use App\Http\Pages\Contracts\ShowsAsRecordReader;
 use Carbon\CarbonImmutable;
 use Domain\Reminders\Data\CreateReminderData;
@@ -36,7 +39,7 @@ use Spatie\LaravelData\Optional;
  * @property ReminderStatus $status
  */
 #[Table('reminders')]
-final class Reminder extends RootModel implements ShowsAsRecordReader
+final class Reminder extends RootModel implements ShowsAsListItem, ShowsAsRecordReader
 {
     use MatchesWords;
 
@@ -135,6 +138,18 @@ final class Reminder extends RootModel implements ShowsAsRecordReader
             ->withSubtitle($this->title)
             ->withField(self::READER_STATUS, $this->status->value)
             ->withField(self::READER_DUE, $this->due_at->toIso8601String());
+    }
+
+    /**
+     * The reminder as an item of the reminders list.
+     */
+    public function toListItem(): ListPageItemData
+    {
+        $href = route('reminders.show', $this->id);
+        $label = "#{$this->number} {$this->title}";
+
+        return ListPageItemData::of($this->id, $label, Icon::Reminder, $href)
+            ->withLine($this->status->value);
     }
 
     // ----------[ Asserts ]----------

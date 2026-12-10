@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Agents\Http\Layouts;
 
-use App\Http\Data\ListPageItemData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Agents\AgentsStore;
 use Domain\Agents\Models\Agent;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Model;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 
@@ -44,19 +42,6 @@ abstract class AgentsPageLayout extends ListPageLayout
     final protected function query(): Builder
     {
         return $this->agents->listQuery();
-    }
-
-    /**
-     * Draws an agent as a list item with its number and name.
-     *
-     * @param  Agent  $record
-     */
-    final protected function itemOf(Model $record): ListPageItemData
-    {
-        $href = route('agents.show', $record->id);
-        $label = "#{$record->number} {$record->name}";
-
-        return new ListPageItemData($record->id, $label, null, $href, Icon::Agents);
     }
 
     /**

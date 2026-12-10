@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Layouts;
 
-use App\Http\Data\ListPageItemData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Documents\DocumentsStore;
 use Domain\Documents\Models\Document;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Model;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 
@@ -44,19 +42,6 @@ abstract class DocumentsPageLayout extends ListPageLayout
     final protected function query(): Builder
     {
         return $this->documents->listQuery();
-    }
-
-    /**
-     * Makes the list item for a document.
-     *
-     * @param  Document  $record
-     */
-    final protected function itemOf(Model $record): ListPageItemData
-    {
-        $href = route('documents.show', $record->id);
-        $label = "#{$record->number} {$record->title}";
-
-        return new ListPageItemData($record->id, $label, $record->status->value, $href, Icon::Documents);
     }
 
     /**
