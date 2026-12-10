@@ -96,7 +96,8 @@ final class MoveClasses extends RefactorTool implements TakesArguments
         $to = substr($new, 0, -1);
         $moves = [];
 
-        foreach ($tree->nodesOf(ClassLike::class, $from) as [, $class]) {
+        // A file names its namespace without the trailing separator, so the files are found by the bare namespace.
+        foreach ($tree->nodesOf(ClassLike::class, rtrim($from, '\\')) as [, $class]) {
             $name = $class->namespacedName?->toString() ?? '';
 
             // A second type declared in another class's file moves with that file, not on its own.

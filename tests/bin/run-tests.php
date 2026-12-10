@@ -8,9 +8,8 @@ declare(strict_types=1);
  *
  *   composer test:run
  *   composer test:run -- tests/Machinery/Hooks
- *   composer test:run -- tests/Hooks/ClaudeCodeHooksTest.php tests/Unit/Hooks/DecisionTest.php
+ *   composer test:run -- tests/Hooks/ClaudeCodeHooksTest.php tests/Deprecated/Unit/Hooks/DecisionTest.php
  */
-
 $root = dirname(__DIR__, 2);
 
 require $root.'/vendor/autoload.php';
