@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Assignments\Commands\Support;
 
-use App\Access\Exceptions\ActorNotAllowed;
 use App\Actors\ActorReference;
 use App\Assignments\AdmittedAssignment;
 use App\Assignments\AssignmentGroup;
@@ -17,7 +16,6 @@ use App\Assignments\Enums\AssignmentReason;
 use App\Assignments\Events\AssignmentsChanged;
 use App\Assignments\Exceptions\AssignmentConflict;
 use App\Assignments\Exceptions\AssignmentRootFinished;
-use App\Assignments\Policies\AssignmentPolicy;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Contracts\ProjectJoinValidator;
 use App\Support\Assign\AssigneeIdentity;
@@ -26,7 +24,6 @@ use App\Support\Assign\AssignmentReference;
 use App\Support\AssignmentResult;
 use App\Support\Data\RecordIdentity;
 use Closure;
-use Illuminate\Contracts\Auth\Access\Gate;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -44,7 +41,6 @@ abstract readonly class AssignmentCommandHandler implements CommandHandler
      * destination of each assignee and the assignment rows.
      */
     public function __construct(
-        private Gate $gate,
         private AssignmentProviderRegistry $providers,
         private DestinationRegistry $destinations,
         private ProjectJoinValidator $edges,
@@ -52,17 +48,11 @@ abstract readonly class AssignmentCommandHandler implements CommandHandler
     ) {}
 
     /**
-     * The holder the caller may give the record to, refused when the caller may not or the holder may not hold it.
+     * The holder the caller gives the record to, refused when the holder may not hold it.
      */
     protected function admitted(RecordIdentity $record, AssigneeIdentity $requested, ActorReference $caller): AdmittedAssignment
     {
         $this->providers->assertRegistered($record->type);
-        $callerIdentity = AssigneeIdentity::ofActorReference($caller);
-        $access = AssignmentPolicy::accessFor($callerIdentity, $requested);
-
-        if ($this->gate->denies($access->ability(), AssignmentPolicy::model())) {
-            throw ActorNotAllowed::to($access, 'assignment');
-        }
 
         return $this->holderFor($record, $requested);
     }

@@ -5,22 +5,19 @@ declare(strict_types=1);
 namespace Domain\Chat\Http;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Agents\Enums\AccessType;
 use App\Http\Pages\AppContext\Contracts\SharedPageDataProvider;
 use App\Http\ReadOnce;
 use App\Http\Sharing\OccurrenceSelection;
-use App\Projects\Models\Project;
 use Domain\Chat\Data\AgentOptionData;
 use Domain\Chat\Data\AgentPageData;
 use Domain\Chat\Http\Support\AgentList;
 use Domain\Chat\Http\Support\AgentProjectsRead;
 use Domain\Chat\Http\Support\SubagentChatRead;
 use Domain\Chat\Http\Support\SubagentListSource;
-use Illuminate\Contracts\Auth\Access\Gate;
 
 /**
  * Chat's panel occurrences, each under its own key and read only when selected: a folded chat per agent, an agent's
- * branch of subagents, a subagent's conversation and, for a viewer who may create projects, an agent's projects.
+ * branch of subagents, a subagent's conversation and an agent's projects.
  */
 final readonly class ChatPanelReader implements SharedPageDataProvider
 {
@@ -35,7 +32,6 @@ final readonly class ChatPanelReader implements SharedPageDataProvider
     public function __construct(
         private CurrentActor $actors,
         private OccurrenceSelection $occurrences,
-        private Gate $gate,
         private AgentList $listing,
         private SubagentListSource $subagents,
         private SubagentChatRead $branchChats,
@@ -65,16 +61,12 @@ final readonly class ChatPanelReader implements SharedPageDataProvider
     }
 
     /**
-     * An agent's projects per agent the visit names, for a viewer who may create projects only.
+     * An agent's projects per agent the visit names.
      *
      * @return array<string, mixed>
      */
     private function agentProjectProps(): array
     {
-        if (! $this->gate->allows(AccessType::Create->ability(), Project::class)) {
-            return [];
-        }
-
         return $this->occurrences->ofRecords(self::AGENT_PROJECTS, 'agentProjects', $this->agentProjects->of(...));
     }
 

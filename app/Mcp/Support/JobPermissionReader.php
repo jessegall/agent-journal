@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Mcp\Support;
 
 use App\Access\Contracts\AuthoritySource;
-use App\Access\Contracts\ReadGrant;
 use App\Access\Dtos\StartProfileAuthority;
 use App\Actors\Contracts\CurrentActor;
 use App\Bus\Attributes\DispatchesCommand;
@@ -20,20 +19,11 @@ final readonly class JobPermissionReader implements JobPermissionReaderContract
     public function __construct(
         private CurrentActor $actors,
         private CommandRegistry $commands,
-        private ReadGrant $reads,
     ) {}
 
     public function allows(JournalTool $tool): bool
     {
-        if (! $this->isVisible($tool)) {
-            return false;
-        }
-
-        if ($this->isJournalReadTool($tool)) {
-            return $this->allowsRead($tool);
-        }
-
-        if (! $this->actors->hasActor()) {
+        if ($this->isJournalReadTool($tool) || ! $this->actors->hasActor()) {
             return true;
         }
 
@@ -45,22 +35,6 @@ final readonly class JobPermissionReader implements JobPermissionReaderContract
         return $this->actors->startProfileAuthority()->map(
             fn (StartProfileAuthority $authority) => $authority->profileKey(),
         )->getOrElse(DiscoveryProfile::Agent->value);
-    }
-
-    private function isVisible(JournalTool $tool): bool
-    {
-        if (! $this->actors->hasActor()) {
-            return true;
-        }
-
-        $authority = $this->actors->authority();
-
-        return ! $authority instanceof StartProfileAuthority || $authority->profile->authorization->seesTool($tool);
-    }
-
-    private function allowsRead(JournalReadTool $tool): bool
-    {
-        return $this->reads->allows($tool->discoveryRequest());
     }
 
     private function allowsWrite(JournalTool $tool): bool

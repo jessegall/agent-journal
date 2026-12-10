@@ -7,7 +7,6 @@ namespace App\Skills;
 use App\Agents\Models\Agent;
 use App\Http\Resolvers\Agents\AgentsByNameResolver;
 use App\Resolvers\Agents\AgentResolver;
-use App\Resolvers\Agents\VisibleAgentsResolver;
 use App\Resolvers\Skills\SkillRecipientResolver;
 use App\Skills\Concerns\SelectsSkills;
 use App\Skills\Conditions\EveryoneSkillCondition;
@@ -15,7 +14,6 @@ use App\Skills\Data\SkillAgentSelection;
 use App\Skills\Data\SkillRecipient;
 use App\Skills\Dtos\ExcludedSkill;
 use App\Skills\Dtos\SkillEntry;
-use App\Skills\Exceptions\SkillAgentHidden;
 use App\Skills\Exceptions\SkillRecipientUnavailable;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -37,7 +35,7 @@ final readonly class SkillPreview
     public function audience(SkillEntry $skill): array
     {
         $named = AgentsByNameResolver::first(self::MOST_AGENTS)->resolve();
-        $agents = VisibleAgentsResolver::forAgents($named)->resolve();
+        $agents = $named;
         $records = $agents->map(fn (Agent $agent) => $this->recordFor($skill, $agent))->values()->all();
 
         return [
@@ -65,7 +63,6 @@ final readonly class SkillPreview
     /**
      * @param  list<SkillEntry>  $skills  the whole catalogue
      *
-     * @throws SkillAgentHidden
      * @throws SkillRecipientUnavailable
      */
     public function forAgent(SkillEntry $skill, array $skills, Agent $agent): SkillAgentSelection
@@ -93,19 +90,12 @@ final readonly class SkillPreview
     }
 
     /**
-     * The skill recipient of the agent's latest session; an agent the actor may not see, or one never started, is refused.
+     * The skill recipient of the agent's latest session; an agent never started is refused.
      *
-     * @throws SkillAgentHidden
      * @throws SkillRecipientUnavailable
      */
     private function recipientOf(Agent $agent): SkillRecipient
     {
-        $visible = VisibleAgentsResolver::forAgents(new Collection([$agent]))->resolve();
-
-        if ($visible->isEmpty()) {
-            throw SkillAgentHidden::for();
-        }
-
         $agentId = $agent->id;
 
         $latest = $agent->loadMissing('latestSession')->latestSession;

@@ -4,17 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages\Chat\Resolvers;
 
-use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
-use App\Agents\Enums\AccessType;
 use App\Http\Pages\PageDataResolver;
-use App\Inboxes\Models\Inbox;
 use App\Resolvers\Accounts\AccountResolver;
 use Domain\Chat\Data\ConversationHeaderData;
 use Domain\Chat\Http\Support\SelectedChat;
 use Domain\Chat\Models\Chat;
 use Illuminate\Container\Attributes\Scoped;
-use Illuminate\Contracts\Auth\Access\Gate;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -29,13 +25,12 @@ final class ConversationHeaderDataResolver extends PageDataResolver
     public function __construct(
         private readonly SelectedChat $selected,
         private readonly CurrentActor $actors,
-        private readonly Gate $gate,
     ) {}
 
     protected function resolveValue(): ConversationHeaderData
     {
         $controls = [
-            'canCreateChats' => $this->gate->allows(AccessType::Create->ability(), [Inbox::class, [$this->viewer()]]),
+            'canCreateChats' => true,
             'addAccountAddress' => $this->addAccountAddress(),
         ];
 
@@ -59,14 +54,6 @@ final class ConversationHeaderDataResolver extends PageDataResolver
             'label' => $chat->asResource()->label,
             'viewer' => $this->actors->actor()->text(),
         ];
-    }
-
-    /**
-     * The viewer as the one member every new chat starts with, so the inbox policy can judge opening one.
-     */
-    private function viewer(): ActorReference
-    {
-        return ActorReference::of($this->actors->actor());
     }
 
     /**

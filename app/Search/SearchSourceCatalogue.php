@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Search;
 
-use App\Access\Contracts\ReadGrant;
 use App\Domains\Contracts\DomainAvailability;
 use App\Search\Contracts\SearchAccess;
 use App\Search\Contracts\SearchSourceCatalogue as SearchSourceCatalogueContract;
@@ -27,7 +26,6 @@ final readonly class SearchSourceCatalogue implements SearchSourceCatalogueContr
     public function __construct(
         private SearchSourceRegistry $search,
         private DomainAvailability $availability,
-        private ReadGrant $reads,
         private Container $container,
     ) {}
 
@@ -48,17 +46,7 @@ final readonly class SearchSourceCatalogue implements SearchSourceCatalogueContr
 
     public function admits(SearchReader $reader, DeclaredSearchable $source): bool
     {
-        if (! $this->availability->isEnabled($source->owner)) {
-            return false;
-        }
-
-        if (! $reader->surface->needsReadGrant()) {
-            return true;
-        }
-
-        $access = $this->access($source);
-
-        return $this->reads->allows($access->agentRead());
+        return $this->availability->isEnabled($source->owner);
     }
 
     /**

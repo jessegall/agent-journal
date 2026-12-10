@@ -13,13 +13,12 @@ use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskDependency;
 use Domain\Tasks\Resolvers\TaskResolver;
 use Domain\Tasks\Support\TaskGraphVersion;
-use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Support\Collection;
 use Spatie\LaravelData\Optional;
 
 /**
  * Builds the graph of a plan's tasks from the waits the task readers already use: the direct waits of those tasks,
- * kept when both ends are in the plan, and each task's own permission to change its waits.
+ * kept when both ends are in the plan, and whether each task's waits may still change.
  */
 final readonly class TaskGraphSource
 {
@@ -27,7 +26,6 @@ final readonly class TaskGraphSource
 
     public function __construct(
         private TaskVisibility $visibility,
-        private Gate $gate,
         private TaskGraphVersion $version,
     ) {}
 
@@ -90,11 +88,7 @@ final readonly class TaskGraphSource
 
     private function reasonFor(Task $task): string
     {
-        if ($task->status->hasEnded()) {
-            return "Task {$task->number} has ended, so its waits no longer change.";
-        }
-
-        return 'You may not change the waits of this task.';
+        return "Task {$task->number} has ended, so its waits no longer change.";
     }
 
     private function reason(bool $canEdit, Task $task): Optional|string

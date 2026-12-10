@@ -28,7 +28,7 @@ final class ProfilesSkill implements Skill
 
     public function condition(): SkillCondition
     {
-        return SkillConditionFactory::dispatchesWork();
+        return SkillConditionFactory::everyone();
     }
 
     public function sections(): SkillSectionList

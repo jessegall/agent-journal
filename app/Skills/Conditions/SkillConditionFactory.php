@@ -4,14 +4,11 @@ declare(strict_types=1);
 
 namespace App\Skills\Conditions;
 
-use App\Agents\Enums\AccessType;
-use App\Assignments\Policies\AssignmentPolicy;
 use App\Drivers\DriverKey;
 use App\Sessions\Data\ProfileBase;
 use App\Sessions\Support\StartProfileKey;
 use App\Skills\Contracts\SkillCondition;
 use App\Skills\Data\ProviderKey;
-use App\Skills\Dtos\AccessRequirement;
 use Spatie\LaravelData\Data;
 
 /**
@@ -23,19 +20,6 @@ final class SkillConditionFactory
     public static function everyone(): EveryoneSkillCondition
     {
         return new EveryoneSkillCondition();
-    }
-
-    public static function granted(AccessRequirement ...$requirements): SkillGrantCondition
-    {
-        return new SkillGrantCondition(array_values($requirements));
-    }
-
-    /**
-     * An actor whose profile lets it hand work to others: the guidance for coordinating the journal's work.
-     */
-    public static function dispatchesWork(): SkillGrantCondition
-    {
-        return self::granted(new AccessRequirement(AssignmentPolicy::class, AccessType::Update));
     }
 
     public static function profiles(StartProfileKey ...$keys): SkillProfileCondition

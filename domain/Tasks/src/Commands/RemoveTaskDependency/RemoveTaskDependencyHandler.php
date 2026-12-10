@@ -10,14 +10,13 @@ use Domain\Tasks\Commands\Support\LocksTaskGraph;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Enums\TaskDependencyChange;
 use Domain\Tasks\Exceptions\TaskDependencyRefused;
-use Illuminate\Contracts\Auth\Access\Gate;
 
 final readonly class RemoveTaskDependencyHandler extends TaskCommandHandler
 {
     use GuardsTaskDependencies;
     use LocksTaskGraph;
 
-    public function __construct(private AdvisoryLock $advisoryLock, private Gate $gate) {}
+    public function __construct(private AdvisoryLock $advisoryLock) {}
 
     /**
      * @throws TaskDependencyRefused

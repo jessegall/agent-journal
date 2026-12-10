@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sessions;
 
-use App\Access\BuiltInAuthorizationCatalogue;
-use App\Access\Contracts\PolicyCatalogue;
+use App\Access\Data\SessionAuthorization;
 use App\Sessions\Contracts\AgentProfileReader;
 use App\Sessions\Data\ProfileBase;
 use App\Sessions\Data\ProfileSnapshot;
@@ -21,8 +20,6 @@ final readonly class DefaultAgentProfile implements AgentProfileReader
 {
     private const int REVISION = 0;
 
-    public function __construct(private PolicyCatalogue $policies) {}
-
     public function snapshotFor(StartProfileKey $key): ProfileSnapshot
     {
         return $this->snapshotAt($key, self::REVISION);
@@ -37,7 +34,7 @@ final readonly class DefaultAgentProfile implements AgentProfileReader
         $base = ProfileBase::of($key);
 
         $start = ProfileStartPolicy::defaultStart($base);
-        $authority = BuiltInAuthorizationCatalogue::for($base, $this->policies->grantable());
+        $authority = new SessionAuthorization();
         $content = new ProfileContent($base, '', $base->tier, $start, $authority);
 
         return new ProfileSnapshot($key, self::REVISION, $content);

@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Settings\Setting;
 
-use App\Agents\Enums\AccessType;
 use App\Http\Navigation\Contracts\GroupDeclaration;
-use App\Records\Models\SettingsRecord;
 use App\Settings\Contracts\CatalogueValue;
 use App\Settings\Contracts\Setting;
 use App\Settings\Contracts\SettingsCatalogue as SettingsCatalogueContract;
@@ -27,11 +25,10 @@ use App\Settings\JournalSettings;
 use App\Settings\Storage\EncodedEntry;
 use App\Settings\StoredSettingSet;
 use App\Support\Storage\SettingsDocument;
-use Illuminate\Contracts\Auth\Access\Gate;
 use Spatie\LaravelData\Optional;
 
 /**
- * Builds one owner's catalogue from its settings as JournalSettings holds them, for an actor the access policy allows. A stored value
+ * Builds one owner's catalogue from its settings as JournalSettings holds them. A stored value
  * its setting does not accept is shown as invalid with its address, so it can be reset; the rest stay readable.
  */
 final readonly class SettingsCatalogue implements SettingsCatalogueContract
@@ -40,7 +37,6 @@ final readonly class SettingsCatalogue implements SettingsCatalogueContract
 
     public function __construct(
         private JournalSettings $settings,
-        private Gate $gate,
         private SettingRegistry $registry,
         private SettingCodec $codec,
 
@@ -48,8 +44,6 @@ final readonly class SettingsCatalogue implements SettingsCatalogueContract
 
     public function owner(string $owner): SettingsCatalogueData
     {
-        $this->gate->authorize(AccessType::Update->ability(), SettingsRecord::class);
-
         if (! $this->hasOwnerDefinition($owner)) {
             throw SettingsOwnerUnknown::for($owner);
         }
@@ -59,7 +53,6 @@ final readonly class SettingsCatalogue implements SettingsCatalogueContract
 
     public function everyOwner(): array
     {
-        $this->gate->authorize(AccessType::Update->ability(), SettingsRecord::class);
         $owners = array_keys($this->registry->definitions());
         $stored = array_map($this->settings->ofOwner(...), $owners);
 

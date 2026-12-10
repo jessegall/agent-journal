@@ -7,9 +7,7 @@ namespace App\Http\Pages\AppContext;
 use App\Access\Dtos\InboxMemberAuthority;
 use App\Accounts\AccountList;
 use App\Accounts\Data\EligibleAccountsData;
-use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
-use App\Agents\Enums\AccessType;
 use App\Drivers\Data\DriverLookData;
 use App\Drivers\DriverService;
 use App\Http\Actors\CurrentUser;
@@ -39,8 +37,6 @@ use App\Projects\Data\ProjectData;
 use App\Projects\Enums\ProjectSelectionType;
 use App\Settings\Contracts\SettingsSource;
 use App\Settings\CoreSettingCatalogue;
-use App\Sharing\Models\Share;
-use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Inertia\Support\Header;
@@ -132,8 +128,6 @@ final class AppContextData extends Data
         public readonly CurrentActor $actors,
         #[Hidden, FromContainer(NavigationBuilder::class)]
         public readonly NavigationBuilder $navigationRecords,
-        #[Hidden, FromContainer(Gate::class)]
-        public readonly Gate $gate,
         #[Hidden, FromContainer(AppContext::class)]
         public readonly AppContext $context,
         #[Hidden, FromContainer(InstallationUpdateReader::class)]
@@ -314,25 +308,13 @@ final class AppContextData extends Data
         return ContextLazy::liveAlways($this->notificationSnapshot->head(...), $listeners);
     }
 
-    /**
-     * Whether the signed-in user may create and change shares.
-     */
-    private function canShare(CurrentUser $signedIn): bool
-    {
-        $user = ActorReference::forUser($signedIn->id);
-
-        return $this->gate->forUser($user)->allows(AccessType::Create->ability(), Share::class);
-    }
-
     private function resolveViewer(): ViewerData
     {
         return ViewerData::from([
             'type' => $this->type,
             'id' => $this->user->map(fn (CurrentUser $signedIn) => $signedIn->id)->getOrElse(Optional::create()),
             'name' => $this->user->map(fn (CurrentUser $signedIn) => $signedIn->name)->getOrElse(Optional::create()),
-            'canShare' => $this->user
-                ->map($this->canShare(...))
-                ->getOrElse(false),
+            'canShare' => $this->user->isDefined(),
         ]);
     }
 

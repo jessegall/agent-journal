@@ -66,7 +66,7 @@ final readonly class ContractSnapshot
         $profiles = [];
 
         foreach (DiscoveryProfile::cases() as $profile) {
-            $profiles[$profile->value] = $this->catalogue->toolDefinitionsFor($profile->toolClasses());
+            $profiles[$profile->value] = $this->catalogue->toolDefinitionsFor();
         }
 
         return $profiles;

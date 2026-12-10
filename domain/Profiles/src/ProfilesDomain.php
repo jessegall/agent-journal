@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Profiles;
 
-use App\Access\Contracts\PolicyProvider;
-use App\Access\Dtos\PolicyDefinition;
-use App\Accounts\Models\Account;
-use App\Agents\Enums\AccessType;
 use App\Domains\Domain;
 use App\Http\Navigation\Contracts\NavigationProvider;
 use App\Http\Navigation\Declarations\NavigationItem;
@@ -32,7 +28,6 @@ use Domain\Profiles\Mcp\Tools\ReadScriptDraftTool;
 use Domain\Profiles\Mcp\Tools\RunScriptTestTool;
 use Domain\Profiles\Mcp\Tools\SaveScriptRevisionTool;
 use Domain\Profiles\Mcp\Tools\ValidateScriptDraftTool;
-use Domain\Profiles\Policies\ProfilePolicy;
 use Domain\Profiles\Support\Skills\ProfilesSkill;
 use Domain\Profiles\Support\Skills\ScriptEditorSkill;
 use Domain\Scripts\ScriptsDomain;
@@ -74,8 +69,7 @@ final class ProfilesDomain extends Domain implements McpToolProvider, Navigation
     public function navigation(): array
     {
         return [
-            NavigationItem::link('profiles', 'Profiles', 'accounts.profiles', Icon::Profiles, position: 50)
-                ->visibleWhen(AccessType::View, Account::class),
+            NavigationItem::link('profiles', 'Profiles', 'accounts.profiles', Icon::Profiles, position: 50),
         ];
     }
 

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http\Support;
 
-use App\Agents\Enums\AccessType;
 use App\Assignments\AssignmentGroup;
 use App\Assignments\Contracts\AssigneeSource;
 use App\Support\Assign\AssigneeName;
@@ -17,13 +16,11 @@ use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Models\PlanReviewEdition;
 use Domain\Plans\Resolvers\PlanResolver;
-use Illuminate\Contracts\Auth\Access\Gate;
 use PhpOption\Option;
 use Spatie\LaravelData\Optional;
 
 /**
- * Builds a plan's review for its reader in a bounded read: the actions its state and the caller's grants allow
- * (Edit to ask for and cancel a review, Admin to decide), the number of the review asked for, the latest approval
+ * Builds a plan's review for its reader in a bounded read: the actions its state allows, the number of the review asked for, the latest approval
  * and the latest request for changes. The plan itself is read live: it cannot change while it is under review.
  */
 final readonly class PlanReviewView
@@ -31,31 +28,25 @@ final readonly class PlanReviewView
     public const int RECIPIENTS_SHOWN = 20;
 
     public function __construct(
-
-        private Gate $gate,
         private AssigneeSource $assignees,
-
     ) {}
 
     public function of(string $planId): PlanReviewData
     {
         $plan = PlanResolver::one($planId)->resolve();
 
-        $canEdit = $this->gate->allows(AccessType::Update->ability(), $plan);
-        $canDecide = $this->gate->allows(AccessType::Update->ability(), $plan);
-
         $changes = Option::fromValue($plan->latestReview)->filter(
             static fn (PlanReviewEdition $edition) => $edition->status === PlanReviewStatus::ChangesRequested,
         );
 
         return PlanReviewData::from([
-            'canRequest' => $canEdit && $plan->status === PlanStatus::Planned,
-            'canCancelReview' => $canEdit && $plan->status === PlanStatus::Reviewing,
-            'canDecide' => $canDecide && $plan->status === PlanStatus::Reviewing,
-            'canCancel' => $canEdit && ! $plan->status->hasEnded(),
-            'canFinish' => $canEdit && $plan->status === PlanStatus::Started && $plan->progress->unfinished() === 0,
+            'canRequest' => $plan->status === PlanStatus::Planned,
+            'canCancelReview' => $plan->status === PlanStatus::Reviewing,
+            'canDecide' => $plan->status === PlanStatus::Reviewing,
+            'canCancel' => ! $plan->status->hasEnded(),
+            'canFinish' => $plan->status === PlanStatus::Started && $plan->progress->unfinished() === 0,
             'revision' => $plan->revision,
-            'work' => $this->workOf($plan, $canEdit),
+            'work' => $this->workOf($plan),
             'reviewNumber' => $plan->requestedReview?->number,
             'receipt' => self::receiptOrMissing(Option::fromValue($plan->latestApproval)),
             'changesRequested' => self::receiptOrMissing($changes),
@@ -66,7 +57,7 @@ final readonly class PlanReviewView
      * What assigning the plan's work would move, from its tallies and one count of its phases, and the first eligible
      * workers; a plan over the one limit can be previewed but not assigned.
      */
-    private function workOf(Plan $plan, bool $canEdit): PlanWorkPreviewData
+    private function workOf(Plan $plan): PlanWorkPreviewData
     {
         $planResource = $plan->asResource();
 
@@ -74,7 +65,7 @@ final readonly class PlanReviewView
         $progress = $planResource->progress;
 
         return PlanWorkPreviewData::from([
-            'canAssign' => $canEdit && ! $planResource->status->hasEnded(),
+            'canAssign' => ! $planResource->status->hasEnded(),
             'phaseCount' => $phaseCount,
             'taskCount' => $progress->total,
             'movingTasks' => $progress->unfinished(),

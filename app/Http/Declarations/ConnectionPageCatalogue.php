@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Declarations;
 
-use App\Agents\Enums\AccessType;
 use App\Http\Navigation\Contracts\NavigationProvider;
 use App\Http\Navigation\Declarations\DomainClient;
 use App\Http\Navigation\Declarations\NavigationItem;
@@ -14,7 +13,6 @@ use App\Projects\Data\RepositoryData;
 use App\Projects\Data\RepositoryImportData;
 use App\Projects\Data\RepositoryPageData;
 use App\Projects\Data\RepositoryPageInput;
-use App\Projects\Models\Project;
 use App\Records\Contracts\TypeProvider;
 
 /**
@@ -28,8 +26,7 @@ final class ConnectionPageCatalogue implements NavigationProvider, TypeProvider
     public function navigation(): array
     {
         return [
-            NavigationItem::link('projects', 'Projects', 'connections.projects', Icon::Project, position: 55)
-                ->visibleWhen(AccessType::Create, Project::class),
+            NavigationItem::link('projects', 'Projects', 'connections.projects', Icon::Project, position: 55),
         ];
     }
 

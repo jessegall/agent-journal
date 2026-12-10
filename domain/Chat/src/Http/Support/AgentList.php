@@ -7,12 +7,10 @@ namespace Domain\Chat\Http\Support;
 use App\Access\AccessConfiguration;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Contracts\EditorInboxReader;
-use App\Agents\Enums\AccessType;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentRestart;
 use App\Inboxes\Models\InboxMember;
 use App\Messages\Contracts\MessageParticipantSource;
-use App\Projects\Models\Project;
 use App\Resolvers\Agents\AgentResolver;
 use App\Support\IdList;
 use Carbon\CarbonImmutable;
@@ -29,7 +27,6 @@ use Domain\Chat\Support\ViewerChatResolver;
 use Domain\Questions\Models\Question;
 use Domain\Questions\Resolvers\QuestionResolver;
 use Domain\Questions\Support\ShownQuestion;
-use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use PhpOption\Option;
@@ -63,7 +60,6 @@ final readonly class AgentList
         private CurrentActor $actors,
         private MessageParticipantSource $participants,
         private AccessConfiguration $access,
-        private Gate $gate,
         private EditorInboxReader $editors,
 
     ) {}
@@ -187,7 +183,6 @@ final readonly class AgentList
         $scratchFolder = self::SCRATCH_FOLDER;
         $isOwner = $this->access->isOwner($this->actors->actor());
         $restarts = $this->openRestartsOf(array_keys($byAgent));
-        $canEditProjects = $this->gate->allows(AccessType::Create->ability(), Project::class);
 
         return array_map(function (ChatAgent $agent) use (
             $byAgent,
@@ -196,7 +191,6 @@ final readonly class AgentList
             $scratchFolder,
             $isOwner,
             $restarts,
-            $canEditProjects,
         ): AgentOptionData {
             $record = $byAgent[$agent->agentId];
 
@@ -224,7 +218,7 @@ final readonly class AgentList
                 $activity,
                 $scratchFolder,
                 $isOwner,
-                $canEditProjects,
+                true,
                 $pending,
             );
         }, $agents);

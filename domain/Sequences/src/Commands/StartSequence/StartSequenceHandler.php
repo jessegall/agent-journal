@@ -7,7 +7,6 @@ namespace Domain\Sequences\Commands\StartSequence;
 use App\Agents\Models\AgentSession;
 use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\Command;
-use App\Bus\Contracts\CommandAdmission;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\States\Data\StackTarget;
 use App\States\Exceptions\StackTargetRefused;
@@ -50,7 +49,6 @@ final readonly class StartSequenceHandler extends SequenceCommandHandler
 
         private ScriptCompilation $compiler,
         private ScriptMomentExecution $execution,
-        private CommandAdmission $admission,
 
     ) {}
 

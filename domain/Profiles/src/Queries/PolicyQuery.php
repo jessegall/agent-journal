@@ -6,13 +6,10 @@ namespace Domain\Profiles\Queries;
 
 use App\Access\Data\SessionAuthorization;
 use App\Access\Contracts\OperationNameCatalogue;
-use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Data\AccessPolicy;
 use App\Access\Data\HostAccess;
 use App\Access\Data\OperationGrant;
-use App\Access\Exceptions\ProfilePolicyRefused;
 use App\Agents\Enums\ExecutionModeType;
-use App\Bus\Contracts\Command;
 use App\Sessions\Data\ExecutionPolicy;
 use App\Sessions\Data\ProfileOrigin;
 use App\Sessions\Data\ProfileStartPolicy;
@@ -21,8 +18,8 @@ use App\Sessions\Data\StopConditionList;
 use App\Sessions\Enums\PolicyOriginType;
 use App\Sessions\Support\StartProfileKey;
 use App\Support\AgentImage;
-use App\Support\CommandRegistry;
 use Domain\Profiles\Dtos\ProfileDefinition;
+use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use Domain\Profiles\Support\OperationRule;
 use Domain\Profiles\Support\PolicyOverride;
 use Domain\Profiles\Support\ProfileProposal;
@@ -38,12 +35,11 @@ final readonly class PolicyQuery
 {
     public function __construct(
         private OperationNameCatalogue $operations,
-        private CommandRegistry $commands,
         private AgentImage $image,
     ) {}
 
     /**
-     * @throws ProfilePolicyRefused
+     * @throws ProfileDraftRefused
      */
     public function resolve(
         ProfileProposal $proposal,
@@ -73,7 +69,7 @@ final readonly class PolicyQuery
     }
 
     /**
-     * @throws ProfilePolicyRefused
+     * @throws ProfileDraftRefused
      */
     private function access(ProposedProfile $profile, PolicyOverride $project): AccessPolicy
     {
@@ -130,7 +126,7 @@ final readonly class PolicyQuery
      * The type's conditions, then the profile's; a condition the profile repeats by key is kept once when it is the
      * same, and refused when it differs.
      *
-     * @throws ProfilePolicyRefused
+     * @throws ProfileDraftRefused
      */
     private function stopConditions(ProposedProfile $profile): StopConditionList
     {
@@ -146,7 +142,7 @@ final readonly class PolicyQuery
             }
 
             if ($this->hasChangedCondition($same, $condition)) {
-                throw ProfilePolicyRefused::conflictingCondition($profile->key, $condition->key);
+                throw ProfileDraftRefused::conflictingCondition($profile->key, $condition->key);
             }
         }
 
@@ -170,7 +166,7 @@ final readonly class PolicyQuery
     }
 
     /**
-     * @throws ProfilePolicyRefused
+     * @throws ProfileDraftRefused
      */
     private function assertKnownOperations(ProposedProfile $profile, PolicyOverride $project): void
     {
@@ -179,7 +175,7 @@ final readonly class PolicyQuery
             ...$profile->override->operationNames(),
         ] as $operation) {
             if (! $this->operations->has($operation)) {
-                throw ProfilePolicyRefused::unknownOperation($profile->key, $operation);
+                throw ProfileDraftRefused::unknownOperation($profile->key, $operation);
             }
         }
     }
@@ -187,17 +183,17 @@ final readonly class PolicyQuery
     /**
      * @param  list<RootRule>  $rules
      *
-     * @throws ProfilePolicyRefused
+     * @throws ProfileDraftRefused
      */
     private function assertWithinCeiling(ProposedProfile $profile, array $rules): void
     {
         foreach ($rules as $rule) {
             if ($rule->isProtected()) {
-                throw ProfilePolicyRefused::protectedArea($profile->key);
+                throw ProfileDraftRefused::protectedArea($profile->key);
             }
 
             if ($this->hasUnsupportedFileAccess($rule, $profile)) {
-                throw ProfilePolicyRefused::readOnlyCeiling($profile->key);
+                throw ProfileDraftRefused::readOnlyCeiling($profile->key);
             }
         }
     }

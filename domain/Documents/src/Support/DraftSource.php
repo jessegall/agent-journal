@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Support;
 
-use App\Agents\Enums\AccessType;
 use Domain\Documents\Contracts\Drafts\DraftSource as DraftSourceContract;
 use Domain\Documents\Data\DraftState;
 use Domain\Documents\Data\DraftView;
@@ -14,7 +13,6 @@ use Domain\Documents\Http\Resolvers\PublishedDocumentResolver;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\DocumentDraft;
 use Illuminate\Container\Attributes\Scoped;
-use Illuminate\Contracts\Auth\Access\Gate;
 
 #[Scoped]
 final readonly class DraftSource implements DraftSourceContract
@@ -22,7 +20,6 @@ final readonly class DraftSource implements DraftSourceContract
     public function __construct(
 
         private RequestEditor $editors,
-        private Gate $gate,
 
     ) {}
 
@@ -57,34 +54,15 @@ final readonly class DraftSource implements DraftSourceContract
     }
 
     /**
-     * The state of a draft someone else holds: who holds it, and what an administrator may do about it.
+     * The state of a draft someone else holds: who holds it and the draft itself.
      */
     private function heldState(DocumentDraft $draft, Document $document): DraftState
     {
-        $held = [
+        return DraftState::from([
             'status' => EditingStatus::Held,
             'holder' => $draft->holder_label,
-        ];
-
-        $canAdminister = $this->gate->allows(AccessType::Update->ability(), Document::class);
-
-        return DraftState::from($this->stateFields($canAdminister, $held, $draft, $document));
-    }
-
-    /**
-     * @param  array{status: EditingStatus::Held, holder: non-falsy-string}  $held
-     * @return array{status: EditingStatus::Held, holder: non-falsy-string, held?: DraftView}
-     */
-    private function stateFields(bool $canAdminister, array $held, DocumentDraft $draft, Document $document): array
-    {
-        if (! $canAdminister) {
-            return $held;
-        }
-
-        return [
-            ...$held,
             'held' => $draft->view($document),
-        ];
+        ]);
     }
 
     /**

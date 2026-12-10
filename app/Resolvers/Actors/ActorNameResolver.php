@@ -10,7 +10,6 @@ use App\Actors\Contracts\RecipientActor;
 use App\Agents\Models\Agent;
 use App\Resolvers\Access\UserResolver;
 use App\Resolvers\Agents\AgentResolver;
-use App\Resolvers\Agents\VisibleAgentsResolver;
 use App\Support\ActorNameRegistry;
 use App\Support\Resolver\AbstractResolver;
 use Illuminate\Container\Attributes\Scoped;
@@ -44,7 +43,7 @@ final class ActorNameResolver extends AbstractResolver
         $users = UserResolver::collection($userIds)->resolve();
         $agentIds = $this->idsOf(Agent::storedType());
         $named = AgentResolver::collection($agentIds)->resolve();
-        $agents = VisibleAgentsResolver::forAgents($named)->resolve();
+        $agents = $named;
 
         return new ActorNameRegistry([
             User::storedType() => self::namesOf($users),

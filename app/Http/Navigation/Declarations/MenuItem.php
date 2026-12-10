@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Navigation\Declarations;
 
-use App\Access\Dtos\Ability;
-use App\Agents\Enums\AccessType;
 use App\Http\Navigation\Enums\Icon;
 use App\Support\Resolver\Contracts\Resolver;
-use Illuminate\Database\Eloquent\Model;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -23,7 +20,6 @@ final readonly class MenuItem
      * @param  string|null  $route  the name of the route it opens or sends, which takes the menu's record parameter;
      *                              null for an item its choice resolver builds from the menu's subject
      * @param  array<string, string>  $routeValues  the values the route takes beside the menu's record
-     * @param  Ability|null  $visibility  null when everyone who may use its route sees it
      * @param  class-string<Resolver<mixed>>|null  $choice  the resolver that makes the item's choice from the menu's subject
      */
     private function __construct(
@@ -35,7 +31,6 @@ final readonly class MenuItem
         public string $group = 'main',
         public int $position = 0,
         public Icon|Optional $icon = new Optional(),
-        public Ability|null $visibility = null,
         public string|null $choice = null,
     ) {}
 
@@ -79,13 +74,5 @@ final readonly class MenuItem
     public function withIcon(Icon $icon): self
     {
         return clone ($this, ['icon' => $icon]);
-    }
-
-    /**
-     * @param  class-string<Model>  $model
-     */
-    public function visibleWhen(AccessType $access, string $model): self
-    {
-        return clone ($this, ['visibility' => new Ability($access, $model)]);
     }
 }

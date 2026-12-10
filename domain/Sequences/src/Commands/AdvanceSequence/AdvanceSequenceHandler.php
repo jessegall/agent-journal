@@ -6,7 +6,6 @@ namespace Domain\Sequences\Commands\AdvanceSequence;
 
 use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\Command;
-use App\Bus\Contracts\CommandAdmission;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Scripts\Contracts\ScriptCompilation;
 use Domain\Scripts\Support\ScriptMomentExecution;
@@ -38,7 +37,6 @@ final readonly class AdvanceSequenceHandler extends SequenceCommandHandler
 
         private ScriptCompilation $compiler,
         private ScriptMomentExecution $execution,
-        private CommandAdmission $admission,
 
     ) {}
 

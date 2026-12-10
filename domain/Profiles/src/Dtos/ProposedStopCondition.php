@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Dtos;
 
-use App\Agents\Enums\AccessType;
 use App\Sessions\Data\StopCondition;
+use App\Shell\Enums\ShellAccess;
 use Spatie\LaravelData\Dto;
 
 final class ProposedStopCondition extends Dto
@@ -31,7 +31,7 @@ final class ProposedStopCondition extends Dto
             $definition['label'] ??= $definition['key'];
         }
 
-        $definition['access_types'] = array_map(AccessType::from(...), $definition['access']);
+        $definition['access_types'] = array_map(ShellAccess::from(...), $definition['access']);
 
         return new self(StopCondition::from($definition));
     }

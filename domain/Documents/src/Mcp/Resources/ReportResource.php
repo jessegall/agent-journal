@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Mcp\Resources;
 
-use App\Access\Contracts\ReadGrant;
 use App\Mcp\Contracts\JobPermissionReader;
-use App\Support\Reads\Data\ReadRequest;
 use Domain\Documents\Contracts\Reports\ReportPager as ReportPagerContract;
 use Domain\Documents\Mcp\Tools\ReadReportTool;
 use Domain\Documents\Support\ReportPager;
@@ -23,7 +21,7 @@ use Laravel\Mcp\Support\UriTemplate;
 #[Description('The Markdown of a filed report.')]
 final class ReportResource extends PublicationResource implements HasUriTemplate
 {
-    public function __construct(private readonly ReportPagerContract $reports, private readonly ReadGrant $reads) {}
+    public function __construct(private readonly ReportPagerContract $reports) {}
 
     public function uriTemplate(): UriTemplate
     {
@@ -38,7 +36,6 @@ final class ReportResource extends PublicationResource implements HasUriTemplate
     protected function read(Request $request): Response
     {
         $id = $this->pathArguments($request, ['id'])->recordReference('id');
-        $this->reads->assertAllowed(new ReadRequest(ReportPager::TOOL));
 
         $page = $this->reports->report($id, $this->bodyArguments($request, ReportPager::TOOL));
 

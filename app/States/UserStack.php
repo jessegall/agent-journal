@@ -4,12 +4,8 @@ declare(strict_types=1);
 
 namespace App\States;
 
-use App\Access\Exceptions\ActorNotAllowed;
-use App\Agents\Enums\AccessType;
-use App\Agents\Models\Agent;
 use App\States\Contracts\Work\UserStack as UserStackContract;
 use App\States\Data\StackTarget;
-use Illuminate\Contracts\Auth\Access\Gate;
 
 /**
  * Pushes a state onto a running agent's stack for the user of this request, such as a message they want answered. The
@@ -19,16 +15,11 @@ use Illuminate\Contracts\Auth\Access\Gate;
 final readonly class UserStack implements UserStackContract
 {
     public function __construct(
-        private Gate $gate,
         private AddressedStackPush $addressed,
     ) {}
 
     public function push(StackTarget $target, AgentState $state): void
     {
-        if ($this->gate->denies(AccessType::Update->ability(), Agent::class)) {
-            throw ActorNotAllowed::to(AccessType::Update, 'agent');
-        }
-
         $this->addressed->push($target, $state);
     }
 }

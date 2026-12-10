@@ -16,7 +16,6 @@ use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskDependency;
 use Domain\Tasks\Resolvers\TaskResolver;
-use Illuminate\Contracts\Auth\Access\Gate;
 
 final readonly class AddTaskDependencyHandler extends TaskCommandHandler
 {
@@ -35,7 +34,6 @@ final readonly class AddTaskDependencyHandler extends TaskCommandHandler
         // ----------[ Dependencies ]----------
 
         private AdvisoryLock $advisoryLock,
-        private Gate $gate,
 
     ) {}
 

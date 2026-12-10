@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\Pages\Tasks\Resolvers;
 
-use App\Agents\Enums\AccessType;
 use App\Http\Pages\PageDataResolver;
 use App\Support\NumberedPage;
 use Domain\Tasks\Contracts\TaskSource;
@@ -16,12 +15,11 @@ use Domain\Tasks\Http\Requests\TaskRequest;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resolvers\TaskResolver;
 use Illuminate\Container\Attributes\Scoped;
-use Illuminate\Contracts\Auth\Access\Gate;
 use Spatie\LaravelData\Optional;
 
 /**
- * What the caller may do with the waits of the task on its Waits tab: the task's own policy decides Edit (add,
- * remove) and Admin (skip); an ended task offers none, with the reason; a search lists at most ten other tasks.
+ * What the caller may do with the waits of the task on its Waits tab: an ended task offers none, with the reason; a
+ * search lists at most ten other tasks.
  *
  * @extends PageDataResolver<TaskDependencyActionsData>
  */
@@ -33,7 +31,6 @@ final class TaskDependencyActionsDataResolver extends PageDataResolver
     public function __construct(
         private readonly TaskRequest $request,
         private readonly TaskSource $tasks,
-        private readonly Gate $gate,
     ) {}
 
     protected function resolveValue(): TaskDependencyActionsData
@@ -42,15 +39,12 @@ final class TaskDependencyActionsDataResolver extends PageDataResolver
     }
 
     /**
-     * What the caller may do with the task's waits: the task's own policy decides Edit (add, remove) and Admin
-     * (skip); an ended task offers none, with the reason; a search lists at most ten other tasks.
+     * What the caller may do with the task's waits: an ended task offers none, with the reason; a search lists at
+     * most ten other tasks.
      */
     private function waitActionsOf(TaskRequest $input, string $taskId): TaskDependencyActionsData
     {
         $task = TaskResolver::one($taskId)->resolve();
-
-        $canEdit = $this->gate->allows(AccessType::Update->ability(), $task);
-        $canSkip = $this->gate->allows(AccessType::Update->ability(), $task);
 
         $hasEnded = $task->status->hasEnded();
         $search = $input->prerequisiteSearch();
@@ -61,8 +55,8 @@ final class TaskDependencyActionsDataResolver extends PageDataResolver
         $choiceData = array_map(fn (TaskCard $card) => TaskDependencyChoiceData::ofCard($card), $others);
 
         return TaskDependencyActionsData::from([
-            'canEdit' => ! $hasEnded && $canEdit,
-            'canSkip' => ! $hasEnded && $canSkip,
+            'canEdit' => ! $hasEnded,
+            'canSkip' => ! $hasEnded,
             'choices' => array_values($choiceData),
             'reason' => $hasEnded
                 ? "Task {$task->number} has ended, so its waits no longer change."

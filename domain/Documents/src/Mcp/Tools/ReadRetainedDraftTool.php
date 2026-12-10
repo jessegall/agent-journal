@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Mcp\Tools;
 
-use App\Agents\Enums\AccessType;
 use App\Mcp\Contracts\ContinuationCodec as ContinuationCodecContract;
 use App\Mcp\Contracts\TextFieldPager as TextFieldPagerContract;
 use App\Mcp\Data\ToolResult;
@@ -13,14 +12,11 @@ use App\Mcp\Support\ToolArgumentSet;
 use Domain\Documents\Dtos\RetainedDraftAddress;
 use Domain\Documents\Dtos\RetainedDraftView;
 use Domain\Documents\Exceptions\DraftMissing;
-use Domain\Documents\Models\Document;
 use Domain\Documents\Resolvers\DocumentResolver;
-use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
-use PhpOption\None;
 use PhpOption\Option;
 
 #[IsReadOnly]
@@ -31,7 +27,6 @@ final class ReadRetainedDraftTool extends PublicationReadTool
     public function __construct(
         private readonly ContinuationCodecContract $continuations,
         private readonly TextFieldPagerContract $fields,
-        private readonly Gate $gate,
     ) {}
 
     public function schema(JsonSchema $schema): array
@@ -68,19 +63,12 @@ final class ReadRetainedDraftTool extends PublicationReadTool
     }
 
     /**
-     * The retained draft as recovery reads it, when the caller may recover it; none when there is no such draft or the
-     * caller may not.
+     * The retained draft as recovery reads it; none when there is no such draft.
      *
      * @return Option<RetainedDraftView>
      */
     private function readable(RetainedDraftAddress $address): Option
     {
-        $ability = AccessType::Update->ability();
-
-        if (! $this->gate->allows($ability, [Document::class, $address])) {
-            return None::create();
-        }
-
         $document = DocumentResolver::one($address->documentId)->resolve();
 
         return $document->retainedDraftViewOf($address->draftId);

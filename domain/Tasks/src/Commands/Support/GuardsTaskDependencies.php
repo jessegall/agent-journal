@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\Support;
 
-use App\Agents\Enums\AccessType;
 use App\Support\IdList;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Exceptions\TaskDependencyRefused;
@@ -12,28 +11,22 @@ use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskDependency;
 use Domain\Tasks\Resolvers\TaskResolver;
-use Illuminate\Contracts\Auth\Access\Gate;
 use PhpOption\Option;
 
 /**
  * The rules every change of a wait follows, whether one wait changes or several at once, and the walk that refuses a
- * wait that would close a cycle; run under the graph lock, so no other change moves the graph meanwhile. The class
- * using it takes a Gate named gate.
- *
- * @property-read Gate $gate
+ * wait that would close a cycle; run under the graph lock, so no other change moves the graph meanwhile.
  */
 trait GuardsTaskDependencies
 {
     use ResolvesTaskWaits;
 
     /**
-     * Whether the current actor may change the waits of this task: it may edit it and the task has not ended.
+     * Whether the waits of this task may change: the task has not ended.
      */
     private function canChangeWaits(Task $task): bool
     {
-        $canEdit = $this->gate->allows(AccessType::Update->ability(), $task);
-
-        return $canEdit && ! $task->status->hasEnded();
+        return ! $task->status->hasEnded();
     }
 
     /**

@@ -4,46 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Support;
 
-use App\Access\Exceptions\ActorNotAllowed;
-use App\Actors\Contracts\CurrentActor;
-use App\Agents\Enums\AccessType;
-use App\Support\Reflection\Contracts\TypeReflector;
-use Domain\Documents\Models\Document;
-use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Who may change a document or a report: the actor that created it, or an actor granted changing others' records.
+ * Whether a document or a report may be changed: every actor may change any record.
  */
 final readonly class RecordChangeGuard
 {
-    public function __construct(
-        private CurrentActor $actors,
-        private Gate $gate,
-        private TypeReflector $reflections,
-    ) {}
-
-    /**
-     * @throws ActorNotAllowed
-     */
-    public function assertChangeOf(Model $record): void
-    {
-        if (! $this->canChange($record)) {
-            throw ActorNotAllowed::to(AccessType::Update, 'document');
-        }
-    }
+    public function assertChangeOf(Model $record): void {}
 
     public function canChange(Model $record): bool
     {
-        return $this->isCreatedByActor($record)
-            || $this->gate->allows(AccessType::Update->ability(), Document::class);
-    }
-
-    private function isCreatedByActor(Model $record): bool
-    {
-        $type = $this->reflections->of($record);
-
-        return $type->hasMethod('isCreatedBy')
-            && $type->invokeMethod('isCreatedBy', $record, $this->actors->actor()) === true;
+        return true;
     }
 }

@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sessions\Data;
 
-use App\Access\Contracts\Policy;
 use App\Access\Dtos\AccessOperationDeclaration;
-use App\Agents\Enums\AccessType;
 use App\Sessions\Concerns\IncludesProfileContent;
 use App\Sessions\Dtos\ProfileContent;
 use App\Sessions\Support\StartProfileKey;
@@ -55,13 +53,5 @@ final class ProfileSnapshot extends Data
     public function deniesOperation(string $name): bool
     {
         return in_array($name, $this->start->access->denials, true);
-    }
-
-    /**
-     * @param  class-string<Policy>  $policy
-     */
-    public function grants(string $policy, AccessType $access): bool
-    {
-        return $this->authorization->grants($policy, $access);
     }
 }

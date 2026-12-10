@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Commands\ApplyProfileProposal;
 
-use App\Access\Contracts\PolicyCatalogue;
-use App\Access\Exceptions\GrantNotRegistered;
-use App\Access\Exceptions\ProfilePolicyRefused;
 use App\Actors\ActorReference;
 use App\Bus\Attributes\Atomic;
 use App\Sessions\Contracts\AgentProfileReader;
@@ -66,7 +63,6 @@ final readonly class ApplyProfileProposalHandler extends ProfileCommandHandler
 
         private PolicyQuery $resolver,
         private AgentProfileReader $reader,
-        private PolicyCatalogue $catalogue,
         private ProfileScriptCompiler $scripts,
 
     ) {}
@@ -74,8 +70,7 @@ final readonly class ApplyProfileProposalHandler extends ProfileCommandHandler
     /**
      * @return Generator<int, OpenProfileDraftsCommand, mixed, ProfileActivation>
      *
-     * @throws ProfilePolicyRefused
-     * @throws GrantNotRegistered
+     * @throws ProfileDraftRefused
      */
     public function handle(ApplyProfileProposalCommand $command): Generator
     {
@@ -120,7 +115,6 @@ final readonly class ApplyProfileProposalHandler extends ProfileCommandHandler
         }
 
         $definition = $amendment->definition($active);
-        $definition->authorization->assertGrantableIn($this->catalogue);
         $source = $revision->script_source;
         $compiled = $this->scripts->compile($source, $definition);
         $change = $this->changeOf($definition, $known);
@@ -274,25 +268,19 @@ final readonly class ApplyProfileProposalHandler extends ProfileCommandHandler
         $repeatedKeys = array_diff_assoc($keys, $unique);
 
         foreach ($repeatedKeys as $index => $repeated) {
-            throw ProfilePolicyRefused::repeatedKey($proposal->profiles[$index]->key);
+            throw ProfileDraftRefused::repeatedKey($proposal->profiles[$index]->key);
         }
 
         return $keys;
     }
 
     /** @return list<ProfileDefinition> */
-    private function grantableDefinitions(ProfileProposal $proposal, string $digest): array
+    private function definitionsOf(ProfileProposal $proposal, string $digest): array
     {
-        $definitions = array_map(
+        return array_map(
             fn (ProposedProfile $profile) => $this->resolver->resolve($proposal, $profile, $digest),
             $proposal->profiles,
         );
-
-        foreach ($definitions as $definition) {
-            $definition->authorization->assertGrantableIn($this->catalogue);
-        }
-
-        return $definitions;
     }
 
     /**
@@ -366,7 +354,7 @@ final readonly class ApplyProfileProposalHandler extends ProfileCommandHandler
 
         $sources = $this->draftSources($proposal, $expected, $drafts);
 
-        $definitions = $this->grantableDefinitions($proposal, $digest);
+        $definitions = $this->definitionsOf($proposal, $digest);
 
         return $this->activateDefinitions($definitions, $sources, $keys, $known, $actor, $digest);
     }

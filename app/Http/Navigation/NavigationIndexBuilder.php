@@ -20,7 +20,6 @@ final readonly class NavigationIndexBuilder
 {
     public function __construct(
         private ClientDeclarationSet $declarations,
-        private VisibilityAuthorizer $visibility,
         private Container $container,
         private LoggerInterface $log,
         private ClientOwnerAvailability $owners,
@@ -168,8 +167,7 @@ final readonly class NavigationIndexBuilder
 
     private function isVisible(RegisteredNavigation $navigation): bool
     {
-        return $this->owners->isAvailable($navigation->owner)
-            && $this->visibility->allow(array_filter([$navigation->navigationItem->visibility]));
+        return $this->owners->isAvailable($navigation->owner);
     }
 
     /**

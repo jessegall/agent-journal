@@ -4,13 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Navigation\Declarations;
 
-use App\Access\Dtos\Ability;
-use App\Agents\Enums\AccessType;
 use App\Http\Navigation\Contracts\NavigationChildren;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Navigation\Exceptions\InvalidNavigationDeclaration;
 use App\Records\Contracts\CountQuery;
-use Illuminate\Database\Eloquent\Model;
 
 /**
  * An item in the sidebar, keyed within its domain: it opens a page by its route name with route and query values,
@@ -25,7 +22,6 @@ final class NavigationItem
      * @param  list<NavigationItem>  $children
      * @param  class-string<NavigationChildren>|null  $childrenResolver  null when the item lists no records as children
      * @param  string|null  $group  the full key of a root item's sidebar group, such as web.agents, or null for none
-     * @param  Ability|null  $visibility  null when everyone sees the item
      * @param  class-string<CountQuery>|null  $count  null when the item shows no count
      * @param  bool  $isInSidebar  false for a page the command palette finds but the sidebar does not draw
      */
@@ -41,7 +37,6 @@ final class NavigationItem
         public readonly int $position = 0,
         public readonly string|null $group = null,
         public readonly bool $isAtBottom = false,
-        public readonly Ability|null $visibility = null,
         public readonly string|null $count = null,
         public readonly bool $isInSidebar = true,
     ) {}
@@ -119,14 +114,6 @@ final class NavigationItem
     public function count(string $resolver): self
     {
         return clone ($this, ['count' => $resolver]);
-    }
-
-    /**
-     * @param  class-string<Model>  $model
-     */
-    public function visibleWhen(AccessType $access, string $model): self
-    {
-        return clone ($this, ['visibility' => new Ability($access, $model)]);
     }
 
     /**

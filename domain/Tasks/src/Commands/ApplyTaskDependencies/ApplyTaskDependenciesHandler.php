@@ -20,7 +20,6 @@ use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskDependency;
 use Domain\Tasks\Support\TaskGraphVersion;
-use Illuminate\Contracts\Auth\Access\Gate;
 
 final readonly class ApplyTaskDependenciesHandler extends TaskCommandHandler
 {
@@ -31,12 +30,11 @@ final readonly class ApplyTaskDependenciesHandler extends TaskCommandHandler
     public function __construct(
         private AdvisoryLock $advisoryLock,
         private TaskGraphVersion $version,
-        private Gate $gate,
     ) {}
 
     /**
      * The graph's new version, after every change was made under one batch; a graph changed since the base version, a
-     * task the actor may not change, or any change a single wait change would refuse refuses the whole batch, and the
+     * task that cannot change, or any change a single wait change would refuse refuses the whole batch, and the
      * transaction leaves every wait as it was.
      *
      * @throws TaskGraphChanged

@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace App\Access\Dtos;
 
 use App\Access\Contracts\AuthoritySource;
-use App\Access\Contracts\GrantRegistry;
-use App\Agents\Enums\AccessType;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -34,16 +32,6 @@ final class OwnerAuthority extends Dto implements AuthoritySource
     public function canUseAgentProject(): bool
     {
         return false;
-    }
-
-    public function isUnrestricted(): bool
-    {
-        return true;
-    }
-
-    public function holds(string $policy, AccessType $access, GrantRegistry $grants): bool
-    {
-        return true;
     }
 
     public function isOwner(): bool

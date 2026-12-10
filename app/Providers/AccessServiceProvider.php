@@ -8,9 +8,6 @@ use App\Access\AccessConfiguration;
 use App\Access\AdmittedAudience;
 use App\Access\Contracts\AuthoritySource;
 use App\Access\Contracts\GrantRegistry;
-use App\Access\Contracts\Policy;
-use App\Access\Contracts\PolicyCatalogue;
-use App\Access\Dtos\PolicyDefinition;
 use App\Access\InboxMemberRouteRegistry;
 use App\Access\Models\Passkey;
 use App\Access\Models\User;
@@ -23,7 +20,6 @@ use App\Actors\ActorReference;
 use App\Actors\Contracts\Actor;
 use App\Actors\Contracts\ActorProviderRegistration;
 use App\Actors\Contracts\CurrentActor;
-use App\Agents\Enums\AccessType;
 use App\Assignments\AssigneeDefinition;
 use App\Assignments\Contracts\AssignmentRegistration;
 use App\Http\Resolvers\Access\SetupOwnerResolver;
@@ -106,14 +102,14 @@ class AccessServiceProvider extends ServiceProvider
      * Configure Fortify actions.
      */
     /**
-     * Every access a signed-in actor asks for is allowed until authorization lives at the MCP edge; an ability that
-     * is no access, such as using the journal, is left to its policy.
+     * Every ability a signed-in actor asks for is allowed, as nothing is authorized yet; signing in to the journal and
+     * its inboxes is still asked of the user's own policy.
      */
     private function allowAccess(mixed $caller, string $ability): bool|null
     {
-        $isAccess = AccessType::ofAbility($ability)->isDefined();
+        $isSignIn = method_exists(UserAccountPolicy::class, $ability);
 
-        return $caller instanceof Actor && $isAccess ? true : null;
+        return $caller instanceof Actor && ! $isSignIn ? true : null;
     }
 
     private function configureActions(): void

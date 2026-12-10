@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Mcp\Resources;
 
-use App\Access\Contracts\ReadGrant;
 use App\Mcp\Resources\JournalResource;
 use App\Mcp\Support\ToolArgumentSet;
-use App\Support\Reads\Data\ReadRequest;
 use Domain\Plans\Support\Mcp\PlanReadResult;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -24,7 +22,7 @@ final class PlanResource extends JournalResource implements HasUriTemplate
 {
     private const string TEMPLATE = 'journal://v1/plans/{id}';
 
-    public function __construct(private readonly PlanReadResult $plans, private readonly ReadGrant $reads) {}
+    public function __construct(private readonly PlanReadResult $plans) {}
 
     public function uriTemplate(): UriTemplate
     {
@@ -36,8 +34,6 @@ final class PlanResource extends JournalResource implements HasUriTemplate
         $planId = ToolArgumentSet::uriId($request);
 
         $view = ToolArgumentSet::query($this->name(), $request, ['view', 'continuation']);
-
-        $this->reads->assertAllowed(ReadRequest::forRecord(PlanReadResult::TOOL, PlanReadResult::ID_ARGUMENT, $planId));
 
         $content = $this->plans->read($planId, $view)->structuredContent();
         $json = json_encode($content, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);

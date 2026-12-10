@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Support;
 
-use App\Agents\Enums\AccessType;
 use App\Assignments\Contracts\AssigneeSource;
 use App\Http\Navigation\Enums\Icon;
 use App\Records\Contracts\SummaryProvider;
@@ -16,7 +15,6 @@ use App\Support\AssignmentHolderReader;
 use App\Support\IdList;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resolvers\TaskResolver;
-use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Support\Collection;
 
 /**
@@ -27,7 +25,6 @@ final readonly class TaskSummaryProvider implements SummaryProvider
 {
     public function __construct(
         private AssigneeSource $assignees,
-        private Gate $gate,
     ) {}
 
     public function icon(): Icon
@@ -47,9 +44,7 @@ final readonly class TaskSummaryProvider implements SummaryProvider
     {
         $flatIds = IdList::flatten($ids);
 
-        $readable = TaskResolver::collection($flatIds)->resolve()->filter($this->isReadable(...));
-
-        return $this->summaries($readable);
+        return $this->summaries(TaskResolver::collection($flatIds)->resolve());
     }
 
     /**
@@ -65,11 +60,6 @@ final readonly class TaskSummaryProvider implements SummaryProvider
         $summaries = $tasks->map(fn (Task $task) => $this->summaryOf($task, $holders));
 
         return array_values($summaries->all());
-    }
-
-    private function isReadable(Task $task): bool
-    {
-        return $this->gate->allows(AccessType::View->ability(), $task);
     }
 
     private function summaryOf(Task $task, AssignmentHolderReader $holders): RecordSummary

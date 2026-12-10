@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
-use App\Access\Contracts\ReadGrant;
 use App\Mcp\Contracts\McpCall;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\Reads\ReadOnlyTransaction;
@@ -45,20 +44,19 @@ abstract class JournalReadTool extends JournalTool
     }
 
     /**
-     * Answers a call of the read tool once the read grant allows it, so its reply is recorded and repeated. The read
+     * Answers a call of the read tool, so its reply is recorded and repeated. The read
      * runs in a read-only stretch and transaction: a command it sends is refused, and so is any write to the database.
      */
     final public function handle(
         Request $request,
         McpCall $call,
-        ReadGrant $reads,
         ReadOnlyRange $range,
         ReadOnlyTransaction $transaction,
     ): ResponseFactory {
         return $call->replyTool(
             $this->name(),
             $request->all(),
-            fn () => $this->readWithinRange($request, $reads, $range, $transaction),
+            fn () => $this->readWithinRange($request, $range, $transaction),
         );
     }
 
@@ -69,12 +67,10 @@ abstract class JournalReadTool extends JournalTool
 
     private function readWithinRange(
         Request $request,
-        ReadGrant $reads,
         ReadOnlyRange $range,
         ReadOnlyTransaction $transaction,
     ): ToolResult {
         $arguments = $this->arguments($request);
-        $reads->assertAllowed($this->readRequest($arguments));
 
         return $range->during(
             "the read tool {$this->name()}",

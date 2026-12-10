@@ -5,11 +5,9 @@ declare(strict_types=1);
 namespace App\Sharing\Support;
 
 use App\Actors\Contracts\Actor;
-use App\Agents\Enums\AccessType;
 use App\Resolvers\Sharing\OwnerShareResolver;
 use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
 use App\Sharing\Models\Share;
-use Illuminate\Contracts\Auth\Access\Gate;
 use PhpOption\None;
 use PhpOption\Option;
 
@@ -19,19 +17,11 @@ use PhpOption\Option;
  */
 final readonly class ShareLinkRevealer
 {
-    public function __construct(
-        private Gate $gate,
-    ) {}
-
     /**
      * @return Option<string>
      */
     public function linkFor(Actor $resolver, string $shareId): Option
     {
-        if ($this->gate->forUser($resolver)->denies(AccessType::View->ability(), Share::class)) {
-            return None::create();
-        }
-
         $share = OwnerShareResolver::of($resolver->actorId(), $shareId)->resolve();
 
         return $share->flatMap(self::ownerUrlOf(...));

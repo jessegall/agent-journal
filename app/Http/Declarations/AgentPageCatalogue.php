@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Declarations;
 
-use App\Accounts\Models\Account;
 use App\Agents\Data\AgentItemPageData;
 use App\Agents\Data\AgentRecordListData;
-use App\Agents\Enums\AccessType;
 use App\Http\Layouts\Agents\AgentsPageLayout;
 use App\Http\Navigation\Contracts\NavigationProvider;
 use App\Http\Navigation\Declarations\DomainClient;
@@ -23,8 +21,7 @@ final class AgentPageCatalogue implements NavigationProvider, TypeProvider
     public function navigation(): array
     {
         return [
-            NavigationItem::link('agents', 'Agents', AgentsPageLayout::ROUTE, Icon::Agents, position: 45)
-                ->visibleWhen(AccessType::View, Account::class),
+            NavigationItem::link('agents', 'Agents', AgentsPageLayout::ROUTE, Icon::Agents, position: 45),
         ];
     }
 

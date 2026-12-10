@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Declarations;
 
-use App\Access\Enums\AuthorizationType;
 use App\Accounts\Data\AccountListData;
 use App\Accounts\Data\AccountMonthCostData;
 use App\Accounts\Data\AccountNoticeData;
@@ -28,8 +27,6 @@ use App\Accounts\Enums\SignInReceiptStatus;
 use App\Accounts\Enums\SignInStatus;
 use App\Accounts\Enums\SignInType;
 use App\Accounts\Enums\UsageWindowSlot;
-use App\Accounts\Models\Account;
-use App\Agents\Enums\AccessType;
 use App\Http\Navigation\Contracts\NavigationProvider;
 use App\Http\Navigation\Declarations\DomainClient;
 use App\Http\Navigation\Declarations\NavigationItem;
@@ -46,10 +43,8 @@ final class AccountPageCatalogue implements NavigationProvider, TypeProvider
     public function navigation(): array
     {
         return [
-            NavigationItem::link('skills', 'Skills', 'accounts.skills', Icon::Skills, position: 55)
-                ->visibleWhen(AccessType::View, Account::class),
-            NavigationItem::link('accounts', 'Accounts', 'accounts.accounts', Icon::Accounts, position: 60)
-                ->visibleWhen(AccessType::View, Account::class),
+            NavigationItem::link('skills', 'Skills', 'accounts.skills', Icon::Skills, position: 55),
+            NavigationItem::link('accounts', 'Accounts', 'accounts.accounts', Icon::Accounts, position: 60),
         ];
     }
 
@@ -83,7 +78,6 @@ final class AccountPageCatalogue implements NavigationProvider, TypeProvider
             SignInType::class,
             UsageWindowSlot::class,
 
-            AuthorizationType::class,
             PolicyOriginType::class,
         ];
     }

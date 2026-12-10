@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Access\Exceptions;
 
-use App\Agents\Enums\AccessType;
 use App\Bus\Contracts\CommandRefusal;
-use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use RuntimeException;
@@ -14,31 +12,16 @@ use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
 /**
- * The actor may not have the access; the message names the access and the kind of subject, never its content.
+ * The actor has no authority the journal can evaluate; the message names the kind of actor, never its content.
  */
 final class ActorNotAllowed extends RuntimeException implements CommandRefusal
 {
-    public static function to(AccessType $access, string $subjectType): self
-    {
-        return new self("This actor may not {$access->value} this {$subjectType}.");
-    }
-
     public static function withoutStoredAuthority(string $type, Throwable|null $previous = null): self
     {
         return new self(
             "A {$type} has no stored authority another actor's request could evaluate.",
             previous: $previous,
         );
-    }
-
-    /**
-     * The one place a Laravel gate's denial becomes the journal's refusal.
-     */
-    public static function fromDenial(AuthorizationException $denial, AccessType $access, string $subjectType): self
-    {
-        $refusal = self::to($access, $subjectType);
-
-        return new self($refusal->getMessage(), 0, $denial);
     }
 
     /**

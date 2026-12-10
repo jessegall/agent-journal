@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Projects;
 
-use App\Agents\Enums\AccessType;
 use App\Http\Dtos\LiveListenerList;
 use App\Http\Enums\PageData;
 use App\Http\LiveValueMarker;
@@ -13,20 +12,17 @@ use App\Http\Pages\Projects\Resolvers\ProjectExportAttemptDataResolver;
 use App\Http\Pages\Projects\Resolvers\ProjectExportAvailabilityDataResolver;
 use App\Http\Pages\Projects\Resolvers\ProjectExportItemsDataResolver;
 use App\Projects\Data\ProjectExportAttemptData;
-use App\Projects\Models\Project;
-use Illuminate\Contracts\Auth\Access\Gate;
 use Inertia\ResponseFactory;
 
 /**
  * Supplies the Add project dialog to pages that do not already list projects and folders: each value is its own
- * optional prop, read only when asked for, and none at all for a viewer who may not create a project.
+ * optional prop, read only when asked for.
  */
 final readonly class ProjectDialogProvider
 {
     public function __construct(
         private ResponseFactory $inertia,
         private LiveValueMarker $live,
-        private Gate $gate,
         private ProjectExportItemsDataResolver $exports,
         private ProjectExportAttemptDataResolver $attempt,
         private ProjectExportAvailabilityDataResolver $availability,
@@ -38,10 +34,6 @@ final readonly class ProjectDialogProvider
      */
     public function onRequest(): array
     {
-        if ($this->gate->denies(AccessType::Create->ability(), Project::class)) {
-            return [];
-        }
-
         $projects = [PageData::Projects];
         $exports = $this->inertia->optional($this->exports->resolve(...));
         $attempt = $this->inertia->optional($this->followedAttempt(...));

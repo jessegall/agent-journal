@@ -4,13 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
-use App\Access\Contracts\GrantRegistry as GrantRegistryContract;
-use App\Access\Contracts\PolicyCatalogue as PolicyCatalogueContract;
-use App\Access\Contracts\ReadEntitlementRegistry as ReadEntitlementsContract;
-use App\Access\GrantRegistry;
 use App\Access\JournalVisibility;
-use App\Access\PolicyCatalogue;
-use App\Access\ReadEntitlementRegistry;
 use App\Actors\ActorProviderRegistry;
 use App\Actors\ActorReference;
 use App\Actors\ActorStore;
@@ -69,12 +63,9 @@ final class ActorsServiceProvider extends ServiceProvider
 
     private function bindActorAccess(): void
     {
-        $this->app->singleton(GrantRegistryContract::class, GrantRegistry::class);
         $this->app->bind(CurrentActor::class, ActorStore::class);
         $this->app->bind(CurrentActorSetter::class, ActorStore::class);
         $this->app->bind(ActorRunner::class, ActorStore::class);
-        $this->app->singleton(PolicyCatalogueContract::class, PolicyCatalogue::class);
-        $this->app->singleton(ReadEntitlementsContract::class, ReadEntitlementRegistry::class);
         $this->app->bind(ActorReference::class, fn (Application $app) => $app->make(CurrentActor::class)->actor());
     }
 

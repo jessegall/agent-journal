@@ -31,7 +31,7 @@ final class RemindersSkill implements Skill
 
     public function condition(): SkillCondition
     {
-        return SkillConditionFactory::dispatchesWork();
+        return SkillConditionFactory::everyone();
     }
 
     public function sections(): SkillSectionList

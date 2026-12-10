@@ -6,7 +6,6 @@ namespace App\Skills\Data;
 
 use App\Sessions\Data\ProfileBase;
 use App\Sessions\Data\ProfileSnapshot;
-use App\Skills\Dtos\AccessRequirement;
 use Spatie\LaravelData\Data;
 
 /**
@@ -27,15 +26,6 @@ final class StartProfile extends Data
     public function isProfileFree(): bool
     {
         return $this->snapshot === null;
-    }
-
-    /**
-     * Whether the pinned profile grants the requirement; a session started without one is granted nothing.
-     */
-    public function grants(AccessRequirement $requirement): bool
-    {
-        return $this->snapshot !== null
-            && $this->snapshot->authorization->grants($requirement->policy, $requirement->access);
     }
 
     /**

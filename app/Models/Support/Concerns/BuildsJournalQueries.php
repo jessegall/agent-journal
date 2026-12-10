@@ -49,6 +49,7 @@ trait BuildsJournalQueries
     {
         app(HandlerQueryGuard::class)->validate($this);
 
+        /** @var JournalBuilder<static> $builder */
         $builder = new JournalBuilder($query);
 
         foreach ($this->readLocks as $lock) {

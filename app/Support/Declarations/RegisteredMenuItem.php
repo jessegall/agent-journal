@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Support\Declarations;
 
-use App\Access\Dtos\Ability;
 use App\Http\Navigation\Declarations\DomainClient;
 use App\Http\Navigation\Declarations\MenuItem;
 use App\Support\Declarations\Exceptions\InvalidMenuDeclaration;
@@ -56,16 +55,6 @@ final readonly class RegisteredMenuItem
         }
 
         $owner->assertImplements($key, $choice, Resolver::class);
-    }
-
-    /**
-     * The abilities an actor must hold to see the item.
-     *
-     * @return list<Ability>
-     */
-    public function visibilityValidations(): array
-    {
-        return array_filter([$this->menuItem->visibility]);
     }
 
     /** @param  array<array-key, mixed>  $menus */

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Search;
 
-use App\Access\Contracts\ReadGrant;
 use App\Search\Contracts\SearchAccess;
 use App\Search\Data\OpenAction;
 use App\Search\Data\RecordLocation;
@@ -21,11 +20,6 @@ use App\Support\Reads\Data\ReadRequest;
 abstract readonly class ReadToolSearchAccess implements SearchAccess
 {
     /**
-     * Takes the read grant that decides whether the user may use the read tool.
-     */
-    public function __construct(protected ReadGrant $reads) {}
-
-    /**
      * The read tool that opens a record, such as plans_read.
      */
     abstract protected function readName(): string;
@@ -41,32 +35,16 @@ abstract readonly class ReadToolSearchAccess implements SearchAccess
     }
 
     /**
-     * The record ids the reader's grant names, compiled once for the batch; views, fields and passages are those the
-     * read tool shows, so they stay unrestricted.
+     * Every record, view, field and passage: nothing is restricted yet.
      */
     public function constraints(SearchReader $reader): AdmittedConstraint
     {
-        if (! $reader->surface->needsReadGrant()) {
-            return AdmittedConstraint::unrestricted();
-        }
-
-        $recordIds = $this->reads->allowedTargets($this->readName());
-
-        return new AdmittedConstraint(
-            $recordIds,
-            AllowedNameList::all(),
-            AllowedNameList::all(),
-            AllowedNameList::all(),
-        );
+        return AdmittedConstraint::unrestricted();
     }
 
     public function admitsOpen(SearchReader $reader, string $recordId): bool
     {
-        if (! $reader->surface->needsReadGrant()) {
-            return true;
-        }
-
-        return $this->reads->allows(ReadRequest::forRecord($this->readName(), $this->idArgument(), $recordId));
+        return true;
     }
 
     public function openAction(string $recordId, RecordLocation|null $location = null): OpenAction

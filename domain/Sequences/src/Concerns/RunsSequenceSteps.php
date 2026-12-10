@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Sequences\Concerns;
 
 use App\Bus\Contracts\Command;
-use App\Bus\Contracts\CommandAdmission;
 use Domain\Scripts\Contracts\ScriptCompilation;
 use Domain\Scripts\Data\CompiledScript;
 use Domain\Scripts\Data\ScriptSource;
@@ -21,7 +20,7 @@ use PhpOption\Option;
 /**
  * Runs the scripts of a sequence run's current step: a step whose condition does not hold is passed, and the step's
  * action gives the commands the handler yields. The class using it takes a ScriptCompilation named compiler, a
- * ScriptMomentExecution named execution and a CommandAdmission named admission.
+ * ScriptMomentExecution named execution.
  */
 trait RunsSequenceSteps
 {
@@ -89,9 +88,7 @@ trait RunsSequenceSteps
         $script = $this->compiler->compile($action->get());
 
         foreach ($this->dispatches($script, $event, new ScriptTrace()) as $command) {
-            if ($this->isAdmitted($command)) {
-                yield from $this->child($command);
-            }
+            yield from $this->child($command);
         }
     }
 
@@ -121,13 +118,5 @@ trait RunsSequenceSteps
         }
 
         return yield from $this->execution->dispatches($script, $trigger, $event, $trace);
-    }
-
-    /**
-     * @param  Command<mixed>  $command
-     */
-    private function isAdmitted(Command $command): bool
-    {
-        return $this->admission->admits($command::class)->isAllowed;
     }
 }

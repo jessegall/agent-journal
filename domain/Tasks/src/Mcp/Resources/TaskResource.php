@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Mcp\Resources;
 
-use App\Access\Contracts\ReadGrant;
 use App\Mcp\Resources\JournalResource;
 use App\Mcp\Support\ToolArgumentSet;
 use Domain\Tasks\Support\Mcp\TaskReadResult;
@@ -23,7 +22,7 @@ final class TaskResource extends JournalResource implements HasUriTemplate
 {
     private const string TEMPLATE = 'journal://v1/tasks/{id}';
 
-    public function __construct(private readonly TaskReadResult $tasks, private readonly ReadGrant $reads) {}
+    public function __construct(private readonly TaskReadResult $tasks) {}
 
     public function uriTemplate(): UriTemplate
     {
@@ -35,8 +34,6 @@ final class TaskResource extends JournalResource implements HasUriTemplate
         $taskId = ToolArgumentSet::uriId($request);
 
         $view = ToolArgumentSet::query($this->name(), $request, ['view', 'continuation']);
-
-        $this->reads->assertAllowed(TaskReadResult::requestFor($taskId));
 
         $content = $this->tasks->read($taskId, $view)->structuredContent();
         $json = json_encode($content, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);

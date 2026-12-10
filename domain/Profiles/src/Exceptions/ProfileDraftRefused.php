@@ -77,6 +77,31 @@ final class ProfileDraftRefused extends RuntimeException implements CommandRefus
         return new self("Expected a draft revision as profile=revision, received {$option}.");
     }
 
+    public static function repeatedKey(StartProfileKey $profile): self
+    {
+        return new self("The proposal names profile {$profile} more than once.");
+    }
+
+    public static function conflictingCondition(StartProfileKey $profile, string $condition): self
+    {
+        return new self("Profile {$profile} repeats the stop condition {$condition} with a different definition.");
+    }
+
+    public static function unknownOperation(StartProfileKey $profile, string $operation): self
+    {
+        return new self("Profile {$profile} names the unknown operation {$operation}.");
+    }
+
+    public static function protectedArea(StartProfileKey $profile): self
+    {
+        return new self("Profile {$profile} may not reach a protected path.");
+    }
+
+    public static function readOnlyCeiling(StartProfileKey $profile): self
+    {
+        return new self("Profile {$profile} may not change workspace files.");
+    }
+
     public static function unreadable(string $path, Throwable|null $cause = null): self
     {
         return new self("The draft file {$path} could not be read.", previous: $cause);

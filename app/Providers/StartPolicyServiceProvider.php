@@ -21,7 +21,6 @@ use App\Sessions\DefaultAgentProfile;
 use App\Sessions\DefaultProfileSettings;
 use App\Support\AgentImage;
 use Illuminate\Container\Container;
-use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\ServiceProvider;
 
@@ -50,14 +49,11 @@ final class StartPolicyServiceProvider extends ServiceProvider
     }
 
     /**
-     * Every account query asks, when it runs, whether the actor of that request may read accounts.
+     * Every account query asks, when it runs, whether anyone acts in that request.
      */
     private function scopeAccountsToOwner(Dispatcher $events): void
     {
-        $scope = new AccountOwnerScope(
-            static fn () => Container::getInstance()->make(CurrentActor::class),
-            static fn () => Container::getInstance()->make(Gate::class),
-        );
+        $scope = new AccountOwnerScope(static fn () => Container::getInstance()->make(CurrentActor::class));
 
         $events->listen('eloquent.booted: '.Account::class, fn () => Account::addGlobalScope($scope));
     }

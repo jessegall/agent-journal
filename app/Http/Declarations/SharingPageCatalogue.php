@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Declarations;
 
-use App\Agents\Enums\AccessType;
 use App\Http\Navigation\Contracts\NavigationProvider;
 use App\Http\Navigation\Declarations\DomainClient;
 use App\Http\Navigation\Declarations\NavigationItem;
@@ -32,7 +31,6 @@ use App\Sharing\Enums\GatewayOutcome;
 use App\Sharing\Enums\ShareAuditActor;
 use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Enums\ShareStatus;
-use App\Sharing\Models\Share;
 
 /**
  * The pages Core's Sharing declares, for the owner alone, at /sharing: the list of shares and proposals, one share with
@@ -48,7 +46,6 @@ final class SharingPageCatalogue implements NavigationProvider, TypeProvider
     {
         return [
             NavigationItem::link('shares', 'Sharing', 'sharing.shares', Icon::Connections)
-                ->visibleWhen(AccessType::ViewAny, Share::class)
                 ->offSidebar(),
         ];
     }

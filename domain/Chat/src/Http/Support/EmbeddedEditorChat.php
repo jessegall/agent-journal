@@ -4,17 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Support;
 
-use App\Accounts\Models\Account;
-use App\Agents\Enums\AccessType;
 use App\Agents\Support\EditorInbox;
 use App\Sessions\Contracts\ProfileSettingsReader;
-use Illuminate\Contracts\Auth\Access\Gate;
 
 final readonly class EmbeddedEditorChat
 {
     public function __construct(
 
-        private Gate $gate,
         private ScriptEditorChat $editor,
         private ProfileSettingsReader $profiles,
 
@@ -44,10 +40,6 @@ final readonly class EmbeddedEditorChat
 
     private function profile(string $record): string|null
     {
-        if (! $this->gate->allows(AccessType::View->ability(), Account::class)) {
-            return null;
-        }
-
         return $this->profiles->keyOf($record);
     }
 }

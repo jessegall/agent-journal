@@ -7,7 +7,6 @@ namespace Domain\Scripts\Support;
 use App\Agents\Contracts\HookInput;
 use App\Agents\Dtos\AgentText;
 use App\Bus\Contracts\Command;
-use App\Bus\Contracts\CommandAdmission;
 use App\Domains\ScriptCatalogue;
 use App\Drivers\Hooks\NativeHookObservation;
 use App\States\Contracts\Events\Event;
@@ -30,7 +29,6 @@ final readonly class ScriptMomentExecution implements ScriptMomentRunner
         private SessionScriptReader $scripts,
         private ScriptCatalogue $catalogue,
         private ScriptDispatch $dispatch,
-        private CommandAdmission $admission,
         private ReflectorFactory $reflectors,
     ) {}
 
@@ -119,9 +117,7 @@ final readonly class ScriptMomentExecution implements ScriptMomentRunner
         $effects = $this->dispatches($script, $trigger, $input);
 
         foreach ($effects as $command) {
-            if ($this->isCommandAdmitted($command)) {
-                yield $command;
-            }
+            yield $command;
         }
 
         return $effects->getReturn();
@@ -287,12 +283,6 @@ final readonly class ScriptMomentExecution implements ScriptMomentRunner
     private function hasPassedSuccessor(Instruction $instruction): bool
     {
         return isset($instruction->successors['passed']);
-    }
-
-    /** @param  Command<mixed>  $command */
-    private function isCommandAdmitted(Command $command): bool
-    {
-        return (bool) ($this->admission->admits($command::class)->isAllowed);
     }
 
     /** @phpstan-assert-if-true =\App\States\Contracts\Events\Event $input */

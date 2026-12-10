@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\Skills;
 
-use App\Access\Contracts\PolicyCatalogue;
-use App\Access\Dtos\PolicyDefinition;
-use App\Agents\Enums\AccessType;
 use App\Drivers\DriverKey;
 use App\Sessions\Data\ProfileBase;
 use App\Sessions\Support\StartProfileKey;
@@ -19,13 +16,11 @@ use App\Skills\Conditions\NegatedSkillCondition;
 use App\Skills\Conditions\RegisteredCondition;
 use App\Skills\Conditions\SkillDriverCondition;
 use App\Skills\Conditions\SkillEnvironmentCondition;
-use App\Skills\Conditions\SkillGrantCondition;
 use App\Skills\Conditions\SkillProfileBaseCondition;
 use App\Skills\Conditions\SkillProfileCondition;
 use App\Skills\Conditions\SkillProviderCondition;
 use App\Skills\Contracts\SkillCondition;
 use App\Skills\Data\ProviderKey;
-use App\Skills\Dtos\AccessRequirement;
 use App\Skills\Dtos\ConditionNode;
 use App\Skills\Dtos\SkillConditionDefinition;
 use App\Skills\Exceptions\SkillConditionInvalid;
@@ -60,7 +55,6 @@ final readonly class ConditionTree
         private Container $container,
         private ReadOnlyRange $range,
         private ExceptionHandler $failures,
-        private PolicyCatalogue $policies,
     ) {}
 
     /**
@@ -155,11 +149,6 @@ final readonly class ConditionTree
 
         return match ($node->type) {
             EveryoneSkillCondition::TYPE => $this->leaf($node, EveryoneSkillCondition::VERSION, $this->everyone(...)),
-            SkillGrantCondition::TYPE => $this->keyed(
-                $node,
-                SkillGrantCondition::VERSION,
-                fn (array $keys) => $this->grantsOf($keys, $node),
-            ),
             SkillProfileCondition::TYPE => $this->keyed($node, SkillProfileCondition::VERSION, $this->profilesOf(...)),
             SkillProfileBaseCondition::TYPE => $this->keyed(
                 $node,
@@ -191,32 +180,6 @@ final readonly class ConditionTree
         $node->assertShape($version, []);
 
         return $make();
-    }
-
-    /**
-     * The requirement a stored key names, a policy and an access read from the policies available now; a pair no
-     * available policy accepts is refused when the condition is read, before any skill is delivered.
-     *
-     * @throws SkillConditionInvalid
-     */
-    private function requirementOf(string $key, ConditionNode $node): AccessRequirement
-    {
-        [$policy, $access] = $this->keyPieces($key);
-
-        $accessType = AccessType::tryFrom($access);
-
-        $definition = array_find(
-            $this->policies->grantable(),
-            fn (PolicyDefinition $definition) => $definition->policy === $policy
-                && $accessType !== null
-                && $definition->supports($accessType),
-        );
-
-        if ($this->hasUnknownAccessCondition($definition, $accessType)) {
-            throw SkillConditionInvalid::field($node->at('keys'), "names no grant an available policy accepts: {$key}");
-        }
-
-        return new AccessRequirement($definition->policy, $accessType);
     }
 
     /**
@@ -372,31 +335,6 @@ final readonly class ConditionTree
         return $node->field('parameters', 'is not an object');
     }
 
-    /**
-     * @return non-empty-list<string>
-     */
-    private function keyPieces(string $key): array
-    {
-        if (! $this->hasNamespaceSeparator($key)) {
-            return [
-                $key,
-                '',
-            ];
-        }
-
-        return explode(':', $key, 2);
-    }
-
-    /**
-     * @param  list<string>  $keys
-     */
-    private function grantsOf(array $keys, ConditionNode $node): SkillGrantCondition
-    {
-        return new SkillGrantCondition(
-            array_map(fn (string $key) => $this->requirementOf($key, $node), $keys),
-        );
-    }
-
     private function baseOf(string $key): ProfileBase
     {
         $profileKey = StartProfileKey::fromString($key);
@@ -473,17 +411,6 @@ final readonly class ConditionTree
     private function hasParameterField(mixed $node): bool
     {
         return is_array($node) && array_key_exists('parameters', $node);
-    }
-
-    /**
-     * @phpstan-assert-if-false !=null $definition
-     * @phpstan-assert-if-false !=null $accessType
-     */
-    private function hasUnknownAccessCondition(
-        PolicyDefinition|null $definition = null,
-        AccessType|null $accessType = null,
-    ): bool {
-        return $definition === null || $accessType === null;
     }
 
     /** @phpstan-assert-if-false non-empty-list<mixed> $keys */

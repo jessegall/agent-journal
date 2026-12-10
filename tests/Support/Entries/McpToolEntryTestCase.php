@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Support\Entries;
 
 use App\Agents\Commands\RecordToolCall\RecordToolCallCommand;
-use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Support\McpCatalogue;
 use App\Mcp\Tools\JournalTool;
 use App\Support\Reflection\Reflector;
@@ -61,33 +60,13 @@ abstract class McpToolEntryTestCase extends TestCase
         $this->assertNotSame('', (string) $result['content'][0]['text'], 'The tool answered no text.');
     }
 
-    public function test_an_unsigned_frame_and_a_profile_without_the_tool_are_refused(): void
+    public function test_an_unsigned_frame_is_refused(): void
     {
         $call = $this->arrange($this->journal);
-        $profile = $this->hiddenProfile();
-        $hidden = $profile === null ? null : $this->journal->signedStart('Profile without the tool', $profile->value);
         $this->journal->heartbeatOf($call->start);
-
-        if ($hidden !== null) {
-            $this->journal->heartbeatOf($hidden);
-        }
-
         $this->journal->recordCommands()->recorderReplies($call->replies);
 
         $this->postJson(self::MCP_ADDRESS, $this->frame($call->arguments))->assertUnauthorized();
-        $this->journal->assertNothingDispatched();
-
-        if ($hidden === null) {
-            $this->markTestSkipped("Every profile sees {$this->toolName()}.");
-        }
-
-        $reply = $this->journal->mcpTool($hidden, $this->toolName(), $call->arguments);
-
-        $condition = $reply->json('error') !== null || $reply->json('result.isError') === true;
-        $this->assertTrue(
-            $condition,
-            "{$this->toolName()} answered a start of {$profile->value}, which does not see it.",
-        );
         $this->journal->assertNothingDispatched();
     }
 
@@ -107,16 +86,6 @@ abstract class McpToolEntryTestCase extends TestCase
     private function tool(): string
     {
         return Reflector::of($this)->attribute(TestsMcpTool::class)->tool;
-    }
-
-    /**
-     * The first profile that does not see the tool, whose start the tool must refuse.
-     */
-    private function hiddenProfile(): DiscoveryProfile|null
-    {
-        $tool = Reflector::of($this->tool())->newInstanceWithoutConstructor();
-
-        return array_find(DiscoveryProfile::cases(), fn (DiscoveryProfile $profile) => ! $this->sees($profile, $tool));
     }
 
     private function toolName(): string
@@ -139,12 +108,5 @@ abstract class McpToolEntryTestCase extends TestCase
                 'arguments' => (object) $arguments,
             ],
         ];
-    }
-
-    private function sees(DiscoveryProfile $profile, JournalTool $tool): bool
-    {
-        $classes = $profile->toolClasses() ?? [JournalTool::class];
-
-        return array_any($classes, fn (string $class) => Reflector::of($class)->isInstance($tool));
     }
 }
