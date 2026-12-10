@@ -189,6 +189,10 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
             self::takeBuiltInput($file, $class, $built);
         }
 
+        foreach (self::methodsHandedInput($replacements) as $method) {
+            self::handInput($class, $method);
+        }
+
         foreach ($changes as [$parameter]) {
             self::dropScopeAttributes($parameter);
         }
@@ -398,7 +402,7 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
             foreach ($found as $read) {
                 $reads[] = [
                     $read,
-                    self::inputOf($method, $name) ?? self::builtInputFetch($built),
+                    self::inputOf($method, $name) ?? self::builtInputFetch($built) ?? self::handedInputOf($class, $method),
                 ];
             }
         }
@@ -489,6 +493,80 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
             'holderClass' => $built[1],
             'isBuiltInput' => true,
         ]);
+    }
+
+    /**
+     * What handle() is handed, for a private method only handle() calls: the method then takes it as a parameter of its
+     * own. None for any other method.
+     */
+    private static function handedInputOf(Stmt\Class_ $class, Stmt\ClassMethod $method): Expr\Variable|null
+    {
+        $handle = $class->getMethod('handle');
+        $first = $handle?->params[0] ?? null;
+        $isOnlyCalledByHandle = $handle !== null && $method->isPrivate() && self::callsOf($class, $method) !== []
+            && count(self::callsOf($class, $method)) === count(self::callsOf($handle, $method));
+
+        if ($first === null || ! $first->type instanceof Node\Name || ! $isOnlyCalledByHandle) {
+            return null;
+        }
+
+        $type = CodebaseTree::resolvedNameOf($first->type);
+
+        return new Expr\Variable(self::nameOf($first), ['holderClass' => $type, 'handedTo' => $method->name->toString()]);
+    }
+
+    /**
+     * Each $this->method(...) call under the node.
+     *
+     * @return list<Expr\MethodCall>
+     */
+    private static function callsOf(Node $node, Stmt\ClassMethod $method): array
+    {
+        $name = $method->name->toString();
+
+        return TreeFile::findIn($node, static fn (Node $call): bool => $call instanceof Expr\MethodCall
+            && $call->var instanceof Expr\Variable && $call->var->name === 'this'
+            && $call->name instanceof Node\Identifier && $call->name->toString() === $name);
+    }
+
+    /**
+     * The names of the private methods a narrowed read hands handle()'s input to.
+     *
+     * @param  list<array{Expr, Expr}>  $replacements
+     * @return list<string>
+     */
+    private static function methodsHandedInput(array $replacements): array
+    {
+        $methods = [];
+
+        foreach ($replacements as [, $narrowed]) {
+            foreach (TreeFile::findIn($narrowed, static fn (Node $node): bool => $node->getAttribute('handedTo') !== null) as $input) {
+                $methods[$input->getAttribute('handedTo')] = true;
+            }
+        }
+
+        return array_keys($methods);
+    }
+
+    /**
+     * Gives the private method handle()'s input as its last parameter, and passes it at each call in handle().
+     */
+    private static function handInput(Stmt\Class_ $class, string $name): void
+    {
+        $handle = $class->getMethod('handle');
+        $method = $class->getMethod($name);
+        $input = $handle?->params[0] ?? null;
+
+        if ($handle === null || $method === null || $input === null) {
+            return;
+        }
+
+        $inputName = self::nameOf($input);
+        $method->params[] = new Node\Param(new Expr\Variable($inputName), null, clone $input->type);
+
+        foreach (self::callsOf($handle, $method) as $call) {
+            $call->args[] = new Node\Arg(new Expr\Variable($inputName));
+        }
     }
 
     /**
