@@ -7,15 +7,15 @@ namespace App\Resolvers\Skills;
 use App\Models\Support\JournalBuilder;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Models\Skill;
+use App\Support\Resolver\Delegates\CollectionResolver;
+use App\Support\Resolver\Delegates\OneResolver;
+use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\Enums\ReadLock;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
-use App\Support\Resolver\Delegates\OneResolver;
-use App\Support\Resolver\Delegates\OptionResolver;
-use App\Support\Resolver\Delegates\CollectionResolver;
 
 /**
  * The Skill records a caller may read: every method reads within them.
@@ -51,6 +51,7 @@ class SkillResolver extends ModelResolver
     {
         return Skill::class;
     }
+
     /**
      * The record of the id; a missing one is refused by name.
      *
@@ -60,6 +61,7 @@ class SkillResolver extends ModelResolver
     {
         return self::delegateTo(OneResolver::byId($id));
     }
+
     /**
      * The record of the id, or none.
      *
@@ -69,6 +71,7 @@ class SkillResolver extends ModelResolver
     {
         return self::delegateTo(OptionResolver::byId($id));
     }
+
     /**
      * Every record of the ids, in key order; a missing one is refused by name.
      *

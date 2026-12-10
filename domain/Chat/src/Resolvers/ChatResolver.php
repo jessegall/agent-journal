@@ -8,6 +8,9 @@ use App\Actors\ActorReference;
 use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Support\Data\RecordIdentity;
 use App\Support\IdListPage;
+use App\Support\Resolver\Delegates\CollectionResolver;
+use App\Support\Resolver\Delegates\OneResolver;
+use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\Enums\ReadLock;
 use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
@@ -16,9 +19,6 @@ use Domain\Chat\Models\Chat;
 use Exception;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
-use App\Support\Resolver\Delegates\OneResolver;
-use App\Support\Resolver\Delegates\OptionResolver;
-use App\Support\Resolver\Delegates\CollectionResolver;
 
 /**
  * The Chat records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -71,6 +71,7 @@ class ChatResolver extends ModelResolver
     {
         return Chat::class;
     }
+
     /**
      * The record of the id; a missing one is refused by name.
      *
@@ -80,6 +81,7 @@ class ChatResolver extends ModelResolver
     {
         return self::delegateTo(OneResolver::byId($id));
     }
+
     /**
      * The record of the id, or none.
      *
@@ -89,6 +91,7 @@ class ChatResolver extends ModelResolver
     {
         return self::delegateTo(OptionResolver::byId($id));
     }
+
     /**
      * Every record of the ids, in key order; a missing one is refused by name.
      *

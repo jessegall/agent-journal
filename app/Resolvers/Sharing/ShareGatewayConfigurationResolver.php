@@ -7,14 +7,14 @@ namespace App\Resolvers\Sharing;
 use App\Models\Support\JournalBuilder;
 use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Support\IdList;
+use App\Support\Resolver\Delegates\CollectionResolver;
+use App\Support\Resolver\Delegates\OneResolver;
+use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\Enums\ReadLock;
 use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
-use App\Support\Resolver\Delegates\OneResolver;
-use App\Support\Resolver\Delegates\OptionResolver;
-use App\Support\Resolver\Delegates\CollectionResolver;
 
 /**
  * The ShareGatewayConfiguration records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -56,6 +56,7 @@ class ShareGatewayConfigurationResolver extends ModelResolver
     {
         return ShareGatewayConfiguration::class;
     }
+
     /**
      * The record of the id; a missing one is refused by name.
      *
@@ -65,6 +66,7 @@ class ShareGatewayConfigurationResolver extends ModelResolver
     {
         return self::delegateTo(OneResolver::byId($id));
     }
+
     /**
      * The record of the id, or none.
      *
@@ -74,6 +76,7 @@ class ShareGatewayConfigurationResolver extends ModelResolver
     {
         return self::delegateTo(OptionResolver::byId($id));
     }
+
     /**
      * Every record of the ids, in key order; a missing one is refused by name.
      *

@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace App\Resolvers\Sharing;
 
 use App\Sharing\Models\ShareInstallation;
+use App\Support\Resolver\Delegates\CollectionResolver;
+use App\Support\Resolver\Delegates\OneResolver;
+use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\Enums\ReadLock;
 use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
-use App\Support\Resolver\Delegates\OneResolver;
-use App\Support\Resolver\Delegates\OptionResolver;
-use App\Support\Resolver\Delegates\CollectionResolver;
 
 /**
  * The ShareInstallation records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -44,6 +44,7 @@ class ShareInstallationResolver extends ModelResolver
     {
         return ShareInstallation::class;
     }
+
     /**
      * The record of the id; a missing one is refused by name.
      *
@@ -53,6 +54,7 @@ class ShareInstallationResolver extends ModelResolver
     {
         return self::delegateTo(OneResolver::byId($id));
     }
+
     /**
      * The record of the id, or none.
      *
@@ -62,6 +64,7 @@ class ShareInstallationResolver extends ModelResolver
     {
         return self::delegateTo(OptionResolver::byId($id));
     }
+
     /**
      * Every record of the ids, in key order; a missing one is refused by name.
      *

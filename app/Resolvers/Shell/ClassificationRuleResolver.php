@@ -6,15 +6,15 @@ namespace App\Resolvers\Shell;
 
 use App\Models\Support\JournalBuilder;
 use App\Shell\Models\ClassificationRule;
+use App\Support\Resolver\Delegates\CollectionResolver;
+use App\Support\Resolver\Delegates\OneResolver;
+use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\Enums\ReadLock;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
-use App\Support\Resolver\Delegates\OneResolver;
-use App\Support\Resolver\Delegates\OptionResolver;
-use App\Support\Resolver\Delegates\CollectionResolver;
 
 /**
  * The ClassificationRule records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -47,6 +47,7 @@ class ClassificationRuleResolver extends ModelResolver
     {
         return ClassificationRule::class;
     }
+
     /**
      * The record of the id; a missing one is refused by name.
      *
@@ -56,6 +57,7 @@ class ClassificationRuleResolver extends ModelResolver
     {
         return self::delegateTo(OneResolver::byId($id));
     }
+
     /**
      * The record of the id, or none.
      *
@@ -65,6 +67,7 @@ class ClassificationRuleResolver extends ModelResolver
     {
         return self::delegateTo(OptionResolver::byId($id));
     }
+
     /**
      * Every record of the ids, in key order; a missing one is refused by name.
      *
