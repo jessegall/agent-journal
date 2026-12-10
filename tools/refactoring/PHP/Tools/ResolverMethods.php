@@ -91,6 +91,7 @@ final class ResolverMethods extends RefactorTool
         }
 
         $this->addStaticReads($file, $resolver, $model);
+        self::documentMissing($resolver, $model);
 
         $lines = $this->methodLines($file, $resolver, $model);
         $doc = self::docWith($resolver->getDocComment()?->getText() ?? '', $lines);
@@ -154,6 +155,21 @@ final class ResolverMethods extends RefactorTool
     }
 
     /**
+     * Gives the resolver's missing() its doc where it has none: the refusal of an id no record of its model has.
+     *
+     * @param  class-string<Model>  $model
+     */
+    private static function documentMissing(Stmt\Class_ $resolver, string $model): void
+    {
+        $missing = $resolver->getMethod('missing');
+
+        if ($missing !== null && $missing->getDocComment() === null) {
+            $short = class_basename($model);
+            $missing->setDocComment(new Doc("/**\n     * The refusal of an id no {$short} has.\n     */"));
+        }
+    }
+
+    /**
      * The reads by id as methods of the resolver, typed with its class and model, since the editor reads no nested
      * template in an @method line: one gives TaskResolver<Task>, option TaskResolver<Option<Task>> and collection
      * TaskResolver<Collection<int, Task>>. A read the resolver declares already is kept.
@@ -196,7 +212,7 @@ final class ResolverMethods extends RefactorTool
         $argument = new Node\Arg(new Expr\Variable($isMany ? 'ids' : 'id'), unpack: $isMany);
         $read = new Expr\StaticCall(new Node\Name($this->docName($file, $delegate)), 'byId', [$argument]);
         $delegated = new Expr\StaticCall(new Node\Name('self'), 'delegateTo', [new Node\Arg($read)]);
-        $parameterDoc = $isMany ? "\n     * @param  string|string[]  \$ids  ids one by one or in lists" : '';
+        $parameterDoc = $isMany ? "\n     * @param  string|string[]  \$ids" : '';
 
         return $this->factory->method($name)
             ->makePublic()

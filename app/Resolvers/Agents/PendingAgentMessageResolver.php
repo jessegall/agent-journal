@@ -72,7 +72,7 @@ class PendingAgentMessageResolver extends ModelResolver
     /**
      * Every record of the ids, in key order; a missing one is refused by name.
      *
-     * @param  string|string[]  $ids  ids one by one or in lists
+     * @param  string|string[]  $ids
      * @return PendingAgentMessageResolver<Collection<int, PendingAgentMessage>>
      */
     public static function collection(string|array ...$ids): self

@@ -71,7 +71,7 @@ class ClassificationRuleResolver extends ModelResolver
     /**
      * Every record of the ids, in key order; a missing one is refused by name.
      *
-     * @param  string|string[]  $ids  ids one by one or in lists
+     * @param  string|string[]  $ids
      * @return ClassificationRuleResolver<Collection<int, ClassificationRule>>
      */
     public static function collection(string|array ...$ids): self

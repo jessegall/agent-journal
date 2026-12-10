@@ -83,7 +83,7 @@ class InboxResolver extends ModelResolver
     /**
      * Every record of the ids, in key order; a missing one is refused by name.
      *
-     * @param  string|string[]  $ids  ids one by one or in lists
+     * @param  string|string[]  $ids
      * @return InboxResolver<Collection<int, Inbox>>
      */
     public static function collection(string|array ...$ids): self
