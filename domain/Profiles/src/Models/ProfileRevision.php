@@ -12,7 +12,6 @@ use App\Messages\Enums\ReaderAction;
 use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
 use App\Records\RecordMetadata;
-use App\Sessions\Data\ProfileBase;
 use App\Sessions\Data\ProfileDriverDefaultSet;
 use App\Sessions\Data\ProfileSnapshot;
 use App\Sessions\Data\ProfileStartPolicy;
@@ -21,7 +20,6 @@ use Carbon\CarbonImmutable;
 use Domain\Profiles\Concerns\PreventsRevisionUpdates;
 use Domain\Profiles\Dtos\ProfileDefinition;
 use Domain\Profiles\Resources\ProfileRevisionResource;
-use Domain\Profiles\Support\Casts\ProfileBaseCast;
 use Domain\Profiles\Support\ProfileSnapshotFactory;
 use Domain\Scripts\Data\CompiledScript;
 use Domain\Scripts\Data\ScriptSource;
@@ -35,7 +33,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $id
  * @property string $profile_id
  * @property int $revision
- * @property ProfileBase $base
  * @property string|null $instructions
  * @property ModelTier $preferred_tier
  * @property ProfileStartPolicy $start_policy
@@ -70,7 +67,6 @@ final class ProfileRevision extends JournalModel
         return [
             'revision' => 'integer',
             'driver_defaults' => ProfileDriverDefaultSet::class,
-            'base' => ProfileBaseCast::class,
             'preferred_tier' => ModelTier::class,
             'start_policy' => ProfileStartPolicy::class,
             'authorization' => SessionAuthorization::class,
@@ -155,7 +151,6 @@ final class ProfileRevision extends JournalModel
     ): void {
         $this->profile_id = $profile->id;
         $this->revision = $revision;
-        $this->base = $definition->base;
         $this->driver_defaults = $definition->driverDefaults;
         $this->label = $definition->label;
         $this->description = $definition->description;

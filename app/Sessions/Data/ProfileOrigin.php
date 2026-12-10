@@ -28,11 +28,11 @@ final class ProfileOrigin extends Data
     ) {}
 
     /**
-     * Where a profile base's own start comes from: the digest of its key, with no origin of its own.
+     * Where the start of an agent no profile changes comes from: the digest of the defaults, with no origin of its own.
      */
-    public static function ofBase(ProfileBase $base): self
+    public static function defaults(): self
     {
-        $digest = hash('sha256', $base->key->key);
+        $digest = hash('sha256', 'defaults');
 
         return new self($digest, []);
     }

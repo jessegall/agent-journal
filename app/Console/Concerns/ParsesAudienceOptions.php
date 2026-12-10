@@ -52,7 +52,6 @@ trait ParsesAudienceOptions
     {
         $optionsByType = [
             'profiles' => 'profile',
-            'profile-bases' => 'base',
             'drivers' => 'driver',
             'providers' => 'provider',
         ];

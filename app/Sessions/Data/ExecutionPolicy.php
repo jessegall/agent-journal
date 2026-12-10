@@ -37,16 +37,15 @@ final class ExecutionPolicy extends Data
         public readonly string|null $imageReference,
         public readonly ExecutionBudget $budgets,
         public readonly array $networkCapabilities,
-        public readonly bool $isAttachable = false,
     ) {}
 
     /**
-     * Where a profile base runs before its owner changes anything: its mode and contained budgets, no image of its
-     * own and no network capability.
+     * Where an agent runs when no profile says otherwise: the protected host, with the agent's budgets, no image and no
+     * network capability.
      */
-    public static function defaultOf(ProfileBase $base): self
+    public static function defaults(): self
     {
-        return new self($base->executionMode, null, $base->containedBudgets, [], $base->isAttachable());
+        return new self(ExecutionModeType::ProtectedHost, null, ExecutionBudget::agent(), []);
     }
 
     /**
@@ -57,12 +56,4 @@ final class ExecutionPolicy extends Data
         return $this->mode === ExecutionModeType::RequiredContainer;
     }
 
-    /**
-     * The same policy for a start of a driver with or without a screen: a container is attachable only for a driver
-     * that runs in a terminal of its own, whatever its profile allows; a driver without one runs a turn at a time.
-     */
-    public function forDriverScreen(bool $hasScreen): self
-    {
-        return clone ($this, ['isAttachable' => $this->isAttachable && $hasScreen]);
-    }
 }

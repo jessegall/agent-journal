@@ -59,6 +59,28 @@ final class AccessPolicy extends Data
         return self::from(['paths' => $paths, 'destinations' => [], 'processes' => $processes]);
     }
 
+    /**
+     * The access of an agent no profile limits: the whole workspace, to read, change, run, test and build in, and every
+     * process.
+     */
+    public static function defaults(): self
+    {
+        $accesses = [
+            ShellAccess::Read,
+            ShellAccess::Search,
+            ShellAccess::Create,
+            ShellAccess::Edit,
+            ShellAccess::Delete,
+            ShellAccess::Execute,
+            ShellAccess::Test,
+            ShellAccess::Build,
+        ];
+
+        $workspace = HostAccess::root('.', $accesses);
+
+        return self::forPaths([$workspace], ProcessGrant::everything());
+    }
+
     public function allows(AccessOperationDeclaration $operation): bool
     {
         return $this->decide($operation)->isAllowed;

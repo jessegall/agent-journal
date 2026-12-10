@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Skills\Data;
 
-use App\Sessions\Data\ProfileBase;
 use App\Sessions\Data\ProfileSnapshot;
 use Spatie\LaravelData\Data;
 
@@ -26,15 +25,6 @@ final class StartProfile extends Data
     public function isProfileFree(): bool
     {
         return $this->snapshot === null;
-    }
-
-    /**
-     * @param  list<ProfileBase>  $bases
-     */
-    public function startsFromAnyOf(array $bases): bool
-    {
-        return $this->snapshot !== null
-            && $this->startsFrom($bases);
     }
 
     /**
@@ -67,11 +57,4 @@ final class StartProfile extends Data
         return $this->snapshot->key->key.'@'.$this->snapshot->revision;
     }
 
-    /**
-     * @param  list<ProfileBase>  $bases
-     */
-    private function startsFrom(array $bases): bool
-    {
-        return array_any($bases, fn (ProfileBase $base) => $base->is($this->snapshot->base));
-    }
 }

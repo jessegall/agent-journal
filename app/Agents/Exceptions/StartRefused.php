@@ -65,11 +65,6 @@ final class StartRefused extends RuntimeException implements CodedRefusal, Comma
         return new self('Only an agent dispatches a subagent: it becomes the child of the agent that asks.');
     }
 
-    public static function profileOnlyForSubagents(StartProfileKey $profileKey): self
-    {
-        return new self("The profile {$profileKey} runs only as a subagent, so the owner cannot start it.");
-    }
-
     public static function accountOfOtherDriver(string $account, string $driver): self
     {
         return new self("The account {$account} is not an account of {$driver}.");

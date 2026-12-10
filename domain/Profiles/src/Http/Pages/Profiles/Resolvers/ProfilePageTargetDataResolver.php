@@ -59,7 +59,6 @@ final class ProfilePageTargetDataResolver extends PageDataResolver
             label: $resource->label,
             description: $resource->description,
             isRetired: false,
-            type: $snapshot->base->label,
             tier: $tier,
             tierDescription: $tierDescription,
             preferredDriver: $snapshot->start->preferredDriver,

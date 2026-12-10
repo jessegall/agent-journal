@@ -43,6 +43,6 @@ final class CurrentProfileResolver extends AbstractResolver
      */
     protected function resolveValue(): Collection
     {
-        return $this->profiles->listed()->unretired()->inKeyOrder()->resolve();
+        return $this->profiles->unretired()->inKeyOrder()->resolve();
     }
 }

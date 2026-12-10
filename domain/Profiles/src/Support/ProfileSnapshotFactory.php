@@ -24,7 +24,6 @@ final readonly class ProfileSnapshotFactory
             'key' => $key,
             'revision' => $revisionResource->revision,
             'content' => [
-                'base' => $revision->base,
                 'instructions' => $revisionResource->instructions,
                 'preferredTier' => $revisionResource->preferredTier,
                 'start' => $revision->start_policy,

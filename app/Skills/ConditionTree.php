@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Skills;
 
 use App\Drivers\DriverKey;
-use App\Sessions\Data\ProfileBase;
 use App\Sessions\Support\StartProfileKey;
 use App\Shell\Attributes\DecodesAnyJson;
 use App\Skills\Conditions\AllSkillCondition;
@@ -16,7 +15,6 @@ use App\Skills\Conditions\NegatedSkillCondition;
 use App\Skills\Conditions\RegisteredCondition;
 use App\Skills\Conditions\SkillDriverCondition;
 use App\Skills\Conditions\SkillEnvironmentCondition;
-use App\Skills\Conditions\SkillProfileBaseCondition;
 use App\Skills\Conditions\SkillProfileCondition;
 use App\Skills\Conditions\SkillProviderCondition;
 use App\Skills\Contracts\SkillCondition;
@@ -150,11 +148,6 @@ final readonly class ConditionTree
         return match ($node->type) {
             EveryoneSkillCondition::TYPE => $this->leaf($node, EveryoneSkillCondition::VERSION, $this->everyone(...)),
             SkillProfileCondition::TYPE => $this->keyed($node, SkillProfileCondition::VERSION, $this->profilesOf(...)),
-            SkillProfileBaseCondition::TYPE => $this->keyed(
-                $node,
-                SkillProfileBaseCondition::VERSION,
-                $this->profileBasesOf(...),
-            ),
             SkillDriverCondition::TYPE => $this->keyed($node, SkillDriverCondition::VERSION, $this->driversOf(...)),
             SkillProviderCondition::TYPE => $this->keyed($node, SkillProviderCondition::VERSION, $this->providersOf(...)),
             SkillEnvironmentCondition::TYPE => $this->keyed(
@@ -335,13 +328,6 @@ final readonly class ConditionTree
         return $node->field('parameters', 'is not an object');
     }
 
-    private function baseOf(string $key): ProfileBase
-    {
-        $profileKey = StartProfileKey::fromString($key);
-
-        return ProfileBase::of($profileKey);
-    }
-
     private function everyone(): EveryoneSkillCondition
     {
         return new EveryoneSkillCondition();
@@ -353,14 +339,6 @@ final readonly class ConditionTree
     private function profilesOf(array $keys): SkillProfileCondition
     {
         return new SkillProfileCondition(array_map(StartProfileKey::fromString(...), $keys));
-    }
-
-    /**
-     * @param  list<string>  $keys
-     */
-    private function profileBasesOf(array $keys): SkillProfileBaseCondition
-    {
-        return new SkillProfileBaseCondition(array_map($this->baseOf(...), $keys));
     }
 
     /**

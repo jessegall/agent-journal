@@ -37,7 +37,7 @@ abstract class ProfilesPageLayout extends ListPageLayout
 
     protected function query(): Builder
     {
-        return Profile::query()->listed()->inKeyOrder();
+        return Profile::query()->inKeyOrder();
     }
 
     protected function listSubjects(): array

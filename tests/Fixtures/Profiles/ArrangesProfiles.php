@@ -100,7 +100,7 @@ trait ArrangesProfiles
 
     public function listedProfileCount(): int
     {
-        return Profile::query()->listed()->count();
+        return Profile::query()->count();
     }
 
     public function setProfileSkillAccess(StartProfileKey $profile, string $skill, SkillAccess $access): void

@@ -22,7 +22,6 @@ use App\Resolvers\Accounts\AccountResolver;
 use App\Resolvers\Agents\AgentResolver;
 use App\Sessions\Commands\OpenSession\OpenSessionCommand;
 use App\Sessions\Contracts\AgentProfileReader;
-use App\Sessions\Data\ProfileSnapshot;
 use App\Sessions\Support\StartProfileKey;
 use Generator;
 use PhpOption\None;
@@ -53,7 +52,7 @@ final readonly class StartAgentHandler implements CommandHandler
 
         $driver = $this->startableDriver($start);
         $parent = $this->parentFor($start, $driver, $command->actor());
-        $profile = $this->startableProfile($start, $parent);
+        $profile = $this->profiles->snapshotFor($start->profileKey);
         $agent = $this->agentStartedBy($parent, $start, $profile->key);
 
         yield new SetAgentProjectsCommand($agent->id, $start->projectSet());
@@ -119,32 +118,11 @@ final readonly class StartAgentHandler implements CommandHandler
         return $driver;
     }
 
-    /** @param Option<Agent> $parent */
-    private function startableProfile(AgentStart $start, Option $parent): ProfileSnapshot
-    {
-        $key = $start->profileKey;
-        $profile = $this->profiles->snapshotFor($key);
-
-        if ($this->hasNoAttachableProfile($parent, $profile)) {
-            throw StartRefused::profileOnlyForSubagents($start->profileKey);
-        }
-
-        return $profile;
-    }
-
     private function hasDifferentAccountOrDriver(
         AgentSession $session,
         AgentStart $start,
         AgentDriver $driver,
     ): bool {
         return $session->account_id !== $start->accountId || ! $session->driver_key->equals($driver->key());
-    }
-
-    /** @param  \PhpOption\Option<*>  $parent */
-    private function hasNoAttachableProfile(
-        Option $parent,
-        ProfileSnapshot $profile,
-    ): bool {
-        return $parent->isEmpty() && ! $profile->isAttachable();
     }
 }

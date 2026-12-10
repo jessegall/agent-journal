@@ -22,7 +22,6 @@ const detail: ProfilePageTargetData = {
     label: "Agent",
     description: "Talks with you",
     isRetired: false,
-    type: "Agent",
     tier: "Strongest",
     tierDescription: "Hard work.",
     preferredDriver: null,

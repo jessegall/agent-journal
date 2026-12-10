@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Queries;
 
+use App\Processes\Data\ExecutionBudget;
 use App\Access\Data\SessionAuthorization;
 use App\Access\Contracts\OperationNameCatalogue;
 use App\Access\Data\AccessPolicy;
@@ -27,9 +28,9 @@ use Domain\Profiles\Support\ProposedProfile;
 use Domain\Profiles\Support\RootRule;
 
 /**
- * Resolves one proposed profile into the definition an activation stores: the type's defaults, the project's override,
+ * Resolves one proposed profile into the definition an activation stores: the journal's defaults, the project's override,
  * then the profile's own. A list left out inherits, a removal clears an inherited grant, a denial always wins, and the
- * result never passes the type's ceiling or a protected area.
+ * result never reaches a protected area.
  */
 final readonly class PolicyQuery
 {
@@ -46,7 +47,7 @@ final readonly class PolicyQuery
         ProposedProfile $profile,
         string $configurationDigest,
     ): ProfileDefinition {
-        $project = $proposal->overrideFor($profile->base);
+        $project = $proposal->projectOverride;
         $this->assertKnownOperations($profile, $project);
 
         $start = $this->startPolicy($profile, $project, $configurationDigest);
@@ -58,7 +59,6 @@ final readonly class PolicyQuery
             'key' => $profile->key,
             'label' => $profile->label,
             'content' => [
-                'base' => $profile->base,
                 'instructions' => $profile->instructions,
                 'preferredTier' => $profile->tier,
                 'start' => $start,
@@ -73,7 +73,7 @@ final readonly class PolicyQuery
      */
     private function access(ProposedProfile $profile, PolicyOverride $project): AccessPolicy
     {
-        $defaults = $profile->base->defaultAccess();
+        $defaults = AccessPolicy::defaults();
         $rules = [];
 
         foreach ($defaults->paths as $scope) {
@@ -123,14 +123,14 @@ final readonly class PolicyQuery
     }
 
     /**
-     * The type's conditions, then the profile's; a condition the profile repeats by key is kept once when it is the
-     * same, and refused when it differs.
+     * The profile's conditions; a condition it repeats by key is kept once when it is the same, and refused when it
+     * differs.
      *
      * @throws ProfileDraftRefused
      */
     private function stopConditions(ProposedProfile $profile): StopConditionList
     {
-        $conditions = $profile->base->defaultStopConditions();
+        $conditions = [];
 
         foreach ($profile->stopConditions as $condition) {
             $same = array_filter($conditions, fn (StopCondition $kept) => $kept->key === $condition->key);
@@ -152,17 +152,11 @@ final readonly class PolicyQuery
     /**
      * Every agent runs in its own container on the agent image.
      */
-    private function execution(ProposedProfile $profile): ExecutionPolicy
+    private function execution(): ExecutionPolicy
     {
-        $type = $profile->base;
+        $budgets = ExecutionBudget::agent();
 
-        return new ExecutionPolicy(
-            ExecutionModeType::RequiredContainer,
-            $this->image->reference,
-            $type->containedBudgets,
-            [],
-            $type->isAttachable(),
-        );
+        return new ExecutionPolicy(ExecutionModeType::RequiredContainer, $this->image->reference, $budgets, []);
     }
 
     /**
@@ -190,10 +184,6 @@ final readonly class PolicyQuery
         foreach ($rules as $rule) {
             if ($rule->isProtected()) {
                 throw ProfileDraftRefused::protectedArea($profile->key);
-            }
-
-            if ($this->hasUnsupportedFileAccess($rule, $profile)) {
-                throw ProfileDraftRefused::readOnlyCeiling($profile->key);
             }
         }
     }
@@ -231,7 +221,7 @@ final readonly class PolicyQuery
     ): ProfileStartPolicy {
         $access = $this->access($profile, $project);
         $stopConditions = $this->stopConditions($profile);
-        $execution = $this->execution($profile);
+        $execution = $this->execution();
 
         $origin = ProfileOrigin::from([
             'configuration_digest' => $configurationDigest,
@@ -276,12 +266,5 @@ final readonly class PolicyQuery
     private function hasChangedCondition(array $same, StopCondition $condition): bool
     {
         return $same[array_key_first($same)] != $condition;
-    }
-
-    private function hasUnsupportedFileAccess(
-        RootRule $rule,
-        ProposedProfile $profile,
-    ): bool {
-        return $rule->access->changesFiles() && ! $profile->base->canChangeWorkspaceFiles();
     }
 }

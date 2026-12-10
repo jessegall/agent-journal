@@ -76,12 +76,15 @@ final class ProfileStartPolicy extends Data
         );
     }
 
-    public static function defaultStart(ProfileBase $base): self
+    /**
+     * How an agent starts when no profile changes it: the default access, no stop condition and the default execution.
+     */
+    public static function defaults(): self
     {
-        $runtime = ExecutionPolicy::defaultOf($base);
-        $origin = ProfileOrigin::ofBase($base);
-        $access = $base->defaultAccess();
-        $conditions = StopConditionList::of($base->defaultStopConditions());
+        $runtime = ExecutionPolicy::defaults();
+        $origin = ProfileOrigin::defaults();
+        $access = AccessPolicy::defaults();
+        $conditions = StopConditionList::of([]);
 
         return new self(null, $access, $conditions, $runtime, $origin);
     }

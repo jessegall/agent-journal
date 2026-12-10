@@ -107,7 +107,6 @@ const hasBadChoice = computed(
 const say = (key: string, fields: Record<string, number> = {}) => fillText(props.texts[key], fields);
 const meta = computed(() => {
     const fields = { revision: props.editor.activeRevision };
-    if (props.editor.isBuiltIn) return say("builtInRevision", fields);
     return say(editing.value ? "editRevision" : "revision", fields);
 });
 
@@ -299,9 +298,6 @@ const changed = (field: keyof Settings) =>
                 >
             </StatusBanner>
         </template>
-        <template v-else-if="editing && editor.isBuiltIn">
-            <StatusBanner :title="texts.builtIn" :detail="texts.builtInDetail" />
-        </template>
 
         <SettingGroup :label="texts.profile">
             <SettingItem :title="texts.name" :hint="texts.nameHint" :change-label="changed('label')">
@@ -323,7 +319,6 @@ const changed = (field: keyof Settings) =>
             <SettingItem :title="texts.key" :hint="texts.keyHint"
                 ><code data-profile-key>{{ profile.key }}</code></SettingItem
             >
-            <SettingItem :title="texts.type" :hint="texts.typeHint">{{ profile.type }}</SettingItem>
             <SettingItem
                 :title="texts.work"
                 :hint="profile.tierDescription ?? texts.workHint"
@@ -380,7 +375,7 @@ const changed = (field: keyof Settings) =>
                 :skills="skills"
                 :model-value="editing ? form.skills : []"
                 :editing="editing"
-                :locked="editor.isBuiltIn || isBusy"
+                :locked="isBusy"
                 :texts="texts"
                 @update:model-value="form.skills = $event"
             />

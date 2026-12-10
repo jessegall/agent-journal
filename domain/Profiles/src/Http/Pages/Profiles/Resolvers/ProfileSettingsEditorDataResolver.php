@@ -100,7 +100,6 @@ final class ProfileSettingsEditorDataResolver extends PageDataResolver
             'apply' => $apply,
             'scriptAddress' => $scriptUrl,
             'activeSettings' => $activeSettings,
-            'isBuiltIn' => $active->base->isScriptEditor(),
             'tiers' => $tiers,
         ]);
     }

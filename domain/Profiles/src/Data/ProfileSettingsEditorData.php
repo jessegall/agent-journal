@@ -27,7 +27,6 @@ final class ProfileSettingsEditorData extends Data
         public readonly FormData $apply,
         public readonly string $scriptAddress,
         public readonly ProfileSettingsData $activeSettings,
-        public readonly bool $isBuiltIn,
         #[LiteralTypeScriptType('Record<string, string>')]
         public readonly array $tiers,
     ) {}

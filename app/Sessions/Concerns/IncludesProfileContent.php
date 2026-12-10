@@ -6,18 +6,12 @@ namespace App\Sessions\Concerns;
 
 use App\Access\Data\SessionAuthorization;
 use App\Agents\Enums\ModelTier;
-use App\Sessions\Data\ProfileBase;
 use App\Sessions\Data\ProfileDriverDefaultSet;
 use App\Sessions\Data\ProfileStartPolicy;
 use Spatie\LaravelData\Attributes\Computed;
 
 trait IncludesProfileContent
 {
-    #[Computed]
-    public ProfileBase $base {
-        get => $this->content->base;
-    }
-
     #[Computed]
     public string $instructions {
         get => $this->content->instructions;

@@ -7,12 +7,11 @@ namespace Domain\Profiles\Support;
 use App\Agents\Enums\ExecutionModeType;
 use App\Agents\Enums\ModelTier;
 use App\Drivers\DriverKey;
-use App\Sessions\Data\ProfileBase;
 use App\Sessions\Data\StopCondition;
 use App\Sessions\Support\StartProfileKey;
 
 /**
- * One profile as a proposal describes it, before its policy is resolved: its key, label, type, instructions, model
+ * One profile as a proposal describes it, before its policy is resolved: its key, label, instructions, model
  * rules, skill lists, where it asks to run, its override of the inherited policy, and its own stop
  * conditions.
  */
@@ -24,7 +23,6 @@ final readonly class ProposedProfile
     public function __construct(
         public StartProfileKey $key,
         public string $label,
-        public ProfileBase $base,
         public string $instructions,
         public ModelTier $tier,
         public DriverKey|null $preferredDriver,

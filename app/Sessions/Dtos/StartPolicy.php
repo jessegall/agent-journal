@@ -77,7 +77,6 @@ final class StartPolicy extends Dto
             'image_reference' => $imageReference,
             'budgets' => $budgets,
             'network_capabilities' => [],
-            'is_attachable' => $mode === ExecutionModeType::RequiredContainer,
         ]);
     }
 

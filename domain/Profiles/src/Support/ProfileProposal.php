@@ -6,7 +6,6 @@ namespace Domain\Profiles\Support;
 
 use App\Agents\Enums\ExecutionModeType;
 use App\Agents\Enums\ModelTier;
-use App\Sessions\Data\ProfileBase;
 use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Dtos\ProfileConfiguration;
 use Domain\Profiles\Dtos\ProfileSettingsAmendment;
@@ -21,7 +20,7 @@ use ValueError;
 
 /**
  * The validated, typed form of a proposed profile configuration such as config/journal.php (profiles): its revision, the
- * project's overrides per built-in base, and each profile. It is not live authority until an owner activates it, and no
+ * project's override of every profile, and each profile. It is not live authority until an owner activates it, and no
  * untyped value passes beyond it.
  */
 final readonly class ProfileProposal
@@ -35,19 +34,18 @@ final readonly class ProfileProposal
     ];
 
     /**
-     * @param  list<BaseOverride>  $baseOverrides
      * @param  list<ProposedProfile>  $profiles
      */
     public function __construct(
         public int $revision,
-        public array $baseOverrides,
+        public PolicyOverride $projectOverride,
         public array $profiles,
         public ProfileSettingsAmendment|null $settings = null,
     ) {}
 
     public static function amendSettings(ProfileSettingsAmendment $amendment): self
     {
-        return new self(1, [], [], $amendment);
+        return new self(1, PolicyOverride::none(), [], $amendment);
     }
 
     /**
@@ -66,44 +64,22 @@ final readonly class ProfileProposal
             $keys = array_map(strval(...), $profileKeys);
             $profiles = array_map(fn (string $key) => self::profile($key, $written->profiles[$key]), $keys);
 
-            return new self($written->revision, $written->toBaseOverrides(), $profiles);
+            return new self($written->revision, $written->projectOverride(), $profiles);
         } catch (TypeError|ValueError|CannotCreateData|CannotCastEnum $failure) {
             throw ProfileProposalRefused::unreadable($failure);
         }
     }
 
     /**
-     * The proposal with the journal's built-in profiles added; a project profile of the same key is refused as
-     * repeated when it is activated.
-     */
-    public function withBuiltIns(): self
-    {
-        return clone ($this, ['profiles' => [...BuiltInProfileCatalogue::proposed(), ...$this->profiles]]);
-    }
-
-    /**
-     * The project's override of the base; none when the proposal gives none.
-     */
-    public function overrideFor(ProfileBase $base): PolicyOverride
-    {
-        foreach ($this->baseOverrides as $override) {
-            if ($override->base->is($base)) {
-                return $override->override;
-            }
-        }
-
-        return PolicyOverride::none();
-    }
-
-    /**
-     * The tier a profile names, or its base type's when it names none; a number that is no tier refuses the proposal.
+     * The tier a profile names, or the most capable one when it names none; a number that is no tier refuses the
+     * proposal.
      *
      * @throws ProfileProposalRefused
      */
-    private static function tier(string $key, int|null $tier, ProfileBase $base): ModelTier
+    private static function tier(string $key, int|null $tier): ModelTier
     {
         if ($tier === null) {
-            return $base->tier;
+            return ModelTier::Inventive;
         }
 
         return ModelTier::tryFrom($tier) ?? throw ProfileProposalRefused::unknownTier($key, $tier);
@@ -123,12 +99,10 @@ final readonly class ProfileProposal
         }
 
         $fields = ProposedProfileFieldSet::from($profile);
-        $base = ProfileBase::of($fields->base);
-
         $profileKey = StartProfileKey::fromString($key);
 
         $label = $fields->label ?? $key;
-        $tier = self::tier($key, $fields->tier, $base);
+        $tier = self::tier($key, $fields->tier);
         $container = self::container($fields);
         $override = ProposedPolicyOverride::from($profile)->toPolicyOverride();
 
@@ -140,7 +114,6 @@ final readonly class ProfileProposal
         return new ProposedProfile(
             $profileKey,
             $label,
-            $base,
             $fields->instructions,
             $tier,
             $fields->preferredDriver,

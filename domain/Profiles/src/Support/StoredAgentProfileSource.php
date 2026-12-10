@@ -129,17 +129,13 @@ final readonly class StoredAgentProfileSource implements AgentProfileReader, Pro
     {
         $profiles = CurrentProfileResolver::all()->resolve();
 
-        return $profiles->map($this->startable(...))->filter()->values();
+        return $profiles->map($this->startable(...))->values();
     }
 
-    private function startable(Profile $profile): StartableProfileData|null
+    private function startable(Profile $profile): StartableProfileData
     {
         $resource = $profile->asResource();
         $snapshot = $this->snapshotFor($resource->key);
-
-        if ($this->hasUnavailableProfile($snapshot)) {
-            return null;
-        }
 
         return new StartableProfileData(
             $resource->key,
@@ -173,10 +169,6 @@ final readonly class StoredAgentProfileSource implements AgentProfileReader, Pro
         return $profile;
     }
 
-    private function hasUnavailableProfile(ProfileSnapshot $snapshot): bool
-    {
-        return ! $snapshot->isAttachable() || $snapshot->base->isScriptEditor();
-    }
 
     /**
      * The profile as one an agent can be started on, without its driver defaults.

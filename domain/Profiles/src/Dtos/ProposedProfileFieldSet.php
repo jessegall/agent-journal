@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Profiles\Dtos;
 
 use App\Drivers\DriverKey;
-use App\Sessions\Support\StartProfileKey;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Dto;
@@ -19,13 +18,12 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 final class ProposedProfileFieldSet extends Dto
 {
     /**
-     * @param  int|null  $tier  The tier of work that names the default model; without one the base type's tier.
+     * @param  int|null  $tier  The tier of work that names the default model; without one the most capable tier.
      * @param  list<ProposedStopCondition>  $stopConditions
      * @param  bool|null  $canDispatchSubagents  whether its agents dispatch journal subagents; left out, its grants say
      * @param  bool  $canDispatchNativeSubagents  whether its agents may start their driver's own subagents
      */
     public function __construct(
-        public readonly StartProfileKey $base,
         public readonly int|null $tier = null,
         public readonly string|null $label = null,
         public readonly string $description = '',

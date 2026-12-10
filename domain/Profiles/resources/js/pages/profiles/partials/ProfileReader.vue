@@ -32,7 +32,6 @@ defineProps<{
                     <SettingItem :title="texts.key" :hint="texts.keyHint"
                         ><code data-profile-key>{{ target.key }}</code></SettingItem
                     >
-                    <SettingItem :title="texts.type" :hint="texts.typeHint">{{ target.type }}</SettingItem>
                     <SettingItem :title="texts.work" :hint="target.tierDescription ?? texts.workHint">{{
                         target.tier
                     }}</SettingItem>

@@ -568,7 +568,7 @@ return [
 
         'revision' => 1,
 
-        'base_overrides' => [],
+        'override' => [],
 
         'profiles' => [],
     ],

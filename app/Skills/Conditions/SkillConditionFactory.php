@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Skills\Conditions;
 
 use App\Drivers\DriverKey;
-use App\Sessions\Data\ProfileBase;
 use App\Sessions\Support\StartProfileKey;
 use App\Skills\Contracts\SkillCondition;
 use App\Skills\Data\ProviderKey;
@@ -25,11 +24,6 @@ final class SkillConditionFactory
     public static function profiles(StartProfileKey ...$keys): SkillProfileCondition
     {
         return new SkillProfileCondition(array_values($keys));
-    }
-
-    public static function profileBases(ProfileBase ...$bases): SkillProfileBaseCondition
-    {
-        return new SkillProfileBaseCondition(array_values($bases));
     }
 
     public static function drivers(DriverKey ...$keys): SkillDriverCondition

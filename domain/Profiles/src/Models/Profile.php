@@ -15,7 +15,6 @@ use App\Models\Support\Casts\StringValueCast;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Records\RecordMetadata;
-use App\Sessions\Data\ProfileBase;
 use App\Sessions\Data\ProfileSnapshot;
 use App\Sessions\Exceptions\ProfileMissing;
 use App\Sessions\Support\StartProfileKey;
@@ -389,19 +388,6 @@ final class Profile extends JournalModel implements RootModel
     }
 
     /**
-     * The profiles the user sees and picks: every one but the system profiles only the journal runs.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope, ResolverNarrowing]
-    protected function listed(Builder $query): void
-    {
-        $systemKeys = array_map(strval(...), ProfileBase::systemKeys());
-
-        $query->whereNotIn('key', $systemKeys);
-    }
-
-    /**
      * The profiles the user sees, current and retired, by key, as many as a list shows, with their skill access.
      *
      * @param  Builder<self>  $query
@@ -409,7 +395,7 @@ final class Profile extends JournalModel implements RootModel
     #[Scope, ResolverNarrowing]
     protected function listPage(Builder $query): void
     {
-        $query->listed()->inKeyOrder()->limit(self::LIST_LIMIT)->with('skillAccesses');
+        $query->inKeyOrder()->limit(self::LIST_LIMIT)->with('skillAccesses');
     }
 
     /**

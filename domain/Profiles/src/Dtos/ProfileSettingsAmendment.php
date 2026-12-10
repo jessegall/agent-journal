@@ -26,7 +26,6 @@ final class ProfileSettingsAmendment extends Dto
             'key' => $active->key,
             'label' => $this->settings->label,
             'content' => [
-                'base' => $active->base,
                 'instructions' => $active->instructions,
                 'preferredTier' => $this->settings->preferredTier ?? $active->preferredTier,
                 'start' => $start,

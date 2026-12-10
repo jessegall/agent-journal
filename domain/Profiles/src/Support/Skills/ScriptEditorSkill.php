@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Support\Skills;
 
-use App\Sessions\Data\ProfileBase;
 use App\Skills\Conditions\SkillConditionFactory;
 use App\Skills\Contracts\Skill;
 use App\Skills\Contracts\SkillCondition;
@@ -29,7 +28,7 @@ final class ScriptEditorSkill implements Skill
 
     public function condition(): SkillCondition
     {
-        return SkillConditionFactory::profileBases(ProfileBase::scriptEditor());
+        return SkillConditionFactory::everyone();
     }
 
     public function sections(): SkillSectionList

@@ -20,12 +20,10 @@ final readonly class ConfiguredProfileProposal
     ) {}
 
     /**
-     * The proposal that activates the configured profiles beside the built-in ones.
+     * The proposal that activates the configured profiles.
      */
     public function proposal(): ProfileProposal
     {
-        $configured = ProfileProposal::fromConfiguration($this->profiles);
-
-        return $configured->withBuiltIns();
+        return ProfileProposal::fromConfiguration($this->profiles);
     }
 }

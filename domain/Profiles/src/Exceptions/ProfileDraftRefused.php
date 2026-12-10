@@ -97,11 +97,6 @@ final class ProfileDraftRefused extends RuntimeException implements CommandRefus
         return new self("Profile {$profile} may not reach a protected path.");
     }
 
-    public static function readOnlyCeiling(StartProfileKey $profile): self
-    {
-        return new self("Profile {$profile} may not change workspace files.");
-    }
-
     public static function unreadable(string $path, Throwable|null $cause = null): self
     {
         return new self("The draft file {$path} could not be read.", previous: $cause);

@@ -23,7 +23,6 @@ final class ProfilePageTargetData extends Data
         public readonly string $label,
         public readonly string $description,
         public readonly bool $isRetired,
-        public readonly string|null $type,
         public readonly string|null $tier,
         public readonly string|null $tierDescription,
         public readonly DriverKey|null $preferredDriver,
