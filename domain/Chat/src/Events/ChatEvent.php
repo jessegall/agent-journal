@@ -1,0 +1,12 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Events;
+
+use App\Engine\Bus\Contracts\BusMessage;
+
+/**
+ * Something happened in a chat.
+ */
+interface ChatEvent extends BusMessage {}

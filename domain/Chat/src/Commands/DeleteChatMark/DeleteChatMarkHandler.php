@@ -1,0 +1,18 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Commands\DeleteChatMark;
+
+use App\Engine\Bus\Attributes\Handles;
+use App\Engine\Bus\CommandHandler;
+use Domain\Chat\Models\ChatMark;
+
+#[Handles(DeleteChatMarkCommand::class)]
+final readonly class DeleteChatMarkHandler extends CommandHandler
+{
+    public function handle(ChatMark $mark): void
+    {
+        $mark->delete();
+    }
+}

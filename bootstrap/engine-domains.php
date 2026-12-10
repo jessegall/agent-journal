@@ -9,6 +9,7 @@ use Domain\Documents\DocumentsDomain;
 use Domain\Inboxes\InboxesDomain;
 use Domain\Memory\MemoryDomain;
 use Domain\Notifications\NotificationsDomain;
+use Domain\Chat\ChatDomain;
 use Domain\Plans\PlansDomain;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Projects\ProjectsDomain;
@@ -25,6 +26,7 @@ return [
     ActorsDomain::class,
     AgentsDomain::class,
     InboxesDomain::class,
+    ChatDomain::class,
     TasksDomain::class,
     PlansDomain::class,
     RulesDomain::class,

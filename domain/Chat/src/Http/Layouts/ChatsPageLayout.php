@@ -1,0 +1,65 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Http\Layouts;
+
+use App\Engine\Actors\Contracts\CurrentActor;
+use App\Http\Data\ListPageItemData;
+use App\Http\Data\PageNoticeData;
+use App\Http\Enums\Icon;
+use App\Http\Layouts\ListPageLayout;
+use Domain\Chat\ChatDomain;
+use Domain\Inboxes\InboxesDomain;
+use Domain\Inboxes\Models\Inbox;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+
+/**
+ * The inboxes the current actor is in, drawn as chats, newest first: the list every chat page shows.
+ *
+ * @extends ListPageLayout<Inbox>
+ */
+abstract class ChatsPageLayout extends ListPageLayout
+{
+    public function __construct(
+        protected readonly ChatDomain $chats,
+        private readonly InboxesDomain $inboxes,
+        private readonly CurrentActor $current,
+    ) {}
+
+    final protected function component(): string
+    {
+        return 'chat/Index';
+    }
+
+    final protected function title(): string
+    {
+        return 'Chats';
+    }
+
+    final protected function query(): Builder
+    {
+        return $this->inboxes->listQuery($this->current->actor());
+    }
+
+    /**
+     * @param  Inbox  $record
+     */
+    final protected function itemOf(Model $record): ListPageItemData
+    {
+        $href = route('chats.show', $record->id);
+
+        return new ListPageItemData($record->id, $record->label, null, $href, Icon::Speech);
+    }
+
+    final protected function emptyNotice(): PageNoticeData
+    {
+        return new PageNoticeData(Icon::Speech, 'No chats yet', 'A chat is an inbox drawn as a conversation.');
+    }
+
+    final protected function listHref(): string
+    {
+        return route('chats.index');
+    }
+}
