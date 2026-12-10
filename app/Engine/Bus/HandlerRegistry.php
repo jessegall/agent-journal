@@ -18,6 +18,8 @@ use App\Engine\Sessions\Commands\RecordAgentSession\RecordAgentSessionHandler;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallHandler;
 use App\Engine\Settings\Commands\ResetSetting\ResetSettingHandler;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingHandler;
+use App\Engine\Shell\Commands\CreateProcess\CreateProcessHandler;
+use App\Engine\Shell\Commands\FinishProcess\FinishProcessHandler;
 
 /**
  * Which handler runs which command, read from the #[Handles] of every handler the domains list.
@@ -40,6 +42,8 @@ final class HandlerRegistry
         CreateDriverRunHandler::class,
         DeleteDriverRunHandler::class,
         RecordHookCallHandler::class,
+        CreateProcessHandler::class,
+        FinishProcessHandler::class,
     ];
 
     /**

@@ -1,0 +1,43 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Shell\Listeners;
+
+use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Drivers\ShellCall;
+use App\Engine\Sessions\Events\HookCalled;
+use App\Engine\Shell\Commands\CreateProcess\CreateProcessCommand;
+use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
+use App\Engine\Shell\Processes;
+
+/**
+ * Keeps each shell command a run's hooks report: the hook before it opens the process, the one after finishes it.
+ */
+final readonly class RecordShellCall
+{
+    public function __construct(private CommandBus $commands, private Processes $processes) {}
+
+    public function handle(HookCalled $call): void
+    {
+        foreach ($call->shell as $shell) {
+            match ($call->event) {
+                'PreToolUse' => $this->create($call, $shell),
+                'PostToolUse' => $this->finish($call, $shell),
+                default => null,
+            };
+        }
+    }
+
+    private function create(HookCalled $call, ShellCall $shell): void
+    {
+        $this->commands->dispatch(new CreateProcessCommand($call->actorId, $call->runId, $shell));
+    }
+
+    private function finish(HookCalled $call, ShellCall $shell): void
+    {
+        foreach ($this->processes->findByToolCall($call->runId, $shell->toolCallId) as $process) {
+            $this->commands->dispatch(new FinishProcessCommand($call->actorId, $process->id, $shell));
+        }
+    }
+}

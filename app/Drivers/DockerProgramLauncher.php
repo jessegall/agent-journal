@@ -61,8 +61,8 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
             image: $image->name(),
             name: self::CONTAINER_PREFIX.$launchId,
             command: self::COMMAND,
-            mounts: [$stdio, ...$this->loginMountsOf($start)],
             environment: $start->environment,
+            mounts: [$stdio, ...$this->loginMountsOf($start)],
             workingFolder: $start->workingDirectory,
         );
         $container = $this->docker->startContainer($containerStart);

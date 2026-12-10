@@ -19,7 +19,9 @@ final readonly class DomainRegistry
 
     public static function fromBootstrap(string $basePath): self
     {
-        /** @var list<class-string<Domain>> $classes */
+        /**
+         * @var list<class-string<Domain>> $classes
+         */
         $classes = require $basePath.'/bootstrap/engine-domains.php';
 
         return new self($classes);

@@ -4,35 +4,20 @@ declare(strict_types=1);
 
 namespace App\Drivers\Claude;
 
-use App\Engine\Drivers\Contracts\ProviderHooks;
-use App\Engine\Drivers\Enums\HookDecision;
-use App\Engine\Drivers\HookAnswer;
-use App\Engine\Drivers\HookCall;
+use App\Drivers\JsonHooks;
 
 /**
- * Claude's hooks: the event and tool its payload names, and an answer as the reply its relay plays back. A denied tool
- * call ends with 2 and the reason on standard error, as Claude reads it.
+ * Claude's hooks: its shell tool reports what it printed as stdout and stderr.
  */
-final readonly class Hooks implements ProviderHooks
+final readonly class Hooks extends JsonHooks
 {
     public const string PROVIDER = 'claude';
 
-    private const int DENIED_EXIT_CODE = 2;
-
-    public function callOf(array $payload): HookCall
+    protected function outputOf(mixed $response): string
     {
-        $event = is_string($payload['hook_event_name'] ?? null) ? $payload['hook_event_name'] : '';
-        $toolName = is_string($payload['tool_name'] ?? null) ? $payload['tool_name'] : '';
+        $stdout = is_array($response) && is_string($response['stdout'] ?? null) ? $response['stdout'] : '';
+        $stderr = is_array($response) && is_string($response['stderr'] ?? null) ? $response['stderr'] : '';
 
-        return new HookCall($event, $toolName, $payload);
-    }
-
-    public function replyOf(HookCall $call, HookAnswer $answer): array
-    {
-        if ($answer->decision === HookDecision::Deny) {
-            return ['stdout' => '', 'stderr' => $answer->reason, 'exitCode' => self::DENIED_EXIT_CODE];
-        }
-
-        return ['stdout' => '', 'stderr' => '', 'exitCode' => 0];
+        return $stdout.$stderr;
     }
 }

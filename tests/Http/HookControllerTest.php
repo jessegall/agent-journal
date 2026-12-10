@@ -27,6 +27,22 @@ final class HookControllerTest extends EngineTestCase
         $this->assertRaised(HookCalled::class, fn (HookCalled $call) => $call->event === 'PreToolUse' && $call->toolName === 'Bash');
     }
 
+    public function test_a_shell_command_of_each_provider_is_kept_with_its_output(): void
+    {
+        foreach (['claude', 'codex'] as $provider) {
+            $token = self::TOKEN.$provider;
+            $this->dispatch(new CreateDriverRunCommand($this->actor()->getKey(), 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', $token));
+
+            $this->withToken($token)->postJson("/hooks/{$provider}", $this->recorded('shell command', $provider))->assertOk();
+            $this->withToken($token)->postJson("/hooks/{$provider}", $this->recorded('tool finished', $provider))->assertOk();
+        }
+
+        $this->assertDatabaseCount('processes', 2);
+        $this->assertDatabaseHas('processes', ['command' => 'echo hello', 'output' => 'hello', 'state' => 'finished']);
+        $this->assertDatabaseHas('processes', ['command' => 'echo hello', 'output' => 'hello
+', 'state' => 'finished']);
+    }
+
     public function test_an_unknown_token_is_refused(): void
     {
         $this->withExceptionHandling();
@@ -37,9 +53,10 @@ final class HookControllerTest extends EngineTestCase
     /**
      * @return array<string, mixed>
      */
-    private function recorded(string $moment): array
+    private function recorded(string $moment, string $provider = 'claude'): array
     {
-        $recording = json_decode((string) file_get_contents(base_path('tests/Recordings/Hooks/claude-hooks.json')), true);
+        $path = base_path("tests/Recordings/Hooks/{$provider}-hooks.json");
+        $recording = json_decode((string) file_get_contents($path), true);
 
         return $recording['payloads'][$moment];
     }

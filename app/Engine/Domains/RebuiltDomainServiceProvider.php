@@ -17,6 +17,8 @@ use App\Engine\Reflection\CachedReflectorFactory;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Engine\Reflection\Reflector;
 use App\Engine\Reflection\ReflectorCache;
+use App\Engine\Sessions\Events\HookCalled;
+use App\Engine\Shell\Listeners\RecordShellCall;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Route;
@@ -35,6 +37,15 @@ final class RebuiltDomainServiceProvider extends ServiceProvider
      */
     private const array MIDDLEWARE = [
         TargetResolverMiddleware::class,
+    ];
+
+    /**
+     * The engine's own listeners, by the event each hears.
+     *
+     * @var array<class-string, list<class-string>>
+     */
+    private const array ENGINE_LISTENERS = [
+        HookCalled::class => [RecordShellCall::class],
     ];
 
     public function register(): void
@@ -58,6 +69,8 @@ final class RebuiltDomainServiceProvider extends ServiceProvider
         $this->loadMigrationsFrom(dirname(__DIR__).'/Sessions/migrations');
         $this->loadMigrationsFrom(dirname(__DIR__).'/Drivers/Accounts/migrations');
         $this->loadMigrationsFrom(dirname(__DIR__).'/Settings/migrations');
+        $this->loadMigrationsFrom(dirname(__DIR__).'/Shell/migrations');
+        $this->listenAll($events, self::ENGINE_LISTENERS);
         $recordTypes = [];
 
         foreach ($domains->domains() as $domain) {
@@ -71,14 +84,22 @@ final class RebuiltDomainServiceProvider extends ServiceProvider
             $pagePaths = [...config('inertia.pages.paths'), self::pagesOf($domain)];
             config(['inertia.pages.paths' => $pagePaths]);
 
-            foreach ($domain->listeners() as $event => $listeners) {
-                foreach ($listeners as $listener) {
-                    $events->listen($event, $listener);
-                }
-            }
+            $this->listenAll($events, $domain->listeners());
         }
 
         Relation::enforceMorphMap($recordTypes);
+    }
+
+    /**
+     * @param  array<class-string, list<class-string>>  $listeners
+     */
+    private function listenAll(Dispatcher $events, array $listeners): void
+    {
+        foreach ($listeners as $event => $eventListeners) {
+            foreach ($eventListeners as $listener) {
+                $events->listen($event, $listener);
+            }
+        }
     }
 
     /**

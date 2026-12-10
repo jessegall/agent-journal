@@ -9,6 +9,7 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Listeners\MarkHookCall;
 use Illuminate\Contracts\Events\Dispatcher;
+use PhpOption\None;
 
 #[Tests(MarkHookCall::class)]
 final class MarkHookCallTest extends EngineTestCase
@@ -17,7 +18,7 @@ final class MarkHookCallTest extends EngineTestCase
     {
         $agent = $this->actor()->getKey();
 
-        $this->app->make(Dispatcher::class)->dispatch(new HookCalled('run', $agent, 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', 'PreToolUse', 'Bash'));
+        $this->app->make(Dispatcher::class)->dispatch(new HookCalled('run', $agent, 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', 'PreToolUse', 'Bash', None::create()));
 
         $this->assertDatabaseHas('chat_marks', ['inbox_id' => '01JAAAAAAAAAAAAAAAAAAAAAAA', 'type' => 'using', 'subject' => 'Bash']);
     }

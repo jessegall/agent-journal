@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Hooks;
 
 use App\Drivers\Claude\Hooks as ClaudeHooks;
+use App\Drivers\Codex\Hooks as CodexHooks;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\Contracts\ProviderHooks;
 use App\Engine\Drivers\Enums\HookDecision;
@@ -28,9 +29,20 @@ final readonly class HookController
      */
     private const array PROVIDERS = [
         ClaudeHooks::PROVIDER => ClaudeHooks::class,
+        CodexHooks::PROVIDER => CodexHooks::class,
     ];
 
+    private const string HOOK_PATHS = 'hooks/*';
+
     public function __construct(private Container $container, private CommandBus $commands) {}
+
+    /**
+     * Whether a request is a hook call, whose payload the app reads exactly as sent, never trimmed.
+     */
+    public static function isHookCall(Request $request): bool
+    {
+        return $request->is(self::HOOK_PATHS);
+    }
 
     public function __invoke(Request $request, string $provider): JsonResponse|Response
     {
@@ -42,9 +54,7 @@ final readonly class HookController
         }
 
         /**
-
          * @var ProviderHooks $hooks
-
          */
         $hooks = $this->container->make($class);
         $call = $hooks->callOf($request->json()->all());

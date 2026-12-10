@@ -1,0 +1,19 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Shell\Commands\CreateProcess;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\Attributes\Handles;
+use App\Engine\Bus\CommandHandler;
+use App\Engine\Shell\Models\Process;
+
+#[Handles(CreateProcessCommand::class)]
+final readonly class CreateProcessHandler extends CommandHandler
+{
+    public function handle(Actor $actor, CreateProcessCommand $command): Process
+    {
+        return Process::create($actor, $command->runId, $command->call);
+    }
+}
