@@ -38,12 +38,6 @@ function stub(name: string) {
     });
 }
 
-vi.mock("@components/creation/GuidedCreationDialog.vue", () => ({
-    default: stub("GuidedCreationDialog"),
-}));
-vi.mock("@components/shell/CommandPalette.vue", () => ({
-    default: stub("CommandPalette"),
-}));
 vi.mock("@components/shell/KeyboardHelp.vue", () => ({
     default: stub("KeyboardHelp"),
 }));
@@ -52,9 +46,6 @@ vi.mock("@components/shell/AppSidebar.vue", () => ({
 }));
 vi.mock("@components/shell/AppTopbar.vue", () => ({
     default: stub("AppTopbar"),
-}));
-vi.mock("@components/shell/ToastRegion.vue", () => ({
-    default: stub("ToastRegion"),
 }));
 vi.mock("@layouts/shellSections", () => ({ shellSections: [stub("ShellSection")] }));
 

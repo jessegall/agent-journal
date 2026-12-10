@@ -6,8 +6,7 @@ import StepBars from "@components/feedback/StepBars.vue";
 import ActionCard from "@components/list/ActionCard.vue";
 import { usePage } from "@inertiajs/vue3";
 import { slideDirectionOf } from "@/layouts/setupSlide";
-import type { SetupHeaderData, SetupStepLayoutData } from "@generated/types/core";
-import type { SetupOptionData } from "@generated/types/setups";
+import type { SetupHeaderData, SetupOptionData, SetupStepLayoutData } from "@generated/types/core";
 
 /**
  * The setup frame as the server configures it: the bar with its name, stage dots and header slot, then the page's

@@ -15,7 +15,6 @@ const page = reactive({
             groups: { key: string; label: string }[];
             current: string[];
         },
-        navigationCounts: undefined as { counts: Record<string, number> } | undefined,
     },
 });
 
@@ -42,12 +41,15 @@ function item(fields: Partial<NavigationItemData> & Pick<NavigationItemData, "ke
         isAtBottom: false,
         isCounted: false,
         isInSidebar: true,
+        icon: "home",
+        url: "/",
+        group: "",
         ...fields,
     };
 }
 
 describe("the sidebar", () => {
-    it("draws the merged navigation as one list without group heads, the foot apart, the current item and its counts", () => {
+    it("draws the merged navigation as one list without group heads, the foot apart, and the current item", () => {
         page.props.navigation = {
             items: [
                 item({ key: "web.home", label: "Home", url: "/", icon: "home" }),
@@ -97,7 +99,6 @@ describe("the sidebar", () => {
             ],
             current: ["plans.list", "plans.open"],
         };
-        page.props.navigationCounts = { counts: { "plans.open": 0 } };
 
         const view = mount(AppSidebar);
         const headings = view
@@ -107,7 +108,6 @@ describe("the sidebar", () => {
 
         expect(headings).toEqual([]);
         expect(view.find('[aria-current="page"]').attributes("href")).toBe("/plans?state=open");
-        expect(view.find('a[href="/plans?state=open"]').text()).toContain("0");
         expect(view.find('a[href="/plans?state=waiting"]').text()).toBe("Waiting");
         expect(view.find('nav[aria-label="More pages"]').text()).toContain("Help");
         expect(view.find('nav[aria-label="Pages"]').text()).not.toContain("Help");

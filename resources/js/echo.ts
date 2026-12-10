@@ -1,74 +1,17 @@
 import Echo from "laravel-echo";
 import Pusher from "pusher-js";
 import type { AuthorizerCallback } from "pusher-js";
-import type { RunningCommandData } from "@generated/types/core";
-import { traceLive } from "@/composables/liveTrace";
 
 /**
- * The one websocket connection of the browser tab, to Reverb, for one signed-in user at a time. It is opened by the
- * app shell and never on the server render.
- */
-export type UserConnection = {
-    userId: string;
-    leave: () => void;
-};
-
-/**
- * What the connection notifies its owner: a protected view to clear, notifications to read again, an inbox whose access
- * ended, an agent's new message, the private channel signed in to (first and after every reconnect), the
- * transport lost, and a refused sign-in. Page changes reach the live props through Inertia's own Echo transport.
- */
-export type LiveHandlers = {
-    onProtectedViewInvalidated: () => void;
-    onNotificationsChanged: () => void;
-    onInboxAccessEnded: (inboxId: string) => void;
-    onRunningCommand: (command: RunningCommandData) => void;
-    onSubscribed: () => void;
-    onLost: () => void;
-    onRefused: () => void;
-};
-
-/**
- * The tab's one Echo connection to Reverb, made when it is first asked for, and the viewer's channel while a user is
- * signed in: Inertia's live props and the shell's own listeners share them. Signing out forgets both.
+ * The tab's one Echo connection to Reverb, made when it is first asked for: Inertia's live props listen through it.
  */
 class TabConnection {
     private echo: Echo<"reverb"> | null = null;
-
-    private channelName: string | null = null;
 
     shared(): Echo<"reverb"> {
         this.echo ??= newEcho();
 
         return this.echo;
-    }
-
-    follow(channelName: string): void {
-        this.channelName = channelName;
-    }
-
-    /**
-     * Listens for one event on the viewer's channel until the returned stop is called; nothing while no one is signed in.
-     */
-    listen(event: string, handler: (payload: unknown) => void): () => void {
-        if (this.channelName === null) {
-            return () => undefined;
-        }
-
-        const channel = this.shared().private(this.channelName);
-        channel.listen(`.${event}`, handler);
-
-        return () => channel.stopListening(`.${event}`, handler);
-    }
-
-    forget(): void {
-        if (this.channelName !== null) {
-            this.echo?.leave(this.channelName);
-        }
-
-        this.echo?.disconnect();
-        this.echo = null;
-        this.channelName = null;
     }
 }
 
@@ -101,62 +44,6 @@ function newEcho(): Echo<"reverb"> {
             },
         }),
     });
-}
-
-/**
- * Listens for one event on the viewer's own channel until the returned stop is called.
- */
-export function listenOnUserChannel(event: string, handler: (payload: unknown) => void): () => void {
-    return tab.listen(event, handler);
-}
-
-/**
- * Opens the connection for a user and listens on their private channel. Inertia's live props listen on the same
- * channel through the same connection; the shell's own live props keep it joined on every page.
- */
-export function connectUser(userId: string, handlers: LiveHandlers): UserConnection {
-    const echo = journalEcho();
-    const channelName = `journal.user.${userId}`;
-    tab.follow(channelName);
-    let isConnected = false;
-    const channel = echo.private(channelName);
-
-    channel
-        .subscribed(() => {
-            traceLive("subscription authorized");
-            handlers.onSubscribed();
-        })
-        .error(() => {
-            traceLive("subscription refused");
-            handlers.onRefused();
-        })
-        // When access ends, clear the inbox at once and reload its live props.
-        .listen(".inbox.access-ended", (notice: { inboxId: string }) => {
-            traceLive("inbox access ended");
-            handlers.onInboxAccessEnded(notice.inboxId);
-        })
-        .listen(".agent.running-command", handlers.onRunningCommand)
-        .listen(".view.protected-invalidated", handlers.onProtectedViewInvalidated)
-        .listen(".page.data.notificationHead", handlers.onNotificationsChanged);
-    echo.connector.pusher.connection.bind("state_change", (states: { current: string }) => {
-        if (states.current === "connected") {
-            isConnected = true;
-            traceLive("transport connected");
-
-            return;
-        }
-
-        if (isConnected) {
-            isConnected = false;
-            traceLive("transport lost");
-            handlers.onLost();
-        }
-    });
-
-    return {
-        userId,
-        leave: () => tab.forget(),
-    };
 }
 
 /**

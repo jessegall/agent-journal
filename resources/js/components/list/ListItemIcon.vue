@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import Icon, { type IconName } from "@components/icon/Icon.vue";
 import IconStatusMark from "@components/icon/IconStatusMark.vue";
-import type { ItemMark } from "@/generated/types/core";
+import type { IconStatus } from "@components/icon/iconStatus";
 
 /**
  * The icon a list row leads with, in its square tile, with the row's state as a small round mark on its corner,
  * named for a screen reader.
  */
-defineProps<{ name: IconName; mark?: ItemMark | null; markLabel?: string; tone?: "danger" }>();
+defineProps<{ name: IconName; mark?: IconStatus | null; markLabel?: string; tone?: "danger" }>();
 </script>
 
 <template>

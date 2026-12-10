@@ -9,11 +9,9 @@ import SidebarItem from "./SidebarItem.vue";
  */
 defineProps<{ isMini: boolean }>();
 
-// The navigation comes with every signed-in page, the only pages with a sidebar; its counts follow after the page, and a
-// count not there yet is still loading.
-const { navigation, navigationCounts } = useAppContext();
+// The navigation comes with every signed-in page, the only pages with a sidebar.
+const { navigation } = useAppContext();
 
-const counts = computed(() => navigationCounts.value?.counts ?? {});
 const currentKey = computed(() => navigation.value?.current.at(-1) ?? null);
 // The items above the bottom region in the server's order, one plain list as the design draws it.
 const sidebarItems = computed(() => (navigation.value?.items ?? []).filter((root) => root.isInSidebar));
@@ -25,13 +23,13 @@ const bottomItems = computed(() => sidebarItems.value.filter((root) => root.isAt
 <template>
     <nav class="flex min-h-0 flex-1 [scrollbar-width:none] flex-col gap-px overflow-y-auto px-2" aria-label="Pages">
         <template v-for="item in mainItems" :key="item.key">
-            <SidebarItem :item="item" :current-key="currentKey" :counts="counts" :is-mini="isMini" :depth="0" />
+            <SidebarItem :item="item" :current-key="currentKey" :is-mini="isMini" :depth="0" />
         </template>
     </nav>
     <template v-if="bottomItems.length > 0">
         <nav class="flex shrink-0 flex-col gap-px border-t border-border px-2 pt-1.5" aria-label="More pages">
             <template v-for="item in bottomItems" :key="item.key">
-                <SidebarItem :item="item" :current-key="currentKey" :counts="counts" :is-mini="isMini" :depth="0" />
+                <SidebarItem :item="item" :current-key="currentKey" :is-mini="isMini" :depth="0" />
             </template>
         </nav>
     </template>

@@ -1,6 +1,6 @@
 import { router, usePage } from "@inertiajs/vue3";
 import { computed } from "vue";
-import type { ProjectData } from "@/generated/types/core";
+import type { ProjectResource } from "@/generated/types/projects";
 
 /**
  * The header every visit names the tab's chosen project by.
@@ -111,12 +111,12 @@ export function currentProjectHeaders(): Record<string, string> {
 }
 
 /**
- * A project's label, with its key beside it when another project shares the label.
+ * A project's name, with its number beside it when another project shares the name.
  */
-export function projectLabel(project: ProjectData, projects: ProjectData[]): string {
-    const isShared = projects.some((other) => other.id !== project.id && other.label === project.label);
+export function projectLabel(project: ProjectResource, projects: ProjectResource[]): string {
+    const isShared = projects.some((other) => other.id !== project.id && other.name === project.name);
 
-    return isShared ? `${project.label} · ${project.key}` : project.label;
+    return isShared ? `${project.name} · ${project.number}` : project.name;
 }
 
 /**

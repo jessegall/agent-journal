@@ -5,21 +5,17 @@ import Icon from "@components/icon/Icon.vue";
 import type { NavigationItemData } from "@/generated/types/all";
 
 /**
- * One navigation item of the sidebar: its icon and label, its count once the counts arrive (0 is shown, an unavailable
- * count shows nothing), marked as the current page when it is, and its visible children indented below it in the full
+ * One navigation item of the sidebar: its icon and label, marked as the current page when it is, and its visible children indented below it in the full
  * form. The current page has the selection colour, weight 500 and the brand's marker bar at the sidebar's edge. An item without a link of its own is shown but cannot be followed.
  */
 const props = defineProps<{
     item: NavigationItemData;
     currentKey: string | null;
-    counts: Record<string, number>;
     isMini: boolean;
     depth: number;
 }>();
 
 const isCurrent = computed(() => props.item.key === props.currentKey);
-const count = computed(() => props.counts[props.item.key]);
-const hasCount = computed(() => props.item.isCounted && count.value !== undefined);
 // One box in both widths, so collapsing hides only the labels and never moves an icon.
 const itemClass = computed(() => [
     "h-8 px-2",
@@ -49,9 +45,6 @@ const itemClass = computed(() => [
             </template>
             <template v-if="!isMini">
                 <span class="min-w-0 flex-1 truncate">{{ item.label }}</span>
-                <template v-if="hasCount">
-                    <span class="font-mono text-small text-text-3 tabular-nums">{{ count }}</span>
-                </template>
             </template>
         </Link>
     </template>
@@ -71,7 +64,7 @@ const itemClass = computed(() => [
     </template>
     <template v-if="!isMini">
         <template v-for="child in item.children" :key="child.key">
-            <SidebarItem :item="child" :current-key="currentKey" :counts="counts" :is-mini="isMini" :depth="depth + 1" />
+            <SidebarItem :item="child" :current-key="currentKey" :is-mini="isMini" :depth="depth + 1" />
         </template>
     </template>
 </template>

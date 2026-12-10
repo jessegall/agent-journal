@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+/// <reference types="node" />
 import { createApp } from "vue";
 import { afterEach, expect, it, vi } from "vitest";
 import { browserProblems, clearBrowserProblems } from "@shared/browserProblems";

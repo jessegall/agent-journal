@@ -3,10 +3,8 @@ import type {
     ListFrameData,
     ListPageItemData,
     ListPagePagerData,
-    ListPageSearchData,
     ListResultsData,
     PageLinkData,
-    ReaderPage,
 } from "@/generated/types/core";
 
 /** What a test gives to build a list page's four props; each field has the name it had before the layout was split. */
@@ -18,7 +16,6 @@ export type ListPageGiven = Partial<ListFrameData> & {
     selectedKey?: string | null;
     listHref?: string;
     filters?: PageLinkData[];
-    search?: ListPageSearchData;
 };
 
 /** The four props of a list page as its page object sends them, with only what a test cares about given. */
@@ -58,13 +55,7 @@ export function listPageLayout(given: ListPageGiven = {}): {
         filters: {
             listHref: given.listHref ?? "/rows",
             choices: given.filters ?? [],
-            search: given.search,
         },
         selectedKey: given.selectedKey ?? null,
     };
-}
-
-
-export function readerPage(title: string, subtitle: string | null = null): ReaderPage {
-    return { title, subtitle, actions: { menuLabel: "More actions", menu: [], secondary: [] }, tabs: [] };
 }

@@ -107,17 +107,10 @@ describe("ListPageLayout", () => {
         expect(view.get("[data-page-primary]").find("svg").exists()).toBe(true);
     });
 
-    it("draws the empty state, and offers to clear a search that matches nothing", async () => {
+    it("draws the empty state when it lists nothing", () => {
         const empty = mount(ListPage, { props: listPageLayout({ ...notices }) });
-        expect(empty.get("[data-list-page-empty]").text()).toContain("No profiles");
 
-        const search = { label: "Search", words: "zebra", parameter: "q", clears: ["page"], noMatch: "Nothing matches", clearLabel: "Clear" };
-        const searched = mount(ListPage, { props: listPageLayout({ search }) });
-        expect(searched.get("[data-list-page-no-match]").text()).toContain("Nothing matches");
-        await searched.get("[data-list-page-no-match] button").trigger("click");
-        await flushPromises();
-        expect(new URL(visits.at(-1) ?? "", "http://journal.local").searchParams.has("q")).toBe(false);
-        expect(visitOptions.at(-1)?.only).toEqual(["results", "filters"]);
+        expect(empty.get("[data-list-page-empty]").text()).toContain("No profiles");
     });
 
     it("pages with links that request only the results", () => {
