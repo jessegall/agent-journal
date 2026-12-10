@@ -184,4 +184,15 @@ final class Notification extends RootModel implements ShowsAsListItem, ShowsAsRe
     {
         $query->orderByDesc('number');
     }
+
+    /**
+     * Keeps the notifications for the actor that are still unread.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function unreadFor(Builder $query, string $recipient): void
+    {
+        $query->where('recipient', $recipient)->where('status', NotificationStatus::Unread);
+    }
 }

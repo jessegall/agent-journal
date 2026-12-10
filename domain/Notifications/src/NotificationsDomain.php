@@ -8,10 +8,12 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
+use App\Http\AppContext\Contracts\SharedPropsProvider;
 use App\Http\Enums\Icon;
 use Domain\Notifications\Commands\CreateNotification\CreateNotificationHandler;
 use Domain\Notifications\Commands\DeleteNotification\DeleteNotificationHandler;
 use Domain\Notifications\Commands\UpdateNotification\UpdateNotificationHandler;
+use Domain\Notifications\Http\Data\NotificationBellProps;
 use Domain\Notifications\Mcp\Tools\CreateNotificationTool;
 use Domain\Notifications\Mcp\Tools\DeleteNotificationTool;
 use Domain\Notifications\Mcp\Tools\UpdateNotificationTool;
@@ -20,7 +22,7 @@ use Domain\Notifications\Models\Notification;
 /**
  * The Notifications domain: a notice for one actor: what happened, in a title and a line, until they have read it.
  */
-final readonly class NotificationsDomain implements Domain
+final readonly class NotificationsDomain implements Domain, SharedPropsProvider
 {
     // ----------[ Registration ]----------
 
@@ -90,5 +92,13 @@ final readonly class NotificationsDomain implements Domain
         return Navigation::of(
             new NavigationItem('notifications.index', 'Notifications', Icon::Records),
         );
+    }
+
+    /**
+     * The bell's props: its texts and address, and the unread count that follows the notification events.
+     */
+    public function sharedProps(): array
+    {
+        return NotificationBellProps::from([])->props();
     }
 }

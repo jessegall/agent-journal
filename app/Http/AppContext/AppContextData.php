@@ -6,10 +6,13 @@ namespace App\Http\AppContext;
 
 use App\Http\AppContext\Resolvers\InstallationDataResolver;
 use App\Http\AppContext\Resolvers\NavigationDataResolver;
+use App\Http\AppContext\Resolvers\SearchResultsResolver;
 use App\Http\AppContext\Resolvers\ShellDataResolver;
 use App\Http\AppContext\Resolvers\ViewerDataResolver;
 use App\Http\Attributes\DataResolver;
 use Inertia\OnceProp;
+use Inertia\OptionalProp;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -31,6 +34,15 @@ final class AppContextData extends Data
 
     #[DataResolver(NavigationDataResolver::class)]
     public NavigationData $navigation;
+
+    /**
+     * The records the search palette lists for the words a partial reload sends; read only when asked for.
+     *
+     * @var list<SearchResultData>
+     */
+    #[DataResolver(SearchResultsResolver::class)]
+    #[DataCollectionOf(SearchResultData::class)]
+    public OptionalProp|array $searchResults;
 
     /**
      * The drivers an agent may start on; none until drivers are rebuilt as a page part.
@@ -67,6 +79,7 @@ final class AppContextData extends Data
             'viewer' => $this->viewer,
             'shell' => $this->shell,
             'navigation' => $this->navigation,
+            'searchResults' => $this->searchResults,
             'drivers' => $this->drivers,
             'startAccounts' => $this->startAccounts,
             'projects' => $this->projects,

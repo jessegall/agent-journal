@@ -27,6 +27,15 @@ final readonly class MemorySearch implements SearchProvider
      */
     private static function hitOf(Memory $memory): SearchHit
     {
-        return new SearchHit(RecordReference::of($memory), "#{$memory->number} {$memory->text}", Some::create($memory->status->value));
+        $address = route('memories.show', $memory->id);
+        $record = RecordReference::of($memory);
+        $statusLine = Some::create($memory->status->value);
+
+        return new SearchHit(
+            $record,
+            "#{$memory->number} {$memory->text}",
+            $statusLine,
+            $address,
+        );
     }
 }

@@ -27,6 +27,14 @@ final readonly class CommentSearch implements SearchProvider
      */
     private static function hitOf(Comment $comment): SearchHit
     {
-        return new SearchHit(RecordReference::of($comment), "#{$comment->number} {$comment->text}", None::create());
+        $address = route('comments.show', $comment->id);
+        $record = RecordReference::of($comment);
+
+        return new SearchHit(
+            $record,
+            "#{$comment->number} {$comment->text}",
+            None::create(),
+            $address,
+        );
     }
 }

@@ -4,6 +4,15 @@ readonly title: string,
 readonly text: string,
 readonly recipient: string,
 };
+export type NotificationBellData = {
+readonly label: string,
+readonly unreadLabel: string,
+readonly href: string,
+};
+export type NotificationBellProps = {
+notificationBell?: NotificationBellData,
+unreadNotifications?: number,
+};
 export type NotificationResource = {
 readonly id: string,
 readonly actorId: string,

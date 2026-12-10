@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import Button from "@components/button/Button.vue";
 import IconButton from "@components/button/IconButton.vue";
-import Icon from "@components/icon/Icon.vue";
 import { useFocusMode } from "@shared/focusMode";
 import { useShellOverlays } from "@/composables/useShellOverlays";
 import { useSidebar } from "@/composables/useSidebar";
+import { shellSections } from "@layouts/shellSections";
 import { useAppContext } from "@/framework/appContext";
 import type { ShellData } from "@/generated/types/all";
 import { projectLabel, useProject } from "@/composables/useProject";
+import ConnectionIndicator from "./ConnectionIndicator.vue";
 import ProjectMenu from "./ProjectMenu.vue";
 
 defineProps<{ title: string; shell: ShellData }>();
@@ -18,7 +18,7 @@ const appName = computed(() => installation.value.name);
 const { selected, projects } = useProject();
 const projectName = computed(() => selected.value === null ? null : projectLabel(selected.value, projects.value));
 const { toggle: toggleSidebar } = useSidebar();
-const { isPaletteOpen } = useShellOverlays();
+const { isSearchOpen } = useShellOverlays();
 const { isOn: isFocusOn, isAvailable: canFocus, toggle: toggleFocus } = useFocusMode();
 </script>
 
@@ -39,10 +39,10 @@ const { isOn: isFocusOn, isAvailable: canFocus, toggle: toggleFocus } = useFocus
         </nav>
         <span class="flex-1"></span>
         <div class="flex min-w-0 items-center gap-2" role="group" :aria-label="shell.actionsLabel">
+            <ConnectionIndicator :shell="shell" />
             <ProjectMenu :shell="shell" />
-            <Button variant="icon" :aria-label="shell.commandsLabel" @click="isPaletteOpen = true"
-                ><Icon name="command" :size="13"
-            /></Button>
+            <IconButton dense icon="search" :label="shell.searchLabel" haspopup="dialog" @click="isSearchOpen = true" />
+            <template v-for="(section, index) in shellSections" :key="index"><component :is="section" /></template>
             <IconButton
                 v-if="canFocus"
                 dense

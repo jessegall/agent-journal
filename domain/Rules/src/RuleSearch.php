@@ -27,6 +27,15 @@ final readonly class RuleSearch implements SearchProvider
      */
     private static function hitOf(Rule $rule): SearchHit
     {
-        return new SearchHit(RecordReference::of($rule), "#{$rule->number} {$rule->text}", Some::create($rule->status->value));
+        $address = route('rules.show', $rule->id);
+        $record = RecordReference::of($rule);
+        $statusLine = Some::create($rule->status->value);
+
+        return new SearchHit(
+            $record,
+            "#{$rule->number} {$rule->text}",
+            $statusLine,
+            $address,
+        );
     }
 }

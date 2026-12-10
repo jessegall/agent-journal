@@ -27,6 +27,15 @@ final readonly class ReminderSearch implements SearchProvider
      */
     private static function hitOf(Reminder $reminder): SearchHit
     {
-        return new SearchHit(RecordReference::of($reminder), "#{$reminder->number} {$reminder->title}", Some::create($reminder->status->value));
+        $address = route('reminders.show', $reminder->id);
+        $record = RecordReference::of($reminder);
+        $statusLine = Some::create($reminder->status->value);
+
+        return new SearchHit(
+            $record,
+            "#{$reminder->number} {$reminder->title}",
+            $statusLine,
+            $address,
+        );
     }
 }

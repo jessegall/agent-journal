@@ -1,0 +1,68 @@
+// @vitest-environment happy-dom
+import { mount } from "@vue/test-utils";
+import { describe, expect, it, vi } from "vitest";
+import { defineComponent, h, nextTick } from "vue";
+import type { ConnectionStatus } from "laravel-echo";
+
+let status: ConnectionStatus = "connecting";
+let listener: (status: ConnectionStatus) => void = () => undefined;
+const stop = vi.fn();
+const connect = vi.fn();
+
+vi.mock("@/echo", () => ({
+    journalEcho: () => ({
+        connect,
+        connector: {
+            connectionStatus: () => status,
+            onConnectionChange: (callback: (status: ConnectionStatus) => void) => {
+                listener = callback;
+
+                return stop;
+            },
+        },
+    }),
+}));
+
+const { useLiveConnection } = await import("./useLiveConnection");
+
+function mountConnection() {
+    let connection!: ReturnType<typeof useLiveConnection>;
+    const view = mount(
+        defineComponent({
+            setup() {
+                connection = useLiveConnection();
+
+                return () => h("div");
+            },
+        }),
+    );
+
+    return { connection, view };
+}
+
+describe("the live connection", () => {
+    it("is not lost while it connects for the first time, and is lost after it was connected", async () => {
+        const { connection } = mountConnection();
+        expect(connection.isLost.value).toBe(false);
+
+        listener("connected");
+        listener("connecting");
+        await nextTick();
+        expect(connection.isLost.value).toBe(true);
+
+        listener("connected");
+        expect(connection.isLost.value).toBe(false);
+    });
+
+    it("is lost when it failed, asks to connect again on retry and stops following when it unmounts", () => {
+        const { connection, view } = mountConnection();
+
+        listener("failed");
+        connection.retry();
+        view.unmount();
+
+        expect(connection.isLost.value).toBe(true);
+        expect(connect).toHaveBeenCalledOnce();
+        expect(stop).toHaveBeenCalledOnce();
+    });
+});

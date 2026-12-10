@@ -27,6 +27,15 @@ final readonly class TaskSearch implements SearchProvider
      */
     private static function hitOf(Task $task): SearchHit
     {
-        return new SearchHit(RecordReference::of($task), "#{$task->number} {$task->title}", Some::create($task->status->value));
+        $address = route('tasks.show', $task->id);
+        $record = RecordReference::of($task);
+        $statusLine = Some::create($task->status->value);
+
+        return new SearchHit(
+            $record,
+            "#{$task->number} {$task->title}",
+            $statusLine,
+            $address,
+        );
     }
 }

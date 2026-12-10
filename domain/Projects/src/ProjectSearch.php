@@ -27,6 +27,14 @@ final readonly class ProjectSearch implements SearchProvider
      */
     private static function hitOf(Project $project): SearchHit
     {
-        return new SearchHit(RecordReference::of($project), "#{$project->number} {$project->name}", None::create());
+        $address = route('projects.show', $project->id);
+        $record = RecordReference::of($project);
+
+        return new SearchHit(
+            $record,
+            "#{$project->number} {$project->name}",
+            None::create(),
+            $address,
+        );
     }
 }

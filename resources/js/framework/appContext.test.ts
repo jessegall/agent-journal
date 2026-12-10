@@ -8,7 +8,7 @@ type ChangingProps<T> = { -readonly [Key in keyof T]: T[Key] };
 
 const page = reactive<{
     flash: Record<string, unknown>;
-    props: ChangingProps<Omit<AppContextData, "navigation">> & {
+    props: ChangingProps<Omit<AppContextData, "navigation" | "searchResults">> & {
         installation: InstallationData;
         viewer: ViewerData;
         navigation?: NavigationData;

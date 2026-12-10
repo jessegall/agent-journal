@@ -27,6 +27,15 @@ final readonly class DocumentSearch implements SearchProvider
      */
     private static function hitOf(Document $document): SearchHit
     {
-        return new SearchHit(RecordReference::of($document), "#{$document->number} {$document->title}", Some::create($document->status->value));
+        $address = route('documents.show', $document->id);
+        $record = RecordReference::of($document);
+        $statusLine = Some::create($document->status->value);
+
+        return new SearchHit(
+            $record,
+            "#{$document->number} {$document->title}",
+            $statusLine,
+            $address,
+        );
     }
 }

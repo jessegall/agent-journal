@@ -27,6 +27,15 @@ final readonly class PlanSearch implements SearchProvider
      */
     private static function hitOf(Plan $plan): SearchHit
     {
-        return new SearchHit(RecordReference::of($plan), "#{$plan->number} {$plan->title}", Some::create($plan->status->value));
+        $address = route('plans.show', $plan->id);
+        $record = RecordReference::of($plan);
+        $statusLine = Some::create($plan->status->value);
+
+        return new SearchHit(
+            $record,
+            "#{$plan->number} {$plan->title}",
+            $statusLine,
+            $address,
+        );
     }
 }

@@ -27,6 +27,14 @@ final readonly class SkillSearch implements SearchProvider
      */
     private static function hitOf(Skill $skill): SearchHit
     {
-        return new SearchHit(RecordReference::of($skill), "#{$skill->number} {$skill->name}", None::create());
+        $address = route('skills.show', $skill->id);
+        $record = RecordReference::of($skill);
+
+        return new SearchHit(
+            $record,
+            "#{$skill->number} {$skill->name}",
+            None::create(),
+            $address,
+        );
     }
 }

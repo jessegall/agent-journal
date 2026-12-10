@@ -5,10 +5,10 @@ import KeyboardHelp from "@components/shell/KeyboardHelp.vue";
 import AppSidebar from "@components/shell/AppSidebar.vue";
 import AppTopbar from "@components/shell/AppTopbar.vue";
 import FocusModeBar from "@components/shell/FocusModeBar.vue";
+import SearchPalette from "@components/shell/SearchPalette.vue";
 import SidePanelStack from "@components/shell/SidePanelStack.vue";
 import { isProtectedViewOpen, useRecoveryGate } from "@/composables/protectedView";
 import { useDocumentTitle } from "@/framework/documentTitle";
-import { shellSections } from "@layouts/shellSections";
 import { useShellOverlays, useShellShortcuts } from "@/composables/useShellOverlays";
 import type { ListFrameData, ShellData, ViewerData } from "@/generated/types/all";
 
@@ -44,9 +44,11 @@ const documentTitle = useDocumentTitle(() => tabTitle.value);
                 </template>
                 <main v-show="isProtectedViewOpen" class="min-h-0 flex-1 overflow-hidden"><slot /></main>
                 <SidePanelStack />
-                <template v-for="(section, index) in shellSections" :key="index"><component :is="section" /></template>
             </div>
         </div>
+        <template v-if="page.props.shell">
+            <SearchPalette :shell="page.props.shell" />
+        </template>
         <KeyboardHelp :can-open-problems="canOpenProblems" />
         <div id="overlay-layer" class="contents"></div>
     </div>

@@ -27,6 +27,15 @@ final readonly class NotificationSearch implements SearchProvider
      */
     private static function hitOf(Notification $notification): SearchHit
     {
-        return new SearchHit(RecordReference::of($notification), "#{$notification->number} {$notification->title}", Some::create($notification->status->value));
+        $address = route('notifications.show', $notification->id);
+        $record = RecordReference::of($notification);
+        $statusLine = Some::create($notification->status->value);
+
+        return new SearchHit(
+            $record,
+            "#{$notification->number} {$notification->title}",
+            $statusLine,
+            $address,
+        );
     }
 }

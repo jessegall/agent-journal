@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\AppContext\Resolvers;
+
+use App\Engine\Search\Search;
+use App\Http\AppContext\SearchResultData;
+use App\Http\Pages\Contracts\PageResolver;
+use Illuminate\Http\Request;
+
+/**
+ * The records of every domain that hold the words the request searches for.
+ *
+ * @implements PageResolver<list<SearchResultData>>
+ */
+final readonly class SearchResultsResolver implements PageResolver
+{
+    public const string WORDS = 'search';
+
+    private const int LIMIT = 20;
+
+    public function __construct(private Request $request, private Search $search) {}
+
+    /**
+     * The hits for the words in the request, none when there are no words.
+     *
+     * @return list<SearchResultData>
+     */
+    public function resolve(): array
+    {
+        $words = $this->request->string(self::WORDS)->toString();
+        $hits = $this->search->find($words, self::LIMIT);
+
+        return array_map(SearchResultData::ofHit(...), $hits);
+    }
+}

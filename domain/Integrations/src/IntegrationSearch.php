@@ -27,8 +27,16 @@ final readonly class IntegrationSearch implements SearchProvider
      */
     private static function hitOf(IntegrationAccount $account): SearchHit
     {
-        $title = "#{$account->number} {$account->provider->label()} {$account->login->getOrElse('')}";
+        $name = "#{$account->number} {$account->provider->label()}";
+        $title = $account->login->map(static fn (string $login): string => "{$name} {$login}")->getOrElse($name);
+        $address = route('integrations.show', $account->id);
+        $record = RecordReference::of($account);
 
-        return new SearchHit(RecordReference::of($account), trim($title), None::create());
+        return new SearchHit(
+            $record,
+            $title,
+            None::create(),
+            $address,
+        );
     }
 }

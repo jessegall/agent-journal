@@ -27,6 +27,15 @@ final readonly class QuestionSearch implements SearchProvider
      */
     private static function hitOf(Question $question): SearchHit
     {
-        return new SearchHit(RecordReference::of($question), "#{$question->number} {$question->title}", Some::create($question->status->value));
+        $address = route('questions.show', $question->id);
+        $record = RecordReference::of($question);
+        $statusLine = Some::create($question->status->value);
+
+        return new SearchHit(
+            $record,
+            "#{$question->number} {$question->title}",
+            $statusLine,
+            $address,
+        );
     }
 }

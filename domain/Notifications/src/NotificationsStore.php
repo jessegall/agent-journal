@@ -53,6 +53,14 @@ final readonly class NotificationsStore
         return Notification::query()->newestNumberFirst();
     }
 
+    /**
+     * How many notifications for the actor are still unread.
+     */
+    public function unreadCountFor(Actor $actor): int
+    {
+        return Notification::query()->unreadFor($actor->getKey())->count();
+    }
+
     // ----------[ Writes ]----------
 
     /**

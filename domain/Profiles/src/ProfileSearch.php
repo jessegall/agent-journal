@@ -27,6 +27,14 @@ final readonly class ProfileSearch implements SearchProvider
      */
     private static function hitOf(Profile $profile): SearchHit
     {
-        return new SearchHit(RecordReference::of($profile), "#{$profile->number} {$profile->name}", None::create());
+        $address = route('profiles.show', $profile->id);
+        $record = RecordReference::of($profile);
+
+        return new SearchHit(
+            $record,
+            "#{$profile->number} {$profile->name}",
+            None::create(),
+            $address,
+        );
     }
 }

@@ -27,6 +27,14 @@ final readonly class AgentSearch implements SearchProvider
      */
     private static function hitOf(Agent $agent): SearchHit
     {
-        return new SearchHit(RecordReference::of($agent), "#{$agent->number} {$agent->name}", None::create());
+        $address = route('agents.show', $agent->id);
+        $record = RecordReference::of($agent);
+
+        return new SearchHit(
+            $record,
+            "#{$agent->number} {$agent->name}",
+            None::create(),
+            $address,
+        );
     }
 }

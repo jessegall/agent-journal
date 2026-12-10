@@ -27,6 +27,14 @@ final readonly class InboxSearch implements SearchProvider
      */
     private static function hitOf(Inbox $inbox): SearchHit
     {
-        return new SearchHit(RecordReference::of($inbox), $inbox->label, None::create());
+        $address = route('inboxes.show', $inbox->id);
+        $record = RecordReference::of($inbox);
+
+        return new SearchHit(
+            $record,
+            $inbox->label,
+            None::create(),
+            $address,
+        );
     }
 }

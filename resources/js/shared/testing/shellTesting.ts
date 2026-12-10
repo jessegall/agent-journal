@@ -17,7 +17,7 @@ export const shell: ShellData = {
     removeFilterLabel: "Remove the filter",
     filteredPlaceholder: "Search {type}",
     searchHint: "Type at least two characters to search.",
-    commandsLabel: "Open commands",
+    noResultsLabel: "No records match.",
     keyboardHelpLabel: "Keyboard shortcuts",
     expandSidebar: "Expand sidebar",
     collapseSidebar: "Collapse sidebar",

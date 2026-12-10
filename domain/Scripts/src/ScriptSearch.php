@@ -27,6 +27,14 @@ final readonly class ScriptSearch implements SearchProvider
      */
     private static function hitOf(Script $script): SearchHit
     {
-        return new SearchHit(RecordReference::of($script), $script->name, None::create());
+        $address = route('scripts.show', $script->id);
+        $record = RecordReference::of($script);
+
+        return new SearchHit(
+            $record,
+            $script->name,
+            None::create(),
+            $address,
+        );
     }
 }

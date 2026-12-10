@@ -44,20 +44,22 @@ vi.mock("@components/shell/KeyboardHelp.vue", () => ({
 vi.mock("@components/shell/AppSidebar.vue", () => ({
     default: stub("AppSidebar"),
 }));
+vi.mock("@components/shell/SearchPalette.vue", () => ({
+    default: stub("SearchPalette"),
+}));
 vi.mock("@components/shell/AppTopbar.vue", () => ({
     default: stub("AppTopbar"),
 }));
-vi.mock("@layouts/shellSections", () => ({ shellSections: [stub("ShellSection")] }));
 
 const { default: AppSidebarLayout } = await import("@layouts/AppSidebarLayout.vue");
 
 describe("the shell layout", () => {
-    it("mounts every domain's shell section in the content column and no alert lines", () => {
+    it("mounts the search palette beside the page and shows no alert lines", () => {
         Object.assign(props, { viewer: { type: "owner", id: "owner" } });
 
         const view = mount(AppSidebarLayout);
 
-        expect(view.find('[data-stub="ShellSection"]').exists()).toBe(true);
+        expect(view.find('[data-stub="SearchPalette"]').exists()).toBe(true);
         expect(view.find('[role="alert"]').exists()).toBe(false);
     });
 
