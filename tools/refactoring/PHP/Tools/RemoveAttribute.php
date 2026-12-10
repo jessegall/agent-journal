@@ -17,7 +17,7 @@ use Tools\Refactoring\PHP\Support\TakesArguments;
 /**
  * Takes every use of an attribute class off the classes that carry it, and the imports left unused:
  *
- *   php tools/refactor remove-attribute App\\Bus\\Attributes\\HandledBy [--apply]
+ *   php tools/refactor remove-attribute App\\Some\\Attribute [--apply]
  */
 final class RemoveAttribute extends RefactorTool implements TakesArguments
 {

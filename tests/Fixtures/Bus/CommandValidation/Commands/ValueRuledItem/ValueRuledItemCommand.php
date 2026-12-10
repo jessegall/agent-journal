@@ -6,7 +6,6 @@ namespace Tests\Fixtures\Bus\CommandValidation\Commands\ValueRuledItem;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 use App\Bus\Command;
 use Tests\Fixtures\Bus\CommandValidation\Data\RuledLabel;
 use Tests\Fixtures\Bus\Policies\FixturePolicy;
@@ -16,7 +15,6 @@ use Tests\Fixtures\Bus\Policies\FixturePolicy;
  *
  * @extends Command<mixed>
  */
-#[HandledBy(ValueRuledItemHandler::class)]
 #[Authorize(FixturePolicy::class, AccessType::Edit)]
 final readonly class ValueRuledItemCommand extends Command
 {

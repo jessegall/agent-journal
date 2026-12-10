@@ -44,7 +44,6 @@ use Tests\Architecture\Support\ForwardingPipeScan;
 use Tests\Architecture\Support\FrontendGlobScan;
 use Tests\Architecture\Support\FrontendImportScan;
 use Tests\Architecture\Support\HandBuiltRequestValueScan;
-use Tests\Architecture\Support\HandledByScan;
 use Tests\Architecture\Support\HandlerJobDispatchScan;
 use Tests\Architecture\Support\HandlerNullScan;
 use Tests\Architecture\Support\HandlerRecordWriteScan;
@@ -381,7 +380,6 @@ final class ArchitectureTester
         FrontendInventedValueValidator::class,
         GatewayProgramsImageValidator::class,
         HandBuiltRequestValueScan::class,
-        HandledByScan::class,
         DomainHandlerBaseValidator::class,
         RemovedAuthorizationNameValidator::class,
         HandlerJobDispatchScan::class,

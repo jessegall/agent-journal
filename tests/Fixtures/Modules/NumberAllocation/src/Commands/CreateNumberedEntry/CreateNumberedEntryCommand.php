@@ -6,7 +6,6 @@ namespace Tests\Fixtures\Modules\NumberAllocation\Commands\CreateNumberedEntry;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 use App\Bus\Command;
 use Tests\Fixtures\Modules\NumberAllocation\Policies\NumberAllocationPolicy;
 
@@ -16,7 +15,6 @@ use Tests\Fixtures\Modules\NumberAllocation\Policies\NumberAllocationPolicy;
  *
  * @extends Command<int>
  */
-#[HandledBy(CreateNumberedEntryHandler::class)]
 #[Authorize(NumberAllocationPolicy::class, AccessType::Create)]
 final readonly class CreateNumberedEntryCommand extends Command
 {
