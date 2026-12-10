@@ -13,9 +13,7 @@ use App\Bus\Results\AfterCommit;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Events\StopHoldReleased;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 use PhpOption\Option;
 
@@ -31,10 +29,9 @@ final readonly class ReleaseStopHoldHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind]
         private AgentResolver $agent,
 
-        #[Optional, Scoped(AgentSessionResolver::LIVE_FOR_AGENT)]
+        #[Optional]
         private AgentSessionResolver $session,
 
     ) {}
@@ -46,14 +43,14 @@ final readonly class ReleaseStopHoldHandler implements CommandHandler
      */
     public function handle(ReleaseStopHoldCommand $command): Generator
     {
-        $session = $this->session->resolve()->getOrCall($this->refuseNotRunning(...));
+        $session = $this->session->liveForAgent($command->agentId)->resolve()->getOrCall(fn () => $this->refuseNotRunning($command));
         $released = new StopHoldReleased($command->agentId, $session->id, $command->holdId);
 
         yield $this->afterCommit($released);
     }
 
-    private function refuseNotRunning(): never
+    private function refuseNotRunning(ReleaseStopHoldCommand $command): never
     {
-        throw StartRefused::notRunning($this->agent->resolve()->name_with_id);
+        throw StartRefused::notRunning($this->agent->byId($command->agentId)->resolve()->name_with_id);
     }
 }

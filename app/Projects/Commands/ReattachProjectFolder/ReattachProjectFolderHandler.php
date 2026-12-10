@@ -10,13 +10,7 @@ use App\Projects\Jobs\PrepareProjectFolder;
 use App\Projects\Models\ProjectFolder;
 use App\Resolvers\Projects\ProjectFolderResolver;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\ProjectTargetScope;
 use Generator;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(ProjectFolder::class, [ProjectTargetScope::class])]
 
 /**
  * Reattaches the target project's folder and prepares it again.
@@ -38,7 +32,7 @@ final readonly class ReattachProjectFolderHandler implements CommandHandler
     /** @return Generator<int, AfterCommit, mixed, void> */
     public function handle(ReattachProjectFolderCommand $command): Generator
     {
-        $folder = $this->folder->resolve();
+        $folder = $this->folder->inProject($command->owner())->resolve();
 
         $folder->reattach();
 

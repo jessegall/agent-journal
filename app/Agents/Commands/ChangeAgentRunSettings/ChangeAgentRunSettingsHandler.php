@@ -13,23 +13,22 @@ use App\Bus\Contracts\CommandHandler;
 use App\Bus\Contracts\CommandRefusal;
 use App\Drivers\DriverService;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Agents\Scopes\LiveAgentSessionScope;
-use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Attributes\Optional;
 use Generator;
+use PhpOption\Option;
 
 #[Atomic]
 
 final readonly class ChangeAgentRunSettingsHandler implements CommandHandler
 {
     /**
-     * @param  AgentSessionResolver<AgentSession>  $session
+     * @param  AgentSessionResolver<Option<AgentSession>>  $session
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Scoped(LiveAgentSessionScope::class)]
+        #[Optional]
         private AgentSessionResolver $session,
 
         // ----------[ Dependencies ]----------
@@ -48,7 +47,15 @@ final readonly class ChangeAgentRunSettingsHandler implements CommandHandler
      */
     public function handle(ChangeAgentRunSettingsCommand $command): Generator
     {
-        $session = $this->session->resolve();
+        $sessionId = $command->sessionId;
+
+        $running = $this->session->byId($sessionId)->running()->resolve();
+
+        if ($running->isEmpty()) {
+            throw SessionSettingRefused::sessionEnded($sessionId);
+        }
+
+        $session = $running->get();
 
         $this->assertSettingsOffered($session, $command);
 

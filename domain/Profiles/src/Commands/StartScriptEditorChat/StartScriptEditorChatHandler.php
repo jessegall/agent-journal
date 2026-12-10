@@ -22,7 +22,6 @@ use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Time\Contracts\ServerClock;
 use Domain\Profiles\Commands\Support\ProfileCommandHandler;
 use Domain\Profiles\Exceptions\ProfileDraftRefused;
@@ -52,13 +51,12 @@ final readonly class StartScriptEditorChatHandler extends ProfileCommandHandler
         // ----------[ Resolvers ]----------
 
         #[Optional, Lock, Load('currentScriptEditorBinding')]
-        #[Scoped(ScriptEditorResolver::EDITING_SCRIPT, 'profile.key', 'actor.id')]
         private ScriptEditorResolver $editor,
 
-        #[Lock, Scoped(ProfileResolver::WITH_KEY, 'profile')]
+        #[Lock]
         private ProfileResolver $profile,
 
-        #[Many, Scoped(AccountResolver::BY_LABEL)]
+        #[Many]
         private AccountResolver $accounts,
 
         // ----------[ Dependencies ]----------
@@ -74,7 +72,7 @@ final readonly class StartScriptEditorChatHandler extends ProfileCommandHandler
      */
     public function handle(StartScriptEditorChatCommand $command): Generator
     {
-        $found = $this->currentBinding();
+        $found = $this->currentBinding($command);
 
         if ($found->isDefined()) {
             return $found->get();
@@ -91,11 +89,11 @@ final readonly class StartScriptEditorChatHandler extends ProfileCommandHandler
     }
 
     /** @return Option<ScriptEditorBinding> */
-    private function currentBinding(): Option
+    private function currentBinding(StartScriptEditorChatCommand $command): Option
     {
-        $this->assertProfileActive();
+        $this->assertProfileActive($command);
 
-        $agent = $this->editor->resolve()->getOrElse(null);
+        $agent = $this->editor->editingScript($command->profile->key, $command->actor()->id)->resolve()->getOrElse(null);
         $binding = $agent?->currentScriptEditorBinding;
 
         return Option::fromValue($binding instanceof ScriptEditorBinding ? $binding : null);
@@ -129,7 +127,7 @@ final readonly class StartScriptEditorChatHandler extends ProfileCommandHandler
     {
         $base = ProfileBase::scriptEditor();
 
-        $accounts = $this->accounts->resolve()->map(static fn (Account $account) => $account->asResource());
+        $accounts = $this->accounts->byLabel()->resolve()->map(static fn (Account $account) => $account->asResource());
 
         foreach ($this->drivers->containerDrivers() as $driver) {
             $found = $this->accountList->startAccountAmong($accounts, $driver->key());
@@ -157,9 +155,9 @@ final readonly class StartScriptEditorChatHandler extends ProfileCommandHandler
         throw ProfileDraftRefused::noScriptEditorAccount();
     }
 
-    private function assertProfileActive(): void
+    private function assertProfileActive(StartScriptEditorChatCommand $command): void
     {
-        if ($this->profile->resolve()->isRetired()) {
+        if ($this->profile->withKey($command->profile)->resolve()->isRetired()) {
             throw ProfileDraftRefused::scriptEditorNotBound();
         }
     }

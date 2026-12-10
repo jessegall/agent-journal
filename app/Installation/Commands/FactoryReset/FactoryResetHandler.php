@@ -9,7 +9,6 @@ use App\Bus\Contracts\CommandHandler;
 use App\Installation\Dtos\ResetUser;
 use App\Installation\FactoryResetAccountFile;
 use App\Resolvers\Access\UserResolver;
-use App\Support\Resolver\Attributes\Bind;
 use Illuminate\Contracts\Session\Session;
 
 final readonly class FactoryResetHandler implements CommandHandler
@@ -21,7 +20,6 @@ final readonly class FactoryResetHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('actor.id', entry: 'authentication')]
         private UserResolver $user,
 
         // ----------[ Dependencies ]----------
@@ -33,7 +31,7 @@ final readonly class FactoryResetHandler implements CommandHandler
 
     public function handle(FactoryResetCommand $command): void
     {
-        $user = $this->user->resolve();
+        $user = $this->user->byId($command->actor()->id)->resolve();
 
         $resetUser = ResetUser::of($user);
 

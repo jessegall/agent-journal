@@ -12,7 +12,6 @@ use App\Http\Events\PageDataChanged;
 use App\Resolvers\Shell\ShellReceiptResolver;
 use App\Shell\Models\ShellReceipt;
 use App\States\Engine\Contracts\Work\CommandReceiptEvent;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Optional;
 use Generator;
 use PhpOption\Option;
@@ -29,7 +28,7 @@ final readonly class NotifySignInReceipt implements Listener
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Bind]
+        #[Optional]
         private ShellReceiptResolver $receipt,
 
     ) {}
@@ -40,7 +39,7 @@ final readonly class NotifySignInReceipt implements Listener
             return;
         }
 
-        $stored = $this->receipt->resolve();
+        $stored = $this->receipt->byId($receipt->receiptId)->resolve();
 
         if ($stored->isDefined()) {
             yield new PageDataChanged(PageData::SignInReceipts, $stored->get()->request_key);

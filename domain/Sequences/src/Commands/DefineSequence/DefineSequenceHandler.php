@@ -5,18 +5,12 @@ declare(strict_types=1);
 namespace Domain\Sequences\Commands\DefineSequence;
 
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\AuthenticatedActor;
 use Domain\Scripts\Models\ScriptTemplate;
 use Domain\Scripts\Resolvers\ScriptTemplateResolver;
 use Domain\Sequences\Commands\Support\SequenceCommandHandler;
 use Domain\Sequences\Models\Sequence;
 use Domain\Sequences\Support\SequenceScriptSnapshot;
 use Illuminate\Support\Collection;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(ScriptTemplate::class, [AuthenticatedActor::class])]
 
 final readonly class DefineSequenceHandler extends SequenceCommandHandler
 {
@@ -40,7 +34,7 @@ final readonly class DefineSequenceHandler extends SequenceCommandHandler
     {
         $steps = $command->steps;
 
-        $scripts = $this->scripts->capture($steps, $this->templates->resolve());
+        $scripts = $this->scripts->capture($steps, $this->templates->ownedBy($command->actor())->resolve());
 
         return Sequence::create($command->name, '', $steps, $command->owner(), $scripts);
     }
