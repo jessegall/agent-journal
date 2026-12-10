@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Profiles\Tests\Commands;
 
 use App\Processes\Dtos\StopPreparationRequest;
-use App\Sessions\Data\ProfileBase;
 use App\Sessions\Support\StartProfileKey;
 use App\States\Dtos\WorkReference;
 use Domain\Profiles\Commands\PrepareProfileStop\PrepareProfileStopCommand;
@@ -33,7 +32,7 @@ final class PrepareProfileStopTest extends TestCase
         parent::setUp();
 
         $profile = StartProfileKey::fromString('scripted-writer');
-        $proposal = TestProposal::of(TestProposal::profile('scripted-writer', ProfileBase::agent()));
+        $proposal = TestProposal::of(TestProposal::profile('scripted-writer'));
         $this->journal->owner()->installProfiles();
         $this->journal->actAs('Owner')->savedProfileScript($profile, self::STOP_SCRIPT);
         $this->journal->activatedSavedProfile($proposal, 'scripted-writer=1');

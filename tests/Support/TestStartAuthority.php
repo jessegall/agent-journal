@@ -4,66 +4,34 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
-use App\Access\Data\SessionAuthorization;
 use App\Access\Dtos\StartProfileAuthority;
-use App\Agents\Enums\ModelTier;
 use App\Agents\Models\Agent;
 use App\Sessions\Contracts\AgentProfileReader;
-use App\Sessions\Data\ProfileBase;
-use App\Sessions\Data\ProfileSnapshot;
 use Illuminate\Container\Container;
-use Tests\Fixtures\Profiles\TestStartPolicy;
 
 /**
- * The authority an agent acts under in a test that sets it by hand: the pinned built-in profile of its kind, as a real
- * start would carry.
+ * The authority an agent acts under in a test that sets it by hand: the pinned revision of its profile, as a real
+ * start would carry, or none for an agent without one.
  */
 final class TestStartAuthority
 {
     /**
-     * The authority of the agent's own kind, read from the built-in profile it starts with when the agent exists; a
-     * main agent otherwise.
+     * The authority of the agent's own profile when the agent has an active one; no profile otherwise.
      */
     public static function forAgent(string $agentId): StartProfileAuthority
     {
         $key = Agent::query()->whereKey($agentId)->first()?->profile_key;
 
         if ($key === null) {
-            return self::of(ProfileBase::agent());
+            return new StartProfileAuthority();
         }
 
-        $base = array_find(ProfileBase::every(), fn (ProfileBase $base) => $base->key->equals($key));
-
-        if ($base !== null) {
-            return self::of($base);
-        }
-
-        // A profile the test activated itself acts under its own active revision, as a real start pins it.
         $profiles = Container::getInstance()->make(AgentProfileReader::class);
 
         if (! $profiles->has($key)) {
-            return self::of(ProfileBase::agent());
+            return new StartProfileAuthority();
         }
 
         return new StartProfileAuthority($profiles->snapshotFor($key));
-    }
-
-    public static function of(ProfileBase|null $base = null): StartProfileAuthority
-    {
-        $type = $base ?? ProfileBase::agent();
-
-        $profile = ProfileSnapshot::from([
-            'key' => $type->key,
-            'revision' => 1,
-            'content' => [
-                'base' => $type,
-                'instructions' => 'Work as the test asks.',
-                'preferredTier' => ModelTier::Inventive,
-                'start' => TestStartPolicy::for($type),
-                'authorization' => new SessionAuthorization(),
-            ],
-        ]);
-
-        return new StartProfileAuthority($profile);
     }
 }

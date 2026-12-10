@@ -27,7 +27,6 @@ final class DispatchSubagentToolTest extends McpToolEntryTestCase
         $accountId = strtolower((string) Str::ulid());
         $arguments = [
             'name' => 'Reader',
-            'profile_key' => 'agent',
             'driver' => 'claude',
             'account_id' => $accountId,
             'model' => 'haiku',

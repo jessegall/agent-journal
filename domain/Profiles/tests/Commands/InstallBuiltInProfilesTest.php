@@ -13,8 +13,8 @@ use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 
 /**
- * The journal installs its built-in profiles, the main agent's among them, which may delegate to each subagent
- * profile; installing again adds no profile.
+ * The journal installs the profiles its configuration names, and none when it names none; installing again adds no
+ * profile.
  */
 #[TestsCommand(InstallBuiltInProfilesCommand::class)]
 final class InstallBuiltInProfilesTest extends TestCase
@@ -23,22 +23,27 @@ final class InstallBuiltInProfilesTest extends TestCase
 
     private const string TRUSTED_ENTRY = 'built-in profiles';
 
-    public function test_the_built_in_profiles_are_installed_once(): void
+    public function test_the_configured_profiles_are_installed_once(): void
+    {
+        config(['journal.profiles' => ['revision' => 1, 'profiles' => ['scribe' => []]]]);
+        $this->journal->owner();
+        Profile::query()->delete();
+
+        $this->journal->asSystem(new InstallBuiltInProfilesCommand(), self::TRUSTED_ENTRY);
+        $installed = Profile::query()->count();
+        $this->journal->asSystem(new InstallBuiltInProfilesCommand(), self::TRUSTED_ENTRY);
+
+        $this->assertTrue(InUseProfileResolver::withKey(StartProfileKey::fromString('scribe'))->resolve());
+        $this->assertSame($installed, Profile::query()->count());
+    }
+
+    public function test_no_profile_is_installed_when_the_configuration_names_none(): void
     {
         $this->journal->owner();
         Profile::query()->delete();
 
-        $this->journal->asSystem(new InstallBuiltInProfilesCommand(),
-            self::TRUSTED_ENTRY,
-        );
-        $installed = Profile::query()->count();
-        $this->journal->asSystem(new InstallBuiltInProfilesCommand(),
-            self::TRUSTED_ENTRY,
-        );
+        $this->journal->asSystem(new InstallBuiltInProfilesCommand(), self::TRUSTED_ENTRY);
 
-        $this->assertTrue(Profile::query()->where('key', 'agent')->exists());
-        $this->assertTrue(InUseProfileResolver::withKey(StartProfileKey::fromString('read-only-subagent'))->resolve());
-        $this->assertTrue(InUseProfileResolver::withKey(StartProfileKey::fromString('writing-subagent'))->resolve());
-        $this->assertSame($installed, Profile::query()->count());
+        $this->assertSame(0, Profile::query()->count());
     }
 }

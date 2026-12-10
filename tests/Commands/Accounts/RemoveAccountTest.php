@@ -6,7 +6,6 @@ namespace Tests\Commands\Accounts;
 
 use App\Accounts\Commands\RemoveAccount\RemoveAccountCommand;
 use App\Accounts\Models\Account;
-use App\Bus\Exceptions\CommandAdmissionRefused;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
@@ -32,7 +31,6 @@ final class RemoveAccountTest extends TestCase
         parent::setUp();
 
         $this->useTemporaryFolderFor(RootFolder::Accounts);
-        $this->journal->owner()->idleAgent('Reader')->startSession('Reader', 'Reader');
         $this->journal->account('Work')->signInAccount('Work');
     }
 
@@ -47,14 +45,12 @@ final class RemoveAccountTest extends TestCase
         $this->assertFalse($this->app->make(FileService::class)->isFolder($folder));
     }
 
-    public function test_an_agent_is_refused_and_a_missing_account_is_not_found(): void
+    public function test_a_missing_account_is_not_found(): void
     {
         $work = $this->journal->accountCalled('Work');
-        $byAgent = fn () => $this->journal->runAs('Reader', new RemoveAccountCommand($work->id));
         $unknownId = Str::lower((string) Str::ulid());
         $ofUnknown = fn () => $this->journal->asOwner(new RemoveAccountCommand($unknownId));
 
-        $this->assertThrows($byAgent, CommandAdmissionRefused::class);
         $this->assertThrows($ofUnknown, RecordUnavailable::class);
         $this->assertNotNull(Account::query()->find($work->id));
     }

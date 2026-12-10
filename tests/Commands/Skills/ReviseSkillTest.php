@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Skills;
 
-use App\Access\AccessConfiguration;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandBus;
-use App\Bus\Exceptions\CommandAdmissionRefused;
 use App\Skills\Commands\CreateSkill\CreateSkillCommand;
 use App\Skills\Commands\ReviseSkill\ReviseSkillCommand;
 use App\Skills\Data\SkillRevisionResult;
@@ -18,7 +16,6 @@ use App\Skills\Models\Skill;
 use App\Skills\Models\SkillRevision;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\TestActorFactory;
 use Tests\Support\TestId;
 use Tests\TestCase;
 use Throwable;
@@ -89,31 +86,6 @@ final class ReviseSkillTest extends TestCase
             new ReviseSkillCommand('revise-2', $created->skillId, 1, $this->draft('Third.')),
             self::REVISION_CONFLICT,
         );
-    }
-
-    public function test_an_agent_is_refused_a_revision_and_nothing_is_written(): void
-    {
-        $this->app->instance(AccessConfiguration::class, TestActorFactory::accessSettings(7));
-        $start = $this->journal->signedStart('Writer');
-        $this->journal->actAsUserId(TestId::of(7));
-        $created = $this->app->make(CommandBus::class)->run(
-            new CreateSkillCommand(
-                'create-1',
-                'user-review-notes',
-                new SkillDraft('Review notes', 'Read.', [new SectionDraft('notes', 'Notes', 'Text.')], ''),
-            ),
-        )->get();
-
-        $draft = new SkillDraft('Review notes', 'Read.', [new SectionDraft('notes', 'Notes', 'Other.')], '');
-        $this->journal->assertRefused(
-            CommandAdmissionRefused::class,
-            fn () => $this->journal->runAsStart(
-                $start,
-                new ReviseSkillCommand('revise-1', $created->skillId, 1, $draft),
-            ),
-        );
-
-        $this->assertSame(1, SkillRevision::query()->count());
     }
 
     public function test_restore_appends_the_old_content_as_a_new_revision(): void

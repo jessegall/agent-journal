@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Profiles\Tests\Routes;
 
 use App\Http\Navigation\Enums\Icon;
-use App\Sessions\Data\ProfileBase;
 use Domain\Profiles\Http\Layouts\Profiles\ProfilesPageLayout;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
+use Tests\Fixtures\Profiles\TestProposal;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
@@ -25,25 +25,14 @@ final class ProfilesControllerProfilesGetTest extends GuardedRouteEntryTestCase
     public function test_the_list_sends_the_profiles_and_reads_none(): void
     {
         $journal = $this->journal->owner()->installProfiles();
+        $journal->activatedProfile(TestProposal::of(TestProposal::profile('writer')));
 
         $this->actingAs($journal->ownerUser())->get(route('accounts.profiles'))->assertInertia(
             fn (AssertableInertia $page) => $page->component(ProfilesPageLayout::COMPONENT)
-                ->where('results.items', fn (Collection $records) => $records->pluck('key')->contains('agent'))
+                ->where('results.items', fn (Collection $records) => $records->pluck('key')->contains('writer'))
                 ->where('results.items.0.icon', Icon::Profiles->value)
                 ->missing('target')
                 ->missing('frame.slotComponent'),
-        );
-    }
-
-    public function test_the_list_leaves_out_the_system_profiles_only_the_journal_runs(): void
-    {
-        $journal = $this->journal->owner()->installProfiles();
-        $scriptEditor = ProfileBase::scriptEditor()->key;
-
-        $this->actingAs($journal->ownerUser())->get(route('accounts.profiles'))->assertInertia(
-            fn (AssertableInertia $page) => $page->component(ProfilesPageLayout::COMPONENT)
-                ->where('results.items', fn (Collection $records) => ! $records->pluck('key')->contains($scriptEditor))
-                ->etc(),
         );
     }
 

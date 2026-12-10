@@ -39,7 +39,6 @@ use App\Sessions\Commands\OpenSession\OpenSessionCommand;
 use App\Sessions\Commands\ReplaceSessionToken\ReplaceSessionTokenCommand;
 use App\Sessions\Dtos\SessionOptions;
 use App\Sessions\Models\SessionToken;
-use App\Sessions\Support\StartProfileKey;
 use App\Setups\Commands\ChooseSetupAction\ChooseSetupActionCommand;
 use App\Setups\Commands\ConfirmSetupFolder\ConfirmSetupFolderCommand;
 use App\Setups\Commands\DismissSetup\DismissSetupCommand;
@@ -323,12 +322,12 @@ final class TestJournal
     }
 
     /**
-     * An agent of the local project on the profile, running one session started as the journal starts one, with its
-     * stack and a default inbox; the start is named after the agent.
+     * An agent of the local project, on the profile when one is named, running one session started as the journal
+     * starts one, with its stack and a default inbox; the start is named after the agent.
      */
     public function agent(
         string $name,
-        string $profile = 'agent',
+        string|null $profile = null,
         string|NoProject|null $project = null,
     ): self {
         $this->idleAgent($name, $profile, $project);
@@ -345,13 +344,13 @@ final class TestJournal
         string $parent,
         string $name,
         string $brief = 'Read the code.',
-        string $profile = 'read-only-subagent',
+        string|null $profile = null,
     ): self {
         $this->assertNameFree($name);
         $accountId = $this->sessionOf($parent)->account_id;
         $dispatch = AgentDispatch::from([
             'name' => $name,
-            'profile_key' => $profile,
+            'profile_key' => $this->profileKeyOf($profile)?->key,
             'driver' => self::TEST_DRIVER,
             'account_id' => $accountId,
             'model' => 'haiku',
@@ -384,24 +383,25 @@ final class TestJournal
     /**
      * The agent the naming verb makes, running its session, given back at once instead of read back by its name.
      */
-    public function createAgent(string $name, string $profile = 'agent'): Agent
+    public function createAgent(string $name, string|null $profile = null): Agent
     {
         return $this->agent($name, $profile)->agentCalled($name);
     }
 
     /**
-     * An agent on the profile with its default inbox and no session yet, in the local project or the named one.
+     * An agent, on the profile when one is named, with its default inbox and no session yet, in the local project or
+     * the named one.
      */
     public function idleAgent(
         string $name,
-        string $profile = 'agent',
+        string|null $profile = null,
         string|NoProject|null $project = null,
     ): self {
         $name = trim($name);
         $this->assertNameFree($name);
         $this->installProfiles();
-        $profileKey = StartProfileKey::fromString($profile);
-        $agent = Agent::create($name, $profileKey, $this->recordProjectOf($project));
+        $profileKey = $this->profileKeyOf($profile);
+        $agent = Agent::create($name, $this->recordProjectOf($project), $profileKey);
         $this->inboxes->defaultOf(ActorReference::of($agent));
         $this->agents[$name] = $agent;
         $this->startNames[$name] = [];
@@ -997,7 +997,7 @@ final class TestJournal
      */
     public function signedStart(
         string $name,
-        string $profile = 'agent',
+        string|null $profile = null,
         string|NoProject|null $project = null,
     ): TestStart {
         return $this->idleAgent($name, $profile, $project)->startSession($name, $name)->testStartCalled($name);

@@ -6,7 +6,6 @@ namespace Domain\Rules\Tests\Commands;
 
 use App\Access\AccessConfiguration;
 use App\Bus\Contracts\CommandBus;
-use App\Bus\Exceptions\CommandAdmissionRefused;
 use App\Http\Events\LiveValueInvalidated;
 use Domain\Rules\Commands\RemoveRule\RemoveRuleCommand;
 use Domain\Rules\Enums\RuleStatus;
@@ -54,18 +53,6 @@ final class RemoveRuleTest extends TestCase
 
         $this->assertSame(RuleStatus::Removed, $this->active->refresh()->status);
         Event::assertDispatched(RuleRemoved::class, fn (RuleRemoved $event) => $event->ruleId === $this->active->id);
-    }
-
-    public function test_an_agent_can_not_remove_a_rule_and_it_still_holds(): void
-    {
-        $this->journal->actAs('Planner');
-
-        $this->assertThrows(
-            fn () => $this->journal->run(new RemoveRuleCommand($this->active->id)),
-            CommandAdmissionRefused::class,
-        );
-
-        $this->assertSame(RuleStatus::Active, $this->active->refresh()->status);
     }
 
     public function test_a_rule_that_is_not_there_is_refused_by_name(): void

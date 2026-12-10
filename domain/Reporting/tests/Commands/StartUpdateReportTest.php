@@ -47,7 +47,7 @@ final class StartUpdateReportTest extends TestCase
         $run = $this->start();
 
         $agent = Agent::query()->whereKey($run->actor_id)->sole();
-        $this->assertSame('reporter', $agent->profile_key->key);
+        $this->assertNull($agent->profile_key);
         $this->assertSame(ReporterRunStatus::Running, $run->status);
         $this->assertSame($this->now->subHours(4)->toIso8601String(), $run->window_from->toIso8601String());
         $this->assertSame($this->now->toIso8601String(), $run->window_until->toIso8601String());
@@ -58,7 +58,7 @@ final class StartUpdateReportTest extends TestCase
     public function test_a_later_report_starts_where_the_last_one_ended(): void
     {
         $lastEnd = $this->now->subHour();
-        $this->journal->account('Claude')->signInAccount('Claude')->createAgent('Earlier reporter', 'reporter');
+        $this->journal->account('Claude')->signInAccount('Claude')->createAgent('Earlier reporter');
         $this->journal->fixtures(ReporterFixtureBuilder::class)->run('Earlier reporter', $lastEnd->subHours(4), $lastEnd);
 
         $run = $this->start();

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Profiles\Tests\Machinery;
 
 use App\Records\Models\SettingsRecord;
-use App\Sessions\Data\ProfileBase;
 use App\Sessions\Support\StartProfileKey;
 use App\Settings\CoreSettingCatalogue;
 use App\Settings\Exceptions\SettingsDocumentInvalid;
@@ -19,7 +18,7 @@ use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\Seeding\TestJournal;
 
 /**
- * The journal installs the built-in profiles only when a test asks, saves drafts and activates profiles through
+ * The journal makes a profile a test names, saves drafts and activates profiles through
  * their commands, and changes, reads and breaks a stored setting.
  */
 #[TestsMachinery(TestJournal::class)]
@@ -41,18 +40,21 @@ final class TestJournalProfilesTest extends TestCase
         $this->journal->owner();
     }
 
-    public function test_the_built_in_profiles_are_installed_only_when_requested(): void
+    public function test_a_profile_a_test_names_is_made_the_first_time_it_is_named(): void
     {
-        $main = StartProfileKey::fromString('agent');
-        $this->assertThrows(fn () => $this->journal->assertProfileActive($main));
+        $writer = StartProfileKey::fromString('writer');
+        $this->assertThrows(fn () => $this->journal->assertProfileActive($writer));
 
-        $this->journal->installProfiles()->assertProfileActive($main);
+        $this->journal->idleAgent('Scribe', 'writer');
+
+        $this->journal->assertProfileActive($writer);
+        $this->assertTrue($writer->equals($this->journal->agentCalled('Scribe')->profile_key));
     }
 
     public function test_a_saved_draft_and_an_activated_profile_read_back_as_their_saved_revision(): void
     {
         $draft = StartProfileKey::fromString('draft-test');
-        $reviewer = TestProposal::profile('journal-reviewer', ProfileBase::readOnlySubagent(), 'Review the change.');
+        $reviewer = TestProposal::profile('journal-reviewer', 'Review the change.');
 
         $second = new ScriptSource('# Second');
         $this->journal->savedProfileDraft($draft, new ScriptSource('# First'))->savedProfileDraft($draft, $second);

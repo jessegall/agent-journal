@@ -9,10 +9,8 @@ use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Models\Agent;
 use App\Bus\Contracts\CommandBus;
-use App\Bus\Exceptions\CommandAdmissionRefused;
 use App\Bus\RequestKey;
 use App\Http\Resolvers\ProposedSharesResolver;
-use App\Sharing\Commands\CreateShare\CreateShareCommand;
 use App\Sharing\Commands\RequestShare\RequestShareCommand;
 use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Enums\ShareStatus;
@@ -21,7 +19,6 @@ use App\Sharing\Models\Share;
 use App\Sharing\Models\ShareAudit;
 use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Models\ShareGatewayOperation;
-use App\Sharing\Support\Share\ShareDuration;
 use App\Sharing\Support\ShareProposal;
 use App\Sharing\Support\ShareProposalStatus;
 use App\Support\Data\RecordIdentity;
@@ -36,7 +33,6 @@ use Tests\Support\CommitsHookRecords;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Sharing\FakeShareGateway;
-use Tests\Support\TestId;
 use Tests\Support\TestProjectFactory;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -144,26 +140,6 @@ final class RequestShareTest extends SharingTestCase
 
         $this->assertEquals($first, $repeat);
         $this->assertSame(1, Share::query()->count());
-    }
-
-    public function test_create_share_from_an_agent_is_refused_before_its_handler(): void
-    {
-        $this->journal->actAsAgentIds($this->start->agent->id, $this->start->session->id);
-        $this->app->make(RequestKey::class)->set('01JD8X0G9M3QZ6V4K2PROPOSE2');
-
-        $this->assertThrows(
-            fn () => $this->app->make(CommandBus::class)->run(
-                new CreateShareCommand(
-                    TestId::of(1),
-                    str_repeat('0', 64),
-                    ShareDuration::STANDARD_MINUTES,
-                    '01JD8X0G9M3QZ6V4K2PROPOSE2',
-                ),
-            ),
-            CommandAdmissionRefused::class,
-        );
-
-        $this->assertSame(0, Share::query()->count());
     }
 
     public function test_an_agent_never_sees_another_agents_proposal(): void

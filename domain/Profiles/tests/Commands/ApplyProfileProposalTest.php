@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Profiles\Tests\Commands;
 
 use App\Access\Data\SessionAuthorization;
-use App\Sessions\Data\ProfileBase;
 use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Commands\ApplyProfileProposal\ApplyProfileProposalCommand;
 use Domain\Profiles\Exceptions\ProfileDraftRefused;
@@ -28,7 +27,8 @@ final class ApplyProfileProposalTest extends TestCase
     public function test_a_profile_its_proposal_leaves_unchanged_keeps_its_current_revision(): void
     {
         $this->journal->owner()->installProfiles();
-        $proposal = ProfileProposal::fromConfiguration(config('journal.profiles'))->withBuiltIns();
+        $proposal = $this->proposal(['can_dispatch_subagents' => true]);
+        $this->journal->asOwner(new ApplyProfileProposalCommand($proposal));
         $revisions = ProfileRevision::query()->count();
 
         $this->journal->asOwner(new ApplyProfileProposalCommand($proposal));
@@ -58,27 +58,16 @@ final class ApplyProfileProposalTest extends TestCase
         $this->assertSame($revisions, ProfileRevision::query()->count());
     }
 
-    public function test_a_revision_made_before_the_settings_keeps_its_grants_right_and_gains_no_native_one(): void
-    {
-        $this->journal->owner()->installProfiles();
-
-        $authorization = $this->sessionRightsOf(ProfileBase::agent()->key);
-
-        $this->assertNull($authorization->canDispatchSubagents);
-        $this->assertTrue($authorization->permitsJournalDispatch());
-        $this->assertFalse($authorization->canDispatchNativeSubagents);
-    }
-
     /**
-     * The built-in profiles and one more, scribe, on the main agent's base with the dispatch settings given.
+     * One profile, scribe, with the dispatch settings given.
      *
      * @param  array<string, bool>  $dispatch
      */
     private function proposal(array $dispatch): ProfileProposal
     {
-        $configuration = ['revision' => 1, 'profiles' => ['scribe' => ['base' => 'agent', ...$dispatch]]];
+        $configuration = ['revision' => 1, 'profiles' => ['scribe' => $dispatch]];
 
-        return ProfileProposal::fromConfiguration($configuration)->withBuiltIns();
+        return ProfileProposal::fromConfiguration($configuration);
     }
 
     private function sessionRightsOf(StartProfileKey $key): SessionAuthorization

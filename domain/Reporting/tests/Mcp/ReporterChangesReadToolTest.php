@@ -28,7 +28,7 @@ final class ReporterChangesReadToolTest extends McpToolEntryTestCase
     protected function arrange(TestJournal $journal): ToolCall
     {
         $until = CarbonImmutable::now();
-        $start = $journal->owner()->signedStart('Reporter', 'reporter');
+        $start = $journal->owner()->signedStart('Reporter');
         $journal->fixtures(ReporterFixtureBuilder::class)->run('Reporter', $until->subHours(4), $until);
 
         return ToolCall::by($start);

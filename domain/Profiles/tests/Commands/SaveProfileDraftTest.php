@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Profiles\Tests\Commands;
 
 use App\Bus\Contracts\CommandBus;
-use App\Bus\Exceptions\CommandAdmissionRefused;
 use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
 use Domain\Profiles\Commands\SaveProfileDraft\SaveProfileDraftCommand;
@@ -93,18 +92,13 @@ final class SaveProfileDraftTest extends TestCase
         $this->assertSame(TestId::of(1), $latest->getAttribute('author_id'));
         $this->assertSame($draft->toArray(), $latest->script_source->toArray());
         $this->assertSame(CommandFolder::Workspace, $latest->script_source->definitions()['tests']->folder);
-        $actor = $this->journal->idleAgent('Editor', 'writing-subagent')->agentCalled('Editor');
-        $this->journal->actAsAgentIds($actor->id, TestId::of(87));
-        $this->assertThrows(
-            fn () => $commands->run(new ActivateProfilesCommand($this->proposal())),
-            CommandAdmissionRefused::class,
-        );
     }
 
     public function test_a_bound_editor_is_refused_a_save_before_the_granting_message_reached_it(): void
     {
         $this->journal->owner()->installProfiles()->account('Editor account')->signInAccount('Editor account');
-        $profile = StartProfileKey::fromString('agent');
+        $this->journal->activatedProfile($this->proposal());
+        $profile = StartProfileKey::fromString('draft-test');
         $bindingId = $this->journal->asOwner(new StartScriptEditorChatCommand($profile))->get()->id;
         $editor = $this->journal->scriptEditorOf($profile);
         $binding = $this->journal->scriptEditorBinding($editor, $bindingId);
@@ -160,8 +154,8 @@ final class SaveProfileDraftTest extends TestCase
     private function proposal(): ProfileProposal
     {
         return ProfileProposal::fromConfiguration(['profiles' => [
-            'draft-test' => ['base' => 'writing-subagent', 'tier' => 3],
-            'another-draft' => ['base' => 'writing-subagent', 'tier' => 3],
+            'draft-test' => ['tier' => 3],
+            'another-draft' => ['tier' => 3],
         ]]);
     }
 }

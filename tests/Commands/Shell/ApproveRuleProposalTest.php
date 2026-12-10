@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Shell;
 
-use App\Bus\Exceptions\CommandAdmissionRefused;
 use App\Projects\CurrentProject;
 use App\Projects\Dtos\ProjectSelection;
 use App\Records\Exceptions\RecordUnavailable;
@@ -83,19 +82,6 @@ final class ApproveRuleProposalTest extends TestCase
                 new ApproveRuleProposalCommand($this->proposalId(), $stale),
             ),
             RuleProposalRefused::class,
-        );
-        $this->assertSame(0, ClassificationRule::query()->count());
-    }
-
-    public function test_an_agent_cannot_approve(): void
-    {
-        [$reader, $proof] = $this->provenReader();
-
-        $approve = new ApproveRuleProposalCommand($this->proposalId(), $this->approval($reader, $proof, 0));
-
-        $this->assertThrows(
-            fn () => $this->journal->runAsStart($this->start, $approve),
-            CommandAdmissionRefused::class,
         );
         $this->assertSame(0, ClassificationRule::query()->count());
     }

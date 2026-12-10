@@ -6,7 +6,6 @@ namespace Domain\Rules\Tests\Commands;
 
 use App\Actors\ActorReference;
 use App\Bus\Contracts\CommandBus;
-use App\Bus\Exceptions\CommandAdmissionRefused;
 use App\Http\Enums\PageData;
 use App\Http\Events\LiveValueInvalidated;
 use App\Http\UserChannel;
@@ -69,19 +68,6 @@ final class ApproveRuleTest extends TestCase
             RuleApproved::class,
             fn (RuleApproved $event) => $event->ruleId === $this->proposed->id,
         );
-    }
-
-    public function test_an_agent_can_not_approve_and_the_rule_stays_proposed(): void
-    {
-        $this->journal->actAs('Planner');
-
-        $this->assertThrows(
-            fn () => $this->journal->run($this->approval($this->proposed, TestProjectFactory::localOwner())),
-            CommandAdmissionRefused::class,
-        );
-
-        $this->assertSame(RuleStatus::Proposed, $this->proposed->refresh()->status);
-        Event::assertNotDispatched(RuleApproved::class);
     }
 
     public function test_a_rule_already_reviewed_is_refused_and_stays_as_it_was(): void

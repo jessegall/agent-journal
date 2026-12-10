@@ -30,7 +30,7 @@ final class FinishUpdateReportTest extends TestCase
         parent::setUp();
 
         $until = CarbonImmutable::parse('2026-12-05 12:00');
-        $this->journal->owner()->createAgent('Reporter', 'reporter');
+        $this->journal->owner()->createAgent('Reporter');
         $this->journal->createAgent('Coder');
         $this->runs = $this->journal->fixtures(ReporterFixtureBuilder::class)->run(
             'Reporter',

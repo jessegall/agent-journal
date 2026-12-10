@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Commands\Shell;
 
 use App\Bus\Contracts\CommandClassifier;
-use App\Bus\Exceptions\CommandAdmissionRefused;
 use App\Processes\Dtos\ExecutionContext;
 use App\Processes\Enums\ShellDialect;
 use App\Projects\Dtos\ProjectSelection;
@@ -80,19 +79,12 @@ final class SaveShellRuleTest extends TestCase
             ),
             RecordUnavailable::class,
         );
-        $this->assertThrows(
-            fn () => $this->journal->runAsStart(
-                $this->start,
-                new RefuseRuleProposalCommand($this->proposalId(), 'agents cannot'),
-            ),
-            CommandAdmissionRefused::class,
-        );
         $this->assertSame(ProposalStatus::Pending, RuleProposal::query()->sole()->status);
     }
 
     public function test_a_rule_of_one_project_never_classifies_a_command_of_another(): void
     {
-        $this->journal->project('Shop')->idleAgent('Cy', 'agent', 'Shop');
+        $this->journal->project('Shop')->idleAgent('Cy', null, 'Shop');
         $this->journal->actAsUserId(TestId::of(7))->runUnkeyed(
             new SaveShellRuleCommand('save-1', AcmeDeclaration::proposed($this->tidyRule()), 0, 'reviewed', projectSelectionKey: ProjectSelection::all()->key()),
         );

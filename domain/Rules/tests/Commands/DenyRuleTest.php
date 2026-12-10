@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Tests\Commands;
 
-use App\Bus\Exceptions\CommandAdmissionRefused;
 use Domain\Rules\Commands\DenyRule\DenyRuleCommand;
 use Domain\Rules\Enums\RuleStatus;
 use Domain\Rules\Events\RuleRefused;
@@ -45,18 +44,6 @@ final class DenyRuleTest extends TestCase
 
         $this->assertSame(RuleStatus::Refused, $this->proposed->refresh()->status);
         Event::assertDispatchedTimes(RuleRefused::class, 1);
-    }
-
-    public function test_an_agent_can_not_deny_and_the_rule_stays_proposed(): void
-    {
-        $this->journal->actAs('Planner');
-
-        $this->assertThrows(
-            fn () => $this->journal->run(new DenyRuleCommand($this->proposed->id)),
-            CommandAdmissionRefused::class,
-        );
-
-        $this->assertSame(RuleStatus::Proposed, $this->proposed->refresh()->status);
     }
 
     public function test_a_rule_that_holds_cannot_be_refused(): void

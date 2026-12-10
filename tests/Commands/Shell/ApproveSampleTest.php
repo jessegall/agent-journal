@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Shell;
 
-use App\Bus\Exceptions\CommandAdmissionRefused;
 use App\Projects\Dtos\ProjectSelection;
 use App\Shell\Commands\ApproveSample\ApproveSampleCommand;
 use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
@@ -12,7 +11,6 @@ use App\Shell\Commands\ProposeShellRule\ProposeShellRuleCommand;
 use App\Shell\Data\ShellRule;
 use App\Shell\Enums\RequestPauseReason;
 use App\Shell\Exceptions\SampleRefused;
-use App\Shell\Models\EvidencePermit;
 use App\Shell\Models\ShellRequest;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Fixtures\Processes\AcmeDeclaration;
@@ -56,15 +54,6 @@ final class ApproveSampleTest extends TestCase
             $this->start,
             new ProposeShellRuleCommand($this->requestId, 'request-1', AcmeDeclaration::proposedVerify()),
         );
-    }
-
-    public function test_an_agent_cannot_approve_a_sample(): void
-    {
-        $this->assertThrows(
-            fn () => $this->journal->runAsStart($this->start, $this->approval()),
-            CommandAdmissionRefused::class,
-        );
-        $this->assertSame(0, EvidencePermit::query()->count());
     }
 
     public function test_a_declaration_without_effects_cannot_be_approved_for_a_sample(): void

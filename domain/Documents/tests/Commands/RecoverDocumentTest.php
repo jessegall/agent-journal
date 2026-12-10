@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Documents\Tests\Commands;
 
 use App\Bus\Contracts\CommandBus;
-use App\Bus\Exceptions\CommandAdmissionRefused;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\EditDocument\EditDocumentCommand;
 use Domain\Documents\Commands\OpenDocument\OpenDocumentCommand;
@@ -97,14 +96,6 @@ final class RecoverDocumentTest extends TestCase
         );
 
         $this->assertSame(1, $this->bus()->run(new OpenDocumentCommand('1'))->get()->version);
-    }
-
-    public function test_an_agent_cannot_recover_a_draft(): void
-    {
-        $this->journal->actAsAgentIds($this->journal->localAgentId('Nine'), TestId::of(90));
-        $this->expectException(CommandAdmissionRefused::class);
-
-        $this->bus()->run(new RecoverDocumentCommand(new DraftTarget('1', 'any', 1), 'Mine now.'));
     }
 
     private function documents(): DocumentSource

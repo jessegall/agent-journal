@@ -6,15 +6,12 @@ namespace Domain\Chat\Tests\Commands;
 
 use App\Actors\ActorReference;
 use App\Agents\Data\AgentProjectChoiceData;
-use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\Agent;
 use App\Drivers\DriverKey;
-use App\Inboxes\Models\Inbox;
 use App\Projects\Enums\WorkspaceMode;
 use App\Records\Models\NumberGroup;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Inboxes\InboxResolver;
-use App\Sessions\Data\ProfileBase;
 use App\Sessions\Support\StartProfileKey;
 use Domain\Chat\Commands\StartAgentChat\StartAgentChatCommand;
 use Domain\Chat\Dtos\StartAgentChatInput;
@@ -22,12 +19,13 @@ use Domain\Chat\Enums\NumberedName;
 use Domain\Chat\Tests\TestCase;
 use Illuminate\Support\Str;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
+use Tests\Fixtures\Profiles\TestProposal;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 
 /**
  * The owner starts an agent and its chat in one action: the chat holds the owner and the new agent, a replay returns
- * the same chat with one agent, and a refused start leaves neither an agent nor a chat.
+ * the same chat with one agent, named for its number when the start names none.
  */
 #[TestsCommand(StartAgentChatCommand::class)]
 final class StartAgentChatTest extends TestCase
@@ -39,21 +37,22 @@ final class StartAgentChatTest extends TestCase
     public function test_the_chat_holds_the_owner_and_the_new_agent_and_a_replay_starts_nothing_more(): void
     {
         $account = $this->journal->owner()->installProfiles()->createAccount('Work');
-        $start = $this->start($account->id, ProfileBase::agent()->key);
+        $this->journal->activatedProfile(TestProposal::of(TestProposal::profile('writer')));
+        $start = $this->start($account->id, StartProfileKey::fromString('writer'));
         $key = strtolower((string) Str::ulid());
-        $agentNumber = $this->nextNumber(NumberedName::Agent);
         $chatNumber = $this->nextNumber(NumberedName::Chat);
 
         $inboxId = $this->journal->asOwnerReading(fn () => $this->journal->run($start, $key)->get()->id);
         $again = $this->journal->asOwnerReading(fn () => $this->journal->run($start, $key)->get()->id);
 
-        $agent = Agent::query()->where('name_number', $agentNumber)->sole();
+        $agent = Agent::query()->sole();
         $this->assertSame($inboxId, $again);
         $this->assertSame('Writer', InboxResolver::one($inboxId)->resolve()->label);
-        $next = $this->journal->asOwnerReading(fn () => $this->journal->run($this->start($account->id, ProfileBase::agent()->key, null))->get()->id);
+        $next = $this->journal->asOwnerReading(fn () => $this->journal->run($this->start($account->id, null, null))->get()->id);
         $this->assertSame(NumberedName::Chat->withNumber($chatNumber + 1), InboxResolver::one($next)->resolve()->label);
-        $second = Agent::query()->where('name_number', $agentNumber + 1)->sole();
-        $this->assertSame(NumberedName::Agent->withNumber($agentNumber + 1), $second->name);
+        $second = Agent::query()->orderByDesc('number')->firstOrFail();
+        $this->assertSame($agent->number + 1, $second->number);
+        $this->assertSame("Agent {$second->number}", $second->name);
         $this->assertTrue(InboxResolver::one($inboxId)->resolve()->hasActiveMember(ActorReference::forAgent($agent->id)));
         $this->assertTrue(InboxResolver::one($inboxId)->resolve()->hasActiveMember($this->journal->actorCalled('Owner')));
     }
@@ -64,37 +63,20 @@ final class StartAgentChatTest extends TestCase
         $this->journal->exportFolders(['manual' => '/srv/manual', 'library' => '/srv/library']);
         $main = $this->journal->readyFolder('manual', 'Manual');
         $other = $this->journal->readyFolder('library', 'Library');
-        $profile = ProfileBase::agent();
 
         $projects = [
             new AgentProjectChoiceData($other->project_id, WorkspaceMode::Worktree),
             new AgentProjectChoiceData($main->project_id, WorkspaceMode::Direct),
         ];
-        $start = new StartAgentChatInput(DriverKey::fromString('claude'), $account->id, 'haiku', 'low', $profile->key, $projects, $main->project_id, 'Writer');
+        $start = new StartAgentChatInput(DriverKey::fromString('claude'), $account->id, 'haiku', 'low', null, $projects, $main->project_id, 'Writer');
         $command = new StartAgentChatCommand($start);
-        $agentNumber = $this->nextNumber(NumberedName::Agent);
 
         $this->journal->asOwner($command);
 
-        $agent = Agent::query()->where('name_number', $agentNumber)->sole();
+        $agent = Agent::query()->sole();
         $records = array_values(AgentResolver::one($agent->id)->resolve()->projectRecords->all());
         $this->assertSame([$main->project_id, $other->project_id], array_column($records, 'project_id'));
         $this->assertSame([WorkspaceMode::Direct, WorkspaceMode::Worktree], array_column($records, 'mode'));
-    }
-
-    public function test_a_refused_start_opens_no_chat(): void
-    {
-        $account = $this->journal->owner()->installProfiles()->createAccount('Work');
-        $inboxes = Inbox::query()->count();
-        $agentNumber = $this->nextNumber(NumberedName::Agent);
-
-        $this->assertThrows(
-            fn () => $this->journal->asOwner($this->start($account->id, ProfileBase::readOnlySubagent()->key)),
-            StartRefused::class,
-        );
-
-        $this->assertSame($inboxes, Inbox::query()->count());
-        $this->assertSame($agentNumber, $this->nextNumber(NumberedName::Agent));
     }
 
     private function nextNumber(NumberedName $series): int
@@ -104,7 +86,7 @@ final class StartAgentChatTest extends TestCase
         return ($group?->last_number ?? 0) + 1;
     }
 
-    private function start(string $accountId, StartProfileKey $profileKey, string|null $title = 'Writer'): StartAgentChatCommand
+    private function start(string $accountId, StartProfileKey|null $profileKey, string|null $title = 'Writer'): StartAgentChatCommand
     {
         return new StartAgentChatCommand(new StartAgentChatInput(DriverKey::fromString('claude'), $accountId, 'haiku', 'low', $profileKey, title: $title));
     }

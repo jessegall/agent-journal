@@ -78,7 +78,6 @@ final class DispatchSubagentTest extends TestCase
     {
         $dispatch = AgentDispatch::from([
             'name' => 'Reader',
-            'profile_key' => 'agent',
             'driver' => 'claude',
             'account_id' => $this->accountId,
             'model' => 'haiku',

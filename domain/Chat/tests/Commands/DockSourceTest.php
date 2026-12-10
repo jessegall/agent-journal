@@ -184,7 +184,7 @@ final class DockSourceTest extends TestCase
     public function test_notes_docked_by_the_owner_and_an_agent_show_each_side_only_what_it_can_read(): void
     {
         $this->owner = $this->journal->ownerUser();
-        $this->agent = $this->journal->signedStart('Main agent', 'agent');
+        $this->agent = $this->journal->signedStart('Main agent');
 
         $this->chatInboxId = $this->journal->fixtures(ChatFixtureBuilder::class)->pairChat(
             ActorReference::of($this->owner),

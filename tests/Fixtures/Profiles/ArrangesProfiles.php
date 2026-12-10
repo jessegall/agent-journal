@@ -6,6 +6,7 @@ namespace Tests\Fixtures\Profiles;
 
 use App\Agents\Models\Agent;
 use App\Domains\DomainRegistry;
+use App\Sessions\Contracts\AgentProfileReader;
 use App\Sessions\Contracts\SessionRevisionRevoked;
 use App\Sessions\Support\StartProfileKey;
 use App\Skills\Enums\SkillAccess;
@@ -34,8 +35,9 @@ use PHPUnit\Framework\Assert;
 use Tests\Support\Seeding\Exceptions\FixtureRefused;
 
 /**
- * The journal's profiles as a test needs them: the built-in ones installed only when the test asks, with the host's
- * authority, and drafts and activations through the profile commands, read back as their saved revision.
+ * The journal's profiles as a test needs them: the profiles the project configures installed only when the test asks,
+ * a profile a test names made on first use, and drafts and activations through the profile commands, read back as
+ * their saved revision.
  */
 trait ArrangesProfiles
 {
@@ -45,17 +47,39 @@ trait ArrangesProfiles
      */
     public function installProfiles(): self
     {
-        $domains = $this->app->make(DomainRegistry::class);
-        $isProfilesDomainBooted = $domains->ownerOfClass(ProfilesDomain::class)->isDefined();
-
-        if ($isProfilesDomainBooted && ! $this->hasBuiltInProfiles) {
-            $this->asSystem(new InstallBuiltInProfilesCommand(),
-                'built-in profiles',
-            );
+        if ($this->isProfilesDomainBooted() && ! $this->hasBuiltInProfiles) {
+            $this->asSystem(new InstallBuiltInProfilesCommand(), 'built-in profiles');
             $this->hasBuiltInProfiles = true;
         }
 
         return $this;
+    }
+
+    /**
+     * The key of the profile a test names for an agent, none when it names none. The journal ships no profile, so a
+     * named profile the test has not made is made with the journal's defaults; without the Profiles domain no profile
+     * can be named and the agent runs on the defaults.
+     */
+    public function profileKeyOf(string|null $profile): StartProfileKey|null
+    {
+        if ($profile === null || ! $this->isProfilesDomainBooted()) {
+            return null;
+        }
+
+        $key = StartProfileKey::fromString($profile);
+
+        if (! $this->app->make(AgentProfileReader::class)->has($key)) {
+            $this->asSystem(new ActivateProfilesCommand(TestProposal::of(TestProposal::profile($profile))), 'test profile');
+        }
+
+        return $key;
+    }
+
+    private function isProfilesDomainBooted(): bool
+    {
+        $domains = $this->app->make(DomainRegistry::class);
+
+        return $domains->ownerOfClass(ProfilesDomain::class)->isDefined();
     }
 
     public function activatedProfile(ProfileProposal $proposal, DraftExpectation|null $expectation = null): self

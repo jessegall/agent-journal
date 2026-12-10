@@ -53,7 +53,7 @@ trait ArrangesProcessRuns
     public function scratchStart(string $name): self
     {
         config(['journal.processes.runner' => true]);
-        $start = $this->signedStart($name, 'read-only-subagent', new NoProject());
+        $start = $this->signedStart($name, null, new NoProject());
         $start->startRequest($this->app);
 
         return $this;

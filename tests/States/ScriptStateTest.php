@@ -8,7 +8,6 @@ use App\Drivers\Hooks\DriverCapability;
 use App\Drivers\Hooks\Enums\RewriteSupport;
 use App\Messages\Commands\ReadMessage\ReadMessageCommand;
 use App\Messages\Models\Message;
-use App\Sessions\Data\ProfileBase;
 use App\Sessions\Support\StartProfileKey;
 use App\States\ScriptState;
 use App\States\StartPayloads\SessionStart;
@@ -54,7 +53,7 @@ final class ScriptStateTest extends TestCase
             END
             SCRIPT;
 
-        $proposal = TestProposal::of(TestProposal::profile('scripted-writer', ProfileBase::agent()));
+        $proposal = TestProposal::of(TestProposal::profile('scripted-writer'));
         $this->journal->actAs('Owner')->savedProfileScript($profile, $source);
         $this->journal->activatedSavedProfile($proposal, 'scripted-writer=1');
         $this->journal->startSession('Writer', 'Writer');

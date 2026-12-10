@@ -8,7 +8,6 @@ use App\Http\Enums\PageData;
 use App\Http\View\Projects\ProjectListItemData;
 use App\Inboxes\Models\Inbox;
 use App\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCommand;
-use App\Sessions\Data\ProfileBase;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Http\Pages\NewChat\NewChatPage;
 use Inertia\Testing\AssertableInertia;
@@ -65,8 +64,7 @@ final class ChatControllerNewChatGetTest extends GuardedRouteEntryTestCase
                     ->etc())
                 ->missing('chat.show')
                 ->missing('chat.chats')
-                ->where('defaultProfileKey', ProfileBase::agent()->key->key)
-                ->where('profiles.0.key', ProfileBase::agent()->key->key)
+                ->has('profiles', 0)
                 ->missing('exportItems')
                 ->missing('githubAccount')
                 ->missing('addAccountForm')

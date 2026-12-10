@@ -6,7 +6,6 @@ namespace Tests\States;
 
 use App\Agents\Dtos\AgentText;
 use App\Drivers\Hooks\Enums\ReplyType;
-use App\Sessions\Data\ProfileBase;
 use App\Sessions\States\ProfileState;
 use App\Sessions\Support\StartProfileKey;
 use App\States\StartPayloads\SessionStart;
@@ -47,7 +46,7 @@ final class ProfileStateTest extends TestCase
     {
         parent::setUp();
 
-        $this->journal->owner()->installProfiles()->agent('Writer');
+        $this->journal->owner()->installProfiles()->agent('Writer', 'writer');
     }
 
     public function test_a_granted_change_passes_and_a_protected_one_is_refused(): void
@@ -61,8 +60,8 @@ final class ProfileStateTest extends TestCase
 
     public function test_a_retired_revision_refuses_every_tool(): void
     {
-        $revision = $this->journal->profileCalled(StartProfileKey::fromString('agent'))->currentRevision;
-        $revoked = $this->journal->revokedProfileRevision(StartProfileKey::fromString('agent'), $revision->revision, $revision->id);
+        $revision = $this->journal->profileCalled(StartProfileKey::fromString('writer'))->currentRevision;
+        $revoked = $this->journal->revokedProfileRevision(StartProfileKey::fromString('writer'), $revision->revision, $revision->id);
 
         $this->journal->stateOn('Writer', $this->profileState(), fn (StateHandle $profile) => $profile
             ->event($revoked, fn (StateAssert $state) => $state->isLive())
@@ -73,7 +72,7 @@ final class ProfileStateTest extends TestCase
 
     public function test_a_stop_runs_the_stop_script_inside_the_hook_and_replies_from_its_run(): void
     {
-        $proposal = TestProposal::of(TestProposal::profile('scripted-writer', ProfileBase::agent()));
+        $proposal = TestProposal::of(TestProposal::profile('scripted-writer'));
         $this->journal->actAs('Owner')->savedProfileScript(StartProfileKey::fromString('scripted-writer'), self::STOP_SCRIPT);
         $this->journal->activatedSavedProfile($proposal, 'scripted-writer=1');
         $this->journal->idleAgent('Scribe', 'scripted-writer')->startSession('Scribe', 'Scribe');

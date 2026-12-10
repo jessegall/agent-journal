@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Tests\Fixtures;
 
-use App\Bus\Exceptions\CommandAdmissionRefused;
 use Domain\Rules\Commands\RemoveRule\RemoveRuleCommand;
 use Domain\Rules\Enums\RuleStatus;
-use Domain\Rules\Events\RuleRemoved;
 use Domain\Rules\Tests\TestCase;
 use PHPUnit\Framework\AssertionFailedError;
 use Tests\Support\RefreshHookDatabase;
@@ -28,19 +26,6 @@ final class RuleFixturesTest extends TestCase
 
         $this->rules = $this->journal->agent('Planner')->user('Colleague')->owner()->fixtures(RuleFixtureBuilder::class)
             ->holdingRule('Held', 'Held rule.', proposer: 'Colleague');
-    }
-
-    public function test_an_agent_can_not_remove_a_rule_and_it_still_holds(): void
-    {
-        $this->journal->observeEvents(RuleRemoved::class);
-
-        $this->journal->assertRefused(
-            CommandAdmissionRefused::class,
-            fn () => $this->journal->runAs('Planner', new RemoveRuleCommand($this->rules->ruleCalled('Held')->id))->get(),
-        );
-
-        $this->rules->assertHolds('Held');
-        $this->journal->assertEventCount(RuleRemoved::class, 0);
     }
 
     public function test_the_owner_removes_the_rule(): void

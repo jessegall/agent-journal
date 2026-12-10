@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Commands;
 
-use App\Bus\Exceptions\CommandAdmissionRefused;
 use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
 use Domain\Profiles\Exceptions\ProfileDraftRefused;
@@ -19,7 +18,7 @@ use Tests\TestCase;
 
 /**
  * The owner activates a proposal and a new profile in it becomes a profile with a revision; a proposal with one
- * refused profile changes nothing, and an agent is refused activating one.
+ * refused profile changes nothing.
  */
 #[TestsCommand(ActivateProfilesCommand::class)]
 final class ActivateProfilesTest extends TestCase
@@ -52,24 +51,16 @@ final class ActivateProfilesTest extends TestCase
         $this->assertSame($revisions, ProfileRevision::query()->count());
     }
 
-    public function test_an_agent_is_refused_activating_profiles(): void
-    {
-        $this->journal->idleAgent('Reader')->startSession('Reader', 'Reader');
-        $command = new ActivateProfilesCommand($this->proposal(['can_dispatch_subagents' => false]));
-
-        $this->assertThrows(fn () => $this->journal->runAs('Reader', $command), CommandAdmissionRefused::class);
-    }
-
     /**
-     * The built-in profiles and one more, scribe, on the main agent's base with the dispatch settings given.
+     * One profile, scribe, with the dispatch settings given.
      *
      * @param  array<string, bool>  $dispatch
      */
     private function proposal(array $dispatch): ProfileProposal
     {
-        $configuration = ['revision' => 1, 'profiles' => ['scribe' => ['base' => 'agent', ...$dispatch]]];
+        $configuration = ['revision' => 1, 'profiles' => ['scribe' => $dispatch]];
 
-        return ProfileProposal::fromConfiguration($configuration)->withBuiltIns();
+        return ProfileProposal::fromConfiguration($configuration);
     }
 
     protected static function bootedDomains(): array

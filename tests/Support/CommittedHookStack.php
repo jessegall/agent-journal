@@ -86,7 +86,7 @@ trait CommittedHookStack
     {
         $agent = Agent::query()->find(TestId::of(1)) ?? new Agent()->forceFill([
             'name' => 'Hook agent',
-            'profile_key' => 'agent',
+            'profile_key' => null,
             'project_id' => TestProjectFactory::local()->id,
         ]);
         $agent->id = TestId::of(1);
@@ -106,8 +106,8 @@ trait CommittedHookStack
                 'account_id' => TestId::of(20),
                 'model' => 'haiku',
                 'effort' => 'low',
-                'profile_key' => 'agent',
-                'profile_revision' => 1,
+                'profile_key' => null,
+                'profile_revision' => null,
             ]);
         $session->id = TestId::of(10);
         $session->agent_id = $agent->id;

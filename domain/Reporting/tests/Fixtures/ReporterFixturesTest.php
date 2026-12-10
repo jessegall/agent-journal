@@ -22,7 +22,7 @@ final class ReporterFixturesTest extends TestCase
     {
         $from = CarbonImmutable::parse('2026-12-05 08:00');
         $until = CarbonImmutable::parse('2026-12-05 12:00');
-        $this->journal->owner()->createAgent('Reporter', 'reporter');
+        $this->journal->owner()->createAgent('Reporter');
 
         $run = $this->journal->fixtures(ReporterFixtureBuilder::class)->run('Reporter', $from, $until)->runOf('Reporter');
 
@@ -35,7 +35,7 @@ final class ReporterFixturesTest extends TestCase
     {
         $until = CarbonImmutable::parse('2026-12-05 12:00');
         $reportId = strtolower((string) Str::ulid());
-        $this->journal->owner()->createAgent('Reporter', 'reporter');
+        $this->journal->owner()->createAgent('Reporter');
 
         $run = $this->journal->fixtures(ReporterFixtureBuilder::class)
             ->run('Reporter', $until->subHours(4), $until)
