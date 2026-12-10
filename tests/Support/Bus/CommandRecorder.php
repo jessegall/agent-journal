@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Support\Bus;
 
-use App\Bus\Attributes\HandledBy;
 use App\Bus\CommandAuthorizer;
 use App\Bus\CommandCall;
 use App\Bus\Contracts\CommandEnd;
@@ -99,7 +98,7 @@ final class CommandRecorder implements CommandEnd
      */
     private function returnTypeOf(string $command): Option
     {
-        return HandledBy::declarationOf($this->registry->handlerOf($command))
+        return Reflector::find($this->registry->handlerOf($command))
             ->flatMap(fn (Reflector $handler) => $handler->method('handle')->returnType());
     }
 
