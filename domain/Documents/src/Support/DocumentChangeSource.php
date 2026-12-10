@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace Domain\Documents\Support;
 
 use App\Records\Contracts\ChangeSource;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use Carbon\CarbonImmutable;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Resolvers\DocumentResolver;
@@ -29,7 +27,6 @@ final readonly class DocumentChangeSource implements ChangeSource
         // ----------[ Resolvers ]----------
 
         #[Many, Load('currentRevision')]
-        #[Scoped(DocumentResolver::CHANGED_BETWEEN, new Bind('from', 'window'), new Bind('until', 'window'))]
         private DocumentResolver $documents,
 
     ) {}
@@ -38,7 +35,7 @@ final readonly class DocumentChangeSource implements ChangeSource
     {
         $changes = [];
 
-        foreach ($this->documents->resolve() as $document) {
+        foreach ($this->documents->changedBetween($from, $until)->resolve() as $document) {
             $reference = "doc {$document->number}";
             $title = $document->currentRevision === null ? self::UNPUBLISHED : $document->currentRevision->title;
             $changes[] = $document->changeSince($from, $reference, $title);

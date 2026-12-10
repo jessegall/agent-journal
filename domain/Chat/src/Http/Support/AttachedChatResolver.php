@@ -5,21 +5,15 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Support;
 
 use App\Support\Resolver\AbstractResolver;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
-use App\Support\Resolver\Scopes\IdScope;
 use Domain\Chat\Dtos\Support\AttachedChatSelection;
 use Domain\Chat\Models\Chat;
 use Domain\Chat\Resolvers\ChatResolver;
-use Domain\Chat\Resolvers\Scopes\AttachedToScope;
 
 /**
  * @extends AbstractResolver<Chat>
  */
-// ----------[ Scopes ]----------
-
-#[Scoped(Chat::class, new AttachedToScope())]
 final class AttachedChatResolver extends AbstractResolver
 {
     /**
@@ -29,8 +23,7 @@ final class AttachedChatResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Scoped(new IdScope('inboxId'))]
-        private readonly ChatResolver $chat,
+        private readonly ChatResolver $chat, private readonly AttachedChatSelection $page,
 
     ) {}
 
@@ -41,11 +34,11 @@ final class AttachedChatResolver extends AbstractResolver
     {
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     protected function resolveValue(): Chat
     {
-        return $this->chat->resolve();
+        return $this->chat->attachedTo($this->page->actor)->byId($this->page->inboxId)->resolve();
     }
 }

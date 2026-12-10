@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Support;
 
 use App\Records\Contracts\ChangeSource;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use Carbon\CarbonImmutable;
 use Domain\Documents\Models\Report;
 use Domain\Documents\Resolvers\ReportResolver;
@@ -25,7 +23,7 @@ final readonly class ReportChangeSource implements ChangeSource
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Scoped(ReportResolver::CHANGED_BETWEEN, new Bind('from', 'window'), new Bind('until', 'window'))]
+        #[Many]
         private ReportResolver $reports,
 
     ) {}
@@ -34,7 +32,7 @@ final readonly class ReportChangeSource implements ChangeSource
     {
         $changes = [];
 
-        foreach ($this->reports->resolve() as $report) {
+        foreach ($this->reports->changedBetween($from, $until)->resolve() as $report) {
             $reference = "report {$report->number}";
             $changes[] = $report->changeSince($from, $reference, $report->title);
         }

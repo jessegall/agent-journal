@@ -8,7 +8,6 @@ use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Domain\Plans\Models\Phase;
@@ -29,8 +28,8 @@ final class HoldingPhaseResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Load('plan'), Scoped(PhaseResolver::HOLDING_TASK, 'id')]
-        private readonly PhaseResolver $phase,
+        #[Optional, Load('plan')]
+        private readonly PhaseResolver $phase, private readonly RecordIdentity $page,
 
     ) {}
 
@@ -41,7 +40,7 @@ final class HoldingPhaseResolver extends AbstractResolver
     {
         $context = ResolverContext::of(['page' => $task]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $task]);
     }
 
     /**
@@ -49,6 +48,6 @@ final class HoldingPhaseResolver extends AbstractResolver
      */
     protected function resolveValue(): Option
     {
-        return $this->phase->resolve();
+        return $this->phase->holdingTask($this->page->id)->resolve();
     }
 }

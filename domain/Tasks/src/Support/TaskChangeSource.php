@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Support;
 
 use App\Records\Contracts\ChangeSource;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use Carbon\CarbonImmutable;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resolvers\TaskResolver;
@@ -25,7 +23,7 @@ final readonly class TaskChangeSource implements ChangeSource
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Scoped(TaskResolver::CHANGED_BETWEEN, new Bind('from', 'window'), new Bind('until', 'window'))]
+        #[Many]
         private TaskResolver $tasks,
 
     ) {}
@@ -34,7 +32,7 @@ final readonly class TaskChangeSource implements ChangeSource
     {
         $changes = [];
 
-        foreach ($this->tasks->resolve() as $task) {
+        foreach ($this->tasks->changedBetween($from, $until)->resolve() as $task) {
             $reference = "task {$task->number}";
             $changes[] = $task->changeSince($from, $reference, "{$task->title} ({$task->status->value})");
         }

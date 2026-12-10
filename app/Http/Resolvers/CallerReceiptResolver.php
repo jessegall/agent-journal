@@ -9,7 +9,6 @@ use App\Shell\Dtos\Support\CallerRequestSelection;
 use App\Shell\Models\ShellReceipt;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use PhpOption\Option;
@@ -28,8 +27,8 @@ final class CallerReceiptResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Scoped(ShellReceiptResolver::OF_CALLER, ShellReceiptResolver::OF_REQUEST)]
-        private readonly ShellReceiptResolver $receipt,
+        #[Optional]
+        private readonly ShellReceiptResolver $receipt, private readonly CallerRequestSelection $page,
 
     ) {}
 
@@ -40,7 +39,7 @@ final class CallerReceiptResolver extends AbstractResolver
     {
         $context = ResolverContext::of(['page' => $selection]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['page' => $selection]);
     }
 
     /**
@@ -48,6 +47,6 @@ final class CallerReceiptResolver extends AbstractResolver
      */
     protected function resolveValue(): Option
     {
-        return $this->receipt->resolve();
+        return $this->receipt->ofCaller($this->page->caller)->ofRequest($this->page->command, $this->page->requestKey)->resolve();
     }
 }
