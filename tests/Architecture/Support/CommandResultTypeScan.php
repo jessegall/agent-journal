@@ -117,16 +117,6 @@ final readonly class CommandResultTypeScan extends ArchitectureValidator
         return str_ends_with($parent, 'Command') && ! str_starts_with($parent, 'Illuminate\\');
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('an undeclared result a nullable result and a nullable handler are found', ['tests/Fixtures/CommandResultTypes'], [['line' => 14, 'fault' => 'declares a result that holds null: declare the value and return an Option'], ['line' => 12, 'fault' => 'handle() may return null: return an Option of the value'], ['line' => 9, 'fault' => 'declares no result type: add @extends <Base>Command<TResult>']]), new FixtureCase('every command declares a result that holds no null', ['tests/Fixtures/CommandResultTypes'], [['line' => 14, 'fault' => 'declares a result that holds null: declare the value and return an Option'], ['line' => 12, 'fault' => 'handle() may return null: return an Option of the value'], ['line' => 9, 'fault' => 'declares no result type: add @extends <Base>Command<TResult>']])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -137,6 +127,14 @@ final readonly class CommandResultTypeScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('an undeclared result a nullable result and a nullable handler are found', ['tests/Fixtures/CommandResultTypes'], [['line' => 14, 'fault' => 'declares a result that holds null: declare the value and return an Option'], ['line' => 12, 'fault' => 'handle() may return null: return an Option of the value'], ['line' => 9, 'fault' => 'declares no result type: add @extends <Base>Command<TResult>']]), new FixtureCase('every command declares a result that holds no null', ['tests/Fixtures/CommandResultTypes'], [['line' => 14, 'fault' => 'declares a result that holds null: declare the value and return an Option'], ['line' => 12, 'fault' => 'handle() may return null: return an Option of the value'], ['line' => 9, 'fault' => 'declares no result type: add @extends <Base>Command<TResult>']])];
+            }
+
             private const string FIXTURES = 'tests/Fixtures/CommandResultTypes';
 
             public function test_an_undeclared_result_a_nullable_result_and_a_nullable_handler_are_found(): void

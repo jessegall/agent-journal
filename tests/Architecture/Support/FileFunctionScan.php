@@ -7,6 +7,7 @@ namespace Tests\Architecture\Support;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -204,5 +205,15 @@ final readonly class FileFunctionScan extends ArchitectureValidator
         return ! ($first !== null
             && $first->value instanceof Node\Scalar\String_
             && str_starts_with($first->value->value, 'php://'));
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * Its own tests, for what its fixtures cannot say: none written yet.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase {};
     }
 }

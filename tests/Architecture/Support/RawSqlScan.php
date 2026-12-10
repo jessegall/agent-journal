@@ -103,16 +103,6 @@ final readonly class RawSqlScan extends ArchitectureValidator
         return $node->getStartLine();
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('sql written by hand is found and a builder query is not', ['tests/Fixtures/RawSql'], [16, 22, 23, 24, 25])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -123,6 +113,14 @@ final readonly class RawSqlScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('sql written by hand is found and a builder query is not', ['tests/Fixtures/RawSql'], [16, 22, 23, 24, 25])];
+            }
+
             private const string QUERY_FOLDER = 'app/Models/Support/';
 
             private const string FIX = 'Write the query with the builder, a named scope or a relation; SQL that Eloquent cannot '

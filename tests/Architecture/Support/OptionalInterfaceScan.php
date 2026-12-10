@@ -133,16 +133,6 @@ final readonly class OptionalInterfaceScan extends ArchitectureValidator
         };
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('defaults for the checked receiver are found', ['tests/Fixtures/OptionalInterfaces/Provider.php'], [12, 17, 26])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -152,6 +142,14 @@ final readonly class OptionalInterfaceScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('defaults for the checked receiver are found', ['tests/Fixtures/OptionalInterfaces/Provider.php'], [12, 17, 26])];
+            }
+
             public function test_defaults_for_the_checked_receiver_are_found(): void
             {
                 $path = base_path('tests/Fixtures/OptionalInterfaces/Provider.php');

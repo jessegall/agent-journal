@@ -62,16 +62,6 @@ final readonly class RawLockScan extends ArchitectureValidator
         return $call->getStartLine();
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('a raw lock clause is found and a cache lock is not', ['tests/Fixtures/RawLocks'], [16, 17])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -82,6 +72,14 @@ final readonly class RawLockScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a raw lock clause is found and a cache lock is not', ['tests/Fixtures/RawLocks'], [16, 17])];
+            }
+
             private const string BUILDER_FOLDER = 'app/Models/Support/';
 
             public function test_a_raw_lock_clause_is_found_and_a_cache_lock_is_not(): void

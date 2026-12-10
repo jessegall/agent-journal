@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators;
 
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -45,5 +47,40 @@ final readonly class RemovedAuthorizationNameValidator extends ArchitectureValid
     public function message(): string
     {
         return 'Remove each name of the removed authorization excerpt.';
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * Its own tests, for what its fixtures cannot say: none written yet.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [
+                    new FixtureCase(
+                        'a removed class name is found',
+                        ['tests/Fixtures/RemovedAuthorizationNameValidator/UsesRemovedName.php'],
+                        ['tests/Fixtures/RemovedAuthorizationNameValidator/UsesRemovedName.php: AbilityGrant'],
+                    ),
+                    new FixtureCase(
+                        'the removed Operation attribute is found',
+                        ['tests/Fixtures/RemovedAuthorizationNameValidator/UsesRemovedAttribute.php'],
+                        ['tests/Fixtures/RemovedAuthorizationNameValidator/UsesRemovedAttribute.php: Attributes\\Operation'],
+                    ),
+                    new FixtureCase(
+                        'the current ActorAbility name passes',
+                        ['tests/Fixtures/RemovedAuthorizationNameValidator/KeepsCurrentName.php'],
+                        [],
+                    ),
+                ];
+            }
+        };
     }
 }

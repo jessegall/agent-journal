@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators;
 
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -61,13 +62,22 @@ final readonly class ListPageLayoutValidator extends ArchitectureValidator
         return 'Let the list page layout draw the header and the list.';
     }
 
-    // ----------[ Fixtures ]----------
+    // ----------[ Tests ]----------
 
     /**
-     * @return list<FixtureCase>
+     * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function fixtures(): array
+    public function tests(): ArchitectureValidatorTestCase
     {
-        return [new FixtureCase('a list page cannot supply its list or header', ['tests/Fixtures/ListPageLayout'], ['tests/Fixtures/ListPageLayout'.'/domain/Notes/resources/js/pages/notes/Index.vue'])];
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a list page cannot supply its list or header', ['tests/Fixtures/ListPageLayout'], ['tests/Fixtures/ListPageLayout'.'/domain/Notes/resources/js/pages/notes/Index.vue'])];
+            }
+        };
     }
 }

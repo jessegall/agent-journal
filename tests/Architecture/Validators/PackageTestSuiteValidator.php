@@ -6,6 +6,8 @@ namespace Tests\Architecture\Validators;
 
 use SimpleXMLElement;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -89,5 +91,36 @@ final readonly class PackageTestSuiteValidator extends ArchitectureValidator
     private static function isCovered(string $folder, array $suites): bool
     {
         return array_any($suites, fn (string $suite) => fnmatch($suite, $folder, FNM_PATHNAME));
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * Its own tests, for what its fixtures cannot say: none written yet.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [
+                    new FixtureCase('a package test folder inside a suite directory is kept', ['tests/Fixtures/PackageTestSuiteValidator/Covered'], []),
+                    new FixtureCase(
+                        'a package test folder in no suite directory is found',
+                        ['tests/Fixtures/PackageTestSuiteValidator/Uncovered'],
+                        ['domain/Notes/tests/Commands is in no suite of phpunit.xml'],
+                    ),
+                    new FixtureCase(
+                        'a configuration with no package test folder is found',
+                        ['tests/Fixtures/PackageTestSuiteValidator/Empty'],
+                        ['no package has a test folder to put in a suite'],
+                    ),
+                ];
+            }
+        };
     }
 }

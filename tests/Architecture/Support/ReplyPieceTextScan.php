@@ -97,16 +97,6 @@ final readonly class ReplyPieceTextScan extends ArchitectureValidator
         return $constants;
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('every reply line given a string names a registered text', ['tests/Fixtures/AnswerParts'], [['line' => 24, 'key' => 'core.root.guide'], ['line' => 25, 'key' => 'core.root.guide'], ['line' => 26, 'key' => 'core.nobody.wrote_this'], ['line' => 27, 'key' => null]]), new FixtureCase('an unknown key and words put together are found', ['tests/Fixtures/AnswerParts'], [['line' => 24, 'key' => 'core.root.guide'], ['line' => 25, 'key' => 'core.root.guide'], ['line' => 26, 'key' => 'core.nobody.wrote_this'], ['line' => 27, 'key' => null]])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -117,6 +107,14 @@ final readonly class ReplyPieceTextScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('every reply line given a string names a registered text', ['tests/Fixtures/AnswerParts'], [['line' => 24, 'key' => 'core.root.guide'], ['line' => 25, 'key' => 'core.root.guide'], ['line' => 26, 'key' => 'core.nobody.wrote_this'], ['line' => 27, 'key' => null]]), new FixtureCase('an unknown key and words put together are found', ['tests/Fixtures/AnswerParts'], [['line' => 24, 'key' => 'core.root.guide'], ['line' => 25, 'key' => 'core.root.guide'], ['line' => 26, 'key' => 'core.nobody.wrote_this'], ['line' => 27, 'key' => null]])];
+            }
+
             private const string HOW_TO_FIX = "Give each of these answer lines the key of a registered agent text:\n";
 
             private const string FIXTURES = 'tests/Fixtures/AnswerParts';

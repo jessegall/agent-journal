@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators;
 
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
+
 /**
  * Code and its texts call the person using the journal the user, never a human or a person, in every file the
  * project writes: its code, tests, tools, documents, designs, scripts and Docker files.
@@ -40,5 +43,30 @@ final readonly class UserWordValidator extends WordLineValidator
     public function message(): string
     {
         return 'Say user, not human or person, on each line named.';
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * Its own tests, for what its fixtures cannot say: none written yet.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [
+                    new FixtureCase(
+                        'a line saying person is found and one saying user and personal passes',
+                        ['tests/Fixtures/UserWordValidator/Waiting.php', 'tests/Fixtures/UserWordValidator/Calling.php'],
+                        ['tests/Fixtures/UserWordValidator/Waiting.php:8'],
+                    ),
+                ];
+            }
+        };
     }
 }

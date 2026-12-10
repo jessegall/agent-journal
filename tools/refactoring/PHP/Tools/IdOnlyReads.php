@@ -14,6 +14,8 @@ use PhpParser\Node\Name;
 use PhpParser\Node\Param;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt;
+use Tests\Architecture\Engine\RefactorToolTestCase;
+use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Support\IdOnlyReadScan;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
@@ -135,5 +137,41 @@ final class IdOnlyReads extends RefactorTool
         }
 
         $class->attrGroups[] = new AttributeGroup([new Attribute(new Name('Lock'), $arguments)]);
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * The tool on one handler at a time: a read used only for its id becomes the command's id and its resolver goes with
+     * a class lock, an unread locked resolver goes with a class lock, and a read that changes its record stays.
+     */
+    public static function tests(): RefactorToolTestCase
+    {
+        return new class extends RefactorToolTestCase
+        {
+            /**
+             * @return list<ToolFixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [
+                    new ToolFixtureCase(
+                        'a read used only for its id becomes the command id and its resolver goes with a class lock',
+                        new IdOnlyReads(),
+                        ['tests/Fixtures/RefactorTools/IdOnlyReads/HandOverNoteHandler.php'],
+                    ),
+                    new ToolFixtureCase(
+                        'a resolver that was never read goes with a class lock',
+                        new IdOnlyReads(),
+                        ['tests/Fixtures/RefactorTools/IdOnlyReads/ForwardNoteHandler.php'],
+                    ),
+                    new ToolFixtureCase(
+                        'a read that changes its record stays as written',
+                        new IdOnlyReads(),
+                        ['tests/Fixtures/RefactorTools/IdOnlyReads/RenameNoteHandler.php'],
+                    ),
+                ];
+            }
+        };
     }
 }

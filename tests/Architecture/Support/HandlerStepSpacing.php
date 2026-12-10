@@ -149,16 +149,6 @@ final readonly class HandlerStepSpacing extends ArchitectureValidator
         return substr($line, 0, strspn($line, " \t"));
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('the formatter groups steps and preserves control statement spacing', ['tests/Fixtures/HandlerSteps'], ['the handler steps are not spaced']), new FixtureCase('every handler groups its steps', ['tests/Fixtures/HandlerSteps'], ['the handler steps are not spaced'])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -168,6 +158,14 @@ final readonly class HandlerStepSpacing extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('the formatter groups steps and preserves control statement spacing', ['tests/Fixtures/HandlerSteps'], ['the handler steps are not spaced']), new FixtureCase('every handler groups its steps', ['tests/Fixtures/HandlerSteps'], ['the handler steps are not spaced'])];
+            }
+
             private const string FIXTURES = 'tests/Fixtures/HandlerSteps';
 
             public function test_the_formatter_groups_steps_and_preserves_control_statement_spacing(): void

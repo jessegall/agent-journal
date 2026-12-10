@@ -107,16 +107,6 @@ final readonly class ListItemScan extends ArchitectureValidator
         return $first->value->class->getLast();
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('a record name and a resolver not named for items are listed', ['tests/Fixtures/ListItems', 'tests/Fixtures/ListItems/NoteLists.php'], [['line' => 15, 'fault' => '$records holds list items: name it items or <subject>Items'], ['line' => 17, 'fault' => 'NotesDataResolver resolves list items: name it <subject>ItemsDataResolver']])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -127,6 +117,14 @@ final readonly class ListItemScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a record name and a resolver not named for items are listed', ['tests/Fixtures/ListItems', 'tests/Fixtures/ListItems/NoteLists.php'], [['line' => 15, 'fault' => '$records holds list items: name it items or <subject>Items'], ['line' => 17, 'fault' => 'NotesDataResolver resolves list items: name it <subject>ItemsDataResolver']])];
+            }
+
             #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
             public function test_every_list_of_list_items_is_named_for_its_items(): void
             {

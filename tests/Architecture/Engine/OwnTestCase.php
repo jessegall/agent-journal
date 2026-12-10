@@ -45,6 +45,14 @@ abstract class OwnTestCase extends Assert
     protected function addToAssertionCount(int $count): void {}
 
     /**
+     * Whether the class holds a test at all.
+     */
+    public function hasTests(): bool
+    {
+        return $this->ownTests() !== [];
+    }
+
+    /**
      * Runs every test of the class, each data set of a test with a data provider apart, and gives what failed: one
      * line per failed test, naming it and saying why.
      *

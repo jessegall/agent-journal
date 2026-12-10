@@ -53,16 +53,6 @@ final readonly class VariadicIdsValidator extends ArchitectureValidator
         return $node instanceof Stmt\ClassMethod || $node instanceof Stmt\Function_;
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('a plain list and a variadic of only strings are found', ['tests/Fixtures/VariadicIds/Ledger.php'], ['20 plainList takes $ids as array', '28 listOrOne takes $entryIds as array|string', '33 variadicStrings takes $ids as string'])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -72,6 +62,14 @@ final readonly class VariadicIdsValidator extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a plain list and a variadic of only strings are found', ['tests/Fixtures/VariadicIds/Ledger.php'], ['20 plainList takes $ids as array', '28 listOrOne takes $entryIds as array|string', '33 variadicStrings takes $ids as string'])];
+            }
+
             private const string ADVICE = 'Take ids as array|string ...$ids and flatten them with IdList::flatten: '
                 .'php tools/refactor variadic-ids --apply [--in=<folders>]';
 

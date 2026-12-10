@@ -157,16 +157,6 @@ final readonly class ResolverValueScan extends ArchitectureValidator
         return array_any($names, fn (Name $name): bool => $name->getLast() === 'Lazy');
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('a wrapping resolver and a bare lazy property are listed', ['tests/Fixtures/ResolverValues', 'tests/Fixtures/ResolverValues/NotePages.php'], [['line' => 19, 'fault' => 'a resolver returns the value; the #[Resolver] attribute wraps it'], ['line' => 17, 'fault' => 'a resolver returns the value, not a prop'], ['line' => 35, 'fault' => 'a resolver returns the value; the #[Resolver] attribute wraps it'], ['line' => 42, 'fault' => 'type it with the type that says when it is sent, such as InertiaLazy or MergeProp']])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -177,6 +167,14 @@ final readonly class ResolverValueScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a wrapping resolver and a bare lazy property are listed', ['tests/Fixtures/ResolverValues', 'tests/Fixtures/ResolverValues/NotePages.php'], [['line' => 19, 'fault' => 'a resolver returns the value; the #[Resolver] attribute wraps it'], ['line' => 17, 'fault' => 'a resolver returns the value, not a prop'], ['line' => 35, 'fault' => 'a resolver returns the value; the #[Resolver] attribute wraps it'], ['line' => 42, 'fault' => 'type it with the type that says when it is sent, such as InertiaLazy or MergeProp']])];
+            }
+
             #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
             public function test_no_resolver_wraps_its_value(): void
             {

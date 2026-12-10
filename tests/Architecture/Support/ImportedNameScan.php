@@ -6,6 +6,7 @@ namespace Tests\Architecture\Support;
 
 use PhpParser\Node\Stmt\Use_;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -42,13 +43,22 @@ final readonly class ImportedNameScan extends ArchitectureValidator
         return $imported;
     }
 
-    // ----------[ Fixtures ]----------
+    // ----------[ Tests ]----------
 
     /**
-     * @return list<FixtureCase>
+     * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function fixtures(): array
+    public function tests(): ArchitectureValidatorTestCase
     {
-        return [new FixtureCase('a trait with a missing requirement is listed (2)', ['tests/Fixtures/TraitInterfaces'], [])];
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a trait with a missing requirement is listed (2)', ['tests/Fixtures/TraitInterfaces'], [])];
+            }
+        };
     }
 }

@@ -138,16 +138,6 @@ final readonly class SilentMutationScan extends ArchitectureValidator
             : '';
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('every model mutation raises its event', ['tests/Fixtures/MutationEvents/FixtureNote.php'], ['FixtureNote::rename']), new FixtureCase('a model on the list still has a silent mutation', ['tests/Fixtures/MutationEvents/FixtureNote.php'], ['FixtureNote::rename']), new FixtureCase('a mutation that raises nothing is found', ['tests/Fixtures/MutationEvents/FixtureNote.php'], ['FixtureNote::rename'])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -158,6 +148,14 @@ final readonly class SilentMutationScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('every model mutation raises its event', ['tests/Fixtures/MutationEvents/FixtureNote.php'], ['FixtureNote::rename']), new FixtureCase('a model on the list still has a silent mutation', ['tests/Fixtures/MutationEvents/FixtureNote.php'], ['FixtureNote::rename']), new FixtureCase('a mutation that raises nothing is found', ['tests/Fixtures/MutationEvents/FixtureNote.php'], ['FixtureNote::rename'])];
+            }
+
             private const string FIXTURE = 'tests/Fixtures/MutationEvents/FixtureNote.php';
 
             private const string SILENT_MODELS = 'tests/Architecture/SilentModels.php';

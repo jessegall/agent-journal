@@ -8,12 +8,18 @@ walked once and every rule's facts are kept per file and shared by every worker 
 - Every rule extends `Tests\Architecture\Engine\ArchitectureValidator`. `collect(ParsedFile $file)` gives the facts of
   one file; `validate(array $facts)` judges them across files and gives the findings.
 - It is registered in `Tests\Architecture\Engine\ArchitectureTester`: in `VALIDATORS` when `ArchitectureTest` judges it,
-  in `FACT_SCANS` when a named test of its own reads its findings.
+  in `FACT_SCANS` when another rule reads its facts.
 - It reads only what it is handed: the parsed file, its tree searched through `NodeIndex`, and the parsed file's answers
   for reflection, types, doc comment names and other files' text. It never runs its own regex, file read, parse,
-  reflection, tree walk or process; `PureValidatorValidatorTest` fails on one that does.
-- Its test lives in `tests/Architecture`, asserts with the architecture TestCase's `assertNoFindings` or
-  `assertNoResults`, and proves the rule on a fixture under `tests/Fixtures` that shows what it finds and what passes.
+  reflection, tree walk or process; `PureValidatorValidator` fails on one that does. Its own tests are left out.
+- It proves itself in its own file. Its own methods stand under `// ----------[ Rule ]----------`; at its bottom, under
+  `// ----------[ Tests ]----------`, `tests()` returns `new class($this) extends ArchitectureValidatorTestCase { ... }`.
+  That anonymous class holds `fixtures()` first: one `FixtureCase` per idea, naming fixture files under `tests/Fixtures`
+  and exactly what the rule finds there. Its `test_` methods say what a fixture cannot, such as a judgement of the
+  project against more than the rule's facts; a rule whose tests hold a test is judged on the project by them.
+- `ArchitectureTest` runs every registered rule: the project keeps it, its fixtures hold, its fixing tool fixes them, its
+  own tests pass, and it proves itself (a fixture or a test). The suite runs on demand only, `composer test:architecture`,
+  never in `composer test`.
 - A fixture keeps its faults: never run a fixer over `tests/Fixtures`.
 - Never write a check of the code anywhere else: no script, detector, command or test that reads project files itself.
 
@@ -24,6 +30,12 @@ walked once and every rule's facts are kept per file and shared by every worker 
 - Every tool extends `Tools\Refactoring\PHP\Support\RefactorTool`, lives in `tools/refactoring/PHP/Tools`, is listed by its name in
   `RefactorTools::ALL`, and runs through the one entry `php tools/refactor <tool> [--apply]`. Without `--apply` it shows
   a diff.
+- A tool proves itself like a rule: its steps stand under `// ----------[ Steps ]----------`, and its static `tests()`
+  returns `new class extends RefactorToolTestCase { ... }` under the Tests divider. Its `fixtures()` lists one
+  `ToolFixtureCase` per idea: the tool as the case builds it and its input files under
+  `tests/Fixtures/RefactorTools/<Tool>`. Each input's copy after the tool lies in the `after` folder beside it,
+  recorded once with `php tools/refactor record-tool-fixtures --apply` and read before it is kept. A tool that works on a
+  whole project rather than on files keeps `test_` methods instead.
 - A tool only registers its steps in `steps()`: its own named methods, callable step objects, or reusable steps in
   `tools/refactoring/PHP/Steps` that implement `RefactorStep` (such as `DropUnusedImports`). The base runs each step over
   one shared `CodebaseTree` of the whole codebase and commits after it; a tool never commits.

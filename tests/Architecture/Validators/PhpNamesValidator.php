@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators;
 
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Support\DeclaredName;
 use Tests\Architecture\Support\DeclaredNames;
 use Tests\Architecture\Support\ProjectNames;
@@ -45,5 +46,15 @@ final readonly class PhpNamesValidator extends ArchitectureValidator
     public function message(): string
     {
         return 'Rename each name at its source: php tools/refactor rename --map=<word>:<new word>,...';
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * Its own tests, for what its fixtures cannot say: none written yet.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase {};
     }
 }

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Tools;
 
 use Closure;
-use Illuminate\Container\Container;
 use PhpParser\Comment\Doc;
 use PhpParser\ConstExprEvaluator;
 use PhpParser\Modifiers;
@@ -32,20 +31,18 @@ use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\Return_;
 use PhpParser\Node\UnionType;
-use PhpParser\NodeFinder;
 use PhpParser\NodeTraverser;
 use PhpParser\NodeVisitorAbstract;
-use PhpParser\ParserFactory;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Engine\RefactorToolTestCase;
+use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Steps\DropUnusedImports;
 use Tools\Refactoring\PHP\Steps\MoveClassesStep;
 use Tools\Refactoring\PHP\Support\ClassNameText;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
-use Tools\Refactoring\PHP\Support\Committer;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\SkipsFailures;
 use Tools\Refactoring\PHP\Support\TreeFile;
@@ -1856,129 +1853,29 @@ final class TestsIntoValidators extends RefactorTool implements SkipsFailures
     {
         return new class extends RefactorToolTestCase
         {
-            private const string FIXTURES = 'tests/Fixtures/TestsIntoValidators';
-
-            private const string ROOT_NAMESPACE = 'Tests\\Fixtures\\TestsIntoValidators';
-
             /**
-             * @var array<string, string>
+             * @return list<ToolFixtureCase>
              */
-            private array $codes = [];
-
-            private CodebaseTree $tree;
-
-            protected function setUp(): void
+            public function fixtures(): array
             {
-                $root = (string) realpath(__DIR__.'/../../../..');
-                $folder = $root.'/'.self::FIXTURES;
-                $files = [];
-
-                foreach (['Engine', 'Validators', 'Tests'] as $subfolder) {
-                    array_push($files, ...glob("{$folder}/{$subfolder}/*.php") ?: []);
-                }
-
-                $this->tree = new CodebaseTree($files, $root);
-                $tool = new TestsIntoValidators(
-                    self::ROOT_NAMESPACE.'\\Engine\\SampleTester',
-                    self::FIXTURES.'/Tests',
-                    self::ROOT_NAMESPACE.'\\Tests',
-                );
-
-                $tool->run($this->tree, new Committer(false), new Container());
-
-                foreach ($this->tree->touchedFiles() as $file) {
-                    $this->codes[basename($file->path)] = $file->isDeleted() ? '' : $file->committedCode();
-                }
-            }
-
-            public function test_a_rule_the_project_must_keep_moves_from_the_fact_scans_to_the_validators(): void
-            {
-                $this->assertSame(
-                    ['SilentValidator', 'LineLengthValidator', 'ShoutValidator'],
-                    self::classesListedIn($this->codes['SampleTester.php'], 'VALIDATORS'),
-                );
-                $this->assertSame([], self::classesListedIn($this->codes['SampleTester.php'], 'FACT_SCANS'));
-            }
-
-            public function test_a_test_that_judges_fixtures_becomes_a_fixture_case_with_its_tool_proof(): void
-            {
-                $code = $this->codes['LineLengthValidator.php'];
-
-                $this->assertSame(['key', 'collect', 'message', 'fixtures', 'fixingTool'], self::methodsIn($code));
-                $this->assertSame(1, self::occurrencesOf($code, New_::class, 'FixtureCase'));
-                $this->assertSame(1, self::occurrencesOf($code, New_::class, 'TrailingNulls'));
-            }
-
-            public function test_a_class_with_no_test_left_is_deleted_and_a_test_it_cannot_read_stays(): void
-            {
-                $deleted = array_filter(
-                    $this->tree->touchedFiles(),
-                    static fn ($file) => basename($file->path) === 'ShoutTest.php' && $file->isDeleted(),
-                );
-
-                $this->assertCount(1, $deleted);
-                $left = self::methodsIn($this->codes['LineLengthTest.php']);
-
-                $this->assertSame(['test_the_fixture_has_a_file', 'unusedHelper'], $left);
-            }
-
-            /**
-             * @return list<string>
-             */
-            private static function methodsIn(string $code): array
-            {
-                $statements = new ParserFactory()->createForNewestSupportedVersion()->parse($code) ?? [];
-                $methods = new NodeFinder()->findInstanceOf($statements, ClassMethod::class);
-
-                return array_map(static fn (ClassMethod $method) => $method->name->toString(), $methods);
-            }
-
-            /**
-             * @return list<string>
-             */
-            private static function classesListedIn(string $code, string $constant): array
-            {
-                $statements = new ParserFactory()->createForNewestSupportedVersion()->parse($code) ?? [];
-                $listed = [];
-
-                foreach (new NodeFinder()->findInstanceOf($statements, ClassConst::class) as $statement) {
-                    foreach ($statement->consts as $declared) {
-                        $listed = $declared->name->toString() === $constant ? self::namesOf($declared->value) : $listed;
-                    }
-                }
-
-                return $listed;
-            }
-
-            /**
-             * @return list<string>
-             */
-            private static function namesOf(object $list): array
-            {
-                $fetches = new NodeFinder()->findInstanceOf([$list], ClassConstFetch::class);
-
-                $names = array_map(static fn (ClassConstFetch $fetch) => $fetch->class, $fetches);
-
-                return array_map(static fn (mixed $name) => $name instanceof Name ? $name->getLast() : '', $names);
-            }
-
-            /**
-             * How many nodes of the type the code holds that build the named class.
-             *
-             * @param  class-string  $type
-             */
-            private static function occurrencesOf(string $code, string $type, string $name): int
-            {
-                $statements = new ParserFactory()->createForNewestSupportedVersion()->parse($code) ?? [];
-                $nodes = new NodeFinder()->findInstanceOf($statements, $type);
-                $named = array_filter($nodes, static fn (object $node) => self::nameOf($node) === $name);
-
-                return count($named);
-            }
-
-            private static function nameOf(object $node): string
-            {
-                return $node instanceof New_ && $node->class instanceof Name ? $node->class->getLast() : '';
+                return [
+                    new ToolFixtureCase(
+                        'A rule the project must keep moves to the validators, a test that judges fixtures becomes a fixture case with its tool proof, a class with no test left is deleted and a test the tool cannot read stays',
+                        new TestsIntoValidators(
+                            'Tests\\Fixtures\\TestsIntoValidators\\Engine\\SampleTester',
+                            'tests/Fixtures/TestsIntoValidators/Tests',
+                            'Tests\\Fixtures\\TestsIntoValidators\\Tests',
+                        ),
+                        [
+                            'tests/Fixtures/TestsIntoValidators/Engine/SampleTester.php',
+                            'tests/Fixtures/TestsIntoValidators/Validators/LineLengthValidator.php',
+                            'tests/Fixtures/TestsIntoValidators/Validators/ShoutValidator.php',
+                            'tests/Fixtures/TestsIntoValidators/Validators/SilentValidator.php',
+                            'tests/Fixtures/TestsIntoValidators/Tests/LineLengthTest.php',
+                            'tests/Fixtures/TestsIntoValidators/Tests/ShoutTest.php',
+                        ],
+                    ),
+                ];
             }
         };
     }

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Tools;
 
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Tests\Architecture\Engine\RefactorToolTestCase;
+use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Support\ModelAccessors;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
@@ -65,5 +67,35 @@ final class ModelAnswersToAccessors extends RefactorTool implements TakesArgumen
     private function rewrittenCode(TreeFile $file): string
     {
         return ModelAccessors::rewritten($file->path, $file->committedCode(), $this->kept);
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * The accessors tool on a model with a text answer and a question; nothing is written.
+     */
+    public static function tests(): RefactorToolTestCase
+    {
+        return new class extends RefactorToolTestCase
+        {
+            /**
+             * @return list<ToolFixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [
+                    new ToolFixtureCase(
+                        'a text answer becomes an accessor and a question stays a method',
+                        new ModelAnswersToAccessors(),
+                        ['tests/Fixtures/RefactorTools/ModelAnswersToAccessors/Ticket.php'],
+                    ),
+                    new ToolFixtureCase(
+                        'an answer named in the kept list stays a method',
+                        new ModelAnswersToAccessors(['Tests\Fixtures\RefactorTools\ModelAnswersToAccessors\KeptTicket::heading']),
+                        ['tests/Fixtures/RefactorTools/ModelAnswersToAccessors/KeptTicket.php'],
+                    ),
+                ];
+            }
+        };
     }
 }

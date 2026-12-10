@@ -325,16 +325,6 @@ final readonly class HandlerReplyTypeScan extends ArchitectureValidator implemen
         return in_array($type, [Option::class, Some::class, None::class], true);
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('the parity shapes pass and each wrong result is found', ['tests/Fixtures/HandlerAnswerType'], [['line' => 18, 'message' => 'Tests\Fixtures\HandlerAnswerType\AfterCommitResultHandler::handle returns the protocol part App\Bus\Results\AfterCommit as its business result.'], ['line' => 14, 'message' => 'Tests\Fixtures\HandlerAnswerType\DecisionResultHandler::handle returns the protocol part App\States\Decisions\StateReplyDecision as its business result.'], ['line' => 13, 'message' => 'Tests\Fixtures\HandlerAnswerType\EventResultHandler::handle returns the protocol part Tests\Fixtures\HandlerAnswerType\CardDrawn as its business result.'], ['line' => 13, 'message' => 'Tests\Fixtures\HandlerAnswerType\WrongTypeHandler::handle\'s result int does not match its command\'s declared result string.']])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -346,6 +336,14 @@ final readonly class HandlerReplyTypeScan extends ArchitectureValidator implemen
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('the parity shapes pass and each wrong result is found', ['tests/Fixtures/HandlerAnswerType'], [['line' => 18, 'message' => 'Tests\Fixtures\HandlerAnswerType\AfterCommitResultHandler::handle returns the protocol part App\Bus\Results\AfterCommit as its business result.'], ['line' => 14, 'message' => 'Tests\Fixtures\HandlerAnswerType\DecisionResultHandler::handle returns the protocol part App\States\Decisions\StateReplyDecision as its business result.'], ['line' => 13, 'message' => 'Tests\Fixtures\HandlerAnswerType\EventResultHandler::handle returns the protocol part Tests\Fixtures\HandlerAnswerType\CardDrawn as its business result.'], ['line' => 13, 'message' => 'Tests\Fixtures\HandlerAnswerType\WrongTypeHandler::handle\'s result int does not match its command\'s declared result string.']])];
+            }
+
             public function test_the_parity_shapes_pass_and_each_wrong_result_is_found(): void
             {
                 $found = [];

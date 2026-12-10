@@ -252,16 +252,6 @@ final readonly class SupportCodeValidator extends ArchitectureValidator
         return $type;
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('subject specific code is refused and general code passes', ['tests/Fixtures/SupportCode'], ['Tests\Fixtures\SupportCode\Support\Concerns\FormatsInvoices: a trait only Tests\Fixtures\SupportCode\Billing uses belongs in that subject', 'Tests\Fixtures\SupportCode\Support\Contracts\Billing: an interface lives in the Contracts folder of the Support class it lets tests swap, or in its subject', 'Tests\Fixtures\SupportCode\Support\InvoiceListener: it acts (listens, reads, decides, handles or runs), so it belongs to the subject it acts for', 'Tests\Fixtures\SupportCode\Support\InvoiceTotal: it implements a project contract, so it is a part of that contract\'s subject, away from Support'], judge: new SupportCodeValidator('tests/Fixtures/SupportCode/Support', 'Tests\Fixtures\SupportCode\Support', ['Tests\Fixtures\SupportCode']))];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -273,6 +263,14 @@ final readonly class SupportCodeValidator extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('subject specific code is refused and general code passes', ['tests/Fixtures/SupportCode'], ['Tests\Fixtures\SupportCode\Support\Concerns\FormatsInvoices: a trait only Tests\Fixtures\SupportCode\Billing uses belongs in that subject', 'Tests\Fixtures\SupportCode\Support\Contracts\Billing: an interface lives in the Contracts folder of the Support class it lets tests swap, or in its subject', 'Tests\Fixtures\SupportCode\Support\InvoiceListener: it acts (listens, reads, decides, handles or runs), so it belongs to the subject it acts for', 'Tests\Fixtures\SupportCode\Support\InvoiceTotal: it implements a project contract, so it is a part of that contract\'s subject, away from Support'], judge: new SupportCodeValidator('tests/Fixtures/SupportCode/Support', 'Tests\Fixtures\SupportCode\Support', ['Tests\Fixtures\SupportCode']))];
+            }
+
             private const string FIXTURE = 'tests/Fixtures/SupportCode';
 
             private const string FIXTURE_NAMESPACE = 'Tests\\Fixtures\\SupportCode';

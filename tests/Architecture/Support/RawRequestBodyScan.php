@@ -9,6 +9,7 @@ use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Stmt\Class_;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -66,13 +67,22 @@ final readonly class RawRequestBodyScan extends ArchitectureValidator
         return $names;
     }
 
-    // ----------[ Fixtures ]----------
+    // ----------[ Tests ]----------
 
     /**
-     * @return list<FixtureCase>
+     * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function fixtures(): array
+    public function tests(): ArchitectureValidatorTestCase
     {
-        return [new FixtureCase('no request sends an array as its body', ['tests/Fixtures/HandBuiltRequests'], [['line' => 21, 'fault' => 'a request body written as an array: send a Data object'], ['line' => 28, 'fault' => 'a request body written as an array: send a Data object']]), new FixtureCase('an array body written inline or in a variable is listed and a data body is not', ['tests/Fixtures/HandBuiltRequests'], [['line' => 21, 'fault' => 'a request body written as an array: send a Data object'], ['line' => 28, 'fault' => 'a request body written as an array: send a Data object']])];
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('no request sends an array as its body', ['tests/Fixtures/HandBuiltRequests'], [['line' => 21, 'fault' => 'a request body written as an array: send a Data object'], ['line' => 28, 'fault' => 'a request body written as an array: send a Data object']]), new FixtureCase('an array body written inline or in a variable is listed and a data body is not', ['tests/Fixtures/HandBuiltRequests'], [['line' => 21, 'fault' => 'a request body written as an array: send a Data object'], ['line' => 28, 'fault' => 'a request body written as an array: send a Data object']])];
+            }
+        };
     }
 }

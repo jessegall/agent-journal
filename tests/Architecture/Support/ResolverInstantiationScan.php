@@ -56,16 +56,6 @@ final readonly class ResolverInstantiationScan extends ArchitectureValidator
         return ['line' => $made->getStartLine(), 'class' => $class];
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('a resolver made with new is found and one the factory makes is not', ['tests/Fixtures/ResolverInstantiation'], [['line' => 18, 'class' => 'Tests\Fixtures\ModelQueryOwnership\Resolvers\NoteCountResolver'], ['line' => 28, 'class' => 'App\Support\Resolver\CallbackResolver']]), new FixtureCase('no code makes a resolver with new', ['tests/Fixtures/ResolverInstantiation'], [['line' => 18, 'class' => 'Tests\Fixtures\ModelQueryOwnership\Resolvers\NoteCountResolver'], ['line' => 28, 'class' => 'App\Support\Resolver\CallbackResolver']])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -76,6 +66,14 @@ final readonly class ResolverInstantiationScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a resolver made with new is found and one the factory makes is not', ['tests/Fixtures/ResolverInstantiation'], [['line' => 18, 'class' => 'Tests\Fixtures\ModelQueryOwnership\Resolvers\NoteCountResolver'], ['line' => 28, 'class' => 'App\Support\Resolver\CallbackResolver']]), new FixtureCase('no code makes a resolver with new', ['tests/Fixtures/ResolverInstantiation'], [['line' => 18, 'class' => 'Tests\Fixtures\ModelQueryOwnership\Resolvers\NoteCountResolver'], ['line' => 28, 'class' => 'App\Support\Resolver\CallbackResolver']])];
+            }
+
             private const string FIXTURES = 'tests/Fixtures/ResolverInstantiation';
 
             public function test_a_resolver_made_with_new_is_found_and_one_the_factory_makes_is_not(): void

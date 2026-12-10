@@ -106,16 +106,6 @@ final readonly class HookMethodNameScan extends ArchitectureValidator
         ));
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('every hook method is named after its input', ['tests/Fixtures/HookMethodNames'], [['line' => 17, 'name' => 'onCompaction', 'expected' => 'onContextCompacted']]), new FixtureCase('a hook method named otherwise is found', ['tests/Fixtures/HookMethodNames'], [['line' => 17, 'name' => 'onCompaction', 'expected' => 'onContextCompacted']])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -126,6 +116,14 @@ final readonly class HookMethodNameScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('every hook method is named after its input', ['tests/Fixtures/HookMethodNames'], [['line' => 17, 'name' => 'onCompaction', 'expected' => 'onContextCompacted']]), new FixtureCase('a hook method named otherwise is found', ['tests/Fixtures/HookMethodNames'], [['line' => 17, 'name' => 'onCompaction', 'expected' => 'onContextCompacted']])];
+            }
+
             private const string HOW_TO_FIX = "Name each hook method on and the input it takes:\n";
 
             private const string FIXTURES = 'tests/Fixtures/HookMethodNames';

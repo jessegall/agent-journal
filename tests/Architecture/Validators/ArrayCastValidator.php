@@ -80,16 +80,6 @@ final readonly class ArrayCastValidator extends ArchitectureValidator
         return $type[1];
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('no model casts structured values to an array', ['tests/Fixtures/ArrayCasts/ShapedArrayCast.php'], ['30	column entries is cast to an array of list<array{name:string,size:int}>: cast it to a Data class or a collection of one', '31	column notes is cast to an array of no stated type: cast it to a Data class or a collection of one']), new FixtureCase('an array of shapes is listed and scalar arrays are not', ['tests/Fixtures/ArrayCasts/ShapedArrayCast.php'], ['30	column entries is cast to an array of list<array{name:string,size:int}>: cast it to a Data class or a collection of one', '31	column notes is cast to an array of no stated type: cast it to a Data class or a collection of one'])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -100,6 +90,14 @@ final readonly class ArrayCastValidator extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('no model casts structured values to an array', ['tests/Fixtures/ArrayCasts/ShapedArrayCast.php'], ['30	column entries is cast to an array of list<array{name:string,size:int}>: cast it to a Data class or a collection of one', '31	column notes is cast to an array of no stated type: cast it to a Data class or a collection of one']), new FixtureCase('an array of shapes is listed and scalar arrays are not', ['tests/Fixtures/ArrayCasts/ShapedArrayCast.php'], ['30	column entries is cast to an array of list<array{name:string,size:int}>: cast it to a Data class or a collection of one', '31	column notes is cast to an array of no stated type: cast it to a Data class or a collection of one'])];
+            }
+
             private const string UNTYPED_NOTES = 'column notes is cast to an array of no stated type';
 
             private const string TAGS = 'column tags';

@@ -87,16 +87,6 @@ final readonly class ReadTimeTypeTestScan extends ArchitectureValidator
             && in_array($condition->name->toString(), ['extendsType', 'matchesType'], true);
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('a loop that skips class names of the wrong type is listed and one that skips on a value or an object is not', ['tests/Fixtures/RegisteredTypesChecked/TabReader.php', 'tests/Fixtures/RegisteredTypesChecked'], [['line' => 20]])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -107,6 +97,14 @@ final readonly class ReadTimeTypeTestScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a loop that skips class names of the wrong type is listed and one that skips on a value or an object is not', ['tests/Fixtures/RegisteredTypesChecked/TabReader.php', 'tests/Fixtures/RegisteredTypesChecked'], [['line' => 20]])];
+            }
+
             #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
             public function test_no_loop_skips_entries_of_the_wrong_type_when_it_reads_them(): void
             {

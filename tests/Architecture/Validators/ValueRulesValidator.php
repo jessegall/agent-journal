@@ -54,16 +54,6 @@ final readonly class ValueRulesValidator extends ArchitectureValidator
         return 'Say the rule with a validation attribute; a rule no attribute says yet gets a new one.';
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('a value class with a rules method is listed and another class is not', ['tests/Fixtures/ValueRules/RuledValue.php', 'tests/Fixtures/ValueRules'], ['tests/Fixtures/ValueRules/RuledValue.php:16'])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -73,6 +63,14 @@ final readonly class ValueRulesValidator extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a value class with a rules method is listed and another class is not', ['tests/Fixtures/ValueRules/RuledValue.php', 'tests/Fixtures/ValueRules'], ['tests/Fixtures/ValueRules/RuledValue.php:16'])];
+            }
+
             public function test_a_value_class_with_a_rules_method_is_listed_and_another_class_is_not(): void
             {
                 $this->assertSame(

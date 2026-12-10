@@ -400,16 +400,6 @@ final readonly class PermissionDecisionScan extends ArchitectureValidator
         return $isCall && $returned->name instanceof Identifier && str_starts_with($returned->name->toString(), 'deny');
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('each shape of a hand written validation is found and a policy is not', ['tests/Fixtures/PermissionChecks'], [['line' => 18, 'class' => 'Tests\Fixtures\PermissionChecks\AccessAskingHandler', 'shape' => 'access-checked'], ['line' => 18, 'class' => 'Tests\Fixtures\PermissionChecks\CallerAssertingHandler', 'shape' => 'caller-asserted'], ['line' => 24, 'class' => 'Tests\Fixtures\PermissionChecks\CallerAssertingHandler', 'shape' => 'caller-refused'], ['line' => 18, 'class' => 'Tests\Fixtures\PermissionChecks\CallerRefusingHandler', 'shape' => 'caller-refused'], ['line' => 27, 'class' => 'Tests\Fixtures\PermissionChecks\CallerRefusingHandler', 'shape' => 'caller-refused'], ['line' => 14, 'class' => 'Tests\Fixtures\PermissionChecks\InboxAdmission', 'shape' => 'permission-decided']]), new FixtureCase('no permission validation is written by hand', ['tests/Fixtures/PermissionChecks'], [['line' => 18, 'class' => 'Tests\Fixtures\PermissionChecks\AccessAskingHandler', 'shape' => 'access-checked'], ['line' => 18, 'class' => 'Tests\Fixtures\PermissionChecks\CallerAssertingHandler', 'shape' => 'caller-asserted'], ['line' => 24, 'class' => 'Tests\Fixtures\PermissionChecks\CallerAssertingHandler', 'shape' => 'caller-refused'], ['line' => 18, 'class' => 'Tests\Fixtures\PermissionChecks\CallerRefusingHandler', 'shape' => 'caller-refused'], ['line' => 27, 'class' => 'Tests\Fixtures\PermissionChecks\CallerRefusingHandler', 'shape' => 'caller-refused'], ['line' => 14, 'class' => 'Tests\Fixtures\PermissionChecks\InboxAdmission', 'shape' => 'permission-decided']])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -421,6 +411,14 @@ final readonly class PermissionDecisionScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('each shape of a hand written validation is found and a policy is not', ['tests/Fixtures/PermissionChecks'], [['line' => 18, 'class' => 'Tests\Fixtures\PermissionChecks\AccessAskingHandler', 'shape' => 'access-checked'], ['line' => 18, 'class' => 'Tests\Fixtures\PermissionChecks\CallerAssertingHandler', 'shape' => 'caller-asserted'], ['line' => 24, 'class' => 'Tests\Fixtures\PermissionChecks\CallerAssertingHandler', 'shape' => 'caller-refused'], ['line' => 18, 'class' => 'Tests\Fixtures\PermissionChecks\CallerRefusingHandler', 'shape' => 'caller-refused'], ['line' => 27, 'class' => 'Tests\Fixtures\PermissionChecks\CallerRefusingHandler', 'shape' => 'caller-refused'], ['line' => 14, 'class' => 'Tests\Fixtures\PermissionChecks\InboxAdmission', 'shape' => 'permission-decided']]), new FixtureCase('no permission validation is written by hand', ['tests/Fixtures/PermissionChecks'], [['line' => 18, 'class' => 'Tests\Fixtures\PermissionChecks\AccessAskingHandler', 'shape' => 'access-checked'], ['line' => 18, 'class' => 'Tests\Fixtures\PermissionChecks\CallerAssertingHandler', 'shape' => 'caller-asserted'], ['line' => 24, 'class' => 'Tests\Fixtures\PermissionChecks\CallerAssertingHandler', 'shape' => 'caller-refused'], ['line' => 18, 'class' => 'Tests\Fixtures\PermissionChecks\CallerRefusingHandler', 'shape' => 'caller-refused'], ['line' => 27, 'class' => 'Tests\Fixtures\PermissionChecks\CallerRefusingHandler', 'shape' => 'caller-refused'], ['line' => 14, 'class' => 'Tests\Fixtures\PermissionChecks\InboxAdmission', 'shape' => 'permission-decided']])];
+            }
+
             private const string FIXTURES = 'tests/Fixtures/PermissionChecks';
 
             private const array AUTHORIZATION_CONTRACTS = [

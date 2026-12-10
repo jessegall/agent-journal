@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators;
 
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -45,5 +47,24 @@ final readonly class ModelCommandBoundaryValidator extends ArchitectureValidator
     public function message(): string
     {
         return 'A model never imports from the bus or a Commands namespace.';
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * Its own tests, for what its fixtures cannot say: none written yet.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a model outside a models folder is not judged', ['tests/Fixtures/ModelCommandBoundaryValidator/KeepsAway.php'], [])];
+            }
+        };
     }
 }

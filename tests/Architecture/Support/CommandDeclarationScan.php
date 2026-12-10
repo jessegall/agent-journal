@@ -94,16 +94,6 @@ final readonly class CommandDeclarationScan extends ArchitectureValidator
         return array_any($property->props, fn ($declared) => $declared->name->toString() === 'projectId');
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('a command outside its group entity or project and a group outside its entity are found', ['tests/Fixtures/CommandGroups'], [['class' => 'Tests\Fixtures\CommandGroups\Notes\Commands\AddNote\AddNoteCommand', 'hasProjectId' => true], ['class' => 'Tests\Fixtures\CommandGroups\Notes\Commands\DropNote\DropNoteCommand', 'hasProjectId' => false], ['class' => 'Tests\Fixtures\CommandGroups\Notes\Commands\MoveNote\MoveNoteCommand', 'hasProjectId' => true], ['class' => 'Tests\Fixtures\CommandGroups\Notes\Commands\RenameNote\RenameNoteCommand', 'hasProjectId' => false], ['class' => 'Tests\Fixtures\CommandGroups\Notes\Commands\TagNote\TagNoteCommand', 'hasProjectId' => false], ['class' => 'Tests\Fixtures\CommandGroups\Pins\Commands\AddPin\AddPinCommand', 'hasProjectId' => false]]), new FixtureCase('every command belongs to its group', ['tests/Fixtures/CommandGroups'], [['class' => 'Tests\Fixtures\CommandGroups\Notes\Commands\AddNote\AddNoteCommand', 'hasProjectId' => true], ['class' => 'Tests\Fixtures\CommandGroups\Notes\Commands\DropNote\DropNoteCommand', 'hasProjectId' => false], ['class' => 'Tests\Fixtures\CommandGroups\Notes\Commands\MoveNote\MoveNoteCommand', 'hasProjectId' => true], ['class' => 'Tests\Fixtures\CommandGroups\Notes\Commands\RenameNote\RenameNoteCommand', 'hasProjectId' => false], ['class' => 'Tests\Fixtures\CommandGroups\Notes\Commands\TagNote\TagNoteCommand', 'hasProjectId' => false], ['class' => 'Tests\Fixtures\CommandGroups\Pins\Commands\AddPin\AddPinCommand', 'hasProjectId' => false]])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -115,6 +105,14 @@ final readonly class CommandDeclarationScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a command outside its group entity or project and a group outside its entity are found', ['tests/Fixtures/CommandGroups'], [['class' => 'Tests\Fixtures\CommandGroups\Notes\Commands\AddNote\AddNoteCommand', 'hasProjectId' => true], ['class' => 'Tests\Fixtures\CommandGroups\Notes\Commands\DropNote\DropNoteCommand', 'hasProjectId' => false], ['class' => 'Tests\Fixtures\CommandGroups\Notes\Commands\MoveNote\MoveNoteCommand', 'hasProjectId' => true], ['class' => 'Tests\Fixtures\CommandGroups\Notes\Commands\RenameNote\RenameNoteCommand', 'hasProjectId' => false], ['class' => 'Tests\Fixtures\CommandGroups\Notes\Commands\TagNote\TagNoteCommand', 'hasProjectId' => false], ['class' => 'Tests\Fixtures\CommandGroups\Pins\Commands\AddPin\AddPinCommand', 'hasProjectId' => false]]), new FixtureCase('every command belongs to its group', ['tests/Fixtures/CommandGroups'], [['class' => 'Tests\Fixtures\CommandGroups\Notes\Commands\AddNote\AddNoteCommand', 'hasProjectId' => true], ['class' => 'Tests\Fixtures\CommandGroups\Notes\Commands\DropNote\DropNoteCommand', 'hasProjectId' => false], ['class' => 'Tests\Fixtures\CommandGroups\Notes\Commands\MoveNote\MoveNoteCommand', 'hasProjectId' => true], ['class' => 'Tests\Fixtures\CommandGroups\Notes\Commands\RenameNote\RenameNoteCommand', 'hasProjectId' => false], ['class' => 'Tests\Fixtures\CommandGroups\Notes\Commands\TagNote\TagNoteCommand', 'hasProjectId' => false], ['class' => 'Tests\Fixtures\CommandGroups\Pins\Commands\AddPin\AddPinCommand', 'hasProjectId' => false]])];
+            }
+
             private const string FIXTURES = 'tests/Fixtures/CommandGroups';
 
             public function test_a_command_outside_its_group_entity_or_project_and_a_group_outside_its_entity_are_found(): void

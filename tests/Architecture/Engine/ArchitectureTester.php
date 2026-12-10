@@ -304,6 +304,27 @@ final class ArchitectureTester
      */
     private const float NOTIFY_SECONDS = 2.0;
 
+    /**
+     * The environment value a run sets in its test processes once it walked every rule they read.
+     */
+    public const string WALKED_RUN = 'ARCHITECTURE_WALKED';
+
+    /**
+     * The environment value that names a run's test filter, so a walk covers only the rules the run reads.
+     */
+    public const string WALK_FILTER = 'ARCHITECTURE_FILTER';
+
+    /**
+     * The tests ArchitectureTest runs for each rule, as a run's filter names them.
+     */
+    private const array RULE_TESTS = [
+        'test_the_project_keeps_the_rule',
+        'test_the_rule_s_own_tests_pass',
+        'test_the_rule_proves_itself',
+        'test_the_rule_finds_exactly_what_its_fixtures_hold',
+        'test_the_rule_s_tool_fixes_its_fixtures',
+    ];
+
     private const array VALIDATORS = [
         AuthoredModelValidator::class,
         PureValidatorValidator::class,
@@ -660,7 +681,7 @@ final class ArchitectureTester
      */
     public static function fixturesOf(string $validator): array
     {
-        return self::validatorOf($validator)->fixtures();
+        return self::validatorOf($validator)->tests()->fixtures();
     }
 
     /**
@@ -680,7 +701,8 @@ final class ArchitectureTester
      */
     public static function hasWalked(): bool
     {
-        return self::$isWalked;
+        // A test process of a run that walked before it started needs no walk of its own: a rule reads its facts.
+        return self::$isWalked || getenv(self::WALKED_RUN) === '1';
     }
 
     /**
@@ -775,7 +797,7 @@ final class ArchitectureTester
      */
     private static function warmAll(): void
     {
-        $classes = [...self::VALIDATORS, ...self::FACT_SCANS];
+        $classes = array_values(array_filter([...self::VALIDATORS, ...self::FACT_SCANS], self::isAskedFor(...)));
         $validators = array_map(self::validatorOf(...), $classes);
         $filesByValidator = array_map(self::filesOf(...), $validators);
         $fileCount = count(array_unique(array_merge(...$filesByValidator)));
@@ -815,7 +837,7 @@ final class ArchitectureTester
     /**
      * Writes one progress line where a test run shows it, beside the tests' own output.
      */
-    private static function notify(string $line): void
+    public static function notify(string $line): void
     {
         $process = getenv('TEST_TOKEN') ?: getenv('WALK_WORKER');
         $worker = $process === false ? '' : " (worker {$process})";
@@ -829,7 +851,31 @@ final class ArchitectureTester
      */
     public static function progressFile(): string
     {
-        return storage_path('framework/testing/architecture-walk.log');
+        return storage_path('framework/architecture-progress.log');
+    }
+
+    /**
+     * Whether a run asks for the rule: every rule, unless the run names a test filter, then the rules one of whose
+     * tests the filter matches. Another rule's facts that a rule reads are collected when it reads them.
+     */
+    private static function isAskedFor(string $rule): bool
+    {
+        $filter = (string) getenv(self::WALK_FILTER);
+
+        if ($filter === '') {
+            return true;
+        }
+
+        $pattern = '/'.str_replace('/', '\\/', $filter).'/i';
+        $short = class_basename($rule);
+
+        foreach (self::RULE_TESTS as $test) {
+            if (@preg_match($pattern, "{$test} {$short}") === 1) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

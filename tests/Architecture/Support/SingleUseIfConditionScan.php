@@ -242,16 +242,6 @@ final readonly class SingleUseIfConditionScan extends ArchitectureValidator
         return $lineBefore === false ? 0 : $lineBefore + 1;
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('no if reads a variable that only holds its one condition', ['tests/Fixtures/SingleUseIfCondition/Cleanup.php', 'tests/Fixtures/SingleUseIfCondition/cleanup-folded.txt'], [['line' => 11, 'variable' => 'isLink', 'condition' => 'is_link($path)', 'assignmentStart' => 177, 'ifStart' => 212, 'conditionStart' => 224, 'conditionEnd' => 231], ['line' => 17, 'variable' => 'isMissing', 'condition' => 'file_exists($path)', 'assignmentStart' => 272, 'ifStart' => 316, 'conditionStart' => 328, 'conditionEnd' => 340]]), new FixtureCase('single conditions are found but joined ones chains and variables read again are not', ['tests/Fixtures/SingleUseIfCondition/Cleanup.php', 'tests/Fixtures/SingleUseIfCondition/cleanup-folded.txt'], [['line' => 11, 'variable' => 'isLink', 'condition' => 'is_link($path)', 'assignmentStart' => 177, 'ifStart' => 212, 'conditionStart' => 224, 'conditionEnd' => 231], ['line' => 17, 'variable' => 'isMissing', 'condition' => 'file_exists($path)', 'assignmentStart' => 272, 'ifStart' => 316, 'conditionStart' => 328, 'conditionEnd' => 340]])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -263,6 +253,14 @@ final readonly class SingleUseIfConditionScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('no if reads a variable that only holds its one condition', ['tests/Fixtures/SingleUseIfCondition/Cleanup.php', 'tests/Fixtures/SingleUseIfCondition/cleanup-folded.txt'], [['line' => 11, 'variable' => 'isLink', 'condition' => 'is_link($path)', 'assignmentStart' => 177, 'ifStart' => 212, 'conditionStart' => 224, 'conditionEnd' => 231], ['line' => 17, 'variable' => 'isMissing', 'condition' => 'file_exists($path)', 'assignmentStart' => 272, 'ifStart' => 316, 'conditionStart' => 328, 'conditionEnd' => 340]]), new FixtureCase('single conditions are found but joined ones chains and variables read again are not', ['tests/Fixtures/SingleUseIfCondition/Cleanup.php', 'tests/Fixtures/SingleUseIfCondition/cleanup-folded.txt'], [['line' => 11, 'variable' => 'isLink', 'condition' => 'is_link($path)', 'assignmentStart' => 177, 'ifStart' => 212, 'conditionStart' => 224, 'conditionEnd' => 231], ['line' => 17, 'variable' => 'isMissing', 'condition' => 'file_exists($path)', 'assignmentStart' => 272, 'ifStart' => 316, 'conditionStart' => 328, 'conditionEnd' => 340]])];
+            }
+
             private const string FIXTURE = 'tests/Fixtures/SingleUseIfCondition/Cleanup.php';
 
             private const string FOLDED_FIXTURE = 'tests/Fixtures/SingleUseIfCondition/cleanup-folded.txt';

@@ -11,6 +11,7 @@ use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Name;
 use PhpParser\Node\Scalar\String_;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -150,13 +151,22 @@ final readonly class ArchitectureTestValidator extends ArchitectureValidator
         };
     }
 
-    // ----------[ Fixtures ]----------
+    // ----------[ Tests ]----------
 
     /**
-     * @return list<FixtureCase>
+     * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function fixtures(): array
+    public function tests(): ArchitectureValidatorTestCase
     {
-        return [new FixtureCase('every architecture test asks a validator', ['tests/Fixtures/ArchitectureTestsThroughValidators'], []), new FixtureCase('a test that reads and parses is found and one that asks a validator is not', ['tests/Fixtures/ArchitectureTestsThroughValidators'], [])];
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('every architecture test asks a validator', ['tests/Fixtures/ArchitectureTestsThroughValidators'], []), new FixtureCase('a test that reads and parses is found and one that asks a validator is not', ['tests/Fixtures/ArchitectureTestsThroughValidators'], [])];
+            }
+        };
     }
 }

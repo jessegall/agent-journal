@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators;
 
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Support\DirectFileAccess;
 use Tests\Architecture\Support\FileFunctionScan;
 use Tests\Support\ScanCache\ParsedFile;
@@ -111,5 +112,81 @@ final readonly class DirectFileAccessValidator extends ArchitectureValidator
         return $result['exemption'] === null
             ? "{$path} {$result['form']}"
             : "exempt {$result['exemption']} {$path} {$result['form']}";
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * Its own tests, for what its fixtures cannot say: none written yet.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            private const string FIXTURE = 'tests/Fixtures/DirectFileAccessValidator/ReadsDisk.php';
+
+            public function test_a_file_function_in_app_is_a_site_with_its_line_and_form(): void
+            {
+                $facts = $this->validator->collect($this->fileAt('app/Planted.php'));
+
+                $this->assertSame('site', $facts[0]['kind']);
+                $this->assertSame('app/Planted.php file_get_contents()', $facts[0]['line']);
+                $this->assertStringStartsWith('app/Planted.php:11 file_get_contents(), use ', $facts[0]['where']);
+            }
+
+            public function test_a_file_of_the_files_area_is_left_alone(): void
+            {
+                $file = $this->fileAt(DirectFileAccess::FILES_AREA[0]);
+
+                $this->assertSame([], $this->validator->collect($file));
+            }
+
+            public function test_the_waiting_list_gives_its_sites_without_comments_and_empty_lines(): void
+            {
+                $list = ParsedFile::fromCode(
+                    base_path(DirectFileAccess::WAITING_LIST),
+                    "# sites still to move\n\napp/Old.php fopen()\n",
+                );
+
+                $facts = $this->validator->collect($list);
+
+                $this->assertSame([['kind' => 'listed', 'line' => 'app/Old.php fopen()', 'where' => 'app/Old.php fopen()']], $facts);
+            }
+
+            public function test_a_new_site_and_a_listed_site_the_code_no_longer_has_are_findings(): void
+            {
+                $facts = [
+                    'app/New.php' => [['kind' => 'site', 'line' => 'app/New.php fopen()', 'where' => 'app/New.php:4 fopen(), use Files']],
+                    'list' => [['kind' => 'listed', 'line' => 'app/Gone.php fopen()', 'where' => 'app/Gone.php fopen()']],
+                ];
+
+                $found = $this->validator->validate($facts);
+
+                $this->assertSame([
+                    '  new: app/New.php:4 fopen(), use Files',
+                    '  gone: app/Gone.php fopen() is listed but no longer in the code; remove its line from '
+                        .DirectFileAccess::WAITING_LIST,
+                ], $found);
+            }
+
+            public function test_a_listed_site_that_the_code_still_has_is_no_finding(): void
+            {
+                $facts = [
+                    'app/Old.php' => [['kind' => 'site', 'line' => 'app/Old.php fopen()', 'where' => 'app/Old.php:4 fopen(), use Files']],
+                    'list' => [['kind' => 'listed', 'line' => 'app/Old.php fopen()', 'where' => 'app/Old.php fopen()']],
+                ];
+
+                $this->assertSame([], $this->validator->validate($facts));
+            }
+
+            private function fileAt(string $relative): ParsedFile
+            {
+                $fixture = (string) file_get_contents(base_path(self::FIXTURE));
+                // The path ends the code, so each file is its own text and the scan cache parses it once.
+                $code = "{$fixture}\n// {$relative}\n";
+
+                return ParsedFile::fromCode(base_path($relative), $code);
+            }
+        };
     }
 }

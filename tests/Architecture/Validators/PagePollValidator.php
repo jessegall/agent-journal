@@ -180,16 +180,6 @@ final readonly class PagePollValidator extends ArchitectureValidator
         return false;
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('polls and timed page reads are found in core and domains', ['tests/Fixtures/PagePolls'], ['3', '7', '1', '5', '10'])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -199,6 +189,14 @@ final readonly class PagePollValidator extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('polls and timed page reads are found in core and domains', ['tests/Fixtures/PagePolls'], ['3', '7', '1', '5', '10'])];
+            }
+
             public function test_browser_pages_do_not_poll_for_server_data(): void
             {
                 $root = base_path();

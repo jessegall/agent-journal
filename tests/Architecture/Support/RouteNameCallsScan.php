@@ -120,16 +120,6 @@ final readonly class RouteNameCallsScan extends ArchitectureValidator
         return $node instanceof ClassLike ? (string) $node->namespacedName : '';
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('a call naming a parameter by an old name is named', ['tests/Fixtures/RouteParameters/ConstantNamedCall.php', 'tests/Fixtures/RouteParameters/RenamedParameterCall.php', 'tests/Fixtures/RouteParameters'], ['accounts.account|accountId|tests/Fixtures/RouteParameters/ConstantNamedCall.php:17', 'reminders.list|tab|tests/Fixtures/RouteParameters/ConstantNamedCall.php:22', 'accounts.account|accountId|tests/Fixtures/RouteParameters/RenamedParameterCall.php:14'])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -140,6 +130,14 @@ final readonly class RouteNameCallsScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a call naming a parameter by an old name is named', ['tests/Fixtures/RouteParameters/ConstantNamedCall.php', 'tests/Fixtures/RouteParameters/RenamedParameterCall.php', 'tests/Fixtures/RouteParameters'], ['accounts.account|accountId|tests/Fixtures/RouteParameters/ConstantNamedCall.php:17', 'reminders.list|tab|tests/Fixtures/RouteParameters/ConstantNamedCall.php:22', 'accounts.account|accountId|tests/Fixtures/RouteParameters/RenamedParameterCall.php:14'])];
+            }
+
             /**
              * The query values that choose what a page shows, which each have a route path of their own instead.
              */

@@ -7,6 +7,7 @@ namespace Tests\Architecture\Support;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -78,13 +79,22 @@ final readonly class JournalCallScan extends ArchitectureValidator
         return ['line' => $call->getStartLine(), 'method' => $name];
     }
 
-    // ----------[ Fixtures ]----------
+    // ----------[ Tests ]----------
 
     /**
-     * @return list<FixtureCase>
+     * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function fixtures(): array
+    public function tests(): ArchitectureValidatorTestCase
     {
-        return [new FixtureCase('only calls on the journal count as its verbs', ['tests/Fixtures/JournalCalls/JournalCaller.php'], [['line' => 17, 'method' => 'put'], ['line' => 22, 'method' => 'idleAgent'], ['line' => 22, 'method' => 'owner'], ['line' => 27, 'method' => 'run']])];
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('only calls on the journal count as its verbs', ['tests/Fixtures/JournalCalls/JournalCaller.php'], [['line' => 17, 'method' => 'put'], ['line' => 22, 'method' => 'idleAgent'], ['line' => 22, 'method' => 'owner'], ['line' => 27, 'method' => 'run']])];
+            }
+        };
     }
 }

@@ -162,16 +162,6 @@ final readonly class SourceShapedValueScan extends ArchitectureValidator
         return $printer->prettyPrintExpr($left) === $printer->prettyPrintExpr($right);
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('ternary match shorthand and coalesce report a method result', ['tests/Fixtures/SourceShapedValues/ReadCursor.php'], [12, 13, 17, 18])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -181,6 +171,14 @@ final readonly class SourceShapedValueScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('ternary match shorthand and coalesce report a method result', ['tests/Fixtures/SourceShapedValues/ReadCursor.php'], [12, 13, 17, 18])];
+            }
+
             #[TimeLimit(seconds: 15, reason: 'It scans PHP source for callers that reshape method results.')]
             public function test_method_results_are_shaped_where_they_are_returned(): void
             {

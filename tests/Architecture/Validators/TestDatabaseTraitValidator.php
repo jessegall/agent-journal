@@ -10,6 +10,7 @@ use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PhpParser\Node\Stmt\TraitUse;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -92,13 +93,22 @@ final readonly class TestDatabaseTraitValidator extends ArchitectureValidator
         return $path === base_path(self::HOOK_TRAIT) || str_starts_with($path, $fixtures.'/');
     }
 
-    // ----------[ Fixtures ]----------
+    // ----------[ Tests ]----------
 
     /**
-     * @return list<FixtureCase>
+     * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function fixtures(): array
+    public function tests(): ArchitectureValidatorTestCase
     {
-        return [new FixtureCase('a test case using a laravel database trait is named', ['tests/Fixtures/TestDatabaseTraits', 'tests/Fixtures/TestDatabaseTraits/RefreshingCase.php'], [])];
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a test case using a laravel database trait is named', ['tests/Fixtures/TestDatabaseTraits', 'tests/Fixtures/TestDatabaseTraits/RefreshingCase.php'], [])];
+            }
+        };
     }
 }

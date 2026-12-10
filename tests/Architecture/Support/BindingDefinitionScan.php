@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -24,5 +25,15 @@ final readonly class BindingDefinitionScan extends ArchitectureValidator
     public function collect(ParsedFile $file): array
     {
         return BindingRuleValidator::definitionsIn($file);
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * Its own tests, for what its fixtures cannot say: none written yet.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase {};
     }
 }

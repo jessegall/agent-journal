@@ -13,6 +13,8 @@ use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\ClassLike;
+use Tests\Architecture\Engine\RefactorToolTestCase;
+use Tests\Architecture\Engine\ToolFixtureCase;
 use Tools\Refactoring\PHP\Support\ClassNameText;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
@@ -133,5 +135,40 @@ final class RenameDataKeys extends RefactorTool implements TakesArguments
         }
 
         return $isChanged;
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * The key of the named class's from call is renamed, while the same key in another class's call stays.
+     */
+    public static function tests(): RefactorToolTestCase
+    {
+        return new class extends RefactorToolTestCase
+        {
+            /**
+             * @return list<ToolFixtureCase>
+             */
+            public function fixtures(): array
+            {
+                $renames = ['Tests\Fixtures\RefactorTools\RenameDataKeys\Crate' => ['mass' => 'weight']];
+
+                return [
+                    new ToolFixtureCase(
+                        'Only the keys of the named class are renamed, the same key of another class stays.',
+                        new RenameDataKeys($renames),
+                        ['tests/Fixtures/RefactorTools/RenameDataKeys/Shipment.php'],
+                    ),
+                ];
+            }
+
+            public function test_arguments_are_read_into_renames(): void
+            {
+                $class = 'Tests\Fixtures\RefactorTools\RenameDataKeys\Crate';
+                $tool = RenameDataKeys::fromArguments(["property \\{$class} mass weight", 'property Other\Thing a b']);
+
+                $this->assertEquals(new RenameDataKeys([$class => ['mass' => 'weight'], 'Other\Thing' => ['a' => 'b']]), $tool);
+            }
+        };
     }
 }

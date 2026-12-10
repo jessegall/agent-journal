@@ -444,16 +444,6 @@ final readonly class OutsideQueryValidator extends ArchitectureValidator
         return $parent?->namespacedName?->toString();
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('no query filters or orders outside its model', ['tests/Fixtures/OutsideQueries'], [['modelTraits', 'Tests\Fixtures\OutsideQueries\Note', []], ['scope', 'Tests\Fixtures\OutsideQueries\Note', 'byAuthor'], ['scope', 'Tests\Fixtures\OutsideQueries\Note', 'newestFirst'], ['chain', 25, 'Tests\Fixtures\OutsideQueries\Note', 'self', 'where', ['where', 'latest', 'limit', 'get', 'all']], ['chain', 36, 'Tests\Fixtures\OutsideQueries\Note', null, 'where', ['where']], ['chain', 45, 'Tests\Fixtures\OutsideQueries\Note', null, 'latest', ['latest']], ['chain', 15, 'Tests\Fixtures\OutsideQueries\NoteReader', 'Tests\Fixtures\OutsideQueries\Note', 'byAuthor', ['byAuthor', 'newestFirst', 'first']], ['chain', 20, 'Tests\Fixtures\OutsideQueries\NoteReader', 'Tests\Fixtures\OutsideQueries\Note', 'whereKey', ['whereKey', 'lockForUpdate', 'firstOrFail']], ['chain', 25, 'Tests\Fixtures\OutsideQueries\NoteReader', 'Tests\Fixtures\OutsideQueries\Note', 'where', ['where', 'first']], ['chain', 30, 'Tests\Fixtures\OutsideQueries\NoteReader', 'Tests\Fixtures\OutsideQueries\Note', 'byAuthor', ['byAuthor', 'orderBy', 'first']]]), new FixtureCase('a raw filter or order from outside is listed and scopes key reads and the models are not', ['tests/Fixtures/OutsideQueries'], [['modelTraits', 'Tests\Fixtures\OutsideQueries\Note', []], ['scope', 'Tests\Fixtures\OutsideQueries\Note', 'byAuthor'], ['scope', 'Tests\Fixtures\OutsideQueries\Note', 'newestFirst'], ['chain', 25, 'Tests\Fixtures\OutsideQueries\Note', 'self', 'where', ['where', 'latest', 'limit', 'get', 'all']], ['chain', 36, 'Tests\Fixtures\OutsideQueries\Note', null, 'where', ['where']], ['chain', 45, 'Tests\Fixtures\OutsideQueries\Note', null, 'latest', ['latest']], ['chain', 15, 'Tests\Fixtures\OutsideQueries\NoteReader', 'Tests\Fixtures\OutsideQueries\Note', 'byAuthor', ['byAuthor', 'newestFirst', 'first']], ['chain', 20, 'Tests\Fixtures\OutsideQueries\NoteReader', 'Tests\Fixtures\OutsideQueries\Note', 'whereKey', ['whereKey', 'lockForUpdate', 'firstOrFail']], ['chain', 25, 'Tests\Fixtures\OutsideQueries\NoteReader', 'Tests\Fixtures\OutsideQueries\Note', 'where', ['where', 'first']], ['chain', 30, 'Tests\Fixtures\OutsideQueries\NoteReader', 'Tests\Fixtures\OutsideQueries\Note', 'byAuthor', ['byAuthor', 'orderBy', 'first']]])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -464,6 +454,14 @@ final readonly class OutsideQueryValidator extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('no query filters or orders outside its model', ['tests/Fixtures/OutsideQueries'], [['modelTraits', 'Tests\Fixtures\OutsideQueries\Note', []], ['scope', 'Tests\Fixtures\OutsideQueries\Note', 'byAuthor'], ['scope', 'Tests\Fixtures\OutsideQueries\Note', 'newestFirst'], ['chain', 25, 'Tests\Fixtures\OutsideQueries\Note', 'self', 'where', ['where', 'latest', 'limit', 'get', 'all']], ['chain', 36, 'Tests\Fixtures\OutsideQueries\Note', null, 'where', ['where']], ['chain', 45, 'Tests\Fixtures\OutsideQueries\Note', null, 'latest', ['latest']], ['chain', 15, 'Tests\Fixtures\OutsideQueries\NoteReader', 'Tests\Fixtures\OutsideQueries\Note', 'byAuthor', ['byAuthor', 'newestFirst', 'first']], ['chain', 20, 'Tests\Fixtures\OutsideQueries\NoteReader', 'Tests\Fixtures\OutsideQueries\Note', 'whereKey', ['whereKey', 'lockForUpdate', 'firstOrFail']], ['chain', 25, 'Tests\Fixtures\OutsideQueries\NoteReader', 'Tests\Fixtures\OutsideQueries\Note', 'where', ['where', 'first']], ['chain', 30, 'Tests\Fixtures\OutsideQueries\NoteReader', 'Tests\Fixtures\OutsideQueries\Note', 'byAuthor', ['byAuthor', 'orderBy', 'first']]]), new FixtureCase('a raw filter or order from outside is listed and scopes key reads and the models are not', ['tests/Fixtures/OutsideQueries'], [['modelTraits', 'Tests\Fixtures\OutsideQueries\Note', []], ['scope', 'Tests\Fixtures\OutsideQueries\Note', 'byAuthor'], ['scope', 'Tests\Fixtures\OutsideQueries\Note', 'newestFirst'], ['chain', 25, 'Tests\Fixtures\OutsideQueries\Note', 'self', 'where', ['where', 'latest', 'limit', 'get', 'all']], ['chain', 36, 'Tests\Fixtures\OutsideQueries\Note', null, 'where', ['where']], ['chain', 45, 'Tests\Fixtures\OutsideQueries\Note', null, 'latest', ['latest']], ['chain', 15, 'Tests\Fixtures\OutsideQueries\NoteReader', 'Tests\Fixtures\OutsideQueries\Note', 'byAuthor', ['byAuthor', 'newestFirst', 'first']], ['chain', 20, 'Tests\Fixtures\OutsideQueries\NoteReader', 'Tests\Fixtures\OutsideQueries\Note', 'whereKey', ['whereKey', 'lockForUpdate', 'firstOrFail']], ['chain', 25, 'Tests\Fixtures\OutsideQueries\NoteReader', 'Tests\Fixtures\OutsideQueries\Note', 'where', ['where', 'first']], ['chain', 30, 'Tests\Fixtures\OutsideQueries\NoteReader', 'Tests\Fixtures\OutsideQueries\Note', 'byAuthor', ['byAuthor', 'orderBy', 'first']]])];
+            }
+
             private const string HOW_TO_FIX = 'Filter and order each through a scope of its model: ';
 
             private const string FIXTURE = 'tests/Fixtures/OutsideQueries';

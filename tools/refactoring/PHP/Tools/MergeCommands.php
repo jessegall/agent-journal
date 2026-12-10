@@ -20,6 +20,8 @@ use PhpParser\Node\UnionType;
 use PhpParser\Node\UseItem;
 use ReflectionClass;
 use ReflectionMethod;
+use Tests\Architecture\Engine\RefactorToolTestCase;
+use Tests\Architecture\Engine\ToolFixtureCase;
 use Tools\Refactoring\PHP\Steps\DropUnusedImports;
 use Tools\Refactoring\PHP\Support\ClassNameText;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
@@ -399,5 +401,53 @@ final class MergeCommands extends RefactorTool implements TakesArguments
     private static function note(TreeFile $file, string $message): void
     {
         fwrite(STDERR, "by hand: {$file->path}: {$message}\n");
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * The merge on a caller of a retired command: a new of it becomes the replacement filled from the template and its
+     * type follows, a call whose template names no argument stays, and nothing is written.
+     */
+    public static function tests(): RefactorToolTestCase
+    {
+        return new class extends RefactorToolTestCase
+        {
+            private const string RETIRED = 'Tests\Fixtures\RefactorTools\MergeCommands\Retired\CloseTicketCommand';
+
+            private const string REPLACEMENT = 'Tests\Fixtures\RefactorTools\MergeCommands\Replacement\ReviseTicketCommand';
+
+            /**
+             * @return list<ToolFixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [
+                    new ToolFixtureCase(
+                        'a retired command is built as its replacement from the template and its type follows',
+                        MergeCommands::fromArguments([self::RETIRED.' | '.self::REPLACEMENT.' | {ticketId}, true']),
+                        ['tests/Fixtures/RefactorTools/MergeCommands/Desk.php'],
+                    ),
+                    new ToolFixtureCase(
+                        'a call whose template names no argument of it stays as it is',
+                        MergeCommands::fromArguments([self::RETIRED.' | '.self::REPLACEMENT.' | {missing}, true']),
+                        ['tests/Fixtures/RefactorTools/MergeCommands/Stuck.php'],
+                    ),
+                ];
+            }
+
+            public function test_a_list_with_no_lines_is_refused(): void
+            {
+                try {
+                    MergeCommands::fromArguments([]);
+                } catch (InvalidArgumentException $refusal) {
+                    $this->assertInstanceOf(InvalidArgumentException::class, $refusal);
+
+                    return;
+                }
+
+                $this->fail('No InvalidArgumentException was thrown.');
+            }
+        };
     }
 }

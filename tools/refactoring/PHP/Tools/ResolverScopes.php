@@ -20,6 +20,8 @@ use PhpParser\Node\Expr;
 use PhpParser\Node\Stmt;
 use PhpParser\PrettyPrinter\Standard;
 use RuntimeException;
+use Tests\Architecture\Engine\RefactorToolTestCase;
+use Tests\Architecture\Engine\ToolFixtureCase;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TreeFile;
@@ -588,5 +590,33 @@ final class ResolverScopes extends RefactorTool
         }
 
         return 'value';
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * The resolver-scopes tool on a resolver whose model has one scope; nothing is written.
+     */
+    public static function tests(): RefactorToolTestCase
+    {
+        return new class extends RefactorToolTestCase
+        {
+            /**
+             * @return list<ToolFixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [
+                    new ToolFixtureCase(
+                        'a resolver whose model has a scope uses a new trait holding the scope by name',
+                        new ResolverScopes(),
+                        [
+                            'tests/Fixtures/RefactorTools/ResolverScopes/Memo.php',
+                            'tests/Fixtures/RefactorTools/ResolverScopes/MemoResolver.php',
+                        ],
+                    ),
+                ];
+            }
+        };
     }
 }

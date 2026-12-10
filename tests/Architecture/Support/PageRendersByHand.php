@@ -16,6 +16,7 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\ClassMethod;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -109,13 +110,22 @@ final readonly class PageRendersByHand extends ArchitectureValidator
         return $node->getStartLine();
     }
 
-    // ----------[ Fixtures ]----------
+    // ----------[ Tests ]----------
 
     /**
-     * @return list<FixtureCase>
+     * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function fixtures(): array
+    public function tests(): ArchitectureValidatorTestCase
     {
-        return [new FixtureCase('a render call a built page object and a page object return of any page are found and render page is not', ['tests/Fixtures/PageActions/Controllers'], [12, 14, 19, 25, 17, 22])];
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a render call a built page object and a page object return of any page are found and render page is not', ['tests/Fixtures/PageActions/Controllers'], [12, 14, 19, 25, 17, 22])];
+            }
+        };
     }
 }

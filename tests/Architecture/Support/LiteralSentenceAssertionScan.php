@@ -189,16 +189,6 @@ final readonly class LiteralSentenceAssertionScan extends ArchitectureValidator
         ));
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('no test asserts a literal sentence', ['tests/Fixtures/LiteralSentences'], [['line' => 17, 'sentence' => 'The task was closed.'], ['line' => 25, 'sentence' => 'The task was closed.'], ['line' => 25, 'sentence' => 'The plan was started.']]), new FixtureCase('a sentence is found alone and inside nested lists but single words pass', ['tests/Fixtures/LiteralSentences'], [['line' => 17, 'sentence' => 'The task was closed.'], ['line' => 25, 'sentence' => 'The task was closed.'], ['line' => 25, 'sentence' => 'The plan was started.']])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -209,6 +199,14 @@ final readonly class LiteralSentenceAssertionScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('no test asserts a literal sentence', ['tests/Fixtures/LiteralSentences'], [['line' => 17, 'sentence' => 'The task was closed.'], ['line' => 25, 'sentence' => 'The task was closed.'], ['line' => 25, 'sentence' => 'The plan was started.']]), new FixtureCase('a sentence is found alone and inside nested lists but single words pass', ['tests/Fixtures/LiteralSentences'], [['line' => 17, 'sentence' => 'The task was closed.'], ['line' => 25, 'sentence' => 'The task was closed.'], ['line' => 25, 'sentence' => 'The plan was started.']])];
+            }
+
             private const string HOW_TO_FIX = 'Assert the exception class and its fields, or what the code builds.';
 
             private const string FIXTURE = 'tests/Fixtures/LiteralSentences';

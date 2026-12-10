@@ -8,6 +8,7 @@ use PhpParser\Node;
 use PhpParser\Node\InterpolatedStringPart;
 use PhpParser\Node\Scalar\String_;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -51,13 +52,22 @@ final readonly class TransactionSqlScan extends ArchitectureValidator
         return $text instanceof String_ ? $text->value : ($text instanceof InterpolatedStringPart ? $text->value : '');
     }
 
-    // ----------[ Fixtures ]----------
+    // ----------[ Tests ]----------
 
     /**
-     * @return list<FixtureCase>
+     * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function fixtures(): array
+    public function tests(): ArchitectureValidatorTestCase
     {
-        return [new FixtureCase('a raw transaction and its sql are found (2)', ['tests/Fixtures/Bus/Bypass/OpensTransaction.php', 'tests/Fixtures/Bus/Bypass/SetsTransactionLimit.php', 'tests/Fixtures/Bus/Bypass'], [['line' => 15, 'words' => 'SET LOCAL, lock_timeout']])];
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a raw transaction and its sql are found (2)', ['tests/Fixtures/Bus/Bypass/OpensTransaction.php', 'tests/Fixtures/Bus/Bypass/SetsTransactionLimit.php', 'tests/Fixtures/Bus/Bypass'], [['line' => 15, 'words' => 'SET LOCAL, lock_timeout']])];
+            }
+        };
     }
 }

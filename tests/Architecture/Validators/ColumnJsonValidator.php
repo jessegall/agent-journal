@@ -152,16 +152,6 @@ final readonly class ColumnJsonValidator extends ArchitectureValidator
             && in_array($node->name->getLast(), ['json_encode', 'json_decode'], true);
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('no model or cast writes a column as json by hand', ['tests/Fixtures/ColumnJson'], ['22	Receipt::keep writes or reads JSON by hand: cast the column to its Data class and let Laravel Data do it', '23	ReceiptLinesCast::get writes or reads JSON by hand: cast the column to its Data class and let Laravel Data do it']), new FixtureCase('hand json is listed and digests and plain classes are not', ['tests/Fixtures/ColumnJson'], ['22	Receipt::keep writes or reads JSON by hand: cast the column to its Data class and let Laravel Data do it', '23	ReceiptLinesCast::get writes or reads JSON by hand: cast the column to its Data class and let Laravel Data do it'])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -173,6 +163,14 @@ final readonly class ColumnJsonValidator extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('no model or cast writes a column as json by hand', ['tests/Fixtures/ColumnJson'], ['22	Receipt::keep writes or reads JSON by hand: cast the column to its Data class and let Laravel Data do it', '23	ReceiptLinesCast::get writes or reads JSON by hand: cast the column to its Data class and let Laravel Data do it']), new FixtureCase('hand json is listed and digests and plain classes are not', ['tests/Fixtures/ColumnJson'], ['22	Receipt::keep writes or reads JSON by hand: cast the column to its Data class and let Laravel Data do it', '23	ReceiptLinesCast::get writes or reads JSON by hand: cast the column to its Data class and let Laravel Data do it'])];
+            }
+
             private const string HOW_TO_FIX = 'Cast the column to its Data class instead of encoding it by hand: ';
 
             private const string FIXTURE = 'tests/Fixtures/ColumnJson';

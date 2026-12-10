@@ -13,6 +13,7 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -193,13 +194,22 @@ final readonly class StateBehaviourScan extends ArchitectureValidator
             && ParsedFile::extendsType($expression->class->toString(), Behaviour::class);
     }
 
-    // ----------[ Fixtures ]----------
+    // ----------[ Tests ]----------
 
     /**
-     * @return list<FixtureCase>
+     * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function fixtures(): array
+    public function tests(): ArchitectureValidatorTestCase
     {
-        return [new FixtureCase('cached instantiation is named and a conditional local list passes', ['tests/Fixtures/StateBehaviours'], ['14 a behavior cannot keep mutable progress', '22 only the stack asks a state if it is finished', '11 a receiver cannot store a behavior', '15 behaviours must return a list of fresh named behaviours'])];
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('cached instantiation is named and a conditional local list passes', ['tests/Fixtures/StateBehaviours'], ['14 a behavior cannot keep mutable progress', '22 only the stack asks a state if it is finished', '11 a receiver cannot store a behavior', '15 behaviours must return a list of fresh named behaviours'])];
+            }
+        };
     }
 }

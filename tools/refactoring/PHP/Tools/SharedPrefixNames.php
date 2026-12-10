@@ -8,6 +8,8 @@ use PhpParser\Comment\Doc;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
+use Tests\Architecture\Engine\RefactorToolTestCase;
+use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Validators\SharedPrefixNamesValidator;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
@@ -122,5 +124,30 @@ final class SharedPrefixNames extends RefactorTool
         if ($renamed !== $comment->getText()) {
             $method->setDocComment(new Doc($renamed));
         }
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * A parameter whose leading word the class already says loses it, in its uses and in its @param line.
+     */
+    public static function tests(): RefactorToolTestCase
+    {
+        return new class extends RefactorToolTestCase
+        {
+            /**
+             * @return list<ToolFixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [
+                    new ToolFixtureCase(
+                        'The leading word goes from the parameter, its uses and its doc line.',
+                        new SharedPrefixNames(),
+                        ['tests/Fixtures/RefactorTools/SharedPrefixNames/NoteLabeler.php'],
+                    ),
+                ];
+            }
+        };
     }
 }

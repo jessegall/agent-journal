@@ -146,16 +146,6 @@ final readonly class BusDispatchScan extends ArchitectureValidator
         return new DispatchToYield();
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('a dispatching handler listener and support are found and a yielding handler is not', ['tests/Fixtures/BusDispatch'], ['Tests\Fixtures\BusDispatch\Commands\DispatchingHandler', 'Tests\Fixtures\BusDispatch\Listeners\RaiseFactListener', 'Tests\Fixtures\BusDispatch\Support\FactSendingSupport'], leftAfterTool: [FactSendingSupport::class]), new FixtureCase('no bus code dispatches itself', ['tests/Fixtures/BusDispatch'], ['Tests\Fixtures\BusDispatch\Commands\DispatchingHandler', 'Tests\Fixtures\BusDispatch\Listeners\RaiseFactListener', 'Tests\Fixtures\BusDispatch\Support\FactSendingSupport'])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -167,6 +157,14 @@ final readonly class BusDispatchScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a dispatching handler listener and support are found and a yielding handler is not', ['tests/Fixtures/BusDispatch'], ['Tests\Fixtures\BusDispatch\Commands\DispatchingHandler', 'Tests\Fixtures\BusDispatch\Listeners\RaiseFactListener', 'Tests\Fixtures\BusDispatch\Support\FactSendingSupport'], leftAfterTool: [FactSendingSupport::class]), new FixtureCase('no bus code dispatches itself', ['tests/Fixtures/BusDispatch'], ['Tests\Fixtures\BusDispatch\Commands\DispatchingHandler', 'Tests\Fixtures\BusDispatch\Listeners\RaiseFactListener', 'Tests\Fixtures\BusDispatch\Support\FactSendingSupport'])];
+            }
+
             private const string FIXTURES = 'tests/Fixtures/BusDispatch';
 
             private const string FIX = 'Yield the fact or the command instead; php tools/refactor dispatch-to-yield '

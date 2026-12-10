@@ -21,6 +21,8 @@ use ReflectionMethod;
 use ReflectionNamedType;
 use ReflectionParameter;
 use Tests\Architecture\Engine\ArchitectureTester;
+use Tests\Architecture\Engine\RefactorToolTestCase;
+use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Support\CallGraphScan;
 use Tests\Architecture\Support\ChangeCommandSource;
 use Tests\Support\ScanCache\DomainFileReader;
@@ -691,5 +693,38 @@ final class ExtractChangeCommands extends RefactorTool
     private static function note(string $message): void
     {
         fwrite(STDERR, "by hand: {$message}\n");
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * The tool reads the call graph of the whole project and edits only handlers of its tree that reach a change two
+     * commands make; a handler with no change stays untouched, and a new command is named verb, model, then the rest.
+     */
+    public static function tests(): RefactorToolTestCase
+    {
+        return new class extends RefactorToolTestCase
+        {
+            /**
+             * @return list<ToolFixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [
+                    new ToolFixtureCase(
+                        'a handler that makes no model change is left alone',
+                        new ExtractChangeCommands(),
+                        ['tests/Fixtures/RefactorTools/ExtractChangeCommands/CloseDeskHandler.php'],
+                    ),
+                ];
+            }
+
+            public function test_a_new_command_is_named_verb_then_model_then_the_rest_of_the_method(): void
+            {
+                $name = new ReflectionMethod(ExtractChangeCommands::class, 'commandNameOf')->invoke(null, 'endTurn', 'AgentSession');
+
+                $this->assertSame('EndAgentSessionTurn', $name);
+            }
+        };
     }
 }

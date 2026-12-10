@@ -230,16 +230,6 @@ final readonly class CodeReadScan extends ArchitectureValidator
         return $read->getType();
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('every architecture test reads the code through the scan cache', ['tests/Fixtures/ArchitectureCodeReads'], [['line' => 17, 'read' => 'ParserFactory'], ['line' => 20, 'read' => 'token_get_all'], ['line' => 21, 'read' => 'ParsedFile']]), new FixtureCase('a parser and a parse or tokenizing per file are listed and cheap reads are not', ['tests/Fixtures/ArchitectureCodeReads'], [['line' => 17, 'read' => 'ParserFactory'], ['line' => 20, 'read' => 'token_get_all'], ['line' => 21, 'read' => 'ParsedFile']])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -250,6 +240,14 @@ final readonly class CodeReadScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('every architecture test reads the code through the scan cache', ['tests/Fixtures/ArchitectureCodeReads'], [['line' => 17, 'read' => 'ParserFactory'], ['line' => 20, 'read' => 'token_get_all'], ['line' => 21, 'read' => 'ParsedFile']]), new FixtureCase('a parser and a parse or tokenizing per file are listed and cheap reads are not', ['tests/Fixtures/ArchitectureCodeReads'], [['line' => 17, 'read' => 'ParserFactory'], ['line' => 20, 'read' => 'token_get_all'], ['line' => 21, 'read' => 'ParsedFile']])];
+            }
+
             private const string FIXTURE = 'tests/Fixtures/ArchitectureCodeReads';
 
             #[TimeLimit(seconds: 10, reason: 'It parses every file of tests/Architecture.')]

@@ -60,16 +60,6 @@ final readonly class PageComponentScan extends ArchitectureValidator
         return ['owner' => $owner, 'path' => $match[2]];
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('a misspelt owner and a missing file are reported', ['tests/Fixtures/PageComponents'], [['owner' => null, 'path' => 'pages/MissingReader'], ['owner' => 'Notes', 'path' => 'pages/NoteReader'], ['owner' => 'notes', 'path' => 'pages/NoteReader']])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -80,6 +70,14 @@ final readonly class PageComponentScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a misspelt owner and a missing file are reported', ['tests/Fixtures/PageComponents'], [['owner' => null, 'path' => 'pages/MissingReader'], ['owner' => 'Notes', 'path' => 'pages/NoteReader'], ['owner' => 'notes', 'path' => 'pages/NoteReader']])];
+            }
+
             private const string NOTE_PAGE = 'domain/Notes/src/NotePage.php';
 
             private const string BETWEEN = ': ';

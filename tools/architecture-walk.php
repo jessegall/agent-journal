@@ -21,6 +21,7 @@ ini_set('memory_limit', '1G');
 
 $walker = null;
 $walkers = 6;
+$isQuiet = in_array('--quiet', $argv, true);
 
 foreach (array_slice($argv, 1) as $argument) {
     if (str_starts_with($argument, '--walker=')) {
@@ -59,7 +60,13 @@ $running = Process::pool(static function (Pool $pool) use ($walkers, $run): void
         $pool->as("walker {$number}")->path(dirname(__DIR__))->forever()->env(['WALK_RUN' => $run])
             ->command([PHP_BINARY, 'tools/architecture-walk.php', "--walker={$number}"]);
     }
-})->start();
+})->start(static function (string $type, string $output, string $walker) use ($isQuiet): void {
+    // Every walker's progress shows as it comes, so a walk run alone is never silent; a run that follows the progress
+    // file already shows it.
+    if (! $isQuiet) {
+        fwrite($type === 'err' ? STDERR : STDOUT, $output);
+    }
+});
 
 // A stop of the run stops every walker before this script ends.
 pcntl_async_signals(true);

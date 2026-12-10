@@ -103,16 +103,6 @@ final readonly class RawNavigationScan extends ArchitectureValidator
         return $lines;
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('browser writes and calls are reported but reads are allowed', ['tests/Fixtures/RawNavigation'], [])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -122,6 +112,14 @@ final readonly class RawNavigationScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('browser writes and calls are reported but reads are allowed', ['tests/Fixtures/RawNavigation'], [])];
+            }
+
             #[TimeLimit(seconds: 15, reason: 'It scans frontend sources in the core and its domains.')]
             public function test_pages_navigate_and_reload_through_inertia(): void
             {

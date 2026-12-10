@@ -78,16 +78,6 @@ final readonly class DataClassScan extends ArchitectureValidator
         return in_array($next, self::SUPPORT_FOLDERS, true);
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('a plain class in a data folder and any class in a values folder are named', ['tests/Fixtures/DataClasses'], [['line' => 12, 'class' => 'Tests\Fixtures\DataClasses\Data\LabelDto', 'folder' => 'Data'], ['line' => 10, 'class' => 'Tests\Fixtures\DataClasses\Data\PlainLabel', 'folder' => 'Data'], ['line' => 12, 'class' => 'Tests\Fixtures\DataClasses\Values\OldLabel', 'folder' => 'Values']])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -98,6 +88,14 @@ final readonly class DataClassScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a plain class in a data folder and any class in a values folder are named', ['tests/Fixtures/DataClasses'], [['line' => 12, 'class' => 'Tests\Fixtures\DataClasses\Data\LabelDto', 'folder' => 'Data'], ['line' => 10, 'class' => 'Tests\Fixtures\DataClasses\Data\PlainLabel', 'folder' => 'Data'], ['line' => 12, 'class' => 'Tests\Fixtures\DataClasses\Values\OldLabel', 'folder' => 'Values']])];
+            }
+
             public function test_a_plain_class_in_a_data_folder_and_any_class_in_a_values_folder_are_named(): void
             {
                 $this->assertSame(

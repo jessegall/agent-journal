@@ -7,6 +7,7 @@ namespace Tests\Architecture\Validators;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\ClassMethod;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Support\FrontendTextScan;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -217,5 +218,15 @@ final readonly class ScreenTextValidator extends ArchitectureValidator
         $line = substr_count(substr($source, 0, $offset + $leading), "\n") + 1;
 
         return FrontendTextScan::isReadable($text) ? [$line, FrontendTextScan::oneLine($text)] : null;
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * Its own tests, for what its fixtures cannot say: none written yet.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase {};
     }
 }

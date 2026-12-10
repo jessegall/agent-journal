@@ -56,16 +56,6 @@ final readonly class StatusNamedStateScan extends ArchitectureValidator
         };
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('no status is named state', ['tests/Fixtures/Architecture/Statuses'], ['tests/Fixtures/Architecture/Statuses/StatusNamedState.php']), new FixtureCase('a status named state is caught', ['tests/Fixtures/Architecture/Statuses/StatusNamedState.php', 'tests/Fixtures/Architecture/Statuses'], ['tests/Fixtures/Architecture/Statuses/StatusNamedState.php'])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -76,6 +66,14 @@ final readonly class StatusNamedStateScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('no status is named state', ['tests/Fixtures/Architecture/Statuses'], ['tests/Fixtures/Architecture/Statuses/StatusNamedState.php']), new FixtureCase('a status named state is caught', ['tests/Fixtures/Architecture/Statuses/StatusNamedState.php', 'tests/Fixtures/Architecture/Statuses'], ['tests/Fixtures/Architecture/Statuses/StatusNamedState.php'])];
+            }
+
             private const string STATUS_STATE = '/Status(\|null)? \$state\b/';
 
             private const string FIXTURE_FOLDER = 'Fixtures/Architecture/Statuses';

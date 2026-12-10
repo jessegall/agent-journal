@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\PureValidators;
 
+use Tests\Architecture\Engine\RefactorToolTestCase;
 use PhpParser\Node\Expr\ConstFetch;
 use PhpParser\Node\Name;
 use PhpParser\Node\Param;
@@ -26,5 +27,10 @@ final class PureRefactorTool extends RefactorTool
             $parameter->default = new ConstFetch(new Name('null'));
             $file->markChanged();
         }
+    }
+
+    public static function tests(): RefactorToolTestCase
+    {
+        return new class extends RefactorToolTestCase {};
     }
 }

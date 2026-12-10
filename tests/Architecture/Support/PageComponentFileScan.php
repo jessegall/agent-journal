@@ -58,16 +58,6 @@ final readonly class PageComponentFileScan extends ArchitectureValidator
         return $results;
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('missing page and panel paths are reported', ['tests/Fixtures/PageComponentPaths'], [['page' => 'notes/Note', 'component' => 'tests/Fixtures/PageComponentPaths/resources/js/pages/notes/Note.vue', 'line' => 9], ['page' => '', 'component' => 'tests/Fixtures/PageComponentPaths/resources/js/panels/NotePanel.vue', 'line' => 14], ['page' => '', 'component' => 'tests/Fixtures/PageComponentPaths/resources/js/panels/HistoryPanel.vue', 'line' => 15]])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -77,6 +67,14 @@ final readonly class PageComponentFileScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('missing page and panel paths are reported', ['tests/Fixtures/PageComponentPaths'], [['page' => 'notes/Note', 'component' => 'tests/Fixtures/PageComponentPaths/resources/js/pages/notes/Note.vue', 'line' => 9], ['page' => '', 'component' => 'tests/Fixtures/PageComponentPaths/resources/js/panels/NotePanel.vue', 'line' => 14], ['page' => '', 'component' => 'tests/Fixtures/PageComponentPaths/resources/js/panels/HistoryPanel.vue', 'line' => 15]])];
+            }
+
             #[TimeLimit(seconds: 20, reason: 'It scans the page files of the app and its domains.')]
             public function test_every_component_named_by_a_page_exists(): void
             {

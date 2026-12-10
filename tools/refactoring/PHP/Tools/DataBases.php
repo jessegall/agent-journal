@@ -7,6 +7,8 @@ namespace Tools\Refactoring\PHP\Tools;
 use PhpParser\Node\Name;
 use PhpParser\Node\Name\FullyQualified;
 use PhpParser\Node\Stmt\Class_;
+use Tests\Architecture\Engine\RefactorToolTestCase;
+use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Support\DataExitScan;
 use Tests\Architecture\Validators\DataExitValidator;
 use Tests\Support\ScanCache\ParsedFile;
@@ -198,5 +200,35 @@ final class DataBases extends RefactorTool
         }
 
         return $names;
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * The data-bases tool on a class that needs the Dto base and one that already has it; nothing is written.
+     */
+    public static function tests(): RefactorToolTestCase
+    {
+        return new class extends RefactorToolTestCase
+        {
+            /**
+             * @return list<ToolFixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [
+                    new ToolFixtureCase(
+                        'a value class that never leaves the server switches to the dto base',
+                        new DataBases(),
+                        ['tests/Fixtures/RefactorTools/DataBases/InternalTotal.php'],
+                    ),
+                    new ToolFixtureCase(
+                        'a value class that already has the right base is left alone',
+                        new DataBases(),
+                        ['tests/Fixtures/RefactorTools/DataBases/InternalCount.php'],
+                    ),
+                ];
+            }
+        };
     }
 }

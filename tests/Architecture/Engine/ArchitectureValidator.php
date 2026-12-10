@@ -84,26 +84,12 @@ abstract readonly class ArchitectureValidator implements CodeDependentScan, File
     }
 
     /**
-     * The fixtures the rule proves itself on; ArchitectureTest checks each one.
+     * The rule's own tests, for what its fixtures cannot say, such as judging the project against more than its facts.
+     * A rule whose tests hold a test is judged on the project by them, not by the plain project check.
      *
-     * @return list<FixtureCase>
+     * @return ArchitectureValidatorTestCase<TFact>
      */
-    public function fixtures(): array
-    {
-        return [];
-    }
-
-    /**
-     * The rule's own tests, for what its fixture cases cannot say, such as judging the project against more than its
-     * facts; none for a rule its fixture cases and the project check prove. A rule with tests is judged on the project
-     * by them, not by the plain project check.
-     *
-     * @return ArchitectureValidatorTestCase<TFact>|null
-     */
-    public function tests(): ArchitectureValidatorTestCase|null
-    {
-        return null;
-    }
+    abstract public function tests(): ArchitectureValidatorTestCase;
 
     /**
      * The refactor tool that fixes what the rule finds, none when a person fixes it; ArchitectureTest runs it on each

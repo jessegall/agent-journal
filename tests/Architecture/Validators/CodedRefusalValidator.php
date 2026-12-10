@@ -7,6 +7,7 @@ namespace Tests\Architecture\Validators;
 use App\Sharing\Concerns\RendersRefusal;
 use App\Sharing\Contracts\Refusals\CodedRefusal;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -54,13 +55,22 @@ final readonly class CodedRefusalValidator extends ArchitectureValidator
         return 'Make each refusal that renders itself implement CodedRefusal.';
     }
 
-    // ----------[ Fixtures ]----------
+    // ----------[ Tests ]----------
 
     /**
-     * @return list<FixtureCase>
+     * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function fixtures(): array
+    public function tests(): ArchitectureValidatorTestCase
     {
-        return [new FixtureCase('a refusal without a code is found', ['tests/Fixtures/Architecture/Refusals'], ['Tests\Fixtures\Architecture\Refusals\UncodedRefusal'])];
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a refusal without a code is found', ['tests/Fixtures/Architecture/Refusals'], ['Tests\Fixtures\Architecture\Refusals\UncodedRefusal'])];
+            }
+        };
     }
 }

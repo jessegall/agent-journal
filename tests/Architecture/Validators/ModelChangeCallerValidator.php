@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\CallGraphScan;
 use Tests\Architecture\Support\ModelFileList;
@@ -262,13 +263,22 @@ final readonly class ModelChangeCallerValidator extends ArchitectureValidator
         return end($names);
     }
 
-    // ----------[ Fixtures ]----------
+    // ----------[ Tests ]----------
 
     /**
-     * @return list<FixtureCase>
+     * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function fixtures(): array
+    public function tests(): ArchitectureValidatorTestCase
     {
-        return [new FixtureCase('a change called outside a handler is found and one in a handler is not', ['tests/Fixtures/CompositeSteps'], ['Tests\Fixtures\CompositeSteps\Commands\OrderPacker::discard calls Model::delete', 'Tests\Fixtures\CompositeSteps\Commands\OrderPacker::repack calls Order::unpack'])];
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a change called outside a handler is found and one in a handler is not', ['tests/Fixtures/CompositeSteps'], ['Tests\Fixtures\CompositeSteps\Commands\OrderPacker::discard calls Model::delete', 'Tests\Fixtures\CompositeSteps\Commands\OrderPacker::repack calls Order::unpack'])];
+            }
+        };
     }
 }

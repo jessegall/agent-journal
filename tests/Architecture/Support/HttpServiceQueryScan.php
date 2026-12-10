@@ -202,16 +202,6 @@ final readonly class HttpServiceQueryScan extends ArchitectureValidator
         return false;
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('a used query is listed and a job a command and a resolver are not', ['tests/Fixtures/HttpServiceQueries', 'tests/Fixtures/HttpServiceQueries/Http/Controllers/NoteController.php'], [['line' => 27, 'fault' => 'asks App\Notes\NoteCatalogue for a value read from the request: read it in a resolver'], ['line' => 32, 'fault' => 'reads Note with a value read from the request: read it in a resolver']])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -222,6 +212,14 @@ final readonly class HttpServiceQueryScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a used query is listed and a job a command and a resolver are not', ['tests/Fixtures/HttpServiceQueries', 'tests/Fixtures/HttpServiceQueries/Http/Controllers/NoteController.php'], [['line' => 27, 'fault' => 'asks App\Notes\NoteCatalogue for a value read from the request: read it in a resolver'], ['line' => 32, 'fault' => 'reads Note with a value read from the request: read it in a resolver']])];
+            }
+
             #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
             public function test_no_http_class_but_a_resolver_queries_a_service_with_a_request_value(): void
             {

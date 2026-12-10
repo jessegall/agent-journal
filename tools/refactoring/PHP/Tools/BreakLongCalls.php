@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Tools;
 
 use PhpToken;
+use Tests\Architecture\Engine\RefactorToolTestCase;
+use Tests\Architecture\Engine\ToolFixtureCase;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TreeFile;
@@ -335,5 +337,36 @@ final class BreakLongCalls extends RefactorTool
         }
 
         return false;
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * A call wider than the limit gets each argument on a line of its own with a trailing comma, a short call stays, and
+     * a long condition is left for a user; nothing is written.
+     */
+    public static function tests(): RefactorToolTestCase
+    {
+        return new class extends RefactorToolTestCase
+        {
+            /**
+             * @return list<ToolFixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [
+                    new ToolFixtureCase(
+                        'a call wider than the limit gets each argument on a line of its own',
+                        new BreakLongCalls(),
+                        ['tests/Fixtures/RefactorTools/BreakLongCalls/Report.php'],
+                    ),
+                    new ToolFixtureCase(
+                        'a long condition is left for a user',
+                        new BreakLongCalls(),
+                        ['tests/Fixtures/RefactorTools/BreakLongCalls/Condition.php'],
+                    ),
+                ];
+            }
+        };
     }
 }

@@ -8,6 +8,8 @@ use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\FunctionLike;
 use PhpParser\Node\Stmt;
+use Tests\Architecture\Engine\RefactorToolTestCase;
+use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Support\NamedIfScan;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
@@ -182,5 +184,31 @@ final class InlineIfConditions extends RefactorTool
         $isUse = static fn (Node $node): bool => $node instanceof Expr\Variable && $node->name === $name;
 
         return count(TreeFile::findIn($function->getStmts() ?? [], $isUse));
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * The tool on a class with four methods: a variable read once by the if below it folds into it, also negated, while
+     * a variable read again and a joined condition stay; nothing is written.
+     */
+    public static function tests(): RefactorToolTestCase
+    {
+        return new class extends RefactorToolTestCase
+        {
+            /**
+             * @return list<ToolFixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [
+                    new ToolFixtureCase(
+                        'a variable read once by the if below it folds into it, also negated, while a variable read again and a joined condition stay',
+                        new InlineIfConditions(),
+                        ['tests/Fixtures/RefactorTools/InlineIfConditions/Gate.php'],
+                    ),
+                ];
+            }
+        };
     }
 }

@@ -58,16 +58,6 @@ final readonly class ForwardingConstantScan extends ArchitectureValidator
         return ! $isSelfReference && $value->name->toString() !== 'class';
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('no class constant repeats another class constant', ['tests/Fixtures/ForwardingConstants'], [['line' => 12, 'name' => 'PAGE']]), new FixtureCase('a constant that repeats another class constant is found', ['tests/Fixtures/ForwardingConstants/DemoController.php', 'tests/Fixtures/ForwardingConstants'], [['line' => 12, 'name' => 'PAGE']])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -77,6 +67,14 @@ final readonly class ForwardingConstantScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('no class constant repeats another class constant', ['tests/Fixtures/ForwardingConstants'], [['line' => 12, 'name' => 'PAGE']]), new FixtureCase('a constant that repeats another class constant is found', ['tests/Fixtures/ForwardingConstants/DemoController.php', 'tests/Fixtures/ForwardingConstants'], [['line' => 12, 'name' => 'PAGE']])];
+            }
+
             private const string HOW_TO_FIX = 'Remove each of these constants and let its callers name the constant it repeats:';
 
             private const string FIXTURES = 'tests/Fixtures/ForwardingConstants';

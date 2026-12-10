@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools;
 
+use ReflectionClassConstant;
+use ReflectionMethod;
 use RuntimeException;
+use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 
@@ -55,5 +58,72 @@ final class GuidelineCode extends RefactorTool
         $first = $imports === [] ? 0 : max($imports) + 1;
 
         return trim(implode("\n", array_slice($lines, $first)));
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * The code a block shows is the file below its last import, and a block names its file on the line above it.
+     */
+    public static function tests(): RefactorToolTestCase
+    {
+        return new class extends RefactorToolTestCase
+        {
+            public function test_the_code_starts_below_the_last_import(): void
+            {
+                $path = base_path('tests/Fixtures/RefactorTools/GuidelineCode/Sample.php');
+                $codeOf = new ReflectionMethod(GuidelineCode::class, 'codeOf');
+
+                $code = $codeOf->invoke(null, $path);
+
+                $this->assertSame(implode("\n", [
+                    '/**',
+                    ' * A counter a guideline shows.',
+                    ' */',
+                    'final class Sample implements Countable',
+                    '{',
+                    '    public function count(): int',
+                    '    {',
+                    '        return 3;',
+                    '    }',
+                    '}',
+                ]), $code);
+            }
+
+            public function test_a_file_that_does_not_exist_is_refused(): void
+            {
+                $codeOf = new ReflectionMethod(GuidelineCode::class, 'codeOf');
+                $refusal = null;
+
+                try {
+                    $codeOf->invoke(null, base_path('tests/Fixtures/RefactorTools/GuidelineCode/NoSuchFile.php'));
+                } catch (RuntimeException $caught) {
+                    $refusal = $caught;
+                }
+
+                $this->assertInstanceOf(RuntimeException::class, $refusal);
+            }
+
+            public function test_a_block_names_its_file_on_the_line_above(): void
+            {
+                $block = new ReflectionClassConstant(GuidelineCode::class, 'BLOCK');
+                $text = "Intro\n<!-- code: app/Path/Thing.php -->\n```php\nold code\n```\nOutro";
+
+                $matched = preg_match((string) $block->getValue(), $text, $match);
+
+                $this->assertSame(1, $matched);
+                $this->assertSame('app/Path/Thing.php', $match[2]);
+                $this->assertSame("\n```", $match[3]);
+            }
+
+            public function test_a_php_block_without_a_name_is_not_matched(): void
+            {
+                $block = new ReflectionClassConstant(GuidelineCode::class, 'BLOCK');
+
+                $matched = preg_match((string) $block->getValue(), "```php\nold code\n```");
+
+                $this->assertSame(0, $matched);
+            }
+        };
     }
 }

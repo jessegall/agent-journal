@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators;
 
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -55,5 +57,34 @@ final readonly class ServiceNamesValidator extends ArchitectureValidator
     public function message(): string
     {
         return 'Name a class that carries out the operations of one subject <Subject>Service.';
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * Its own tests, for what its fixtures cannot say: none written yet.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [
+                    new FixtureCase(
+                        'a support class named with a gerund fails, a listed gerund and a service name pass',
+                        [
+                            'tests/Fixtures/ServiceNamesValidator/app/Support/Hosting.php',
+                            'tests/Fixtures/ServiceNamesValidator/app/Support/TextReading.php',
+                            'tests/Fixtures/ServiceNamesValidator/app/Support/PackageService.php',
+                        ],
+                        ["Hosting\tis named with a gerund alone; name it <Subject>Service"],
+                    ),
+                ];
+            }
+        };
     }
 }

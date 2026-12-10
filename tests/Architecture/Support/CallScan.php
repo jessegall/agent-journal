@@ -68,16 +68,6 @@ final readonly class CallScan extends ArchitectureValidator
         return $calls;
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('a direct dispatch in a checked folder is named', ['tests/Fixtures/Bus/Bypass/DispatchesDirectly.php', 'tests/Fixtures/Bus/Bypass'], [['line' => 14, 'method' => 'dispatchSync', 'class' => 'Illuminate\Support\Facades\Bus'], ['line' => 14, 'method' => 'transaction', 'class' => null], ['line' => 15, 'method' => 'statement', 'class' => null]]), new FixtureCase('a raw transaction and its sql are found (1)', ['tests/Fixtures/Bus/Bypass/OpensTransaction.php', 'tests/Fixtures/Bus/Bypass/SetsTransactionLimit.php', 'tests/Fixtures/Bus/Bypass'], [['line' => 14, 'method' => 'transaction', 'class' => null], ['line' => 15, 'method' => 'statement', 'class' => null], ['line' => 14, 'method' => 'dispatchSync', 'class' => 'Illuminate\Support\Facades\Bus']])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -88,6 +78,14 @@ final readonly class CallScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a direct dispatch in a checked folder is named', ['tests/Fixtures/Bus/Bypass/DispatchesDirectly.php', 'tests/Fixtures/Bus/Bypass'], [['line' => 14, 'method' => 'dispatchSync', 'class' => 'Illuminate\Support\Facades\Bus'], ['line' => 14, 'method' => 'transaction', 'class' => null], ['line' => 15, 'method' => 'statement', 'class' => null]]), new FixtureCase('a raw transaction and its sql are found (1)', ['tests/Fixtures/Bus/Bypass/OpensTransaction.php', 'tests/Fixtures/Bus/Bypass/SetsTransactionLimit.php', 'tests/Fixtures/Bus/Bypass'], [['line' => 14, 'method' => 'transaction', 'class' => null], ['line' => 15, 'method' => 'statement', 'class' => null], ['line' => 14, 'method' => 'dispatchSync', 'class' => 'Illuminate\Support\Facades\Bus']])];
+            }
+
             private const string HOW_TO_FIX = 'Name the faked events with fakeBusinessEvents(...):';
 
             public function test_no_test_fakes_every_event(): void

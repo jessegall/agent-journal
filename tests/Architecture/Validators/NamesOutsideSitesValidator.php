@@ -9,6 +9,7 @@ use App\Actors\Contracts\CurrentActorSetter;
 use App\Assignments\AssignmentRegistry;
 use App\Assignments\Contracts\AssignmentRegistration;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Support\NamesUsedAnywhere;
 use Tests\Architecture\Support\NameUse;
 use Tests\Architecture\Support\ProjectRootList;
@@ -105,5 +106,55 @@ final readonly class NamesOutsideSitesValidator extends ArchitectureValidator
     private function factOf(string $file, NameUse $use): array
     {
         return ['file' => $file, 'line' => $use->line, 'name' => ltrim($use->name, '\\')];
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * Its own tests, for what its fixtures cannot say: none written yet.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            private const string FIXTURES = 'tests/Fixtures/NamesOutsideSitesValidator/';
+
+            public function test_a_use_of_a_watched_class_is_kept_with_its_file_and_name(): void
+            {
+                $facts = $this->validator->collect($this->fileOf('UsesActorStore.php'));
+
+                $this->assertNotSame([], $facts);
+
+                foreach ($facts as $fact) {
+                    $this->assertSame('app/Planted.php', $fact['file']);
+                    $this->assertSame(ActorStore::class, $fact['name']);
+                }
+            }
+
+            public function test_a_use_of_a_class_nobody_watches_is_left_out(): void
+            {
+                $this->assertSame([], $this->validator->collect($this->fileOf('UsesCollection.php')));
+            }
+
+            public function test_uses_in_files_other_than_the_sites_are_listed_by_file_line_and_name(): void
+            {
+                $uses = [
+                    ['file' => 'app/Site.php', 'line' => 3, 'name' => ActorStore::class],
+                    ['file' => 'app/Other.php', 'line' => 8, 'name' => ActorStore::class],
+                    ['file' => 'app/Other.php', 'line' => 9, 'name' => 'App\Unwatched'],
+                ];
+
+                $outside = NamesOutsideSitesValidator::outside($uses, [ActorStore::class], ['app/Site.php']);
+
+                $this->assertSame(['app/Other.php:8 '.ActorStore::class], $outside);
+            }
+
+            private function fileOf(string $fixture): ParsedFile
+            {
+                $code = (string) file_get_contents(base_path(self::FIXTURES.$fixture));
+
+                return ParsedFile::fromCode(base_path('app/Planted.php'), $code);
+            }
+        };
     }
 }

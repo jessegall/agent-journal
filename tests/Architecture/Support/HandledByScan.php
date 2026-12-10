@@ -77,16 +77,6 @@ final readonly class HandledByScan extends ArchitectureValidator
         return null;
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('a missing attribute or class is found', ['tests/Fixtures/HandledBy/Commands.php.fixture'], [['line' => 11, 'parent' => 'App\Bus\Command', 'handler' => null], ['line' => 13, 'parent' => 'App\Bus\Command', 'handler' => 'Tests\Fixtures\HandledBy\MissingHandler'], ['line' => 16, 'parent' => 'App\Bus\Command', 'handler' => 'stdClass']])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -96,6 +86,14 @@ final readonly class HandledByScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a missing attribute or class is found', ['tests/Fixtures/HandledBy/Commands.php.fixture'], [['line' => 11, 'parent' => 'App\Bus\Command', 'handler' => null], ['line' => 13, 'parent' => 'App\Bus\Command', 'handler' => 'Tests\Fixtures\HandledBy\MissingHandler'], ['line' => 16, 'parent' => 'App\Bus\Command', 'handler' => 'stdClass']])];
+            }
+
             public function test_a_missing_attribute_or_class_is_found(): void
             {
                 $path = base_path('tests/Fixtures/HandledBy/Commands.php.fixture');

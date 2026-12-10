@@ -85,16 +85,6 @@ final readonly class InterfaceLocationValidator extends ArchitectureValidator
             && (basename($folder) === 'Events' || basename(dirname($folder)) === 'Events');
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('an interface outside a contracts folder is named and one inside passes', ['tests/Fixtures/Interfaces'], ['Tests\Fixtures\Interfaces\Loose\PaysOrder'])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -104,6 +94,14 @@ final readonly class InterfaceLocationValidator extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('an interface outside a contracts folder is named and one inside passes', ['tests/Fixtures/Interfaces'], ['Tests\Fixtures\Interfaces\Loose\PaysOrder'])];
+            }
+
             public function test_an_interface_outside_a_contracts_folder_is_named_and_one_inside_passes(): void
             {
                 $this->assertSame(

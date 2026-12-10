@@ -530,7 +530,7 @@ final readonly class EventCallScan extends ArchitectureValidator
             /**
              * @return iterable<string, array{string, list<list<int|string|ViolationType>>}>
              */
-            public static function fixtures(): iterable
+            public static function fixtureFiles(): iterable
             {
                 $closed = 'task.closed';
                 $byHand = ViolationType::ListenerRegisteredByHand;

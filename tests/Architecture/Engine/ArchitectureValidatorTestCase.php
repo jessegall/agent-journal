@@ -18,4 +18,14 @@ abstract class ArchitectureValidatorTestCase extends OwnTestCase
     {
         parent::__construct();
     }
+
+    /**
+     * The fixtures the rule proves itself on; ArchitectureTest checks each one.
+     *
+     * @return list<FixtureCase>
+     */
+    public function fixtures(): array
+    {
+        return [];
+    }
 }

@@ -20,6 +20,8 @@ use PhpParser\Node\VariadicPlaceholder;
 use PhpParser\NodeFinder;
 use PhpParser\NodeTraverser;
 use PhpParser\NodeVisitor\ParentConnectingVisitor;
+use Tests\Architecture\Engine\RefactorToolTestCase;
+use Tests\Architecture\Engine\ToolFixtureCase;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\MethodExtraction;
 use Tools\Refactoring\PHP\Support\RefactorTool;
@@ -464,6 +466,42 @@ final class NameClosures extends RefactorTool implements TakesArguments
             $closure->returnType !== null => TreeTypes::declaredTypeOf($closure->returnType, $class),
             $closure instanceof ArrowFunction => TreeTypes::valueTypeOf($closure->expr, $class),
             default => null,
+        };
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * A closure that holds another closure and a loop given a closure as one side of a condition each become a private
+     * method; a line with neither is left alone. Nothing is written.
+     */
+    public static function tests(): RefactorToolTestCase
+    {
+        return new class extends RefactorToolTestCase
+        {
+            /**
+             * @return list<ToolFixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [
+                    new ToolFixtureCase(
+                        'A closure that holds another closure becomes a static method.',
+                        NameClosures::fromArguments(['tests/Fixtures/RefactorTools/NameClosures/Grid.php:18 copyRow']),
+                        ['tests/Fixtures/RefactorTools/NameClosures/Grid.php'],
+                    ),
+                    new ToolFixtureCase(
+                        'A loop given a closure as one side of a condition becomes a method that answers it.',
+                        NameClosures::fromArguments(['tests/Fixtures/RefactorTools/NameClosures/Finder.php:19 hasMatchingName']),
+                        ['tests/Fixtures/RefactorTools/NameClosures/Finder.php'],
+                    ),
+                    new ToolFixtureCase(
+                        'A flagged line that holds no closure leaves the file alone.',
+                        NameClosures::fromArguments(['tests/Fixtures/RefactorTools/NameClosures/Plain.php:14 anything']),
+                        ['tests/Fixtures/RefactorTools/NameClosures/Plain.php'],
+                    ),
+                ];
+            }
         };
     }
 }

@@ -59,16 +59,6 @@ final readonly class HttpContainerAccessScan extends ArchitectureValidator
             || ($class === App::class && in_array($method, ['make', 'makeWith', 'get', 'resolve', 'call'], true));
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('direct container access is reported', ['tests/Fixtures/HttpContainerAccess/Http'], ['16	Inject the dependency.', '17	Inject the dependency.', '18	Inject the dependency.', '19	Inject the dependency.'])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -78,6 +68,14 @@ final readonly class HttpContainerAccessScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('direct container access is reported', ['tests/Fixtures/HttpContainerAccess/Http'], ['16	Inject the dependency.', '17	Inject the dependency.', '18	Inject the dependency.', '19	Inject the dependency.'])];
+            }
+
             #[TimeLimit(seconds: 15, reason: 'Reads every Core and domain HTTP file.')]
             public function test_http_dependencies_are_injected(): void
             {

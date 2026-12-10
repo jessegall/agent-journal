@@ -22,6 +22,8 @@ use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\TraitUse;
+use Tests\Architecture\Engine\RefactorToolTestCase;
+use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Support\AfterCommitByHandScan;
 use Tools\Refactoring\PHP\Steps\DropUnusedImports;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
@@ -221,5 +223,36 @@ final class InteractsWithBus extends RefactorTool
         $use = new TraitUse([new Name('InteractsWithBus')]);
 
         array_unshift($class->stmts, $use);
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * The tool on a class that runs children by the static form: its instance methods call the trait's methods and the
+     * class takes the trait, a static method keeps the static form, and a class with no child is left alone.
+     */
+    public static function tests(): RefactorToolTestCase
+    {
+        return new class extends RefactorToolTestCase
+        {
+            /**
+             * @return list<ToolFixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [
+                    new ToolFixtureCase(
+                        'instance methods call the trait, the class takes it, and a static method keeps the static form',
+                        new InteractsWithBus(),
+                        ['tests/Fixtures/RefactorTools/InteractsWithBus/Relay.php'],
+                    ),
+                    new ToolFixtureCase(
+                        'a class that runs no child is left alone',
+                        new InteractsWithBus(),
+                        ['tests/Fixtures/RefactorTools/InteractsWithBus/Calm.php'],
+                    ),
+                ];
+            }
+        };
     }
 }

@@ -8,6 +8,7 @@ use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Scalar\String_;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -78,13 +79,22 @@ final readonly class NamedTwiceScan extends ArchitectureValidator
         return $first !== null && $first->value instanceof String_ ? $first->value->value : '';
     }
 
-    // ----------[ Fixtures ]----------
+    // ----------[ Tests ]----------
 
     /**
-     * @return list<FixtureCase>
+     * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function fixtures(): array
+    public function tests(): ArchitectureValidatorTestCase
     {
-        return [new FixtureCase('no test names a record twice to make and read it', ['tests/Fixtures/Architecture/NamedTwice/NamedTwiceChain.php'], [['line' => 17, 'verb' => 'task', 'name' => 'Ship']]), new FixtureCase('the scan finds a name read back at once and passes the others', ['tests/Fixtures/Architecture/NamedTwice/NamedTwiceChain.php'], [['line' => 17, 'verb' => 'task', 'name' => 'Ship']])];
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('no test names a record twice to make and read it', ['tests/Fixtures/Architecture/NamedTwice/NamedTwiceChain.php'], [['line' => 17, 'verb' => 'task', 'name' => 'Ship']]), new FixtureCase('the scan finds a name read back at once and passes the others', ['tests/Fixtures/Architecture/NamedTwice/NamedTwiceChain.php'], [['line' => 17, 'verb' => 'task', 'name' => 'Ship']])];
+            }
+        };
     }
 }

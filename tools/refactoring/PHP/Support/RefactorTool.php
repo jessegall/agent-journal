@@ -39,13 +39,9 @@ abstract class RefactorTool
     }
 
     /**
-     * The tool's own tests, for what its fixtures cannot say; none for a tool without. ArchitectureTest runs them on
-     * demand.
+     * The tool's own tests, for what its fixtures cannot say. ArchitectureTest runs them on demand.
      */
-    public static function tests(): RefactorToolTestCase|null
-    {
-        return null;
-    }
+    abstract public static function tests(): RefactorToolTestCase;
 
     final public function run(CodebaseTree $tree, Committer $committer, Container $container): void
     {

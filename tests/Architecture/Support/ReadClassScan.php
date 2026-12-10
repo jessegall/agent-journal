@@ -127,16 +127,6 @@ final readonly class ReadClassScan extends ArchitectureValidator
         return $written;
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('a read class that reads records is found and one that reads none is not', ['tests/Fixtures/ReadClasses'], [['line' => 12, 'class' => 'Tests\Fixtures\ReadClasses\NoteReader', 'reaches' => ['Tests\Fixtures\ModelQueryOwnership\Note']], ['line' => 12, 'class' => 'Tests\Fixtures\ReadClasses\NoteRepository', 'reaches' => ['Tests\Fixtures\ModelQueryOwnership\Note']], ['line' => 12, 'class' => 'Tests\Fixtures\ReadClasses\NoteTitleQuery', 'reaches' => ['Tests\Fixtures\ModelQueryOwnership\Resolvers\NoteCountResolver']], ['line' => 10, 'class' => 'Tests\Fixtures\ReadClasses\WordReader', 'reaches' => []]]), new FixtureCase('every read class is a resolver', ['tests/Fixtures/ReadClasses'], [['line' => 12, 'class' => 'Tests\Fixtures\ReadClasses\NoteReader', 'reaches' => ['Tests\Fixtures\ModelQueryOwnership\Note']], ['line' => 12, 'class' => 'Tests\Fixtures\ReadClasses\NoteRepository', 'reaches' => ['Tests\Fixtures\ModelQueryOwnership\Note']], ['line' => 12, 'class' => 'Tests\Fixtures\ReadClasses\NoteTitleQuery', 'reaches' => ['Tests\Fixtures\ModelQueryOwnership\Resolvers\NoteCountResolver']], ['line' => 10, 'class' => 'Tests\Fixtures\ReadClasses\WordReader', 'reaches' => []]])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -147,6 +137,14 @@ final readonly class ReadClassScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a read class that reads records is found and one that reads none is not', ['tests/Fixtures/ReadClasses'], [['line' => 12, 'class' => 'Tests\Fixtures\ReadClasses\NoteReader', 'reaches' => ['Tests\Fixtures\ModelQueryOwnership\Note']], ['line' => 12, 'class' => 'Tests\Fixtures\ReadClasses\NoteRepository', 'reaches' => ['Tests\Fixtures\ModelQueryOwnership\Note']], ['line' => 12, 'class' => 'Tests\Fixtures\ReadClasses\NoteTitleQuery', 'reaches' => ['Tests\Fixtures\ModelQueryOwnership\Resolvers\NoteCountResolver']], ['line' => 10, 'class' => 'Tests\Fixtures\ReadClasses\WordReader', 'reaches' => []]]), new FixtureCase('every read class is a resolver', ['tests/Fixtures/ReadClasses'], [['line' => 12, 'class' => 'Tests\Fixtures\ReadClasses\NoteReader', 'reaches' => ['Tests\Fixtures\ModelQueryOwnership\Note']], ['line' => 12, 'class' => 'Tests\Fixtures\ReadClasses\NoteRepository', 'reaches' => ['Tests\Fixtures\ModelQueryOwnership\Note']], ['line' => 12, 'class' => 'Tests\Fixtures\ReadClasses\NoteTitleQuery', 'reaches' => ['Tests\Fixtures\ModelQueryOwnership\Resolvers\NoteCountResolver']], ['line' => 10, 'class' => 'Tests\Fixtures\ReadClasses\WordReader', 'reaches' => []]])];
+            }
+
             private const string FIXTURES = 'tests/Fixtures/ReadClasses';
 
             public function test_a_read_class_that_reads_records_is_found_and_one_that_reads_none_is_not(): void

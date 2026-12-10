@@ -11,6 +11,7 @@ use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Stmt;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -186,13 +187,22 @@ final readonly class MethodEffectScan extends ArchitectureValidator
         return array_any($classNames, static fn (string $class) => ParsedFile::matchesType($class, Relation::class));
     }
 
-    // ----------[ Fixtures ]----------
+    // ----------[ Tests ]----------
 
     /**
-     * @return list<FixtureCase>
+     * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function fixtures(): array
+    public function tests(): ArchitectureValidatorTestCase
     {
-        return [new FixtureCase('each type of dependency is found and a validator a calculator and the outside are not (2)', ['tests/Fixtures/HandlerDependencies'], [['kind' => 'state', 'from' => 'Tests\Fixtures\HandlerDependencies\ReminderCounter::countFired', 'what' => 'writes its own state', 'line' => 16], ['kind' => 'read', 'from' => 'Tests\Fixtures\HandlerDependencies\ReminderHistory::lastSnoozeOf', 'what' => 'Tests\Fixtures\HandlerDependencies\Reminder::snoozes()->first()', 'line' => 14], ['kind' => 'dispatch', 'from' => 'Tests\Fixtures\HandlerDependencies\ReminderNotifier::notify', 'what' => 'event()', 'line' => 14]]), new FixtureCase('no class a handler uses reads writes dispatches or keeps state (2)', ['tests/Fixtures/HandlerDependencies'], [['kind' => 'state', 'from' => 'Tests\Fixtures\HandlerDependencies\ReminderCounter::countFired', 'what' => 'writes its own state', 'line' => 16], ['kind' => 'read', 'from' => 'Tests\Fixtures\HandlerDependencies\ReminderHistory::lastSnoozeOf', 'what' => 'Tests\Fixtures\HandlerDependencies\Reminder::snoozes()->first()', 'line' => 14], ['kind' => 'dispatch', 'from' => 'Tests\Fixtures\HandlerDependencies\ReminderNotifier::notify', 'what' => 'event()', 'line' => 14]])];
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('each type of dependency is found and a validator a calculator and the outside are not (2)', ['tests/Fixtures/HandlerDependencies'], [['kind' => 'state', 'from' => 'Tests\Fixtures\HandlerDependencies\ReminderCounter::countFired', 'what' => 'writes its own state', 'line' => 16], ['kind' => 'read', 'from' => 'Tests\Fixtures\HandlerDependencies\ReminderHistory::lastSnoozeOf', 'what' => 'Tests\Fixtures\HandlerDependencies\Reminder::snoozes()->first()', 'line' => 14], ['kind' => 'dispatch', 'from' => 'Tests\Fixtures\HandlerDependencies\ReminderNotifier::notify', 'what' => 'event()', 'line' => 14]]), new FixtureCase('no class a handler uses reads writes dispatches or keeps state (2)', ['tests/Fixtures/HandlerDependencies'], [['kind' => 'state', 'from' => 'Tests\Fixtures\HandlerDependencies\ReminderCounter::countFired', 'what' => 'writes its own state', 'line' => 16], ['kind' => 'read', 'from' => 'Tests\Fixtures\HandlerDependencies\ReminderHistory::lastSnoozeOf', 'what' => 'Tests\Fixtures\HandlerDependencies\Reminder::snoozes()->first()', 'line' => 14], ['kind' => 'dispatch', 'from' => 'Tests\Fixtures\HandlerDependencies\ReminderNotifier::notify', 'what' => 'event()', 'line' => 14]])];
+            }
+        };
     }
 }

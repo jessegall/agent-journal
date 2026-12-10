@@ -95,16 +95,6 @@ final readonly class ListenerResultScan extends ArchitectureValidator
         return $node instanceof Expr\Yield_ || $node instanceof Expr\YieldFrom;
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('a result a listener drops is found and one it runs is not', ['tests/Fixtures/ListenerResults'], ['18 handle', '23 handleOther']), new FixtureCase('no listener drops its results', ['tests/Fixtures/ListenerResults'], ['18 handle', '23 handleOther'])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -115,6 +105,14 @@ final readonly class ListenerResultScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a result a listener drops is found and one it runs is not', ['tests/Fixtures/ListenerResults'], ['18 handle', '23 handleOther']), new FixtureCase('no listener drops its results', ['tests/Fixtures/ListenerResults'], ['18 handle', '23 handleOther'])];
+            }
+
             private const string FIXTURES = 'tests/Fixtures/ListenerResults';
 
             private const string FIX = 'Implement TransactionResultListener, so the bus runs what the listener results:';

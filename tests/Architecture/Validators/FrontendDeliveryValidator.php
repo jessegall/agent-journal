@@ -416,16 +416,6 @@ final readonly class FrontendDeliveryValidator extends ArchitectureValidator
         return $length;
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('raw fetch aliases header dispatch and replaced reload are reported', ['tests/Fixtures/NativeDelivery/Transport'], ['tests/Fixtures/NativeDelivery/Transport/Fetching.vue:4	page-owned requests use Inertia', 'tests/Fixtures/NativeDelivery/Transport/Header.ts:3	page reads use named props', 'tests/Fixtures/NativeDelivery/Transport/Header.ts:5	preserve Inertia\'s reload implementation'])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -435,6 +425,14 @@ final readonly class FrontendDeliveryValidator extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('raw fetch aliases header dispatch and replaced reload are reported', ['tests/Fixtures/NativeDelivery/Transport'], ['tests/Fixtures/NativeDelivery/Transport/Fetching.vue:4	page-owned requests use Inertia', 'tests/Fixtures/NativeDelivery/Transport/Header.ts:3	page reads use named props', 'tests/Fixtures/NativeDelivery/Transport/Header.ts:5	preserve Inertia\'s reload implementation'])];
+            }
+
             #[TimeLimit(seconds: 20, reason: 'It reads Vue and TypeScript in core and domains.')]
             public function test_browser_page_requests_use_native_transport(): void
             {

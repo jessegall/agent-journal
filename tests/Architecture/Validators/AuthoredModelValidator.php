@@ -7,6 +7,8 @@ namespace Tests\Architecture\Validators;
 use App\Records\Contracts\AuthoredModel;
 use Illuminate\Database\Eloquent\Model;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -38,5 +40,35 @@ final readonly class AuthoredModelValidator extends ArchitectureValidator
         $isAuthored = ParsedFile::extendsType($class, AuthoredModel::class);
 
         return $isAuthored && ! ParsedFile::extendsType($class, Model::class);
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * Its own tests, for what its fixtures cannot say: none written yet.
+     */
+    public function tests(): ArchitectureValidatorTestCase
+    {
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [
+                    new FixtureCase(
+                        'a class that implements AuthoredModel without being a model is found',
+                        ['tests/Fixtures/AuthoredModelValidator/NotAModel.php'],
+                        ['Tests\Fixtures\AuthoredModelValidator\NotAModel'],
+                    ),
+                    new FixtureCase(
+                        'a model that implements AuthoredModel is kept',
+                        ['tests/Fixtures/AuthoredModelValidator/IsAModel.php'],
+                        [],
+                    ),
+                ];
+            }
+        };
     }
 }

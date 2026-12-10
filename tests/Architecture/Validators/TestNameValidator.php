@@ -259,16 +259,6 @@ final readonly class TestNameValidator extends ArchitectureValidator
         return array_any($subjects, fn (string $subject): bool => str_starts_with($name, $subject));
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('a test named for something else is listed and a well named one passes', ['tests/Fixtures/TestNames'], ['tests/Fixtures/TestNames/OrderedDispatchTest.php: Tests\Fixtures\TestNames\OrderedDispatchTest', 'tests/Fixtures/TestNames/PostMessageTest.php: Tests\Fixtures\TestNames\PostMessageTest']), new FixtureCase('every test of the project is named after what it tests', ['tests/Fixtures/TestNames'], ['tests/Fixtures/TestNames/OrderedDispatchTest.php: Tests\Fixtures\TestNames\OrderedDispatchTest', 'tests/Fixtures/TestNames/PostMessageTest.php: Tests\Fixtures\TestNames\PostMessageTest']), new FixtureCase('the tool leaves the fixtures with nothing to find', ['tests/Fixtures/TestNames'], ['tests/Fixtures/TestNames/OrderedDispatchTest.php: Tests\Fixtures\TestNames\OrderedDispatchTest', 'tests/Fixtures/TestNames/PostMessageTest.php: Tests\Fixtures\TestNames\PostMessageTest'])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -278,6 +268,14 @@ final readonly class TestNameValidator extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a test named for something else is listed and a well named one passes', ['tests/Fixtures/TestNames'], ['tests/Fixtures/TestNames/OrderedDispatchTest.php: Tests\Fixtures\TestNames\OrderedDispatchTest', 'tests/Fixtures/TestNames/PostMessageTest.php: Tests\Fixtures\TestNames\PostMessageTest']), new FixtureCase('every test of the project is named after what it tests', ['tests/Fixtures/TestNames'], ['tests/Fixtures/TestNames/OrderedDispatchTest.php: Tests\Fixtures\TestNames\OrderedDispatchTest', 'tests/Fixtures/TestNames/PostMessageTest.php: Tests\Fixtures\TestNames\PostMessageTest']), new FixtureCase('the tool leaves the fixtures with nothing to find', ['tests/Fixtures/TestNames'], ['tests/Fixtures/TestNames/OrderedDispatchTest.php: Tests\Fixtures\TestNames\OrderedDispatchTest', 'tests/Fixtures/TestNames/PostMessageTest.php: Tests\Fixtures\TestNames\PostMessageTest'])];
+            }
+
             use RefreshHookDatabase;
 
             private const string FIXTURES = 'tests/Fixtures/TestNames';

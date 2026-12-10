@@ -7,8 +7,11 @@ namespace Tools\Refactoring\PHP\Tools;
 use App\Drivers\Contracts\DriverAdapterRegistry;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Name;
+use Tests\Architecture\Engine\RefactorToolTestCase;
+use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Support\EntryPoints\RouteEntryList;
 use Tests\Architecture\Validators\TestNameValidator;
+use Tests\Support\RefreshHookDatabase;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Steps\MoveClassesStep;
 use Tools\Refactoring\PHP\Support\ClassNameText;
@@ -101,5 +104,46 @@ final class TestNamesAfterSubjects extends RefactorTool
         $ownWords = substr(ClassNameText::shortName($test), 0, -strlen('Test'));
 
         return "{$namespace}\\{$subject}{$ownWords}Test";
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * Its own tests, on the test names fixtures: a machinery test named for its topic takes its engine class's name, and
+     * a well named test is left alone.
+     */
+    public static function tests(): RefactorToolTestCase
+    {
+        return new class extends RefactorToolTestCase
+        {
+            use RefreshHookDatabase;
+
+            /**
+             * @return list<ToolFixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [
+                    new ToolFixtureCase(
+                        'a machinery test named for its topic is renamed after its engine class',
+                        $this->tool(),
+                        ['tests/Fixtures/RefactorTools/TestNamesAfterSubjects/OrderedDispatchTest.php'],
+                    ),
+                    new ToolFixtureCase(
+                        'a well named test is left alone',
+                        $this->tool(),
+                        ['tests/Fixtures/RefactorTools/TestNamesAfterSubjects/CommandBusOrderTest.php'],
+                    ),
+                ];
+            }
+
+            private function tool(): TestNamesAfterSubjects
+            {
+                return new TestNamesAfterSubjects(
+                    $this->app->make(RouteEntryList::class),
+                    $this->app->make(DriverAdapterRegistry::class),
+                );
+            }
+        };
     }
 }

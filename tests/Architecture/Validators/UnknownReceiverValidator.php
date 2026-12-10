@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators;
 
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 
 /**
@@ -46,13 +47,22 @@ final readonly class UnknownReceiverValidator extends CommandStepGraphValidator
         return $unknowns;
     }
 
-    // ----------[ Fixtures ]----------
+    // ----------[ Tests ]----------
 
     /**
-     * @return list<FixtureCase>
+     * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function fixtures(): array
+    public function tests(): ArchitectureValidatorTestCase
     {
-        return [new FixtureCase('a change two commands reach is found and a yielded one is not (2)', ['tests/Fixtures/CompositeSteps'], ['GuessOrderHandler::handle calls ship() on a value whose class it does not show'])];
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a change two commands reach is found and a yielded one is not (2)', ['tests/Fixtures/CompositeSteps'], ['GuessOrderHandler::handle calls ship() on a value whose class it does not show'])];
+            }
+        };
     }
 }

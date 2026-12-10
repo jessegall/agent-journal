@@ -73,16 +73,6 @@ final readonly class HookReplyScan extends ArchitectureValidator
         return null;
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('a class that makes a reply without being a responder is named', ['tests/Fixtures/HookResponders/UndeclaredResponder.php', 'tests/Fixtures/HookResponders'], ['17 Tests\Fixtures\HookResponders\UndeclaredResponder builds Decision::deny', '20 Tests\Fixtures\HookResponders\DeclaredResponder makes a MessageLine', '20 Tests\Fixtures\HookResponders\RequiresResponder builds Decision::deny'])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -94,6 +84,14 @@ final readonly class HookReplyScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('a class that makes a reply without being a responder is named', ['tests/Fixtures/HookResponders/UndeclaredResponder.php', 'tests/Fixtures/HookResponders'], ['17 Tests\Fixtures\HookResponders\UndeclaredResponder builds Decision::deny', '20 Tests\Fixtures\HookResponders\DeclaredResponder makes a MessageLine', '20 Tests\Fixtures\HookResponders\RequiresResponder builds Decision::deny'])];
+            }
+
             public function test_only_a_hook_responder_makes_a_hook_reply(): void
             {
                 $folders = [base_path('app'), ...DomainFileReader::domainCode()];

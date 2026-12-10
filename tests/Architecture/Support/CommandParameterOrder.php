@@ -121,16 +121,6 @@ final readonly class CommandParameterOrder extends ArchitectureValidator
         );
     }
 
-    // ----------[ Fixtures ]----------
-
-    /**
-     * @return list<FixtureCase>
-     */
-    public function fixtures(): array
-    {
-        return [new FixtureCase('commands group their constructor parameters', ['tests/Fixtures/CommandParameterOrder'], ['Tests\Fixtures\CommandParameterOrder\StartRunCommand']), new FixtureCase('the scan finds the unordered command', ['tests/Fixtures/CommandParameterOrder/StartRunCommand.php'], [StartRunCommand::class])];
-    }
-
     // ----------[ Tests ]----------
 
     /**
@@ -140,6 +130,14 @@ final readonly class CommandParameterOrder extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('commands group their constructor parameters', ['tests/Fixtures/CommandParameterOrder'], ['Tests\Fixtures\CommandParameterOrder\StartRunCommand']), new FixtureCase('the scan finds the unordered command', ['tests/Fixtures/CommandParameterOrder/StartRunCommand.php'], [StartRunCommand::class])];
+            }
+
             private const string FIXTURES = 'tests/Fixtures/CommandParameterOrder/';
 
             public function test_the_tool_leaves_the_fixtures_with_nothing_to_find(): void

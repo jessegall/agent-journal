@@ -6,6 +6,7 @@ namespace Tests\Architecture\Support;
 
 use PhpParser\Node\Stmt\Class_;
 use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -72,13 +73,22 @@ final readonly class UndocumentedMutationScan extends ArchitectureValidator
         return $lines;
     }
 
-    // ----------[ Fixtures ]----------
+    // ----------[ Tests ]----------
 
     /**
-     * @return list<FixtureCase>
+     * Its own tests, for what its fixtures cannot say: none written yet.
      */
-    public function fixtures(): array
+    public function tests(): ArchitectureValidatorTestCase
     {
-        return [new FixtureCase('every model mutation says in one or two lines what it does', ['tests/Fixtures/MutationDocs/FixtureLetter.php'], ['FixtureLetter::send', 'FixtureLetter::archive']), new FixtureCase('a mutation without a documentation comment or with a long one is found', ['tests/Fixtures/MutationDocs/FixtureLetter.php'], ['FixtureLetter::send', 'FixtureLetter::archive'])];
+        return new class($this) extends ArchitectureValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [new FixtureCase('every model mutation says in one or two lines what it does', ['tests/Fixtures/MutationDocs/FixtureLetter.php'], ['FixtureLetter::send', 'FixtureLetter::archive']), new FixtureCase('a mutation without a documentation comment or with a long one is found', ['tests/Fixtures/MutationDocs/FixtureLetter.php'], ['FixtureLetter::send', 'FixtureLetter::archive'])];
+            }
+        };
     }
 }
