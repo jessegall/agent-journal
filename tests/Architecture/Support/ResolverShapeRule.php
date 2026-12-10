@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Support\Reflection\Reflector;
-use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\EntryPath;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver as ResolverAttribute;
 use App\Support\Resolver\Contracts\ClassScope;
@@ -146,7 +146,7 @@ final class ResolverShapeRule
         $faults = [];
 
         $isUnmigrated = in_array(ResolverAttribute::class, $attributes, true);
-        $isBoundParameter = $fact['place'] === 'parameter' && in_array(Bind::class, $attributes, true);
+        $isBoundParameter = $fact['place'] === 'parameter' && in_array(EntryPath::class, $attributes, true);
         $isInjected = $fact['place'] === 'promoted' || $isBoundParameter;
         $implied = $isUnmigrated || ! $isInjected ? '' : ModelResolver::ONE;
         $delegate = $fact['resolvesAs'] === '' ? $implied : $fact['resolvesAs'];
@@ -216,7 +216,7 @@ final class ResolverShapeRule
         }
 
         $source = ($path === '' ? new $scope() : new $scope($path))->source;
-        $read = $source instanceof Bind ? $source->path : '';
+        $read = $source instanceof EntryPath ? $source->path : '';
 
         foreach ($models as $model) {
             foreach (Reflector::of($model)->lineage() as $type) {

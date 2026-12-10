@@ -6,7 +6,7 @@ namespace Tests\Architecture\Support;
 
 use App\Models\Support\JournalBuilder;
 use App\Support\Reflection\Reflector;
-use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\EntryPath;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
@@ -331,7 +331,7 @@ final class ResolverConstructorFormat
         $classes = [];
 
         if (preg_match('/[\\[ ]Bind[\\](,]/', $code) === 1) {
-            $classes[] = Bind::class;
+            $classes[] = EntryPath::class;
         }
 
         if (str_contains($code, 'Resolve(Resolve::')) {
@@ -569,7 +569,7 @@ final class ResolverConstructorFormat
     }
 
     /**
-     * A resolver's attributes on one line, #[Resolve], #[Bind] and #[Lock], above its declaration; a line
+     * A resolver's attributes on one line, #[Resolve], #[EntryPath] and #[Lock], above its declaration; a line
      * past the width keeps those and gives every other attribute a line of its own.
      *
      * @param  array<string, string>  $shortNames  the name each resolver property is written with
@@ -614,12 +614,12 @@ final class ResolverConstructorFormat
     }
 
     /**
-     * Whether the attribute is written as it stands: every one but #[Resolve], its short forms and #[Bind], which
+     * Whether the attribute is written as it stands: every one but #[Resolve], its short forms and #[EntryPath], which
      * are written anew.
      */
     private static function isKeptAsWritten(Attribute $attribute): bool
     {
-        return ! self::isResolveForm($attribute) && $attribute->name->toString() !== Bind::class;
+        return ! self::isResolveForm($attribute) && $attribute->name->toString() !== EntryPath::class;
     }
 
     /**
@@ -651,8 +651,8 @@ final class ResolverConstructorFormat
     }
 
     /**
-     * The parameter's bind as it is written: nothing without one, Bind for the id under the parameter's own name,
-     * else Bind with its path; none when the bind names no plain string.
+     * The parameter's bind as it is written: nothing without one, EntryPath for the id under the parameter's own name,
+     * else EntryPath with its path; none when the bind names no plain string.
      *
      * @param  array<string, string>  $shortNames  the name each resolver property is written with
      * @return Option<list<string>>
@@ -660,7 +660,7 @@ final class ResolverConstructorFormat
     private static function bindTextsOf(string $code, Param $parameter, array $shortNames): Option
     {
         foreach (self::attributesOf($parameter) as $attribute) {
-            if ($attribute->name->toString() === Bind::class) {
+            if ($attribute->name->toString() === EntryPath::class) {
                 $name = self::nameOf($parameter);
                 $written = $shortNames[$name] ?? $name;
                 $isList = self::delegateOf($parameter) === Resolve::COLLECTION;
@@ -716,7 +716,7 @@ final class ResolverConstructorFormat
         }
 
         return match ($attribute->name->toString()) {
-            Bind::class => 1,
+            EntryPath::class => 1,
             Lock::class => 2,
             Load::class => 3,
             default => 4,

@@ -6,7 +6,7 @@ namespace App\Support\Resolver\Scopes;
 
 use App\Models\Support\JournalBuilder;
 use App\Support\Reflection\Reflector;
-use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\EntryPath;
 use App\Support\Resolver\Contracts\Scope;
 use App\Support\Resolver\ResolverContext;
 use Closure;
@@ -80,7 +80,7 @@ final readonly class ClosureScope implements Scope
      */
     private static function valueOf(mixed $given, ResolverContext $context): mixed
     {
-        if ($given instanceof Bind) {
+        if ($given instanceof EntryPath) {
             return $context->value($given);
         }
 

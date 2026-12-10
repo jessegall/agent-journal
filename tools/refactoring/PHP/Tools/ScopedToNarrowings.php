@@ -9,7 +9,7 @@ use App\Models\Support\Concerns\HasCreatedScopes;
 use App\Models\Support\Concerns\HasUpdatedScopes;
 use App\Support\Reflection\ReflectedParameter;
 use App\Support\Reflection\Reflector;
-use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\EntryPath;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ClassScopeDeclaration;
 use App\Support\Resolver\Contracts\Scope;
@@ -48,9 +48,9 @@ use Tools\Refactoring\PHP\Support\TreeFile;
 use UnitEnum;
 
 /**
- * Moves what a class's #[Scoped] and #[Bind] attributes say into the reads themselves (doc 279): every scope a resolver
+ * Moves what a class's #[Scoped] and #[EntryPath] attributes say into the reads themselves (doc 279): every scope a resolver
  * parameter carries, its own, its class's, a base class's or an interface's, becomes a narrowing called on it before
- * each read, with the value the scope took from what the method is handed: #[Bind] on $session becomes
+ * each read, with the value the scope took from what the method is handed: #[EntryPath] on $session becomes
  * $this->session->byId($command->sessionId)->resolve(). The model scopes it calls are marked #[ResolverNarrowing].
  * A class it cannot move whole is left as it is and printed on stderr with why; a base class or interface loses its
  * #[Scoped] only when no class under it was left.
@@ -316,7 +316,7 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
 
         $source = property_exists($scope, 'source') ? new ReflectionProperty($scope, 'source')->getValue($scope) : null;
 
-        if (! $source instanceof Bind || $scope->predicate() === '') {
+        if (! $source instanceof EntryPath || $scope->predicate() === '') {
             throw new RuntimeException(class_basename($scope).' reads no value by a path');
         }
 
@@ -362,7 +362,7 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
     private static function valueOf(mixed $value): mixed
     {
         return match (true) {
-            $value instanceof Bind => self::pathOf($value),
+            $value instanceof EntryPath => self::pathOf($value),
             $value instanceof FixedValue => $value->value,
             default => $value,
         };
@@ -375,7 +375,7 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
      */
     private static function pathOf(mixed $source): array
     {
-        if (! $source instanceof Bind || $source->path === '' || $source->entry === 'authentication') {
+        if (! $source instanceof EntryPath || $source->path === '' || $source->entry === 'authentication') {
             throw new RuntimeException('a scope reads a value outside what the method is handed');
         }
 
@@ -764,7 +764,7 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
 
     private static function hasScopeAttributes(Node\Param $parameter): bool
     {
-        return self::attributesIn($parameter->attrGroups, [Bind::class, Scoped::class]) !== [];
+        return self::attributesIn($parameter->attrGroups, [EntryPath::class, Scoped::class]) !== [];
     }
 
     private static function hasClassScopes(Stmt\ClassLike $class): bool
@@ -774,7 +774,7 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
 
     private static function dropScopeAttributes(Node\Param $parameter): void
     {
-        $parameter->attrGroups = self::withoutAttributes($parameter->attrGroups, [Bind::class, Scoped::class]);
+        $parameter->attrGroups = self::withoutAttributes($parameter->attrGroups, [EntryPath::class, Scoped::class]);
     }
 
     /**

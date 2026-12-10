@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Resolver;
 
-use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\EntryPath;
 use App\Support\Resolver\Contracts\Scope;
 use App\Support\Resolver\Enums\ReadLock;
 use App\Support\Resolver\Exceptions\EntryValueRefused;
@@ -88,7 +88,7 @@ final readonly class ModelResolverConfiguration
      *
      * @throws EntryValueRefused when the value there is no page
      */
-    private function pageAt(Bind $source): RecordPage
+    private function pageAt(EntryPath $source): RecordPage
     {
         $page = $this->context->get()->value($source);
 
@@ -111,7 +111,7 @@ final readonly class ModelResolverConfiguration
         return $scope instanceof IdScope;
     }
 
-    private function pageBinding(Scope $scope): Bind|null
+    private function pageBinding(Scope $scope): EntryPath|null
     {
         if ($this->isBoundPageScope($scope)) {
             return $scope->source;
@@ -123,6 +123,6 @@ final readonly class ModelResolverConfiguration
     /** @phpstan-assert-if-true =\App\Support\Resolver\Scopes\PageScope $scope */
     private function isBoundPageScope(Scope $scope): bool
     {
-        return $scope instanceof PageScope && $scope->source instanceof Bind;
+        return $scope instanceof PageScope && $scope->source instanceof EntryPath;
     }
 }

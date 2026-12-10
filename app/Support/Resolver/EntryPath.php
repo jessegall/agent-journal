@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Support\Resolver\Attributes;
+namespace App\Support\Resolver;
 
 use App\Support\Resolver\Contracts\ScopeSource;
 
@@ -10,7 +10,7 @@ use App\Support\Resolver\Contracts\ScopeSource;
  * The path of a value in a resolver context's entry, such as the page's number a paged read takes; never an attribute
  * of a class or a parameter (doc 279).
  */
-final readonly class Bind implements ScopeSource
+final readonly class EntryPath implements ScopeSource
 {
     /**
      * @param  string  $entry  the entry value the path starts in when it is not what the method is handed
