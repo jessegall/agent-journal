@@ -26,11 +26,6 @@ use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
 
-/**
- * Keeps the newer view of a mark in the chat its fact named and shows it there: a new line of its own, or the record
- * it stands for docked once and its one row refreshed after. A chat that is gone, a recipient no longer in it, or a
- * version already shown changes nothing.
- */
 #[Atomic]
 
 /**

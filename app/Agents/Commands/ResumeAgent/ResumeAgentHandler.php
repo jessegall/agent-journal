@@ -13,15 +13,8 @@ use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Commands\OpenSession\OpenSessionCommand;
 use App\Sessions\Data\TurnRequest;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\AgentScope;
 use PhpOption\Option;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(AgentSession::class, new AgentScope('request.agentId'))]
 
 // ----------[ Attributes ]----------
 
@@ -43,10 +36,9 @@ final readonly class ResumeAgentHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Scoped(AgentSessionResolver::NEWEST_FIRST)]
+        #[Optional]
         private AgentSessionResolver $session,
 
-        #[Bind('request.agentId')]
         private AgentResolver $agent,
 
     ) {}
@@ -58,13 +50,13 @@ final readonly class ResumeAgentHandler implements CommandHandler
     {
         $request = $command->request;
 
-        $found = $this->session->running()->resolve();
+        $found = $this->session->ofAgent($command->request->agentId)->newestFirst()->running()->resolve();
 
         if ($found->isDefined()) {
             return $request->inSession($found->get());
         }
 
-        $open = $this->commandForResume();
+        $open = $this->commandForResume($command);
 
         if ($open === null) {
             return $request;
@@ -75,10 +67,10 @@ final readonly class ResumeAgentHandler implements CommandHandler
         return $request->inSession(AgentSessionResolver::one($opened->id)->resolve());
     }
 
-    private function commandForResume(): OpenSessionCommand|null
+    private function commandForResume(ResumeAgentCommand $command): OpenSessionCommand|null
     {
-        $session = $this->session->resolve();
-        $agent = $this->agent->resolve();
+        $session = $this->session->ofAgent($command->request->agentId)->newestFirst()->resolve();
+        $agent = $this->agent->byId($command->request->agentId)->resolve();
 
         if ($this->hasNoResumableSession($session, $agent)) {
             return null;

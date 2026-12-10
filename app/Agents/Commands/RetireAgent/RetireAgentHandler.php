@@ -20,19 +20,12 @@ use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\AssignmentResult;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\AgentScope;
 use Carbon\CarbonImmutable;
 use Generator;
 use Illuminate\Support\Collection;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(AgentSession::class, new AgentScope())]
 
 // ----------[ Attributes ]----------
 
@@ -58,7 +51,7 @@ final readonly class RetireAgentHandler implements CommandHandler
         #[Many, Lock, Load('switch', 'sessionToken')]
         private AgentSessionResolver $sessions,
 
-        #[Bind, Lock]
+        #[Lock]
         private AgentResolver $agent,
 
     ) {}
@@ -69,7 +62,7 @@ final readonly class RetireAgentHandler implements CommandHandler
     public function handle(RetireAgentCommand $command): Generator
     {
         // The exclusive lifecycle lock comes first, so a start of the same agent waits or is retried as a whole.
-        $target = $this->agent->resolve();
+        $target = $this->agent->byId($command->agentId)->resolve();
 
         $caller = $command->actor();
 
@@ -77,7 +70,7 @@ final readonly class RetireAgentHandler implements CommandHandler
             return new AssignmentResult([], []);
         }
 
-        foreach ($this->activeSessions() as $session) {
+        foreach ($this->activeSessions($command) as $session) {
             $session->switch?->delete();
 
             yield new RequestAgentSessionDepartureCommand($session->id);
@@ -102,9 +95,9 @@ final readonly class RetireAgentHandler implements CommandHandler
      *
      * @return Collection<int, AgentSession>
      */
-    private function activeSessions(): Collection
+    private function activeSessions(RetireAgentCommand $command): Collection
     {
-        return $this->sessions->resolve()->filter(fn (AgentSession $session) => $session->isActive());
+        return $this->sessions->ofAgent($command->agentId)->resolve()->filter(fn (AgentSession $session) => $session->isActive());
     }
 
     private function retireIfActive(Agent $target): bool

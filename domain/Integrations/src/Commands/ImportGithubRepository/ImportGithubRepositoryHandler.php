@@ -11,8 +11,6 @@ use App\Bus\Results\AfterCommit;
 use App\Projects\Commands\RequestManagedProjectExport\RequestManagedProjectExportCommand;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\ActorScope;
 use Domain\Integrations\Commands\Support\IntegrationCommandHandler;
 use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Exceptions\IntegrationNotConnected;
@@ -24,10 +22,6 @@ use Domain\Integrations\Resolvers\IntegrationAccountResolver;
 use Generator;
 use PhpOption\Option;
 use PhpOption\Some;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(GithubImport::class, new ActorScope('actor'))]
 
 // ----------[ Attributes ]----------
 
@@ -45,10 +39,10 @@ final readonly class ImportGithubRepositoryHandler extends IntegrationCommandHan
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Lock, Scoped(GithubImportResolver::OF_REPOSITORY, GithubImportResolver::NEWEST_FIRST)]
+        #[Optional, Lock]
         private GithubImportResolver $import,
 
-        #[Optional, Scoped(IntegrationAccountResolver::OWNED_BY), Scoped(IntegrationAccountResolver::OF)]
+        #[Optional]
         private IntegrationAccountResolver $account,
 
     ) {}
@@ -61,7 +55,7 @@ final readonly class ImportGithubRepositoryHandler extends IntegrationCommandHan
     public function handle(ImportGithubRepositoryCommand $command): Generator
     {
         $owner = $this->ownerWithConnectedAccount($command);
-        $exportId = $this->refusedExportId();
+        $exportId = $this->refusedExportId($command);
 
         if ($exportId->isEmpty()) {
             $request = new RequestManagedProjectExportCommand($this->folderName($command));
@@ -83,7 +77,7 @@ final readonly class ImportGithubRepositoryHandler extends IntegrationCommandHan
     {
         $owner = $command->actor();
 
-        if (! $this->account->exists()) {
+        if (! $this->account->ownedBy($command->actor())->of($command->provider())->exists()) {
             throw IntegrationNotConnected::of(IntegrationProvider::Github);
         }
 
@@ -95,9 +89,9 @@ final readonly class ImportGithubRepositoryHandler extends IntegrationCommandHan
      *
      * @return Option<string>
      */
-    private function refusedExportId(): Option
+    private function refusedExportId(ImportGithubRepositoryCommand $command): Option
     {
-        $refused = $this->import->resolve()->filter(static fn (GithubImport $import) => $import->wasRefusedByGithub());
+        $refused = $this->import->ownedBy($command->actor())->ofRepository($command->repositoryId)->newestFirst()->resolve()->filter(static fn (GithubImport $import) => $import->wasRefusedByGithub());
 
         return $refused->map(static fn (GithubImport $import): string => $import->export_id);
     }

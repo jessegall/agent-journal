@@ -16,7 +16,6 @@ use App\Sessions\Support\StartProfileKey;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use Domain\Profiles\Commands\OpenProfileDrafts\OpenProfileDraftsCommand;
 use Domain\Profiles\Commands\Support\ProfileCommandHandler;
 use Domain\Profiles\Data\ActivatedProfile;
@@ -58,11 +57,9 @@ final readonly class ApplyProfileProposalHandler extends ProfileCommandHandler
         // ----------[ Resolvers ]----------
 
         #[Many, Lock, Load('currentRevision')]
-        #[Scoped(ProfileResolver::WITH_KEYS, 'profileKeys', ProfileResolver::IN_KEY_ORDER)]
         private ProfileResolver $profiles,
 
         #[Many, Lock, Load('currentRevision')]
-        #[Scoped(ProfileDraftResolver::OF_PROFILES, 'profileKeys', ProfileDraftResolver::IN_PROFILE_ORDER)]
         private ProfileDraftResolver $drafts,
 
         // ----------[ Dependencies ]----------
@@ -88,14 +85,14 @@ final readonly class ApplyProfileProposalHandler extends ProfileCommandHandler
         $settings = $proposal->settings;
 
         if ($settings !== null) {
-            return $this->amend($settings, $this->knownProfiles(), $actor);
+            return $this->amend($settings, $this->knownProfiles($command), $actor);
         }
 
         yield new OpenProfileDraftsCommand($this->uniqueProfileKeys($proposal));
 
-        $drafts = $this->drafts->resolve();
+        $drafts = $this->drafts->ofProfiles($command->profileKeys())->inProfileOrder()->resolve();
 
-        return $this->activateProposal($proposal, $command->drafts, $drafts, $this->knownProfiles(), $actor);
+        return $this->activateProposal($proposal, $command->drafts, $drafts, $this->knownProfiles($command), $actor);
     }
 
     /**
@@ -103,9 +100,9 @@ final readonly class ApplyProfileProposalHandler extends ProfileCommandHandler
      *
      * @return Collection<string, Profile>
      */
-    private function knownProfiles(): Collection
+    private function knownProfiles(ApplyProfileProposalCommand $command): Collection
     {
-        return $this->profiles->resolve()->keyBy(static fn (Profile $profile) => $profile->key->key);
+        return $this->profiles->withKeys($command->profileKeys())->inKeyOrder()->resolve()->keyBy(static fn (Profile $profile) => $profile->key->key);
     }
 
     /**

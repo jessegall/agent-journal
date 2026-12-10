@@ -19,10 +19,6 @@ use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
 
-/**
- * Under the run's lock: a run already numbered answers its number again, a run that ended first answers none, and
- * a timed run that ran longer than the wait it was admitted with gets the next number and its work state.
- */
 #[Atomic]
 
 /**

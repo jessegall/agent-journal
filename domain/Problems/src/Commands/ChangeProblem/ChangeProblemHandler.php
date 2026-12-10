@@ -5,23 +5,16 @@ declare(strict_types=1);
 namespace Domain\Problems\Commands\ChangeProblem;
 
 use App\Actors\ActorReference;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use Domain\Problems\Commands\Support\ProblemCommandHandler;
 use Domain\Problems\Dtos\ProblemItemAction;
 use Domain\Problems\Enums\ProblemItemActionType;
 use Domain\Problems\Models\Problem;
 use Domain\Problems\Models\ProblemIgnore;
 use Domain\Problems\Resolvers\ProblemResolver;
-use Domain\Problems\Resolvers\Scopes\ProblemIgnoreActorScope;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(Problem::class, [new ProblemIgnoreActorScope('actor')])]
 
 /**
  * Hides or shows a problem at the version the owner saw, or shows all problems they hid.
@@ -36,7 +29,7 @@ final readonly class ChangeProblemHandler extends ProblemCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('change.problemId'), Lock, Scoped(reset: true)]
+        #[Lock]
         private ProblemResolver $problem,
 
         #[Many, Lock]
@@ -50,7 +43,7 @@ final readonly class ChangeProblemHandler extends ProblemCommandHandler
         $owner = $command->actor();
 
         if (! $this->isProblemItemAction($change)) {
-            $this->showAll();
+            $this->showAll($command);
 
             return;
         }
@@ -63,7 +56,7 @@ final readonly class ChangeProblemHandler extends ProblemCommandHandler
      */
     private function changeItem(ProblemItemAction $change, ActorReference $owner): void
     {
-        $problem = $this->problem->resolve();
+        $problem = $this->problem->byId($change->change->problemId)->resolve();
         $problem->assertCurrent($change->version->version);
         $ignore = $problem->ignoreOf($owner);
 
@@ -92,9 +85,9 @@ final readonly class ChangeProblemHandler extends ProblemCommandHandler
         $problem->createProblemIgnore($owner);
     }
 
-    private function showAll(): void
+    private function showAll(ChangeProblemCommand $command): void
     {
-        foreach ($this->problems->resolve() as $problem) {
+        foreach ($this->problems->withIgnoresBy($command->actor())->resolve() as $problem) {
             foreach ($problem->ignores as $ignore) {
                 $problem->deleteProblemIgnore($ignore->id);
             }
