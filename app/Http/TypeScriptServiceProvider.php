@@ -10,8 +10,14 @@ use PhpOption\Option;
 use Spatie\LaravelTypeScriptTransformer\LaravelData\LaravelDataTypeScriptTransformerExtension;
 use Spatie\LaravelTypeScriptTransformer\LaravelData\Transformers\DataClassTransformer;
 use Spatie\LaravelTypeScriptTransformer\TypeScriptTransformerApplicationServiceProvider;
+use Spatie\TypeScriptTransformer\References\ClassStringReference;
 use Spatie\TypeScriptTransformer\Transformers\EnumTransformer;
+use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptGeneric;
+use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptNull;
+use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptReference;
+use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptUnion;
 use Spatie\TypeScriptTransformer\TypeScriptTransformerConfigFactory;
+use Spatie\TypeScriptTransformer\Visitor\VisitorOperation;
 use stdClass;
 
 /**
@@ -23,7 +29,7 @@ final class TypeScriptServiceProvider extends TypeScriptTransformerApplicationSe
     private const string DEPRECATED_FOLDER = 'Deprecated';
 
     /**
-     * An Option is sent as its value or null; every Option the app sends holds a string.
+     * An Option is sent as its value or null; an Option named without its value's type holds a string.
      */
     private const string OPTION_TYPE = 'string | null';
 
@@ -39,6 +45,10 @@ final class TypeScriptServiceProvider extends TypeScriptTransformerApplicationSe
         $config
             ->extension(new LaravelDataTypeScriptTransformerExtension())
             ->replaceTransformer(DataClassTransformer::class, new HiddenAwareDataTransformer())
+            ->providedVisitorHook(
+                static fn (TypeScriptGeneric $node) => self::optionValueOf($node),
+                [TypeScriptGeneric::class],
+            )
             ->replaceType(Option::class, self::OPTION_TYPE)
             ->replaceType(stdClass::class, self::OBJECT_TYPE)
             ->transformer(EnumTransformer::class)
@@ -83,5 +93,22 @@ final class TypeScriptServiceProvider extends TypeScriptTransformerApplicationSe
         $name = explode('\\', $domain)[1];
 
         return base_path("domain/{$name}/src");
+    }
+
+    /**
+     * An Option of a value as that value or null, such as Option<string> as string | null; any other generic as it is.
+     */
+    private static function optionValueOf(TypeScriptGeneric $node): VisitorOperation
+    {
+        $reference = $node->type instanceof TypeScriptReference ? $node->type->reference : null;
+        $isOption = $reference instanceof ClassStringReference && $reference->classString === Option::class;
+
+        if (! $isOption) {
+            return VisitorOperation::keep();
+        }
+
+        $valueOrNull = new TypeScriptUnion([...$node->genericTypes, new TypeScriptNull()]);
+
+        return VisitorOperation::replace($valueOrNull);
     }
 }
