@@ -1,0 +1,60 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Profiles\Http\Layouts;
+
+use App\Http\Data\ListPageItemData;
+use App\Http\Data\PageNoticeData;
+use App\Http\Enums\Icon;
+use App\Http\Layouts\ListPageLayout;
+use Domain\Profiles\Models\Profile;
+use Domain\Profiles\ProfilesDomain;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+
+/**
+ * Every profile, newest number first: the list every profile page shows.
+ *
+ * @extends ListPageLayout<Profile>
+ */
+abstract class ProfilesPageLayout extends ListPageLayout
+{
+    public function __construct(protected readonly ProfilesDomain $profiles) {}
+
+    final protected function component(): string
+    {
+        return 'profiles/Index';
+    }
+
+    final protected function title(): string
+    {
+        return 'Profiles';
+    }
+
+    final protected function query(): Builder
+    {
+        return $this->profiles->listQuery();
+    }
+
+    /**
+     * @param  Profile  $record
+     */
+    final protected function itemOf(Model $record): ListPageItemData
+    {
+        $href = route('profiles.show', $record->id);
+        $label = "#{$record->number} {$record->name}";
+
+        return new ListPageItemData($record->id, $label, null, $href, Icon::Profiles);
+    }
+
+    final protected function emptyNotice(): PageNoticeData
+    {
+        return new PageNoticeData(Icon::Profiles, 'No profiles yet', 'A profile names the program, the model and the brief an agent starts with.');
+    }
+
+    final protected function listHref(): string
+    {
+        return route('profiles.index');
+    }
+}

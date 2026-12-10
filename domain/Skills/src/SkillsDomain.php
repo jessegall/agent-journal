@@ -1,0 +1,114 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Skills;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Domains\Contracts\Domain;
+use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
+use Domain\Skills\Commands\CreateSkill\CreateSkillHandler;
+use Domain\Skills\Commands\DeleteSkill\DeleteSkillCommand;
+use Domain\Skills\Commands\DeleteSkill\DeleteSkillHandler;
+use Domain\Skills\Commands\UpdateSkill\UpdateSkillCommand;
+use Domain\Skills\Commands\UpdateSkill\UpdateSkillHandler;
+use Domain\Skills\Data\CreateSkillData;
+use Domain\Skills\Data\UpdateSkillData;
+use Domain\Skills\Mcp\Tools\CreateSkillTool;
+use Domain\Skills\Mcp\Tools\DeleteSkillTool;
+use Domain\Skills\Mcp\Tools\UpdateSkillTool;
+use Domain\Skills\Models\Skill;
+use Domain\Skills\Resources\SkillResource;
+use Illuminate\Database\Eloquent\Builder;
+use PhpOption\Option;
+
+/**
+ * The Skills domain: instructions an agent reads before a kind of work: a name, when to read it, and its Markdown body. The one way in for every other part.
+ */
+final readonly class SkillsDomain implements Domain
+{
+    public function __construct(private CommandBus $commands) {}
+
+    // ----------[ Registration ]----------
+
+    public function requires(): array
+    {
+        return [];
+    }
+
+    public function handlers(): array
+    {
+        return [
+            CreateSkillHandler::class,
+            UpdateSkillHandler::class,
+            DeleteSkillHandler::class,
+        ];
+    }
+
+    public function mcpTools(): array
+    {
+        return [
+            CreateSkillTool::class,
+            UpdateSkillTool::class,
+            DeleteSkillTool::class,
+        ];
+    }
+
+    public function listeners(): array
+    {
+        return [];
+    }
+
+    public function migrations(): string
+    {
+        return dirname(__DIR__).'/database/migrations';
+    }
+
+    public function routes(): array
+    {
+        return [dirname(__DIR__).'/routes/web.php'];
+    }
+
+    // ----------[ Reads ]----------
+
+    /**
+     * @return Option<Skill>
+     */
+    public function find(string $id): Option
+    {
+        return Skill::findById($id);
+    }
+
+    public function findOrFail(string $id): Skill
+    {
+        return Skill::query()->withId($id)->firstOrFail();
+    }
+
+    /**
+     * Every skill, newest number first, for a list page to page.
+     *
+     * @return Builder<Skill>
+     */
+    public function listQuery(): Builder
+    {
+        return Skill::query()->newestNumberFirst();
+    }
+
+    // ----------[ Writes ]----------
+
+    public function create(Actor $actor, CreateSkillData $data): SkillResource
+    {
+        return $this->commands->dispatch(new CreateSkillCommand($actor->getKey(), $data));
+    }
+
+    public function update(Actor $actor, string $skillId, UpdateSkillData $data): SkillResource
+    {
+        return $this->commands->dispatch(new UpdateSkillCommand($actor->getKey(), $skillId, $data));
+    }
+
+    public function delete(Actor $actor, string $skillId): void
+    {
+        $this->commands->dispatch(new DeleteSkillCommand($actor->getKey(), $skillId));
+    }
+}

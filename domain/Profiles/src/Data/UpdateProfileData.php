@@ -1,0 +1,25 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Profiles\Data;
+
+use Spatie\LaravelData\Attributes\Validation\Max;
+use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Optional;
+
+/**
+ * What changes on a profile: each part left out stays as it is.
+ */
+final class UpdateProfileData extends Data
+{
+    public function __construct(
+        #[Max(120)]
+        public readonly string|Optional $name = new Optional(),
+        #[Max(32)]
+        public readonly string|Optional $program = new Optional(),
+        #[Max(64)]
+        public readonly string|Optional $model = new Optional(),
+        public readonly string|Optional $brief = new Optional(),
+    ) {}
+}

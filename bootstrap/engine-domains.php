@@ -8,6 +8,8 @@ use Domain\Inboxes\InboxesDomain;
 use Domain\Memory\MemoryDomain;
 use Domain\Questions\QuestionsDomain;
 use Domain\Documents\DocumentsDomain;
+use Domain\Profiles\ProfilesDomain;
+use Domain\Skills\SkillsDomain;
 use Domain\Plans\PlansDomain;
 use Domain\Rules\RulesDomain;
 use Domain\Tasks\TasksDomain;
@@ -22,6 +24,8 @@ return [
     TasksDomain::class,
     PlansDomain::class,
     RulesDomain::class,
+    SkillsDomain::class,
+    ProfilesDomain::class,
     DocumentsDomain::class,
     QuestionsDomain::class,
     MemoryDomain::class,

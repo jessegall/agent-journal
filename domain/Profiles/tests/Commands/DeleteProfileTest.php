@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Profiles\Tests\Commands;
+
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
+use Domain\Profiles\Data\CreateProfileData;
+use Domain\Profiles\Events\ProfileDeleted;
+use Domain\Profiles\ProfilesDomain;
+use Domain\Profiles\Resources\ProfileResource;
+
+#[Tests(DeleteProfileCommand::class)]
+final class DeleteProfileTest extends EngineTestCase
+{
+    public function test_the_profile_goes(): void
+    {
+        $profile = $this->profile();
+        $this->recordEvents();
+
+        $this->dispatch(new DeleteProfileCommand($this->actor()->getKey(), $profile->id));
+
+        $this->assertDatabaseCount('profiles', 0);
+        $this->assertRaised(ProfileDeleted::class);
+    }
+
+    private function profile(): ProfileResource
+    {
+        return $this->domain(ProfilesDomain::class)->create($this->actor(), new CreateProfileData('Worker', 'claude', 'sonnet', 'Write the code the task asks for.'));
+    }
+}

@@ -1,0 +1,60 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Skills\Http\Layouts;
+
+use App\Http\Data\ListPageItemData;
+use App\Http\Data\PageNoticeData;
+use App\Http\Enums\Icon;
+use App\Http\Layouts\ListPageLayout;
+use Domain\Skills\Models\Skill;
+use Domain\Skills\SkillsDomain;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+
+/**
+ * Every skill, newest number first: the list every skill page shows.
+ *
+ * @extends ListPageLayout<Skill>
+ */
+abstract class SkillsPageLayout extends ListPageLayout
+{
+    public function __construct(protected readonly SkillsDomain $skills) {}
+
+    final protected function component(): string
+    {
+        return 'skills/Index';
+    }
+
+    final protected function title(): string
+    {
+        return 'Skills';
+    }
+
+    final protected function query(): Builder
+    {
+        return $this->skills->listQuery();
+    }
+
+    /**
+     * @param  Skill  $record
+     */
+    final protected function itemOf(Model $record): ListPageItemData
+    {
+        $href = route('skills.show', $record->id);
+        $label = "#{$record->number} {$record->name}";
+
+        return new ListPageItemData($record->id, $label, null, $href, Icon::Skills);
+    }
+
+    final protected function emptyNotice(): PageNoticeData
+    {
+        return new PageNoticeData(Icon::Skills, 'No skills yet', 'A skill tells an agent how to do one kind of work.');
+    }
+
+    final protected function listHref(): string
+    {
+        return route('skills.index');
+    }
+}

@@ -1,0 +1,20 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Skills\Commands\CreateSkill;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\Attributes\Handles;
+use App\Engine\Bus\CommandHandler;
+use Domain\Skills\Data\CreateSkillData;
+use Domain\Skills\Models\Skill;
+
+#[Handles(CreateSkillCommand::class)]
+final readonly class CreateSkillHandler extends CommandHandler
+{
+    public function handle(Actor $actor, CreateSkillData $data): Skill
+    {
+        return Skill::create($actor, $data);
+    }
+}

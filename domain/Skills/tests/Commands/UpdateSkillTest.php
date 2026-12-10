@@ -1,0 +1,34 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Skills\Tests\Commands;
+
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Skills\Commands\UpdateSkill\UpdateSkillCommand;
+use Domain\Skills\Data\CreateSkillData;
+use Domain\Skills\Data\UpdateSkillData;
+use Domain\Skills\Events\SkillUpdated;
+use Domain\Skills\Resources\SkillResource;
+use Domain\Skills\SkillsDomain;
+
+#[Tests(UpdateSkillCommand::class)]
+final class UpdateSkillTest extends EngineTestCase
+{
+    public function test_the_parts_given_change(): void
+    {
+        $skill = $this->skill();
+        $this->recordEvents();
+
+        $updated = $this->dispatch(new UpdateSkillCommand($this->actor()->getKey(), $skill->id, new UpdateSkillData(body: '# Messages, revised')));
+
+        $this->assertSame('# Messages, revised', $updated->body);
+        $this->assertRaised(SkillUpdated::class);
+    }
+
+    private function skill(): SkillResource
+    {
+        return $this->domain(SkillsDomain::class)->create($this->actor(), new CreateSkillData('Messages', 'Read before answering messages.', '# Messages'));
+    }
+}

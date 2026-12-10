@@ -1,0 +1,40 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Profiles\Tests\Pages;
+
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Profiles\Data\CreateProfileData;
+use Domain\Profiles\Http\Pages\ProfileShowPage;
+use Domain\Profiles\ProfilesDomain;
+use Domain\Profiles\Resources\ProfileResource;
+use Inertia\Testing\AssertableInertia;
+
+#[Tests(ProfileShowPage::class)]
+final class ProfileShowPageTest extends EngineTestCase
+{
+    public function test_the_profile_shows_beside_the_list(): void
+    {
+        $profile = $this->profile();
+
+        $this->get("/profiles/{$profile->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('profiles/Index')
+            ->where('selectedKey', $profile->id)
+            ->where('target.name', 'Worker'));
+    }
+
+    public function test_an_unknown_profile_is_not_found(): void
+    {
+        $this->actor();
+        $this->withExceptionHandling();
+
+        $this->get('/profiles/01JABCDEFGHJKMNPQRSTVWXYZ0')->assertNotFound();
+    }
+
+    private function profile(): ProfileResource
+    {
+        return $this->domain(ProfilesDomain::class)->create($this->actor(), new CreateProfileData('Worker', 'claude', 'sonnet', 'Write the code the task asks for.'));
+    }
+}

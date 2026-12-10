@@ -1,0 +1,40 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Skills\Tests\Pages;
+
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Skills\Data\CreateSkillData;
+use Domain\Skills\Http\Pages\SkillShowPage;
+use Domain\Skills\Resources\SkillResource;
+use Domain\Skills\SkillsDomain;
+use Inertia\Testing\AssertableInertia;
+
+#[Tests(SkillShowPage::class)]
+final class SkillShowPageTest extends EngineTestCase
+{
+    public function test_the_skill_shows_beside_the_list(): void
+    {
+        $skill = $this->skill();
+
+        $this->get("/skills/{$skill->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('skills/Index')
+            ->where('selectedKey', $skill->id)
+            ->where('target.name', 'Messages'));
+    }
+
+    public function test_an_unknown_skill_is_not_found(): void
+    {
+        $this->actor();
+        $this->withExceptionHandling();
+
+        $this->get('/skills/01JABCDEFGHJKMNPQRSTVWXYZ0')->assertNotFound();
+    }
+
+    private function skill(): SkillResource
+    {
+        return $this->domain(SkillsDomain::class)->create($this->actor(), new CreateSkillData('Messages', 'Read before answering messages.', '# Messages'));
+    }
+}
