@@ -26,7 +26,7 @@ use PhpOption\Option;
  *
  * @method static PhaseResolver<Phase> one(string $id)
  * @method static PhaseResolver<Option<Phase>> option(string $id)
- * @method static PhaseResolver<Collection<int, Phase>> collection(string|iterable ...$ids)
+ * @method static PhaseResolver<Collection<int, Phase>> collection(string|iterable<mixed> ...$ids)
  * @method PhaseResolver<T> byId(string $id)
  * @method PhaseResolver<T> byIds(list<string> $ids)
  * @method PhaseResolver<T> locked(ReadLock $mode = ReadLock::Update)

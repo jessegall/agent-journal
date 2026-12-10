@@ -25,7 +25,7 @@ use PhpOption\Option;
  *
  * @method static SequenceResolver<Sequence> one(string $id)
  * @method static SequenceResolver<Option<Sequence>> option(string $id)
- * @method static SequenceResolver<Collection<int, Sequence>> collection(string|iterable ...$ids)
+ * @method static SequenceResolver<Collection<int, Sequence>> collection(string|iterable<mixed> ...$ids)
  * @method SequenceResolver<T> byId(string $id)
  * @method SequenceResolver<T> byIds(list<string> $ids)
  * @method SequenceResolver<T> locked(ReadLock $mode = ReadLock::Update)

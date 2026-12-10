@@ -25,7 +25,7 @@ use PhpOption\Option;
  *
  * @method static ProcessRunResolver<ProcessRun> one(string $id)
  * @method static ProcessRunResolver<Option<ProcessRun>> option(string $id)
- * @method static ProcessRunResolver<Collection<int, ProcessRun>> collection(string|iterable ...$ids)
+ * @method static ProcessRunResolver<Collection<int, ProcessRun>> collection(string|iterable<mixed> ...$ids)
  * @method ProcessRunResolver<T> byId(string $id)
  * @method ProcessRunResolver<T> byIds(list<string> $ids)
  * @method ProcessRunResolver<T> locked(ReadLock $mode = ReadLock::Update)

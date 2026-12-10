@@ -23,7 +23,7 @@ use PhpOption\Option;
  *
  * @method static SettingsRecordResolver<SettingsRecord> one(string $id)
  * @method static SettingsRecordResolver<Option<SettingsRecord>> option(string $id)
- * @method static SettingsRecordResolver<Collection<int, SettingsRecord>> collection(string|iterable ...$ids)
+ * @method static SettingsRecordResolver<Collection<int, SettingsRecord>> collection(string|iterable<mixed> ...$ids)
  * @method SettingsRecordResolver<T> byId(string $id)
  * @method SettingsRecordResolver<T> byIds(list<string> $ids)
  * @method SettingsRecordResolver<T> locked(ReadLock $mode = ReadLock::Update)

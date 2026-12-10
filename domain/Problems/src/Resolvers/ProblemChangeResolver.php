@@ -23,7 +23,7 @@ use PhpOption\Option;
  *
  * @method static ProblemChangeResolver<ProblemChange> one(string $id)
  * @method static ProblemChangeResolver<Option<ProblemChange>> option(string $id)
- * @method static ProblemChangeResolver<Collection<int, ProblemChange>> collection(string|iterable ...$ids)
+ * @method static ProblemChangeResolver<Collection<int, ProblemChange>> collection(string|iterable<mixed> ...$ids)
  * @method ProblemChangeResolver<T> byId(string $id)
  * @method ProblemChangeResolver<T> byIds(list<string> $ids)
  * @method ProblemChangeResolver<T> locked(ReadLock $mode = ReadLock::Update)

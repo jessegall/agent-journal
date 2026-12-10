@@ -25,7 +25,7 @@ use PhpOption\Option;
  *
  * @method static IntegrationAccountResolver<IntegrationAccount> one(string $id)
  * @method static IntegrationAccountResolver<Option<IntegrationAccount>> option(string $id)
- * @method static IntegrationAccountResolver<Collection<int, IntegrationAccount>> collection(string|iterable ...$ids)
+ * @method static IntegrationAccountResolver<Collection<int, IntegrationAccount>> collection(string|iterable<mixed> ...$ids)
  * @method IntegrationAccountResolver<T> byId(string $id)
  * @method IntegrationAccountResolver<T> byIds(list<string> $ids)
  * @method IntegrationAccountResolver<T> locked(ReadLock $mode = ReadLock::Update)

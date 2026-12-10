@@ -24,7 +24,7 @@ use PhpOption\Option;
  *
  * @method static ShellReceiptResolver<ShellReceipt> one(string $id)
  * @method static ShellReceiptResolver<Option<ShellReceipt>> option(string $id)
- * @method static ShellReceiptResolver<Collection<int, ShellReceipt>> collection(string|iterable ...$ids)
+ * @method static ShellReceiptResolver<Collection<int, ShellReceipt>> collection(string|iterable<mixed> ...$ids)
  * @method ShellReceiptResolver<T> byId(string $id)
  * @method ShellReceiptResolver<T> byIds(list<string> $ids)
  * @method ShellReceiptResolver<T> locked(ReadLock $mode = ReadLock::Update)

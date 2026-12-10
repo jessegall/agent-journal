@@ -23,7 +23,7 @@ use PhpOption\Option;
  *
  * @method static SkillGenerationResolver<SkillGeneration> one(string $id)
  * @method static SkillGenerationResolver<Option<SkillGeneration>> option(string $id)
- * @method static SkillGenerationResolver<Collection<int, SkillGeneration>> collection(string|iterable ...$ids)
+ * @method static SkillGenerationResolver<Collection<int, SkillGeneration>> collection(string|iterable<mixed> ...$ids)
  * @method SkillGenerationResolver<T> byId(string $id)
  * @method SkillGenerationResolver<T> byIds(list<string> $ids)
  * @method SkillGenerationResolver<T> locked(ReadLock $mode = ReadLock::Update)

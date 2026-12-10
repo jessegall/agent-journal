@@ -24,7 +24,7 @@ use PhpOption\Option;
  *
  * @method static RuleProposalResolver<RuleProposal> one(string $id)
  * @method static RuleProposalResolver<Option<RuleProposal>> option(string $id)
- * @method static RuleProposalResolver<Collection<int, RuleProposal>> collection(string|iterable ...$ids)
+ * @method static RuleProposalResolver<Collection<int, RuleProposal>> collection(string|iterable<mixed> ...$ids)
  * @method RuleProposalResolver<T> byId(string $id)
  * @method RuleProposalResolver<T> byIds(list<string> $ids)
  * @method RuleProposalResolver<T> locked(ReadLock $mode = ReadLock::Update)

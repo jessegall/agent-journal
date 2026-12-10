@@ -25,7 +25,7 @@ use PhpOption\Option;
  *
  * @method static AgentSessionResolver<AgentSession> one(string $id)
  * @method static AgentSessionResolver<Option<AgentSession>> option(string $id)
- * @method static AgentSessionResolver<Collection<int, AgentSession>> collection(string|iterable ...$ids)
+ * @method static AgentSessionResolver<Collection<int, AgentSession>> collection(string|iterable<mixed> ...$ids)
  * @method AgentSessionResolver<T> byId(string $id)
  * @method AgentSessionResolver<T> byIds(list<string> $ids)
  * @method AgentSessionResolver<T> locked(ReadLock $mode = ReadLock::Update)

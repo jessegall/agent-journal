@@ -23,7 +23,7 @@ use PhpOption\Option;
  *
  * @method static DisabledSkillResolver<DisabledSkill> one(string $id)
  * @method static DisabledSkillResolver<Option<DisabledSkill>> option(string $id)
- * @method static DisabledSkillResolver<Collection<int, DisabledSkill>> collection(string|iterable ...$ids)
+ * @method static DisabledSkillResolver<Collection<int, DisabledSkill>> collection(string|iterable<mixed> ...$ids)
  * @method DisabledSkillResolver<T> byId(string $id)
  * @method DisabledSkillResolver<T> byIds(list<string> $ids)
  * @method DisabledSkillResolver<T> locked(ReadLock $mode = ReadLock::Update)

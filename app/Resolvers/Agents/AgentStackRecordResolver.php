@@ -23,7 +23,7 @@ use PhpOption\Option;
  *
  * @method static AgentStackRecordResolver<AgentStackRecord> one(string $id)
  * @method static AgentStackRecordResolver<Option<AgentStackRecord>> option(string $id)
- * @method static AgentStackRecordResolver<Collection<int, AgentStackRecord>> collection(string|iterable ...$ids)
+ * @method static AgentStackRecordResolver<Collection<int, AgentStackRecord>> collection(string|iterable<mixed> ...$ids)
  * @method AgentStackRecordResolver<T> byId(string $id)
  * @method AgentStackRecordResolver<T> byIds(list<string> $ids)
  * @method AgentStackRecordResolver<T> locked(ReadLock $mode = ReadLock::Update)

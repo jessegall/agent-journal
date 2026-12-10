@@ -26,7 +26,7 @@ use PhpOption\Option;
  *
  * @method static GithubImportResolver<GithubImport> one(string $id)
  * @method static GithubImportResolver<Option<GithubImport>> option(string $id)
- * @method static GithubImportResolver<Collection<int, GithubImport>> collection(string|iterable ...$ids)
+ * @method static GithubImportResolver<Collection<int, GithubImport>> collection(string|iterable<mixed> ...$ids)
  * @method GithubImportResolver<T> byId(string $id)
  * @method GithubImportResolver<T> byIds(list<string> $ids)
  * @method GithubImportResolver<T> locked(ReadLock $mode = ReadLock::Update)

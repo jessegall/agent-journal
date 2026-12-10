@@ -24,7 +24,7 @@ use PhpOption\Option;
  *
  * @method static UploadResolver<Upload> one(string $id)
  * @method static UploadResolver<Option<Upload>> option(string $id)
- * @method static UploadResolver<Collection<int, Upload>> collection(string|iterable ...$ids)
+ * @method static UploadResolver<Collection<int, Upload>> collection(string|iterable<mixed> ...$ids)
  * @method UploadResolver<T> byId(string $id)
  * @method UploadResolver<T> byIds(list<string> $ids)
  * @method UploadResolver<T> locked(ReadLock $mode = ReadLock::Update)

@@ -27,7 +27,7 @@ use PhpOption\Option;
  *
  * @method static ProjectExportAttemptResolver<ProjectExportAttempt> one(string $id)
  * @method static ProjectExportAttemptResolver<Option<ProjectExportAttempt>> option(string $id)
- * @method static ProjectExportAttemptResolver<Collection<int, ProjectExportAttempt>> collection(string|iterable ...$ids)
+ * @method static ProjectExportAttemptResolver<Collection<int, ProjectExportAttempt>> collection(string|iterable<mixed> ...$ids)
  * @method ProjectExportAttemptResolver<T> byId(string $id)
  * @method ProjectExportAttemptResolver<T> byIds(list<string> $ids)
  * @method ProjectExportAttemptResolver<T> locked(ReadLock $mode = ReadLock::Update)

@@ -26,7 +26,7 @@ use PhpOption\Option;
  *
  * @method static ProjectFolderResolver<ProjectFolder> one(string $id)
  * @method static ProjectFolderResolver<Option<ProjectFolder>> option(string $id)
- * @method static ProjectFolderResolver<Collection<int, ProjectFolder>> collection(string|iterable ...$ids)
+ * @method static ProjectFolderResolver<Collection<int, ProjectFolder>> collection(string|iterable<mixed> ...$ids)
  * @method ProjectFolderResolver<T> byId(string $id)
  * @method ProjectFolderResolver<T> byIds(list<string> $ids)
  * @method ProjectFolderResolver<T> locked(ReadLock $mode = ReadLock::Update)

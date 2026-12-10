@@ -27,7 +27,7 @@ use PhpOption\Option;
  *
  * @method static SharePreviewResolver<SharePreview> one(string $id)
  * @method static SharePreviewResolver<Option<SharePreview>> option(string $id)
- * @method static SharePreviewResolver<Collection<int, SharePreview>> collection(string|iterable ...$ids)
+ * @method static SharePreviewResolver<Collection<int, SharePreview>> collection(string|iterable<mixed> ...$ids)
  * @method SharePreviewResolver<T> byId(string $id)
  * @method SharePreviewResolver<T> byIds(list<string> $ids)
  * @method SharePreviewResolver<T> locked(ReadLock $mode = ReadLock::Update)

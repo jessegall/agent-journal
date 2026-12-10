@@ -28,7 +28,7 @@ use PhpOption\Option;
  *
  * @method static InboxResolver<Inbox> one(string $id)
  * @method static InboxResolver<Option<Inbox>> option(string $id)
- * @method static InboxResolver<Collection<int, Inbox>> collection(string|iterable ...$ids)
+ * @method static InboxResolver<Collection<int, Inbox>> collection(string|iterable<mixed> ...$ids)
  * @method InboxResolver<T> byId(string $id)
  * @method InboxResolver<T> byIds(list<string> $ids)
  * @method InboxResolver<T> locked(ReadLock $mode = ReadLock::Update)

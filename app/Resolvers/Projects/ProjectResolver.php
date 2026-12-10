@@ -25,7 +25,7 @@ use PhpOption\Option;
  *
  * @method static ProjectResolver<Project> one(string $id)
  * @method static ProjectResolver<Option<Project>> option(string $id)
- * @method static ProjectResolver<Collection<int, Project>> collection(string|iterable ...$ids)
+ * @method static ProjectResolver<Collection<int, Project>> collection(string|iterable<mixed> ...$ids)
  * @method ProjectResolver<T> byId(string $id)
  * @method ProjectResolver<T> byIds(list<string> $ids)
  * @method ProjectResolver<T> locked(ReadLock $mode = ReadLock::Update)

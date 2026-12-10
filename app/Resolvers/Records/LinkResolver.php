@@ -26,7 +26,7 @@ use PhpOption\Option;
  *
  * @method static LinkResolver<Link> one(string $id)
  * @method static LinkResolver<Option<Link>> option(string $id)
- * @method static LinkResolver<Collection<int, Link>> collection(string|iterable ...$ids)
+ * @method static LinkResolver<Collection<int, Link>> collection(string|iterable<mixed> ...$ids)
  * @method LinkResolver<T> byId(string $id)
  * @method LinkResolver<T> byIds(list<string> $ids)
  * @method LinkResolver<T> locked(ReadLock $mode = ReadLock::Update)

@@ -24,7 +24,7 @@ use PhpOption\Option;
  *
  * @method static NotificationScopeResolver<NotificationScope> one(string $id)
  * @method static NotificationScopeResolver<Option<NotificationScope>> option(string $id)
- * @method static NotificationScopeResolver<Collection<int, NotificationScope>> collection(string|iterable ...$ids)
+ * @method static NotificationScopeResolver<Collection<int, NotificationScope>> collection(string|iterable<mixed> ...$ids)
  * @method NotificationScopeResolver<T> byId(string $id)
  * @method NotificationScopeResolver<T> byIds(list<string> $ids)
  * @method NotificationScopeResolver<T> locked(ReadLock $mode = ReadLock::Update)

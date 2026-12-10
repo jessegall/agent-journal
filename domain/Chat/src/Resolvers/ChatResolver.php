@@ -29,7 +29,7 @@ use PhpOption\Option;
  *
  * @method static ChatResolver<Chat> one(string $id)
  * @method static ChatResolver<Option<Chat>> option(string $id)
- * @method static ChatResolver<Collection<int, Chat>> collection(string|iterable ...$ids)
+ * @method static ChatResolver<Collection<int, Chat>> collection(string|iterable<mixed> ...$ids)
  * @method ChatResolver<T> byId(string $id)
  * @method ChatResolver<T> byIds(list<string> $ids)
  * @method ChatResolver<T> locked(ReadLock $mode = ReadLock::Update)

@@ -166,7 +166,7 @@ final class ResolverMethods extends RefactorTool
         $lines = [
             'one' => "@method static {$resolverName}<{$modelName}> one(string \$id)",
             'option' => "@method static {$resolverName}<{$option}<{$modelName}>> option(string \$id)",
-            'collection' => "@method static {$resolverName}<{$collection}<int, {$modelName}>> collection(string|iterable ...\$ids)",
+            'collection' => "@method static {$resolverName}<{$collection}<int, {$modelName}>> collection(string|iterable<mixed> ...\$ids)",
             'byId' => "@method {$self} byId(string \$id)",
             'byIds' => "@method {$self} byIds(list<string> \$ids)",
             'locked' => "@method {$self} locked({$lock} \$mode = {$lock}::Update)",

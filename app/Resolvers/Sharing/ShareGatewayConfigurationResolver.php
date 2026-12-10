@@ -25,7 +25,7 @@ use PhpOption\Option;
  *
  * @method static ShareGatewayConfigurationResolver<ShareGatewayConfiguration> one(string $id)
  * @method static ShareGatewayConfigurationResolver<Option<ShareGatewayConfiguration>> option(string $id)
- * @method static ShareGatewayConfigurationResolver<Collection<int, ShareGatewayConfiguration>> collection(string|iterable ...$ids)
+ * @method static ShareGatewayConfigurationResolver<Collection<int, ShareGatewayConfiguration>> collection(string|iterable<mixed> ...$ids)
  * @method ShareGatewayConfigurationResolver<T> byId(string $id)
  * @method ShareGatewayConfigurationResolver<T> byIds(list<string> $ids)
  * @method ShareGatewayConfigurationResolver<T> locked(ReadLock $mode = ReadLock::Update)

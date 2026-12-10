@@ -167,7 +167,7 @@ final class ResolverNarrowings
      * related model.
      *
      * @param  class-string<Model>  $model
-     * @return list<array{string, bool, class-string<Model>}>
+     * @return list<array{string, bool, string}>
      */
     private static function rootRelationsOf(string $model): array
     {

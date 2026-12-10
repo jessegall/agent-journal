@@ -24,7 +24,7 @@ use PhpOption\Option;
  *
  * @method static ReporterRunResolver<ReporterRun> one(string $id)
  * @method static ReporterRunResolver<Option<ReporterRun>> option(string $id)
- * @method static ReporterRunResolver<Collection<int, ReporterRun>> collection(string|iterable ...$ids)
+ * @method static ReporterRunResolver<Collection<int, ReporterRun>> collection(string|iterable<mixed> ...$ids)
  * @method ReporterRunResolver<T> byId(string $id)
  * @method ReporterRunResolver<T> byIds(list<string> $ids)
  * @method ReporterRunResolver<T> locked(ReadLock $mode = ReadLock::Update)

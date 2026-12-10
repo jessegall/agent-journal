@@ -24,7 +24,7 @@ use PhpOption\Option;
  *
  * @method static ScriptTemplateResolver<ScriptTemplate> one(string $id)
  * @method static ScriptTemplateResolver<Option<ScriptTemplate>> option(string $id)
- * @method static ScriptTemplateResolver<Collection<int, ScriptTemplate>> collection(string|iterable ...$ids)
+ * @method static ScriptTemplateResolver<Collection<int, ScriptTemplate>> collection(string|iterable<mixed> ...$ids)
  * @method ScriptTemplateResolver<T> byId(string $id)
  * @method ScriptTemplateResolver<T> byIds(list<string> $ids)
  * @method ScriptTemplateResolver<T> locked(ReadLock $mode = ReadLock::Update)

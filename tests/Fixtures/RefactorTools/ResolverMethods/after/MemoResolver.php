@@ -20,7 +20,7 @@ use App\Support\Resolver\Enums\ReadLock;
  *
  * @method static MemoResolver<Memo> one(string $id)
  * @method static MemoResolver<Option<Memo>> option(string $id)
- * @method static MemoResolver<Collection<int, Memo>> collection(string|iterable ...$ids)
+ * @method static MemoResolver<Collection<int, Memo>> collection(string|iterable<mixed> ...$ids)
  * @method MemoResolver<T> byId(string $id)
  * @method MemoResolver<T> byIds(list<string> $ids)
  * @method MemoResolver<T> locked(ReadLock $mode = ReadLock::Update)

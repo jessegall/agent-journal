@@ -23,7 +23,7 @@ use PhpOption\Option;
  *
  * @method static NumberGroupResolver<NumberGroup> one(string $id)
  * @method static NumberGroupResolver<Option<NumberGroup>> option(string $id)
- * @method static NumberGroupResolver<Collection<int, NumberGroup>> collection(string|iterable ...$ids)
+ * @method static NumberGroupResolver<Collection<int, NumberGroup>> collection(string|iterable<mixed> ...$ids)
  * @method NumberGroupResolver<T> byId(string $id)
  * @method NumberGroupResolver<T> byIds(list<string> $ids)
  * @method NumberGroupResolver<T> locked(ReadLock $mode = ReadLock::Update)

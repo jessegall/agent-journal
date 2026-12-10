@@ -23,7 +23,7 @@ use PhpOption\Option;
  *
  * @method static TurnDispatchResolver<TurnDispatch> one(string $id)
  * @method static TurnDispatchResolver<Option<TurnDispatch>> option(string $id)
- * @method static TurnDispatchResolver<Collection<int, TurnDispatch>> collection(string|iterable ...$ids)
+ * @method static TurnDispatchResolver<Collection<int, TurnDispatch>> collection(string|iterable<mixed> ...$ids)
  * @method TurnDispatchResolver<T> byId(string $id)
  * @method TurnDispatchResolver<T> byIds(list<string> $ids)
  * @method TurnDispatchResolver<T> locked(ReadLock $mode = ReadLock::Update)

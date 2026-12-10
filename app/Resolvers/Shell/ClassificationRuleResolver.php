@@ -25,7 +25,7 @@ use PhpOption\Option;
  *
  * @method static ClassificationRuleResolver<ClassificationRule> one(string $id)
  * @method static ClassificationRuleResolver<Option<ClassificationRule>> option(string $id)
- * @method static ClassificationRuleResolver<Collection<int, ClassificationRule>> collection(string|iterable ...$ids)
+ * @method static ClassificationRuleResolver<Collection<int, ClassificationRule>> collection(string|iterable<mixed> ...$ids)
  * @method ClassificationRuleResolver<T> byId(string $id)
  * @method ClassificationRuleResolver<T> byIds(list<string> $ids)
  * @method ClassificationRuleResolver<T> locked(ReadLock $mode = ReadLock::Update)

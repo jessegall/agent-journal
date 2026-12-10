@@ -23,7 +23,7 @@ use PhpOption\Option;
  *
  * @method static PermissionRevocationResolver<PermissionRevocation> one(string $id)
  * @method static PermissionRevocationResolver<Option<PermissionRevocation>> option(string $id)
- * @method static PermissionRevocationResolver<Collection<int, PermissionRevocation>> collection(string|iterable ...$ids)
+ * @method static PermissionRevocationResolver<Collection<int, PermissionRevocation>> collection(string|iterable<mixed> ...$ids)
  * @method PermissionRevocationResolver<T> byId(string $id)
  * @method PermissionRevocationResolver<T> byIds(list<string> $ids)
  * @method PermissionRevocationResolver<T> locked(ReadLock $mode = ReadLock::Update)

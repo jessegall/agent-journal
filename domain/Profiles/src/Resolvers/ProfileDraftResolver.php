@@ -24,7 +24,7 @@ use PhpOption\Option;
  *
  * @method static ProfileDraftResolver<ProfileDraft> one(string $id)
  * @method static ProfileDraftResolver<Option<ProfileDraft>> option(string $id)
- * @method static ProfileDraftResolver<Collection<int, ProfileDraft>> collection(string|iterable ...$ids)
+ * @method static ProfileDraftResolver<Collection<int, ProfileDraft>> collection(string|iterable<mixed> ...$ids)
  * @method ProfileDraftResolver<T> byId(string $id)
  * @method ProfileDraftResolver<T> byIds(list<string> $ids)
  * @method ProfileDraftResolver<T> locked(ReadLock $mode = ReadLock::Update)

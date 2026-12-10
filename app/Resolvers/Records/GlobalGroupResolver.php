@@ -23,7 +23,7 @@ use PhpOption\Option;
  *
  * @method static GlobalGroupResolver<GlobalGroup> one(string $id)
  * @method static GlobalGroupResolver<Option<GlobalGroup>> option(string $id)
- * @method static GlobalGroupResolver<Collection<int, GlobalGroup>> collection(string|iterable ...$ids)
+ * @method static GlobalGroupResolver<Collection<int, GlobalGroup>> collection(string|iterable<mixed> ...$ids)
  * @method GlobalGroupResolver<T> byId(string $id)
  * @method GlobalGroupResolver<T> byIds(list<string> $ids)
  * @method GlobalGroupResolver<T> locked(ReadLock $mode = ReadLock::Update)

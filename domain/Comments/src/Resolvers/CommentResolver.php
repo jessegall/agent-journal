@@ -26,7 +26,7 @@ use PhpOption\Option;
  *
  * @method static CommentResolver<Comment> one(string $id)
  * @method static CommentResolver<Option<Comment>> option(string $id)
- * @method static CommentResolver<Collection<int, Comment>> collection(string|iterable ...$ids)
+ * @method static CommentResolver<Collection<int, Comment>> collection(string|iterable<mixed> ...$ids)
  * @method CommentResolver<T> byId(string $id)
  * @method CommentResolver<T> byIds(list<string> $ids)
  * @method CommentResolver<T> locked(ReadLock $mode = ReadLock::Update)

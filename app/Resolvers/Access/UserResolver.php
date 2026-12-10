@@ -21,7 +21,7 @@ use PhpOption\Option;
  *
  * @method static UserResolver<User> one(string $id)
  * @method static UserResolver<Option<User>> option(string $id)
- * @method static UserResolver<Collection<int, User>> collection(string|iterable ...$ids)
+ * @method static UserResolver<Collection<int, User>> collection(string|iterable<mixed> ...$ids)
  * @method UserResolver<T> byId(string $id)
  * @method UserResolver<T> byIds(list<string> $ids)
  * @method UserResolver<T> locked(ReadLock $mode = ReadLock::Update)

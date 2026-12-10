@@ -22,7 +22,7 @@ use PhpOption\Option;
  *
  * @method static SkillRefreshRequestResolver<SkillRefreshRequest> one(string $id)
  * @method static SkillRefreshRequestResolver<Option<SkillRefreshRequest>> option(string $id)
- * @method static SkillRefreshRequestResolver<Collection<int, SkillRefreshRequest>> collection(string|iterable ...$ids)
+ * @method static SkillRefreshRequestResolver<Collection<int, SkillRefreshRequest>> collection(string|iterable<mixed> ...$ids)
  * @method SkillRefreshRequestResolver<T> byId(string $id)
  * @method SkillRefreshRequestResolver<T> byIds(list<string> $ids)
  * @method SkillRefreshRequestResolver<T> locked(ReadLock $mode = ReadLock::Update)

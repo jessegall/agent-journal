@@ -29,7 +29,7 @@ use PhpOption\Option;
  *
  * @method static ShareResolver<Share> one(string $id)
  * @method static ShareResolver<Option<Share>> option(string $id)
- * @method static ShareResolver<Collection<int, Share>> collection(string|iterable ...$ids)
+ * @method static ShareResolver<Collection<int, Share>> collection(string|iterable<mixed> ...$ids)
  * @method ShareResolver<T> byId(string $id)
  * @method ShareResolver<T> byIds(list<string> $ids)
  * @method ShareResolver<T> locked(ReadLock $mode = ReadLock::Update)

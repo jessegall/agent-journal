@@ -23,7 +23,7 @@ use PhpOption\Option;
  *
  * @method static NotificationOccurrenceResolver<NotificationOccurrence> one(string $id)
  * @method static NotificationOccurrenceResolver<Option<NotificationOccurrence>> option(string $id)
- * @method static NotificationOccurrenceResolver<Collection<int, NotificationOccurrence>> collection(string|iterable ...$ids)
+ * @method static NotificationOccurrenceResolver<Collection<int, NotificationOccurrence>> collection(string|iterable<mixed> ...$ids)
  * @method NotificationOccurrenceResolver<T> byId(string $id)
  * @method NotificationOccurrenceResolver<T> byIds(list<string> $ids)
  * @method NotificationOccurrenceResolver<T> locked(ReadLock $mode = ReadLock::Update)

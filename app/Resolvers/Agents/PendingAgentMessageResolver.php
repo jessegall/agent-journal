@@ -24,7 +24,7 @@ use PhpOption\Option;
  *
  * @method static PendingAgentMessageResolver<PendingAgentMessage> one(string $id)
  * @method static PendingAgentMessageResolver<Option<PendingAgentMessage>> option(string $id)
- * @method static PendingAgentMessageResolver<Collection<int, PendingAgentMessage>> collection(string|iterable ...$ids)
+ * @method static PendingAgentMessageResolver<Collection<int, PendingAgentMessage>> collection(string|iterable<mixed> ...$ids)
  * @method PendingAgentMessageResolver<T> byId(string $id)
  * @method PendingAgentMessageResolver<T> byIds(list<string> $ids)
  * @method PendingAgentMessageResolver<T> locked(ReadLock $mode = ReadLock::Update)

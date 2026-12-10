@@ -28,7 +28,7 @@ use PhpOption\Option;
  *
  * @method static AccountResolver<Account> one(string $id)
  * @method static AccountResolver<Option<Account>> option(string $id)
- * @method static AccountResolver<Collection<int, Account>> collection(string|iterable ...$ids)
+ * @method static AccountResolver<Collection<int, Account>> collection(string|iterable<mixed> ...$ids)
  * @method AccountResolver<T> byId(string $id)
  * @method AccountResolver<T> byIds(list<string> $ids)
  * @method AccountResolver<T> locked(ReadLock $mode = ReadLock::Update)

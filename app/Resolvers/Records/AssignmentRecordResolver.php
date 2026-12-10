@@ -29,7 +29,7 @@ use PhpOption\Option;
  *
  * @method static AssignmentRecordResolver<AssignmentRecord> one(string $id)
  * @method static AssignmentRecordResolver<Option<AssignmentRecord>> option(string $id)
- * @method static AssignmentRecordResolver<Collection<int, AssignmentRecord>> collection(string|iterable ...$ids)
+ * @method static AssignmentRecordResolver<Collection<int, AssignmentRecord>> collection(string|iterable<mixed> ...$ids)
  * @method AssignmentRecordResolver<T> byId(string $id)
  * @method AssignmentRecordResolver<T> byIds(list<string> $ids)
  * @method AssignmentRecordResolver<T> locked(ReadLock $mode = ReadLock::Update)

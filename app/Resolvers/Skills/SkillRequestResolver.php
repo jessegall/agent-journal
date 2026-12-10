@@ -24,7 +24,7 @@ use PhpOption\Option;
  *
  * @method static SkillRequestResolver<SkillRequest> one(string $id)
  * @method static SkillRequestResolver<Option<SkillRequest>> option(string $id)
- * @method static SkillRequestResolver<Collection<int, SkillRequest>> collection(string|iterable ...$ids)
+ * @method static SkillRequestResolver<Collection<int, SkillRequest>> collection(string|iterable<mixed> ...$ids)
  * @method SkillRequestResolver<T> byId(string $id)
  * @method SkillRequestResolver<T> byIds(list<string> $ids)
  * @method SkillRequestResolver<T> locked(ReadLock $mode = ReadLock::Update)

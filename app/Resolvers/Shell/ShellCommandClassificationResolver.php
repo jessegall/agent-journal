@@ -25,7 +25,7 @@ use PhpOption\Option;
  *
  * @method static ShellCommandClassificationResolver<ShellCommandClassification> one(string $id)
  * @method static ShellCommandClassificationResolver<Option<ShellCommandClassification>> option(string $id)
- * @method static ShellCommandClassificationResolver<Collection<int, ShellCommandClassification>> collection(string|iterable ...$ids)
+ * @method static ShellCommandClassificationResolver<Collection<int, ShellCommandClassification>> collection(string|iterable<mixed> ...$ids)
  * @method ShellCommandClassificationResolver<T> byId(string $id)
  * @method ShellCommandClassificationResolver<T> byIds(list<string> $ids)
  * @method ShellCommandClassificationResolver<T> locked(ReadLock $mode = ReadLock::Update)

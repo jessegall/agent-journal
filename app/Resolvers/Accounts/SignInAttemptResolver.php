@@ -25,7 +25,7 @@ use PhpOption\Option;
  *
  * @method static SignInAttemptResolver<SignInAttempt> one(string $id)
  * @method static SignInAttemptResolver<Option<SignInAttempt>> option(string $id)
- * @method static SignInAttemptResolver<Collection<int, SignInAttempt>> collection(string|iterable ...$ids)
+ * @method static SignInAttemptResolver<Collection<int, SignInAttempt>> collection(string|iterable<mixed> ...$ids)
  * @method SignInAttemptResolver<T> byId(string $id)
  * @method SignInAttemptResolver<T> byIds(list<string> $ids)
  * @method SignInAttemptResolver<T> locked(ReadLock $mode = ReadLock::Update)

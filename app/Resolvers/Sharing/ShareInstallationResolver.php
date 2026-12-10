@@ -23,7 +23,7 @@ use PhpOption\Option;
  *
  * @method static ShareInstallationResolver<ShareInstallation> one(string $id)
  * @method static ShareInstallationResolver<Option<ShareInstallation>> option(string $id)
- * @method static ShareInstallationResolver<Collection<int, ShareInstallation>> collection(string|iterable ...$ids)
+ * @method static ShareInstallationResolver<Collection<int, ShareInstallation>> collection(string|iterable<mixed> ...$ids)
  * @method ShareInstallationResolver<T> byId(string $id)
  * @method ShareInstallationResolver<T> byIds(list<string> $ids)
  * @method ShareInstallationResolver<T> locked(ReadLock $mode = ReadLock::Update)

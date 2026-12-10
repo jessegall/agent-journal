@@ -24,7 +24,7 @@ use PhpOption\Option;
  *
  * @method static ShellRequestResolver<ShellRequest> one(string $id)
  * @method static ShellRequestResolver<Option<ShellRequest>> option(string $id)
- * @method static ShellRequestResolver<Collection<int, ShellRequest>> collection(string|iterable ...$ids)
+ * @method static ShellRequestResolver<Collection<int, ShellRequest>> collection(string|iterable<mixed> ...$ids)
  * @method ShellRequestResolver<T> byId(string $id)
  * @method ShellRequestResolver<T> byIds(list<string> $ids)
  * @method ShellRequestResolver<T> locked(ReadLock $mode = ReadLock::Update)

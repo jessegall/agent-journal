@@ -25,7 +25,7 @@ use PhpOption\Option;
  *
  * @method static RequestLogEntryResolver<RequestLogEntry> one(string $id)
  * @method static RequestLogEntryResolver<Option<RequestLogEntry>> option(string $id)
- * @method static RequestLogEntryResolver<Collection<int, RequestLogEntry>> collection(string|iterable ...$ids)
+ * @method static RequestLogEntryResolver<Collection<int, RequestLogEntry>> collection(string|iterable<mixed> ...$ids)
  * @method RequestLogEntryResolver<T> byId(string $id)
  * @method RequestLogEntryResolver<T> byIds(list<string> $ids)
  * @method RequestLogEntryResolver<T> locked(ReadLock $mode = ReadLock::Update)

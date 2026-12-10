@@ -23,7 +23,7 @@ use PhpOption\Option;
  *
  * @method static TextUploadResolver<TextUpload> one(string $id)
  * @method static TextUploadResolver<Option<TextUpload>> option(string $id)
- * @method static TextUploadResolver<Collection<int, TextUpload>> collection(string|iterable ...$ids)
+ * @method static TextUploadResolver<Collection<int, TextUpload>> collection(string|iterable<mixed> ...$ids)
  * @method TextUploadResolver<T> byId(string $id)
  * @method TextUploadResolver<T> byIds(list<string> $ids)
  * @method TextUploadResolver<T> locked(ReadLock $mode = ReadLock::Update)

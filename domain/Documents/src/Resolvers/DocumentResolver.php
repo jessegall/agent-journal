@@ -24,7 +24,7 @@ use PhpOption\Option;
  *
  * @method static DocumentResolver<Document> one(string $id)
  * @method static DocumentResolver<Option<Document>> option(string $id)
- * @method static DocumentResolver<Collection<int, Document>> collection(string|iterable ...$ids)
+ * @method static DocumentResolver<Collection<int, Document>> collection(string|iterable<mixed> ...$ids)
  * @method DocumentResolver<T> byId(string $id)
  * @method DocumentResolver<T> byIds(list<string> $ids)
  * @method DocumentResolver<T> locked(ReadLock $mode = ReadLock::Update)

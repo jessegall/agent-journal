@@ -26,7 +26,7 @@ use PhpOption\Option;
  *
  * @method static GithubHandoverResolver<GithubHandover> one(string $id)
  * @method static GithubHandoverResolver<Option<GithubHandover>> option(string $id)
- * @method static GithubHandoverResolver<Collection<int, GithubHandover>> collection(string|iterable ...$ids)
+ * @method static GithubHandoverResolver<Collection<int, GithubHandover>> collection(string|iterable<mixed> ...$ids)
  * @method GithubHandoverResolver<T> byId(string $id)
  * @method GithubHandoverResolver<T> byIds(list<string> $ids)
  * @method GithubHandoverResolver<T> locked(ReadLock $mode = ReadLock::Update)

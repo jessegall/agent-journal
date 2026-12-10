@@ -26,7 +26,7 @@ use PhpOption\Option;
  *
  * @method static MemoryResolver<Memory> one(string $id)
  * @method static MemoryResolver<Option<Memory>> option(string $id)
- * @method static MemoryResolver<Collection<int, Memory>> collection(string|iterable ...$ids)
+ * @method static MemoryResolver<Collection<int, Memory>> collection(string|iterable<mixed> ...$ids)
  * @method MemoryResolver<T> byId(string $id)
  * @method MemoryResolver<T> byIds(list<string> $ids)
  * @method MemoryResolver<T> locked(ReadLock $mode = ReadLock::Update)

@@ -22,7 +22,7 @@ use PhpOption\Option;
  *
  * @method static PendingFactDeliveryResolver<PendingFactDelivery> one(string $id)
  * @method static PendingFactDeliveryResolver<Option<PendingFactDelivery>> option(string $id)
- * @method static PendingFactDeliveryResolver<Collection<int, PendingFactDelivery>> collection(string|iterable ...$ids)
+ * @method static PendingFactDeliveryResolver<Collection<int, PendingFactDelivery>> collection(string|iterable<mixed> ...$ids)
  * @method PendingFactDeliveryResolver<T> byId(string $id)
  * @method PendingFactDeliveryResolver<T> byIds(list<string> $ids)
  * @method PendingFactDeliveryResolver<T> locked(ReadLock $mode = ReadLock::Update)
