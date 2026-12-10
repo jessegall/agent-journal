@@ -30,7 +30,7 @@ final readonly class SaveShellRulePageController
             $declaration->proposed,
             $revision,
             $reason,
-            $projects->selection(),
+            $projects->selection()->key(),
         ));
     }
 }

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\IssueEvidencePermit;
 
-use App\Projects\Dtos\ProjectSelection;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorIdentity;
 use App\Agents\Enums\AccessType;
@@ -29,7 +28,7 @@ final readonly class IssueEvidencePermitCommand extends ShellCommand
         public string $line,
         public string $workingFolder,
         ActorIdentity $runner,
-        public ProjectSelection $projects,
+        public string $projectSelectionKey,
         public int $byteCap = 104_857_600,
         public int $secondsCap = 600,
         public int $minutesValid = 60,

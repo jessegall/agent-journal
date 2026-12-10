@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Processes\Commands\RetryProcessRun;
 
-use App\Projects\Dtos\ProjectSelection;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\HandledBy;
@@ -23,5 +22,5 @@ use App\Support\Data\RecordIdentity;
 #[Authorize(ProcessRunPolicy::class, AccessType::Edit)]
 final readonly class RetryProcessRunCommand extends ProcessCommand
 {
-    public function __construct(public string $runId, public string $line, public string $requestKey, public ProjectSelection $projects) {}
+    public function __construct(public string $runId, public string $line, public string $requestKey, public string $projectSelectionKey) {}
 }

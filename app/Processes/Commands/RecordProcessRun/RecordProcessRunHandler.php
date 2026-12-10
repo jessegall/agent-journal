@@ -77,7 +77,7 @@ final readonly class RecordProcessRunHandler implements CommandHandler
         $actor = $command->actor();
 
         $context = new ExecutionContext($command->dialect, $folder, $folder);
-        $admission = $this->admitShellRun($actor, $command->line, $context, $command->requestKey, $command->projects);
+        $admission = $this->admitShellRun($actor, $command->line, $context, $command->requestKey, $command->projectSelectionKey);
 
         foreach ($admission->readerRequests as $request) {
             yield $request;

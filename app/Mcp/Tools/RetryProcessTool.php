@@ -39,9 +39,9 @@ final class RetryProcessTool extends JournalWriteTool
         $line = $arguments->text('command');
         $requestKey = $arguments->text('request_key');
 
-        $projects = $this->projects->selection();
+        $projectSelectionKey = $this->projects->selection()->key();
 
-        return new RetryProcessRunCommand($runId, $line, $requestKey, $projects);
+        return new RetryProcessRunCommand($runId, $line, $requestKey, $projectSelectionKey);
     }
 
     /** @param  Option<mixed>  $replied */

@@ -411,13 +411,15 @@ final class Project extends JournalModel implements RootModel
     }
 
     /**
-     * The project a selection names; the local project when it names every project.
+     * The project a selection names, given by its key; the local project when it names every project.
      *
      * @param  Builder<self>  $query
      */
     #[Scope, ResolverNarrowing]
-    protected function selectedBy(Builder $query, ProjectSelection $selection): void
+    protected function selectedBy(Builder $query, string $selectionKey): void
     {
+        $selection = ProjectSelection::fromKey($selectionKey);
+
         if ($selection->type === ProjectSelectionType::All) {
             $query->where('key', self::localKey());
 

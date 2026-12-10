@@ -21,8 +21,8 @@ final readonly class IssueEvidencePermitPageController
         PageActionResponder $responses,
         CurrentProject $projects,
     ): RedirectResponse {
-        $selection = $projects->selection();
-        $permit = $commands->run($form->command($selection))->get();
+        $selectionKey = $projects->selection()->key();
+        $permit = $commands->run($form->command($selectionKey))->get();
 
         return $responses->backWith('evidencePermit', $permit->id);
     }

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\InstallShippedReader;
 
-use App\Projects\Dtos\ProjectSelection;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\HandledBy;
@@ -22,5 +21,5 @@ use App\Shell\ShellCommand;
 #[Authorize(ProcessPolicy::class, AccessType::AdministerProcesses)]
 final readonly class InstallShippedReaderCommand extends ShellCommand
 {
-    public function __construct(public ShippedReader $reader, public string $folder, public ProjectSelection $projects) {}
+    public function __construct(public ShippedReader $reader, public string $folder, public string $projectSelectionKey) {}
 }

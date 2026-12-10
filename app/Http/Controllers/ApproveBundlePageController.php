@@ -23,7 +23,7 @@ final readonly class ApproveBundlePageController
             $form->module(),
             $form->moduleVersion(),
             $form->digest(),
-            $projects->selection(),
+            $projects->selection()->key(),
         ));
     }
 }

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Processes\Commands\StartProcess;
 
-use App\Projects\Dtos\ProjectSelection;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\HandledBy;
@@ -43,7 +42,7 @@ final readonly class StartProcessCommand extends ProcessCommand
         public string $line,
         #[Required, Max(120)]
         public string $name,
-        public ProjectSelection $projects,
+        public string $projectSelectionKey,
         public string|null $folder = null,
         public ReaderDefinition|null $reader = null,
     ) {}

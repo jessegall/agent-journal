@@ -9,7 +9,6 @@ use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\ConsoleOwnerMissing;
 use App\Console\Concerns\ParsesProjectOption;
 use App\Projects\CurrentProject;
-use App\Projects\Dtos\ProjectSelection;
 use App\Shell\Commands\InstallShippedReader\InstallShippedReaderCommand;
 use App\Shell\Dtos\ToolVersionReader;
 use App\Shell\Rules\ShippedReaderCatalogue;
@@ -68,7 +67,7 @@ final class InstallShippedReadersCommand extends Command
             }
 
             $root = base_path();
-            $command = new InstallShippedReaderCommand($reader, $root, $selection);
+            $command = new InstallShippedReaderCommand($reader, $root, $selection->key());
             $installedReader = $commands->run($command)->get();
 
             if ($installedReader) {

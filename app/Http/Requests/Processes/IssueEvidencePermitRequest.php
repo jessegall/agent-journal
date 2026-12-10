@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Processes;
 
-use App\Projects\Dtos\ProjectSelection;
 use App\Actors\ActorReference;
 use App\Shell\Commands\IssueEvidencePermit\IssueEvidencePermitCommand;
 use Illuminate\Container\Attributes\Scoped;
@@ -50,7 +49,7 @@ final class IssueEvidencePermitRequest extends FormRequest
         ];
     }
 
-    public function command(ProjectSelection $projects): IssueEvidencePermitCommand
+    public function command(string $projectSelectionKey): IssueEvidencePermitCommand
     {
         $line = $this->string('line')->toString();
         $folder = $this->string('working_folder')->toString();
@@ -64,7 +63,7 @@ final class IssueEvidencePermitRequest extends FormRequest
             line: $line,
             workingFolder: $folder,
             runner: $runner,
-            projects: $projects,
+            projectSelectionKey: $projectSelectionKey,
             byteCap: $bytes,
             secondsCap: $seconds,
             minutesValid: $minutes,

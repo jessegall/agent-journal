@@ -50,7 +50,7 @@ final readonly class IssueEvidencePermitHandler implements CommandHandler
 
         $limits = new PermitLimit($command->byteCap, $command->secondsCap, $command->minutesValid);
 
-        $project = $this->project->selectedBy($command->projects)->resolve();
+        $project = $this->project->selectedBy($command->projectSelectionKey)->resolve();
 
         return $this->issueEvidencePermit($project, $command->line, $command->workingFolder, $runner, $limits);
     }

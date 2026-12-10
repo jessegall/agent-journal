@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Processes\Commands\RecordProcessRun;
 
-use App\Projects\Dtos\ProjectSelection;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\HandledBy;
@@ -25,6 +24,6 @@ final readonly class RecordProcessRunCommand extends ProcessCommand
         public string $line,
         public string $folder,
         public string $requestKey,
-        public ProjectSelection $projects,
+        public string $projectSelectionKey,
     ) {}
 }

@@ -78,7 +78,7 @@ final readonly class ClassifyShellCommandHandler implements CommandHandler
             return ShellCommandClassification::createForScratch($program, $group, $dispatcher);
         }
 
-        $project = $this->project->selectedBy($command->projects)->resolve();
+        $project = $this->project->selectedBy($command->projectSelectionKey)->resolve();
 
         return $project->createShellCommandClassification($program, $group, $dispatcher);
     }

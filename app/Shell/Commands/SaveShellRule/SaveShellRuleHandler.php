@@ -86,7 +86,7 @@ final readonly class SaveShellRuleHandler implements CommandHandler
         }
 
         $this->validations->assertCanBeProposed($rule, false);
-        $project = $this->project->selectedBy($command->projects)->resolve();
+        $project = $this->project->selectedBy($command->projectSelectionKey)->resolve();
 
         return new OpenRuleProposalCommand($project->id, $command->requestId, $command->actor(), $proposed);
     }

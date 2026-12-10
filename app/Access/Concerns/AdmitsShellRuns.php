@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Access\Concerns;
 
-use App\Projects\Dtos\ProjectSelection;
 use App\Access\Dtos\AccessAdmissionResult;
 use App\Access\Dtos\AccessAdmissionResultRefusal;
 use App\Access\Dtos\AdmittedRun;
@@ -56,7 +55,7 @@ trait AdmitsShellRuns
         string $line,
         ExecutionContext $context,
         string $requestKey,
-        ProjectSelection $projects,
+        string $projectSelectionKey,
     ): ShellRunAdmission {
         $tree = $this->syntax->parse($line, $context->dialect);
 
@@ -252,7 +251,7 @@ trait AdmitsShellRuns
         ShellTree $tree,
         Classification $classification,
         ExecutionContext $context,
-        ProjectSelection $projects,
+        string $projectSelectionKey,
     ): array {
         $requests = [];
 
@@ -271,7 +270,7 @@ trait AdmitsShellRuns
                 line: $tree->source,
                 workingFolder: $context->workingFolder,
                 reason: RequestPauseReason::ReaderRequired,
-                projects: $projects,
+                projectSelectionKey: $projectSelectionKey,
             );
         }
 
@@ -373,10 +372,10 @@ trait AdmitsShellRuns
         ExecutionContext $context,
         ActorReference $actor,
         string $requestKey,
-        ProjectSelection $projects,
+        string $projectSelectionKey,
     ): ShellRunAdmission {
         $plan = ExecutionPlan::ofLine($tree);
-        $requests = $this->readerRequestsOf($tree, $classification, $context, $projects);
+        $requests = $this->readerRequestsOf($tree, $classification, $context, $projectSelectionKey);
         $policy = $this->permissions->forActor($actor);
         $references = array_map(fn (ClassFact $fact) => $fact->origin->reference(), $classification->facts());
 
@@ -547,7 +546,7 @@ trait AdmitsShellRuns
             return ShellRunAdmission::decided($refused);
         }
 
-        return $this->admitted($tree, $classification, $admitting, $actor, $requestKey, $projects);
+        return $this->admitted($tree, $classification, $admitting, $actor, $requestKey, $projectSelectionKey);
     }
 
     private function hasNoTimedCapacity(Classification $classification): bool

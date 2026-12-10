@@ -45,6 +45,6 @@ final readonly class OpenShellRequestHandler implements CommandHandler
             return $open->get();
         }
 
-        return $this->project->selectedBy($command->projects)->resolve()->createShellRequest($actor, $command);
+        return $this->project->selectedBy($command->projectSelectionKey)->resolve()->createShellRequest($actor, $command);
     }
 }

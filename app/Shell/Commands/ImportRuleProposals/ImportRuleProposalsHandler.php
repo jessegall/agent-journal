@@ -55,7 +55,7 @@ final readonly class ImportRuleProposalsHandler implements CommandHandler
      */
     public function handle(ImportRuleProposalsCommand $command): Generator
     {
-        $project = $this->project->selectedBy($command->projects)->resolve();
+        $project = $this->project->selectedBy($command->projectSelectionKey)->resolve();
 
         $declared = $this->declarations->read($command->declarations);
 

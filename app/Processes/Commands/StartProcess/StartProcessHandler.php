@@ -61,13 +61,13 @@ final readonly class StartProcessHandler implements CommandHandler
         $parsed = $this->parser->parse($watched->line, ShellDialect::Bash);
 
         foreach ($parsed->unknownPrograms() as $program) {
-            yield new ClassifyShellCommandCommand(program: $program, group: $group, projects: $command->projects);
+            yield new ClassifyShellCommandCommand(program: $program, group: $group, projectSelectionKey: $command->projectSelectionKey);
         }
 
         $program = $this->firstProgram($parsed);
 
         if ($this->hasRequestedProgramReader($program, $command)) {
-            yield new ClassifyShellCommandCommand(program: $program, group: $group, projects: $command->projects);
+            yield new ClassifyShellCommandCommand(program: $program, group: $group, projectSelectionKey: $command->projectSelectionKey);
             yield new WriteShellCommandReaderCommand(program: $program, reader: $command->reader);
         }
 
@@ -76,7 +76,7 @@ final readonly class StartProcessHandler implements CommandHandler
             dialect: ShellDialect::Bash,
             folder: $command->folder ?? '.',
             requestKey: $requestKey,
-            projects: $command->projects,
+            projectSelectionKey: $command->projectSelectionKey,
         ));
 
         $outcome = $result->outcome;

@@ -36,6 +36,18 @@ final class ProjectSelection extends Dto
         return new self(ProjectSelectionType::None, None::create(), None::create());
     }
 
+    /**
+     * The selection its key names: every project, none, or the one project the key is the id of.
+     */
+    public static function fromKey(string $key): self
+    {
+        return match (ProjectSelectionType::tryFrom($key)) {
+            ProjectSelectionType::All => self::all(),
+            ProjectSelectionType::None => self::none(),
+            default => self::of($key),
+        };
+    }
+
     public static function forUnassignedAgent(string $agentId): self
     {
         return new self(ProjectSelectionType::None, None::create(), new Some($agentId));

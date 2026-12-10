@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\OpenShellRequest;
 
-use App\Projects\Dtos\ProjectSelection;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\HandledBy;
@@ -29,6 +28,6 @@ final readonly class OpenShellRequestCommand extends ShellCommand
         public string $bindingDigest,
         public string $line,
         public string $workingFolder,
-        public ProjectSelection $projects,
+        public string $projectSelectionKey,
     ) {}
 }
