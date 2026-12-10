@@ -25,6 +25,6 @@ final readonly class PageRoot
 
     public function location(): string
     {
-        return "{$this->file}:{$this->line}";
+        return PageSelectionScan::relative($this->file).":{$this->line}";
     }
 }

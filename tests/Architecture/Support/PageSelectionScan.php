@@ -107,7 +107,7 @@ final class PageSelectionScan implements DependentFileScan
 
     public function key(): string
     {
-        return 'page-selections-1';
+        return 'page-selections-2';
     }
 
     public function dependenciesOf(string $path): array
@@ -288,12 +288,13 @@ final class PageSelectionScan implements DependentFileScan
 
         $this->linked[$path][] = $resolverFile;
         $used = $this->classesUsedBy($resolverFile);
+        $resolverPath = self::relative($resolverFile);
         $found = [];
 
         foreach ($this->index->siblingsOf($root, $pages) as $sibling) {
             if (in_array($sibling->resolver, $used, true)) {
                 $found[] = "{$line}\t".self::SIBLING_READ.": {$root->name} builds {$sibling->name} "
-                    ."({$resolverFile} uses {$sibling->resolver}, declared at {$sibling->location()})";
+                    ."({$resolverPath} uses {$sibling->resolver}, declared at {$sibling->location()})";
             }
         }
 
@@ -348,7 +349,7 @@ final class PageSelectionScan implements DependentFileScan
         $first = array_values($unread)[0];
 
         return ["{$line}\t".self::WHOLE_TREE.": {$root->name} reads ".implode(', ', $fields)
-            ." but builds {$names} ({$dataFile}:{$first})"];
+            ." but builds {$names} (".self::relative($dataFile).":{$first})"];
     }
 
     /**
@@ -460,7 +461,7 @@ final class PageSelectionScan implements DependentFileScan
         return json_decode($process->getOutput(), true, flags: JSON_THROW_ON_ERROR);
     }
 
-    private static function relative(string $path): string
+    public static function relative(string $path): string
     {
         return str_starts_with($path, base_path().'/') ? substr($path, strlen(base_path()) + 1) : $path;
     }
