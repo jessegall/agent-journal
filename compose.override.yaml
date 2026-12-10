@@ -99,63 +99,10 @@ services:
             - test-cache-data:/app/storage/framework/testing
             - /app/node_modules
 
-    dispatcher:
-        # The mounted project's .env is read by Laravel itself, so phpunit.xml can still choose the test database;
-        # .env as the container's environment (the server's way) would override it.
-        env_file: !reset []
-        image: ${COMPOSE_PROJECT_NAME}-development
-        # Each turn starts in a new child process, so a change to a start needs no restart; a change to the loop does.
-        volumes:
-            - .:/app
-            - ./storage/app/process-output:/app/storage/app/process-output
-            - ./storage/app/uploads:/app/storage/app/uploads
-            - /app/node_modules
 
-    drivers:
-        # The mounted project's .env is read by Laravel itself, so phpunit.xml can still choose the test database;
-        # .env as the container's environment (the server's way) would override it.
-        env_file: !reset []
-        image: ${COMPOSE_PROJECT_NAME}-development
-        # restart-on-change.sh starts the driver owner again after a change to PHP; at its start it stops the kept
-        # drivers its previous run left behind.
-        command: ["sh", ".docker/dev/restart-on-change.sh", "php", "artisan", "agents:serve-drivers"]
-        volumes:
-            - .:/app
-            - ./storage/app/process-output:/app/storage/app/process-output
-            - /app/node_modules
 
-    scheduler:
-        # The mounted project's .env is read by Laravel itself, so phpunit.xml can still choose the test database;
-        # .env as the container's environment (the server's way) would override it.
-        env_file: !reset []
-        image: ${COMPOSE_PROJECT_NAME}-development
-        # schedule:work starts each run as a new process, so a code change needs no restart.
-        volumes:
-            - .:/app
-            - ./storage/app/process-output:/app/storage/app/process-output
-            - /app/node_modules
 
-    ticker:
-        # The mounted project's .env is read by Laravel itself, so phpunit.xml can still choose the test database;
-        # .env as the container's environment (the server's way) would override it.
-        env_file: !reset []
-        image: ${COMPOSE_PROJECT_NAME}-development
-        # engine:tick keeps its code loaded for the life of the process, so it starts again on every PHP change.
-        command: ["sh", ".docker/dev/restart-on-change.sh", "php", "artisan", "engine:tick"]
-        volumes:
-            - .:/app
-            - ./storage/app/process-output:/app/storage/app/process-output
-            - /app/node_modules
 
-    share:
-        # The mounted project's .env is read by Laravel itself, so phpunit.xml can still choose the test database;
-        # .env as the container's environment (the server's way) would override it.
-        env_file: !reset []
-        # The share supervisor reads the project's code and .env like the other services; without them it has no
-        # database settings and falls back to a SQLite file that does not exist.
-        volumes:
-            - .:/app
-            - /app/node_modules
 
     postgres:
         ports:

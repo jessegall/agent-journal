@@ -29,7 +29,7 @@ services:
         env_file:
             - path: .env
               required: false
-        # The one build of the application image; reverb, queue, scheduler and ticker run the same image by its name.
+        # The one build of the application image; reverb and queue run the same image by its name.
         image: ${COMPOSE_PROJECT_NAME}-app
         build:
             context: .
@@ -54,7 +54,7 @@ services:
             - ./storage/installation/github-cli:/app/storage/installation/github-cli
             # The folders of the machine the owner approved (config/project-exports.php).
             - ./project-exports:/app/project-exports
-            # Every run's committed output bytes, one private volume the web, workers, scheduler and ticker share.
+            # Every run's committed output bytes, one private volume the web and the workers share.
             - process-output-data:/app/storage/app/process-output
             # The agent daemon's socket: the journal starts and stops agents' containers on it (journal.docker.socket).
             - agent-docker-socket:/run/agent-docker
@@ -155,151 +155,10 @@ services:
             redis:
                 condition: service_healthy
 
-    # Starts each agent turn as soon as it is due, each in a process of its own, so no turn waits on Docker or on another;
-    # stopped, it ends once the turns in hand are started.
-    dispatcher:
-        labels:
-            journal.role: Dispatcher
-        restart: unless-stopped
-        stop_grace_period: 2m
-        env_file:
-            - path: .env
-              required: false
-        environment: *worker-environment
-        image: ${COMPOSE_PROJECT_NAME}-app
-        pull_policy: never
-        command: ["php", "artisan", "agents:dispatch-turns"]
-        volumes:
-            # The kept drivers' stdio folders, whose root holds the driver owner's control socket, where turns of kept
-            # drivers are handed over (journal.accounts.driver_stdio_root).
-            - driver-stdio-data:/srv/journal/driver-stdio
-            - ./storage/installation:/app/storage/installation:ro
-            # The folders of the machine the owner approved (config/project-exports.php).
-            - ./project-exports:/app/project-exports
-            - process-output-data:/app/storage/app/process-output
-            - agent-docker-socket:/run/agent-docker
-            - accounts-data:/srv/journal/accounts
-            - session-skills-data:/srv/journal/session-skills
-            - uploads-data:/app/storage/app/uploads
-        tmpfs: ["/tmp/journal-worker"]
-        healthcheck: *worker-health
-        depends_on:
-            postgres:
-                condition: service_healthy
-            redis:
-                condition: service_healthy
 
-    # Keeps the drivers that run between turns: the one process that holds each kept provider's stdio, starts its
-    # container, hands it the turns the dispatcher gives it and settles them from what the provider writes.
-    drivers:
-        labels:
-            journal.role: Driver owner
-        restart: unless-stopped
-        stop_grace_period: 2m
-        env_file:
-            - path: .env
-              required: false
-        environment: *worker-environment
-        image: ${COMPOSE_PROJECT_NAME}-app
-        pull_policy: never
-        command: ["php", "artisan", "agents:serve-drivers"]
-        volumes:
-            - ./storage/installation:/app/storage/installation:ro
-            # The folders of the machine the owner approved (config/project-exports.php).
-            - ./project-exports:/app/project-exports
-            - agent-docker-socket:/run/agent-docker
-            - accounts-data:/srv/journal/accounts
-            - session-skills-data:/srv/journal/session-skills
-            # The kept drivers' stdio folders, and the control socket it listens on in their root
-            # (journal.accounts.driver_stdio_root).
-            - driver-stdio-data:/srv/journal/driver-stdio
-        tmpfs: ["/tmp/journal-worker"]
-        healthcheck: *worker-health
-        depends_on:
-            postgres:
-                condition: service_healthy
-            redis:
-                condition: service_healthy
 
-    # Runs the scheduled commands, such as the minute account reconciliation, with the queue's code and environment.
-    scheduler:
-        labels:
-            journal.role: Scheduler
-        restart: unless-stopped
-        env_file:
-            - path: .env
-              required: false
-        environment: *worker-environment
-        image: ${COMPOSE_PROJECT_NAME}-app
-        pull_policy: never
-        command: ["php", "artisan", "schedule:work"]
-        volumes:
-            - ./storage/installation:/app/storage/installation:ro
-            # The folders of the machine the owner approved (config/project-exports.php).
-            - ./project-exports:/app/project-exports
-            - process-output-data:/app/storage/app/process-output
-        tmpfs: ["/tmp/journal-worker"]
-        healthcheck:
-            <<: *worker-health
-            start_period: 90s
-        depends_on:
-            postgres:
-                condition: service_healthy
-            redis:
-                condition: service_healthy
 
-    # Runs the engine: one pass a second while it owns the engine's advisory lock, on its own pinned database session.
-    ticker:
-        labels:
-            journal.role: Ticker
-        restart: unless-stopped
-        env_file:
-            - path: .env
-              required: false
-        environment: *worker-environment
-        image: ${COMPOSE_PROJECT_NAME}-app
-        pull_policy: never
-        command: ["php", "artisan", "engine:tick"]
-        volumes:
-            - ./storage/installation:/app/storage/installation:ro
-            # The folders of the machine the owner approved (config/project-exports.php).
-            - ./project-exports:/app/project-exports
-            - process-output-data:/app/storage/app/process-output
-        tmpfs: ["/tmp/journal-worker"]
-        healthcheck: *worker-health
-        depends_on:
-            postgres:
-                condition: service_healthy
-            redis:
-                condition: service_healthy
 
-    # The share service: the sharing supervisor with the share-only listener and the gateway programs. It publishes no
-    # port; Tunler or ngrok forward to the listener on loopback. Its configuration and credential store live on a private
-    # volume; no home folder or personal gateway settings are mounted.
-    share:
-        labels:
-            journal.role: Sharing gateway
-        restart: unless-stopped
-        env_file:
-            - path: .env
-              required: false
-        build:
-            context: .
-            dockerfile: .docker/app/Dockerfile
-            target: share
-        volumes:
-            - sharing-data:/app/storage/sharing
-        healthcheck:
-            test: ["CMD", "php", "artisan", "sharing:health"]
-            interval: 15s
-            timeout: 10s
-            retries: 3
-            start_period: 30s
-        depends_on:
-            postgres:
-                condition: service_healthy
-            redis:
-                condition: service_healthy
 
     # The one holder of GitHub credentials (doc 245): only it gets the credentials key (.credentials.env) and the sealed
     # credentials' volume. The app and queue reach it on its Unix socket and never see a token.
@@ -422,7 +281,6 @@ services:
 volumes:
     postgres-data:
     redis-data:
-    sharing-data:
     agent-docker-data:
     accounts-data:
     session-skills-data:

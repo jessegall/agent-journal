@@ -130,12 +130,6 @@ EXPOSE 54706
 
 CMD ["php", "artisan", "octane:frankenphp", "--host=0.0.0.0", "--port=54706", "--caddyfile=.docker/app/Caddyfile"]
 
-# The share service: the same application, with its pinned gateway programs, run by the sharing supervisor as its first
-# process. It publishes no port; a gateway reaches the share-only listener on loopback.
-FROM app AS share
-
-CMD ["php", "artisan", "sharing:supervise"]
-
 # The credential service: the journal's PHP code and packages without the frontend, run as its own user, the only
 # container that holds the credentials key and the sealed credentials. It answers the credential operations on a Unix
 # socket and publishes no port; a change to the frontend alone never rebuilds it.

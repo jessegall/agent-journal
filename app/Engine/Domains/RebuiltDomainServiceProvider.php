@@ -14,6 +14,7 @@ use App\Engine\Bus\MessageCollector;
 use App\Engine\Bus\Middleware\TargetResolverMiddleware;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Drivers\Contracts\HookLog;
+use App\Engine\Queue\RecordWorkerHeartbeat;
 use App\Engine\Reflection\CachedReflectorFactory;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Engine\Reflection\Reflector;
@@ -24,6 +25,7 @@ use App\Engine\Shell\Listeners\RecordShellCall;
 use App\Engine\States\StateListeners;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Queue\Events\Looping;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
@@ -49,6 +51,7 @@ final class RebuiltDomainServiceProvider extends ServiceProvider
      */
     private const array ENGINE_LISTENERS = [
         HookCalled::class => [RecordShellCall::class],
+        Looping::class => [RecordWorkerHeartbeat::class],
     ];
 
     public function register(): void

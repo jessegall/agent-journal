@@ -108,6 +108,18 @@ return [
         'journal_address' => env('JOURNAL_DOCKER_JOURNAL_ADDRESS', '172.30.209.10'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Queue worker heartbeat
+    |--------------------------------------------------------------------------
+    |
+    | The file a queue worker touches on every loop; the container's health check reads its age. None outside a
+    | worker container.
+    |
+    */
+
+    'worker_heartbeat' => env('JOURNAL_WORKER_HEARTBEAT'),
+
     'secrets' => [
 
         /*
