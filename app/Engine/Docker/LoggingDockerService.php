@@ -16,8 +16,6 @@ use App\Engine\Docker\Dtos\ExecStart;
 use App\Engine\Docker\Dtos\ExecState;
 use Closure;
 use Illuminate\Log\LogManager;
-use App\Engine\Docker\DockerService;
-use App\Engine\Docker\ExecOutput;
 
 /**
  * The Docker service the journal uses: it hands every call to the Docker service and writes each to the docker log

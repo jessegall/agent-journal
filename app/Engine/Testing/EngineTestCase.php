@@ -1,0 +1,101 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Testing;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\CurrentActor;
+use App\Engine\Actors\KeyedActor;
+use App\Engine\Bus\Command;
+use App\Engine\Bus\CommandBus;
+use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Foundation\Application;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\TestCase;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Testing\Fakes\EventFake;
+
+/**
+ * The base of every test of the engine and of a domain built on it: a fresh database of the engine's domains, actors
+ * to act as, the bus to run commands on, and the events a command raised.
+ */
+abstract class EngineTestCase extends TestCase
+{
+    use RefreshDatabase;
+
+    private EventFake|null $events = null;
+
+    public function createApplication(): Application
+    {
+        /** @var Application $app */
+        $app = require dirname(__DIR__, 3).'/bootstrap/app.php';
+        $app->make(Kernel::class)->bootstrap();
+
+        return $app;
+    }
+
+    /**
+     * A new actor, acting from now on.
+     */
+    protected function actor(): Actor
+    {
+        $actor = KeyedActor::fresh();
+        $this->app->make(CurrentActor::class)->actAs($actor);
+
+        return $actor;
+    }
+
+    /**
+     * A domain class, to seed and read through as any other part does.
+     *
+     * @template TDomain of object
+     *
+     * @param  class-string<TDomain>  $domain
+     * @return TDomain
+     */
+    protected function domain(string $domain): object
+    {
+        return $this->app->make($domain);
+    }
+
+    /**
+     * Runs the command on the engine bus and gives back what it gives back.
+     */
+    protected function dispatch(Command $command): mixed
+    {
+        return $this->app->make(CommandBus::class)->dispatch($command);
+    }
+
+    /**
+     * Keeps every event the bus sends from now on, for the raised assertions.
+     */
+    protected function recordEvents(): void
+    {
+        $this->events = Event::fake();
+    }
+
+    /**
+     * Asserts the event was sent, once at least, and that it matches when a check is given.
+     *
+     * @param  class-string  $event
+     * @param  (callable(object): bool)|null  $matches
+     */
+    protected function assertRaised(string $event, callable|null $matches = null): void
+    {
+        $this->recordedEvents()->assertDispatched($event, $matches);
+    }
+
+    /**
+     * @param  class-string  $event
+     */
+    protected function assertNotRaised(string $event): void
+    {
+        $this->recordedEvents()->assertNotDispatched($event);
+    }
+
+    private function recordedEvents(): EventFake
+    {
+        return $this->events ?? self::fail('Call recordEvents() before asserting what was raised.');
+    }
+}

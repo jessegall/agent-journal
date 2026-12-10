@@ -1,0 +1,41 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Inboxes\Tests\Commands;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Inboxes\Commands\CreateUpload\CreateUploadCommand;
+use Domain\Inboxes\Data\CreateInboxData;
+use Domain\Inboxes\Data\CreateMessageData;
+use Domain\Inboxes\Data\CreateUploadData;
+use Domain\Inboxes\Events\UploadCreated;
+use Domain\Inboxes\InboxesDomain;
+use Domain\Inboxes\Resources\InboxResource;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+
+#[Tests(CreateUploadCommand::class)]
+final class CreateUploadTest extends EngineTestCase
+{
+    public function test_a_stored_file_is_given_to_the_message_that_names_it(): void
+    {
+        Storage::fake('local');
+        $writer = $this->actor();
+        $inbox = $this->inboxWith($writer);
+        $this->recordEvents();
+
+        $upload = $this->dispatch(new CreateUploadCommand($writer->getKey(), $inbox->id, new CreateUploadData(UploadedFile::fake()->create('notes.txt', 2))));
+        $message = $this->domain(InboxesDomain::class)->createMessage($writer, $inbox->id, new CreateMessageData('See the file', uploadIds: [$upload->id]));
+
+        $this->assertDatabaseHas('uploads', ['id' => $upload->id, 'name' => 'notes.txt', 'message_id' => $message->id]);
+        $this->assertRaised(UploadCreated::class);
+    }
+
+    private function inboxWith(Actor ...$members): InboxResource
+    {
+        return $this->domain(InboxesDomain::class)->create($this->actor(), new CreateInboxData('Team'), $members);
+    }
+}

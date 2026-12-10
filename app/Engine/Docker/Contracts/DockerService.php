@@ -15,7 +15,6 @@ use App\Engine\Docker\Dtos\ExecState;
 use App\Engine\Docker\Exceptions\ExecStreamFailed;
 use App\Engine\Docker\ExecOutput;
 use Closure;
-use App\Engine\Docker\Contracts\DockerImage;
 
 /**
  * The journal's way to Docker: it builds the images agents run on, and starts and stops their containers.

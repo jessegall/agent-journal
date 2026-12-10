@@ -26,7 +26,6 @@ use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use PharData;
-use App\Engine\Docker\ExecOutput;
 
 /**
  * The Docker Engine API on the socket of the agent daemon: one method for each endpoint the journal calls, which builds

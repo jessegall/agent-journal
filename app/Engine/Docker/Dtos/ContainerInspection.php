@@ -8,8 +8,6 @@ use App\Data\Attributes\Rules\ExternalId;
 use App\Engine\Docker\Support\ContainerDescriptor;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Dto;
-use App\Engine\Docker\Dtos\ContainerState;
-use App\Engine\Docker\Dtos\ReportedConfig;
 
 /**
  * A container as the Engine API inspects it: its id, its state and the mounts Docker made for it.

@@ -8,7 +8,6 @@ use App\Engine\Docker\Dtos\ContainerStart;
 use Spatie\LaravelData\Attributes\MapOutputName;
 use Spatie\LaravelData\Data;
 use stdClass;
-use App\Engine\Docker\Data\HostConfig;
 
 /**
  * The body of a container create request, in the Engine API's names.

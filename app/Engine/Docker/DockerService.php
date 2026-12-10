@@ -18,8 +18,6 @@ use App\Engine\Docker\Dtos\Mount;
 use App\Engine\Docker\Exceptions\ExecStreamFailed;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use App\Engine\Docker\Exceptions\MountsRefused;
-use App\Engine\Docker\DockerClient;
-use App\Engine\Docker\ExecOutput;
 
 /**
  * Docker for the journal: it decides what to ask of the Docker Engine API and asks it through the DockerClient.

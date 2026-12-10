@@ -9,7 +9,6 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapOutputName;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
-use App\Engine\Docker\Data\MountConfig;
 
 /**
  * How Docker hosts a container it creates: its init process, the extra host names it resolves and its mounts.
