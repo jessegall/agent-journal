@@ -1,0 +1,59 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Tests\Pages;
+
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Integrations\Data\CreateRepositoryImportData;
+use Domain\Integrations\Http\Pages\IntegrationShowPage;
+use Domain\Integrations\IntegrationsStore;
+use Domain\Integrations\Tests\Support\SeedsIntegrations;
+use Illuminate\Support\Facades\Bus;
+use Inertia\Testing\AssertableInertia;
+
+#[Tests(IntegrationShowPage::class)]
+final class IntegrationShowPageTest extends EngineTestCase
+{
+    use SeedsIntegrations;
+
+    public function test_a_waiting_account_shows_the_line_that_connects_it(): void
+    {
+        $account = $this->waitingAccount($this->actor());
+        $code = $this->codeOf($account->id);
+
+        $this->get("/integrations/{$account->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('integrations/Index')
+            ->where('selectedKey', $account->id)
+            ->where('frame.slotComponent.path', 'components/reader/RecordReader')
+            ->where('reader.fields.0.value', 'waiting')
+            ->where('reader.fields.1.value', fn (string $line) => str_contains($line, $code)));
+    }
+
+    public function test_a_connected_account_shows_its_login_and_its_imports(): void
+    {
+        Bus::fake();
+        $this->fakeSecrets();
+        $this->fakeGithub();
+        $actor = $this->actor();
+        $account = $this->connectedAccount($actor);
+        $data = new CreateRepositoryImportData(self::READABLE_REPOSITORY);
+        $this->domain(IntegrationsStore::class)->createImport($actor, $account->id, $data);
+
+        $this->get("/integrations/{$account->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('reader.fields.1.value', self::FAKE_LOGIN)
+            ->has('reader.fields', 2)
+            ->where('reader.sections.0.title', 'Imports')
+            ->where('reader.sections.0.lines.0.text', self::READABLE_REPOSITORY)
+            ->where('reader.sections.0.lines.0.note', 'waiting'));
+    }
+
+    public function test_an_unknown_account_is_not_found(): void
+    {
+        $this->actor();
+        $this->withExceptionHandling();
+
+        $this->get('/integrations/01JABCDEFGHJKMNPQRSTVWXYZ0')->assertNotFound();
+    }
+}

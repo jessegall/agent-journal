@@ -1,0 +1,59 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Testing;
+
+use App\Engine\Secrets\Contracts\SecretStore;
+use App\Engine\Secrets\Exceptions\SecretUnreadable;
+
+/**
+ * A secret store that keeps its secrets in memory, for a test that holds no real token.
+ */
+final class FakeSecretStore implements SecretStore
+{
+    /**
+     * @var array<string, array{secret: string, owner: string}>
+     */
+    private array $kept = [];
+
+    public function seal(string $secret, string $owner): string
+    {
+        $reference = 'k2-'.str_pad((string) (count($this->kept) + 1), 26, '0', STR_PAD_LEFT);
+        $this->kept[$reference] = ['secret' => $secret, 'owner' => $owner];
+
+        return $reference;
+    }
+
+    public function open(string $reference, string $owner): string
+    {
+        $entry = $this->kept[$reference] ?? null;
+
+        if ($entry === null || $entry['owner'] !== $owner) {
+            throw SecretUnreadable::at($reference);
+        }
+
+        return $entry['secret'];
+    }
+
+    public function erase(string $reference): void
+    {
+        unset($this->kept[$reference]);
+    }
+
+    /**
+     * Whether the reference still names a secret.
+     */
+    public function holds(string $reference): bool
+    {
+        return array_key_exists($reference, $this->kept);
+    }
+
+    /**
+     * How many secrets are kept.
+     */
+    public function count(): int
+    {
+        return count($this->kept);
+    }
+}

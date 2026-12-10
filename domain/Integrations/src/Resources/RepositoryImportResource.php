@@ -1,0 +1,35 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Resources;
+
+use App\Casts\OptionCast;
+use Domain\Integrations\Enums\RepositoryImportStatus;
+use PhpOption\Option;
+use Spatie\LaravelData\Attributes\MapInputName;
+use Spatie\LaravelData\Attributes\WithCastAndTransformer;
+use Spatie\LaravelData\Mappers\SnakeCaseMapper;
+use Spatie\LaravelData\Resource;
+
+/**
+ * A repository import as it is sent out.
+ */
+#[MapInputName(SnakeCaseMapper::class)]
+final class RepositoryImportResource extends Resource
+{
+    /**
+     * @param  Option<string>  $projectId
+     */
+    public function __construct(
+        public readonly string $id,
+        public readonly string $actorId,
+        public readonly int $number,
+        public readonly string $accountId,
+        public readonly string $repository,
+        public readonly string $folder,
+        public readonly RepositoryImportStatus $status,
+        #[WithCastAndTransformer(OptionCast::class)]
+        public readonly Option $projectId,
+    ) {}
+}

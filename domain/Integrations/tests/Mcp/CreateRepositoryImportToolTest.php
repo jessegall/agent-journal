@@ -1,0 +1,35 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Tests\Mcp;
+
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use App\Mcp\JournalServer;
+use Domain\Integrations\Jobs\CloneRepository;
+use Domain\Integrations\Mcp\Tools\CreateRepositoryImportTool;
+use Domain\Integrations\Tests\Support\SeedsIntegrations;
+use Illuminate\Support\Facades\Bus;
+
+#[Tests(CreateRepositoryImportTool::class)]
+final class CreateRepositoryImportToolTest extends EngineTestCase
+{
+    use SeedsIntegrations;
+
+    public function test_an_import_is_created_and_its_clone_queued(): void
+    {
+        Bus::fake();
+        $this->fakeSecrets();
+        $this->fakeGithub();
+        $account = $this->connectedAccount($this->actor());
+
+        JournalServer::tool(CreateRepositoryImportTool::class, [
+            'integration' => $account->id,
+            'repository' => self::READABLE_REPOSITORY,
+        ])->assertHasNoErrors();
+
+        $this->assertDatabaseHas('repository_imports', ['account_id' => $account->id, 'repository' => self::READABLE_REPOSITORY]);
+        Bus::assertDispatched(CloneRepository::class);
+    }
+}

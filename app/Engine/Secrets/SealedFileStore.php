@@ -1,0 +1,122 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Secrets;
+
+use App\Engine\Secrets\Contracts\SecretStore;
+use App\Engine\Secrets\Exceptions\SecretKeyMissing;
+use App\Engine\Secrets\Exceptions\SecretUnreadable;
+use Illuminate\Container\Attributes\Config;
+use Illuminate\Filesystem\Filesystem;
+use Illuminate\Support\Str;
+use SensitiveParameter;
+
+/**
+ * The store the credentials container runs: each secret in a file of its own, sealed with the container's key and
+ * bound to its reference and owner, so a file moved to another owner does not open.
+ */
+final readonly class SealedFileStore implements SecretStore
+{
+    private const string KEY_ID = 'k2';
+
+    private const int FILE_MODE = 0600;
+
+    public function __construct(
+        private Filesystem $files,
+        #[SensitiveParameter]
+        #[Config('journal.secrets.key')]
+        private string|null $key,
+        #[Config('journal.secrets.folder')]
+        private string $folder,
+    ) {}
+
+    /**
+     * Seals the secret into a new file and gives back the reference that names it.
+     *
+     * @throws SecretKeyMissing
+     */
+    public function seal(#[SensitiveParameter] string $secret, string $owner): string
+    {
+        $reference = self::KEY_ID.'-'.Str::lower((string) Str::ulid());
+        $nonce = random_bytes(SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_NPUBBYTES);
+        $boundTo = self::boundTo($reference, $owner);
+        $sealed = sodium_crypto_aead_xchacha20poly1305_ietf_encrypt($secret, $boundTo, $nonce, $this->keyBytes());
+        $path = $this->pathOf($reference);
+
+        $this->files->ensureDirectoryExists($this->folder, 0700);
+        $this->files->put($path, $nonce.$sealed);
+        $this->files->chmod($path, self::FILE_MODE);
+
+        return $reference;
+    }
+
+    /**
+     * The secret the reference names, opened for the owner.
+     *
+     * @throws SecretUnreadable
+     * @throws SecretKeyMissing
+     */
+    public function open(string $reference, string $owner): string
+    {
+        $path = $this->pathOf($reference);
+
+        if (! $this->files->exists($path)) {
+            throw SecretUnreadable::at($reference);
+        }
+
+        $bytes = $this->files->get($path);
+        $nonce = substr($bytes, 0, SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_NPUBBYTES);
+        $sealed = substr($bytes, SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_NPUBBYTES);
+        $boundTo = self::boundTo($reference, $owner);
+        $secret = sodium_crypto_aead_xchacha20poly1305_ietf_decrypt($sealed, $boundTo, $nonce, $this->keyBytes());
+
+        if ($secret === false) {
+            throw SecretUnreadable::at($reference);
+        }
+
+        return $secret;
+    }
+
+    /**
+     * Deletes the secret's file; a reference already gone is fine.
+     */
+    public function erase(string $reference): void
+    {
+        $this->files->delete($this->pathOf($reference));
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * The file that holds the reference's secret.
+     */
+    private function pathOf(string $reference): string
+    {
+        return "{$this->folder}/{$reference}";
+    }
+
+    /**
+     * What a sealed secret is bound to besides the key: its own reference and its owner.
+     */
+    private static function boundTo(string $reference, string $owner): string
+    {
+        return "{$reference}|{$owner}";
+    }
+
+    /**
+     * The key's bytes, refused when the installer wrote none or one of the wrong size.
+     *
+     * @throws SecretKeyMissing
+     */
+    private function keyBytes(): string
+    {
+        $bytes = base64_decode((string) $this->key, true);
+
+        if ($bytes === false || strlen($bytes) !== SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_KEYBYTES) {
+            throw SecretKeyMissing::forSetting('journal.secrets.key');
+        }
+
+        return $bytes;
+    }
+}

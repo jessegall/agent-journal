@@ -4,40 +4,38 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Resources;
 
-use App\Deprecated\Actors\ActorReference;
-use App\Deprecated\Actors\Concerns\IncludesActorFields;
-use App\Deprecated\Data\Attributes\Rules\ExternalId;
-use Carbon\CarbonImmutable;
-use Domain\Integrations\Enums\CredentialSource;
+use App\Casts\OptionCast;
+use Domain\Integrations\Enums\IntegrationAccountStatus;
 use Domain\Integrations\Enums\IntegrationProvider;
-use Spatie\LaravelData\Attributes\Hidden;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
+use PhpOption\Option;
+use Spatie\LaravelData\Attributes\MapInputName;
+use Spatie\LaravelData\Attributes\WithCastAndTransformer;
+use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 use Spatie\LaravelData\Resource;
-use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * A connected account as it leaves its model: whose it is, the service, the remote identity and where its credential
- * came from, never the credential.
- *
- * @deprecated
+ * An integration account as it is sent out; the sealed token's reference is never part of it. While the account waits
+ * it carries the line that connects it.
  */
-#[TypeScript]
+#[MapInputName(SnakeCaseMapper::class)]
 final class IntegrationAccountResource extends Resource
 {
-    use IncludesActorFields;
-
+    /**
+     * @param  Option<string>  $login
+     * @param  Option<string>  $remoteId
+     * @param  Option<string>  $connectCommand
+     */
     public function __construct(
-        #[Ulid]
         public readonly string $id,
-        #[Hidden]
-        public readonly ActorReference $actor,
+        public readonly string $actorId,
+        public readonly int $number,
         public readonly IntegrationProvider $provider,
-        #[ExternalId('GitHub')]
-        public readonly string $remoteId,
-        public readonly string $login,
-        public readonly CredentialSource $source,
-        public readonly int $authorizationEpoch,
-        public readonly CarbonImmutable|null $createdAt = null,
-        public readonly CarbonImmutable|null $updatedAt = null,
+        public readonly IntegrationAccountStatus $status,
+        #[WithCastAndTransformer(OptionCast::class)]
+        public readonly Option $login,
+        #[WithCastAndTransformer(OptionCast::class)]
+        public readonly Option $remoteId,
+        #[WithCastAndTransformer(OptionCast::class)]
+        public readonly Option $connectCommand,
     ) {}
 }

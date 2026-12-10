@@ -1,0 +1,22 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Secrets\Exceptions;
+
+use RuntimeException;
+use Throwable;
+
+/**
+ * Thrown when the credentials container does not answer an operation.
+ */
+final class SecretServiceUnreachable extends RuntimeException
+{
+    /**
+     * The failure for an operation the container did not answer.
+     */
+    public static function during(string $operation, Throwable $cause): self
+    {
+        return new self("The credentials container did not answer the {$operation} operation.", previous: $cause);
+    }
+}

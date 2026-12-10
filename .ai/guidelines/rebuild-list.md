@@ -29,13 +29,9 @@ Engine parts, which the new domains stand on:
 
 Core subjects, each becoming a domain or an engine part when it is rebuilt:
 
-- **Drivers**, what is left: the Claude and Codex terminal modes, with the terminal installation on a user's machine.
+- **Drivers**, what is left: the terminal installation on a user's machine.
 - **Http**, **Console**, **Data**, **Providers** and **Support**: the pages, console commands, values, providers and
   helpers of the parts above, rebuilt with the part they serve.
-
-Domains:
-
-- **Integrations**.
 
 ## Not rebuilt
 
@@ -44,6 +40,9 @@ Domains:
 
 ## Done
 
+- **Integrations** (doc 314): GitHub accounts connected by a one-time code and repositories cloned into projects, with
+  **Secrets** (`app/Engine/Secrets`) as the engine part that seals a token in the credentials container.
+- **Terminal drivers** (doc 313): `claude.terminal` and `codex.terminal`, each image trusting the run's working folder.
 - **Profiles** (doc 290), **Skills** (doc 291), **Reminders** (doc 292) and **Comments** (doc 294).
 - **Records** (doc 293): an engine part, `app/Engine/Records`.
 - **Projects** (doc 295), **Notifications** (doc 296) and **Chat** (doc 302): domains.

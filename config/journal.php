@@ -8,6 +8,7 @@ use Domain\Chat\ChatDomain;
 use Domain\Comments\CommentsDomain;
 use Domain\Documents\DocumentsDomain;
 use Domain\Inboxes\InboxesDomain;
+use Domain\Integrations\IntegrationsDomain;
 use Domain\Memory\MemoryDomain;
 use Domain\Notifications\NotificationsDomain;
 use Domain\Plans\PlansDomain;
@@ -43,6 +44,7 @@ return [
         RulesDomain::class,
         NotificationsDomain::class,
         ProjectsDomain::class,
+        IntegrationsDomain::class,
         CommentsDomain::class,
         RemindersDomain::class,
         SkillsDomain::class,
@@ -104,6 +106,40 @@ return [
         */
 
         'journal_address' => env('JOURNAL_DOCKER_JOURNAL_ADDRESS', '172.30.209.10'),
+    ],
+
+    'secrets' => [
+
+        /*
+        |--------------------------------------------------------------------------
+        | Credentials container
+        |--------------------------------------------------------------------------
+        |
+        | The app seals and opens secrets through the credentials container's Unix
+        | socket. Only that container serves the operations, holds the sealing key
+        | and keeps the sealed files in its folder.
+        |
+        */
+
+        'socket' => env('INTEGRATION_CREDENTIAL_SOCKET', '/run/journal-credentials/credentials.sock'),
+        'serves' => (bool) env('INTEGRATION_CREDENTIAL_SERVICE', false),
+        'key' => env('INTEGRATION_CREDENTIALS_KEY'),
+        'folder' => env('INTEGRATION_CREDENTIALS_FOLDER', '/srv/journal/credentials'),
+    ],
+
+    'integrations' => [
+
+        /*
+        |--------------------------------------------------------------------------
+        | Projects root
+        |--------------------------------------------------------------------------
+        |
+        | The folder, on the agent daemon's machine, a repository is cloned into:
+        | one folder for each owner and name.
+        |
+        */
+
+        'projects_root' => env('INTEGRATIONS_PROJECTS_ROOT', '/srv/journal/projects'),
     ],
 
     'web' => [

@@ -4,33 +4,105 @@ declare(strict_types=1);
 
 namespace Domain\Integrations;
 
-use App\Deprecated\Domains\Domain;
-use App\Deprecated\Http\Navigation\Contracts\NavigationProvider;
-use App\Deprecated\Http\Navigation\Declarations\NavigationItem;
+use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\Navigation;
+use App\Engine\Domains\NavigationItem;
+use App\Engine\Search\Contracts\SearchProvider;
 use App\Http\Enums\Icon;
+use Domain\Actors\ActorsDomain;
+use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountHandler;
+use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportHandler;
+use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountHandler;
+use Domain\Integrations\Commands\UpdateIntegrationAccount\UpdateIntegrationAccountHandler;
+use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportHandler;
+use Domain\Integrations\Events\IntegrationAccountDeleted;
+use Domain\Integrations\Events\RepositoryImportUpdated;
+use Domain\Integrations\Listeners\CreateClonedProject;
+use Domain\Integrations\Listeners\EraseDeletedSecret;
+use Domain\Integrations\Mcp\Tools\CreateIntegrationAccountTool;
+use Domain\Integrations\Mcp\Tools\CreateRepositoryImportTool;
+use Domain\Integrations\Mcp\Tools\DeleteIntegrationAccountTool;
+use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Projects\ProjectsDomain;
 
 /**
- * Accounts of other services the owner connects, starting with GitHub, so the journal can read their repositories.
- *
- * @deprecated
+ * The Integrations domain: an actor's accounts with outside services, GitHub first, and the repositories cloned into
+ * projects through them.
  */
-final class IntegrationsDomain extends Domain implements NavigationProvider
+final readonly class IntegrationsDomain implements Domain
 {
-    public function description(): string
+    // ----------[ Registration ]----------
+
+    public function requires(): array
     {
-        return 'Connected accounts and services';
+        return [ActorsDomain::class, ProjectsDomain::class];
     }
 
-    public function navigation(): array
+    public function handlers(): array
     {
-        return [NavigationItem::link('list', 'Integrations', 'integrations.list', Icon::Connections, position: 55)->offSidebar()];
+        return [
+            CreateIntegrationAccountHandler::class,
+            UpdateIntegrationAccountHandler::class,
+            DeleteIntegrationAccountHandler::class,
+            CreateRepositoryImportHandler::class,
+            UpdateRepositoryImportHandler::class,
+        ];
+    }
+
+    public function mcpTools(): array
+    {
+        return [
+            CreateIntegrationAccountTool::class,
+            DeleteIntegrationAccountTool::class,
+            CreateRepositoryImportTool::class,
+        ];
+    }
+
+    public function listeners(): array
+    {
+        return [
+            IntegrationAccountDeleted::class => [EraseDeletedSecret::class],
+            RepositoryImportUpdated::class => [CreateClonedProject::class],
+        ];
+    }
+
+    public function migrations(): string
+    {
+        return dirname(__DIR__).'/database/migrations';
+    }
+
+    public function routes(): array
+    {
+        return [dirname(__DIR__).'/routes/web.php'];
+    }
+
+    public function recordTypes(): array
+    {
+        return ['integration' => IntegrationAccount::class];
+    }
+
+    public function searchProvider(): SearchProvider
+    {
+        return new IntegrationSearch();
+    }
+
+    public function settings(): array
+    {
+        return [];
+    }
+
+    public function states(): array
+    {
+        return [];
     }
 
     /**
-     * @return list<class-string<Domain>>
+     * The domain's pages in the side navigation.
      */
-    public function requires(): array
+    public function navigation(): Navigation
     {
-        return [];
+        return Navigation::of(
+            new NavigationItem('integrations.index', 'Integrations', Icon::Connections),
+        );
     }
 }

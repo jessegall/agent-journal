@@ -1,5 +1,5 @@
 #!/bin/sh
-# Hands the GitHub CLI's login on this machine to the journal at {!! $handoverAddress !!}, once, with the
+# Sends the GitHub CLI's token on this machine to the journal at {!! $connectAddress !!}, once, with the
 # script's one-time code; the token goes through a pipe, never a command line, a variable or a file.
 set -u
 
@@ -7,8 +7,8 @@ main() {
     require_github_cli
     login=$(signed_in_login) || exit 1
     require_terminal
-    confirm_handover "$login" || exit 0
-    hand_over
+    confirm_connect "$login" || exit 0
+    send_token
 }
 
 require_github_cli() {
@@ -30,7 +30,7 @@ require_terminal() {
     exit 1
 }
 
-confirm_handover() {
+confirm_connect() {
     reply=''
     printf 'Connect the journal to GitHub as %s? [y/N] ' "$1" >/dev/tty
     read -r reply </dev/tty
@@ -39,10 +39,10 @@ confirm_handover() {
 
 # The token travels only through the pipe into curl and the one-time code only through descriptor 3, so neither shows
 # in a command line; curl reads no config file (-q), goes through no proxy and prints no body of a refusal.
-hand_over() {
+send_token() {
     gh auth token | tr -d '\n' | curl -q --silent --show-error --fail --noproxy '*' --max-time 20 --request POST \
         --header "Accept: application/json" --header @/dev/fd/3 \
-        --data-urlencode "token@-" "{!! $handoverAddress !!}" 3<<'CODE'
+        --data-urlencode "token@-" "{!! $connectAddress !!}" 3<<'CODE'
 Authorization: Bearer {!! $code !!}
 CODE
     echo

@@ -7,15 +7,16 @@ namespace Domain\Integrations\Enums;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * A service an owner connects an account of, so the journal reads on their behalf.
- *
- * @deprecated
+ * An outside service an account can be made with.
  */
 #[TypeScript]
 enum IntegrationProvider: string
 {
     case Github = 'github';
 
+    /**
+     * The service's name as a person reads it.
+     */
     public function label(): string
     {
         return match ($this) {

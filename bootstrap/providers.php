@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Drivers\DriverServiceProvider;
 use App\Engine\Domains\RebuiltDomainServiceProvider;
+use App\Engine\Secrets\SecretsServiceProvider;
 use App\Http\HttpServiceProvider;
 use App\Http\TypeScriptServiceProvider;
 
@@ -15,4 +16,5 @@ return [
     HttpServiceProvider::class,
     TypeScriptServiceProvider::class,
     RebuiltDomainServiceProvider::class,
+    SecretsServiceProvider::class,
 ];

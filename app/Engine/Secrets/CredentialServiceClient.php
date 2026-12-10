@@ -1,0 +1,97 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Secrets;
+
+use App\Engine\Secrets\Contracts\SecretStore;
+use App\Engine\Secrets\Exceptions\SecretServiceUnreachable;
+use App\Engine\Secrets\Exceptions\SecretUnreadable;
+use Illuminate\Container\Attributes\Config;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\Factory;
+use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Response;
+use SensitiveParameter;
+
+/**
+ * The app's side of the credentials container: each operation is one post on the container's Unix socket, and the
+ * container's key never leaves it.
+ */
+final readonly class CredentialServiceClient implements SecretStore
+{
+    /**
+     * The answer header that carries the reason the container refused an operation.
+     */
+    public const string REFUSAL_HEADER = 'X-Credential-Refusal';
+
+    public const string UNREADABLE = 'unreadable';
+
+    private const int SECONDS_LIMIT = 20;
+
+    public function __construct(
+        private Factory $http,
+        #[Config('journal.secrets.socket')]
+        private string $socket,
+    ) {}
+
+    public function seal(#[SensitiveParameter] string $secret, string $owner): string
+    {
+        $sent = ['secret' => $secret, 'owner' => $owner];
+        $response = $this->send('seal', $sent);
+
+        return (string) $response->json('reference');
+    }
+
+    public function open(string $reference, string $owner): string
+    {
+        $sent = ['reference' => $reference, 'owner' => $owner];
+        $response = $this->send('open', $sent);
+
+        if ($response->header(self::REFUSAL_HEADER) === self::UNREADABLE) {
+            throw SecretUnreadable::at($reference);
+        }
+
+        return (string) $response->json('secret');
+    }
+
+    public function erase(string $reference): void
+    {
+        $this->send('erase', ['reference' => $reference]);
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * Posts the operation to the container and gives its answer, failing when the container is not reached.
+     *
+     * @param  array<string, string>  $sent
+     */
+    private function send(string $operation, #[SensitiveParameter] array $sent): Response
+    {
+        try {
+            $response = $this->service()->post("credentials/{$operation}", $sent);
+        } catch (ConnectionException $failure) {
+            throw SecretServiceUnreachable::during($operation, $failure);
+        }
+
+        $isRefusal = $response->header(self::REFUSAL_HEADER) !== '';
+
+        if (! $response->successful() && ! $isRefusal) {
+            throw SecretServiceUnreachable::during($operation);
+        }
+
+        return $response;
+    }
+
+    /**
+     * A request to the container's socket.
+     */
+    private function service(): PendingRequest
+    {
+        return $this->http->baseUrl('http://credentials')
+            ->acceptJson()
+            ->timeout(self::SECONDS_LIMIT)
+            ->withOptions(['curl' => [CURLOPT_UNIX_SOCKET_PATH => $this->socket]]);
+    }
+}

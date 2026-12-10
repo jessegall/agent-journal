@@ -1,0 +1,34 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Tests\Http;
+
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Integrations\Http\Controllers\ShowConnectScriptController;
+use Domain\Integrations\Tests\Support\SeedsIntegrations;
+
+#[Tests(ShowConnectScriptController::class)]
+final class ShowConnectScriptControllerTest extends EngineTestCase
+{
+    use SeedsIntegrations;
+
+    public function test_a_waiting_code_gets_the_script_that_posts_to_the_connect_route(): void
+    {
+        $account = $this->waitingAccount($this->actor());
+        $code = $this->codeOf($account->id);
+
+        $this->get(route('integrations.script', $code))
+            ->assertOk()
+            ->assertSee(route('integrations.connect'), false)
+            ->assertSee("Authorization: Bearer {$code}", false);
+    }
+
+    public function test_any_other_code_is_not_found(): void
+    {
+        $this->withExceptionHandling();
+
+        $this->get(route('integrations.script', str_repeat('a', 64)))->assertNotFound();
+    }
+}
