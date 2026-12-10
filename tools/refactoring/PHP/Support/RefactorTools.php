@@ -38,6 +38,7 @@ use Tools\Refactoring\PHP\Tools\RemoveDeadClasses;
 use Tools\Refactoring\PHP\Tools\RemoveAttribute;
 use Tools\Refactoring\PHP\Tools\RemoveInterface;
 use Tools\Refactoring\PHP\Tools\RemoveMethods;
+use Tools\Refactoring\PHP\Tools\ReplaceEnumCases;
 use Tools\Refactoring\PHP\Tools\RenameDataKeys;
 use Tools\Refactoring\PHP\Tools\RenameMember;
 use Tools\Refactoring\PHP\Tools\RenameNames;
@@ -88,6 +89,7 @@ final class RefactorTools
         'remove-methods' => RemoveMethods::class,
         'remove-attribute' => RemoveAttribute::class,
         'remove-interface' => RemoveInterface::class,
+        'replace-enum-cases' => ReplaceEnumCases::class,
         'inverse-relations' => InverseRelations::class,
         'scoped-to-narrowings' => ScopedToNarrowings::class,
         'add-call-arguments' => AddCallArguments::class,
