@@ -16,6 +16,7 @@ use Domain\Actors\ActorsStore;
 use Domain\Memory\Commands\WeighMemories\WeighMemoriesCommand;
 use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Data\WeighMemoriesData;
+use Domain\Memory\Enums\MemoryStatus;
 use Domain\Memory\MemoryStore;
 use Domain\Memory\Resources\MemoryResource;
 use Domain\Memory\States\MemoryRootState;
@@ -104,6 +105,39 @@ final class MemoryRootStateTest extends EngineTestCase
         $this->assertSame(HookDecision::Deny, $this->hook($agent, 'Stop')->decision);
     }
 
+    public function test_a_session_start_after_a_compaction_fades_the_memories_and_leaves_out_those_that_go(): void
+    {
+        $agent = $this->agent();
+        $kept = $this->remember($agent, 'Keep the diff small.', 3);
+        $gone = $this->remember($agent, 'An old detail.', 0);
+
+        $lines = $this->hook($agent, 'SessionStart', ['source' => 'compact'])->context;
+
+        $this->assertSame("Memory {$kept->number} (weight 3): Keep the diff small.", $lines);
+        $store = $this->domain(MemoryStore::class);
+        $this->assertSame(2, $store->findOrFail($kept->id)->weight);
+        $this->assertSame(MemoryStatus::Faded, $store->findOrFail($gone->id)->status);
+    }
+
+    public function test_a_context_mark_asks_once_to_weigh_and_holds_the_stop_until_every_memory_is_weighed(): void
+    {
+        $agent = $this->agent();
+        $memory = $this->remember($agent, 'Keep the diff small.', 5);
+
+        $asked = $this->hook($agent, 'UserPromptSubmit', ['journal_context_percent' => 55])->context;
+        $askedAgain = $this->hook($agent, 'UserPromptSubmit', ['journal_context_percent' => 56])->context;
+        $held = $this->hook($agent, 'Stop')->decision;
+        $passedOnce = $this->hook($agent, 'Stop', ['stop_hook_active' => true])->decision;
+        $this->dispatch(new WeighMemoriesCommand($agent->getKey(), [$memory->id], new WeighMemoriesData([$memory->id => 4])));
+        $afterWeighing = $this->hook($agent, 'Stop')->decision;
+
+        $this->assertStringContainsString('55% full', $asked);
+        $this->assertSame('', $askedAgain);
+        $this->assertSame(HookDecision::Deny, $held);
+        $this->assertNotSame(HookDecision::Deny, $passedOnce);
+        $this->assertNotSame(HookDecision::Deny, $afterWeighing);
+    }
+
     private function agent(): KeyedActor
     {
         $this->actor();
@@ -124,9 +158,12 @@ final class MemoryRootStateTest extends EngineTestCase
         }
     }
 
-    private function hook(KeyedActor $agent, string $event): HookAnswer
+    /**
+     * @param  array<string, mixed>  $payload
+     */
+    private function hook(KeyedActor $agent, string $event, array $payload = []): HookAnswer
     {
-        $call = new HookCall($event, 'Bash', None::create(), []);
+        $call = new HookCall($event, 'Bash', None::create(), $payload);
 
         return $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
     }

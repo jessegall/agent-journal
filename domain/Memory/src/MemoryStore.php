@@ -71,6 +71,14 @@ final readonly class MemoryStore
         return Memory::query()->ofActor($actor->getKey())->active()->heaviestFirst()->limit($limit)->get()->all();
     }
 
+    /**
+     * How many active memories the actor holds.
+     */
+    public function activeCountOf(string $actorId): int
+    {
+        return Memory::query()->ofActor($actorId)->active()->count();
+    }
+
     // ----------[ Writes ]----------
 
     /**

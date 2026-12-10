@@ -13,6 +13,7 @@ use App\Engine\States\Attributes\StateType;
 use App\Engine\States\ContextLine;
 use App\Engine\States\StateAnswer;
 use Domain\Actors\Models\Actor;
+use Domain\Memory\Commands\FadeMemories\FadeMemoriesCommand;
 use Domain\Memory\Events\MemoriesWeighed;
 use Domain\Memory\Events\MemoryCreated;
 use Domain\Memory\MemoryStore;
@@ -30,6 +31,12 @@ final class MemoryRootState extends ActorState
 
     public const string WORK_BEFORE_REQUIRED = 'memory.work_before_required';
 
+    public const string REVIEW_MARKS = 'memory.review_marks';
+
+    private const string HOLD_UNTIL_KEPT = 'Make a memory of what you must still know, or weigh the ones you have, before you stop.';
+
+    private const string HOLD_UNTIL_WEIGHED = 'Weigh every memory you hold with memory_weigh before you stop.';
+
     /**
      * The tool uses since the agent last made or weighed a memory.
      */
@@ -40,6 +47,16 @@ final class MemoryRootState extends ActorState
      */
     public bool $wasHeld = false;
 
+    /**
+     * The highest context mark the agent passed since its context was last compacted.
+     */
+    public int $markPassed = 0;
+
+    /**
+     * Whether the agent must weigh every memory it holds, since it passed a context mark.
+     */
+    public bool $isReviewDue = false;
+
     public function __construct(private readonly MemoryStore $memories, private readonly Settings $settings) {}
 
     // ----------[ Hooks ]----------
@@ -47,15 +64,36 @@ final class MemoryRootState extends ActorState
     /**
      * Shows the agent its heaviest active memories, at most the injected limit.
      *
-     * @return iterable<ContextLine>
+     * @return iterable<ContextLine|FadeMemoriesCommand>
      */
     public function onSessionStarted(HookCall $call): iterable
     {
+        $isAfterCompaction = $call->isAfterCompaction();
+
+        if ($isAfterCompaction) {
+            $this->markPassed = 0;
+            $this->isReviewDue = false;
+
+            yield new FadeMemoriesCommand($this->actorId);
+        }
+
         $limit = $this->settings->numberOf(self::INJECTED_LIMIT);
 
         foreach ($this->memories->heaviestOf(new KeyedActor($this->actorId), $limit) as $memory) {
-            yield new ContextLine($this->lineOf($memory));
+            if (! $isAfterCompaction || $memory->weight > 0) {
+                yield new ContextLine($this->lineOf($memory));
+            }
         }
+    }
+
+    /**
+     * Asks the agent to weigh its memories when its context passed a mark.
+     *
+     * @return iterable<ContextLine>
+     */
+    public function onPromptSubmitted(HookCall $call): iterable
+    {
+        return $this->reviewAtMark($call);
     }
 
     /**
@@ -67,7 +105,7 @@ final class MemoryRootState extends ActorState
     {
         $this->toolUses++;
 
-        return [];
+        return $this->reviewAtMark($call);
     }
 
     /**
@@ -77,10 +115,16 @@ final class MemoryRootState extends ActorState
      */
     public function onStopRequested(HookCall $call): iterable
     {
+        if ($this->isReviewDue && ! $call->isAfterRefusedStop()) {
+            yield StateAnswer::deny(self::HOLD_UNTIL_WEIGHED);
+
+            return;
+        }
+
         if ($this->mustBeHeld()) {
             $this->wasHeld = true;
 
-            yield StateAnswer::deny('Make a memory of what you must still know, or weigh the ones you have, before you stop.');
+            yield StateAnswer::deny(self::HOLD_UNTIL_KEPT);
         }
     }
 
@@ -103,6 +147,12 @@ final class MemoryRootState extends ActorState
      */
     public function onMemoriesWeighed(MemoriesWeighed $event): iterable
     {
+        $isEveryMemory = count($event->memoryIds) >= $this->memories->activeCountOf($event->actorId);
+
+        if ($event->actorId === $this->actorId && $isEveryMemory) {
+            $this->isReviewDue = false;
+        }
+
         return $this->startCountAgainFor($event->actorId);
     }
 
@@ -131,6 +181,45 @@ final class MemoryRootState extends ActorState
         }
 
         return [];
+    }
+
+    /**
+     * A line asking the agent to weigh its memories, the first time its context passes a mark it had not passed yet.
+     *
+     * @return iterable<ContextLine>
+     */
+    private function reviewAtMark(HookCall $call): iterable
+    {
+        foreach ($call->contextPercent() as $percent) {
+            $mark = $this->markReachedAt($percent);
+
+            if ($mark > $this->markPassed && $this->memories->activeCountOf($this->actorId) > 0) {
+                $this->markPassed = $mark;
+                $this->isReviewDue = true;
+
+                yield new ContextLine("Your context is {$percent}% full. Weigh every memory you hold now with "
+                    .'memory_weigh: a weight from 0 to 9 each, 0 for one you no longer need.');
+            }
+        }
+    }
+
+    /**
+     * The highest review mark at or below the percent; 0 when the percent is below every mark.
+     */
+    private function markReachedAt(int $percent): int
+    {
+        $setting = $this->settings->textOf(self::REVIEW_MARKS);
+        $reached = 0;
+
+        foreach (explode(',', $setting) as $mark) {
+            $value = (int) trim($mark);
+
+            if ($value > 0 && $value <= $percent) {
+                $reached = max($reached, $value);
+            }
+        }
+
+        return $reached;
     }
 
     /**

@@ -42,6 +42,22 @@ final readonly class Settings
     }
 
     /**
+     * The value of a setting that holds text, its default when none is stored.
+     *
+     * @throws SettingRefused when the setting holds no text
+     */
+    public function textOf(string $key): string
+    {
+        $value = $this->valueOf($key);
+
+        if (! is_string($value)) {
+            throw SettingRefused::wrongType($key, 'text');
+        }
+
+        return $value;
+    }
+
+    /**
      * Every declared setting with its value.
      *
      * @return list<SettingData>
