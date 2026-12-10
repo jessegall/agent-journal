@@ -97,7 +97,7 @@ final readonly class UpdateChatMarkHandler extends ChatCommandHandler implements
      */
     private function entryOfSource(MarkChange $change): Option
     {
-        $holder = $this->holder->showingSource($change->change->source)->resolve();
+        $holder = $this->holder->showingSource($change->source)->resolve();
 
         return $holder->flatMap(static fn (Chat $chat) => $chat->entryOfSource($change->source));
     }

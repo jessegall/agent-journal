@@ -56,7 +56,7 @@ final readonly class ChangeProblemHandler extends ProblemCommandHandler
      */
     private function changeItem(ProblemItemAction $change, ActorReference $owner): void
     {
-        $problem = $this->problem->byId($change->change->problemId)->resolve();
+        $problem = $this->problem->byId($change->problemId)->resolve();
         $problem->assertCurrent($change->version->version);
         $ignore = $problem->ignoreOf($owner);
 
