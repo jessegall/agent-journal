@@ -11,7 +11,6 @@ use Domain\Documents\Commands\AddRecordSettlement\AddRecordSettlementCommand;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
 use Domain\Documents\Models\Report;
 use Domain\Documents\Resolvers\ReportResolver;
-use Domain\Documents\Support\RecordChangeGuard;
 use Generator;
 use PhpOption\Option;
 
@@ -31,7 +30,6 @@ final readonly class CloseReportHandler extends DocumentCommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private RecordChangeGuard $changes,
 
     ) {}
 
@@ -45,7 +43,6 @@ final readonly class CloseReportHandler extends DocumentCommandHandler
         $reason = trim($command->reason);
         $last = Option::fromValue($report->lastSettlement);
 
-        $this->changes->assertChangeOf($report);
 
         if ($report->settle($reason, $last)) {
             yield new AddRecordSettlementCommand($report->id, Report::linkType(), $reason);

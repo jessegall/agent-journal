@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Problems\Support;
 
-use App\Actors\ActorReference;
-use App\Actors\Contracts\CurrentActor;
 use App\Models\Support\JournalBuilder;
 use App\Records\Concerns\ProvidesModelRecords;
 use App\Records\Contracts\RecordProvider;
@@ -26,8 +24,6 @@ final readonly class ProblemLinkSource implements RecordProvider
      * @use ProvidesModelRecords<Problem>
      */
     use ProvidesModelRecords;
-
-    public function __construct(private CurrentActor $actors, private ProblemAccess $access) {}
 
     public function referenceWord(): string
     {
@@ -51,13 +47,7 @@ final readonly class ProblemLinkSource implements RecordProvider
 
     protected function readableRecords(): JournalBuilder
     {
-        $reader = $this->actors->actor();
-
-        if ($this->access->isOwner()) {
-            return Problem::query();
-        }
-
-        return Problem::query()->handedTo(ActorReference::fromStored($reader->actorType(), $reader->actorId()));
+        return Problem::query();
     }
 
     protected function cardOf(Model $record): RecordCard
@@ -70,6 +60,6 @@ final readonly class ProblemLinkSource implements RecordProvider
      */
     protected function canChange(Model $record): bool
     {
-        return $this->access->isOwner();
+        return true;
     }
 }

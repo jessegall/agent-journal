@@ -12,7 +12,6 @@ use Domain\Documents\Commands\Support\DocumentCommandHandler;
 use Domain\Documents\Exceptions\SettlementRefused;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Resolvers\DocumentResolver;
-use Domain\Documents\Support\RecordChangeGuard;
 use Generator;
 use PhpOption\Option;
 
@@ -32,7 +31,6 @@ final readonly class SettleDocumentHandler extends DocumentCommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private RecordChangeGuard $changes,
 
     ) {}
 
@@ -51,7 +49,6 @@ final readonly class SettleDocumentHandler extends DocumentCommandHandler
             throw SettlementRefused::beingEdited($document->number);
         }
 
-        $this->changes->assertChangeOf($document);
 
         $reason = trim($command->reason);
 

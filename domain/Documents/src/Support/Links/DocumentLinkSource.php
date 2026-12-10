@@ -10,7 +10,6 @@ use App\Records\Concerns\ProvidesModelRecords;
 use App\Records\Contracts\RecordProvider;
 use App\Records\Pages\Data\RecordCard;
 use Domain\Documents\Models\Document;
-use Domain\Documents\Support\RecordChangeGuard;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Model;
 
@@ -26,7 +25,7 @@ final readonly class DocumentLinkSource implements RecordProvider
      */
     use ProvidesModelRecords;
 
-    public function __construct(private RecordChangeGuard $changes, private CurrentActor $actors) {}
+    public function __construct(private CurrentActor $actors) {}
 
     public function referenceWord(): string
     {
@@ -61,6 +60,6 @@ final readonly class DocumentLinkSource implements RecordProvider
 
     protected function canChange(Model $record): bool
     {
-        return $this->changes->canChange($record);
+        return true;
     }
 }
