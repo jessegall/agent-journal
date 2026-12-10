@@ -11,10 +11,12 @@ import Popover from "@components/menu/Popover.vue";
 import { useMenuKeys } from "@/composables/useMenuKeys";
 import { useAppearance, type Appearance } from "@/composables/useAppearance";
 import { useShellOverlays } from "@/composables/useShellOverlays";
+import { useAppContext } from "@/framework/appContext";
 import type { ShellData } from "@/generated/types/all";
 import ViewerAvatar from "./ViewerAvatar.vue";
 
 defineProps<{ shell: ShellData; anchor: HTMLElement | null; name: string; roleLabel: string; initials: string }>();
+const { installation } = useAppContext();
 const open = defineModel<boolean>("open", { required: true });
 const panel = useTemplateRef<HTMLElement>("panel");
 const { onKeydown, focusAt } = useMenuKeys(panel);
@@ -54,10 +56,11 @@ function shortcuts(): void {
     <Popover v-model:open="open" :label="shell.accountLabel" :anchor="anchor" :width="248" side="above" align="left">
         <div class="flex items-center gap-2.5 border-b border-line px-3 py-2.5">
             <ViewerAvatar :initials="initials" large />
-            <div class="min-w-0">
+            <div class="min-w-0 flex-1">
                 <p class="truncate text-field font-medium text-text">{{ name }}</p>
                 <p class="text-small text-text-3">{{ roleLabel }}</p>
             </div>
+            <span class="self-start font-mono text-[10.5px] text-text-4" data-installed-version>{{ installation.version }}</span>
         </div>
         <div ref="panel" role="menu" :aria-label="shell.accountLabel" @keydown="onKeydown">
             <div class="px-2 py-1.5">

@@ -134,7 +134,7 @@ describe("the sidebar", () => {
         expect(view.find('a[href="/rules"]').exists()).toBe(false);
     });
 
-    it("is 216 px wide with the version at its foot, marks the current page with a bar as well as its colour, and folds to a 48 px rail", async () => {
+    it("is 216 px wide, marks the current page with a bar as well as its colour, and folds to a 48 px rail", async () => {
         page.props.navigation = {
             items: [
                 item({ key: "plans.list", label: "Plans", url: "/plans" }),
@@ -147,7 +147,6 @@ describe("the sidebar", () => {
         const view = mount(AppSidebar, { props: { shell }, global: { stubs: { Teleport: true } } });
 
         expect(view.get("aside").classes()).toContain("w-54");
-        expect(view.get("[data-installed-version]").text()).toBe("6");
         expect(view.get('a[aria-current="page"]').classes()).toContain("bg-sel");
         expect(view.findAll("[data-current-marker]")).toHaveLength(1);
         expect(view.get('a[href="/rules"]').find("[data-current-marker]").exists()).toBe(false);
@@ -156,20 +155,21 @@ describe("the sidebar", () => {
         await view.get('button[aria-label="Collapse sidebar"]').trigger("click");
 
         expect(view.get("aside").classes()).toContain("w-12");
-        expect(view.find("[data-installed-version]").exists()).toBe(false);
         expect(view.get('a[href="/rules"]').classes()).toEqual(expandedRow);
         await view.get('button[aria-label="Expand sidebar"]').trigger("click");
         view.unmount();
     });
 
-    it("opens the account menu from the sidebar and keeps sign out in that menu", async () => {
+    it("opens the account menu from the sidebar with the version at its top right and sign out in it", async () => {
         const view = mount(AppSidebar, { props: { shell }, global: { stubs: { Teleport: true } } });
         const account = view.get('button[aria-label="Account"]');
         expect(account.text()).toContain("Sam Rivers");
         expect(view.find('[role="menu"]').exists()).toBe(false);
+        expect(view.find("[data-installed-version]").exists()).toBe(false);
 
         await account.trigger("click");
         const menu = view.get('[role="menu"]');
+        expect(view.get("[data-installed-version]").text()).toBe("6");
         expect(menu.get('[role="menuitemradio"][aria-checked="true"]').text()).toBe("System");
         expect(menu.get('form[action="/logout"] button[type="submit"]').text()).toBe("Sign out");
         view.unmount();

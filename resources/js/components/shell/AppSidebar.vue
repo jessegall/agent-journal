@@ -58,9 +58,6 @@ function closeSheet(): void {
         <NavigationList :is-mini="isMini" />
         <footer class="mt-auto flex flex-col gap-1 border-t border-line pt-2">
             <SidebarProfileCard v-if="shell" v-model:open="isAccountOpen" :shell="shell" :is-mini="isMini" />
-            <p v-if="!isMini" class="truncate px-4 font-mono text-[10.5px] text-text-4" data-installed-version>
-                {{ installation.version }}
-            </p>
         </footer>
     </aside>
     <Sheet :is-open="isOpenOnPhone" :title="shell?.pagesLabel ?? 'Pages'" @close="closeSheet">
