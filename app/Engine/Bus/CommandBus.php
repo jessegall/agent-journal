@@ -25,7 +25,7 @@ final class CommandBus
 
     public function __construct(
         private readonly Container $container,
-        private readonly HandlerMap $handlers,
+        private readonly HandlerRegistry $handlers,
         private readonly TargetResolver $targets,
         private readonly MessageCollector $messages,
         private readonly ConnectionInterface $database,

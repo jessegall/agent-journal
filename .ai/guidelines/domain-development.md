@@ -12,6 +12,10 @@ example. Read both whole before writing or changing a domain. These are its rule
 - A read is never a command, only an entry of the domain class; a `Read<Model>` action exists only where opening a
   record changes something (`ReadMessage` records its reader).
 
+- A class is named for what it is in plain programming terms (owner 69314): a registry, a resolver, a collector, a
+  bus, a handler, a listener, a layout, a service provider. Never a made-up word, and never a word that hides the kind
+  of class (a registry is never a list, a map or a catalogue).
+
 ## Models
 
 - A domain has one root (`RootModel`); every other model is a child (`ChildModel`) with `root(): BelongsTo`. A child is
@@ -55,7 +59,9 @@ example. Read both whole before writing or changing a domain. These are its rule
   `domain/<Name>/tests/Commands`, `tests/Pages` (asserted with Inertia's `assertInertia`) and `tests/Mcp`. A test class
   names its subject with the engine's `#[Tests(<Class>::class)]` and seeds through the engine's test helper; an
   architecture rule fails on an untested command, page or tool.
-- Everything a rebuilt domain uses is new: the engine, its own classes and the engine's test helper.
+- Everything a rebuilt domain uses is new: the engine, its own classes and the engine's test tools (owner 69305,
+  69312). The engine's own tests live in `engine-tests`, each marked `#[EngineTest(<EngineClass>::class)]`; `composer
+  test` runs only the engine suite and the rebuilt domains' tests, and the old suites run only when named.
 
 ## Old code
 

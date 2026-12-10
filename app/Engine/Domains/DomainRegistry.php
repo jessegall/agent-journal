@@ -10,7 +10,7 @@ use Illuminate\Container\Container;
 /**
  * The domains built on the engine, as bootstrap/engine-domains.php lists them by hand.
  */
-final readonly class DomainList
+final readonly class DomainRegistry
 {
     /**
      * @param  list<class-string<Domain>>  $classes

@@ -6,20 +6,20 @@ namespace App\Engine\Bus;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\Exceptions\HandlerMissing;
-use App\Engine\Domains\DomainList;
+use App\Engine\Domains\DomainRegistry;
 use ReflectionClass;
 
 /**
  * Which handler runs which command, read from the #[Handles] of every handler the domains list.
  */
-final class HandlerMap
+final class HandlerRegistry
 {
     /**
      * @var array<class-string<Command>, class-string<CommandHandler>>|null
      */
     private array|null $handlers = null;
 
-    public function __construct(private readonly DomainList $domains) {}
+    public function __construct(private readonly DomainRegistry $domains) {}
 
     /**
      * @param  class-string<Command>  $command
