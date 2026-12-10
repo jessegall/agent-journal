@@ -5,16 +5,14 @@ declare(strict_types=1);
 namespace Domain\Plans\Resolvers;
 
 use App\Models\Support\JournalBuilder;
+use App\Support\Resolver\Enums\ReadLock;
 use App\Support\Resolver\ModelResolver;
+use Carbon\CarbonImmutable;
 use Domain\Plans\Exceptions\PhaseMissing;
 use Domain\Plans\Models\Phase;
-use Domain\Plans\Resolvers\Concerns\PhaseResolverIdeSupport;
-use Domain\Plans\Resolvers\Scopes\PhaseResolverScopes;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
-use PhpOption\Option;
 use Illuminate\Support\Collection;
-use App\Support\Resolver\Enums\ReadLock;
-use Carbon\CarbonImmutable;
+use PhpOption\Option;
 
 /**
  * The Phase records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -25,6 +23,7 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T, Phase>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static PhaseResolver<Phase> one(string $id)
  * @method static PhaseResolver<Option<Phase>> option(string $id)
  * @method static PhaseResolver<Collection<int, Phase>> collection(string|iterable ...$ids)
@@ -56,6 +55,7 @@ class PhaseResolver extends ModelResolver
     {
         return Phase::class;
     }
+
     protected static function missing(string $id): PhaseMissing
     {
         return PhaseMissing::withId($id);

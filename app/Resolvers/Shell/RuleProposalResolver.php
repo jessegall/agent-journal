@@ -4,15 +4,13 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Shell;
 
-use App\Resolvers\Shell\Concerns\RuleProposalResolverIdeSupport;
-use App\Resolvers\Shell\Scopes\RuleProposalResolverScopes;
-use App\Shell\Models\RuleProposal;
-use App\Support\Resolver\ModelResolver;
-use PhpOption\Option;
-use Illuminate\Support\Collection;
-use App\Support\Resolver\Enums\ReadLock;
 use App\Actors\ActorReference;
+use App\Shell\Models\RuleProposal;
+use App\Support\Resolver\Enums\ReadLock;
+use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The RuleProposal records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -23,6 +21,7 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T, RuleProposal>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static RuleProposalResolver<RuleProposal> one(string $id)
  * @method static RuleProposalResolver<Option<RuleProposal>> option(string $id)
  * @method static RuleProposalResolver<Collection<int, RuleProposal>> collection(string|iterable ...$ids)

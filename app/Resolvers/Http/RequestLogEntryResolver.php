@@ -7,13 +7,11 @@ namespace App\Resolvers\Http;
 use App\Http\Models\RequestLogEntry;
 use App\Http\Requests\Log\Dtos\RequestLogFilter;
 use App\Models\Support\JournalBuilder;
-use App\Resolvers\Http\Concerns\RequestLogEntryResolverIdeSupport;
-use App\Resolvers\Http\Scopes\RequestLogEntryResolverScopes;
-use App\Support\Resolver\ModelResolver;
-use PhpOption\Option;
-use Illuminate\Support\Collection;
 use App\Support\Resolver\Enums\ReadLock;
+use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The RequestLogEntry records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -24,6 +22,7 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T, RequestLogEntry>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static RequestLogEntryResolver<RequestLogEntry> one(string $id)
  * @method static RequestLogEntryResolver<Option<RequestLogEntry>> option(string $id)
  * @method static RequestLogEntryResolver<Collection<int, RequestLogEntry>> collection(string|iterable ...$ids)
@@ -46,6 +45,7 @@ class RequestLogEntryResolver extends ModelResolver
     {
         return RequestLogEntry::class;
     }
+
     /**
      * The request log entry with this id.
      *

@@ -4,15 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Resolvers;
 
-use App\Support\Resolver\ModelResolver;
-use Domain\Profiles\Models\ProfileDraft;
-use Domain\Profiles\Resolvers\Concerns\ProfileDraftResolverIdeSupport;
-use Domain\Profiles\Resolvers\Scopes\ProfileDraftResolverScopes;
-use PhpOption\Option;
-use Illuminate\Support\Collection;
-use App\Support\Resolver\Enums\ReadLock;
 use App\Sessions\Support\StartProfileKey;
+use App\Support\Resolver\Enums\ReadLock;
+use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
+use Domain\Profiles\Models\ProfileDraft;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The ProfileDraft records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -23,6 +21,7 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T, ProfileDraft>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static ProfileDraftResolver<ProfileDraft> one(string $id)
  * @method static ProfileDraftResolver<Option<ProfileDraft>> option(string $id)
  * @method static ProfileDraftResolver<Collection<int, ProfileDraft>> collection(string|iterable ...$ids)

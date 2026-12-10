@@ -5,15 +5,13 @@ declare(strict_types=1);
 namespace App\Resolvers\Sharing;
 
 use App\Models\Support\JournalBuilder;
-use App\Resolvers\Sharing\Concerns\ShareGatewayConfigurationResolverIdeSupport;
-use App\Resolvers\Sharing\Scopes\ShareGatewayConfigurationResolverScopes;
 use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Support\IdList;
-use App\Support\Resolver\ModelResolver;
-use PhpOption\Option;
-use Illuminate\Support\Collection;
 use App\Support\Resolver\Enums\ReadLock;
+use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The ShareGatewayConfiguration records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -24,6 +22,7 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T, ShareGatewayConfiguration>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static ShareGatewayConfigurationResolver<ShareGatewayConfiguration> one(string $id)
  * @method static ShareGatewayConfigurationResolver<Option<ShareGatewayConfiguration>> option(string $id)
  * @method static ShareGatewayConfigurationResolver<Collection<int, ShareGatewayConfiguration>> collection(string|iterable ...$ids)
@@ -57,6 +56,7 @@ class ShareGatewayConfigurationResolver extends ModelResolver
     {
         return ShareGatewayConfiguration::class;
     }
+
     /**
      * Every gateway revision, newest first, for the owner's gateway settings.
      *

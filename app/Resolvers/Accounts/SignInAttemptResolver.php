@@ -5,15 +5,13 @@ declare(strict_types=1);
 namespace App\Resolvers\Accounts;
 
 use App\Accounts\Models\SignInAttempt;
-use App\Models\Support\JournalBuilder;
-use App\Resolvers\Accounts\Concerns\SignInAttemptResolverIdeSupport;
-use App\Resolvers\Accounts\Scopes\SignInAttemptResolverScopes;
-use App\Support\Resolver\ModelResolver;
-use PhpOption\Option;
-use Illuminate\Support\Collection;
-use App\Support\Resolver\Enums\ReadLock;
 use App\Drivers\DriverKey;
+use App\Models\Support\JournalBuilder;
+use App\Support\Resolver\Enums\ReadLock;
+use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The SignInAttempt records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -24,6 +22,7 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T, SignInAttempt>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static SignInAttemptResolver<SignInAttempt> one(string $id)
  * @method static SignInAttemptResolver<Option<SignInAttempt>> option(string $id)
  * @method static SignInAttemptResolver<Collection<int, SignInAttempt>> collection(string|iterable ...$ids)
@@ -49,6 +48,7 @@ class SignInAttemptResolver extends ModelResolver
     {
         return SignInAttempt::class;
     }
+
     /**
      * The sign-in attempts that need cleaning up, oldest first, at most a hundred.
      *

@@ -5,14 +5,12 @@ declare(strict_types=1);
 namespace Domain\Scripts\Resolvers;
 
 use App\Models\Support\JournalBuilder;
-use App\Support\Resolver\ModelResolver;
-use Domain\Scripts\Models\ScriptTestRun;
-use Domain\Scripts\Resolvers\Concerns\ScriptTestRunResolverIdeSupport;
-use Domain\Scripts\Resolvers\Scopes\ScriptTestRunResolverScopes;
-use PhpOption\Option;
-use Illuminate\Support\Collection;
 use App\Support\Resolver\Enums\ReadLock;
+use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
+use Domain\Scripts\Models\ScriptTestRun;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The ScriptTestRun records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -23,6 +21,7 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T, ScriptTestRun>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static ScriptTestRunResolver<ScriptTestRun> one(string $id)
  * @method static ScriptTestRunResolver<Option<ScriptTestRun>> option(string $id)
  * @method static ScriptTestRunResolver<Collection<int, ScriptTestRun>> collection(string|iterable ...$ids)
@@ -45,6 +44,7 @@ class ScriptTestRunResolver extends ModelResolver
     {
         return ScriptTestRun::class;
     }
+
     /**
      * The source's newest script test runs with their steps.
      *

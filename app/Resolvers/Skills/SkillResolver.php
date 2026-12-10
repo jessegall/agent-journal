@@ -5,16 +5,14 @@ declare(strict_types=1);
 namespace App\Resolvers\Skills;
 
 use App\Models\Support\JournalBuilder;
-use App\Resolvers\Skills\Concerns\SkillResolverIdeSupport;
-use App\Resolvers\Skills\Scopes\SkillResolverScopes;
+use App\Skills\Dtos\SkillKey;
 use App\Skills\Models\Skill;
+use App\Support\Resolver\Enums\ReadLock;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
-use PhpOption\Option;
-use Illuminate\Support\Collection;
-use App\Support\Resolver\Enums\ReadLock;
-use App\Skills\Dtos\SkillKey;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The Skill records a caller may read: every method reads within them.
@@ -24,6 +22,7 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T, Skill>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static SkillResolver<Skill> one(string $id)
  * @method static SkillResolver<Option<Skill>> option(string $id)
  * @method static SkillResolver<Collection<int, Skill>> collection(string|iterable ...$ids)
@@ -52,6 +51,7 @@ class SkillResolver extends ModelResolver
     {
         return Skill::class;
     }
+
     /**
      * The skill with this journal number.
      *

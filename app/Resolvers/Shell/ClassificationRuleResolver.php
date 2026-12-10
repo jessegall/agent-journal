@@ -5,15 +5,13 @@ declare(strict_types=1);
 namespace App\Resolvers\Shell;
 
 use App\Models\Support\JournalBuilder;
-use App\Resolvers\Shell\Concerns\ClassificationRuleResolverIdeSupport;
-use App\Resolvers\Shell\Scopes\ClassificationRuleResolverScopes;
 use App\Shell\Models\ClassificationRule;
+use App\Support\Resolver\Enums\ReadLock;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
-use PhpOption\Option;
-use Illuminate\Support\Collection;
-use App\Support\Resolver\Enums\ReadLock;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The ClassificationRule records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -24,6 +22,7 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T, ClassificationRule>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static ClassificationRuleResolver<ClassificationRule> one(string $id)
  * @method static ClassificationRuleResolver<Option<ClassificationRule>> option(string $id)
  * @method static ClassificationRuleResolver<Collection<int, ClassificationRule>> collection(string|iterable ...$ids)
@@ -48,6 +47,7 @@ class ClassificationRuleResolver extends ModelResolver
     {
         return ClassificationRule::class;
     }
+
     /**
      * The active rules with their active revisions, at most this many.
      *

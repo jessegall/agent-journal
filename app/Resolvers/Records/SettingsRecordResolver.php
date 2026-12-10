@@ -5,13 +5,11 @@ declare(strict_types=1);
 namespace App\Resolvers\Records;
 
 use App\Records\Models\SettingsRecord;
-use App\Resolvers\Records\Concerns\SettingsRecordResolverIdeSupport;
-use App\Resolvers\Records\Scopes\SettingsRecordResolverScopes;
-use App\Support\Resolver\ModelResolver;
-use PhpOption\Option;
-use Illuminate\Support\Collection;
 use App\Support\Resolver\Enums\ReadLock;
+use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The SettingsRecord records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -22,6 +20,7 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T, SettingsRecord>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static SettingsRecordResolver<SettingsRecord> one(string $id)
  * @method static SettingsRecordResolver<Option<SettingsRecord>> option(string $id)
  * @method static SettingsRecordResolver<Collection<int, SettingsRecord>> collection(string|iterable ...$ids)

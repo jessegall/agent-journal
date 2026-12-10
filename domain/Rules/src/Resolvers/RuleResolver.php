@@ -5,17 +5,15 @@ declare(strict_types=1);
 namespace Domain\Rules\Resolvers;
 
 use App\Models\Support\JournalBuilder;
+use App\Support\Resolver\Enums\ReadLock;
 use App\Support\Resolver\ModelResolver;
+use Carbon\CarbonImmutable;
+use Domain\Rules\Dtos\Support\RuleListQuery;
 use Domain\Rules\Exceptions\RuleMissing;
 use Domain\Rules\Models\Rule;
-use Domain\Rules\Resolvers\Concerns\RuleResolverIdeSupport;
-use Domain\Rules\Resolvers\Scopes\RuleResolverScopes;
 use Exception;
-use PhpOption\Option;
 use Illuminate\Support\Collection;
-use App\Support\Resolver\Enums\ReadLock;
-use Domain\Rules\Dtos\Support\RuleListQuery;
-use Carbon\CarbonImmutable;
+use PhpOption\Option;
 
 /**
  * The Rule records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -26,6 +24,7 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T, Rule>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static RuleResolver<Rule> one(string $id)
  * @method static RuleResolver<Option<Rule>> option(string $id)
  * @method static RuleResolver<Collection<int, Rule>> collection(string|iterable ...$ids)
@@ -58,6 +57,7 @@ class RuleResolver extends ModelResolver
     {
         return Rule::class;
     }
+
     /**
      * The owner key of the rule's own project, the owner an approval names when it chooses no other.
      *

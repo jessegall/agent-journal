@@ -6,15 +6,13 @@ namespace App\Resolvers\Agents;
 
 use App\Agents\Models\AgentSession;
 use App\Models\Support\JournalBuilder;
-use App\Resolvers\Agents\Concerns\AgentSessionResolverIdeSupport;
-use App\Resolvers\Agents\Scopes\AgentSessionResolverScopes;
-use App\Support\IdList;
-use App\Support\Resolver\ModelResolver;
-use PhpOption\Option;
-use Illuminate\Support\Collection;
-use App\Support\Resolver\Enums\ReadLock;
-use Carbon\CarbonImmutable;
 use App\Sessions\Support\StartProfileKey;
+use App\Support\IdList;
+use App\Support\Resolver\Enums\ReadLock;
+use App\Support\Resolver\ModelResolver;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The AgentSession records a caller may read: every method reads within them.
@@ -24,6 +22,7 @@ use App\Sessions\Support\StartProfileKey;
  * @extends ModelResolver<T, AgentSession>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static AgentSessionResolver<AgentSession> one(string $id)
  * @method static AgentSessionResolver<Option<AgentSession>> option(string $id)
  * @method static AgentSessionResolver<Collection<int, AgentSession>> collection(string|iterable ...$ids)
@@ -70,6 +69,7 @@ class AgentSessionResolver extends ModelResolver
     {
         return AgentSession::class;
     }
+
     /**
      * Each account's newest sessions, newest first, by account id; at most the limit per account.
      *

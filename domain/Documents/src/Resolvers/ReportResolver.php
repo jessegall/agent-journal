@@ -4,16 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Resolvers;
 
-use App\Support\Resolver\ModelResolver;
-use Domain\Documents\Models\Report;
-use Domain\Documents\Resolvers\Concerns\ReportResolverIdeSupport;
-use Domain\Documents\Resolvers\Scopes\ReportResolverScopes;
-use PhpOption\Option;
-use Illuminate\Support\Collection;
 use App\Support\Resolver\Enums\ReadLock;
-use Illuminate\Database\Eloquent\Builder;
-use Closure;
+use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
+use Closure;
+use Domain\Documents\Models\Report;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The Report records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -24,6 +22,7 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T, Report>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static ReportResolver<Report> one(string $id)
  * @method static ReportResolver<Option<Report>> option(string $id)
  * @method static ReportResolver<Collection<int, Report>> collection(string|iterable ...$ids)

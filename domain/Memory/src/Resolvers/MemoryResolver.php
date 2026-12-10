@@ -4,17 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Resolvers;
 
-use App\Records\Exceptions\RecordUnavailable;
-use App\Support\Resolver\ModelResolver;
-use Domain\Memory\Models\Memory;
-use Domain\Memory\Resolvers\Concerns\MemoryResolverIdeSupport;
-use Domain\Memory\Resolvers\Scopes\MemoryResolverScopes;
-use Exception;
-use PhpOption\Option;
-use Illuminate\Support\Collection;
-use App\Support\Resolver\Enums\ReadLock;
 use App\Actors\ActorReference;
+use App\Records\Exceptions\RecordUnavailable;
+use App\Support\Resolver\Enums\ReadLock;
+use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
+use Domain\Memory\Models\Memory;
+use Exception;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The Memory records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -25,6 +23,7 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T, Memory>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static MemoryResolver<Memory> one(string $id)
  * @method static MemoryResolver<Option<Memory>> option(string $id)
  * @method static MemoryResolver<Collection<int, Memory>> collection(string|iterable ...$ids)
@@ -55,6 +54,7 @@ class MemoryResolver extends ModelResolver
     {
         return Memory::class;
     }
+
     /**
      * A memory that is not there, or not the caller's, is unavailable.
      */

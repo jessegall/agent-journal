@@ -6,15 +6,13 @@ namespace App\Resolvers\Records;
 
 use App\Models\Support\JournalBuilder;
 use App\Records\Models\Link;
-use App\Resolvers\Records\Concerns\LinkResolverIdeSupport;
-use App\Resolvers\Records\Scopes\LinkResolverScopes;
+use App\Support\Data\RecordIdentity;
+use App\Support\Resolver\Enums\ReadLock;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
-use PhpOption\Option;
-use Illuminate\Support\Collection;
-use App\Support\Resolver\Enums\ReadLock;
 use Illuminate\Database\Eloquent\Model;
-use App\Support\Data\RecordIdentity;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The Link records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -25,6 +23,7 @@ use App\Support\Data\RecordIdentity;
  * @extends ModelResolver<T, Link>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static LinkResolver<Link> one(string $id)
  * @method static LinkResolver<Option<Link>> option(string $id)
  * @method static LinkResolver<Collection<int, Link>> collection(string|iterable ...$ids)
@@ -52,6 +51,7 @@ class LinkResolver extends ModelResolver
     {
         return Link::class;
     }
+
     /**
      * The links touching the record by its key, oldest first, at most this many.
      *

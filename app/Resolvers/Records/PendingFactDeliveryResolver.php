@@ -5,12 +5,10 @@ declare(strict_types=1);
 namespace App\Resolvers\Records;
 
 use App\Records\Models\PendingFactDelivery;
-use App\Resolvers\Records\Concerns\PendingFactDeliveryResolverIdeSupport;
-use App\Resolvers\Records\Scopes\PendingFactDeliveryResolverScopes;
-use App\Support\Resolver\ModelResolver;
-use PhpOption\Option;
-use Illuminate\Support\Collection;
 use App\Support\Resolver\Enums\ReadLock;
+use App\Support\Resolver\ModelResolver;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The PendingFactDelivery records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -21,6 +19,7 @@ use App\Support\Resolver\Enums\ReadLock;
  * @extends ModelResolver<T, PendingFactDelivery>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static PendingFactDeliveryResolver<PendingFactDelivery> one(string $id)
  * @method static PendingFactDeliveryResolver<Option<PendingFactDelivery>> option(string $id)
  * @method static PendingFactDeliveryResolver<Collection<int, PendingFactDelivery>> collection(string|iterable ...$ids)

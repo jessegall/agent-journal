@@ -4,16 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Resolvers;
 
+use App\Support\Resolver\Enums\ReadLock;
 use App\Support\Resolver\ModelResolver;
+use Carbon\CarbonImmutable;
+use Domain\Plans\Dtos\Support\PlanListQuery;
 use Domain\Plans\Exceptions\PlanMissing;
 use Domain\Plans\Models\Plan;
-use Domain\Plans\Resolvers\Concerns\PlanResolverIdeSupport;
-use Domain\Plans\Resolvers\Scopes\PlanResolverScopes;
-use PhpOption\Option;
 use Illuminate\Support\Collection;
-use App\Support\Resolver\Enums\ReadLock;
-use Domain\Plans\Dtos\Support\PlanListQuery;
-use Carbon\CarbonImmutable;
+use PhpOption\Option;
 
 /**
  * The Plan records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -24,6 +22,7 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T, Plan>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static PlanResolver<Plan> one(string $id)
  * @method static PlanResolver<Option<Plan>> option(string $id)
  * @method static PlanResolver<Collection<int, Plan>> collection(string|iterable ...$ids)
@@ -54,6 +53,7 @@ class PlanResolver extends ModelResolver
     {
         return Plan::class;
     }
+
     protected static function missing(string $id): PlanMissing
     {
         return PlanMissing::withId($id);

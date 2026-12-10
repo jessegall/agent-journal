@@ -4,17 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Resolvers;
 
-use App\Support\Resolver\ModelResolver;
-use Domain\Comments\Models\Comment;
-use Domain\Comments\Resolvers\Concerns\CommentResolverIdeSupport;
-use Domain\Comments\Resolvers\Scopes\CommentResolverScopes;
-use PhpOption\Option;
-use Illuminate\Support\Collection;
-use App\Support\Resolver\Enums\ReadLock;
+use App\Actors\ActorReference;
 use App\Support\Data\RecordIdentity;
 use App\Support\IdListPage;
-use App\Actors\ActorReference;
+use App\Support\Resolver\Enums\ReadLock;
+use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
+use Domain\Comments\Models\Comment;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The Comment records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -25,6 +23,7 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T, Comment>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static CommentResolver<Comment> one(string $id)
  * @method static CommentResolver<Option<Comment>> option(string $id)
  * @method static CommentResolver<Collection<int, Comment>> collection(string|iterable ...$ids)

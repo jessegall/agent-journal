@@ -4,15 +4,13 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Shell;
 
-use App\Resolvers\Shell\Concerns\ShellReceiptResolverIdeSupport;
-use App\Resolvers\Shell\Scopes\ShellReceiptResolverScopes;
 use App\Shell\Models\ShellReceipt;
-use App\Support\Resolver\ModelResolver;
-use PhpOption\Option;
-use Illuminate\Support\Collection;
-use App\Support\Resolver\Enums\ReadLock;
 use App\Shell\ReceiptCaller;
+use App\Support\Resolver\Enums\ReadLock;
+use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The ShellReceipt records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -23,6 +21,7 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T, ShellReceipt>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static ShellReceiptResolver<ShellReceipt> one(string $id)
  * @method static ShellReceiptResolver<Option<ShellReceipt>> option(string $id)
  * @method static ShellReceiptResolver<Collection<int, ShellReceipt>> collection(string|iterable ...$ids)

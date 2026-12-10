@@ -5,14 +5,12 @@ declare(strict_types=1);
 namespace App\Resolvers\Agents;
 
 use App\Agents\Models\Agent;
-use App\Resolvers\Agents\Concerns\AgentResolverIdeSupport;
-use App\Resolvers\Agents\Scopes\AgentResolverScopes;
-use App\Support\Resolver\ModelResolver;
-use PhpOption\Option;
-use Illuminate\Support\Collection;
-use App\Support\Resolver\Enums\ReadLock;
 use App\Support\IdListPage;
+use App\Support\Resolver\Enums\ReadLock;
+use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The Agent records a caller may read: every method reads within them.
@@ -22,6 +20,7 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T, Agent>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static AgentResolver<Agent> one(string $id)
  * @method static AgentResolver<Option<Agent>> option(string $id)
  * @method static AgentResolver<Collection<int, Agent>> collection(string|iterable ...$ids)

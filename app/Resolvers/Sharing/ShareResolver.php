@@ -4,20 +4,18 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Sharing;
 
+use App\Actors\ActorReference;
 use App\Models\Support\JournalBuilder;
 use App\Resolvers\Exceptions\ShareUnavailable;
-use App\Resolvers\Sharing\Concerns\ShareResolverIdeSupport;
-use App\Resolvers\Sharing\Scopes\ShareResolverScopes;
 use App\Sharing\Models\Share;
-use App\Support\Data\RecordIdentity;
-use App\Support\Resolver\ModelResolver;
-use Exception;
-use PhpOption\Option;
-use Illuminate\Support\Collection;
-use App\Support\Resolver\Enums\ReadLock;
-use App\Actors\ActorReference;
 use App\Sharing\Support\ShareListSelection;
+use App\Support\Data\RecordIdentity;
+use App\Support\Resolver\Enums\ReadLock;
+use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
+use Exception;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The Share records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -28,6 +26,7 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T, Share>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static ShareResolver<Share> one(string $id)
  * @method static ShareResolver<Option<Share>> option(string $id)
  * @method static ShareResolver<Collection<int, Share>> collection(string|iterable ...$ids)
@@ -64,6 +63,7 @@ class ShareResolver extends ModelResolver
     {
         return Share::class;
     }
+
     /**
      * Whether a live share approves a member that targets the record.
      *

@@ -5,13 +5,11 @@ declare(strict_types=1);
 namespace App\Resolvers\Agents;
 
 use App\Agents\Models\AgentStackRecord;
-use App\Resolvers\Agents\Concerns\AgentStackRecordResolverIdeSupport;
-use App\Resolvers\Agents\Scopes\AgentStackRecordResolverScopes;
-use App\Support\Resolver\ModelResolver;
-use PhpOption\Option;
-use Illuminate\Support\Collection;
 use App\Support\Resolver\Enums\ReadLock;
+use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The AgentStackRecord records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -22,6 +20,7 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T, AgentStackRecord>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static AgentStackRecordResolver<AgentStackRecord> one(string $id)
  * @method static AgentStackRecordResolver<Option<AgentStackRecord>> option(string $id)
  * @method static AgentStackRecordResolver<Collection<int, AgentStackRecord>> collection(string|iterable ...$ids)

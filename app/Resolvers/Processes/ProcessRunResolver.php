@@ -4,16 +4,14 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Processes;
 
+use App\Actors\ActorReference;
 use App\Models\Support\JournalBuilder;
 use App\Processes\Models\ProcessRun;
-use App\Resolvers\Processes\Concerns\ProcessRunResolverIdeSupport;
-use App\Resolvers\Processes\Scopes\ProcessRunResolverScopes;
-use App\Support\Resolver\ModelResolver;
-use PhpOption\Option;
-use Illuminate\Support\Collection;
 use App\Support\Resolver\Enums\ReadLock;
-use App\Actors\ActorReference;
+use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The ProcessRun records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -24,6 +22,7 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T, ProcessRun>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static ProcessRunResolver<ProcessRun> one(string $id)
  * @method static ProcessRunResolver<Option<ProcessRun>> option(string $id)
  * @method static ProcessRunResolver<Collection<int, ProcessRun>> collection(string|iterable ...$ids)
@@ -61,6 +60,7 @@ class ProcessRunResolver extends ModelResolver
     {
         return ProcessRun::class;
     }
+
     /**
      * Whether the actor-and-project policy lets the reader read the whole run.
      *

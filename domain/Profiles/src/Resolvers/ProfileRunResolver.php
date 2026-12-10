@@ -4,15 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Resolvers;
 
-use App\Support\Resolver\ModelResolver;
-use Domain\Profiles\Models\ProfileRun;
-use Domain\Profiles\Resolvers\Concerns\ProfileRunResolverIdeSupport;
-use Domain\Profiles\Resolvers\Scopes\ProfileRunResolverScopes;
-use PhpOption\Option;
-use Illuminate\Support\Collection;
-use App\Support\Resolver\Enums\ReadLock;
 use App\Actors\ActorReference;
+use App\Support\Resolver\Enums\ReadLock;
+use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
+use Domain\Profiles\Models\ProfileRun;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The ProfileRun records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -23,6 +21,7 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T, ProfileRun>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static ProfileRunResolver<ProfileRun> one(string $id)
  * @method static ProfileRunResolver<Option<ProfileRun>> option(string $id)
  * @method static ProfileRunResolver<Collection<int, ProfileRun>> collection(string|iterable ...$ids)

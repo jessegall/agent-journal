@@ -4,15 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Resolvers;
 
-use App\Support\Resolver\ModelResolver;
-use Domain\Documents\Models\Document;
-use Domain\Documents\Resolvers\Concerns\DocumentResolverIdeSupport;
-use Domain\Documents\Resolvers\Scopes\DocumentResolverScopes;
-use PhpOption\Option;
-use Illuminate\Support\Collection;
-use App\Support\Resolver\Enums\ReadLock;
 use App\Actors\ActorReference;
+use App\Support\Resolver\Enums\ReadLock;
+use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
+use Domain\Documents\Models\Document;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The Document records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -23,6 +21,7 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T, Document>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static DocumentResolver<Document> one(string $id)
  * @method static DocumentResolver<Option<Document>> option(string $id)
  * @method static DocumentResolver<Collection<int, Document>> collection(string|iterable ...$ids)

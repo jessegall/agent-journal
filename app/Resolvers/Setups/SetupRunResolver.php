@@ -4,15 +4,13 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Setups;
 
-use App\Resolvers\Setups\Concerns\SetupRunResolverIdeSupport;
-use App\Resolvers\Setups\Scopes\SetupRunResolverScopes;
-use App\Setups\Models\SetupRun;
-use App\Support\Resolver\ModelResolver;
-use PhpOption\Option;
-use Illuminate\Support\Collection;
-use App\Support\Resolver\Enums\ReadLock;
 use App\Actors\ActorReference;
+use App\Setups\Models\SetupRun;
+use App\Support\Resolver\Enums\ReadLock;
+use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The SetupRun records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -23,6 +21,7 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T, SetupRun>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static SetupRunResolver<SetupRun> one(string $id)
  * @method static SetupRunResolver<Option<SetupRun>> option(string $id)
  * @method static SetupRunResolver<Collection<int, SetupRun>> collection(string|iterable ...$ids)

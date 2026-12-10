@@ -4,19 +4,17 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Inboxes;
 
+use App\Actors\ActorReference;
+use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Exceptions\InboxUnavailable;
-use App\Resolvers\Inboxes\Concerns\InboxResolverIdeSupport;
-use App\Resolvers\Inboxes\Scopes\InboxResolverScopes;
-use App\Support\Resolver\ModelResolver;
-use Exception;
-use PhpOption\Option;
-use Illuminate\Support\Collection;
-use App\Support\Resolver\Enums\ReadLock;
-use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Support\IdListPage;
+use App\Support\Resolver\Enums\ReadLock;
+use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
-use App\Actors\ActorReference;
+use Exception;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The Inbox records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -27,6 +25,7 @@ use App\Actors\ActorReference;
  * @extends ModelResolver<T, Inbox>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static InboxResolver<Inbox> one(string $id)
  * @method static InboxResolver<Option<Inbox>> option(string $id)
  * @method static InboxResolver<Collection<int, Inbox>> collection(string|iterable ...$ids)
@@ -60,6 +59,7 @@ class InboxResolver extends ModelResolver
     {
         return Inbox::class;
     }
+
     protected static function missing(string $id): Exception
     {
         return InboxUnavailable::forId($id);

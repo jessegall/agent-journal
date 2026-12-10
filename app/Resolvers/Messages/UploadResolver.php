@@ -4,15 +4,13 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Messages;
 
-use App\Messages\Models\Upload;
-use App\Resolvers\Messages\Concerns\UploadResolverIdeSupport;
-use App\Resolvers\Messages\Scopes\UploadResolverScopes;
-use App\Support\Resolver\ModelResolver;
-use PhpOption\Option;
-use Illuminate\Support\Collection;
-use App\Support\Resolver\Enums\ReadLock;
 use App\Actors\ActorReference;
+use App\Messages\Models\Upload;
+use App\Support\Resolver\Enums\ReadLock;
+use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The Upload records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -23,6 +21,7 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T, Upload>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static UploadResolver<Upload> one(string $id)
  * @method static UploadResolver<Option<Upload>> option(string $id)
  * @method static UploadResolver<Collection<int, Upload>> collection(string|iterable ...$ids)

@@ -4,16 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Resolvers;
 
-use App\Support\Resolver\ModelResolver;
-use Domain\Profiles\Models\Profile;
-use Domain\Profiles\Resolvers\Concerns\ProfileResolverIdeSupport;
-use Domain\Profiles\Resolvers\Scopes\ProfileResolverScopes;
-use PhpOption\Option;
-use Illuminate\Support\Collection;
-use App\Support\Resolver\Enums\ReadLock;
-use App\Sessions\Support\StartProfileKey;
 use App\Actors\ActorReference;
+use App\Sessions\Support\StartProfileKey;
+use App\Support\Resolver\Enums\ReadLock;
+use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
+use Domain\Profiles\Models\Profile;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The Profile records a caller may read: every method reads within them.
@@ -23,6 +21,7 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T, Profile>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static ProfileResolver<Profile> one(string $id)
  * @method static ProfileResolver<Option<Profile>> option(string $id)
  * @method static ProfileResolver<Collection<int, Profile>> collection(string|iterable ...$ids)

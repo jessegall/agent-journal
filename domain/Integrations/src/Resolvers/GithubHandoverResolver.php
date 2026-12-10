@@ -4,17 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Resolvers;
 
+use App\Actors\ActorReference;
+use App\Support\Resolver\Enums\ReadLock;
 use App\Support\Resolver\ModelResolver;
+use Carbon\CarbonImmutable;
 use Domain\Integrations\Exceptions\GithubHandoverRefused;
 use Domain\Integrations\Models\GithubHandover;
-use Domain\Integrations\Resolvers\Concerns\GithubHandoverResolverIdeSupport;
-use Domain\Integrations\Resolvers\Scopes\GithubHandoverResolverScopes;
 use Exception;
-use PhpOption\Option;
 use Illuminate\Support\Collection;
-use App\Support\Resolver\Enums\ReadLock;
-use App\Actors\ActorReference;
-use Carbon\CarbonImmutable;
+use PhpOption\Option;
 
 /**
  * The GithubHandover records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -25,6 +23,7 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T, GithubHandover>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static GithubHandoverResolver<GithubHandover> one(string $id)
  * @method static GithubHandoverResolver<Option<GithubHandover>> option(string $id)
  * @method static GithubHandoverResolver<Collection<int, GithubHandover>> collection(string|iterable ...$ids)
@@ -52,6 +51,7 @@ class GithubHandoverResolver extends ModelResolver
     {
         return GithubHandover::class;
     }
+
     /**
      * A handover is read in scope only by the code it waits on, so finding none means the code is unknown.
      */

@@ -4,20 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Resolvers;
 
+use App\Actors\ActorReference;
+use App\Inboxes\Dtos\InboxMemberGroup;
+use App\Support\Data\RecordIdentity;
+use App\Support\IdListPage;
+use App\Support\Resolver\Enums\ReadLock;
 use App\Support\Resolver\ModelResolver;
+use Carbon\CarbonImmutable;
 use Domain\Chat\Exceptions\ChatUnavailable;
 use Domain\Chat\Models\Chat;
-use Domain\Chat\Resolvers\Concerns\ChatResolverIdeSupport;
-use Domain\Chat\Resolvers\Scopes\ChatResolverScopes;
 use Exception;
-use PhpOption\Option;
 use Illuminate\Support\Collection;
-use App\Support\Resolver\Enums\ReadLock;
-use App\Support\Data\RecordIdentity;
-use App\Inboxes\Dtos\InboxMemberGroup;
-use App\Support\IdListPage;
-use Carbon\CarbonImmutable;
-use App\Actors\ActorReference;
+use PhpOption\Option;
 
 /**
  * The Chat records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -28,6 +26,7 @@ use App\Actors\ActorReference;
  * @extends ModelResolver<T, Chat>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static ChatResolver<Chat> one(string $id)
  * @method static ChatResolver<Option<Chat>> option(string $id)
  * @method static ChatResolver<Collection<int, Chat>> collection(string|iterable ...$ids)
@@ -72,6 +71,7 @@ class ChatResolver extends ModelResolver
     {
         return Chat::class;
     }
+
     /**
      * A chat that is not there is one the caller is not attached to.
      */

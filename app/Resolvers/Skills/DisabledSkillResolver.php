@@ -4,15 +4,13 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Skills;
 
-use App\Resolvers\Skills\Concerns\DisabledSkillResolverIdeSupport;
-use App\Resolvers\Skills\Scopes\DisabledSkillResolverScopes;
-use App\Skills\Models\DisabledSkill;
-use App\Support\Resolver\ModelResolver;
-use PhpOption\Option;
-use Illuminate\Support\Collection;
-use App\Support\Resolver\Enums\ReadLock;
 use App\Actors\ActorReference;
+use App\Skills\Models\DisabledSkill;
+use App\Support\Resolver\Enums\ReadLock;
+use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The DisabledSkill records a caller may read: every method reads within them.
@@ -22,6 +20,7 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T, DisabledSkill>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static DisabledSkillResolver<DisabledSkill> one(string $id)
  * @method static DisabledSkillResolver<Option<DisabledSkill>> option(string $id)
  * @method static DisabledSkillResolver<Collection<int, DisabledSkill>> collection(string|iterable ...$ids)

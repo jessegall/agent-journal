@@ -4,15 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Resolvers;
 
-use App\Support\Resolver\ModelResolver;
-use Domain\Questions\Models\Question;
-use Domain\Questions\Resolvers\Concerns\QuestionResolverIdeSupport;
-use Domain\Questions\Resolvers\Scopes\QuestionResolverScopes;
-use PhpOption\Option;
-use Illuminate\Support\Collection;
-use App\Support\Resolver\Enums\ReadLock;
 use App\Actors\ActorReference;
+use App\Support\Resolver\Enums\ReadLock;
+use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
+use Domain\Questions\Models\Question;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The Question records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -23,6 +21,7 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T, Question>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static QuestionResolver<Question> one(string $id)
  * @method static QuestionResolver<Option<Question>> option(string $id)
  * @method static QuestionResolver<Collection<int, Question>> collection(string|iterable ...$ids)

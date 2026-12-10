@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Skills;
 
-use App\Resolvers\Skills\Concerns\SkillRefreshRequestResolverIdeSupport;
-use App\Resolvers\Skills\Scopes\SkillRefreshRequestResolverScopes;
 use App\Skills\Models\SkillRefreshRequest;
-use App\Support\Resolver\ModelResolver;
-use PhpOption\Option;
-use Illuminate\Support\Collection;
 use App\Support\Resolver\Enums\ReadLock;
+use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The SkillRefreshRequest records a caller may read: every method reads within them.
@@ -21,6 +19,7 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T, SkillRefreshRequest>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static SkillRefreshRequestResolver<SkillRefreshRequest> one(string $id)
  * @method static SkillRefreshRequestResolver<Option<SkillRefreshRequest>> option(string $id)
  * @method static SkillRefreshRequestResolver<Collection<int, SkillRefreshRequest>> collection(string|iterable ...$ids)

@@ -284,7 +284,7 @@ final class ResolverMethods extends RefactorTool
             array_pop($own);
         }
 
-        $generated = array_map(static fn (string $line) => ' * '.$line, [self::MARK, ...$lines]);
+        $generated = [' * '.self::MARK, ' *', ...array_map(static fn (string $line) => ' * '.$line, $lines)];
         $all = $own === [] ? $generated : [...$own, ' *', ...$generated];
 
         return "/**\n".implode("\n", $all)."\n */";

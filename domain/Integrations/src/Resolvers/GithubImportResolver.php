@@ -4,17 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Resolvers;
 
+use App\Actors\ActorReference;
+use App\Support\Resolver\Enums\ReadLock;
 use App\Support\Resolver\ModelResolver;
+use Carbon\CarbonImmutable;
 use Domain\Integrations\Exceptions\GithubImportRefused;
 use Domain\Integrations\Models\GithubImport;
-use Domain\Integrations\Resolvers\Concerns\GithubImportResolverIdeSupport;
-use Domain\Integrations\Resolvers\Scopes\GithubImportResolverScopes;
 use Exception;
-use PhpOption\Option;
 use Illuminate\Support\Collection;
-use App\Support\Resolver\Enums\ReadLock;
-use App\Actors\ActorReference;
-use Carbon\CarbonImmutable;
+use PhpOption\Option;
 
 /**
  * The GithubImport records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -25,6 +23,7 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T, GithubImport>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static GithubImportResolver<GithubImport> one(string $id)
  * @method static GithubImportResolver<Option<GithubImport>> option(string $id)
  * @method static GithubImportResolver<Collection<int, GithubImport>> collection(string|iterable ...$ids)
@@ -54,6 +53,7 @@ class GithubImportResolver extends ModelResolver
     {
         return GithubImport::class;
     }
+
     /**
      * An import that is gone was cleaned up after its clone ended.
      */

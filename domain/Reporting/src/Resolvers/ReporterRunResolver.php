@@ -4,15 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Reporting\Resolvers;
 
-use App\Support\Resolver\ModelResolver;
-use Domain\Reporting\Models\ReporterRun;
-use Domain\Reporting\Resolvers\Concerns\ReporterRunResolverIdeSupport;
-use Domain\Reporting\Resolvers\Scopes\ReporterRunResolverScopes;
-use PhpOption\Option;
-use Illuminate\Support\Collection;
-use App\Support\Resolver\Enums\ReadLock;
 use App\Actors\ActorReference;
+use App\Support\Resolver\Enums\ReadLock;
+use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
+use Domain\Reporting\Models\ReporterRun;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The ReporterRun records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -23,6 +21,7 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T, ReporterRun>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static ReporterRunResolver<ReporterRun> one(string $id)
  * @method static ReporterRunResolver<Option<ReporterRun>> option(string $id)
  * @method static ReporterRunResolver<Collection<int, ReporterRun>> collection(string|iterable ...$ids)

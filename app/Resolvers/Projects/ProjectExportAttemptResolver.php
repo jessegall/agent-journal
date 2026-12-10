@@ -4,18 +4,16 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Projects;
 
+use App\Actors\ActorReference;
 use App\Models\Support\JournalBuilder;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\ProjectExportAttempt;
-use App\Resolvers\Projects\Concerns\ProjectExportAttemptResolverIdeSupport;
-use App\Resolvers\Projects\Scopes\ProjectExportAttemptResolverScopes;
-use App\Support\Resolver\ModelResolver;
-use Exception;
-use PhpOption\Option;
-use Illuminate\Support\Collection;
 use App\Support\Resolver\Enums\ReadLock;
-use App\Actors\ActorReference;
+use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
+use Exception;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The ProjectExportAttempt records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -26,6 +24,7 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T, ProjectExportAttempt>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static ProjectExportAttemptResolver<ProjectExportAttempt> one(string $id)
  * @method static ProjectExportAttemptResolver<Option<ProjectExportAttempt>> option(string $id)
  * @method static ProjectExportAttemptResolver<Collection<int, ProjectExportAttempt>> collection(string|iterable ...$ids)
@@ -56,6 +55,7 @@ class ProjectExportAttemptResolver extends ModelResolver
     {
         return ProjectExportAttempt::class;
     }
+
     /**
      * A request that is not there has ended: its folder was confirmed, refused or given up.
      */

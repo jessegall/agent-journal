@@ -4,15 +4,13 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Shell;
 
-use App\Resolvers\Shell\Concerns\ShellRequestResolverIdeSupport;
-use App\Resolvers\Shell\Scopes\ShellRequestResolverScopes;
-use App\Shell\Models\ShellRequest;
-use App\Support\Resolver\ModelResolver;
-use PhpOption\Option;
-use Illuminate\Support\Collection;
-use App\Support\Resolver\Enums\ReadLock;
 use App\Actors\ActorReference;
+use App\Shell\Models\ShellRequest;
+use App\Support\Resolver\Enums\ReadLock;
+use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The ShellRequest records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -23,6 +21,7 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T, ShellRequest>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static ShellRequestResolver<ShellRequest> one(string $id)
  * @method static ShellRequestResolver<Option<ShellRequest>> option(string $id)
  * @method static ShellRequestResolver<Collection<int, ShellRequest>> collection(string|iterable ...$ids)

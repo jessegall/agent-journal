@@ -5,12 +5,10 @@ declare(strict_types=1);
 namespace App\Resolvers\Access;
 
 use App\Access\Models\User;
-use App\Resolvers\Access\Concerns\UserResolverIdeSupport;
-use App\Resolvers\Access\Scopes\UserResolverScopes;
-use App\Support\Resolver\ModelResolver;
-use PhpOption\Option;
-use Illuminate\Support\Collection;
 use App\Support\Resolver\Enums\ReadLock;
+use App\Support\Resolver\ModelResolver;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The target resolver of the journal's users; who may see a user is decided where the user is shown, never here.
@@ -20,6 +18,7 @@ use App\Support\Resolver\Enums\ReadLock;
  * @extends ModelResolver<T, User>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static UserResolver<User> one(string $id)
  * @method static UserResolver<Option<User>> option(string $id)
  * @method static UserResolver<Collection<int, User>> collection(string|iterable ...$ids)

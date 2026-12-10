@@ -6,15 +6,13 @@ namespace Domain\Tasks\Resolvers;
 
 use App\Support\Resolver\Enums\ReadLock;
 use App\Support\Resolver\ModelResolver;
+use Carbon\CarbonImmutable;
+use Domain\Tasks\Dtos\Support\TaskListQuery;
 use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Resolvers\Concerns\TaskResolverIdeSupport;
-use Domain\Tasks\Resolvers\Scopes\TaskResolverScopes;
 use Exception;
-use PhpOption\Option;
 use Illuminate\Support\Collection;
-use Domain\Tasks\Dtos\Support\TaskListQuery;
-use Carbon\CarbonImmutable;
+use PhpOption\Option;
 
 /**
  * The Task records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -25,6 +23,7 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T, Task>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static TaskResolver<Task> one(string $id)
  * @method static TaskResolver<Option<Task>> option(string $id)
  * @method static TaskResolver<Collection<int, Task>> collection(string|iterable ...$ids)
@@ -58,6 +57,7 @@ class TaskResolver extends ModelResolver
     {
         return Task::class;
     }
+
     protected static function missing(string $id): Exception
     {
         return TaskMissing::forId($id);

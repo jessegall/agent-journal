@@ -6,14 +6,12 @@ namespace App\Resolvers\Shell;
 
 use App\Models\Support\JournalBuilder;
 use App\Projects\Models\Project;
-use App\Resolvers\Shell\Concerns\ShellCommandClassificationResolverIdeSupport;
-use App\Resolvers\Shell\Scopes\ShellCommandClassificationResolverScopes;
 use App\Shell\Models\ShellCommandClassification;
-use App\Support\Resolver\ModelResolver;
-use PhpOption\Option;
-use Illuminate\Support\Collection;
 use App\Support\Resolver\Enums\ReadLock;
+use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The ShellCommandClassification records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -24,6 +22,7 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T, ShellCommandClassification>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static ShellCommandClassificationResolver<ShellCommandClassification> one(string $id)
  * @method static ShellCommandClassificationResolver<Option<ShellCommandClassification>> option(string $id)
  * @method static ShellCommandClassificationResolver<Collection<int, ShellCommandClassification>> collection(string|iterable ...$ids)
@@ -49,6 +48,7 @@ class ShellCommandClassificationResolver extends ModelResolver
     {
         return ShellCommandClassification::class;
     }
+
     /**
      * Those of the programs the current project has classified.
      *

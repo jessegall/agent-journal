@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Resolvers;
 
-use App\Support\Resolver\ModelResolver;
-use Domain\Documents\Models\TextUpload;
-use Domain\Documents\Resolvers\Concerns\TextUploadResolverIdeSupport;
-use Domain\Documents\Resolvers\Scopes\TextUploadResolverScopes;
-use PhpOption\Option;
-use Illuminate\Support\Collection;
 use App\Support\Resolver\Enums\ReadLock;
+use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
+use Domain\Documents\Models\TextUpload;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The TextUpload records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -22,6 +20,7 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T, TextUpload>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static TextUploadResolver<TextUpload> one(string $id)
  * @method static TextUploadResolver<Option<TextUpload>> option(string $id)
  * @method static TextUploadResolver<Collection<int, TextUpload>> collection(string|iterable ...$ids)

@@ -4,16 +4,14 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Sharing;
 
-use App\Resolvers\Sharing\Concerns\ShareGatewayOperationResolverIdeSupport;
-use App\Resolvers\Sharing\Scopes\ShareGatewayOperationResolverScopes;
 use App\Sharing\Exceptions\GatewayLeaseRefused;
 use App\Sharing\Models\ShareGatewayOperation;
-use App\Support\Resolver\ModelResolver;
-use Exception;
-use PhpOption\Option;
-use Illuminate\Support\Collection;
 use App\Support\Resolver\Enums\ReadLock;
+use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
+use Exception;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The ShareGatewayOperation records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -24,6 +22,7 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T, ShareGatewayOperation>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static ShareGatewayOperationResolver<ShareGatewayOperation> one(string $id)
  * @method static ShareGatewayOperationResolver<Option<ShareGatewayOperation>> option(string $id)
  * @method static ShareGatewayOperationResolver<Collection<int, ShareGatewayOperation>> collection(string|iterable ...$ids)
@@ -50,6 +49,7 @@ class ShareGatewayOperationResolver extends ModelResolver
     {
         return ShareGatewayOperation::class;
     }
+
     protected static function missing(string $id): Exception
     {
         return GatewayLeaseRefused::forOperation($id);

@@ -4,17 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Problems\Resolvers;
 
-use App\Support\Resolver\ModelResolver;
-use Domain\Problems\Models\Problem;
-use Domain\Problems\Resolvers\Concerns\ProblemResolverIdeSupport;
-use Domain\Problems\Resolvers\Scopes\ProblemResolverScopes;
-use PhpOption\Option;
-use Illuminate\Support\Collection;
-use App\Support\Resolver\Enums\ReadLock;
-use Domain\Problems\Data\ProblemSubject;
 use App\Actors\ActorReference;
 use App\Support\Data\RecordIdentity;
+use App\Support\Resolver\Enums\ReadLock;
+use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
+use Domain\Problems\Data\ProblemSubject;
+use Domain\Problems\Models\Problem;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The Problem records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -25,6 +23,7 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T, Problem>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static ProblemResolver<Problem> one(string $id)
  * @method static ProblemResolver<Option<Problem>> option(string $id)
  * @method static ProblemResolver<Collection<int, Problem>> collection(string|iterable ...$ids)

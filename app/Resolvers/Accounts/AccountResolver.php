@@ -5,18 +5,16 @@ declare(strict_types=1);
 namespace App\Resolvers\Accounts;
 
 use App\Accounts\Eloquent\AccountOwnerScope;
-use App\Accounts\Models\Account;
-use App\Models\Support\JournalBuilder;
-use App\Resolvers\Accounts\Concerns\AccountResolverIdeSupport;
-use App\Resolvers\Accounts\Scopes\AccountResolverScopes;
-use App\Support\Resolver\ModelResolver;
-use Illuminate\Pagination\LengthAwarePaginator;
-use PhpOption\Option;
-use Illuminate\Support\Collection;
-use App\Support\Resolver\Enums\ReadLock;
-use App\Drivers\DriverKey;
 use App\Accounts\Enums\SignInMethod;
+use App\Accounts\Models\Account;
+use App\Drivers\DriverKey;
+use App\Models\Support\JournalBuilder;
+use App\Support\Resolver\Enums\ReadLock;
+use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The Account records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -27,6 +25,7 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T, Account>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static AccountResolver<Account> one(string $id)
  * @method static AccountResolver<Option<Account>> option(string $id)
  * @method static AccountResolver<Collection<int, Account>> collection(string|iterable ...$ids)
@@ -56,6 +55,7 @@ class AccountResolver extends ModelResolver
     {
         return Account::class;
     }
+
     /**
      * One page of the accounts, by label.
      *

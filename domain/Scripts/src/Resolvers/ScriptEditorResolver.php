@@ -4,15 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Resolvers;
 
-use App\Support\Resolver\ModelResolver;
-use Domain\Scripts\Models\ScriptEditor;
-use Domain\Scripts\Resolvers\Concerns\ScriptEditorResolverIdeSupport;
-use Domain\Scripts\Resolvers\Scopes\ScriptEditorResolverScopes;
-use PhpOption\Option;
-use Illuminate\Support\Collection;
-use App\Support\Resolver\Enums\ReadLock;
-use Carbon\CarbonImmutable;
 use App\Support\IdListPage;
+use App\Support\Resolver\Enums\ReadLock;
+use App\Support\Resolver\ModelResolver;
+use Carbon\CarbonImmutable;
+use Domain\Scripts\Models\ScriptEditor;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The script editor records a caller may read: every method reads within them. The standard makers stand on
@@ -23,6 +21,7 @@ use App\Support\IdListPage;
  * @extends ModelResolver<T, ScriptEditor>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static ScriptEditorResolver<ScriptEditor> one(string $id)
  * @method static ScriptEditorResolver<Option<ScriptEditor>> option(string $id)
  * @method static ScriptEditorResolver<Collection<int, ScriptEditor>> collection(string|iterable ...$ids)

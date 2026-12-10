@@ -4,16 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Resolvers;
 
-use App\Support\Resolver\ModelResolver;
-use Domain\Integrations\Models\IntegrationAccount;
-use Domain\Integrations\Resolvers\Concerns\IntegrationAccountResolverIdeSupport;
-use Domain\Integrations\Resolvers\Scopes\IntegrationAccountResolverScopes;
-use PhpOption\Option;
-use Illuminate\Support\Collection;
-use App\Support\Resolver\Enums\ReadLock;
-use Domain\Integrations\Enums\IntegrationProvider;
 use App\Actors\ActorReference;
+use App\Support\Resolver\Enums\ReadLock;
+use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
+use Domain\Integrations\Enums\IntegrationProvider;
+use Domain\Integrations\Models\IntegrationAccount;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The IntegrationAccount records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -24,6 +22,7 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T, IntegrationAccount>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static IntegrationAccountResolver<IntegrationAccount> one(string $id)
  * @method static IntegrationAccountResolver<Option<IntegrationAccount>> option(string $id)
  * @method static IntegrationAccountResolver<Collection<int, IntegrationAccount>> collection(string|iterable ...$ids)

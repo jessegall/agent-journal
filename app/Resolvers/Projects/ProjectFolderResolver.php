@@ -5,16 +5,14 @@ declare(strict_types=1);
 namespace App\Resolvers\Projects;
 
 use App\Models\Support\JournalBuilder;
-use App\Projects\Models\ProjectFolder;
-use App\Resolvers\Projects\Concerns\ProjectFolderResolverIdeSupport;
-use App\Resolvers\Projects\Scopes\ProjectFolderResolverScopes;
-use App\Support\IdList;
-use App\Support\Resolver\ModelResolver;
-use PhpOption\Option;
-use Illuminate\Support\Collection;
-use App\Support\Resolver\Enums\ReadLock;
 use App\Projects\Dtos\ProjectOwner;
+use App\Projects\Models\ProjectFolder;
+use App\Support\IdList;
+use App\Support\Resolver\Enums\ReadLock;
+use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The ProjectFolder records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -25,6 +23,7 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T, ProjectFolder>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static ProjectFolderResolver<ProjectFolder> one(string $id)
  * @method static ProjectFolderResolver<Option<ProjectFolder>> option(string $id)
  * @method static ProjectFolderResolver<Collection<int, ProjectFolder>> collection(string|iterable ...$ids)
@@ -51,6 +50,7 @@ class ProjectFolderResolver extends ModelResolver
     {
         return ProjectFolder::class;
     }
+
     /**
      * The folders of these exports, by export id; an export no project holds is left out.
      *

@@ -4,18 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Resolvers;
 
+use App\Actors\ActorReference;
 use App\Models\Support\JournalBuilder;
+use App\Support\Resolver\Enums\ReadLock;
 use App\Support\Resolver\ModelResolver;
+use Carbon\CarbonImmutable;
 use Domain\Sequences\Exceptions\SequenceRunMissing;
 use Domain\Sequences\Models\SequenceRun;
-use Domain\Sequences\Resolvers\Concerns\SequenceRunResolverIdeSupport;
-use Domain\Sequences\Resolvers\Scopes\SequenceRunResolverScopes;
 use Exception;
-use PhpOption\Option;
 use Illuminate\Support\Collection;
-use App\Support\Resolver\Enums\ReadLock;
-use App\Actors\ActorReference;
-use Carbon\CarbonImmutable;
+use PhpOption\Option;
 
 /**
  * The SequenceRun records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -26,6 +24,7 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T, SequenceRun>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static SequenceRunResolver<SequenceRun> one(string $id)
  * @method static SequenceRunResolver<Option<SequenceRun>> option(string $id)
  * @method static SequenceRunResolver<Collection<int, SequenceRun>> collection(string|iterable ...$ids)
@@ -57,6 +56,7 @@ class SequenceRunResolver extends ModelResolver
     {
         return SequenceRun::class;
     }
+
     /**
      * The run of this number among those the caller may read.
      *

@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Sessions;
 
-use App\Resolvers\Sessions\Concerns\TurnDispatchResolverIdeSupport;
-use App\Resolvers\Sessions\Scopes\TurnDispatchResolverScopes;
 use App\Sessions\Models\TurnDispatch;
-use App\Support\Resolver\ModelResolver;
-use PhpOption\Option;
-use Illuminate\Support\Collection;
 use App\Support\Resolver\Enums\ReadLock;
+use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The TurnDispatch records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -22,6 +20,7 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T, TurnDispatch>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static TurnDispatchResolver<TurnDispatch> one(string $id)
  * @method static TurnDispatchResolver<Option<TurnDispatch>> option(string $id)
  * @method static TurnDispatchResolver<Collection<int, TurnDispatch>> collection(string|iterable ...$ids)

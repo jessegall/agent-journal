@@ -7,17 +7,15 @@ namespace App\Resolvers\Records;
 use App\Models\Support\JournalBuilder;
 use App\Records\Models\AssignmentRecord;
 use App\Records\Models\Support\SignedInScope;
-use App\Resolvers\Records\Concerns\AssignmentRecordResolverIdeSupport;
-use App\Resolvers\Records\Scopes\AssignmentRecordResolverScopes;
-use App\Support\Assign\Assignment;
-use App\Support\IdList;
-use App\Support\Resolver\ModelResolver;
-use PhpOption\Option;
-use Illuminate\Support\Collection;
-use App\Support\Resolver\Enums\ReadLock;
-use App\Support\Data\RecordIdentity;
 use App\Support\Assign\AssigneeIdentity;
+use App\Support\Assign\Assignment;
+use App\Support\Data\RecordIdentity;
+use App\Support\IdList;
 use App\Support\IdListPage;
+use App\Support\Resolver\Enums\ReadLock;
+use App\Support\Resolver\ModelResolver;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The AssignmentRecord records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -28,6 +26,7 @@ use App\Support\IdListPage;
  * @extends ModelResolver<T, AssignmentRecord>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static AssignmentRecordResolver<AssignmentRecord> one(string $id)
  * @method static AssignmentRecordResolver<Option<AssignmentRecord>> option(string $id)
  * @method static AssignmentRecordResolver<Collection<int, AssignmentRecord>> collection(string|iterable ...$ids)
@@ -51,6 +50,7 @@ class AssignmentRecordResolver extends ModelResolver
     {
         return AssignmentRecord::class;
     }
+
     /**
      * These exact assignments that still exist, keyed by assignment id.
      *

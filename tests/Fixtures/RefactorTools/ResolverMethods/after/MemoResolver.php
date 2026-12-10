@@ -17,6 +17,7 @@ use App\Support\Resolver\Enums\ReadLock;
  * @extends ModelResolver<T, Memo>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static MemoResolver<Memo> one(string $id)
  * @method static MemoResolver<Option<Memo>> option(string $id)
  * @method static MemoResolver<Collection<int, Memo>> collection(string|iterable ...$ids)

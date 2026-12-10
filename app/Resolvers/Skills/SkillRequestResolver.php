@@ -4,15 +4,13 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Skills;
 
-use App\Resolvers\Skills\Concerns\SkillRequestResolverIdeSupport;
-use App\Resolvers\Skills\Scopes\SkillRequestResolverScopes;
-use App\Skills\Models\SkillRequest;
-use App\Support\Resolver\ModelResolver;
-use PhpOption\Option;
-use Illuminate\Support\Collection;
-use App\Support\Resolver\Enums\ReadLock;
 use App\Actors\ActorReference;
+use App\Skills\Models\SkillRequest;
+use App\Support\Resolver\Enums\ReadLock;
+use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The SkillRequest records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -23,6 +21,7 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T, SkillRequest>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static SkillRequestResolver<SkillRequest> one(string $id)
  * @method static SkillRequestResolver<Option<SkillRequest>> option(string $id)
  * @method static SkillRequestResolver<Collection<int, SkillRequest>> collection(string|iterable ...$ids)

@@ -5,15 +5,13 @@ declare(strict_types=1);
 namespace App\Resolvers\Shell;
 
 use App\Models\Support\JournalBuilder;
-use App\Resolvers\Shell\Concerns\ModuleRuleBundleResolverIdeSupport;
-use App\Resolvers\Shell\Scopes\ModuleRuleBundleResolverScopes;
 use App\Shell\Models\ModuleRuleBundle;
+use App\Support\Resolver\Enums\ReadLock;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
-use PhpOption\Option;
-use Illuminate\Support\Collection;
-use App\Support\Resolver\Enums\ReadLock;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The ModuleRuleBundle records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -24,6 +22,7 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T, ModuleRuleBundle>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static ModuleRuleBundleResolver<ModuleRuleBundle> one(string $id)
  * @method static ModuleRuleBundleResolver<Option<ModuleRuleBundle>> option(string $id)
  * @method static ModuleRuleBundleResolver<Collection<int, ModuleRuleBundle>> collection(string|iterable ...$ids)
@@ -48,6 +47,7 @@ class ModuleRuleBundleResolver extends ModelResolver
     {
         return ModuleRuleBundle::class;
     }
+
     /**
      * The module rule bundles, at most this many.
      *

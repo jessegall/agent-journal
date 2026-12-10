@@ -4,15 +4,13 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Skills;
 
-use App\Resolvers\Skills\Concerns\SkillGenerationResolverIdeSupport;
-use App\Resolvers\Skills\Scopes\SkillGenerationResolverScopes;
-use App\Skills\Models\SkillGeneration;
-use App\Support\Resolver\ModelResolver;
-use PhpOption\Option;
-use Illuminate\Support\Collection;
-use App\Support\Resolver\Enums\ReadLock;
 use App\Skills\Enums\GenerationStatus;
+use App\Skills\Models\SkillGeneration;
+use App\Support\Resolver\Enums\ReadLock;
+use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The SkillGeneration records a caller may read: every method reads within them.
@@ -22,6 +20,7 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T, SkillGeneration>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static SkillGenerationResolver<SkillGeneration> one(string $id)
  * @method static SkillGenerationResolver<Option<SkillGeneration>> option(string $id)
  * @method static SkillGenerationResolver<Collection<int, SkillGeneration>> collection(string|iterable ...$ids)

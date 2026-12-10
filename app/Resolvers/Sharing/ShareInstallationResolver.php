@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Sharing;
 
-use App\Resolvers\Sharing\Concerns\ShareInstallationResolverIdeSupport;
-use App\Resolvers\Sharing\Scopes\ShareInstallationResolverScopes;
 use App\Sharing\Models\ShareInstallation;
-use App\Support\Resolver\ModelResolver;
-use PhpOption\Option;
-use Illuminate\Support\Collection;
 use App\Support\Resolver\Enums\ReadLock;
+use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The ShareInstallation records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -22,6 +20,7 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T, ShareInstallation>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static ShareInstallationResolver<ShareInstallation> one(string $id)
  * @method static ShareInstallationResolver<Option<ShareInstallation>> option(string $id)
  * @method static ShareInstallationResolver<Collection<int, ShareInstallation>> collection(string|iterable ...$ids)

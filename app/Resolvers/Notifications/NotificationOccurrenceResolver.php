@@ -5,13 +5,11 @@ declare(strict_types=1);
 namespace App\Resolvers\Notifications;
 
 use App\Notifications\Models\NotificationOccurrence;
-use App\Resolvers\Notifications\Concerns\NotificationOccurrenceResolverIdeSupport;
-use App\Resolvers\Notifications\Scopes\NotificationOccurrenceResolverScopes;
-use App\Support\Resolver\ModelResolver;
-use PhpOption\Option;
-use Illuminate\Support\Collection;
 use App\Support\Resolver\Enums\ReadLock;
+use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The NotificationOccurrence records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -22,6 +20,7 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T, NotificationOccurrence>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static NotificationOccurrenceResolver<NotificationOccurrence> one(string $id)
  * @method static NotificationOccurrenceResolver<Option<NotificationOccurrence>> option(string $id)
  * @method static NotificationOccurrenceResolver<Collection<int, NotificationOccurrence>> collection(string|iterable ...$ids)

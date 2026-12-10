@@ -5,17 +5,15 @@ declare(strict_types=1);
 namespace App\Resolvers\Sharing;
 
 use App\Models\Support\JournalBuilder;
-use App\Resolvers\Sharing\Concerns\SharePreviewResolverIdeSupport;
-use App\Resolvers\Sharing\Scopes\SharePreviewResolverScopes;
 use App\Sharing\Exceptions\SharePreviewRefused;
 use App\Sharing\Models\SharePreview;
 use App\Support\Data\RecordIdentity;
-use App\Support\Resolver\ModelResolver;
-use Exception;
-use PhpOption\Option;
-use Illuminate\Support\Collection;
 use App\Support\Resolver\Enums\ReadLock;
+use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
+use Exception;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The SharePreview records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -26,6 +24,7 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T, SharePreview>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static SharePreviewResolver<SharePreview> one(string $id)
  * @method static SharePreviewResolver<Option<SharePreview>> option(string $id)
  * @method static SharePreviewResolver<Collection<int, SharePreview>> collection(string|iterable ...$ids)
@@ -49,6 +48,7 @@ class SharePreviewResolver extends ModelResolver
     {
         return SharePreview::class;
     }
+
     /**
      * The owner's newest preview of the root that is neither used nor expired, if there is one.
      *

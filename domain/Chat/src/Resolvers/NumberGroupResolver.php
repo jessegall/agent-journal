@@ -5,13 +5,11 @@ declare(strict_types=1);
 namespace Domain\Chat\Resolvers;
 
 use App\Records\Models\NumberGroup;
-use App\Support\Resolver\ModelResolver;
-use Domain\Chat\Resolvers\Concerns\NumberGroupResolverIdeSupport;
-use Domain\Chat\Resolvers\Scopes\NumberGroupResolverScopes;
-use PhpOption\Option;
-use Illuminate\Support\Collection;
 use App\Support\Resolver\Enums\ReadLock;
+use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The NumberGroup records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -22,6 +20,7 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T, NumberGroup>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static NumberGroupResolver<NumberGroup> one(string $id)
  * @method static NumberGroupResolver<Option<NumberGroup>> option(string $id)
  * @method static NumberGroupResolver<Collection<int, NumberGroup>> collection(string|iterable ...$ids)

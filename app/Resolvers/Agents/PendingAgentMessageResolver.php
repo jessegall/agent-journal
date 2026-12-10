@@ -4,15 +4,13 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Agents;
 
-use App\Agents\Models\PendingAgentMessage;
-use App\Resolvers\Agents\Concerns\PendingAgentMessageResolverIdeSupport;
-use App\Resolvers\Agents\Scopes\PendingAgentMessageResolverScopes;
-use App\Support\Resolver\ModelResolver;
-use PhpOption\Option;
-use Illuminate\Support\Collection;
-use App\Support\Resolver\Enums\ReadLock;
 use App\Actors\ActorReference;
+use App\Agents\Models\PendingAgentMessage;
+use App\Support\Resolver\Enums\ReadLock;
+use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The PendingAgentMessage records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -23,6 +21,7 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T, PendingAgentMessage>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static PendingAgentMessageResolver<PendingAgentMessage> one(string $id)
  * @method static PendingAgentMessageResolver<Option<PendingAgentMessage>> option(string $id)
  * @method static PendingAgentMessageResolver<Collection<int, PendingAgentMessage>> collection(string|iterable ...$ids)

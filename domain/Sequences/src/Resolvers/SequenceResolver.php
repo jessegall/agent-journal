@@ -4,16 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Resolvers;
 
+use App\Support\Resolver\Enums\ReadLock;
 use App\Support\Resolver\ModelResolver;
+use Carbon\CarbonImmutable;
 use Domain\Sequences\Exceptions\SequenceMissing;
 use Domain\Sequences\Models\Sequence;
-use Domain\Sequences\Resolvers\Concerns\SequenceResolverIdeSupport;
-use Domain\Sequences\Resolvers\Scopes\SequenceResolverScopes;
 use Exception;
-use PhpOption\Option;
 use Illuminate\Support\Collection;
-use App\Support\Resolver\Enums\ReadLock;
-use Carbon\CarbonImmutable;
+use PhpOption\Option;
 
 /**
  * The Sequence records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -24,6 +22,7 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T, Sequence>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static SequenceResolver<Sequence> one(string $id)
  * @method static SequenceResolver<Option<Sequence>> option(string $id)
  * @method static SequenceResolver<Collection<int, Sequence>> collection(string|iterable ...$ids)
@@ -49,6 +48,7 @@ class SequenceResolver extends ModelResolver
     {
         return Sequence::class;
     }
+
     protected static function missing(string $id): Exception
     {
         return SequenceMissing::forId($id);

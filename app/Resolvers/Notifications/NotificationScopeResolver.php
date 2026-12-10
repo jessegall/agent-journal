@@ -4,15 +4,13 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Notifications;
 
-use App\Notifications\Models\NotificationScope;
-use App\Resolvers\Notifications\Concerns\NotificationScopeResolverIdeSupport;
-use App\Resolvers\Notifications\Scopes\NotificationScopeResolverScopes;
-use App\Support\Resolver\ModelResolver;
-use PhpOption\Option;
-use Illuminate\Support\Collection;
-use App\Support\Resolver\Enums\ReadLock;
 use App\Actors\ActorReference;
+use App\Notifications\Models\NotificationScope;
+use App\Support\Resolver\Enums\ReadLock;
+use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The NotificationScope records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -23,6 +21,7 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T, NotificationScope>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static NotificationScopeResolver<NotificationScope> one(string $id)
  * @method static NotificationScopeResolver<Option<NotificationScope>> option(string $id)
  * @method static NotificationScopeResolver<Collection<int, NotificationScope>> collection(string|iterable ...$ids)

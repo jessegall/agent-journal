@@ -4,15 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Resolvers;
 
-use App\Support\Resolver\ModelResolver;
-use Domain\Scripts\Models\ScriptTemplate;
-use Domain\Scripts\Resolvers\Concerns\ScriptTemplateResolverIdeSupport;
-use Domain\Scripts\Resolvers\Scopes\ScriptTemplateResolverScopes;
-use PhpOption\Option;
-use Illuminate\Support\Collection;
-use App\Support\Resolver\Enums\ReadLock;
 use App\Actors\ActorReference;
+use App\Support\Resolver\Enums\ReadLock;
+use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
+use Domain\Scripts\Models\ScriptTemplate;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The ScriptTemplate records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -23,6 +21,7 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T, ScriptTemplate>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static ScriptTemplateResolver<ScriptTemplate> one(string $id)
  * @method static ScriptTemplateResolver<Option<ScriptTemplate>> option(string $id)
  * @method static ScriptTemplateResolver<Collection<int, ScriptTemplate>> collection(string|iterable ...$ids)

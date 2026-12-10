@@ -6,14 +6,12 @@ namespace App\Resolvers\Projects;
 
 use App\Models\Support\JournalBuilder;
 use App\Projects\Models\Project;
-use App\Resolvers\Projects\Concerns\ProjectResolverIdeSupport;
-use App\Resolvers\Projects\Scopes\ProjectResolverScopes;
-use App\Support\Resolver\ModelResolver;
-use PhpOption\Option;
-use Illuminate\Support\Collection;
-use App\Support\Resolver\Enums\ReadLock;
 use App\Support\IdListPage;
+use App\Support\Resolver\Enums\ReadLock;
+use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The Project records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -24,6 +22,7 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T, Project>
  *
  * Written by php tools/refactor resolver-methods:
+ *
  * @method static ProjectResolver<Project> one(string $id)
  * @method static ProjectResolver<Option<Project>> option(string $id)
  * @method static ProjectResolver<Collection<int, Project>> collection(string|iterable ...$ids)
@@ -65,6 +64,7 @@ class ProjectResolver extends ModelResolver
     {
         return Project::class;
     }
+
     /**
      * The journal's own project, none before it is made.
      *
