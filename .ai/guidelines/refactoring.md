@@ -55,9 +55,6 @@ and nothing else.
 - **Inline arguments, ternaries, if conditions, nested closures** named as locals or private methods:
   `hoist-arguments`, `name-ternaries`, `name-if-conditions`, `name-closures`, `inline-if-conditions`.
 - **Long lines**: `break-long-calls`, `break-long-conditions`, `split-long-strings`.
-- **Reads and resolvers**: `id-only-reads`, `resolver-constructors`, `resolver-methods`.
-- **Commands and the bus**: `dispatch-to-yield`, `interacts-with-bus`, `extract-change-commands`, `merge-commands`,
-  `handler-static-methods`, `variadic-ids`.
 - **Models and values**: `constructors-always-make`, `model-answers-to-accessors`, `data-bases`, `trailing-nulls`.
 - **Names and tests**: `shared-prefix-names`, `test-names-after-subjects`, `name-words` (prints the words in use).
 - **Dead code**: `remove-dead-classes`. **Frontend files moved**: `move-frontend`.
