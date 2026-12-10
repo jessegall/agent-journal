@@ -11,6 +11,8 @@ use App\Mcp\Tools\JournalTool;
 use App\Support\Reflection\AttributeList;
 use App\Support\Reflection\Reflector;
 use Illuminate\Container\Container;
+use Illuminate\Contracts\Http\Kernel as HttpKernelContract;
+use Illuminate\Foundation\Http\Kernel as HttpKernel;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Str;
@@ -50,6 +52,30 @@ final readonly class DeclaredCommandReader
         $commands = [];
 
         foreach (Container::getInstance()->make(Router::class)->gatherRouteMiddleware($route) as $middleware) {
+            $class = Str::before((string) $middleware, ':');
+
+            if (Reflector::exists($class)) {
+                $commands = [...$commands, ...self::commandsOf(Reflector::of($class)->attributes(DispatchesCommand::class))];
+            }
+        }
+
+        return $commands;
+    }
+
+    /**
+     * The commands the middleware of every request declares it sends itself, such as the request log's entry: the
+     * request's own bookkeeping, outside any route's action.
+     *
+     * @return list<class-string<Command<mixed>>>
+     */
+    public static function ofGlobalMiddleware(): array
+    {
+        $commands = [];
+
+        $kernel = Container::getInstance()->make(HttpKernelContract::class);
+        $global = $kernel instanceof HttpKernel ? $kernel->getGlobalMiddleware() : [];
+
+        foreach ($global as $middleware) {
             $class = Str::before((string) $middleware, ':');
 
             if (Reflector::exists($class)) {
