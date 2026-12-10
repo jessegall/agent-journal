@@ -6,6 +6,7 @@ use Domain\Actors\ActorsDomain;
 use Domain\Agents\AgentsDomain;
 use Domain\Inboxes\InboxesDomain;
 use Domain\Plans\PlansDomain;
+use Domain\Rules\RulesDomain;
 use Domain\Tasks\TasksDomain;
 
 /*
@@ -17,4 +18,5 @@ return [
     InboxesDomain::class,
     TasksDomain::class,
     PlansDomain::class,
+    RulesDomain::class,
 ];

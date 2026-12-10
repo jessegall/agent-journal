@@ -1,0 +1,20 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Rules\Enums;
+
+/**
+ * Where a rule stands. Refused end it.
+ */
+enum RuleStatus: string
+{
+    case Proposed = 'proposed';
+    case Active = 'active';
+    case Refused = 'refused';
+
+    public function isEnded(): bool
+    {
+        return $this === self::Refused;
+    }
+}

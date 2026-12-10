@@ -1,0 +1,46 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Rules\Tests\Commands;
+
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Rules\Commands\UpdateRule\UpdateRuleCommand;
+use Domain\Rules\Data\CreateRuleData;
+use Domain\Rules\Data\UpdateRuleData;
+use Domain\Rules\Enums\RuleStatus;
+use Domain\Rules\Events\RuleUpdated;
+use Domain\Rules\Exceptions\RuleRefused;
+use Domain\Rules\Resources\RuleResource;
+use Domain\Rules\RulesDomain;
+
+#[Tests(UpdateRuleCommand::class)]
+final class UpdateRuleTest extends EngineTestCase
+{
+    public function test_the_parts_given_change(): void
+    {
+        $rule = $this->rule();
+        $this->recordEvents();
+
+        $updated = $this->dispatch(new UpdateRuleCommand($this->actor()->getKey(), $rule->id, new UpdateRuleData(text: 'Write short sentences.')));
+
+        $this->assertSame('Write short sentences.', $updated->text);
+        $this->assertRaised(RuleUpdated::class);
+    }
+
+    public function test_an_ended_rule_stays_ended(): void
+    {
+        $rule = $this->rule();
+        $actor = $this->actor()->getKey();
+        $this->dispatch(new UpdateRuleCommand($actor, $rule->id, new UpdateRuleData(status: RuleStatus::Refused)));
+        $moved = new UpdateRuleCommand($actor, $rule->id, new UpdateRuleData(status: RuleStatus::Active));
+
+        $this->assertThrows(fn () => $this->dispatch($moved), RuleRefused::class);
+    }
+
+    private function rule(): RuleResource
+    {
+        return $this->domain(RulesDomain::class)->create($this->actor(), new CreateRuleData('Write plain English.'));
+    }
+}
