@@ -45,7 +45,7 @@ use Domain\Documents\DocumentsDomain;
 use Domain\Documents\Models\Document;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Tests\Commands\Sharing\SharingTestCase;
+use Tests\Deprecated\Commands\Sharing\SharingTestCase;
 use Tests\Fixtures\Domains\Binders\BinderPublication;
 use Tests\Fixtures\Domains\Binders\BindersDomain;
 use Tests\Support\CommitsHookRecords;

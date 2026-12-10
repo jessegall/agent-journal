@@ -26,7 +26,7 @@ use Domain\Documents\DocumentsDomain;
 use Domain\Documents\Models\Document;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Tests\Commands\Sharing\SharingTestCase;
+use Tests\Deprecated\Commands\Sharing\SharingTestCase;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;

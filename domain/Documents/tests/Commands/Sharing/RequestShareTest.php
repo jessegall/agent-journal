@@ -27,7 +27,7 @@ use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\DocumentsDomain;
 use Domain\Documents\Models\Document;
 use Illuminate\Support\Str;
-use Tests\Commands\Sharing\SharingTestCase;
+use Tests\Deprecated\Commands\Sharing\SharingTestCase;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\DomainBoot;

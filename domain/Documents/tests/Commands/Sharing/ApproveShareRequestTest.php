@@ -6,7 +6,6 @@ namespace Domain\Documents\Tests\Commands\Sharing;
 
 use App\Access\Models\User;
 use App\Actors\Contracts\CurrentActor;
-use App\Agents\Models\Agent;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\RequestKey;
 use App\Http\Resolvers\ProposedSharesResolver;
@@ -30,7 +29,7 @@ use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\DocumentsDomain;
 use Domain\Documents\Models\Document;
 use Illuminate\Support\Facades\Event;
-use Tests\Commands\Sharing\SharingTestCase;
+use Tests\Deprecated\Commands\Sharing\SharingTestCase;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\DomainBoot;
