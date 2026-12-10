@@ -10,6 +10,8 @@ use App\Shell\Data\ShellRequestShown;
 /**
  * A held command request of the current project as a call and a tool show it: its line, state, steps and next
  * step, with its proposals and readers.
+ *
+ * @deprecated
  */
 final readonly class ShellRequestView
 {

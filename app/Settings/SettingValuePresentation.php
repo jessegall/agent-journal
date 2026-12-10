@@ -13,6 +13,8 @@ use Spatie\LaravelData\Optional;
 /**
  * A setting's value as text a form holds: the configured one when it has one, else its default. A setting whose stored
  * value is invalid, or whose kind the form does not edit, has none.
+ *
+ * @deprecated
  */
 final class SettingValuePresentation
 {

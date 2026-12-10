@@ -42,6 +42,8 @@ use Throwable;
  * @property CarbonImmutable|null $updated_at
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class PendingFactDelivery extends Model implements Identifiable, LockingModel, Prunable, RootModel
 {

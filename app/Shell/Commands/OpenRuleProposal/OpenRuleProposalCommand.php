@@ -17,6 +17,8 @@ use PhpOption\Option;
  * importing, restoring and saving a shell rule run it.
  *
  * @extends ShellCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class OpenRuleProposalCommand extends ShellCommand implements ProjectTarget
 {

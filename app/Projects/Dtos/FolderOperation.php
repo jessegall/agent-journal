@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * One preparation of a project folder: the folder, the operation and the generation its answer must match.
+ *
+ * @deprecated
  */
 final class FolderOperation extends Dto
 {

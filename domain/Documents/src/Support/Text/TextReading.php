@@ -11,6 +11,8 @@ use App\Support\Text\Exceptions\SectionMissing;
 /**
  * A bounded read of a text: the selected part, the lines it spans and, when it was cut, the selection that reads on
  * from where it stopped, at the same version.
+ *
+ * @deprecated
  */
 final class TextReading
 {

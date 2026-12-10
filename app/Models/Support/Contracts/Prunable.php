@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * A model whose old records are pruned: its prunable() query names them, and pruneAll() deletes them. Laravel's
  * Prunable or MassPrunable trait gives the model pruneAll().
+ *
+ * @deprecated
  */
 interface Prunable
 {

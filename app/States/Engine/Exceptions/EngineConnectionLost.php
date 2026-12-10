@@ -10,6 +10,8 @@ use RuntimeException;
 /**
  * The engine's database session is gone; the engine never reconnects, so the process ends and PostgreSQL has released
  * its lock.
+ *
+ * @deprecated
  */
 final class EngineConnectionLost extends RuntimeException
 {

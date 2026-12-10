@@ -16,6 +16,8 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * The owner reads and links problems. An agent reads the problems handed to it.
+ *
+ * @deprecated
  */
 #[Scoped]
 final readonly class ProblemLinkSource implements RecordProvider

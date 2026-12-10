@@ -11,6 +11,9 @@ use App\Http\Requests\Agents\ChooseNextSessionOptionsRequest;
 use App\Http\Responses\PageActionResponder;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class ChooseNextSessionOptionsController
 {
     #[DispatchesCommand(ChooseNextSessionOptionsCommand::class)]

@@ -6,6 +6,8 @@ namespace Domain\Documents\Events;
 
 /**
  * A new document took its first revision.
+ *
+ * @deprecated
  */
 final readonly class DocumentFirstRevisionSet implements DocumentEvent
 {

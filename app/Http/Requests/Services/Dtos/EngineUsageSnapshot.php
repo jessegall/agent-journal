@@ -9,6 +9,9 @@ use App\Http\Requests\Services\Data\MachineUsage;
 use Illuminate\Support\Fluent;
 use Spatie\LaravelData\Dto;
 
+/**
+ * @deprecated
+ */
 final class EngineUsageSnapshot extends Dto
 {
     /** @param array<string, list<array<string, mixed>>> $services */

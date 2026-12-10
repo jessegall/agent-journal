@@ -11,6 +11,8 @@ use Illuminate\Http\Request;
 /**
  * For an exception that refuses a call the caller can fix: the framework renders it as its own status with its
  * message, instead of as a server error.
+ *
+ * @deprecated
  */
 trait RendersRefusal
 {

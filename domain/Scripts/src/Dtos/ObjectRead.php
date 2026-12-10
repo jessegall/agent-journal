@@ -11,6 +11,8 @@ use Spatie\LaravelData\Dto;
  * What reading one member of a script object gave: its value, or, when it could not be read, the step outcome that
  * says why: pending on a read the host has not answered yet, or failed with a diagnostic. A failed read is never a
  * value such as false.
+ *
+ * @deprecated
  */
 final class ObjectRead extends Dto
 {

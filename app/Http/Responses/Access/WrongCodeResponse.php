@@ -13,6 +13,8 @@ use Laravel\Fortify\Contracts\FailedTwoFactorLoginResponse;
 /**
  * Fortify's answer to a second code that did not work: back to the code step it came from, the app's or the backup
  * code's, with the refusal under its field.
+ *
+ * @deprecated
  */
 final readonly class WrongCodeResponse implements FailedTwoFactorLoginResponse
 {

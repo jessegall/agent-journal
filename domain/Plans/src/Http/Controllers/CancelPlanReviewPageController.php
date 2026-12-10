@@ -11,6 +11,9 @@ use Domain\Plans\Commands\CancelPlanReview\CancelPlanReviewCommand;
 use Domain\Plans\Http\Requests\PlanReviewRequest;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class CancelPlanReviewPageController
 {
     #[DispatchesCommand(CancelPlanReviewCommand::class)]

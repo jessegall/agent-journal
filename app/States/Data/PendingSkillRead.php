@@ -8,6 +8,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * One request to read a skill still waiting for its read: the request's key, the skill and when it was made.
+ *
+ * @deprecated
  */
 final class PendingSkillRead extends Data
 {

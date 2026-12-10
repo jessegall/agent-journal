@@ -34,6 +34,9 @@ use Domain\Rules\Support\RuleSearchProvider;
 use Domain\Rules\Support\Skills\RulesSkill;
 use Domain\Rules\Support\States\RulesState;
 
+/**
+ * @deprecated
+ */
 final class RulesDomain extends Domain implements
     BaseStateProvider,
     LinkRecordProvider,

@@ -11,6 +11,8 @@ use Domain\Chat\Exceptions\DockCardInvalid;
 
 /**
  * How long something ran: counted locally from its start while it runs, and fixed once it finished.
+ *
+ * @deprecated
  */
 final readonly class Duration implements DockElement
 {

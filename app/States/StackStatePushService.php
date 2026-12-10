@@ -15,6 +15,8 @@ use PhpOption\Option;
  * The stack owner of an attempt's answer pushes: one working stack per target, locked and restored at its first push,
  * every later push building on it and keeping changed values even when the frame ids stay, saved once, after the
  * attempt's other work. The row lock keeps the version from going stale before the save.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class StackStatePushService implements StatePushOwner

@@ -25,6 +25,9 @@ use Domain\Chat\Resolvers\ChatResolver;
 use Generator;
 use PhpOption\Option;
 
+/**
+ * @deprecated
+ */
 #[InCommandTransaction]
 
 final readonly class PresentProcessCard implements TransactionResultListener

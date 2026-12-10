@@ -12,6 +12,8 @@ use App\Support\Data\RecordIdentity;
  * For a Documents record that can be shared with its comments, which its provider reads live as owned children.
  *
  * @phpstan-require-implements Shareable
+ *
+ * @deprecated
  */
 trait SharedWithComments
 {

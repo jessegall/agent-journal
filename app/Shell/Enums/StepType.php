@@ -10,6 +10,8 @@ use App\Processes\Exceptions\ExecutionPlanRefused;
  * What one step of an execution plan does: run a program, run a shell builtin in its context, control its children
  * (a sequence, an and or or list, a pipeline, a background job, a negation, a group or a subshell), produce a command
  * substitution's output, or run a lowered sh -c source as a child shell.
+ *
+ * @deprecated
  */
 enum StepType: string
 {

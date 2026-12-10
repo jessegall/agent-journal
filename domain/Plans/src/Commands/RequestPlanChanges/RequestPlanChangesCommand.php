@@ -13,6 +13,8 @@ use Domain\Plans\PlanCommand;
  * with the note. A repeat under the same key returns the first receipt.
  *
  * @extends PlanCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 #[RequiresRequestKey(retentionDays: 31, refusalDays: 365)]
 final readonly class RequestPlanChangesCommand extends PlanCommand

@@ -9,6 +9,8 @@ use App\Support\Resolver\Enums\ReadLock;
 
 /**
  * A model read through the journal builder: a read that locks its records starts with locked().
+ *
+ * @deprecated
  */
 interface LockingModel
 {

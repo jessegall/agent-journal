@@ -28,6 +28,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * or restart it.
  *
  * @extends ListPageLayout<SetupRun>
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class SetupsPage extends ListPageLayout

@@ -14,6 +14,8 @@ use PhpOption\Option;
 
 /**
  * Consumes the run under the claim key, whoever started it; a run stopped or made stale before its claim is left.
+ *
+ * @deprecated
  */
 final readonly class ClaimWatchedRunHandler implements CommandHandler
 {

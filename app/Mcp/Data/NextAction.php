@@ -8,6 +8,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * The tool call an agent makes next, with the exact arguments to send.
+ *
+ * @deprecated
  */
 final class NextAction extends Data
 {

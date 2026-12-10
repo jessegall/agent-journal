@@ -10,6 +10,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * What an access policy decided about one operation: allowed or refused, by which rule and why.
+ *
+ * @deprecated
  */
 final class AccessDecision extends Dto
 {

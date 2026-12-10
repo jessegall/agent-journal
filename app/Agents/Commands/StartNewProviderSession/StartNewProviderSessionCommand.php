@@ -11,6 +11,8 @@ use App\Agents\AgentCommand;
  * instead of resuming, and the work held back is offered again.
  *
  * @extends AgentCommand<null>
+ *
+ * @deprecated
  */
 final readonly class StartNewProviderSessionCommand extends AgentCommand
 {

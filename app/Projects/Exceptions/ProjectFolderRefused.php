@@ -13,6 +13,8 @@ use RuntimeException;
 /**
  * A folder that cannot be connected or granted: the installation does not export it, another project holds it, it is
  * not verified and ready yet, or the access asked for is not offered yet.
+ *
+ * @deprecated
  */
 final class ProjectFolderRefused extends RuntimeException implements CodedRefusal, CommandRefusal
 {

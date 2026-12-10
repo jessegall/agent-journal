@@ -10,6 +10,8 @@ use App\States\HookReply;
 
 /**
  * A hook call whose frames that left, arrived or came back on top were told so.
+ *
+ * @deprecated
  */
 final readonly class SettledCall
 {

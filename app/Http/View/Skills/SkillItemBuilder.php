@@ -17,6 +17,8 @@ use PhpOption\Option;
 /**
  * Every skill of the catalogue as a row of the Skills page and of a profile's skills: whether it is on, where it comes
  * from, and how many profiles can load it.
+ *
+ * @deprecated
  */
 final readonly class SkillItemBuilder
 {

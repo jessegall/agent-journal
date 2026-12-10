@@ -16,6 +16,8 @@ use Domain\Tasks\Resolvers\TaskResolver;
  * Appends each committed task change to the task's history in the change's own transaction, under the id its fact
  * names: the run it belongs to, the actor, the state left and entered, and the exact note or reason as the task row
  * holds it now, so a later run's change never rewrites it.
+ *
+ * @deprecated
  */
 #[InCommandTransaction]
 final readonly class RecordTaskHistory implements Listener

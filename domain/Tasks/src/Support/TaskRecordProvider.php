@@ -15,6 +15,8 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * Tasks as linkable records: every signed-in actor reads and changes every task, as Tasks' own commands allow.
+ *
+ * @deprecated
  */
 #[Scoped]
 final readonly class TaskRecordProvider implements RecordProvider

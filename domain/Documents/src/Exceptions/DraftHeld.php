@@ -11,6 +11,8 @@ use RuntimeException;
 
 /**
  * A draft that cannot be opened: someone else holds this document's draft, or the editor holds a draft elsewhere.
+ *
+ * @deprecated
  */
 final class DraftHeld extends RuntimeException implements CodedRefusal, CommandRefusal
 {

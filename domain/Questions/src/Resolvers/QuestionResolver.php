@@ -45,6 +45,8 @@ use PhpOption\Option;
  * @method QuestionResolver<T> updatedSince(CarbonImmutable $moment)
  * @method QuestionResolver<T> ofInbox(string $inboxId)
  * @method QuestionResolver<T> ofProject(string $projectId)
+ *
+ * @deprecated
  */
 class QuestionResolver extends ModelResolver
 {

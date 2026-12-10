@@ -15,6 +15,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * The owner's last saved preview of a root that is still open: its id and digest to confirm it with, the records
  * it selected and when it expires.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class SavedSharePreviewData extends Data

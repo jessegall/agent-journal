@@ -19,6 +19,8 @@ use Illuminate\Contracts\Events\Dispatcher;
  * Hands the domain's agent states to the state registry whenever it is built. A listed domain's states are wrapped with
  * the domain so they run only while it is available; a module installed outside the domain list has no switch, so its
  * states are registered as they are.
+ *
+ * @deprecated
  */
 final readonly class StatesBootstrapper implements DomainBootstrapper
 {

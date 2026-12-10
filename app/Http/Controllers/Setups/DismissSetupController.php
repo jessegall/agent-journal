@@ -13,6 +13,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * Sets the owner's setup run aside and returns to the journal.
+ *
+ * @deprecated
  */
 final readonly class DismissSetupController
 {

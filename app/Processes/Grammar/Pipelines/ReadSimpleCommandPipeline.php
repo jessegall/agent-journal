@@ -22,6 +22,8 @@ use App\Support\Syntax\TokenCursor;
  * is a simple command.
  *
  * @implements PipelineDefinition<UnparsedCommand, NodeRead>
+ *
+ * @deprecated
  */
 final readonly class ReadSimpleCommandPipeline implements CommandReader, PipelineDefinition
 {

@@ -12,6 +12,8 @@ use App\Drivers\Dtos\SignInChallenge;
 /**
  * Signs in with Claude: Claude Code's own login prints the address of Claude's sign-in page and takes back the code
  * that page gives, which reaches it through the answer file under a terminal of its own.
+ *
+ * @deprecated
  */
 final readonly class ClaudeSignIn implements ContainerSignIn
 {

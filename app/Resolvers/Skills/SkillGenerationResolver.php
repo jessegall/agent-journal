@@ -37,6 +37,8 @@ use PhpOption\Option;
  * @method SkillGenerationResolver<T> createdAfter(CarbonImmutable $moment)
  * @method SkillGenerationResolver<T> updatedSince(CarbonImmutable $moment)
  * @method SkillGenerationResolver<T> forAgentSession(string $agentSessionId)
+ *
+ * @deprecated
  */
 class SkillGenerationResolver extends ModelResolver
 {

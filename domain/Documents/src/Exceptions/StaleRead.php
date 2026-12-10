@@ -11,6 +11,8 @@ use RuntimeException;
 
 /**
  * A continued read of a record that has a newer revision than the read began on.
+ *
+ * @deprecated
  */
 final class StaleRead extends RuntimeException implements CodedRefusal, CommandRefusal
 {

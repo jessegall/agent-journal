@@ -14,6 +14,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * Sets what one profile's agents get of a skill, from the skill's page or the profile's, and returns to that page.
+ *
+ * @deprecated
  */
 final readonly class SetSkillAccessController
 {

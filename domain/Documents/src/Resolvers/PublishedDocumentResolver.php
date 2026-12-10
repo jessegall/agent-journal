@@ -16,6 +16,8 @@ use Domain\Documents\Models\Document;
  * The shared, published document a reference names, by number or id, with its current revision; a reference no such document has is refused as a missing document.
  *
  * @extends AbstractResolver<Document>
+ *
+ * @deprecated
  */
 final class PublishedDocumentResolver extends AbstractResolver
 {

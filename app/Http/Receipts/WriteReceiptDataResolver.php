@@ -12,6 +12,8 @@ use PhpOption\Option;
 
 /**
  * @extends PageDataResolver<ReceiptStatus|null>
+ *
+ * @deprecated
  */
 #[Scoped]
 final class WriteReceiptDataResolver extends PageDataResolver

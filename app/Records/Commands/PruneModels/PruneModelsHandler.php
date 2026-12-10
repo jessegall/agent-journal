@@ -18,6 +18,8 @@ use Illuminate\Database\Eloquent\Relations\Relation;
 /**
  * Prunes each model stored under a link alias that is Prunable, through its own prunable() query; the links of a
  * linked model's records go first, so no link points at a record that is gone.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class PruneModelsHandler implements CommandHandler

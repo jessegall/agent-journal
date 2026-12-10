@@ -15,6 +15,8 @@ use Domain\Integrations\Policies\IntegrationPolicy;
 
 /**
  * Accounts of other services the owner connects, starting with GitHub, so the journal can read their repositories.
+ *
+ * @deprecated
  */
 final class IntegrationsDomain extends Domain implements NavigationProvider
 {

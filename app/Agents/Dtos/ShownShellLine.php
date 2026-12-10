@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 /**
  * A shell line as the journal shows it to users: a line that looks like it carries a secret keeps only its first
  * word, followed by "with a private value".
+ *
+ * @deprecated
  */
 final class ShownShellLine extends Dto
 {

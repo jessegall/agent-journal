@@ -11,6 +11,8 @@ use App\Sessions\Data\TurnRequest;
  * A session's turn state queues the turn it claimed, to run once the change that claimed it commits.
  *
  * @extends AgentCommand<null>
+ *
+ * @deprecated
  */
 final readonly class QueueTurnCommand extends AgentCommand
 {

@@ -18,6 +18,8 @@ use Spatie\LaravelData\Dto;
 /**
  * A handoff as the owner asks for it: the problem and version they saw, an existing agent with the session it showed,
  * and an optional note.
+ *
+ * @deprecated
  */
 #[ValidationOnRead]
 final class ProblemHandoff extends Dto

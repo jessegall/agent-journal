@@ -19,6 +19,8 @@ use Spatie\LaravelData\Optional;
 
 /**
  * An accepted native arrival whose existing driver reply does not need a decision.
+ *
+ * @deprecated
  */
 final readonly class NativeHookObservation implements HookInput, HookResponder
 {

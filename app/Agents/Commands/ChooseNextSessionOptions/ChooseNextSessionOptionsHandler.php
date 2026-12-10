@@ -13,6 +13,8 @@ use PhpOption\Option;
 
 /**
  * Keeps the choice for the agent's next start, in place of the one it kept before.
+ *
+ * @deprecated
  */
 final readonly class ChooseNextSessionOptionsHandler implements CommandHandler
 {

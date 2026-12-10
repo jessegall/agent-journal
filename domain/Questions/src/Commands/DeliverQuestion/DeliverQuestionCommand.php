@@ -10,6 +10,8 @@ use Domain\Questions\QuestionCommand;
  * Notifies the actor a question was asked of, once; only the ask runs it.
  *
  * @extends QuestionCommand<null>
+ *
+ * @deprecated
  */
 final readonly class DeliverQuestionCommand extends QuestionCommand
 {

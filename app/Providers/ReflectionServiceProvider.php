@@ -12,6 +12,8 @@ use Illuminate\Support\ServiceProvider;
 
 /**
  * Binds the factory and the catalogue of reflected declarations for this application.
+ *
+ * @deprecated
  */
 final class ReflectionServiceProvider extends ServiceProvider
 {

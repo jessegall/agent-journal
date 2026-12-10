@@ -16,6 +16,8 @@ use Illuminate\Support\ServiceProvider;
 /**
  * Lets the journal end a reporter's run and stop its agent, shows a filed report on Home, offers its setup, and
  * asks every minute whether a report is due.
+ *
+ * @deprecated
  */
 final class ReportingServiceProvider extends ServiceProvider
 {

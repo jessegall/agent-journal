@@ -7,6 +7,8 @@ namespace App\Http\Responses;
 /**
  * The headers of an answer a listener for outsiders gives, the share listener and the integration callback listener
  * alike: never stored, no referrer, no frames, no indexing and a strict content policy.
+ *
+ * @deprecated
  */
 final class PrivateResponseHeaderSet
 {

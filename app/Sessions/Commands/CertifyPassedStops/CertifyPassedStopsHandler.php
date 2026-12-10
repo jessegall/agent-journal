@@ -17,6 +17,8 @@ use Illuminate\Support\Collection;
 
 /**
  * Certifies a bounded batch of passed, uncertified stops under the engine's hooks.certify grant.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class CertifyPassedStopsHandler implements CommandHandler

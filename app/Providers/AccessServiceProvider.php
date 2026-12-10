@@ -53,6 +53,9 @@ use Laravel\Passkeys\Passkeys;
 use PhpOption\Option;
 use PhpOption\Some;
 
+/**
+ * @deprecated
+ */
 class AccessServiceProvider extends ServiceProvider
 {
     /**

@@ -8,6 +8,8 @@ use App\States\Data\StackTarget;
 
 /**
  * The selected results for one target, in call order.
+ *
+ * @deprecated
  */
 final readonly class StateEventResultList
 {

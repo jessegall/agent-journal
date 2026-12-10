@@ -21,6 +21,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * One sign-in as its owner sees it: its driver, the account it names, its state and deadline, the account it made or
  * renewed, whether that account lacks the provider's identity, whether a renewal waits for running agents, and the
  * provider's reason for a refusal. Never its folder, process or challenge.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class SignInAttemptData extends Data

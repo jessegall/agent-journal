@@ -17,6 +17,9 @@ use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resolvers\TaskResolver;
 use Generator;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 /**
  * Keeps the wait of an agent whose start was refused, once that start rolled back: the task is read again under the

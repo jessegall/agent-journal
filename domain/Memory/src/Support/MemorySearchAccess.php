@@ -10,6 +10,8 @@ use Domain\Memory\Support\Mcp\MemoryReadResult;
 /**
  * Who may find and open a memory through search: the memory read tool opens it, and the provider keeps every search to
  * the caller's own memories.
+ *
+ * @deprecated
  */
 final readonly class MemorySearchAccess extends ReadToolSearchAccess
 {

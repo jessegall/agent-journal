@@ -28,6 +28,8 @@ use Domain\Tasks\Support\States\StartPayloads\TaskLogStart;
 /**
  * The agent owes a log line on the task it works on: it may use a few more tools, and then only reads and the
  * journal's own tools, until it logs on the task. It finishes the moment it receives the task logged.
+ *
+ * @deprecated
  */
 #[StateType('tasks.log_due', schemaVersion: 1)]
 final class LogDueState extends AgentState implements FinishingState, InstructingState, SubjectState, UniqueSubjectState, WaitingState

@@ -13,6 +13,8 @@ use RuntimeException;
 
 /**
  * No open proposal of this id: never made, already approved or dismissed, or expired.
+ *
+ * @deprecated
  */
 final class ShareProposalUnavailable extends RuntimeException implements CodedRefusal, CommandRefusal
 {

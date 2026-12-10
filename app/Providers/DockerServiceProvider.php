@@ -10,6 +10,8 @@ use Illuminate\Support\ServiceProvider;
 
 /**
  * Core's Docker: the containers agents run in, started and stopped by the journal itself.
+ *
+ * @deprecated
  */
 final class DockerServiceProvider extends ServiceProvider
 {

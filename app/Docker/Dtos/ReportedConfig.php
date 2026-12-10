@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * What a container was created with, as Docker reports it: its image, command, working folder and labels.
+ *
+ * @deprecated
  */
 final class ReportedConfig extends Dto
 {

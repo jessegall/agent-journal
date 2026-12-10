@@ -9,6 +9,8 @@ use App\States\Contracts\Work\ActorStackSessionProvider;
 
 /**
  * Where the owner of a kind of actor registers its class and the providers that find its actors, once, at boot.
+ *
+ * @deprecated
  */
 interface ActorProviderRegistration
 {

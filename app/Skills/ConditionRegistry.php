@@ -9,6 +9,8 @@ use App\Skills\Exceptions\SkillConditionConflict;
 
 /**
  * Every named condition type the installed domains and modules register, by key, with the owner that registered it.
+ *
+ * @deprecated
  */
 final readonly class ConditionRegistry
 {

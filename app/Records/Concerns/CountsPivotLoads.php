@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * Counts a pivot built from an existing row of a many-to-many read, which fires no retrieved event.
+ *
+ * @deprecated
  */
 trait CountsPivotLoads
 {

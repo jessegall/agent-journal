@@ -13,6 +13,8 @@ use App\Shell\Enums\ShellClass;
 /**
  * Core's wrappers: programs whose child command is classified as its own command, each
  * with the options it accepts before that command.
+ *
+ * @deprecated
  */
 final readonly class WrapperShellRuleSet
 {

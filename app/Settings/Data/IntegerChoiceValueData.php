@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The chosen whole-number option of a choice setting.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class IntegerChoiceValueData extends Data implements CatalogueValue

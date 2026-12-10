@@ -11,6 +11,8 @@ use App\Drivers\DriverCommand;
  * another journal on the same engine left behind; a younger one may belong to a session still starting.
  *
  * @extends DriverCommand<null>
+ *
+ * @deprecated
  */
 final readonly class RemoveLeftBehindContainersCommand extends DriverCommand
 {

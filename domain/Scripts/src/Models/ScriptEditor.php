@@ -110,6 +110,8 @@ use PhpOption\Option;
  * @property-read int|null $waiting_messages_count
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class ScriptEditor extends Agent implements RootModel
 {

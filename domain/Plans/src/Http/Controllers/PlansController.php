@@ -14,6 +14,8 @@ use Inertia\Response;
 
 /**
  * The Plans pages, each rendered from its page object.
+ *
+ * @deprecated
  */
 final readonly class PlansController extends JournalController
 {

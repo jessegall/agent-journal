@@ -17,6 +17,8 @@ use App\Support\Syntax\TokenCursor;
 /**
  * if, for, while, case and the like: a construct that is not supported, skipped up to its closing keyword as one
  * Unsupported node.
+ *
+ * @deprecated
  */
 final readonly class UnsupportedKeywordReader implements CommandReader, Pipe
 {

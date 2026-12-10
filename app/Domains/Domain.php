@@ -18,6 +18,8 @@ use App\Support\SearchSource;
  * One domain of the application: what it owns, the domains it may use, and the steps its boot runs. Every domain loads
  * its migrations; each trait it uses adds the steps of its capability, found the Laravel way by a method named
  * bootstrappers<TraitName>; the domain adds its own one-off steps in bootstrappers().
+ *
+ * @deprecated
  */
 abstract class Domain
 {

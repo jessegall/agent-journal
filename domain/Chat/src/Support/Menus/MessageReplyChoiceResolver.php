@@ -13,6 +13,8 @@ use Illuminate\Container\Attributes\Scoped;
  * Reply opens the chat's reply to the message.
  *
  * @extends AbstractResolver<RecordMenuChoice>
+ *
+ * @deprecated
  */
 #[Scoped]
 final class MessageReplyChoiceResolver extends AbstractResolver

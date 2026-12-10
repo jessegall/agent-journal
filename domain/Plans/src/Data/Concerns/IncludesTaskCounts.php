@@ -6,6 +6,9 @@ namespace Domain\Plans\Data\Concerns;
 
 use Spatie\LaravelData\Attributes\Computed;
 
+/**
+ * @deprecated
+ */
 trait IncludesTaskCounts
 {
     #[Computed]

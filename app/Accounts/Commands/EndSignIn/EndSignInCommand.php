@@ -12,6 +12,8 @@ use App\Accounts\Enums\SignInStatus;
  * watching a sign-in run it.
  *
  * @extends AccountCommand<null>
+ *
+ * @deprecated
  */
 final readonly class EndSignInCommand extends AccountCommand
 {

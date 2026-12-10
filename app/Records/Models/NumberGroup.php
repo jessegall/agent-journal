@@ -38,6 +38,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property-read int|null $skills_count
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class NumberGroup extends JournalModel implements RootModel
 {

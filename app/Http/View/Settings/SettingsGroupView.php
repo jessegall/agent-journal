@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One group of settings: whose it is and the revision the page read, its words, its switch when it has one, and its
  * settings.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class SettingsGroupView extends Data

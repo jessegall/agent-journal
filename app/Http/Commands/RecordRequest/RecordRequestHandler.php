@@ -14,6 +14,8 @@ use Generator;
 
 /**
  * Writes the log entry, then tells the open request log page after the write commits.
+ *
+ * @deprecated
  */
 final readonly class RecordRequestHandler implements CommandHandler
 {

@@ -6,6 +6,8 @@ namespace Domain\Reminders\Enums;
 
 /**
  * Where a reminder stands: still waiting for its time, done, or given up.
+ *
+ * @deprecated
  */
 enum ReminderStatus: string
 {

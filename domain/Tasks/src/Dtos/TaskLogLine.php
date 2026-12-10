@@ -12,6 +12,8 @@ use Spatie\LaravelData\Dto;
 /**
  * One line of a task's log: the run it was written in, who wrote it, its text, its place in the task's order, and
  * when.
+ *
+ * @deprecated
  */
 final class TaskLogLine extends Dto
 {

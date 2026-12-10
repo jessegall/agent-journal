@@ -17,6 +17,8 @@ use Illuminate\Support\Collection;
 
 /**
  * @extends AbstractResolver<Collection<int, Chat>>
+ *
+ * @deprecated
  */
 final class ViewerChatResolver extends AbstractResolver
 {

@@ -6,6 +6,8 @@ namespace Domain\Problems\Enums;
 
 /**
  * What the owner does to one problem: fix it now, fix its type from now on, hide it, or show it again.
+ *
+ * @deprecated
  */
 enum ProblemItemActionType: string
 {

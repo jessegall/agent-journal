@@ -10,6 +10,8 @@ use RuntimeException;
 /**
  * An address a script on the owner's machine fetches that names nothing the journal serves now: the script reads an
  * empty not-found answer that no cache keeps.
+ *
+ * @deprecated
  */
 final class ConnectionAddressMissing extends RuntimeException
 {

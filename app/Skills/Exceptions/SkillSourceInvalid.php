@@ -12,6 +12,8 @@ use Throwable;
 /**
  * A Markdown part or asset a skill names that cannot be read as named: outside its owner's folder, missing, or with a
  * heading path that does not lead to exactly one section, or a file whose # title and ## headings do not make sections.
+ *
+ * @deprecated
  */
 final class SkillSourceInvalid extends RuntimeException implements CodedRefusal
 {

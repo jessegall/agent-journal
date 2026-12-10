@@ -11,6 +11,8 @@ use Domain\Sequences\SequenceCommand;
  * Replaces a stored sequence's name and steps, refused when it changed since the version the editor opened.
  *
  * @extends SequenceCommand<null>
+ *
+ * @deprecated
  */
 final readonly class ChangeSequenceCommand extends SequenceCommand
 {

@@ -10,6 +10,8 @@ use Domain\Profiles\Http\Profiles\Script\ProfileLanguage;
 
 /**
  * Answers the script language as it stands, for editors to highlight and complete from.
+ *
+ * @deprecated
  */
 final readonly class ReadProfileLanguageController
 {

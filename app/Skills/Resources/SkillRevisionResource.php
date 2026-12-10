@@ -17,6 +17,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A skill revision as it is sent out: the one value the model gives through asResource().
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class SkillRevisionResource extends Resource

@@ -14,6 +14,8 @@ use App\Support\ProjectCode;
 
 /**
  * Core's own MCP tools and resources, added to the catalogue before the domains'.
+ *
+ * @deprecated
  */
 final class CoreMcpToolCatalogue
 {

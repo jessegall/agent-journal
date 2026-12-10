@@ -14,6 +14,8 @@ use Illuminate\Support\Str;
 /**
  * Moves the sent file from the temporary folder into the uploads root folder under a name of its own, and records it as the
  * actor's upload.
+ *
+ * @deprecated
  */
 final readonly class StoreUploadHandler implements CommandHandler
 {

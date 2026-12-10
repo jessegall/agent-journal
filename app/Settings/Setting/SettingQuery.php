@@ -19,6 +19,8 @@ use App\Support\Reflection\Contracts\ReflectorFactory;
  * starts here.
  *
  * @internal
+ *
+ * @deprecated
  */
 final readonly class SettingQuery
 {

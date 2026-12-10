@@ -11,6 +11,8 @@ use Domain\Problems\Contracts\ProblemTransitionEvent;
 
 /**
  * Numbers each problem change for the browser to replay, in the transaction that made it.
+ *
+ * @deprecated
  */
 #[InCommandTransaction]
 final readonly class RecordProblemChange implements TransactionResultListener

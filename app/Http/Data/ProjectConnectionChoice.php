@@ -8,6 +8,9 @@ use App\Http\Navigation\Enums\Icon;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
+/**
+ * @deprecated
+ */
 #[TypeScript]
 final class ProjectConnectionChoice extends Data
 {

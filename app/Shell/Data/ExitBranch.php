@@ -13,6 +13,8 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * One exit status a check may end with, what it means, and the output evidence that must go with it, such as
  * summary.failed == 0. A signal is never a status.
+ *
+ * @deprecated
  */
 #[MapName(SnakeCaseMapper::class)]
 final class ExitBranch extends Data

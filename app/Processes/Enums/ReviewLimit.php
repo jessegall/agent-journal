@@ -8,6 +8,8 @@ namespace App\Processes\Enums;
  * The limits on what is sent to an agent for classification: no shape over ShapeCharacters, and at most BatchShapes
  * shapes and BatchCharacters characters a batch. ShapeCharacters covers the longest measured shape (174 characters)
  * with room, under the user's ceiling of 2,000.
+ *
+ * @deprecated
  */
 enum ReviewLimit: int
 {

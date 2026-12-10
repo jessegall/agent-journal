@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Something messages are sent to; a message to it is stored in its inbox, and it answers what it has not read.
+ *
+ * @deprecated
  */
 interface MessageReceiver extends MessageParticipant
 {

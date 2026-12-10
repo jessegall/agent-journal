@@ -23,6 +23,9 @@ use App\Support\Resolver\Attributes\Optional;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 
 final readonly class RemoveProjectHandler implements CommandHandler

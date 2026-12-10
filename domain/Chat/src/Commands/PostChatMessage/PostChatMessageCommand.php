@@ -16,6 +16,8 @@ use Domain\Chat\ChatCommand;
  * recipients without locking them.
  *
  * @extends ChatCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 #[NeedsOneSnapshot]
 #[RetainedActorRequestKey]

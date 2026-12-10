@@ -10,6 +10,8 @@ use Domain\Problems\Models\ProblemChange;
 
 /**
  * Keeps the change under the installation's change lock, so each takes the next number.
+ *
+ * @deprecated
  */
 final readonly class RecordProblemChangeHandler extends ProblemCommandHandler
 {

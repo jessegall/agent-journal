@@ -6,6 +6,8 @@ namespace App\Inboxes\Contracts;
 
 /**
  * A place messages are addressed to, such as an agent's inbox, by its stable id.
+ *
+ * @deprecated
  */
 interface LabelledInbox
 {

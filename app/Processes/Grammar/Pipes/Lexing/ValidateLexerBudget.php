@@ -9,6 +9,8 @@ use App\Processes\Grammar\Syntax\LexerCursor;
 
 /**
  * Checks the scan budget before reading the next token or separator.
+ *
+ * @deprecated
  */
 final readonly class ValidateLexerBudget implements Pipe
 {

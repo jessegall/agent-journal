@@ -48,6 +48,8 @@ use PhpOption\Option;
  * @method ReportResolver<T> updatedSince(CarbonImmutable $moment)
  * @method ReportResolver<T> ofNumberGroup(string $numberGroupId)
  * @method ReportResolver<T> ofProject(string $projectId)
+ *
+ * @deprecated
  */
 class ReportResolver extends ModelResolver
 {

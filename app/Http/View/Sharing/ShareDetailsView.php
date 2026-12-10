@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A share's own tab: its state, the type of record it shares, its gateway, when it expires and the records it holds.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ShareDetailsView extends Data

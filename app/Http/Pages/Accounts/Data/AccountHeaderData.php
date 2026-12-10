@@ -20,6 +20,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * The chosen account's header: its name, driver, how it signs in, its state, its start defaults and the form that
  * renames it. Never its sessions.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class AccountHeaderData extends Data

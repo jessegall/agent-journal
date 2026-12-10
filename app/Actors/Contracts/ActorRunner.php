@@ -10,6 +10,8 @@ use Closure;
 
 /**
  * Runs work under an authenticated actor and authority already captured by Core.
+ *
+ * @deprecated
  */
 interface ActorRunner
 {

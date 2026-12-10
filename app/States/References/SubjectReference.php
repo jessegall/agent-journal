@@ -6,6 +6,8 @@ namespace App\States\References;
 
 /**
  * The subject a state is about, such as one run of a task.
+ *
+ * @deprecated
  */
 final readonly class SubjectReference
 {

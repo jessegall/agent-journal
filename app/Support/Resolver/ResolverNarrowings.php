@@ -24,6 +24,8 @@ use ReflectionNamedType;
  * The narrowings a model's resolver answers: each scope the model marks #[ResolverNarrowing], or keeps for time, by
  * its own name, and each relation to a root model, of<Relation>($id) for a belongsTo and for<Model>($id) otherwise.
  * The resolver's generated @method lines name the same narrowings for the editor and PHPStan.
+ *
+ * @deprecated
  */
 final class ResolverNarrowings
 {

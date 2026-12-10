@@ -19,6 +19,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The filters of the owner's list of shares as the page shows and sends them: a state, sent as state and left out when
  * none is chosen, and a root type, a gateway configuration, an expiry date and the id the page starts after, each null
  * when not set.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ShareFiltersData extends Data

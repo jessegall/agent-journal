@@ -20,6 +20,8 @@ use Illuminate\Process\Factory as Processes;
  * The Tunler gateway: the pinned tunler program run with the journal's own configuration folder, opened as
  * tunler <port> --domain=<subdomain> --inspect=0, its address taken only from that start's own "tunnel up" line and
  * accepted only as the configured HTTPS origin. It never repeats a line the program printed.
+ *
+ * @deprecated
  */
 final readonly class TunlerGateway implements ShareGateway
 {

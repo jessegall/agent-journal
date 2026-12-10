@@ -15,6 +15,8 @@ use Illuminate\Support\Str;
 /**
  * Builds the context of one agent request from its start token, sent as its bearer token; ids in the body or other
  * headers count for nothing.
+ *
+ * @deprecated
  */
 final readonly class AgentContextFactory
 {

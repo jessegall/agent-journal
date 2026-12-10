@@ -13,6 +13,8 @@ use Illuminate\Contracts\Events\Dispatcher;
 /**
  * Builds the registry of every state type once, from Core's own states and those each domain registers when asked;
  * only the container's binding of StateTypeRegistry and the listener wiring at boot run it.
+ *
+ * @deprecated
  */
 final readonly class StateTypeRegistryBuilder
 {

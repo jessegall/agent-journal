@@ -12,6 +12,9 @@ use Domain\Scripts\Enums\ScriptEffect;
 use Domain\Scripts\Enums\SyntaxForm;
 use Spatie\LaravelData\Dto;
 
+/**
+ * @deprecated
+ */
 final class ScriptKeywordDefinition extends Dto implements ScriptKeywordDefinitionContract
 {
     /**

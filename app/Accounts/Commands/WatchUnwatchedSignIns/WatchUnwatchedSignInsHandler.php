@@ -14,6 +14,8 @@ use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Queues a watch for each live sign-in no one has seen for a minute.
+ *
+ * @deprecated
  */
 final readonly class WatchUnwatchedSignInsHandler implements CommandHandler
 {

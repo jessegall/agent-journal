@@ -12,6 +12,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * The owner approves a proposal of the request shown, with its proven reader when it is a check.
+ *
+ * @deprecated
  */
 final readonly class ApproveProposalPageController
 {

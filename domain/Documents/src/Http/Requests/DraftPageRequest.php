@@ -15,6 +15,8 @@ use Illuminate\Container\Attributes\Scoped;
  * the editor holds and its text.
  *
  * @extends DataFormRequest<DraftEdit>
+ *
+ * @deprecated
  */
 #[Scoped]
 final class DraftPageRequest extends DataFormRequest

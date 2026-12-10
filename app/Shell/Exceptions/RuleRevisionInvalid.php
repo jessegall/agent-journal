@@ -8,6 +8,8 @@ use LogicException;
 
 /**
  * An approved rule revision was about to be written without what its purpose requires.
+ *
+ * @deprecated
  */
 final class RuleRevisionInvalid extends LogicException
 {

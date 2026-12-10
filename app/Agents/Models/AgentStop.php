@@ -30,6 +30,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property-read AgentSession $session
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 #[Table('agent_stops')]
 final class AgentStop extends JournalModel implements SessionRecord

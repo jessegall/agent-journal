@@ -14,6 +14,8 @@ use App\Processes\Support\PipelineAdapter;
  * Reads the list inside a subshell or group through the list pipeline again.
  *
  * @extends PipelineAdapter<CompoundProgress, ListRead>
+ *
+ * @deprecated
  */
 final readonly class ParseCompoundList extends PipelineAdapter
 {

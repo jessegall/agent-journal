@@ -9,6 +9,8 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The text one authenticated terminal watcher observed.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class NarrationRequest extends FormRequest

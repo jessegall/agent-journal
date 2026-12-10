@@ -17,6 +17,8 @@ use Illuminate\Container\Attributes\Scoped;
 /**
  * Counts the progress of the tasks another domain names by id, without that domain reading the tasks table. Every
  * agent and the user read every task, but a read needs someone acting in this request.
+ *
+ * @deprecated
  */
 #[Scoped]
 final readonly class TaskProgressCounter implements TaskProgressCounterContract

@@ -8,6 +8,8 @@ use LogicException;
 
 /**
  * A field of a profile's start policy that its origin does not record.
+ *
+ * @deprecated
  */
 final class ProfileFieldUnknown extends LogicException
 {

@@ -14,6 +14,8 @@ use Illuminate\Database\Eloquent\Scope;
 
 /**
  * An agent reads only its own rows: the owner scope stays, and a read across owners is refused.
+ *
+ * @deprecated
  */
 final readonly class AgentVisibility implements ActorVisibilityProvider
 {

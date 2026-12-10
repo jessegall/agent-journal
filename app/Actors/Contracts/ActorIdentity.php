@@ -6,6 +6,9 @@ namespace App\Actors\Contracts;
 
 use App\Models\Support\Contracts\Identifiable;
 
+/**
+ * @deprecated
+ */
 interface ActorIdentity extends Identifiable
 {
     /**

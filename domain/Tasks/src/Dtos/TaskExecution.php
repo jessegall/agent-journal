@@ -11,6 +11,8 @@ use Spatie\LaravelData\Dto;
 /**
  * Who works on a task now, apart from who holds it: the actor and its label (null when the caller may not see that
  * agent's name), the run, how that run stands, and whether it runs now: a started task an actor holds.
+ *
+ * @deprecated
  */
 final class TaskExecution extends Dto
 {

@@ -15,6 +15,9 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Contracts\HasUriTemplate;
 use Laravel\Mcp\Support\UriTemplate;
 
+/**
+ * @deprecated
+ */
 #[Name('task')]
 #[MimeType('application/json')]
 #[Description('A task summary or context, with the same fields and continuation as tasks_read.')]

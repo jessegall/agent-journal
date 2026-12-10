@@ -12,6 +12,8 @@ use RuntimeException;
 
 /**
  * The journal was asked to change the driver, model or effort of a terminal session, which are chosen in its terminal.
+ *
+ * @deprecated
  */
 final class TerminalDriverFixed extends RuntimeException implements CodedRefusal, CommandRefusal
 {

@@ -12,6 +12,8 @@ use App\Skills\SkillCommand;
  * and records a publication intent for every running session whose selection changed. Only the system runs it.
  *
  * @extends SkillCommand<RefreshResult>
+ *
+ * @deprecated
  */
 final readonly class RefreshSkillsCommand extends SkillCommand
 {

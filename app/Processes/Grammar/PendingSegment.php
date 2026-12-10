@@ -9,6 +9,8 @@ use App\Processes\Grammar\Unparsed\UnparsedSubstitutionWord;
 
 /**
  * One segment of a word still to search for substitutions, with the reading it belongs to.
+ *
+ * @deprecated
  */
 final readonly class PendingSegment
 {

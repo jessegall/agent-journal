@@ -11,6 +11,8 @@ use Illuminate\Container\Attributes\Scoped;
 
 /**
  * @extends DataFormRequest<NextStartChoice>
+ *
+ * @deprecated
  */
 #[Scoped]
 final class ChooseNextSessionOptionsRequest extends DataFormRequest

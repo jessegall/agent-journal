@@ -21,6 +21,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * The update reports setup: what the reporter does, a switch that turns it on or off, how often it reports, and the
  * button that finishes.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class UpdateReportsSetupPage extends SetupStepPageLayout

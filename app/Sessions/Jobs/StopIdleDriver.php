@@ -14,6 +14,8 @@ use Illuminate\Foundation\Queue\Queueable;
 /**
  * Stops a kept driver once it idled to its deadline; a turn since or a later deadline keeps it, and the idle sweep
  * catches a stop this job missed.
+ *
+ * @deprecated
  */
 final class StopIdleDriver implements ShouldQueueAfterCommit
 {

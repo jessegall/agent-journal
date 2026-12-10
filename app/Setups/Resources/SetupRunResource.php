@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * An owner's run of a setup as it is sent out: the one value the model gives through asResource().
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class SetupRunResource extends Resource

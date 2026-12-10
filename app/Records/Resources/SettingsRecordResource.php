@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A settings record as it is sent out: the one value the model gives through asResource().
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class SettingsRecordResource extends Resource

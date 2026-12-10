@@ -15,6 +15,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A share audit as it is sent out: the one value the model gives through asResource().
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ShareAuditResource extends Resource

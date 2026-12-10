@@ -23,6 +23,9 @@ use App\Support\Resolver\Attributes\Lock;
 use Generator;
 use Illuminate\Container\Attributes\Config;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 
 final readonly class SubmitSignInCodeHandler implements CommandHandler

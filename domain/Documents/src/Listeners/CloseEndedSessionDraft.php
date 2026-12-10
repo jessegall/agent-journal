@@ -15,6 +15,8 @@ use Domain\Documents\Models\DocumentDraft;
 /**
  * Finds the draft an agent held in a session that ended and closes it, inside the transaction that ends it, through
  * the command that does; a failure there rolls the ending back.
+ *
+ * @deprecated
  */
 #[InCommandTransaction]
 final readonly class CloseEndedSessionDraft implements Listener

@@ -12,6 +12,8 @@ use Domain\Chat\Enums\ActivityMarkType;
  * Marks in an agent's own chat something it did beside talking; only the chat domain's own listeners run it.
  *
  * @extends ChatCommand<null>
+ *
+ * @deprecated
  */
 final readonly class RecordActivityMarkCommand extends ChatCommand
 {

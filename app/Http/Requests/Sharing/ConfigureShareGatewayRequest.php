@@ -13,6 +13,8 @@ use Illuminate\Foundation\Http\FormRequest;
 /**
  * The owner's gateway settings from the gateway page: the settings the gateway pins, the secrets entered in password
  * fields (a blank one keeps what is stored), whether to make it the default, and the Idempotency-Key header.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class ConfigureShareGatewayRequest extends FormRequest

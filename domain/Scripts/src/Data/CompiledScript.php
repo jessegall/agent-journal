@@ -10,6 +10,8 @@ use Spatie\LaravelData\Data;
 /**
  * What a profile script compiled to: the hash of its source, each trigger's handler, its instructions by id, and the
  * digest of the definitions it was compiled against.
+ *
+ * @deprecated
  */
 final class CompiledScript extends Data
 {

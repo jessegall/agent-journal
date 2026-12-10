@@ -8,6 +8,8 @@ use App\Support\Resolver\RecordPage;
 
 /**
  * One page of a list of rules.
+ *
+ * @deprecated
  */
 final readonly class RuleListPageSelection
 {

@@ -8,6 +8,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * A text kept up to a limit of characters, and whether it was cut to fit.
+ *
+ * @deprecated
  */
 final class CutText extends Dto
 {

@@ -10,6 +10,8 @@ use Illuminate\Console\Command;
  * Reads an option a command may be given without a value, such as --request-key or --after; none when it is left out.
  *
  * @mixin Command
+ *
+ * @deprecated
  */
 trait ParsesOptionalOption
 {

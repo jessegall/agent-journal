@@ -10,6 +10,8 @@ use Spatie\LaravelData\Dto;
 /**
  * Whether a test or check may start now: allowed, or refused while the caller's plan phase still
  * has open or started tasks, naming the plan, the phase and those tasks.
+ *
+ * @deprecated
  */
 final class TimingVerdict extends Dto
 {

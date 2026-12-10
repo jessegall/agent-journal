@@ -9,6 +9,8 @@ use App\Drivers\DriverKey;
 
 /**
  * The owner removed an account, and its login with it.
+ *
+ * @deprecated
  */
 final readonly class AccountRemoved implements AccountEvent, AccountsPageFact
 {

@@ -8,6 +8,8 @@ use Illuminate\Database\Schema\Builder;
 
 /**
  * Whether the tables the skill supervisor writes exist yet, so a host started before its migrations is told so.
+ *
+ * @deprecated
  */
 final readonly class SkillTablesProbe
 {

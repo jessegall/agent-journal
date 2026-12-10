@@ -6,6 +6,8 @@ namespace App\Support\Files\Enums;
 
 /**
  * A reason, settled with the user, why code may touch a file outside the funnel's root folders.
+ *
+ * @deprecated
  */
 enum RootFolderExemption: string
 {

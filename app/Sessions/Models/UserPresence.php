@@ -28,6 +28,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property-read User $user
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class UserPresence extends JournalModel
 {

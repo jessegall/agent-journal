@@ -18,6 +18,8 @@ use Illuminate\Support\Collection;
  * agent: the stacks a fact reaches because one of their states listens for it.
  *
  * @extends AbstractResolver<list<StackTarget>>
+ *
+ * @deprecated
  */
 final class HoldingStackResolver extends AbstractResolver
 {

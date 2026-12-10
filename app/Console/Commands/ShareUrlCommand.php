@@ -12,6 +12,8 @@ use Illuminate\Console\Command;
 /**
  * The owner's deliberate request for a share's public address: printed on this call alone, and only for an active,
  * unexpired share the owner granted.
+ *
+ * @deprecated
  */
 final class ShareUrlCommand extends Command
 {

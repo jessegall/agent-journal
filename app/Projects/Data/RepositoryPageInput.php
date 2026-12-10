@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * Which repositories to read: the page, and the words their names are searched by.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class RepositoryPageInput extends Data

@@ -17,6 +17,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * The accepted filters of the tasks window as the browser keeps them in its query: search words, the open or the done
  * tasks or every task, who holds the tasks, the page, and the number of the task chosen to read.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class TaskFiltersData extends Data

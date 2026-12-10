@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * Which service's log to read: its group and its name.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ServiceLogInput extends Data

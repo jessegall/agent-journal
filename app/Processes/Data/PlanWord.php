@@ -9,6 +9,8 @@ use Spatie\LaravelData\Data;
 /**
  * One argument of a planned command as its pieces in order: literal text, or the output of a substitution step named
  * by its syntax node. It is never shell text to be read again.
+ *
+ * @deprecated
  */
 final class PlanWord extends Data
 {

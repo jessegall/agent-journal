@@ -12,6 +12,8 @@ use Throwable;
 /**
  * A skill that cannot be rendered as declared: a reserved key, too few or too many sections, a section key twice, a
  * description out of bounds, text that is not UTF-8 or a result too large. Nothing of it is rendered.
+ *
+ * @deprecated
  */
 final class SkillDeclarationInvalid extends LogicException implements CodedRefusal
 {

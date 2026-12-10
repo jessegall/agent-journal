@@ -11,6 +11,8 @@ use Inertia\Response;
 
 /**
  * The command requests pages, rendered from their page objects: the requests waiting for review, and one request.
+ *
+ * @deprecated
  */
 final readonly class ShellRequestsController extends JournalController
 {

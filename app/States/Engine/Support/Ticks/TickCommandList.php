@@ -9,6 +9,8 @@ use App\States\Engine\Support\Exceptions\TickCommandLimitExceeded;
 
 /**
  * The commands one tick asks for, in the order they run; a tick asks for a few at most.
+ *
+ * @deprecated
  */
 final readonly class TickCommandList
 {

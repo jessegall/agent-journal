@@ -11,6 +11,8 @@ use Domain\Chat\Support\Wire\DestinationEncoder;
 
 /**
  * A field holding a moment, written in ISO 8601; an optional one is null where the element leaves it out.
+ *
+ * @deprecated
  */
 final readonly class InstantField implements ElementField
 {

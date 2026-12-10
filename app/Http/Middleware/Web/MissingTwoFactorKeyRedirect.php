@@ -11,6 +11,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * The scan step opens only once the account has a two-step sign-in key; otherwise it leads back to the two-step step.
+ *
+ * @deprecated
  */
 final readonly class MissingTwoFactorKeyRedirect
 {

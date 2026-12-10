@@ -10,6 +10,8 @@ use Throwable;
 
 /**
  * The code an MCP caller reads from a refused call, to choose its recovery.
+ *
+ * @deprecated
  */
 enum RefusalCode: string
 {

@@ -13,6 +13,8 @@ use App\Support\RecordedWrite;
  * The caller's write under a request key as operations_read and its resource give it: where it stands, its refusal or
  * result, and up to 20 outcomes per page, each page read again for the calling session. A key this session
  * never wrote under, or whose write rolled back, reads as unknown.
+ *
+ * @deprecated
  */
 final readonly class OperationReadResult
 {

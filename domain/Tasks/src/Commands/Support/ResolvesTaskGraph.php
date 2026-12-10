@@ -12,6 +12,8 @@ use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Reads the tasks of a graph with their waits, for a handler that compares or versions the graph as it stands.
+ *
+ * @deprecated
  */
 trait ResolvesTaskGraph
 {

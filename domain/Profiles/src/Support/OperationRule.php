@@ -9,6 +9,8 @@ use App\Access\Data\ResourceRequest;
 
 /**
  * One exact operation a proposal grants, limited to the resources it lists.
+ *
+ * @deprecated
  */
 final readonly class OperationRule
 {

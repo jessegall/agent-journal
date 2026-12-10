@@ -9,6 +9,8 @@ use App\Sharing\Enums\ShareStatus;
 /**
  * What a share command answers with and its receipt keeps: the share's id, number and state, never its token or
  * address.
+ *
+ * @deprecated
  */
 final readonly class ShareSummary
 {

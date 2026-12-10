@@ -17,6 +17,8 @@ use App\Support\Storage\FrameRecordList;
  * Pushes a state onto a stack and saves it: finished frames go, the stack is saved, its moments run once, and what a
  * state set on entering, resuming or leaving is saved again. The class using it takes a StackRestorer named restorer,
  * a StateTypeCatalogue named types and a MomentReplyDriver named moments.
+ *
+ * @deprecated
  */
 trait PushesStates
 {

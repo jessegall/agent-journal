@@ -7,6 +7,9 @@ namespace App\Agents\Exceptions;
 use App\Support\Exceptions\Concerns\ThrowsLater;
 use RuntimeException;
 
+/**
+ * @deprecated
+ */
 final class ReplyTagMissing extends RuntimeException
 {
     /**

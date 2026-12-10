@@ -55,6 +55,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property-read Rule|null $replacedRule
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class Rule extends JournalModel implements Numbered, ProjectOwned, RootModel
 {

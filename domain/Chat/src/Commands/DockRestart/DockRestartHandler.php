@@ -18,6 +18,9 @@ use Domain\Chat\Resolvers\ChatResolver;
 use Generator;
 use PhpOption\Option;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 
 /**

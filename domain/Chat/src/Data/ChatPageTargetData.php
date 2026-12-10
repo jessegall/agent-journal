@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The agent a child page of the chat, such as its terminal, is about.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ChatPageTargetData extends Data

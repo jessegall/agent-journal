@@ -10,6 +10,8 @@ use App\States\Decisions\Contracts\ReplyPiece;
 /**
  * A line a state adds to the agent's context that also asks the agent for a turn when the hook leaves it idle, and is kept for
  * its next hook.
+ *
+ * @deprecated
  */
 final readonly class MessageLine implements ReplyPiece
 {

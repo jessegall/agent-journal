@@ -15,6 +15,8 @@ use Generator;
 
 /**
  * Adds the phase under the plan's row lock, so two phases added at once get two numbers.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class AddPhaseHandler extends PlanCommandHandler

@@ -27,6 +27,9 @@ use Domain\Documents\Support\DraftText;
 use Domain\Documents\Support\RequestEditor;
 use Generator;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 
 /**

@@ -10,6 +10,8 @@ use Inertia\Response;
 
 /**
  * The code an authenticator app scans to turn on two-step sign-in; before Turn it on made its key, the offer instead.
+ *
+ * @deprecated
  */
 final readonly class ShowAccountScanController extends JournalController
 {

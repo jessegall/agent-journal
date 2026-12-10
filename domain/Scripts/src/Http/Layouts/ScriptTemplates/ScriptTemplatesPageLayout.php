@@ -31,6 +31,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * @extends ListPageLayout<ScriptTemplate|ScriptExample>
+ *
+ * @deprecated
  */
 #[TypeScript]
 abstract class ScriptTemplatesPageLayout extends ListPageLayout

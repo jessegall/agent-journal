@@ -6,6 +6,8 @@ namespace App\Shell\Enums;
 
 /**
  * How much of a segment's output the journal must keep and read: tests, checks and builds need it whole.
+ *
+ * @deprecated
  */
 enum OutputRequirement: string
 {

@@ -13,6 +13,8 @@ use PhpOption\Option;
  * lease; a run newer than the holder takes the gateways over first. Null when nothing waits.
  *
  * @extends SharingCommand<ClaimedGatewayOperation>
+ *
+ * @deprecated
  */
 final readonly class ClaimGatewayOperationCommand extends SharingCommand
 {

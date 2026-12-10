@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A text setting's value.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class StringValueData extends Data implements CatalogueValue

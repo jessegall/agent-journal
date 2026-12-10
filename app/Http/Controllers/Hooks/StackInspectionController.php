@@ -10,6 +10,8 @@ use Illuminate\Http\JsonResponse;
 
 /**
  * Shows a signed-in user one agent's stack and the walk of its last answered call.
+ *
+ * @deprecated
  */
 final readonly class StackInspectionController
 {

@@ -14,6 +14,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One report with its text.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ReportView extends Data

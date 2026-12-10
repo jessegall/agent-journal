@@ -11,6 +11,8 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * The reader a check's output is read with: a proven reader revision, or the state that no reader is proven yet, in
  * which case the check needs one before it may run normally.
+ *
+ * @deprecated
  */
 #[MapName(SnakeCaseMapper::class)]
 final class ReaderReference extends Data

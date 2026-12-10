@@ -9,6 +9,8 @@ use LogicException;
 /**
  * A scope cannot restrict a read: the model declares no predicate of the scope's name, or the scope needs arguments it
  * was not given by its class name.
+ *
+ * @deprecated
  */
 final class ScopeRefused extends LogicException
 {

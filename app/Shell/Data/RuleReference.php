@@ -11,6 +11,8 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
  * Names one exact rule revision of one owner, as a project replacement must.
+ *
+ * @deprecated
  */
 #[MapName(SnakeCaseMapper::class)]
 final class RuleReference extends Data

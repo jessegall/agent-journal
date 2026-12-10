@@ -8,6 +8,9 @@ use Illuminate\Support\Fluent;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
+/**
+ * @deprecated
+ */
 #[TypeScript]
 final class ContainerUsage extends Data
 {

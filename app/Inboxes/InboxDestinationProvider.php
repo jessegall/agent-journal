@@ -13,6 +13,8 @@ use App\Support\Assign\AssigneeIdentity;
 
 /**
  * An inbox's destination is the inbox itself, as holder and as address.
+ *
+ * @deprecated
  */
 final readonly class InboxDestinationProvider implements DestinationProvider
 {

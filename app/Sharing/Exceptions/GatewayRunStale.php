@@ -12,6 +12,8 @@ use RuntimeException;
 
 /**
  * A supervisor run that no longer holds the installation's gateways: a newer run took them over, or none started.
+ *
+ * @deprecated
  */
 final class GatewayRunStale extends RuntimeException implements CodedRefusal, CommandRefusal
 {

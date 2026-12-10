@@ -12,6 +12,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * A shell line as the Processes parser read it: the source, its dialect, how far the parse got, and its segments.
+ *
+ * @deprecated
  */
 final class ShellCommand extends Dto
 {

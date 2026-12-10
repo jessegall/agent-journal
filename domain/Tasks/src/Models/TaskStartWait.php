@@ -35,6 +35,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property-read Task $task
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class TaskStartWait extends JournalModel
 {

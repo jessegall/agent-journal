@@ -12,6 +12,9 @@ use Domain\Profiles\Commands\Support\ProfileCommandHandler;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resolvers\ProfileResolver;
 
+/**
+ * @deprecated
+ */
 final readonly class SetProfileSkillAccessHandler extends ProfileCommandHandler
 {
     /**

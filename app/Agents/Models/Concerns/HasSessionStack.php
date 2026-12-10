@@ -12,6 +12,8 @@ use PhpOption\Option;
 
 /**
  * A session's stack: as the current request sees stacks, or whoever asks, and locked when it is to change.
+ *
+ * @deprecated
  */
 trait HasSessionStack
 {

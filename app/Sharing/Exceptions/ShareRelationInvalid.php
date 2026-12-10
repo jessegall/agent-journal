@@ -8,6 +8,8 @@ use LogicException;
 
 /**
  * A shareable record type declares a relation twice.
+ *
+ * @deprecated
  */
 final class ShareRelationInvalid extends LogicException
 {

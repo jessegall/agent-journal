@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * A task's direct waits both ways: the tasks it waits for, and the tasks it holds up.
+ *
+ * @deprecated
  */
 final class TaskDependencyRelationship extends Dto
 {

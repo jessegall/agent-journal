@@ -7,6 +7,9 @@ namespace Domain\Scripts\Data;
 use App\States\Engine\Dtos\StepOutcome;
 use Domain\Scripts\Dtos\ObjectRead;
 
+/**
+ * @deprecated
+ */
 abstract class ScriptCondition extends ScriptOperand
 {
     /**

@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * A question as another domain shows it: its id, its first line, the inbox it was asked in and its project.
+ *
+ * @deprecated
  */
 final class QuestionSummary extends Dto
 {

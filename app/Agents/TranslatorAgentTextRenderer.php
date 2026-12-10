@@ -13,6 +13,8 @@ use Illuminate\Contracts\Translation\Translator;
 /**
  * Writes an agent text out in words where it reaches an agent's context: an unknown key or a value missing or left
  * over fails, so no text reaches an agent half written.
+ *
+ * @deprecated
  */
 final readonly class TranslatorAgentTextRenderer implements AgentTextRenderer
 {

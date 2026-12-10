@@ -15,6 +15,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A share at its Audit tab: one page of what was done through it, newest first.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ShareAuditPage extends SharePageLayout implements ChildPage

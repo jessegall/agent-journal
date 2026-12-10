@@ -26,6 +26,8 @@ use Spatie\LaravelData\Optional;
 /**
  * The JSON a Claude Code or Codex hook sends on standard input. Fields that belong to some events only are Optional,
  * and reading one that is missing refuses the call by name instead of guessing a value.
+ *
+ * @deprecated
  */
 #[MapInputName(SnakeCaseMapper::class)]
 final class HookPayload extends Dto

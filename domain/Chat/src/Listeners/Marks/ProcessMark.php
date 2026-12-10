@@ -17,6 +17,8 @@ use Domain\Chat\Events\RunPresentationChanged;
 /**
  * A run shown in the conversation it started from: its card is docked there once, and each newer presentation
  * replaces what the card says, from running to how it ended.
+ *
+ * @deprecated
  */
 final readonly class ProcessMark implements ChatMark
 {

@@ -13,6 +13,8 @@ use App\Support\Resolver\Attributes\Lock;
 
 /**
  * Saves the revision as its own row, and the proposal then makes it current.
+ *
+ * @deprecated
  */
 final readonly class AddRuleProposalRevisionHandler implements CommandHandler
 {

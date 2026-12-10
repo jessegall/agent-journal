@@ -6,6 +6,8 @@ namespace App\Drivers\Enums;
 
 /**
  * Whether the driver owner took a handed-over turn or refused it.
+ *
+ * @deprecated
  */
 enum KeptHandOverOutcome: string
 {

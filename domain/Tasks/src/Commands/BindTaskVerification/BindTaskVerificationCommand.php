@@ -11,6 +11,8 @@ use Domain\Tasks\TaskCommand;
  * committed. A receipt of a process run no check names binds nothing.
  *
  * @extends TaskCommand<null>
+ *
+ * @deprecated
  */
 final readonly class BindTaskVerificationCommand extends TaskCommand
 {

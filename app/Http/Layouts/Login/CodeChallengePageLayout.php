@@ -10,6 +10,8 @@ use App\Http\Pages\Setups\Data\SetupActionData;
 /**
  * The step of signing in that asks for a second code, on an account with two-step sign-in: the code's label, the way
  * to the other kind of code, and the refusal of a code that did not work.
+ *
+ * @deprecated
  */
 abstract class CodeChallengePageLayout extends AccountSetupPageLayout
 {

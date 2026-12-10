@@ -9,6 +9,8 @@ use LogicException;
 /**
  * A chat mark registration Chat may not make: a key that is no event, one another domain keeps to itself, or a key
  * looked up that was never registered.
+ *
+ * @deprecated
  */
 final class InvalidChatMarkRegistration extends LogicException
 {

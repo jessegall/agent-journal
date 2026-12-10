@@ -18,6 +18,9 @@ use App\Support\Resolver\Attributes\Optional;
 use Generator;
 use PhpOption\Option;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 final readonly class QueueTurnHandler implements CommandHandler
 {

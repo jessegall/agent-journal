@@ -25,6 +25,8 @@ use Generator;
  * The agent's memories, right above the root of every stack: at the very first session start and after each
  * compaction it notifies them heaviest first, as optional lines the context leaves out when it has no room for them;
  * each compaction first fades every memory by one, once however often it is reported.
+ *
+ * @deprecated
  */
 #[StateType('memory.memories', schemaVersion: 1)]
 final class MemoryState extends AgentState implements BaseState, SubjectState, UniqueState

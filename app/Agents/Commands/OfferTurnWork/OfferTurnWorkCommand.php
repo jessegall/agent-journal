@@ -11,6 +11,8 @@ use App\Agents\AgentCommand;
  * that state runs it.
  *
  * @extends AgentCommand<null>
+ *
+ * @deprecated
  */
 final readonly class OfferTurnWorkCommand extends AgentCommand
 {

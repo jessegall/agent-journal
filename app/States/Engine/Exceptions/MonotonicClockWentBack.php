@@ -6,6 +6,9 @@ namespace App\States\Engine\Exceptions;
 
 use LogicException;
 
+/**
+ * @deprecated
+ */
 final class MonotonicClockWentBack extends LogicException
 {
     public static function between(int $startNanoseconds, int $endNanoseconds): self

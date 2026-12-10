@@ -6,6 +6,9 @@ namespace App\Docker\Exceptions;
 
 use RuntimeException;
 
+/**
+ * @deprecated
+ */
 final class MountReportInvalid extends RuntimeException
 {
     public static function field(string $name): self

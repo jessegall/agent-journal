@@ -12,6 +12,8 @@ use App\Settings\SettingCommand;
  * the page read; returns the revision the last change made, or the one given when nothing changed.
  *
  * @extends SettingCommand<int>
+ *
+ * @deprecated
  */
 final readonly class SaveSettingsCommand extends SettingCommand
 {

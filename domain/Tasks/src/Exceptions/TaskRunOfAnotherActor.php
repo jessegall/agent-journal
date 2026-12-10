@@ -13,6 +13,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * A finish or block naming a run that is not the caller's current run of the task.
+ *
+ * @deprecated
  */
 final class TaskRunOfAnotherActor extends RuntimeException implements CodedRefusal, CommandRefusal
 {

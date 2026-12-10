@@ -13,6 +13,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * Which plan to start, named by the route; by the record's number; a number no record has is not found.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class StartPlanRequest extends FormRequest

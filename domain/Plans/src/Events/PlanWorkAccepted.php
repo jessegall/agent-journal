@@ -9,6 +9,9 @@ use App\States\Data\StackTarget;
 use App\Support\Data\RecordIdentity;
 use Domain\Plans\Models\Plan;
 
+/**
+ * @deprecated
+ */
 final readonly class PlanWorkAccepted implements PlanEvent, PushesWork
 {
     public function __construct(public StackTarget $target, public string $planId) {}

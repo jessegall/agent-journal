@@ -18,6 +18,8 @@ use Illuminate\Support\Collection;
 /**
  * Reads the waits between tasks with a fixed number of queries: the waits, then the other tasks of the page in one
  * batch; each wait is judged by TaskDependency's one rule.
+ *
+ * @deprecated
  */
 final readonly class TaskDependencySource
 {

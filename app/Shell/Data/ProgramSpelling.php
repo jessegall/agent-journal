@@ -11,6 +11,8 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * The spellings one program family declares beside its own name, such as php8.3 for php or phpunit.phar for phpunit.
  * Only a declared spelling maps to the family; nothing is guessed from digits, extensions or hyphens.
+ *
+ * @deprecated
  */
 #[MapName(SnakeCaseMapper::class)]
 final class ProgramSpelling extends Data

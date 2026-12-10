@@ -7,6 +7,8 @@ namespace App\Sharing\Support\Share;
 /**
  * Where a page of one relation goes on: its place and the provider's continuation after it. It travels signed, as
  * ShareCursorSigner writes it.
+ *
+ * @deprecated
  */
 final readonly class ShareCursor
 {

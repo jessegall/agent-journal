@@ -6,6 +6,9 @@ namespace Domain\Plans\Exceptions;
 
 use LogicException;
 
+/**
+ * @deprecated
+ */
 final class TaskAlreadyInAPhase extends LogicException
 {
     public static function forTask(string $taskId): self

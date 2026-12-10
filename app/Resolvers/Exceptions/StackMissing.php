@@ -7,6 +7,9 @@ namespace App\Resolvers\Exceptions;
 use App\Support\Exceptions\Concerns\ThrowsLater;
 use RuntimeException;
 
+/**
+ * @deprecated
+ */
 final class StackMissing extends RuntimeException
 {
     /**

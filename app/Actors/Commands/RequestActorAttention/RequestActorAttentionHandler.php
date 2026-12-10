@@ -13,6 +13,9 @@ use App\Sessions\Commands\QueueTurnDispatch\QueueTurnDispatchCommand;
 use App\Sessions\Events\TurnWorkArrived;
 use Generator;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 
 /**

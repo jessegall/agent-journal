@@ -12,6 +12,8 @@ use DateTimeImmutable;
 
 /**
  * A project was connected from another machine and recorded under its key. Raised after the transaction committed.
+ *
+ * @deprecated
  */
 final readonly class ProjectCreated implements ClientUpdate, ConnectionEvent, ListSubjectFact
 {

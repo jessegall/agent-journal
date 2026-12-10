@@ -22,6 +22,9 @@ use Domain\Tasks\Support\States\WorkOnTasksState;
 use Generator;
 use PhpOption\Option;
 
+/**
+ * @deprecated
+ */
 final readonly class FocusTaskHandler extends TaskCommandHandler
 {
     use MovesAgentFocus;

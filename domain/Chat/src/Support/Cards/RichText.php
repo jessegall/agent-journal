@@ -10,6 +10,8 @@ use Domain\Chat\Enums\ElementType;
 /**
  * A longer text the journal's safe Markdown renderer turned into HTML, such as the skill a mark names, scrolling
  * within its height.
+ *
+ * @deprecated
  */
 final readonly class RichText implements DockElement
 {

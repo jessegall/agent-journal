@@ -11,6 +11,9 @@ use Domain\Documents\Dtos\DraftTarget;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\Type;
 
+/**
+ * @deprecated
+ */
 trait PublicationArguments
 {
     /**

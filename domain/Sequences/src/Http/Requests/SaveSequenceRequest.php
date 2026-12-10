@@ -14,6 +14,8 @@ use Illuminate\Container\Attributes\Scoped;
  * with its id, title, when it runs and when it is done.
  *
  * @extends DataFormRequest<SequenceEdit>
+ *
+ * @deprecated
  */
 #[Scoped]
 final class SaveSequenceRequest extends DataFormRequest

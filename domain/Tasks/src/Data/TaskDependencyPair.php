@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The two tasks of one wait: the task that waits and the task it waits on.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class TaskDependencyPair extends Data

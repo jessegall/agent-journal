@@ -13,6 +13,8 @@ use Illuminate\Container\Attributes\Scoped;
  * Copy copies the message's text as shown.
  *
  * @extends AbstractResolver<RecordMenuChoice>
+ *
+ * @deprecated
  */
 #[Scoped]
 final class MessageCopyChoiceResolver extends AbstractResolver

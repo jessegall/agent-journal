@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The shown profile's skills: those its agents get, and those Add a skill offers, which it cannot load yet.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ProfileSkillList extends Data

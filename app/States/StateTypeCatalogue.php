@@ -15,6 +15,8 @@ use Illuminate\Contracts\Container\Container;
 /**
  * Answers questions about the registered state types from the registry the container builds once per worker
  * (StateTypeRegistryBuilder); a build that fails is tried again next time.
+ *
+ * @deprecated
  */
 final readonly class StateTypeCatalogue implements StateTypeCatalogueContract
 {

@@ -11,6 +11,8 @@ use Domain\Chat\Http\Enums\ChatPageData;
 /**
  * An entry of an inbox's chat appeared or changed; the open windows of that inbox read their messages again, and
  * nothing else of the chat.
+ *
+ * @deprecated
  */
 final readonly class ChatMessageChanged implements ChatEvent, InboxScopedFact, LiveValueChanged
 {

@@ -8,6 +8,8 @@ use RuntimeException;
 
 /**
  * A reflection was asked for a class, interface, trait or enum that no autoloader can load.
+ *
+ * @deprecated
  */
 final class ClassMissing extends RuntimeException
 {

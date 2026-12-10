@@ -10,6 +10,8 @@ use App\Skills\SessionSkillService;
 
 /**
  * Removes an ended session's skills folder: no run of it starts any more, and its container was stopped first.
+ *
+ * @deprecated
  */
 final readonly class RemoveSessionSkill implements Listener
 {

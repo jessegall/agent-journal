@@ -8,6 +8,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * The sha256 of a file, with the stat it was read under.
+ *
+ * @deprecated
  */
 final class KeptDigest extends Dto
 {

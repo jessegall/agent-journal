@@ -11,6 +11,8 @@ use Carbon\CarbonImmutable;
 /**
  * A setting of a running agent changed, so its session is asked to restart: the turn it runs, if any, is given until
  * the kill time to end by itself.
+ *
+ * @deprecated
  */
 final readonly class AgentRestartRequested implements AgentRestartEvent
 {

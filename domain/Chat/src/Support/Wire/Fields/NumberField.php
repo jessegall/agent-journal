@@ -10,6 +10,8 @@ use Domain\Chat\Support\Wire\DestinationEncoder;
 
 /**
  * A field holding a whole number.
+ *
+ * @deprecated
  */
 final readonly class NumberField implements ElementField
 {

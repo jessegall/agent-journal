@@ -20,6 +20,8 @@ use Illuminate\Support\ServiceProvider;
 /**
  * Wires the problems: a handoff supplied by an installed destination, the owner's problems on every page,
  * the problems as linkable records, the owner-only routes, the scan every 15 seconds and the hourly prune of changes.
+ *
+ * @deprecated
  */
 final class ProblemsServiceProvider extends ServiceProvider
 {

@@ -11,6 +11,8 @@ use App\Support\Reflection\Exceptions\AttributeMissing;
 /**
  * The attribute reads every reflected declaration answers, a class, a method, a property or a parameter, through the
  * one DeclarationAttributeList it keeps.
+ *
+ * @deprecated
  */
 trait InspectsDeclaredAttributes
 {

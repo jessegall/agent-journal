@@ -14,6 +14,8 @@ use RuntimeException;
 /**
  * An outcome or a health report that does not match what the run holds: another endpoint version, another or an
  * expired lease, or an operation it never claimed.
+ *
+ * @deprecated
  */
 final class GatewayLeaseRefused extends RuntimeException implements CodedRefusal, CommandRefusal
 {

@@ -13,6 +13,8 @@ use PhpOption\Option;
 /**
  * Which tasks a list holds: a title search, the states to keep (none keeps every state), and the ids it keeps to or
  * leaves out when it is narrowed to them.
+ *
+ * @deprecated
  */
 final readonly class TaskListQuery
 {

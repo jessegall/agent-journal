@@ -10,6 +10,8 @@ use PhpOption\Option;
 /**
  * A user's approval kept as a record: who approved what and when, whether it still holds, and its end. A grant is only
  * the approval: revoking it never deletes a credential, and deleting a credential never revokes it.
+ *
+ * @deprecated
  */
 interface Grant
 {

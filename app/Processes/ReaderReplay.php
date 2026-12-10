@@ -14,6 +14,8 @@ use App\Processes\Resources\ReaderRevisionResource;
 /**
  * Replays a reader revision over every stream a segment wrote, from its stored committed chunks, as a proof and an
  * assessment both read a run.
+ *
+ * @deprecated
  */
 final readonly class ReaderReplay
 {

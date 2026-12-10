@@ -11,6 +11,8 @@ use App\Processes\ProcessCommand;
  * taken. Only the watched process supervisor runs it. Answers the run's event key, none for a stale run.
  *
  * @extends ProcessCommand<string>
+ *
+ * @deprecated
  */
 final readonly class ClaimWatchedRunCommand extends ProcessCommand
 {

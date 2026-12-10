@@ -17,6 +17,8 @@ use PhpOption\Option;
  * The reporter's running run; none while it runs none.
  *
  * @extends AbstractResolver<Option<ReporterRun>>
+ *
+ * @deprecated
  */
 final class RunningReporterRunResolver extends AbstractResolver
 {

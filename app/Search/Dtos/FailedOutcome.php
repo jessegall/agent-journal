@@ -10,6 +10,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * The source could not answer, for a reason safe to show. It carries no hits.
+ *
+ * @deprecated
  */
 final class FailedOutcome extends Dto implements BatchOutcome
 {

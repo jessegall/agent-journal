@@ -44,6 +44,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property-read int|null $task_verifications_count
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 #[Table('task_runs')]
 final class TaskRun extends JournalModel

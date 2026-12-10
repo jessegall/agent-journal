@@ -9,6 +9,9 @@ use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Models\Share;
 use App\Sharing\Support\ShareSummary;
 
+/**
+ * @deprecated
+ */
 final readonly class RevokeShareHandler extends SharingCommandHandler
 {
     use EndsShares;

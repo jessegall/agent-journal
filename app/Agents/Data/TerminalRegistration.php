@@ -6,6 +6,9 @@ namespace App\Agents\Data;
 
 use Spatie\LaravelData\Data;
 
+/**
+ * @deprecated
+ */
 final class TerminalRegistration extends Data
 {
     /**

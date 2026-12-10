@@ -8,6 +8,8 @@ use App\Support\Assign\AssigneeIdentity;
 
 /**
  * Something that can hold assigned work, an actor or a desk alike, named by its assignee identity.
+ *
+ * @deprecated
  */
 interface Assignee
 {

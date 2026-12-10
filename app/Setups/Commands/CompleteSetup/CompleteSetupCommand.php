@@ -10,6 +10,8 @@ use App\Setups\SetupCommand;
  * The owner finishes a setup from its last step.
  *
  * @extends SetupCommand<null>
+ *
+ * @deprecated
  */
 final readonly class CompleteSetupCommand extends SetupCommand
 {

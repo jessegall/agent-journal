@@ -22,6 +22,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One setting as the Settings page edits it: its key and words, its value as text, how it is edited (a choice, on or
  * off, or text) and whether the owner changed it from its default.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class SettingItemView extends Data

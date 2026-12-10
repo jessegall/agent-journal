@@ -12,6 +12,8 @@ use App\Shell\ShellCommand;
  * proposal run it.
  *
  * @extends ShellCommand<null>
+ *
+ * @deprecated
  */
 final readonly class AnswerShellRequestCommand extends ShellCommand
 {

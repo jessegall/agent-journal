@@ -11,6 +11,8 @@ use App\Records\RecordCommand;
  * Removes the link between two records in both directions and keeps both records; unlinking again changes nothing.
  *
  * @extends RecordCommand<null>
+ *
+ * @deprecated
  */
 final readonly class UnlinkRecordsCommand extends RecordCommand
 {

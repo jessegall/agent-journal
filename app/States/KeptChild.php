@@ -9,6 +9,8 @@ use Closure;
 
 /**
  * A command a hook answered with, kept for the walk's answer instead of run at once.
+ *
+ * @deprecated
  */
 final readonly class KeptChild implements ChildOperation
 {

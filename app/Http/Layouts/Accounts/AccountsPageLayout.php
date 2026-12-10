@@ -35,6 +35,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * one account.
  *
  * @extends ListPageLayout<Account>
+ *
+ * @deprecated
  */
 #[TypeScript]
 abstract class AccountsPageLayout extends ListPageLayout

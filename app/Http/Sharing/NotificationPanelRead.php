@@ -21,6 +21,8 @@ use PhpOption\Option;
  * One selected read of notification history or replay: null when the actor may not read history or has no scope, the
  * reset value when its cursor no longer holds, and otherwise what the read delivers. Only the delivered page carries
  * scroll metadata.
+ *
+ * @deprecated
  */
 final readonly class NotificationPanelRead
 {

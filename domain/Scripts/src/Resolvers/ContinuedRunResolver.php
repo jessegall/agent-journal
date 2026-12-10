@@ -20,6 +20,8 @@ use Domain\Scripts\Resolvers\ScriptRunResolver;
  * trigger continues; none when it starts a new run.
  *
  * @extends AbstractResolver<Option<ScriptRun>>
+ *
+ * @deprecated
  */
 final class ContinuedRunResolver extends AbstractResolver
 {

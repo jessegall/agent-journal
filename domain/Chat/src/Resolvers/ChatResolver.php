@@ -63,6 +63,8 @@ use PhpOption\Option;
  * @method ChatResolver<T> forDefaultingUsers(string $userId)
  * @method ChatResolver<T> forDefaultInboxUsers(string $userId)
  * @method ChatResolver<T> forDefaultInboxAgents(string $agentId)
+ *
+ * @deprecated
  */
 class ChatResolver extends ModelResolver
 {

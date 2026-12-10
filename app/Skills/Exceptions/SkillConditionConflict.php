@@ -8,6 +8,8 @@ use LogicException;
 
 /**
  * Two owners registered one named condition key.
+ *
+ * @deprecated
  */
 final class SkillConditionConflict extends LogicException
 {

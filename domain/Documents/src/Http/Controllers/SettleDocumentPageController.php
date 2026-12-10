@@ -11,6 +11,9 @@ use Domain\Documents\Commands\SettleDocument\SettleDocumentCommand;
 use Domain\Documents\Http\Requests\SettleRecordRequest;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class SettleDocumentPageController
 {
     #[DispatchesCommand(SettleDocumentCommand::class)]

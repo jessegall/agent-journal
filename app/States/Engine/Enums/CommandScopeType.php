@@ -6,6 +6,8 @@ namespace App\States\Engine\Enums;
 
 /**
  * Which commands a middleware acts on: all of them, one command, or one owner's commands.
+ *
+ * @deprecated
  */
 enum CommandScopeType: string
 {

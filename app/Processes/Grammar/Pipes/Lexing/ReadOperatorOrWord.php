@@ -10,6 +10,8 @@ use App\Processes\Grammar\Syntax\ShellWordScanner;
 
 /**
  * Takes an operator if one starts here, or reads the next word.
+ *
+ * @deprecated
  */
 final readonly class ReadOperatorOrWord implements Pipe
 {

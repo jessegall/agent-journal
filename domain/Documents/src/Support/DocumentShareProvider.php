@@ -22,6 +22,8 @@ use Domain\Documents\Resolvers\DocumentResolver;
 /**
  * Documents for a public share: a document discloses only its last closed revision, never a draft, and its body is
  * measured in the database before it is loaded.
+ *
+ * @deprecated
  */
 final readonly class DocumentShareProvider implements ShareRecordProvider
 {

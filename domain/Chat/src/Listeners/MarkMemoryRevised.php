@@ -13,6 +13,8 @@ use Domain\Memory\Events\MemoryRevised;
 
 /**
  * An agent revised a memory: its chat shows a small mark naming the memory by its number.
+ *
+ * @deprecated
  */
 final readonly class MarkMemoryRevised implements Listener
 {

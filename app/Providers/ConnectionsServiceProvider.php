@@ -28,6 +28,8 @@ use Illuminate\Support\ServiceProvider;
 /**
  * Connects projects on other machines to this journal: the owner's install lines, the URL each one opens and the
  * script it serves.
+ *
+ * @deprecated
  */
 final class ConnectionsServiceProvider extends ServiceProvider
 {

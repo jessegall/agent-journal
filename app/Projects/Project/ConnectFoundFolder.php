@@ -9,6 +9,9 @@ use App\Projects\Commands\ConnectProjectFolder\ConnectProjectFolderCommand;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Foundation\Queue\Queueable;
 
+/**
+ * @deprecated
+ */
 final class ConnectFoundFolder implements ShouldQueueAfterCommit
 {
     use Queueable;

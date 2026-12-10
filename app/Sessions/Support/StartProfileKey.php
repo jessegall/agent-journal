@@ -11,6 +11,8 @@ use App\Support\Values\Contracts\StringValue;
 
 /**
  * The stable key an agent stores for its start profile.
+ *
+ * @deprecated
  */
 final readonly class StartProfileKey implements StringValue
 {

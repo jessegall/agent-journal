@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * One page of the owner's projects as an agent sees them, and the id the next page starts after, if there is one.
+ *
+ * @deprecated
  */
 final class CataloguePage extends Dto
 {

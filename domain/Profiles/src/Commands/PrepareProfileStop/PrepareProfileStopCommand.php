@@ -14,6 +14,8 @@ use Domain\Profiles\ProfileCommand;
  * on a profile runs it.
  *
  * @extends ProfileCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class PrepareProfileStopCommand extends ProfileCommand implements HookReplyCommand
 {

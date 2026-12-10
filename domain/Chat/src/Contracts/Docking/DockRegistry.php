@@ -10,6 +10,8 @@ use Domain\Chat\Exceptions\DockDefinitionInvalid;
 /**
  * Where the chat registers the cards of its own sources, once per type, at boot. Every record type with no registration
  * of its own is dockable through its fallback: its owner's summary, else its link card.
+ *
+ * @deprecated
  */
 interface DockRegistry
 {

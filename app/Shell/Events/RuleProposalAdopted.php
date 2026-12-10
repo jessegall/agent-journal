@@ -8,6 +8,8 @@ use App\Shell\Contracts\RuleProposalEvent;
 
 /**
  * A command rule proposal was adopted.
+ *
+ * @deprecated
  */
 final readonly class RuleProposalAdopted implements RuleProposalEvent, ShellEvent
 {

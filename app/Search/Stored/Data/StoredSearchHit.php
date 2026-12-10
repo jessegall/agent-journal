@@ -13,6 +13,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * One held search hit as a search's stored state writes it: its source, record, location and score.
+ *
+ * @deprecated
  */
 final class StoredSearchHit extends Data
 {

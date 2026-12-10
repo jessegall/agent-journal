@@ -11,6 +11,8 @@ use App\Skills\Dtos\ConditionResult;
 
 /**
  * Matches a session started with one of these profiles, by stable key; a profile-free session never matches.
+ *
+ * @deprecated
  */
 final readonly class SkillProfileCondition implements SkillCondition
 {

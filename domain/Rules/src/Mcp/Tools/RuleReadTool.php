@@ -17,6 +17,9 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
+/**
+ * @deprecated
+ */
 #[IsReadOnly]
 #[Name(RuleReadTool::NAME)]
 #[Description('Read one rule, including a proposal’s reason and what it would replace.')]

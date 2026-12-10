@@ -11,6 +11,8 @@ use App\Projects\Exceptions\CrossProjectEdge;
 /**
  * The check before two records are joined, such as an agent and the record it is given: when both belong to a project
  * or to Global, they must be of one project or the other Global; a record no project owns joins any.
+ *
+ * @deprecated
  */
 final readonly class ProjectJoinValidator implements ProjectJoinValidatorContract
 {

@@ -15,6 +15,8 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * What a proposal command answers: the proposal and its current revision, its state, and the fields a draft still
  * needs before review.
+ *
+ * @deprecated
  */
 #[MapName(SnakeCaseMapper::class)]
 final class ProposalReceipt extends Data

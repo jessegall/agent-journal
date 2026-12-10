@@ -10,6 +10,8 @@ use App\Agents\AgentCommand;
  * A terminal session's turn state closes the running turn at a stop every state let through: only that state runs it.
  *
  * @extends AgentCommand<null>
+ *
+ * @deprecated
  */
 final readonly class CloseTerminalTurnCommand extends AgentCommand
 {

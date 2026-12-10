@@ -11,6 +11,8 @@ use Domain\Documents\Models\DocumentDraft;
 
 /**
  * The whole text of a draft: its title, abstract and checked body.
+ *
+ * @deprecated
  */
 final readonly class DraftText
 {

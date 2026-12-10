@@ -12,6 +12,8 @@ use App\States\Data\StackTarget;
 /**
  * The stacks of the acting actor, the sessions its operation is admitted to, and the open stacks of another actor's
  * running sessions; an actor that runs no session has none.
+ *
+ * @deprecated
  */
 final readonly class CallerStackTargetReader implements CallerStackTargetsContract
 {

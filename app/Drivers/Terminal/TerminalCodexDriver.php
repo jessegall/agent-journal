@@ -14,6 +14,8 @@ use App\Drivers\DriverKey;
 /**
  * Codex run by the owner in a terminal on a host machine: that terminal runs it, and the journal holds its work for
  * it.
+ *
+ * @deprecated
  */
 final readonly class TerminalCodexDriver implements TerminalDriver
 {

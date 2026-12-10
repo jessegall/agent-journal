@@ -6,6 +6,8 @@ namespace App\Shell\Enums;
 
 /**
  * How far the parser read a shell line: fully, up to a dynamic expansion it cannot resolve, or not at all.
+ *
+ * @deprecated
  */
 enum ParseOutcome: string
 {

@@ -15,6 +15,8 @@ use App\Processes\Grammar\Unparsed\UnparsedWord;
  * One word of a simple command: an array assignment start, an assignment or an argument, then its substitutions.
  *
  * @implements PipelineDefinition<UnparsedWord, UnparsedWord>
+ *
+ * @deprecated
  */
 final readonly class ReadWordPipeline implements PipelineDefinition
 {

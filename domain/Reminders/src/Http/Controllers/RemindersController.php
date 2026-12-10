@@ -10,6 +10,8 @@ use Inertia\Response;
 
 /**
  * The Reminders page, rendered from its page object.
+ *
+ * @deprecated
  */
 final readonly class RemindersController extends JournalController
 {

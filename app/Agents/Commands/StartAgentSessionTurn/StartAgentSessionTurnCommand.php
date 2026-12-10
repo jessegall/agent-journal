@@ -10,6 +10,8 @@ use App\Agents\AgentCommand;
  * Starts the turn of one agent session. Only OpenObservedTurn, QueueTurn, StartTurn run it.
  *
  * @extends AgentCommand<null>
+ *
+ * @deprecated
  */
 final readonly class StartAgentSessionTurnCommand extends AgentCommand
 {

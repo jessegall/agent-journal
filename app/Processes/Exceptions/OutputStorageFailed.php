@@ -11,6 +11,8 @@ use Throwable;
 /**
  * A piece of output could not be stored whole, for a full disk or a failed write; the run must stop with its capture
  * incomplete, never go on with bytes missing.
+ *
+ * @deprecated
  */
 final class OutputStorageFailed extends RuntimeException
 {

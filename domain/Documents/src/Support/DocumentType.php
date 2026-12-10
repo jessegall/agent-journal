@@ -8,6 +8,8 @@ use Domain\Documents\Models\Document;
 
 /**
  * The name links, shares and docks give a document, for code that names documents without reading the model.
+ *
+ * @deprecated
  */
 final class DocumentType
 {

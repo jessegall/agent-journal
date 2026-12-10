@@ -7,6 +7,8 @@ namespace App\Sessions\Enums;
 /**
  * What became of a turn request at admission: admitted to run now, waiting behind the session's live turn, or closed,
  * because it already ran or its session takes no turn.
+ *
+ * @deprecated
  */
 enum TurnAdmission: string
 {

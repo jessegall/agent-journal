@@ -14,6 +14,8 @@ use Illuminate\Container\Container;
 /**
  * The draft producer of each noun that offers guided creation, registered at boot. A page offers its guided entry only
  * for a noun that has one, so with none registered no page offers it.
+ *
+ * @deprecated
  */
 final class DraftBuilderRegistry implements DraftProducersContract
 {

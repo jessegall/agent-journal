@@ -46,6 +46,8 @@ use Spatie\LaravelData\Optional;
  * Reads Codex's hook payloads into the journal's inputs and renders its answers as Codex replies. Codex takes a
  * rewritten command only with a native allow, which the journal never sends, so a rewrite is refused with the journal
  * run alternative.
+ *
+ * @deprecated
  */
 final readonly class CodexAdapter implements DriverAdapter
 {

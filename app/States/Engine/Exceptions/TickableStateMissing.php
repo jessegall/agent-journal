@@ -6,6 +6,9 @@ namespace App\States\Engine\Exceptions;
 
 use LogicException;
 
+/**
+ * @deprecated
+ */
 final class TickableStateMissing extends LogicException
 {
     public static function forType(string $typeKey, string $class): self

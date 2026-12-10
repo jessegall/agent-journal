@@ -12,6 +12,8 @@ use RuntimeException;
 
 /**
  * A task has no run of that number.
+ *
+ * @deprecated
  */
 final class TaskRunMissing extends RuntimeException implements CodedRefusal, CommandRefusal
 {

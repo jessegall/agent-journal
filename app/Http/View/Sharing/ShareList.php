@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The shares and proposals the filters find, newest first, and where Show more goes on from when there are older ones.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ShareList extends Data

@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The record a context menu is asked for: the menu's full key, the record's type and its id.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class RecordMenuTargetData extends Data

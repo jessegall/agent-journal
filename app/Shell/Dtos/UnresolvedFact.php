@@ -10,6 +10,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * Something about a node the classifier could not place, which keeps the command unknown.
+ *
+ * @deprecated
  */
 final class UnresolvedFact extends Dto
 {

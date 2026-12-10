@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One page of a task's Logs, oldest first, read before the cursor it names ('' for the newest), with the cursor of the
  * page before it while older entries remain.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class TaskStreamPageData extends Data

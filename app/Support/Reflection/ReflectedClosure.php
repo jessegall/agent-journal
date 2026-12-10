@@ -6,6 +6,9 @@ namespace App\Support\Reflection;
 
 use PhpOption\Option;
 
+/**
+ * @deprecated
+ */
 final readonly class ReflectedClosure
 {
     /**

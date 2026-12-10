@@ -8,6 +8,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * The exact command line a permit lets run once: where, the digest of how it was classified, and the classes approved.
+ *
+ * @deprecated
  */
 final class PermittedLine extends Dto
 {

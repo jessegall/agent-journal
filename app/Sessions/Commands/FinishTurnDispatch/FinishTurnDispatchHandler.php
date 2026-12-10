@@ -11,6 +11,8 @@ use App\Support\Resolver\Attributes\Lock;
 
 /**
  * Finishes the dispatch.
+ *
+ * @deprecated
  */
 final readonly class FinishTurnDispatchHandler implements CommandHandler
 {

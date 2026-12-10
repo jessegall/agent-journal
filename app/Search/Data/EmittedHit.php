@@ -16,6 +16,8 @@ use Spatie\LaravelData\Data;
 /**
  * One hit as the search shows it: the source's key and label, the title and excerpt, the record, the tier and the
  * read that opens it, checked for this reader when it was emitted.
+ *
+ * @deprecated
  */
 final class EmittedHit extends Data
 {

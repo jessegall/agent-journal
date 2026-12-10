@@ -18,6 +18,8 @@ use Illuminate\Support\Collection;
  * The exports among these that the owner's imports have reserved, by id.
  *
  * @extends AbstractResolver<list<string>>
+ *
+ * @deprecated
  */
 final class ReservedExportResolver extends AbstractResolver
 {

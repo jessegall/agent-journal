@@ -13,6 +13,8 @@ use App\Support\Resolver\Contracts\Resolver;
  * @template T
  *
  * @extends AbstractResolver<T>
+ *
+ * @deprecated
  */
 abstract class DelegatingResolver extends AbstractResolver
 {

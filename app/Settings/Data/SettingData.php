@@ -15,6 +15,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * One setting as its owner inspects it: what it is, what it accepts, its default, and its stored value when it has
  * one. A stored value it does not accept shows as invalid, never as the stored content. A boolean setting has no
  * constraints.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class SettingData extends Data

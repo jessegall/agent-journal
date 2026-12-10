@@ -10,6 +10,8 @@ use App\Processes\Watched\WatchedProcessService;
 
 /**
  * Starts the supervisor of a run an agent started with start_process, once the run is committed.
+ *
+ * @deprecated
  */
 final readonly class StartWatchedSupervisor implements Listener
 {

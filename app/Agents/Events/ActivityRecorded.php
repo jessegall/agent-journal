@@ -8,6 +8,8 @@ use App\Http\Navigation\Contracts\AgentActivityUpdate;
 
 /**
  * An agent's activity was recorded, so open Activity windows read their feed again.
+ *
+ * @deprecated
  */
 final readonly class ActivityRecorded implements AgentActivityUpdate, AgentEvent
 {

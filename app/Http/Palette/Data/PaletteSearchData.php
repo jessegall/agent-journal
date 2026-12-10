@@ -13,6 +13,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * What one palette search answers: its status, the hits in the one global order, the direct open of a complete
  * reference with its label such as Open Task 2241, the inline hints for input too short to search, the scope
  * alternatives, the narrower scopes after a stalled source, the reason when it ended early, and the continuation.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class PaletteSearchData extends Data

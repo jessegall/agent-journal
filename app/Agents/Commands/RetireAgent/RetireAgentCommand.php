@@ -12,6 +12,8 @@ use App\Support\AssignmentResult;
  * retires itself.
  *
  * @extends AgentCommand<AssignmentResult>
+ *
+ * @deprecated
  */
 final readonly class RetireAgentCommand extends AgentCommand
 {

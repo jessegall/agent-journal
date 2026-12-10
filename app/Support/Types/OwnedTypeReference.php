@@ -6,6 +6,9 @@ namespace App\Support\Types;
 
 use Spatie\TypeScriptTransformer\References\CustomReference;
 
+/**
+ * @deprecated
+ */
 final class OwnedTypeReference extends CustomReference
 {
     /** @param class-string $source */

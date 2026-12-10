@@ -6,6 +6,8 @@ namespace App\Sessions\Enums;
 
 /**
  * A moment of a turn's start the driver reports through a hook, kept so a turn's start can be measured stage by stage.
+ *
+ * @deprecated
  */
 enum TurnStage: string
 {

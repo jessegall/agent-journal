@@ -9,6 +9,8 @@ use Carbon\CarbonImmutable;
 
 /**
  * Lists the records of one subject that were made or changed in a window, so a reader sees what happened there.
+ *
+ * @deprecated
  */
 interface ChangeSource
 {

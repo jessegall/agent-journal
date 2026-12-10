@@ -9,6 +9,8 @@ use RuntimeException;
 
 /**
  * A path the file funnel never enters: a closed folder inside a root folder, or a private root folder reached from outside it.
+ *
+ * @deprecated
  */
 final class FolderClosed extends RuntimeException
 {

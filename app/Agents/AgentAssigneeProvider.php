@@ -20,6 +20,8 @@ use App\Support\IdListPage;
 /**
  * Agents as holders of work: any agent that is not retired may receive work, whether or not it runs now, and every
  * signed-in actor may see agents' names, retired ones included, so earlier holders keep their name.
+ *
+ * @deprecated
  */
 final readonly class AgentAssigneeProvider implements AssigneeProvider
 {

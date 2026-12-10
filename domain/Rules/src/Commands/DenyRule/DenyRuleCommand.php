@@ -10,6 +10,8 @@ use Domain\Rules\RuleCommand;
  * The user denies a proposed rule, so it never holds.
  *
  * @extends RuleCommand<null>
+ *
+ * @deprecated
  */
 final readonly class DenyRuleCommand extends RuleCommand
 {

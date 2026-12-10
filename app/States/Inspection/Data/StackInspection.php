@@ -16,6 +16,8 @@ use Spatie\LaravelData\Optional;
 /**
  * What the inspector shows of one stack: its session, status and version, its frames bottom first, and its last
  * answered call when one is kept. It only reads; nothing here changes a stack.
+ *
+ * @deprecated
  */
 final class StackInspection extends Data
 {

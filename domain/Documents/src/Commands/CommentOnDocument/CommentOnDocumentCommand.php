@@ -8,6 +8,8 @@ use Domain\Documents\DocumentCommand;
 
 /**
  * @extends DocumentCommand<string>
+ *
+ * @deprecated
  */
 final readonly class CommentOnDocumentCommand extends DocumentCommand
 {

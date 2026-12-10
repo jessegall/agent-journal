@@ -11,6 +11,9 @@ use Domain\Tasks\Commands\BlockTask\BlockTaskCommand;
 use Domain\Tasks\Http\Requests\TaskActionRequest;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class BlockTaskPageController
 {
     #[DispatchesCommand(BlockTaskCommand::class)]

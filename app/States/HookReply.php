@@ -18,6 +18,8 @@ use PhpOption\Option;
 /**
  * What one walk ends with: the answering decision, the context every visited state added, the messages among it, the
  * commands and events the states answered with, in order, and the steps taken, with the stack as the walk left it.
+ *
+ * @deprecated
  */
 final readonly class HookReply
 {

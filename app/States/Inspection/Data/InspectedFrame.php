@@ -15,6 +15,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * One frame as the inspector shows it, with the values its state saves; a frame about no subject shows a null subject.
+ *
+ * @deprecated
  */
 final class InspectedFrame extends Data
 {

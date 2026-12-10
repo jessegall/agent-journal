@@ -17,6 +17,8 @@ use Illuminate\Database\Eloquent\Scope;
  * agent.
  *
  * @implements Scope<Model>
+ *
+ * @deprecated
  */
 final readonly class AgentSessionScope implements Scope
 {

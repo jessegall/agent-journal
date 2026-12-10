@@ -26,6 +26,8 @@ use Domain\Tasks\Models\Task;
  * Searches tasks through the shared bounded tiered search: a task reference such as task 2241 first, then the
  * title tiers, then the briefs, whose hits name the excerpt they were found at. Only tasks the reader's grant admits
  * are read.
+ *
+ * @deprecated
  */
 final readonly class TaskSearchProvider implements SearchProvider
 {

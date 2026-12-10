@@ -17,6 +17,8 @@ use Illuminate\Support\Collection;
  * The links from a record to records of a type.
  *
  * @extends AbstractResolver<Collection<int, Link>>
+ *
+ * @deprecated
  */
 final class TypedLinkResolver extends AbstractResolver
 {

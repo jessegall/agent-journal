@@ -15,6 +15,8 @@ use PhpOption\Option;
  * An inbox's answers about the messages it holds, for one reader or by number.
  *
  * @phpstan-require-extends Inbox
+ *
+ * @deprecated
  */
 trait HoldsMessages
 {

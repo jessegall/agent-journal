@@ -10,6 +10,8 @@ use App\States\HookReply;
 
 /**
  * A hook call with its agent's stack restored as the call found it.
+ *
+ * @deprecated
  */
 final readonly class RestoredCall
 {

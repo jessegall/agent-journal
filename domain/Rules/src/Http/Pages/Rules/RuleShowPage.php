@@ -20,6 +20,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One rule beside the Rules list, at its own address; for a rule the address names that is gone, its reader shows
  * the page's start notice instead.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class RuleShowPage extends RulesPageLayout

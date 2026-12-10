@@ -20,6 +20,8 @@ use Closure;
 
 /**
  * A native call the journal answers: the input for the walk, and how the driver's reply is rendered from the answer.
+ *
+ * @deprecated
  */
 final readonly class GuardedCall implements DriverCall
 {

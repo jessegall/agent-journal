@@ -6,6 +6,8 @@ namespace App\Processes\Enums;
 
 /**
  * How a segment's process ended: not yet, exited with a status code, killed by a signal, or with no end known.
+ *
+ * @deprecated
  */
 enum SegmentEndType: string
 {

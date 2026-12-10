@@ -10,6 +10,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * An image built from a Dockerfile on disk, whose folder is the build's context.
+ *
+ * @deprecated
  */
 final class DockerfileImage extends Dto implements DockerImage
 {

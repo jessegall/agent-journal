@@ -12,6 +12,8 @@ use App\Http\Enums\PageData;
  * A document fact that changes what the documents list and the readers of a document show.
  *
  * @phpstan-require-implements ListSubjectFact
+ *
+ * @deprecated
  */
 trait ChangesDocumentList
 {

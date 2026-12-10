@@ -9,6 +9,8 @@ use App\Bus\Contracts\CommandHandler;
 
 /**
  * Makes the account.
+ *
+ * @deprecated
  */
 final readonly class CreateAccountHandler implements CommandHandler
 {

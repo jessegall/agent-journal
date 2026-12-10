@@ -24,6 +24,9 @@ use Domain\Memory\Support\Skills\MemorySkill;
 use Domain\Memory\Support\States\MemoryReviewState;
 use Domain\Memory\Support\States\MemoryState;
 
+/**
+ * @deprecated
+ */
 final class MemoryDomain extends Domain implements
     BaseStateProvider,
     McpToolProvider,

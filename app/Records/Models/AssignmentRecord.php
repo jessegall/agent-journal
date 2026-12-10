@@ -45,6 +45,8 @@ use Illuminate\Database\Eloquent\Relations\MorphPivot;
  * @property-read Assignment $to_assignment
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 #[Table('assignments')]
 final class AssignmentRecord extends MorphPivot implements EventSource, Identifiable, LockingModel, RootModel

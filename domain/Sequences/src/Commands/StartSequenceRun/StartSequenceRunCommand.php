@@ -9,6 +9,8 @@ use Domain\Sequences\SequenceCommand;
 
 /**
  * @extends SequenceCommand<string>
+ *
+ * @deprecated
  */
 #[NeedsOneSnapshot]
 final readonly class StartSequenceRunCommand extends SequenceCommand

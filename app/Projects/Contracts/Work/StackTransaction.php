@@ -8,6 +8,8 @@ use Closure;
 
 /**
  * What other Core areas use of the Hooks area's StackTransaction.
+ *
+ * @deprecated
  */
 interface StackTransaction
 {

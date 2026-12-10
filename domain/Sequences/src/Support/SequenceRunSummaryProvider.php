@@ -21,6 +21,8 @@ use Domain\Sequences\Resolvers\SequenceRunResolver;
 /**
  * Sequence runs as the chat lines show them: the name, how long the run has run, frozen at its end, and each step
  * with whether it is done, runs now or waits. One run is read by its id, a batch in one query.
+ *
+ * @deprecated
  */
 final readonly class SequenceRunSummaryProvider implements SummaryProvider
 {

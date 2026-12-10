@@ -17,6 +17,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * A run's outcome where its notification leads: its safe summary, never a command, path, log or output; none once the
  * reader may no longer hear of it.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class RunOutcomePage extends PageObject

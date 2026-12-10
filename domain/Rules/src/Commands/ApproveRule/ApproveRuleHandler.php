@@ -11,6 +11,8 @@ use Domain\Rules\Resolvers\RuleResolver;
 
 /**
  * Approves the rule once, under its row lock, and notifies listeners once that has committed.
+ *
+ * @deprecated
  */
 final readonly class ApproveRuleHandler extends RuleCommandHandler
 {

@@ -8,6 +8,8 @@ use App\Actors\ActorReference;
 
 /**
  * The actor a caller asks about.
+ *
+ * @deprecated
  */
 final readonly class ActorSelection
 {

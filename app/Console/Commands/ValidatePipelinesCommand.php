@@ -7,6 +7,9 @@ namespace App\Console\Commands;
 use App\Bus\Pipelines\Support\PipelineValidator;
 use Illuminate\Console\Command;
 
+/**
+ * @deprecated
+ */
 final class ValidatePipelinesCommand extends Command
 {
     protected $signature = 'journal:pipelines';

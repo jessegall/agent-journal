@@ -11,6 +11,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * A hook the driver's adapter does not map; it is refused by name, never allowed by default.
+ *
+ * @deprecated
  */
 final class UnsupportedHook extends LogicException
 {

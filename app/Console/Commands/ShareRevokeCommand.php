@@ -12,6 +12,8 @@ use Illuminate\Console\Command;
 
 /**
  * The owner revokes a share or dismisses a proposal from the command line, under a request key.
+ *
+ * @deprecated
  */
 final class ShareRevokeCommand extends Command
 {

@@ -6,6 +6,8 @@ namespace App\Messages\Enums;
 
 /**
  * What a reader does after its first read of a message: only looks, or takes part beside other readers.
+ *
+ * @deprecated
  */
 enum ReaderAction: string
 {

@@ -14,6 +14,8 @@ use Illuminate\Console\Command;
 
 /**
  * Sets what a profile's agents get of a skill: none, access, or mandatory at the start of a session.
+ *
+ * @deprecated
  */
 final class SkillAccessCommand extends Command
 {

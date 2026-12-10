@@ -22,6 +22,8 @@ use App\Support\Data\RecordIdentity;
 /**
  * An agent's numbered output that went on past its wait. While it runs the state delegates; once a result is
  * recorded, or corrected, the agent is told of that revision until it reads the output, and then the state finishes.
+ *
+ * @deprecated
  */
 #[StateType('core.processes.output', schemaVersion: 1)]
 final class OutputState extends AgentState implements DurableState, FinishingState, InstructingState, SubjectState, UniqueSubjectState, WaitingState

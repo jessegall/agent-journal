@@ -16,6 +16,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The receipt of one sign-in start under the owner's request key: the attempt it started or rejoined, whether it adds
  * an account or renews one, the account it made, renewed or matched when the reader may read it, the method it
  * actually uses and its state now, also after it ended; or why it has none.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class SignInReceiptData extends Data

@@ -23,6 +23,8 @@ use Illuminate\Support\Collection;
 
 /**
  * Previews or removes the stored output of ended runs; any run that has not ended refuses the whole clean.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class CleanProcessOutputHandler implements CommandHandler

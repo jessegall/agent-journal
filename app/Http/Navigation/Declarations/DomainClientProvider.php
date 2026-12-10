@@ -9,6 +9,9 @@ use App\Http\Navigation\Contracts\NavigationProvider;
 use App\Http\Navigation\Contracts\SidebarGroupProvider;
 use App\Records\Contracts\TypeProvider;
 
+/**
+ * @deprecated
+ */
 final readonly class DomainClientProvider implements MenuProvider, NavigationProvider, SidebarGroupProvider, TypeProvider
 {
     private NavigationProvider|null $navigation;

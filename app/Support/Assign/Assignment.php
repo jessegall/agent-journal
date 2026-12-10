@@ -8,6 +8,8 @@ use App\Support\Data\RecordIdentity;
 
 /**
  * The one current holder of a record, with the reference a later change must name.
+ *
+ * @deprecated
  */
 final readonly class Assignment
 {

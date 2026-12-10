@@ -24,6 +24,9 @@ use Domain\Scripts\Support\ScriptExampleLibrary;
 use Generator;
 use Illuminate\Support\Str;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 
 final readonly class LoadScriptTemplateHandler extends ProfileCommandHandler

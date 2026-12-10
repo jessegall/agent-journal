@@ -8,6 +8,8 @@ use App\Mcp\Data\OverviewSection;
 
 /**
  * An owner's section of the calling agent's overview, read through the owner's own readers for the caller only.
+ *
+ * @deprecated
  */
 interface OverviewContribution
 {

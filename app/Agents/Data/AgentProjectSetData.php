@@ -14,6 +14,8 @@ use Spatie\LaravelData\Data;
 /**
  * The projects an agent works in, each in its mode, and the one it starts in, always one of them; an empty set starts
  * in scratch. Equal sets hold the same projects, modes and main, whatever their order.
+ *
+ * @deprecated
  */
 final class AgentProjectSetData extends Data
 {

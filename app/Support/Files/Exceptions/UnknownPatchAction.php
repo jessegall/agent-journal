@@ -6,6 +6,9 @@ namespace App\Support\Files\Exceptions;
 
 use UnexpectedValueException;
 
+/**
+ * @deprecated
+ */
 final class UnknownPatchAction extends UnexpectedValueException
 {
     public static function forAction(string $action): self

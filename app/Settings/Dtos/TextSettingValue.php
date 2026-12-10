@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * Text for a text setting.
+ *
+ * @deprecated
  */
 final class TextSettingValue extends Dto implements SettingValue
 {

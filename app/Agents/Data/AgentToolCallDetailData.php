@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * What one logged tool call sent and got back: the arguments and the answer, each as the JSON text that passed.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class AgentToolCallDetailData extends Data

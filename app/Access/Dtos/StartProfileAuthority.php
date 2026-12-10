@@ -10,6 +10,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * An agent's authority: the admitted profile revision its session was started with.
+ *
+ * @deprecated
  */
 final class StartProfileAuthority extends Dto implements AuthoritySource
 {

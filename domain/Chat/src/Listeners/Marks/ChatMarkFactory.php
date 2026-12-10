@@ -15,6 +15,8 @@ use Domain\Chat\Contracts\Marks\ChatMark;
  * @template-contravariant TEvent of Event
  *
  * @template-covariant TMark of ChatMark
+ *
+ * @deprecated
  */
 abstract class ChatMarkFactory implements Listener
 {

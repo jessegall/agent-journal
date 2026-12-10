@@ -12,6 +12,8 @@ use Generator;
 
 /**
  * Leaves the inboxes the actor departs through the command of the domain that holds them.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class EndActorInboxParticipationHandler implements CommandHandler

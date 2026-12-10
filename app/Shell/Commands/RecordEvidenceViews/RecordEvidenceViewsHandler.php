@@ -8,6 +8,9 @@ use App\Bus\Contracts\CommandHandler;
 use App\Processes\Models\ProcessRun;
 use App\Resolvers\Processes\ProcessRunResolver;
 
+/**
+ * @deprecated
+ */
 final readonly class RecordEvidenceViewsHandler implements CommandHandler
 {
     /**

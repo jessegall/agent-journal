@@ -14,6 +14,8 @@ use RuntimeException;
 /**
  * An owner's approval was refused: the declaration conflicts with an active rule, or the reader and proof it names do
  * not prove this exact declaration revision.
+ *
+ * @deprecated
  */
 final class ApprovalRefused extends RuntimeException implements CodedRefusal, CommandRefusal
 {

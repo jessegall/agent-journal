@@ -14,6 +14,8 @@ use App\Shell\Enums\TokenType;
 /**
  * Steps past function name, or function name (), before a function body; arguments after the name make the line
  * invalid.
+ *
+ * @deprecated
  */
 final readonly class SkipKeywordFunctionHeader implements Pipe
 {

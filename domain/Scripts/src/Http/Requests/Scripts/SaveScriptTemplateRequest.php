@@ -10,6 +10,8 @@ use Illuminate\Container\Attributes\Scoped;
 
 /**
  * @extends DataFormRequest<ScriptTemplateInput>
+ *
+ * @deprecated
  */
 #[Scoped]
 final class SaveScriptTemplateRequest extends DataFormRequest

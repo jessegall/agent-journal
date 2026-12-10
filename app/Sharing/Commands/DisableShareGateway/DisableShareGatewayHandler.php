@@ -20,6 +20,8 @@ use App\Support\Resolver\Attributes\Lock;
  * Locks the installation, the configuration and its unended shares by id; revokes every one of them, then cancels the
  * configuration's waiting opens, requests a close when an endpoint still runs and disables the configuration, all in
  * one transaction.
+ *
+ * @deprecated
  */
 final readonly class DisableShareGatewayHandler extends SharingCommandHandler
 {

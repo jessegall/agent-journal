@@ -14,6 +14,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 /**
  * overview_read: the caller's session, the state its stack answers from and each owner's counts of its work.
+ *
+ * @deprecated
  */
 #[IsReadOnly]
 #[Name('overview_read')]

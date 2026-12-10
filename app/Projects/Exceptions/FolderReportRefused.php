@@ -11,6 +11,8 @@ use RuntimeException;
 
 /**
  * A folder report the journal no longer waits for: the script on the owner's machine prints the refusal as it reads.
+ *
+ * @deprecated
  */
 final class FolderReportRefused extends RuntimeException implements CommandRefusal
 {

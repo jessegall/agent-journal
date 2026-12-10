@@ -11,6 +11,8 @@ use Domain\Comments\Dtos\Support\CommentPosition;
 
 /**
  * The comment a document or report command posts on its record, as the child command its handler yields.
+ *
+ * @deprecated
  */
 final readonly class RecordCommentPoster
 {

@@ -11,6 +11,8 @@ use App\Bus\Contracts\Events\Listener;
 /**
  * Notifies the owner's Accounts page to reread when a committed Profiles fact it shows arrives, naming the driver and
  * the account, attempt or notice the fact is about.
+ *
+ * @deprecated
  */
 final readonly class NotifyAccountsPage implements Listener
 {

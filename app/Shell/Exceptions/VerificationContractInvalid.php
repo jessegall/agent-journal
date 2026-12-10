@@ -8,6 +8,8 @@ use LogicException;
 
 /**
  * A verification contract was declared with a field no contract may have; the message names the field.
+ *
+ * @deprecated
  */
 final class VerificationContractInvalid extends LogicException
 {

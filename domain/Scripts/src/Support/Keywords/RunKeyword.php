@@ -14,6 +14,9 @@ use Domain\Scripts\Dtos\ScriptKeywordDefinition;
 use Domain\Scripts\Enums\SyntaxForm;
 use Domain\Scripts\Support\CompileContext;
 
+/**
+ * @deprecated
+ */
 final readonly class RunKeyword implements ScriptStatement
 {
     public static function definition(): ScriptKeywordDefinition

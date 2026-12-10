@@ -8,6 +8,8 @@ use App\States\Contracts\Events\Event;
 
 /**
  * A profile's script run stopped at a line to wait for a step.
+ *
+ * @deprecated
  */
 final readonly class ScriptRunSuspended implements Event
 {

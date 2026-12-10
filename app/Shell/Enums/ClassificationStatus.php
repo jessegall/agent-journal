@@ -6,6 +6,8 @@ namespace App\Shell\Enums;
 
 /**
  * Whether a classification rule classifies commands with its active revision, or was retired by the owner.
+ *
+ * @deprecated
  */
 enum ClassificationStatus: string
 {

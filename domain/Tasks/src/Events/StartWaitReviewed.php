@@ -10,6 +10,8 @@ use Domain\Tasks\Contracts\StartWaitEvent;
 /**
  * An agent's wait to start a task was read again: the prerequisites still unmet, or that the wait ended. Its version
  * only grows, so a reader keeps the newest review and drops a late one.
+ *
+ * @deprecated
  */
 final readonly class StartWaitReviewed implements StartWaitEvent, TaskEvent
 {

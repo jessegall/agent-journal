@@ -16,6 +16,8 @@ use Spatie\LaravelData\Dto;
  * a record, its complete-reference hit when the words are one, and its long text, when it offers passages.
  *
  * @template TModel of Model
+ *
+ * @deprecated
  */
 final class TieredSearchSource extends Dto
 {

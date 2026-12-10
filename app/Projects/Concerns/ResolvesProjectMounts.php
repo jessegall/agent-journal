@@ -17,6 +17,8 @@ use App\Sessions\Models\SessionProject;
  * The mounts a start of a session's container gets, the project it starts in first: every project the session works
  * in, from its verified export, the folder itself or the agent's worktree of it, which PrepareSessionWorkspaces made;
  * none for a session in scratch. The class using it takes a ProjectExportCatalogue named exports.
+ *
+ * @deprecated
  */
 trait ResolvesProjectMounts
 {

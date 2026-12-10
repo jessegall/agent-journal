@@ -6,6 +6,9 @@ namespace App\Shell\Receipts;
 
 use App\Bus\Contracts\ReceiptCommand;
 
+/**
+ * @deprecated
+ */
 final readonly class ReceiptTarget
 {
     private ReceiptCommand|null $command;

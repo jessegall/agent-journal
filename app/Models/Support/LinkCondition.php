@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Narrows a query of records the caller may read to those linked, in either direction, to one record.
+ *
+ * @deprecated
  */
 final readonly class LinkCondition
 {

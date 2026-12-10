@@ -9,6 +9,8 @@ use Throwable;
 
 /**
  * The journal answered a hook call successfully but its body is not a driver reply.
+ *
+ * @deprecated
  */
 final class DriverReplyMalformed extends RuntimeException
 {

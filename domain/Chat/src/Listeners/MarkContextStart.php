@@ -12,6 +12,8 @@ use Domain\Chat\Commands\MarkContextStart\MarkContextStartCommand;
 
 /**
  * An agent's context started: its chats mark the session start, resume, clear or compaction.
+ *
+ * @deprecated
  */
 final readonly class MarkContextStart implements Listener
 {

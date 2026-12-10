@@ -6,6 +6,9 @@ namespace App\States\Exceptions;
 
 use LogicException;
 
+/**
+ * @deprecated
+ */
 final class StateTypesFrozen extends LogicException
 {
     public static function forKey(string $typeKey): self

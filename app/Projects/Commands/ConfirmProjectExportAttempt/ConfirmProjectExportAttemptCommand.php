@@ -12,6 +12,8 @@ use App\Projects\ProjectCommand;
  * check and bind, and the request ends confirmed.
  *
  * @extends ProjectCommand<ConfirmedProjectExport>
+ *
+ * @deprecated
  */
 final readonly class ConfirmProjectExportAttemptCommand extends ProjectCommand
 {

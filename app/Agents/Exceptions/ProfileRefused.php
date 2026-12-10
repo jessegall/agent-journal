@@ -11,6 +11,8 @@ use RuntimeException;
 /**
  * A profile cannot make a start or a turn safe: an unresolved path, account settings or an argument that would undo
  * the profile, or a session whose profile revision was retired.
+ *
+ * @deprecated
  */
 final class ProfileRefused extends RuntimeException implements CommandRefusal
 {

@@ -43,6 +43,8 @@ use PhpOption\Option;
  * @method LinkResolver<T> newestFirst()
  * @method LinkResolver<T> acrossProjects()
  * @method LinkResolver<T> ofProject(string $projectId)
+ *
+ * @deprecated
  */
 class LinkResolver extends ModelResolver
 {

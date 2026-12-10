@@ -9,6 +9,8 @@ use LogicException;
 
 /**
  * A code read of a root folder other than the project: only the project's own code is kept for the life of a process.
+ *
+ * @deprecated
  */
 final class CodeReadOutsideProject extends LogicException
 {

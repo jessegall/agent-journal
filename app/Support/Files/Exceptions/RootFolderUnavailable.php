@@ -9,6 +9,8 @@ use RuntimeException;
 
 /**
  * A root folder whose folder on the host is not configured or does not exist, found when the root folder is first used.
+ *
+ * @deprecated
  */
 final class RootFolderUnavailable extends RuntimeException
 {

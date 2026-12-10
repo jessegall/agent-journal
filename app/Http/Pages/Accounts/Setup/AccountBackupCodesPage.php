@@ -13,6 +13,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The backup codes of the two-step sign-in just turned on, to copy or download before going on.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class AccountBackupCodesPage extends AccountSetupPageLayout

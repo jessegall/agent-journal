@@ -6,6 +6,9 @@ namespace App\Assignments\Exceptions;
 
 use LogicException;
 
+/**
+ * @deprecated
+ */
 final class AssignmentTypeRepeated extends LogicException
 {
     public static function for(string $type): self

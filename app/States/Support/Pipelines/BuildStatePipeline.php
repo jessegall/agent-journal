@@ -15,6 +15,8 @@ use App\States\Support\StateLoading\StateArgumentList;
  * into it and give it its collaborators.
  *
  * @implements PipelineDefinition<StateArgumentList, AgentState>
+ *
+ * @deprecated
  */
 final readonly class BuildStatePipeline implements PipelineDefinition
 {

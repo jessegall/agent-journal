@@ -7,6 +7,9 @@ namespace Domain\Scripts\Data;
 use Domain\Scripts\Enums\ComparisonOperator;
 use Spatie\LaravelData\Data;
 
+/**
+ * @deprecated
+ */
 final class ScriptComparison extends Data
 {
     public function __construct(

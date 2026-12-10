@@ -15,6 +15,8 @@ use Spatie\LaravelData\Optional;
 /**
  * One declared setting: its key within its owner, its label and the type of value it holds. Exported because a group
  * lists its settings by it.
+ *
+ * @deprecated
  */
 interface Setting
 {

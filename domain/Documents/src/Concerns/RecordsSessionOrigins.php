@@ -15,6 +15,8 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * Names the links of a record a handler made to the agent session that made it, or to the sessions of the record it
  * came from, for the handler to yield. The class using it takes the request's CurrentSession named currentSession.
+ *
+ * @deprecated
  */
 trait RecordsSessionOrigins
 {

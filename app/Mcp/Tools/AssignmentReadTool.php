@@ -18,6 +18,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 /**
  * assignments_read: who holds one record, with the assignment reference a deliberate change must name.
+ *
+ * @deprecated
  */
 #[IsReadOnly]
 #[Name('assignments_read')]

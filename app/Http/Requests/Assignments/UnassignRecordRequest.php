@@ -11,6 +11,8 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * Which record to release and the assignment it is expected to have now.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class UnassignRecordRequest extends FormRequest

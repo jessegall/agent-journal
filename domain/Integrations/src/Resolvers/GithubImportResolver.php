@@ -45,6 +45,8 @@ use PhpOption\Option;
  * @method GithubImportResolver<T> createdAfter(CarbonImmutable $moment)
  * @method GithubImportResolver<T> oldestFirst()
  * @method GithubImportResolver<T> updatedSince(CarbonImmutable $moment)
+ *
+ * @deprecated
  */
 class GithubImportResolver extends ModelResolver
 {

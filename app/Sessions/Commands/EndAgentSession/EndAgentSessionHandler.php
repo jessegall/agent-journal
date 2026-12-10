@@ -22,6 +22,8 @@ use PhpOption\Option;
 /**
  * Ends a session whose driver has stopped: its live turn exits, its projects are released, its states close and its
  * token is revoked; the session a switch waited for then opens.
+ *
+ * @deprecated
  */
 
 #[Atomic]

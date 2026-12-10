@@ -9,6 +9,9 @@ use App\Agents\Inputs\StopRequested;
 use App\States\Decisions\StateReplyDecision;
 use Closure;
 
+/**
+ * @deprecated
+ */
 final class RefusesStop extends Behaviour
 {
     /**

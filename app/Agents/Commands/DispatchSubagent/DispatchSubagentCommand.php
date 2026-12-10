@@ -16,6 +16,8 @@ use App\Bus\Attributes\RetainedActorRequestKey;
  * inbox reads existing memberships.
  *
  * @extends AgentCommand<DispatchedAgentData>
+ *
+ * @deprecated
  */
 #[NeedsOneSnapshot]
 #[RetainedActorRequestKey]

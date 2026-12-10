@@ -8,6 +8,8 @@ use App\Actors\ActorReference;
 
 /**
  * The session stacks the operation of whoever acts in this request must be admitted to, from its type's provider.
+ *
+ * @deprecated
  */
 interface ActorStackSessionReader
 {

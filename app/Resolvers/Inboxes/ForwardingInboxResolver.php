@@ -17,6 +17,8 @@ use PhpOption\Option;
  * The actor's oldest forwarding inbox; none when the actor is attached to no forwarding inbox.
  *
  * @extends AbstractResolver<Option<Inbox>>
+ *
+ * @deprecated
  */
 final class ForwardingInboxResolver extends AbstractResolver
 {

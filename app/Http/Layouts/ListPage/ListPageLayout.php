@@ -47,6 +47,8 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
  * request asks for it.
  *
  * @template TItem
+ *
+ * @deprecated
  */
 abstract class ListPageLayout extends PageObject implements ChildPageProvider
 {

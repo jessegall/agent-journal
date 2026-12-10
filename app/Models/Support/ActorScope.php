@@ -15,6 +15,8 @@ use Illuminate\Database\Eloquent\Scope;
  * serves many requests never keeps an earlier request's actor.
  *
  * @implements Scope<Model>
+ *
+ * @deprecated
  */
 final readonly class ActorScope implements Scope
 {

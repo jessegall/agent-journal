@@ -10,6 +10,8 @@ use PhpOption\Option;
 
 /**
  * What the owner does to every problem at once: show all hidden ones again.
+ *
+ * @deprecated
  */
 enum ProblemBulkAction: string implements ProblemChange
 {

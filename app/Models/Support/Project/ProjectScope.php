@@ -16,6 +16,8 @@ use Illuminate\Database\Eloquent\Scope;
  * that serves many requests never keeps an earlier request's choice.
  *
  * @implements Scope<Model>
+ *
+ * @deprecated
  */
 final readonly class ProjectScope implements Scope
 {

@@ -9,6 +9,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * What the owner's request key of a sign-in start says: it started or rejoined an attempt, was refused, is still being
  * written, no longer answers, or names no start the owner made.
+ *
+ * @deprecated
  */
 #[TypeScript]
 enum SignInReceiptStatus: string

@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One line of an agent's tool call log: the tool, its outcome (ok or the refusal's code), how long it took and when.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class AgentToolCallListItemData extends Data

@@ -9,6 +9,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One command reached by a rehearsal, with its run-local response.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ScriptTestReceipt extends Data

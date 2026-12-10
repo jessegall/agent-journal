@@ -12,6 +12,8 @@ use App\Assignments\Exceptions\AssignmentTypeRepeated;
 /**
  * Where the application's composition registers which provider answers for each record type and actor type. Only the
  * domain foundation and Core's own providers call it, while the application boots.
+ *
+ * @deprecated
  */
 interface AssignmentRegistration
 {

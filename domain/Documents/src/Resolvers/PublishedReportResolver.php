@@ -15,6 +15,8 @@ use Domain\Documents\Models\Report;
  * The shared, published report a reference names, by number or id; a reference no such report has is refused as a missing report.
  *
  * @extends AbstractResolver<Report>
+ *
+ * @deprecated
  */
 final class PublishedReportResolver extends AbstractResolver
 {

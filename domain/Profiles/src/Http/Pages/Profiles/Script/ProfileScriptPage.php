@@ -45,6 +45,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The script page of one profile: its draft and the language the editor highlights, completes and checks.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ProfileScriptPage extends PageObject

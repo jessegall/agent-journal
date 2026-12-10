@@ -11,6 +11,9 @@ use App\States\Data\StackTarget;
 use App\States\References\SubjectReference;
 use App\States\StartPayloads\SessionStart;
 
+/**
+ * @deprecated
+ */
 abstract class SessionRootState extends AgentState implements BaseState, SubjectState, UniqueState
 {
     protected readonly StackTarget $target;

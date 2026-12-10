@@ -20,6 +20,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A profile revision as it is sent out: the one value the model gives through asResource().
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ProfileRevisionResource extends Resource

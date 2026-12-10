@@ -24,6 +24,8 @@ use Illuminate\Container\Container;
 /**
  * Every shareable record type by its alias: its model, provider, advertised capabilities and the relations its model
  * declared, read once at boot. It keeps class names only and builds a provider when one is asked for.
+ *
+ * @deprecated
  */
 final class ShareRecordRegistry
 {

@@ -10,6 +10,8 @@ use App\Records\Contracts\RecordProviderRegistration;
 
 /**
  * Registers the record providers the domain declares, so Core can read and link its records by alias.
+ *
+ * @deprecated
  */
 final readonly class LinkRecordsBootstrapper implements DomainBootstrapper
 {

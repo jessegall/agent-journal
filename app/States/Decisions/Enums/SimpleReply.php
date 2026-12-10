@@ -7,6 +7,9 @@ namespace App\States\Decisions\Enums;
 use App\Drivers\Hooks\Enums\ReplyType;
 use App\States\Contracts\Reply;
 
+/**
+ * @deprecated
+ */
 enum SimpleReply: string implements Reply
 {
     case Delegate = 'delegate';

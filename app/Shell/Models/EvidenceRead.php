@@ -39,6 +39,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property-read SegmentRun $segmentRun
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class EvidenceRead extends JournalModel implements ProjectOwned
 {

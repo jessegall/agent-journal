@@ -8,6 +8,8 @@ use RuntimeException;
 
 /**
  * The phase asked for by its id does not exist.
+ *
+ * @deprecated
  */
 final class PhaseMissing extends RuntimeException
 {

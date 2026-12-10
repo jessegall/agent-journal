@@ -11,6 +11,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * A dispatch the dispatcher took: the request it starts and the claim its child proves it holds the dispatch with.
+ *
+ * @deprecated
  */
 final class TurnDispatchClaim extends Data
 {

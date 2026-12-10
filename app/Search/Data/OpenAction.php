@@ -9,6 +9,8 @@ use Spatie\LaravelData\Data;
 /**
  * The read that opens a hit: the owner's tool and its arguments, such as tasks_read with task_id. The palette
  * follows the same record to its page.
+ *
+ * @deprecated
  */
 final class OpenAction extends Data
 {

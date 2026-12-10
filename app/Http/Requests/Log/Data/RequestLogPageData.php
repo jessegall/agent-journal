@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * A page of the request log, newest first: its rows, how many requests the log keeps and how many match the filters,
  * and the oldest row's id when an older page follows.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class RequestLogPageData extends Data

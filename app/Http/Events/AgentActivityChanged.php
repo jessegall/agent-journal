@@ -9,6 +9,8 @@ use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 
 /**
  * Asks the recipient's activity views to read again.
+ *
+ * @deprecated
  */
 final readonly class AgentActivityChanged implements ShouldBroadcast, WebEvent
 {

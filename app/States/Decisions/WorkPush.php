@@ -10,6 +10,9 @@ use App\States\Contracts\Work\UniqueSubjectState;
 use App\States\Enums\PushMode;
 use App\Support\Data\RecordIdentity;
 
+/**
+ * @deprecated
+ */
 final readonly class WorkPush implements StackWork
 {
     public function __construct(

@@ -10,6 +10,9 @@ use Domain\Integrations\Exceptions\GithubImportRefused;
 use Domain\Integrations\Models\GithubImport;
 use Domain\Integrations\Resolvers\GithubImportResolver;
 
+/**
+ * @deprecated
+ */
 final readonly class FailGithubCloneHandler extends IntegrationCommandHandler
 {
     /**

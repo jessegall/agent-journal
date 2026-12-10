@@ -6,6 +6,8 @@ namespace App\Messages\Events;
 
 /**
  * A kept upload is carried by the message it was sent with.
+ *
+ * @deprecated
  */
 final readonly class UploadAttached implements MessageEvent
 {

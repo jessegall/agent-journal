@@ -9,6 +9,8 @@ use Closure;
 
 /**
  * Runs storage statements under a deadline the database enforces, so a slow statement is cancelled.
+ *
+ * @deprecated
  */
 interface StatementDeadlineRunner
 {

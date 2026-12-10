@@ -13,6 +13,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * A Suggest, Apply or Undo on the graph of the plan the route names; the graph's version it was read at comes along.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class PlanGraphRequest extends FormRequest

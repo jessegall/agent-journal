@@ -21,6 +21,8 @@ use Illuminate\Contracts\Foundation\Application;
  * Runs one engine pass as a fresh operation: new scoped instances, a deadline that counts down the pass budget, its
  * own read measurement and the engine as actor. Afterwards nothing of it is left: no actor, no grant, no open
  * transaction and no scoped instance. It keeps no scoped object between passes.
+ *
+ * @deprecated
  */
 final readonly class EnginePass
 {

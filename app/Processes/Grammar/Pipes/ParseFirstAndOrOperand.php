@@ -14,6 +14,8 @@ use App\Processes\Support\PipelineAdapter;
  * Reads the first pipeline of an and-or chain.
  *
  * @extends PipelineAdapter<UnparsedNode, NodeRead>
+ *
+ * @deprecated
  */
 final readonly class ParseFirstAndOrOperand extends PipelineAdapter
 {

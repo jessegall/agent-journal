@@ -15,6 +15,8 @@ use PhpOption\Option;
 
 /**
  * @extends PageDataResolver<string|null>
+ *
+ * @deprecated
  */
 #[Scoped]
 final class StartProjectIdDataResolver extends PageDataResolver

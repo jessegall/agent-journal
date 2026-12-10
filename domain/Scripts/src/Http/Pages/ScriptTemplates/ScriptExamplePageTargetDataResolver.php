@@ -14,6 +14,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * The built-in example an example's page is about, read as a template; a key no example has is not found.
  *
  * @extends PageDataResolver<ScriptTemplatePageTargetData>
+ *
+ * @deprecated
  */
 #[Scoped]
 final class ScriptExamplePageTargetDataResolver extends PageDataResolver

@@ -6,6 +6,8 @@ namespace App\Support\Resolver\Contracts;
 
 /**
  * Validates the scopes a read declares, in one respect, before anything reads with them.
+ *
+ * @deprecated
  */
 interface ScopeValidator
 {

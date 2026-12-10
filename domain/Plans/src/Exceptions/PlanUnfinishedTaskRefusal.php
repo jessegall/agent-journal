@@ -13,6 +13,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * A finish of a plan that is not started, or whose tasks still need work.
+ *
+ * @deprecated
  */
 final class PlanUnfinishedTaskRefusal extends RuntimeException implements CodedRefusal, CommandRefusal
 {

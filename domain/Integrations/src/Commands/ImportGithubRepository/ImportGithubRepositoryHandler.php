@@ -23,6 +23,9 @@ use Generator;
 use PhpOption\Option;
 use PhpOption\Some;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 
 final readonly class ImportGithubRepositoryHandler extends IntegrationCommandHandler

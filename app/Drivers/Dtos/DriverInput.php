@@ -8,6 +8,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * One line written to a kept provider's stdin, without its line break.
+ *
+ * @deprecated
  */
 final class DriverInput extends Dto
 {

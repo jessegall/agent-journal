@@ -11,6 +11,8 @@ use Domain\Tasks\Contracts\Work\Focusable;
 
 /**
  * Moves an agent's one focus onto a record, or takes it off, under the agent's lock.
+ *
+ * @deprecated
  */
 trait MovesAgentFocus
 {

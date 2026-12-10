@@ -6,6 +6,8 @@ namespace App\Sessions\Enums;
 
 /**
  * Where a session's turn stands: none runs, its container is being made, the agent works in it, or it ended badly.
+ *
+ * @deprecated
  */
 enum TurnStatus: string
 {

@@ -10,6 +10,8 @@ use App\Processes\ProcessCommand;
  * Notes the process group a watched run's command leads once it started. Only the watched process supervisor runs it.
  *
  * @extends ProcessCommand<null>
+ *
+ * @deprecated
  */
 final readonly class RecordWatchedProcessGroupCommand extends ProcessCommand
 {

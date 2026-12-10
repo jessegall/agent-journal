@@ -14,6 +14,8 @@ use App\Projects\ProjectTarget;
  * start; giving the same project and mode again changes nothing.
  *
  * @extends ProjectCommand<null>
+ *
+ * @deprecated
  */
 final readonly class GiveProjectToAgentCommand extends ProjectCommand implements ProjectTarget
 {

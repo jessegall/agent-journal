@@ -13,6 +13,8 @@ use Inertia\Response;
 
 /**
  * The Agents page, on its own address and with an agent read beside the list, rendered from its page object.
+ *
+ * @deprecated
  */
 final readonly class AgentsController extends JournalController
 {

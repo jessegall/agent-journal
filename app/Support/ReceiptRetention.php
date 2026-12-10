@@ -12,6 +12,8 @@ use Carbon\CarbonImmutable;
 /**
  * How long a command's receipt answers a repeat, and how long after that its key stays refused. A command that
  * declares no RequiresRequestKey keeps its receipt 30 days and then forgets the key.
+ *
+ * @deprecated
  */
 final readonly class ReceiptRetention
 {

@@ -15,6 +15,8 @@ use PhpOption\Option;
 /**
  * The bytes of settled files kept for repeated reads in one process, keyed by real path and dropped least recently
  * read first once they pass the byte limit. It counts every open it causes, per real path.
+ *
+ * @deprecated
  */
 final class FileContentCache
 {

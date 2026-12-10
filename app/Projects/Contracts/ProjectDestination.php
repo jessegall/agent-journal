@@ -10,6 +10,8 @@ use PhpOption\Option;
 
 /**
  * Where an entry's create goes: the project its sender chose, else the one selected.
+ *
+ * @deprecated
  */
 interface ProjectDestination
 {

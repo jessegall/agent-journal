@@ -8,6 +8,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * Which ways of working in a folder its probes proved, each on its own; a way not yet probed is not proved.
+ *
+ * @deprecated
  */
 final class ProjectFolderCapabilitiesData extends Data
 {

@@ -10,6 +10,9 @@ use Domain\Tasks\Exceptions\TaskChangedSinceRead;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resolvers\TaskResolver;
 
+/**
+ * @deprecated
+ */
 final readonly class CancelTaskHandler extends TaskCommandHandler
 {
     /**

@@ -10,6 +10,8 @@ use App\Setups\SetupCommand;
  * The owner starts a setup over from its first step.
  *
  * @extends SetupCommand<null>
+ *
+ * @deprecated
  */
 final readonly class RestartSetupCommand extends SetupCommand
 {

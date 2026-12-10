@@ -9,6 +9,8 @@ use RuntimeException;
 
 /**
  * A plan's review cannot change as asked; the message is safe to show to whoever asked.
+ *
+ * @deprecated
  */
 final class PlanReviewRefused extends RuntimeException implements CommandRefusal
 {

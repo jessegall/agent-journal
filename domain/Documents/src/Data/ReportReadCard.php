@@ -11,6 +11,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * Identifies a report and its state in a read result.
+ *
+ * @deprecated
  */
 final class ReportReadCard extends Data
 {

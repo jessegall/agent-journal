@@ -8,6 +8,8 @@ use App\Messages\Contracts\AdmittedAudience as AdmittedRecipientsContract;
 
 /**
  * The admitted audience: the configured owner, or nobody when none is configured.
+ *
+ * @deprecated
  */
 final readonly class AdmittedAudience implements AdmittedRecipientsContract
 {

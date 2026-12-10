@@ -9,6 +9,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The library with nothing open beside it.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class DocumentsIndexPage extends DocumentsPageLayout {}

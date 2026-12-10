@@ -11,6 +11,8 @@ use Domain\Plans\Contracts\PlanReviewEvent;
 
 /**
  * A plan's review was cancelled before a decision and the plan is Planned again. Raised only once that has committed.
+ *
+ * @deprecated
  */
 final readonly class PlanReviewCancelled implements ClientUpdate, ListSubjectFact, PlanEvent, PlanReviewEvent
 {

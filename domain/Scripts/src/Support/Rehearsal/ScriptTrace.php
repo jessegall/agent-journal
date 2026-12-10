@@ -12,6 +12,9 @@ use Domain\Scripts\Data\ScriptStageEffect;
 use Domain\Scripts\Data\ScriptTraceStep;
 use Domain\Scripts\Enums\ScriptEffectType;
 
+/**
+ * @deprecated
+ */
 final class ScriptTrace
 {
     /**

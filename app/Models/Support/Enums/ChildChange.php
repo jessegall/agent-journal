@@ -6,6 +6,8 @@ namespace App\Models\Support\Enums;
 
 /**
  * What happens to a child row that only its parent model may cause.
+ *
+ * @deprecated
  */
 enum ChildChange: string
 {

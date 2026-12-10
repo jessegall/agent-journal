@@ -14,6 +14,8 @@ use Generator;
 
 /**
  * Starts signing a new account of the driver in by the method, once the driver offers that sign-in.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class StartSignInHandler implements CommandHandler

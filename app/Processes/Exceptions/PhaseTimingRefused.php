@@ -14,6 +14,8 @@ use RuntimeException;
 
 /**
  * A test or check was refused before anything started because the caller's plan phase is not written yet.
+ *
+ * @deprecated
  */
 final class PhaseTimingRefused extends RuntimeException implements CodedRefusal, CommandRefusal
 {

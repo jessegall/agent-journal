@@ -17,6 +17,8 @@ use Generator;
 /**
  * Starts the plan once, under its row lock, by the same rule the plans read offers; a start that changed the plan
  * puts its working frame on the starting agent's stack in the same transaction.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class StartPlanHandler extends PlanCommandHandler

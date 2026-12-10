@@ -10,6 +10,8 @@ use Illuminate\Contracts\Validation\ValidationRule;
 
 /**
  * Fails a number below the sum of the named field over the items of the sibling list.
+ *
+ * @deprecated
  */
 final class AtLeastSumOfRule implements DataAwareRule, ValidationRule
 {

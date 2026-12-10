@@ -14,6 +14,8 @@ use App\Support\Data\RecordIdentity;
 
 /**
  * What a command did: one outcome for every record it was asked about, and only the actual changes.
+ *
+ * @deprecated
  */
 final readonly class AssignmentResult
 {

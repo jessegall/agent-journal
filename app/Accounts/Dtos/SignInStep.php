@@ -13,6 +13,8 @@ use PhpOption\Some;
 
 /**
  * What a look at a sign-in leaves to do: watch it again, nothing more, end it with a reason, or sign its account in.
+ *
+ * @deprecated
  */
 final readonly class SignInStep
 {

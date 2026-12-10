@@ -10,6 +10,8 @@ use App\Support\IdList;
 /**
  * These assignments ended: released, replaced by a new one, or removed. Raised once the change has committed, so a
  * reader holding any of them knows it no longer stands.
+ *
+ * @deprecated
  */
 final readonly class AssignmentsEnded implements AssignmentEvent
 {

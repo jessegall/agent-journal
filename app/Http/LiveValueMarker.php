@@ -18,6 +18,8 @@ use PhpOption\Option;
 /**
  * Inertia props that refresh on the events named for them: each is marked live on the viewer's own channel, and a
  * guest, who has no channel, gets the same prop unmarked.
+ *
+ * @deprecated
  */
 final readonly class LiveValueMarker implements LivePagePropsContract
 {

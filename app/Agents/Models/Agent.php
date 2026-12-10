@@ -141,6 +141,8 @@ use PhpOption\Option;
  * @property-read int|null $waiting_messages_count
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 class Agent extends JournalModel implements
     Assignee,

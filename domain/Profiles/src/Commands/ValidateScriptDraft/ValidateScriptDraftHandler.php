@@ -17,6 +17,9 @@ use Domain\Profiles\Resolvers\ProfileResolver;
 use Domain\Profiles\Support\ProfileDraftValidator;
 use Generator;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 
 final readonly class ValidateScriptDraftHandler extends ProfileCommandHandler

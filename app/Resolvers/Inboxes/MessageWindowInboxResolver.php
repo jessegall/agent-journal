@@ -17,6 +17,8 @@ use Illuminate\Support\Collection;
  * The inboxes that hold a message sent in the window, each with only those messages loaded.
  *
  * @extends AbstractResolver<Collection<int, Inbox>>
+ *
+ * @deprecated
  */
 final class MessageWindowInboxResolver extends AbstractResolver
 {

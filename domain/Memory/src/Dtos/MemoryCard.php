@@ -13,6 +13,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * One memory as its owner's list shows it.
+ *
+ * @deprecated
  */
 final class MemoryCard extends Dto
 {

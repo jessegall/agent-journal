@@ -13,6 +13,8 @@ use Spatie\LaravelData\Dto;
 /**
  * A segment's output whose stored assessment is valid and whose run evidence the EvidenceValidator holds good: the
  * receipt of the result is written from it.
+ *
+ * @deprecated
  */
 final class VerifiedOutput extends Dto
 {

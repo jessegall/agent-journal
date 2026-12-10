@@ -7,6 +7,8 @@ namespace App\States\Engine\Enums;
 /**
  * When a listener receives its event: inside the command's own transaction, so a failure rolls the command back, or after
  * the real commit, through Laravel's dispatcher.
+ *
+ * @deprecated
  */
 enum ListenerLane: string
 {

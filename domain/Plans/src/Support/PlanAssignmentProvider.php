@@ -20,6 +20,8 @@ use PhpOption\Some;
 /**
  * Plans as assignable records: every signed-in actor may see every plan, and a plan's work is over once it is done or
  * cancelled.
+ *
+ * @deprecated
  */
 #[Scoped]
 final readonly class PlanAssignmentProvider implements AssignableProvider

@@ -10,6 +10,8 @@ use App\Support\Resolver\ResolverContext;
 /**
  * One restriction a resolver's read declares, such as the target project or the signed-in actor, applied through the
  * model's own named predicate.
+ *
+ * @deprecated
  */
 interface Scope
 {

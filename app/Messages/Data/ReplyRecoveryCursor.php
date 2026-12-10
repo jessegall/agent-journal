@@ -10,6 +10,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * Where reply recovery stands: the last reply's inbox, number and message, made from that message's resource.
+ *
+ * @deprecated
  */
 final class ReplyRecoveryCursor extends Data
 {

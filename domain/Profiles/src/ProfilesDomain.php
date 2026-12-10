@@ -30,7 +30,9 @@ use Domain\Profiles\Support\Skills\ProfilesSkill;
 use Domain\Profiles\Support\Skills\ScriptEditorSkill;
 use Domain\Scripts\ScriptsDomain;
 
-/** The reviewed profiles an owner can use to configure agents. */
+/** The reviewed profiles an owner can use to configure agents. 
+ * @deprecated
+ */
 final class ProfilesDomain extends Domain implements McpToolProvider, NavigationProvider, SkillProvider, TypeProvider
 {
     public function description(): string

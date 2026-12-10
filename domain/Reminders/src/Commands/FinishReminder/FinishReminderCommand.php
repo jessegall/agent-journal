@@ -10,6 +10,8 @@ use Domain\Reminders\ReminderCommand;
  * Marks one of the caller's open reminders done.
  *
  * @extends ReminderCommand<null>
+ *
+ * @deprecated
  */
 final readonly class FinishReminderCommand extends ReminderCommand
 {

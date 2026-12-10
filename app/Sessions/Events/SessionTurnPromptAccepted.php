@@ -10,6 +10,8 @@ use App\Sessions\Contracts\SessionTurnEvent;
 /**
  * The driver handed in exactly the prompt the turn was decided with, so every piece of work the turn carries reached
  * the agent.
+ *
+ * @deprecated
  */
 final readonly class SessionTurnPromptAccepted implements SessionEvent, SessionFact, SessionTurnEvent
 {

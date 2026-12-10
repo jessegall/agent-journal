@@ -14,6 +14,8 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 /**
  * An agent's page with a sheet open beside its General tab, at its own address, such as the agent's terminal: a domain
  * adds one with a page that extends this, a route of its own and registerChild().
+ *
+ * @deprecated
  */
 abstract class AgentSheetPageLayout extends AgentGeneralPage
 {

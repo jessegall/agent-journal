@@ -9,6 +9,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The saved templates or the built-in examples with none chosen: the list alone, its slot showing where to start.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ScriptTemplatesIndexPage extends ScriptTemplatesPageLayout {}

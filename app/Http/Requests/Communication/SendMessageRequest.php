@@ -9,6 +9,9 @@ use App\Messages\Commands\SendMessage\SendMessageCommand;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
+/**
+ * @deprecated
+ */
 #[Scoped]
 final class SendMessageRequest extends FormRequest
 {

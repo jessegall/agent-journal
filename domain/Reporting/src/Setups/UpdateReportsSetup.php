@@ -11,6 +11,8 @@ use Domain\Reporting\Http\Pages\UpdateReportsSetupPage;
 
 /**
  * The setup that explains update reports and offers to turn the reporter on, in one step.
+ *
+ * @deprecated
  */
 final readonly class UpdateReportsSetup implements SetupProvider
 {

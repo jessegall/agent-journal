@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One text option of a choice setting, with its label.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class StringChoiceOptionData extends Data

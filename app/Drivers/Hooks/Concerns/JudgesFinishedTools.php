@@ -13,6 +13,8 @@ use App\Support\Inputs\Data\HookIdentity;
 /**
  * A driver adapter's answer to a finished tool call: the journal's own tools are journal calls, any other is judged.
  * Each driver declares which of its tools are the journal's.
+ *
+ * @deprecated
  */
 trait JudgesFinishedTools
 {

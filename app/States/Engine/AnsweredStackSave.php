@@ -10,6 +10,8 @@ use App\Support\Storage\FrameRecordList;
 
 /**
  * Saves the stack a hook's answer left, the record the engine already holds under the hook's lock.
+ *
+ * @deprecated
  */
 final readonly class AnsweredStackSave
 {

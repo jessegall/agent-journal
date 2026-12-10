@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * The actor running a task's current run now, as the task reader names it; the label is absent when the caller may
  * not see that agent's name.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class TaskRunnerData extends Data

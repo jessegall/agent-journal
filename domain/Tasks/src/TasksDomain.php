@@ -46,6 +46,9 @@ use Domain\Tasks\Support\TaskLogSearchAccess;
 use Domain\Tasks\Support\TaskLogSearchProvider;
 use Domain\Tasks\Support\TaskRecordProvider;
 
+/**
+ * @deprecated
+ */
 final class TasksDomain extends Domain implements
     AssignableContributor,
     BaseStateProvider,

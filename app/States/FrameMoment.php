@@ -11,6 +11,9 @@ use App\States\Engine\Enums\StackMoment;
 use App\States\Frames\Frame;
 use App\Support\Reflection\Reflector;
 
+/**
+ * @deprecated
+ */
 final readonly class FrameMoment
 {
     public function __construct(public Frame $frame, public StackMoment $moment) {}

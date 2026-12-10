@@ -21,6 +21,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * An agent stack row as it is sent out: the one value the model gives through asResource().
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class AgentStackRecordResource extends Resource

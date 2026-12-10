@@ -22,6 +22,8 @@ use PhpOption\Option;
 /**
  * Users as holders of work: only a user the journal admits now may receive work, and names are display names, never an
  * email, so a previous owner keeps their name on the records they held.
+ *
+ * @deprecated
  */
 final readonly class UserAssigneeProvider implements AssigneeProvider
 {

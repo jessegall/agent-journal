@@ -7,6 +7,9 @@ namespace Domain\Chat\Http\Support;
 use App\Agents\Support\EditorInbox;
 use App\Sessions\Contracts\ProfileSettingsReader;
 
+/**
+ * @deprecated
+ */
 final readonly class EmbeddedEditorChat
 {
     public function __construct(

@@ -7,6 +7,9 @@ namespace App\Http\Enums;
 use App\Http\Concerns\NamesPageDataEvents;
 use App\Http\Contracts\LivePageData;
 
+/**
+ * @deprecated
+ */
 enum PageData: string implements LivePageData
 {
     use NamesPageDataEvents;

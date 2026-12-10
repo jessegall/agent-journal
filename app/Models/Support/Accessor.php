@@ -15,6 +15,8 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  * @template TSet
  *
  * @extends Attribute<TGet, TSet>
+ *
+ * @deprecated
  */
 final class Accessor extends Attribute
 {

@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One list tab of an agent's page: its key, name, empty notice and how many records it holds.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class AgentRecordListData extends Data

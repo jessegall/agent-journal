@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * Narrows a query to rows whose column holds the search words, without regard to case; no search or an empty one
  * keeps every row. The words are matched literally, so % and _ in them are no wildcards.
+ *
+ * @deprecated
  */
 final class TextSearch
 {

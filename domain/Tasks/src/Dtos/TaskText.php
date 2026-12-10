@@ -11,6 +11,8 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
  * A task's long texts, which a read gives only when it asks for them: its brief, result note and reasons.
+ *
+ * @deprecated
  */
 #[MapInputName(SnakeCaseMapper::class)]
 final class TaskText extends Dto

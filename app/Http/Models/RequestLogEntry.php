@@ -48,6 +48,8 @@ use Spatie\LaravelData\DataCollection;
  * @property-read RequestLogLine $request_line
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class RequestLogEntry extends JournalModel implements Prunable, RootModel
 {

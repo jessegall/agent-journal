@@ -34,6 +34,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property-read Share|null $share
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class ShareAudit extends JournalModel
 {

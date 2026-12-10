@@ -40,6 +40,8 @@ use App\States\Data\FactAddress;
 /**
  * Admits an actor's shell line to run, in the order the design checks it, and writes the admitted run; the reader
  * requests its checks still need are given back for the handler to open. RecordProcessRunHandler shows what it takes.
+ *
+ * @deprecated
  */
 trait AdmitsShellRuns
 {

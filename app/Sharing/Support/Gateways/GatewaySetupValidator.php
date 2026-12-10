@@ -7,6 +7,8 @@ namespace App\Sharing\Support\Gateways;
 /**
  * Whether a gateway can open endpoints with a configuration, and the plain sentences the owner reads for each piece
  * that is missing.
+ *
+ * @deprecated
  */
 final readonly class GatewaySetupValidator
 {

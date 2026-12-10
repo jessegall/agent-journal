@@ -12,6 +12,8 @@ use App\Shell\Enums\TokenType;
 
 /**
  * Steps past the && or || of an and-or chain, and the newlines and comments after it.
+ *
+ * @deprecated
  */
 final readonly class SkipAndOrOperator implements Pipe
 {

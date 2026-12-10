@@ -10,6 +10,8 @@ use Domain\Chat\Enums\ElementType;
 
 /**
  * How one element class goes on the wire: the literal type it is written as, its fields, and whether it holds children.
+ *
+ * @deprecated
  */
 final readonly class ElementDescriptor
 {

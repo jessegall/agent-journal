@@ -11,6 +11,8 @@ use Illuminate\Contracts\Auth\Access\Gate;
 /**
  * The private channel of one user: only that signed-in user joins it, and only while Access lets them use the
  * journal. The id in the channel name is compared with the session's user, never trusted on its own.
+ *
+ * @deprecated
  */
 final readonly class UserChannel
 {

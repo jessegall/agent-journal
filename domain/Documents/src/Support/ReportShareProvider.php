@@ -22,6 +22,8 @@ use Domain\Documents\Resolvers\ReportResolver;
 /**
  * Reports for a public share: a filed report discloses its immutable body, measured in the database before it is
  * loaded.
+ *
+ * @deprecated
  */
 final readonly class ReportShareProvider implements ShareRecordProvider
 {

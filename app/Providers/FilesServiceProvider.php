@@ -15,6 +15,8 @@ use Illuminate\Support\ServiceProvider;
 /**
  * Core's file funnel: one FileService for the life of the application, shared by the boot and every request, so they
  * share one content cache and one read flag.
+ *
+ * @deprecated
  */
 final class FilesServiceProvider extends ServiceProvider
 {

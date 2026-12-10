@@ -8,6 +8,8 @@ use App\Processes\Contracts\ProcessRunEvent;
 
 /**
  * A watched run's supervisor made the exec its command runs in.
+ *
+ * @deprecated
  */
 final readonly class ProcessRunExecRecorded implements ProcessEvent, ProcessRunEvent
 {

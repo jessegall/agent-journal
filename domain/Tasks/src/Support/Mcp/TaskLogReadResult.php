@@ -16,6 +16,8 @@ use PhpOption\Option;
  * One log line of a task, as search opened it, with the lines just before and after it. The task is read through
  * its details first, so a task the caller may not read is missing; a line the task no longer has is unavailable,
  * never answered by the task's summary.
+ *
+ * @deprecated
  */
 final readonly class TaskLogReadResult
 {

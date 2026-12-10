@@ -15,6 +15,8 @@ use Illuminate\Container\Attributes\Config;
 /**
  * One page of the request log under the filters an input names: the newest page with the log's counts, or the page
  * older than its cursor, read in one bounded query.
+ *
+ * @deprecated
  */
 final readonly class RequestLogPageReader
 {

@@ -9,6 +9,8 @@ use App\States\Contracts\Reply;
 
 /**
  * An answer that refuses with a reason the agent reads: a refused tool, prompt or stop.
+ *
+ * @deprecated
  */
 final readonly class Refused implements Reply
 {

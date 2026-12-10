@@ -10,6 +10,8 @@ use Spatie\LaravelData\Dto;
 /**
  * A stop as its driver reports it: the turn that stops, whether the agent already went on once after a refused stop,
  * and the words the agent closed the turn with, which only its terminal shows.
+ *
+ * @deprecated
  */
 final class StopDetail extends Dto
 {

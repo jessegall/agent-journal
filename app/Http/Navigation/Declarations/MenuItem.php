@@ -12,6 +12,8 @@ use Spatie\LaravelData\Optional;
  * An item a domain puts in a menu, keyed within that domain: it opens a page of its own domain or sends one of its own
  * actions, bound to the menu's record, and sits in a group of the menu, ordered by position then full key. Each change
  * returns a new item.
+ *
+ * @deprecated
  */
 final readonly class MenuItem
 {

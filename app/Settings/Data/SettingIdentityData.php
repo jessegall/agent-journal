@@ -9,6 +9,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * Where a setting or group lives: its owner, its key there, and both joined as owner.key for display only.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class SettingIdentityData extends Data

@@ -12,6 +12,8 @@ use App\Support\Resolver\Attributes\Load;
 
 /**
  * Puts each of the session's projects on its stack, with the folder the project has in the container.
+ *
+ * @deprecated
  */
 final readonly class AdmitSessionProjectsHandler implements CommandHandler
 {

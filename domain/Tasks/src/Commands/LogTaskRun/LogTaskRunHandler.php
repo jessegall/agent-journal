@@ -12,6 +12,9 @@ use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskLogEntry;
 use Domain\Tasks\Resolvers\TaskResolver;
 
+/**
+ * @deprecated
+ */
 final readonly class LogTaskRunHandler extends TaskCommandHandler
 {
     /**

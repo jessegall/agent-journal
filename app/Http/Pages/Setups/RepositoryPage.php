@@ -18,6 +18,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * The step that starts a project from a GitHub repository: the owner connects GitHub if needed, picks a repository and
  * the journal clones it into a new project.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class RepositoryPage extends SetupStepPageLayout

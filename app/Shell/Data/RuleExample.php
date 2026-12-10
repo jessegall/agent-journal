@@ -12,6 +12,8 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * One example a proposal gives for review: a command line the rule must match with the classes it must give, or a
  * line the rule must not match. Examples are compared, never run.
+ *
+ * @deprecated
  */
 #[MapName(SnakeCaseMapper::class)]
 final class RuleExample extends Data

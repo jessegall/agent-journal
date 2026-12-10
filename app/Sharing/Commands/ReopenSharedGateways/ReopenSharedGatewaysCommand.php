@@ -11,6 +11,8 @@ use App\Sharing\SharingCommand;
  * configuration that still serves a live, unexpired share; it answers how many opens it requested.
  *
  * @extends SharingCommand<int>
+ *
+ * @deprecated
  */
 final readonly class ReopenSharedGatewaysCommand extends SharingCommand
 {

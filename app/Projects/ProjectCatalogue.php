@@ -13,6 +13,8 @@ use App\Support\IdListPage;
 /**
  * The installation owner's projects as an agent sees them: every project in id order, with the agent's access to
  * each and whether it works in it now. It reads past the current-project scope, which ordinary records keep.
+ *
+ * @deprecated
  */
 final readonly class ProjectCatalogue
 {

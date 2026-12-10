@@ -11,6 +11,8 @@ use App\Support\Resolver\Attributes\Lock;
 
 /**
  * Records the container and exec on the run, whoever started it.
+ *
+ * @deprecated
  */
 final readonly class RecordWatchedExecHandler implements CommandHandler
 {

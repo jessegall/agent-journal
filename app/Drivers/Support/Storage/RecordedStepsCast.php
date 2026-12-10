@@ -13,6 +13,8 @@ use Illuminate\Database\Eloquent\Model;
  * Reads and writes the steps column as a versioned RecordedStepList value, and refuses a stored value it cannot read.
  *
  * @implements CastsAttributes<RecordedStepList, RecordedStepList>
+ *
+ * @deprecated
  */
 final class RecordedStepsCast implements CastsAttributes
 {

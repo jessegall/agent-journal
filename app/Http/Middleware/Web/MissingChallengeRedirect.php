@@ -10,6 +10,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * A two-step sign-in step opens only while a sign-in waits for its second step; otherwise it leads back to sign-in.
+ *
+ * @deprecated
  */
 final readonly class MissingChallengeRedirect
 {

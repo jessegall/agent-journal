@@ -8,6 +8,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * A skill rendered to the exact Markdown a driver reads, with the sha256 digest of those bytes.
+ *
+ * @deprecated
  */
 final class RenderedSkill extends Dto
 {

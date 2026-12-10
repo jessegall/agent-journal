@@ -8,6 +8,9 @@ use App\Processes\Enums\OutputStream;
 use Domain\Chat\Data\StreamPositionData;
 use Domain\Chat\Enums\TerminalDirection;
 
+/**
+ * @deprecated
+ */
 final readonly class TerminalPosition
 {
     /**

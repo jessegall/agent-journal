@@ -9,6 +9,8 @@ use App\Skills\Dtos\SkillKey;
 
 /**
  * Reads the checked skill catalogue: every skill with its owner and rendered text.
+ *
+ * @deprecated
  */
 interface SkillCatalogue
 {

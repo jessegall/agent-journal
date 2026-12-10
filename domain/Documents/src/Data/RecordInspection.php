@@ -13,6 +13,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * A record's state as inspect shows it: whether it is being edited, whether it asks for attention, its settlements
  * and, for a document, how its drafts ended.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class RecordInspection extends Data

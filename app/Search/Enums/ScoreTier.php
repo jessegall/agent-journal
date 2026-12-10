@@ -7,6 +7,8 @@ namespace App\Search\Enums;
 /**
  * How well a hit matches the words: a visible reference beats an exact title, which beats a title prefix, a title that
  * contains the words, and a permitted body that contains them. A hit takes the highest tier it reaches.
+ *
+ * @deprecated
  */
 enum ScoreTier: int
 {

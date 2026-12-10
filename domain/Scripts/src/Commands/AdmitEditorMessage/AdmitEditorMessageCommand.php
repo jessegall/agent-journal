@@ -11,6 +11,8 @@ use Domain\Scripts\ScriptCommand;
  * message carries one; only posting in an editor's chat and an editor's closing words run it.
  *
  * @extends ScriptCommand<null>
+ *
+ * @deprecated
  */
 final readonly class AdmitEditorMessageCommand extends ScriptCommand
 {

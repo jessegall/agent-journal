@@ -12,6 +12,8 @@ use Illuminate\Support\Collection;
 
 /**
  * Reads the tasks a plan command names, all in one read, refusing the first id no task has.
+ *
+ * @deprecated
  */
 trait ResolvesTasks
 {

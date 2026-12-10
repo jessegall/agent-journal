@@ -12,6 +12,8 @@ use App\Http\Enums\PageData;
  * An account fact that changes the accounts list, the integrations, and every place an account is picked.
  *
  * @phpstan-require-implements ListSubjectFact
+ *
+ * @deprecated
  */
 trait ChangesAccountChoices
 {

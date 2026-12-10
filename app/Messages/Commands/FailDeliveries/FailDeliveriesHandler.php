@@ -14,6 +14,8 @@ use Carbon\CarbonImmutable;
 
 /**
  * Gives up on the messages a failed run of the agent was to deliver, with the reason its container was unavailable.
+ *
+ * @deprecated
  */
 final readonly class FailDeliveriesHandler implements CommandHandler
 {

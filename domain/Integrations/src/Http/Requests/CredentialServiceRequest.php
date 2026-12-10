@@ -14,6 +14,8 @@ use Illuminate\Validation\Rule;
 /**
  * One request to the credential service: the operation its path names, and the held credential, token, page or
  * repository that operation reads.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class CredentialServiceRequest extends FormRequest

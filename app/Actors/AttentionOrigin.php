@@ -7,6 +7,8 @@ namespace App\Actors;
 /**
  * An attention request and its source, such as a receipt, hook, navigation operation or event dispatch.
  * Its type and id derive a stable turn request key for each actor.
+ *
+ * @deprecated
  */
 final readonly class AttentionOrigin
 {

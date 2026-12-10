@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Enums;
 
+/**
+ * @deprecated
+ */
 enum PlanTextLimit: int
 {
     case Title = 240;

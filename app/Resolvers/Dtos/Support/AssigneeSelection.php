@@ -8,6 +8,8 @@ use App\Support\Assign\AssigneeIdentity;
 
 /**
  * The assignee a caller asks about.
+ *
+ * @deprecated
  */
 final readonly class AssigneeSelection
 {

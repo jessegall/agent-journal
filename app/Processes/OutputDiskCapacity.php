@@ -15,6 +15,8 @@ use PhpOption\Some;
 /**
  * Whether the output disk has room for a new run's full capture; while it does not, admission starts nothing, and the
  * refusal lifts by itself once room returns.
+ *
+ * @deprecated
  */
 final readonly class OutputDiskCapacity
 {

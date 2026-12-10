@@ -13,6 +13,8 @@ use PhpOption\Some;
 
 /**
  * A card context, offering only the pages the gate knows.
+ *
+ * @deprecated
  */
 final readonly class CardContext implements CardContextContract
 {

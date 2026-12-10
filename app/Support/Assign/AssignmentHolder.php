@@ -7,6 +7,8 @@ namespace App\Support\Assign;
 /**
  * Who holds a record, as a card shows it: the assignment, whose reference a deliberate change must name, and the
  * holder's display name.
+ *
+ * @deprecated
  */
 final readonly class AssignmentHolder
 {

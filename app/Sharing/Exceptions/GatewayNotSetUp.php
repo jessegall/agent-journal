@@ -12,6 +12,8 @@ use RuntimeException;
 
 /**
  * A gateway made the default before it is ready to open: there is no automatic default and no silent fallback.
+ *
+ * @deprecated
  */
 final class GatewayNotSetUp extends RuntimeException implements CodedRefusal, CommandRefusal
 {

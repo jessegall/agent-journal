@@ -14,6 +14,8 @@ use Illuminate\Validation\ValidationException;
  * The way a public read goes from the shared root: at most four steps, each a relation the record of that step
  * declares and the record it leads to by link alias and ULID, written as relation/alias/id per step. A record is
  * never visited twice; user numbers are not part of a path.
+ *
+ * @deprecated
  */
 final readonly class ShareReadPath
 {

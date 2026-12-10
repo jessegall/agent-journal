@@ -11,6 +11,8 @@ use RuntimeException;
 /**
  * The facts a skill selection needs cannot be read for this agent: it never started, or it is a subagent started
  * without the profile it needs. Nothing is selected for it.
+ *
+ * @deprecated
  */
 final class SkillRecipientUnavailable extends RuntimeException implements CodedRefusal
 {

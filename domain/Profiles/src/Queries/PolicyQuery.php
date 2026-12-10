@@ -31,6 +31,8 @@ use Domain\Profiles\Support\RootRule;
  * Resolves one proposed profile into the definition an activation stores: the journal's defaults, the project's override,
  * then the profile's own. A list left out inherits, a removal clears an inherited grant, a denial always wins, and the
  * result never reaches a protected area.
+ *
+ * @deprecated
  */
 final readonly class PolicyQuery
 {

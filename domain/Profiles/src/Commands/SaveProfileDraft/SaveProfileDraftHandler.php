@@ -23,6 +23,9 @@ use Domain\Scripts\Models\ScriptEditorBinding;
 use Domain\Scripts\Resolvers\ScriptEditorResolver;
 use Generator;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 
 final readonly class SaveProfileDraftHandler extends ProfileCommandHandler

@@ -8,6 +8,8 @@ use App\Http\Navigation\Exceptions\ClientDeclarationError;
 
 /**
  * A full key asked of the client declarations that no installed domain declares, such as a key of a stale route cache.
+ *
+ * @deprecated
  */
 final class ClientDeclarationMissing extends ClientDeclarationError
 {

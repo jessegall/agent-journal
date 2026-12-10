@@ -32,6 +32,8 @@ use PhpOption\Some;
 
 /**
  * Every registered domain by name, checked once when the list is read and never changed after.
+ *
+ * @deprecated
  */
 final readonly class DomainRegistry
 {

@@ -6,6 +6,8 @@ namespace App\Projects\Dtos\Support;
 
 /**
  * The project a caller asks for by its key, such as the journal's own project.
+ *
+ * @deprecated
  */
 final readonly class ProjectKeySelection
 {

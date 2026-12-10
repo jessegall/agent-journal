@@ -13,6 +13,8 @@ use Illuminate\Container\Attributes\Scoped;
  * React opens the chat's reaction choice for the message.
  *
  * @extends AbstractResolver<RecordMenuChoice>
+ *
+ * @deprecated
  */
 #[Scoped]
 final class MessageReactChoiceResolver extends AbstractResolver

@@ -7,6 +7,8 @@ namespace App\Http\Requests\Concerns;
 /**
  * A request whose text or number fields may be left out: each is read once, and a field left out or sent empty is
  * none.
+ *
+ * @deprecated
  */
 trait ParsesOptionalInput
 {

@@ -55,6 +55,8 @@ use PhpOption\Option;
  * @property-read SessionTurn|null $turn
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class AgentRestart extends JournalModel implements AuthoredModel
 {

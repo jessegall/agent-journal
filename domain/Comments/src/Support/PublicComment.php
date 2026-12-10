@@ -9,6 +9,8 @@ use App\Support\Data\RecordIdentity;
 /**
  * One comment as a public share may show it: the comment, when it was written, the start of its body and the exact
  * text it quoted, if it quoted any. It names no author.
+ *
+ * @deprecated
  */
 final readonly class PublicComment
 {

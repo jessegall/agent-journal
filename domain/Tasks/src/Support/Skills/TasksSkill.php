@@ -11,6 +11,8 @@ use App\Skills\Dtos\SkillSectionList;
 
 /**
  * The Tasks domain's skill, written in resources/skills/tasks.md.
+ *
+ * @deprecated
  */
 final class TasksSkill implements MandatorySkill
 {

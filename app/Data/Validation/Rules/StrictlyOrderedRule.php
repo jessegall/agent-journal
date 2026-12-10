@@ -10,6 +10,8 @@ use Illuminate\Contracts\Validation\ValidationRule;
 /**
  * Fails a list whose items, compared by their own compare method, are not each strictly after the one before: an item
  * out of order, or two items that compare equal.
+ *
+ * @deprecated
  */
 final readonly class StrictlyOrderedRule implements ValidationRule
 {

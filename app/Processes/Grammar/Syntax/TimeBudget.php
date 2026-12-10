@@ -11,6 +11,8 @@ use App\Shell\Enums\AnalysisLimit;
  * The time one analysis may take, in the processor time this process spends, so a line costs the same whether or not
  * the machine is busy with other work. It counts from its first check, once the analysis is under way, so the classes
  * a process compiles for its first analysis are never charged to that line.
+ *
+ * @deprecated
  */
 final class TimeBudget
 {

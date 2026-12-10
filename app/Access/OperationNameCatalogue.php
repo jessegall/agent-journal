@@ -9,6 +9,8 @@ use Illuminate\Container\Attributes\Config;
 
 /**
  * The operation names the installation declares in its trusted config/journal.php (operations), outside any proposal.
+ *
+ * @deprecated
  */
 final readonly class OperationNameCatalogue implements OperationNamesContract
 {

@@ -8,6 +8,8 @@ use App\Processes\Contracts\ProcessRunEvent;
 
 /**
  * A host took a process run's start, so the run is running.
+ *
+ * @deprecated
  */
 final readonly class ProcessRunConsumed implements ProcessEvent, ProcessRunEvent
 {

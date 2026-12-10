@@ -7,6 +7,9 @@ namespace Domain\Chat\Http\Support;
 use Domain\Chat\Data\AgentChoiceScopeData;
 use Domain\Chat\Data\AgentPageCursorData;
 
+/**
+ * @deprecated
+ */
 final readonly class AgentChoiceCursor
 {
     public function __construct(

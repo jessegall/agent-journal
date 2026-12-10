@@ -10,6 +10,8 @@ use Spatie\LaravelData\Dto;
 /**
  * A folder inside a workspace source, relative to its root, made only from a verified registration or from ids the
  * journal generated, never from a request: no absolute path, no step up and no empty or current part.
+ *
+ * @deprecated
  */
 final class RelativeWorkspacePath extends Dto
 {

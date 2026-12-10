@@ -8,6 +8,8 @@ use LogicException;
 
 /**
  * A stored text anchor with a field its type needs missing: the stored record is broken, not the caller's input.
+ *
+ * @deprecated
  */
 final class IncompleteTextAnchor extends LogicException
 {

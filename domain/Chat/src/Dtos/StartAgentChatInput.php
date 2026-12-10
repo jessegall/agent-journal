@@ -20,6 +20,9 @@ use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Attributes\WithCast;
 use Spatie\LaravelData\Dto;
 
+/**
+ * @deprecated
+ */
 #[ValidationOnRead]
 final class StartAgentChatInput extends Dto
 {

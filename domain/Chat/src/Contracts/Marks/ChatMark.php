@@ -9,6 +9,8 @@ use Domain\Chat\Dtos\MarkChange;
 
 /**
  * A chat mark one committed fact makes: it listens to the fact and gives the changes it brings to the chats the fact names.
+ *
+ * @deprecated
  */
 interface ChatMark extends Listener
 {

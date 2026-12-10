@@ -13,6 +13,8 @@ use App\Sharing\Support\AuditPruning;
  * wait.
  *
  * @extends SharingCommand<AuditPruning>
+ *
+ * @deprecated
  */
 final readonly class PruneShareAuditCommand extends SharingCommand
 {

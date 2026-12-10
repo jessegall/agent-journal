@@ -12,6 +12,8 @@ use App\Sharing\Support\ShareSummary;
  * The owner asks the gateway to open a pending or failed share again, before its deadline, which stays the same.
  *
  * @extends SharingCommand<ShareSummary>
+ *
+ * @deprecated
  */
 #[RequiresRequestKey(retentionDays: 31, refusalDays: 365)]
 final readonly class RetryShareCommand extends SharingCommand

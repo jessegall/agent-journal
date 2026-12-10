@@ -12,6 +12,8 @@ use Laravel\Mcp\Server\Resource;
 
 /**
  * The base of every journal resource: JSON or Markdown only, and a refused read answered as a JSON-RPC error.
+ *
+ * @deprecated
  */
 abstract class JournalResource extends Resource
 {

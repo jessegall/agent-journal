@@ -11,6 +11,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * Where the newest generation of the catalogue stands: ready, failed with its reason, or retired.
+ *
+ * @deprecated
  */
 final class GenerationReport extends Dto implements JsonSerializable
 {

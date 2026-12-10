@@ -12,6 +12,8 @@ use Domain\Chat\Enums\RunPresentation;
  * card should change.
  *
  * @extends ChatCommand<null>
+ *
+ * @deprecated
  */
 final readonly class PresentProcessCardCommand extends ChatCommand
 {

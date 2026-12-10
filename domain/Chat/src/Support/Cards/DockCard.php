@@ -10,6 +10,8 @@ use Domain\Chat\Exceptions\DockCardInvalid;
 /**
  * A docked source as its owner composed it: the header every card shows, the page it opens when the viewer may open
  * one, and one root element under the header. A card past the node or byte budget is marked to show only its summary.
+ *
+ * @deprecated
  */
 final readonly class DockCard
 {

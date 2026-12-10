@@ -8,6 +8,8 @@ use RuntimeException;
 
 /**
  * A line socket could not be reached or broke off, such as a kept provider's stdio, whose generation is then over.
+ *
+ * @deprecated
  */
 final class LineSocketLost extends RuntimeException
 {

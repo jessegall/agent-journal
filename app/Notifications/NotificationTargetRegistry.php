@@ -13,6 +13,8 @@ use Illuminate\Container\Container;
 /**
  * The resolver class of each notification target key, such as core.questions.question, registered once at boot and made
  * for each read, so it answers for the actor of that request.
+ *
+ * @deprecated
  */
 final class NotificationTargetRegistry implements NotificationTargetRegistryContract
 {

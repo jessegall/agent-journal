@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * The answer to which rules a profile works under: the groups that were read, or that no source of rules answered, so
  * a reader distinguishes rules it could not read from a group known to hold none.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ProfileRuleGroupResult extends Data

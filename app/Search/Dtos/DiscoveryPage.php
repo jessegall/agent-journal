@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 /**
  * One page of the sources a caller may search whose key or label starts with a prefix, in binary key order, and
  * the key the next page starts after when there is one.
+ *
+ * @deprecated
  */
 final class DiscoveryPage extends Dto
 {

@@ -23,6 +23,8 @@ use Illuminate\Database\Eloquent\Collection;
  * Settles runs whose supervisor fell silent: after a minute without a heartbeat every segment not yet ended is lost with
  * an incomplete capture, never inferred a success. A lost attempt records Unknown provisionally, so a late signed
  * result may still correct it. The answer is the number of runs marked lost.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class ReconcileLostRunsHandler implements CommandHandler

@@ -16,6 +16,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 /**
  * Passes a running clone's two Git reads to GitHub with the owner's token and streams GitHub's answer back; any other
  * read, or a read without the clone's credential, is refused.
+ *
+ * @deprecated
  */
 final readonly class GithubCloneRelay
 {

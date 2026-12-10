@@ -9,6 +9,8 @@ use App\States\Contracts\Events\Event;
 
 /**
  * A reader was newly granted the work of a message, alone or beside others: one fact per grant.
+ *
+ * @deprecated
  */
 interface MessageWorkGranted extends Event
 {

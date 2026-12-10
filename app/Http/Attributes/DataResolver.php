@@ -54,6 +54,8 @@ use Spatie\LaravelData\Support\Lazy\InertiaLazy;
  * typed LiveProp is read again on the events in `invalidatedBy`.
  *
  * @extends ResolverBase<mixed>
+ *
+ * @deprecated
  */
 #[Attribute(Attribute::TARGET_PROPERTY)]
 final class DataResolver extends ResolverBase implements InjectsPropertyValue

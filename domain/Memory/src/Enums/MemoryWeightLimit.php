@@ -7,6 +7,8 @@ namespace Domain\Memory\Enums;
 /**
  * The weights a memory may have: forgotten removes it at the next compaction, lightest is the least it keeps, and
  * heaviest the most it weighs.
+ *
+ * @deprecated
  */
 enum MemoryWeightLimit: int
 {

@@ -10,6 +10,8 @@ use App\Assignments\Exceptions\AssignmentTypeUnavailable;
 /**
  * The provider that answers for a record type or an actor type, built for this request. Core-private: the writer and
  * the readers ask it; only the composition sites register them.
+ *
+ * @deprecated
  */
 interface AssignmentProviderRegistry
 {

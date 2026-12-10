@@ -51,6 +51,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property-read ResultReceipt|null $supersededBy
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class ResultReceipt extends JournalModel implements ProjectOwned
 {

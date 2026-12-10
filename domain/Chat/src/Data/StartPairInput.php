@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The agent whose chat with the viewer starts.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class StartPairInput extends Data

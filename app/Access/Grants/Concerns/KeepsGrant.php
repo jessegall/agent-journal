@@ -15,6 +15,8 @@ use App\Access\Grants\Drivers\GrantDriver;
  *
  * @phpstan-require-implements Grant
  * @phpstan-require-implements KeptGrant
+ *
+ * @deprecated
  */
 trait KeepsGrant
 {

@@ -29,6 +29,8 @@ use League\CommonMark\Node\Node;
 /**
  * The Markdown body of a document or report: checked when it is made, read by sections, and rendered to safe HTML.
  * Line endings become LF; every other character is kept as written.
+ *
+ * @deprecated
  */
 final readonly class MarkdownText
 {

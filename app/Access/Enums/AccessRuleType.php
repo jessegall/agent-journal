@@ -6,6 +6,8 @@ namespace App\Access\Enums;
 
 /**
  * The rule of an access policy that decided an operation, shown with every decision.
+ *
+ * @deprecated
  */
 enum AccessRuleType: string
 {

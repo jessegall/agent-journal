@@ -16,6 +16,8 @@ use Illuminate\Contracts\Encryption\Encrypter;
 /**
  * Issues and opens the opaque continuation cursors of the calling session: a payload signed with HMAC-SHA256 over the
  * application key, bound to the agent and session and valid for 30 minutes.
+ *
+ * @deprecated
  */
 final readonly class ContinuationCodec implements ContinuationCodecContract
 {

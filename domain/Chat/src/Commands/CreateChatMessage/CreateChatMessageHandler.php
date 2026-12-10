@@ -17,6 +17,8 @@ use PhpOption\Option;
 /**
  * Records a record in the inbox's chat once: the entry it has already is answered, and a new one goes after the
  * chat's latest entry under the chat's lock. A record that already shows in another chat is refused.
+ *
+ * @deprecated
  */
 final readonly class CreateChatMessageHandler extends ChatCommandHandler
 {

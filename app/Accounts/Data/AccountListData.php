@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The owner's saved accounts, by driver and name, each driver's current choice, and the recent sign-ins.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class AccountListData extends Data

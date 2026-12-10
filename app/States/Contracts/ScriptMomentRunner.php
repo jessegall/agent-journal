@@ -11,7 +11,9 @@ use App\Drivers\Hooks\NativeHookObservation;
 use App\States\Contracts\Events\Event;
 use Generator;
 
-/** A session's optional instructions for hook moments and events. */
+/** A session's optional instructions for hook moments and events. 
+ * @deprecated
+ */
 interface ScriptMomentRunner
 {
     /** Whether the session’s script handles the given trigger. */

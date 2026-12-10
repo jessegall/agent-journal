@@ -23,6 +23,8 @@ use Spatie\LaravelData\Dto;
  * A reader Core ships for one tool, bound to the version its samples came from: the core rule it approves, where that
  * version is read, the invocation it reads, its reader, its output contract and its exit map; the samples sit in
  * Rules/BuiltIn/Proofs/<tool>/<version>.
+ *
+ * @deprecated
  */
 final class ShippedReader extends Dto
 {

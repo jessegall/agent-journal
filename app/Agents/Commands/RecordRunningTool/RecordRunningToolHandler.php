@@ -13,6 +13,8 @@ use App\Support\Resolver\Attributes\Lock;
 
 /**
  * Starts, finishes or clears the agent's running tool call.
+ *
+ * @deprecated
  */
 final readonly class RecordRunningToolHandler implements CommandHandler
 {

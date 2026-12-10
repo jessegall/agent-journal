@@ -10,6 +10,8 @@ use Psr\Log\LoggerInterface;
  * Writes one line per source per search call for an operator diagnosing slow searches: the source key, the call
  * number, the time it took, the rows it examined, the bytes it read and how its last batch ended. It never receives
  * the words, titles or excerpts, so none of them can reach a log.
+ *
+ * @deprecated
  */
 final readonly class SearchDiagnosticWriter
 {

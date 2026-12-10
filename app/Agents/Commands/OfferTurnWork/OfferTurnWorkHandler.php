@@ -9,6 +9,9 @@ use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Support\Resolver\Attributes\Lock;
 
+/**
+ * @deprecated
+ */
 final readonly class OfferTurnWorkHandler implements CommandHandler
 {
     /**

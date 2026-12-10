@@ -10,6 +10,8 @@ use Illuminate\Container\Attributes\Scoped;
 
 /**
  * A profile's page route: the profile read beside the list, named by its key.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class ProfilesRequest extends TargetFormRequest

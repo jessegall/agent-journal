@@ -11,6 +11,8 @@ use App\Inboxes\InboxCommand;
  * Attaches the actor to the inbox.
  *
  * @extends InboxCommand<null>
+ *
+ * @deprecated
  */
 final readonly class JoinInboxCommand extends InboxCommand
 {

@@ -9,6 +9,8 @@ use App\Sessions\Contracts\SessionFact;
 /**
  * The owner chose how a session its provider refused goes on: the same provider session once more, or a new one; the
  * work held back is offered again.
+ *
+ * @deprecated
  */
 final readonly class ProviderSessionRecoveryChosen implements SessionEvent, SessionFact
 {

@@ -10,6 +10,8 @@ use App\Support\Ticks\TickingTypeList;
 
 /**
  * What other Core areas use of the Hooks area's StateTypeRegistry.
+ *
+ * @deprecated
  */
 interface StateTypeCatalogue
 {

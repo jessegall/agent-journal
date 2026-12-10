@@ -11,6 +11,8 @@ use Spatie\LaravelData\Dto;
 /**
  * How far a phase's or a plan's tasks have got, in Plans' own words: how many are finished, cancelled, blocked and
  * started, and how many there are. The rest are open.
+ *
+ * @deprecated
  */
 final class PlanProgress extends Dto
 {

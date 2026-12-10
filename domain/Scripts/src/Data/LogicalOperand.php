@@ -10,6 +10,9 @@ use Domain\Scripts\Enums\LogicOperator;
 use Domain\Scripts\Enums\ScriptOperandType;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 
+/**
+ * @deprecated
+ */
 final class LogicalOperand extends ScriptCondition
 {
     /**

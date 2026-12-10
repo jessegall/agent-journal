@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 /**
  * A here-document whose body the lexer reads after the line that names it: the token index of its redirect, and
  * whether its body strips leading tabs (<<-).
+ *
+ * @deprecated
  */
 final class WaitingHereDocument extends Dto
 {

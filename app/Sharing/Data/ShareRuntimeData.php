@@ -17,6 +17,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * Where the share's gateway stands at runtime: whether a sharing service holds the gateways at all, and the endpoint
  * version serving the share with its last healthy report, healthy for 45 seconds after it.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ShareRuntimeData extends Data

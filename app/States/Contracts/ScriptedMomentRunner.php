@@ -11,6 +11,9 @@ use App\States\Contracts\Events\Event;
 use App\States\Decisions\ContextLine;
 use Generator;
 
+/**
+ * @deprecated
+ */
 interface ScriptedMomentRunner
 {
     /**

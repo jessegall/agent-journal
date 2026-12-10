@@ -12,6 +12,8 @@ use App\Projects\Enums\ProjectExportAttemptStatus;
 
 /**
  * A request to add a folder by its script moved on: issued, reported by the script, confirmed or cancelled.
+ *
+ * @deprecated
  */
 final readonly class ProjectExportAttemptChanged implements ListSubjectFact, LiveValueChanged, ProjectExportAttemptEvent
 {

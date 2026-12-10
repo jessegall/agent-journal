@@ -18,6 +18,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 /**
  * Lists what the calling agent may dispatch a child with: the profiles, and its own session's driver, account, model
  * and effort to copy.
+ *
+ * @deprecated
  */
 #[IsReadOnly]
 #[Name(self::NAME)]

@@ -22,6 +22,8 @@ use Illuminate\Database\Eloquent\Relations\HasManyThrough;
  * @phpstan-require-implements DefaultInboxHolder
  * @phpstan-require-implements MessageParticipant
  * @phpstan-require-implements MessageReceiver
+ *
+ * @deprecated
  */
 trait ParticipatesInMessages
 {

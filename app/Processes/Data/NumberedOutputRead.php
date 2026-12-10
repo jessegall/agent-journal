@@ -9,6 +9,8 @@ use Spatie\LaravelData\Data;
 /**
  * What a read of a numbered output shows: the run it holds, how each of its segments ended, and the last lines of one
  * stream of the segment that started last.
+ *
+ * @deprecated
  */
 final class NumberedOutputRead extends Data
 {

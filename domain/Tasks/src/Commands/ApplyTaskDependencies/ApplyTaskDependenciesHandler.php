@@ -21,6 +21,9 @@ use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskDependency;
 use Domain\Tasks\Support\TaskGraphVersion;
 
+/**
+ * @deprecated
+ */
 final readonly class ApplyTaskDependenciesHandler extends TaskCommandHandler
 {
     use GuardsTaskDependencies;

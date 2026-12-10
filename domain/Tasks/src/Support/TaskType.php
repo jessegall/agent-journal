@@ -8,6 +8,8 @@ use Domain\Tasks\Models\Task;
 
 /**
  * The name links and assignments give a task, for a domain that names tasks without reading the Task model.
+ *
+ * @deprecated
  */
 final class TaskType
 {

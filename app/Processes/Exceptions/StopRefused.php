@@ -12,6 +12,8 @@ use RuntimeException;
 
 /**
  * A run may be stopped only by a user or the actor who runs it, and only while it has not ended.
+ *
+ * @deprecated
  */
 final class StopRefused extends RuntimeException implements CodedRefusal, CommandRefusal
 {

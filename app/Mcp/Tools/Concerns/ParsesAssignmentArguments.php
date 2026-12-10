@@ -12,6 +12,8 @@ use Illuminate\JsonSchema\Types\ObjectType;
 
 /**
  * Reads the recipient and expected assignment common to assignment changes.
+ *
+ * @deprecated
  */
 trait ParsesAssignmentArguments
 {

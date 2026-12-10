@@ -22,6 +22,8 @@ use Inertia\OptionalProp;
 /**
  * The script editor's chat: its addresses and the roots of its own conversation, each with a name no other chat on the
  * page shares, and each read again alone when its own part of the chat changes.
+ *
+ * @deprecated
  */
 final readonly class ScriptEditorChatPanel implements PagePanel
 {

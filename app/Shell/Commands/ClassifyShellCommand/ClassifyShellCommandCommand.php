@@ -12,6 +12,8 @@ use App\Support\Data\RecordIdentity;
  * An agent puts a program no rule knows, which it ran, into a group: a test, a build, a check or an ordinary tool.
  *
  * @extends ShellCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class ClassifyShellCommandCommand extends ShellCommand
 {

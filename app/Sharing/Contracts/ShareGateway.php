@@ -13,6 +13,8 @@ use App\Sharing\Support\Gateways\GatewaySetupValidator;
 /**
  * A tunnel program that makes the sharing listener reachable on a fixed public origin, registered under a key such
  * as tunler. The supervisor calls it outside every bus command and database transaction.
+ *
+ * @deprecated
  */
 interface ShareGateway
 {

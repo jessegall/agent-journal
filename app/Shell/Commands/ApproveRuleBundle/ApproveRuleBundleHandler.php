@@ -19,6 +19,8 @@ use Generator;
 /**
  * Records the owner's activation of a module bundle that is installed now with the digest they reviewed; a bundle that
  * changed since, or is no longer installed, is refused.
+ *
+ * @deprecated
  */
 final readonly class ApproveRuleBundleHandler implements CommandHandler
 {

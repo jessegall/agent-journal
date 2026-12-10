@@ -13,6 +13,8 @@ use Illuminate\Foundation\Http\FormRequest;
 /**
  * What a document or report page asks of the record's comments and text: the comment its list goes on after, a
  * comment's place, a version's sections and lines.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class RecordPageRequest extends FormRequest

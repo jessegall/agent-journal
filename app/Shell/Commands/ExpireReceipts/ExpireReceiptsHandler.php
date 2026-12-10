@@ -13,6 +13,8 @@ use Illuminate\Support\Collection;
 
 /**
  * Expires each receipt of the pass.
+ *
+ * @deprecated
  */
 final readonly class ExpireReceiptsHandler implements CommandHandler
 {

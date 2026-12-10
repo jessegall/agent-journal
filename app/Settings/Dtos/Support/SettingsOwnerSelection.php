@@ -6,6 +6,8 @@ namespace App\Settings\Dtos\Support;
 
 /**
  * The settings of these owners, such as the installation and one project.
+ *
+ * @deprecated
  */
 final readonly class SettingsOwnerSelection
 {

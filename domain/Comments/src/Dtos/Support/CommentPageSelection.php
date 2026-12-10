@@ -9,6 +9,8 @@ use App\Support\IdListPage;
 
 /**
  * One page of the comments on a record, after a cursor.
+ *
+ * @deprecated
  */
 final readonly class CommentPageSelection
 {

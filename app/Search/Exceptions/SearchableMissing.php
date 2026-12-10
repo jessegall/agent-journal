@@ -12,6 +12,8 @@ use RuntimeException;
 
 /**
  * No searchable the caller may use has this key: an absent key and one the caller may not search read the same.
+ *
+ * @deprecated
  */
 final class SearchableMissing extends RuntimeException implements CodedRefusal, CommandRefusal
 {

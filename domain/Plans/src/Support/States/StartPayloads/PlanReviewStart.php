@@ -8,6 +8,8 @@ use App\States\Contracts\StartPayload;
 
 /**
  * A plan an agent reviews: its id and its number.
+ *
+ * @deprecated
  */
 final readonly class PlanReviewStart implements StartPayload
 {

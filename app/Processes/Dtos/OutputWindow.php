@@ -12,6 +12,8 @@ use Spatie\LaravelData\Dto;
 /**
  * A stretch of one stream of a segment's stored output: the bytes from its start up to, not including, its end, and
  * the chunks that hold them, in order.
+ *
+ * @deprecated
  */
 final class OutputWindow extends Dto
 {

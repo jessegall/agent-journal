@@ -6,6 +6,9 @@ namespace App\Agents\Data;
 
 use Spatie\LaravelData\Data;
 
+/**
+ * @deprecated
+ */
 final class AgentProjectChangeData extends Data
 {
     public function __construct(public readonly AgentProjectSetData $previous, public readonly int $revision) {}

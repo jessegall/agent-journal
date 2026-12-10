@@ -11,6 +11,8 @@ use App\Agents\AgentCommand;
  * now: a busy session makes the turn wait, a closed one or a turn already under way settles the dispatch.
  *
  * @extends AgentCommand<bool>
+ *
+ * @deprecated
  */
 final readonly class AdmitTurnDispatchCommand extends AgentCommand
 {

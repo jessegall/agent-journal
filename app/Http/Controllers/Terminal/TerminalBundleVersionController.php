@@ -9,6 +9,8 @@ use Illuminate\Http\JsonResponse;
 
 /**
  * Gives a linked folder's stub the launcher bundle the journal serves, so it downloads one only when it changed.
+ *
+ * @deprecated
  */
 final readonly class TerminalBundleVersionController
 {

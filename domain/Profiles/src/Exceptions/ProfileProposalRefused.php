@@ -11,6 +11,8 @@ use Throwable;
 /**
  * A proposed profile configuration that cannot be read as one: a value of the wrong shape, a class rule that is not
  * access:area, or a feature field this version does not support.
+ *
+ * @deprecated
  */
 final class ProfileProposalRefused extends InvalidArgumentException implements CommandRefusal
 {

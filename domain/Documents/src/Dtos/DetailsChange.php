@@ -8,6 +8,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * A draft edit that changes the title and the abstract.
+ *
+ * @deprecated
  */
 final class DetailsChange extends Dto
 {

@@ -10,6 +10,8 @@ use Inertia\Response;
 
 /**
  * Setup's step that asks for the email the account signs in with.
+ *
+ * @deprecated
  */
 final readonly class ShowAccountEmailController extends JournalController
 {

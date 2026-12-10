@@ -9,6 +9,8 @@ use RuntimeException;
 
 /**
  * A run event about a segment came without the segment it is about.
+ *
+ * @deprecated
  */
 final class RunEventWithoutSegment extends RuntimeException
 {

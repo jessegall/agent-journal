@@ -23,6 +23,8 @@ use PhpOption\Option;
 /**
  * Refuses an agent whose latest session runs in a terminal folder, checks each folder the agent newly works in or
  * works in another mode, and places the agent in the set.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class SetAgentProjectsHandler implements CommandHandler

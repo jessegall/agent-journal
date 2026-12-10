@@ -6,6 +6,8 @@ namespace Domain\Integrations\Dtos\Support;
 
 /**
  * The one-time code a caller asks about, by its digest.
+ *
+ * @deprecated
  */
 final readonly class CodeDigestSelection
 {

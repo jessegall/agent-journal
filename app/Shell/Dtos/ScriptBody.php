@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * A package script as written: its binding and its body lines, each a shell line, an @-reference or a callback.
+ *
+ * @deprecated
  */
 final class ScriptBody extends Dto
 {

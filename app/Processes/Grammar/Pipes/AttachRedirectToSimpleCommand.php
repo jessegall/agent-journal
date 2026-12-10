@@ -14,6 +14,8 @@ use App\Processes\Support\PipelineAdapter;
  * Reads a redirect of a simple command through the redirect pipeline.
  *
  * @extends PipelineAdapter<SimpleCommandDraft, Redirect>
+ *
+ * @deprecated
  */
 final readonly class AttachRedirectToSimpleCommand extends PipelineAdapter
 {

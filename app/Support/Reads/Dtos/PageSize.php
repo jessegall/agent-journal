@@ -11,6 +11,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * The number of rows a list page shows: 50 unless asked, never above reads.page_max, refused before any query.
+ *
+ * @deprecated
  */
 final class PageSize extends Dto
 {

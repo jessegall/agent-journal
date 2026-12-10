@@ -12,6 +12,8 @@ use Illuminate\Support\Str;
 /**
  * One installed domain as the client sees it: the key its declarations are prefixed with, its namespace, its Vue root
  * and what it declares. A domain that declares nothing has empty lists.
+ *
+ * @deprecated
  */
 final readonly class DomainClient
 {

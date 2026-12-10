@@ -21,6 +21,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * An agent Home lists, live or idle, with the actions it offers now and its chat with the viewer as the chat list shows
  * it.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class AgentOptionData extends Data

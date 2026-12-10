@@ -25,7 +25,9 @@ use Domain\Scripts\Enums\KeywordCategory;
 use Domain\Scripts\Enums\ScriptEffect;
 use Domain\Scripts\Enums\SyntaxForm;
 
-/** The script language, its editor, and the execution and rehearsal of scripts. */
+/** The script language, its editor, and the execution and rehearsal of scripts. 
+ * @deprecated
+ */
 final class ScriptsDomain extends Domain implements NavigationProvider, TypeProvider
 {
     public function description(): string

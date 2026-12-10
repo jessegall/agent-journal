@@ -18,6 +18,8 @@ use Generator;
 
 /**
  * Starts the agent, then opens the chat between the starter and it, in one transaction.
+ *
+ * @deprecated
  */
 final readonly class StartAgentChatHandler extends ChatCommandHandler
 {

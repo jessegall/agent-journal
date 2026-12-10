@@ -10,6 +10,8 @@ use Illuminate\Foundation\Http\FormRequest;
 /**
  * A request of a page about one record: its route names that record, and a request resolved on a route that does not
  * name it throws at once, before anything reads it.
+ *
+ * @deprecated
  */
 abstract class TargetFormRequest extends FormRequest
 {

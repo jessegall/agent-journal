@@ -8,6 +8,8 @@ use App\States\Contracts\Events\Event;
 
 /**
  * A script editor's binding changed: its save grant, its idle deadline, or it stopped or was removed.
+ *
+ * @deprecated
  */
 final readonly class ScriptEditorBindingChanged implements Event
 {

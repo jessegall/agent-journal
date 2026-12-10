@@ -9,6 +9,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * What a dispatch made: the child agent, the inbox it shares with its parent and the brief's message in it.
+ *
+ * @deprecated
  */
 final class DispatchedAgentData extends Data
 {

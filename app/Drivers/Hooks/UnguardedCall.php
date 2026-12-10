@@ -10,6 +10,8 @@ use Closure;
 /**
  * A native call for a tool that only reads, such as reading a file: no state of the journal guards it, so the
  * driver gets the neutral reply and its own permission handling decides.
+ *
+ * @deprecated
  */
 final readonly class UnguardedCall implements DriverCall
 {

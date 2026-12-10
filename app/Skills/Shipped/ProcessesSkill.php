@@ -12,6 +12,8 @@ use App\Skills\Dtos\SkillSectionList;
 /**
  * Core's skill for starting processes the user watches, written in resources/skills/core/processes.md; every agent
  * reads it whole when its session first runs.
+ *
+ * @deprecated
  */
 final class ProcessesSkill implements MandatorySkill
 {

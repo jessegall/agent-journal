@@ -11,6 +11,8 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * One exact command an actor may or may not run: its program and every word after it, so nothing unspecified trails
  * it. No glob and no regular expression: an allowed curl --head https://example.org/ allows only that invocation.
+ *
+ * @deprecated
  */
 #[MapName(SnakeCaseMapper::class)]
 final class ShellPattern extends Data

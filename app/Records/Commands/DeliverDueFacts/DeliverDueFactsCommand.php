@@ -11,6 +11,8 @@ use App\Records\RecordCommand;
  * that ran out. Only the scheduler runs it, every minute.
  *
  * @extends RecordCommand<null>
+ *
+ * @deprecated
  */
 final readonly class DeliverDueFactsCommand extends RecordCommand
 {

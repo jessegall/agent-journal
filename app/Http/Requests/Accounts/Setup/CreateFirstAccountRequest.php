@@ -12,6 +12,8 @@ use Illuminate\Validation\Rules\Password;
 
 /**
  * The password setup's third step sends; one too easy to guess is refused with the rule it must meet.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class CreateFirstAccountRequest extends FormRequest

@@ -10,6 +10,8 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The owner's selection for a share preview: the root from the route and the ids of the linked records selected.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class SaveSharePreviewRequest extends FormRequest

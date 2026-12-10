@@ -14,6 +14,8 @@ use App\Support\Resolver\Exceptions\ScopeRefused;
  * validator's own validateScope().
  *
  * @phpstan-require-implements ScopeValidator
+ *
+ * @deprecated
  */
 trait ValidatesScopes
 {

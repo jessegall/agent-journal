@@ -11,6 +11,9 @@ use Domain\Chat\Commands\RenameChat\RenameChatCommand;
 use Domain\Chat\Http\Requests\RenameChatRequest;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class RenameChatController
 {
     #[DispatchesCommand(RenameChatCommand::class)]

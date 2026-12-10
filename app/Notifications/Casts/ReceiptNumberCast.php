@@ -13,6 +13,8 @@ use Spatie\LaravelData\Support\DataProperty;
 
 /**
  * Reads a receipt number from the decimal text or integer a request sent, refusing anything else on its field.
+ *
+ * @deprecated
  */
 final class ReceiptNumberCast implements Cast
 {

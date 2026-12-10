@@ -8,6 +8,9 @@ use Domain\Chat\Enums\ScrollReadStatus;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
+/**
+ * @deprecated
+ */
 #[TypeScript]
 final class ScrollReadFailureData extends Data
 {

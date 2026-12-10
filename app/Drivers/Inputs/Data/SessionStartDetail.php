@@ -8,6 +8,9 @@ use App\Data\Attributes\Rules\ExternalId;
 use App\Drivers\Hooks\Enums\ContextStartType;
 use Spatie\LaravelData\Data;
 
+/**
+ * @deprecated
+ */
 final class SessionStartDetail extends Data
 {
     public function __construct(

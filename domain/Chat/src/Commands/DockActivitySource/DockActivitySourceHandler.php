@@ -10,6 +10,9 @@ use Domain\Chat\Models\Chat;
 use Domain\Chat\Models\DockEntry;
 use Domain\Chat\Resolvers\ChatResolver;
 
+/**
+ * @deprecated
+ */
 final readonly class DockActivitySourceHandler extends ChatCommandHandler
 {
     /**

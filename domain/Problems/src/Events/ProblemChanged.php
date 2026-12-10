@@ -12,6 +12,8 @@ use Domain\Problems\Enums\ProblemTransitionType;
 /**
  * An occurrence was opened, observed anew, repaired, closed or handed to an agent; the transition says which, and
  * the title is the problem's own safe title.
+ *
+ * @deprecated
  */
 final readonly class ProblemChanged implements ProblemTransitionEvent
 {

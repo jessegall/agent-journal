@@ -6,6 +6,9 @@ namespace App\Actors\Exceptions;
 
 use RuntimeException;
 
+/**
+ * @deprecated
+ */
 final class InvalidActorText extends RuntimeException
 {
     public static function for(string $text): self

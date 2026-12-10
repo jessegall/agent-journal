@@ -6,6 +6,8 @@ namespace App\Records\Dtos\Support;
 
 /**
  * The numbered record a caller asks for, by its number.
+ *
+ * @deprecated
  */
 final readonly class RecordNumberSelection
 {

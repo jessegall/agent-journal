@@ -6,6 +6,9 @@ namespace Domain\Chat\Http\Support;
 
 use Illuminate\Support\Str;
 
+/**
+ * @deprecated
+ */
 final readonly class ChatHistoryPosition
 {
     private const string LATER = 'later:';

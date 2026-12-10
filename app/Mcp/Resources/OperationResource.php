@@ -16,6 +16,8 @@ use Laravel\Mcp\Support\UriTemplate;
 /**
  * journal://v1/operations/{request_key}: the same reading of a write as operations_read, with ?continuation= for the
  * next outcomes.
+ *
+ * @deprecated
  */
 #[Name('operation')]
 #[MimeType('application/json')]

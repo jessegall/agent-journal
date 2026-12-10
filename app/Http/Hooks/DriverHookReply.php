@@ -22,6 +22,8 @@ use Closure;
  * The reply to one hook call of a driver: a call from the driver's own subagents is refused, every other call walks
  * the calling agent's stack, and a call that does not walk it still reaches the scripts that wait on the moment.
  * It holds the calling agent, so it is made for each request.
+ *
+ * @deprecated
  */
 final readonly class DriverHookReply
 {

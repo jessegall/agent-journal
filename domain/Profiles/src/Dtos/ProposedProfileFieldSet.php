@@ -13,6 +13,8 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * The fields of one proposed profile as the proposal writes them, besides its policy override; a label left out is
  * the profile's key.
+ *
+ * @deprecated
  */
 #[MapName(SnakeCaseMapper::class)]
 final class ProposedProfileFieldSet extends Dto

@@ -40,6 +40,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * filtered by attention; a page about one document or report extends it and fills the space beside the list.
  *
  * @extends ListPageLayout<LibraryEntry>
+ *
+ * @deprecated
  */
 #[TypeScript]
 abstract class DocumentsPageLayout extends ListPageLayout

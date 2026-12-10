@@ -12,6 +12,8 @@ use Spatie\LaravelData\Dto;
 /**
  * Whom a search belongs to: the authenticated session, the actor, the project selection's key, the tool and the
  * surface. A handle opens only for the same owner on every replay.
+ *
+ * @deprecated
  */
 final class SearchOwner extends Dto
 {

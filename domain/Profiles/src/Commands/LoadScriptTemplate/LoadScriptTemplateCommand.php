@@ -12,6 +12,8 @@ use Domain\Scripts\Dtos\ScriptTemplateLoad;
 
 /**
  * @extends ProfileCommand<ProfileDraftData>
+ *
+ * @deprecated
  */
 #[RetainedActorRequestKey]
 final readonly class LoadScriptTemplateCommand extends ProfileCommand

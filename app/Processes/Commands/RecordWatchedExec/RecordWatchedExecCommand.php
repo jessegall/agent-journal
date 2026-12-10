@@ -11,6 +11,8 @@ use App\Processes\ProcessCommand;
  * supervisor runs it.
  *
  * @extends ProcessCommand<null>
+ *
+ * @deprecated
  */
 final readonly class RecordWatchedExecCommand extends ProcessCommand
 {

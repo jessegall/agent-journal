@@ -23,6 +23,8 @@ use BackedEnum;
 /**
  * Reads settings from the JournalSettings of the request or job, which holds every owner's stored settings; it reads
  * no record itself and never asks who is acting.
+ *
+ * @deprecated
  */
 final readonly class SettingsSource implements SettingsSourceContract
 {

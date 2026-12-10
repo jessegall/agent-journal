@@ -8,6 +8,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * What asking a session to read skills answers: the keys it is now asked to read.
+ *
+ * @deprecated
  */
 final class RequestedSkillRead extends Data
 {

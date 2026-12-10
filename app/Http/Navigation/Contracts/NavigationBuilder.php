@@ -10,6 +10,8 @@ use Illuminate\Http\Request;
 
 /**
  * What other Core areas use of the Web area's NavigationBuilder.
+ *
+ * @deprecated
  */
 interface NavigationBuilder
 {

@@ -10,6 +10,8 @@ use RuntimeException;
 
 /**
  * Lexing stopped: the line holds an unfinished construct or ran past a limit. The lexer turns it into a diagnostic.
+ *
+ * @deprecated
  */
 final class ShellLineUnreadable extends RuntimeException
 {

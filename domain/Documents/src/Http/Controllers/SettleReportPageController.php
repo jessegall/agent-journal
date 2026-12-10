@@ -11,6 +11,9 @@ use Domain\Documents\Commands\CloseReport\CloseReportCommand;
 use Domain\Documents\Http\Requests\SettleRecordRequest;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class SettleReportPageController
 {
     #[DispatchesCommand(CloseReportCommand::class)]

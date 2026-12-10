@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * An account the owner may choose for a start of one driver, with no sign-in detail: its label, whether it can start
  * now and why not, the sign-in revision the owner reviews and whether new starts use it by default.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class EligibleAccountData extends Data

@@ -7,6 +7,8 @@ namespace App\Sharing\Support\Gateways;
 /**
  * An open gateway endpoint: the run and endpoint version that opened it, the public origin it answers on and the
  * process of this run that serves it.
+ *
+ * @deprecated
  */
 final readonly class GatewayEndpoint
 {

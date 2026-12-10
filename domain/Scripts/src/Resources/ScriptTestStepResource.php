@@ -12,6 +12,9 @@ use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
+/**
+ * @deprecated
+ */
 #[TypeScript]
 final class ScriptTestStepResource extends Resource
 {

@@ -11,6 +11,8 @@ use Spatie\LaravelData\Dto;
 /**
  * What the validator found in one segment's output: every problem with its code, and the outcome, which is unavailable
  * whenever a problem was found.
+ *
+ * @deprecated
  */
 final class OutputValidation extends Dto
 {

@@ -10,6 +10,9 @@ use App\Http\Responses\Processes\ReviewResponder;
 use App\Shell\Commands\CancelShellRequest\CancelShellRequestCommand;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class CancelShellRequestPageController
 {
     #[DispatchesCommand(CancelShellRequestCommand::class)]

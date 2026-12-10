@@ -10,6 +10,8 @@ use App\Support\ProjectCode;
 
 /**
  * Core's own skills, read at start-up before the domains'.
+ *
+ * @deprecated
  */
 final class CoreSkillCatalogue
 {

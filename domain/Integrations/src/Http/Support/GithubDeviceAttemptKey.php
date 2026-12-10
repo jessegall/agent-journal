@@ -6,6 +6,8 @@ namespace Domain\Integrations\Http\Support;
 
 /**
  * One GitHub sign-in of one owner in one session: the scope digests the session and the owner, the id is public.
+ *
+ * @deprecated
  */
 final readonly class GithubDeviceAttemptKey
 {

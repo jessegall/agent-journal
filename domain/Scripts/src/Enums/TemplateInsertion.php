@@ -6,6 +6,9 @@ namespace Domain\Scripts\Enums;
 
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
+/**
+ * @deprecated
+ */
 #[TypeScript]
 enum TemplateInsertion: string
 {

@@ -66,6 +66,8 @@ use PhpOption\Option;
  * @property-read int|null $verifications_count
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class Phase extends JournalModel implements Assignable, Numbered, ProjectOwned, RootModel
 {

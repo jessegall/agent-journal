@@ -10,6 +10,8 @@ use App\Support\Resolver\Contracts\Resolver;
 /**
  * A menu a domain owns and exports, keyed within that domain, which items of any domain may join by its full key: a
  * record's menu names the route parameter its record fills, so every item binds to the record it is opened on.
+ *
+ * @deprecated
  */
 final readonly class Menu
 {

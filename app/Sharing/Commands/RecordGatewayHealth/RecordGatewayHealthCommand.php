@@ -11,6 +11,8 @@ use App\Sharing\SharingCommand;
  * refused, and no share's deadline ever moves.
  *
  * @extends SharingCommand<null>
+ *
+ * @deprecated
  */
 final readonly class RecordGatewayHealthCommand extends SharingCommand
 {

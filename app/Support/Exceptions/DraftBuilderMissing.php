@@ -8,6 +8,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * A guided draft was asked for a noun that has no registered producer.
+ *
+ * @deprecated
  */
 final class DraftBuilderMissing extends NotFoundHttpException
 {

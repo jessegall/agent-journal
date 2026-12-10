@@ -10,6 +10,8 @@ use App\Projects\ProjectTarget;
 
 /**
  * @extends ProjectCommand<null>
+ *
+ * @deprecated
  */
 final readonly class SettleWorktreeRemovalCommand extends ProjectCommand implements ProjectTarget
 {

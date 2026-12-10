@@ -16,6 +16,8 @@ use Inertia\Response;
 /**
  * The chat pages, addressed by inbox: the index opens the newest chat, or New chat when there is none; a chat shows the
  * inbox its address names; New chat is a page of its own.
+ *
+ * @deprecated
  */
 final readonly class ChatController extends JournalController
 {

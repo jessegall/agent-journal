@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The skill read beside the list: its front matter and body as agents get them, and what each profile gets of it.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class SkillPageTargetData extends Data

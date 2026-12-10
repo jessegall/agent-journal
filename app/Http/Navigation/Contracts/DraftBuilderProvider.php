@@ -6,6 +6,8 @@ namespace App\Http\Navigation\Contracts;
 
 /**
  * A domain that offers guided creation: for each noun it creates, the producer that asks its questions and drafts it.
+ *
+ * @deprecated
  */
 interface DraftBuilderProvider
 {

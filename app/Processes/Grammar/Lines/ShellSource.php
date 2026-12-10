@@ -9,6 +9,8 @@ use App\Processes\Grammar\Syntax\TreeDraft;
 /**
  * Text to be read as shell: the whole line, or the inside of a substitution, with the byte where it starts in the whole
  * line, how deep it is nested, the node its sequence hangs under and the draft every reading of this analysis adds to.
+ *
+ * @deprecated
  */
 final readonly class ShellSource
 {

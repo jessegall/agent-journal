@@ -17,6 +17,8 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * The words a declared command accepts after its program and subcommands: its options, its operand slots, and
  * whether -- ends the options. A word the grammar does not accept is reported as unresolved, never passed over.
+ *
+ * @deprecated
  */
 #[MapName(SnakeCaseMapper::class)]
 final class ArgumentGrammar extends Data

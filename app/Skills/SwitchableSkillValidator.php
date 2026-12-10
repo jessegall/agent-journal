@@ -11,6 +11,8 @@ use App\Skills\Shipped\JournalSkill;
 
 /**
  * Which skills a switch or a profile's access may change: a skill the catalogue knows, never the journal's own.
+ *
+ * @deprecated
  */
 final readonly class SwitchableSkillValidator
 {

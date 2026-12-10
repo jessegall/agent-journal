@@ -14,6 +14,8 @@ use Domain\Chat\Support\Cards\DockLink;
 /**
  * Writes a card for the browser through the element map: its header, then each element as its mapped literal type, its key,
  * its fields and its children. A card past its node or byte budget keeps only its header.
+ *
+ * @deprecated
  */
 final readonly class CardEncoder implements CardEncoderContract
 {

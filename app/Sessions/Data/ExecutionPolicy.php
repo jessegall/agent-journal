@@ -16,6 +16,8 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
  * Where and with what one start runs: host or required container, the verified image a container uses, the workspace
  * it was frozen in, its budgets and the network capabilities it was admitted with. A profile's policy names no
  * workspace: each start's frozen policy carries its agent's. It holds no provider or journal secret.
+ *
+ * @deprecated
  */
 #[ValidationOnRead]
 #[MapName(SnakeCaseMapper::class)]

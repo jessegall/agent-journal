@@ -8,6 +8,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * How a close ended: the revision the document is now at, and whether the close published a new one.
+ *
+ * @deprecated
  */
 final class CloseResult extends Data
 {

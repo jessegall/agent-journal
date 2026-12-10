@@ -9,6 +9,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A record a page opens in a side panel instead of leaving the page: its record type, its key and the panel's label.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class RecordPanelData extends Data

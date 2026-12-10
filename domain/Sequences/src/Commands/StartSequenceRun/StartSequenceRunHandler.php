@@ -12,6 +12,9 @@ use Domain\Sequences\Models\Sequence;
 use Domain\Sequences\Resolvers\SequenceResolver;
 use Generator;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 final readonly class StartSequenceRunHandler extends SequenceCommandHandler
 {

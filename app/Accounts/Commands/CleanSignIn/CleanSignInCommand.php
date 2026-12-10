@@ -11,6 +11,8 @@ use App\Accounts\AccountCommand;
  * running session uses them; only the cleanup job runs it.
  *
  * @extends AccountCommand<null>
+ *
+ * @deprecated
  */
 final readonly class CleanSignInCommand extends AccountCommand
 {

@@ -10,6 +10,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * Who reads the results of a search and where: the authenticated actor and the surface that asked.
+ *
+ * @deprecated
  */
 final class SearchReader extends Dto
 {

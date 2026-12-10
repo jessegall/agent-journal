@@ -11,6 +11,8 @@ use App\Skills\Dtos\SkillSectionList;
 
 /**
  * Core's journal skill, written in resources/skills/core/journal.md.
+ *
+ * @deprecated
  */
 final class JournalSkill implements MandatorySkill
 {

@@ -7,6 +7,8 @@ namespace Domain\Tasks\Enums;
 /**
  * Why an agent's wait to start a task ended: the task was started, it ended, the agent dropped the wait, or a newer
  * refused start of the same task took its place.
+ *
+ * @deprecated
  */
 enum TaskStartWaitEnd: string
 {

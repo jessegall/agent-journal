@@ -12,6 +12,8 @@ use App\Support\IdListPage;
 /**
  * What the owner of one type of actor answers for assignments: whether an actor may receive work, the names actors are
  * shown by, and the actors work may be given to.
+ *
+ * @deprecated
  */
 interface AssigneeProvider
 {

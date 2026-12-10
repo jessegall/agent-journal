@@ -13,6 +13,8 @@ use App\Domains\Contracts\DomainBootstrapper;
 /**
  * Boots the records actors may hold, or actor types that hold records a domain declares through its capability
  * interface.
+ *
+ * @deprecated
  */
 #[RequiresInterface(
     AssignableContributor::class,

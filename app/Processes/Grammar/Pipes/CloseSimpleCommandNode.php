@@ -16,6 +16,8 @@ use App\Processes\Grammar\Unparsed\GrammarContext;
 /**
  * Finishes a simple command's node with its range, arguments and redirects; a command turned into an array assignment
  * gives way to one Unsupported node, and a command with nothing in it makes the line invalid.
+ *
+ * @deprecated
  */
 final readonly class CloseSimpleCommandNode implements Pipe
 {

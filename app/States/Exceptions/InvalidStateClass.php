@@ -7,6 +7,9 @@ namespace App\States\Exceptions;
 use App\States\StateParticipant;
 use LogicException;
 
+/**
+ * @deprecated
+ */
 final class InvalidStateClass extends LogicException
 {
     public static function for(string $class): self

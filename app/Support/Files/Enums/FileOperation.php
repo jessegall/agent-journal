@@ -9,6 +9,8 @@ use App\Support\Files\Exceptions\UnknownPatchAction;
 
 /**
  * What a native file tool does to one path; a write to a path that may or may not exist both creates and edits.
+ *
+ * @deprecated
  */
 enum FileOperation: string
 {

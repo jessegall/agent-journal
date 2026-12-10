@@ -11,6 +11,8 @@ use RuntimeException;
 
 /**
  * An edit of a memory that changed since the caller read it; the newer text stays.
+ *
+ * @deprecated
  */
 final class MemoryRevisionChanged extends RuntimeException implements CodedRefusal, CommandRefusal
 {

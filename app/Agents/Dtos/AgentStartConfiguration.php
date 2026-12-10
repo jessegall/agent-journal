@@ -12,6 +12,9 @@ use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Attributes\WithCast;
 use Spatie\LaravelData\Dto;
 
+/**
+ * @deprecated
+ */
 final class AgentStartConfiguration extends Dto
 {
     public function __construct(

@@ -12,6 +12,8 @@ use Domain\Integrations\Enums\GithubImportStatus;
 
 /**
  * Cloning a picked repository into a new project moved on: asked for, cloning, cloned or failed.
+ *
+ * @deprecated
  */
 final readonly class GithubImportChanged implements ClientUpdate, IntegrationEvent, ListSubjectFact
 {

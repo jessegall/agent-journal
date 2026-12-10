@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * The last change the browser replayed.
+ *
+ * @deprecated
  */
 final class ProblemCursor extends Dto
 {

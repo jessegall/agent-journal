@@ -11,6 +11,8 @@ use Domain\Chat\Support\Wire\DestinationEncoder;
 
 /**
  * A field holding one case of a closed enum, written as its value.
+ *
+ * @deprecated
  */
 final readonly class EnumField implements ElementField
 {

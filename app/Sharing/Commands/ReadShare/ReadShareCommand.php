@@ -14,6 +14,8 @@ use App\Sharing\Support\SharedPage;
  * contents and related records are read without locking each row.
  *
  * @extends SharingCommand<SharedPage>
+ *
+ * @deprecated
  */
 #[NeedsOneSnapshot]
 final readonly class ReadShareCommand extends SharingCommand

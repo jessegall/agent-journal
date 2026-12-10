@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * How one draft of a document ended: why, who closed it, from which revision to which, and whether it published.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class CloseCard extends Data

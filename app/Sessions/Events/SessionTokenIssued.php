@@ -8,6 +8,8 @@ use App\Sessions\Contracts\SessionTokenEvent;
 
 /**
  * A session was given its start token.
+ *
+ * @deprecated
  */
 final readonly class SessionTokenIssued implements SessionEvent, SessionTokenEvent
 {

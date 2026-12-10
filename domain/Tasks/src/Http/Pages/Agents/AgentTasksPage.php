@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * An agent's Tasks tab, which the Tasks domain adds to every agent's page.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class AgentTasksPage extends AgentRecordsPageLayout

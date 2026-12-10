@@ -12,6 +12,8 @@ use Domain\Plans\Resolvers\PlanResolver;
 
 /**
  * Marks the plan's current approval historical.
+ *
+ * @deprecated
  */
 final readonly class MarkApprovalHistoricalHandler extends PlanCommandHandler
 {

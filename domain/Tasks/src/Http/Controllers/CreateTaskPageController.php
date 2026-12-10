@@ -16,6 +16,8 @@ use Illuminate\Routing\Redirector;
 
 /**
  * Files a task from the create dialog and follows the server to the new task's own page.
+ *
+ * @deprecated
  */
 final readonly class CreateTaskPageController
 {

@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * A record users refer to by a number within its holder: task 12 within the journal, phase 2 within its plan.
+ *
+ * @deprecated
  */
 interface Numbered
 {

@@ -6,4 +6,7 @@ namespace Domain\Profiles\Dtos;
 
 use Spatie\LaravelData\Dto;
 
+/**
+ * @deprecated
+ */
 final class ReadProfileLanguagePayload extends Dto {}

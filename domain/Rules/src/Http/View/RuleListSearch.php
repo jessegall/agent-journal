@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Narrows the Rules page to the rules whose text holds the words searched for.
+ *
+ * @deprecated
  */
 final readonly class RuleListSearch implements SearchProvider
 {

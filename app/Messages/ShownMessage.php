@@ -8,6 +8,8 @@ use App\Messages\Resources\MessageResource;
 
 /**
  * One message as a reader is shown it: who sent it, its text, the message it replies to and when it was sent.
+ *
+ * @deprecated
  */
 final readonly class ShownMessage
 {

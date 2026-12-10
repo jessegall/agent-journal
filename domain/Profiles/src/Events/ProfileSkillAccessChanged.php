@@ -9,6 +9,8 @@ use App\Skills\Events\SkillEvent;
 
 /**
  * What a profile's agents get of a skill changed: none, access, or mandatory.
+ *
+ * @deprecated
  */
 final readonly class ProfileSkillAccessChanged implements SkillEvent
 {

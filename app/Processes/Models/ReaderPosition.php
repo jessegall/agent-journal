@@ -33,6 +33,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property-read SegmentRun $segmentRun
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class ReaderPosition extends JournalModel
 {

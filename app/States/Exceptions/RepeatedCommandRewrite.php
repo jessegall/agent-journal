@@ -6,6 +6,9 @@ namespace App\States\Exceptions;
 
 use LogicException;
 
+/**
+ * @deprecated
+ */
 final class RepeatedCommandRewrite extends LogicException
 {
     public static function for(string $firstLine, string $secondLine): self

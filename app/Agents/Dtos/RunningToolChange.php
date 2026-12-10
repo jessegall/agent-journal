@@ -10,6 +10,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * A change to the agent's running tool call: one starts under its line, the running one finishes, or none is named.
+ *
+ * @deprecated
  */
 final class RunningToolChange extends Dto
 {

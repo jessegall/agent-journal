@@ -17,6 +17,8 @@ use Generator;
 
 /**
  * The question becomes one notification for its target alone.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class DeliverQuestionHandler extends QuestionCommandHandler implements QuestionTargetHandler

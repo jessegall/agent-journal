@@ -6,7 +6,9 @@ namespace App\Projects\Data;
 
 use Spatie\LaravelData\Data;
 
-/** The key of a project folder requested for export. */
+/** The key of a project folder requested for export. 
+ * @deprecated
+ */
 final class ExportKey extends Data
 {
     public function __construct(public readonly string $key) {}

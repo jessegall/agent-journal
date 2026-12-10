@@ -13,6 +13,8 @@ use App\Shell\ShellCommand;
  * (story 81). A test, check or build still goes through a request, as its reader must be proven.
  *
  * @extends ShellCommand<ApprovalReceipt>
+ *
+ * @deprecated
  */
 final readonly class SaveShellRuleCommand extends ShellCommand
 {

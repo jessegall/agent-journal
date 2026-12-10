@@ -10,6 +10,8 @@ use Illuminate\Database\ConnectionInterface;
 
 /**
  * The server clock as the database server's own time, so every stored time and every freshness check reads one clock.
+ *
+ * @deprecated
  */
 final readonly class ServerClock implements ServerClockContract
 {

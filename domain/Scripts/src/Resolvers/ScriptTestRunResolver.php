@@ -36,6 +36,8 @@ use PhpOption\Option;
  * @method ScriptTestRunResolver<T> createdAfter(CarbonImmutable $moment)
  * @method ScriptTestRunResolver<T> oldestFirst()
  * @method ScriptTestRunResolver<T> updatedSince(CarbonImmutable $moment)
+ *
+ * @deprecated
  */
 class ScriptTestRunResolver extends ModelResolver
 {

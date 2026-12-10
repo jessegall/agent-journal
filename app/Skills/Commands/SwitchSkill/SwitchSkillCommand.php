@@ -11,6 +11,8 @@ use App\Skills\SkillCommand;
  * The owner switches a skill off, or a switched-off skill on again.
  *
  * @extends SkillCommand<null>
+ *
+ * @deprecated
  */
 final readonly class SwitchSkillCommand extends SkillCommand
 {

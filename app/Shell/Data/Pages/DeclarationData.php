@@ -18,6 +18,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * One revision of a proposed declaration as the owner reviews it: canonical and original names, owner, purpose and
  * full-output requirement, effects with what it adds and removes against the active rule, binding, replacement,
  * contract, examples, evidence and the fields a draft still lacks.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class DeclarationData extends Data

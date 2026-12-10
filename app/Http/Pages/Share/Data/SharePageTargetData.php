@@ -13,6 +13,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The chosen share's header on every tab of its page: its id, number, state, what it shares and its tabs.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class SharePageTargetData extends Data

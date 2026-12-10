@@ -37,6 +37,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A chat: the chat window of the inbox its address names, kept current on the agents' activity.
+ *
+ * @deprecated
  */
 #[TypeScript]
 class ChatPage extends PageObject implements ChildPageProvider

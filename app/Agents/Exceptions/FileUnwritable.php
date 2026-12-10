@@ -8,6 +8,8 @@ use RuntimeException;
 
 /**
  * A write that failed, as on a full disk or a folder the process may not write; the old file is left as it was.
+ *
+ * @deprecated
  */
 final class FileUnwritable extends RuntimeException
 {

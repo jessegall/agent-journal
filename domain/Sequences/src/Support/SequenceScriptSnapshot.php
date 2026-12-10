@@ -11,6 +11,9 @@ use Domain\Sequences\Data\SequenceStepScriptPair;
 use Domain\Sequences\Exceptions\SequenceRunInvalid;
 use Illuminate\Support\Collection;
 
+/**
+ * @deprecated
+ */
 final readonly class SequenceScriptSnapshot
 {
     /**

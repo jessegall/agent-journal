@@ -17,6 +17,8 @@ use Generator;
 /**
  * Applies the kept inverse change at the version the apply left, then forgets it; a change made meanwhile refuses
  * the undo and keeps the newer waits.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class UndoPlanGraphHandler extends PlanCommandHandler

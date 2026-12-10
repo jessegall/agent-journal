@@ -14,6 +14,8 @@ use Illuminate\Support\Collection;
 
 /**
  * The rules section of the caller's overview: how many rules hold, and the call that lists them.
+ *
+ * @deprecated
  */
 final readonly class ActiveRulesOverview implements OverviewContribution
 {

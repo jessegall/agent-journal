@@ -8,6 +8,9 @@ use App\Bus\Contracts\Events\RepliedAtOnce;
 use App\States\Data\StackTarget;
 use App\Support\Data\RecordIdentity;
 
+/**
+ * @deprecated
+ */
 interface PushesWork extends RepliedAtOnce
 {
     public StackTarget $target { get; }

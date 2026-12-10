@@ -9,6 +9,8 @@ use Domain\Scripts\Enums\ScriptOperandType;
 
 /**
  * A text an instruction says.
+ *
+ * @deprecated
  */
 final class TextOperand extends ScriptOperand
 {

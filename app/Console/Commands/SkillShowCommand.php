@@ -16,6 +16,8 @@ use Illuminate\Console\Command;
 
 /**
  * Prints one skill's rendered SKILL.md exactly as a driver reads it.
+ *
+ * @deprecated
  */
 final class SkillShowCommand extends Command
 {

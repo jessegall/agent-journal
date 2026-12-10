@@ -12,6 +12,8 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * A set of command classes, each held once and in the order of the enum; membership is exact, so edit never stands in
  * for write.
+ *
+ * @deprecated
  */
 #[MapName(SnakeCaseMapper::class)]
 final class ShellClassSet extends Data

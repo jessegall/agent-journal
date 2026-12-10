@@ -7,6 +7,8 @@ namespace App\Support\Reads;
 /**
  * The artisan commands that open and close their own read measurements, one per unit of work, so the command as a
  * whole keeps none open.
+ *
+ * @deprecated
  */
 final class SelfMeasuredCommandList
 {

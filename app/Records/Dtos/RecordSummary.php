@@ -10,6 +10,8 @@ use Spatie\LaravelData\Dto;
 /**
  * A record as a short card shows it anywhere: its title, where it stands, a few lines under it, how far it got, how
  * long it ran and the page that opens it. Its owner fills it with neutral values; whoever shows it decides the look.
+ *
+ * @deprecated
  */
 final class RecordSummary extends Dto
 {

@@ -20,6 +20,8 @@ use Throwable;
  * Reads a locked segment on from its live position with its approved reader, a slice at a time. The class using it
  * takes what ResolvesProjectRules names, a StoredOutput named output and a
  * LoggerInterface named log.
+ *
+ * @deprecated
  */
 trait AdvancesLiveReaders
 {

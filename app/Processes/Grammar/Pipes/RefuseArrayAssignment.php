@@ -11,6 +11,8 @@ use App\Shell\Enums\WordRole;
 
 /**
  * A word ending in = with a ( after it starts an array assignment, which makes its command unsupported.
+ *
+ * @deprecated
  */
 final readonly class RefuseArrayAssignment implements Pipe
 {

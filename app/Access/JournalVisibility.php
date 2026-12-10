@@ -14,6 +14,8 @@ use Illuminate\Database\Eloquent\Scope;
 /**
  * The journal itself, as the system or the engine, sees no ordinary content: an owned read keeps its owner scope, a
  * content read finds nothing, and a read across owners is refused.
+ *
+ * @deprecated
  */
 final readonly class JournalVisibility implements ActorVisibilityProvider
 {

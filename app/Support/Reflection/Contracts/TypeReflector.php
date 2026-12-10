@@ -9,6 +9,8 @@ use App\Support\Reflection\Exceptions\ClassMissing;
 /**
  * Hands a domain what it may ask of a class, read once for the process; Core's own code takes the full
  * ReflectorFactory instead.
+ *
+ * @deprecated
  */
 interface TypeReflector
 {

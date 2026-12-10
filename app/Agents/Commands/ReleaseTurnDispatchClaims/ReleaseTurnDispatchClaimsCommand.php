@@ -11,6 +11,8 @@ use App\Agents\AgentCommand;
  * instead of when their claims run out.
  *
  * @extends AgentCommand<null>
+ *
+ * @deprecated
  */
 final readonly class ReleaseTurnDispatchClaimsCommand extends AgentCommand
 {

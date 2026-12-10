@@ -36,6 +36,8 @@ use PhpOption\Option;
 /**
  * Reads comments only through their record: the record is authorized first, then only its own comments are read. A
  * list never loads the record's text; a location loads it only for a text comment.
+ *
+ * @deprecated
  */
 final readonly class CommentSource implements CommentSourceContract
 {

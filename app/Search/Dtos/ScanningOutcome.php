@@ -10,6 +10,8 @@ use Spatie\LaravelData\Dto;
 /**
  * The source has no hit it can publish yet and scans on from the next work position, which moved forward even when
  * this batch found nothing. It carries no hits.
+ *
+ * @deprecated
  */
 final class ScanningOutcome extends Dto implements BatchOutcome
 {

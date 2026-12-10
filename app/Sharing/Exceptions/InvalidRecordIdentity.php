@@ -12,6 +12,8 @@ use InvalidArgumentException;
 
 /**
  * A record named by a type that is no link alias, or by an id that is no ULID.
+ *
+ * @deprecated
  */
 final class InvalidRecordIdentity extends InvalidArgumentException implements CodedRefusal, CommandRefusal
 {

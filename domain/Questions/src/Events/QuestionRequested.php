@@ -9,6 +9,8 @@ use App\Bus\Attributes\Listeners\TransactionListenerConsent;
 
 /**
  * An actor asked another actor a question in an inbox.
+ *
+ * @deprecated
  */
 #[TransactionListenerConsent]
 final readonly class QuestionRequested implements QuestionEvent

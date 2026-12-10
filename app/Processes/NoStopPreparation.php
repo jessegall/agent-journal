@@ -12,6 +12,8 @@ use PhpOption\Option;
 
 /**
  * Without scripts a stop needs no preparation and goes straight to its final checks.
+ *
+ * @deprecated
  */
 final readonly class NoStopPreparation implements StopPlanner
 {

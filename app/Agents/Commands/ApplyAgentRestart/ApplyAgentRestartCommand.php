@@ -10,6 +10,8 @@ use App\Agents\AgentCommand;
  * The restart's turn ended, or none ran: the session takes the new settings and an interrupted agent is woken on them.
  *
  * @extends AgentCommand<null>
+ *
+ * @deprecated
  */
 final readonly class ApplyAgentRestartCommand extends AgentCommand
 {

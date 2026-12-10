@@ -6,6 +6,9 @@ namespace App\States\Contracts\Work;
 
 use App\Bus\Contracts\Command;
 
+/**
+ * @deprecated
+ */
 interface RecordsWorkAcceptance
 {
     /**

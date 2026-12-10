@@ -38,6 +38,8 @@ use PhpOption\Option;
  * @method DisabledSkillResolver<T> oldestFirst()
  * @method DisabledSkillResolver<T> newestFirst()
  * @method DisabledSkillResolver<T> updatedSince(CarbonImmutable $moment)
+ *
+ * @deprecated
  */
 class DisabledSkillResolver extends ModelResolver
 {

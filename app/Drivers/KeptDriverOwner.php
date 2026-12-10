@@ -46,6 +46,8 @@ use PhpOption\Option;
  * The one process that holds every kept provider's stdio: it starts a session's generation when a turn arrives and none
  * runs, writes each turn's prompt to it, and settles the turn from what the provider writes. A generation whose stdio
  * breaks is stopped; the next turn starts a new one.
+ *
+ * @deprecated
  */
 final class KeptDriverOwner
 {

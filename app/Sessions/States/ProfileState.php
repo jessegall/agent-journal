@@ -50,6 +50,8 @@ use PhpOption\Some;
 /**
  * The bottom of every stack, the session's frozen profile: it grants tool calls and file changes by the profile's
  * access, runs the stop script and final stop conditions at a stop, and refuses every tool once the revision is retired.
+ *
+ * @deprecated
  */
 #[StateType('core.profile', schemaVersion: 1)]
 final class ProfileState extends AgentState implements BaseState, SubjectState, UniqueState

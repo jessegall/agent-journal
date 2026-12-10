@@ -13,6 +13,8 @@ use Spatie\LaravelData\Dto;
 /**
  * One event of a run in the order the host saw it, with the facts its type carries; it is spooled as a line and sent
  * as one event of a batch.
+ *
+ * @deprecated
  */
 final class RunEvent extends Dto
 {

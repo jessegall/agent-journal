@@ -13,6 +13,8 @@ use RuntimeException;
 /**
  * A model or effort the session cannot take: the session is no longer the agent's live one, or its driver offers no
  * such setting.
+ *
+ * @deprecated
  */
 final class SessionSettingRefused extends RuntimeException implements CodedRefusal, CommandRefusal
 {

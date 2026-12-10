@@ -13,6 +13,8 @@ use App\States\Contracts\Work\ActorStackSessionProvider as ActorStackSessionProv
 /**
  * An agent works on the stack of the session its signed call came from; an agent acting outside a signed call has
  * none to admit.
+ *
+ * @deprecated
  */
 final readonly class ActorStackSessionProvider implements ActorStackSessionProviderContract
 {

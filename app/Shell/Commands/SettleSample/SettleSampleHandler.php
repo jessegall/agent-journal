@@ -17,6 +17,9 @@ use App\Shell\Models\ShellRequest;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 
+/**
+ * @deprecated
+ */
 final readonly class SettleSampleHandler implements CommandHandler
 {
     /**

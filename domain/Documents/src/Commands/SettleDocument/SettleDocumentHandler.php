@@ -15,6 +15,9 @@ use Domain\Documents\Resolvers\DocumentResolver;
 use Generator;
 use PhpOption\Option;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 
 final readonly class SettleDocumentHandler extends DocumentCommandHandler

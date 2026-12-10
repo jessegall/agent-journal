@@ -15,6 +15,8 @@ use Spatie\LaravelData\Support\Validation\ValidationContext;
 /**
  * Leaves out the text and the array rule a field marked TextOrArray would get from its two types, so its own rule
  * accepts either one.
+ *
+ * @deprecated
  */
 final class TextOrArrayRuleBuilder implements RuleInferrer
 {

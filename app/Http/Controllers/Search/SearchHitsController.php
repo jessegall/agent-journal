@@ -10,6 +10,8 @@ use Illuminate\Http\JsonResponse;
 
 /**
  * The keyboard palette's search hits, read from every page the palette opens on.
+ *
+ * @deprecated
  */
 final readonly class SearchHitsController
 {

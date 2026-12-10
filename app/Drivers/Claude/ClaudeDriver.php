@@ -20,6 +20,8 @@ use App\Drivers\Enums\SignInCodeDirection;
  * Claude Code as an agent's driver: its image is the base agent image with Claude Code and its settings. It answers
  * one message in print mode with the chosen model and effort, continuing the agent's latest native session, or, kept
  * between turns, speaks stream-json on its stdin and stdout.
+ *
+ * @deprecated
  */
 final readonly class ClaudeDriver implements ContainerDriver
 {

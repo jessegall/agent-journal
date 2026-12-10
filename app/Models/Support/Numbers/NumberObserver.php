@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * Hands a numbered record to the allocator as it is created, and never after.
+ *
+ * @deprecated
  */
 final readonly class NumberObserver
 {

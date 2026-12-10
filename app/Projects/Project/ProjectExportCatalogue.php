@@ -17,6 +17,8 @@ use PhpOption\Some;
 /**
  * The project folders of the machine: those the owner asked for, which the updater binds into the agent daemon on its
  * next round, and those it bound, read from the list it wrote once its export step checked them.
+ *
+ * @deprecated
  */
 final readonly class ProjectExportCatalogue
 {

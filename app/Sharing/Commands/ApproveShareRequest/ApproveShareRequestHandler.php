@@ -20,6 +20,9 @@ use App\Support\Reads\Contracts\ReadMeter;
 use App\Support\Resolver\Attributes\Lock;
 use Carbon\CarbonImmutable;
 
+/**
+ * @deprecated
+ */
 final readonly class ApproveShareRequestHandler extends SharingCommandHandler
 {
     use GrantsShares;

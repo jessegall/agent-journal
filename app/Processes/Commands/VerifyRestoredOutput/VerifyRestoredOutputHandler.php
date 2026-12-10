@@ -14,6 +14,9 @@ use App\Processes\Models\ProcessRun;
 use App\Resolvers\Processes\ProcessRunResolver;
 use Generator;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 
 /**

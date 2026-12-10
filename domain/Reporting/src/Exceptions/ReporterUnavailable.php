@@ -10,6 +10,8 @@ use RuntimeException;
 
 /**
  * The reporter cannot start: it is switched off, or its provider has no signed-in account.
+ *
+ * @deprecated
  */
 final class ReporterUnavailable extends RuntimeException implements CommandRefusal
 {

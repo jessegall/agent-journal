@@ -11,6 +11,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * A page cursor as its signed text carries it: what ShareCursor holds, by its property names.
+ *
+ * @deprecated
  */
 final class ShareCursorData extends Data
 {

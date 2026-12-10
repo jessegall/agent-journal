@@ -7,6 +7,9 @@ namespace App\States\Engine\References;
 use App\States\Engine\References\Contracts\TickSubjectLock as TickSubjectLockContract;
 use App\Support\References\WorkOccurrence;
 
+/**
+ * @deprecated
+ */
 final readonly class TickSubjectLock implements TickSubjectLockContract
 {
     private TickSubjectLockContract|null $command;

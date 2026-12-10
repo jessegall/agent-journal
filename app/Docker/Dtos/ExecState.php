@@ -10,6 +10,8 @@ use Spatie\LaravelData\Mappers\StudlyCaseMapper;
 
 /**
  * Where a command run inside a container stands, as the Engine API inspects it: still running, or its exit code.
+ *
+ * @deprecated
  */
 #[MapInputName(StudlyCaseMapper::class)]
 final class ExecState extends Dto

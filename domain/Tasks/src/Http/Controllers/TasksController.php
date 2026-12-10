@@ -16,6 +16,8 @@ use Inertia\Response;
 
 /**
  * The Tasks pages: the list alone, and one task at each of its tabs.
+ *
+ * @deprecated
  */
 final readonly class TasksController extends JournalController
 {

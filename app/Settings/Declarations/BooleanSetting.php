@@ -19,6 +19,8 @@ use Spatie\LaravelData\Optional;
 
 /**
  * A setting that is on or off.
+ *
+ * @deprecated
  */
 final readonly class BooleanSetting implements Setting
 {

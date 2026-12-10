@@ -16,6 +16,8 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * The shared search over a source of records: titles by tier, then long text in segments, and a reread of held hits.
+ *
+ * @deprecated
  */
 interface TieredSearch
 {

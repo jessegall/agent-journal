@@ -10,6 +10,9 @@ use App\Support\Files\Enums\RootFolder;
 use Domain\Scripts\Data\ScriptExample;
 use Domain\Scripts\Exceptions\ScriptInputRefused;
 
+/**
+ * @deprecated
+ */
 final readonly class ScriptExampleLibrary
 {
     public function __construct(private FileService $files) {}

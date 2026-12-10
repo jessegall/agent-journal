@@ -10,6 +10,8 @@ use App\Processes\ProcessCommand;
  * Marks one process run stale. Only MarkRunsStale, StopLeftoverProcesses, StopProcessRun run it.
  *
  * @extends ProcessCommand<null>
+ *
+ * @deprecated
  */
 final readonly class MarkProcessRunStaleCommand extends ProcessCommand
 {

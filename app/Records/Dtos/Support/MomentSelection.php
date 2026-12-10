@@ -8,6 +8,8 @@ use Carbon\CarbonImmutable;
 
 /**
  * The moment a caller asks about.
+ *
+ * @deprecated
  */
 final readonly class MomentSelection
 {

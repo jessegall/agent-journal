@@ -7,6 +7,9 @@ namespace Domain\Scripts\Contracts;
 use Domain\Scripts\Data\CompiledScript;
 use Domain\Scripts\Data\ScriptSource;
 
+/**
+ * @deprecated
+ */
 interface ScriptCompilation
 {
     /**

@@ -15,6 +15,8 @@ use App\Processes\Support\PipelineAdapter;
  * Reads the pipeline after an && or || and joins it to the chain from the left.
  *
  * @extends PipelineAdapter<AndOrLink, NodeRead>
+ *
+ * @deprecated
  */
 final readonly class ParseNextAndOrOperand extends PipelineAdapter
 {

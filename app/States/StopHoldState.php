@@ -21,6 +21,8 @@ use App\States\StartPayloads\StopHoldStart;
 /**
  * The hold a Stop, or a stop that kept failing, puts on an agent's session: while it is live no turn opens and no
  * retry runs. A user's message in the agent's inbox, a Resume, or the owner's release of this exact hold ends it.
+ *
+ * @deprecated
  */
 #[StateType(self::TYPE, schemaVersion: 1)]
 final class StopHoldState extends AgentState implements FinishingState, SubjectState, UniqueState, WorkHold

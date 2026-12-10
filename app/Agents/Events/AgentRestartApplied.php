@@ -9,6 +9,8 @@ use App\Agents\Events\Concerns\ChangesAgentRestart;
 
 /**
  * The restart is applied: the session works on the new settings from its next turn on.
+ *
+ * @deprecated
  */
 final readonly class AgentRestartApplied implements AgentRestartEvent
 {

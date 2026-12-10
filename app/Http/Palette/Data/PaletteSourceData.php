@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One source the palette may search, as its filter menu shows it: the key, the label, both together and its icon.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class PaletteSourceData extends Data

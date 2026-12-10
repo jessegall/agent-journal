@@ -44,6 +44,8 @@ use PhpOption\Option;
  * @method ScriptRunResolver<T> oldestFirst()
  * @method ScriptRunResolver<T> newestFirst()
  * @method ScriptRunResolver<T> updatedSince(CarbonImmutable $moment)
+ *
+ * @deprecated
  */
 class ScriptRunResolver extends ModelResolver
 {

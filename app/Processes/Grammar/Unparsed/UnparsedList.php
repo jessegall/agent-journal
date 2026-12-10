@@ -9,6 +9,8 @@ use App\Shell\Enums\TokenType;
 
 /**
  * A list to read into a parent node: and-or chains split by ; & and newlines, up to a closing token or the end.
+ *
+ * @deprecated
  */
 final readonly class UnparsedList
 {

@@ -17,6 +17,8 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * Admits a call from a linked folder's stub or launcher by the folder key its host machine made: only the key's keyed
  * digest is kept, and a removed folder's key is refused.
+ *
+ * @deprecated
  */
 final readonly class AuthenticateHostMachineFolder
 {

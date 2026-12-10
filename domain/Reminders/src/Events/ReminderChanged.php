@@ -10,6 +10,8 @@ use Domain\Reminders\Concerns\ChangesReminderList;
 
 /**
  * A reminder was made or moved to another time, so the reminders list shows it again.
+ *
+ * @deprecated
  */
 final readonly class ReminderChanged implements ClientUpdate, ListSubjectFact, ReminderEvent
 {

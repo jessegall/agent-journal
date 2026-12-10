@@ -12,6 +12,8 @@ use RuntimeException;
 
 /**
  * A reader is written only for a program its project classified.
+ *
+ * @deprecated
  */
 final class ShellCommandUnclassified extends RuntimeException implements CodedRefusal, CommandRefusal
 {

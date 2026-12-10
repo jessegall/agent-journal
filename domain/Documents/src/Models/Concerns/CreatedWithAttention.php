@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\Builder;
 
 /**
  * The scopes a document and a report share: their creator, and whether they still ask for attention.
+ *
+ * @deprecated
  */
 trait CreatedWithAttention
 {

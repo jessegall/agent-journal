@@ -11,6 +11,8 @@ use LogicException;
 /**
  * Two declared command rules cannot both hold; start-up stops and names both owners, since no priority, file order
  * or wildcard may decide between them.
+ *
+ * @deprecated
  */
 final class ShellRuleConflict extends LogicException
 {

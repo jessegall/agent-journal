@@ -8,6 +8,8 @@ use App\States\Contracts\Events\Event;
 
 /**
  * A profile's script run started on the process generation given.
+ *
+ * @deprecated
  */
 final readonly class ScriptRunStarted implements Event
 {

@@ -18,6 +18,9 @@ use Domain\Comments\Policies\CommentPolicy;
 use Domain\Comments\Support\CommentRecordProvider;
 use Domain\Comments\Support\CommentShareProvider;
 
+/**
+ * @deprecated
+ */
 final class CommentsDomain extends Domain implements
     LinkRecordProvider,
     ShareRecordContributor

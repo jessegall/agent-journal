@@ -11,6 +11,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * The current actor's share proposals and what became of them.
+ *
+ * @deprecated
  */
 final class ShareProposalList extends Data
 {

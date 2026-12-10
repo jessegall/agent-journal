@@ -11,6 +11,9 @@ use Domain\Integrations\Commands\HoldGithubCredential\HoldGithubCredentialComman
 use Domain\Integrations\Commands\Support\IntegrationCommandHandler;
 use Generator;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 final readonly class ConnectGithubAccountHandler extends IntegrationCommandHandler
 {

@@ -6,6 +6,9 @@ namespace App\Records\Concerns;
 
 use Spatie\LaravelData\Attributes\Computed;
 
+/**
+ * @deprecated
+ */
 trait IncludesRecordDescription
 {
     #[Computed]

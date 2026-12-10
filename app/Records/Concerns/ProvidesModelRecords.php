@@ -19,6 +19,8 @@ use Illuminate\Database\Eloquent\Model;
  * @template TRecord of Model&LockingModel
  *
  * @phpstan-require-implements RecordProvider
+ *
+ * @deprecated
  */
 trait ProvidesModelRecords
 {

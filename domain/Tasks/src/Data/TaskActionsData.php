@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * What the caller may do with the task now, as the domain decides it from the task's state and the caller's grants:
  * start it, block its current run, or cancel it, with the reason when start is not offered.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class TaskActionsData extends Data

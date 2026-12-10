@@ -6,6 +6,8 @@ namespace Domain\Integrations\Enums;
 
 /**
  * Where a handover of the GitHub CLI's login stands: waiting for its script, or the login was handed over.
+ *
+ * @deprecated
  */
 enum GithubHandoverStatus: string
 {

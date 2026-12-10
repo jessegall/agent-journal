@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * Everything one owner's settings hold, for the journal's owner to inspect and change: the revision a change must
  * be made against and every group in declaration order.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class SettingsCatalogueData extends Data

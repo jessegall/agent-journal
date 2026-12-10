@@ -11,6 +11,8 @@ use Inertia\Response;
 
 /**
  * The Skills page, rendered from its page object, with the skill its address names read beside the list.
+ *
+ * @deprecated
  */
 final readonly class SkillsController extends JournalController
 {

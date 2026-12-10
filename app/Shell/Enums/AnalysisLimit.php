@@ -7,6 +7,8 @@ namespace App\Shell\Enums;
 /**
  * The fixed limits of one shell analysis: a line past any of them keeps only a
  * diagnostic naming the limit.
+ *
+ * @deprecated
  */
 enum AnalysisLimit: int
 {

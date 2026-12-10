@@ -18,6 +18,8 @@ use TypeError;
  * Restores a saved state without its constructor, which only a new state's start payload runs: it writes the state's
  * saved values into it and gives each collaborator property its value from the container of the request in hand,
  * asked at each call, as the runner keeps this pipe for the worker's life.
+ *
+ * @deprecated
  */
 final readonly class RestoreState implements Pipe
 {

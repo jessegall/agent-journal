@@ -21,6 +21,8 @@ use App\Support\Assign\AssigneeIdentity;
 /**
  * An actor's destinations: the forwarding inbox it is attached to when there is one, otherwise the actor itself with
  * its own inbox.
+ *
+ * @deprecated
  */
 final readonly class ActorDestinationProvider implements DestinationProvider
 {

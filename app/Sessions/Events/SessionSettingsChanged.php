@@ -8,6 +8,8 @@ use App\Sessions\Contracts\AgentSessionEvent;
 
 /**
  * A session's model or effort changed; its next runs use the new one.
+ *
+ * @deprecated
  */
 final readonly class SessionSettingsChanged implements AgentSessionEvent, SessionEvent
 {

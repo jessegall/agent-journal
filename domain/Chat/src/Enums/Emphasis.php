@@ -6,6 +6,8 @@ namespace Domain\Chat\Enums;
 
 /**
  * How strongly a button stands out among the parts beside it.
+ *
+ * @deprecated
  */
 enum Emphasis: string
 {

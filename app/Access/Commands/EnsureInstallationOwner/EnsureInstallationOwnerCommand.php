@@ -15,6 +15,8 @@ use SensitiveParameter;
  * provision reads existing memberships when the owner's inbox has no address yet.
  *
  * @extends AccessCommand<InstallationOwnerResult>
+ *
+ * @deprecated
  */
 #[NeedsOneSnapshot]
 final readonly class EnsureInstallationOwnerCommand extends AccessCommand

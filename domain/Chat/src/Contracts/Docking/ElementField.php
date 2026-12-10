@@ -9,6 +9,8 @@ use Domain\Chat\Support\Wire\DestinationEncoder;
 /**
  * One field a element carries on the wire besides its type and key: its name, its TypeScript type and how its value is
  * written.
+ *
+ * @deprecated
  */
 interface ElementField
 {

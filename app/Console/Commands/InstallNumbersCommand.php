@@ -8,6 +8,9 @@ use App\Bus\JournalCommandDispatcher;
 use App\Records\Commands\InstallNumbers\InstallNumbersCommand as InstallNumbers;
 use Illuminate\Console\Command;
 
+/**
+ * @deprecated
+ */
 final class InstallNumbersCommand extends Command
 {
     protected $signature = 'numbers:install';

@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One tab of a page with tabs: its key, its name, how many records it holds, the address of its page and the props a
  * visit from another tab of the same record selects there.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ChildPageTabData extends Data

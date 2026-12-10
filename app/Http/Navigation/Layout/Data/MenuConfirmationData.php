@@ -9,6 +9,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The question an item asks before it acts, and the label of the button that confirms it.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class MenuConfirmationData extends Data

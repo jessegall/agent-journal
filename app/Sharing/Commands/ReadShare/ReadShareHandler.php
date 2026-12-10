@@ -40,6 +40,8 @@ use App\Support\ShareTargetRequest;
  * Reads one shared page inside the bus transaction: the share row locked for reading, its authority and every step
  * of the path checked in that snapshot, the record and its lists read within the read budget, and the audit row
  * appended before the page is returned. A known link that may not be read is refused and audited, not thrown.
+ *
+ * @deprecated
  */
 final readonly class ReadShareHandler extends SharingCommandHandler
 {

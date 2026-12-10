@@ -11,6 +11,8 @@ use InvalidArgumentException;
 
 /**
  * Text that does not name a record the way users name one, such as 'plan 0' or 'task 1e3'.
+ *
+ * @deprecated
  */
 final class InvalidRecordReference extends InvalidArgumentException implements CodedRefusal
 {

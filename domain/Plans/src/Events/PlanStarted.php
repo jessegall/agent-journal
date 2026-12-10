@@ -12,6 +12,8 @@ use Domain\Plans\Concerns\ChangesPlanList;
 /**
  * A plan started, and who started it. Raised only once the start has committed, so a listener never receives a start
  * that rolled back.
+ *
+ * @deprecated
  */
 final readonly class PlanStarted implements ClientUpdate, ListSubjectFact, PlanEvent
 {

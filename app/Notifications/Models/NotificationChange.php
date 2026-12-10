@@ -32,6 +32,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property-read NotificationScope $scope
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 #[Table('notification_changes')]
 final class NotificationChange extends JournalModel implements Prunable

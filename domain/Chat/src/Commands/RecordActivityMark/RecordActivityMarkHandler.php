@@ -14,6 +14,9 @@ use Domain\Chat\Resolvers\ChatResolver;
 use Generator;
 use Illuminate\Database\Eloquent\Collection;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 final readonly class RecordActivityMarkHandler extends ChatCommandHandler
 {

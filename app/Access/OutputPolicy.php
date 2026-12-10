@@ -20,6 +20,8 @@ use App\Shell\Enums\StreamUse;
  * Refuses a command line that would hide the output of a check or build before anything starts: a pipe out of the segment or anything around it, a redirect of its output or errors to a file or
  * /dev/null, a closed stream, or a merge of its streams when its contract needs them apart. pipefail and ! skip
  * nothing; an input redirect and an ordinary segment are never refused.
+ *
+ * @deprecated
  */
 final readonly class OutputPolicy
 {

@@ -7,6 +7,9 @@ namespace App\Assignments\Exceptions;
 use RuntimeException;
 use Throwable;
 
+/**
+ * @deprecated
+ */
 final class AssignmentRetryExhausted extends RuntimeException
 {
     public static function after(int $attempts, Throwable $lastFailure): self

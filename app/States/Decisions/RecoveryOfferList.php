@@ -8,6 +8,9 @@ use App\States\AgentState;
 use App\States\Contracts\Work\StackWork;
 use Generator;
 
+/**
+ * @deprecated
+ */
 final readonly class RecoveryOfferList implements StackWork
 {
     /**

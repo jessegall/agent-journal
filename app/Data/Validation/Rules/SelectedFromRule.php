@@ -10,6 +10,8 @@ use Illuminate\Contracts\Validation\ValidationRule;
 
 /**
  * Fails a value that is not the named field of one item of the sibling list.
+ *
+ * @deprecated
  */
 final class SelectedFromRule implements DataAwareRule, ValidationRule
 {

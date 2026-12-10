@@ -13,6 +13,8 @@ use Spatie\LaravelData\Optional;
 /**
  * A page drawn in the setup frame: it names its title, its line and the buttons and cards it offers, which the frame
  * lays out. A step of a setup run and a page outside any run, such as the first account's steps and sign-in, extend it.
+ *
+ * @deprecated
  */
 abstract class SetupPageLayout extends PageObject
 {

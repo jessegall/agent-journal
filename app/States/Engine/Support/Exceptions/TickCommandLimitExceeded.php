@@ -6,6 +6,9 @@ namespace App\States\Engine\Support\Exceptions;
 
 use LogicException;
 
+/**
+ * @deprecated
+ */
 final class TickCommandLimitExceeded extends LogicException
 {
     public static function count(int $count, int $most): self

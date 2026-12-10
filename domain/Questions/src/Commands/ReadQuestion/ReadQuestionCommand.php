@@ -11,6 +11,8 @@ use Domain\Questions\Support\ShownQuestion;
  * Reads a question the actor in hand asked or was asked, with its answer once there is one.
  *
  * @extends QuestionCommand<ShownQuestion>
+ *
+ * @deprecated
  */
 final readonly class ReadQuestionCommand extends QuestionCommand
 {

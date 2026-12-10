@@ -9,6 +9,8 @@ use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The request of one saved template's page: the template its address names.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class ScriptTemplatePageRequest extends TargetFormRequest

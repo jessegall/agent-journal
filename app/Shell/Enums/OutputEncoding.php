@@ -6,6 +6,8 @@ namespace App\Shell\Enums;
 
 /**
  * How a tool's output bytes are encoded.
+ *
+ * @deprecated
  */
 enum OutputEncoding: string
 {

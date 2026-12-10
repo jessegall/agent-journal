@@ -11,6 +11,8 @@ use TypeError;
 
 /**
  * A composer.json or package.json, the scripts it names: each a line or a list of lines.
+ *
+ * @deprecated
  */
 final class PackageFile extends Dto
 {

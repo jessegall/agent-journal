@@ -11,6 +11,9 @@ use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Commands\CancelScriptTest\CancelScriptTestCommand;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class CancelScriptTestController
 {
     #[DispatchesCommand(CancelScriptTestCommand::class)]

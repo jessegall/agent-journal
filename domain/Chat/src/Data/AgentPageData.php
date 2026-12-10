@@ -13,6 +13,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One page of the chat list, the agents whose chat with the viewer moved most recently first, and where the next page
  * starts; none after the last page.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class AgentPageData extends Data

@@ -11,6 +11,8 @@ use App\Processes\ProcessCommand;
  * run's events and recording a shipped sample run it.
  *
  * @extends ProcessCommand<null>
+ *
+ * @deprecated
  */
 final readonly class StartSegmentRunCommand extends ProcessCommand
 {

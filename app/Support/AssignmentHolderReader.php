@@ -13,6 +13,8 @@ use PhpOption\Some;
 /**
  * The named holders of the records a read asked about; a record without a holder, or whose holder has no name any
  * more, has none.
+ *
+ * @deprecated
  */
 final readonly class AssignmentHolderReader
 {

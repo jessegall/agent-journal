@@ -13,6 +13,8 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * A grant of one exact host operation, limited to the operands it lists; with none listed, wherever the policy's
  * scopes would otherwise allow it.
+ *
+ * @deprecated
  */
 #[MapName(SnakeCaseMapper::class)]
 final class OperationGrant extends Data

@@ -12,6 +12,8 @@ use Inertia\ResponseFactory;
 /**
  * The scope of the request's viewer that once-sent values are keyed by: the installation's host, the deployed asset
  * version, the acting viewer with its authority, and the selected project.
+ *
+ * @deprecated
  */
 final readonly class ViewerScope
 {

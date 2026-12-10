@@ -44,6 +44,9 @@ use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\ServiceProvider;
 
+/**
+ * @deprecated
+ */
 final class ScriptsServiceProvider extends ServiceProvider
 {
     public function register(): void

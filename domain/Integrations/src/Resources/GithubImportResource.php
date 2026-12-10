@@ -15,6 +15,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * A clone of a picked repository as it leaves its model: the repository, its project folder's export, where it stands
  * and why it failed, never its credential.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class GithubImportResource extends Resource

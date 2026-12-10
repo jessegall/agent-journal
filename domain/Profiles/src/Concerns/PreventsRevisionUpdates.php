@@ -8,6 +8,8 @@ use Domain\Profiles\Exceptions\ProfileRevisionImmutable;
 
 /**
  * Keeps an appended profile revision immutable.
+ *
+ * @deprecated
  */
 trait PreventsRevisionUpdates
 {

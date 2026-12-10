@@ -6,6 +6,8 @@ namespace App\Access\Enums;
 
 /**
  * The form of a host operand: a file path, a network destination, or a journal record a scoped grant names.
+ *
+ * @deprecated
  */
 enum ResourceType: string
 {

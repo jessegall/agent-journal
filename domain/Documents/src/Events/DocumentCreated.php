@@ -11,6 +11,8 @@ use Domain\Documents\Concerns\ChangesDocumentList;
 
 /**
  * A document was published with its first revision. It carries ids and the number, never the text.
+ *
+ * @deprecated
  */
 final readonly class DocumentCreated implements ClientUpdate, DocumentEvent, ListSubjectFact
 {

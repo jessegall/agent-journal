@@ -18,6 +18,8 @@ use App\Support\Data\RecordIdentity;
  * address is absent, the choice of an existing inbox reads its unlocked membership rows.
  *
  * @extends InboxCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 #[NeedsOneSnapshot]
 #[ReceiptPartition(['members'])]

@@ -13,6 +13,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * Connects the folder the owner's machine reported and opens the step the setup goes on to.
+ *
+ * @deprecated
  */
 final readonly class ConfirmSetupFolderController
 {

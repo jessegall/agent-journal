@@ -12,6 +12,8 @@ use App\Support\Data\RecordIdentity;
  * reader: a new assessment linked to the old one, and a receipt when it is valid. The answer is the published receipt when there is one.
  *
  * @extends ProcessCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class ReassessSegmentOutputCommand extends ProcessCommand
 {

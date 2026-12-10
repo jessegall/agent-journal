@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * The panel a child page of the chat opens next to the chat: the page's key, the agent it is about, its label and the
  * component that draws what the page sent.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ChatPanelData extends Data

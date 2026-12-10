@@ -20,6 +20,8 @@ use Illuminate\Support\Collection;
 
 /**
  * The chats an agent takes part in, as the Chats tab of its page lists them, each a link to the chat.
+ *
+ * @deprecated
  */
 final readonly class AgentChatsList implements AgentRecordList
 {

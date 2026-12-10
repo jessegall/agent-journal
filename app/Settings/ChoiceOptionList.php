@@ -22,6 +22,8 @@ use BackedEnum;
  * and the default among them.
  *
  * @template-covariant TValue of string|int
+ *
+ * @deprecated
  */
 final readonly class ChoiceOptionList
 {

@@ -10,6 +10,8 @@ use Domain\Memory\MemoryCommand;
  * Revises one memory. Only EditMemory, FadeMemories run it.
  *
  * @extends MemoryCommand<null>
+ *
+ * @deprecated
  */
 final readonly class ReviseMemoryCommand extends MemoryCommand
 {

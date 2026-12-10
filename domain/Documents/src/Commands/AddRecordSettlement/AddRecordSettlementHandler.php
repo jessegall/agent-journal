@@ -15,6 +15,8 @@ use PhpOption\Option;
 
 /**
  * Writes the settlement beside the record that took it, a document or a report, for its history.
+ *
+ * @deprecated
  */
 final readonly class AddRecordSettlementHandler extends DocumentCommandHandler
 {

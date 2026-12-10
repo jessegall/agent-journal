@@ -6,6 +6,8 @@ namespace App\Support\Files\Enums;
 
 /**
  * A named root folder the file funnel may touch; a private root folder holds secrets and is named only by its owner.
+ *
+ * @deprecated
  */
 enum RootFolder: string
 {

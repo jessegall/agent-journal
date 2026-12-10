@@ -7,6 +7,9 @@ namespace App\States\Dtos;
 use App\Support\Data\RecordIdentity;
 use Spatie\LaravelData\Dto;
 
+/**
+ * @deprecated
+ */
 final class WorkReference extends Dto
 {
     public function __construct(public readonly string $key) {}

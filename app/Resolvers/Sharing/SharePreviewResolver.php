@@ -40,6 +40,8 @@ use PhpOption\Option;
  * @method SharePreviewResolver<T> createdAfter(CarbonImmutable $moment)
  * @method SharePreviewResolver<T> updatedSince(CarbonImmutable $moment)
  * @method SharePreviewResolver<T> ofShareGatewayConfiguration(string $shareGatewayConfigurationId)
+ *
+ * @deprecated
  */
 class SharePreviewResolver extends ModelResolver
 {

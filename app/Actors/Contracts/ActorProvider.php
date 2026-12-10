@@ -11,6 +11,8 @@ use PhpOption\Option;
 
 /**
  * Finds the actors of one type, registered with the actor registry by the owner of that type.
+ *
+ * @deprecated
  */
 interface ActorProvider
 {

@@ -18,6 +18,8 @@ use Illuminate\Support\Collection;
 
 /**
  * Fails the turn each left-behind driver ran and stops the driver; the driver owner then removes its container.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class StopLeftBehindDriversHandler implements CommandHandler

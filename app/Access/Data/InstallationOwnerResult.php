@@ -10,6 +10,8 @@ use Spatie\LaravelData\Data;
 /**
  * What ensuring the installation's owner did: the owner's id, whether the account was made, and whether its password
  * was set.
+ *
+ * @deprecated
  */
 final class InstallationOwnerResult extends Data
 {

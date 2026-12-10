@@ -13,6 +13,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A document at its Details tab: what needs attention and how it was settled.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class DocumentDetailsPage extends DocumentShowPageLayout

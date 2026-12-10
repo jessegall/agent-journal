@@ -7,6 +7,8 @@ namespace App\Http\Navigation\Declarations;
 /**
  * An item's route by its name, with the query values its address takes, before the server makes the address and
  * method from the registered route.
+ *
+ * @deprecated
  */
 final readonly class NamedMenuRoute
 {

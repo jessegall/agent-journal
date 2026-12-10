@@ -13,6 +13,8 @@ use PhpOption\Option;
 
 /**
  * Takes the subject's active problem, or makes one from the observation, and records the observation on it.
+ *
+ * @deprecated
  */
 final readonly class ObserveProblemHandler extends ProblemCommandHandler
 {

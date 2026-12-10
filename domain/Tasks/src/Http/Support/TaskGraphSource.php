@@ -19,6 +19,8 @@ use Spatie\LaravelData\Optional;
 /**
  * Builds the graph of a plan's tasks from the waits the task readers already use: the direct waits of those tasks,
  * kept when both ends are in the plan, and whether each task's waits may still change.
+ *
+ * @deprecated
  */
 final readonly class TaskGraphSource
 {

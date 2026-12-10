@@ -10,6 +10,8 @@ use App\Sessions\Support\StartProfileKey;
 
 /**
  * The profile rules while no domain keeps rules: they were not read.
+ *
+ * @deprecated
  */
 final readonly class UnreadProfileRuleSource implements ProfileRuleSource
 {

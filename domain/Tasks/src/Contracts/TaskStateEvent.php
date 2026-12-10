@@ -10,6 +10,8 @@ use Domain\Tasks\Enums\TaskStatus;
 
 /**
  * A task moved into another state: started, finished, blocked or cancelled.
+ *
+ * @deprecated
  */
 #[TransactionListenerConsent]
 interface TaskStateEvent extends Event

@@ -15,6 +15,8 @@ use Illuminate\Http\RedirectResponse;
 /**
  * The script editor saves its draft at the revision it read; the page is shown again with the saved draft and what
  * checking finds as a one-time flash, and a refusal arrives as the page's errors.
+ *
+ * @deprecated
  */
 final readonly class SaveDraftPageController
 {

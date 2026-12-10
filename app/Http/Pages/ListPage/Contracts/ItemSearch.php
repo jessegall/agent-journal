@@ -9,6 +9,8 @@ namespace App\Http\Pages\ListPage\Contracts;
  * page names its search by class.
  *
  * @template TItem
+ *
+ * @deprecated
  */
 interface ItemSearch
 {

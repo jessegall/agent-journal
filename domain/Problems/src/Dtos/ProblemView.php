@@ -13,6 +13,8 @@ use Spatie\LaravelData\Dto;
 /**
  * What the console asks of the Open or Ignored list: the section, the severity filter and the page; every value is
  * checked before any read.
+ *
+ * @deprecated
  */
 final class ProblemView extends Dto
 {

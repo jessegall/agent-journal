@@ -13,6 +13,9 @@ use Domain\Integrations\Support\CredentialService\GithubCredentialClient;
 use Domain\Integrations\Support\GithubRepositoryAccountSource;
 use Illuminate\Support\ServiceProvider;
 
+/**
+ * @deprecated
+ */
 final class IntegrationsServiceProvider extends ServiceProvider
 {
     public function register(): void

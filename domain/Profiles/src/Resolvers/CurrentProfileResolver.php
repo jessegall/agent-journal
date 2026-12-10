@@ -15,6 +15,8 @@ use Illuminate\Support\Collection;
  * The profiles in use that the user sees, by key; retired and system profiles are left out.
  *
  * @extends AbstractResolver<Collection<int, Profile>>
+ *
+ * @deprecated
  */
 final class CurrentProfileResolver extends AbstractResolver
 {

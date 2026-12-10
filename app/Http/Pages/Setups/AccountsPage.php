@@ -38,6 +38,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * The step that signs the owner in to Claude Code or Codex, so agents can work: the accounts there are, the add-account
  * wizard, and the way on, which is open with no account too.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class AccountsPage extends SetupStepPageLayout

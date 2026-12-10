@@ -39,6 +39,8 @@ use PhpOption\Option;
  * @method ClassificationRuleResolver<T> newestFirst()
  * @method ClassificationRuleResolver<T> updatedSince(CarbonImmutable $moment)
  * @method ClassificationRuleResolver<T> ofProject(string $projectId)
+ *
+ * @deprecated
  */
 class ClassificationRuleResolver extends ModelResolver
 {

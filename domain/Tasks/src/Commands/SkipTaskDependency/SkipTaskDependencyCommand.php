@@ -11,6 +11,8 @@ use Domain\Tasks\TaskCommand;
  * Skips a task's wait on another with the reason it no longer has to wait, for whoever may resolve the waiting task.
  *
  * @extends TaskCommand<null>
+ *
+ * @deprecated
  */
 #[RequiresRequestKey(retentionDays: 31, refusalDays: 365)]
 final readonly class SkipTaskDependencyCommand extends TaskCommand

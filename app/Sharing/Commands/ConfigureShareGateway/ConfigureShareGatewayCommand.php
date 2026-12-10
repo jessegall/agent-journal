@@ -14,6 +14,8 @@ use App\Sharing\Support\Gateways\GatewayConfiguration;
  * is ready. Shares made earlier keep the revision they pinned.
  *
  * @extends SharingCommand<GatewayConfiguration>
+ *
+ * @deprecated
  */
 #[RequiresRequestKey(retentionDays: 31, refusalDays: 365)]
 final readonly class ConfigureShareGatewayCommand extends SharingCommand

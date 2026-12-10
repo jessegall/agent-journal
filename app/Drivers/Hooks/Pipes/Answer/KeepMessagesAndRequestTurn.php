@@ -12,6 +12,8 @@ use App\Drivers\Hooks\Pipelines\ReplyHookPipeline;
 
 /**
  * Keeps the messages of an answer that leaves its agent idle for the agent's next turn, and asks the agent for a turn for them.
+ *
+ * @deprecated
  */
 final readonly class KeepMessagesAndRequestTurn implements Pipe
 {

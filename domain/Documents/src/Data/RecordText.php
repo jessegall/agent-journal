@@ -16,6 +16,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * A bounded read of a document or report: its outline with line spans, and the selected part of one revision with
  * the exact lines that continue it.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class RecordText extends Data

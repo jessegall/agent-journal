@@ -14,6 +14,9 @@ use App\Shell\Models\ClassificationRule;
 use App\Support\Resolver\Attributes\Lock;
 use Generator;
 
+/**
+ * @deprecated
+ */
 final readonly class RetireShellRuleHandler implements CommandHandler
 {
     use InteractsWithBus;

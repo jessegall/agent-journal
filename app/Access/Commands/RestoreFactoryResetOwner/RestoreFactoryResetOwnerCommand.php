@@ -13,6 +13,8 @@ use SensitiveParameter;
  * Only the console's installation:restore-reset-account runs it. Answers the account.
  *
  * @extends AccessCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class RestoreFactoryResetOwnerCommand extends AccessCommand
 {

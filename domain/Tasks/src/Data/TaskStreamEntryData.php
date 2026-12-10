@@ -17,6 +17,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One entry of a task's Logs: a change of its state or a line its worker logged, with its time, who made it, and its
  * run, absent when the change belongs to no run. Its text is kept exactly as written.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class TaskStreamEntryData extends Data

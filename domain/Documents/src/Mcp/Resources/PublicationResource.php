@@ -12,6 +12,9 @@ use Domain\Documents\Enums\PublicationView;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 
+/**
+ * @deprecated
+ */
 abstract class PublicationResource extends JournalResource
 {
     /**

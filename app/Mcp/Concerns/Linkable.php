@@ -13,6 +13,8 @@ use Illuminate\Database\Eloquent\Model;
  * scoped query, and linked models are only found among a query the caller is allowed to read.
  *
  * @mixin Model
+ *
+ * @deprecated
  */
 trait Linkable
 {

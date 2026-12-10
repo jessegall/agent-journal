@@ -10,6 +10,8 @@ use App\Shell\Enums\TokenType;
 
 /**
  * Steps past the | or |& between two commands, and the newlines and comments after it.
+ *
+ * @deprecated
  */
 final readonly class SkipPipeSymbol implements Pipe
 {

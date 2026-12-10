@@ -23,6 +23,8 @@ use PhpOption\Option;
  * Reads the records a plan or phase cascade covers, under the plan's structure lock: a plan with its phases and their
  * tasks, or a phase with its tasks, for a handler that assigns them. A task id in a phase that no longer exists aborts
  * the cascade.
+ *
+ * @deprecated
  */
 trait ResolvesAssignmentGroup
 {

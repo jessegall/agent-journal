@@ -7,7 +7,9 @@ namespace Domain\Scripts\Exceptions;
 use App\Bus\Contracts\CommandRefusal;
 use RuntimeException;
 
-/** A script's command definition, template content or rehearsal input is invalid. */
+/** A script's command definition, template content or rehearsal input is invalid. 
+ * @deprecated
+ */
 final class ScriptInputRefused extends RuntimeException implements CommandRefusal
 {
     public static function templateCommandConflict(string $name): self

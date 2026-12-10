@@ -9,6 +9,8 @@ use App\Sharing\Models\ShareInstallation;
 
 /**
  * Refuses a gateway report from a run the installation no longer has.
+ *
+ * @deprecated
  */
 trait RefusesStaleGatewayRuns
 {

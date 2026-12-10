@@ -18,6 +18,8 @@ use Illuminate\Support\Str;
 
 /**
  * Retires a stored skill you own; its revisions stay readable.
+ *
+ * @deprecated
  */
 final class SkillRetireCommand extends Command
 {

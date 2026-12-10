@@ -8,6 +8,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * One page of the calling actor's memories, heaviest first, with how many there are in all.
+ *
+ * @deprecated
  */
 final class MemoryPage extends Dto
 {

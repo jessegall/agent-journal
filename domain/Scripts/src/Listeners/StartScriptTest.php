@@ -9,6 +9,9 @@ use Domain\Scripts\Events\ScriptTestQueued;
 use Domain\Scripts\Jobs\AdvanceScriptTest;
 use Illuminate\Contracts\Bus\Dispatcher;
 
+/**
+ * @deprecated
+ */
 final readonly class StartScriptTest implements Listener
 {
     public function __construct(private Dispatcher $jobs) {}

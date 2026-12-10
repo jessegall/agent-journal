@@ -17,6 +17,8 @@ use Spatie\LaravelData\Dto;
  * The policy a start runs under, frozen with the session it starts: what the agent may reach, when it may stop, how
  * it runs, the profile revision and configuration it came from, or none for a main start without a profile, and
  * whether its finished work must be reviewed before anything else may take its actor or checkout.
+ *
+ * @deprecated
  */
 final class StartPolicy extends Dto
 {

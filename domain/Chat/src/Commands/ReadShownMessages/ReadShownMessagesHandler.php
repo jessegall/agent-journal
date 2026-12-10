@@ -11,6 +11,8 @@ use Generator;
 
 /**
  * Reads each shown message once, in one transaction.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class ReadShownMessagesHandler extends ChatCommandHandler

@@ -17,6 +17,8 @@ use App\Shell\Enums\ToolType;
 /**
  * Builds: their own purpose, Build, with the whole output kept; generating types is a
  * build that writes, never a check.
+ *
+ * @deprecated
  */
 final readonly class BuildShellRuleSet
 {

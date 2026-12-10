@@ -17,6 +17,9 @@ use Domain\Documents\Data\DocumentListSelection;
 use Domain\Documents\Data\PublicationCard;
 use Domain\Documents\Enums\AttentionFilter;
 
+/**
+ * @deprecated
+ */
 final readonly class PublicationListReader
 {
     /**

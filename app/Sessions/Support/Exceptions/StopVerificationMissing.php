@@ -9,6 +9,8 @@ use LogicException;
 
 /**
  * A stop attempt was named that the current session does not have: a reference is only ever made from one it opened.
+ *
+ * @deprecated
  */
 final class StopVerificationMissing extends LogicException
 {

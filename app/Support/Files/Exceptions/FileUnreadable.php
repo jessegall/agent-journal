@@ -8,6 +8,8 @@ use RuntimeException;
 
 /**
  * A file inside its root folder that the journal's process may not open.
+ *
+ * @deprecated
  */
 final class FileUnreadable extends RuntimeException
 {

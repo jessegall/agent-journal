@@ -6,6 +6,8 @@ namespace App\Drivers\Contracts;
 
 /**
  * A sign-in by a secret the owner pastes, such as a setup token or an API key.
+ *
+ * @deprecated
  */
 interface PastedSignIn extends SignInProtocol
 {

@@ -14,6 +14,8 @@ use Throwable;
 /**
  * The incoming work registered at boot, in order, each built from the container on every hook and accepted before
  * the stack is restored.
+ *
+ * @deprecated
  */
 final class IncomingWorkRegistry implements IncomingWorkRegistryContract
 {

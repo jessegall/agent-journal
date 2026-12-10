@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * The source examined the whole remaining range: the hits it returned are all it has left.
+ *
+ * @deprecated
  */
 final class ExhaustedOutcome extends Dto implements BatchOutcome
 {

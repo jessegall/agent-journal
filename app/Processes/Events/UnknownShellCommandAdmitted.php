@@ -9,6 +9,8 @@ use App\Processes\Contracts\ProcessRunEvent;
 
 /**
  * A run was admitted with segments no rule knows that the project has not classified: the programs of those segments.
+ *
+ * @deprecated
  */
 final readonly class UnknownShellCommandAdmitted implements ProcessEvent, ProcessRunEvent
 {

@@ -10,6 +10,8 @@ use App\Skills\Concerns\ChangesSkillList;
 
 /**
  * A switched-off skill was switched on again: the profiles that have it give it to their agents again.
+ *
+ * @deprecated
  */
 final readonly class SkillEnabled implements ClientUpdate, ListSubjectFact, SkillEvent
 {

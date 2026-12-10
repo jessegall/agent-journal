@@ -11,6 +11,9 @@ use Domain\Chat\Data\ChatInput;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 
+/**
+ * @deprecated
+ */
 final readonly class RemoveChatController
 {
     #[DispatchesCommand(RemoveChatCommand::class)]

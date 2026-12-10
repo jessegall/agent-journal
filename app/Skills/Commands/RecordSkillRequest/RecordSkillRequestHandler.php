@@ -12,6 +12,8 @@ use App\Support\Resolver\Attributes\Lock;
 
 /**
  * Keeps the request against the revision it wrote.
+ *
+ * @deprecated
  */
 final readonly class RecordSkillRequestHandler implements CommandHandler
 {

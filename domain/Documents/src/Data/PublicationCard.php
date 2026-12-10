@@ -14,6 +14,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One document or report as a list shows it.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class PublicationCard extends Data

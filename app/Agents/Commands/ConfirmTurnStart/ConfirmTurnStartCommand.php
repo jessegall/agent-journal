@@ -8,6 +8,8 @@ use App\Agents\AgentCommand;
 
 /**
  * @extends AgentCommand<null>
+ *
+ * @deprecated
  */
 final readonly class ConfirmTurnStartCommand extends AgentCommand
 {

@@ -26,6 +26,8 @@ use Closure;
  * A state's method for a fact or a moment of its frame's life as an answer origin: it keeps the commands, facts and
  * states it answered with, in order, for its caller to run; at most a limit of them, the terminal value not counted.
  * A delegate is the empty answer; any other hook control or value is refused, naming the method.
+ *
+ * @deprecated
  */
 final class KeptReplyOrigin implements ResultOrigin
 {

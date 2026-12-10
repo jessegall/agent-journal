@@ -9,6 +9,8 @@ use App\Drivers\DriverKey;
 
 /**
  * An account was signed in again; its login file was written anew.
+ *
+ * @deprecated
  */
 final readonly class AccountSignedIn implements AccountEvent, AccountsPageFact
 {

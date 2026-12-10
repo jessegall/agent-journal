@@ -8,6 +8,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * The fields a producer's codec wrote for one recorded change, kept with its delivery until the change is taken.
+ *
+ * @deprecated
  */
 final class DeliveredFieldSet extends Data
 {

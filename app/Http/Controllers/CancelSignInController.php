@@ -12,6 +12,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * Cancels a sign-in through the bus and returns to the Accounts page.
+ *
+ * @deprecated
  */
 final readonly class CancelSignInController
 {

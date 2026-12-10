@@ -10,6 +10,8 @@ use App\Projects\ProjectCommand;
 
 /**
  * @extends ProjectCommand<null>
+ *
+ * @deprecated
  */
 #[RetainedActorRequestKey]
 final readonly class ChangeAgentProjectsCommand extends ProjectCommand

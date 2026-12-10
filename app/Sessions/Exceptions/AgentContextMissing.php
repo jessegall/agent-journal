@@ -9,6 +9,8 @@ use LogicException;
 
 /**
  * Something asked who the calling agent is in a request the agent middleware did not authenticate.
+ *
+ * @deprecated
  */
 final class AgentContextMissing extends LogicException
 {

@@ -18,6 +18,9 @@ use App\Shell\Models\EvidencePermit;
 use App\Support\Syntax\TreeParser;
 use App\Support\Time\Contracts\VerificationTiming;
 
+/**
+ * @deprecated
+ */
 final readonly class IssueEvidencePermitHandler implements CommandHandler
 {
     use IssuesEvidenceRuns;

@@ -10,6 +10,9 @@ use App\Http\Responses\Processes\ReviewResponder;
 use App\Shell\Commands\RevokeShellPermissions\RevokeShellPermissionsCommand;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class RevokeShellPermissionsPageController
 {
     #[DispatchesCommand(RevokeShellPermissionsCommand::class)]

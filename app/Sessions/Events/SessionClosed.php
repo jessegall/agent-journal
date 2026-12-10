@@ -9,6 +9,8 @@ use App\Http\Navigation\Contracts\AgentActivityUpdate;
 
 /**
  * A start's journal session ended, raised inside the transaction that ended it.
+ *
+ * @deprecated
  */
 #[TransactionListenerConsent]
 final readonly class SessionClosed implements AgentActivityUpdate, SessionEvent

@@ -24,6 +24,8 @@ use Generator;
 /**
  * Publishes the document with its first revision and the session it came from, then links it to each record it is about, in one
  * transaction: a target the author may not read leaves no document.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class CreateDocumentHandler extends DocumentCommandHandler

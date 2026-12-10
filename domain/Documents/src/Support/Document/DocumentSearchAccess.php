@@ -9,6 +9,8 @@ use Domain\Documents\Support\PublicationSearchAccess;
 /**
  * Who may search documents: an agent whose grant holds documents_read for at least one, limited to those, and every
  * signed-in user of the environment; a hit opens through documents_read, an excerpt hit at its line.
+ *
+ * @deprecated
  */
 final readonly class DocumentSearchAccess extends PublicationSearchAccess
 {

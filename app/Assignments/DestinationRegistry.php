@@ -14,6 +14,8 @@ use Illuminate\Container\Container;
 /**
  * The destination provider of each assignee type, registered at boot, and the destinations of a requested recipient
  * through the provider of its type.
+ *
+ * @deprecated
  */
 final class DestinationRegistry
 {

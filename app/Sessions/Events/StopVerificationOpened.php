@@ -8,6 +8,8 @@ use App\Sessions\Contracts\StopVerificationEvent;
 
 /**
  * A stop opened its attempt, whose conditions now run on the session's host.
+ *
+ * @deprecated
  */
 final readonly class StopVerificationOpened implements SessionEvent, StopVerificationEvent
 {

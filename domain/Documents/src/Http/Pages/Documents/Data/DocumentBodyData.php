@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A document's text with the revision it belongs to: its numbered blocks, each with the lines it came from.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class DocumentBodyData extends Data

@@ -8,6 +8,9 @@ use Carbon\CarbonImmutable;
 use Domain\Reminders\Commands\Support\ReminderCommandHandler;
 use Domain\Reminders\Models\Reminder;
 
+/**
+ * @deprecated
+ */
 final readonly class CreateReminderHandler extends ReminderCommandHandler
 {
     public function handle(CreateReminderCommand $command): Reminder

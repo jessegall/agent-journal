@@ -7,6 +7,9 @@ namespace App\Console\Commands;
 use App\Drivers\KeptDriverOwner;
 use Illuminate\Console\Command;
 
+/**
+ * @deprecated
+ */
 final class ServeDriversCommand extends Command
 {
     protected $signature = 'agents:serve-drivers';

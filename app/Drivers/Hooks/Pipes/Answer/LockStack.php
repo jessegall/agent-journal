@@ -12,6 +12,8 @@ use App\States\Concerns\ResolvesTargetStacks;
 
 /**
  * Locks the calling agent's stack row before anything else of the call is read or changed.
+ *
+ * @deprecated
  */
 final readonly class LockStack implements Pipe
 {

@@ -11,6 +11,9 @@ use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Commands\StartScriptEditorChat\StartScriptEditorChatCommand;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class StartScriptEditorChatController
 {
     #[DispatchesCommand(StartScriptEditorChatCommand::class)]

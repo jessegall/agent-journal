@@ -11,6 +11,8 @@ use Domain\Sequences\Resolvers\SequenceRunResolver;
 
 /**
  * Cancels the run under its row lock.
+ *
+ * @deprecated
  */
 final readonly class CancelSequenceHandler extends SequenceCommandHandler
 {

@@ -51,6 +51,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property-read ShellRequest $shellRequest
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class ReaderRevision extends JournalModel implements ProjectOwned
 {

@@ -8,6 +8,9 @@ use App\Actors\ActorReference;
 use Carbon\CarbonImmutable;
 use Domain\Tasks\Dtos\Support\TaskActivity;
 
+/**
+ * @deprecated
+ */
 trait HasTaskActivity
 {
     protected function taskActivity(): TaskActivity

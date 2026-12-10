@@ -6,6 +6,9 @@ namespace Domain\Profiles\Exceptions;
 
 use LogicException;
 
+/**
+ * @deprecated
+ */
 final class ProfileRevisionImmutable extends LogicException
 {
     public static function for(string $revisionId): self

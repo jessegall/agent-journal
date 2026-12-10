@@ -16,6 +16,8 @@ use App\Drivers\Enums\SignInCodeDirection;
  *
  * @phpstan-require-implements AgentDriver
  * @phpstan-require-implements TerminalDriver
+ *
+ * @deprecated
  */
 trait MirrorsContainerDriver
 {

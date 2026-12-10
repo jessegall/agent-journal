@@ -9,6 +9,9 @@ use Domain\Scripts\Commands\AdvanceScriptTestStep\AdvanceScriptTestStepCommand;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 
+/**
+ * @deprecated
+ */
 final class AdvanceScriptTest implements ShouldQueue
 {
     use Queueable;

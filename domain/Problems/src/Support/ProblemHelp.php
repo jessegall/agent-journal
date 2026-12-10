@@ -19,6 +19,8 @@ use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 /**
  * Who helps with a problem and what they are told: an agent the owner may see, or a new agent in the local
  * project on the start choices given, and a plain first message made only of the problem's safe words.
+ *
+ * @deprecated
  */
 final readonly class ProblemHelp
 {

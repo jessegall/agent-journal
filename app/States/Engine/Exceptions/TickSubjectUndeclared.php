@@ -6,6 +6,9 @@ namespace App\States\Engine\Exceptions;
 
 use RuntimeException;
 
+/**
+ * @deprecated
+ */
 final class TickSubjectUndeclared extends RuntimeException
 {
     /**

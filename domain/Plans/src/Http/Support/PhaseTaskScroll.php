@@ -10,6 +10,8 @@ use Inertia\ScrollMetadata;
 
 /**
  * @implements ScrollPageResolver<PhaseTaskPageData>
+ *
+ * @deprecated
  */
 final readonly class PhaseTaskScroll implements ScrollPageResolver
 {

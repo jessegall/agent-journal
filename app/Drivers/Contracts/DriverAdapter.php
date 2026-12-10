@@ -17,6 +17,8 @@ use App\Support\Inputs\Data\HookIdentity;
 /**
  * Turns the journal's final answer into one driver's native reply. An adapter maps only the hooks its capabilities
  * list.
+ *
+ * @deprecated
  */
 interface DriverAdapter
 {

@@ -8,6 +8,8 @@ use Illuminate\Contracts\Cache\Repository;
 
 /**
  * Lets a run's live update go out at most once a second while its output is read.
+ *
+ * @deprecated
  */
 final readonly class RunUpdateThrottle
 {

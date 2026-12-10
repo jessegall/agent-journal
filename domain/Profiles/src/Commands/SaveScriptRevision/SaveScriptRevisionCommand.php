@@ -10,6 +10,8 @@ use Domain\Profiles\ProfileCommand;
 
 /**
  * @extends ProfileCommand<int>
+ *
+ * @deprecated
  */
 #[RetainedActorRequestKey]
 final readonly class SaveScriptRevisionCommand extends ProfileCommand

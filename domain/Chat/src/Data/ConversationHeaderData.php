@@ -13,6 +13,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * The chat a page shows without its members, unread count, running command and diagnostics: which chat and agent,
  * the session it runs on, the agents of the chat bar and what the viewer may open.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ConversationHeaderData extends Data

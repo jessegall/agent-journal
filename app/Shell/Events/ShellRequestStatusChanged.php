@@ -9,6 +9,8 @@ use App\Shell\Enums\RequestStatus;
 
 /**
  * A shell request moved on to its next status.
+ *
+ * @deprecated
  */
 final readonly class ShellRequestStatusChanged implements ShellEvent, ShellRequestEvent
 {

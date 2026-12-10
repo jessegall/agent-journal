@@ -11,6 +11,8 @@ use Illuminate\Database\Migrations\Migrator;
 
 /**
  * Adds the domain's migration folder to the ones migrate runs.
+ *
+ * @deprecated
  */
 final readonly class MigrationsBootstrapper implements DomainBootstrapper
 {

@@ -23,6 +23,8 @@ use Illuminate\Support\Collection;
 /**
  * Checks the root is a shareable type the agent may read now, then, under the installation lock, counts the open
  * proposals and writes the proposal with its audit.
+ *
+ * @deprecated
  */
 final readonly class RequestShareHandler extends SharingCommandHandler
 {

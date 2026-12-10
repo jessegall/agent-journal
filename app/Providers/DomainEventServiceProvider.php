@@ -35,6 +35,8 @@ use PhpOption\Option;
  * The one place listeners are registered: it discovers the Listeners folders of Core and every domain, and lets
  * through only the pairs the listener policy allows, on a fresh boot, when the event cache is written and when a
  * cached map is read.
+ *
+ * @deprecated
  */
 final class DomainEventServiceProvider extends EventServiceProvider
 {

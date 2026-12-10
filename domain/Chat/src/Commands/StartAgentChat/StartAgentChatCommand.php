@@ -15,6 +15,8 @@ use Domain\Chat\Dtos\StartAgentChatInput;
  * reads its account and profile, and opening its chat reads existing memberships.
  *
  * @extends ChatCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 #[NeedsOneSnapshot]
 #[RetainedActorRequestKey]

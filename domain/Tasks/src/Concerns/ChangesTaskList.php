@@ -12,6 +12,8 @@ use App\Http\Enums\PageData;
  * A task fact that changes what the tasks list and a task's pages show.
  *
  * @phpstan-require-implements ListSubjectFact
+ *
+ * @deprecated
  */
 trait ChangesTaskList
 {

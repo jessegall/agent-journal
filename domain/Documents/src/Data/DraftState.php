@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * Whether a document has an open draft: the viewer's own draft with its text, or the label of who holds it, with
  * the held text for a user, who may recover it.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class DraftState extends Data

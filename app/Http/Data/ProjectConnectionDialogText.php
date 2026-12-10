@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * The words of the Add project dialog around its ways in: its titles, states, notes and buttons. A remote hint names
  * the machine where it reads :machine.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ProjectConnectionDialogText extends Data

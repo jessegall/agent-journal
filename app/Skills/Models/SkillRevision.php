@@ -51,6 +51,8 @@ use Spatie\LaravelData\DataCollection;
  * @property-read int|null $skill_requests_count
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class SkillRevision extends JournalModel
 {

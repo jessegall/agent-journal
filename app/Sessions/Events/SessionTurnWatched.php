@@ -8,6 +8,8 @@ use App\Sessions\Contracts\SessionTurnEvent;
 
 /**
  * A turn's process was seen still running.
+ *
+ * @deprecated
  */
 final readonly class SessionTurnWatched implements SessionEvent, SessionTurnEvent
 {

@@ -12,6 +12,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * What a clean removes, or removed: the runs, their segments and the bytes of stored output.
+ *
+ * @deprecated
  */
 final class CleanPreview extends Data
 {

@@ -30,6 +30,9 @@ use Domain\Questions\QuestionsDomain;
 use Domain\Scripts\ScriptsDomain;
 use Domain\Sequences\SequencesDomain;
 
+/**
+ * @deprecated
+ */
 final class ChatDomain extends Domain implements
     McpToolProvider,
     MenuProvider,

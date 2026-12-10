@@ -14,6 +14,8 @@ use SensitiveParameter;
 /**
  * The script a GitHub handover's one line fetches by its one-time code and runs: it finds the GitHub CLI on the
  * machine, names the login it is signed in as, asks once, and hands that login to the journal with the code.
+ *
+ * @deprecated
  */
 final readonly class GithubHandoverScript
 {

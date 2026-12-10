@@ -12,6 +12,8 @@ use RuntimeException;
 /**
  * A process run that was not opened by the actor who names it as their own: another actor opened it, or no run of
  * this project has that id.
+ *
+ * @deprecated
  */
 final class ProcessRunOfAnotherActor extends RuntimeException implements CodedRefusal, CommandRefusal
 {

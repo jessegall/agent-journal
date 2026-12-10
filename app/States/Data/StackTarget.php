@@ -10,6 +10,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * The agent and journal session one stack belongs to.
+ *
+ * @deprecated
  */
 final class StackTarget extends Data
 {

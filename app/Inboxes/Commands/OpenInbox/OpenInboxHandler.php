@@ -22,6 +22,9 @@ use App\Support\Time\Contracts\ServerClock;
 use Generator;
 use PhpOption\Option;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 /**
  * Checks the members, then finds the members' inbox: the one holding their address, else the oldest

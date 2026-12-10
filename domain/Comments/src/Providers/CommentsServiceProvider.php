@@ -13,6 +13,8 @@ use Illuminate\Support\ServiceProvider;
 
 /**
  * Binds the comment readers and loads the comment routes and console commands.
+ *
+ * @deprecated
  */
 final class CommentsServiceProvider extends ServiceProvider
 {

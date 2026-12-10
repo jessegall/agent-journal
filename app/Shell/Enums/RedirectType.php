@@ -6,6 +6,8 @@ namespace App\Shell\Enums;
 
 /**
  * What a shell redirect does with its descriptor: <, >, >>, >|, <>, <&, >&, a closing &-, <<, <<<.
+ *
+ * @deprecated
  */
 enum RedirectType: string
 {

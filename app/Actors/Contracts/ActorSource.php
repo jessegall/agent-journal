@@ -9,6 +9,8 @@ use App\Actors\Exceptions\ActorUnavailable;
 
 /**
  * Finds the actor an identity names, through the provider registered for its type.
+ *
+ * @deprecated
  */
 interface ActorSource
 {

@@ -10,6 +10,8 @@ use App\Processes\Data\SegmentProjection;
 /**
  * A run changed after its change was stored: its next update number, and the segments that changed with the reading each
  * now shows. A client that sees a gap in the numbers reloads the run's snapshot.
+ *
+ * @deprecated
  */
 final readonly class RunChanged implements AgentActivityUpdate, ProcessEvent
 {

@@ -6,6 +6,8 @@ namespace App\Http\Agents;
 
 /**
  * The session a caller's credential names, by the digest of its token.
+ *
+ * @deprecated
  */
 final readonly class SessionCredentialSelection
 {

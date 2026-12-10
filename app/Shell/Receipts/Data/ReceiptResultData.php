@@ -11,6 +11,8 @@ use Spatie\LaravelData\Data;
 /**
  * The answer a receipted write got, as its receipt keeps it: the answer as a plain value a reader can show, and the
  * answer itself serialized, which a replay returns again.
+ *
+ * @deprecated
  */
 final class ReceiptResultData extends Data
 {

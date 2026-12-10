@@ -11,6 +11,8 @@ use RuntimeException;
 
 /**
  * A GitHub CLI handover that cannot go on: no live handover waits for its one-time code.
+ *
+ * @deprecated
  */
 final class GithubHandoverRefused extends RuntimeException implements CommandRefusal
 {

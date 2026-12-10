@@ -20,6 +20,8 @@ use PhpOption\Option;
 /**
  * Runs a share command in the projects its root reaches, so the share's linked records are found however the actor
  * selected its project.
+ *
+ * @deprecated
  */
 final readonly class PinShareReach implements CommandMiddleware
 {

@@ -11,6 +11,8 @@ use Domain\Questions\Commands\DeliverWaitingQuestionAnswers\DeliverWaitingQuesti
 
 /**
  * A session that opens gets the notices of answers that came while its agent ran none, a page at a time.
+ *
+ * @deprecated
  */
 final readonly class DeliverWaitingQuestionAnswer implements Listener
 {

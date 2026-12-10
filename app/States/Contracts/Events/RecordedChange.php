@@ -9,6 +9,8 @@ use App\States\Data\ChangeOrigin;
 /**
  * A committed change that carries where it came from, captured when it happened: an event opts in to be shown, such
  * in an inbox timeline, by implementing this group.
+ *
+ * @deprecated
  */
 interface RecordedChange extends Event
 {

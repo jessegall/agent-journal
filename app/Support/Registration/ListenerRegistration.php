@@ -16,6 +16,8 @@ use App\Bus\Pipes\ValidateListenerPair;
 /**
  * Runs the steps for discovering, checking and registering event listeners: the dispatcher's ordinary ones and the
  * transaction listeners the command's transaction runs, from the same source on discovery and on a cached map.
+ *
+ * @deprecated
  */
 final readonly class ListenerRegistration
 {

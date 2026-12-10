@@ -13,6 +13,8 @@ use Illuminate\Container\Attributes\Scoped;
  * revision to restore, a request id for a retry, and their reason.
  *
  * @extends DataFormRequest<OwnerReview>
+ *
+ * @deprecated
  */
 #[Scoped]
 final class ReviewRequest extends DataFormRequest

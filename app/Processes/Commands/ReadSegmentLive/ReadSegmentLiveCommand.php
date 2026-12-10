@@ -12,6 +12,8 @@ use App\Processes\ProcessCommand;
  * provisional and never a final assessment.
  *
  * @extends ProcessCommand<LiveSegmentInterpretation>
+ *
+ * @deprecated
  */
 final readonly class ReadSegmentLiveCommand extends ProcessCommand
 {

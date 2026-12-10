@@ -22,6 +22,8 @@ use Illuminate\Database\Eloquent\Builder;
  * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class GlobalGroup extends JournalModel implements RootModel
 {

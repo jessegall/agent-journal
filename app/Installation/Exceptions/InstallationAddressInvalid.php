@@ -8,6 +8,8 @@ use RuntimeException;
 
 /**
  * The installation's address (app.url) names no host, so where the journal is reached cannot be told.
+ *
+ * @deprecated
  */
 final class InstallationAddressInvalid extends RuntimeException
 {

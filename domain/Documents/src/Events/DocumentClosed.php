@@ -11,6 +11,8 @@ use Domain\Documents\Contracts\DraftEvent;
 
 /**
  * A draft of a document was closed. It carries ids and numbers, never the text.
+ *
+ * @deprecated
  */
 final readonly class DocumentClosed implements ClientUpdate, DocumentEvent, DraftEvent, ListSubjectFact
 {

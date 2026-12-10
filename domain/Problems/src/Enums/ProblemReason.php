@@ -6,6 +6,8 @@ namespace Domain\Problems\Enums;
 
 /**
  * The stable code of why a problem is open: its wording may change, the code does not.
+ *
+ * @deprecated
  */
 enum ProblemReason: string
 {

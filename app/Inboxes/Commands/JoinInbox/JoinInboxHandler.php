@@ -15,6 +15,8 @@ use Generator;
 
 /**
  * Attaches the actor to the inbox, unless it is a member already, and records the set of members it has now.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class JoinInboxHandler implements CommandHandler

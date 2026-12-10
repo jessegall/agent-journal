@@ -11,6 +11,8 @@ use App\Skills\Dtos\SkillSectionList;
 
 /**
  * The Memory domain's skill, written in resources/skills/memory.md.
+ *
+ * @deprecated
  */
 final class MemorySkill implements Skill
 {

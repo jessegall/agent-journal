@@ -8,6 +8,8 @@ use RuntimeException;
 
 /**
  * A hook call whose time ran out before the journal could take the stack lock.
+ *
+ * @deprecated
  */
 final class HookDeadlineExpired extends RuntimeException
 {

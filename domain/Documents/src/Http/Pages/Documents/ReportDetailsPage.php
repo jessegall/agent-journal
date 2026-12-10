@@ -13,6 +13,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A report at its Details tab: what needs attention and how it was settled.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ReportDetailsPage extends ReportShowPageLayout

@@ -11,6 +11,9 @@ use App\Mcp\Support\McpReadContinuation;
 use Domain\Memory\Dtos\MemoryCard;
 use Domain\Memory\Resolvers\MemoryResolver;
 
+/**
+ * @deprecated
+ */
 final readonly class MemoryReadResult
 {
     public const string TOOL = 'memories_read';

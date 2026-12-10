@@ -9,6 +9,8 @@ use Attribute;
 /**
  * A state's own type: the key its frames are saved under and the version of the values it saves, which the builder
  * reads before the state exists.
+ *
+ * @deprecated
  */
 #[Attribute(Attribute::TARGET_CLASS)]
 final readonly class StateType

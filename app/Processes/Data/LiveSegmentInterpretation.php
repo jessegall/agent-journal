@@ -6,7 +6,9 @@ namespace App\Processes\Data;
 
 use Spatie\LaravelData\Data;
 
-/** The provisional reading of a running segment’s committed output. */
+/** The provisional reading of a running segment’s committed output. 
+ * @deprecated
+ */
 final class LiveSegmentInterpretation extends Data
 {
     public function __construct(public readonly string $text) {}

@@ -15,6 +15,8 @@ use Domain\Tasks\Resolvers\TaskResolver;
  * cycle together never pass their checks at the same time.
  *
  * @property-read AdvisoryLock $advisoryLock
+ *
+ * @deprecated
  */
 trait LocksTaskGraph
 {

@@ -11,6 +11,8 @@ use App\Sessions\Data\TurnRequest;
  * A terminal session's turn state opens the turn a prompt typed in its terminal started: only that state runs it.
  *
  * @extends AgentCommand<null>
+ *
+ * @deprecated
  */
 final readonly class OpenObservedTurnCommand extends AgentCommand
 {

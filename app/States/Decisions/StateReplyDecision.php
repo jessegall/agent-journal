@@ -15,6 +15,8 @@ use App\States\Decisions\Exceptions\NoReplacementLine;
 /**
  * A state's decision on one hook: a deny, a rewrite, or a delegate that hands the hook to the state below. The allow
  * is what its caller answers when no state decided.
+ *
+ * @deprecated
  */
 final readonly class StateReplyDecision implements ReplyPiece
 {

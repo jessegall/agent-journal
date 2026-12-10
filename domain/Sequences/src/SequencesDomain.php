@@ -25,6 +25,9 @@ use Domain\Sequences\Support\Skills\SequencesSkill;
 use Domain\Sequences\Support\States\FollowSequenceState;
 use Domain\Sequences\Support\States\SequenceRootState;
 
+/**
+ * @deprecated
+ */
 final class SequencesDomain extends Domain implements
     BaseStateProvider,
     DraftBuilderProvider,

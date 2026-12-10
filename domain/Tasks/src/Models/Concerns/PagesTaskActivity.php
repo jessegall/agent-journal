@@ -15,6 +15,8 @@ use Illuminate\Support\Collection;
 /**
  * A task's log, history and proofs a bounded page at a time, reading one entry more than the page to know whether more
  * remain; log lines come oldest first, history and proofs newest first.
+ *
+ * @deprecated
  */
 trait PagesTaskActivity
 {

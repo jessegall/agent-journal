@@ -21,6 +21,8 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 
 /**
  * Every page of one report beside the library: its header and its tabs, each tab a page of its own at its own address.
+ *
+ * @deprecated
  */
 abstract class ReportShowPageLayout extends DocumentsPageLayout implements ChildPage, TabPageProvider
 {

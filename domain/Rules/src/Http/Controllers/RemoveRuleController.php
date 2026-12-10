@@ -11,6 +11,9 @@ use Domain\Rules\Commands\RemoveRule\RemoveRuleCommand;
 use Domain\Rules\Http\Requests\ReviewRuleRequest;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class RemoveRuleController
 {
     #[DispatchesCommand(RemoveRuleCommand::class)]

@@ -12,6 +12,8 @@ use PhpOption\Option;
 
 /**
  * The session of a signed agent call and the binding that holds it.
+ *
+ * @deprecated
  */
 final readonly class RequestSession implements AgentCallContext, CurrentSession
 {

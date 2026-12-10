@@ -9,6 +9,8 @@ use App\Http\Pages\Home\Data\HomeNeedData;
 
 /**
  * One part of the journal that gives Home what needs the owner and how its week went.
+ *
+ * @deprecated
  */
 interface HomeSource
 {

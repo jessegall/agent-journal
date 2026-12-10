@@ -14,6 +14,8 @@ use Domain\Tasks\Events\TaskStarted;
 /**
  * Stages the page signal of a task's start for release after the commit, so the tasks list and the task's reader
  * read it again, in a plan or not; a start that rolls back sends nothing.
+ *
+ * @deprecated
  */
 #[InCommandTransaction]
 final readonly class AnnounceTaskStart implements TransactionResultListener

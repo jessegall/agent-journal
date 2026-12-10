@@ -32,6 +32,9 @@ use App\Support\Resolver\Attributes\Load;
 use Generator;
 use PhpOption\Option;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 
 /**

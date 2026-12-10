@@ -28,6 +28,8 @@ use Illuminate\Support\Str;
 /**
  * Reads Markdown parts and assets from an owner's resources/skills folder, and nowhere else: no absolute path, no
  * parent step, no URL and no symlink that leaves the folder. A part is taken as written; it includes nothing itself.
+ *
+ * @deprecated
  */
 final readonly class FileMarkdownExcerptReader implements MarkdownExcerptReader
 {

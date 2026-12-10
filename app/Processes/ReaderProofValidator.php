@@ -17,6 +17,8 @@ use App\Shell\Exceptions\ReaderProofFailed;
  * The journal's own proof of a draft reader: every run is a complete run of the request's actor, a permitted sample or
  * its own ordinary run of the command, replayed over its stored bytes, where the reader accounts for every record,
  * claims what the exit branch means and honours the empty policy. Every exit branch of the contract needs a run.
+ *
+ * @deprecated
  */
 final readonly class ReaderProofValidator
 {

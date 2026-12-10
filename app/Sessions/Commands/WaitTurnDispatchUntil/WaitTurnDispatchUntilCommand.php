@@ -11,6 +11,8 @@ use App\Sessions\SessionCommand;
  * releasing turn dispatch claims run it.
  *
  * @extends SessionCommand<null>
+ *
+ * @deprecated
  */
 final readonly class WaitTurnDispatchUntilCommand extends SessionCommand
 {

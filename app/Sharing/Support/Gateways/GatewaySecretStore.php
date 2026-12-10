@@ -13,6 +13,8 @@ use App\Support\Files\Enums\RootFolder;
 /**
  * The gateways' secrets, each kept as a file named by its reference in the journal's private secrets folder, so a
  * secret never travels as a command argument, a setting or a receipt.
+ *
+ * @deprecated
  */
 final readonly class GatewaySecretStore
 {

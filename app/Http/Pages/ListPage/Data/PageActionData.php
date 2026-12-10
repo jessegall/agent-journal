@@ -13,6 +13,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * One action of a page: it visits an address, or opens a dialog the page holds, named, either to fill in or for an
  * agent to draft into; a primary action may offer options behind a caret, such as writing a record yourself or with an
  * agent. A visit to another page of the same record names the props it selects there.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class PageActionData extends Data

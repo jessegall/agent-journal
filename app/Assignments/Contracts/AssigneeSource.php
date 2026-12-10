@@ -14,6 +14,8 @@ use App\Support\IdListPage;
 
 /**
  * The names actors are shown by and the actors of one type work may be given to, asked of each type's owner.
+ *
+ * @deprecated
  */
 interface AssigneeSource
 {

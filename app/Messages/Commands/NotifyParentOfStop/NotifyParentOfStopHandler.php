@@ -14,6 +14,9 @@ use App\Resolvers\Actors\DefaultInboxHolderResolver;
 use App\Support\Data\RecordIdentity;
 use Generator;
 
+/**
+ * @deprecated
+ */
 final readonly class NotifyParentOfStopHandler implements CommandHandler
 {
     use InteractsWithBus;

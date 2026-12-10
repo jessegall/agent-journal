@@ -21,6 +21,8 @@ use Spatie\LaravelData\Dto;
 /**
  * One stream of one part of a run, as a dock shows it: the latest attempt's bounded tail, read without recording any
  * evidence. Its key names the run, the part and the stream, never an output row or a file.
+ *
+ * @deprecated
  */
 final class DockedOutput extends Dto implements Dockable
 {

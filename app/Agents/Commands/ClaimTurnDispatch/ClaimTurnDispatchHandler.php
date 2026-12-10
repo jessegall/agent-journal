@@ -15,6 +15,8 @@ use PhpOption\Option;
 
 /**
  * Claims the dispatch due longest that no other dispatcher holds, passing over those another change has locked.
+ *
+ * @deprecated
  */
 final readonly class ClaimTurnDispatchHandler implements CommandHandler
 {

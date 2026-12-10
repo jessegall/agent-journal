@@ -35,6 +35,8 @@ use Generator;
  * Holds the agent to weigh its memories when its context fills past 50, 80 and 90 percent: from the hook that crosses a
  * mark it may use only a few more tools, fewer at each mark, before it must weigh them with memories_weigh. A jump
  * opens only the highest mark crossed; a compaction starts the marks again. An agent with no memories is never held.
+ *
+ * @deprecated
  */
 #[StateType('memory.review', schemaVersion: 1)]
 final class MemoryReviewState extends AgentState implements BaseState, InstructingState, SubjectState, UniqueState, WaitingState

@@ -6,6 +6,8 @@ namespace App\Http\Requests\Sharing\Concerns;
 
 /**
  * The saved preview the owner confirms, by its id and digest.
+ *
+ * @deprecated
  */
 trait ParsesConfirmedPreview
 {

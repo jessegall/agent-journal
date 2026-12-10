@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One task of a phase, as the phase page and the plan's outline list it: its number, title and state, with the state
  * in Tasks' own words, and whether it waits on other tasks, so the row can offer its prerequisites.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class PhaseTaskData extends Data

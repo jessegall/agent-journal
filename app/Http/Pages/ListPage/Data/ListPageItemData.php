@@ -15,6 +15,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One row of a list page: its key, its label, the line under it, where it opens, its icon and the state mark on the
  * icon. A page that draws its own rows extends it with what its row shows besides.
+ *
+ * @deprecated
  */
 #[TypeScript]
 class ListPageItemData extends Data

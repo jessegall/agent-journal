@@ -6,6 +6,8 @@ namespace App\Access\Contracts\Events;
 
 /**
  * Where a classification fact comes from: a declared command rule at one revision, or the shell syntax itself.
+ *
+ * @deprecated
  */
 interface FactOrigin
 {

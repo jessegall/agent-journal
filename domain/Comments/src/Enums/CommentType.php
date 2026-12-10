@@ -6,6 +6,8 @@ namespace Domain\Comments\Enums;
 
 /**
  * What a comment is about: the whole record, or a place in its text.
+ *
+ * @deprecated
  */
 enum CommentType: string
 {

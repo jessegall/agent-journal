@@ -10,6 +10,8 @@ use App\Sessions\Enums\SessionTurnStatus;
 
 /**
  * A turn of a session was reserved, started running, exited or failed.
+ *
+ * @deprecated
  */
 final readonly class SessionTurnRecorded implements SessionEvent, SessionFact, SessionTurnEvent
 {

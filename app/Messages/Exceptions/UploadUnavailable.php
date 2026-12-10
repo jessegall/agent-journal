@@ -10,6 +10,8 @@ use RuntimeException;
 
 /**
  * One public answer for an upload that does not exist, is another actor's, or a message already carries.
+ *
+ * @deprecated
  */
 final class UploadUnavailable extends RuntimeException implements CommandRefusal
 {

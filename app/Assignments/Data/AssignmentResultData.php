@@ -14,6 +14,8 @@ use Spatie\LaravelData\Data;
 /**
  * The answer to an assignment command: every record it covered with what happened to it, and how many changed. A
  * single-record command changes nothing under the record.
+ *
+ * @deprecated
  */
 final class AssignmentResultData extends Data
 {

@@ -23,6 +23,8 @@ use Illuminate\Console\Command;
 /**
  * Explains who a skill reaches, as the journal's owner: every agent with its match, no match or unavailable answer and
  * the safe reason, or one agent's whole selection. It writes nothing.
+ *
+ * @deprecated
  */
 final class SkillPreviewCommand extends Command
 {

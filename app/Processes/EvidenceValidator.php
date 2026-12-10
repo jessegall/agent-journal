@@ -23,6 +23,8 @@ use App\Shell\Enums\Outcome;
  * The one boundary between a run and a result: a normal run with its own exit, a complete verified capture, a reader
  * that consumed every byte and claimed what the exit means, and a held empty policy. Anything else is a problem with a
  * stable code.
+ *
+ * @deprecated
  */
 final readonly class EvidenceValidator
 {

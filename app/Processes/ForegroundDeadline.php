@@ -10,6 +10,8 @@ use Illuminate\Container\Attributes\Config;
 /**
  * How many seconds an agent waits on a timed command before its run goes on with a numbered output, as the settings
  * hold it; an admission snapshots it, so a change reaches only later admissions.
+ *
+ * @deprecated
  */
 final readonly class ForegroundDeadline
 {

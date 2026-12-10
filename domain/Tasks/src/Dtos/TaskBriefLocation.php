@@ -11,6 +11,8 @@ use Spatie\LaravelData\Dto;
 /**
  * An excerpt of a task's brief as search found it: the task revision it was read at and the character the match
  * starts at. Its id never changes for that revision, so an edited brief makes it unavailable instead of moving it.
+ *
+ * @deprecated
  */
 final class TaskBriefLocation extends Dto
 {

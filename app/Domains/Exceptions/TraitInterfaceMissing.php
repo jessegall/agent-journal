@@ -8,6 +8,8 @@ use LogicException;
 
 /**
  * A class uses a trait that needs it to implement an interface it does not implement.
+ *
+ * @deprecated
  */
 final class TraitInterfaceMissing extends LogicException
 {

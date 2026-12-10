@@ -45,6 +45,8 @@ use PhpOption\Option;
  * @method PlanResolver<T> updatedSince(CarbonImmutable $moment)
  * @method PlanResolver<T> ofNumberGroup(string $numberGroupId)
  * @method PlanResolver<T> ofProject(string $projectId)
+ *
+ * @deprecated
  */
 class PlanResolver extends ModelResolver
 {

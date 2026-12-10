@@ -10,6 +10,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * The result of a settings command: the owner's revision after it, and whether it changed anything.
+ *
+ * @deprecated
  */
 final class SettingsChange extends Data
 {

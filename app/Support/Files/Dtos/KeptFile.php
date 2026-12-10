@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 /**
  * The bytes of a file kept for repeated reads, with the fingerprint they were read under and, once a read asked for
  * it, the decoded JSON.
+ *
+ * @deprecated
  */
 final class KeptFile extends Dto
 {

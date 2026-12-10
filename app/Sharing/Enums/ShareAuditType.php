@@ -6,6 +6,8 @@ namespace App\Sharing\Enums;
 
 /**
  * What one audit row of a share records: a step of its life, a public read allowed or refused, or a pruning.
+ *
+ * @deprecated
  */
 enum ShareAuditType: string
 {

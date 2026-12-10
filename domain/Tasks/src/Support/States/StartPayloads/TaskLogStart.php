@@ -8,6 +8,8 @@ use App\States\Contracts\StartPayload;
 
 /**
  * A task whose work is due a log line: its id and its number.
+ *
+ * @deprecated
  */
 final readonly class TaskLogStart implements StartPayload
 {

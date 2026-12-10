@@ -6,6 +6,8 @@ namespace App\Shell\Enums;
 
 /**
  * Why a shell line was refused before anything started, as a stable code.
+ *
+ * @deprecated
  */
 enum AdmissionRefusalCode: string
 {

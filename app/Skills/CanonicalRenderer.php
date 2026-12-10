@@ -16,6 +16,8 @@ use Symfony\Component\Yaml\Yaml;
  * Renders a skill to one canonical Markdown text: YAML front matter with its key and description, its name as the
  * title, then each section's heading and body in declared order, with LF line ends and one final newline. Every check
  * runs before any text is returned.
+ *
+ * @deprecated
  */
 final readonly class CanonicalRenderer
 {

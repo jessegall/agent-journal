@@ -10,6 +10,8 @@ use App\Accounts\AccountCommand;
  * The schedule watches again every live sign-in no one has seen for a minute, such as after a restart.
  *
  * @extends AccountCommand<null>
+ *
+ * @deprecated
  */
 final readonly class WatchUnwatchedSignInsCommand extends AccountCommand
 {

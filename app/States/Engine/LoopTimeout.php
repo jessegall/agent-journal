@@ -10,6 +10,8 @@ use Closure;
 /**
  * The process alarm: SIGALRM keeps its default disposition, which terminates the process, because a PHP handler may
  * never run inside a blocking call. No handler for SIGALRM may be installed anywhere in the engine.
+ *
+ * @deprecated
  */
 final readonly class LoopTimeout implements LoopTimeoutContract
 {

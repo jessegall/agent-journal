@@ -14,6 +14,8 @@ use Spatie\LaravelData\Dto;
  * record, which answers null when the excerpt is gone.
  *
  * @template TModel of Model
+ *
+ * @deprecated
  */
 final class SearchableBody extends Dto
 {

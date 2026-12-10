@@ -12,6 +12,8 @@ use App\Skills\Models\SkillRevision;
 /**
  * A skill a user stored, read from one revision: its sections are the literal Markdown that was saved, never an
  * include, and nothing in it is run or built as code.
+ *
+ * @deprecated
  */
 final readonly class StoredSkill implements Skill
 {

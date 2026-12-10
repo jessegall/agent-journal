@@ -10,6 +10,8 @@ use Domain\Documents\Support\RequestEditor;
 
 /**
  * Refuses a change to a draft another editor holds, or to a version of it that moved on.
+ *
+ * @deprecated
  */
 trait RefusesOtherDrafts
 {

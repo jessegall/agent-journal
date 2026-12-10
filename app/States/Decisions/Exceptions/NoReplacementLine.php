@@ -6,6 +6,9 @@ namespace App\States\Decisions\Exceptions;
 
 use LogicException;
 
+/**
+ * @deprecated
+ */
 final class NoReplacementLine extends LogicException
 {
     public static function forReply(string $replyType): self

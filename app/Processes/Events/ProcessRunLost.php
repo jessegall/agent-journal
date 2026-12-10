@@ -9,6 +9,8 @@ use App\Processes\Contracts\ProcessRunEvent;
 
 /**
  * A process run's process was lost, so how it ended is unknown.
+ *
+ * @deprecated
  */
 #[TransactionListenerConsent]
 final readonly class ProcessRunLost implements ProcessEvent, ProcessRunEvent

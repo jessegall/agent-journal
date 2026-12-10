@@ -8,6 +8,8 @@ use App\Shell\Contracts\RuleProposalEvent;
 
 /**
  * A command rule proposal was cancelled by its author.
+ *
+ * @deprecated
  */
 final readonly class RuleProposalCancelled implements RuleProposalEvent, ShellEvent
 {

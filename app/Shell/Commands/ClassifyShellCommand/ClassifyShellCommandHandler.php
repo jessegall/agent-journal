@@ -14,6 +14,9 @@ use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use PhpOption\Option;
 
+/**
+ * @deprecated
+ */
 final readonly class ClassifyShellCommandHandler implements CommandHandler
 {
     use ResolvesAgentProjects;

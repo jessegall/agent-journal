@@ -6,6 +6,8 @@ namespace App\Skills\Enums;
 
 /**
  * Whether a skill the owner can switch is on or off.
+ *
+ * @deprecated
  */
 enum SkillSwitch: string
 {

@@ -6,6 +6,8 @@ namespace Domain\Problems\Dtos\Support;
 
 /**
  * The active problem keys a caller asks about.
+ *
+ * @deprecated
  */
 final readonly class ProblemKeySelection
 {

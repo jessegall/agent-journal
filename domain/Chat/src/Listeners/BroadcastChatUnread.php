@@ -11,6 +11,8 @@ use Generator;
 
 /**
  * A first read of a message changes the unread count of its chat, so the chat's members read that count again.
+ *
+ * @deprecated
  */
 final readonly class BroadcastChatUnread implements Listener
 {

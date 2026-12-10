@@ -8,6 +8,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * Context for the agent to read, attached to the hook event it answers.
+ *
+ * @deprecated
  */
 final class ContextOutput extends Data
 {

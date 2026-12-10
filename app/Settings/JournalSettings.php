@@ -9,6 +9,8 @@ use App\Settings\Exceptions\SettingHandleUnknown;
 /**
  * Every owner's stored settings, read once at the start of a request or job and rebound when a setting changes; it
  * never reads the database itself, so a handler and the classes it uses read settings from memory.
+ *
+ * @deprecated
  */
 final readonly class JournalSettings
 {

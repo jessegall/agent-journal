@@ -13,6 +13,8 @@ use Domain\Chat\ChatCommand;
  * admitted runs runs it.
  *
  * @extends ChatCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class OpenProcessCardCommand extends ChatCommand
 {

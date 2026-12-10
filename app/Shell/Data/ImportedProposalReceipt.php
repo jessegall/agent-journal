@@ -8,6 +8,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * What importing a declaration file answers: one proposal receipt per declaration, in the file's order.
+ *
+ * @deprecated
  */
 final class ImportedProposalReceipt extends Data
 {

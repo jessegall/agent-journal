@@ -16,6 +16,8 @@ use Inertia\Response;
 /**
  * The Sharing pages, rendered from their page objects: the shares, the owner's preview of sharing a record, and the
  * share gateways.
+ *
+ * @deprecated
  */
 final readonly class SharingPagesController extends JournalController
 {

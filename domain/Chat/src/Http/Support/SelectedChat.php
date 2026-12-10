@@ -22,6 +22,8 @@ use PhpOption\Option;
 /**
  * The chat a page's address names, or the chat bound to the script editor of the profile it names, once the viewer is
  * admitted to it, and the one agent the chat is with.
+ *
+ * @deprecated
  */
 #[Scoped]
 final readonly class SelectedChat

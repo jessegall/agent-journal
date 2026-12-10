@@ -9,6 +9,8 @@ use RuntimeException;
 /**
  * A gateway could not open its endpoint: it is not ready, gave no address in time, or gave one other than its fixed
  * public origin. The message names the reason, never a line the program printed.
+ *
+ * @deprecated
  */
 final class GatewayOpenFailed extends RuntimeException
 {

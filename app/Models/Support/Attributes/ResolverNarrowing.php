@@ -6,6 +6,8 @@ namespace App\Models\Support\Attributes;
 
 use Attribute;
 
-/** The model scope is generated onto the model's resolver as a narrowing of the same name. */
+/** The model scope is generated onto the model's resolver as a narrowing of the same name. 
+ * @deprecated
+ */
 #[Attribute(Attribute::TARGET_METHOD)]
 final readonly class ResolverNarrowing {}

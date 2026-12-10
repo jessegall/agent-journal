@@ -10,6 +10,8 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
  * What `tunler status --json` prints, the fields the journal reads; a field tunler leaves out reads as not logged in.
+ *
+ * @deprecated
  */
 #[MapInputName(SnakeCaseMapper::class)]
 final class TunlerStatusOutput extends Dto

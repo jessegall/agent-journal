@@ -10,6 +10,8 @@ use Domain\Scripts\Contracts\ScriptTestRunEvent;
 
 /**
  * A test run of a script was queued: it starts, and the script editor open on that script reads its tests again.
+ *
+ * @deprecated
  */
 final readonly class ScriptTestQueued implements LiveValueChanged, ScriptTestRunEvent
 {

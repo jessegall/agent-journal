@@ -16,6 +16,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 /**
  * Cancelling or finishing a plan from its page: the plan by its route number, the revision and state the reader read,
  * and the reason or the finish note.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class PlanEndRequest extends FormRequest

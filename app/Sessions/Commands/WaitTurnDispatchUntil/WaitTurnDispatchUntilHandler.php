@@ -12,6 +12,8 @@ use Carbon\CarbonImmutable;
 
 /**
  * Makes the one change of the turn dispatch its command names.
+ *
+ * @deprecated
  */
 final readonly class WaitTurnDispatchUntilHandler implements CommandHandler
 {

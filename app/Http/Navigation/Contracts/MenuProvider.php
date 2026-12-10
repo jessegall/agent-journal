@@ -9,6 +9,8 @@ use App\Http\Navigation\Declarations\MenuItem;
 
 /**
  * A domain that owns menus other domains may join, or puts items in menus, its own or another's.
+ *
+ * @deprecated
  */
 interface MenuProvider
 {

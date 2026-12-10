@@ -13,6 +13,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * The script language as it stands now, for editors to highlight and complete from: its keywords, its objects and
  * the digest of the catalogue they came from.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ProfileLanguageData extends Data

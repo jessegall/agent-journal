@@ -15,6 +15,8 @@ use App\States\Data\ChangeOrigin;
  * and where the read came from.
  *
  * @implements FactCodec<SkillRead>
+ *
+ * @deprecated
  */
 final readonly class SkillReadCodec implements FactCodec
 {

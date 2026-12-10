@@ -10,6 +10,8 @@ use Laravel\Fortify\Contracts\TwoFactorConfirmedResponse;
 
 /**
  * Fortify's answer once the app's first code proved two-step sign-in works: the backup codes, to save.
+ *
+ * @deprecated
  */
 final readonly class TwoFactorCheckedResponse implements TwoFactorConfirmedResponse
 {

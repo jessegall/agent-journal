@@ -36,6 +36,8 @@ use PhpOption\Option;
  * @method NotificationOccurrenceResolver<T> oldestFirst()
  * @method NotificationOccurrenceResolver<T> newestFirst()
  * @method NotificationOccurrenceResolver<T> updatedSince(CarbonImmutable $moment)
+ *
+ * @deprecated
  */
 class NotificationOccurrenceResolver extends ModelResolver
 {

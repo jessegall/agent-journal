@@ -8,6 +8,8 @@ use App\Notifications\Contracts\NotificationsMarkAllEvent;
 
 /**
  * Marking every notification read finished.
+ *
+ * @deprecated
  */
 final readonly class NotificationsMarkAllFinished implements NotificationEvent, NotificationsMarkAllEvent
 {

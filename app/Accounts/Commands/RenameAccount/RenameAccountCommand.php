@@ -10,6 +10,8 @@ use App\Accounts\AccountCommand;
  * The owner gives an account a new name.
  *
  * @extends AccountCommand<null>
+ *
+ * @deprecated
  */
 final readonly class RenameAccountCommand extends AccountCommand
 {

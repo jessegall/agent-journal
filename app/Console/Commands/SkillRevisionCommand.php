@@ -14,6 +14,8 @@ use Illuminate\Console\Command;
 
 /**
  * Shows one revision of a stored skill as it was saved: its name, description, condition and sections.
+ *
+ * @deprecated
  */
 final class SkillRevisionCommand extends Command
 {

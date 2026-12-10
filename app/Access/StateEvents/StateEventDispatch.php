@@ -13,6 +13,8 @@ use PhpOption\Option;
 
 /**
  * One dispatch of an application event and the scope it captured.
+ *
+ * @deprecated
  */
 final readonly class StateEventDispatch
 {

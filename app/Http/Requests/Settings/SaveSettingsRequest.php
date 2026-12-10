@@ -12,6 +12,8 @@ use Illuminate\Validation\Validator;
 /**
  * One group's settings sent from the settings page: the owner, the group, the revision they were read at, and each
  * setting's new value by its key.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class SaveSettingsRequest extends FormRequest

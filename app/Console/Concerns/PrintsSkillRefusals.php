@@ -22,6 +22,8 @@ use Illuminate\Console\Command;
  * Runs a skill console write and prints the safe reason of a refusal instead of a trace.
  *
  * @mixin Command
+ *
+ * @deprecated
  */
 trait PrintsSkillRefusals
 {

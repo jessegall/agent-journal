@@ -15,6 +15,8 @@ use Illuminate\Routing\Redirector;
 
 /**
  * The owner's commands that end on one share, run through the bus, each answered by opening that share's page.
+ *
+ * @deprecated
  */
 final readonly class ShareOpener
 {

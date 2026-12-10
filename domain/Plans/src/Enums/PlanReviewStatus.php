@@ -6,6 +6,8 @@ namespace Domain\Plans\Enums;
 
 /**
  * Where a review edition stands: asked for, approved, sent back with changes requested, or cancelled.
+ *
+ * @deprecated
  */
 enum PlanReviewStatus: string
 {

@@ -23,6 +23,8 @@ use Throwable;
  * One MCP call of the signed agent: it runs the tool's or resource's answer, turns a failure into a refusal and logs
  * one line with who called, how long it took and its outcome, never the arguments or the body; a failure also names
  * its class and message and carries itself as the cause. A tool call is also kept, whole, in the agent's tool call log.
+ *
+ * @deprecated
  */
 #[DispatchesCommand(RecordToolCallCommand::class)]
 final readonly class McpCall implements McpCallContract

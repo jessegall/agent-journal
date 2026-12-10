@@ -13,6 +13,9 @@ use Domain\Integrations\Models\GithubImport;
 use Domain\Integrations\Resolvers\GithubImportResolver;
 use Generator;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 
 final readonly class FinishGithubCloneHandler extends IntegrationCommandHandler

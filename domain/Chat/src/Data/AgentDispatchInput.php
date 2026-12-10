@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The owner switches one of an agent's dispatch rights from its menu: journal subagents or its driver's own.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class AgentDispatchInput extends Data

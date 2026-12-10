@@ -12,6 +12,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * One segment of a run as its output summary shows it: where it is, how it ended, what it captured and its result.
+ *
+ * @deprecated
  */
 final class SegmentSummary extends Dto
 {

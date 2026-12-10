@@ -12,6 +12,8 @@ use App\Projects\ProjectTarget;
  * The owner removes an agent's clean worktree checkout while no session of it works in the project; its branch stays.
  *
  * @extends ProjectCommand<null>
+ *
+ * @deprecated
  */
 final readonly class RemoveProjectWorktreeCommand extends ProjectCommand implements ProjectTarget
 {

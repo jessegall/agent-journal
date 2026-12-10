@@ -9,6 +9,8 @@ use DateTimeImmutable;
 
 /**
  * A folder on another machine was linked to the journal as a project.
+ *
+ * @deprecated
  */
 final readonly class HostMachineFolderConnected implements ConnectionEvent, HostMachineFolderEvent
 {

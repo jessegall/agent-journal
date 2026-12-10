@@ -9,6 +9,8 @@ use LogicException;
 /**
  * A listener file whose class cannot be read from its path: it lies under no PSR-4 root of composer.json, or it
  * does not declare the class its path names.
+ *
+ * @deprecated
  */
 final class FileOutsideAutoload extends LogicException
 {

@@ -13,6 +13,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * An edit made against a revision of the task that is no longer its latest; the newer text stays.
+ *
+ * @deprecated
  */
 final class TaskRevisionChanged extends RuntimeException implements CodedRefusal, CommandRefusal
 {

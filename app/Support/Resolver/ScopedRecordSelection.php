@@ -21,6 +21,8 @@ use PhpOption\Option;
  * under a lock when locked() asked for one. The scope filters the query the target starts with the model's own scopes.
  *
  * @template M of Model
+ *
+ * @deprecated
  */
 final readonly class ScopedRecordSelection
 {

@@ -15,6 +15,9 @@ use Domain\Plans\Models\PlanReviewEdition;
 use Domain\Plans\Resolvers\PlanResolver;
 use Generator;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 final readonly class RequestPlanChangesHandler extends PlanCommandHandler
 {

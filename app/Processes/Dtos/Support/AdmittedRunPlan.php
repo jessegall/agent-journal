@@ -7,6 +7,9 @@ namespace App\Processes\Dtos\Support;
 use App\Processes\Data\ExecutionPlan;
 use App\Processes\Enums\RunMode;
 
+/**
+ * @deprecated
+ */
 final readonly class AdmittedRunPlan
 {
     public function __construct(

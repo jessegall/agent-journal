@@ -6,6 +6,8 @@ namespace App\Processes\Grammar\Unparsed;
 
 /**
  * The commands of a shell pipeline to read, with where its ! stood when it is negated.
+ *
+ * @deprecated
  */
 final readonly class UnparsedPipedCommandList
 {

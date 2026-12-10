@@ -10,6 +10,8 @@ use Throwable;
 
 /**
  * A chat the caller may not see or did not name clearly, refused like a missing one.
+ *
+ * @deprecated
  */
 final class ChatUnavailable extends RuntimeException implements CommandRefusal
 {

@@ -21,6 +21,9 @@ use Domain\Chat\Support\VisibleRunSource;
 use Illuminate\Contracts\Encryption\Encrypter;
 use Inertia\ScrollProp;
 
+/**
+ * @deprecated
+ */
 final readonly class TerminalScrollSource
 {
     public function __construct(

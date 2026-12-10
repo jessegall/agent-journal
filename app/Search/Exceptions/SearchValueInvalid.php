@@ -8,6 +8,8 @@ use LogicException;
 
 /**
  * A provider built a search value outside its bounds: a title, excerpt, location, position or page too large.
+ *
+ * @deprecated
  */
 final class SearchValueInvalid extends LogicException
 {

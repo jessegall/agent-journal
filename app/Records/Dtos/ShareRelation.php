@@ -10,6 +10,8 @@ use Spatie\LaravelData\Dto;
 /**
  * One relation a shareable record type declares: its stable name, owned or linked, and the capability a record must
  * advertise to be reached through it.
+ *
+ * @deprecated
  */
 final class ShareRelation extends Dto
 {

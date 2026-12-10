@@ -6,6 +6,8 @@ namespace Domain\Chat\Enums;
 
 /**
  * Where a chat mark shows: as a line of its own in the transcript, or on the card of the record it stands for, docked.
+ *
+ * @deprecated
  */
 enum MarkPosition: string
 {

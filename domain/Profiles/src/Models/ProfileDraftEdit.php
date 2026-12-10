@@ -30,6 +30,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property-read DraftReplacement $replacement
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class ProfileDraftEdit extends JournalModel
 {

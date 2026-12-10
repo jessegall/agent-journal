@@ -9,6 +9,8 @@ use Illuminate\Container\Attributes\Scoped;
 
 /**
  * A page about one document: its address names the document's number.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class DocumentPageRequest extends TargetFormRequest

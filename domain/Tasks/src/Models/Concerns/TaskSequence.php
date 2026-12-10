@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Builder;
 
 /**
  * The entries a task keeps numbered in one sequence, such as its history and its log, read by task and by number.
+ *
+ * @deprecated
  */
 trait TaskSequence
 {

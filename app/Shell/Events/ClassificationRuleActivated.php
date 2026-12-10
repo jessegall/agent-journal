@@ -8,6 +8,8 @@ use App\Shell\Contracts\ClassificationRuleEvent;
 
 /**
  * A command classification rule took a revision as its active one.
+ *
+ * @deprecated
  */
 final readonly class ClassificationRuleActivated implements ClassificationRuleEvent, ShellEvent
 {

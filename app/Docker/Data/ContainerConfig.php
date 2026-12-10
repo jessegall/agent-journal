@@ -11,6 +11,8 @@ use stdClass;
 
 /**
  * The body of a container create request, in the Engine API's names.
+ *
+ * @deprecated
  */
 final class ContainerConfig extends Data
 {

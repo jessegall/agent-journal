@@ -14,6 +14,8 @@ use Illuminate\Http\RedirectResponse;
 /**
  * Setup's answer once the first account is made: the owner is signed in on a fresh session without the draft, and
  * goes on to the two-step sign-in step.
+ *
+ * @deprecated
  */
 final readonly class FirstAccountCreatedResponse
 {

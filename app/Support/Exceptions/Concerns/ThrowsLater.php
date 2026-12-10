@@ -11,6 +11,8 @@ use Throwable;
  * Lets an exception be thrown later
  *
  * @template TException of Throwable
+ *
+ * @deprecated
  */
 trait ThrowsLater
 {

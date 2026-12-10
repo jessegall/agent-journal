@@ -17,6 +17,9 @@ use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskDependency;
 use Domain\Tasks\Resolvers\TaskResolver;
 
+/**
+ * @deprecated
+ */
 final readonly class AddTaskDependencyHandler extends TaskCommandHandler
 {
     use GuardsTaskDependencies;

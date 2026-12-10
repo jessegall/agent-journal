@@ -16,6 +16,8 @@ use Generator;
 /**
  * Gives a record, or a group whose root is held as the caller saw it, to another holder; unchanged when that holder
  * has it already.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class ReassignHandler extends AssignmentCommandHandler

@@ -6,6 +6,8 @@ namespace App\Agents\Enums;
 
 /**
  * Why a restart failed when the journal itself names the cause; a refused start fails with that refusal's own words.
+ *
+ * @deprecated
  */
 enum RestartFailure: string
 {

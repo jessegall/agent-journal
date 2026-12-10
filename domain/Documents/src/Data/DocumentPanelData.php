@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * A document as a side panel or the split beside the chat shows it: its title, number and revision, and its current
  * text as safe HTML.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class DocumentPanelData extends Data

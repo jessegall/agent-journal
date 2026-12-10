@@ -14,6 +14,9 @@ use Domain\Documents\DocumentsDomain;
 use Domain\Reporting\Policies\ReporterRunPolicy;
 use Domain\Reporting\Settings\ReporterConfiguration;
 
+/**
+ * @deprecated
+ */
 final class ReportingDomain extends Domain implements McpToolProvider, SettingsProvider
 {
     /**

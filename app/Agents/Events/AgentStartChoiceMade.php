@@ -6,6 +6,8 @@ namespace App\Agents\Events;
 
 /**
  * The agent has a new selection for its next start.
+ *
+ * @deprecated
  */
 final readonly class AgentStartChoiceMade implements AgentEvent
 {

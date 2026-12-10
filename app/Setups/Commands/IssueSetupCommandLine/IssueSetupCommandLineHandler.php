@@ -14,6 +14,9 @@ use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\Attributes\Lock;
 use Generator;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 final readonly class IssueSetupCommandLineHandler implements CommandHandler
 {

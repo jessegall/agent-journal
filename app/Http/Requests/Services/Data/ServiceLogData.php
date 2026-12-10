@@ -9,6 +9,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A service's last log lines, at most the line limit; no text when the journal holds no log for it.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ServiceLogData extends Data

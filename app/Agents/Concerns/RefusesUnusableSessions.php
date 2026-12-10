@@ -10,6 +10,8 @@ use App\Agents\Models\AgentSession;
 /**
  * Refuses a session that may no longer act: no credential, a revoked one, an ended session, a session another
  * runtime of its agent replaced, or a retired agent.
+ *
+ * @deprecated
  */
 trait RefusesUnusableSessions
 {

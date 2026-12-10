@@ -20,6 +20,9 @@ use Domain\Scripts\Dtos\ParsedStatement;
 use Domain\Scripts\Enums\DiagnosticCode;
 use Domain\Scripts\Exceptions\ScriptSyntaxError;
 
+/**
+ * @deprecated
+ */
 final readonly class CompileContext
 {
     /**

@@ -15,6 +15,8 @@ use Spatie\LaravelData\Data;
 /**
  * A record by its link alias, such as tasks.task, and its ULID. Whether the alias is registered is checked when
  * the record is resolved, not here.
+ *
+ * @deprecated
  */
 #[ValidationOnRead]
 final class RecordIdentity extends Data implements Identifiable

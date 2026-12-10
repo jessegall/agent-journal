@@ -16,6 +16,8 @@ use PhpOption\Option;
 
 /**
  * @extends AbstractResolver<Option<Chat>>
+ *
+ * @deprecated
  */
 final class MemberChatResolver extends AbstractResolver
 {

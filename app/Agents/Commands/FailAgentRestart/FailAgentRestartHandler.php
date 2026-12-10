@@ -14,6 +14,8 @@ use Generator;
 
 /**
  * Fails an open restart and gives the agent back the projects it had; the agent is locked before its restart.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class FailAgentRestartHandler implements CommandHandler

@@ -13,6 +13,8 @@ use App\Support\Syntax\TokenCursor;
 
 /**
  * Checks the time budget before a command, refuses a missing one, and steps past 'time' before a subshell or group.
+ *
+ * @deprecated
  */
 final readonly class ValidateCommandStart implements Pipe
 {

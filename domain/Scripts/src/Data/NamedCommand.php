@@ -11,6 +11,9 @@ use Domain\Scripts\Enums\ScriptOperandType;
 use Domain\Scripts\Exceptions\ScriptInputRefused;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
+/**
+ * @deprecated
+ */
 #[TypeScript]
 final class NamedCommand extends ScriptOperand
 {

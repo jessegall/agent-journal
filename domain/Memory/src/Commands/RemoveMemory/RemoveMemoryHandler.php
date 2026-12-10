@@ -10,6 +10,8 @@ use Domain\Memory\Models\Memory;
 
 /**
  * Removes one of the actor's own memories; another actor's answers as unavailable.
+ *
+ * @deprecated
  */
 final readonly class RemoveMemoryHandler extends MemoryCommandHandler
 {

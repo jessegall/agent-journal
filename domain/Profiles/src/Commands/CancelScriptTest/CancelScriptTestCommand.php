@@ -10,6 +10,8 @@ use Domain\Profiles\ProfileCommand;
 
 /**
  * @extends ProfileCommand<null>
+ *
+ * @deprecated
  */
 #[RetainedActorRequestKey]
 final readonly class CancelScriptTestCommand extends ProfileCommand

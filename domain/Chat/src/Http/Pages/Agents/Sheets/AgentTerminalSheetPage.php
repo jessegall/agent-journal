@@ -17,6 +17,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * An agent's page with its Terminal open in a sheet beside it, at its own address.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class AgentTerminalSheetPage extends AgentSheetPageLayout

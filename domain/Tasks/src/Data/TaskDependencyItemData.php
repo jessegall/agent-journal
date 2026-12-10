@@ -17,6 +17,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The other task of one wait as the task reader lists it: a task with its number, title and state; a removed task,
  * kept unresolved; or a task the caller may not see, named only as a prerequisite they cannot see. Whether the wait is
  * met, and who skipped it, when and why when it was skipped.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class TaskDependencyItemData extends Data

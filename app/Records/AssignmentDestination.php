@@ -9,6 +9,9 @@ use App\Inboxes\Contracts\LabelledInbox;
 use App\Records\Contracts\AssignmentDestination as AssignmentDestinationContract;
 use Closure;
 
+/**
+ * @deprecated
+ */
 final readonly class AssignmentDestination implements AssignmentDestinationContract
 {
     /**

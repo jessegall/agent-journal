@@ -11,6 +11,8 @@ use App\Http\Events\RunOutputChanged;
 
 /**
  * The events a page property typed LiveProp is read again on, named in its Resolver attribute's `live`.
+ *
+ * @deprecated
  */
 final readonly class LiveEventList
 {

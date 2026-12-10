@@ -8,6 +8,9 @@ use App\Mcp\Data\ToolResult;
 use App\Mcp\Tools\JournalWriteTool;
 use PhpOption\Option;
 
+/**
+ * @deprecated
+ */
 abstract class MemoryWriteTool extends JournalWriteTool
 {
     /**

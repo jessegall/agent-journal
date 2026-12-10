@@ -9,6 +9,8 @@ use App\States\Frames\Frame;
 /**
  * Whether a stored frame is asked by a hook: live, finished, or switched off. A frame that is not live stays stored
  * until an explicit pop; a walk passes over it.
+ *
+ * @deprecated
  */
 enum FrameLiveness: string
 {

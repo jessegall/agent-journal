@@ -15,6 +15,8 @@ use Illuminate\Process\Factory as ProcessFactory;
  * Which version of the journal runs here: the release tag of a commit on main, else the short commit hash, read from
  * storage/installation/installed-version where the updater keeps it, or from git in a checkout. It is cached until the
  * updater clears it after an install.
+ *
+ * @deprecated
  */
 final readonly class InstalledVersion implements InstalledVersionContract
 {

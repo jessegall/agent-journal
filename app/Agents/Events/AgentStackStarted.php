@@ -8,6 +8,8 @@ use App\States\Engine\Contracts\Work\AgentStackEvent;
 
 /**
  * An agent's stack was started for a session with its first frames.
+ *
+ * @deprecated
  */
 final readonly class AgentStackStarted implements AgentEvent, AgentStackEvent
 {

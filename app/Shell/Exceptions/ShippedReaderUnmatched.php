@@ -8,6 +8,8 @@ use LogicException;
 
 /**
  * A shipped reader names a core rule Core does not declare.
+ *
+ * @deprecated
  */
 final class ShippedReaderUnmatched extends LogicException
 {

@@ -16,6 +16,8 @@ use Spatie\LaravelData\Data;
  * @method static static from(HookCall $call)
  *
  * The last answered call of a stack: its exact reply and only the states its walk asked, top first.
+ *
+ * @deprecated
  */
 final class InspectedCall extends Data
 {

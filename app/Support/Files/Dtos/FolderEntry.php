@@ -10,6 +10,8 @@ use Spatie\LaravelData\Dto;
 /**
  * One entry of a listed folder: its path, what it is, and its fingerprint, so a caller need not stat it again. A
  * link's fingerprint is the link's own, never its target's.
+ *
+ * @deprecated
  */
 final class FolderEntry extends Dto
 {

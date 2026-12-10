@@ -39,6 +39,8 @@ use PhpOption\Option;
  * @method SkillRequestResolver<T> newestFirst()
  * @method SkillRequestResolver<T> updatedSince(CarbonImmutable $moment)
  * @method SkillRequestResolver<T> ofSkill(string $skillId)
+ *
+ * @deprecated
  */
 class SkillRequestResolver extends ModelResolver
 {

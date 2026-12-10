@@ -12,6 +12,8 @@ use App\Http\Enums\PageData;
  * A project fact that changes what the projects list, a project's page and the project choices show.
  *
  * @phpstan-require-implements ListSubjectFact
+ *
+ * @deprecated
  */
 trait ChangesProjectList
 {

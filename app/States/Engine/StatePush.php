@@ -17,6 +17,8 @@ use App\States\StateTypeCatalogue;
  * The one way a state is pushed onto a stack, for every caller that has already authorized and locked it: finished
  * frames leave, the state goes on top unless the stack already holds it, and the stack is saved when its frames
  * changed.
+ *
+ * @deprecated
  */
 final readonly class StatePush
 {

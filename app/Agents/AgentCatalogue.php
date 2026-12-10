@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\Builder;
 
 /**
  * The agents the current actor may see, read as rows.
+ *
+ * @deprecated
  */
 final readonly class AgentCatalogue implements AgentCatalogueContract
 {

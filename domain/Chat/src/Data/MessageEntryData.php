@@ -17,6 +17,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * A message as its chat entry shows it: its number in the inbox, its body, the message it answers, whether the viewer
  * read it, how far it got to the other members with why its delivery failed, the driver its agent wrote it on, and
  * the files it carries.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class MessageEntryData extends Data

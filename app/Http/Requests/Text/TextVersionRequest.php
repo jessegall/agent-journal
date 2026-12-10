@@ -10,6 +10,8 @@ use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Which version of a record's text to describe: the one named, or the current one.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class TextVersionRequest extends RecordTargetRequest

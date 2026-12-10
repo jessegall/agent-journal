@@ -18,6 +18,8 @@ use Illuminate\Database\Query\Builder as QueryBuilder;
  * @method static JournalBuilder<static> query()
  *
  * @phpstan-require-implements LockingModel
+ *
+ * @deprecated
  */
 trait BuildsJournalQueries
 {

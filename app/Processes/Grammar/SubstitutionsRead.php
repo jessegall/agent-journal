@@ -6,6 +6,8 @@ namespace App\Processes\Grammar;
 
 /**
  * A word's substitutions read into their owner.
+ *
+ * @deprecated
  */
 final readonly class SubstitutionsRead
 {

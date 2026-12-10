@@ -9,6 +9,9 @@ use Domain\Documents\Data\ReportPanelInput;
 use Domain\Documents\Http\Loaders\ReportPanelLoader;
 use Illuminate\Http\JsonResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class ReportPanelController
 {
     public function __construct(private ReportPanelLoader $panel) {}

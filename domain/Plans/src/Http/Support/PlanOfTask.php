@@ -11,6 +11,8 @@ use Domain\Plans\Models\Phase;
 
 /**
  * The plan a task belongs to, read from the phase that holds it, labelled as the task's reader names it.
+ *
+ * @deprecated
  */
 final readonly class PlanOfTask implements RecordHolderLabel
 {

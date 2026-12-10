@@ -20,6 +20,9 @@ use App\Shell\Models\RuleProposal;
 use App\Shell\ProposalValidator;
 use Generator;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 final readonly class SaveShellRuleHandler implements CommandHandler
 {

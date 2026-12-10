@@ -11,6 +11,8 @@ use App\Agents\AgentCommand;
  * again shortly, such as after a start that failed before its container ran.
  *
  * @extends AgentCommand<null>
+ *
+ * @deprecated
  */
 final readonly class SettleTurnDispatchCommand extends AgentCommand
 {

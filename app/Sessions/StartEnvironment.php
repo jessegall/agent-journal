@@ -8,6 +8,8 @@ use App\Sessions\Exceptions\StartSettingMissing;
 
 /**
  * The environment the journal's start gave a driver, read one required setting at a time.
+ *
+ * @deprecated
  */
 final readonly class StartEnvironment
 {

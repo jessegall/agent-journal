@@ -9,6 +9,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * The last lines of a segment's stream, as diagnostic output, and the bytes before them.
+ *
+ * @deprecated
  */
 final class OutputTail extends Data
 {

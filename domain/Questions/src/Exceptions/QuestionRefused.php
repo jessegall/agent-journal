@@ -10,6 +10,8 @@ use RuntimeException;
 
 /**
  * A question that cannot be asked, read or answered, with the reason.
+ *
+ * @deprecated
  */
 final class QuestionRefused extends RuntimeException implements CommandRefusal
 {

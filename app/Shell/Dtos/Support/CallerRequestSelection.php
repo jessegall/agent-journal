@@ -8,6 +8,8 @@ use App\Shell\ReceiptCaller;
 
 /**
  * The receipt a caller asks for: the caller who wrote it, the command and the request key it was sent under.
+ *
+ * @deprecated
  */
 final readonly class CallerRequestSelection
 {

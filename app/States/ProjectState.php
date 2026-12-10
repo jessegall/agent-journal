@@ -33,6 +33,8 @@ use App\Support\Data\RecordIdentity;
 /**
  * The project a session works in, from its first admitted turn until it leaves: it notifies the agent its folder as a
  * context line until a reply held it, and refuses every request to remove the project while the session holds it. It never wakes the agent and leaves it resting.
+ *
+ * @deprecated
  */
 #[StateType('core.projects.project', schemaVersion: 1)]
 final class ProjectState extends AgentState implements AcknowledgesContextLine, FinishingState, PassiveState, SubjectState, UniqueSubjectState

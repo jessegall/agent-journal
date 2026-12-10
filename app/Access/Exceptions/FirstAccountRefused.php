@@ -10,6 +10,8 @@ use RuntimeException;
 
 /**
  * Setup cannot make the first account: the journal has one already, so the user signs in instead.
+ *
+ * @deprecated
  */
 final class FirstAccountRefused extends RuntimeException
 {

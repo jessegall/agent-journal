@@ -61,6 +61,8 @@ use PhpOption\Option;
  * @property-read int|null $skill_accesses_count
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class Profile extends JournalModel implements RootModel
 {

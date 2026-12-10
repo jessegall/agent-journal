@@ -13,6 +13,8 @@ use DateTimeImmutable;
 /**
  * The preparation of a project's exported folder failed, with the diagnostic kept on the folder: no agent may work in
  * it until it is tried again.
+ *
+ * @deprecated
  */
 final readonly class ProjectFolderFailed implements ClientUpdate, ConnectionEvent, ListSubjectFact, ProjectFolderEvent
 {

@@ -8,6 +8,8 @@ use InvalidArgumentException;
 
 /**
  * A path inside a root folder that could reach outside it: it escapes its root with '..', starts at the root, or holds a NUL byte.
+ *
+ * @deprecated
  */
 final class FilePathInvalid extends InvalidArgumentException
 {

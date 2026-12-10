@@ -9,6 +9,8 @@ use LogicException;
 /**
  * A setting or group that is not available where it was asked for: not registered under that owner and key, or not
  * part of the group or snapshot it was asked of.
+ *
+ * @deprecated
  */
 final class SettingUnavailable extends LogicException
 {

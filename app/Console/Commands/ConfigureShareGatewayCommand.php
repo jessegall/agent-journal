@@ -15,6 +15,8 @@ use Illuminate\Console\Command;
  * The owner configures a gateway from the command line: each secret named with --secret is asked for at a hidden
  * prompt and kept in the credential store before the command runs, so its bytes never enter an argument, a command,
  * a receipt or a log.
+ *
+ * @deprecated
  */
 final class ConfigureShareGatewayCommand extends Command
 {

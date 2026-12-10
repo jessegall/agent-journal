@@ -19,6 +19,8 @@ use PhpOption\Some;
  * state, never its token.
  *
  * @extends SharingCommand<ShareSummary>
+ *
+ * @deprecated
  */
 #[RequiresRequestKey(retentionDays: 31, refusalDays: 365)]
 final readonly class CreateShareCommand extends SharingCommand implements ShareScopeCommand

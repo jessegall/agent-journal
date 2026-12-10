@@ -9,6 +9,8 @@ use Throwable;
 
 /**
  * The updater's faults.json cannot be trusted as a whole: the journal treats the installation as unavailable.
+ *
+ * @deprecated
  */
 final class InvalidInstallationSnapshot extends RuntimeException
 {

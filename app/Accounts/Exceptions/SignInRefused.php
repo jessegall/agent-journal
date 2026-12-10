@@ -13,6 +13,8 @@ use RuntimeException;
 
 /**
  * A sign-in the journal cannot run: a method the driver does not offer, or an answer for a sign-in that waits for none.
+ *
+ * @deprecated
  */
 final class SignInRefused extends RuntimeException implements CodedRefusal, CommandRefusal
 {

@@ -12,6 +12,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * Confirms the folder a script reported and returns to the Projects page.
+ *
+ * @deprecated
  */
 final readonly class ConfirmProjectExportAttemptController
 {

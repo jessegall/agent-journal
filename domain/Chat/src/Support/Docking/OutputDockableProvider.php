@@ -26,6 +26,8 @@ use PhpOption\Some;
  * Reads docked output through the actor-scoped run query alone, so another actor's output is not found and gives no
  * bytes. Each key names a run, a segment and a stream; the latest attempt of the segment is read, and nothing is recorded
  * as evidence read.
+ *
+ * @deprecated
  */
 final readonly class OutputDockableProvider implements DockableProvider
 {

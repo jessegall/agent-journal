@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 /**
  * The program a command names, by its canonical family (git, php, acme) beside the token the agent wrote
  * (/usr/bin/git, php8.3): equivalent spellings share the family, and the original stays for execution and audit.
+ *
+ * @deprecated
  */
 final class ProgramIdentity extends Dto
 {

@@ -12,6 +12,8 @@ use App\Shell\ShellCommand;
  * A project owner approves a proposal's current revision, with its proven reader when it is a test, check or build.
  *
  * @extends ShellCommand<ApprovalReceipt>
+ *
+ * @deprecated
  */
 final readonly class ApproveRuleProposalCommand extends ShellCommand
 {

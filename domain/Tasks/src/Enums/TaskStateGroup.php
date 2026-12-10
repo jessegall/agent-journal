@@ -7,6 +7,8 @@ namespace Domain\Tasks\Enums;
 /**
  * The tabs the Tasks page filters by, as the design draws them: the open work (open, started or blocked) and the done
  * work (finished or cancelled).
+ *
+ * @deprecated
  */
 enum TaskStateGroup: string
 {

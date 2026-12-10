@@ -8,6 +8,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * Where one sign-in attempt stands, from starting the driver's own sign-in to its end.
+ *
+ * @deprecated
  */
 #[TypeScript]
 enum SignInStatus: string

@@ -13,6 +13,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * Which requests of the log to read: the filters the page shows, and the oldest request already read when the next
  * older page is asked for.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class RequestLogPageInput extends Data

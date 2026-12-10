@@ -8,6 +8,8 @@ use App\Http\Navigation\Declarations\NavigationItem;
 
 /**
  * Lists records as the child items of a navigation item; built per request by the container.
+ *
+ * @deprecated
  */
 interface NavigationChildren
 {

@@ -9,6 +9,8 @@ use App\States\Engine\Ticks\TickContext;
 
 /**
  * A state the engine ticks: it reads only its own snapshot and the context, and answers the commands to run, in order.
+ *
+ * @deprecated
  */
 interface TickableState
 {

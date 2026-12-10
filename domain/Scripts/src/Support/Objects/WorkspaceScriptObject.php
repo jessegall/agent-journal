@@ -10,6 +10,9 @@ use Domain\Scripts\Dtos\ScriptContext;
 use Domain\Scripts\Files\Contracts\WorkspaceReader;
 use Domain\Scripts\Files\Dtos\WorkspaceFact;
 
+/**
+ * @deprecated
+ */
 #[ScriptObject('workspace')]
 final class WorkspaceScriptObject
 {

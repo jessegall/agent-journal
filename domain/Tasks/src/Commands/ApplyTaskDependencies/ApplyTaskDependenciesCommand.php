@@ -14,6 +14,8 @@ use Domain\Tasks\TaskCommand;
  * answers the graph's new version.
  *
  * @extends TaskCommand<GraphVersion>
+ *
+ * @deprecated
  */
 #[RequiresRequestKey(retentionDays: 31, refusalDays: 365)]
 final readonly class ApplyTaskDependenciesCommand extends TaskCommand

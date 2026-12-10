@@ -6,6 +6,8 @@ namespace App\Settings;
 
 /**
  * A group that can be switched off, read while it was off: it names the group and the revision, and gives no values.
+ *
+ * @deprecated
  */
 final readonly class DisabledSettingsGroup
 {

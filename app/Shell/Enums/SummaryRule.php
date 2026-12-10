@@ -6,6 +6,8 @@ namespace App\Shell\Enums;
 
 /**
  * Whether a tool's output must end with a summary record.
+ *
+ * @deprecated
  */
 enum SummaryRule: string
 {

@@ -14,6 +14,8 @@ use Domain\Integrations\IntegrationCommand;
  * erased. Only connecting with a pasted token and a GitHub CLI handover run it.
  *
  * @extends IntegrationCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class HoldGithubCredentialCommand extends IntegrationCommand
 {

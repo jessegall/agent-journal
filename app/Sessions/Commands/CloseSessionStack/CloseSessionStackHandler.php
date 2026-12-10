@@ -13,6 +13,8 @@ use Carbon\CarbonImmutable;
 
 /**
  * Closes the session's stack now; a session reserved but never started has none.
+ *
+ * @deprecated
  */
 final readonly class CloseSessionStackHandler implements CommandHandler
 {

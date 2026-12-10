@@ -15,6 +15,8 @@ use Illuminate\Support\Collection;
  * The rules that hold now, oldest first, with what an agent is reminded of.
  *
  * @extends AbstractResolver<list<Rule>>
+ *
+ * @deprecated
  */
 final class ActiveRuleResolver extends AbstractResolver
 {

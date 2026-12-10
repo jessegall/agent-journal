@@ -16,6 +16,8 @@ use Illuminate\Database\Eloquent\Builder;
 
 /**
  * For a model whose every row belongs to one project: a query sees only the rows of the current project selection.
+ *
+ * @deprecated
  */
 trait ProjectMembership
 {

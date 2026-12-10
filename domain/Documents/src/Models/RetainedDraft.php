@@ -42,6 +42,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property-read DraftText $working_text
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class RetainedDraft extends JournalModel
 {

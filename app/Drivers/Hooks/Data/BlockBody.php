@@ -10,6 +10,8 @@ use Spatie\LaravelData\Data;
 /**
  * A reply that blocks: a held stop asks the driver to go on, a blocked prompt is not sent. It carries the one reason
  * the agent reads.
+ *
+ * @deprecated
  */
 final class BlockBody extends Data
 {

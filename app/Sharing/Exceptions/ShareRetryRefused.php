@@ -13,6 +13,8 @@ use RuntimeException;
 
 /**
  * Only a pending or failed share whose deadline has not passed may try its gateway again.
+ *
+ * @deprecated
  */
 final class ShareRetryRefused extends RuntimeException implements CodedRefusal, CommandRefusal
 {

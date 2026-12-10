@@ -9,6 +9,8 @@ use App\Sessions\Enums\StartRemedyType;
 /**
  * The one next step of a refused start: what it leads to and its words. A step only a host operator can take reads
  * as an instruction to operators, and to every other member as a request to ask their host operator.
+ *
+ * @deprecated
  */
 final readonly class StartRemedy
 {

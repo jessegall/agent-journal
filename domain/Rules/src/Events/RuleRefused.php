@@ -10,6 +10,8 @@ use Domain\Rules\Concerns\ChangesRuleList;
 
 /**
  * The owner refused a proposed rule. Raised once the change has committed.
+ *
+ * @deprecated
  */
 final readonly class RuleRefused implements ClientUpdate, ListSubjectFact, RuleEvent
 {

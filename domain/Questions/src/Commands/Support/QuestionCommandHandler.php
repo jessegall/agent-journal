@@ -8,5 +8,7 @@ use App\Bus\Contracts\CommandHandler;
 
 /**
  * The base of every Questions handler.
+ *
+ * @deprecated
  */
 abstract readonly class QuestionCommandHandler implements CommandHandler {}

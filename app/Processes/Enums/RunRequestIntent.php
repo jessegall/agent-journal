@@ -6,6 +6,8 @@ namespace App\Processes\Enums;
 
 /**
  * Why a run was admitted: someone asked for it, a scheduled check ran it, or someone asked again for a lost run.
+ *
+ * @deprecated
  */
 enum RunRequestIntent: string
 {

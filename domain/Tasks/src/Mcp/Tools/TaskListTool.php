@@ -19,6 +19,8 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 
 /**
  * Reads a page of task cards, with the continuation of a shortened page.
+ *
+ * @deprecated
  */
 abstract class TaskListTool extends JournalReadTool
 {

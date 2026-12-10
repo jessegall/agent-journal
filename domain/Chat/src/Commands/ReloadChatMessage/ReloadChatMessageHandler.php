@@ -13,6 +13,8 @@ use PhpOption\Option;
 
 /**
  * Touches the chat entry so the open page shows it again; a chat removed meanwhile changes nothing.
+ *
+ * @deprecated
  */
 final readonly class ReloadChatMessageHandler extends ChatCommandHandler
 {

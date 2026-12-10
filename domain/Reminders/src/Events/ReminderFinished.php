@@ -10,6 +10,8 @@ use Domain\Reminders\Concerns\ChangesReminderList;
 
 /**
  * A reminder finished.
+ *
+ * @deprecated
  */
 final readonly class ReminderFinished implements ClientUpdate, ListSubjectFact, ReminderEvent
 {

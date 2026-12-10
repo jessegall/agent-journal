@@ -12,6 +12,8 @@ use Illuminate\Contracts\Cache\Repository;
 /**
  * Single-use probe challenges: the health check issues a random one, the share listener answers it once through the
  * public origin, and it expires after a minute either way.
+ *
+ * @deprecated
  */
 final readonly class ProbeChallengeIssuer
 {

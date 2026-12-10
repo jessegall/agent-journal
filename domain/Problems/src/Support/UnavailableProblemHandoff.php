@@ -9,6 +9,8 @@ use Domain\Problems\Exceptions\ProblemRefused;
 
 /**
  * The conversation while a handoff destination is not installed: every call refuses before an agent or a message is made.
+ *
+ * @deprecated
  */
 final readonly class UnavailableProblemHandoff implements ProblemHandoff
 {

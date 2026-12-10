@@ -75,6 +75,8 @@ use PhpOption\Option;
  * @property-read int|null $sampled_segments_count
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class ShellRequest extends JournalModel implements ProjectOwned, RootModel
 {

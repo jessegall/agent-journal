@@ -11,6 +11,8 @@ use JsonSerializable;
 /**
  * One entry's card as the browser receives it: the wire version, the entry and the source, its header, the
  * page it opens and its root element. A card past its budget carries only its header.
+ *
+ * @deprecated
  */
 final readonly class EncodedCard implements JsonSerializable
 {

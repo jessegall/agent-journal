@@ -16,6 +16,8 @@ use App\States\Contracts\Events\Event;
 /**
  * Gives the open attempt the commands and facts the states answered the hook with, in their order, for after the hook
  * commits; a command runs then under the hook's actor and authority.
+ *
+ * @deprecated
  */
 final readonly class PublishHookEffect implements Pipe
 {

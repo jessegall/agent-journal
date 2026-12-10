@@ -8,6 +8,8 @@ use App\States\Engine\Contracts\Work\CommandReceiptEvent;
 
 /**
  * A command's receipt kept its reply, so a repeat of its request key replays it.
+ *
+ * @deprecated
  */
 final readonly class CommandReceiptCompleted implements CommandReceiptEvent, ShellEvent
 {

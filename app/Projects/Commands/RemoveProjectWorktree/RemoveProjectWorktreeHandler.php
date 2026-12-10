@@ -13,6 +13,9 @@ use App\Resolvers\Projects\ProjectResolver;
 use App\Support\Resolver\Attributes\Lock;
 use Generator;
 
+/**
+ * @deprecated
+ */
 final readonly class RemoveProjectWorktreeHandler implements CommandHandler
 {
     /**

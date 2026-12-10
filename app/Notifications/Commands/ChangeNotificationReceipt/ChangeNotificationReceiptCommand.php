@@ -13,6 +13,8 @@ use App\Support\Data\RecordIdentity;
  * marking notifications read and hiding a target's receipts run it.
  *
  * @extends NotificationCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class ChangeNotificationReceiptCommand extends NotificationCommand
 {

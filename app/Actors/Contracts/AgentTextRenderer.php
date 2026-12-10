@@ -10,6 +10,8 @@ use App\Agents\Dtos\AgentText;
 
 /**
  * Writes agent texts out in words, where a text reaches an agent's context.
+ *
+ * @deprecated
  */
 interface AgentTextRenderer
 {

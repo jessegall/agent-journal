@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * A container Docker runs, by the id Docker gave it and the name it runs under.
+ *
+ * @deprecated
  */
 final class Container extends Dto
 {

@@ -13,6 +13,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * Starts the owner's setup over, then shows its first step.
+ *
+ * @deprecated
  */
 final readonly class RestartSetupController
 {

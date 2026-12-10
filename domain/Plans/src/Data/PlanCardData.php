@@ -24,6 +24,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  *
  * @method static static from(PlanCard|array<string, mixed> $payload)
  * @method static array<int, static> collect(list<PlanCard> $cards)
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class PlanCardData extends Data

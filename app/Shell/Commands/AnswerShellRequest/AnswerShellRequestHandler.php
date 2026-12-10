@@ -13,6 +13,8 @@ use App\Support\Resolver\Attributes\Lock;
 
 /**
  * Moves the request on with the proposal's latest revision.
+ *
+ * @deprecated
  */
 final readonly class AnswerShellRequestHandler implements CommandHandler
 {

@@ -8,6 +8,8 @@ use App\Models\Support\Contracts\Identifiable;
 
 /**
  * Which source a placement docks: its registered type and its id, opaque to everyone but its owner.
+ *
+ * @deprecated
  */
 final readonly class DockIdentity implements Identifiable
 {

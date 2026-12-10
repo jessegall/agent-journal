@@ -14,6 +14,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * How a driver looks and what it offers on the page: its name and mark, its sign-in code's direction, and the models
  * and efforts an agent of it starts with.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class DriverLookData extends Data

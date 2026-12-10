@@ -11,6 +11,8 @@ use App\Sharing\SharingCommand;
  * configuring a gateway as the default run it, under the installation lock they hold.
  *
  * @extends SharingCommand<null>
+ *
+ * @deprecated
  */
 final readonly class MoveGatewayDefaultCommand extends SharingCommand
 {

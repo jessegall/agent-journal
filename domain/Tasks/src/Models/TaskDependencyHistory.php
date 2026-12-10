@@ -29,6 +29,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 #[Table('task_dependency_history')]
 final class TaskDependencyHistory extends JournalModel

@@ -8,6 +8,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * One package a lock file pins: its name, when the lock names it, and the version installed.
+ *
+ * @deprecated
  */
 final class LockedPackage extends Dto
 {

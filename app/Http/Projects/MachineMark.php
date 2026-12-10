@@ -14,6 +14,8 @@ use PhpOption\Option;
  * The mark the updater leaves on the journal's machine: a random id in the installation folder, and that folder's
  * path on the machine. A folder's command reads it first, so run on another machine it reports that machine's name
  * with the folder, which is then linked as a folder on that machine.
+ *
+ * @deprecated
  */
 final readonly class MachineMark
 {

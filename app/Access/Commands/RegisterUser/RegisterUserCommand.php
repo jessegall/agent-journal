@@ -14,6 +14,8 @@ use SensitiveParameter;
  * default inbox. Answers the new account.
  *
  * @extends AccessCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 #[NeedsOneSnapshot]
 final readonly class RegisterUserCommand extends AccessCommand

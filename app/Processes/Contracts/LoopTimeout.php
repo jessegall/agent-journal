@@ -8,6 +8,8 @@ use Closure;
 
 /**
  * Ends the process when a pass runs past its time, even inside a blocking call.
+ *
+ * @deprecated
  */
 interface LoopTimeout
 {

@@ -11,6 +11,8 @@ use App\Inboxes\InboxCommand;
  * join or a leave runs it.
  *
  * @extends InboxCommand<null>
+ *
+ * @deprecated
  */
 final readonly class RecordInboxMemberSetCommand extends InboxCommand
 {

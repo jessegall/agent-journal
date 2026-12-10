@@ -10,6 +10,8 @@ use RuntimeException;
 
 /**
  * The owner has no account of the service connected, so there is nothing to read with or disconnect.
+ *
+ * @deprecated
  */
 final class IntegrationNotConnected extends RuntimeException implements CommandRefusal
 {

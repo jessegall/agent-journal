@@ -13,6 +13,8 @@ use Generator;
 
 /**
  * Opens a plain inbox for the actor and lets the actor name it as its default.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class ProvisionActorInboxHandler implements CommandHandler

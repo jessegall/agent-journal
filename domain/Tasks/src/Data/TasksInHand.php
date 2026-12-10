@@ -10,6 +10,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * The tasks an agent holds in hand, oldest first: the last one is the task in focus. It always holds one at least.
+ *
+ * @deprecated
  */
 final class TasksInHand extends Data
 {

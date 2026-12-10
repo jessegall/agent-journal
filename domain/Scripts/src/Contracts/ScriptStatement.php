@@ -11,6 +11,9 @@ use Domain\Scripts\Dtos\ParsedStatement;
 use Domain\Scripts\Dtos\RunContext;
 use Domain\Scripts\Support\CompileContext;
 
+/**
+ * @deprecated
+ */
 interface ScriptStatement
 {
     /**

@@ -14,6 +14,8 @@ use App\Processes\Support\PipelineAdapter;
  * Reads a redirect after a subshell or group through the redirect pipeline.
  *
  * @extends PipelineAdapter<CompoundProgress, Redirect>
+ *
+ * @deprecated
  */
 final readonly class AttachRedirectToCompound extends PipelineAdapter
 {

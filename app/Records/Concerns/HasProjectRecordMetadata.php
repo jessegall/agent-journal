@@ -9,6 +9,9 @@ use App\Records\ProjectRecordMetadata;
 use App\Records\RecordNumber;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 
+/**
+ * @deprecated
+ */
 trait HasProjectRecordMetadata
 {
     /** @return Attribute<ProjectRecordMetadata, never> */

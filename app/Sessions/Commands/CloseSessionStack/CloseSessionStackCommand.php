@@ -10,6 +10,8 @@ use App\Sessions\SessionCommand;
  * Closes the session's stack; only the ending of a session runs it.
  *
  * @extends SessionCommand<null>
+ *
+ * @deprecated
  */
 final readonly class CloseSessionStackCommand extends SessionCommand
 {

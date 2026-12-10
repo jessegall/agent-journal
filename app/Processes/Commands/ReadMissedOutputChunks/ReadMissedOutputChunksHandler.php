@@ -18,6 +18,8 @@ use Illuminate\Support\Collection;
 
 /**
  * Reads the live readers on over the segments written recently.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class ReadMissedOutputChunksHandler implements CommandHandler

@@ -32,6 +32,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * its connection and, for a connected GitHub, a page of its repositories.
  *
  * @extends ListPageLayout<IntegrationProvider>
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class IntegrationsPage extends ListPageLayout

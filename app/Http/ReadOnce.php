@@ -9,6 +9,8 @@ use Closure;
 /**
  * A live prop's read that runs at most once a request, so the page that builds its layout from the prop and Inertia,
  * which sends it, share one read.
+ *
+ * @deprecated
  */
 final class ReadOnce
 {

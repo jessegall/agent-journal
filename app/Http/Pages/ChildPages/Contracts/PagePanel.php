@@ -6,6 +6,9 @@ namespace App\Http\Pages\ChildPages\Contracts;
 
 use App\Http\Pages\ChildPages\Data\PagePanelData;
 
+/**
+ * @deprecated
+ */
 interface PagePanel
 {
     /**

@@ -10,6 +10,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * The stable name of the provider family a driver runs on, such as anthropic or openai; never an account.
+ *
+ * @deprecated
  */
 final class ProviderKey extends Data
 {

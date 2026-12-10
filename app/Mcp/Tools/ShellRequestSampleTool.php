@@ -17,6 +17,8 @@ use PhpOption\Option;
 
 /**
  * Runs the one evidence sample a held command request waits on, under the permit the owner's approval gave.
+ *
+ * @deprecated
  */
 #[Name(self::NAME)]
 #[IsDestructive(false)]

@@ -11,6 +11,8 @@ use Illuminate\Support\Collection;
  * the way a database query does, so a search provider and a filter work on either.
  *
  * @template TItem
+ *
+ * @deprecated
  */
 final class ItemQuery
 {

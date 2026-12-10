@@ -16,6 +16,8 @@ use Closure;
 /**
  * A state type as the registry holds it: the state class with what its StateType attribute says, and whether it runs
  * now, which a domain's switch decides for the states of that domain.
+ *
+ * @deprecated
  */
 final readonly class RegisteredStateType
 {

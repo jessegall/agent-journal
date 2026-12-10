@@ -9,6 +9,8 @@ use Illuminate\Contracts\Validation\ValidationRule;
 
 /**
  * Fails a text with a line break between two words; leading and trailing blanks and line breaks pass.
+ *
+ * @deprecated
  */
 final readonly class OneLineRule implements ValidationRule
 {

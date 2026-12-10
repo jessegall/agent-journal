@@ -9,6 +9,8 @@ use Domain\Integrations\Contracts\IntegrationAccountEvent;
 
 /**
  * An owner connected an account, or replaced the credential of one already connected.
+ *
+ * @deprecated
  */
 final readonly class IntegrationAccountConnected implements IntegrationAccountEvent
 {

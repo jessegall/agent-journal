@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A report as a side panel shows it: its title, number and when it was filed, and its text as safe HTML.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ReportPanelData extends Data

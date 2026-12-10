@@ -11,6 +11,8 @@ use Inertia\ProvidesScrollMetadata;
  * and where the page sits among the others.
  *
  * @template TPage
+ *
+ * @deprecated
  */
 interface ScrollPageResolver
 {

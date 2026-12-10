@@ -9,6 +9,8 @@ use App\Http\Exceptions\DuplicatePageProperty;
 /**
  * The props of one page gathered from each producer once: a name a second producer chooses again fails at once,
  * naming both producers.
+ *
+ * @deprecated
  */
 final class PagePropertySet
 {

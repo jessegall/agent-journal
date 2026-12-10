@@ -11,6 +11,8 @@ use App\Drivers\Hooks\CallStages\SettledCall;
 
 /**
  * Renders the driver's reply to the final answer, through the adapter's renderer the call carries.
+ *
+ * @deprecated
  */
 final readonly class RenderReply implements Pipe
 {

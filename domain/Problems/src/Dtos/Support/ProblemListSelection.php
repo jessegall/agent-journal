@@ -16,6 +16,8 @@ use Domain\Problems\Enums\ProblemSeverity;
 /**
  * One page of one console list an owner reads: its section, its severity when one is chosen, and for the Fixed
  * group the day it is cut at.
+ *
+ * @deprecated
  */
 final readonly class ProblemListSelection
 {

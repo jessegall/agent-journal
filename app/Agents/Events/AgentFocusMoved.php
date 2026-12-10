@@ -10,6 +10,8 @@ use App\Support\Data\RecordIdentity;
 
 /**
  * An agent's focus moved to the record named.
+ *
+ * @deprecated
  */
 final readonly class AgentFocusMoved implements AgentEvent, AgentFocusEvent
 {

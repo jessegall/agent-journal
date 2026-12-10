@@ -18,6 +18,9 @@ use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Dto;
 use Spatie\LaravelData\Exceptions\CannotCreateData;
 
+/**
+ * @deprecated
+ */
 final readonly class ScriptEventFactory
 {
     public function __construct(private ScriptCatalogue $catalogue, private ReflectorFactory $reflectors) {}

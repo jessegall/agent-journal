@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One section of a text: its number in this text, its heading level and heading (none for the preamble), and its
  * first and last line.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class Section extends Data

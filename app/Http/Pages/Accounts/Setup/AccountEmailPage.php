@@ -14,6 +14,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The account's second step: the email the user signs in with, greeting them by the first name they gave.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class AccountEmailPage extends AccountSetupPageLayout

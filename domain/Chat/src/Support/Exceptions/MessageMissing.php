@@ -10,6 +10,9 @@ use App\States\Engine\Enums\RefusalCode;
 use RuntimeException;
 use Throwable;
 
+/**
+ * @deprecated
+ */
 final class MessageMissing extends RuntimeException implements CodedRefusal, CommandRefusal
 {
     public static function forId(string $messageId, Throwable|null $previous = null): self

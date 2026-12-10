@@ -8,6 +8,8 @@ use LogicException;
 
 /**
  * A record was to be numbered though its link type names no model that implements Numbered.
+ *
+ * @deprecated
  */
 final class NumberedModelUndeclared extends LogicException
 {

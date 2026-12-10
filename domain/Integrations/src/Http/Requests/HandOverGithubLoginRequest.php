@@ -10,6 +10,8 @@ use Illuminate\Foundation\Http\FormRequest;
 /**
  * What a GitHub handover's script sends: its one-time code as a bearer and the GitHub CLI's token; it asks for JSON, so
  * a refusal is a 422, never a redirect.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class HandOverGithubLoginRequest extends FormRequest

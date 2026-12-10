@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One wait of a graph, drawn from the task that must finish to the task that waits for it, and whether it is met.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class TaskGraphEdge extends Data

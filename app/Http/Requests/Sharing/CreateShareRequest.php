@@ -14,6 +14,8 @@ use Illuminate\Foundation\Http\FormRequest;
 /**
  * The owner confirms a saved preview into a share, for a number of minutes or the standard seven days, under the
  * Idempotency-Key header.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class CreateShareRequest extends FormRequest

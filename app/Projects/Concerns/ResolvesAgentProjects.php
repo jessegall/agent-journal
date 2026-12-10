@@ -10,6 +10,8 @@ use App\Resolvers\Agents\AgentResolver;
 
 /**
  * Answers whether an actor is an agent that works in no project, and so runs and classifies in the scratch space.
+ *
+ * @deprecated
  */
 trait ResolvesAgentProjects
 {

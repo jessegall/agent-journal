@@ -122,6 +122,8 @@ use PhpOption\Option;
  * @property-read int|null $unwatched_turns_count
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class AgentSession extends JournalModel implements RootModel
 {

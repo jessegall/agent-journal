@@ -20,6 +20,8 @@ use PhpOption\Some;
 
 /**
  * The one place this request's project selection is kept and answered, by who acts and by the stack target pinned.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class CurrentProject implements CurrentProjectContract

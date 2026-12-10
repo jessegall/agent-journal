@@ -8,6 +8,8 @@ use RuntimeException;
 
 /**
  * A line socket carried a line longer than the journal reads; the line is never cut short and read as whole.
+ *
+ * @deprecated
  */
 final class LineTooLong extends RuntimeException
 {

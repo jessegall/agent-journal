@@ -10,6 +10,8 @@ use Illuminate\Http\UploadedFile;
 
 /**
  * Fails a value that is not a list of uploaded files, or holds a file that did not arrive whole or is past the limit.
+ *
+ * @deprecated
  */
 final readonly class FileListRule implements ValidationRule
 {

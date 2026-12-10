@@ -24,6 +24,8 @@ use Illuminate\Support\Collection;
  * What a dock or an undock checks before it touches the dock: the chat the actor is a member of, named by its inbox,
  * then the source through its registered owner, readable now and of the type it was registered as, apart from any
  * placement.
+ *
+ * @deprecated
  */
 final readonly class DockRequestValidator
 {

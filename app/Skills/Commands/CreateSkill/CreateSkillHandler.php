@@ -25,6 +25,9 @@ use App\Skills\Exceptions\SkillKeyTaken;
 use App\Skills\Models\Skill;
 use Generator;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 final readonly class CreateSkillHandler implements CommandHandler
 {

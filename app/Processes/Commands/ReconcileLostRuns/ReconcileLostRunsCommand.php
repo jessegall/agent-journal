@@ -10,6 +10,8 @@ use App\Processes\ProcessCommand;
  * The journal marks the runs whose supervisor fell silent as lost.
  *
  * @extends ProcessCommand<int>
+ *
+ * @deprecated
  */
 final readonly class ReconcileLostRunsCommand extends ProcessCommand
 {

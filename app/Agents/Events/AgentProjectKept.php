@@ -8,6 +8,8 @@ use App\Agents\Contracts\AgentProjectEvent;
 
 /**
  * An agent kept a project with its chosen workspace mode.
+ *
+ * @deprecated
  */
 final readonly class AgentProjectKept implements AgentProjectEvent
 {

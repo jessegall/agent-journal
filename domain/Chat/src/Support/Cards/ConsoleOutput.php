@@ -9,6 +9,9 @@ use Domain\Chat\Data\TerminalSelectorData;
 use Domain\Chat\Enums\ConsoleStream;
 use Domain\Chat\Enums\ElementType;
 
+/**
+ * @deprecated
+ */
 final readonly class ConsoleOutput implements DockElement
 {
     public const int LINE_LIMIT = 100;

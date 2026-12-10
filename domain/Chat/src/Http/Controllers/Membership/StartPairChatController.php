@@ -17,6 +17,8 @@ use Illuminate\Routing\Redirector;
 
 /**
  * Opens the chat of the viewer and an agent it may see, starting it with no first message when there is none yet.
+ *
+ * @deprecated
  */
 final readonly class StartPairChatController
 {

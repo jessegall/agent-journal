@@ -17,6 +17,8 @@ use PhpOption\Option;
  * The actor's earlier skill write under a request id; none when it sent none.
  *
  * @extends AbstractResolver<Option<SkillRequest>>
+ *
+ * @deprecated
  */
 final class ActorSkillRequestResolver extends AbstractResolver
 {

@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\Concerns\HasUlids;
  * A model keyed by a ULID: its key is always a string, made the first time it is asked for when the row is new.
  *
  * @phpstan-require-implements Identifiable
+ *
+ * @deprecated
  */
 trait HasUlidKey
 {

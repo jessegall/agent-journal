@@ -8,6 +8,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * One owner's part of the caller's overview: a title, its counts and the call that lists what they count.
+ *
+ * @deprecated
  */
 final class OverviewSection extends Data
 {

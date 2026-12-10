@@ -20,6 +20,8 @@ use Generator;
  * @phpstan-require-implements InboxWorkFrame
  * @phpstan-require-implements HookHandler
  * @phpstan-require-implements HookResponder
+ *
+ * @deprecated
  */
 trait AddressesWorkInbox
 {

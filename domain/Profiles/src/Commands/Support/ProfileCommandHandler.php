@@ -8,5 +8,7 @@ use App\Bus\Contracts\CommandHandler;
 
 /**
  * The base of every command handler of the Profiles domain.
+ *
+ * @deprecated
  */
 abstract readonly class ProfileCommandHandler implements CommandHandler {}

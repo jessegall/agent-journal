@@ -8,6 +8,8 @@ use Domain\Questions\Contracts\QuestionAnswerNoticeEvent;
 
 /**
  * A notice of a question's answer reached its agent's session.
+ *
+ * @deprecated
  */
 final readonly class QuestionAnswerNoticeDelivered implements QuestionAnswerNoticeEvent, QuestionEvent
 {

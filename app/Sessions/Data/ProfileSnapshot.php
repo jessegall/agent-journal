@@ -14,6 +14,8 @@ use Spatie\LaravelData\Data;
 /**
  * One immutable revision of a profile as a start reads it: its type, instructions, default model, skill lists and
  * start policy. A null skill allowlist means every applicable skill; an empty one means none.
+ *
+ * @deprecated
  */
 final class ProfileSnapshot extends Data
 {

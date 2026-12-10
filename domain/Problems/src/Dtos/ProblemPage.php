@@ -14,6 +14,8 @@ use TypeError;
 /**
  * Where a page of one console list starts, as an opaque cursor bound to its list, its filter and its viewer: a
  * cursor made for another list, filter or viewer starts at the first page.
+ *
+ * @deprecated
  */
 final class ProblemPage extends Dto
 {

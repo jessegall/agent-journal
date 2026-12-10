@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A draft reader of the request and, when the journal proved it, the proof with the exit branches it covers.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ReaderProofData extends Data

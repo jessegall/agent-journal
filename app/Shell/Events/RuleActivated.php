@@ -9,6 +9,8 @@ use App\Shell\Models\RuleRevision;
 
 /**
  * A project owner made an approved revision of a command rule the active one; raised after the change is committed.
+ *
+ * @deprecated
  */
 final readonly class RuleActivated implements ActiveRuleChange, ShellEvent
 {

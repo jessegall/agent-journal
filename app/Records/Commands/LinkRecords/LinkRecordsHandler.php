@@ -14,6 +14,8 @@ use Illuminate\Support\Collection;
 
 /**
  * Links the source to the target, both locked; the policy decided the actor may. Linking again changes nothing.
+ *
+ * @deprecated
  */
 final readonly class LinkRecordsHandler implements CommandHandler
 {

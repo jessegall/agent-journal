@@ -12,6 +12,8 @@ use App\Records\Contracts\CountQuery;
 /**
  * A checked navigation item of an installed domain: its full key, the route of the page it opens, and its checked
  * children.
+ *
+ * @deprecated
  */
 final readonly class RegisteredNavigation
 {

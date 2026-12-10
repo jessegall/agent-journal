@@ -11,6 +11,8 @@ use App\Http\Pages\Data\DraftedRecordData;
 /**
  * Runs the draft producer registered for a noun on the caller's own answers and returns the fields it drafted; it
  * reads no record and saves nothing.
+ *
+ * @deprecated
  */
 final readonly class DraftRecordRead
 {

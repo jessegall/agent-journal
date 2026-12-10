@@ -6,6 +6,8 @@ namespace App\Projects\Enums;
 
 /**
  * What the project manager does with a folder: prepare it, or read back what an earlier preparation left.
+ *
+ * @deprecated
  */
 enum ProjectFolderOperationType: string
 {

@@ -14,6 +14,8 @@ use PhpOption\Option;
  * Proposes a rule of a project with its text; it holds only once the user approves it.
  *
  * @extends RuleCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class ProposeRuleCommand extends RuleCommand implements ProjectTarget
 {

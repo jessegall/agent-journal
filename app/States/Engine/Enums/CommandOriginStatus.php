@@ -6,6 +6,8 @@ namespace App\States\Engine\Enums;
 
 /**
  * The result of checking an effect's origin in the command transaction.
+ *
+ * @deprecated
  */
 enum CommandOriginStatus: string
 {

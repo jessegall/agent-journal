@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * The installation every page names: its display name, the version the sidebar shows (a release tag on main, else the
  * short commit hash), and whether a host on the machine itself can run a new agent.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class InstallationData extends Data

@@ -13,6 +13,8 @@ use TypeError;
 /**
  * The id of a message the relay refuses whole, read only to address the refusal; a message with no id, or a null
  * one, is no JsonRpcId.
+ *
+ * @deprecated
  */
 final class JsonRpcId extends Dto
 {

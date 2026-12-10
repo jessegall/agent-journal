@@ -6,6 +6,8 @@ namespace App\Sharing\Enums;
 
 /**
  * Where a share stands: proposed by an agent, waiting for its gateway, readable, failed to open, or ended.
+ *
+ * @deprecated
  */
 enum ShareStatus: string
 {

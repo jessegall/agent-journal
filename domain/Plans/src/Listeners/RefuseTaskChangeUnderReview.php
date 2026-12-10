@@ -15,6 +15,9 @@ use Domain\Plans\Resolvers\PhaseResolver;
 use Domain\Tasks\Events\TaskDescribed;
 use PhpOption\Option;
 
+/**
+ * @deprecated
+ */
 #[InCommandTransaction]
 
 /**

@@ -11,6 +11,8 @@ use App\Support\Resolver\Attributes\Lock;
 
 /**
  * Records the group on the run, whoever started it.
+ *
+ * @deprecated
  */
 final readonly class RecordWatchedProcessGroupHandler implements CommandHandler
 {

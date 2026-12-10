@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * The Agents page's filters: the agents still running a session, or every agent that is not deleted.
+ *
+ * @deprecated
  */
 enum AgentListFilter: string implements ListFilter
 {

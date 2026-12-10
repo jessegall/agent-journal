@@ -32,6 +32,8 @@ use PhpOption\Option;
  * Runs the STOP handler of the profile's script for one stop, one run per stop, replaying the steps it recorded so
  * none runs twice: a script that falls through admits the stop to the final checks, and a YIELD or failure hands it
  * back. Three returns on an unchanged workspace, or changed definitions, hold the work.
+ *
+ * @deprecated
  */
 final readonly class PrepareProfileStopHandler extends ProfileCommandHandler
 {

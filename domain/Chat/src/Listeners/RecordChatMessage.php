@@ -17,6 +17,8 @@ use Domain\Chat\Support\Emoji;
 /**
  * Every message sent into an inbox shows in its chat, in the same transaction; a reply whose whole body is one emoji
  * shows as a reaction on the message it answers.
+ *
+ * @deprecated
  */
 #[InCommandTransaction]
 final readonly class RecordChatMessage implements Listener

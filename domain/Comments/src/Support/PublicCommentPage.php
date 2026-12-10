@@ -6,6 +6,8 @@ namespace Domain\Comments\Support;
 
 /**
  * One page of a parent's comments, oldest first, and where the next page starts, or null on the last.
+ *
+ * @deprecated
  */
 final readonly class PublicCommentPage
 {

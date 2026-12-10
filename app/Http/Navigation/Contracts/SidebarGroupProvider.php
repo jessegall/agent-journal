@@ -8,6 +8,8 @@ use App\Http\Navigation\Declarations\SidebarGroup;
 
 /**
  * A domain that owns sidebar groups, which root navigation items of any domain may join by the group's full key.
+ *
+ * @deprecated
  */
 interface SidebarGroupProvider
 {

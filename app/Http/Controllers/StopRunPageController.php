@@ -12,6 +12,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * A viewer stops the run shown; a refusal is shown on the page.
+ *
+ * @deprecated
  */
 final readonly class StopRunPageController
 {

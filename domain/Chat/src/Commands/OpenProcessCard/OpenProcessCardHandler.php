@@ -12,6 +12,8 @@ use Domain\Chat\Resolvers\ChatResolver;
 
 /**
  * Makes the run's card in the chat its fact names.
+ *
+ * @deprecated
  */
 final readonly class OpenProcessCardHandler extends ChatCommandHandler
 {

@@ -42,6 +42,8 @@ use PhpOption\Option;
  * @method CommentResolver<T> oldestFirst()
  * @method CommentResolver<T> newestFirst()
  * @method CommentResolver<T> updatedSince(CarbonImmutable $moment)
+ *
+ * @deprecated
  */
 class CommentResolver extends ModelResolver
 {

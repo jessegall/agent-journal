@@ -31,6 +31,8 @@ use PhpOption\Option;
 /**
  * Locks the owner's settings, made on first use, checks the revision the caller saw, and stores the one setting or
  * switch as the next revision; a value already stored changes nothing.
+ *
+ * @deprecated
  */
 final readonly class ReviseSettingsHandler implements CommandHandler
 {

@@ -11,6 +11,8 @@ use Inertia\Response;
 
 /**
  * An agent's page with its Recent activity or its Terminal open in a sheet beside it.
+ *
+ * @deprecated
  */
 final readonly class AgentSheetsController extends JournalController
 {

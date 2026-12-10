@@ -10,6 +10,8 @@ use App\Setups\Exceptions\SetupRefused;
 /**
  * One step of a setup: the page it shows, where each of its choices leads and the stage of the setup it belongs to, if
  * any; the last step is finished, not left.
+ *
+ * @deprecated
  */
 final readonly class SetupStep
 {

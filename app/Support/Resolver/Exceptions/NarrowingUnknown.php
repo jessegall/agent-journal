@@ -10,6 +10,8 @@ use LogicException;
 /**
  * A resolver was asked for a narrowing its model does not have: no scope marked #[ResolverNarrowing] or kept for
  * time, and no relation to a root model, of that name.
+ *
+ * @deprecated
  */
 final class NarrowingUnknown extends LogicException
 {

@@ -9,6 +9,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * What checking a run's restored output answers: the capture state of each of its segments.
+ *
+ * @deprecated
  */
 final class RestoredCaptureState extends Data
 {

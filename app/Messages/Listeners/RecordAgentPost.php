@@ -17,6 +17,8 @@ use Generator;
 /**
  * Records an agent's message into an inbox a user is attached to as a post in the agent's activity, under the
  * inbox's label.
+ *
+ * @deprecated
  */
 final readonly class RecordAgentPost implements Listener
 {

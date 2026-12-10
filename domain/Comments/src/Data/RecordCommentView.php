@@ -14,6 +14,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A comment about the whole record, as a list shows it.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class RecordCommentView extends Data implements CommentView

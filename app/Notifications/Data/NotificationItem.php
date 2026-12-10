@@ -13,6 +13,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One receipt as its recipient sees it: its place in the sequence, when it was read, its plain-text title and where
  * it leads. A target that is gone but may still be named has no destination and a generic title.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class NotificationItem extends Data

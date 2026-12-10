@@ -14,6 +14,8 @@ use Closure;
  * The work the tick command running now locks: its origin and the subjects it declared. Every command it runs, nested
  * ones too, takes those locks in order and checks the work is still live before its handler, so a finish between two
  * commands of one tick refuses the second, and two ticks never wait on each other in opposite order.
+ *
+ * @deprecated
  */
 final class TickOriginLock
 {

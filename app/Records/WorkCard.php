@@ -8,6 +8,9 @@ use App\Projects\Dtos\ProjectOwner;
 use App\Support\Assign\AssignmentHolder;
 use PhpOption\Option;
 
+/**
+ * @deprecated
+ */
 final readonly class WorkCard
 {
     /** @param Option<AssignmentHolder> $holder */

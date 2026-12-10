@@ -14,6 +14,8 @@ use App\Support\Reflection\Exceptions\QuestionNotNegatable;
  * @template-covariant T of object
  *
  * @mixin Reflector<T>
+ *
+ * @deprecated
  */
 final readonly class ReflectorNegation
 {

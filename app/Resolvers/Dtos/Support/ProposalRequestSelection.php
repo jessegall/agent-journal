@@ -8,6 +8,8 @@ use App\Actors\ActorReference;
 
 /**
  * The rule proposal a caller asks for: the project, and the author and request id that opened it.
+ *
+ * @deprecated
  */
 final readonly class ProposalRequestSelection
 {

@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 /**
  * The content of one stored skill revision as submitted: name, description, sections of literal Markdown and the
  * condition in its JSON wire format, checked when the revision is saved.
+ *
+ * @deprecated
  */
 final class SkillDraft extends Dto
 {

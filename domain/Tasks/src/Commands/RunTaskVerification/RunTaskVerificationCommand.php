@@ -12,6 +12,8 @@ use Domain\Tasks\TaskCommand;
  * run's published result becomes the task's proof once it comes.
  *
  * @extends TaskCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class RunTaskVerificationCommand extends TaskCommand
 {

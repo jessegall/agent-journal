@@ -19,6 +19,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * One gateway settings revision on the owner's gateway page: its settings and the names of its secrets (never their
  * values), whether it is the default or disabled, why it is not ready, whether its endpoint answers, and the shares
  * disabling it would revoke.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class GatewayRevisionData extends Data

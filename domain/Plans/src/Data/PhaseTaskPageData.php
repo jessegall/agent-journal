@@ -13,6 +13,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * One page of a phase's tasks in their order, read after a cursor at the phase revision the reader asked with. When
  * the phase moved to another revision since, the page is the first one again and says so, so the reader starts the
  * phase over. The next cursor is there while more tasks follow.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class PhaseTaskPageData extends Data

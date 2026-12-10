@@ -7,6 +7,9 @@ namespace Domain\Sequences\Exceptions;
 use App\Bus\Contracts\CommandRefusal;
 use RuntimeException;
 
+/**
+ * @deprecated
+ */
 final class SequenceChangedMeanwhile extends RuntimeException implements CommandRefusal
 {
     public static function since(int $opened, int $current): self

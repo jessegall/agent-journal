@@ -19,6 +19,8 @@ use Spatie\LaravelData\Attributes\Hidden;
 /**
  * A setup step's page object. A step names its title, its line and the buttons and cards it offers; the base sends
  * the run's cursor and the whole configuration of the setup frame, read again whenever the run changes.
+ *
+ * @deprecated
  */
 abstract class SetupStepPageLayout extends SetupPageLayout
 {

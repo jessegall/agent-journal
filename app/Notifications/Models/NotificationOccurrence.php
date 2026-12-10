@@ -33,6 +33,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 #[Table('notification_occurrences')]
 final class NotificationOccurrence extends JournalModel implements RootModel

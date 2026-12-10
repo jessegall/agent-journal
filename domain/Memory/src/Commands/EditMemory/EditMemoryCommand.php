@@ -12,6 +12,8 @@ use Domain\Memory\MemoryCommand;
  * answers its id.
  *
  * @extends MemoryCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class EditMemoryCommand extends MemoryCommand
 {

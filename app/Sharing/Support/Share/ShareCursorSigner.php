@@ -14,6 +14,8 @@ use TypeError;
 /**
  * Writes page cursors as signed text with the application key and reads them back only for the share, scope
  * version, path, relation and order they were made for.
+ *
+ * @deprecated
  */
 final readonly class ShareCursorSigner
 {

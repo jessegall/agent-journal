@@ -11,6 +11,8 @@ use App\Support\Assign\AssigneeIdentity;
 
 /**
  * Reads the named inbox an assignee names, locked, refusing one that is missing or bound to no name.
+ *
+ * @deprecated
  */
 trait ResolvesNamedInboxes
 {

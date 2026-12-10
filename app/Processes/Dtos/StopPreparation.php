@@ -10,6 +10,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * How preparing a stop came out: its state and what the actor is told.
+ *
+ * @deprecated
  */
 final class StopPreparation extends Dto
 {

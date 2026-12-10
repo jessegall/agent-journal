@@ -8,6 +8,9 @@ use App\Notifications\Contracts\Refusals\FieldRefusal;
 use App\Support\Exceptions\Concerns\ThrowsLater;
 use RuntimeException;
 
+/**
+ * @deprecated
+ */
 final class StackTargetRefused extends RuntimeException implements FieldRefusal
 {
     /**

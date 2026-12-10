@@ -29,6 +29,8 @@ use Domain\Documents\Support\States\StartPayloads\DocumentEditStart;
  * An agent's open draft of a document, followed by the draft's own id, so a fact about an older draft never ends a
  * reopened one. It names the draft after a compaction, holds the agent's stop until it closes or repairs it (a repeated
  * stop passes), and ends once that draft is closed or kept for repair.
+ *
+ * @deprecated
  */
 #[StateType('documents.edit', schemaVersion: 1)]
 final class EditDocumentState extends AgentState implements FinishingState, InstructingState, SubjectState, UniqueSubjectState

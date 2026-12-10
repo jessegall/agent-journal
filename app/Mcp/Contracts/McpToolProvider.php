@@ -10,6 +10,8 @@ use App\Mcp\Tools\JournalTool;
 /**
  * A domain that offers agents MCP tools, resources and overview sections: their class names, which the journal's MCP
  * catalogue checks.
+ *
+ * @deprecated
  */
 interface McpToolProvider
 {

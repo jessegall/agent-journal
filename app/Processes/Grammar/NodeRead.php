@@ -6,6 +6,8 @@ namespace App\Processes\Grammar;
 
 /**
  * The node a grammar rule read.
+ *
+ * @deprecated
  */
 final readonly class NodeRead
 {

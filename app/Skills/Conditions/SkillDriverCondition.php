@@ -11,6 +11,8 @@ use App\Skills\Dtos\ConditionResult;
 
 /**
  * Matches a session started with one of these drivers; a start with no known driver is unavailable.
+ *
+ * @deprecated
  */
 final readonly class SkillDriverCondition implements SkillCondition
 {

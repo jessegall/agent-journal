@@ -15,6 +15,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 /**
  * operations_read: what became of your write under a request_key, with its outcomes page by page.
+ *
+ * @deprecated
  */
 #[IsReadOnly]
 #[Name('operations_read')]

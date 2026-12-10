@@ -11,6 +11,8 @@ use App\States\Contracts\Events\Event;
  * Makes the mark of a skill read.
  *
  * @extends ChatMarkFactory<SkillRead, SkillReadMark>
+ *
+ * @deprecated
  */
 final class SkillReadMarkFactory extends ChatMarkFactory
 {

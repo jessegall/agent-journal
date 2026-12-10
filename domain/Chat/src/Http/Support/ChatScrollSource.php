@@ -29,6 +29,9 @@ use Domain\Chat\Support\Docking\DockPager;
 use Inertia\OptionalProp;
 use Inertia\ScrollProp;
 
+/**
+ * @deprecated
+ */
 final readonly class ChatScrollSource
 {
     public function __construct(

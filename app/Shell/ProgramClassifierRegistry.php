@@ -9,6 +9,8 @@ use App\Processes\Dtos\ProgramIdentity;
 
 /**
  * The trusted program classifiers, each taking over the programs too complex for a declarative rule.
+ *
+ * @deprecated
  */
 final readonly class ProgramClassifierRegistry
 {

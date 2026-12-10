@@ -13,6 +13,8 @@ use Spatie\LaravelData\Dto;
  * One search the caller asked for, checked before any source runs: fresh words with an optional scope, a
  * continuation of an earlier search, or a discovery page of the sources it may search. Every refusal happens here,
  * so a refused request reads nothing.
+ *
+ * @deprecated
  */
 final class SearchRequest extends Dto
 {

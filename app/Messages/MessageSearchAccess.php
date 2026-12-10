@@ -13,6 +13,8 @@ use Illuminate\Support\Str;
  * Who may search messages: an agent whose grant holds messages_read, for the messages it holds it for, and every
  * signed-in user, each limited by the message visibility scope. A hit, located in the inbox that holds it, opens
  * through messages_read with that inbox and a request key of its own, since reading a message marks it read.
+ *
+ * @deprecated
  */
 final readonly class MessageSearchAccess extends ReadToolSearchAccess
 {

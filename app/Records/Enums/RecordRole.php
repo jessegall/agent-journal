@@ -7,6 +7,8 @@ namespace App\Records\Enums;
 /**
  * What a record of a check's output counts as: a result, a diagnostic, progress, noise the reader allows, or the
  * terminal summary.
+ *
+ * @deprecated
  */
 enum RecordRole: string
 {

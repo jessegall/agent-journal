@@ -9,6 +9,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One node of an explained shell line: its id, type, parent, a safe excerpt of its source and its redirects in order.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ExplainedNodeData extends Data

@@ -13,6 +13,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A task's Comments tab: a page of its comments and the way to add one.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class TaskCommentsPage extends TaskShowPageLayout

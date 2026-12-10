@@ -24,6 +24,9 @@ use Domain\Documents\Support\Mcp\PublicationChunker;
 use Domain\Documents\Support\Mcp\PublicationPageReader;
 use Illuminate\Database\Eloquent\Collection;
 
+/**
+ * @deprecated
+ */
 final readonly class DocumentPager implements DocumentPagerContract
 {
     public const string TOOL = 'documents_read';

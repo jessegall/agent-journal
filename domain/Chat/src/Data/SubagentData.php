@@ -13,6 +13,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One agent another agent dispatched, as the subagent view lists it: its name, its status as every screen shows it,
  * the driver of its session and how many children it dispatched in turn.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class SubagentData extends Data

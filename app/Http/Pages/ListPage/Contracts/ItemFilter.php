@@ -13,6 +13,8 @@ use App\Http\ListPage\ItemQuery;
  * @template TItem
  *
  * @extends Filter<ItemQuery<TItem>>
+ *
+ * @deprecated
  */
 interface ItemFilter extends Filter
 {

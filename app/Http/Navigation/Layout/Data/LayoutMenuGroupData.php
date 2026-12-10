@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One group of a menu: its key, and its items in order, set apart from the next group by a separator.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class LayoutMenuGroupData extends Data

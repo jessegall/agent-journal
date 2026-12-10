@@ -11,6 +11,9 @@ use App\Settings\ResourceLimitCatalogue;
 use App\Settings\Setting\SettingRegistry;
 use Illuminate\Validation\Validator;
 
+/**
+ * @deprecated
+ */
 final readonly class ResourceLimitForm
 {
     public function __construct(private CoreSettingCatalogue $catalogue, private DockerService $docker) {}

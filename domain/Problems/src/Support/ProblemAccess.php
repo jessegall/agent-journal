@@ -11,6 +11,8 @@ use App\Actors\Contracts\CurrentActor;
 /**
  * The one check every problems read, write and view uses: the actor is the journal's admitted owner, signed in
  * with more than an inbox member's authority.
+ *
+ * @deprecated
  */
 final readonly class ProblemAccess
 {

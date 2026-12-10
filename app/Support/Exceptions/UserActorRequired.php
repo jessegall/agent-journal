@@ -7,6 +7,9 @@ namespace App\Support\Exceptions;
 use App\Bus\Contracts\CommandRefusal;
 use RuntimeException;
 
+/**
+ * @deprecated
+ */
 final class UserActorRequired extends RuntimeException implements CommandRefusal
 {
     public static function forActor(string $type): self

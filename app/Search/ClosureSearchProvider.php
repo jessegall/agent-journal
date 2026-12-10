@@ -12,6 +12,8 @@ use Closure;
 
 /**
  * A small provider a domain declared as a closure, asked the same way as a provider class, in request scope.
+ *
+ * @deprecated
  */
 final readonly class ClosureSearchProvider implements SearchProvider
 {

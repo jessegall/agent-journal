@@ -10,6 +10,8 @@ use RuntimeException;
 /**
  * A settlement that may not happen: by an agent that did not create the record, on a record already settled for
  * another reason, or on a document someone is editing.
+ *
+ * @deprecated
  */
 final class SettlementRefused extends RuntimeException implements CommandRefusal
 {

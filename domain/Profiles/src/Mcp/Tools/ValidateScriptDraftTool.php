@@ -13,6 +13,9 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 
+/**
+ * @deprecated
+ */
 #[Name('script_drafts_validate')]
 #[DispatchesCommand(ValidateScriptDraftCommand::class)]
 #[Description('Check the exact working version of the script for the bound profile.')]

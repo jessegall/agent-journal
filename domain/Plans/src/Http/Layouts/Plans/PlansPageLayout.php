@@ -35,6 +35,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * or one of its tasks extends it and fills the space beside the list.
  *
  * @extends ListPageLayout<Plan>
+ *
+ * @deprecated
  */
 #[TypeScript]
 abstract class PlansPageLayout extends ListPageLayout

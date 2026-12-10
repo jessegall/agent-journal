@@ -8,6 +8,8 @@ use LogicException;
 
 /**
  * Two chat mark registrations match one event equally closely, so neither may make its mark.
+ *
+ * @deprecated
  */
 final class AmbiguousChatMark extends LogicException
 {

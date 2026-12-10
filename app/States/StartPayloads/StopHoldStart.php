@@ -10,6 +10,8 @@ use App\States\Data\StackTarget;
 /**
  * The session a user's Stop, the journal's stop of a stuck turn, or a stop that kept failing holds from new work: the
  * hold's own id, which only its exact release names.
+ *
+ * @deprecated
  */
 final readonly class StopHoldStart implements StartPayload
 {

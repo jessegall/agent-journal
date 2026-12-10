@@ -13,6 +13,8 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * Whoever opens the journal is offered its setups and taken to the first one still open; when all are set aside or
  * finished, they go on to the page asked for.
+ *
+ * @deprecated
  */
 final readonly class OpenSetupOnEntry
 {

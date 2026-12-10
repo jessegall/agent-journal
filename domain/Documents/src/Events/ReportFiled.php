@@ -12,6 +12,8 @@ use App\Http\Navigation\Contracts\ClientUpdate;
 
 /**
  * A report was filed. It carries ids and the number, never the text.
+ *
+ * @deprecated
  */
 final readonly class ReportFiled implements ClientUpdate, DocumentEvent, ListSubjectFact
 {

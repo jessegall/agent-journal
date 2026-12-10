@@ -55,6 +55,8 @@ use PhpOption\Option;
  * @method ShareResolver<T> ofProject(string $projectId)
  * @method ShareResolver<T> ofNumberGroup(string $numberGroupId)
  * @method ShareResolver<T> ofShareGatewayConfiguration(string $shareGatewayConfigurationId)
+ *
+ * @deprecated
  */
 class ShareResolver extends ModelResolver
 {

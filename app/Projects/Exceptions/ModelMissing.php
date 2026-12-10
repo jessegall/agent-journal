@@ -11,6 +11,8 @@ use RuntimeException;
 /**
  * A row a model looked up by its key is not there, or the global scopes hide it from the current actor. It knows
  * nothing of commands: the bus turns it into a refusal.
+ *
+ * @deprecated
  */
 final class ModelMissing extends RuntimeException
 {

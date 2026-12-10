@@ -16,6 +16,8 @@ use App\Support\Reads\Data\ReadRequest;
  * The access of a searchable read through one read tool by id, such as plans_read with plan_id: an agent holding the
  * read for a record may search those records, and every signed-in user may search them all. The open action is that
  * read tool, checked again before it is shown and when it opens.
+ *
+ * @deprecated
  */
 abstract readonly class ReadToolSearchAccess implements SearchAccess
 {

@@ -73,6 +73,8 @@ use Illuminate\Support\ServiceProvider;
 /**
  * Binds the state types and the retry window once per worker, and the state factory once per request,
  * and limits both Hooks models to the current agent and session each time a model boots.
+ *
+ * @deprecated
  */
 final class HooksServiceProvider extends ServiceProvider
 {

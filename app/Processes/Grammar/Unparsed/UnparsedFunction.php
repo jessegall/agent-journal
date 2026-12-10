@@ -11,6 +11,8 @@ use App\Shell\Enums\TokenType;
 /**
  * A function definition with its header stepped past and its body at the cursor; the definition becomes one
  * Unsupported node from where it started.
+ *
+ * @deprecated
  */
 final readonly class UnparsedFunction
 {

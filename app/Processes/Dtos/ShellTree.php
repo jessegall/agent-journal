@@ -16,6 +16,8 @@ use Spatie\LaravelData\Dto;
 /**
  * A shell line read as a tree: the unchanged source, its dialect and outcome, every node by id from the root, and
  * a diagnostic when the line was invalid, unsupported or past a limit.
+ *
+ * @deprecated
  */
 final class ShellTree extends Dto
 {

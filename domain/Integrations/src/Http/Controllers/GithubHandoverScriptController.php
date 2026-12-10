@@ -11,6 +11,8 @@ use SensitiveParameter;
 
 /**
  * Serves a GitHub handover's script to the holder of its one-time code while the handover waits.
+ *
+ * @deprecated
  */
 final readonly class GithubHandoverScriptController
 {

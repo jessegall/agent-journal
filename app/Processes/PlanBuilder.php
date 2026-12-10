@@ -25,6 +25,8 @@ use PhpOption\Option;
 /**
  * Builds the steps of one execution plan from a syntax tree, numbering each shell context as it goes: a pipeline
  * member, subshell, background job, substitution or child shell gets a new one, the rest share their parent's.
+ *
+ * @deprecated
  */
 final class PlanBuilder
 {

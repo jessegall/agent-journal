@@ -9,6 +9,8 @@ use App\Support\Resolver\RecordPage;
 
 /**
  * One page of an actor's own memories.
+ *
+ * @deprecated
  */
 final readonly class MemoryPageSelection
 {

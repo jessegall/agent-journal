@@ -8,6 +8,8 @@ use Carbon\CarbonImmutable;
 
 /**
  * The old reads and lifecycle rows of a share were pruned, and counted on it.
+ *
+ * @deprecated
  */
 final readonly class SharePruned implements ShareEvent
 {

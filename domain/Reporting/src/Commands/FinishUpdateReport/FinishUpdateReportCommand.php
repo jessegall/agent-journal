@@ -12,6 +12,8 @@ use Domain\Reporting\ReportingCommand;
  * report runs it; a report filed by an agent that runs no update report changes nothing.
  *
  * @extends ReportingCommand<null>
+ *
+ * @deprecated
  */
 final readonly class FinishUpdateReportCommand extends ReportingCommand
 {

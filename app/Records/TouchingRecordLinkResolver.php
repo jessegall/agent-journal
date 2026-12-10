@@ -13,7 +13,9 @@ use App\Support\Resolver\ResolverFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 
-/** @extends AbstractResolver<Collection<int, Link>> */
+/** @extends AbstractResolver<Collection<int, Link>> 
+ * @deprecated
+ */
 final class TouchingRecordLinkResolver extends AbstractResolver
 {
     /**

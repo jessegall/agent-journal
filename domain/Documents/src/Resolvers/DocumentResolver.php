@@ -45,6 +45,8 @@ use PhpOption\Option;
  * @method DocumentResolver<T> updatedSince(CarbonImmutable $moment)
  * @method DocumentResolver<T> ofNumberGroup(string $numberGroupId)
  * @method DocumentResolver<T> ofProject(string $projectId)
+ *
+ * @deprecated
  */
 class DocumentResolver extends ModelResolver
 {

@@ -8,6 +8,8 @@ use LogicException;
 
 /**
  * A substitution was read from a queue that had found none.
+ *
+ * @deprecated
  */
 final class NoSubstitutionFound extends LogicException
 {

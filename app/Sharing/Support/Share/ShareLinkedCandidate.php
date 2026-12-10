@@ -12,6 +12,8 @@ use App\Support\ShareRecordCard;
 /**
  * A linked record the owner may select for a share: its safe card, the record it is linked from and the link itself.
  * A link has no direction of meaning here; it is a linked candidate, never an attachment.
+ *
+ * @deprecated
  */
 final readonly class ShareLinkedCandidate
 {

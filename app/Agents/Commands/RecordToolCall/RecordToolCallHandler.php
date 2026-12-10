@@ -16,6 +16,8 @@ use Generator;
 
 /**
  * Adds the call to the agent's log, drops the calls past AgentToolCall::LOG_LIMIT and notifies the open tool call page.
+ *
+ * @deprecated
  */
 final readonly class RecordToolCallHandler implements CommandHandler
 {

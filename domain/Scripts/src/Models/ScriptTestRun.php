@@ -59,6 +59,8 @@ use PhpOption\Option;
  * @property-read int $failed_steps_count read only after withFailedStepCount
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class ScriptTestRun extends JournalModel implements RootModel
 {

@@ -10,6 +10,8 @@ use Domain\Sequences\Concerns\ChangesSequenceList;
 
 /**
  * A stored sequence's name, summary or steps changed; its version went up by one.
+ *
+ * @deprecated
  */
 final readonly class SequenceChanged implements ClientUpdate, ListSubjectFact, SequenceEvent
 {

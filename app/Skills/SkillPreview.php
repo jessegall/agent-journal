@@ -21,6 +21,8 @@ use PhpOption\Option;
 /**
  * Explains who a skill reaches, for the actor of this request: every agent it may see with its answer and safe reason,
  * or one agent's whole selection. It writes nothing.
+ *
+ * @deprecated
  */
 final readonly class SkillPreview
 {

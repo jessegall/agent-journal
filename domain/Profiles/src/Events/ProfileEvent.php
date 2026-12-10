@@ -8,5 +8,7 @@ use App\States\Contracts\Events\Event;
 
 /**
  * Something happened to a profile or a run of one.
+ *
+ * @deprecated
  */
 interface ProfileEvent extends Event {}

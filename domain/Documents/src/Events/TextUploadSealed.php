@@ -8,6 +8,8 @@ use Domain\Documents\Contracts\TextUploadEvent;
 
 /**
  * A text upload was sealed: it takes no more chunks.
+ *
+ * @deprecated
  */
 final readonly class TextUploadSealed implements DocumentEvent, TextUploadEvent
 {

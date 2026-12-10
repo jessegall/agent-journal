@@ -8,6 +8,8 @@ use App\Processes\Enums\RunLogicalResult;
 
 /**
  * How a shown run stands in the conversation it started from.
+ *
+ * @deprecated
  */
 enum RunPresentation: string
 {

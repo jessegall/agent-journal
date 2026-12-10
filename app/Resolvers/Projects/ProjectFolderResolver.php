@@ -42,6 +42,8 @@ use PhpOption\Option;
  * @method ProjectFolderResolver<T> newestFirst()
  * @method ProjectFolderResolver<T> updatedSince(CarbonImmutable $moment)
  * @method ProjectFolderResolver<T> ofProject(string $projectId)
+ *
+ * @deprecated
  */
 class ProjectFolderResolver extends ModelResolver
 {

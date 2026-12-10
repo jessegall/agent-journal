@@ -13,6 +13,8 @@ use Illuminate\Database\Eloquent\Model;
  * records of its own, so whether any exist cannot be asked of it.
  *
  * @extends ModelResolverDelegate<mixed>
+ *
+ * @deprecated
  */
 final class QueryCallbackResolver extends ModelResolverDelegate
 {

@@ -19,6 +19,8 @@ use PhpOption\Option;
 /**
  * Settles a dispatch the claim still holds: a turn still reserved after its start is tried again shortly, and any
  * other dispatch is finished.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class SettleTurnDispatchHandler implements CommandHandler

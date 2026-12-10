@@ -31,6 +31,8 @@ use PhpOption\Some;
 /**
  * The shared steps of the assignment commands: admitting a holder for a record, giving, replacing and taking a
  * record's assignment, and changing a group of records together.
+ *
+ * @deprecated
  */
 abstract readonly class AssignmentCommandHandler implements CommandHandler
 {

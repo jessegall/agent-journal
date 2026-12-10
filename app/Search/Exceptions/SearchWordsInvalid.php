@@ -12,6 +12,8 @@ use InvalidArgumentException;
 
 /**
  * Search words shorter or longer than a search accepts, refused before any source is asked.
+ *
+ * @deprecated
  */
 final class SearchWordsInvalid extends InvalidArgumentException implements CodedRefusal, CommandRefusal
 {

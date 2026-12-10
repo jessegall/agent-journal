@@ -12,6 +12,8 @@ use Spatie\LaravelData\Dto;
 /**
  * An exact base-ten number kept as its canonical text: a minus sign only below zero, no leading zeros, and the
  * fractional digits it was written with. All arithmetic and comparison goes through brick/math, never a float.
+ *
+ * @deprecated
  */
 final class Decimal extends Dto
 {

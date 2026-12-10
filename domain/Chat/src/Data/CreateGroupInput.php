@@ -13,6 +13,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A new group chat: its title and the users it starts with.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class CreateGroupInput extends Data

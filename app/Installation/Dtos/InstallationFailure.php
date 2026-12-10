@@ -11,6 +11,8 @@ use Spatie\LaravelData\Dto;
 /**
  * What is wrong with a failing installation service: its code, when it was first seen failing, the supervisor's
  * tries, whether they ran out, and the exit status when one was reported.
+ *
+ * @deprecated
  */
 final class InstallationFailure extends Dto
 {

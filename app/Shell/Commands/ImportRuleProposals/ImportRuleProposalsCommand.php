@@ -12,6 +12,8 @@ use App\Shell\ShellCommand;
  * active rules.
  *
  * @extends ShellCommand<ImportedProposalReceipt>
+ *
+ * @deprecated
  */
 final readonly class ImportRuleProposalsCommand extends ShellCommand
 {

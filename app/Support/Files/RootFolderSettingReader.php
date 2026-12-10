@@ -9,6 +9,8 @@ use Illuminate\Contracts\Config\Repository;
 
 /**
  * The folder on the host each root folder's setting names, read when the root folder is used; none when the setting is empty.
+ *
+ * @deprecated
  */
 final readonly class RootFolderSettingReader
 {

@@ -12,6 +12,8 @@ use Generator;
 
 /**
  * A user who leaves an inbox is told at once, so an open page drops it.
+ *
+ * @deprecated
  */
 final readonly class NotifyInboxAccessEnded implements Listener
 {

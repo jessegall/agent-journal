@@ -18,6 +18,9 @@ use Domain\Scripts\Enums\SyntaxForm;
 use Domain\Scripts\Exceptions\ScriptSyntaxError;
 use Domain\Scripts\Support\Keywords\ScriptTrigger;
 
+/**
+ * @deprecated
+ */
 final readonly class ScriptParser
 {
     private const int NESTING_LIMIT = 4;

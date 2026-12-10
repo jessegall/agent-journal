@@ -10,6 +10,8 @@ use Illuminate\Container\Attributes\Scoped;
 
 /**
  * @extends DataFormRequest<ChangeAgentProjectsInput>
+ *
+ * @deprecated
  */
 #[Scoped]
 final class ChangeAgentProjectsRequest extends DataFormRequest

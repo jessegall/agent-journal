@@ -10,6 +10,8 @@ use Inertia\Response;
 
 /**
  * The backup codes of the two-step sign-in just turned on.
+ *
+ * @deprecated
  */
 final readonly class ShowAccountBackupCodesController extends JournalController
 {

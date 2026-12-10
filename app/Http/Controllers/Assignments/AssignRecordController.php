@@ -14,6 +14,8 @@ use Illuminate\Http\JsonResponse;
 
 /**
  * Gives one record to a holder. A plain 200: an agent's call is a POST because its body is signed.
+ *
+ * @deprecated
  */
 final readonly class AssignRecordController
 {

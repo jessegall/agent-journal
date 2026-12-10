@@ -6,6 +6,9 @@ namespace App\Records;
 
 use Carbon\CarbonImmutable;
 
+/**
+ * @deprecated
+ */
 final readonly class RecordMetadata
 {
     public function __construct(

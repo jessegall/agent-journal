@@ -20,6 +20,8 @@ use PhpOption\Option;
 
 /**
  * The agent wrote a piece of mid-turn text.
+ *
+ * @deprecated
  */
 final readonly class AgentNarrated implements HookInput
 {

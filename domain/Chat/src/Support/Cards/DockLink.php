@@ -8,6 +8,8 @@ use JsonSerializable;
 
 /**
  * A page a card opens as the browser follows it: the declared page's key and the address it is served at.
+ *
+ * @deprecated
  */
 final readonly class DockLink implements JsonSerializable
 {

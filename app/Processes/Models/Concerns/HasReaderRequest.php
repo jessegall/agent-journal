@@ -9,6 +9,9 @@ use App\Models\Support\Accessor;
 use App\Processes\Dtos\ReaderRequest;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 
+/**
+ * @deprecated
+ */
 trait HasReaderRequest
 {
     /** @return Attribute<ReaderRequest, never> */

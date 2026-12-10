@@ -28,6 +28,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class PhaseVerification extends JournalModel
 {

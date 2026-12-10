@@ -13,6 +13,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * The suggestion to apply, or the change to undo, is no longer kept: it expired or was used.
+ *
+ * @deprecated
  */
 final class PlanGraphChangeMissing extends RuntimeException implements CodedRefusal, CommandRefusal
 {

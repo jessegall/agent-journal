@@ -8,6 +8,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * How a turn's run ended: cleanly, with no failure, or failed with the last line its driver printed, which says why.
+ *
+ * @deprecated
  */
 final class RunExit extends Dto
 {

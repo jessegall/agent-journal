@@ -8,6 +8,8 @@ use App\Processes\Contracts\SegmentRunEvent;
 
 /**
  * A segment of a run was skipped after the result that controls it.
+ *
+ * @deprecated
  */
 final readonly class SegmentRunSkipped implements ProcessEvent, SegmentRunEvent
 {

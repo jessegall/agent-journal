@@ -15,6 +15,8 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * A change of a task asked against what the caller read, refused because the task is no longer that way: its state,
  * revision or latest run moved on. The message names the task as it is now, so the caller reads it again.
+ *
+ * @deprecated
  */
 final class TaskChangedSinceRead extends RuntimeException implements CodedRefusal, CommandRefusal
 {

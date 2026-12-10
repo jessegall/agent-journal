@@ -12,6 +12,8 @@ use RuntimeException;
 
 /**
  * The installation already holds as many live, unexpired shares, or as many unexpired proposals, as it may.
+ *
+ * @deprecated
  */
 final class ShareQuotaReached extends RuntimeException implements CodedRefusal, CommandRefusal
 {

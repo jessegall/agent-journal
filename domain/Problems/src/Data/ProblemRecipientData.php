@@ -13,6 +13,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * An agent the owner may hand a problem to: its label, its state in words and the session it runs now.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ProblemRecipientData extends Data

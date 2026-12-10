@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One field of a creation form: the name it is sent under, its label, whether it takes several lines, and the options
  * to choose from when it is a choice.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class CreationFieldData extends Data

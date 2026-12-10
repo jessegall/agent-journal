@@ -20,6 +20,8 @@ use App\Shell\Enums\WordSegmentType;
  * Searches the queued segments in order for the next command or process substitution, and opens its node. The inside
  * of ${...}, $((...)) and [[ ]] is searched before the segments after it; arithmetic comparison and shift signs are
  * blanked first, since they are no redirects.
+ *
+ * @deprecated
  */
 final readonly class FindNextSubstitution implements Pipe
 {

@@ -32,6 +32,8 @@ use Generator;
 /**
  * Starts the run in the agent's own container and gives back its output number. A started process runs on behind
  * the agent from the start, so its output is moved on at once and its work attached: the agent is told when it ends.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class StartProcessHandler implements CommandHandler

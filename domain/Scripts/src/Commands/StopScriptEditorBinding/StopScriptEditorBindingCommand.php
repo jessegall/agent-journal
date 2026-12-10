@@ -10,6 +10,8 @@ use Domain\Scripts\ScriptCommand;
  * Stops one script editor binding. Only the script editor commands that stop an editor run it.
  *
  * @extends ScriptCommand<null>
+ *
+ * @deprecated
  */
 final readonly class StopScriptEditorBindingCommand extends ScriptCommand
 {

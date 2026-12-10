@@ -12,6 +12,8 @@ use Domain\Documents\DocumentCommand;
  * report run it, once the record took the settlement.
  *
  * @extends DocumentCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class AddRecordSettlementCommand extends DocumentCommand
 {

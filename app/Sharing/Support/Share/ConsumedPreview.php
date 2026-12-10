@@ -11,6 +11,8 @@ use App\Support\Data\RecordIdentity;
 /**
  * A preview the owner confirmed and used, under its locked gateway configuration: the root, the selected targets and
  * the candidates they were found among, from which each target's source is read.
+ *
+ * @deprecated
  */
 final readonly class ConsumedPreview
 {

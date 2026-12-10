@@ -12,6 +12,8 @@ use RuntimeException;
 
 /**
  * A notification cursor that is malformed or was issued for another scope.
+ *
+ * @deprecated
  */
 final class NotificationCursorInvalid extends RuntimeException implements CodedRefusal, FieldRefusal
 {

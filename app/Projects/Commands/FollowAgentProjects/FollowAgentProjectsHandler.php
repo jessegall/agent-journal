@@ -16,6 +16,9 @@ use App\Sessions\Models\SessionProject;
 use App\Support\Resolver\Attributes\Load;
 use Generator;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 
 /**

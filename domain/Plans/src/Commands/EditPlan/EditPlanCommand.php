@@ -13,6 +13,8 @@ use Domain\Plans\PlanCommand;
  * the new revision. What is left out stays as it is.
  *
  * @extends PlanCommand<int>
+ *
+ * @deprecated
  */
 final readonly class EditPlanCommand extends PlanCommand
 {

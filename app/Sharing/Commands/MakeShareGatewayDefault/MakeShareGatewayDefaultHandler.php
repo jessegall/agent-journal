@@ -12,6 +12,8 @@ use Generator;
 
 /**
  * Locks the installation, then moves the default to the revision.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class MakeShareGatewayDefaultHandler extends SharingCommandHandler

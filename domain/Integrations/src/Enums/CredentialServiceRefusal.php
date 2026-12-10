@@ -11,6 +11,8 @@ use RuntimeException;
 /**
  * The fixed reasons the credential service refuses an operation, sent in place of any upstream text, each turned back
  * into the refusal the app's callers expect.
+ *
+ * @deprecated
  */
 enum CredentialServiceRefusal: string
 {

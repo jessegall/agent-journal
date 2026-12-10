@@ -26,6 +26,8 @@ use Spatie\LaravelData\Optional;
 
 /**
  * The owner's connected GitHub account for the Add project dialog, with the Integrations page to connect or change it.
+ *
+ * @deprecated
  */
 final readonly class GithubRepositoryAccountSource implements RepositoryAccountSource
 {

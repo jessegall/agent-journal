@@ -8,6 +8,8 @@ use App\Actors\ActorReference;
 
 /**
  * The actor whose share proposals a caller asks for.
+ *
+ * @deprecated
  */
 final readonly class RequesterSelection
 {

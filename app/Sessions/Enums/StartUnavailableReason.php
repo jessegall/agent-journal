@@ -8,6 +8,8 @@ use App\Sessions\StartRemedy;
 
 /**
  * Why no account could start a start of a driver, safe to notify the agent that asked.
+ *
+ * @deprecated
  */
 enum StartUnavailableReason: string
 {

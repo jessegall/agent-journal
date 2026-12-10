@@ -14,6 +14,8 @@ use Generator;
 
 /**
  * Changes the title and abstract, then replaces the body on the version the first edit made, in one transaction.
+ *
+ * @deprecated
  */
 final readonly class SaveDocumentDraftHandler extends DocumentCommandHandler
 {

@@ -16,7 +16,9 @@ use Illuminate\Database\Eloquent\Builder;
 use PhpOption\None;
 use PhpOption\Option;
 
-/** Uses no inbox when script editing is unavailable. */
+/** Uses no inbox when script editing is unavailable. 
+ * @deprecated
+ */
 final readonly class NoEditorInboxReader implements EditorInboxReader
 {
     public function promptFor(EditorInbox $editor, Message $message): AgentText

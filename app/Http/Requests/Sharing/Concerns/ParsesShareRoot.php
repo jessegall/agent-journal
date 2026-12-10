@@ -6,6 +6,8 @@ namespace App\Http\Requests\Sharing\Concerns;
 
 /**
  * For a sharing request whose route names the root record as users name it, such as doc 12.
+ *
+ * @deprecated
  */
 trait ParsesShareRoot
 {

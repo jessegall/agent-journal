@@ -11,6 +11,8 @@ use App\Accounts\AccountCommand;
  * by the local seeder, it starts the scenario sign-in and pastes its word, and does nothing when the account exists.
  *
  * @extends AccountCommand<null>
+ *
+ * @deprecated
  */
 final readonly class EnsureScenarioAccountCommand extends AccountCommand
 {

@@ -9,6 +9,8 @@ use Throwable;
 
 /**
  * A request whose start token is missing, unknown, revoked, or belongs to an ended session or a retired agent.
+ *
+ * @deprecated
  */
 final class CredentialRefused extends RuntimeException
 {

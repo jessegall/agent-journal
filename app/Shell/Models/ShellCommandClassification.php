@@ -42,6 +42,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class ShellCommandClassification extends JournalModel implements EventSource, ProjectOwned, RootModel
 {

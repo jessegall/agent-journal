@@ -11,6 +11,8 @@ use App\Inboxes\InboxCommand;
  * Detaches each of the actors from the inbox, in one write.
  *
  * @extends InboxCommand<null>
+ *
+ * @deprecated
  */
 final readonly class RemoveInboxMembersCommand extends InboxCommand
 {

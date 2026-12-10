@@ -8,6 +8,8 @@ use App\Http\Navigation\Contracts\MenuRecord;
 
 /**
  * The document a context menu opens on, by its number, which its routes take.
+ *
+ * @deprecated
  */
 final readonly class DocumentMenuSubject implements MenuRecord
 {

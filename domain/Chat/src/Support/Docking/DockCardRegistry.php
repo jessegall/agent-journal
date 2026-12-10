@@ -11,6 +11,8 @@ use PhpOption\Option;
 
 /**
  * The cards the owners composed for one page of the dock, by the source each one shows.
+ *
+ * @deprecated
  */
 final class DockCardRegistry
 {

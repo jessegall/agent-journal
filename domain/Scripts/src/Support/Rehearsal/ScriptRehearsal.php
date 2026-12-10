@@ -14,6 +14,9 @@ use Domain\Scripts\Data\ScriptTestReceipt;
 use Domain\Scripts\Dtos\RehearsedEffectList;
 use Domain\Scripts\Support\ScriptMomentExecution;
 
+/**
+ * @deprecated
+ */
 final readonly class ScriptRehearsal
 {
     public function __construct(private ScriptMomentExecution $moments, private CommandRegistry $commands) {}

@@ -10,6 +10,8 @@ use Illuminate\Http\Response;
 
 /**
  * Answers a gateway's health probe on the share listener: the challenge itself, once, when it was issued.
+ *
+ * @deprecated
  */
 final readonly class ProbeChallengeController
 {

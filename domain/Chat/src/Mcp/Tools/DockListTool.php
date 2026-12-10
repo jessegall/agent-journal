@@ -16,6 +16,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 /**
  * dock_list: the placements of the caller's conversation with only their safe facts, as journal dock list prints them.
+ *
+ * @deprecated
  */
 #[IsReadOnly]
 #[Name('dock_list')]

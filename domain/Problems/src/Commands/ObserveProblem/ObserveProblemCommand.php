@@ -16,6 +16,8 @@ use Domain\Problems\ProblemCommand;
  * recording browser errors and reconciling a problem run it.
  *
  * @extends ProblemCommand<null>
+ *
+ * @deprecated
  */
 final readonly class ObserveProblemCommand extends ProblemCommand
 {

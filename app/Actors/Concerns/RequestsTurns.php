@@ -24,6 +24,8 @@ use PhpOption\Some;
 /**
  * Asks an agent to take up work: a running session's turn state keeps it until a turn answers it, and an ended one is
  * started again. The class using it takes an AgentTextRenderer named texts and an EditorInboxReader named editors.
+ *
+ * @deprecated
  */
 trait RequestsTurns
 {

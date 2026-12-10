@@ -13,6 +13,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A task's Waits tab: what it waits for and holds up, with what the caller may change about them.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class TaskDependenciesPage extends TaskShowPageLayout

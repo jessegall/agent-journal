@@ -16,6 +16,8 @@ use Illuminate\Container\Attributes\Config;
 /**
  * The dispatcher's side of the driver owner's control socket: it hands a reserved turn of a kept driver to the owner
  * and gives back where the turn runs.
+ *
+ * @deprecated
  */
 final readonly class DriverControlClient
 {

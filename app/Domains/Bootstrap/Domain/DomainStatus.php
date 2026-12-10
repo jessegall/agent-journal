@@ -7,6 +7,8 @@ namespace App\Domains\Bootstrap\Domain;
 /**
  * One owner's switch as the owner set it and whether the owner is available because of it and its requirements;
  * the switch alone is never the availability.
+ *
+ * @deprecated
  */
 final readonly class DomainStatus
 {

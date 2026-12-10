@@ -24,6 +24,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 /**
  * The credential service's own work: the only code that seals and opens a GitHub token, and opens one only to run a
  * fixed GitHub read with it.
+ *
+ * @deprecated
  */
 final readonly class GithubCredentialOperator
 {

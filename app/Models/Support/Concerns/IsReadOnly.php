@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\Model;
  * Refuses saves and deletes on a model that reads another model's table.
  *
  * @mixin Model
+ *
+ * @deprecated
  */
 trait IsReadOnly
 {

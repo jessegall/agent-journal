@@ -8,6 +8,8 @@ use App\Http\Navigation\Declarations\NavigationItem;
 
 /**
  * A domain that puts items in the sidebar, each opening one of its own pages or holding child items.
+ *
+ * @deprecated
  */
 interface NavigationProvider
 {

@@ -12,6 +12,8 @@ use RuntimeException;
 
 /**
  * A share names a record type no domain registered for sharing.
+ *
+ * @deprecated
  */
 final class UnknownShareRecordType extends RuntimeException implements CodedRefusal, CommandRefusal
 {

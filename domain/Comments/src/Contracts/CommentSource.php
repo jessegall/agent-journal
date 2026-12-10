@@ -13,6 +13,8 @@ use Domain\Comments\Data\TextCommentLocation;
 
 /**
  * Reads the comments of a record the caller may read: a page of them, or where one of them points.
+ *
+ * @deprecated
  */
 interface CommentSource
 {

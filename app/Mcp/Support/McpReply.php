@@ -8,6 +8,8 @@ namespace App\Mcp\Support;
  * What one MCP call answered: the response sent back, its outcome (ok or the refusal's code) and how long it took.
  *
  * @template T
+ *
+ * @deprecated
  */
 final readonly class McpReply
 {

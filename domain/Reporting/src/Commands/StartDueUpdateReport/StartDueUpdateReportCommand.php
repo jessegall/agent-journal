@@ -12,6 +12,8 @@ use Domain\Reporting\ReportingCommand;
  * within the interval. The schedule runs it for the owner every minute.
  *
  * @extends ReportingCommand<null>
+ *
+ * @deprecated
  */
 #[NeedsOneSnapshot]
 final readonly class StartDueUpdateReportCommand extends ReportingCommand {}

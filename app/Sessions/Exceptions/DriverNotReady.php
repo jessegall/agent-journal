@@ -9,6 +9,8 @@ use RuntimeException;
 
 /**
  * A turn was handed to a kept driver generation that is not the session's ready one.
+ *
+ * @deprecated
  */
 final class DriverNotReady extends RuntimeException implements CommandRefusal
 {

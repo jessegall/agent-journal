@@ -13,6 +13,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * Starts signing a saved account in again once the owner confirmed it, and returns to the accounts page.
+ *
+ * @deprecated
  */
 final readonly class SignInAgainController
 {

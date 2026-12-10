@@ -14,6 +14,8 @@ use PhpOption\Some;
 
 /**
  * The editor of this request: its actor, and for an agent the session of its signed call; a user has no session.
+ *
+ * @deprecated
  */
 #[Scoped]
 final readonly class RequestEditor

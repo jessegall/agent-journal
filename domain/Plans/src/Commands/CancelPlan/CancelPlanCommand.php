@@ -12,6 +12,8 @@ use Domain\Plans\PlanCommand;
  * tasks and assignments keep their state.
  *
  * @extends PlanCommand<null>
+ *
+ * @deprecated
  */
 final readonly class CancelPlanCommand extends PlanCommand
 {

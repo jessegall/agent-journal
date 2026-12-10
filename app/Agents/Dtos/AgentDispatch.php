@@ -17,6 +17,8 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * A child agent an agent dispatches: how it is started and the brief it is sent first, made whole from the
  * dispatch_subagent tool's arguments, which validateAndCreate checks as it reads them.
+ *
+ * @deprecated
  */
 #[ValidationOnRead]
 #[MapInputName(SnakeCaseMapper::class)]

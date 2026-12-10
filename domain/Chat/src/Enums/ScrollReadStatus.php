@@ -6,6 +6,9 @@ namespace Domain\Chat\Enums;
 
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
+/**
+ * @deprecated
+ */
 #[TypeScript]
 enum ScrollReadStatus: string
 {

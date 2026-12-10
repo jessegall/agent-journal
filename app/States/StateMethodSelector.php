@@ -17,6 +17,8 @@ use PhpOption\Some;
 
 /**
  * Selects every live frame of the starting snapshot whose state declares the method, top first.
+ *
+ * @deprecated
  */
 final readonly class StateMethodSelector
 {

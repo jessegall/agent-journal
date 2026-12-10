@@ -63,6 +63,8 @@ use PhpOption\Option;
  * @property-read int|null $unfinished_opens_count
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class ShareGatewayConfiguration extends JournalModel implements RootModel
 {

@@ -16,6 +16,8 @@ use Domain\Tasks\Models\Task;
 /**
  * A task is blocked. Raised only once the change has committed; it names the state the task left, so a
  * tally of task states moves by one, and the id of its entry in the task's history, so a reader takes it once. Plans keeps its phase tallies in the same transaction.
+ *
+ * @deprecated
  */
 final readonly class TaskBlocked implements
     ClientUpdate,

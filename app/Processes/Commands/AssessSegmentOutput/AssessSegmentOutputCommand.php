@@ -12,6 +12,8 @@ use App\Support\Data\RecordIdentity;
  * receipt or says why there is none. The answer is the published receipt when there is one.
  *
  * @extends ProcessCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class AssessSegmentOutputCommand extends ProcessCommand
 {

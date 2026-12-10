@@ -20,6 +20,8 @@ use PhpOption\Option;
 
 /**
  * The base of every journal tool: a strict published schema and arguments limited to the fields it declares.
+ *
+ * @deprecated
  */
 abstract class JournalTool extends Tool
 {

@@ -8,6 +8,8 @@ use LogicException;
 
 /**
  * Two producers of one page chose the same prop name, so one would silently replace the other.
+ *
+ * @deprecated
  */
 final class DuplicatePageProperty extends LogicException
 {

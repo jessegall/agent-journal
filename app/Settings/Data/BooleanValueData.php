@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * An on-or-off setting's value.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class BooleanValueData extends Data implements CatalogueValue

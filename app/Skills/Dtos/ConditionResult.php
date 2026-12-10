@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * A condition's answer for one context, with a reason code safe to show anyone who may preview the skill.
+ *
+ * @deprecated
  */
 final class ConditionResult extends Dto
 {

@@ -14,6 +14,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The account's first step: the user's first and last name, filled with what this browser gave before.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class AccountNamePage extends AccountSetupPageLayout

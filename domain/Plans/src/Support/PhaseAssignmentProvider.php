@@ -23,6 +23,8 @@ use PhpOption\Option;
 /**
  * Phases as assignable records: every signed-in actor may see every phase, and a phase's work is over once it holds
  * tasks and every one of them ended; an empty phase is not over.
+ *
+ * @deprecated
  */
 #[Scoped]
 final readonly class PhaseAssignmentProvider implements AssignableProvider

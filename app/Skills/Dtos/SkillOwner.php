@@ -12,6 +12,8 @@ use Spatie\LaravelData\Dto;
 /**
  * Core, a domain or a module as a supplier of skills: its name, the root folder its resources/skills lie under, the
  * classes of the skills it declares, and whether it is first-party (Core or a package in domain/) or a module.
+ *
+ * @deprecated
  */
 final class SkillOwner extends Dto
 {

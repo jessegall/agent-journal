@@ -9,6 +9,8 @@ use App\Inboxes\Models\Inbox;
 
 /**
  * Makes the inbox.
+ *
+ * @deprecated
  */
 final readonly class CreateInboxHandler implements CommandHandler
 {

@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\Builder;
 
 /**
  * A model whose rows name the actor that made them in actor_type and actor_id columns.
+ *
+ * @deprecated
  */
 trait HasActorColumns
 {

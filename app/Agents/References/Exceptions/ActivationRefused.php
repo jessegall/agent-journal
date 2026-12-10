@@ -11,6 +11,8 @@ use LogicException;
 /**
  * An explicit activation that left its state without live work on the stack: a switched-off type, a run the
  * recipient no longer holds, or work already over. Thrown so the activation's transaction rolls back.
+ *
+ * @deprecated
  */
 final class ActivationRefused extends LogicException
 {

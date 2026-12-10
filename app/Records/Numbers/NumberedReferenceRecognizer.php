@@ -11,6 +11,8 @@ use App\Search\Dtos\SearchText;
 /**
  * Recognizes a whole input that is a numbered record's reference as the journal writes it, such as task 2241 or
  * In any case. It reads nothing; a bare number gets the hint to type the reference in full.
+ *
+ * @deprecated
  */
 abstract readonly class NumberedReferenceRecognizer implements ReferenceRecognizer
 {

@@ -16,6 +16,8 @@ use PhpOption\Some;
 /**
  * What a resolver does with the records it reads beyond its maker: keep them inside the scopes its class declares, in
  * the running entry, and read them under a lock, in its mode, or not.
+ *
+ * @deprecated
  */
 final readonly class ModelResolverConfiguration
 {

@@ -9,7 +9,9 @@ use App\Sessions\Support\StartProfileKey;
 use App\Skills\Enums\SkillAccess;
 use App\Skills\Support\SkillAccessesOfProfile;
 
-/** Reads the saved settings a domain may add to an agent's start profile. */
+/** Reads the saved settings a domain may add to an agent's start profile. 
+ * @deprecated
+ */
 interface ProfileSettingsReader
 {
     /** The start profile key for the record id, if it is still known. */

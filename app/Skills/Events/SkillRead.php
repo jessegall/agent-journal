@@ -17,6 +17,8 @@ use App\Support\Data\RecordIdentity;
 /**
  * A session's agent read a whole skill its start handed it, the evidence that proved it, and where the read came from:
  * the saved read, the agent, and the inbox it was working in when it had one.
+ *
+ * @deprecated
  */
 final readonly class SkillRead implements RecordedChange, SkillEvent, SkillSessionEvent
 {

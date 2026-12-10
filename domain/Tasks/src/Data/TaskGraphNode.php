@@ -13,6 +13,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One task of a graph: its facts, the address that opens it, and whether the caller may change the waits it has, with
  * the reason when they may not.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class TaskGraphNode extends Data

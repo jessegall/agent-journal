@@ -9,6 +9,8 @@ use Domain\Chat\Exceptions\DockCardInvalid;
 
 /**
  * The check every element makes of its key: present, since siblings are told apart by it.
+ *
+ * @deprecated
  */
 final class ElementKey
 {

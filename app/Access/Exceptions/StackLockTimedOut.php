@@ -15,6 +15,8 @@ use Throwable;
 /**
  * A stack operation that could not run in time: its stack stayed held by another operation, or the operation ran past
  * its deadline and was rolled back. The caller may send it again shortly.
+ *
+ * @deprecated
  */
 final class StackLockTimedOut extends RuntimeException implements CodedRefusal, CommandRefusal
 {

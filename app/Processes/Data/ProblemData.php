@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One problem of a segment's output as a user reads it: stable code, stream and byte range, the reader revision, the
  * explanation and the next action.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ProblemData extends Data

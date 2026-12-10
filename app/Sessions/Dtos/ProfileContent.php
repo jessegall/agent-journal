@@ -10,6 +10,9 @@ use App\Sessions\Data\ProfileDriverDefaultSet;
 use App\Sessions\Data\ProfileStartPolicy;
 use Spatie\LaravelData\Dto;
 
+/**
+ * @deprecated
+ */
 final class ProfileContent extends Dto
 {
     public function __construct(

@@ -10,6 +10,8 @@ use App\Support\Syntax\TokenCursor;
 
 /**
  * A shell keyword that opens a construct the grammar does not support, with the word that closes it.
+ *
+ * @deprecated
  */
 enum UnsupportedKeyword: string
 {

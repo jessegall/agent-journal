@@ -11,6 +11,8 @@ use App\Records\Contracts\StateProvider;
 
 /**
  * Boots the agent states a domain declares through its capability interface.
+ *
+ * @deprecated
  */
 #[RequiresInterface(StateProvider::class)]
 trait HasStates

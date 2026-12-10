@@ -12,6 +12,8 @@ use App\Support\Data\RecordIdentity;
  * turn's start and registering a terminal session run it.
  *
  * @extends SkillCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class HandSessionSkillsCommand extends SkillCommand
 {

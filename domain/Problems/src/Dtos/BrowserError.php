@@ -18,6 +18,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * An error the app's own scripts raised in the owner's browser: its message and the script and line it came from.
+ *
+ * @deprecated
  */
 #[ValidationOnRead]
 final class BrowserError extends Dto

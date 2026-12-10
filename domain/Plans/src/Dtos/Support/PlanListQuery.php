@@ -12,6 +12,8 @@ use PhpOption\Option;
 /**
  * Which plans a list holds and in what order: a title search, the states to keep (none keeps every state), the plan
  * the caller works on first, and the plans it may hold when the list keeps only those.
+ *
+ * @deprecated
  */
 final readonly class PlanListQuery
 {

@@ -51,6 +51,8 @@ use Spatie\LaravelData\DataCollection;
  * @property-read ShellRequest|null $shellRequest
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class EvidencePermit extends JournalModel implements ProjectOwned
 {

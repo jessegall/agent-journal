@@ -13,6 +13,8 @@ use Illuminate\Support\Collection;
 
 /**
  * The profile reader while no profile is kept: no key names a profile, and every agent starts without one.
+ *
+ * @deprecated
  */
 final readonly class NoAgentProfileReader implements AgentProfileReader
 {

@@ -15,6 +15,9 @@ use Domain\Integrations\Models\GithubHandover;
 use Domain\Integrations\Resolvers\GithubHandoverResolver;
 use Generator;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 
 final readonly class HandOverGithubLoginHandler extends IntegrationCommandHandler

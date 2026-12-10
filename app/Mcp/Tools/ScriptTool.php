@@ -7,6 +7,9 @@ namespace App\Mcp\Tools;
 use App\Mcp\Data\ToolResult;
 use PhpOption\Option;
 
+/**
+ * @deprecated
+ */
 abstract class ScriptTool extends JournalWriteTool
 {
     /**

@@ -6,6 +6,8 @@ namespace App\Settings\Contracts;
 
 /**
  * A setting whose value is one of a fixed list of options, such as a choice or a backed enum.
+ *
+ * @deprecated
  */
 interface OptionSetting extends Setting
 {

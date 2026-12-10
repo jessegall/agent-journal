@@ -6,6 +6,8 @@ namespace App\Messages\Events;
 
 /**
  * A file a user attached was kept in the uploads place, not yet carried by a message.
+ *
+ * @deprecated
  */
 final readonly class UploadStored implements MessageEvent
 {

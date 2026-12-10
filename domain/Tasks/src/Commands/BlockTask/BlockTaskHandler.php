@@ -11,6 +11,9 @@ use Domain\Tasks\Exceptions\TaskRunOfAnotherActor;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resolvers\TaskResolver;
 
+/**
+ * @deprecated
+ */
 final readonly class BlockTaskHandler extends TaskCommandHandler
 {
     /**

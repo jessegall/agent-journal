@@ -14,6 +14,8 @@ use App\Search\Dtos\Support\BufferedSearchMatch;
 /**
  * Where one source of a search stands: the position to ask it from next, whether its range is exhausted, the
  * certified hits it returned that are not shown yet, and how many calls in a row it timed out or stood still.
+ *
+ * @deprecated
  */
 final class SourceProgress
 {

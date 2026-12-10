@@ -17,6 +17,8 @@ use PhpOption\Option;
  * Whether a profile of this key is in use, not retired.
  *
  * @extends AbstractResolver<bool>
+ *
+ * @deprecated
  */
 final class InUseProfileResolver extends AbstractResolver
 {

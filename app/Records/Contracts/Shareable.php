@@ -9,6 +9,8 @@ use App\Support\Data\RecordIdentity;
 
 /**
  * A model whose records can be shared, with the relations its type reaches other records through.
+ *
+ * @deprecated
  */
 interface Shareable
 {

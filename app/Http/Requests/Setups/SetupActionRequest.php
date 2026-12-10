@@ -9,6 +9,8 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * A change to one of the owner's setup runs, made from the revision of it the page showed.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class SetupActionRequest extends FormRequest

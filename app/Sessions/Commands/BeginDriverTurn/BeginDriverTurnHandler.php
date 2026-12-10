@@ -13,6 +13,8 @@ use App\Support\Resolver\Attributes\Lock;
 
 /**
  * Binds the turn to the ready generation before its prompt is written, so the same turn is never written twice.
+ *
+ * @deprecated
  */
 final readonly class BeginDriverTurnHandler implements CommandHandler
 {

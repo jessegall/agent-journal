@@ -12,6 +12,8 @@ use Spatie\LaravelData\Dto;
 /**
  * Which plans to list: a title search, the page, and the plan selected for reading, if any. Web turns its validated
  * input into this; the domain owns what each filter means.
+ *
+ * @deprecated
  */
 final class PlanListSelection extends Dto
 {

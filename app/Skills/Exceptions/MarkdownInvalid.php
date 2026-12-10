@@ -9,6 +9,8 @@ use InvalidArgumentException;
 
 /**
  * Text that is not valid Markdown for a document: bad encoding or a code block never closed.
+ *
+ * @deprecated
  */
 final class MarkdownInvalid extends InvalidArgumentException implements CommandRefusal
 {

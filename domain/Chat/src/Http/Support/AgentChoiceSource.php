@@ -16,6 +16,9 @@ use Domain\Chat\Http\Requests\ChatScrollRequest;
 use Inertia\OptionalProp;
 use Inertia\ScrollProp;
 
+/**
+ * @deprecated
+ */
 final readonly class AgentChoiceSource
 {
     public function __construct(

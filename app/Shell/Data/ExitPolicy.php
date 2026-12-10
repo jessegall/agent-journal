@@ -14,6 +14,8 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
  * The exit statuses a check is known to end with, each with its meaning and evidence. Any status outside the list is
  * an execution error; nothing assumes that a nonzero status means findings. A check whose exits are not yet proven
  * lists none, so every status is an execution error until a proof adds them.
+ *
+ * @deprecated
  */
 #[MapName(SnakeCaseMapper::class)]
 final class ExitPolicy extends Data

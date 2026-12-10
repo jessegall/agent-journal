@@ -17,6 +17,8 @@ use Illuminate\Database\Eloquent\Scope;
  * request's actor.
  *
  * @implements Scope<Model>
+ *
+ * @deprecated
  */
 final readonly class SignedInScope implements Scope
 {

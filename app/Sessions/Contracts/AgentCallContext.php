@@ -10,6 +10,8 @@ use PhpOption\Option;
 
 /**
  * Reads and temporarily restores a captured signed call context.
+ *
+ * @deprecated
  */
 interface AgentCallContext
 {

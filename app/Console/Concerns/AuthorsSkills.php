@@ -22,6 +22,8 @@ use Illuminate\Support\Str;
 /**
  * What the skill console commands share: finding a stored skill by number or key, turning a Markdown body and
  * audience flags into a draft, and the lines a save prints.
+ *
+ * @deprecated
  */
 trait AuthorsSkills
 {

@@ -17,6 +17,8 @@ use App\Records\Contracts\TypeProvider;
 
 /**
  * The pages Core's Connections declares, for the owner alone, under /connections: the Connected projects window.
+ *
+ * @deprecated
  */
 final class ConnectionPageCatalogue implements NavigationProvider, TypeProvider
 {

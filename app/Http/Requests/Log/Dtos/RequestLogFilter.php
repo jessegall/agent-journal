@@ -17,6 +17,8 @@ use Spatie\LaravelData\Dto;
  * name, an actor type, and only the requests slower than the slow mark; each left out keeps every request.
  *
  * @implements Filter<Builder<RequestLogEntry>>
+ *
+ * @deprecated
  */
 final class RequestLogFilter extends Dto implements Filter
 {

@@ -36,6 +36,8 @@ use PhpOption\Option;
  * @method PermissionRevocationResolver<T> createdBefore(CarbonImmutable $moment)
  * @method PermissionRevocationResolver<T> createdAfter(CarbonImmutable $moment)
  * @method PermissionRevocationResolver<T> updatedSince(CarbonImmutable $moment)
+ *
+ * @deprecated
  */
 class PermissionRevocationResolver extends ModelResolver
 {

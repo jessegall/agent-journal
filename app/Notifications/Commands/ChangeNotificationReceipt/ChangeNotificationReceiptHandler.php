@@ -16,6 +16,8 @@ use Carbon\CarbonImmutable;
 /**
  * Changes the receipt, then moves the scope's unread count when the receipt stopped or started counting, and logs
  * the change; a change that changes nothing leaves the scope as it is.
+ *
+ * @deprecated
  */
 final readonly class ChangeNotificationReceiptHandler implements CommandHandler
 {

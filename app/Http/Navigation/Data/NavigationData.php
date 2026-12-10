@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * The navigation the signed-in user may see, root items in order, the sidebar groups they join in that order, and the
  * keys of the current item and its ancestors, from the root down.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class NavigationData extends Data

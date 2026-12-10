@@ -16,6 +16,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One past or current revision of a document with its whole text, marked historical when a later one exists.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class RevisionView extends Data

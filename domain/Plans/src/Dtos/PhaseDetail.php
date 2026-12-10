@@ -10,6 +10,8 @@ use Spatie\LaravelData\Dto;
 /**
  * One phase as its read gives it: its plan, place, title and revision, and the references of its tasks in order;
  * their state is read from Tasks.
+ *
+ * @deprecated
  */
 final class PhaseDetail extends Dto
 {

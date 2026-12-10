@@ -11,6 +11,8 @@ use Spatie\LaravelData\Optional;
 
 /**
  * One line Claude Code writes in stream-json mode, with only the fields the journal reads.
+ *
+ * @deprecated
  */
 final class ClaudeStreamLine extends Dto
 {

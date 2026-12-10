@@ -16,6 +16,9 @@ use Domain\Rules\Http\Resolvers\RuleListPageResolver;
 use Domain\Rules\Models\Rule;
 use Illuminate\Pagination\LengthAwarePaginator;
 
+/**
+ * @deprecated
+ */
 final readonly class RulesListResult
 {
     public const string TOOL = 'rules_list';

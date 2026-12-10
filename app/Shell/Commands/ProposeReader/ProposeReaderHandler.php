@@ -18,6 +18,8 @@ use App\Support\Resolver\Attributes\Lock;
 /**
  * Writes a draft reader revision for the request's declaration revision, after checking the definition against the
  * output contract that revision declares.
+ *
+ * @deprecated
  */
 final readonly class ProposeReaderHandler implements CommandHandler
 {

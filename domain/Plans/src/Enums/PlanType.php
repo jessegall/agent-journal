@@ -6,6 +6,8 @@ namespace Domain\Plans\Enums;
 
 /**
  * What a plan is for, shown as the icon on its card.
+ *
+ * @deprecated
  */
 enum PlanType: string
 {

@@ -17,6 +17,8 @@ use PhpOption\Option;
  * A run outcome notification leads to the run's outcome-only page while the reader may hear of the run: its
  * responsible actor, the user its request entitled, or a reader the actor-and-project policy lets read it. Its
  * title is the attempt's current result, so a corrected result shows on the same receipt.
+ *
+ * @deprecated
  */
 final readonly class RunNotificationTargetQuery implements NotificationTargetQuery
 {

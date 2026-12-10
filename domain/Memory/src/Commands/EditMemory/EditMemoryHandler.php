@@ -14,6 +14,8 @@ use Generator;
 
 /**
  * Changes one of the actor's own memories; another actor's answers as unavailable.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class EditMemoryHandler extends MemoryCommandHandler

@@ -6,6 +6,9 @@ namespace Domain\Sequences\Exceptions;
 
 use DomainException;
 
+/**
+ * @deprecated
+ */
 final class SequenceRunInvalid extends DomainException
 {
     public static function steps(): self

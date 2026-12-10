@@ -17,6 +17,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * An agent's Subagents tab: the subagents it started, each opening its own page.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class AgentSubagentsPage extends AgentShowPageLayout

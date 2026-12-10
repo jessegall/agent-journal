@@ -13,6 +13,8 @@ use Illuminate\Http\Client\Response;
 /**
  * A gateway's health probe: a single-use challenge fetched through the public origin over HTTPS, from a host that
  * resolves only to public addresses, in five seconds, without following a redirect, and answered with the challenge.
+ *
+ * @deprecated
  */
 final readonly class ChallengeProbe
 {

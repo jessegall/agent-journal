@@ -10,6 +10,8 @@ use Spatie\LaravelData\Dto;
 /**
  * One way a command line would hide output a check or build must keep: the part it hides, what is lost, the operator
  * that hides it, and the command line without it.
+ *
+ * @deprecated
  */
 final class HiddenOutput extends Dto
 {

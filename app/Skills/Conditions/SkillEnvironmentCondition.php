@@ -10,6 +10,8 @@ use App\Skills\Dtos\ConditionResult;
 
 /**
  * Matches a session in one of these environments.
+ *
+ * @deprecated
  */
 final readonly class SkillEnvironmentCondition implements SkillCondition
 {

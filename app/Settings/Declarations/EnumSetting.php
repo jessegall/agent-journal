@@ -26,6 +26,8 @@ use Spatie\LaravelData\Optional;
  * names them and by the case name otherwise.
  *
  * @template TEnum of BackedEnum
+ *
+ * @deprecated
  */
 final readonly class EnumSetting implements OptionSetting
 {

@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The first step of the welcome setup: a greeting and the one way on.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class WelcomePage extends SetupStepPageLayout

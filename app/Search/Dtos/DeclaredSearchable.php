@@ -13,6 +13,8 @@ use Spatie\LaravelData\Dto;
 /**
  * A searchable as the registry published it: the domain that owns it, its qualified key such as tasks.task, and
  * the declaration itself.
+ *
+ * @deprecated
  */
 final class DeclaredSearchable extends Dto
 {

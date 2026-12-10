@@ -9,6 +9,8 @@ use Spatie\LaravelData\Optional;
 
 /**
  * A Home source that also holds messages for the owner, shown unread at Home's top right.
+ *
+ * @deprecated
  */
 interface HomeUnreadSource extends HomeSource
 {

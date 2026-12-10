@@ -12,6 +12,8 @@ use Laravel\Mcp\ResponseFactory;
 
 /**
  * A refused MCP call as its caller reads it: the code and the safe message, cut to fit the 4 KiB of an error result.
+ *
+ * @deprecated
  */
 final readonly class Refusal
 {

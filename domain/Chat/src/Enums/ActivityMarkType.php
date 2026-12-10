@@ -11,6 +11,8 @@ use Domain\Chat\Data\MarkSubject;
 
 /**
  * What an agent did that its chat marks: read a skill, or saved, revised or weighed a memory.
+ *
+ * @deprecated
  */
 enum ActivityMarkType: string
 {

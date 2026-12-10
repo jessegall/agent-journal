@@ -16,6 +16,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A session's kept driver: the generation that runs its turns between them.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class SessionDriverResource extends Resource

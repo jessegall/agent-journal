@@ -10,6 +10,9 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\StringType;
 use Illuminate\JsonSchema\Types\Type;
 
+/**
+ * @deprecated
+ */
 abstract class PlanWriteTool extends JournalWriteTool
 {
     /**

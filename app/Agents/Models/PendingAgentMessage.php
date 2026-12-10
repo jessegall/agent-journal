@@ -38,6 +38,8 @@ use PhpOption\Some;
  * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class PendingAgentMessage extends JournalModel implements RootModel
 {

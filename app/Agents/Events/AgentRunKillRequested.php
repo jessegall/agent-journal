@@ -9,6 +9,8 @@ use App\Agents\Events\Concerns\ChangesAgentRestart;
 
 /**
  * The running turn did not end in time for the restart, so its run was asked to end at once.
+ *
+ * @deprecated
  */
 final readonly class AgentRunKillRequested implements AgentRestartEvent
 {

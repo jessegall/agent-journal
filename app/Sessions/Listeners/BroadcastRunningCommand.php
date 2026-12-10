@@ -20,6 +20,8 @@ use Illuminate\Support\Collection;
 /**
  * Sends each change of an agent's activity line to the users who share an inbox with the agent, one message per user
  * however many inboxes they share; an agent in no inbox with a user sends nothing.
+ *
+ * @deprecated
  */
 final readonly class BroadcastRunningCommand implements Listener
 {

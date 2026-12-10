@@ -11,6 +11,8 @@ use SensitiveParameter;
 /**
  * What the domains use of the project folders the journal manages itself: whether the agent daemon holds one yet, and
  * cloning a repository into it through the folder manager.
+ *
+ * @deprecated
  */
 interface ProjectCheckoutStore
 {

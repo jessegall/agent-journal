@@ -7,6 +7,9 @@ namespace App\States\Decisions;
 use App\Bus\Contracts\Command;
 use App\States\AgentState;
 
+/**
+ * @deprecated
+ */
 final readonly class RecoveryOffer
 {
     /**

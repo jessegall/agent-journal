@@ -8,6 +8,8 @@ use App\Support\Resolver\RecordPage;
 
 /**
  * One page of a list of plans.
+ *
+ * @deprecated
  */
 final readonly class PlanListPageSelection
 {

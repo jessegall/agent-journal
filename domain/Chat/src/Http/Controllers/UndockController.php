@@ -12,6 +12,9 @@ use Domain\Chat\Support\Cards\DockIdentity;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 
+/**
+ * @deprecated
+ */
 final readonly class UndockController
 {
     /**

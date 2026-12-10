@@ -8,6 +8,8 @@ use Override;
 
 /**
  * Remembers which relationships of a record were read, so a loaded relationship nobody used can be found.
+ *
+ * @deprecated
  */
 trait RecordsRelationshipUse
 {

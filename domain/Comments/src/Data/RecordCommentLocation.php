@@ -15,6 +15,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * Where a whole-record comment leads: the record itself.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class RecordCommentLocation extends Data

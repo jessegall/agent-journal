@@ -14,6 +14,8 @@ use Illuminate\Database\Eloquent\Collection;
 /**
  * Locks the drafts the profiles have and makes the missing ones, in profile key order, so two callers lock them in the
  * same order.
+ *
+ * @deprecated
  */
 final readonly class OpenProfileDraftsHandler extends ProfileCommandHandler
 {

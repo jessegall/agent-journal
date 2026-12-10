@@ -13,6 +13,8 @@ use RuntimeException;
 /**
  * A reader could not be proven: the message names every failing check, with byte offsets where the output showed it,
  * and the exit statuses still lacking a real sample. The request stays awaiting proof.
+ *
+ * @deprecated
  */
 final class ReaderProofFailed extends RuntimeException implements CodedRefusal, CommandRefusal
 {

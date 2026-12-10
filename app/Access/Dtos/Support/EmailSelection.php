@@ -6,6 +6,8 @@ namespace App\Access\Dtos\Support;
 
 /**
  * The user a caller asks for by their email address.
+ *
+ * @deprecated
  */
 final readonly class EmailSelection
 {

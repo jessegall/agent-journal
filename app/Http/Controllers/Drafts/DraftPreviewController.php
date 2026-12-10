@@ -9,6 +9,9 @@ use App\Http\Drafts\DraftRecordRead;
 use App\Http\Responses\PrivatePanelResponse;
 use Illuminate\Http\JsonResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class DraftPreviewController
 {
     public function __construct(private DraftRecordRead $reader) {}

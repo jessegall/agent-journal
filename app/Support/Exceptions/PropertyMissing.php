@@ -8,6 +8,8 @@ use RuntimeException;
 
 /**
  * A reflected class was asked for a property it neither declares nor inherits.
+ *
+ * @deprecated
  */
 final class PropertyMissing extends RuntimeException
 {

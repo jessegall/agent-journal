@@ -8,6 +8,8 @@ use App\Inboxes\Dtos\InboxMemberGroup;
 
 /**
  * The chat a caller asks for by its members.
+ *
+ * @deprecated
  */
 final readonly class MemberChatSelection
 {

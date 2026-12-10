@@ -14,6 +14,8 @@ use App\Processes\RunUpdateThrottle;
 /**
  * A committed chunk changes its segment's activity view: the pages that show the run get a live update, at most one a
  * second.
+ *
+ * @deprecated
  */
 #[InCommandTransaction]
 final readonly class RefreshRunActivity implements Listener

@@ -12,6 +12,8 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * The top of a proposed profile configuration as it is written: its revision, the project's override of every profile
  * and the profiles by key, each still in its written form.
+ *
+ * @deprecated
  */
 #[MapName(SnakeCaseMapper::class)]
 final class ProfileConfiguration extends Dto

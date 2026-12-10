@@ -15,6 +15,8 @@ use SensitiveParameter;
 /**
  * One running generation the driver owner holds: the provider's stdio, its protocol and context, its container, and the
  * turn it runs now, if any.
+ *
+ * @deprecated
  */
 final class KeptGeneration
 {

@@ -16,6 +16,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One entry of the library: its type, a document or a report, and the record's id.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class LibraryEntryResource extends Resource

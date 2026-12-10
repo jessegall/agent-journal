@@ -14,6 +14,8 @@ use App\Support\Data\RecordIdentity;
  * Only making, copying, revising and restoring a skill run it. Answers the revision.
  *
  * @extends SkillCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class AppendSkillRevisionCommand extends SkillCommand
 {

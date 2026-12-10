@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * An item that opens the dialog of the key the page that shows the menu provides, such as a reply.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class MenuDialogData extends Data

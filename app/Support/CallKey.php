@@ -11,6 +11,8 @@ use Illuminate\Support\Str;
 /**
  * The request key a keyed write is sent under, so a repeat answers the first result: 1 to 64 letters, digits or
  * hyphens, a ULID when made fresh. It is not the bus's request-scoped RequestKey holder.
+ *
+ * @deprecated
  */
 final readonly class CallKey
 {

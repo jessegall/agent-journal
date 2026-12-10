@@ -16,6 +16,8 @@ use Throwable;
 /**
  * The share listener's answers, all from fixed templates: a shared page, a neutral not-available page for a denial
  * or a refusal, and a neutral failure page for anything else. None of them names the link, the token or the cause.
+ *
+ * @deprecated
  */
 final readonly class SharedPageResponder
 {

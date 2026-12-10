@@ -14,6 +14,8 @@ use App\Actors\AttentionOrigin;
  * run it.
  *
  * @extends ActorCommand<null>
+ *
+ * @deprecated
  */
 final readonly class RequestActorAttentionCommand extends ActorCommand
 {

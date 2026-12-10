@@ -12,6 +12,8 @@ use App\Settings\Dtos\Choice;
 
 /**
  * Whether the reporter runs, how often, on which provider and with which model on each.
+ *
+ * @deprecated
  */
 final class ReporterConfiguration implements SettingsDefinition
 {

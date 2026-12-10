@@ -8,6 +8,8 @@ use App\Agents\Dtos\AgentText;
 
 /**
  * The text an agent reads when a state denies a hook or holds its stop.
+ *
+ * @deprecated
  */
 final readonly class DecisionReason
 {

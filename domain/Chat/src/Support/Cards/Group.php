@@ -9,6 +9,8 @@ use Domain\Chat\Enums\ElementType;
 
 /**
  * Elements shown together under a label.
+ *
+ * @deprecated
  */
 final readonly class Group implements DockElement
 {

@@ -18,6 +18,8 @@ use App\Processes\Grammar\Unparsed\UnparsedNode;
  * and_or := pipeline ((&& | ||) pipeline)*, joined from the left.
  *
  * @implements PipelineDefinition<UnparsedNode, NodeRead>
+ *
+ * @deprecated
  */
 final readonly class ReadAndOrPipeline implements PipelineDefinition
 {

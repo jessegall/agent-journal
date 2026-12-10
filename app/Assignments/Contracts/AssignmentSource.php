@@ -12,6 +12,8 @@ use App\Support\IdListPage;
 
 /**
  * The current assignments the calling actor may see, read in bounded batches.
+ *
+ * @deprecated
  */
 interface AssignmentSource
 {

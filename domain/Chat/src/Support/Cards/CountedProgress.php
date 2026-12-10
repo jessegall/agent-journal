@@ -10,6 +10,8 @@ use Domain\Chat\Exceptions\DockCardInvalid;
 
 /**
  * Progress that counts done work against the known total, shown as 3 of 8.
+ *
+ * @deprecated
  */
 final readonly class CountedProgress implements DockElement
 {

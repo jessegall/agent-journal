@@ -12,6 +12,8 @@ use Spatie\LaravelData\Dto;
 /**
  * Which rules to list: a text search, the page, and the rule selected for reading, if any. Web turns its validated
  * input into this; the domain owns what each filter means.
+ *
+ * @deprecated
  */
 final class RuleListSelection extends Dto
 {

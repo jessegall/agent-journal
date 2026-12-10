@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * A whole number for a whole-number setting.
+ *
+ * @deprecated
  */
 final class IntegerSettingValue extends Dto implements SettingValue
 {

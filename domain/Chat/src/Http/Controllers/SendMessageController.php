@@ -15,6 +15,8 @@ use Illuminate\Http\RedirectResponse;
 /**
  * Sends the composer's message into the chat the window showed, with the files attached to it, as a reply when it
  * names the message it answers; an agent of the chat with a session runs on it.
+ *
+ * @deprecated
  */
 final readonly class SendMessageController
 {

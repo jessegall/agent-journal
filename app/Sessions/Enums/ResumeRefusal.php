@@ -8,6 +8,8 @@ use App\Sessions\StartRemedy;
 
 /**
  * Why a chosen session cannot be continued by a start, in the words Home and the CLI both show.
+ *
+ * @deprecated
  */
 enum ResumeRefusal: string
 {

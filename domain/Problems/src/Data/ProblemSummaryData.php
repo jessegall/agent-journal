@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * The owner's problems pill: the open counts by severity, the history counts, the newest change number and the owner
  * it belongs to.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ProblemSummaryData extends Data

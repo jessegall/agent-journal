@@ -14,6 +14,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The tasks of one plan and their waits as a graph reader draws them: the plan, a version that changes with any task
  * state or wait, the nodes and edges, the selected task, and the address a task opens back to. A suggestion and its
  * step addresses come only when a service gives them.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class TaskGraph extends Data

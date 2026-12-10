@@ -18,6 +18,8 @@ use Illuminate\Support\Collection;
  * Every assignment the holder holds, oldest first and keyed by id, locked for its retirement.
  *
  * @extends AbstractResolver<Collection<string, AssignmentRecord>>
+ *
+ * @deprecated
  */
 final class RetiringHolderAssignmentResolver extends AbstractResolver
 {

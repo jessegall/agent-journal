@@ -10,6 +10,8 @@ use App\States\Decisions\Contracts\ReplyPiece;
 /**
  * A line a state adds to the agent's context with its answer to a hook; a line given a receipt key is acknowledged to
  * its state only once the reply the driver received really holds it, so a line that was left out stays pending.
+ *
+ * @deprecated
  */
 final readonly class ContextLine implements ReplyPiece
 {

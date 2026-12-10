@@ -20,6 +20,8 @@ use Illuminate\Support\Collection;
  * Locks a batch of the shares holding audit rows past retention, adds each share's removed reads, denials and life
  * steps to its totals with the time of pruning, and removes the rows. A run with nothing to
  * prune writes nothing.
+ *
+ * @deprecated
  */
 final readonly class PruneShareAuditHandler extends SharingCommandHandler
 {

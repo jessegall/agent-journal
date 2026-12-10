@@ -10,6 +10,9 @@ use Domain\Plans\Exceptions\PlanReviewRefused;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Resolvers\PlanResolver;
 
+/**
+ * @deprecated
+ */
 final readonly class CancelPlanReviewHandler extends PlanCommandHandler
 {
     /**

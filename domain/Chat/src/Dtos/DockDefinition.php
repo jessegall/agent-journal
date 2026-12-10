@@ -14,6 +14,8 @@ use Spatie\LaravelData\Dto;
 /**
  * One dockable type as its owner registered it: its type key, the class of its sources, the provider that reads
  * them in batches, and the presentations it offers.
+ *
+ * @deprecated
  */
 final class DockDefinition extends Dto
 {

@@ -21,6 +21,8 @@ use PhpOption\Option;
 /**
  * Submits the comment for its author, anchored to its place when it is about a place in the text. A retry under the
  * same submission key gives the first comment back, and a different comment under that key is refused.
+ *
+ * @deprecated
  */
 final readonly class PostCommentHandler extends CommentCommandHandler
 {

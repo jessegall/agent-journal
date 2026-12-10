@@ -13,6 +13,8 @@ use Domain\Tasks\Http\View\TaskListView;
 /**
  * The first page of the tasks an agent holds, read when a subagent's Tasks tab opens; an agent the viewer cannot see
  * has none to read.
+ *
+ * @deprecated
  */
 final readonly class AgentTasksRead
 {

@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * Waits a plan service proposes for the same tasks, with the version of the graph it was made from, so applying it can
  * be refused when the waits changed meanwhile.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class TaskGraphSuggestion extends Data

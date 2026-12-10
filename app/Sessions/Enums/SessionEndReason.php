@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Sessions\Enums;
 
+/**
+ * @deprecated
+ */
 enum SessionEndReason: string
 {
     case Exit = 'exit';

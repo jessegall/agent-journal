@@ -14,6 +14,8 @@ use App\Support\Time\Contracts\ServerClock;
 
 /**
  * Takes only the session's row lock, never a stack lock, checks the session may still act and records the heartbeat.
+ *
+ * @deprecated
  */
 final readonly class RecordHeartbeatHandler implements CommandHandler
 {

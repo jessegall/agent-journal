@@ -11,6 +11,8 @@ use App\Processes\ProcessCommand;
  * number the agent reads it by, or, when it ended first, its result answers and it gets no number.
  *
  * @extends ProcessCommand<int>
+ *
+ * @deprecated
  */
 final readonly class MoveOutputCommand extends ProcessCommand
 {

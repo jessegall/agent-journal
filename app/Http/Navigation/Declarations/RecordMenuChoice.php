@@ -12,6 +12,8 @@ use Spatie\LaravelData\Optional;
 /**
  * What one menu item does on the record it was opened on, as its owner decided: open or send a route, open a
  * dialog, or copy; with the reason it cannot be used now, and the question it asks before it acts.
+ *
+ * @deprecated
  */
 final readonly class RecordMenuChoice
 {

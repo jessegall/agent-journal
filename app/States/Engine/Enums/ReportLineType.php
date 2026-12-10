@@ -6,6 +6,8 @@ namespace App\States\Engine\Enums;
 
 /**
  * How a line of a command report is printed: as a line, as an error, or as output written as it came.
+ *
+ * @deprecated
  */
 enum ReportLineType: string
 {

@@ -13,6 +13,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A report at its Links tab: the records it links to.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ReportLinksPage extends ReportShowPageLayout

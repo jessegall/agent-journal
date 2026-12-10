@@ -23,6 +23,8 @@ use Domain\Plans\Resolvers\PlanResolver;
 /**
  * Plans for a public share, as summary roots: the title and state only, never a phase or a task. The records linked
  * to a plan are read by their own providers, so Plans names none of their owners.
+ *
+ * @deprecated
  */
 final readonly class PlanShareProvider implements ShareRecordProvider
 {

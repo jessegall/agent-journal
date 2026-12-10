@@ -11,6 +11,8 @@ use Illuminate\Http\Response;
 
 /**
  * Records the signed-in user's heartbeat from an open viewer; the server takes the user and the time.
+ *
+ * @deprecated
  */
 final readonly class RecordUserHeartbeatController
 {

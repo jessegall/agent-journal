@@ -17,6 +17,8 @@ use Illuminate\Container\Attributes\Config;
 
 /**
  * Cleans up a sign-in that ended, under the lock of its attempt.
+ *
+ * @deprecated
  */
 final readonly class CleanSignInHandler implements CommandHandler
 {

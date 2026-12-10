@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * An exact decimal for a decimal setting.
+ *
+ * @deprecated
  */
 final class DecimalSettingValue extends Dto implements SettingValue
 {

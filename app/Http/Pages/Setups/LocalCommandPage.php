@@ -22,6 +22,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The step that connects a folder of the owner's machine: a one-time command to run there, and the wait for the folder
  * it reports, which the page then confirms. On a journal of that machine it is the Choose a folder step while the
  * system bridge is off, with a note on turning the bridge on.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class LocalCommandPage extends SetupStepPageLayout

@@ -15,6 +15,8 @@ use App\Records\Contracts\TypeProvider;
 
 /**
  * The pages Core's Agents declares: the Agents page, every agent that is not a subagent, with one read beside the list.
+ *
+ * @deprecated
  */
 final class AgentPageCatalogue implements NavigationProvider, TypeProvider
 {

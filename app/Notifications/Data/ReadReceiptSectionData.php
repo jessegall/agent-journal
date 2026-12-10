@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * What the read receipt part needs: the kind of target a notification names, such as run or report, and its id.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ReadReceiptSectionData extends Data

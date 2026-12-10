@@ -12,6 +12,8 @@ use App\Support\Time\Contracts\ServerClock;
 
 /**
  * Marks the messages among these ids that the reader has not read in the inbox delivered.
+ *
+ * @deprecated
  */
 final readonly class RecordInboxDeliveryHandler implements CommandHandler
 {

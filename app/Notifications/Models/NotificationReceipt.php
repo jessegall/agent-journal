@@ -30,6 +30,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property-read NotificationScope $scope
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 #[Table('notification_receipts')]
 final class NotificationReceipt extends JournalModel

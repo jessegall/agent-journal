@@ -6,6 +6,8 @@ namespace App\Docker\Contracts;
 
 /**
  * An image Docker builds: its name and the Dockerfile it is built from.
+ *
+ * @deprecated
  */
 interface DockerImage
 {

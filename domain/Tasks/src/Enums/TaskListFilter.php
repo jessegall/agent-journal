@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * The Tasks page's filters: the open tasks, the done ones, or all of them, which it shows when none is chosen.
+ *
+ * @deprecated
  */
 enum TaskListFilter: string implements ListFilter
 {

@@ -17,6 +17,8 @@ use PhpOption\Some;
 /**
  * A scope written as a closure over the query: each bind is read from what the method is handed and passed on in
  * order. A bound option that holds nothing leaves the query as it is.
+ *
+ * @deprecated
  */
 final readonly class ClosureScope implements Scope
 {

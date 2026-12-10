@@ -9,6 +9,8 @@ use Throwable;
 
 /**
  * `tunler status --json` printed something other than a JSON object.
+ *
+ * @deprecated
  */
 final class TunlerStatusUnreadable extends RuntimeException
 {

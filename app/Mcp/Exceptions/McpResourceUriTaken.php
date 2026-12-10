@@ -8,6 +8,8 @@ use LogicException;
 
 /**
  * Two MCP resource classes declared with one URI.
+ *
+ * @deprecated
  */
 final class McpResourceUriTaken extends LogicException
 {

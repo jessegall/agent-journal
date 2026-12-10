@@ -39,6 +39,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property-read TaskRun $taskRun
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class TaskVerification extends JournalModel
 {

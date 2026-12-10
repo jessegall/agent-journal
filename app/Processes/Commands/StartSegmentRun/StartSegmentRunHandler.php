@@ -11,6 +11,8 @@ use App\Support\Resolver\Attributes\Lock;
 
 /**
  * Starts the segment, whoever started its run.
+ *
+ * @deprecated
  */
 final readonly class StartSegmentRunHandler implements CommandHandler
 {

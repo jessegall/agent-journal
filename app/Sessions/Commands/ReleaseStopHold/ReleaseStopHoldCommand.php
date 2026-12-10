@@ -11,6 +11,8 @@ use App\Sessions\SessionCommand;
  * its failures counted afresh.
  *
  * @extends SessionCommand<null>
+ *
+ * @deprecated
  */
 final readonly class ReleaseStopHoldCommand extends SessionCommand
 {

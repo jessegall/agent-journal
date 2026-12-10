@@ -82,6 +82,8 @@ use PhpOption\Option;
  * @property-read int|null $uploads_count
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class Chat extends Inbox implements RootModel
 {

@@ -11,6 +11,8 @@ use Closure;
 /**
  * Runs a read inside a database transaction that refuses every write, so an insert, update or delete fails at the
  * database whatever path it takes.
+ *
+ * @deprecated
  */
 final readonly class ReadOnlyTransaction
 {

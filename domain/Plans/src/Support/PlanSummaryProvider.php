@@ -22,6 +22,8 @@ use Illuminate\Database\Eloquent\Collection;
  * Plans as a short card shows them: the title, the phase a plan is at (the first unfinished one, as every plan card
  * reads it) and how many of its tasks are done, with its page; a plan with no phases shows no progress at all. One
  * plan is read by its id, a batch in one query with the titles of their phases.
+ *
+ * @deprecated
  */
 final readonly class PlanSummaryProvider implements SummaryProvider
 {

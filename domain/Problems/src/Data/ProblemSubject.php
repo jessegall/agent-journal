@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The subject a problem is about, such as one host's release: its key holds at most one active occurrence.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ProblemSubject extends Data

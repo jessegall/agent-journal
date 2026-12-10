@@ -6,6 +6,8 @@ namespace App\Sharing\Support\Share;
 
 /**
  * The owner's grant to share a root under a gateway configuration, named by its id and version, with a new token.
+ *
+ * @deprecated
  */
 final readonly class ShareGrant
 {

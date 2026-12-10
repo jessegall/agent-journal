@@ -13,6 +13,8 @@ use Domain\Problems\ProblemCommand;
  * transaction that made the change, so a rolled-back change leaves no number behind.
  *
  * @extends ProblemCommand<null>
+ *
+ * @deprecated
  */
 final readonly class RecordProblemChangeCommand extends ProblemCommand
 {

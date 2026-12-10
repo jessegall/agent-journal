@@ -13,6 +13,8 @@ use PhpOption\Some;
 
 /**
  * Keeps the skills the journal delivers its own: an agent never writes a SKILL.md.
+ *
+ * @deprecated
  */
 final readonly class FileAccessPolicy implements FileAccessPolicyContract
 {

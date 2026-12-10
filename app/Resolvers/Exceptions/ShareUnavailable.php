@@ -12,6 +12,8 @@ use RuntimeException;
 
 /**
  * No share of this id.
+ *
+ * @deprecated
  */
 final class ShareUnavailable extends RuntimeException implements CodedRefusal, CommandRefusal
 {

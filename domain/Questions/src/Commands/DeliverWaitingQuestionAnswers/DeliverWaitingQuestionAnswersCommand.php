@@ -13,6 +13,8 @@ use Domain\Questions\QuestionCommand;
  * a time; returns how many it took up.
  *
  * @extends QuestionCommand<int>
+ *
+ * @deprecated
  */
 final readonly class DeliverWaitingQuestionAnswersCommand extends QuestionCommand
 {

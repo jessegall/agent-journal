@@ -11,6 +11,8 @@ use App\Skills\Dtos\SkillSectionList;
 
 /**
  * The Rules domain's skill, written in resources/skills/rules.md.
+ *
+ * @deprecated
  */
 final class RulesSkill implements Skill
 {

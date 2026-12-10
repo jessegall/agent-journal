@@ -12,6 +12,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * Removes an exported project through the bus and returns to the Projects page; agents still working in it refuse.
+ *
+ * @deprecated
  */
 final readonly class RemoveProjectController
 {

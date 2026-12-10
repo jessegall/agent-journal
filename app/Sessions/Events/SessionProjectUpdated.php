@@ -7,6 +7,9 @@ namespace App\Sessions\Events;
 use App\Sessions\Contracts\SessionProjectEvent;
 use App\Sessions\Data\SessionProjectVersion;
 
+/**
+ * @deprecated
+ */
 abstract readonly class SessionProjectUpdated implements SessionProjectEvent
 {
     public string $sessionId;

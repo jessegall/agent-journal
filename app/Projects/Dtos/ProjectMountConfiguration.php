@@ -12,6 +12,8 @@ use Spatie\LaravelData\Dto;
  * The mounts an agent's container gets for a project: the export at /projects/<folder> with its .journal masked, or the
  * agent's linked worktree there and at its machine path with the repository's .git, so Git's links hold; all writable only when the
  * folder passed the write check.
+ *
+ * @deprecated
  */
 final class ProjectMountConfiguration extends Dto
 {

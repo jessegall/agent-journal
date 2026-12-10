@@ -12,6 +12,8 @@ use App\Support\CommandRegistry;
 /**
  * Finds whose request keys a write or a read belongs to: an agent's keys live in the session of its signed call, a
  * user's and the journal's in the actor alone.
+ *
+ * @deprecated
  */
 final readonly class ReceiptCallerFinder
 {

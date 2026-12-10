@@ -13,6 +13,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One page of agents beside a project, with the page it is and how many there are.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ProjectAgentList extends Data

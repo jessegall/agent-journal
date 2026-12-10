@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The first page anyone sees on a journal with no account: a greeting and the way into making the account.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class AccountWelcomePage extends AccountSetupPageLayout

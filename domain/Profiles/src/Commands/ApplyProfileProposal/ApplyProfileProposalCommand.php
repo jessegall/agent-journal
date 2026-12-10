@@ -15,6 +15,8 @@ use Domain\Profiles\Support\ProposedProfile;
  * activation or the install of the built-in profiles runs it.
  *
  * @extends ProfileCommand<ProfileActivation>
+ *
+ * @deprecated
  */
 final readonly class ApplyProfileProposalCommand extends ProfileCommand
 {

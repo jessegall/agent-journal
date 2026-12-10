@@ -13,6 +13,8 @@ use ValueError;
 
 /**
  * One access on one root path, as a proposal names it: delete:. for the working folder, edit:.scratch below it.
+ *
+ * @deprecated
  */
 final readonly class RootRule
 {

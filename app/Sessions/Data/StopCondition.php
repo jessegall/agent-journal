@@ -15,6 +15,8 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * One protected command whose exit must be zero before a subagent may finish: an absolute executable run with argv,
  * never a shell line, within its own time and output limits.
+ *
+ * @deprecated
  */
 #[ValidationOnRead]
 #[MapName(SnakeCaseMapper::class)]

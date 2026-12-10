@@ -13,6 +13,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * The weight its owner gives one memory in a review: from nought, removed at the next compaction, to ten.
+ *
+ * @deprecated
  */
 #[ValidationOnRead]
 final class MemoryWeight extends Dto

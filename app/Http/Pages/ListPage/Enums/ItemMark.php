@@ -8,6 +8,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The state a row's icon carries on its corner: a spinner while busy, a check when done, an alert when it failed.
+ *
+ * @deprecated
  */
 #[TypeScript]
 enum ItemMark: string

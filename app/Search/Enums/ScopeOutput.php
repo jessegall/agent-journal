@@ -7,6 +7,8 @@ namespace App\Search\Enums;
 /**
  * What a chosen scope came to: every source when none was chosen, one source, several sources sharing the label,
  * or none the caller may search.
+ *
+ * @deprecated
  */
 enum ScopeOutput: string
 {

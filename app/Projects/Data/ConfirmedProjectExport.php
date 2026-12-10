@@ -7,7 +7,9 @@ namespace App\Projects\Data;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
-/** The local export requested or the external project linked by a confirmation. */
+/** The local export requested or the external project linked by a confirmation. 
+ * @deprecated
+ */
 #[TypeScript]
 final class ConfirmedProjectExport extends Data
 {

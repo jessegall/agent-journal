@@ -9,6 +9,8 @@ use Illuminate\Contracts\Validation\ValidationRule;
 
 /**
  * Fails a value that is neither a text nor an array, for a field a driver sends in either shape.
+ *
+ * @deprecated
  */
 final readonly class TextOrArrayRule implements ValidationRule
 {

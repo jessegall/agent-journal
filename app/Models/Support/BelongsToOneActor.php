@@ -17,6 +17,8 @@ use Illuminate\Database\Eloquent\Scope as QueryScope;
  * For a model whose rows belong to one actor, kept as actor_type and actor_id: every query sees only the calling
  * actor's rows, the journal's own work on another actor's rows reads them through ownedBy, and a user inspects every
  * actor's rows through acrossOwners.
+ *
+ * @deprecated
  */
 trait BelongsToOneActor
 {

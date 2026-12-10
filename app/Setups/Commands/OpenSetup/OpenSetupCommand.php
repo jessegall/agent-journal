@@ -10,6 +10,8 @@ use App\Setups\SetupCommand;
  * The owner opens a run of a setup: one set aside opens again at the step it held.
  *
  * @extends SetupCommand<null>
+ *
+ * @deprecated
  */
 final readonly class OpenSetupCommand extends SetupCommand
 {

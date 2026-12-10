@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A dock's answer as the browser reads it: its outcome and the entry, when there is one.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class DockReplyData extends Data

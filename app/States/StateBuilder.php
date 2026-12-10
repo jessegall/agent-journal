@@ -17,6 +17,8 @@ use PhpOption\Option;
  * Makes a new state from what it starts from: the one registered state class that takes the payload, or the class
  * named, checked against the first parameter of its constructor, so a payload the state does not take is refused
  * where the state is made. The container of the request in hand gives the state's collaborators.
+ *
+ * @deprecated
  */
 final readonly class StateBuilder implements StateBuilderContract
 {

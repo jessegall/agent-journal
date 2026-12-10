@@ -14,6 +14,8 @@ use Illuminate\Http\JsonResponse;
 
 /**
  * Retires an agent for good and answers with every record it released.
+ *
+ * @deprecated
  */
 final readonly class RetireAgentController
 {

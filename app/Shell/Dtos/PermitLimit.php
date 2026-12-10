@@ -8,6 +8,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * How much one evidence sample may capture and run, and how long its permit stays usable.
+ *
+ * @deprecated
  */
 final class PermitLimit extends Dto
 {

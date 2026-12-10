@@ -48,6 +48,8 @@ use PhpOption\Option;
  * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class ScriptEditorBinding extends JournalModel implements EditorBinding
 {

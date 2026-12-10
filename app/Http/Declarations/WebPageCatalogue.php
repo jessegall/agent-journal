@@ -39,6 +39,8 @@ use App\Records\Contracts\TypeProvider;
  * The pages Core's Web declares itself, served beside the domains' pages: Home, at /, and the runtime status, at
  * /web/runtimes, with the owner's recovery actions; Home, first in the sidebar; and the sidebar groups Work and Agents
  * that any domain may join.
+ *
+ * @deprecated
  */
 final class WebPageCatalogue implements NavigationProvider, TypeProvider
 {

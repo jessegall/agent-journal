@@ -9,6 +9,8 @@ use App\Http\Pages\ListPage\Data\ListPageItemData;
 
 /**
  * How a project shows in every list, menu and dropdown: its folder icon, its name and the folder it is linked to.
+ *
+ * @deprecated
  */
 final class ProjectListItemData extends ListPageItemData
 {

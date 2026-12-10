@@ -19,6 +19,8 @@ use App\Support\Data\RecordIdentity;
  * Admission reads the assignable record and resolves the destination before the assignment row is locked.
  *
  * @extends AssignmentCommand<AssignmentResult>
+ *
+ * @deprecated
  */
 #[NeedsOneSnapshot]
 #[RetainedActorRequestKey]

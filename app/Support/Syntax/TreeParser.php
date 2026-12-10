@@ -18,6 +18,8 @@ use App\Support\Lines\ShellLine;
 /**
  * Core's shell syntax: runs the line through the shell analysis pipeline. Invalid syntax or a limit keeps only a
  * diagnostic, never a partial tree. Every call opens its own draft, so it holds no request data.
+ *
+ * @deprecated
  */
 final readonly class TreeParser
 {

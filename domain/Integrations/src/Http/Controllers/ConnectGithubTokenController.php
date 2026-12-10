@@ -18,6 +18,8 @@ use Illuminate\Http\RedirectResponse;
 /**
  * Connects GitHub with a pasted token: GitHub confirms whose it is and the journal seals it before any command runs, so
  * the token never travels through the bus; a token GitHub refuses comes back as the field's error and is kept nowhere.
+ *
+ * @deprecated
  */
 final readonly class ConnectGithubTokenController
 {

@@ -13,6 +13,8 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
  * number it weighed; a weight of nought removes a memory at the next compaction.
  *
  * @extends MemoryCommand<int>
+ *
+ * @deprecated
  */
 final readonly class WeighMemoriesCommand extends MemoryCommand
 {

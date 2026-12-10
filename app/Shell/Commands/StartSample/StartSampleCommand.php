@@ -11,6 +11,8 @@ use App\Support\Data\RecordIdentity;
  * The permitted actor starts the approved sample of a request once; the same request key returns the same run.
  *
  * @extends ShellCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class StartSampleCommand extends ShellCommand
 {

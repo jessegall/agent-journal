@@ -16,6 +16,8 @@ use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Starts the update report when the reporter is due, over the accounts it may run on.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class StartDueUpdateReportHandler extends ReportingCommandHandler

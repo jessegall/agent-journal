@@ -10,6 +10,8 @@ use App\Agents\AgentCommand;
  * Ends the turn of one agent session. Only CloseTerminalTurn, FailTurn, WatchTurn run it.
  *
  * @extends AgentCommand<null>
+ *
+ * @deprecated
  */
 final readonly class EndAgentSessionTurnCommand extends AgentCommand
 {

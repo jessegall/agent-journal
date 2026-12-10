@@ -10,6 +10,8 @@ use App\Shell\Enums\TokenType;
 
 /**
  * Emits the newline and reads the here-documents named on that line.
+ *
+ * @deprecated
  */
 final readonly class ReadLexerNewline implements Pipe
 {

@@ -20,6 +20,8 @@ use App\Support\ShareTargetRequest;
 /**
  * Comments as share records: they advertise only the parent-bound capability, so a share reaches a comment through
  * its parent's provider alone. On their own they are never a root, never a linked target and never read.
+ *
+ * @deprecated
  */
 final readonly class CommentShareProvider implements ShareRecordProvider
 {

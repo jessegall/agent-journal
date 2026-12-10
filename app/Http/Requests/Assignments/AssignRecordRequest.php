@@ -11,6 +11,8 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * Which record to give to whom; a record already held by another is refused by the writer.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class AssignRecordRequest extends FormRequest

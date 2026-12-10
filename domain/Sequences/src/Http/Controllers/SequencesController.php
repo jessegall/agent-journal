@@ -11,6 +11,8 @@ use Inertia\Response;
 /**
  * The Sequences page, rendered from its page object: the list with nothing chosen, a sequence, or the editor of a new
  * sequence or of a sequence's steps.
+ *
+ * @deprecated
  */
 final readonly class SequencesController extends JournalController
 {

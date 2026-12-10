@@ -7,6 +7,9 @@ namespace App\Actors\Concerns;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
+/**
+ * @deprecated
+ */
 trait IncludesCreator
 {
     #[Computed]

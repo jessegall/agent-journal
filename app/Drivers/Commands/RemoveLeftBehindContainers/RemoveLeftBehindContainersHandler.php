@@ -14,6 +14,8 @@ use Carbon\CarbonImmutable;
 
 /**
  * Removes the agent containers an hour old whose session is not active in this journal.
+ *
+ * @deprecated
  */
 final readonly class RemoveLeftBehindContainersHandler implements CommandHandler
 {

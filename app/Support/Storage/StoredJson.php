@@ -11,6 +11,8 @@ use TypeError;
 
 /**
  * Reads one stored JSON column into its typed value, and names the column when the value cannot be read.
+ *
+ * @deprecated
  */
 final class StoredJson
 {

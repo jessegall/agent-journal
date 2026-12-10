@@ -6,6 +6,8 @@ namespace App\Http\Requests\Sharing\Concerns;
 
 /**
  * The share a management route names.
+ *
+ * @deprecated
  */
 trait ParsesShareId
 {

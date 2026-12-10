@@ -6,6 +6,8 @@ namespace App\Settings\Enums;
 
 /**
  * What a settings command did: changed the stored settings, or found them already as asked.
+ *
+ * @deprecated
  */
 enum SettingsOutcome: string
 {

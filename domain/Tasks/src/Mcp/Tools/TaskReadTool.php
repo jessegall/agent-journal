@@ -15,6 +15,9 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
+/**
+ * @deprecated
+ */
 #[IsReadOnly]
 #[Name(TaskReadResult::TOOL)]
 #[Description('Read a task summary or its context with the brief, result note, and reasons.')]

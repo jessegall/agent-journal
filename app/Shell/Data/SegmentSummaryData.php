@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One classified segment as plain data: its program family, purpose, unresolved reasons and contract tools. It is what
  * the corpus freezes and what an evidence digest hashes.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class SegmentSummaryData extends Data

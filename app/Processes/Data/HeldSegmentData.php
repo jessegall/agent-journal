@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One segment of an explained line the journal will not run yet: its node, the stable code of why, the canonical
  * operation, and, once explain opened it, the command request that holds it with its state and next allowed command.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class HeldSegmentData extends Data

@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * A command to run inside a running container: its arguments, the user it runs as and the folder it starts in.
+ *
+ * @deprecated
  */
 final class ExecStart extends Dto
 {

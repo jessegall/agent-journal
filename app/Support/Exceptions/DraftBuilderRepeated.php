@@ -8,6 +8,8 @@ use LogicException;
 
 /**
  * A second draft producer was registered for a noun that has one.
+ *
+ * @deprecated
  */
 final class DraftBuilderRepeated extends LogicException
 {

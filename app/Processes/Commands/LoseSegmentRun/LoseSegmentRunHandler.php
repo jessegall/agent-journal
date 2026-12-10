@@ -11,6 +11,8 @@ use App\Support\Resolver\Attributes\Lock;
 
 /**
  * Loses the segment, whoever started its run.
+ *
+ * @deprecated
  */
 final readonly class LoseSegmentRunHandler implements CommandHandler
 {

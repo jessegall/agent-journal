@@ -8,6 +8,8 @@ use RuntimeException;
 
 /**
  * An attribute's constructor asked for the very attribute it was building.
+ *
+ * @deprecated
  */
 final class AttributeBuiltRecursively extends RuntimeException
 {

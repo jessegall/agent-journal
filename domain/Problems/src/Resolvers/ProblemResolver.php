@@ -55,6 +55,8 @@ use PhpOption\Option;
  * @method ProblemResolver<T> createdBefore(CarbonImmutable $moment)
  * @method ProblemResolver<T> createdAfter(CarbonImmutable $moment)
  * @method ProblemResolver<T> updatedSince(CarbonImmutable $moment)
+ *
+ * @deprecated
  */
 class ProblemResolver extends ModelResolver
 {

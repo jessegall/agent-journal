@@ -22,6 +22,8 @@ use PhpOption\Some;
  * The one place this request's actor is kept, bound once per request as both CurrentActor and CurrentActorSetter, so
  * the
  * reader and the middleware that fills it always share it and a long-running worker never carries it to the next one.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class ActorStore implements ActorRunner, CurrentActor, CurrentActorSetter

@@ -8,6 +8,8 @@ use Carbon\CarbonImmutable;
 
 /**
  * The window of time a caller asks about, from its start until its end.
+ *
+ * @deprecated
  */
 final readonly class TimeWindowSelection
 {

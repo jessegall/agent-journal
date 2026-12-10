@@ -15,6 +15,8 @@ use Closure;
  * Keeps the ordered references of a numbered page the byte budget shortened, and resolves the omitted ones again under
  * the caller's current authorization when its continuation comes back. A retained page is walked to its end before
  * the next numbered page, which is a new live read.
+ *
+ * @deprecated
  */
 final readonly class RetainedPageStore
 {

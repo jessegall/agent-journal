@@ -12,6 +12,8 @@ use Spatie\LaravelData\Support\DataProperty;
 
 /**
  * Reads a text in lower case, such as an id stored that way and given in any case.
+ *
+ * @deprecated
  */
 final class LowercaseCast implements Cast
 {

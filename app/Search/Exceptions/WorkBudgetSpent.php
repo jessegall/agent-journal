@@ -8,6 +8,8 @@ use RuntimeException;
 
 /**
  * A provider charged more work than its call allows; the search counts the source as out of time for this call.
+ *
+ * @deprecated
  */
 final class WorkBudgetSpent extends RuntimeException
 {

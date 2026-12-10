@@ -18,6 +18,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * The owner's share gateways: whether sharing runs, every revision with its readiness, endpoint and the shares disabling
  * it would revoke, and what configuring a gateway offers.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class GatewaysPage extends PageObject

@@ -11,6 +11,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * One section of a skill: a stable key, its heading, and its Markdown written inline or taken from a Markdown part.
+ *
+ * @deprecated
  */
 final class SkillSection extends Data
 {

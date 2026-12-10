@@ -10,6 +10,8 @@ use App\Processes\ProcessCommand;
 
 /**
  * @extends ProcessCommand<RecordedProcessRunData>
+ *
+ * @deprecated
  */
 final readonly class RecordProcessRunCommand extends ProcessCommand
 {

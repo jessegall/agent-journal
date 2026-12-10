@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * A signed-in user admitted to inboxes but not the owner: it may use the inboxes it is in and nothing else of the journal.
+ *
+ * @deprecated
  */
 final class InboxMemberAuthority extends Dto implements AuthoritySource
 {

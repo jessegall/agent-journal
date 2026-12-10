@@ -11,6 +11,8 @@ use App\Support\Resolver\Attributes\Lock;
 
 /**
  * Makes the one change of the agent session its command names.
+ *
+ * @deprecated
  */
 final readonly class StartAgentSessionTurnHandler implements CommandHandler
 {

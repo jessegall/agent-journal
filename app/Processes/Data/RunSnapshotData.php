@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * The whole current state of one run with the number of the last live update it includes; a client that missed an
  * update starts again from a snapshot.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class RunSnapshotData extends Data

@@ -6,6 +6,9 @@ namespace App\States\Contracts\Work;
 
 use App\States\Data\StackTarget;
 
+/**
+ * @deprecated
+ */
 interface CallerStackTargetReader
 {
     /**

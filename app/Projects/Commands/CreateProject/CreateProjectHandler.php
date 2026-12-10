@@ -15,6 +15,8 @@ use PhpOption\Option;
 /**
  * Finds the project of the key, or makes it, with the end of its id added to its folder name when another project's
  * folder has that name.
+ *
+ * @deprecated
  */
 final readonly class CreateProjectHandler implements CommandHandler
 {

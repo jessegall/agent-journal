@@ -59,6 +59,8 @@ use PhpOption\Option;
  * @property-read ActorReference $target
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class Question extends JournalModel implements AuthoredModel, ProjectOwned, RootModel
 {

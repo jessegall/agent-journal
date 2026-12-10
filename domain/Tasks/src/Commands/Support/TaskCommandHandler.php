@@ -12,6 +12,8 @@ use Domain\Tasks\Models\TaskRun;
 
 /**
  * The base of every Tasks handler, with the one check the run commands share.
+ *
+ * @deprecated
  */
 abstract readonly class TaskCommandHandler implements CommandHandler
 {

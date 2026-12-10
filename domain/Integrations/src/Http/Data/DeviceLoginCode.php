@@ -7,6 +7,9 @@ namespace Domain\Integrations\Http\Data;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
+/**
+ * @deprecated
+ */
 #[TypeScript]
 final class DeviceLoginCode extends Data
 {

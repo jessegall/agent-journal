@@ -15,6 +15,8 @@ use App\Processes\Support\PipelineAdapter;
  * Reads the next item of a list through the and-or pipeline.
  *
  * @extends PipelineAdapter<ListItemReading, NodeRead>
+ *
+ * @deprecated
  */
 final readonly class ParseListItem extends PipelineAdapter
 {

@@ -22,6 +22,8 @@ use Carbon\CarbonImmutable;
 /**
  * One state on a stack, with the frame id it is stored under, its state type and the time it entered the stack, which
  * never changes while the frame lives; the state and its type are its identity.
+ *
+ * @deprecated
  */
 final readonly class Frame
 {

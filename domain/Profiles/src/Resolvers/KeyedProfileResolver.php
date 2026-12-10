@@ -15,6 +15,8 @@ use Domain\Profiles\Models\Profile;
  * The profile of this key; an unknown key is refused as a missing profile.
  *
  * @extends AbstractResolver<Profile>
+ *
+ * @deprecated
  */
 final class KeyedProfileResolver extends AbstractResolver
 {

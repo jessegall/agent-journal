@@ -11,6 +11,8 @@ use Composer\Autoload\ClassLoader;
 /**
  * The class a PHP file declares, read from Composer's PSR-4 roots: each domain's src folder maps to its own
  * namespace, which Laravel's guess from the base path cannot know. Each instance holds a snapshot of the roots.
+ *
+ * @deprecated
  */
 final class Psr4ClassNameReader
 {

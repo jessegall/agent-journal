@@ -9,6 +9,9 @@ use Domain\Scripts\Data\ScriptDiagnostic;
 use Domain\Scripts\Data\ScriptRange;
 use Spatie\LaravelData\Dto;
 
+/**
+ * @deprecated
+ */
 final class ScriptValidation extends Dto
 {
     /**

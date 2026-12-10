@@ -17,6 +17,8 @@ use Illuminate\Support\Collection;
 
 /**
  * Asks every session that holds the project and refuses when one works in it or did not answer.
+ *
+ * @deprecated
  */
 final readonly class RequestProjectRemovalHandler implements CommandHandler
 {

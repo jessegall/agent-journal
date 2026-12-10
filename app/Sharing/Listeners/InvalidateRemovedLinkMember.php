@@ -10,6 +10,9 @@ use App\Bus\Contracts\Events\Listener;
 use App\Records\Events\LinkRemoved;
 use App\Sharing\Commands\InvalidateLinkApprovals\InvalidateLinkApprovalsCommand;
 
+/**
+ * @deprecated
+ */
 #[InCommandTransaction]
 
 /**

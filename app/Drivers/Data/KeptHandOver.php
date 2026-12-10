@@ -8,6 +8,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * A reserved turn the dispatcher hands to the driver owner, as one line on the owner's control socket.
+ *
+ * @deprecated
  */
 final class KeptHandOver extends Data
 {

@@ -18,6 +18,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One skill beside the Skills list, at its own address: where it is turned on or off and given to profiles as Access
  * or Mandatory.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class SkillShowPage extends SkillsPageLayout

@@ -20,6 +20,8 @@ use Illuminate\Console\Command;
  * The local owner activates the proposal in config/journal.php (profiles): it is checked whole, and each profile gets its next
  * revision only when every one passes. Before the owner signs up the journal installs the built-ins itself, so every
  * update brings a changed built-in definition; an unchanged one adds no revision.
+ *
+ * @deprecated
  */
 final class ProfileActivateCommand extends Command
 {

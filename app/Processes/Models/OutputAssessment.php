@@ -57,6 +57,8 @@ use Spatie\LaravelData\DataCollection;
  * @property-read SegmentRun $segmentRun
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class OutputAssessment extends JournalModel implements ProjectOwned
 {

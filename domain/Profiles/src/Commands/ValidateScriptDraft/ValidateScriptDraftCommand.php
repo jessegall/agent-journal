@@ -11,6 +11,8 @@ use Domain\Profiles\ProfileCommand;
 
 /**
  * @extends ProfileCommand<ProfileDraftData>
+ *
+ * @deprecated
  */
 #[RetainedActorRequestKey]
 final readonly class ValidateScriptDraftCommand extends ProfileCommand

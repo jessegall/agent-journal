@@ -94,6 +94,8 @@ use PhpOption\Option;
  * @property-read RunStatus $run_status
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class SegmentRun extends JournalModel
 {

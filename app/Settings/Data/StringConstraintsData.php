@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The shortest and longest text a setting accepts, in UTF-8 bytes.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class StringConstraintsData extends Data implements CatalogueConstraint

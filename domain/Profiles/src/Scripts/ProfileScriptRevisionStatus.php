@@ -8,7 +8,9 @@ use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Resolvers\KeyedProfileResolver;
 use Domain\Scripts\Contracts\ScriptRevisionStatus;
 
-/** Rejects rehearsals of a profile revision once its owner retires it. */
+/** Rejects rehearsals of a profile revision once its owner retires it. 
+ * @deprecated
+ */
 final readonly class ProfileScriptRevisionStatus implements ScriptRevisionStatus
 {
     public function isRetired(string $key, int $revision): bool

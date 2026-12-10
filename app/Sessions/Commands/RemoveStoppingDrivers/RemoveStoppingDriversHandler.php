@@ -18,6 +18,8 @@ use Illuminate\Support\Collection;
  * Removes the container of each driver in the next batch told to stop whose removal is due, and completes its stop
  * once Docker confirms the container gone; when Docker cannot be reached or refuses, the stop stays on record and is
  * tried again later.
+ *
+ * @deprecated
  */
 final readonly class RemoveStoppingDriversHandler implements CommandHandler
 {

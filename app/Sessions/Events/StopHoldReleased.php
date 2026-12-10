@@ -9,6 +9,8 @@ use App\Sessions\Contracts\SessionFact;
 /**
  * The owner released one exact hold of a session: only the hold of that id ends, so a release of an earlier hold
  * never clears a newer one.
+ *
+ * @deprecated
  */
 final readonly class StopHoldReleased implements SessionEvent, SessionFact
 {

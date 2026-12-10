@@ -9,6 +9,8 @@ use App\Domains\DomainEntry;
 /**
  * One step a domain runs every time the application boots, such as loading its migrations or registering its
  * numbered models; the container builds it, so it asks for what it needs in its constructor.
+ *
+ * @deprecated
  */
 interface DomainBootstrapper
 {

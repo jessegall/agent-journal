@@ -11,6 +11,9 @@ use App\Projects\Contracts\CurrentProject;
 use App\Shell\Commands\ImportRuleProposals\ImportRuleProposalsCommand;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class ImportRuleProposalsPageController
 {
     #[DispatchesCommand(ImportRuleProposalsCommand::class)]

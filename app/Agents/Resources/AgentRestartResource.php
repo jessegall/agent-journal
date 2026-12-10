@@ -19,6 +19,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One restart of an agent's running session: the settings it applies, where it stands and why it failed.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class AgentRestartResource extends Resource

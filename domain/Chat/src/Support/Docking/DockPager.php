@@ -27,6 +27,8 @@ use Illuminate\Support\Collection;
  * One page of the cards docked in a chat, as the viewer may see them: entries read newest first in
  * batches, each type's cards composed by its owner in one batch, then put back in entry order. A page stops at its
  * card limit, its scan limit or its byte budget, and never says what it left out or why.
+ *
+ * @deprecated
  */
 final readonly class DockPager
 {

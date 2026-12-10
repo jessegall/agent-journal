@@ -9,6 +9,9 @@ use Domain\Documents\Support\Mcp\Concerns\PublicationArguments;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\Type;
 
+/**
+ * @deprecated
+ */
 abstract class PublicationReadTool extends JournalReadTool
 {
     use PublicationArguments;

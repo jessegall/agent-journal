@@ -11,6 +11,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * The account is made only from a draft with its name and email; otherwise setup goes back to the name step.
+ *
+ * @deprecated
  */
 final readonly class IncompleteDraftRedirect
 {

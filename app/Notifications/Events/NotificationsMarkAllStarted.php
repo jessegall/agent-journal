@@ -8,6 +8,8 @@ use App\Notifications\Contracts\NotificationsMarkAllEvent;
 
 /**
  * Marking every notification read began, up to the sequence given.
+ *
+ * @deprecated
  */
 final readonly class NotificationsMarkAllStarted implements NotificationEvent, NotificationsMarkAllEvent
 {

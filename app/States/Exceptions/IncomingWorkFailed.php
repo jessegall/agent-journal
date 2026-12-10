@@ -12,6 +12,8 @@ use Throwable;
 /**
  * Incoming work failed before the stack was touched; the hook answers that the service is unavailable and nothing
  * of the hook is saved.
+ *
+ * @deprecated
  */
 final class IncomingWorkFailed extends RuntimeException
 {

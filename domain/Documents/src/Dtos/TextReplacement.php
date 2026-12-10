@@ -8,6 +8,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * A draft edit that replaces one exact piece of the body, which must be there once.
+ *
+ * @deprecated
  */
 final class TextReplacement extends Dto
 {

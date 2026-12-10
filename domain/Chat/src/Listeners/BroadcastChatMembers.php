@@ -14,6 +14,8 @@ use Generator;
 /**
  * An actor joining or leaving a chat changes its members, so the members it has now read them again; one who left
  * hears nothing more of the chat.
+ *
+ * @deprecated
  */
 final readonly class BroadcastChatMembers implements Listener
 {

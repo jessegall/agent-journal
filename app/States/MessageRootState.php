@@ -24,6 +24,9 @@ use App\States\StartPayloads\ReplyMessageStart;
 use App\States\StartPayloads\SessionStart;
 use Generator;
 
+/**
+ * @deprecated
+ */
 #[StateType('core.messages.root', schemaVersion: 1)]
 final class MessageRootState extends SessionRootState
 {

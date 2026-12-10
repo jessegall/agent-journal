@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One installed module's rule bundle waiting for the owner, with the exact digest an approval binds.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class BundleListItemData extends Data

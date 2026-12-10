@@ -11,6 +11,8 @@ use Illuminate\Support\ServiceProvider;
 
 /**
  * Core's text: reading any record's versioned text, with its routes for signed agents and signed-in users.
+ *
+ * @deprecated
  */
 final class TextServiceProvider extends ServiceProvider
 {

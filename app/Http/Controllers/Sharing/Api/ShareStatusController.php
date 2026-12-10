@@ -10,6 +10,8 @@ use App\Sharing\Data\ShareProposalList;
 
 /**
  * Answers the current actor's share proposals.
+ *
+ * @deprecated
  */
 final readonly class ShareStatusController
 {

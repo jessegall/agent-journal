@@ -12,6 +12,8 @@ use Domain\Plans\PlanCommand;
  * Adds a phase after the plan's last one and answers its id; the phase takes the plan's next phase number.
  *
  * @extends PlanCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class AddPhaseCommand extends PlanCommand
 {

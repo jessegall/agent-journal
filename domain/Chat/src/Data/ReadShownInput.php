@@ -13,6 +13,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The incoming messages a user deliberately read in one conversation: the ids the timeline showed, at most a page.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ReadShownInput extends Data

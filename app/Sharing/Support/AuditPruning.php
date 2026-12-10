@@ -6,6 +6,8 @@ namespace App\Sharing\Support;
 
 /**
  * What one PruneShareAudit run did: how many audit rows past their retention it removed, and whether more wait.
+ *
+ * @deprecated
  */
 final readonly class AuditPruning
 {

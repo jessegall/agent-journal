@@ -8,6 +8,9 @@ use App\Sessions\Support\StartProfileKey;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Dto;
 
+/**
+ * @deprecated
+ */
 final class ShowProfileDraftPayload extends Dto
 {
     public function __construct(

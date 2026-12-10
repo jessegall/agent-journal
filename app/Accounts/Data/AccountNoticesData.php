@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The owner's open account notices, shown in the bar of every page.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class AccountNoticesData extends Data

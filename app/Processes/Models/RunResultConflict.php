@@ -24,6 +24,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property-read ProcessRun $run
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 #[Table('run_result_conflicts')]
 final class RunResultConflict extends JournalModel

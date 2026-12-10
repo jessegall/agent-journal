@@ -14,6 +14,8 @@ use Illuminate\Support\Collection;
 
 /**
  * Reads what a task waits on, with the tasks it waits for, for a handler that refuses or reviews unmet waits.
+ *
+ * @deprecated
  */
 trait ResolvesTaskWaits
 {

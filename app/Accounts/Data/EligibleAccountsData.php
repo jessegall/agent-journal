@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * The accounts the owner may choose for a start of one driver, in the order the Accounts page lists them, and the
  * models the start's profile permits, its default first; none when no profile was named.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class EligibleAccountsData extends Data

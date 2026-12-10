@@ -10,6 +10,8 @@ use Throwable;
 /**
  * A stored settings document whose structure is broken as a whole, so no single entry can be reset; an operator must
  * look at it. The message names the owner and what is broken, never the stored content.
+ *
+ * @deprecated
  */
 final class SettingsDocumentInvalid extends RuntimeException
 {

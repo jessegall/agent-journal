@@ -13,6 +13,8 @@ use App\Drivers\Dtos\DriverInput;
  * A driver whose runs are containers of its own image, started by the journal and kept between turns: one provider
  * process reads its input as JSON lines on stdin and writes its output as JSON lines on stdout, and the driver says
  * what those lines are.
+ *
+ * @deprecated
  */
 interface ContainerDriver extends AgentDriver, DockerImage
 {

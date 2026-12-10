@@ -15,6 +15,9 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
+/**
+ * @deprecated
+ */
 #[IsReadOnly]
 #[Name(PlanReadResult::TOOL)]
 #[Description('Read a plan with its progress, phases, and optionally its brief and notes.')]

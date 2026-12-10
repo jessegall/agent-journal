@@ -9,6 +9,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * How an account signs in to its driver: the driver's own OAuth sign-in, or a long-lived provider token or an API
  * key the owner gives, which the journal passes on to the driver.
+ *
+ * @deprecated
  */
 #[TypeScript]
 enum SignInMethod: string

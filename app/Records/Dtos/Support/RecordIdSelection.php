@@ -6,6 +6,8 @@ namespace App\Records\Dtos\Support;
 
 /**
  * The records a caller asks for, by their ids.
+ *
+ * @deprecated
  */
 final readonly class RecordIdSelection
 {

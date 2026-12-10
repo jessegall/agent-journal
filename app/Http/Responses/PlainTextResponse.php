@@ -8,6 +8,8 @@ use Illuminate\Http\Response;
 
 /**
  * An answer a script on the owner's machine reads as plain text, never kept by a cache.
+ *
+ * @deprecated
  */
 final class PlainTextResponse extends Response
 {

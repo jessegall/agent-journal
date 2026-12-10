@@ -11,6 +11,8 @@ use Domain\Tasks\TaskCommand;
  * right as the start it follows.
  *
  * @extends TaskCommand<null>
+ *
+ * @deprecated
  */
 final readonly class RecordTaskStartWaitCommand extends TaskCommand
 {

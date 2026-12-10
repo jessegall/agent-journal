@@ -9,6 +9,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * How much an activity entry matters: a detail only the full feed shows, an entry of the Activity panel, or one worth
  * a line in the agent's activity feed.
+ *
+ * @deprecated
  */
 #[TypeScript]
 enum ActivityLevel: int

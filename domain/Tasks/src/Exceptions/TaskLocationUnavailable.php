@@ -12,6 +12,8 @@ use RuntimeException;
 /**
  * A brief excerpt a search pointed at that is no longer there: the brief changed since, or the excerpt id is not
  * one the search issued. It answers like a record that is unavailable, with no fallback to the summary.
+ *
+ * @deprecated
  */
 final class TaskLocationUnavailable extends RuntimeException implements CodedRefusal, CommandRefusal
 {

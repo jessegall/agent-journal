@@ -10,6 +10,8 @@ use SensitiveParameter;
 /**
  * The one-time code a script fetched by one line hands something to the journal with: fresh random bytes per request,
  * of which the journal keeps only a keyed digest, so a stored row never holds a code that could be replayed.
+ *
+ * @deprecated
  */
 final readonly class OneTimeCode
 {

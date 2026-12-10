@@ -10,6 +10,8 @@ use App\States\HookReply;
 
 /**
  * A hook call with the reply the driver gets, ready to be saved with its stack.
+ *
+ * @deprecated
  */
 final readonly class RenderedCall
 {

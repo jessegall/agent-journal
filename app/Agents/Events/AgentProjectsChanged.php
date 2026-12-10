@@ -13,6 +13,8 @@ use App\Http\Navigation\Contracts\ClientUpdate;
 /**
  * An agent's projects changed: it works in these projects from its next start, starting in the main one, or in
  * scratch when it has none; its records moved from the earlier owner when its main project changed.
+ *
+ * @deprecated
  */
 final readonly class AgentProjectsChanged implements AgentProjectEvent, ClientUpdate, ListSubjectFact
 {

@@ -17,6 +17,8 @@ use Illuminate\Database\Eloquent\Collection;
 /**
  * Turns a committed change of a docked source into a change of each chat docking it, so the docks showing it read
  * its card again; a source docked nowhere changes no page, and a fact that changes pages anyway is left as it is.
+ *
+ * @deprecated
  */
 final readonly class BroadcastDockedSourceChange implements Listener
 {

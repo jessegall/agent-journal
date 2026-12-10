@@ -11,6 +11,8 @@ use App\States\Frames\Frame;
  * Which frames a stack held and which of them were live before a change, so the change's lifecycle moments can be
  * read once it is made: the frames that went live, the frames that stopped being live and the frame that is the
  * live top again.
+ *
+ * @deprecated
  */
 final readonly class StackSnapshot
 {

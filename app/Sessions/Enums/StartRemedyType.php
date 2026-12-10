@@ -6,6 +6,8 @@ namespace App\Sessions\Enums;
 
 /**
  * What the one next step of a refused start leads to, which the browser maps to a field or an action.
+ *
+ * @deprecated
  */
 enum StartRemedyType: string
 {

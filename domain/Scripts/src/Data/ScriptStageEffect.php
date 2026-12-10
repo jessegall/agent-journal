@@ -8,6 +8,9 @@ use Domain\Scripts\Enums\ScriptEffectType;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
+/**
+ * @deprecated
+ */
 #[TypeScript]
 final class ScriptStageEffect extends Data
 {

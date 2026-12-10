@@ -6,6 +6,8 @@ namespace Domain\Plans\Events;
 
 /**
  * A phase moved on to its next revision.
+ *
+ * @deprecated
  */
 final readonly class PhaseRevisionAdvanced implements PlanEvent
 {

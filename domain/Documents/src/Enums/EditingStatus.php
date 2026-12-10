@@ -8,6 +8,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * Whether a document is free to edit, in a draft of the viewer's own, or held by someone else.
+ *
+ * @deprecated
  */
 #[TypeScript]
 enum EditingStatus: string

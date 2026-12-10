@@ -13,6 +13,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * The projects a request reads: all of them, one, or none, where none still sees Global records.
+ *
+ * @deprecated
  */
 final class ProjectSelection extends Dto
 {

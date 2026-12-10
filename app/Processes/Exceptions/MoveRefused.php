@@ -13,6 +13,8 @@ use RuntimeException;
 /**
  * A run cannot go on under a number: another actor runs it, it was admitted to wait in the foreground, or its
  * foreground wait has not passed yet.
+ *
+ * @deprecated
  */
 final class MoveRefused extends RuntimeException implements CodedRefusal, CommandRefusal
 {

@@ -9,6 +9,8 @@ use RuntimeException;
 
 /**
  * A clone of a picked repository that cannot go on: it is not waiting or cloning any more.
+ *
+ * @deprecated
  */
 final class GithubImportRefused extends RuntimeException implements CommandRefusal
 {

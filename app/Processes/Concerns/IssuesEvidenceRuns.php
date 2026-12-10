@@ -32,6 +32,8 @@ use App\Support\Time\Dtos\TimingVerdict;
  * Issues evidence permits for known command lines and turns a used permit into an evidence-only run: the line is
  * classified again, keeps its full output and never answers the agent. The run's admission id is the permit's, so a
  * second start of the permit fails on that key.
+ *
+ * @deprecated
  */
 trait IssuesEvidenceRuns
 {

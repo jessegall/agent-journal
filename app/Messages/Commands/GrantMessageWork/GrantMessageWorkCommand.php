@@ -11,6 +11,8 @@ use App\Messages\MessageCommand;
  * that grant.
  *
  * @extends MessageCommand<bool>
+ *
+ * @deprecated
  */
 final readonly class GrantMessageWorkCommand extends MessageCommand
 {

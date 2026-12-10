@@ -9,6 +9,9 @@ use Domain\Comments\Contracts\CommentSource;
 use Domain\Comments\Http\Requests\CommentLocationRequest;
 use Illuminate\Http\JsonResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class CommentLocationController
 {
     public function __invoke(

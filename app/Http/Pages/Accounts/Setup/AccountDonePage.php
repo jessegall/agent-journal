@@ -13,6 +13,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The account is made and signed in: a greeting by the first name, and the way on to connecting a project.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class AccountDonePage extends AccountSetupPageLayout

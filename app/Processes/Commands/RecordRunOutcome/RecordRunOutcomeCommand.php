@@ -13,6 +13,8 @@ use App\Processes\ProcessCommand;
  * run it.
  *
  * @extends ProcessCommand<null>
+ *
+ * @deprecated
  */
 final readonly class RecordRunOutcomeCommand extends ProcessCommand
 {

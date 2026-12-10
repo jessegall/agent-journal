@@ -8,6 +8,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * How far a record got, as a count of finished steps out of all of them.
+ *
+ * @deprecated
  */
 final class SummaryProgress extends Dto
 {

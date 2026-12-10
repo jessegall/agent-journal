@@ -10,6 +10,9 @@ use App\Projects\Models\ProjectExportAttempt;
 use App\Resolvers\Projects\ProjectExportAttemptResolver;
 use App\Support\Resolver\Attributes\Lock;
 
+/**
+ * @deprecated
+ */
 final readonly class RecordProjectExportPathHandler implements CommandHandler
 {
     /**

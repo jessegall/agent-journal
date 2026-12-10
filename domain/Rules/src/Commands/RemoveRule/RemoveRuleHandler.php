@@ -11,6 +11,8 @@ use Domain\Rules\Resolvers\RuleResolver;
 
 /**
  * Removes the rule under its row lock and notifies listeners once that has committed.
+ *
+ * @deprecated
  */
 final readonly class RemoveRuleHandler extends RuleCommandHandler
 {

@@ -12,6 +12,8 @@ use RuntimeException;
 
 /**
  * A resume of a run that is no longer the task's current started run, such as one left behind by a block and a restart.
+ *
+ * @deprecated
  */
 final class TaskRunStale extends RuntimeException implements CodedRefusal, CommandRefusal
 {

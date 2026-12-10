@@ -16,6 +16,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The flowchart of a compiled script, one graph for the chart and the Mermaid export alike: a node for each trigger,
  * instruction, policy step and terminal, an edge for each port, and a rank and order for each node. Pending and
  * uncertain are not ports, so the graph has no retry loop.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class FlowGraphData extends Data

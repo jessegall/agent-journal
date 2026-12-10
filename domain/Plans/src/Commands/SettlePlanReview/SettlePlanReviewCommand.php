@@ -11,6 +11,8 @@ use Domain\Plans\PlanCommand;
  * Settles the review of one plan. Only ApprovePlanReview, RequestPlanChanges run it.
  *
  * @extends PlanCommand<null>
+ *
+ * @deprecated
  */
 final readonly class SettlePlanReviewCommand extends PlanCommand
 {

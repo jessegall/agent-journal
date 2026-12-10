@@ -12,6 +12,8 @@ use App\Http\Enums\PageData;
  * A reminder fact that changes what the reminders list shows.
  *
  * @phpstan-require-implements ListSubjectFact
+ *
+ * @deprecated
  */
 trait ChangesReminderList
 {

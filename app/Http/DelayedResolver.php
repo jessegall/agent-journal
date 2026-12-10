@@ -15,6 +15,8 @@ use Inertia\ProvidesScrollMetadata;
 /**
  * A prop's resolver made the first time it is read, inside the context it reads in: a value Inertia never selects
  * makes neither the context nor the resolver.
+ *
+ * @deprecated
  */
 final class DelayedResolver
 {

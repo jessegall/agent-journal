@@ -6,6 +6,8 @@ namespace App\States\Contracts\Work;
 
 /**
  * A domain whose incoming work every hook accepts before the agent's stack is restored.
+ *
+ * @deprecated
  */
 interface IncomingWorkProvider
 {

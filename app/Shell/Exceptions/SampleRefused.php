@@ -12,6 +12,8 @@ use RuntimeException;
 
 /**
  * An evidence sample for a request cannot be approved, started or settled now; the message names the next step.
+ *
+ * @deprecated
  */
 final class SampleRefused extends RuntimeException implements CodedRefusal, CommandRefusal
 {

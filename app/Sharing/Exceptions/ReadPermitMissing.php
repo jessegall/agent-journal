@@ -9,6 +9,8 @@ use LogicException;
 /**
  * A read named a permit this request never issued, or one already taken: only the share bridge issues permits, and
  * each is taken once.
+ *
+ * @deprecated
  */
 final class ReadPermitMissing extends LogicException
 {

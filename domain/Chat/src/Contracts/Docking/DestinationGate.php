@@ -8,6 +8,8 @@ use Domain\Chat\Support\Cards\DockDestination;
 
 /**
  * Says whether a viewer may open a declared page with these arguments, so a card offers only the pages it may.
+ *
+ * @deprecated
  */
 interface DestinationGate
 {

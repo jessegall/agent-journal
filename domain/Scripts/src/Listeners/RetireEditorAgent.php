@@ -11,6 +11,8 @@ use Domain\Scripts\Events\ScriptEditorRemoved;
 
 /**
  * Retires the agent of a removed script editor in the removal's own transaction, which also takes it out of its chat.
+ *
+ * @deprecated
  */
 #[InCommandTransaction]
 final readonly class RetireEditorAgent implements TransactionResultListener

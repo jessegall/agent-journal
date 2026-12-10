@@ -6,6 +6,9 @@ namespace Domain\Chat\Http\Support;
 
 use Illuminate\Contracts\Encryption\Encrypter;
 
+/**
+ * @deprecated
+ */
 final readonly class ChatOccurrenceTokenCodec
 {
     public function __construct(private Encrypter $encryption, private ScrollTokenReader $tokens) {}

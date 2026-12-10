@@ -17,6 +17,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * A profile's shared draft as every editor reads it: its revision, its script text and command definitions, and what
  * checking it found, against the catalogue it was checked with.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ProfileDraftData extends Data

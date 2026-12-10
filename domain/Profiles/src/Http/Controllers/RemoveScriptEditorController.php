@@ -11,6 +11,9 @@ use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Commands\RemoveScriptEditor\RemoveScriptEditorCommand;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class RemoveScriptEditorController
 {
     #[DispatchesCommand(RemoveScriptEditorCommand::class)]

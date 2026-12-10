@@ -12,6 +12,8 @@ use App\Notifications\NotificationCommand;
  * many went. Only the commands that end a recipient's access to a target run it.
  *
  * @extends NotificationCommand<int>
+ *
+ * @deprecated
  */
 final readonly class HideNotificationReceiptsCommand extends NotificationCommand
 {

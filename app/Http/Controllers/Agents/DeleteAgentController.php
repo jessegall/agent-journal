@@ -13,6 +13,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * The owner deletes an agent from its page: it is retired and marked deleted, and its record and history stay.
+ *
+ * @deprecated
  */
 final readonly class DeleteAgentController
 {

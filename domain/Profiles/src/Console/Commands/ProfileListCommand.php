@@ -10,6 +10,8 @@ use Illuminate\Console\Command;
 
 /**
  * Lists the installation's profiles by key: label, current revision and whether new starts may still choose it.
+ *
+ * @deprecated
  */
 final class ProfileListCommand extends Command
 {

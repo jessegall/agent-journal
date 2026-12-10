@@ -11,6 +11,8 @@ use RuntimeException;
 
 /**
  * An actor that cannot be reached: missing, retired or not allowed, which all read the same.
+ *
+ * @deprecated
  */
 final class ActorUnavailable extends RuntimeException implements CommandRefusal
 {

@@ -18,6 +18,8 @@ use PhpOption\Some;
  * the default; the saved preview lasts ten minutes.
  *
  * @extends SharingCommand<SavedSharePreview>
+ *
+ * @deprecated
  */
 final readonly class SaveSharePreviewCommand extends SharingCommand implements ShareScopeCommand
 {

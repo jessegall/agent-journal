@@ -16,6 +16,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * The share the owner's detail page or reveal action names, the tab the detail shows and the audit page it shows.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class ShareRequest extends FormRequest

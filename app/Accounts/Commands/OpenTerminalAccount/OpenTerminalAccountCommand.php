@@ -13,6 +13,8 @@ use App\Support\Data\RecordIdentity;
  * the registration of a terminal session runs it.
  *
  * @extends AccountCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class OpenTerminalAccountCommand extends AccountCommand
 {

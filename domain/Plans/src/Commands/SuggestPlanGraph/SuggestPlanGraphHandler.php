@@ -16,6 +16,8 @@ use Domain\Tasks\Support\TaskGraphVersion;
 /**
  * Works out the waits the plan's tasks need from the waits they have now and keeps the suggestion for the actor, in
  * place of what they kept before.
+ *
+ * @deprecated
  */
 final readonly class SuggestPlanGraphHandler extends PlanCommandHandler
 {

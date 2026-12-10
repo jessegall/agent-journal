@@ -13,6 +13,8 @@ use Illuminate\Container\Attributes\Scoped;
  * is known by the request key the Idempotency-Key header gives.
  *
  * @extends DataFormRequest<SignInCode>
+ *
+ * @deprecated
  */
 #[Scoped]
 final class SubmitSignInCodeRequest extends DataFormRequest

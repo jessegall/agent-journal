@@ -16,6 +16,8 @@ use PhpOption\Option;
 
 /**
  * Maps single-record assignment arguments and outcomes for MCP.
+ *
+ * @deprecated
  */
 abstract class AssignmentWriteTool extends JournalWriteTool
 {

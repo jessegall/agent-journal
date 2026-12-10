@@ -18,6 +18,8 @@ use PhpOption\Option;
  * writes or replays it; none before it ran.
  *
  * @extends AbstractResolver<Option<ShellReceipt>>
+ *
+ * @deprecated
  */
 final class LockedCallerReceiptResolver extends AbstractResolver
 {

@@ -22,6 +22,8 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 /**
  * A tab of an agent's page that a domain adds for one of its record lists, such as its tasks or its inboxes: the records
  * are read a page at a time as the tab scrolls.
+ *
+ * @deprecated
  */
 abstract class AgentRecordsPageLayout extends AgentShowPageLayout
 {

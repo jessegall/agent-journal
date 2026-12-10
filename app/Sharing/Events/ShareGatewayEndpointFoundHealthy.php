@@ -8,6 +8,8 @@ use App\Sharing\Contracts\ShareGatewayEvent;
 
 /**
  * A share gateway endpoint was found healthy.
+ *
+ * @deprecated
  */
 final readonly class ShareGatewayEndpointFoundHealthy implements ShareEvent, ShareGatewayEvent
 {

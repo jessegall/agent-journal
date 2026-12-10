@@ -11,6 +11,8 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
  * Where one effective field of a profile's start policy came from.
+ *
+ * @deprecated
  */
 #[MapName(SnakeCaseMapper::class)]
 final class FieldOrigin extends Data

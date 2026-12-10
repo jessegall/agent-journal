@@ -10,6 +10,8 @@ use Domain\Documents\DocumentCommand;
  * Settles a document at the revision the settler read, with the reason it needs no more attention.
  *
  * @extends DocumentCommand<null>
+ *
+ * @deprecated
  */
 final readonly class SettleDocumentCommand extends DocumentCommand
 {

@@ -34,6 +34,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * Builds a menu for the actor of this request: the items of every installed domain whose domain and target are on and
  * whose checks allow the actor, each bound to the record given, in groups ordered by their lowest position then key,
  * and items by position then full key, so install order never shows; a group left with no item is dropped.
+ *
+ * @deprecated
  */
 final readonly class RecordMenuBuilder implements RecordMenusContract
 {

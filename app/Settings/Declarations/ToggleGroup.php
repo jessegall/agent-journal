@@ -11,6 +11,8 @@ use App\Settings\SettingKey;
 
 /**
  * A named group of settings that can be switched on and off as a whole; while it is off, its settings do not apply.
+ *
+ * @deprecated
  */
 final readonly class ToggleGroup implements GroupDeclaration
 {

@@ -13,6 +13,8 @@ use Illuminate\Container\Attributes\Scoped;
  * The saved template a template's page is about; one that is gone is not found.
  *
  * @extends PageDataResolver<ScriptTemplatePageTargetData>
+ *
+ * @deprecated
  */
 #[Scoped]
 final class ScriptTemplatePageTargetDataResolver extends PageDataResolver

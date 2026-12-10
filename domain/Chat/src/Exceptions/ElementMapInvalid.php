@@ -8,6 +8,8 @@ use LogicException;
 
 /**
  * The map of elements to wire types names a class or a type twice, or leaves a element out.
+ *
+ * @deprecated
  */
 final class ElementMapInvalid extends LogicException
 {

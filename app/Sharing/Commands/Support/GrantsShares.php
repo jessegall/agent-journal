@@ -24,6 +24,8 @@ use App\Support\Reads\Contracts\ReadMeter;
  * takes a ReadMeter named meter, and what DiscoversShareScope asks for.
  *
  * @property-read ReadMeter $meter
+ *
+ * @deprecated
  */
 trait GrantsShares
 {

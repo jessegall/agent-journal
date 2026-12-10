@@ -11,6 +11,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * A container as the Engine API inspects it: its id, its state and the mounts Docker made for it.
+ *
+ * @deprecated
  */
 final class ContainerInspection extends Dto
 {

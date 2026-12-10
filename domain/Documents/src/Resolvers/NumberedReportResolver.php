@@ -16,6 +16,8 @@ use Illuminate\Support\Collection;
  * The shared, published reports with any of these numbers.
  *
  * @extends AbstractResolver<Collection<int, Report>>
+ *
+ * @deprecated
  */
 final class NumberedReportResolver extends AbstractResolver
 {

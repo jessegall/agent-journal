@@ -6,6 +6,9 @@ namespace Domain\Profiles\Support;
 
 use Domain\Profiles\Dtos\DraftReplacement;
 
+/**
+ * @deprecated
+ */
 final readonly class DraftLineReader
 {
     private function __construct(public int $start, public int $end) {}

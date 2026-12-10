@@ -11,6 +11,8 @@ use App\Processes\ProcessCommand;
  * reconciling lost runs run it.
  *
  * @extends ProcessCommand<null>
+ *
+ * @deprecated
  */
 final readonly class LoseSegmentRunCommand extends ProcessCommand
 {

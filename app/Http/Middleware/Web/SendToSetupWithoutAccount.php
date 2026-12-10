@@ -12,6 +12,8 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * While the journal has no account, signing in leads into setup, which makes the first one; every page that needs a
  * signed-in user sends a guest here first, so every request reaches setup.
+ *
+ * @deprecated
  */
 final readonly class SendToSetupWithoutAccount
 {

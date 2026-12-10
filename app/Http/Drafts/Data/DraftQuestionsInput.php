@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The noun whose guided draft questions are asked for.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class DraftQuestionsInput extends Data

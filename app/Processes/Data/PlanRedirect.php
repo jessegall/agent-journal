@@ -10,6 +10,8 @@ use Spatie\LaravelData\Data;
 /**
  * One descriptor operation of a planned command, in source order: the descriptor, what is done to it and its target
  * (a path, a descriptor number, or a here-document's text).
+ *
+ * @deprecated
  */
 final class PlanRedirect extends Data
 {

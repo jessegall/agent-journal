@@ -7,6 +7,8 @@ namespace Domain\Chat\Support;
 /**
  * The operation an agent's status follows: its id, what it is, the stage it stands at and the version a recovery
  * must name.
+ *
+ * @deprecated
  */
 final readonly class StatusFollowedOperation
 {

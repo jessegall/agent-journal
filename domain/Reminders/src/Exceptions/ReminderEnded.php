@@ -10,6 +10,8 @@ use RuntimeException;
 
 /**
  * The reminder is done or cancelled already, so it cannot be finished again.
+ *
+ * @deprecated
  */
 final class ReminderEnded extends RuntimeException implements CommandRefusal
 {

@@ -6,6 +6,8 @@ namespace App\Sharing\Support\Share;
 
 /**
  * Where a page of one relation is read: one share at one scope version, along one path and relation, in one order.
+ *
+ * @deprecated
  */
 final readonly class ShareLocation
 {

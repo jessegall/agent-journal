@@ -12,6 +12,8 @@ use Throwable;
 
 /**
  * A tool argument that is missing or not of the type its tool reads.
+ *
+ * @deprecated
  */
 final class ToolArgumentInvalid extends RuntimeException implements CodedRefusal, CommandRefusal
 {

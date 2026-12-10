@@ -12,6 +12,8 @@ use App\Http\Enums\PageData;
  * A problem fact that changes the owner's problem summary, console and history.
  *
  * @phpstan-require-implements ListSubjectFact
+ *
+ * @deprecated
  */
 trait ChangesProblemList
 {

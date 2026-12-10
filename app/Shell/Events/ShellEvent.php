@@ -8,5 +8,7 @@ use App\States\Contracts\Events\Event;
 
 /**
  * Something happened to the shell: its rules, their proposals, evidence and command receipts.
+ *
+ * @deprecated
  */
 interface ShellEvent extends Event {}

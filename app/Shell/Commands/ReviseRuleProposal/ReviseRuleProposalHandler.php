@@ -21,6 +21,8 @@ use Generator;
 
 /**
  * Adds the author's next revision; the request the proposal answers starts collecting again from it.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class ReviseRuleProposalHandler implements CommandHandler

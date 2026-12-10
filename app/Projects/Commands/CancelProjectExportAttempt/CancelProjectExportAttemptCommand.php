@@ -11,6 +11,8 @@ use App\Projects\ProjectCommand;
  * already confirmed stays confirmed.
  *
  * @extends ProjectCommand<null>
+ *
+ * @deprecated
  */
 final readonly class CancelProjectExportAttemptCommand extends ProjectCommand
 {

@@ -15,6 +15,8 @@ use ReflectionProperty;
 /**
  * One property of a reflected class as PHP declares it: its name, visibility, type, docblock, declaring class and
  * attributes, read once.
+ *
+ * @deprecated
  */
 final class ReflectedProperty
 {

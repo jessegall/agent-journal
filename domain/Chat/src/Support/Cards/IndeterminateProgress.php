@@ -9,6 +9,8 @@ use Domain\Chat\Enums\ElementType;
 
 /**
  * Progress whose total is unknown, shown by its label and no invented percentage.
+ *
+ * @deprecated
  */
 final readonly class IndeterminateProgress implements DockElement
 {

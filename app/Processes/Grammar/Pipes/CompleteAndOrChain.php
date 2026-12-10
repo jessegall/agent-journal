@@ -10,6 +10,8 @@ use App\Processes\Grammar\NodeRead;
 
 /**
  * Hands on the node of a whole and-or chain.
+ *
+ * @deprecated
  */
 final readonly class CompleteAndOrChain implements Pipe
 {

@@ -8,6 +8,8 @@ use App\Actors\ActorReference;
 
 /**
  * An actor was detached from an inbox.
+ *
+ * @deprecated
  */
 final readonly class InboxLeft implements InboxEvent
 {

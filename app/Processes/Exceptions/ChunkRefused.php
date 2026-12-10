@@ -13,6 +13,8 @@ use RuntimeException;
 /**
  * A captured chunk the journal cannot append as sent: its bytes are not strict base64, or it starts past the end of
  * what the journal already holds, which would leave a gap in the stream.
+ *
+ * @deprecated
  */
 final class ChunkRefused extends RuntimeException implements CodedRefusal, CommandRefusal
 {

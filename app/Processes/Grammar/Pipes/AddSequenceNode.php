@@ -14,6 +14,8 @@ use App\Support\Syntax\TokenCursor;
 
 /**
  * Opens the Sequence node of a scanned source and hands on the list to read into it.
+ *
+ * @deprecated
  */
 final readonly class AddSequenceNode implements Pipe
 {

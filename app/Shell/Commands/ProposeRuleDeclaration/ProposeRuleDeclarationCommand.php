@@ -12,6 +12,8 @@ use App\Shell\ShellCommand;
  * holding it alone and read before it is proposed; its request id makes a retry return the same proposal.
  *
  * @extends ShellCommand<ProposalReceipt>
+ *
+ * @deprecated
  */
 final readonly class ProposeRuleDeclarationCommand extends ShellCommand
 {

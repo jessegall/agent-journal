@@ -27,6 +27,9 @@ use Carbon\CarbonImmutable;
 use Generator;
 use Illuminate\Support\Collection;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 
 /**

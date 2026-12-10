@@ -41,6 +41,8 @@ use Generator;
 /**
  * An agent's work on the tasks it holds in hand, one state for all of them: the task taken last, or focused last, is
  * the one it works on, and closing that one moves the focus to the one before it.
+ *
+ * @deprecated
  */
 #[StateType('tasks.work', schemaVersion: 1)]
 final class WorkOnTasksState extends AgentState implements DurableState, FinishingState, InstructingState, UniqueState, WaitingState, WorkState

@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * Whether the reporter is on, with what the settings switch needs to turn it on: the settings' owner, the group and
  * the revision they were read at.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ReporterSwitchData extends Data

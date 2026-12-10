@@ -12,6 +12,8 @@ use Domain\Memory\MemoryCommand;
  * bus answers the first id from its receipt.
  *
  * @extends MemoryCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class SaveMemoryCommand extends MemoryCommand
 {

@@ -12,6 +12,8 @@ use Spatie\LaravelData\Dto;
 /**
  * What a kept driver's protocol works with: the session, the generation that runs it, the id of the provider's session
  * and whether an earlier generation already ran it, and the model and effort it was started on.
+ *
+ * @deprecated
  */
 final class DriverContext extends Dto
 {

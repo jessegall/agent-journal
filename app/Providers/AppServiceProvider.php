@@ -57,6 +57,9 @@ use PhpOption\None;
 use PhpOption\Some;
 use Spatie\LaravelData\Resolvers\DataValidationRulesResolver;
 
+/**
+ * @deprecated
+ */
 class AppServiceProvider extends ServiceProvider
 {
     /**

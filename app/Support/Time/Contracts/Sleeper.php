@@ -6,6 +6,8 @@ namespace App\Support\Time\Contracts;
 
 /**
  * Waits for a while; the engine sleeps through one between its passes.
+ *
+ * @deprecated
  */
 interface Sleeper
 {

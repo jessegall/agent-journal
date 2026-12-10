@@ -13,6 +13,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * Makes the gateway revision the owner picked the default, once the gateway is ready, and returns to the page.
+ *
+ * @deprecated
  */
 final readonly class MakeShareGatewayDefaultController
 {

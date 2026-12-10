@@ -10,6 +10,9 @@ use App\Processes\Readers\Contracts\Work\WorkProgress as WorkProgressContract;
 use App\States\Dtos\WorkReference;
 use Carbon\CarbonImmutable;
 
+/**
+ * @deprecated
+ */
 final readonly class WorkProgress implements WorkProgressContract
 {
     public function enteredAt(ActorReference $actor, WorkReference $work): CarbonImmutable|null

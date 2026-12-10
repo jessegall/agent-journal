@@ -6,6 +6,8 @@ namespace App\Processes\Enums;
 
 /**
  * Why a reader could not vouch for a check's output; the codes are stable.
+ *
+ * @deprecated
  */
 enum ProblemCode: string
 {

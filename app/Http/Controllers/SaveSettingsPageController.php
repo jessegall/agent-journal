@@ -14,6 +14,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * Saves the values changed on the settings page as one action, against the revision the page read.
+ *
+ * @deprecated
  */
 final readonly class SaveSettingsPageController
 {

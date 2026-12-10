@@ -13,6 +13,8 @@ use App\Shell\ShellCommand;
  * job that follows a recorded proof runs it.
  *
  * @extends ShellCommand<ApprovalReceipt>
+ *
+ * @deprecated
  */
 final readonly class ApproveProvenReaderCommand extends ShellCommand
 {

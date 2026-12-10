@@ -7,6 +7,9 @@ namespace App\Drivers\Inputs\Dtos;
 use App\Data\Attributes\Rules\ExternalId;
 use Spatie\LaravelData\Dto;
 
+/**
+ * @deprecated
+ */
 final class PromptDetail extends Dto
 {
     public function __construct(

@@ -44,6 +44,8 @@ use Spatie\LaravelData\DataCollection;
  * @property-read RuleRevision|null $ruleRevision
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class RuleProposalRevision extends JournalModel
 {

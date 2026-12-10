@@ -17,6 +17,8 @@ use PhpOption\Option;
 
 /**
  * @extends AbstractResolver<AgentSession>
+ *
+ * @deprecated
  */
 final class SessionCredentialResolver extends AbstractResolver
 {

@@ -8,6 +8,8 @@ use App\Sessions\Contracts\SessionTokenEvent;
 
 /**
  * A start token was revoked.
+ *
+ * @deprecated
  */
 final readonly class SessionTokenRevoked implements SessionEvent, SessionTokenEvent
 {

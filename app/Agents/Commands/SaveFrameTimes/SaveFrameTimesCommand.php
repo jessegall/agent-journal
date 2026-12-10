@@ -11,6 +11,8 @@ use App\Agents\Dtos\FrameSettlement;
  * Moves the timing checkpoints of a batch of settled frames, after their effects committed.
  *
  * @extends AgentCommand<null>
+ *
+ * @deprecated
  */
 final readonly class SaveFrameTimesCommand extends AgentCommand
 {

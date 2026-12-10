@@ -18,6 +18,8 @@ use Illuminate\Support\Str;
 /**
  * The running GitHub sign-ins of each owner session, sealed in the cache until GitHub's code expires. A scope runs at
  * most two; a connected sign-in keeps its result for two minutes, so a lost reply never connects the account twice.
+ *
+ * @deprecated
  */
 final readonly class GithubDeviceAttemptStore
 {

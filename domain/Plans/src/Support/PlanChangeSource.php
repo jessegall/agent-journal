@@ -13,6 +13,8 @@ use Illuminate\Support\Collection;
 
 /**
  * The plans made or changed in a window, each with its title, and its state.
+ *
+ * @deprecated
  */
 final readonly class PlanChangeSource implements ChangeSource
 {

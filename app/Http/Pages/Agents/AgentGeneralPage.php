@@ -15,6 +15,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * An agent's General tab, its own address: what it runs on and the facts about it.
+ *
+ * @deprecated
  */
 #[TypeScript]
 class AgentGeneralPage extends AgentShowPageLayout

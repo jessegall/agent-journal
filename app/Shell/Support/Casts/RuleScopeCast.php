@@ -13,6 +13,8 @@ use Illuminate\Database\Eloquent\Model;
  * A rule's owner in the three columns scope_type, scope_owner and scope_version, so rows are found by their owner.
  *
  * @implements CastsAttributes<RuleScope, RuleScope>
+ *
+ * @deprecated
  */
 final class RuleScopeCast implements CastsAttributes
 {

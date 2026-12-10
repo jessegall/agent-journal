@@ -13,6 +13,8 @@ use Illuminate\Database\Eloquent\Model;
  * not accept.
  *
  * @template M of Model
+ *
+ * @deprecated
  */
 interface RecordScope
 {

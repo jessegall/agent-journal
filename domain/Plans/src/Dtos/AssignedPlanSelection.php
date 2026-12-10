@@ -12,6 +12,8 @@ use Spatie\LaravelData\Dto;
 /**
  * Which of the plans the calling agent holds to list: a title search, the states to keep (none means every state) and
  * the page.
+ *
+ * @deprecated
  */
 final class AssignedPlanSelection extends Dto
 {

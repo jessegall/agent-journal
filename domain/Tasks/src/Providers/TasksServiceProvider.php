@@ -40,6 +40,8 @@ use Illuminate\Support\ServiceProvider;
 /**
  * Registers the stable link names of Tasks's own models and binds the readers other domains use: to assign tasks, to
  * list them and to read one.
+ *
+ * @deprecated
  */
 final class TasksServiceProvider extends ServiceProvider
 {

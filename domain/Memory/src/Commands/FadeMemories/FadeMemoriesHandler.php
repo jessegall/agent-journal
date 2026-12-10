@@ -14,6 +14,9 @@ use Domain\Memory\Resolvers\MemoryResolver;
 use Generator;
 use Illuminate\Support\Collection;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 final readonly class FadeMemoriesHandler extends MemoryCommandHandler
 {

@@ -13,6 +13,8 @@ use App\Shell\ShellCommand;
  * evidence and examples, under a request id that makes a retry return the same proposal.
  *
  * @extends ShellCommand<ProposalReceipt>
+ *
+ * @deprecated
  */
 final readonly class ProposeShellRuleCommand extends ShellCommand
 {

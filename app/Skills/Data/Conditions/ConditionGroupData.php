@@ -8,6 +8,8 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 
 /**
  * A stored condition that holds when all, or any, of its children hold.
+ *
+ * @deprecated
  */
 final class ConditionGroupData extends StoredConditionData
 {

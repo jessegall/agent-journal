@@ -11,6 +11,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * An answer to a question card: the question's id and the answer, an option of a choice or any text.
+ *
+ * @deprecated
  */
 final class QuestionAnswerInput extends Dto
 {

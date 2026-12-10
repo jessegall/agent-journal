@@ -7,6 +7,8 @@ namespace App\Drivers\Hooks\Enums;
 /**
  * How a driver is told to run a tool call the journal admitted unchanged: Claude Code takes an allow decision, Codex
  * refuses one without a rewritten input and runs a call no hook decided on under its own rules.
+ *
+ * @deprecated
  */
 enum ToolAllowance: string
 {

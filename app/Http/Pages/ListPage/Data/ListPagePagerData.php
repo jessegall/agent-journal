@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * Where a paged list stands and the addresses its paginator gives it.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ListPagePagerData extends Data

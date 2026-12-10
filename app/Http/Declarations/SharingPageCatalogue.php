@@ -36,6 +36,8 @@ use App\Sharing\Enums\ShareStatus;
  * The pages Core's Sharing declares, for the owner alone, at /sharing: the list of shares and proposals, one share with
  * its reveal, retry and revoke, the gateway settings with configure, default and disable, and the preview of sharing
  * one record, which confirms, approves or refreshes.
+ *
+ * @deprecated
  */
 final class SharingPageCatalogue implements NavigationProvider, TypeProvider
 {

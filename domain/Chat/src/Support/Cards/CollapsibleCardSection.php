@@ -11,6 +11,8 @@ use Domain\Chat\Exceptions\DockCardInvalid;
 
 /**
  * An expandable heading over a body, shut or open at first; the user's own fold wins over later refreshes.
+ *
+ * @deprecated
  */
 final readonly class CollapsibleCardSection implements DockElement
 {

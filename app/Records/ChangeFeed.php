@@ -16,6 +16,8 @@ use Carbon\CarbonImmutable;
 /**
  * Holds the class of each subject's change source, registered at boot, and builds each one in the request's own
  * container when asked, so no source keeps what it read past its request.
+ *
+ * @deprecated
  */
 final class ChangeFeed implements ChangeFeedContract
 {

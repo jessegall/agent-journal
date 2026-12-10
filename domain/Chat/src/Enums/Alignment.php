@@ -6,6 +6,8 @@ namespace Domain\Chat\Enums;
 
 /**
  * Where a row places its parts across the card's width.
+ *
+ * @deprecated
  */
 enum Alignment: string
 {

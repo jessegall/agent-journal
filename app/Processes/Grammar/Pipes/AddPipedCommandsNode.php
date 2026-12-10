@@ -13,6 +13,8 @@ use App\Shell\Enums\NodeType;
 
 /**
  * One command stands alone; several become a Pipeline node over all of them, and a ! before them a Negation over that.
+ *
+ * @deprecated
  */
 final readonly class AddPipedCommandsNode implements Pipe
 {

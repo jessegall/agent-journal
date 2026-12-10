@@ -8,6 +8,8 @@ use App\Sharing\Enums\ShareStatus;
 
 /**
  * What an agent learns of its own share proposal: its number and state, never a token, address or configuration.
+ *
+ * @deprecated
  */
 final readonly class ShareProposalStatus
 {

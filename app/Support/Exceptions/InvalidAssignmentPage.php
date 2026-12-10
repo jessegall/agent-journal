@@ -7,6 +7,9 @@ namespace App\Support\Exceptions;
 use App\Bus\Contracts\CommandRefusal;
 use InvalidArgumentException;
 
+/**
+ * @deprecated
+ */
 final class InvalidAssignmentPage extends InvalidArgumentException implements CommandRefusal
 {
     public static function forLimit(int $limit): self

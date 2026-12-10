@@ -12,6 +12,8 @@ use App\Sessions\Events\SessionClosed;
 /**
  * Removes a closed session's work container once the close is committed, ending the watched processes it still ran:
  * they outlive a turn, never their session.
+ *
+ * @deprecated
  */
 final readonly class EndSessionWorkContainer implements Listener
 {

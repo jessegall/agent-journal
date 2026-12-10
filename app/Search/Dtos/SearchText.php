@@ -12,6 +12,8 @@ use Spatie\LaravelData\Dto;
 /**
  * The words of one search, trimmed and in NFC, with their case-folded form. Several words are one literal phrase:
  * spaces, punctuation and underscores inside it match as they are.
+ *
+ * @deprecated
  */
 final class SearchText extends Dto
 {

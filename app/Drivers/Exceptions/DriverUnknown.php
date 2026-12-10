@@ -6,6 +6,9 @@ namespace App\Drivers\Exceptions;
 
 use RuntimeException;
 
+/**
+ * @deprecated
+ */
 final class DriverUnknown extends RuntimeException
 {
     public static function forKey(string $key): self

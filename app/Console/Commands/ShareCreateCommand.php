@@ -15,6 +15,8 @@ use Illuminate\Console\Command;
 /**
  * The owner confirms a saved preview into a share from the command line, under a request key, and prints its number
  * and state; the address is printed only by share:url.
+ *
+ * @deprecated
  */
 final class ShareCreateCommand extends Command
 {

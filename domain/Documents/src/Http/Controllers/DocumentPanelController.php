@@ -9,6 +9,9 @@ use Domain\Documents\Data\DocumentPanelInput;
 use Domain\Documents\Http\Loaders\DocumentPanelLoader;
 use Illuminate\Http\JsonResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class DocumentPanelController
 {
     public function __construct(private DocumentPanelLoader $panel) {}

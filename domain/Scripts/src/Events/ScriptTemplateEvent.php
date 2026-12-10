@@ -6,4 +6,7 @@ namespace Domain\Scripts\Events;
 
 use App\States\Contracts\Events\Event;
 
+/**
+ * @deprecated
+ */
 interface ScriptTemplateEvent extends Event {}

@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * An item that opens a page or sends an action at the address, by the method.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class MenuRouteData extends Data

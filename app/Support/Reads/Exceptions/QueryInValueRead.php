@@ -8,6 +8,8 @@ use RuntimeException;
 
 /**
  * A query asked while a value is read or rendered, such as inside an accessor; values are read from what is loaded.
+ *
+ * @deprecated
  */
 final class QueryInValueRead extends RuntimeException
 {

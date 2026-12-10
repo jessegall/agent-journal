@@ -10,6 +10,9 @@ use Domain\Scripts\Data\BooleanOperand;
 use Domain\Scripts\Dtos\ObjectRead;
 use Spatie\LaravelData\Optional;
 
+/**
+ * @deprecated
+ */
 final readonly class TriggerFieldReader
 {
     /**

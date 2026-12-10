@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The layout of a record reader, with article content supplied by the page.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ReaderPage extends Data

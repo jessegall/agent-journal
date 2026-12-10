@@ -19,6 +19,8 @@ use Domain\Tasks\Support\TaskSource;
 
 /**
  * The tasks an agent holds, as the Tasks tab of its page lists them.
+ *
+ * @deprecated
  */
 final readonly class AgentTasksList implements AgentRecordList
 {

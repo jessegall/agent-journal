@@ -12,6 +12,8 @@ use App\Shell\Concerns\ResolvesProjectRules;
 /**
  * The active approved pair of a segment's operation: its approved declaration, the contract and the proven reader. The
  * class using it takes what ResolvesProjectRules names.
+ *
+ * @deprecated
  */
 trait FindsApprovedPairs
 {

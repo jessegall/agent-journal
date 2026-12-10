@@ -10,6 +10,8 @@ use Inertia\Response;
 
 /**
  * Renders an agent's Tasks tab.
+ *
+ * @deprecated
  */
 final readonly class AgentTasksController extends JournalController
 {

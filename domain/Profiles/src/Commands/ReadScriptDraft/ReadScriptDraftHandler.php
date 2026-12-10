@@ -12,6 +12,9 @@ use Domain\Profiles\Resolvers\ProfileResolver;
 use Domain\Profiles\Resolvers\WorkingDraftResolver;
 use Domain\Profiles\Support\ProfileDraftValidator;
 
+/**
+ * @deprecated
+ */
 final readonly class ReadScriptDraftHandler extends ProfileCommandHandler
 {
     /**

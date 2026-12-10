@@ -12,6 +12,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * Which tasks to list: a title search, the states to keep (none means every state), who holds them, and the page.
+ *
+ * @deprecated
  */
 final class TaskListSelection extends Dto
 {

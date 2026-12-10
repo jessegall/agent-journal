@@ -9,6 +9,8 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The name of the folder the browser's chooser gave, a hint shown to the owner only; absent without a chooser.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class IssueProjectExportAttemptRequest extends FormRequest

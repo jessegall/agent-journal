@@ -18,6 +18,8 @@ use Spatie\LaravelData\Dto;
 /**
  * One change a chat mark makes in one chat: the fact's origin and captured address, the source the mark stands for,
  * its version, when it first showed, what it shows and where.
+ *
+ * @deprecated
  */
 final class MarkChange extends Dto
 {

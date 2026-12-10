@@ -8,6 +8,9 @@ use App\Bus\Contracts\CommandRefusal;
 use Domain\Scripts\Data\ScriptDiagnostic;
 use RuntimeException;
 
+/**
+ * @deprecated
+ */
 final class InvalidScript extends RuntimeException implements CommandRefusal
 {
     /**

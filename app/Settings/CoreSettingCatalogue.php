@@ -11,6 +11,8 @@ use App\Settings\Declarations\ToggleGroup;
 
 /**
  * The settings Core itself declares.
+ *
+ * @deprecated
  */
 final class CoreSettingCatalogue implements SettingsDefinition
 {

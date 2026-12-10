@@ -16,6 +16,8 @@ use Spatie\LaravelData\Data;
  * What a chat mark shows, kept with the mark when its fact is projected: its line, icon, tone, status, state, the
  * detail its dialog shows, the record it opens, how wide its line runs and what it is about. Never a link, a secret or
  * the fact itself.
+ *
+ * @deprecated
  */
 final class MarkSnapshot extends Data
 {

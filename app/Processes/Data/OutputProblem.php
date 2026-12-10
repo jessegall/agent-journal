@@ -13,6 +13,8 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * Why a reader could not vouch for segment of a check's output: the stable code, the stream and byte range, the reader
  * revision, a safe explanation and the next action.
+ *
+ * @deprecated
  */
 #[MapName(SnakeCaseMapper::class)]
 final class OutputProblem extends Data

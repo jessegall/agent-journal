@@ -10,6 +10,8 @@ use App\Accounts\AccountCommand;
  * The queue worker looks at a sign-in once; the answer is whether it still needs watching.
  *
  * @extends AccountCommand<bool>
+ *
+ * @deprecated
  */
 final readonly class WatchSignInCommand extends AccountCommand
 {

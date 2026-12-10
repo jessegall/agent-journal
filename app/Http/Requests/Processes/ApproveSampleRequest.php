@@ -9,6 +9,8 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * An owner's approval of one evidence sample: the declaration revision reviewed and the digest of the exact line.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class ApproveSampleRequest extends FormRequest

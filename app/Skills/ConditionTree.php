@@ -37,6 +37,8 @@ use ValueError;
  * Reads a condition from the JSON wire format into typed conditions, and checks a condition built in PHP by reading
  * what it writes, so both pass one validator. Limits are checked first, then every field; anything unknown or out of
  * shape refuses the whole tree before it is evaluated. A named condition is bound to its registered evaluator.
+ *
+ * @deprecated
  */
 final readonly class ConditionTree
 {

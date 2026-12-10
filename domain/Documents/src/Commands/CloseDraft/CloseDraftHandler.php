@@ -19,6 +19,9 @@ use Domain\Documents\Resolvers\DocumentResolver;
 use Domain\Documents\Support\MarkdownValidator;
 use Generator;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 
 /**

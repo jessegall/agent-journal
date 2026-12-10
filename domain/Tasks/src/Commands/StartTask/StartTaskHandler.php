@@ -29,6 +29,8 @@ use Generator;
  * Resolves the session after every middleware, then starts the task for it under the task's row lock and answers the
  * run number: the same session's active run is kept, another session's run is not taken. The start's fact waits for
  * the run and the task's assignment, and its transaction listeners run before the reply.
+ *
+ * @deprecated
  */
 #[Atomic]
 #[HoldsFacts]

@@ -17,6 +17,8 @@ use Spatie\LaravelData\Exceptions\CannotCreateData;
 /**
  * Where the next page of a conversation's dock starts: after the last entry read, or at its end. It travels
  * encrypted and signed, bound to the viewer and the conversation, and expires; the end reads like any other place.
+ *
+ * @deprecated
  */
 final readonly class DockCursor
 {

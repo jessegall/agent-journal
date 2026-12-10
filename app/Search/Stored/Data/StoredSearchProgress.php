@@ -13,6 +13,8 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * A search's progress as its stored state writes it: the words, scope and limit, each source's progress, what was
  * shown, the last hit shown and the call counts.
+ *
+ * @deprecated
  */
 #[MapName(SnakeCaseMapper::class)]
 final class StoredSearchProgress extends Data

@@ -8,6 +8,9 @@ use App\Sessions\Data\StopCondition;
 use App\Shell\Enums\ShellAccess;
 use Spatie\LaravelData\Dto;
 
+/**
+ * @deprecated
+ */
 final class ProposedStopCondition extends Dto
 {
     public function __construct(public readonly StopCondition $condition) {}

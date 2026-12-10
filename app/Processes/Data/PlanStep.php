@@ -14,6 +14,8 @@ use Spatie\LaravelData\Data;
  * One step of an execution plan: what it does, the syntax node it comes from, the shell context it runs in, and for a
  * command or builtin its arguments, redirects and assignments. Steps in the same context see each other's cd and
  * assignments; a pipeline member, subshell, substitution or child shell gets a copy.
+ *
+ * @deprecated
  */
 final class PlanStep extends Data
 {

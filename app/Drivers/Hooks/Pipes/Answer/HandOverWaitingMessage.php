@@ -12,6 +12,8 @@ use App\States\Dtos\ContextReceipt;
 /**
  * Hands the agent the messages that waited for it, oldest first, before the answer's own reminders, each line with a
  * receipt: a message stops waiting only once the saved reply held all its lines, so a line left out comes again.
+ *
+ * @deprecated
  */
 final readonly class HandOverWaitingMessage implements Pipe
 {

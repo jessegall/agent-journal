@@ -13,6 +13,8 @@ use Illuminate\Database\Eloquent\Collection;
 /**
  * The version of a plan's task graph: it changes when a task's state or a wait does, so a change made against an older
  * version can be refused.
+ *
+ * @deprecated
  */
 final readonly class TaskGraphVersion
 {

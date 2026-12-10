@@ -88,6 +88,8 @@ use PhpOption\Option;
  * @property-read DocumentView $view
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class Document extends JournalModel implements
     Commentable,

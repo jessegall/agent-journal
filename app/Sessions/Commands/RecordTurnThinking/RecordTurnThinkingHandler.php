@@ -13,6 +13,8 @@ use App\Support\Resolver\Attributes\Lock;
 /**
  * Adds a batch to the thinking of the turn the generation runs; a batch the turn already holds, or one for a turn the
  * generation does not run, changes nothing.
+ *
+ * @deprecated
  */
 final readonly class RecordTurnThinkingHandler implements CommandHandler
 {

@@ -8,6 +8,8 @@ use RuntimeException;
 
 /**
  * A tool result over its byte budget: the reader behind the tool returned more than one call may carry.
+ *
+ * @deprecated
  */
 final class ResultTooLarge extends RuntimeException
 {

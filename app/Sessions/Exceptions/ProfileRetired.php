@@ -7,6 +7,9 @@ namespace App\Sessions\Exceptions;
 use App\Sessions\Support\StartProfileKey;
 use RuntimeException;
 
+/**
+ * @deprecated
+ */
 final class ProfileRetired extends RuntimeException
 {
     public static function for(StartProfileKey $key): self

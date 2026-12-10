@@ -10,6 +10,8 @@ use Domain\Tasks\Data\TaskGraphEdge;
 /**
  * Suggestions on a plan's graph: a suggestion is asked for and kept, offered with Apply and Undo, and the difference
  * between two sets of waits is worked out for the apply.
+ *
+ * @deprecated
  */
 final readonly class PlanGraphEditor
 {

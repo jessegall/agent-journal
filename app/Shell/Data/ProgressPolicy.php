@@ -12,6 +12,8 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * How far a check has got: an exact total from a listing operation, which must itself be admitted and match the run's
  * selection, a percentage the tool prints, or nothing more than its completed steps.
+ *
+ * @deprecated
  */
 #[MapName(SnakeCaseMapper::class)]
 final class ProgressPolicy extends Data

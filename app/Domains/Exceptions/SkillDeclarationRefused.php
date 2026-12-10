@@ -6,6 +6,9 @@ namespace App\Domains\Exceptions;
 
 use App\Support\Bootstrap\Exceptions\DomainDeclarationError;
 
+/**
+ * @deprecated
+ */
 final class SkillDeclarationRefused extends DomainDeclarationError
 {
     public static function for(string $domainName, string $class, string $reason): self

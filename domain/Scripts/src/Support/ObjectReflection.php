@@ -19,6 +19,9 @@ use Domain\Scripts\Dtos\ScriptContext;
 use Domain\Scripts\Exceptions\ScriptDefinitionRefused;
 use PhpOption\Option;
 
+/**
+ * @deprecated
+ */
 final readonly class ObjectReflection
 {
     public function __construct(private OperationNameCatalogue $operations, private ReflectorFactory $reflectors) {}

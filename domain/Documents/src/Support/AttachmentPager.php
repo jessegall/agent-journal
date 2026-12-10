@@ -13,6 +13,9 @@ use Domain\Documents\Models\TextUpload;
 use Domain\Documents\Resolvers\TextUploadResolver;
 use Domain\Documents\Support\Mcp\PublicationChunker;
 
+/**
+ * @deprecated
+ */
 final readonly class AttachmentPager implements AttachmentPagerContract
 {
     public const string TOOL = 'attachments_read';

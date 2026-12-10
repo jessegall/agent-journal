@@ -50,6 +50,8 @@ use PhpOption\Option;
  * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class DocumentDraft extends JournalModel
 {

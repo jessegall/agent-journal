@@ -8,6 +8,8 @@ use LogicException;
 
 /**
  * The cache store that keeps searches cannot lock, so two calls of one search could overwrite each other's state.
+ *
+ * @deprecated
  */
 final class SearchStoreLocksMissing extends LogicException
 {

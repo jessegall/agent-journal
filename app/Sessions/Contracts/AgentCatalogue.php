@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\Builder;
 /**
  * The agents whoever acts in this request may see, idle ones included: every one for the user, only itself for an
  * agent.
+ *
+ * @deprecated
  */
 interface AgentCatalogue
 {

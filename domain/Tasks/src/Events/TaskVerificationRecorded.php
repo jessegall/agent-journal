@@ -11,6 +11,8 @@ use Domain\Tasks\Concerns\ChangesTaskList;
 /**
  * A task check got its result: the process run's receipt and outcome were bound to it. Raised only once the binding
  * has committed.
+ *
+ * @deprecated
  */
 final readonly class TaskVerificationRecorded implements ClientUpdate, ListSubjectFact, TaskEvent
 {

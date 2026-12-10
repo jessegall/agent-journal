@@ -7,6 +7,9 @@ namespace App\Processes\Events;
 use App\Bus\Attributes\Listeners\TransactionListenerConsent;
 use App\Processes\Contracts\ProcessRunEvent;
 
+/**
+ * @deprecated
+ */
 #[TransactionListenerConsent]
 final readonly class ProcessRunHeartbeatRecorded implements ProcessEvent, ProcessRunEvent
 {

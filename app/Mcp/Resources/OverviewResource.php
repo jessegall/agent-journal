@@ -14,6 +14,8 @@ use Laravel\Mcp\Server\Attributes\Uri;
 
 /**
  * journal://v1/overview: the same overview as overview_read, as JSON.
+ *
+ * @deprecated
  */
 #[Name('overview')]
 #[Uri('journal://v1/overview')]

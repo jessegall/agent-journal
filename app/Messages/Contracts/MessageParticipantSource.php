@@ -9,6 +9,8 @@ use App\Messages\Exceptions\MessageParticipantRefused;
 
 /**
  * The model behind an actor as the sender or the reader of messages.
+ *
+ * @deprecated
  */
 interface MessageParticipantSource
 {

@@ -8,6 +8,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * A thread Codex opened or resumed, by its id.
+ *
+ * @deprecated
  */
 final class CodexThread extends Dto
 {

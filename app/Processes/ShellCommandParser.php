@@ -27,6 +27,8 @@ use App\Support\Syntax\TreeParser;
  * Reads a shell line through the syntax tree and the classifier: each executable segment gets its program, arguments,
  * effect and type. It reads only the line, so no flag can make a command look safe, and a word known only at run time
  * leaves the line not fully read.
+ *
+ * @deprecated
  */
 final readonly class ShellCommandParser implements ShellCommandParserContract
 {

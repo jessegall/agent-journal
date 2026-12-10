@@ -29,6 +29,8 @@ use Illuminate\Support\ServiceProvider;
  * Binds the actor contracts to this request's scoped actor store, so a long-running worker forgets the actor between
  * requests, and lets readers take ActorReference from it. The owners of actors register their presence counters, and
  * the heartbeat route is loaded here.
+ *
+ * @deprecated
  */
 final class ActorsServiceProvider extends ServiceProvider
 {

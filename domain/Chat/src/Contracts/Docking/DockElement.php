@@ -9,6 +9,8 @@ use Domain\Chat\Enums\ElementType;
 /**
  * One element of a dock card: a container that holds other elements in order, or a leaf. Its key is stable among its
  * siblings, so a fold or the focus survives a refresh.
+ *
+ * @deprecated
  */
 interface DockElement
 {

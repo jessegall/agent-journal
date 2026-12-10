@@ -13,6 +13,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One visible navigation item with its visible children: where it links (its page, or its first visible descendant),
  * its group, whether it sits at the bottom or only in the command palette, and whether a count may follow it.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class NavigationItemData extends Data

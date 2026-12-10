@@ -8,6 +8,8 @@ use App\Support\Resolver\RecordPage;
 
 /**
  * One page of the records a caller reads, with no other choice.
+ *
+ * @deprecated
  */
 final readonly class RecordPageSelection
 {

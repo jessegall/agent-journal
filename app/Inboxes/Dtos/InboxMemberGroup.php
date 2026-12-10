@@ -14,6 +14,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * The complete members of one inbox, each once: one member is valid, and their order never changes the set's key.
+ *
+ * @deprecated
  */
 #[ValidationOnRead]
 final class InboxMemberGroup extends Dto

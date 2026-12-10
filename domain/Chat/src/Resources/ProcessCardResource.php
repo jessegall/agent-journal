@@ -13,6 +13,9 @@ use Domain\Chat\Enums\RunPresentation;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 
+/**
+ * @deprecated
+ */
 final class ProcessCardResource extends Resource
 {
     /**

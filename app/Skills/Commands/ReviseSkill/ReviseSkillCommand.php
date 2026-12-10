@@ -13,6 +13,8 @@ use App\Skills\SkillCommand;
  * today's rules, against the revision they read; a save against an older one is refused and history stays.
  *
  * @extends SkillCommand<SkillRevisionResult>
+ *
+ * @deprecated
  */
 final readonly class ReviseSkillCommand extends SkillCommand
 {

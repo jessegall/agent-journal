@@ -24,6 +24,8 @@ use SensitiveParameter;
 /**
  * The app's side of the credential service: each operation is one request on the service's Unix socket, and a refusal
  * comes back as its fixed code, never as upstream text.
+ *
+ * @deprecated
  */
 final readonly class GithubCredentialClient implements GithubCredentialClientContract
 {

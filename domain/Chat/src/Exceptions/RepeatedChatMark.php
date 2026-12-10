@@ -8,6 +8,8 @@ use LogicException;
 
 /**
  * A chat mark registration names an event class or interface that already has a factory.
+ *
+ * @deprecated
  */
 final class RepeatedChatMark extends LogicException
 {

@@ -6,6 +6,8 @@ namespace App\Notifications;
 
 /**
  * The text a notification cursor travels as: its parts joined by dots, base64 written safe for a URL.
+ *
+ * @deprecated
  */
 final readonly class CursorText
 {

@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * Who holds a record, as the browser shows it: a user or an agent by id and name, and the assignment reference a
  * deliberate change must name. Ids travel as decimal strings so a bigint keeps its precision.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class AssignmentData extends Data

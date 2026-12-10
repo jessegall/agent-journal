@@ -13,6 +13,8 @@ use Illuminate\Contracts\Container\Container;
 /**
  * The services every shell command goes through: parser, classifier, admission, result publisher and the
  * receipt gate. Start-up fails by name when one is not bound; there is no fallback that lets a command through.
+ *
+ * @deprecated
  */
 final readonly class RequiredServiceSet
 {

@@ -14,6 +14,8 @@ use Spatie\LaravelData\Dto;
 /**
  * What one step of a script test runs with: the scenario's protocol and step, the compiled script, the authority the
  * test runs under, the stack it rehearses on and the step's place.
+ *
+ * @deprecated
  */
 final class ScriptTestStepInput extends Dto
 {

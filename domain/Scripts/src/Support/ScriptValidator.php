@@ -15,6 +15,9 @@ use Domain\Scripts\Dtos\ScriptValidation;
 use Domain\Scripts\Enums\DiagnosticCode;
 use Domain\Scripts\Exceptions\ScriptSyntaxError;
 
+/**
+ * @deprecated
+ */
 final readonly class ScriptValidator implements ScriptValidatorContract
 {
     public function __construct(

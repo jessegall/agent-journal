@@ -54,6 +54,9 @@ use Domain\Documents\Support\ReportShareProvider;
 use Domain\Documents\Support\States\DocumentRootState;
 use Domain\Documents\Support\States\EditDocumentState;
 
+/**
+ * @deprecated
+ */
 final class DocumentsDomain extends Domain implements
     BaseStateProvider,
     DraftBuilderProvider,

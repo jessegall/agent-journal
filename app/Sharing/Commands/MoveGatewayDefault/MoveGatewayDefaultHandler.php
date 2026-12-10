@@ -16,6 +16,8 @@ use Illuminate\Support\Collection;
 /**
  * Refuses a gateway that is not set up, leaves a default as it is, and otherwise takes the default from every other
  * revision and gives it to this one.
+ *
+ * @deprecated
  */
 final readonly class MoveGatewayDefaultHandler extends SharingCommandHandler
 {

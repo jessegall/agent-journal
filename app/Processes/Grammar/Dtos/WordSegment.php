@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * One piece of a word with how it was written; text holds what the piece means, without its quotes or backslash.
+ *
+ * @deprecated
  */
 final class WordSegment extends Dto
 {

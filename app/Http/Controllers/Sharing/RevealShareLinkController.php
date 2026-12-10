@@ -11,6 +11,8 @@ use Illuminate\Http\RedirectResponse;
 /**
  * The owner's deliberate reveal of a share's public address, never kept in a page: the share window gets it as a
  * one-time flash beside the page it shows again.
+ *
+ * @deprecated
  */
 final readonly class RevealShareLinkController
 {

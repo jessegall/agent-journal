@@ -15,6 +15,9 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 use PhpOption\Option;
 
+/**
+ * @deprecated
+ */
 #[IsIdempotent]
 #[IsDestructive(false)]
 #[Name('phases_add_tasks')]

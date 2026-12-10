@@ -19,6 +19,9 @@ use App\Support\Resolver\Attributes\Optional;
 use Generator;
 use PhpOption\Option;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 
 /**

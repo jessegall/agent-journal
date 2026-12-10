@@ -13,6 +13,8 @@ use Illuminate\Container\Attributes\Config;
  * The public listener's limits, counted in the cache with a one-minute expiry: 120 reads a minute of one share, and
  * for links that lead nowhere 30 a minute from one trusted visitor address and 600 a minute in all. A valid link is
  * never held back by the count of invalid ones.
+ *
+ * @deprecated
  */
 final readonly class ShareReadLimiter
 {

@@ -11,6 +11,8 @@ use Spatie\LaravelData\Data;
 /**
  * The answer of a dock or an undock, the same over the browser, the journal and MCP: its outcome and, unless nothing
  * was there to act on, the entry.
+ *
+ * @deprecated
  */
 final class DockResult extends Data
 {

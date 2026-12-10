@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * What the keyboard palette searches for: the words and the scope they are searched within, how many hits it wants,
  * or the continuation of the page before.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class SearchInput extends Data

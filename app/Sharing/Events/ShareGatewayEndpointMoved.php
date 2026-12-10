@@ -9,6 +9,8 @@ use App\Sharing\Enums\GatewayEndpointStatus;
 
 /**
  * A share gateway endpoint moved to the state given.
+ *
+ * @deprecated
  */
 final readonly class ShareGatewayEndpointMoved implements ShareEvent, ShareGatewayEvent
 {

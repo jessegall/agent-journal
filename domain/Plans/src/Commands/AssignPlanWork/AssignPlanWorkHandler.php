@@ -14,6 +14,8 @@ use Generator;
 
 /**
  * Runs Core's cascade with the plan's group, collected under the plan's structure lock.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class AssignPlanWorkHandler extends PlanCommandHandler

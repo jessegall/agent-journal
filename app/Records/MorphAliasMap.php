@@ -13,6 +13,8 @@ use Illuminate\Support\Str;
  * Every model's morph alias, the link type a row stores when it points at another row, worked out from where the model
  * lives and never written by hand: core.<subject>.<model> for App\<Subject>\Models, and <domain>.<model> for the
  * Models folder of a domain, in kebab case.
+ *
+ * @deprecated
  */
 final readonly class MorphAliasMap
 {

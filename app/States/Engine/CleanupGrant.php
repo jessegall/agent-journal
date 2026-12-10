@@ -9,6 +9,8 @@ use App\States\Data\StackTarget;
 
 /**
  * The engine running a periodic listener: its commands may use the one maintenance capability the listener declared.
+ *
+ * @deprecated
  */
 final readonly class CleanupGrant implements EngineGrant
 {

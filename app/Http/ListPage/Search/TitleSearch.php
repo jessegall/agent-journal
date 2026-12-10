@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Narrows a list page to the records whose title holds the words searched for, such as plans, tasks and documents.
+ *
+ * @deprecated
  */
 final readonly class TitleSearch implements SearchProvider
 {

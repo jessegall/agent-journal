@@ -13,6 +13,8 @@ use Generator;
 /**
  * Queues the clean-up of a sign-in once it is no longer live: it completed, failed, was cancelled or ran out of time;
  * it runs inside the change, so the clean-up is queued only once that change commits.
+ *
+ * @deprecated
  */
 #[InCommandTransaction]
 final readonly class CleanFinishedSignIn implements TransactionResultListener

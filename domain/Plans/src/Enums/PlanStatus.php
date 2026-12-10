@@ -7,6 +7,8 @@ namespace Domain\Plans\Enums;
 /**
  * Where a plan stands, in the words of its state badge: planned until it starts, reviewing while a review holds it,
  * then started, paused, cancelled or done.
+ *
+ * @deprecated
  */
 enum PlanStatus: string
 {

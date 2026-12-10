@@ -21,6 +21,8 @@ use PhpOption\Option;
  *
  * @phpstan-require-implements AgentDriver
  * @phpstan-require-implements TerminalDriver
+ *
+ * @deprecated
  */
 trait RunsInTerminals
 {

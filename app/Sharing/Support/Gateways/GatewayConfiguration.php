@@ -8,6 +8,8 @@ use App\Sharing\Support\Gateways\Data\GatewayConfigurationPin;
 
 /**
  * One immutable settings revision of a gateway configuration: which configuration, its version and its settings.
+ *
+ * @deprecated
  */
 final readonly class GatewayConfiguration
 {

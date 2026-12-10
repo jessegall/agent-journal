@@ -18,6 +18,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One service on the Services page: its name and role, whether it runs, its state in one word (running, stopped,
  * unhealthy, missing, exited), its health, when it last started, how often Docker restarted it, and Docker's own line.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ServiceListItemData extends Data

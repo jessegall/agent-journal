@@ -9,6 +9,8 @@ use App\States\Inspection\Data\StackInspection;
 
 /**
  * What other Core areas use of the Hooks area's StackInspectionQuery.
+ *
+ * @deprecated
  */
 interface StackInspector
 {

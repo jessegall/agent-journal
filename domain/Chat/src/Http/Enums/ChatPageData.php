@@ -9,6 +9,8 @@ use App\Http\Contracts\LivePageData;
 
 /**
  * The chat's own data that live props follow by name.
+ *
+ * @deprecated
  */
 enum ChatPageData: string implements LivePageData
 {

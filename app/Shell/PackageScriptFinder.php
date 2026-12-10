@@ -16,6 +16,8 @@ use PhpOption\Option;
  * Finds the package script a composer, npm or pnpm command runs in the trusted
  * project root's composer.json or package.json, with the digest of its body. A script name is never a class by
  * itself: the classifier reads the body line by line.
+ *
+ * @deprecated
  */
 final readonly class PackageScriptFinder
 {

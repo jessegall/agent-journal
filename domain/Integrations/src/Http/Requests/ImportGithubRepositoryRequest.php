@@ -9,6 +9,8 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The repository the owner picked to add as a project: its GitHub id and its owner/name.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class ImportGithubRepositoryRequest extends FormRequest

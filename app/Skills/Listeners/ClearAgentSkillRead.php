@@ -11,6 +11,8 @@ use App\Resolvers\Agents\AgentResolver;
 
 /**
  * A session that starts begins with no skill read on record for its agent; a clear or a compaction keeps the rows.
+ *
+ * @deprecated
  */
 final readonly class ClearAgentSkillRead implements Listener
 {

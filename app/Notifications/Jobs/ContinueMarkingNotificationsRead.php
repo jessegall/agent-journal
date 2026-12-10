@@ -11,6 +11,8 @@ use Illuminate\Foundation\Queue\Queueable;
 
 /**
  * Marks one batch from the recipient's saved watermark.
+ *
+ * @deprecated
  */
 final class ContinueMarkingNotificationsRead implements ShouldQueueAfterCommit
 {

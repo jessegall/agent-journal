@@ -7,6 +7,8 @@ namespace Domain\Scripts\Enums;
 /**
  * What a node of a script's flowchart stands for: the trigger it starts from, an instruction, a policy step of the
  * trigger, or a terminal.
+ *
+ * @deprecated
  */
 enum FlowNodeType: string
 {

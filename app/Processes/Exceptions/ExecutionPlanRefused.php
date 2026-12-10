@@ -10,6 +10,8 @@ use RuntimeException;
 /**
  * A command line cannot become an execution plan: it was not read completely, a segment is not known, or a node or word
  * can only be known when it runs. There is no whole-line fallback.
+ *
+ * @deprecated
  */
 final class ExecutionPlanRefused extends RuntimeException
 {

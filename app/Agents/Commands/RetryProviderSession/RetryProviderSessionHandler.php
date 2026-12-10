@@ -18,6 +18,8 @@ use PhpOption\Option;
 
 /**
  * Resumes the same provider session of the agent's live session once more and offers its held work again.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class RetryProviderSessionHandler implements CommandHandler

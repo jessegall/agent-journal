@@ -11,7 +11,9 @@ use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Contracts\BaseData;
 
-/** @phpstan-require-implements BaseData */
+/** @phpstan-require-implements BaseData 
+ * @deprecated
+ */
 trait IncludesRunStatus
 {
     use HydratesComputedModelValue;

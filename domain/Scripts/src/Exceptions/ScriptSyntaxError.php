@@ -10,6 +10,9 @@ use Domain\Scripts\Enums\DiagnosticCode;
 use RuntimeException;
 use Throwable;
 
+/**
+ * @deprecated
+ */
 final class ScriptSyntaxError extends RuntimeException
 {
     private function __construct(public readonly ScriptDiagnostic $diagnostic, Throwable|null $cause = null)

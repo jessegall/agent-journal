@@ -12,6 +12,8 @@ use Illuminate\Database\Eloquent\Relations\Relation;
 
 /**
  * Keeps every record and loads the named relationships with them, each under the lock its record is read under.
+ *
+ * @deprecated
  */
 final readonly class LoadScope implements Scope
 {

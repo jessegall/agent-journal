@@ -8,6 +8,9 @@ use App\States\RootState;
 use App\States\StartPayloads\SessionStart;
 use LogicException;
 
+/**
+ * @deprecated
+ */
 final class InvalidBaseState extends LogicException
 {
     public static function for(string $class): self

@@ -11,6 +11,9 @@ use Domain\Tasks\Commands\StartTask\StartTaskCommand;
 use Domain\Tasks\Http\Requests\TaskActionRequest;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class StartTaskPageController
 {
     #[DispatchesCommand(StartTaskCommand::class)]

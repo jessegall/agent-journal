@@ -13,6 +13,8 @@ use App\Shell\Enums\TokenType;
 /**
  * One token of a shell line. A word carries its Word; a redirect its type and descriptor; a here-document body its
  * HereDocument and, for an unquoted body, the substitutions inside it as a Word of expansion segments.
+ *
+ * @deprecated
  */
 final readonly class Token
 {

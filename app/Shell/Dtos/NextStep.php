@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * Where a command request stands, what it still owes, and the exact next allowed command.
+ *
+ * @deprecated
  */
 final class NextStep extends Dto
 {

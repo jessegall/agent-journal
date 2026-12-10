@@ -15,6 +15,9 @@ use Spatie\LaravelData\Attributes\WithCast;
 use Spatie\LaravelData\Attributes\WithTransformer;
 use Spatie\LaravelData\Dto;
 
+/**
+ * @deprecated
+ */
 final class SaveProfileDraftPayload extends Dto
 {
     /**

@@ -8,6 +8,8 @@ use LogicException;
 
 /**
  * A dock card or one of its parts was built against the card language's rules.
+ *
+ * @deprecated
  */
 final class DockCardInvalid extends LogicException
 {

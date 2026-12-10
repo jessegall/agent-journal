@@ -14,6 +14,8 @@ use Illuminate\Container\Container;
  * @template T
  *
  * @extends AbstractResolver<T>
+ *
+ * @deprecated
  */
 #[Scoped]
 final class CallbackResolver extends AbstractResolver

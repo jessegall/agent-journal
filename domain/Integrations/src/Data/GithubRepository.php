@@ -13,6 +13,8 @@ use Spatie\LaravelData\Data;
 /**
  * One repository a GitHub account can read, as GitHub lists it: its numeric id, owner/name, whether it is private and
  * its default branch.
+ *
+ * @deprecated
  */
 final class GithubRepository extends Data
 {

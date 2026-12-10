@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * A batch of a run's spooled events in their order, as a run-events command carries it.
+ *
+ * @deprecated
  */
 final class RunEventBatch extends Dto
 {

@@ -9,6 +9,8 @@ use Carbon\CarbonImmutable;
 
 /**
  * The tasks finished since a moment, read one page at a time.
+ *
+ * @deprecated
  */
 final readonly class FinishedTaskWindow
 {

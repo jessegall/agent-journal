@@ -8,6 +8,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * How far a check says it got: completed steps and the total, or no total, which keeps progress indeterminate.
+ *
+ * @deprecated
  */
 final class ReadProgress extends Dto
 {

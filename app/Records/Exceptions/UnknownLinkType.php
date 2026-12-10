@@ -8,6 +8,8 @@ use RuntimeException;
 
 /**
  * A link names a type no model is registered under.
+ *
+ * @deprecated
  */
 final class UnknownLinkType extends RuntimeException
 {

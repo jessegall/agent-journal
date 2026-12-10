@@ -17,6 +17,9 @@ use App\Support\Data\RecordIdentity;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @deprecated
+ */
 final readonly class SessionOriginProvider implements ProviderContract
 {
     public function __construct(

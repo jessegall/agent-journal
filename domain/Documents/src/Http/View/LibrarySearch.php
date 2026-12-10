@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Narrows the library to the documents whose published revision holds the words, and the reports whose text does.
+ *
+ * @deprecated
  */
 final readonly class LibrarySearch implements SearchProvider
 {

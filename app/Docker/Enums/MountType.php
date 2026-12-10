@@ -9,6 +9,8 @@ use App\Docker\Exceptions\MountReportInvalid;
 /**
  * What a mount brings into a container: a folder of the daemon's machine, a named volume, or an empty in-memory folder
  * that covers what lies beneath it.
+ *
+ * @deprecated
  */
 enum MountType: string
 {

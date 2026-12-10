@@ -16,6 +16,8 @@ use PhpOption\Option;
  * The newest still open shell request of this operation; none while none is open.
  *
  * @extends AbstractResolver<Option<ShellRequest>>
+ *
+ * @deprecated
  */
 final class PendingOperationRequestResolver extends AbstractResolver
 {

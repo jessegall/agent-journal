@@ -7,6 +7,8 @@ namespace App\Agents\Enums;
 /**
  * Where a restart of a running agent stands: it waits for the running turn to stop, ends its run, and ends restarted
  * on the new settings or failed.
+ *
+ * @deprecated
  */
 enum RestartStage: string
 {

@@ -22,6 +22,8 @@ use PhpOption\Some;
 
 /**
  * A tool call of the agent ended by loading one of its handed skills whole, as its driver reports a skill read.
+ *
+ * @deprecated
  */
 final readonly class SkillLoaded implements HookInput
 {

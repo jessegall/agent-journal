@@ -19,6 +19,8 @@ use Generator;
 /**
  * Settles this very turn when its container exits, never another: a later turn of the session is its own. A run killed
  * for a restart ends as stopped, not failed.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class WatchTurnHandler implements CommandHandler

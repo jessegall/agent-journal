@@ -8,6 +8,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * How a driver's mark is drawn: in its own colours, or in the text colour so it follows light and dark.
+ *
+ * @deprecated
  */
 #[TypeScript]
 enum MarkTone: string

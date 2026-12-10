@@ -13,6 +13,9 @@ use App\Shell\Exceptions\RuleProposalRefused;
 use App\Shell\Models\RuleProposal;
 use Generator;
 
+/**
+ * @deprecated
+ */
 final readonly class RefuseRuleProposalHandler implements CommandHandler
 {
     use InteractsWithBus;

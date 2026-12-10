@@ -8,6 +8,8 @@ use RuntimeException;
 
 /**
  * A folder to list or walk that does not exist, or that is a file.
+ *
+ * @deprecated
  */
 final class FolderMissing extends RuntimeException
 {

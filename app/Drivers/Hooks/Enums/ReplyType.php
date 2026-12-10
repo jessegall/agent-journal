@@ -6,6 +6,8 @@ namespace App\Drivers\Hooks\Enums;
 
 /**
  * The type of answer a state gave, as the walk records it, and which hooks can take it.
+ *
+ * @deprecated
  */
 enum ReplyType: string
 {

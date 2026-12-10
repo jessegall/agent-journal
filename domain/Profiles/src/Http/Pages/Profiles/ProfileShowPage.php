@@ -26,6 +26,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One profile beside the Profiles list, at its own address: what it runs on, its skills and rules, and its settings
  * editor for whoever may edit profiles.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ProfileShowPage extends ProfilesPageLayout

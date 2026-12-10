@@ -6,6 +6,8 @@ namespace App\Http\Actors;
 
 /**
  * The signed-in user as a page may show them: their id and display name, never a credential.
+ *
+ * @deprecated
  */
 final readonly class CurrentUser
 {

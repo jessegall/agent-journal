@@ -28,6 +28,8 @@ use Illuminate\Support\Str;
  * @property-read StackMeasurementLog $stackMeasurementLog
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class EngineFrameTime extends JournalModel
 {

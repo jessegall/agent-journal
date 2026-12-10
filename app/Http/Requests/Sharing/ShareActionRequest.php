@@ -11,6 +11,8 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The owner retries or revokes the share the route names, under the Idempotency-Key header.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class ShareActionRequest extends FormRequest

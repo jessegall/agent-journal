@@ -9,6 +9,8 @@ use App\Support\Data\RecordIdentity;
 /**
  * One batch of linked targets for their provider to read: the sources they are linked from, the target records of
  * that provider's alias, and where to go on from a previous page, or null for the first.
+ *
+ * @deprecated
  */
 final readonly class ShareTargetRequest
 {

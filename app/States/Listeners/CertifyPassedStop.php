@@ -12,6 +12,8 @@ use App\States\Events\EngineTicked;
 
 /**
  * Certifies passed stops whose agent never stopped again, on every engine pass; the sweep is bounded.
+ *
+ * @deprecated
  */
 final readonly class CertifyPassedStop implements Listener
 {

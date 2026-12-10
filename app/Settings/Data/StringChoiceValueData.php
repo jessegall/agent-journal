@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The chosen text option of a choice setting.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class StringChoiceValueData extends Data implements CatalogueValue

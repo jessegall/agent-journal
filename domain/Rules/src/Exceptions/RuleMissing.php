@@ -10,6 +10,8 @@ use RuntimeException;
 
 /**
  * No rule has the id asked for; the message is safe to show.
+ *
+ * @deprecated
  */
 final class RuleMissing extends RuntimeException implements CommandRefusal
 {

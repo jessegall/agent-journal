@@ -13,6 +13,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * A start of a task that already ended: finished and cancelled tasks are not started again.
+ *
+ * @deprecated
  */
 final class TaskRestartRefused extends RuntimeException implements CodedRefusal, CommandRefusal
 {

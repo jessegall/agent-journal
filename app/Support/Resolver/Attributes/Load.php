@@ -15,6 +15,8 @@ use Illuminate\Database\Eloquent\Relations\Relation;
 /**
  * Loads the named relationships of a resolver parameter's records in the same read, so the class that walks them
  * loads none one by one.
+ *
+ * @deprecated
  */
 #[Attribute(Attribute::TARGET_PARAMETER | Attribute::TARGET_PROPERTY)]
 final readonly class Load implements ContextualAttribute

@@ -6,6 +6,8 @@ namespace App\Agents\Enums;
 
 /**
  * What a hook does to the tool call the agent's activity line names.
+ *
+ * @deprecated
  */
 enum RunningToolStep: string
 {

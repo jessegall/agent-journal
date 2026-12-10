@@ -8,6 +8,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * The committed outcome of a shell admission.
+ *
+ * @deprecated
  */
 final class RecordedProcessRunData extends Data
 {

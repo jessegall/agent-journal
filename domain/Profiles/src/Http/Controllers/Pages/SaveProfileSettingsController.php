@@ -12,6 +12,9 @@ use Domain\Profiles\Commands\SaveProfileSettingsDraft\SaveProfileSettingsDraftCo
 use Domain\Profiles\Http\Requests\SaveProfileSettingsRequest;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class SaveProfileSettingsController
 {
     #[DispatchesCommand(SaveProfileSettingsDraftCommand::class)]

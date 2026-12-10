@@ -11,6 +11,8 @@ use Spatie\LaravelData\Dto;
  * How far one pass over the ticking stacks has examined: the last stack, its version, its position and frame there, and
  * the frames already delivered. A stack whose version changed is examined again from its start, skipping delivered
  * frames, so no frame is lost or delivered twice.
+ *
+ * @deprecated
  */
 final class ScanProgress extends Dto
 {

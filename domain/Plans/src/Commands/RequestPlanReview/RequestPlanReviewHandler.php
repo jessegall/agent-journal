@@ -11,6 +11,9 @@ use Domain\Plans\Models\Plan;
 use Domain\Plans\Models\PlanReviewEdition;
 use Domain\Plans\Resolvers\PlanResolver;
 
+/**
+ * @deprecated
+ */
 final readonly class RequestPlanReviewHandler extends PlanCommandHandler
 {
     /**

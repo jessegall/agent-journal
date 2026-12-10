@@ -7,6 +7,9 @@ namespace App\Console\Commands;
 use App\Installation\ComposeBudget;
 use Illuminate\Console\Command;
 
+/**
+ * @deprecated
+ */
 final class WriteResourceLimitsCommand extends Command
 {
     protected $signature = 'installation:write-resource-limits';

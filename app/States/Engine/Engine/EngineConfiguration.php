@@ -9,6 +9,8 @@ use Illuminate\Container\Attributes\Singleton;
 
 /**
  * The engine settings of config/journal.php (engine), read once.
+ *
+ * @deprecated
  */
 #[Singleton]
 final readonly class EngineConfiguration

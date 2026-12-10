@@ -20,6 +20,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 /**
  * plans_list: one page of every plan, 20 to a page as Plans keeps it, with state and progress.
+ *
+ * @deprecated
  */
 #[IsReadOnly]
 #[Name('plans_list')]

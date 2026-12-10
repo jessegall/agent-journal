@@ -6,6 +6,8 @@ namespace App\Assignments;
 
 /**
  * @template T
+ *
+ * @deprecated
  */
 final readonly class CursorPage
 {

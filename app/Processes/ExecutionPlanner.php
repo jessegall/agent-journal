@@ -13,6 +13,8 @@ use App\Support\Syntax\TreeParser;
 
 /**
  * Lowers a completely read and fully known command line into its execution plan.
+ *
+ * @deprecated
  */
 final readonly class ExecutionPlanner
 {

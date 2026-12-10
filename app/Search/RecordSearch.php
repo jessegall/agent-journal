@@ -38,6 +38,8 @@ use Illuminate\Contracts\Container\Container;
  * Runs one search across the sources a reader may search: a complete reference is answered by the one source that
  * recognizes it; otherwise each source gives certified hits within its deadline, merged into one order by tier and
  * identity. Held hits are rechecked before they are shown.
+ *
+ * @deprecated
  */
 final readonly class RecordSearch implements RecordSearchContract
 {

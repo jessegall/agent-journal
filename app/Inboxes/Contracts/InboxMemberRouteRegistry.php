@@ -6,6 +6,8 @@ namespace App\Inboxes\Contracts;
 
 /**
  * The routes a user admitted to inboxes, who is not the owner, may open: each part adds the routes of its own pages.
+ *
+ * @deprecated
  */
 interface InboxMemberRouteRegistry
 {

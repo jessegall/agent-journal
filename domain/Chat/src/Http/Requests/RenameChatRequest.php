@@ -8,6 +8,9 @@ use App\Http\Requests\RenameRequest;
 use Domain\Chat\Dtos\StartAgentChatInput;
 use Illuminate\Container\Attributes\Scoped;
 
+/**
+ * @deprecated
+ */
 #[Scoped]
 final class RenameChatRequest extends RenameRequest
 {

@@ -7,6 +7,8 @@ namespace App\Agents\Enums;
 /**
  * What Home says an agent is doing: working in a live session, idle, in the middle of a switch, failed to start
  * its replacement or to have its start claimed, or retired.
+ *
+ * @deprecated
  */
 enum AgentPresence: string
 {

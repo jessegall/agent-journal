@@ -48,6 +48,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property-read MarkSnapshot $shown
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class ActivityMark extends JournalModel implements AuthoredModel
 {

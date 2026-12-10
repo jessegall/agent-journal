@@ -6,6 +6,8 @@ namespace App\Sharing\Events;
 
 /**
  * A share installation is held by a run.
+ *
+ * @deprecated
  */
 final readonly class ShareInstallationHeld implements ShareEvent
 {

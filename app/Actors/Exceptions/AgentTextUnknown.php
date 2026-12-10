@@ -8,6 +8,8 @@ use LogicException;
 
 /**
  * A text for an agent was asked for by a key no language file registers.
+ *
+ * @deprecated
  */
 final class AgentTextUnknown extends LogicException
 {

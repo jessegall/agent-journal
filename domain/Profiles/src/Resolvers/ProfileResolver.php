@@ -43,6 +43,8 @@ use PhpOption\Option;
  * @method ProfileResolver<T> oldestFirst()
  * @method ProfileResolver<T> newestFirst()
  * @method ProfileResolver<T> updatedSince(CarbonImmutable $moment)
+ *
+ * @deprecated
  */
 class ProfileResolver extends ModelResolver
 {

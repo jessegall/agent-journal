@@ -8,6 +8,9 @@ use App\Sessions\Commands\ReleaseStopHold\ReleaseStopHoldCommand;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
+/**
+ * @deprecated
+ */
 #[Scoped]
 final class ReleaseStopHoldRequest extends FormRequest
 {

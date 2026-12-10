@@ -12,6 +12,8 @@ use Inertia\Response;
 
 /**
  * The Accounts pages: the list alone, the add-account sign-in, an account signed in again, and one account.
+ *
+ * @deprecated
  */
 final readonly class AccountsController extends JournalController
 {

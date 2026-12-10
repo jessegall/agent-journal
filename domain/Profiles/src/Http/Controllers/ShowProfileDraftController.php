@@ -12,6 +12,8 @@ use Domain\Profiles\Dtos\ShowProfileDraftPayload;
 
 /**
  * Answers a profile's shared draft with what checking it finds now.
+ *
+ * @deprecated
  */
 final readonly class ShowProfileDraftController
 {

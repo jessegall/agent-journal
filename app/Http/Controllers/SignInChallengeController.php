@@ -11,6 +11,8 @@ use Illuminate\Http\JsonResponse;
 /**
  * The owner's no-store read of a running sign-in's challenge: the address and code answer this request only, are
  * never part of a page, a saved prop or an event, and are gone once the sign-in ends.
+ *
+ * @deprecated
  */
 final readonly class SignInChallengeController
 {

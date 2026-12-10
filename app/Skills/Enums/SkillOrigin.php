@@ -6,6 +6,8 @@ namespace App\Skills\Enums;
 
 /**
  * Where a skill's text comes from: a PHP class shipped with Core, a domain or a module, or revisions users stored.
+ *
+ * @deprecated
  */
 enum SkillOrigin: string
 {

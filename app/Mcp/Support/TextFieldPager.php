@@ -11,6 +11,8 @@ use App\Mcp\Exceptions\ContinuationStale;
 
 /**
  * Pages named fields of a record's text without splitting a Unicode character.
+ *
+ * @deprecated
  */
 final readonly class TextFieldPager implements TextFieldPagerContract
 {

@@ -12,6 +12,8 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * Lets only plain GET and HEAD requests reach a share, refuses any connection upgrade, and forgets every incoming
  * cookie, so no owner or agent session can ride along.
+ *
+ * @deprecated
  */
 final readonly class GuardShareRequest
 {

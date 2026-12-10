@@ -10,6 +10,8 @@ use Inertia\Response;
 
 /**
  * Setup's step that asks for the password and makes the account.
+ *
+ * @deprecated
  */
 final readonly class ShowAccountPasswordController extends JournalController
 {

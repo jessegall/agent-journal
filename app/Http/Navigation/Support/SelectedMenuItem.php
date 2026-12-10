@@ -11,6 +11,8 @@ use Spatie\LaravelData\Optional;
 
 /**
  * A menu item its owner chose to show on the record, with what it does there.
+ *
+ * @deprecated
  */
 final readonly class SelectedMenuItem
 {

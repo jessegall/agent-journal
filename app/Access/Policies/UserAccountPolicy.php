@@ -14,6 +14,8 @@ use App\Resolvers\Access\UserResolver;
 /**
  * Who may use the journal: only the configured owner uses all of it, and an enabled user who uses inboxes in the
  * browser uses its inboxes. Only the owner disables a user account.
+ *
+ * @deprecated
  */
 final readonly class UserAccountPolicy
 {

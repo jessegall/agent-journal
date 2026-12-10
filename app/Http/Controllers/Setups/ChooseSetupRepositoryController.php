@@ -13,6 +13,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * Clones the repository the owner picked on the setup's repository step and opens the step after it.
+ *
+ * @deprecated
  */
 final readonly class ChooseSetupRepositoryController
 {

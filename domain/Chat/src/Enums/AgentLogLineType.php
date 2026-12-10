@@ -7,6 +7,8 @@ namespace Domain\Chat\Enums;
 /**
  * What one line of an agent's technical log notifies: its start asked, refused or ended, a host process started or
  * ended, a turn request or a turn opened or failed.
+ *
+ * @deprecated
  */
 enum AgentLogLineType: string
 {

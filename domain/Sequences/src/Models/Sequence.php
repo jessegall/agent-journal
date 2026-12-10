@@ -41,6 +41,8 @@ use Spatie\LaravelData\DataCollection;
  * @property-read int|null $runs_count
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class Sequence extends JournalModel implements ProjectOwned, RootModel
 {

@@ -7,6 +7,8 @@ namespace App\Support\Text;
 /**
  * The grammar of a stable key such as journal-reviewer: lowercase ASCII letters and digits in words joined by single
  * hyphens, 1 to 64 characters. Profile, skill, driver and provider keys share it.
+ *
+ * @deprecated
  */
 final class StableKey
 {

@@ -25,6 +25,8 @@ use Spatie\LaravelData\Dto;
 /**
  * What an agent is started with, by the start page and by a dispatch alike: its name, the driver and account it runs on,
  * the model and effort chosen and the profile it uses. Made from the start form or a dispatch, it checks its own rules.
+ *
+ * @deprecated
  */
 #[ValidationOnRead]
 final class AgentStart extends Dto

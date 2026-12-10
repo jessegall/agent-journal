@@ -12,6 +12,8 @@ use Spatie\LaravelData\Dto;
 /**
  * An editor action on a document page as sent: for a save or close the token and the version the editor holds, the
  * title, abstract and text it saves, and the reason a recovery gives.
+ *
+ * @deprecated
  */
 #[ValidationOnRead]
 final class DraftEdit extends Dto

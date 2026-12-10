@@ -7,6 +7,9 @@ namespace App\Processes\Dtos;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Dto;
 
+/**
+ * @deprecated
+ */
 final class ReaderRequest extends Dto
 {
     public function __construct(

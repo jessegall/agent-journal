@@ -11,6 +11,8 @@ use App\Drivers\Dtos\SignInCard;
 /**
  * Signs in with an Anthropic API key, which Claude Code reads from its environment: the key is kept beside empty
  * credentials, and each run exports it.
+ *
+ * @deprecated
  */
 final readonly class ClaudeKeySignIn implements PastedSignIn
 {

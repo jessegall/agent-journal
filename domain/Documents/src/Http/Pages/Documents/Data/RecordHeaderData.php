@@ -16,6 +16,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * The header of a document or report page: its number, attention, title and abstract, the tabs it opens at, and for a
  * document its revision and actions. It carries no text.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class RecordHeaderData extends Data

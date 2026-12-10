@@ -8,6 +8,8 @@ use LogicException;
 
 /**
  * A session's policy is frozen at its start; nothing changes it afterwards.
+ *
+ * @deprecated
  */
 final class SessionPolicyFrozen extends LogicException
 {

@@ -8,6 +8,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * What an agent did: read a file, ran a command, edited a file, started or finished a subagent, or posted a message.
+ *
+ * @deprecated
  */
 #[TypeScript]
 enum ActivityType: string

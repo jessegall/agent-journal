@@ -16,6 +16,8 @@ use ValueError;
 /**
  * The updater's last update, as it wrote it for the update bar: the commit and its subject, the step it reached, when
  * it started and last changed, and the commit installed before it.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class InstallationUpdateData extends Data

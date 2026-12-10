@@ -21,6 +21,8 @@ use PhpOption\Option;
 
 /**
  * Summarizes a plan or phase cascade and links to its complete receipted outcomes.
+ *
+ * @deprecated
  */
 abstract class PlanCascadeTool extends JournalWriteTool
 {

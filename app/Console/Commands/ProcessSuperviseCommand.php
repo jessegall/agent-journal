@@ -9,6 +9,8 @@ use Illuminate\Console\Command;
 
 /**
  * Supervises one run an agent started with start_process, from its claim to its end; it starts once the run is kept.
+ *
+ * @deprecated
  */
 final class ProcessSuperviseCommand extends Command
 {

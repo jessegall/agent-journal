@@ -9,6 +9,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The public address of one share, answered only to the owner's deliberate reveal.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ShareLinkData extends Data

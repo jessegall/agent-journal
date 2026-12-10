@@ -13,6 +13,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * Starts or rejoins a sign-in through the bus and returns to the Accounts page.
+ *
+ * @deprecated
  */
 final readonly class StartSignInController
 {

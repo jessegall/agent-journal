@@ -15,6 +15,9 @@ use App\States\StackAccess;
 use App\Support\StackOperationDeadline;
 use Illuminate\Http\JsonResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class NarrationController
 {
     public const string PROTOCOL = 'journal';

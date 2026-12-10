@@ -21,6 +21,8 @@ use Domain\Chat\Support\Cards\ComposedCard;
 /**
  * Reads records with no card of their own through their record provider: one the actor may read for docking, and the
  * visible ones of a batch, each docked as its link card.
+ *
+ * @deprecated
  */
 final readonly class LinkCardDockableProvider implements DockableProvider
 {

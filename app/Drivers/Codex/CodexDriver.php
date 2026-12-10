@@ -21,6 +21,8 @@ use App\Drivers\Enums\SignInCodeDirection;
  * Codex as an agent's driver: its image is the base agent image with Codex and its settings. It answers one message
  * with exec, with the chosen model and reasoning effort, resuming the agent's latest native session, or, kept between
  * turns, runs its app server over JSON-RPC on its stdin and stdout; the container is its sandbox.
+ *
+ * @deprecated
  */
 final readonly class CodexDriver implements ContainerDriver
 {

@@ -8,6 +8,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * How many tool uses an agent may make after it was shown a message before it must answer it.
+ *
+ * @deprecated
  */
 final class ReplyBudget extends Data
 {

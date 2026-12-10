@@ -16,6 +16,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * how old the host's last report is and what the viewer may do now.
  *
  * @method static static from(array<string, mixed> $status)
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class AgentStatusData extends Data

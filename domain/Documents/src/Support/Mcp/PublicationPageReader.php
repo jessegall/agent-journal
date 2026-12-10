@@ -17,6 +17,9 @@ use Domain\Comments\Data\CommentDetail;
 use Domain\Documents\Data\DocumentReadCard;
 use Domain\Documents\Data\ReportReadCard;
 
+/**
+ * @deprecated
+ */
 final readonly class PublicationPageReader
 {
     private const int OUTLINE_ENTRIES = 20;

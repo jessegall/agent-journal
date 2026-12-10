@@ -15,6 +15,8 @@ use Spatie\TypeScriptTransformer\References\CustomReference;
 /**
  * One page of a conversation's dock: the cards the viewer may see, in placement order, the token that asks for more,
  * which reads the same at the end, and whether placements past this page are left.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class DockPageData extends Data

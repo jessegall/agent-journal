@@ -21,6 +21,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A test run of a script as it is sent out: what it played, by whom, and its steps when they were loaded.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ScriptTestRunResource extends Resource

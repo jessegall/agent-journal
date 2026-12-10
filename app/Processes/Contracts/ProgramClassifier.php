@@ -12,6 +12,8 @@ use App\Shell\Dtos\SegmentClassification;
 /**
  * The trusted extension seam for a program too complex for a declarative rule, such as an interpreter: it classifies
  * one segment of that program itself, reporting what it cannot place as unresolved facts.
+ *
+ * @deprecated
  */
 interface ProgramClassifier
 {

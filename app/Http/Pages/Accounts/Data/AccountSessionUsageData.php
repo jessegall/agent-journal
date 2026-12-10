@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The sessions of the chosen account: how many run on it and its recent starts, newest first.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class AccountSessionUsageData extends Data

@@ -18,6 +18,8 @@ use App\Support\Reflection\Contracts\ReflectorFactory;
 
 /**
  * Collects state listeners from the registered state types and checks the owners of their methods and source files.
+ *
+ * @deprecated
  */
 final readonly class StateListenerDeclarationCollector
 {

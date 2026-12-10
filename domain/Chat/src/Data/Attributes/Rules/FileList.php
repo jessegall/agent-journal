@@ -11,6 +11,8 @@ use Spatie\LaravelData\Support\Validation\ValidationPath;
 
 /**
  * Asks that a value be a list of uploaded files, each at most the size limit in kilobytes.
+ *
+ * @deprecated
  */
 #[Attribute(Attribute::TARGET_PROPERTY | Attribute::TARGET_PARAMETER)]
 final class FileList extends CustomValidationAttribute

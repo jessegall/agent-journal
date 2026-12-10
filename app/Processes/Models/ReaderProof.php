@@ -43,6 +43,8 @@ use Spatie\LaravelData\DataCollection;
  * @property-read ShellRequest $shellRequest
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class ReaderProof extends JournalModel implements ProjectOwned
 {

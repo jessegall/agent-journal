@@ -22,6 +22,8 @@ use ValueError;
  * The validated, typed form of a proposed profile configuration such as config/journal.php (profiles): its revision, the
  * project's override of every profile, and each profile. It is not live authority until an owner activates it, and no
  * untyped value passes beyond it.
+ *
+ * @deprecated
  */
 final readonly class ProfileProposal
 {

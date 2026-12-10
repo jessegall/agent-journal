@@ -11,6 +11,8 @@ use Spatie\LaravelData\Dto;
 /**
  * One operation as a trusted adapter or owner declares it: where it comes from, its stable name, every access it
  * needs, the resources it acts on, its argument facts and the revision of its declaration.
+ *
+ * @deprecated
  */
 final class AccessOperationDeclaration extends Dto
 {

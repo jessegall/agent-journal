@@ -19,6 +19,8 @@ use Domain\Scripts\Resolvers\ScriptRunResolver;
  * The sequence the actor's next run on this work takes, after the others.
  *
  * @extends AbstractResolver<int>
+ *
+ * @deprecated
  */
 final class NextRunSequenceResolver extends AbstractResolver
 {

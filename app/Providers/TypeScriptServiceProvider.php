@@ -24,6 +24,8 @@ use Spatie\TypeScriptTransformer\TypeScriptTransformerConfigFactory;
  * The TypeScript transformer's configuration, which version 3 keeps in this provider: Laravel Data with the
  * hidden-aware transformer, the enums of app and each domain, and the types each domain's provider writes. It writes
  * each owner's types to resources/js/generated/types/<owner>/index.ts.
+ *
+ * @deprecated
  */
 final class TypeScriptServiceProvider extends TypeScriptTransformerApplicationServiceProvider
 {

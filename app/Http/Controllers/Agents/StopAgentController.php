@@ -12,6 +12,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * Stops a running agent through the bus and returns to the page.
+ *
+ * @deprecated
  */
 final readonly class StopAgentController
 {

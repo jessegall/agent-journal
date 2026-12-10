@@ -9,6 +9,8 @@ use App\States\Data\StackTarget;
 
 /**
  * A start began a journal session for an agent, raised inside the start transaction.
+ *
+ * @deprecated
  */
 final readonly class SessionOpened implements AgentActivityUpdate, SessionEvent
 {

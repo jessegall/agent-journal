@@ -8,6 +8,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * A path a walk or pattern reached, at its real path, with the levels still left to descend.
+ *
+ * @deprecated
  */
 final class WalkStep extends Dto
 {

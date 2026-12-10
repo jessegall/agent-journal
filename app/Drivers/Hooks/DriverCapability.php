@@ -15,6 +15,8 @@ use App\States\HookReply;
 /**
  * What the journal's contract with one driver covers: the reply schema it was written against, the hooks it maps and
  * how it takes a rewrite.
+ *
+ * @deprecated
  */
 final readonly class DriverCapability implements HookResponder
 {

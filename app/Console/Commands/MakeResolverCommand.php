@@ -21,6 +21,8 @@ use PhpOption\Some;
 /**
  * Writes a model's resolver and the trait of its typed reads by id from their stubs, once, and then leaves the
  * resolver to its own scopes and narrowings.
+ *
+ * @deprecated
  */
 final class MakeResolverCommand extends Command
 {

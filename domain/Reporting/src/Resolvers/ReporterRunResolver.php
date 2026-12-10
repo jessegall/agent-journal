@@ -41,6 +41,8 @@ use PhpOption\Option;
  * @method ReporterRunResolver<T> oldestFirst()
  * @method ReporterRunResolver<T> newestFirst()
  * @method ReporterRunResolver<T> updatedSince(CarbonImmutable $moment)
+ *
+ * @deprecated
  */
 class ReporterRunResolver extends ModelResolver
 {

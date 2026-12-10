@@ -8,6 +8,8 @@ use App\Support\Time\Contracts\MonotonicClock as MonotonicClockContract;
 
 /**
  * The system's high-resolution monotonic clock.
+ *
+ * @deprecated
  */
 final readonly class MonotonicClock implements MonotonicClockContract
 {

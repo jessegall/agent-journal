@@ -16,6 +16,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * The refusal a write got the first time, given again to a retry with the same request key.
+ *
+ * @deprecated
  */
 final class RefusalReplayed extends RuntimeException implements
     CodedRefusal,

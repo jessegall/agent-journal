@@ -23,6 +23,8 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $number
  *
  * @phpstan-require-implements Numbered
+ *
+ * @deprecated
  */
 trait HasNumber
 {

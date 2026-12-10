@@ -14,6 +14,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One test run of a script as the test panel shows it: what it played, how far it got, its flowchart and the address
  * that cancels it.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ScriptTestRunData extends Data

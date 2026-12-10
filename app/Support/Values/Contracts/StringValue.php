@@ -10,6 +10,8 @@ use Stringable;
 /**
  * A value held as one string in storage and on the wire, such as a profile key: made from its text, and read back as
  * it. A model column casts to it with StringValueCast, and a Data property of its type, or any JSON, sends its text.
+ *
+ * @deprecated
  */
 interface StringValue extends JsonSerializable, Stringable
 {

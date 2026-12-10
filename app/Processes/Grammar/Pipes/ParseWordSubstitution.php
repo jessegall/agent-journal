@@ -14,6 +14,8 @@ use App\Processes\Support\PipelineAdapter;
  * The substitutions of an argument or assignment are read as children of its command.
  *
  * @extends PipelineAdapter<UnparsedWord, SubstitutionsRead>
+ *
+ * @deprecated
  */
 final readonly class ParseWordSubstitution extends PipelineAdapter
 {

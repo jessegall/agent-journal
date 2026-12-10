@@ -19,6 +19,8 @@ use Domain\Scripts\Resources\ScriptStepResource;
 
 /**
  * A script run as it is sent out: the one value the model gives through asResource().
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ScriptRunResource extends Resource

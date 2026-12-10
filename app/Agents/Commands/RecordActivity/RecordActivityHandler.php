@@ -18,6 +18,8 @@ use Generator;
 /**
  * Writes the entry under the agent's project, or under no project for an actor that works in no session, and
  * notifies open pages once it is saved.
+ *
+ * @deprecated
  */
 final readonly class RecordActivityHandler implements CommandHandler
 {

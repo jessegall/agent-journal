@@ -8,6 +8,8 @@ use App\States\Contracts\StartPayload;
 
 /**
  * A plan an agent works on: its id.
+ *
+ * @deprecated
  */
 final readonly class PlanWorkStart implements StartPayload
 {

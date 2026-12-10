@@ -8,6 +8,8 @@ use ReflectionParameter;
 
 /**
  * One narrowing a resolver answers: the model scope it applies by name, or the relation whose key it matches.
+ *
+ * @deprecated
  */
 final readonly class Narrowing
 {

@@ -9,6 +9,8 @@ use App\Http\Pages\Home\Contracts\HomeSource;
 /**
  * The sources Home reads, in the order they were added: core adds its own, and each domain adds its source when it
  * boots.
+ *
+ * @deprecated
  */
 final class HomeSourceRegistry
 {

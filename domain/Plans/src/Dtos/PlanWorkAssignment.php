@@ -19,6 +19,8 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * A plan's work given from its page, as sent: the chosen recipient, and for a reassignment the holder and reference the
  * dispatcher saw, so a newer holder is not overwritten.
+ *
+ * @deprecated
  */
 #[ValidationOnRead]
 #[MapInputName(SnakeCaseMapper::class)]

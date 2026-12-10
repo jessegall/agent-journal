@@ -10,6 +10,8 @@ use App\Support\Data\RecordIdentity;
 
 /**
  * An agent's focus on the record named was taken away.
+ *
+ * @deprecated
  */
 final readonly class AgentFocusCleared implements AgentEvent, AgentFocusEvent
 {

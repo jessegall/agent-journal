@@ -20,6 +20,8 @@ use PhpOption\Some;
 /**
  * Checks that a child row is made and deleted only through its parent's generated relation API; a root model, and a
  * child row that points at no parent, change freely.
+ *
+ * @deprecated
  */
 final class ChildChangeGuard
 {

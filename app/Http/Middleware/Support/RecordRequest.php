@@ -23,6 +23,8 @@ use Throwable;
 /**
  * The first middleware of every request: it times the request and counts what it read and, once the response has gone
  * out, keeps it in the rolling request log with its secrets masked, so no request waits on the log.
+ *
+ * @deprecated
  */
 #[DispatchesCommand(RecordRequestCommand::class)]
 final readonly class RecordRequest

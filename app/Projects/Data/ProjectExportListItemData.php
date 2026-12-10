@@ -15,6 +15,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One folder of the machine, as the owner sees it on the Projects page: its machine path, whether the agent daemon
  * holds it yet, and once it is connected, the project it belongs to and how its preparation stands.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ProjectExportListItemData extends Data

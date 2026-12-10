@@ -18,6 +18,8 @@ use Generator;
 /**
  * Stores a group's switch, or removes it so the group follows its default, once the group is known to be switchable;
  * storing it is the owner's settings' next revision.
+ *
+ * @deprecated
  */
 final readonly class SwitchSettingGroupHandler implements CommandHandler
 {

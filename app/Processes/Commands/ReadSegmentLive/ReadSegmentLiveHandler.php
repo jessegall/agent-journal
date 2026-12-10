@@ -12,6 +12,9 @@ use App\Processes\Data\LiveSegmentInterpretation;
 use App\Processes\Models\SegmentRun;
 use Generator;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 
 /**

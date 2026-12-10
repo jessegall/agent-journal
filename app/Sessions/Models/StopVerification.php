@@ -52,6 +52,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property-read int|null $results_count
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class StopVerification extends JournalModel
 {

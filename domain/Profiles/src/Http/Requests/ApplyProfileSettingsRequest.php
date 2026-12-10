@@ -10,6 +10,8 @@ use Illuminate\Container\Attributes\Scoped;
 
 /**
  * @extends DataFormRequest<ProfileSettingsVersion>
+ *
+ * @deprecated
  */
 #[Scoped]
 final class ApplyProfileSettingsRequest extends DataFormRequest

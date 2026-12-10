@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The add-account sign-in opened on one account to sign it in again, at its own address.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class AccountRenewalPage extends AccountsNewPage

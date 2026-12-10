@@ -7,6 +7,9 @@ namespace Domain\Scripts\Contracts;
 use Domain\Scripts\Data\ScriptSource;
 use Domain\Scripts\Dtos\ScriptValidation;
 
+/**
+ * @deprecated
+ */
 interface ScriptValidator
 {
     /**

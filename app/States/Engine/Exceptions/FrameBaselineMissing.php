@@ -6,6 +6,9 @@ namespace App\States\Engine\Exceptions;
 
 use LogicException;
 
+/**
+ * @deprecated
+ */
 final class FrameBaselineMissing extends LogicException
 {
     public static function forFrame(string $frameId): self

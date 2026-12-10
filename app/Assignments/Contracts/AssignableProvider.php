@@ -12,6 +12,8 @@ use PhpOption\Option;
 /**
  * What the owner of one record type answers for assignments: the record itself inside a command, which records the
  * caller may see, and which are finished. Each owner domain supplies one per type it declares.
+ *
+ * @deprecated
  */
 interface AssignableProvider
 {

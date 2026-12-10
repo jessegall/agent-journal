@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 /**
  * Where the words matched in a record's long text: the segment that was read, the column in it where the match
  * starts, the character offset of that start in the whole text, and its line there, from 1.
+ *
+ * @deprecated
  */
 final class BodyMatch extends Dto
 {

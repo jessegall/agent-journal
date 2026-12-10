@@ -8,6 +8,8 @@ use Illuminate\Http\Request;
 
 /**
  * Marks the request in hand as one that reads the request log, so recording it raises no change of the log it reads.
+ *
+ * @deprecated
  */
 final readonly class RequestLogReading
 {

@@ -14,6 +14,8 @@ use App\Messages\Exceptions\MessageParticipantRefused;
 
 /**
  * The model behind the actor in hand, as the sender or the reader of messages; an actor that is neither is refused.
+ *
+ * @deprecated
  */
 final readonly class MessageParticipantSource implements MessageParticipantSourceContract
 {

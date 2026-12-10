@@ -12,6 +12,8 @@ use Illuminate\Database\Eloquent\Model;
  * shows when none is chosen has the value ''.
  *
  * @extends Filter<Builder<covariant Model>>
+ *
+ * @deprecated
  */
 interface ListFilter extends Filter
 {

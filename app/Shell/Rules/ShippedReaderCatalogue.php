@@ -17,6 +17,8 @@ use App\Shell\Enums\Outcome;
 /**
  * The readers Core ships for the checks, tests and builds it knows, each bound to the tool version its stored samples
  * were taken from: a reader proven on one version never reads another.
+ *
+ * @deprecated
  */
 final readonly class ShippedReaderCatalogue
 {

@@ -12,6 +12,8 @@ use App\Processes\ProcessCommand;
  * output did not drain. Only recording a run's events and recording a shipped sample run it.
  *
  * @extends ProcessCommand<null>
+ *
+ * @deprecated
  */
 final readonly class FinishSegmentRunCommand extends ProcessCommand
 {

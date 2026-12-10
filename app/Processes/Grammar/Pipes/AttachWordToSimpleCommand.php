@@ -15,6 +15,8 @@ use App\Processes\Support\PipelineAdapter;
  * whole command into one, and is left at the cursor.
  *
  * @extends PipelineAdapter<SimpleCommandDraft, UnparsedWord>
+ *
+ * @deprecated
  */
 final readonly class AttachWordToSimpleCommand extends PipelineAdapter
 {

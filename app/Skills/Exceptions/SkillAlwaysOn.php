@@ -12,6 +12,8 @@ use RuntimeException;
 
 /**
  * The journal's own skill is given to every agent: it cannot be switched off or taken from a profile.
+ *
+ * @deprecated
  */
 final class SkillAlwaysOn extends RuntimeException implements CodedRefusal, CommandRefusal
 {

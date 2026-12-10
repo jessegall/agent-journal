@@ -8,6 +8,8 @@ use LogicException;
 
 /**
  * The cache store that keeps GitHub sign-ins cannot lock, so two due exchanges could both connect the account.
+ *
+ * @deprecated
  */
 final class GithubDeviceLocksMissing extends LogicException
 {

@@ -7,6 +7,9 @@ namespace App\Agents\Concerns;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
+/**
+ * @deprecated
+ */
 trait IncludesAgentSessionDisplay
 {
     #[Computed, Ulid]

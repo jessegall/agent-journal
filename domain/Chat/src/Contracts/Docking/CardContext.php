@@ -9,6 +9,8 @@ use PhpOption\Option;
 
 /**
  * What a card is composed for: the pages its viewer may open from it.
+ *
+ * @deprecated
  */
 interface CardContext
 {

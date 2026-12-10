@@ -21,6 +21,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One phase of a plan beside the Plans list: its tallies, its tasks and its latest check.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class PlanPhasePage extends PlansPageLayout

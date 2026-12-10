@@ -20,6 +20,8 @@ use Illuminate\Support\Str;
  * Comments as linkable records, readable when their record is: a batch of cards reads the targets in one query,
  * authorizes each once through its own provider, and reads text only where the caller may read. A missing comment and a
  * hidden one look the same.
+ *
+ * @deprecated
  */
 #[Scoped]
 final readonly class CommentRecordProvider implements RecordProvider

@@ -12,6 +12,8 @@ use Domain\Rules\RuleCommand;
  * The user approves a proposed rule for its own project or as Global, so it holds from now on.
  *
  * @extends RuleCommand<null>
+ *
+ * @deprecated
  */
 final readonly class ApproveRuleCommand extends RuleCommand implements ProjectTarget
 {

@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * A component a page names for a part of its layout, such as its own list row: its owner (a domain's key, or null for
  * core) and its path from the owner's resources/js folder, without .vue.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class PageComponentData extends Data

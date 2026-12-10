@@ -13,6 +13,8 @@ use DateTimeImmutable;
 /**
  * An agent's Git worktree of a project changed its status: it began to be made, became ready, failed, began to be
  * removed or was removed.
+ *
+ * @deprecated
  */
 final readonly class ProjectWorktreeChanged implements ClientUpdate, ConnectionEvent, ListSubjectFact
 {

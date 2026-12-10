@@ -12,6 +12,8 @@ use App\Records\Contracts\CountQuery;
 /**
  * An item in the sidebar, keyed within its domain: it opens a page by its route name with route and query values,
  * holds child items, or both. Children are values, so a cycle cannot be written. Each change returns a new item.
+ *
+ * @deprecated
  */
 final class NavigationItem
 {

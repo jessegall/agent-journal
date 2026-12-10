@@ -51,6 +51,8 @@ use PhpOption\Option;
  * @method ScriptEditorResolver<T> ofProject(string $projectId)
  * @method ScriptEditorResolver<T> ofDefaultInbox(string $defaultInboxId)
  * @method ScriptEditorResolver<T> ofParentAgent(string $parentAgentId)
+ *
+ * @deprecated
  */
 class ScriptEditorResolver extends ModelResolver
 {

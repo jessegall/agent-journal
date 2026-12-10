@@ -9,6 +9,8 @@ use Throwable;
 
 /**
  * A file read as JSON that holds no JSON object or list.
+ *
+ * @deprecated
  */
 final class FileJsonInvalid extends RuntimeException
 {

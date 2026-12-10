@@ -12,6 +12,8 @@ use App\Support\Data\RecordIdentity;
  * code, with the name of the folder the browser chose when it had a chooser, and replaces the owner's open requests.
  *
  * @extends ProjectCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class IssueProjectExportAttemptCommand extends ProjectCommand
 {

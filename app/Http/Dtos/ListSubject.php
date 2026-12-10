@@ -15,6 +15,8 @@ use Spatie\LaravelData\Dto;
 /**
  * The query a list shows, as the event that asks its viewers to read it again: the global list, or the list of one
  * project.
+ *
+ * @deprecated
  */
 final class ListSubject extends Dto
 {

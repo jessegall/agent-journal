@@ -13,6 +13,8 @@ use PhpOption\Option;
 
 /**
  * Answers the recipient's scope of the key, made when the recipient has none yet.
+ *
+ * @deprecated
  */
 final readonly class OpenNotificationScopeHandler implements CommandHandler
 {

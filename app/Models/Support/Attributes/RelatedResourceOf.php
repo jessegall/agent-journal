@@ -16,6 +16,8 @@ use Spatie\LaravelData\Support\Skipped;
 /**
  * Fills a resource's single relation from the model it is made of: the related model's own resource when the
  * relation of the property's name is loaded, an empty RelatedResource when it is not.
+ *
+ * @deprecated
  */
 #[Attribute(Attribute::TARGET_PROPERTY | Attribute::TARGET_PARAMETER)]
 final readonly class RelatedResourceOf implements InjectsPropertyValue

@@ -12,6 +12,9 @@ use App\Projects\Contracts\CurrentProject;
 use App\Shell\Commands\SaveShellRule\SaveShellRuleCommand;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class SaveShellRulePageController
 {
     #[DispatchesCommand(SaveShellRuleCommand::class)]

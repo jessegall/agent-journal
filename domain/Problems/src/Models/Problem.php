@@ -55,6 +55,8 @@ use PhpOption\Option;
  * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class Problem extends JournalModel implements RootModel
 {

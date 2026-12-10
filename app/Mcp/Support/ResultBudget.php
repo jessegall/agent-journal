@@ -12,6 +12,8 @@ use Laravel\Mcp\ResponseFactory;
 /**
  * The byte budget of a tool result: 16 KiB for the whole result as sent, its structured content and the text that
  * mirrors it, of which 2 KiB stay free for status and recovery.
+ *
+ * @deprecated
  */
 final readonly class ResultBudget
 {

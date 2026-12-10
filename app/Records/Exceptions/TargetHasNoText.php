@@ -9,6 +9,8 @@ use RuntimeException;
 
 /**
  * A record whose text cannot be read in versions: it has no text to read or to point a comment at.
+ *
+ * @deprecated
  */
 final class TargetHasNoText extends RuntimeException implements CommandRefusal
 {

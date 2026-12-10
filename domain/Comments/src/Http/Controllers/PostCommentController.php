@@ -16,6 +16,8 @@ use Illuminate\Http\RedirectResponse;
 /**
  * Posts a comment through the bus and goes back to the page with the comment's id flashed; a refusal comes back as the
  * page's errors.
+ *
+ * @deprecated
  */
 final readonly class PostCommentController
 {

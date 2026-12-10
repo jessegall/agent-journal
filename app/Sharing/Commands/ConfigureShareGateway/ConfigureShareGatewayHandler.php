@@ -25,6 +25,8 @@ use PhpOption\Option;
  * Checks the registered gateway and that every named secret is stored, then under the installation lock
  * writes the gateway's next settings revision and audits the change. Making it the default asks the gateway whether
  * it is ready, a read only, and refuses when it is not.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class ConfigureShareGatewayHandler extends SharingCommandHandler

@@ -12,6 +12,8 @@ use App\Http\Requests\Log\Dtos\RecordedRequest;
  * open request log page unless the request was that page's own read. Only the request log middleware runs it.
  *
  * @extends HttpCommand<null>
+ *
+ * @deprecated
  */
 final readonly class RecordRequestCommand extends HttpCommand
 {

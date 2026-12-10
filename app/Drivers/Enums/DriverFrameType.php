@@ -6,6 +6,8 @@ namespace App\Drivers\Enums;
 
 /**
  * What a line a kept provider wrote means to the journal.
+ *
+ * @deprecated
  */
 enum DriverFrameType: string
 {

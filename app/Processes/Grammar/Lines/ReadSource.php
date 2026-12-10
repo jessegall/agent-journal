@@ -8,6 +8,8 @@ use App\Processes\Dtos\ShellTree;
 
 /**
  * A source read into the draft: the Sequence node that holds everything it contains.
+ *
+ * @deprecated
  */
 final readonly class ReadSource
 {

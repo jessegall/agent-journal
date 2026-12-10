@@ -11,6 +11,9 @@ use App\Agents\Inputs\ToolRequested;
 use App\States\Decisions\StateReplyDecision;
 use Closure;
 
+/**
+ * @deprecated
+ */
 final class PreventsToolUse extends Behaviour
 {
     /**

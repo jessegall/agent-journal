@@ -13,6 +13,8 @@ use Spatie\LaravelData\Data;
 /**
  * Builds skill conditions for a skill's condition() method. What it builds is checked like a stored condition before
  * it is evaluated.
+ *
+ * @deprecated
  */
 final class SkillConditionFactory
 {

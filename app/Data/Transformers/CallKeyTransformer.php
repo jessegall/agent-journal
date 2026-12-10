@@ -11,6 +11,8 @@ use Spatie\LaravelData\Transformers\Transformer;
 
 /**
  * Writes a request key as the text it travels as.
+ *
+ * @deprecated
  */
 final class CallKeyTransformer implements Transformer
 {

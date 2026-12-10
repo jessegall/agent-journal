@@ -6,6 +6,8 @@ namespace Domain\Plans\Dtos\Support;
 
 /**
  * The phase a caller asks for, by its plan and its number in that plan.
+ *
+ * @deprecated
  */
 final readonly class PlanPhaseSelection
 {

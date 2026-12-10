@@ -11,6 +11,9 @@ use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
+/**
+ * @deprecated
+ */
 #[Scoped]
 final class RevokeShellPermissionsRequest extends FormRequest
 {

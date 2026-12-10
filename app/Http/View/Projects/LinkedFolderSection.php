@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * Where a project linked from another machine lives, as its reader shows it: the machine, the folder's path there,
  * and what the journal does with it.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class LinkedFolderSection extends Data

@@ -13,6 +13,8 @@ use App\Support\ShareRecordCard;
 /**
  * What the owner may choose from before sharing: the root's card and the linked records that may be published with
  * it, each disclosable now.
+ *
+ * @deprecated
  */
 final readonly class ShareCandidateReader
 {

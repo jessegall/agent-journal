@@ -58,6 +58,8 @@ use Spatie\LaravelData\Optional;
 /**
  * What a chat window reads: one chat's members, capabilities and newest entries, a page of older entries, and the
  * chats the viewer is in. Reading changes no read state.
+ *
+ * @deprecated
  */
 final readonly class ConversationPager
 {

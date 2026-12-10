@@ -11,6 +11,8 @@ use App\Support\Resolver\Contracts\Resolver;
 
 /**
  * A checked menu item of an installed domain: its full key, the menu it joins, and the route it opens or sends.
+ *
+ * @deprecated
  */
 final readonly class RegisteredMenuItem
 {

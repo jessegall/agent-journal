@@ -6,6 +6,8 @@ namespace App\Settings\Enums;
 
 /**
  * The type of value a setting holds.
+ *
+ * @deprecated
  */
 enum SettingType: string
 {

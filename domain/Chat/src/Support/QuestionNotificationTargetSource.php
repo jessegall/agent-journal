@@ -18,6 +18,8 @@ use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 
 /**
  * A question's notification opens the chat of the inbox it was asked in, where its card waits for the answer.
+ *
+ * @deprecated
  */
 final readonly class QuestionNotificationTargetSource implements NotificationTargetQuery
 {

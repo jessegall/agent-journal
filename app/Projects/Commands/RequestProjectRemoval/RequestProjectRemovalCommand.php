@@ -13,6 +13,8 @@ use App\Projects\ProjectTarget;
  * action that removes the project runs it.
  *
  * @extends ProjectCommand<null>
+ *
+ * @deprecated
  */
 final readonly class RequestProjectRemovalCommand extends ProjectCommand implements ProjectTarget
 {

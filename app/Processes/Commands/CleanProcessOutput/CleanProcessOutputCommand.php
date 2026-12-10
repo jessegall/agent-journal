@@ -12,6 +12,8 @@ use App\Processes\ProcessCommand;
  * was removed and their receipts stay.
  *
  * @extends ProcessCommand<CleanPreview>
+ *
+ * @deprecated
  */
 final readonly class CleanProcessOutputCommand extends ProcessCommand
 {

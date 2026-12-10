@@ -38,6 +38,8 @@ use PhpOption\Option;
  * @method ProblemChangeResolver<T> oldestFirst()
  * @method ProblemChangeResolver<T> newestFirst()
  * @method ProblemChangeResolver<T> updatedSince(CarbonImmutable $moment)
+ *
+ * @deprecated
  */
 class ProblemChangeResolver extends ModelResolver
 {

@@ -6,6 +6,8 @@ namespace App\Settings\Enums;
 
 /**
  * Where a setting's current value comes from: its declared default, or an override someone stored.
+ *
+ * @deprecated
  */
 enum SettingSource: string
 {

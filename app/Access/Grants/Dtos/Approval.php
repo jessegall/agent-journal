@@ -11,6 +11,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * Who approved what and when: the approver, the record the approval is about, and the moment it was given.
+ *
+ * @deprecated
  */
 final class Approval extends Dto
 {

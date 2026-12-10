@@ -12,6 +12,8 @@ use Illuminate\Database\Eloquent\Scope;
 
 /**
  * A user the access policy let in may inspect every owner's rows, and reads them by default.
+ *
+ * @deprecated
  */
 final readonly class UserVisibility implements ActorVisibilityProvider
 {

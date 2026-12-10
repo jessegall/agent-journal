@@ -27,6 +27,8 @@ use Spatie\LaravelData\Resource;
  * saves only when the write happens and goes out only as its one Resource.
  *
  * @property-read RecordMetadata $record_metadata
+ *
+ * @deprecated
  */
 abstract class JournalModel extends Model implements EventSource, Identifiable, LockingModel
 {

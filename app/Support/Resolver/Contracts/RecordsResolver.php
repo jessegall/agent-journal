@@ -12,6 +12,8 @@ use App\Support\Resolver\ModelResolverConfiguration;
  * @template-covariant T
  *
  * @extends Resolver<T>
+ *
+ * @deprecated
  */
 interface RecordsResolver extends Resolver
 {

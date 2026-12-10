@@ -11,6 +11,8 @@ use App\Drivers\Exceptions\LineTooLong;
  * A connection to a Unix socket that carries lines, such as a kept provider's stdio or the driver owner's control
  * socket: a line written reaches the other side whole, and what the other side writes comes back as whole lines, a
  * partial line kept until its end arrives.
+ *
+ * @deprecated
  */
 final class LineSocket
 {

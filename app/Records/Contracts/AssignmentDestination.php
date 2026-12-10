@@ -9,6 +9,8 @@ use App\Inboxes\Contracts\LabelledInbox;
 
 /**
  * Where work and messages for a selected recipient go: the assignee that holds its work and the inbox it reads.
+ *
+ * @deprecated
  */
 interface AssignmentDestination
 {

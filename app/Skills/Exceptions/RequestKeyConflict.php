@@ -14,6 +14,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * A request key already used by this caller for a different write of the same command.
+ *
+ * @deprecated
  */
 final class RequestKeyConflict extends RuntimeException implements CodedRefusal, CommandRefusal, ReceiptRefusal
 {

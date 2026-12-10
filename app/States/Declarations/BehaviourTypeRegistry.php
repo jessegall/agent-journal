@@ -19,6 +19,9 @@ use PhpParser\NodeTraverser;
 use PhpParser\NodeVisitor\NameResolver;
 use PhpParser\ParserFactory;
 
+/**
+ * @deprecated
+ */
 final class BehaviourTypeRegistry
 {
     /**

@@ -8,6 +8,8 @@ use RuntimeException;
 
 /**
  * The sharing supervisor was about to run a gateway's program while a database transaction was open.
+ *
+ * @deprecated
  */
 final class SupervisorInsideTransaction extends RuntimeException
 {

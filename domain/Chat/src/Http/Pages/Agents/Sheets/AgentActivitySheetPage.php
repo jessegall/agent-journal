@@ -18,6 +18,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * An agent's page with its Recent activity open in a sheet beside it, at its own address.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class AgentActivitySheetPage extends AgentSheetPageLayout

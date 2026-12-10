@@ -13,6 +13,8 @@ use App\Processes\Models\ProcessRun;
  * Ends a watched command's process group once its run is asked to stop: terminate first, then kill when the group
  * still runs two seconds later, each sent by a short exec of its own in the same container. A signal goes only while
  * the command's exec runs, so the group's leader, and with it the group's id, is still the command's.
+ *
+ * @deprecated
  */
 final class WatchedStop
 {

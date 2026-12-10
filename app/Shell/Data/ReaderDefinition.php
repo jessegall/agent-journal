@@ -18,6 +18,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * A declarative, bounded reader of one check's output: its record rules in order,
  * the summary fields that count results and the one that holds their total, the field that counts failures, and its
  * limits per record and per read.
+ *
+ * @deprecated
  */
 #[TypeScript]
 #[MapName(SnakeCaseMapper::class), ValidationOnRead]

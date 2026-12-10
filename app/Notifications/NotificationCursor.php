@@ -9,6 +9,8 @@ use App\Notifications\Exceptions\NotificationCursorInvalid;
 /**
  * The opaque cursor of a notification page: the scope it was issued for and the sequence the next page reads below,
  * so a cursor taken to another scope is refused.
+ *
+ * @deprecated
  */
 final readonly class NotificationCursor
 {

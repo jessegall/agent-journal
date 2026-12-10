@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One recorded step of a script run: how it ended, the port it left by and its bounded evidence.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ScriptStepData extends Data

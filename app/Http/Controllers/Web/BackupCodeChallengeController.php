@@ -11,6 +11,8 @@ use Inertia\Response;
 /**
  * The step of signing in that takes a backup code in place of the app's code.
  * Without a sign-in waiting for its code, it leads to sign-in again.
+ *
+ * @deprecated
  */
 final readonly class BackupCodeChallengeController extends JournalController
 {

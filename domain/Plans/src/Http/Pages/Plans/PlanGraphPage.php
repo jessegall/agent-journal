@@ -13,6 +13,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A plan at its Graph tab: its tasks as a graph; a task chosen in it has an address of its own on the same page.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class PlanGraphPage extends PlanShowPageLayout

@@ -13,6 +13,8 @@ use Illuminate\Support\Collection;
 
 /**
  * Removes each link that is still there.
+ *
+ * @deprecated
  */
 final readonly class RemoveLinksHandler implements CommandHandler
 {

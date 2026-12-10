@@ -6,6 +6,9 @@ namespace App\Sessions\Exceptions;
 
 use RuntimeException;
 
+/**
+ * @deprecated
+ */
 final class StartSettingMissing extends RuntimeException
 {
     public static function forName(string $name): self

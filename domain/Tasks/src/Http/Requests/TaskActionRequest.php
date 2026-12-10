@@ -14,6 +14,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 /**
  * A start, block or cancel from the task page: the task by its route number, the reason, and the revision and run the
  * reader read, so a task that moved on since is refused with its current state.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class TaskActionRequest extends FormRequest

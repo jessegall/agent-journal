@@ -12,6 +12,8 @@ use App\Support\Data\RecordIdentity;
  * An agent writes the reader of a program its project classified: the rules that turn its output into a result.
  *
  * @extends ShellCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class WriteShellCommandReaderCommand extends ShellCommand
 {

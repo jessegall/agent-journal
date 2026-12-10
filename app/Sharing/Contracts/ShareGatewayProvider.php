@@ -6,6 +6,8 @@ namespace App\Sharing\Contracts;
 
 /**
  * A domain that brings share gateways: each gateway key, such as ngrok, with the class that drives it.
+ *
+ * @deprecated
  */
 interface ShareGatewayProvider
 {

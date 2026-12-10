@@ -10,6 +10,8 @@ use Spatie\LaravelData\Dto;
 /**
  * How a segment's process ended. Only an exit has a status code and only a signal has a signal number, so a signalled
  * segment never reads as status 0.
+ *
+ * @deprecated
  */
 final class SegmentEnd extends Dto
 {

@@ -8,6 +8,8 @@ use LogicException;
 
 /**
  * A command rule was declared in a shape no rule may have.
+ *
+ * @deprecated
  */
 final class ShellRuleInvalid extends LogicException
 {

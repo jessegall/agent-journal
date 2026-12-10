@@ -14,6 +14,8 @@ use Generator;
 
 /**
  * Reattaches the target project's folder and prepares it again.
+ *
+ * @deprecated
  */
 final readonly class ReattachProjectFolderHandler implements CommandHandler
 {

@@ -25,6 +25,8 @@ use Spatie\LaravelData\Optional;
 /**
  * The Accounts page's list: each account with how it signs in, whether its login is there, its start defaults and how
  * many agents run on it; while the owner adds one, the sign-ins under way and each driver's ways to sign in.
+ *
+ * @deprecated
  */
 final readonly class AccountList
 {

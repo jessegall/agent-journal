@@ -51,6 +51,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property-read CompiledSource $script
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class ProfileRevision extends JournalModel
 {

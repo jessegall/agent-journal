@@ -34,6 +34,8 @@ use function Illuminate\Support\php_binary;
  * Runs the commands agents start with start_process: each run's supervisor starts as a process of its own once the
  * run is kept, claims the run once, runs its one command as an exec in the agent's container and reports what it
  * prints and how it ends, as a host reports a host run.
+ *
+ * @deprecated
  */
 final readonly class WatchedProcessService
 {

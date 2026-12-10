@@ -6,6 +6,9 @@ namespace App\Mcp\Contracts;
 
 use App\Mcp\Tools\JournalTool;
 
+/**
+ * @deprecated
+ */
 interface JobPermissionReader
 {
     /**

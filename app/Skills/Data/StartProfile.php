@@ -9,6 +9,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * The profile a session was started with, or the explicit state of a main agent started without one.
+ *
+ * @deprecated
  */
 final class StartProfile extends Data
 {

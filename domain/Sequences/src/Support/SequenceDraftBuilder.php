@@ -13,6 +13,8 @@ use Domain\Sequences\Data\SequenceStepData;
 /**
  * Drafts a sequence from three answers: what it is for becomes its name, the steps one line each, and when a step is
  * done the condition each step starts with. The draft opens in the new-sequence editor; nothing is saved before that.
+ *
+ * @deprecated
  */
 final readonly class SequenceDraftBuilder implements DraftBuilder
 {

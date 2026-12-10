@@ -12,6 +12,8 @@ use Domain\Questions\Commands\HideLeftInboxNotifications\HideLeftInboxNotificati
 
 /**
  * An actor that left an inbox no longer sees the notifications of questions asked of it there.
+ *
+ * @deprecated
  */
 final readonly class HideNotificationsOfLeftInbox implements Listener
 {

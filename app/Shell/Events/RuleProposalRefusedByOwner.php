@@ -8,6 +8,8 @@ use App\Shell\Contracts\RuleProposalEvent;
 
 /**
  * A rule proposal was refused.
+ *
+ * @deprecated
  */
 final readonly class RuleProposalRefusedByOwner implements RuleProposalEvent, ShellEvent
 {

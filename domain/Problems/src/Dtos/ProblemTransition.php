@@ -11,6 +11,8 @@ use Spatie\LaravelData\Dto;
 /**
  * One change the browser replays in order: its type and the safe label it shows; a change of preferences names no
  * problem and carries no label.
+ *
+ * @deprecated
  */
 final class ProblemTransition extends Dto
 {

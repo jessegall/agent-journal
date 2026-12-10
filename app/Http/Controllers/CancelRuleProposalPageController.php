@@ -10,6 +10,9 @@ use App\Http\Responses\Processes\ReviewResponder;
 use App\Shell\Commands\CancelRuleProposal\CancelRuleProposalCommand;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class CancelRuleProposalPageController
 {
     #[DispatchesCommand(CancelRuleProposalCommand::class)]

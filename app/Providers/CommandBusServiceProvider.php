@@ -57,6 +57,8 @@ use Illuminate\Support\ServiceProvider;
 /**
  * Binds the command bus for each request, and refuses any transaction a handler or middleware opens itself while a
  * command runs: the bus opens the one transaction.
+ *
+ * @deprecated
  */
 final class CommandBusServiceProvider extends ServiceProvider
 {

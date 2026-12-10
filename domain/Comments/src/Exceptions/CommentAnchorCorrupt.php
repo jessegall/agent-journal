@@ -9,6 +9,8 @@ use Throwable;
 
 /**
  * A stored comment whose anchor columns are partly set: the row is broken, never the caller's input.
+ *
+ * @deprecated
  */
 final class CommentAnchorCorrupt extends LogicException
 {

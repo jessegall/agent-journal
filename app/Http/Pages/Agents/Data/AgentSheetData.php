@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The sheet an agent's page opens beside its General tab: its key, its name and the component that draws it.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class AgentSheetData extends Data

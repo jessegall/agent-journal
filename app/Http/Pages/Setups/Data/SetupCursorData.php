@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * Where the owner stands in a setup, as every step's page shows it: the run and the revision its choices act on, the
  * setup's title, the step's place in it and the label that sets the setup aside.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class SetupCursorData extends Data

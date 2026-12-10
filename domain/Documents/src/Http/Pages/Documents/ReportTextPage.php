@@ -18,6 +18,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A report at its Text tab, the report's own address: its text and comments.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ReportTextPage extends ReportShowPageLayout

@@ -14,6 +14,9 @@ use Domain\Documents\Resolvers\ReportResolver;
 use Generator;
 use PhpOption\Option;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 
 final readonly class CloseReportHandler extends DocumentCommandHandler

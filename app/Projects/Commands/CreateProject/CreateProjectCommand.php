@@ -13,6 +13,8 @@ use App\Support\Data\RecordIdentity;
  * other projects' folder names: the installation's own project, a connected exported folder, a linked host folder.
  *
  * @extends ProjectCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class CreateProjectCommand extends ProjectCommand
 {

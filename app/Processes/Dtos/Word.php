@@ -11,6 +11,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * One shell word as its segments in order, so an empty quoted argument or "a"b adjacency is kept.
+ *
+ * @deprecated
  */
 final class Word extends Dto
 {

@@ -16,6 +16,8 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * Documents as linkable records: published to every signed-in actor, and changed by a user or the agent that
  * created them, the same authority as settling.
+ *
+ * @deprecated
  */
 #[Scoped]
 final readonly class DocumentLinkSource implements RecordProvider

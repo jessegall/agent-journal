@@ -22,6 +22,8 @@ use Generator;
 /**
  * Proposes the declaration an earlier approved revision was approved from, with its examples, so the owner reviews and
  * approves it again; nothing becomes active here.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class RestoreShellRuleHandler implements CommandHandler

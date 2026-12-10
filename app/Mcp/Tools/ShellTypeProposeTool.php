@@ -18,6 +18,8 @@ use PhpOption\Option;
 
 /**
  * Proposes the command type a held command request waits on: its declaration of evidence, examples and rule.
+ *
+ * @deprecated
  */
 #[Name(self::NAME)]
 #[IsDestructive(false)]

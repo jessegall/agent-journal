@@ -9,6 +9,8 @@ use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The request of one built-in example's page: the example its address names.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class ScriptExamplePageRequest extends TargetFormRequest

@@ -11,6 +11,8 @@ use Illuminate\Http\JsonResponse;
 
 /**
  * A bounded part of one version of a record's text.
+ *
+ * @deprecated
  */
 final readonly class ReadTextController
 {

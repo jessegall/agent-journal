@@ -10,6 +10,8 @@ use Inertia\Response;
 
 /**
  * The end of the account's steps: the greeting and the way on to connecting a project.
+ *
+ * @deprecated
  */
 final readonly class ShowAccountDoneController extends JournalController
 {

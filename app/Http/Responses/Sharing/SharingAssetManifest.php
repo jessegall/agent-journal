@@ -14,6 +14,8 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
  * The files of the public reader's own build, as its manifest lists them: the only files the share listener serves.
+ *
+ * @deprecated
  */
 final readonly class SharingAssetManifest
 {

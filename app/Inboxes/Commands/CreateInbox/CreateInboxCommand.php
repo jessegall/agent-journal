@@ -12,6 +12,8 @@ use App\Support\Data\RecordIdentity;
  * inboxes run it. Answers the inbox.
  *
  * @extends InboxCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class CreateInboxCommand extends InboxCommand
 {

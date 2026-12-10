@@ -48,6 +48,8 @@ use PhpOption\Option;
  * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 #[Table('notification_scopes')]
 final class NotificationScope extends JournalModel implements RootModel

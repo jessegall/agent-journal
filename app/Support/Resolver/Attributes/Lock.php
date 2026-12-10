@@ -20,6 +20,8 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * Reads a resolver parameter's records under a lock until the transaction ends.
+ *
+ * @deprecated
  */
 #[Attribute(Attribute::TARGET_PARAMETER | Attribute::TARGET_PROPERTY)]
 final readonly class Lock implements ContextualAttribute

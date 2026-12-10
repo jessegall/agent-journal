@@ -15,6 +15,8 @@ use Spatie\LaravelData\Dto;
 /**
  * One match a source returns: a short plain title, the matching text around the words, the record it belongs to,
  * the tier it reached and, for an excerpt, where inside the record it lies.
+ *
+ * @deprecated
  */
 #[ValidationOnRead]
 final class SearchResult extends Dto

@@ -14,6 +14,8 @@ use Illuminate\Foundation\Http\FormRequest;
 /**
  * The owner replaces the members of the share the route names with a saved preview's selection, under the
  * Idempotency-Key header.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class RefreshShareScopeRequest extends FormRequest

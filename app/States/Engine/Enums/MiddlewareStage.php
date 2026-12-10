@@ -6,6 +6,8 @@ namespace App\States\Engine\Enums;
 
 /**
  * Where a module middleware runs: before the command's transaction opens, or inside it.
+ *
+ * @deprecated
  */
 enum MiddlewareStage: string
 {

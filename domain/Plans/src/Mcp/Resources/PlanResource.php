@@ -15,6 +15,9 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Contracts\HasUriTemplate;
 use Laravel\Mcp\Support\UriTemplate;
 
+/**
+ * @deprecated
+ */
 #[Name('plan')]
 #[MimeType('application/json')]
 #[Description('Plan details with the same fields and continuation as plans_read.')]

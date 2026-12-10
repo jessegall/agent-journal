@@ -11,6 +11,8 @@ use App\Support\Resolver\Attributes\Lock;
 
 /**
  * Keeps the moment of a stage on the session's turn, the first time the turn reaches it.
+ *
+ * @deprecated
  */
 final readonly class RecordTurnStageHandler implements CommandHandler
 {

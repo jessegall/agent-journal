@@ -28,6 +28,8 @@ use Illuminate\Contracts\Session\Session;
  * The keyboard palette's search: one call of the common search service for the viewer, bound to the palette, with
  * each hit's page; words too short to search give the hints of the eligible sources. The agent tool answers the same
  * words with the same hits in the same order for the same access.
+ *
+ * @deprecated
  */
 final readonly class PaletteSearch
 {

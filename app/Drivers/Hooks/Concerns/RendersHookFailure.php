@@ -11,6 +11,8 @@ use Illuminate\Http\Request;
 /**
  * A failure a driver's hook call reads as a hook failure with its own status; any other request is answered by the
  * journal's usual rendering.
+ *
+ * @deprecated
  */
 trait RendersHookFailure
 {

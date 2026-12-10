@@ -11,6 +11,8 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * Which record to move, the assignment it is expected to have now, and the new holder.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class ReassignRecordRequest extends FormRequest

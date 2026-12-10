@@ -10,6 +10,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * A declaration file after its fields were validated: the declarations it holds, in order.
+ *
+ * @deprecated
  */
 final class RuleDeclarationFile extends Data
 {

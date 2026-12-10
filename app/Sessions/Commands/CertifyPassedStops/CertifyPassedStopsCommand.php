@@ -11,6 +11,8 @@ use App\Sessions\SessionCommand;
  * when the agent never stops again; the engine runs it on each pass.
  *
  * @extends SessionCommand<null>
+ *
+ * @deprecated
  */
 final readonly class CertifyPassedStopsCommand extends SessionCommand
 {

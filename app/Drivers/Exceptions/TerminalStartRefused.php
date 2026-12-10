@@ -12,6 +12,8 @@ use RuntimeException;
 
 /**
  * The journal was asked to start an agent of a terminal driver, whose sessions start only in their own terminal.
+ *
+ * @deprecated
  */
 final class TerminalStartRefused extends RuntimeException implements CodedRefusal, CommandRefusal
 {

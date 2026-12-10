@@ -14,6 +14,8 @@ use App\Support\Data\RecordIdentity;
  * delivery of a question and the outcome of a run run it.
  *
  * @extends NotificationCommand<null>
+ *
+ * @deprecated
  */
 final readonly class DeliverNotificationCommand extends NotificationCommand
 {

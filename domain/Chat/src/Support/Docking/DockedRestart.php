@@ -28,6 +28,8 @@ use Domain\Chat\Support\Cards\Subtitle;
  * A restart of an agent as its chat shows it, one mark line such as Changed effort and model: a spinner while the
  * agent is stopped and started again, a check once it works on the new settings and an alert with the reason when it
  * failed.
+ *
+ * @deprecated
  */
 final readonly class DockedRestart implements Dockable
 {

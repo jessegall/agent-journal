@@ -12,6 +12,8 @@ use PhpOption\Option;
 /**
  * Checks a draft's Markdown before it is published: a code block left open, a table row with the wrong number of cells or a
  * table without its line of dashes refuses the draft with the lines to fix.
+ *
+ * @deprecated
  */
 final class MarkdownValidator
 {

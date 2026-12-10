@@ -9,6 +9,8 @@ use LogicException;
 /**
  * A setting handle that no registered definition declares: built by hand instead of taken from the registered
  * definition.
+ *
+ * @deprecated
  */
 final class SettingHandleUnknown extends LogicException
 {

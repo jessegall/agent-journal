@@ -8,6 +8,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * One page of the repositories a GitHub account can read, newest updated first, and whether GitHub has another.
+ *
+ * @deprecated
  */
 final class GithubRepositoryPage extends Data
 {

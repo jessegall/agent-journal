@@ -10,6 +10,8 @@ use App\Support\Reflection\Contracts\ReflectorFactory;
 
 /**
  * Whether a handler or listener marked #[DependsOn] may run now: every domain it names is installed and on.
+ *
+ * @deprecated
  */
 final readonly class DependedDomainValidator
 {

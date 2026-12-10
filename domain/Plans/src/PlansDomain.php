@@ -44,6 +44,9 @@ use Domain\Plans\Support\States\ReviewPlanState;
 use Domain\Plans\Support\States\WorkOnPlansState;
 use Domain\Tasks\TasksDomain;
 
+/**
+ * @deprecated
+ */
 final class PlansDomain extends Domain implements
     AssignableContributor,
     BaseStateProvider,

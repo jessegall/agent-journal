@@ -9,6 +9,8 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * Which agent to retire; who retires it comes from the request's actor alone.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class RetireAgentRequest extends FormRequest

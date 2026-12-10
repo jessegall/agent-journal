@@ -14,6 +14,8 @@ use Throwable;
  * Writes the browser build's view of the installed domains: the component map, the TypeScript paths, the Vite aliases,
  * the Tailwind sources and the loader descriptors. All are rendered and checked first, then replaced together under one
  * content hash, so a failure leaves the previous build whole.
+ *
+ * @deprecated
  */
 final readonly class ClientManifest
 {

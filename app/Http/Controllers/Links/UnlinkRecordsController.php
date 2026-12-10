@@ -14,6 +14,9 @@ use App\Records\Commands\UnlinkRecords\UnlinkRecordsCommand;
 use App\Records\Dtos\RecordPair;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class UnlinkRecordsController
 {
     #[DispatchesCommand(UnlinkRecordsCommand::class)]

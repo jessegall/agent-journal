@@ -9,6 +9,8 @@ use Illuminate\Contracts\Encryption\Encrypter;
 
 /**
  * Reads the encrypted tokens a page sends back for its scrolled lists: what a token holds, or why it could not be read.
+ *
+ * @deprecated
  */
 final readonly class ScrollTokenReader
 {

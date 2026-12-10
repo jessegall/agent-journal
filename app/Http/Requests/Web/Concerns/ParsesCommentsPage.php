@@ -11,6 +11,8 @@ use App\Support\Reads\Dtos\PageSize;
 /**
  * Reads the page of a record's comments a reader asks for: the first one, or the one after the comment a reload
  * names.
+ *
+ * @deprecated
  */
 trait ParsesCommentsPage
 {

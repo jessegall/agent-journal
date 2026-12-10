@@ -24,6 +24,8 @@ use PhpOption\Some;
 /**
  * What the engine may address in this operation, one grant at a time: a frame's target or a listener's declared
  * maintenance capability. It starts with no grant, so everything is refused until the engine grants something.
+ *
+ * @deprecated
  */
 final class EngineAccess implements CleanupAdmission, EngineTargetAccess
 {

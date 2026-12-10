@@ -14,6 +14,8 @@ use Illuminate\Console\Command;
 /**
  * Lists the skill catalogue: each skill's key, name, owner, origin, current revision of a stored skill and digest, or
  * why the catalogue cannot be built.
+ *
+ * @deprecated
  */
 final class SkillListCommand extends Command
 {

@@ -14,6 +14,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One share or proposal in the owner's list: its number, state, root, gateway and deadline, never its address.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ShareListItemData extends Data

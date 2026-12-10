@@ -12,6 +12,9 @@ use Domain\Profiles\Commands\SaveScriptRevision\SaveScriptRevisionCommand;
 use Domain\Profiles\Http\Requests\Scripts\SaveScriptRevisionRequest;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class SaveScriptRevisionPageController
 {
     #[DispatchesCommand(SaveScriptRevisionCommand::class)]

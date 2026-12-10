@@ -15,6 +15,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One audit row on the share's page: what happened, when, why, who it shows as having acted, and whether it was a
  * public read.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ShareAuditEntryData extends Data

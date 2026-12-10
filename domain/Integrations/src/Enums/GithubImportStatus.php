@@ -6,6 +6,8 @@ namespace Domain\Integrations\Enums;
 
 /**
  * Where cloning a picked repository into a new project stands.
+ *
+ * @deprecated
  */
 enum GithubImportStatus: string
 {

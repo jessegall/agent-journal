@@ -11,6 +11,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * A Git answer passed on as it streams in, chunk by chunk, with only the headers the read itself names.
+ *
+ * @deprecated
  */
 final readonly class GitResponseStream
 {

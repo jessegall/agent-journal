@@ -10,6 +10,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * Who works on a task's run, as an agent's list gives it.
+ *
+ * @deprecated
  */
 final class TaskExecutionData extends Data
 {

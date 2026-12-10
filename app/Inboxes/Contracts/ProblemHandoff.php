@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Inboxes\Contracts;
 
-/** An installed destination for asking an agent for help in an inbox. */
+/** An installed destination for asking an agent for help in an inbox. 
+ * @deprecated
+ */
 interface ProblemHandoff
 {
     /**

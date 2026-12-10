@@ -15,6 +15,9 @@ use App\Resolvers\Accounts\SignInAttemptResolver;
 use App\Support\Resolver\Attributes\Lock;
 use Generator;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 
 /**

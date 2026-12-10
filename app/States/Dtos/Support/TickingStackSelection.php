@@ -6,6 +6,8 @@ namespace App\States\Dtos\Support;
 
 /**
  * The next batch of ticking open stacks from a stack id on, at most this many.
+ *
+ * @deprecated
  */
 final readonly class TickingStackSelection
 {

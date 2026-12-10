@@ -13,6 +13,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * Turns a skill on for the whole journal, so the profiles given it can load it again, and returns to the page.
+ *
+ * @deprecated
  */
 final readonly class TurnSkillOnController
 {

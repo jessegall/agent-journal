@@ -13,6 +13,8 @@ use Spatie\LaravelData\Transformers\Transformer;
 
 /**
  * Writes a resource's single relation as the related resource it holds, and leaves an empty one out.
+ *
+ * @deprecated
  */
 final class RelatedResourceTransformer implements Transformer
 {

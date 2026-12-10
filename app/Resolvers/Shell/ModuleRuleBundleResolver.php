@@ -39,6 +39,8 @@ use PhpOption\Option;
  * @method ModuleRuleBundleResolver<T> newestFirst()
  * @method ModuleRuleBundleResolver<T> updatedSince(CarbonImmutable $moment)
  * @method ModuleRuleBundleResolver<T> ofProject(string $projectId)
+ *
+ * @deprecated
  */
 class ModuleRuleBundleResolver extends ModelResolver
 {

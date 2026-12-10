@@ -13,6 +13,9 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
+/**
+ * @deprecated
+ */
 #[IsReadOnly]
 #[Name(ReporterChangesReadResult::TOOL)]
 #[Description('The reporter only: everything made or changed in the journal in the window of your update report, newest first, a page at a time.')]

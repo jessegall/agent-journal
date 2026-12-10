@@ -11,6 +11,8 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * One page of a numbered list as a tool answers it: the cards that fit, where the page stands and how many cards the
  * caller may no longer see.
+ *
+ * @deprecated
  */
 #[MapOutputName(SnakeCaseMapper::class)]
 final class NumberedPageContent extends Data

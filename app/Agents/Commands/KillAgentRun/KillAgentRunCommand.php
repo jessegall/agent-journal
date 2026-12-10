@@ -10,6 +10,8 @@ use App\Agents\AgentCommand;
  * The restart's turn did not end in time: its run is ended at once.
  *
  * @extends AgentCommand<null>
+ *
+ * @deprecated
  */
 final readonly class KillAgentRunCommand extends AgentCommand
 {

@@ -15,6 +15,8 @@ use Domain\Questions\Resolvers\QuestionResolver;
 /**
  * Once an answer to an agent's question is committed, its notice goes to the agent's running session at once; an
  * agent with none running gets it at its next session start.
+ *
+ * @deprecated
  */
 final readonly class DeliverQuestionAnswer implements Listener
 {

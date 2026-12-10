@@ -22,6 +22,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 /**
  * inbox_history: the newest messages of one of the agent's inboxes, read or not, newest first, a page at a time
  * further back; reading them here marks nothing read.
+ *
+ * @deprecated
  */
 #[IsReadOnly]
 #[Name('inbox_history')]

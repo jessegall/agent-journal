@@ -13,6 +13,8 @@ use PhpOption\Some;
 /**
  * The thinking of the turn a kept provider runs, masked as it arrives and handed out in batches of at most 4 KiB or
  * 100 milliseconds; with no mask for its secrets the turn shows no thinking at all.
+ *
+ * @deprecated
  */
 final class TurnThinkingBuffer
 {

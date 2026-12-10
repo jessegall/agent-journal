@@ -8,6 +8,8 @@ use App\Actors\ActorReference;
 
 /**
  * Who wrote a chat entry, read from the actor recorded on it: an agent shows its driver mark, a user an initial.
+ *
+ * @deprecated
  */
 enum AuthorType: string
 {

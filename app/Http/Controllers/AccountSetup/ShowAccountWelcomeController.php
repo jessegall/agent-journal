@@ -10,6 +10,8 @@ use Inertia\Response;
 
 /**
  * The first page of a journal with no account: the greeting before setup makes the account.
+ *
+ * @deprecated
  */
 final readonly class ShowAccountWelcomeController extends JournalController
 {

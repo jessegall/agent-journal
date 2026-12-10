@@ -18,6 +18,8 @@ use App\Support\Data\RecordIdentity;
  * repeatable-read transaction. Admission resolves the next holder before locking the assignment.
  *
  * @extends AssignmentCommand<AssignmentResult>
+ *
+ * @deprecated
  */
 #[NeedsOneSnapshot]
 #[RetainedActorRequestKey]

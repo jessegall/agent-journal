@@ -16,6 +16,8 @@ use Illuminate\Contracts\Container\Container;
 
 /**
  * The drivers the journal has, as journal.drivers lists them, found by their key.
+ *
+ * @deprecated
  */
 final readonly class DriverService
 {

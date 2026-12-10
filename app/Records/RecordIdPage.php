@@ -7,6 +7,8 @@ namespace App\Records;
 /**
  * One page of the ids of records of one type an actor holds, ascending, and where the next page starts, or null on the
  * last page. It carries no total, so nothing about hidden records leaks.
+ *
+ * @deprecated
  */
 final readonly class RecordIdPage
 {

@@ -22,6 +22,8 @@ use Throwable;
  * The engine's life: it takes the lock, then runs one pass on each one-second boundary of the monotonic clock, never
  * overlapping or catching up; a late pass logs the boundaries it missed. Each pass delivers EngineTicked, then ticks
  * the selected frames; a stop ends the loop after the current pass.
+ *
+ * @deprecated
  */
 final class EngineLoop
 {

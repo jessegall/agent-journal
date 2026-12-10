@@ -8,6 +8,8 @@ use RuntimeException;
 
 /**
  * A change to a run of a setup that cannot be made as asked.
+ *
+ * @deprecated
  */
 final class SetupRefused extends RuntimeException
 {

@@ -14,6 +14,8 @@ use App\Settings\Storage\EncodedValue;
  * again. Only setting a value and switching a group run it.
  *
  * @extends SettingCommand<SettingsChange>
+ *
+ * @deprecated
  */
 final readonly class ReviseSettingsCommand extends SettingCommand
 {

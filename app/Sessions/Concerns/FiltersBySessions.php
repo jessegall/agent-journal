@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Gives a model that keeps its session in session_id the predicate that keeps the records of several sessions.
+ *
+ * @deprecated
  */
 trait FiltersBySessions
 {

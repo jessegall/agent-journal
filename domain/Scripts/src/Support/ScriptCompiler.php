@@ -11,6 +11,9 @@ use Domain\Scripts\Data\ScriptSource;
 use Domain\Scripts\Data\TriggerPolicy;
 use Domain\Scripts\Dtos\ParsedHandler;
 
+/**
+ * @deprecated
+ */
 final readonly class ScriptCompiler
 {
     public function __construct(

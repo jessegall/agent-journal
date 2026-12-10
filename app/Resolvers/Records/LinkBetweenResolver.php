@@ -17,6 +17,8 @@ use Illuminate\Support\Collection;
  * The links between two records.
  *
  * @extends AbstractResolver<Collection<int, Link>>
+ *
+ * @deprecated
  */
 final class LinkBetweenResolver extends AbstractResolver
 {

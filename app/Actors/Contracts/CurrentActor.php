@@ -12,6 +12,8 @@ use PhpOption\Option;
 
 /**
  * Who acts in this request, for reading only: set by an authenticating middleware, never by the reader.
+ *
+ * @deprecated
  */
 interface CurrentActor
 {

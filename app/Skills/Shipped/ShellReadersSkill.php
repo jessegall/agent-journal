@@ -11,6 +11,8 @@ use App\Skills\Dtos\SkillSectionList;
 
 /**
  * Core's skill for writing the reader of a classified program, written in resources/skills/core/shell-readers.md.
+ *
+ * @deprecated
  */
 final class ShellReadersSkill implements Skill
 {

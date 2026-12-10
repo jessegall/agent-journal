@@ -11,6 +11,9 @@ use Domain\Tasks\Commands\AddTaskDependency\AddTaskDependencyCommand;
 use Domain\Tasks\Http\Requests\TaskDependencyRequest;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class AddTaskDependencyPageController
 {
     #[DispatchesCommand(AddTaskDependencyCommand::class)]

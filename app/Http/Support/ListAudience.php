@@ -10,6 +10,8 @@ use App\Support\IdList;
 
 /**
  * Every user of a fact may read a list.
+ *
+ * @deprecated
  */
 final readonly class ListAudience implements ListAudienceContract
 {

@@ -15,6 +15,8 @@ use PhpOption\Option;
  * Whether a sharing supervisor holds the installation under an unexpired run lease.
  *
  * @extends AbstractResolver<bool>
+ *
+ * @deprecated
  */
 final class LiveShareRunResolver extends AbstractResolver
 {

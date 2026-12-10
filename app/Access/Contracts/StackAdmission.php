@@ -12,6 +12,8 @@ use Closure;
  * Lets one operation at a time work on an agent session's stack: it is admitted before its transaction starts, waits
  * within its deadline, and is released when the work ends, however it ends. Work already admitted for the session
  * joins that admission.
+ *
+ * @deprecated
  */
 interface StackAdmission
 {

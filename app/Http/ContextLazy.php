@@ -14,6 +14,8 @@ use Spatie\LaravelData\Support\Lazy\ConditionalLazy;
 
 /**
  * A field of the app context that becomes the Inertia prop it needs when the context is turned into page props.
+ *
+ * @deprecated
  */
 final class ContextLazy extends ConditionalLazy
 {

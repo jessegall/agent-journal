@@ -6,6 +6,9 @@ namespace Domain\Scripts\Enums;
 
 use Domain\Scripts\Dtos\OperationKey;
 
+/**
+ * @deprecated
+ */
 enum ScriptEffect: string
 {
     case RunEvidence = 'script.run-evidence';

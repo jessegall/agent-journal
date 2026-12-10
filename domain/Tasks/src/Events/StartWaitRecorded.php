@@ -10,6 +10,8 @@ use Domain\Tasks\Contracts\StartWaitEvent;
 /**
  * An agent's start of a task was refused on its unfinished prerequisites, and the wait to start it was kept once the
  * refused start had rolled back.
+ *
+ * @deprecated
  */
 final readonly class StartWaitRecorded implements StartWaitEvent, TaskEvent
 {

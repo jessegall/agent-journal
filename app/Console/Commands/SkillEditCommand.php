@@ -19,6 +19,8 @@ use Illuminate\Support\Str;
 
 /**
  * Saves a new revision of a stored skill against the revision you read; what you leave out stays as it was.
+ *
+ * @deprecated
  */
 final class SkillEditCommand extends Command
 {

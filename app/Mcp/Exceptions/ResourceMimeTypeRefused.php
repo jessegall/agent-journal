@@ -8,6 +8,8 @@ use LogicException;
 
 /**
  * A journal resource declared with a MIME type the journal does not serve.
+ *
+ * @deprecated
  */
 final class ResourceMimeTypeRefused extends LogicException
 {

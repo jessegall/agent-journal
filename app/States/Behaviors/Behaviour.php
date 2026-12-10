@@ -11,6 +11,8 @@ use App\States\StateParticipant;
 
 /**
  * A receiver that belongs to a state frame.
+ *
+ * @deprecated
  */
 abstract class Behaviour extends StateParticipant
 {

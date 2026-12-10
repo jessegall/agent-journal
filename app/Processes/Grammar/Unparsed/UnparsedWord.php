@@ -10,6 +10,8 @@ use App\Shell\Enums\WordRole;
 
 /**
  * One word of a simple command, read in order: it may start an array assignment, name an assignment or be an argument.
+ *
+ * @deprecated
  */
 final readonly class UnparsedWord
 {

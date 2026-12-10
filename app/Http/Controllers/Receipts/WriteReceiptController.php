@@ -8,6 +8,9 @@ use App\Http\Receipts\WriteReceiptDataResolver;
 use App\Http\Responses\PrivateResponseHeaderSet;
 use Illuminate\Http\JsonResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class WriteReceiptController
 {
     public function __invoke(string $key): JsonResponse

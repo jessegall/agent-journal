@@ -11,6 +11,8 @@ use Domain\Tasks\TaskCommand;
  * in nobody's focus, or in another agent's, is left as it is.
  *
  * @extends TaskCommand<null>
+ *
+ * @deprecated
  */
 final readonly class ClearTaskFocusCommand extends TaskCommand
 {

@@ -6,6 +6,8 @@ namespace Domain\Documents\Dtos\Support;
 
 /**
  * The reports a caller asks about, by their numbers.
+ *
+ * @deprecated
  */
 final readonly class ReportNumberSelection
 {

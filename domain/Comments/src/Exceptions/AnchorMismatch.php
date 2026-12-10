@@ -9,6 +9,8 @@ use RuntimeException;
 
 /**
  * A quote that is not the text of its version at the place it names.
+ *
+ * @deprecated
  */
 final class AnchorMismatch extends RuntimeException implements CommandRefusal
 {

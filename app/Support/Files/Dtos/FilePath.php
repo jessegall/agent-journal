@@ -10,6 +10,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * A root folder and a path inside it, the only path the file funnel accepts; two paths naming the same file are equal.
+ *
+ * @deprecated
  */
 final class FilePath extends Dto
 {

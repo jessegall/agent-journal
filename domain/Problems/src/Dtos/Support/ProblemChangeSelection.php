@@ -8,6 +8,8 @@ use App\Support\Resolver\RecordPage;
 
 /**
  * The changes after a sequence, one page of them.
+ *
+ * @deprecated
  */
 final readonly class ProblemChangeSelection
 {

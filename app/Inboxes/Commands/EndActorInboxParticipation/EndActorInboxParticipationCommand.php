@@ -11,6 +11,8 @@ use App\Inboxes\InboxCommand;
  * An actor whose right to take part ended leaves every inbox it departs; only the action that ended the right runs it.
  *
  * @extends InboxCommand<null>
+ *
+ * @deprecated
  */
 final readonly class EndActorInboxParticipationCommand extends InboxCommand
 {

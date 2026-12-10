@@ -9,6 +9,8 @@ use UnexpectedValueException;
 
 /**
  * A stored Hooks value that cannot be read back: broken JSON, a missing field, or a version this code does not know.
+ *
+ * @deprecated
  */
 final class StoredValueInvalid extends UnexpectedValueException
 {

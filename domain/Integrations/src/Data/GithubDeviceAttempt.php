@@ -7,6 +7,9 @@ namespace Domain\Integrations\Data;
 use SensitiveParameter;
 use Spatie\LaravelData\Data;
 
+/**
+ * @deprecated
+ */
 final class GithubDeviceAttempt extends Data
 {
     public function __construct(

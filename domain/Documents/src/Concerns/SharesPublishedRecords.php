@@ -26,6 +26,8 @@ use Domain\Documents\Models\Document;
  * time; any other target is ineligible.
  *
  * @phpstan-require-implements ShareRecordProvider
+ *
+ * @deprecated
  */
 trait SharesPublishedRecords
 {

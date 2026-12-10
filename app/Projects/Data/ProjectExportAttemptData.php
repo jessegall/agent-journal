@@ -17,6 +17,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * The owner's open request to add a folder by its script, as the Add project dialog shows it: never its code, and
  * the reported path only while it awaits the owner's yes.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ProjectExportAttemptData extends Data

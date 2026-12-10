@@ -9,6 +9,8 @@ use App\Settings\Contracts\Setting;
 /**
  * A declared group of settings: its key, its label and the settings it holds, in order. Groups hold settings only,
  * never other groups.
+ *
+ * @deprecated
  */
 interface GroupDeclaration
 {

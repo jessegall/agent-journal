@@ -25,6 +25,8 @@ use Spatie\LaravelData\Optional;
 /**
  * The child pages registered for each page, filled once while the journal boots; it holds class names only, and
  * makes each panel and action source from the current request's container, so they read the request's own actor.
+ *
+ * @deprecated
  */
 final class ChildPageRegistry
 {

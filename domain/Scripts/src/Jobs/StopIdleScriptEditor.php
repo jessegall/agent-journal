@@ -15,6 +15,9 @@ use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Foundation\Queue\Queueable;
 
+/**
+ * @deprecated
+ */
 final class StopIdleScriptEditor implements ShouldQueueAfterCommit
 {
     private const int MOST_BINDINGS = 40;

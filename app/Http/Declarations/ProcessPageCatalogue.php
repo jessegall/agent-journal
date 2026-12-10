@@ -90,6 +90,8 @@ use App\Shell\Enums\WordSegmentType;
  * The project owner's review of command classification: the requests by
  * state, the active and retired rules and the module bundles waiting, and one request with everything its approval
  * binds.
+ *
+ * @deprecated
  */
 final class ProcessPageCatalogue implements NavigationProvider, TypeProvider
 {

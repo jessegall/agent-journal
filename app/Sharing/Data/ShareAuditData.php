@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A page of the share's audit, the id the next page starts after, and what pruning kept of the rows it removed.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ShareAuditData extends Data

@@ -10,6 +10,8 @@ use Throwable;
 /**
  * Whether a GitHub token is one the owner just gave or one the journal keeps: a given token that GitHub refuses is
  * refused beside the field it was typed in, a kept one beside the whole command.
+ *
+ * @deprecated
  */
 enum GithubTokenUse
 {

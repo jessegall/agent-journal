@@ -14,6 +14,8 @@ use Illuminate\Support\Collection;
 
 /**
  * Queues the driver stop of each session in the next batch of departing ones.
+ *
+ * @deprecated
  */
 final readonly class StopDepartingSessionsHandler implements CommandHandler
 {

@@ -8,6 +8,9 @@ use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
+/**
+ * @deprecated
+ */
 trait IncludesTaskActivity
 {
     #[Computed, Ulid]

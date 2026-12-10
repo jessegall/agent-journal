@@ -10,6 +10,8 @@ use Inertia\Response;
 
 /**
  * Shows the step the owner's setup run is at, drawn by that step's own page.
+ *
+ * @deprecated
  */
 final readonly class ShowSetupController extends JournalController
 {

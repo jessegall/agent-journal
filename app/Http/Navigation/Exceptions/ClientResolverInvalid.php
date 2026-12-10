@@ -6,6 +6,8 @@ namespace App\Http\Navigation\Exceptions;
 
 /**
  * A class a declaration names to read, check, count or run an action that is not of the type the declaration needs.
+ *
+ * @deprecated
  */
 final class ClientResolverInvalid extends ClientDeclarationError
 {

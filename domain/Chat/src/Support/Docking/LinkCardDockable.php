@@ -19,6 +19,8 @@ use Domain\Chat\Support\Cards\Subtitle;
 /**
  * A record whose owner composes no card of its own, docked as its link card shows it: its title, its abstract when it
  * has one, and Open only when its page is a declared page the viewer may open.
+ *
+ * @deprecated
  */
 final readonly class LinkCardDockable implements Dockable
 {

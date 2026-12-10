@@ -17,6 +17,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * What an agent's General tab shows: what it runs on and the facts about it.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class AgentRunFactList extends Data

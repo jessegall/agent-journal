@@ -11,6 +11,8 @@ use Inertia\ResponseFactory;
 /**
  * How a page action answers: a redirect back to the page it came from, with its flash, so the page reloads only the
  * props it asked for and keeps its open state, or on to the page the action made. A refusal needs nothing here: Inertia maps it to the page's errors.
+ *
+ * @deprecated
  */
 final readonly class PageActionResponder
 {

@@ -10,6 +10,8 @@ use Carbon\CarbonImmutable;
 
 /**
  * One audit row as the owner reads it: what happened, when, why, and who it shows as having acted.
+ *
+ * @deprecated
  */
 final readonly class ShareAuditEntry
 {

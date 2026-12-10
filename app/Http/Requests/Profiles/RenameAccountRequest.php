@@ -9,6 +9,8 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The owner gives the account the route names a new name; the account's own rules check the name itself.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class RenameAccountRequest extends FormRequest

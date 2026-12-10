@@ -14,6 +14,8 @@ use Illuminate\Console\Command;
 /**
  * Builds every image the agent daemon runs, each driver's agent image and the folder manager's, after an install or
  * an update, so the first sign-in, session or project folder finds it ready instead of building it while it waits.
+ *
+ * @deprecated
  */
 final class BuildAgentImagesCommand extends Command
 {

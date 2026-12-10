@@ -15,6 +15,8 @@ use Domain\Chat\ChatCommand;
  * Sending its first message reads the recipient list.
  *
  * @extends ChatCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 #[NeedsOneSnapshot]
 final readonly class StartChatCommand extends ChatCommand

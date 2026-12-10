@@ -20,6 +20,8 @@ use PhpOption\Option;
  * The event unit active for each database connection in this execution, with its attempt's answer work, scoped so an
  * Octane request or a queued job never sees another's; the capture asks it at each save. Laravel shares one transaction manager across connections,
  * so only one connection's owner may hold a unit at a time.
+ *
+ * @deprecated
  */
 final class ActiveEventUnitRegistry
 {

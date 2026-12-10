@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One account in the Accounts list, with what its own row draws besides its label: its driver, usage and sign-in state.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class AccountListItemData extends ListPageItemData

@@ -43,6 +43,8 @@ use PhpOption\Option;
  * @method AssignmentRecordResolver<T> ofAnyRecordsOldest(array<string, list<string>> $idsByType, int $limit)
  * @method AssignmentRecordResolver<T> oldestFirst()
  * @method AssignmentRecordResolver<T> newestFirst()
+ *
+ * @deprecated
  */
 class AssignmentRecordResolver extends ModelResolver
 {

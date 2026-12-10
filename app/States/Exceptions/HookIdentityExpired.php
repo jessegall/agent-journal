@@ -10,6 +10,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * A hook call issued outside the retry window, so it can be neither a new call nor a retry of an old one.
+ *
+ * @deprecated
  */
 final class HookIdentityExpired extends RuntimeException
 {

@@ -9,6 +9,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One edge of a script's flowchart: the port an instruction leaves by and where it leads.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class FlowEdgeData extends Data

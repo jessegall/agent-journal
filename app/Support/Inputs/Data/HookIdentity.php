@@ -8,6 +8,9 @@ use App\Data\Attributes\Rules\ExternalId;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 
+/**
+ * @deprecated
+ */
 final class HookIdentity extends Data
 {
     /**

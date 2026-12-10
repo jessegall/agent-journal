@@ -19,6 +19,8 @@ use Spatie\LaravelData\Dto;
  * The classification of one shell tree: every executable segment with its facts, and the
  * facts the shell syntax gives by itself, a redirect's or a background job's, which belong to no segment's program. The
  * classes a command needs are the union of all of them, each traceable to the facts that gave it.
+ *
+ * @deprecated
  */
 final class Classification extends Dto
 {

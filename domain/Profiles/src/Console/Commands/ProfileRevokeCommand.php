@@ -13,6 +13,8 @@ use Illuminate\Console\Command;
 /**
  * The local owner revokes profiles: new starts can no longer choose them, and the sessions started from their
  * current revisions are stopped.
+ *
+ * @deprecated
  */
 final class ProfileRevokeCommand extends Command
 {

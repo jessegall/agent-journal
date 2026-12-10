@@ -9,6 +9,8 @@ use LogicException;
 /**
  * A constructor parameter marked #[Resolver] cannot be given a resolver: its type, its inputs or its target's methods
  * do not fit.
+ *
+ * @deprecated
  */
 final class ResolverInjectionRefused extends LogicException
 {

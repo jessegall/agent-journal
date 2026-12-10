@@ -9,6 +9,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The log line opened by a search link, or a marker that the line is gone.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class SelectedTaskLogData extends Data

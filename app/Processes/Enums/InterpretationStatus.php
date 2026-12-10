@@ -7,6 +7,8 @@ namespace App\Processes\Enums;
 /**
  * How far a segment's output was interpreted: no approved reader yet, read while still running, read whole and valid,
  * read whole with problems, or the reader itself failed.
+ *
+ * @deprecated
  */
 enum InterpretationStatus: string
 {

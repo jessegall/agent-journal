@@ -12,6 +12,8 @@ use RuntimeException;
 
 /**
  * No output of this number is readable by the caller: it does not exist, or its run is another actor's.
+ *
+ * @deprecated
  */
 final class OutputNumberUnknown extends RuntimeException implements CodedRefusal, CommandRefusal
 {

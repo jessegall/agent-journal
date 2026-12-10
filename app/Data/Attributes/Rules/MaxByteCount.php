@@ -11,6 +11,8 @@ use Spatie\LaravelData\Support\Validation\ValidationPath;
 
 /**
  * Asks that a text hold at most this many bytes.
+ *
+ * @deprecated
  */
 #[Attribute(Attribute::TARGET_PROPERTY | Attribute::TARGET_PARAMETER)]
 final class MaxByteCount extends CustomValidationAttribute

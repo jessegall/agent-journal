@@ -14,6 +14,9 @@ use PhpOption\Option;
 
 // ----------[ Attributes ]----------
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 
 /**

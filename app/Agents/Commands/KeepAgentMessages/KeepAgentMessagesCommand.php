@@ -13,6 +13,8 @@ use App\Agents\AgentCommand;
  * and asks the agent for a turn for them. Only answering a hook runs it.
  *
  * @extends AgentCommand<null>
+ *
+ * @deprecated
  */
 final readonly class KeepAgentMessagesCommand extends AgentCommand
 {

@@ -13,6 +13,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * Sets one of an agent's dispatch rights from its menu and goes back to the chat, which reads the committed value.
+ *
+ * @deprecated
  */
 final readonly class SetAgentDispatchController
 {

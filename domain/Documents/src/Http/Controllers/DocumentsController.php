@@ -18,6 +18,8 @@ use Inertia\Response;
 
 /**
  * The Documents page, rendered from its page object.
+ *
+ * @deprecated
  */
 final readonly class DocumentsController extends JournalController
 {

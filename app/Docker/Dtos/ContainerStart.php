@@ -11,6 +11,8 @@ use Spatie\LaravelData\Dto;
 /**
  * What a new container is started from: its image, the name it runs under, the command it runs, its environment, the
  * extra host names it resolves and what is mounted into it.
+ *
+ * @deprecated
  */
 final class ContainerStart extends Dto
 {

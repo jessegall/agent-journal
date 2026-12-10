@@ -11,6 +11,8 @@ use Illuminate\Foundation\Queue\Queueable;
 
 /**
  * Finishes a chat's removal after it commits; it fails and runs again while one of the chat's agents still runs.
+ *
+ * @deprecated
  */
 final class FinishChatRemoval implements ShouldQueueAfterCommit
 {

@@ -12,6 +12,8 @@ use App\Agents\Data\AgentProjectSetData;
  * an agent's projects, failing its restart and removing a project run it, each after its own checks.
  *
  * @extends AgentCommand<null>
+ *
+ * @deprecated
  */
 final readonly class KeepAgentProjectsCommand extends AgentCommand
 {

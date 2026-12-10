@@ -9,6 +9,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * How many services one group holds, and whether the group could be read at all.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ServiceCountData extends Data

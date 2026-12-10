@@ -8,6 +8,8 @@ use App\States\Contracts\StartPayload;
 
 /**
  * The answered question its asker has still to read.
+ *
+ * @deprecated
  */
 final readonly class QuestionAnswerStart implements StartPayload
 {

@@ -31,6 +31,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A plan as it is sent out: the one value the model gives through asResource().
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class PlanResource extends Resource

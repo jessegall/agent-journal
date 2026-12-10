@@ -16,6 +16,8 @@ use App\Support\Data\RecordIdentity;
  * Sender membership, the target message and the recipients are read without locking those rows.
  *
  * @extends MessageCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 #[NeedsOneSnapshot]
 #[RetainedActorRequestKey]

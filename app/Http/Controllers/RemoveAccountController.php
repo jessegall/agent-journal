@@ -12,6 +12,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * Removes a saved account once the owner confirmed it, and returns to the accounts page.
+ *
+ * @deprecated
  */
 final readonly class RemoveAccountController
 {

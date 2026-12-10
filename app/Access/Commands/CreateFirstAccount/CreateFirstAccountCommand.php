@@ -14,6 +14,8 @@ use SensitiveParameter;
  * inbox; refused once any account exists, so setup never makes a second. Answers the new account's id.
  *
  * @extends AccessCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 #[NeedsOneSnapshot]
 final readonly class CreateFirstAccountCommand extends AccessCommand

@@ -13,6 +13,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * Marks one receipt read and goes back to the page, which reloads its notifications with the server's count.
+ *
+ * @deprecated
  */
 final readonly class MarkNotificationReadController
 {

@@ -16,6 +16,8 @@ use Illuminate\Support\Collection;
 /**
  * Checks the engine may address every settled frame's stack, then writes the checkpoints of each stack in one
  * statement, moving a frame's existing checkpoint to its new time, without a stack lock.
+ *
+ * @deprecated
  */
 final readonly class SaveFrameTimesHandler implements CommandHandler
 {

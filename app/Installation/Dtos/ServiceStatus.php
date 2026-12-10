@@ -6,6 +6,9 @@ namespace App\Installation\Dtos;
 
 use Spatie\LaravelData\Dto;
 
+/**
+ * @deprecated
+ */
 final class ServiceStatus extends Dto
 {
     public function __construct(

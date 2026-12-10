@@ -10,6 +10,8 @@ use Illuminate\Support\Str;
 /**
  * A record as users name it: its type and its number, and for a record numbered within a parent the parent's
  * reference too, such as 'plan 12, phase 2'. One parser reads every number users type.
+ *
+ * @deprecated
  */
 final readonly class RecordReference
 {

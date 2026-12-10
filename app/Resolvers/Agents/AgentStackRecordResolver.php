@@ -38,6 +38,8 @@ use PhpOption\Option;
  * @method AgentStackRecordResolver<T> createdBefore(CarbonImmutable $moment)
  * @method AgentStackRecordResolver<T> createdAfter(CarbonImmutable $moment)
  * @method AgentStackRecordResolver<T> updatedSince(CarbonImmutable $moment)
+ *
+ * @deprecated
  */
 class AgentStackRecordResolver extends ModelResolver
 {

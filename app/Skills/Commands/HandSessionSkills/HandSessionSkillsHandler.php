@@ -22,6 +22,8 @@ use PhpOption\Option;
 /**
  * Picks the keys the session's profile and context select from the ready generation, and hands them to the session
  * when the generation or the keys changed; a journal with no ready generation hands nothing.
+ *
+ * @deprecated
  */
 final readonly class HandSessionSkillsHandler implements CommandHandler
 {

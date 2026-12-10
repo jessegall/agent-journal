@@ -12,6 +12,8 @@ use Domain\Tasks\TaskCommand;
  * run it.
  *
  * @extends TaskCommand<null>
+ *
+ * @deprecated
  */
 final readonly class EndTaskStartWaitCommand extends TaskCommand
 {

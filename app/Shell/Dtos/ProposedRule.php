@@ -14,6 +14,8 @@ use Spatie\LaravelData\Dto;
  * What one proposal revision submits for review: the validated rule, the evidence for its behaviour and its examples.
  * It is complete only with evidence, a line the rule must match and each contract's exit policy; until then the
  * proposal stays a draft.
+ *
+ * @deprecated
  */
 final class ProposedRule extends Dto
 {

@@ -15,6 +15,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A GitHub CLI handover as it leaves its model: whose it is, where it stands and until when it waits, never its code.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class GithubHandoverResource extends Resource

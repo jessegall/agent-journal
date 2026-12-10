@@ -16,6 +16,9 @@ use App\Support\Reads\Contracts\ReadMeter;
 use App\Support\Resolver\Attributes\Optional;
 use PhpOption\Option;
 
+/**
+ * @deprecated
+ */
 final readonly class SaveSharePreviewHandler extends SharingCommandHandler
 {
     use DiscoversShareScope;

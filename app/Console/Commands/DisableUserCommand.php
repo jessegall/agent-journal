@@ -9,6 +9,9 @@ use App\Access\Commands\EnableUser\EnableUserCommand;
 use App\Bus\Contracts\OwnerCommandDispatcher;
 use Illuminate\Console\Command;
 
+/**
+ * @deprecated
+ */
 final class DisableUserCommand extends Command
 {
     protected $signature = 'access:user-disable

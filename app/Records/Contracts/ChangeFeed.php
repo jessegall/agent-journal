@@ -9,6 +9,8 @@ use Carbon\CarbonImmutable;
 
 /**
  * Every subject's changes in one window: core and each domain register the source of their own subject.
+ *
+ * @deprecated
  */
 interface ChangeFeed
 {

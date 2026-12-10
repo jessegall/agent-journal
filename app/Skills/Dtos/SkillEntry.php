@@ -11,6 +11,8 @@ use Spatie\LaravelData\Dto;
 /**
  * One skill of the catalogue as readers see it: key, name, owner, whether it is shipped or stored, description, its
  * checked condition, its current revision (stored skills only; a shipped skill has none) and rendered text.
+ *
+ * @deprecated
  */
 final class SkillEntry extends Dto
 {

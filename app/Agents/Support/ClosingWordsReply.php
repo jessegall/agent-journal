@@ -8,7 +8,9 @@ use App\Bus\Command;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use PhpOption\Option;
 
-/** A closing message and the upkeep of the editor binding it went through, when it went through one. */
+/** A closing message and the upkeep of the editor binding it went through, when it went through one. 
+ * @deprecated
+ */
 final readonly class ClosingWordsReply
 {
     /**

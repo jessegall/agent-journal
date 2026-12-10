@@ -8,6 +8,8 @@ use App\Shell\Contracts\EvidencePermitEvent;
 
 /**
  * An evidence permit was used by a run.
+ *
+ * @deprecated
  */
 final readonly class EvidencePermitConsumed implements EvidencePermitEvent, ShellEvent
 {

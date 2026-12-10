@@ -9,6 +9,8 @@ use App\Skills\Dtos\SkillOwner;
 /**
  * Every owner of skills by name, Core's first and then the domains and modules in registration order: class names and
  * folders only, never a built skill, so it can live as long as the application.
+ *
+ * @deprecated
  */
 final readonly class SkillRegistry
 {

@@ -12,6 +12,8 @@ use Domain\Problems\Enums\ProblemTransitionType;
 
 /**
  * An owner ignored a problem, showed one again, or wrote an auto-fix rule.
+ *
+ * @deprecated
  */
 final readonly class ProblemPreferencesChanged implements ProblemTransitionEvent
 {

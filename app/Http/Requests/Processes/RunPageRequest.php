@@ -9,6 +9,8 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The run a run page or its stop action names by its address.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class RunPageRequest extends FormRequest

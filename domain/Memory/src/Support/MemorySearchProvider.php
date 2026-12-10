@@ -19,6 +19,8 @@ use Domain\Memory\Models\Memory;
 
 /**
  * Finds the caller's own memories by their words; another actor's memory is never a candidate, whoever asks.
+ *
+ * @deprecated
  */
 final readonly class MemorySearchProvider implements SearchProvider
 {

@@ -62,6 +62,8 @@ use PhpOption\Some;
 
 /**
  * One registered domain: its name, namespace and folder, read from its Domain class.
+ *
+ * @deprecated
  */
 final readonly class DomainEntry
 {

@@ -11,6 +11,8 @@ use Throwable;
 
 /**
  * A condition that is not a valid tree; it is refused whole, before anything is evaluated.
+ *
+ * @deprecated
  */
 final class SkillConditionInvalid extends InvalidArgumentException implements CodedRefusal
 {

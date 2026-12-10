@@ -20,6 +20,8 @@ use PhpOption\Option;
  * Receives a process run's committed change and, when a segment of it has a current result receipt and the run is a task
  * check not yet bound, has the journal bind that receipt through Tasks' own command. A run no check names, or a segment
  * without a receipt, binds nothing; a replay finds the check bound and changes nothing.
+ *
+ * @deprecated
  */
 final readonly class BindTaskVerificationResult implements Listener
 {

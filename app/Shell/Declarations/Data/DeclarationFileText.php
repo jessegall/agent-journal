@@ -9,6 +9,8 @@ use Spatie\LaravelData\Data;
 /**
  * A declaration file as its text decodes: its list of declarations, each checked field by field before it is read
  * as a RuleDeclaration.
+ *
+ * @deprecated
  */
 final class DeclarationFileText extends Data
 {

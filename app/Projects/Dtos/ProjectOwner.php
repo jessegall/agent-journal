@@ -12,6 +12,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * Who a record belongs to: one project, or Global, which every project sees and which is no project itself.
+ *
+ * @deprecated
  */
 final class ProjectOwner extends Dto
 {

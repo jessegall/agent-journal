@@ -6,6 +6,9 @@ namespace App\Http\Exceptions;
 
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
+/**
+ * @deprecated
+ */
 final class JournalAccessRefused extends AccessDeniedHttpException
 {
     public static function forUser(): self

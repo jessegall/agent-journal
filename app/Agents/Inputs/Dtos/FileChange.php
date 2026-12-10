@@ -9,6 +9,9 @@ use App\Access\Dtos\AccessOperationDeclaration;
 use App\Support\Files\Enums\FileOperation;
 use Spatie\LaravelData\Dto;
 
+/**
+ * @deprecated
+ */
 final class FileChange extends Dto
 {
     public const string SURFACE = 'file';

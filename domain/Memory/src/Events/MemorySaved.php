@@ -8,6 +8,8 @@ use App\Actors\ActorReference;
 
 /**
  * A memory was saved for an actor.
+ *
+ * @deprecated
  */
 final readonly class MemorySaved implements MemoryEvent
 {

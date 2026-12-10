@@ -8,6 +8,8 @@ use App\Http\Navigation\Exceptions\ClientDeclarationError;
 
 /**
  * A menu item that the application refuses to start with.
+ *
+ * @deprecated
  */
 final class InvalidMenuDeclaration extends ClientDeclarationError
 {

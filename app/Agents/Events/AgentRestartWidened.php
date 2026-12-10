@@ -9,6 +9,8 @@ use App\Agents\Events\Concerns\ChangesAgentRestart;
 
 /**
  * Another setting changed while a restart was open, and joined it or waits for the next one.
+ *
+ * @deprecated
  */
 final readonly class AgentRestartWidened implements AgentRestartEvent
 {

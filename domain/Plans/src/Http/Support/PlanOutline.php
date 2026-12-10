@@ -17,6 +17,8 @@ use Spatie\LaravelData\Optional;
  * Reads a plan's outline by cursor, never whole: a page of phase headings by (plan, number, id), and a page of one
  * phase's tasks by (position, task id) at the revision the reader holds, with the page's task summaries from Tasks in
  * one batch. The rows read follow the page sizes, never the plan's or the phase's size.
+ *
+ * @deprecated
  */
 final readonly class PlanOutline
 {

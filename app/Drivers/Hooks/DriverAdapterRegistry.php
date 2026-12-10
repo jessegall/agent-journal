@@ -12,6 +12,8 @@ use App\Drivers\Exceptions\HookProtocolUnknown;
 
 /**
  * The adapter of each native hook protocol the journal reads, keyed by the protocol it names.
+ *
+ * @deprecated
  */
 final readonly class DriverAdapterRegistry implements DriverAdapterRegistryContract
 {

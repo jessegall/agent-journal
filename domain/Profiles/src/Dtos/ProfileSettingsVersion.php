@@ -7,6 +7,9 @@ namespace Domain\Profiles\Dtos;
 use Spatie\LaravelData\Attributes\Validation\Min;
 use Spatie\LaravelData\Dto;
 
+/**
+ * @deprecated
+ */
 final class ProfileSettingsVersion extends Dto
 {
     public function __construct(

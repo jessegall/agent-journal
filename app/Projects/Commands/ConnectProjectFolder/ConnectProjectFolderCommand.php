@@ -11,6 +11,8 @@ use App\Projects\ProjectCommand;
  * failed; the folder is prepared once the change commits.
  *
  * @extends ProjectCommand<null>
+ *
+ * @deprecated
  */
 final readonly class ConnectProjectFolderCommand extends ProjectCommand
 {

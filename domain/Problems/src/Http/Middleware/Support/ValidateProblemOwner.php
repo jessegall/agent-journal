@@ -11,6 +11,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Lets only the journal's owner reach a problems route; anyone else gets a bare 403 that says nothing about a problem.
+ *
+ * @deprecated
  */
 final readonly class ValidateProblemOwner
 {

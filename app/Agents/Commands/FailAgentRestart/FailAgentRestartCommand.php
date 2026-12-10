@@ -10,6 +10,8 @@ use App\Agents\AgentCommand;
  * The restart cannot be applied, for the reason given.
  *
  * @extends AgentCommand<bool>
+ *
+ * @deprecated
  */
 final readonly class FailAgentRestartCommand extends AgentCommand
 {

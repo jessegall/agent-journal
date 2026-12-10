@@ -8,6 +8,8 @@ use App\States\Contracts\Events\Event;
 
 /**
  * A fact about one open draft of a document, named by that draft's id, so a reader follows its own draft alone.
+ *
+ * @deprecated
  */
 interface DraftEvent extends Event
 {

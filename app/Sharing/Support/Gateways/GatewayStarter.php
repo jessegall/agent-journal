@@ -13,6 +13,8 @@ use Illuminate\Contracts\Process\InvokedProcess;
  * Opens a gateway endpoint from the program a gateway started: it looks for the program's address until the gateway
  * confirms it, the program exits or a minute passes, then keeps the program and answers the endpoint, or stops it and
  * refuses.
+ *
+ * @deprecated
  */
 final readonly class GatewayStarter
 {

@@ -6,6 +6,8 @@ namespace Domain\Chat\Events;
 
 /**
  * A chat's activity mark shows a newer change of its source.
+ *
+ * @deprecated
  */
 final readonly class ActivityMarkShown implements ChatEvent
 {

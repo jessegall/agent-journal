@@ -16,6 +16,8 @@ use Spatie\LaravelData\Data;
 /**
  * A skill condition as a revision stores it, in the wire format ConditionTree reads: each node chosen by its type.
  * ConditionTree validates it and turns it into the condition that is evaluated.
+ *
+ * @deprecated
  */
 abstract class StoredConditionData extends Data implements PropertyMorphableData
 {

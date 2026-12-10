@@ -13,6 +13,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * Adds a project from the repository the owner picked: the clone starts once the journal holds its folder.
+ *
+ * @deprecated
  */
 final readonly class ImportGithubRepositoryController
 {

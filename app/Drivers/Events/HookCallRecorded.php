@@ -6,6 +6,8 @@ namespace App\Drivers\Events;
 
 /**
  * A hook call's answer and steps were recorded.
+ *
+ * @deprecated
  */
 final readonly class HookCallRecorded implements DriverEvent
 {

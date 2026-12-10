@@ -29,6 +29,8 @@ use PhpOption\Option;
 /**
  * Starts the request's approved sample as an evidence-only run and records that the request is capturing it. Before
  * the owner approved a sample there is nothing to start, and the answer names the step that waits.
+ *
+ * @deprecated
  */
 final readonly class StartSampleHandler implements CommandHandler
 {

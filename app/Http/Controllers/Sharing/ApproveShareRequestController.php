@@ -12,6 +12,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * Approves an agent's proposal from the owner's saved preview through the bus and opens the share's page.
+ *
+ * @deprecated
  */
 final readonly class ApproveShareRequestController
 {

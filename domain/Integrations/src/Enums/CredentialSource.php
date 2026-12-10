@@ -8,6 +8,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * Where a connected account's credential came from: a token the owner pasted, or the GitHub CLI of a machine.
+ *
+ * @deprecated
  */
 #[TypeScript]
 enum CredentialSource: string

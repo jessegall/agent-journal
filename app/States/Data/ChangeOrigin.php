@@ -12,6 +12,8 @@ use Spatie\LaravelData\Data;
 /**
  * Where one committed change came from: its own id, which a retry reuses, the record that decides who may see it,
  * when it happened (ISO 8601 to the microsecond), who acted, and the address and message it answers when it has them.
+ *
+ * @deprecated
  */
 final class ChangeOrigin extends Data
 {

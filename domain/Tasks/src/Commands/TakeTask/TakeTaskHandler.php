@@ -22,6 +22,8 @@ use Generator;
 /**
  * Assigns the task to the acting actor, keeps it when they hold it already, takes it from the inbox that holds it,
  * and says the task is held once that is saved.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class TakeTaskHandler extends TaskCommandHandler

@@ -17,6 +17,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One of a plan's tasks beside the Plans list, as the plan shows it, with the ways back to the plan and on to the task.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class PlanTaskPage extends PlansPageLayout

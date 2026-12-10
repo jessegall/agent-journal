@@ -14,6 +14,8 @@ use RuntimeException;
 /**
  * A saved preview can no longer stand behind a share: it expired, belongs to someone else, was used already, or what
  * it showed has changed since. The owner saves a new preview.
+ *
+ * @deprecated
  */
 final class SharePreviewRefused extends RuntimeException implements CodedRefusal, CommandRefusal
 {

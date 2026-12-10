@@ -10,6 +10,8 @@ use App\Agents\AgentCommand;
  * The owner stops a running agent: its current run stops and its session ends.
  *
  * @extends AgentCommand<null>
+ *
+ * @deprecated
  */
 final readonly class StopAgentCommand extends AgentCommand
 {

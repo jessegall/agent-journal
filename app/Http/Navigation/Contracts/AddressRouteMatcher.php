@@ -9,6 +9,8 @@ use PhpOption\Option;
 
 /**
  * The route a journal address opens, with its route values; an address no route serves opens none.
+ *
+ * @deprecated
  */
 interface AddressRouteMatcher
 {

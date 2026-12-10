@@ -19,6 +19,9 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 use PhpOption\Option;
 
+/**
+ * @deprecated
+ */
 #[IsReadOnly]
 #[Name('retained_drafts_read')]
 #[Description('Read a private saved draft and why it was kept.')]

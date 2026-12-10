@@ -6,6 +6,9 @@ namespace App\Shell\Resources\Concerns;
 
 use Spatie\LaravelData\Attributes\Computed;
 
+/**
+ * @deprecated
+ */
 trait IncludesRuleScope
 {
     #[Computed]

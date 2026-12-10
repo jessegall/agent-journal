@@ -10,6 +10,8 @@ use App\Shell\Models\RuleProposal;
 
 /**
  * A project owner refused a proposal; its author is told the reason, and the proposal and its request stay readable.
+ *
+ * @deprecated
  */
 final readonly class ProposedRuleRefused implements ShellEvent
 {

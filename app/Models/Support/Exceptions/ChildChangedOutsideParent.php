@@ -11,6 +11,8 @@ use PhpOption\Option;
 
 /**
  * A child row was made or deleted outside its parent's generated relation API.
+ *
+ * @deprecated
  */
 final class ChildChangedOutsideParent extends LogicException
 {

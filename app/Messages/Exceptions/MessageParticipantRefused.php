@@ -9,6 +9,8 @@ use RuntimeException;
 
 /**
  * An actor that cannot send or read messages tried to.
+ *
+ * @deprecated
  */
 final class MessageParticipantRefused extends RuntimeException implements CommandRefusal
 {

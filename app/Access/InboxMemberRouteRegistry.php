@@ -8,6 +8,8 @@ use App\Inboxes\Contracts\InboxMemberRouteRegistry as InboxMemberRoutesContract;
 
 /**
  * The route name prefixes opened to inbox members, as the parts that own those routes added them.
+ *
+ * @deprecated
  */
 final class InboxMemberRouteRegistry implements InboxMemberRoutesContract
 {

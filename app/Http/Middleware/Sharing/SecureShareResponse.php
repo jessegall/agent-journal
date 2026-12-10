@@ -12,6 +12,8 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * Gives every answer of the share listener the same safe headers: never stored, no referrer, no frames, no indexing,
  * a strict content policy, and no cookie.
+ *
+ * @deprecated
  */
 final readonly class SecureShareResponse
 {

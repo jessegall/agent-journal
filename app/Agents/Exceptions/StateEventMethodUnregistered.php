@@ -7,6 +7,9 @@ namespace App\Agents\Exceptions;
 use App\States\Declarations\StateMethod;
 use LogicException;
 
+/**
+ * @deprecated
+ */
 final class StateEventMethodUnregistered extends LogicException
 {
     public static function for(string $event, StateMethod $method): self

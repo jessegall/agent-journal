@@ -12,6 +12,8 @@ use Generator;
 
 /**
  * Notifies the inbox a turn replies in that the turn's thinking changed, so a page open on it reads it again.
+ *
+ * @deprecated
  */
 final readonly class NotifyTurnThinking implements Listener
 {

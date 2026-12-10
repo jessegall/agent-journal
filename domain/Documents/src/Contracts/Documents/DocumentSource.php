@@ -20,6 +20,8 @@ use Domain\Documents\Exceptions\StaleRead;
 
 /**
  * Reads the published documents: a page of them, or one by its number with its current text.
+ *
+ * @deprecated
  */
 interface DocumentSource
 {

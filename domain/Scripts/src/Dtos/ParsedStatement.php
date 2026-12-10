@@ -12,6 +12,9 @@ use Domain\Scripts\Enums\DiagnosticCode;
 use Domain\Scripts\Exceptions\ScriptSyntaxError;
 use Spatie\LaravelData\Dto;
 
+/**
+ * @deprecated
+ */
 final class ParsedStatement extends Dto
 {
     public function __construct(

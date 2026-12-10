@@ -13,6 +13,8 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * What the owner of one record type answers for links, under the current actor: its card, the record to read or to
  * change, and which of many records the actor may see. A missing record and one the actor may not read fail alike.
+ *
+ * @deprecated
  */
 interface RecordProvider
 {

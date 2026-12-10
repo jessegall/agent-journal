@@ -13,6 +13,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * An agent's tool call log, newest first, under the agent's name.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class AgentToolCallsData extends Data

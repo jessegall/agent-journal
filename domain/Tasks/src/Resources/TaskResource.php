@@ -27,6 +27,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A task as it is sent out: the one value the model gives through asResource().
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class TaskResource extends Resource

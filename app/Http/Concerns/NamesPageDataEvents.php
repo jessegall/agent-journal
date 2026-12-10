@@ -6,6 +6,8 @@ namespace App\Http\Concerns;
 
 /**
  * The event names of a backed enum of live page data, read from each case's value.
+ *
+ * @deprecated
  */
 trait NamesPageDataEvents
 {

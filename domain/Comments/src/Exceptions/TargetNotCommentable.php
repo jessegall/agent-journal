@@ -9,6 +9,8 @@ use RuntimeException;
 
 /**
  * A record that takes no comments.
+ *
+ * @deprecated
  */
 final class TargetNotCommentable extends RuntimeException implements CommandRefusal
 {

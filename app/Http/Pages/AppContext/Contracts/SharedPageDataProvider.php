@@ -6,6 +6,8 @@ namespace App\Http\Pages\AppContext\Contracts;
 
 /**
  * Props a domain adds to every page beside the app context, such as the problems pill; a domain that is off adds none.
+ *
+ * @deprecated
  */
 interface SharedPageDataProvider
 {

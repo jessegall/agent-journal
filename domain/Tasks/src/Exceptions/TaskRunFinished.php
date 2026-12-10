@@ -12,6 +12,8 @@ use RuntimeException;
 
 /**
  * A change to a run that already finished.
+ *
+ * @deprecated
  */
 final class TaskRunFinished extends RuntimeException implements CodedRefusal, CommandRefusal
 {

@@ -26,6 +26,8 @@ use PhpOption\Option;
 
 /**
  * Restores only captured event targets, under the caller's stack transaction.
+ *
+ * @deprecated
  */
 final readonly class StateEventStackRestorer
 {

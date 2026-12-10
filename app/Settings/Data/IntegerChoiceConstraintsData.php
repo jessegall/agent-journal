@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The whole-number options of a choice setting, in declaration order.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class IntegerChoiceConstraintsData extends Data implements CatalogueConstraint

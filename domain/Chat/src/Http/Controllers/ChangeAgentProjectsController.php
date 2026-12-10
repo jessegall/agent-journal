@@ -11,6 +11,9 @@ use App\Projects\Commands\ChangeAgentProjects\ChangeAgentProjectsCommand;
 use Domain\Chat\Http\Requests\ChangeAgentProjectsRequest;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class ChangeAgentProjectsController
 {
     #[DispatchesCommand(ChangeAgentProjectsCommand::class)]

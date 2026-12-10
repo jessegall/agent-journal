@@ -12,6 +12,8 @@ use Illuminate\Container\Attributes\Scoped;
  * The filters of the owner's list of shares, from the query string.
  *
  * @extends DataFormRequest<ShareFiltersData>
+ *
+ * @deprecated
  */
 #[Scoped]
 final class ShareListRequest extends DataFormRequest

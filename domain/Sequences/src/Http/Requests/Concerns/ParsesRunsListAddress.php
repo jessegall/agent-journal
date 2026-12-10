@@ -9,6 +9,8 @@ use App\Actors\Exceptions\InvalidActorText;
 
 /**
  * Reads the runs list's address from a request: the actor whose runs it shows, when one was chosen, and the page.
+ *
+ * @deprecated
  */
 trait ParsesRunsListAddress
 {

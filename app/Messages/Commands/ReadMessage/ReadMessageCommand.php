@@ -11,6 +11,8 @@ use App\Messages\ShownMessage;
  * Reads one message of an inbox the actor is attached to and records the read.
  *
  * @extends MessageCommand<ShownMessage>
+ *
+ * @deprecated
  */
 final readonly class ReadMessageCommand extends MessageCommand
 {

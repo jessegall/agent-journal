@@ -13,6 +13,8 @@ use Laravel\Mcp\Server\Attributes\Name;
 
 /**
  * Shows a held command request: its line, state, the steps it waits on and the next one, its proposals and readers.
+ *
+ * @deprecated
  */
 #[Name(self::NAME)]
 #[Description(

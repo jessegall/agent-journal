@@ -19,6 +19,8 @@ use PhpOption\Some;
 
 /**
  * Holds the admitted audience and the active event dispatch for this request.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class StateEventScope

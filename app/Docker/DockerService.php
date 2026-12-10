@@ -21,6 +21,8 @@ use App\Docker\Exceptions\MountsRefused;
 
 /**
  * Docker for the journal: it decides what to ask of the Docker Engine API and asks it through the DockerClient.
+ *
+ * @deprecated
  */
 final readonly class DockerService implements DockerServiceContract
 {

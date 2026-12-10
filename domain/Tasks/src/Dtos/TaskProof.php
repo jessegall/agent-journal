@@ -11,6 +11,8 @@ use Spatie\LaravelData\Dto;
 /**
  * One check of a task run as its proofs list it: what was checked, the run it checks, who asked for it, the process
  * run it was bound to, and, once the run's result was published, the receipt, its outcome and when it was bound.
+ *
+ * @deprecated
  */
 final class TaskProof extends Dto
 {

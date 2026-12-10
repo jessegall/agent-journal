@@ -8,6 +8,8 @@ use UnexpectedValueException;
 
 /**
  * A completed sign-in receipt that does not hold the sign-in attempt it started.
+ *
+ * @deprecated
  */
 final class SignInReceiptMalformed extends UnexpectedValueException
 {

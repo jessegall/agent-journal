@@ -13,6 +13,8 @@ use Domain\Documents\Models\Document;
 /**
  * Drafts a document from three answers: what it is about becomes its title and its one line, who reads it and what
  * must be in it its text. The draft is made by rule; nothing is saved until the form is sent.
+ *
+ * @deprecated
  */
 final readonly class DocumentDraftBuilder implements DraftBuilder
 {

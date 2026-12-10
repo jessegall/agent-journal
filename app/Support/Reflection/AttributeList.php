@@ -18,6 +18,8 @@ use PhpOption\Some;
  * @template A of object
  *
  * @implements IteratorAggregate<int, A>
+ *
+ * @deprecated
  */
 final class AttributeList implements Countable, IteratorAggregate
 {

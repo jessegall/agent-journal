@@ -26,6 +26,9 @@ use App\Support\Resolver\Attributes\Lock;
 use Generator;
 use PhpOption\Option;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 
 /**

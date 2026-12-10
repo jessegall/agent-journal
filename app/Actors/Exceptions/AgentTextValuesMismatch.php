@@ -8,6 +8,8 @@ use LogicException;
 
 /**
  * A text for an agent was given values that do not match the placeholders its registered text declares.
+ *
+ * @deprecated
  */
 final class AgentTextValuesMismatch extends LogicException
 {

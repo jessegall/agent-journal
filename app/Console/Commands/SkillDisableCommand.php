@@ -13,6 +13,8 @@ use Illuminate\Console\Command;
 
 /**
  * Switches a skill off for the whole journal: it still shows, but no agent is given it.
+ *
+ * @deprecated
  */
 final class SkillDisableCommand extends Command
 {

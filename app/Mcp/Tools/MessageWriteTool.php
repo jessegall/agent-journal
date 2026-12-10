@@ -10,6 +10,8 @@ use PhpOption\Option;
 /**
  * A messaging write: one command run under the request key the caller sends, so sending it again under the same key
  * answers from its receipt instead of writing twice. Every profile sees it, as a subagent's work comes through its inbox.
+ *
+ * @deprecated
  */
 abstract class MessageWriteTool extends JournalWriteTool
 {

@@ -10,6 +10,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * Where a log line sits in its task: the line's own id, which never changes, and the run and line the user reads.
+ *
+ * @deprecated
  */
 final class TaskLogLocation extends Dto
 {

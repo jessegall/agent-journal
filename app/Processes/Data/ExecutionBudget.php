@@ -15,6 +15,8 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * The resources one start may use: every limit above zero, memory and swap equal, and none above
  * the host's maxima for one subagent.
+ *
+ * @deprecated
  */
 #[ValidationOnRead]
 #[MapName(SnakeCaseMapper::class)]

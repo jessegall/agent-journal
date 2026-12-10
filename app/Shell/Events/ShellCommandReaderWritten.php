@@ -9,6 +9,8 @@ use App\Shell\Contracts\ShellCommandEvent;
 
 /**
  * An agent wrote the reader of a classified program, in one project.
+ *
+ * @deprecated
  */
 final readonly class ShellCommandReaderWritten implements ShellCommandEvent
 {

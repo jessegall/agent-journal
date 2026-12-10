@@ -16,6 +16,8 @@ use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptReference;
 /**
  * Writes a resource's single relation, RelatedResource<X>, as an optional field of the related resource X: it is sent
  * only when the model loaded the relation.
+ *
+ * @deprecated
  */
 final class RelatedResourceTypeProcessor implements ClassPropertyProcessor
 {

@@ -11,6 +11,8 @@ use App\Notifications\NotificationCommand;
  * scheduler runs it, every minute.
  *
  * @extends NotificationCommand<null>
+ *
+ * @deprecated
  */
 final readonly class ResumeMarkingNotificationsReadCommand extends NotificationCommand
 {

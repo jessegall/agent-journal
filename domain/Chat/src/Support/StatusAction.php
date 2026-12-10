@@ -8,6 +8,8 @@ use Domain\Chat\Enums\StatusActionType;
 
 /**
  * One action an agent's status offers now: its type and its button's words.
+ *
+ * @deprecated
  */
 final readonly class StatusAction
 {

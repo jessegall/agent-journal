@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * An owner's account of a repository service as the Add project dialog shows it: connected as a login, or not, the
  * page to connect it on, and while none is connected, the address a pasted token is sent to and the address that
  * makes the one line handing a command-line login over.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class RepositoryAccountData extends Data

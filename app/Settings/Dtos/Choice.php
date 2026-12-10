@@ -12,6 +12,8 @@ use Spatie\LaravelData\Dto;
  * One option of a choice setting: the text or whole number stored and the label shown for it.
  *
  * @template-covariant TValue of string|int
+ *
+ * @deprecated
  */
 final class Choice extends Dto
 {

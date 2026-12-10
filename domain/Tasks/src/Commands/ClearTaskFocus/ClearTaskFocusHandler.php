@@ -11,6 +11,9 @@ use Domain\Tasks\Contracts\TaskTargetHandler;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resolvers\TaskResolver;
 
+/**
+ * @deprecated
+ */
 final readonly class ClearTaskFocusHandler extends TaskCommandHandler implements TaskTargetHandler
 {
     use MovesAgentFocus;

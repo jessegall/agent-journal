@@ -51,6 +51,8 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
  * @property-read Model $target
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 #[Table('links')]
 final class Link extends MorphPivot implements EventSource, Identifiable, LockingModel, ProjectOwned, RootModel

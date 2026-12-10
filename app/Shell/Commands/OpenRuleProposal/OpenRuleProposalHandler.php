@@ -25,6 +25,8 @@ use PhpOption\Option;
 /**
  * The proposal of the author's request id: the one it opened before when it proposed the same payload, otherwise a
  * new one with its first revision.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class OpenRuleProposalHandler implements CommandHandler

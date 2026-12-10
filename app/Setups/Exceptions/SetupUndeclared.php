@@ -8,6 +8,8 @@ use RuntimeException;
 
 /**
  * A run names a setup or a step that no setup declares.
+ *
+ * @deprecated
  */
 final class SetupUndeclared extends RuntimeException
 {

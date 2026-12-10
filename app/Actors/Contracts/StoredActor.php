@@ -7,6 +7,8 @@ namespace App\Actors\Contracts;
 /**
  * A kind of actor whose references are kept in columns and facts as its type and an id. Its class names its type
  * once, and nothing else lists the kinds of actors.
+ *
+ * @deprecated
  */
 interface StoredActor extends Actor
 {

@@ -10,6 +10,8 @@ use App\Bus\Contracts\ResultOrigin;
  * A reply origin named by the state method that answered, as Class::method.
  *
  * @phpstan-require-implements ResultOrigin
+ *
+ * @deprecated
  */
 trait NamesReplyMethod
 {

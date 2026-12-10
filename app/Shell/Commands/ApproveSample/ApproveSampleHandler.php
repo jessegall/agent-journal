@@ -26,6 +26,8 @@ use App\Support\Time\Contracts\VerificationTiming;
 /**
  * Issues the one-use permit for the request's exact line, classified with the declaration revision the owner reviewed;
  * a line that stays unknown or needs more than the runner's role is refused, as is a declaration without effects.
+ *
+ * @deprecated
  */
 final readonly class ApproveSampleHandler implements CommandHandler
 {

@@ -33,6 +33,8 @@ use Domain\Scripts\Models\ScriptRun;
  * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 #[Table('script_steps')]
 final class ScriptStep extends JournalModel

@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * When a record started, and when it finished once it has; a record still running has no finish.
+ *
+ * @deprecated
  */
 final class SummaryPeriod extends Dto
 {

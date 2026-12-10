@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * Whose request keys a receipt belongs to: the actor that sent the write, and for an agent the session of its signed
  * call. One database holds one installation, so the installation is the database itself.
+ *
+ * @deprecated
  */
 final readonly class ReceiptCaller
 {

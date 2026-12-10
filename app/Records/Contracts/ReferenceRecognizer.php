@@ -9,6 +9,8 @@ use App\Records\Dtos\RecognizedReference;
 /**
  * Recognizes a source's own complete reference in the whole input, such as task 2241. It reads nothing and
  * changes nothing: the same input always gives the same answer.
+ *
+ * @deprecated
  */
 interface ReferenceRecognizer
 {

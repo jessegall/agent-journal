@@ -15,6 +15,9 @@ use Domain\Sequences\Resolvers\SequenceResolver;
 use Domain\Sequences\Support\SequenceScriptSnapshot;
 use Illuminate\Support\Collection;
 
+/**
+ * @deprecated
+ */
 final readonly class ChangeSequenceHandler extends SequenceCommandHandler
 {
     /**

@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One task in the list: its number, title and state, the agent whose focus it is in, and its project's label where the
  * list names one.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class TaskItem extends Data

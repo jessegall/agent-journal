@@ -16,6 +16,8 @@ use App\Shell\Enums\ShellClass;
  * Git's subcommands, each with version_control: only the declared list and show forms of branch, tag, remote, config,
  * stash and worktree count as inspection, and every form that changes refs, the index, the work tree or a remote
  * carries those classes.
+ *
+ * @deprecated
  */
 final readonly class GitShellRuleSet
 {

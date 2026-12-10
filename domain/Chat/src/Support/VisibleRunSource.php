@@ -14,6 +14,8 @@ use Illuminate\Support\Collection;
 /**
  * The process runs the viewer may see in a chat: its own, and those of the agents it can see, whose chats show what
  * they ran; inbox membership alone grants nothing. Each run is read with its parts.
+ *
+ * @deprecated
  */
 final readonly class VisibleRunSource
 {

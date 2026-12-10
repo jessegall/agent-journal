@@ -20,6 +20,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * What one executable segment of a tree may do: its class facts, what could not be placed, and its workflow purpose.
+ *
+ * @deprecated
  */
 final class SegmentClassification extends Dto
 {

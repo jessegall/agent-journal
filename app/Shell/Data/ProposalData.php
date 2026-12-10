@@ -15,6 +15,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One proposal answering the request: its state, author and every revision, newest first.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ProposalData extends Data

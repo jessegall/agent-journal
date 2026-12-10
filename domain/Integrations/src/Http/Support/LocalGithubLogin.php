@@ -12,6 +12,9 @@ use App\Support\Time\Contracts\ServerClock;
 use SensitiveParameter;
 use Symfony\Component\HttpKernel\Exception\ServiceUnavailableHttpException;
 
+/**
+ * @deprecated
+ */
 final readonly class LocalGithubLogin
 {
     private const string FOLDER = 'storage/installation/github-cli';

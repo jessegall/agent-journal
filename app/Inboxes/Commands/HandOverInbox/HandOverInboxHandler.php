@@ -12,6 +12,8 @@ use Generator;
 
 /**
  * Runs the join and the leave; it raises no event of its own.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class HandOverInboxHandler implements CommandHandler

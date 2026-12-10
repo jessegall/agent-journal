@@ -15,6 +15,8 @@ use App\Support\SearchSource;
  * Every searchable the domains declare, by qualified key: the lower-case owner, a dot and the local key, as in
  * tasks.task. A publication is checked whole before it replaces the catalogue, so a failed one leaves the previous
  * catalogue serving. It holds declarations only; who may search each is SearchSourceCatalogue's answer.
+ *
+ * @deprecated
  */
 final class SearchSourceRegistry
 {

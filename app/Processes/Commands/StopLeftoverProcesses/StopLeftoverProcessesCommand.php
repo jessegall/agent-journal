@@ -12,6 +12,8 @@ use App\Support\Data\RecordIdentity;
  * starts nothing more and stops.
  *
  * @extends ProcessCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class StopLeftoverProcessesCommand extends ProcessCommand
 {

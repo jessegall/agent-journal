@@ -13,6 +13,8 @@ use PhpOption\Option;
 /**
  * Which state of a type a stack is working in now: the highest frame of that type whose work is not done, covered or
  * not. A domain asks for its own type key, so its current task or plan is read from the stack, never stored.
+ *
+ * @deprecated
  */
 interface CurrentState
 {

@@ -33,6 +33,8 @@ use Generator;
  * Holds the agent to classify the programs no rule knows that it ran: from the run it may use a few more tools, then it
  * must put each into a group with shell_commands_classify before anything else; each classification hands the program
  * on to the reader reminder, and the state finishes once none is left.
+ *
+ * @deprecated
  */
 #[StateType('core.processes.classify', schemaVersion: 1)]
 final class ClassifyShellCommandState extends AgentState implements FinishingState, InstructingState, SubjectState, UniqueState, WaitingState

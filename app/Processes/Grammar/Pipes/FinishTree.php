@@ -10,6 +10,8 @@ use App\Processes\Grammar\Lines\ReadSource;
 
 /**
  * Turns the draft into the finished ShellTree, rooted at the whole line's sequence.
+ *
+ * @deprecated
  */
 final readonly class FinishTree implements Pipe
 {

@@ -19,6 +19,8 @@ use Generator;
 /**
  * Gives a record, or a group's root and its unfinished records, to a holder the caller may give it to; unchanged
  * when that holder has it already.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class AssignHandler extends AssignmentCommandHandler

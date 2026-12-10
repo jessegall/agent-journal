@@ -18,6 +18,8 @@ use PhpOption\Option;
 
 /**
  * Starts a new provider session for the agent's live session and offers its held work again.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class StartNewProviderSessionHandler implements CommandHandler

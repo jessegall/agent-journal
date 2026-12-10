@@ -24,6 +24,9 @@ use Domain\Chat\Resolvers\ChatResolver;
 use Generator;
 use Illuminate\Support\Collection;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 
 /**

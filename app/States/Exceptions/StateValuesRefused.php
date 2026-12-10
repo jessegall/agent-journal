@@ -9,6 +9,8 @@ use UnexpectedValueException;
 
 /**
  * A state could not be built from its values: one is missing or is not of the type the state declares.
+ *
+ * @deprecated
  */
 final class StateValuesRefused extends UnexpectedValueException
 {

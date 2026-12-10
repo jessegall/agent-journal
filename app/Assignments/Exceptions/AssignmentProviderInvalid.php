@@ -6,6 +6,9 @@ namespace App\Assignments\Exceptions;
 
 use LogicException;
 
+/**
+ * @deprecated
+ */
 final class AssignmentProviderInvalid extends LogicException
 {
     public static function forRecords(string $type, string $class): self

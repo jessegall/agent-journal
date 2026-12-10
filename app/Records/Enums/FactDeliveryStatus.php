@@ -7,6 +7,8 @@ namespace App\Records\Enums;
 /**
  * Where a durable delivery stands: waiting, held by a worker for a while, taken, failed for good, or cancelled because
  * no installed domain declares its listener.
+ *
+ * @deprecated
  */
 enum FactDeliveryStatus: string
 {

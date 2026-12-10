@@ -12,6 +12,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * The owner approves one evidence sample of the request shown.
+ *
+ * @deprecated
  */
 final readonly class ApproveSamplePageController
 {

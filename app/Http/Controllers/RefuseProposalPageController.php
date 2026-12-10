@@ -12,6 +12,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * The owner rejects a proposal of the request shown, with the reason its author is told.
+ *
+ * @deprecated
  */
 final readonly class RefuseProposalPageController
 {

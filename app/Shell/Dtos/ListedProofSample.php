@@ -8,6 +8,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * One sample a proof manifest lists: its output file, the exit status it ended with and the branch it proves.
+ *
+ * @deprecated
  */
 final class ListedProofSample extends Dto
 {

@@ -6,6 +6,8 @@ namespace App\Drivers\Hooks\Enums;
 
 /**
  * Whether a driver can take a rewritten command without the journal granting a native approval.
+ *
+ * @deprecated
  */
 enum RewriteSupport: string
 {

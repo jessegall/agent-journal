@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One repository the owner's connected account can read, as a repository list shows it.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class RepositoryData extends Data

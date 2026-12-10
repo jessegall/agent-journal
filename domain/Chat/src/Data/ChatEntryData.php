@@ -19,6 +19,8 @@ use Spatie\TypeScriptTransformer\References\CustomReference;
 /**
  * One entry of a chat window: what it is, the group it is drawn in, who wrote it, and its source as that type shows
  * it. An event carries the card of the record it shows.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ChatEntryData extends Data

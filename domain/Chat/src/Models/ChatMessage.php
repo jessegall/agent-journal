@@ -46,6 +46,8 @@ use PhpOption\Option;
  * @property-read Model $source
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class ChatMessage extends JournalModel
 {

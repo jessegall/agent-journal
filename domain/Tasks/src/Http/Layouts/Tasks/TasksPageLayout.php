@@ -35,6 +35,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * the task open beside the list when one is.
  *
  * @extends ListPageLayout<Task>
+ *
+ * @deprecated
  */
 #[TypeScript]
 abstract class TasksPageLayout extends ListPageLayout

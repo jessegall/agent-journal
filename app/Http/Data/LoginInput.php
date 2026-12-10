@@ -9,6 +9,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * What the sign-in form sends to Fortify's login action; Keep me signed in starts on.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class LoginInput extends Data

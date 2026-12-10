@@ -11,6 +11,8 @@ use App\Support\Data\RecordIdentity;
  * A project owner refuses a proposal with a reason its author is told; the request it answered is refused too.
  *
  * @extends ShellCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class RefuseRuleProposalCommand extends ShellCommand
 {

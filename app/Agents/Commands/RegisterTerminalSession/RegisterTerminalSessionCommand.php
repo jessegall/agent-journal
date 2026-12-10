@@ -15,6 +15,8 @@ use App\Projects\ProjectTarget;
  * it runs in and the digest of the session token the launcher made. Only the terminal link entry runs it.
  *
  * @extends AgentCommand<TerminalRegistration>
+ *
+ * @deprecated
  */
 #[NeedsOneSnapshot]
 final readonly class RegisterTerminalSessionCommand extends AgentCommand implements ProjectTarget

@@ -14,6 +14,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * A decided edition as its reader names it: the edition, who decided and when, the reason of a request for changes,
  * and whether an approval is historical because the plan changed since.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class PlanReviewReceiptData extends Data

@@ -14,6 +14,8 @@ use App\Support\Lines\ShellLine;
  * A whole shell line: a fresh draft, the line read as its first source, and the finished tree.
  *
  * @implements PipelineDefinition<ShellLine, ShellTree>
+ *
+ * @deprecated
  */
 final readonly class BuildShellTreePipeline implements PipelineDefinition
 {

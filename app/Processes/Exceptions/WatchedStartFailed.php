@@ -8,6 +8,8 @@ use RuntimeException;
 
 /**
  * A watched command's start did not name the process group it leads, so the command may never have started.
+ *
+ * @deprecated
  */
 final class WatchedStartFailed extends RuntimeException
 {

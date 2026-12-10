@@ -12,6 +12,8 @@ use App\Shell\Enums\WordSegmentType;
 /**
  * Gathers one word while the lexer reads it: plain characters run together into a Literal segment, which ends where a
  * quoted, escaped or expanded segment begins.
+ *
+ * @deprecated
  */
 final class WordBuilder
 {

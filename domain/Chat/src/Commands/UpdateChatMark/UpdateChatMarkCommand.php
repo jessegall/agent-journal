@@ -13,6 +13,8 @@ use Domain\Chat\Dtos\MarkChange;
  * Brings one chat's copy of a mark up to date with a change; only the chat domain's own mark listener runs it.
  *
  * @extends ChatCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 #[NeedsOneSnapshot]
 final readonly class UpdateChatMarkCommand extends ChatCommand

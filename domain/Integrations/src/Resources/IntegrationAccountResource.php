@@ -18,6 +18,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * A connected account as it leaves its model: whose it is, the service, the remote identity and where its credential
  * came from, never the credential.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class IntegrationAccountResource extends Resource

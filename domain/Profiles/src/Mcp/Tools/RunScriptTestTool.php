@@ -14,6 +14,9 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 
+/**
+ * @deprecated
+ */
 #[Name('script_tests_run')]
 #[DispatchesCommand(RunScriptTestCommand::class)]
 #[Description('Rehearse the current working script against the selected recorded hook or exported event.')]

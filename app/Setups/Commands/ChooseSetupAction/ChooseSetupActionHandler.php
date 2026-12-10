@@ -13,6 +13,9 @@ use App\Setups\SetupCatalogue;
 use App\Support\Resolver\Attributes\Lock;
 use Generator;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 final readonly class ChooseSetupActionHandler implements CommandHandler
 {

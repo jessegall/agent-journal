@@ -7,6 +7,8 @@ namespace App\Projects\Enums;
 /**
  * Where an agent's linked worktree stands: being made, ready to work in, failed with its diagnostic, being removed by
  * the owner, or removed with its branch kept.
+ *
+ * @deprecated
  */
 enum ProjectWorktreeStatus: string
 {

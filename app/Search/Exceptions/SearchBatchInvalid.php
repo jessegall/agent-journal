@@ -9,6 +9,8 @@ use LogicException;
 /**
  * A provider answered with a batch that breaks the batch rules: too many hits, hits out of order or repeated, hits on
  * an outcome that carries none, or refreshed matches nobody asked for.
+ *
+ * @deprecated
  */
 final class SearchBatchInvalid extends LogicException
 {

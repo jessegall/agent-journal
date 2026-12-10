@@ -12,6 +12,8 @@ use App\Resolvers\Processes\ProcessRunResolver;
 
 /**
  * Notifies the live pages of a run of what changed in a segment, once the update that numbered it is saved.
+ *
+ * @deprecated
  */
 final readonly class PublishRunChange implements Listener
 {

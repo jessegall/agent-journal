@@ -10,6 +10,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * The engine delivering a tick to one frame: its commands may act on that frame's stack target only.
+ *
+ * @deprecated
  */
 final class FrameGrant extends Dto
 {

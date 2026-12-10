@@ -13,6 +13,8 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 /**
  * A page in the setup frame that no setup run holds, because no one may have signed in yet: the first account's steps
  * and sign-in. It sends its own bar, the setup's name and the stage dots, beside the frame's configuration.
+ *
+ * @deprecated
  */
 abstract class AccountSetupPageLayout extends SetupPageLayout
 {

@@ -16,6 +16,8 @@ use Illuminate\Database\QueryException;
 /**
  * Runs a search source's storage statements under a deadline the database itself enforces, so a slow statement is
  * cancelled instead of holding the request. On PostgreSQL it sets statement_timeout for the statements inside.
+ *
+ * @deprecated
  */
 final readonly class StatementDeadlineRunner implements StatementDeadlinesContract
 {

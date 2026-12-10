@@ -16,6 +16,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One segment of a run as a snapshot shows it: the four observations kept apart (lifecycle with its own end, capture,
  * the reader's live reading, the assessment and its receipt), with its activity.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class SegmentSnapshotData extends Data

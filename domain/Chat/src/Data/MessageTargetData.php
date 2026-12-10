@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The message a chat message answers: its id and its number in the inbox.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class MessageTargetData extends Data

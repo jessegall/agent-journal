@@ -37,6 +37,8 @@ use App\Sessions\Enums\PolicyOriginType;
 /**
  * The owner reads the saved Claude Code and Codex accounts under /accounts,
  * with choosing the one each driver starts with and renaming one.
+ *
+ * @deprecated
  */
 final class AccountPageCatalogue implements NavigationProvider, TypeProvider
 {

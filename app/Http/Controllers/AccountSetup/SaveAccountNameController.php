@@ -13,6 +13,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * Keeps the name the user gave until the account is made, then shows the email step.
+ *
+ * @deprecated
  */
 final readonly class SaveAccountNameController
 {

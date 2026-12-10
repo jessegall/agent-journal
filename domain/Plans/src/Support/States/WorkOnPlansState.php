@@ -26,6 +26,8 @@ use Domain\Plans\Support\States\StartPayloads\PlanWorkStart;
 /**
  * An agent's work on the plans it works on, one state for all of them: the plan taken last is the one in focus, and
  * ending that one moves the focus to the one before it.
+ *
+ * @deprecated
  */
 #[StateType('plans.work', schemaVersion: 1)]
 final class WorkOnPlansState extends AgentState implements DurableState, FinishingState, InstructingState, UniqueState, WaitingState, WorkState

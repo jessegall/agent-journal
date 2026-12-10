@@ -8,6 +8,8 @@ use Carbon\CarbonImmutable;
 
 /**
  * How long after a call was issued a retry of it is still the same call; older or far-future calls are refused.
+ *
+ * @deprecated
  */
 final readonly class HookRetryWindow
 {

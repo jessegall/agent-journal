@@ -8,6 +8,8 @@ use RuntimeException;
 
 /**
  * A walk that reached a folder it had already entered, as a bind mount of a folder inside itself makes.
+ *
+ * @deprecated
  */
 final class FolderLoop extends RuntimeException
 {

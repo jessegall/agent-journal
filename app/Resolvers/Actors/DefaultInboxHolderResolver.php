@@ -16,6 +16,8 @@ use App\Support\Resolver\AbstractResolver;
  * The actor a reference names, as one that names its default inbox: only an actor knows which inbox is its default.
  *
  * @extends AbstractResolver<Actor & DefaultInboxHolder>
+ *
+ * @deprecated
  */
 final class DefaultInboxHolderResolver extends AbstractResolver
 {

@@ -19,6 +19,8 @@ use Spatie\LaravelData\Support\DataProperty;
  * checked form.
  *
  * @template TData of Data|Dto
+ *
+ * @deprecated
  */
 abstract class DataFormRequest extends FormRequest
 {

@@ -17,6 +17,8 @@ use Spatie\LaravelData\Optional;
 /**
  * Reads the updater's last update for the update bar, storage/installation/update.json, which the updater replaces
  * whole at each step.
+ *
+ * @deprecated
  */
 final readonly class InstallationUpdateReader
 {

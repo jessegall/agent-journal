@@ -12,6 +12,8 @@ use DateTimeImmutable;
 
 /**
  * A project's exported folder was prepared and verified, so agents may work in it.
+ *
+ * @deprecated
  */
 final readonly class ProjectFolderPrepared implements ClientUpdate, ConnectionEvent, ListSubjectFact, ProjectFolderEvent
 {

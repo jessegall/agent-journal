@@ -14,6 +14,8 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * Reads any record by its link alias through the provider its owner domain registered, never naming a domain.
+ *
+ * @deprecated
  */
 interface RecordRegistry
 {

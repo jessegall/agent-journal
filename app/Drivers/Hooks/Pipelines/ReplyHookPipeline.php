@@ -28,6 +28,8 @@ use App\Drivers\Hooks\Pipes\Answer\WalkStack;
  * lifecycle, render the reply and save it with the stack.
  *
  * @implements PipelineDefinition<HookCallStage, DriverReply>
+ *
+ * @deprecated
  */
 final readonly class ReplyHookPipeline implements PipelineDefinition
 {

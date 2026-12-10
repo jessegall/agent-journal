@@ -8,5 +8,7 @@ use RuntimeException;
 
 /**
  * A page, navigation or section declaration the application refuses to start with.
+ *
+ * @deprecated
  */
 abstract class ClientDeclarationError extends RuntimeException {}

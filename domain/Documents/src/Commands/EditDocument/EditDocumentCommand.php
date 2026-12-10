@@ -17,6 +17,8 @@ use Domain\Documents\Dtos\TextReplacement;
  * body, or the title and abstract.
  *
  * @extends DocumentCommand<DraftReference>
+ *
+ * @deprecated
  */
 final readonly class EditDocumentCommand extends DocumentCommand
 {

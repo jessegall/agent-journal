@@ -11,5 +11,7 @@ use Illuminate\Database\Eloquent\Model;
  * model implements it.
  *
  * @mixin Model
+ *
+ * @deprecated
  */
 interface AuthoredModel extends AuthoredRecord {}

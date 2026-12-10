@@ -41,6 +41,8 @@ use PhpOption\Option;
  * @method UploadResolver<T> oldestFirst()
  * @method UploadResolver<T> newestFirst()
  * @method UploadResolver<T> updatedSince(CarbonImmutable $moment)
+ *
+ * @deprecated
  */
 class UploadResolver extends ModelResolver
 {

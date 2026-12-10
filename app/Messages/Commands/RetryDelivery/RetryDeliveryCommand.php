@@ -11,6 +11,8 @@ use App\Messages\MessageCommand;
  * its agent as a new message does.
  *
  * @extends MessageCommand<null>
+ *
+ * @deprecated
  */
 final readonly class RetryDeliveryCommand extends MessageCommand
 {

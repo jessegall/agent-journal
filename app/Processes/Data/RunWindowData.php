@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One run as its page shows it: the snapshot the live updates keep current, each segment's escaped output tails and the
  * problems of its latest assessment.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class RunWindowData extends Data

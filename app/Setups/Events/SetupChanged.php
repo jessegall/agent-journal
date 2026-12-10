@@ -11,6 +11,8 @@ use App\Http\Navigation\Contracts\LiveValueChanged;
 
 /**
  * An owner's run of a setup changed: it was offered, moved to another step, set aside, restarted or finished.
+ *
+ * @deprecated
  */
 final readonly class SetupChanged implements ListSubjectFact, LiveValueChanged, SetupEvent
 {

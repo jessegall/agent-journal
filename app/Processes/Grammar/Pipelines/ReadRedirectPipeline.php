@@ -14,6 +14,8 @@ use App\Processes\Grammar\Unparsed\UnparsedRedirect;
  * A redirect operator with its target word or here-document; the substitutions in either are read as children.
  *
  * @implements PipelineDefinition<UnparsedRedirect, Redirect>
+ *
+ * @deprecated
  */
 final readonly class ReadRedirectPipeline implements PipelineDefinition
 {

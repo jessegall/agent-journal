@@ -9,6 +9,8 @@ use RuntimeException;
 
 /**
  * The plan cannot start in the state it is in; the message is safe to show to whoever asked.
+ *
+ * @deprecated
  */
 final class StartRefused extends RuntimeException implements FieldRefusal
 {

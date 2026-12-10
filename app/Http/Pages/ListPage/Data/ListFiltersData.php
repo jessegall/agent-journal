@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * What narrows a list: the address of the whole list with its search and filter kept, the filter choices and the search.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ListFiltersData extends Data

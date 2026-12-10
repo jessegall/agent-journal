@@ -16,6 +16,8 @@ use PhpOption\Option;
 /**
  * Locks the share, puts a pending or failed share back to pending, and requests a fresh open of its gateway with an
  * audit; the token and the deadline stay the same.
+ *
+ * @deprecated
  */
 final readonly class RetryShareHandler extends SharingCommandHandler
 {

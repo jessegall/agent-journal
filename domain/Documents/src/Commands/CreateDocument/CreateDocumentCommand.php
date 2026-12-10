@@ -17,6 +17,8 @@ use Domain\Documents\DocumentCommand;
  * The author is whoever runs the command; the command names no author.
  *
  * @extends DocumentCommand<CreatedRecord>
+ *
+ * @deprecated
  */
 final readonly class CreateDocumentCommand extends DocumentCommand implements ProjectTarget
 {

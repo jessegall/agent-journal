@@ -7,6 +7,8 @@ namespace Domain\Chat\Enums;
 /**
  * What Home offers for an agent: open its live session's terminal, start or resume one when it is idle, switch a live one to
  * another driver, retry a switch whose start failed, or recheck one whose stop or start is unconfirmed.
+ *
+ * @deprecated
  */
 enum AgentAction: string
 {

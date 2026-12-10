@@ -18,6 +18,8 @@ use PhpOption\Option;
  * The rule proposal an author's request made in the project; none before it.
  *
  * @extends AbstractResolver<Option<RuleProposal>>
+ *
+ * @deprecated
  */
 final class RequestedProposalResolver extends AbstractResolver
 {

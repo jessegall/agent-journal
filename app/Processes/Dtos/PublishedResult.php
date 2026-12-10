@@ -12,6 +12,8 @@ use Spatie\LaravelData\Dto;
 /**
  * A current result receipt as another domain reads it: the receipt and run ids, the segment's operation, its outcome and
  * when it was published.
+ *
+ * @deprecated
  */
 final class PublishedResult extends Dto
 {

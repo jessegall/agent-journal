@@ -8,6 +8,8 @@ use LogicException;
 
 /**
  * A run was handled as a watched run, but no agent started it with start_process, so it has no container to run in.
+ *
+ * @deprecated
  */
 final class RunNotWatched extends LogicException
 {

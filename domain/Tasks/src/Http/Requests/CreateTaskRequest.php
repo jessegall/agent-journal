@@ -12,6 +12,8 @@ use Illuminate\Foundation\Http\FormRequest;
 /**
  * A new task from the create dialog: its title, its brief, what must be true when it is done, and under All projects
  * the project it goes to.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class CreateTaskRequest extends FormRequest

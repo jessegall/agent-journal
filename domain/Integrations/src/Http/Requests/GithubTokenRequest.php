@@ -10,6 +10,8 @@ use Illuminate\Foundation\Http\FormRequest;
 /**
  * A GitHub token the owner pasted to connect their account; it is read once, checked with GitHub and sealed, and never
  * kept in the session, an old input or a log.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class GithubTokenRequest extends FormRequest

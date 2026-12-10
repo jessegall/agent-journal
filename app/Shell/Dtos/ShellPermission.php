@@ -13,6 +13,8 @@ use Spatie\LaravelData\Dto;
  * What one actor may run: allowed and refused classes, allowed and refused exact
  * patterns, and the declared ceiling that no allow goes past. A refused pattern or class beats every allow; an exact
  * allowed pattern admits a command its classes alone would not, within the ceiling.
+ *
+ * @deprecated
  */
 final class ShellPermission extends Dto
 {

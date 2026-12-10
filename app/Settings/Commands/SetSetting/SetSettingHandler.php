@@ -35,6 +35,8 @@ use LogicException;
 /**
  * Stores the value the command gives after checking what it names and that the value fits the setting; storing it
  * is the owner's settings' next revision.
+ *
+ * @deprecated
  */
 final readonly class SetSettingHandler implements CommandHandler
 {

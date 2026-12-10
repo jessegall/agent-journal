@@ -7,6 +7,8 @@ namespace Domain\Plans\Enums;
 /**
  * The plans list's three views by state: open (planned, started or paused), waiting for review, and closed (done or
  * cancelled).
+ *
+ * @deprecated
  */
 enum PlanStateGroup: string
 {

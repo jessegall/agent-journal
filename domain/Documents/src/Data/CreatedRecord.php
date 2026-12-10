@@ -9,6 +9,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * What a create command made: its id, the number users call it by, and whether it is a document or a report.
+ *
+ * @deprecated
  */
 final class CreatedRecord extends Data
 {

@@ -30,6 +30,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property-read ProcessRun $run
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 #[Table('run_outcomes')]
 final class RunOutcome extends JournalModel

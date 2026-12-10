@@ -7,6 +7,8 @@ namespace App\Shell\Enums;
 /**
  * Why a command waits on a request instead of running: no rule knows it, it needs a proven reader, its reader no
  * longer matches, or what it binds to changed.
+ *
+ * @deprecated
  */
 enum RequestPauseReason: string
 {

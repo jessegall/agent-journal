@@ -14,6 +14,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One agent's worktree of the shown project: whose it is, its branch, the commit it started from, its path inside the
  * project, where it stands and why it was kept.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ProjectWorktreeItem extends Data

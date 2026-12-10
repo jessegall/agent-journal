@@ -7,6 +7,9 @@ namespace App\Http\Requests\Services\Data;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
+/**
+ * @deprecated
+ */
 #[TypeScript]
 final class MachineUsage extends Data
 {

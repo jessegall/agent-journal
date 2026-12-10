@@ -9,6 +9,8 @@ use Spatie\LaravelData\Data;
 /**
  * One trigger's handler in a compiled script: the instruction it starts at, its policy and where it stands in the
  * source.
+ *
+ * @deprecated
  */
 final class ScriptHandler extends Data
 {

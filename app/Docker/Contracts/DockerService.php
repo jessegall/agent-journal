@@ -18,6 +18,8 @@ use Closure;
 
 /**
  * The journal's way to Docker: it builds the images agents run on, and starts and stops their containers.
+ *
+ * @deprecated
  */
 interface DockerService
 {

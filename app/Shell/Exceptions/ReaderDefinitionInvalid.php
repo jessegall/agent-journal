@@ -12,6 +12,8 @@ use InvalidArgumentException;
 
 /**
  * A reader definition breaks its own grammar or limits; it is refused before it reads any output.
+ *
+ * @deprecated
  */
 final class ReaderDefinitionInvalid extends InvalidArgumentException implements CodedRefusal, CommandRefusal
 {

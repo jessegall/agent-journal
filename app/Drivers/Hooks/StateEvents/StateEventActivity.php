@@ -12,6 +12,8 @@ use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Tracks stack evaluation and active frame/event deliveries in this request.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class StateEventActivity

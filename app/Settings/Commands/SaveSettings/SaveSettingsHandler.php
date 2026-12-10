@@ -29,6 +29,8 @@ use Generator;
 /**
  * Sends each changed setting's own command in the catalogue's order, each against the revision the last one made, in
  * one transaction; a value left out or already held is not sent.
+ *
+ * @deprecated
  */
 final readonly class SaveSettingsHandler implements CommandHandler
 {

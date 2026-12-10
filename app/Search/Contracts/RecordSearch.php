@@ -11,6 +11,8 @@ use App\Search\Dtos\SearchRequest;
 
 /**
  * One search across every declared source the reader may search: a fresh search, its continuation or a discovery.
+ *
+ * @deprecated
  */
 interface RecordSearch
 {

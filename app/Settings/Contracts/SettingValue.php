@@ -6,5 +6,7 @@ namespace App\Settings\Contracts;
 
 /**
  * What a settings command stores for one setting: a value of its type, a chosen option, or nothing of its own.
+ *
+ * @deprecated
  */
 interface SettingValue {}

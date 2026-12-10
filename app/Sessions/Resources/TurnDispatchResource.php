@@ -14,6 +14,8 @@ use Spatie\LaravelData\Resource;
 /**
  * A turn dispatch as it is sent out: the one value the model gives through asResource(). Its request and claim stay
  * on the server.
+ *
+ * @deprecated
  */
 final class TurnDispatchResource extends Resource
 {

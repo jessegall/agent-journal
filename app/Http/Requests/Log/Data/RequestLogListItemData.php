@@ -18,6 +18,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One request as a row of the log: when it came in, what it asked, how it was answered, how long it took and who
  * asked; made straight from its log entry.
+ *
+ * @deprecated
  */
 #[TypeScript]
 #[MapInputName(SnakeCaseMapper::class)]

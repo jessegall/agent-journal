@@ -11,6 +11,8 @@ use Domain\Chat\Support\Exceptions\MessageMissing;
 
 /**
  * Removes the caller's pin of a message of the chat, when there is one.
+ *
+ * @deprecated
  */
 final readonly class UnpinMessageHandler extends ChatCommandHandler
 {

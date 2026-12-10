@@ -14,6 +14,9 @@ use Domain\Questions\Events\QuestionAnswered;
 use Generator;
 use PhpOption\Option;
 
+/**
+ * @deprecated
+ */
 #[InCommandTransaction]
 
 /**

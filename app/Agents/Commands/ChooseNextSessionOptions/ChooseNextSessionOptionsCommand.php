@@ -13,6 +13,8 @@ use App\Drivers\DriverKey;
  * starts it on this driver, model and account.
  *
  * @extends AgentCommand<null>
+ *
+ * @deprecated
  */
 final readonly class ChooseNextSessionOptionsCommand extends AgentCommand
 {

@@ -6,6 +6,9 @@ namespace App\Sessions\Events;
 
 use App\Sessions\Data\SessionProjectVersion;
 
+/**
+ * @deprecated
+ */
 abstract readonly class SessionProjectSnapshot extends SessionProjectUpdated
 {
     public function __construct(SessionProjectVersion $version, public string $folder)

@@ -10,6 +10,8 @@ use Spatie\LaravelData\Data;
 /**
  * The body of an exec start request: attached, the response carries the command's output; detached, Docker runs it on
  * its own. Neither gives the command a terminal.
+ *
+ * @deprecated
  */
 final class ExecStartConfig extends Data
 {

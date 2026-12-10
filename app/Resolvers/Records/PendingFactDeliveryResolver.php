@@ -30,6 +30,8 @@ use PhpOption\Option;
  * @method PendingFactDeliveryResolver<T> locked(ReadLock $mode = ReadLock::Update)
  * @method PendingFactDeliveryResolver<T> ignoringMissing()
  * @method PendingFactDeliveryResolver<T> dueBatch(int $limit)
+ *
+ * @deprecated
  */
 class PendingFactDeliveryResolver extends ModelResolver
 {

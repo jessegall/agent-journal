@@ -7,6 +7,8 @@ namespace App\Models\Support\Concerns;
 /**
  * The parts of a query that Eloquent has no words for, each named for what it adds: counts, a row's place in its
  * group, measures of a text column, orders by a chosen value first, and the conditions built on them.
+ *
+ * @deprecated
  */
 trait BuildsSqlExpressions
 {

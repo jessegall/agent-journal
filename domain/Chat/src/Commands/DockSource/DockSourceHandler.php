@@ -17,6 +17,8 @@ use Domain\Chat\Support\DockRequestValidator;
 /**
  * Docks the source in the chat, or answers the entry it has there already; the locked chat keeps two docks of one
  * source to one row.
+ *
+ * @deprecated
  */
 final readonly class DockSourceHandler extends ChatCommandHandler implements ActiveChatHandler
 {

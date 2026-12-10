@@ -11,6 +11,8 @@ use App\Projects\ProjectCommand;
  * only reserving a container start runs it.
  *
  * @extends ProjectCommand<null>
+ *
+ * @deprecated
  */
 final readonly class PrepareSessionWorkspacesCommand extends ProjectCommand
 {

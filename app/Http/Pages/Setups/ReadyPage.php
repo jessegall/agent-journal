@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A setup's last step: the owner finishes the setup here.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ReadyPage extends SetupStepPageLayout

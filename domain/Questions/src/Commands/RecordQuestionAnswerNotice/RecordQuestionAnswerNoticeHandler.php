@@ -18,6 +18,8 @@ use PhpOption\Option;
 /**
  * An answer to an agent's question keeps the agent's notice beside it, so the answer never stands without it; an
  * answer to anyone else needs none.
+ *
+ * @deprecated
  */
 final readonly class RecordQuestionAnswerNoticeHandler extends QuestionCommandHandler implements QuestionTargetHandler
 {

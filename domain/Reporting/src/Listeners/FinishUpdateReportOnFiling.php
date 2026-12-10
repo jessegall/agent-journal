@@ -13,6 +13,8 @@ use Domain\Reporting\ReportingDomain;
 
 /**
  * A report an agent filed may be the update report its run waits for: the run is asked to end with it.
+ *
+ * @deprecated
  */
 final readonly class FinishUpdateReportOnFiling implements Listener
 {

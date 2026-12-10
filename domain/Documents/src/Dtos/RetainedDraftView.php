@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * A retained draft as recovery reads it: its text, the revision it was based on and why it was kept.
+ *
+ * @deprecated
  */
 final class RetainedDraftView extends Dto
 {

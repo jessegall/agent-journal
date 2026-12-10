@@ -13,6 +13,8 @@ use App\Support\Data\RecordIdentity;
  * unlocks a run.
  *
  * @extends ShellCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class ProposeReaderCommand extends ShellCommand
 {

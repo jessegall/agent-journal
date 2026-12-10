@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A question as its chat card shows it, with the answer once there is one; only its target may answer it.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class QuestionEntryData extends Data

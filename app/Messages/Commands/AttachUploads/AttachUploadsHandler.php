@@ -16,6 +16,8 @@ use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Gives each upload to the message; an upload of another actor, or one a message carries already, is refused.
+ *
+ * @deprecated
  */
 final readonly class AttachUploadsHandler implements CommandHandler
 {

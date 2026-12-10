@@ -11,6 +11,8 @@ use App\Messages\ShownMessageList;
  * Reads the messages of the actor's inboxes it has not read yet, oldest first, up to the limit, and records each read.
  *
  * @extends MessageCommand<ShownMessageList>
+ *
+ * @deprecated
  */
 final readonly class ReadUnreadMessagesCommand extends MessageCommand
 {

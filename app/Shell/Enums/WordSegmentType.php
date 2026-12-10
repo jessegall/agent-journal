@@ -6,6 +6,8 @@ namespace App\Shell\Enums;
 
 /**
  * How one piece of a shell word was written, so quoting, escapes and expansions survive parsing.
+ *
+ * @deprecated
  */
 enum WordSegmentType: string
 {

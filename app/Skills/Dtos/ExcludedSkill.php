@@ -8,6 +8,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * A skill left out of a selection, with the safe reason code that left it out.
+ *
+ * @deprecated
  */
 final class ExcludedSkill extends Dto
 {

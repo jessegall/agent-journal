@@ -7,6 +7,8 @@ namespace App\Sharing\Support\Share;
 /**
  * The bearer token of one share: 256 random bits as 43 characters of URL-safe base64, and the SHA-256 digest a share
  * is found by.
+ *
+ * @deprecated
  */
 final readonly class ShareToken
 {

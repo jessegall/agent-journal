@@ -13,6 +13,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * Renames the account through the bus and returns to the Accounts page.
+ *
+ * @deprecated
  */
 final readonly class RenameAccountController
 {

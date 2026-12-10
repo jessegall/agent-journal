@@ -16,6 +16,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * An agent's Session history tab: every session it ran under, newest first.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class AgentSessionsPage extends AgentShowPageLayout

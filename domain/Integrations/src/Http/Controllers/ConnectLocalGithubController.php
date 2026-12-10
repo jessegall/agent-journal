@@ -12,6 +12,9 @@ use Domain\Integrations\Commands\IssueGithubHandover\IssueGithubHandoverCommand;
 use Domain\Integrations\Http\Support\LocalGithubLogin;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class ConnectLocalGithubController
 {
     #[DispatchesCommand(IssueGithubHandoverCommand::class)]

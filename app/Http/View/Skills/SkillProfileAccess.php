@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * What one profile's agents get of the skill read beside the list: none, access, or mandatory.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class SkillProfileAccess extends Data

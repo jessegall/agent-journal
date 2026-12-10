@@ -13,6 +13,8 @@ use Inertia\OptionalProp;
  * The props of the panel occurrences a visit names: one dot-free key per validated record, built from a type prefix
  * and the record's own id, each read only when selected. A list past the most occurrences or holding anything but
  * record ids declares nothing.
+ *
+ * @deprecated
  */
 final readonly class OccurrenceSelection
 {

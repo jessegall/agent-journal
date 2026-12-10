@@ -30,6 +30,8 @@ use Generator;
  * Opens the owner's pair inbox with the chosen agent, hands the problem off, sends its note and links the problem to
  * that message in one transaction, so a refusal anywhere leaves nothing behind. A retry of the handoff, or a second tab
  * acting on the same version, gets the conversation it already went to.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class RequestProblemHelpHandler extends ProblemCommandHandler

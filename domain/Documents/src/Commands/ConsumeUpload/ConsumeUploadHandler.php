@@ -11,6 +11,8 @@ use Domain\Documents\Resolvers\TextUploadResolver;
 
 /**
  * Consumes the upload.
+ *
+ * @deprecated
  */
 final readonly class ConsumeUploadHandler extends DocumentCommandHandler
 {

@@ -11,6 +11,8 @@ use Spatie\LaravelData\Dto;
 /**
  * A composer.lock or package-lock.json, the packages it pins: composer lists them under packages and packages-dev,
  * npm keys them by their node_modules path under packages.
+ *
+ * @deprecated
  */
 final class LockFile extends Dto
 {

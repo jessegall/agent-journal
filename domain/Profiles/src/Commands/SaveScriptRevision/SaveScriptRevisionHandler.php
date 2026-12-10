@@ -17,6 +17,9 @@ use Domain\Profiles\Resolvers\ProfileDraftResolver;
 use Domain\Profiles\Resolvers\ProfileResolver;
 use Generator;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 
 /**

@@ -22,6 +22,8 @@ use Generator;
 
 /**
  * Reserves the turn's container start once, with its session's workspaces prepared, before the driver owner runs it.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class ReserveContainerStartHandler implements CommandHandler

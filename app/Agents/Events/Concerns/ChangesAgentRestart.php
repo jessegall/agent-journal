@@ -11,6 +11,8 @@ use App\Records\Contracts\RecordFact;
  * Names the restart a restart fact changes, so whatever shows the restart reads it again.
  *
  * @phpstan-require-implements RecordFact
+ *
+ * @deprecated
  */
 trait ChangesAgentRestart
 {

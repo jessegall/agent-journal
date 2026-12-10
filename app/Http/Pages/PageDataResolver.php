@@ -13,5 +13,7 @@ use App\Support\Resolver\AbstractResolver;
  * @template-covariant T
  *
  * @extends AbstractResolver<T>
+ *
+ * @deprecated
  */
 abstract class PageDataResolver extends AbstractResolver {}

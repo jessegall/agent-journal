@@ -28,6 +28,8 @@ use BackedEnum;
  * declared default when it has none. The typed reads here check only the owner; callers check the group.
  *
  * @internal
+ *
+ * @deprecated
  */
 final readonly class StoredSettingSet
 {

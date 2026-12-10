@@ -11,6 +11,8 @@ use App\Skills\Dtos\SkillSectionList;
 
 /**
  * Core's shell skill for running commands and reading their output, written in resources/skills/core/shell.md.
+ *
+ * @deprecated
  */
 final class ShellSkill implements Skill
 {

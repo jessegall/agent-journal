@@ -6,6 +6,8 @@ namespace App\Sharing\Support;
 
 /**
  * What one ExpireShares run did: how many shares it expired, and whether more past their deadline wait for the next.
+ *
+ * @deprecated
  */
 final readonly class ShareExpiry
 {

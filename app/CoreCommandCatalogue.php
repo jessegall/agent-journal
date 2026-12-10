@@ -13,6 +13,8 @@ use App\Support\ProjectCode;
 
 /**
  * Core's own commands and middleware, read at start-up beside the domains'.
+ *
+ * @deprecated
  */
 final class CoreCommandCatalogue
 {

@@ -10,6 +10,9 @@ use App\Http\Responses\Processes\ReviewResponder;
 use App\Processes\Commands\ReassessSegmentOutput\ReassessSegmentOutputCommand;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class ReassessSegmentOutputPageController
 {
     #[DispatchesCommand(ReassessSegmentOutputCommand::class)]

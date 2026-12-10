@@ -13,6 +13,8 @@ use Illuminate\Support\Collection;
 
 /**
  * One page of a list: its number, its size and the name of its page value in the request.
+ *
+ * @deprecated
  */
 final readonly class RecordPage
 {

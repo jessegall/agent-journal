@@ -8,6 +8,8 @@ use RuntimeException;
 
 /**
  * A folder tree to remove that goes deeper than the depth the call allowed; nothing of it was removed.
+ *
+ * @deprecated
  */
 final class FolderTooDeep extends RuntimeException
 {

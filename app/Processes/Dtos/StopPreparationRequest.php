@@ -13,6 +13,8 @@ use Spatie\LaravelData\Dto;
 /**
  * One stop to prepare: who stops, on what work, under which profile revision and access, and the stop's own
  * reference, which a replay of the same stop repeats.
+ *
+ * @deprecated
  */
 final class StopPreparationRequest extends Dto
 {

@@ -10,6 +10,8 @@ use App\Support\Syntax\TokenCursor;
 
 /**
  * What every grammar pipe of one source reads with: the source, its token cursor and the draft the nodes go into.
+ *
+ * @deprecated
  */
 final readonly class GrammarContext
 {

@@ -9,6 +9,8 @@ use RuntimeException;
 /**
  * A stored override its declared setting does not accept; resetting that one setting repairs it. The message names
  * the setting only.
+ *
+ * @deprecated
  */
 final class SettingStorageInvalid extends RuntimeException
 {

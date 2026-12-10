@@ -10,6 +10,8 @@ use App\Processes\Grammar\Dtos\SourceRange;
 
 /**
  * A redirect operator at the cursor, with the node that owns it.
+ *
+ * @deprecated
  */
 final readonly class UnparsedRedirect
 {

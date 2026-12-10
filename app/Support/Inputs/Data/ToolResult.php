@@ -7,6 +7,9 @@ namespace App\Support\Inputs\Data;
 use App\Drivers\Hooks\Enums\ToolOutcome;
 use Spatie\LaravelData\Data;
 
+/**
+ * @deprecated
+ */
 final class ToolResult extends Data
 {
     public function __construct(

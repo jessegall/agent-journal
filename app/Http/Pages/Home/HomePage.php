@@ -22,6 +22,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The Home page when no first page of its own is chosen: it holds nothing of its own beyond its tab title.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class HomePage extends PageObject

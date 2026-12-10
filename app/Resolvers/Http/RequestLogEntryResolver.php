@@ -37,6 +37,8 @@ use PhpOption\Option;
  * @method RequestLogEntryResolver<T> createdAfter(CarbonImmutable $moment)
  * @method RequestLogEntryResolver<T> oldestFirst()
  * @method RequestLogEntryResolver<T> updatedSince(CarbonImmutable $moment)
+ *
+ * @deprecated
  */
 class RequestLogEntryResolver extends ModelResolver
 {

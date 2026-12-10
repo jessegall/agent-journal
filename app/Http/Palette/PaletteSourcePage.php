@@ -13,6 +13,8 @@ use App\Search\Enums\SearchSurface;
 
 /**
  * A page of the sources the palette's scope picker offers the viewer, which works before two characters are typed.
+ *
+ * @deprecated
  */
 final readonly class PaletteSourcePage
 {

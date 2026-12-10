@@ -11,6 +11,8 @@ use Domain\Chat\ChatCommand;
  * job that finishes a chat's removal runs it.
  *
  * @extends ChatCommand<null>
+ *
+ * @deprecated
  */
 final readonly class FinishChatRemovalCommand extends ChatCommand
 {

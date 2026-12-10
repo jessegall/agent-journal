@@ -12,6 +12,8 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * A setup page's Back visit asks for its page to slide in from the left; the side is flashed, so the page that
  * opens reads it, also after a redirect.
+ *
+ * @deprecated
  */
 final readonly class SetupSlideFlash
 {

@@ -8,6 +8,9 @@ use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Access\UserResolver;
 use App\Support\Time\Contracts\ServerClock;
 
+/**
+ * @deprecated
+ */
 final readonly class RecordUserHeartbeatHandler implements CommandHandler
 {
     public function __construct(

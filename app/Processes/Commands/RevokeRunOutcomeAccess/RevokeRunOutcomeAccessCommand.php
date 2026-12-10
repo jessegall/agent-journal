@@ -11,6 +11,8 @@ use App\Processes\ProcessCommand;
  * and count, and their open views drop what they show.
  *
  * @extends ProcessCommand<null>
+ *
+ * @deprecated
  */
 final readonly class RevokeRunOutcomeAccessCommand extends ProcessCommand
 {

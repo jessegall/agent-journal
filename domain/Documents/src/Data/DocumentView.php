@@ -14,6 +14,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One document with the text of its current revision.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class DocumentView extends Data

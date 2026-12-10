@@ -14,6 +14,8 @@ use Domain\Profiles\Support\ProfileProposal;
  * become its profile's next immutable revision, reaching only starts made after it.
  *
  * @extends ProfileCommand<ProfileActivation>
+ *
+ * @deprecated
  */
 final readonly class ActivateProfilesCommand extends ProfileCommand
 {

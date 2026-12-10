@@ -12,6 +12,8 @@ use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
  * Sends the event to the private channel of each of its users, named by the event's userIds.
  *
  * @phpstan-require-implements ShouldBroadcast
+ *
+ * @deprecated
  */
 trait BroadcastsToUsers
 {

@@ -10,6 +10,8 @@ use App\Mcp\Tools\JournalTool;
 /**
  * The tools and resources the journal's server offers one start: the whole catalogue to a start on MCP transport,
  * nothing to one on the CLI, whose agent reaches the journal through its commands.
+ *
+ * @deprecated
  */
 final readonly class McpOffer
 {

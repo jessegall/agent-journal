@@ -11,6 +11,8 @@ use Domain\Tasks\TaskCommand;
  * stack. A blocked task is not blocked a second time.
  *
  * @extends TaskCommand<null>
+ *
+ * @deprecated
  */
 final readonly class BlockTaskCommand extends TaskCommand
 {

@@ -36,6 +36,8 @@ use Spatie\LaravelData\DataCollection;
  * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class PermissionRevocation extends JournalModel implements RootModel
 {

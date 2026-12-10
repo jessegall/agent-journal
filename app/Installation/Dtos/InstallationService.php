@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * One configured service of the installation as the updater last saw it: healthy, or failing with what is wrong.
+ *
+ * @deprecated
  */
 final class InstallationService extends Dto
 {

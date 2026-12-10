@@ -19,6 +19,8 @@ use App\Support\Syntax\TokenCursor;
 
 /**
  * Picks the reader for the command at the cursor: the first whose kind it is, and a simple command when none is.
+ *
+ * @deprecated
  */
 final class CommandReaderQuery
 {

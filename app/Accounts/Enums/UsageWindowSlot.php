@@ -9,6 +9,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * Which window of a limit a reading is about: Claude's five-hour and seven-day windows, or the primary and secondary
  * windows Codex reports without naming their length.
+ *
+ * @deprecated
  */
 #[TypeScript]
 enum UsageWindowSlot: string

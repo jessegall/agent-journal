@@ -14,6 +14,8 @@ use Illuminate\Support\Str;
 
 /**
  * Copies a skill you may read, shipped or stored, into a new stored skill under a user- key.
+ *
+ * @deprecated
  */
 final class SkillCopyCommand extends Command
 {

@@ -49,6 +49,8 @@ use PhpOption\Option;
  * @method RuleResolver<T> ofReplacedRule(string $replacedRuleId)
  * @method RuleResolver<T> ofNumberGroup(string $numberGroupId)
  * @method RuleResolver<T> ofProject(string $projectId)
+ *
+ * @deprecated
  */
 class RuleResolver extends ModelResolver
 {

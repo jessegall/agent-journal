@@ -34,6 +34,8 @@ use Illuminate\Database\Eloquent\Builder;
  * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class AgentToolCall extends JournalModel
 {

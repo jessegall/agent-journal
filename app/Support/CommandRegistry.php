@@ -20,6 +20,8 @@ use PhpOption\None;
 /**
  * Every registered command with its handler, owner and middleware, checked once at start-up so a wrong declaration
  * stops the application before any command runs. It holds class names and values only.
+ *
+ * @deprecated
  */
 final readonly class CommandRegistry
 {

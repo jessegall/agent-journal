@@ -35,6 +35,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * new sequence or of the chosen one's steps.
  *
  * @extends ListPageLayout<Sequence>
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class SequencesPage extends ListPageLayout

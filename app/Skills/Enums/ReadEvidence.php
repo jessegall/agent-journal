@@ -7,6 +7,8 @@ namespace App\Skills\Enums;
 /**
  * What proved that an agent read a whole skill: Claude's Skill tool returning it, or a read of the whole delivered
  * SKILL.md file.
+ *
+ * @deprecated
  */
 enum ReadEvidence: string
 {

@@ -13,6 +13,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * The selected plan in the resolver: its card, which carries the start when it is offered, its whole brief, whether it
  * is among the listed results, the page of its outline the reader asked for, and its review.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class PlanTasksTabData extends Data

@@ -13,6 +13,8 @@ use App\Support\Data\RecordIdentity;
  * A project owner lets one actor run one exact, fully known command line once, as an evidence-only sample.
  *
  * @extends ShellCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class IssueEvidencePermitCommand extends ShellCommand
 {

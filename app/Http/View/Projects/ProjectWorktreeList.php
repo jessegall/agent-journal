@@ -13,6 +13,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One page of the agents' worktrees of a project, with the page it is and the last one.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ProjectWorktreeList extends Data

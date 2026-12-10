@@ -8,6 +8,8 @@ namespace App\Shell\Enums;
 /**
  * What one executable segment may do. A segment can hold several classes, and none implies
  * another: edit never implies write. An unknown segment has no class of its own; it carries an unresolved fact instead.
+ *
+ * @deprecated
  */
 enum ShellClass: string
 {

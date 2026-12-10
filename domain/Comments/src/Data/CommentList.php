@@ -14,6 +14,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One page of a record's comments, oldest first: the comment it starts after, and the id to read on after, when there
  * are more.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class CommentList extends Data

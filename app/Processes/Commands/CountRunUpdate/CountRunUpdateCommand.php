@@ -11,6 +11,8 @@ use App\Processes\ProcessCommand;
  * capture of a chunk runs it, at most once a second, inside its transaction.
  *
  * @extends ProcessCommand<null>
+ *
+ * @deprecated
  */
 final readonly class CountRunUpdateCommand extends ProcessCommand
 {

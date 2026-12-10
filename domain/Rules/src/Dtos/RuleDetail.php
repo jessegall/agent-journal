@@ -14,6 +14,8 @@ use Spatie\LaravelData\Dto;
 /**
  * One rule as its read gives it: its text and state, and for a proposal its reason, its proposer and the number of
  * the rule it would replace; a rule nobody proposed has none of those.
+ *
+ * @deprecated
  */
 final class RuleDetail extends Dto
 {

@@ -9,6 +9,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One of this week's numbers on Home and what it counts.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class HomeFigureData extends Data

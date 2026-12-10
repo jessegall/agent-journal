@@ -9,6 +9,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * Where the updater is with a commit, as the update bar shows it: building its images, installing them, restarting
  * the services, done, or failed in one of the three.
+ *
+ * @deprecated
  */
 #[TypeScript]
 enum InstallationUpdateStep: string

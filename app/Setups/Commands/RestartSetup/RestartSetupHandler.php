@@ -10,6 +10,9 @@ use App\Setups\Models\SetupRun;
 use App\Setups\SetupCatalogue;
 use App\Support\Resolver\Attributes\Lock;
 
+/**
+ * @deprecated
+ */
 final readonly class RestartSetupHandler implements CommandHandler
 {
     /**

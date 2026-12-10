@@ -17,6 +17,9 @@ use App\Support\Resolver\Attributes\Optional;
 use Generator;
 use PhpOption\Option;
 
+/**
+ * @deprecated
+ */
 final readonly class ReleaseStopHoldHandler implements CommandHandler
 {
     use InteractsWithBus;

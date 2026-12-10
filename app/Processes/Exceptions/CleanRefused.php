@@ -12,6 +12,8 @@ use RuntimeException;
 
 /**
  * Output is removed only from runs that have ended; a run still going keeps all of it.
+ *
+ * @deprecated
  */
 final class CleanRefused extends RuntimeException implements CodedRefusal, CommandRefusal
 {

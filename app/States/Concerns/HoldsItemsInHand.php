@@ -12,6 +12,8 @@ use PhpOption\Option;
  * kept in its items property.
  *
  * @template TItem of HeldItem
+ *
+ * @deprecated
  */
 trait HoldsItemsInHand
 {

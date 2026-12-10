@@ -17,6 +17,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * Closes a group chat: every member leaves it; the viewer must manage its members.
+ *
+ * @deprecated
  */
 final readonly class CloseChatController
 {

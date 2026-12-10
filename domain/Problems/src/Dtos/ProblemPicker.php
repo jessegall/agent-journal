@@ -11,6 +11,8 @@ use Spatie\LaravelData\Dto;
 /**
  * What the Ask for help picker asks: a search over the agents, the page, whether the new agent's start choices are
  * wanted; every value is bounded before any read.
+ *
+ * @deprecated
  */
 final class ProblemPicker extends Dto
 {

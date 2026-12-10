@@ -13,6 +13,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * Makes the owner's choice on the step their setup run is at, then shows the step it leads to.
+ *
+ * @deprecated
  */
 final readonly class ChooseSetupActionController
 {

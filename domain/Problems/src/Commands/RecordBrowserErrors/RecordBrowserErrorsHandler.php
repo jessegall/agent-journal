@@ -12,6 +12,8 @@ use Generator;
 
 /**
  * Opens each error's problem, or records it again on the one already open for the same message and source.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class RecordBrowserErrorsHandler extends ProblemCommandHandler

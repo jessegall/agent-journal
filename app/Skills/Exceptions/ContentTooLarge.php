@@ -9,6 +9,8 @@ use InvalidArgumentException;
 
 /**
  * A title, abstract or body over its limit.
+ *
+ * @deprecated
  */
 final class ContentTooLarge extends InvalidArgumentException implements CommandRefusal
 {

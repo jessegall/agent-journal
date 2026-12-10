@@ -10,6 +10,8 @@ use Closure;
 /**
  * Reads the first line a watched command's start prints on its standard output, the id of the process group the
  * command leads, and passes on every byte after it as the command's own output.
+ *
+ * @deprecated
  */
 final class WatchedHandshake
 {

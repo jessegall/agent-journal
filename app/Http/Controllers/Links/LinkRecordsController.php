@@ -14,6 +14,9 @@ use App\Records\Commands\LinkRecords\LinkRecordsCommand;
 use App\Records\Dtos\RecordPair;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class LinkRecordsController
 {
     #[DispatchesCommand(LinkRecordsCommand::class)]

@@ -9,6 +9,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A sidebar group that heads at least one visible root item: its full key, which root items name, and its label.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class NavigationGroupData extends Data

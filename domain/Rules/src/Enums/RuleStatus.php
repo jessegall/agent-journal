@@ -6,6 +6,8 @@ namespace Domain\Rules\Enums;
 
 /**
  * Where a rule stands: proposed, active, refused or removed. Only an active rule reaches the agents.
+ *
+ * @deprecated
  */
 enum RuleStatus: string
 {

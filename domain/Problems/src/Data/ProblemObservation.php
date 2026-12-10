@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * What a source saw of one subject: the safe words the console shows and the facts its fingerprint is made of.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ProblemObservation extends Data

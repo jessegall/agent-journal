@@ -26,6 +26,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A result receipt as it is sent out: the one value the model gives through asResource().
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ResultReceiptResource extends Resource

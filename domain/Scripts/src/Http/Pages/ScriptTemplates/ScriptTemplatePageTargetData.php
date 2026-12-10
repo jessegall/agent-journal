@@ -15,6 +15,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The template or example a script page is about: its name, its source and what may be done with it.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ScriptTemplatePageTargetData extends Data

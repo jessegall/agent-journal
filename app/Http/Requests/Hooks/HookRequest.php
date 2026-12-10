@@ -12,6 +12,8 @@ use Illuminate\Container\Attributes\Scoped;
  * One hook call from an authenticated agent: the driver in the address and the native payload in the body.
  *
  * @extends DataFormRequest<HookPayload>
+ *
+ * @deprecated
  */
 #[Scoped]
 final class HookRequest extends DataFormRequest

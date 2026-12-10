@@ -11,6 +11,8 @@ use Spatie\LaravelData\Dto;
 /**
  * What one hit is, everywhere a search meets it: the source's qualified key, the record's type and id, and the
  * excerpt's location id when the hit is an excerpt. Ties, replays and delivered hits are all judged by it.
+ *
+ * @deprecated
  */
 final class HitIdentity extends Dto
 {

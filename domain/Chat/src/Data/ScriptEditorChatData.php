@@ -7,6 +7,9 @@ namespace Domain\Chat\Data;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
+/**
+ * @deprecated
+ */
 #[TypeScript]
 final class ScriptEditorChatData extends Data
 {

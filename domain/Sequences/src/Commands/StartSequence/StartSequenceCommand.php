@@ -12,6 +12,8 @@ use Domain\Sequences\SequenceCommand;
  * session's liveness and the run's follower are read without locking the session row.
  *
  * @extends SequenceCommand<null>
+ *
+ * @deprecated
  */
 #[NeedsOneSnapshot]
 final readonly class StartSequenceCommand extends SequenceCommand

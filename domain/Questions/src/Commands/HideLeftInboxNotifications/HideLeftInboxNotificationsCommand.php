@@ -12,6 +12,8 @@ use Domain\Questions\QuestionCommand;
  * Hides, a batch at a time, the question notifications an actor holds for an inbox it left; returns how many it hid.
  *
  * @extends QuestionCommand<int>
+ *
+ * @deprecated
  */
 final readonly class HideLeftInboxNotificationsCommand extends QuestionCommand
 {

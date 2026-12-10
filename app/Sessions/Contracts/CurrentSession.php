@@ -8,6 +8,8 @@ use App\Sessions\Exceptions\AgentContextMissing;
 
 /**
  * The journal session of the agent calling in this request.
+ *
+ * @deprecated
  */
 interface CurrentSession
 {

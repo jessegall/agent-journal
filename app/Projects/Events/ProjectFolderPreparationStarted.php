@@ -13,6 +13,8 @@ use DateTimeImmutable;
 /**
  * A project's exported folder began to be prepared again, after a failure, a removal or the owner's check: no agent is
  * granted it until the preparation answers.
+ *
+ * @deprecated
  */
 final readonly class ProjectFolderPreparationStarted implements
     ClientUpdate,

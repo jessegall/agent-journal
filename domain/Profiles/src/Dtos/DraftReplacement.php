@@ -13,6 +13,9 @@ use Spatie\LaravelData\Attributes\Validation\Min;
 use Spatie\LaravelData\Attributes\Validation\Present;
 use Spatie\LaravelData\Dto;
 
+/**
+ * @deprecated
+ */
 #[ValidationOnRead]
 final class DraftReplacement extends Dto
 {

@@ -6,6 +6,8 @@ namespace Domain\Reporting\Enums;
 
 /**
  * Where a reporter run stands: its agent is reading and writing, or it filed its report.
+ *
+ * @deprecated
  */
 enum ReporterRunStatus: string
 {

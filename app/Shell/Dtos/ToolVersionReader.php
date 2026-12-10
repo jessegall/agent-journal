@@ -12,6 +12,8 @@ use Spatie\LaravelData\Dto;
 /**
  * The versions of the tools a project has installed, by where each is read: 'composer.lock: <package>' and
  * 'package-lock.json: <package>'.
+ *
+ * @deprecated
  */
 final class ToolVersionReader extends Dto
 {

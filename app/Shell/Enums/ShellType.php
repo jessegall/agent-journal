@@ -6,6 +6,8 @@ namespace App\Shell\Enums;
 
 /**
  * What a command segment is, as the parser knows it: a test run or a build must run through a command alias.
+ *
+ * @deprecated
  */
 enum ShellType: string
 {

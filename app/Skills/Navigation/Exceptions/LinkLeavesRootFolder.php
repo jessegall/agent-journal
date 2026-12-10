@@ -9,6 +9,8 @@ use Throwable;
 
 /**
  * A path that leads out of its root folder through a link, or whose file was swapped for another between check and open.
+ *
+ * @deprecated
  */
 final class LinkLeavesRootFolder extends RuntimeException
 {

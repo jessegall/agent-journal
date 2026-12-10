@@ -10,6 +10,8 @@ use Domain\Chat\Support\Wire\EncodedCard;
 
 /**
  * Writes a checked card as the wire envelope the browser renders, with the summary shown when the card is over budget.
+ *
+ * @deprecated
  */
 interface CardEncoder
 {

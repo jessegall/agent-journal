@@ -11,6 +11,8 @@ use Domain\Chat\ChatCommand;
  * Removes the asker's pin of one message of a conversation.
  *
  * @extends ChatCommand<null>
+ *
+ * @deprecated
  */
 #[RetainedActorRequestKey]
 final readonly class UnpinMessageCommand extends ChatCommand

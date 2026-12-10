@@ -14,6 +14,8 @@ use App\States\Data\StackTarget;
  * Drives the lifecycle moments of a change to a stack, under the target agent's project and inside the open unit:
  * each moment's onEnter, onResume or onExit answer goes through the answer frame once; the caller saves the frames
  * after, with the changed values.
+ *
+ * @deprecated
  */
 final readonly class MomentReplyDriver
 {

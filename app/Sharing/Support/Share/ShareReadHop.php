@@ -8,6 +8,8 @@ use App\Support\Data\RecordIdentity;
 
 /**
  * One step of a public read path: the declared relation followed, and the record it leads to.
+ *
+ * @deprecated
  */
 final readonly class ShareReadHop
 {

@@ -15,6 +15,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * A lift of work the stack holds no live frame for: the work was never started there, or it is already over.
+ *
+ * @deprecated
  */
 final class FrameNotHeld extends RuntimeException implements CodedRefusal, CommandRefusal
 {

@@ -9,6 +9,8 @@ use InvalidArgumentException;
 
 /**
  * A replacement whose old text is not in the body exactly once.
+ *
+ * @deprecated
  */
 final class TextMatchInvalid extends InvalidArgumentException implements CommandRefusal
 {

@@ -18,6 +18,8 @@ use PhpOption\Option;
 
 /**
  * Hides or shows a problem at the version the owner saw, or shows all problems they hid.
+ *
+ * @deprecated
  */
 final readonly class ChangeProblemHandler extends ProblemCommandHandler
 {

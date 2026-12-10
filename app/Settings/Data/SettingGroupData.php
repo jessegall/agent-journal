@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One group of settings in declaration order, with its availability.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class SettingGroupData extends Data

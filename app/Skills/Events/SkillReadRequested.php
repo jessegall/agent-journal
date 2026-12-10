@@ -9,6 +9,8 @@ use App\Skills\Contracts\SkillSessionEvent;
 /**
  * A session's agent was asked to read these skills whole, under the ask's own id and the moment it was asked, so each
  * ask needs a read of its own made after it.
+ *
+ * @deprecated
  */
 final readonly class SkillReadRequested implements SkillEvent, SkillSessionEvent
 {

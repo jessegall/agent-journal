@@ -12,6 +12,8 @@ use Illuminate\Foundation\Http\FormRequest;
 /**
  * The sign-in start a page follows, named in its address while the start's own reply is lost: its request key and
  * the driver a new account's start names or the account a renewal names.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class SignInReceiptRequest extends FormRequest implements LiveSubject

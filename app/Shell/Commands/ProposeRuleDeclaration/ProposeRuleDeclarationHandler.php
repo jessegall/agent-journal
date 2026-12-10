@@ -12,6 +12,9 @@ use App\Shell\Declarations\RuleDeclarationReader;
 use App\Shell\Exceptions\DeclarationInvalid;
 use Generator;
 
+/**
+ * @deprecated
+ */
 final readonly class ProposeRuleDeclarationHandler implements CommandHandler
 {
     use InteractsWithBus;

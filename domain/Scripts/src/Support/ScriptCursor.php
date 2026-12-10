@@ -10,6 +10,9 @@ use Domain\Scripts\Enums\DiagnosticCode;
 use Domain\Scripts\Exceptions\ScriptCursorPastEnd;
 use Domain\Scripts\Exceptions\ScriptSyntaxError;
 
+/**
+ * @deprecated
+ */
 final class ScriptCursor
 {
     public const int STATEMENT_LIMIT = 64;

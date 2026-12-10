@@ -13,6 +13,8 @@ use Domain\Tasks\Support\Mcp\TaskReadResult;
 /**
  * Who may search task log lines: whoever may read the parent task, an agent through tasks_read for that task. A
  * line opens through tasks_log_read, which asks the same read of its task again before it shows the line.
+ *
+ * @deprecated
  */
 final readonly class TaskLogSearchAccess extends ReadToolSearchAccess
 {

@@ -14,6 +14,8 @@ use App\Support\Data\RecordIdentity;
  * without locks.
  *
  * @extends MessageCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 #[NeedsOneSnapshot]
 final readonly class NotifyParentOfStopCommand extends MessageCommand

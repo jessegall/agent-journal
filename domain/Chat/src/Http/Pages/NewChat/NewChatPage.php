@@ -46,6 +46,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The New chat page: the profiles a new chat's agent can start on, and the one selected until the owner picks another.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class NewChatPage extends PageObject

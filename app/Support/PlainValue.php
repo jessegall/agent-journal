@@ -11,6 +11,8 @@ use UnitEnum;
 /**
  * A command or a result as plain JSON values: an enum as its value, a time as ISO 8601, an object as its public
  * fields, recursively. Two equal commands give equal plain values.
+ *
+ * @deprecated
  */
 final class PlainValue
 {

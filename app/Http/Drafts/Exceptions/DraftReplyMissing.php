@@ -13,6 +13,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * A guided draft was asked for without an answer to one of its questions.
+ *
+ * @deprecated
  */
 final class DraftReplyMissing extends RuntimeException implements CodedRefusal, CommandRefusal
 {

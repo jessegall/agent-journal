@@ -7,6 +7,9 @@ namespace App\States\Data;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 
+/**
+ * @deprecated
+ */
 final class ProjectAdmission extends Data
 {
     public function __construct(

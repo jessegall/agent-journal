@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One item of a menu, bound to the record the menu was opened on: its full key, its label, what it does (a route it
  * opens or sends, a dialog, a copy), the reason it cannot be used now, and the question it asks before it acts.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class LayoutMenuItemData extends Data

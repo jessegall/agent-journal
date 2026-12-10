@@ -12,6 +12,8 @@ use TypeError;
 
 /**
  * What `tunler status --json` reports: whether the journal is logged in with a working login, and to which host.
+ *
+ * @deprecated
  */
 final readonly class TunlerStatus
 {

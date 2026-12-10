@@ -15,6 +15,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One problem as a console row shows it: its safe words, its close, and where it was handed for help;
  * every link is a verified internal route.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ProblemListItemData extends Data

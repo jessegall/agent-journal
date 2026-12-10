@@ -15,6 +15,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * Turning on two-step sign-in: the code an authenticator app scans, the key for one that cannot, and the six-digit
  * code that proves the app is set up.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class AccountScanPage extends AccountSetupPageLayout

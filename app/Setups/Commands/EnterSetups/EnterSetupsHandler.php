@@ -15,6 +15,8 @@ use Illuminate\Support\Collection;
 
 /**
  * Offers the actor every setup it has no run of yet, then answers its open runs in setup order.
+ *
+ * @deprecated
  */
 final readonly class EnterSetupsHandler implements CommandHandler
 {

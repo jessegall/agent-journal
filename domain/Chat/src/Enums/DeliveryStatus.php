@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * How far one of the user's messages got to its agent: stored and queued, in the agent's session, taken in by the
  * agent, or given up on. It only moves forward, and a retry walks it again.
+ *
+ * @deprecated
  */
 #[TypeScript]
 enum DeliveryStatus: string

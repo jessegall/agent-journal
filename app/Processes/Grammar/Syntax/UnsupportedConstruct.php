@@ -10,6 +10,8 @@ use App\Shell\Enums\UnsupportedKeyword;
  * Follows the tokens of a construct the grammar does not support, such as if or a loop, to find where it ends: at the
  * reserved word that closes it, past nested constructs of the same family, or, for a construct with no closing word,
  * at the first separator outside its parentheses.
+ *
+ * @deprecated
  */
 final class UnsupportedConstruct
 {

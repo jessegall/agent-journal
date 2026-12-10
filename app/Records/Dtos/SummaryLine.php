@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 /**
  * One line under a summary's title, kept under its key, such as who holds a task, with where it stands when the line is
  * a step.
+ *
+ * @deprecated
  */
 final class SummaryLine extends Dto
 {

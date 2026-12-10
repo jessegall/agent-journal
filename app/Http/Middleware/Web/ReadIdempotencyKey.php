@@ -13,6 +13,8 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * Reads a user's Idempotency-Key header into the request's key, so the write the request carries is receipted under
  * it; a command that requires a key is refused by the bus when the header is missing.
+ *
+ * @deprecated
  */
 final readonly class ReadIdempotencyKey
 {

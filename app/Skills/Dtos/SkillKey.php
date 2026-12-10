@@ -11,6 +11,8 @@ use Spatie\LaravelData\Dto;
 /**
  * The stable name of a skill, such as journal-plans. journal- keys belong to first-party shipped skills and user- keys
  * to skills users store; a module prefixes its keys with its package slug.
+ *
+ * @deprecated
  */
 final class SkillKey extends Dto
 {

@@ -11,6 +11,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * The address of one stored sequence's reader: its id, or the page is not found.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class SequenceRequest extends FormRequest

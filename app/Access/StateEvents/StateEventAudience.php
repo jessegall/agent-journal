@@ -17,6 +17,8 @@ use PhpOption\Some;
 
 /**
  * The original actor, authority and resolved targets admitted for an event.
+ *
+ * @deprecated
  */
 final readonly class StateEventAudience
 {

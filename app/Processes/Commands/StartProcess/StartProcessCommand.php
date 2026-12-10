@@ -17,6 +17,8 @@ use App\Shell\Enums\ShellCommandGroup;
  * The same request key answers the same number.
  *
  * @extends ProcessCommand<StartedProcess|ProcessRefusalData>
+ *
+ * @deprecated
  */
 #[RetainedActorRequestKey]
 final readonly class StartProcessCommand extends ProcessCommand

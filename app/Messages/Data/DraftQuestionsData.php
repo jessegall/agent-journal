@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The questions a noun's draft producer asks, in order.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class DraftQuestionsData extends Data

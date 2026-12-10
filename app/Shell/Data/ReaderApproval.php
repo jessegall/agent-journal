@@ -11,6 +11,8 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
  * The reader revision and the reader proof a test, check or build rule was approved with, so the approval binds that exact reader.
+ *
+ * @deprecated
  */
 #[MapName(SnakeCaseMapper::class)]
 final class ReaderApproval extends Data

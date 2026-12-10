@@ -8,6 +8,8 @@ use App\States\Contracts\StartPayload;
 
 /**
  * The classified programs an agent may still write a reader for.
+ *
+ * @deprecated
  */
 final readonly class ReaderStart implements StartPayload
 {

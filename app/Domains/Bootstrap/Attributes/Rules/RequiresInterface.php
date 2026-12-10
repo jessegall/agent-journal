@@ -10,6 +10,8 @@ use Attribute;
 /**
  * On a trait: a class that uses it implements at least one of these interfaces, or it is refused when the container
  * resolves it. Repeated, each one must hold.
+ *
+ * @deprecated
  */
 #[Attribute(Attribute::TARGET_CLASS | Attribute::IS_REPEATABLE)]
 final readonly class RequiresInterface

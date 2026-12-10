@@ -42,6 +42,8 @@ use PhpOption\Option;
  * The named reads of plans for whoever acts in this request. Every agent and the user read every plan. Progress comes
  * from the task tallies Plans keeps on its plan and phase rows, never from reading the tasks; agent names come from
  * Core's labels.
+ *
+ * @deprecated
  */
 #[Scoped]
 final readonly class PlanSource implements PlanSourceContract

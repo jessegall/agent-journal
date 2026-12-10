@@ -13,6 +13,8 @@ use PhpOption\Option;
 
 /**
  * Takes the run's numbered output, or makes it, and moves it on.
+ *
+ * @deprecated
  */
 final readonly class MoveOutputOnHandler implements CommandHandler
 {

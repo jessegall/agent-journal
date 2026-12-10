@@ -6,6 +6,8 @@ namespace Domain\Chat\Enums;
 
 /**
  * Whether a disclosure shows its body before the user folds it open or shut.
+ *
+ * @deprecated
  */
 enum DisclosureStatus: string
 {

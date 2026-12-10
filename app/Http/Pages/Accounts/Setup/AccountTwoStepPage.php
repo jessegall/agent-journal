@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The account's last step, offered and never forced: turning on two-step sign-in now, or later in Settings.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class AccountTwoStepPage extends AccountSetupPageLayout

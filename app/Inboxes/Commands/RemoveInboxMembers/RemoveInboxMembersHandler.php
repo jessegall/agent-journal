@@ -17,6 +17,8 @@ use Generator;
 /**
  * Detaches each of the actors from the inbox and records the set of members left; an actor that is no
  * member is passed over.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class RemoveInboxMembersHandler implements CommandHandler

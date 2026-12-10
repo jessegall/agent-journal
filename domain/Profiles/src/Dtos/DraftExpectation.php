@@ -9,6 +9,9 @@ use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use PhpOption\Option;
 use Spatie\LaravelData\Dto;
 
+/**
+ * @deprecated
+ */
 final class DraftExpectation extends Dto
 {
     /**

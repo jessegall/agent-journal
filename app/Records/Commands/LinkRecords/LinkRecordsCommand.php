@@ -12,6 +12,8 @@ use App\Records\RecordCommand;
  * nothing.
  *
  * @extends RecordCommand<null>
+ *
+ * @deprecated
  */
 final readonly class LinkRecordsCommand extends RecordCommand
 {

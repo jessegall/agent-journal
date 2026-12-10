@@ -21,6 +21,8 @@ use Illuminate\Validation\Validator;
  * The owner starts signing in a new account of a driver, which is named once it proves who it is; the page's
  * Idempotency-Key header names the click, so a repeat answers the same attempt. A driver the journal does not know is
  * refused before any attempt.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class StartSignInRequest extends FormRequest

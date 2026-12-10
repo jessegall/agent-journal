@@ -12,6 +12,8 @@ use App\Drivers\Dtos\SignInChallenge;
 /**
  * Signs in with ChatGPT: Codex's device login prints the address of OpenAI's page and a one-time code to enter there,
  * and writes its login once the user approved it.
+ *
+ * @deprecated
  */
 final readonly class CodexSignIn implements ContainerSignIn
 {

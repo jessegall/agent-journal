@@ -11,6 +11,8 @@ use Spatie\LaravelData\Data;
 /**
  * One linked record the owner selected in a preview: the record, the link it was reached by and the version of it
  * that was published when the preview was saved.
+ *
+ * @deprecated
  */
 final class ShareSelectedTarget extends Data
 {

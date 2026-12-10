@@ -10,6 +10,8 @@ use App\Shell\Enums\TokenType;
 
 /**
  * An and-or chain part-way through: the node of what was read so far.
+ *
+ * @deprecated
  */
 final readonly class AndOrChain
 {

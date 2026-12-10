@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * Committed bytes of one stream at their offset, as a reader receives them.
+ *
+ * @deprecated
  */
 final class OutputFrame extends Dto
 {

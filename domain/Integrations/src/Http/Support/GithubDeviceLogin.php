@@ -24,6 +24,8 @@ use Symfony\Component\HttpKernel\Exception\ServiceUnavailableHttpException;
 
 /**
  * GitHub's device sign-in for the owner: each begun sign-in has its own public id, and its due exchange connects once.
+ *
+ * @deprecated
  */
 final readonly class GithubDeviceLogin
 {

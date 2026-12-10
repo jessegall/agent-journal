@@ -8,6 +8,8 @@ use App\States\Contracts\StartPayload;
 
 /**
  * An agent's numbered output: the run it went on as and the agent that waits on its result.
+ *
+ * @deprecated
  */
 final readonly class OutputStart implements StartPayload
 {

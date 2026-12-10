@@ -11,6 +11,8 @@ use App\Search\Enums\SearchSurface;
 
 /**
  * The owner of a search: who asks, from which session and surface, in the project the request serves.
+ *
+ * @deprecated
  */
 final readonly class SearchOwnerService
 {

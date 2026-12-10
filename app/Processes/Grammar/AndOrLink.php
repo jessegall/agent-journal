@@ -8,6 +8,8 @@ use App\Shell\Enums\NodeType;
 
 /**
  * An and-or chain with its next && or || stepped past, waiting for the pipeline after it.
+ *
+ * @deprecated
  */
 final readonly class AndOrLink
 {

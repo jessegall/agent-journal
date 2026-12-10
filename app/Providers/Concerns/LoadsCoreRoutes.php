@@ -6,6 +6,8 @@ namespace App\Providers\Concerns;
 
 /**
  * Loads Core's route files from the project's routes folder, so each provider names only its file.
+ *
+ * @deprecated
  */
 trait LoadsCoreRoutes
 {

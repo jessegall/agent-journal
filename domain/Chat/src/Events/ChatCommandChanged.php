@@ -11,6 +11,8 @@ use App\Http\Navigation\Support\Contracts\Events\InboxScopedFact;
 /**
  * The tool call an agent of a chat runs changed: the chat's members read its running command again, and nothing else
  * of the chat.
+ *
+ * @deprecated
  */
 final readonly class ChatCommandChanged implements ChatEvent, InboxScopedFact, LiveValueChanged
 {

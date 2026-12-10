@@ -9,6 +9,8 @@ use PhpOption\Option;
 
 /**
  * One page of a parent's public comments: the parent, how many a page holds and where the previous page ended.
+ *
+ * @deprecated
  */
 final readonly class PublicCommentSelection
 {

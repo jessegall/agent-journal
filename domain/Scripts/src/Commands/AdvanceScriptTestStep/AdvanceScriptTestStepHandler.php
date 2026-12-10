@@ -14,6 +14,9 @@ use Domain\Scripts\Models\ScriptTestRun;
 use Domain\Scripts\Resolvers\ScriptTestRunResolver;
 use Generator;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 final readonly class AdvanceScriptTestStepHandler extends ScriptCommandHandler
 {

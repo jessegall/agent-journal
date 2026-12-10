@@ -11,6 +11,8 @@ use Illuminate\Container\Attributes\Config;
 
 /**
  * Makes the installation's own project while the installation runs agents itself; run again, it makes nothing twice.
+ *
+ * @deprecated
  */
 final class ProvisionLocalProjectCommand extends Command
 {

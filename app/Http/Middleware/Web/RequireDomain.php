@@ -16,6 +16,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 /**
  * Lets a domain's page or action run only while that domain is switched on; a switched-off domain's address answers
  * the same plain 404 as one that does not exist.
+ *
+ * @deprecated
  */
 final readonly class RequireDomain
 {

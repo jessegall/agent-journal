@@ -17,6 +17,8 @@ use PhpOption\Option;
  * The recipient's notification scope, when it has ever received a notification.
  *
  * @extends AbstractResolver<Option<NotificationScope>>
+ *
+ * @deprecated
  */
 final class RecipientScopeResolver extends AbstractResolver
 {

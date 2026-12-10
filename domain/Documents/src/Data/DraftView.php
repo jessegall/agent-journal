@@ -15,6 +15,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The editor's own open draft of a document, with its version and the revision it started from.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class DraftView extends Data

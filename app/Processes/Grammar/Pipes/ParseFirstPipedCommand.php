@@ -15,6 +15,8 @@ use App\Processes\Support\PipelineAdapter;
  * Reads the first command of a shell pipeline through the command pipeline.
  *
  * @extends PipelineAdapter<UnparsedPipedCommandList, NodeRead>
+ *
+ * @deprecated
  */
 final readonly class ParseFirstPipedCommand extends PipelineAdapter
 {

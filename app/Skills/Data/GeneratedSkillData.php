@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One skill as a generation keeps it: its key and owner, the revision of a stored skill (none for a shipped one), and
  * its rendered markdown with that text's digest.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class GeneratedSkillData extends Data

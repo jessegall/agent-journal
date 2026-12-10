@@ -12,6 +12,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * The owner retires the rule the request shown uses, at the revision they read, with their reason.
+ *
+ * @deprecated
  */
 final readonly class RetireRulePageController
 {

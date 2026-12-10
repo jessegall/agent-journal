@@ -11,6 +11,9 @@ use Domain\Plans\Commands\ApprovePlanReview\ApprovePlanReviewCommand;
 use Domain\Plans\Http\Requests\PlanReviewRequest;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class ApprovePlanReviewPageController
 {
     #[DispatchesCommand(ApprovePlanReviewCommand::class)]

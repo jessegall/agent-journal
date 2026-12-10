@@ -11,6 +11,8 @@ use RuntimeException;
 
 /**
  * A notification the actor holds no receipt of: missing and someone else's answer alike, so it names nothing.
+ *
+ * @deprecated
  */
 final class NotificationUnavailable extends RuntimeException implements CodedRefusal, CommandRefusal
 {

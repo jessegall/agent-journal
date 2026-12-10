@@ -12,6 +12,8 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
  * What an approval answers: the rule now active, its approved revision and that revision's digest.
+ *
+ * @deprecated
  */
 #[MapName(SnakeCaseMapper::class)]
 final class ApprovalReceipt extends Data

@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 /**
  * Names one attempt of one segment of a run wherever it is reported: the syntax node, the attempt number and the
  * operation it runs. The host and the server agree on it without sharing a database row.
+ *
+ * @deprecated
  */
 final class SegmentKey extends Dto
 {

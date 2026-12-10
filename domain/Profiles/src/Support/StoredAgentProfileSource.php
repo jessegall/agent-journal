@@ -26,6 +26,8 @@ use Illuminate\Support\Collection;
 
 /**
  * Reads profiles from their stored revisions: the current revision of a profile that is not retired.
+ *
+ * @deprecated
  */
 final readonly class StoredAgentProfileSource implements AgentProfileReader, ProfileScriptReader, ProfileSettingsReader
 {

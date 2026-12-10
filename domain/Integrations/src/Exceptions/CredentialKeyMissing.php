@@ -9,6 +9,8 @@ use RuntimeException;
 /**
  * The installation has no credentials key of 32 bytes, so no credential is sealed or opened until the installer or the
  * updater writes one.
+ *
+ * @deprecated
  */
 final class CredentialKeyMissing extends RuntimeException
 {

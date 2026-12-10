@@ -14,6 +14,8 @@ use PhpOption\Option;
 /**
  * Refuses a command handler that starts a query on a model itself (Model::query() or a static call such as
  * Model::where()). A read through a resolver or a relationship of a held record passes.
+ *
+ * @deprecated
  */
 final readonly class HandlerQueryGuard
 {

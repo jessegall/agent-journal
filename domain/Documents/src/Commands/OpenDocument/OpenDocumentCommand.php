@@ -12,6 +12,8 @@ use Domain\Documents\DocumentCommand;
  * same draft.
  *
  * @extends DocumentCommand<DraftReference>
+ *
+ * @deprecated
  */
 final readonly class OpenDocumentCommand extends DocumentCommand
 {

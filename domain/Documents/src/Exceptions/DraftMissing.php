@@ -12,6 +12,8 @@ use RuntimeException;
 
 /**
  * An edit of a draft that is not open for this editor.
+ *
+ * @deprecated
  */
 final class DraftMissing extends RuntimeException implements CodedRefusal, CommandRefusal
 {

@@ -12,6 +12,8 @@ use Spatie\LaravelData\Optional;
 /**
  * The new-sequence editor's address, which may carry a guided draft to start from: a name, the steps one per line,
  * when each is done, and who drafted it. Nothing of it is saved until the editor is sent.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class NewSequenceRequest extends FormRequest

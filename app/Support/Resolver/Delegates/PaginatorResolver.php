@@ -15,6 +15,8 @@ use Illuminate\Pagination\LengthAwarePaginator;
  * page is the one the request asks for unless onPage() names another.
  *
  * @extends ModelResolverDelegate<LengthAwarePaginator<int, Model>>
+ *
+ * @deprecated
  */
 final class PaginatorResolver extends ModelResolverDelegate
 {

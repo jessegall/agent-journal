@@ -8,6 +8,8 @@ use LogicException;
 
 /**
  * A change source registered twice.
+ *
+ * @deprecated
  */
 final class ChangeSourceInvalid extends LogicException
 {

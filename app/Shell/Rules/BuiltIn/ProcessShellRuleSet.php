@@ -14,6 +14,8 @@ use App\Shell\Enums\ShellClass;
 
 /**
  * Programs that control other processes: kill, wait and jobs.
+ *
+ * @deprecated
  */
 final readonly class ProcessShellRuleSet
 {

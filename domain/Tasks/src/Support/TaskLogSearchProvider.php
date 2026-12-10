@@ -24,6 +24,8 @@ use Domain\Tasks\Models\TaskLogEntry;
  * Searches task log lines as passages of their task. A high-water line id is fixed on the first call, so lines
  * appended while the search runs never force a restart; then blocks of at most 32 lines the tier's pattern matches,
  * walked by parent task and line id, the order their hits rank in, tier by tier from exact line down to contains.
+ *
+ * @deprecated
  */
 final readonly class TaskLogSearchProvider implements SearchProvider
 {

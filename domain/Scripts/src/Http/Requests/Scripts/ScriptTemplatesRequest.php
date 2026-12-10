@@ -7,6 +7,9 @@ namespace Domain\Scripts\Http\Requests\Scripts;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
+/**
+ * @deprecated
+ */
 #[Scoped]
 final class ScriptTemplatesRequest extends FormRequest
 {

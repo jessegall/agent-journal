@@ -9,6 +9,8 @@ use Illuminate\Console\Command;
 
 /**
  * Runs the engine for the life of the process: SIGTERM or SIGINT ends it after the current pass.
+ *
+ * @deprecated
  */
 final class TickCommand extends Command
 {

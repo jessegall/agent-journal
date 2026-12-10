@@ -35,6 +35,8 @@ use Spatie\LaravelData\Optional;
 /**
  * The chat list a page at a time: the agents the viewer may see, newest chat activity first, each with its status,
  * unread messages, last activity and waiting question, read for the page at once.
+ *
+ * @deprecated
  */
 final readonly class AgentList
 {

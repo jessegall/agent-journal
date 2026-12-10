@@ -9,6 +9,9 @@ use SensitiveParameter;
 use Spatie\LaravelData\Attributes\MapOutputName;
 use Spatie\LaravelData\Data;
 
+/**
+ * @deprecated
+ */
 final class GithubDeviceTokenRequest extends Data
 {
     public function __construct(

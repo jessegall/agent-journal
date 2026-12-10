@@ -8,6 +8,8 @@ use App\Http\Navigation\Declarations\DomainClient;
 
 /**
  * What other Core areas use of the Web area's ClientOwnerAvailability.
+ *
+ * @deprecated
  */
 interface ClientOwnerAvailability
 {

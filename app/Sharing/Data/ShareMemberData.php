@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One linked record a share's current scope approves, with the link it was reached by.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ShareMemberData extends Data

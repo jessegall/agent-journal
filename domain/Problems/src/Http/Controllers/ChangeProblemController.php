@@ -13,6 +13,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * The owner fixes, auto-fixes, hides or shows again a problem, or fixes or shows all.
+ *
+ * @deprecated
  */
 final readonly class ChangeProblemController
 {

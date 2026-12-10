@@ -25,6 +25,8 @@ use SensitiveParameter;
 /**
  * Runs a sign-in: the reply typed in or pasted, its watch, its end or the account it signs in, and its cleanup. Only
  * the sign-in handlers use it, as it changes the attempt and its account.
+ *
+ * @deprecated
  */
 trait RunsSignIns
 {

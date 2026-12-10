@@ -6,6 +6,8 @@ namespace App\Shell\Enums;
 
 /**
  * Why the classifier could not place segment of a command; any such fact keeps the whole command unknown.
+ *
+ * @deprecated
  */
 enum UnresolvedType: string
 {

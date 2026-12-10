@@ -8,6 +8,8 @@ use Domain\Integrations\IntegrationCommand;
 
 /**
  * @extends IntegrationCommand<null>
+ *
+ * @deprecated
  */
 final readonly class CancelGithubCloneCommand extends IntegrationCommand
 {

@@ -14,6 +14,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One run in the runs list: its operations, whether it is a normal run or evidence only, and its lifecycle.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class RunListItemData extends Data

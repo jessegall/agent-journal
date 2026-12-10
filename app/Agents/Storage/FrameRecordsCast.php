@@ -14,6 +14,8 @@ use Illuminate\Database\Eloquent\Model;
  * Reads and writes the frames column as a versioned FrameRecordList value, and refuses a stored value it cannot read.
  *
  * @implements CastsAttributes<FrameRecordList, FrameRecordList>
+ *
+ * @deprecated
  */
 final class FrameRecordsCast implements CastsAttributes
 {

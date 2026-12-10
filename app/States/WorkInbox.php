@@ -14,6 +14,8 @@ use App\States\Frames\Frame;
 /**
  * The inbox an agent works in now: the topmost inbox frame on its stack; none while no frame holds one.
  * Read at the moment work starts, so the work keeps it whatever the agent does later.
+ *
+ * @deprecated
  */
 final readonly class WorkInbox
 {

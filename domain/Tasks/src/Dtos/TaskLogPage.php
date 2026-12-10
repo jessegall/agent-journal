@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 /**
  * One page of a task's log lines, oldest first, with the sequence to read before for older lines and after for newer
  * ones while they remain.
+ *
+ * @deprecated
  */
 final class TaskLogPage extends Dto
 {

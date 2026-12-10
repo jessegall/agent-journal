@@ -7,6 +7,9 @@ namespace App\States\Engine\Exceptions;
 use App\States\Data\StackTarget;
 use RuntimeException;
 
+/**
+ * @deprecated
+ */
 final class EngineAccessRefused extends RuntimeException
 {
     public static function ungranted(): self

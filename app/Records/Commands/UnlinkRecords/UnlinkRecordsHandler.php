@@ -14,6 +14,8 @@ use Generator;
 
 /**
  * Removes the link between the two records, both locked, in either direction; the policy decided the actor may.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class UnlinkRecordsHandler implements CommandHandler

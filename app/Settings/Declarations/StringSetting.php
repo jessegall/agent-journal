@@ -20,6 +20,8 @@ use Spatie\LaravelData\Optional;
 
 /**
  * A text setting: its default and the shortest and longest value it accepts, in UTF-8 bytes, never above LONGEST.
+ *
+ * @deprecated
  */
 final readonly class StringSetting implements Setting
 {

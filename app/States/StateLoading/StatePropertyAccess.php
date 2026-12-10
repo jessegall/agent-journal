@@ -18,6 +18,8 @@ use Throwable;
 /**
  * A state's data: every property it declares whose type is a scalar, an array, a backed enum or a Data class. Its frame
  * saves these as JSON; every other property is a collaborator the container gives it, never saved.
+ *
+ * @deprecated
  */
 final class StatePropertyAccess
 {

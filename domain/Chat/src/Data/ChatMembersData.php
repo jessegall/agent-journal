@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The current members of a chat and what the viewer may do with that membership.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ChatMembersData extends Data

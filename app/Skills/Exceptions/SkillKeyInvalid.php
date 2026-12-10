@@ -8,6 +8,9 @@ use App\Sharing\Contracts\Refusals\CodedRefusal;
 use App\States\Engine\Enums\RefusalCode;
 use InvalidArgumentException;
 
+/**
+ * @deprecated
+ */
 final class SkillKeyInvalid extends InvalidArgumentException implements CodedRefusal
 {
     public static function for(string $text): self

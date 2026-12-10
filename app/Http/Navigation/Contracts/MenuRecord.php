@@ -7,6 +7,8 @@ namespace App\Http\Navigation\Contracts;
 /**
  * The record a context menu opens on, as its owner hands it to the menu's items: it names the value its routes take,
  * such as a document's number.
+ *
+ * @deprecated
  */
 interface MenuRecord
 {

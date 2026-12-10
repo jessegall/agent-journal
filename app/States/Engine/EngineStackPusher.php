@@ -18,6 +18,8 @@ use App\States\StateTypeCatalogue;
 /**
  * The engine's pushes: inside the handler's transaction, only onto the target its grant covers, with the target's
  * session read and held running before the stack is locked, then through the one shared push.
+ *
+ * @deprecated
  */
 final readonly class EngineStackPusher
 {

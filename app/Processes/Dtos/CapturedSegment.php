@@ -11,6 +11,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * A segment as the evidence checks read it: its run, itself and the chunks of output it stored, in order.
+ *
+ * @deprecated
  */
 final class CapturedSegment extends Dto
 {

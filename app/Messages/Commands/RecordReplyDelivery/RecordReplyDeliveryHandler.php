@@ -16,6 +16,8 @@ use PhpOption\Option;
 
 /**
  * Marks the reader's grant on the message delivered, once, while the reader still has the message to answer.
+ *
+ * @deprecated
  */
 final readonly class RecordReplyDeliveryHandler implements CommandHandler
 {

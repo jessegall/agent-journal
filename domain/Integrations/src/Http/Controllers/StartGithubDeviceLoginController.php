@@ -8,6 +8,9 @@ use App\Actors\Contracts\CurrentActor;
 use Domain\Integrations\Http\Support\GithubDeviceLogin;
 use Illuminate\Http\JsonResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class StartGithubDeviceLoginController
 {
     public function __invoke(GithubDeviceLogin $login, CurrentActor $actors): JsonResponse

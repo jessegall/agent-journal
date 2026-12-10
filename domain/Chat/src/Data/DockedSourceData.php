@@ -12,6 +12,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * One entry as a list shows it: which source, its title when the caller may read it, and whether it shows.
+ *
+ * @deprecated
  */
 final class DockedSourceData extends Data
 {

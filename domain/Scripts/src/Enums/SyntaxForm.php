@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Enums;
 
+/**
+ * @deprecated
+ */
 enum SyntaxForm: string
 {
     case Handler = 'handler';

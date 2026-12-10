@@ -17,6 +17,8 @@ use Spatie\LaravelData\Optional;
 
 /**
  * Home's view of the chat: the questions agents wait on need the owner, and the unread messages show at the top.
+ *
+ * @deprecated
  */
 final readonly class ChatHomeSource implements HomeUnreadSource
 {

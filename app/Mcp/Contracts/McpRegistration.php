@@ -6,6 +6,8 @@ namespace App\Mcp\Contracts;
 
 /**
  * Where an owner adds its MCP tool, resource and overview contribution classes when the application starts.
+ *
+ * @deprecated
  */
 interface McpRegistration
 {

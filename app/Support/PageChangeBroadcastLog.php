@@ -13,6 +13,8 @@ use Psr\Log\LoggerInterface;
 /**
  * Logs each queued page change as the queue starts broadcasting it, with how long it waited since it was queued, so
  * a broadcast delay can be told apart from the browser's own reading time.
+ *
+ * @deprecated
  */
 final readonly class PageChangeBroadcastLog
 {

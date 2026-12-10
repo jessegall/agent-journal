@@ -15,6 +15,8 @@ use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Ends a batch of the shares past their deadline, and answers how many it ended and whether more wait.
+ *
+ * @deprecated
  */
 final readonly class ExpireSharesHandler extends SharingCommandHandler
 {

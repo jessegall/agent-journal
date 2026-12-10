@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One command request in the review list: what it holds, why, and where it stands.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class RequestListItemData extends Data

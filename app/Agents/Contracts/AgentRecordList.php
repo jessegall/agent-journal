@@ -10,6 +10,8 @@ use App\Support\NumberedPage;
 /**
  * One list of the records an agent works with, such as the tasks it holds, which a tab of the agent's page shows; the
  * domain registers that tab as a child page of the agent's page.
+ *
+ * @deprecated
  */
 interface AgentRecordList
 {

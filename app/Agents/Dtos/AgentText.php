@@ -11,6 +11,8 @@ use Spatie\LaravelData\Dto;
  * A text the journal puts in an agent's context, by its registered key and the values of its placeholders. Core's
  * keys start with core and live in lang/<language>/agent.php; a domain's start with its own name, in its lang folder.
  * AgentTextRenderer turns it into words where it reaches the agent.
+ *
+ * @deprecated
  */
 final class AgentText extends Dto
 {

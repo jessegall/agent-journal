@@ -17,6 +17,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A session's requested successor after the previous driver stops.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class SessionSwitchResource extends Resource

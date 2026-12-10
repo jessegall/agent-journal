@@ -17,6 +17,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * The owner asks what became of one sign-in start under its request key: a new account's start names its driver,
  * a renewal names its account.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class SignInReceiptInput extends Data

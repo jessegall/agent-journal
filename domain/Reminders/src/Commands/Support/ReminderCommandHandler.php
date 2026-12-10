@@ -8,5 +8,7 @@ use App\Bus\Contracts\CommandHandler;
 
 /**
  * The base every command handler of Reminders extends.
+ *
+ * @deprecated
  */
 abstract readonly class ReminderCommandHandler implements CommandHandler {}

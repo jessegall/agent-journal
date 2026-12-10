@@ -21,6 +21,8 @@ use PhpOption\Option;
  * Runs the scripts of a sequence run's current step: a step whose condition does not hold is passed, and the step's
  * action gives the commands the handler yields. The class using it takes a ScriptCompilation named compiler, a
  * ScriptMomentExecution named execution.
+ *
+ * @deprecated
  */
 trait RunsSequenceSteps
 {

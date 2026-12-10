@@ -10,6 +10,8 @@ use Illuminate\Routing\Route;
 
 /**
  * Reads a value of the route a request came in on.
+ *
+ * @deprecated
  */
 final class RouteValueReader
 {

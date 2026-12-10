@@ -9,6 +9,8 @@ use App\Processes\Dtos\WaitingHereDocument;
 /**
  * The here-documents of one line in the order their operators appear: an operator waits for its delimiter word, then
  * the document waits for its body, which the lexer reads after the line ends.
+ *
+ * @deprecated
  */
 final class HereDocumentQueue
 {

@@ -11,6 +11,8 @@ use App\Shell\Exceptions\RuleProposalRefused;
 /**
  * What every proposed rule must hold before it is stored: it is a project rule, and a command known as a test, check
  * or build keeps its contract, so a new label never skips its reader (story 180).
+ *
+ * @deprecated
  */
 final readonly class ProposalValidator
 {

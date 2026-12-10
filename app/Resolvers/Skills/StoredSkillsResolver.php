@@ -16,6 +16,8 @@ use Illuminate\Support\Collection;
  * The current revision of every unretired stored skill visible in this environment, read in two queries.
  *
  * @extends DelegatingResolver<Collection<int, StoredSkill>>
+ *
+ * @deprecated
  */
 #[Scoped]
 final class StoredSkillsResolver extends DelegatingResolver

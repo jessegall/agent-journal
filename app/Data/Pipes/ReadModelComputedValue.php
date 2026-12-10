@@ -11,6 +11,9 @@ use Spatie\LaravelData\Support\Creation\CreationContext;
 use Spatie\LaravelData\Support\DataClass;
 use Spatie\LaravelData\Support\DataProperty;
 
+/**
+ * @deprecated
+ */
 final readonly class ReadModelComputedValue implements DataPipe
 {
     /**

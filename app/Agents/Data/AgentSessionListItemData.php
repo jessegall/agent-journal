@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One session in an agent's session history: the driver and model it ran, when it started and ended, and why it failed.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class AgentSessionListItemData extends Data

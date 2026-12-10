@@ -13,6 +13,8 @@ use Carbon\CarbonImmutable;
  * The work one preview or public read may still do: queries, time, loaded bytes, rendered output, records, links and
  * relation hops. Every provider call of that preview or read is charged to it; providers see only the ShareBudget
  * contract.
+ *
+ * @deprecated
  */
 final class ShareBudget implements ShareBudgetContract
 {

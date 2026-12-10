@@ -8,6 +8,8 @@ use App\States\Exceptions\IncomingWorkRepeated;
 
 /**
  * Where Core and domains register the incoming work every hook accepts, in order.
+ *
+ * @deprecated
  */
 interface IncomingWorkRegistry
 {

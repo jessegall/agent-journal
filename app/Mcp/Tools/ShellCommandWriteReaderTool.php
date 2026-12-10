@@ -18,6 +18,8 @@ use PhpOption\Option;
 
 /**
  * Writes the reader of a program the agent classified: the rules that turn its output into a result.
+ *
+ * @deprecated
  */
 #[Name(self::NAME)]
 #[IsDestructive(false)]

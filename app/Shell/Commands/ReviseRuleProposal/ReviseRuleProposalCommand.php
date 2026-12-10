@@ -12,6 +12,8 @@ use App\Shell\ShellCommand;
  * The author of a proposal adds its next revision on top of the revision they read.
  *
  * @extends ShellCommand<ProposalReceipt>
+ *
+ * @deprecated
  */
 final readonly class ReviseRuleProposalCommand extends ShellCommand
 {

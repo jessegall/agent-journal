@@ -10,6 +10,8 @@ use Domain\Documents\Data\ReportPanelInput;
 
 /**
  * Reads one report for a side panel, such as the update report Home opens beside it.
+ *
+ * @deprecated
  */
 final readonly class ReportPanelLoader
 {

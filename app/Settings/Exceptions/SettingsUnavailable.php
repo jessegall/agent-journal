@@ -9,6 +9,8 @@ use Throwable;
 
 /**
  * The stored settings of an owner could not be read, so no value is given: a default would hide the failure.
+ *
+ * @deprecated
  */
 final class SettingsUnavailable extends RuntimeException
 {

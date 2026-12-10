@@ -12,6 +12,8 @@ use Illuminate\Container\Attributes\Scoped;
 
 /**
  * A page of one record's comments, after a comment id when reading on.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class ListCommentsRequest extends RecordTargetRequest

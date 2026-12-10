@@ -19,6 +19,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * The owner's preview of sharing one record: the record's linked candidates found now, each marked shared when the
  * record's live share approves its link, the owner's last open preview of it, its live share and open proposals.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class SharePreviewPage extends PageObject

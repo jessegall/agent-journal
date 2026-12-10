@@ -19,6 +19,8 @@ use Domain\Tasks\Exceptions\TaskLocationUnavailable;
 
 /**
  * Presents the same task details for the tool and resource.
+ *
+ * @deprecated
  */
 final readonly class TaskReadResult
 {

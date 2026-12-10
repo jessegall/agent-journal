@@ -15,6 +15,8 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * One exit branch a reader proof covers: the real sample run and segment that ended with its status, the branch's
  * outcome, and the digest of each stream's chunk manifest the reader was replayed over.
+ *
+ * @deprecated
  */
 #[MapName(SnakeCaseMapper::class)]
 final class ProvenBranch extends Data

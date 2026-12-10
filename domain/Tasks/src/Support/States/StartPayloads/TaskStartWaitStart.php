@@ -8,6 +8,8 @@ use App\States\Contracts\StartPayload;
 
 /**
  * What a wait to start a task begins with: the kept wait, its task and the prerequisites it was refused on.
+ *
+ * @deprecated
  */
 final readonly class TaskStartWaitStart implements StartPayload
 {

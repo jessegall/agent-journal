@@ -14,6 +14,8 @@ use DateTimeImmutable;
  * The owner configured a gateway revision or disabled one. Raised after the transaction committed; it carries the
  * configuration, its version and whether it is now disabled, never a setting or secret. The owner's open sharing pages
  * reread on it.
+ *
+ * @deprecated
  */
 final readonly class ShareGatewayChanged implements ClientUpdate, ListSubjectFact, ShareEvent, ShareGatewayEvent
 {

@@ -11,6 +11,9 @@ use Domain\Scripts\Commands\SaveScriptTemplate\SaveScriptTemplateCommand;
 use Domain\Scripts\Http\Requests\Scripts\SaveScriptTemplateRequest;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class SaveScriptTemplateController
 {
     #[DispatchesCommand(SaveScriptTemplateCommand::class)]

@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * Which membership actions the viewer is offered in a chat, from the same rules the commands check again on
  * submission.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ChatCapabilitiesData extends Data

@@ -8,6 +8,8 @@ use App\Processes\Contracts\ReaderPositionEvent;
 
 /**
  * A reader's position moved on to a later checkpoint.
+ *
+ * @deprecated
  */
 final readonly class ReaderPositionAdvanced implements ProcessEvent, ReaderPositionEvent
 {

@@ -9,6 +9,8 @@ use LogicException;
 
 /**
  * A read-only model was saved or deleted.
+ *
+ * @deprecated
  */
 final class ReadOnlyModelWritten extends LogicException
 {

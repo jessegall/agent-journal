@@ -17,6 +17,8 @@ use Domain\Chat\Support\Marks\MarkContent;
 /**
  * An agent's activity mark as its chat shows it: one line saying what it did, in its icon and tone, with a spinner while
  * its fact goes on, and the detail its dialog shows.
+ *
+ * @deprecated
  */
 final readonly class DockedActivityMark implements Dockable
 {

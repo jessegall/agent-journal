@@ -14,6 +14,8 @@ use App\Support\Data\RecordIdentity;
  * only the install of that reader runs it.
  *
  * @extends ShellCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class RecordShippedSampleCommand extends ShellCommand
 {

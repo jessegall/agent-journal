@@ -50,6 +50,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class ClassificationRule extends JournalModel implements ProjectOwned, RootModel
 {

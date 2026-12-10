@@ -28,6 +28,8 @@ use Generator;
 /**
  * Approves and starts the sample run, records the stored bytes as its one segment, records its envelope and its whole
  * stdout as read, and settles the request after it.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class RecordShippedSampleHandler implements CommandHandler

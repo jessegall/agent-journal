@@ -25,6 +25,8 @@ use Psr\Log\LoggerInterface;
  * Reads the assignments the actor of this request may see, in bounded batches: each record's owner says which records
  * are visible with one query per type, and Core reads their assignments with one more. A hidden record never shows,
  * not even as a count or in a cursor.
+ *
+ * @deprecated
  */
 final readonly class AssignmentSource implements AssignmentSourceContract
 {

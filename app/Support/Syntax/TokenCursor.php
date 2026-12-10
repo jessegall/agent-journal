@@ -13,6 +13,8 @@ use App\Shell\Enums\TokenType;
 /**
  * The grammar's place in one line's tokens. Here-document bodies are taken out of the stream and handed to the
  * here-document redirects in the order they were written; the offset is where this line starts in the whole source.
+ *
+ * @deprecated
  */
 final class TokenCursor
 {

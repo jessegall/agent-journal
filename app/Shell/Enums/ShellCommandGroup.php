@@ -7,6 +7,8 @@ namespace App\Shell\Enums;
 /**
  * The group an agent puts a command no rule knows into: what kind of work running it is. A tool is an installed program
  * that does one known job; a script runs the project's own code.
+ *
+ * @deprecated
  */
 enum ShellCommandGroup: string
 {

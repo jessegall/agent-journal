@@ -16,6 +16,8 @@ use App\Support\Resolver\Attributes\Lock;
  * Records the result under the attempt's own lock: the first authoritative result wins over loss evidence that arrives
  * with it or after it; a signed result corrects a provisional Unknown in place; and a second authoritative result that
  * disagrees is refused and kept as a conflict.
+ *
+ * @deprecated
  */
 final readonly class RecordRunOutcomeHandler implements CommandHandler
 {

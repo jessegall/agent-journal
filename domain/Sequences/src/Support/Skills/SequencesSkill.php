@@ -11,6 +11,8 @@ use App\Skills\Dtos\SkillSectionList;
 
 /**
  * The Sequences domain's skill, written in resources/skills/sequences.md.
+ *
+ * @deprecated
  */
 final class SequencesSkill implements Skill
 {

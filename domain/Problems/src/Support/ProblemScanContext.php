@@ -9,6 +9,8 @@ use Carbon\CarbonImmutable;
 
 /**
  * What one scan reads once and hands to every check: its time and the updater's snapshot.
+ *
+ * @deprecated
  */
 final readonly class ProblemScanContext
 {

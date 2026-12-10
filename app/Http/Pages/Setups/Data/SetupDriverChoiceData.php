@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A driver the setup's account step offers to sign in to, as a card: the driver, its name and whose account it takes.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class SetupDriverChoiceData extends Data

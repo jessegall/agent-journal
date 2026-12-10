@@ -6,6 +6,8 @@ namespace App\Processes\Events;
 
 /**
  * A run's result receipt was replaced by a newer one.
+ *
+ * @deprecated
  */
 final readonly class ResultReceiptSuperseded implements ProcessEvent
 {

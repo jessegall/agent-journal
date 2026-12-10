@@ -21,6 +21,8 @@ use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptProperty;
 /**
  * Turns the Data classes marked #[TypeScript] into TypeScript types, and keeps a property marked with Laravel Data's
  * #[Hidden] out of the type as well as off the wire, so an injected service never reaches the browser's types.
+ *
+ * @deprecated
  */
 final class HiddenAwareDataTransformer extends DataClassTransformer
 {

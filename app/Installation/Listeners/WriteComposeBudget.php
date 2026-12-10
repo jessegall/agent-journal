@@ -12,6 +12,9 @@ use App\Settings\Events\SettingsChanged;
 use App\Settings\ResourceLimitCatalogue;
 use App\Settings\Setting\SettingRegistry;
 
+/**
+ * @deprecated
+ */
 final readonly class WriteComposeBudget implements Listener
 {
     public function __construct(private ComposeBudget $limits, private CoreSettingCatalogue $catalogue) {}

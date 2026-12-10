@@ -12,6 +12,8 @@ use App\Shell\ShellCommand;
  * approval.
  *
  * @extends ShellCommand<ProposalReceipt>
+ *
+ * @deprecated
  */
 final readonly class RestoreShellRuleCommand extends ShellCommand
 {

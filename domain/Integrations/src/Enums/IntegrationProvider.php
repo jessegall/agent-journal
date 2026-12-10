@@ -8,6 +8,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A service an owner connects an account of, so the journal reads on their behalf.
+ *
+ * @deprecated
  */
 #[TypeScript]
 enum IntegrationProvider: string

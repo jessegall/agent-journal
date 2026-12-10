@@ -10,6 +10,8 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * One public share request: the token and the path after it from the route, and where a page of children goes on.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class ReadShareRequest extends FormRequest

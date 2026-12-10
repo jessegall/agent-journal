@@ -25,6 +25,8 @@ use PhpOption\Option;
 /**
  * Resolves the session after every middleware, then starts the run for it under the run's row lock and puts it on
  * the agent's stack in the same transaction.
+ *
+ * @deprecated
  */
 final readonly class StartSequenceHandler extends SequenceCommandHandler
 {

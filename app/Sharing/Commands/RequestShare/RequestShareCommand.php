@@ -15,6 +15,8 @@ use App\Support\Data\RecordIdentity;
  * opens no gateway, and the agent learns only its number and state.
  *
  * @extends SharingCommand<ShareProposalStatus>
+ *
+ * @deprecated
  */
 #[RequiresRequestKey(retentionDays: 31, refusalDays: 365)]
 final readonly class RequestShareCommand extends SharingCommand

@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * The Services section at a glance: each group's count, how many engine services are down, when the updater last
  * observed the engine, and the machine's usage; it holds no service itself.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ServiceSummaryData extends Data

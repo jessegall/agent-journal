@@ -14,6 +14,8 @@ use App\Support\Inputs\Data\HookIdentity;
  * stack, so a retry of the hook gets the same bytes. Only answering a hook runs it.
  *
  * @extends AgentCommand<null>
+ *
+ * @deprecated
  */
 final readonly class SaveHookCallCommand extends AgentCommand
 {

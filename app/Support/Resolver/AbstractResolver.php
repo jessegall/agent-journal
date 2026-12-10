@@ -15,6 +15,8 @@ use PhpOption\Some;
  * @template-covariant T
  *
  * @implements Resolver<T>
+ *
+ * @deprecated
  */
 abstract class AbstractResolver implements Resolver
 {

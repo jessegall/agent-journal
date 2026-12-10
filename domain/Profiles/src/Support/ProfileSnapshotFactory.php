@@ -10,6 +10,8 @@ use Domain\Profiles\Models\ProfileRevision;
 
 /**
  * How a profile revision becomes the snapshot of its profile; kept out of the exported value.
+ *
+ * @deprecated
  */
 final readonly class ProfileSnapshotFactory
 {

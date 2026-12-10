@@ -11,6 +11,8 @@ use App\Skills\Dtos\SkillSectionList;
 
 /**
  * The Access domain's skill, written in resources/skills/access.md.
+ *
+ * @deprecated
  */
 final class AccessSkill implements Skill
 {

@@ -10,6 +10,8 @@ use PhpOption\Some;
 
 /**
  * A declaration's doc comment as PHP's reflection gives it, false when it has none, read as an option.
+ *
+ * @deprecated
  */
 final readonly class DocumentationComment
 {

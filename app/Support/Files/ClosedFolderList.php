@@ -11,6 +11,8 @@ use App\Support\Files\Enums\RootFolder;
 /**
  * The folders the file funnel never enters: the project's closed folders, and the root of every private root folder as
  * seen from any other root folder.
+ *
+ * @deprecated
  */
 final readonly class ClosedFolderList
 {

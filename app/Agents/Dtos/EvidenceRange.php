@@ -11,6 +11,8 @@ use Spatie\LaravelData\Dto;
 /**
  * What one output read showed of one segment: its envelope, or the bytes from the first byte up to the end byte of one
  * stream.
+ *
+ * @deprecated
  */
 final class EvidenceRange extends Dto
 {

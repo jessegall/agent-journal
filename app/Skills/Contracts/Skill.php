@@ -9,6 +9,8 @@ use App\Skills\Dtos\SkillSectionList;
 /**
  * One skill: a stable key, a name, a short description, the condition that decides who receives it, and its sections,
  * listed by hand or read from the headings of its file.
+ *
+ * @deprecated
  */
 interface Skill
 {

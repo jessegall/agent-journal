@@ -10,6 +10,8 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The document and revision a revision page shows.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class RevisionPageRequest extends FormRequest

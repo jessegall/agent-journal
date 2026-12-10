@@ -8,6 +8,8 @@ use LogicException;
 
 /**
  * A script line was asked of a cursor that has read every line: the parser asks isAtEnd() first.
+ *
+ * @deprecated
  */
 final class ScriptCursorPastEnd extends LogicException
 {

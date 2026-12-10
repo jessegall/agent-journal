@@ -31,6 +31,8 @@ use Illuminate\Database\Eloquent\MassPrunable;
  * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class ProblemChange extends JournalModel implements Prunable, RootModel
 {

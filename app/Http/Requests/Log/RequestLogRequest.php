@@ -12,6 +12,8 @@ use Illuminate\Container\Attributes\Scoped;
  * The filters the request log section shows, read from its address and checked against RequestLogPageInput's rules.
  *
  * @extends DataFormRequest<RequestLogPageInput>
+ *
+ * @deprecated
  */
 #[Scoped]
 final class RequestLogRequest extends DataFormRequest

@@ -16,6 +16,8 @@ use Domain\Reporting\Resolvers\RunningReporterRunResolver;
 
 /**
  * The changes in the window of the caller's running update report, a page at a time.
+ *
+ * @deprecated
  */
 final readonly class ReporterChangesReadResult
 {

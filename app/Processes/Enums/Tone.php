@@ -6,6 +6,8 @@ namespace App\Processes\Enums;
 
 /**
  * The colour a state label is drawn in, from the shared theme.
+ *
+ * @deprecated
  */
 enum Tone: string
 {

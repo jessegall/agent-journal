@@ -11,6 +11,8 @@ use Illuminate\Routing\Router;
 /**
  * The journal's pages among the named routes: a page's route carries the page mark, so an action's route is never
  * taken for a page.
+ *
+ * @deprecated
  */
 final readonly class DeclaredPageCatalogue implements DeclaredPagesContract
 {

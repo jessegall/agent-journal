@@ -16,6 +16,8 @@ use PhpOption\Option;
 
 /**
  * Runs the turn in its container while its reservation stands and its session takes turns, and watches it.
+ *
+ * @deprecated
  */
 final readonly class ConfirmTurnStartHandler implements CommandHandler
 {

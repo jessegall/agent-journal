@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One revision of a document as its history lists it.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class RevisionCard extends Data

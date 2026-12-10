@@ -13,6 +13,8 @@ use Illuminate\Container\Attributes\Scoped;
  * Marks every notification of the caller read up to the newest one their page showed.
  *
  * @extends DataFormRequest<NotificationWatermark>
+ *
+ * @deprecated
  */
 #[Scoped]
 final class MarkAllNotificationsReadRequest extends DataFormRequest

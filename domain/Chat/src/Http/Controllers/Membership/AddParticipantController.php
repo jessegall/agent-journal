@@ -14,6 +14,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * Adds a member to a group chat; the viewer must manage its members.
+ *
+ * @deprecated
  */
 final readonly class AddParticipantController
 {

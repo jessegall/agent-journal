@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A page of a chat's entries older than the one asked from, oldest first, and whether older ones still exist.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ChatItemsPageData extends Data

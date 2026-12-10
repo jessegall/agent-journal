@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * The two records a caller asks about the links of.
+ *
+ * @deprecated
  */
 final readonly class RecordPairSelection
 {

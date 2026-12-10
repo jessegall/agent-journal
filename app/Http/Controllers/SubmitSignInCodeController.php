@@ -13,6 +13,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * Passes the code the owner typed to the running sign-in through the bus.
+ *
+ * @deprecated
  */
 final readonly class SubmitSignInCodeController
 {

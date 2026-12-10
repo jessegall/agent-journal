@@ -10,6 +10,8 @@ use App\Processes\Grammar\Unparsed\UnparsedSubstitutionWord;
 
 /**
  * Queues the segments of a word to search for substitutions.
+ *
+ * @deprecated
  */
 final readonly class QueueWordSegment implements Pipe
 {

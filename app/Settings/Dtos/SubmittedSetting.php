@@ -8,6 +8,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * One setting's value as the settings page sent it: its key and the text of the value.
+ *
+ * @deprecated
  */
 final class SubmittedSetting extends Dto
 {

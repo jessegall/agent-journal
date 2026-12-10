@@ -10,6 +10,9 @@ use App\Http\Responses\PageActionResponder;
 use App\Projects\Commands\TakeProjectFromAgent\TakeProjectFromAgentCommand;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class TakeProjectFromAgentController
 {
     #[DispatchesCommand(TakeProjectFromAgentCommand::class)]

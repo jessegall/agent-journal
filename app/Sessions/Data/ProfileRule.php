@@ -9,6 +9,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One rule a profile works under: its number and its text.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ProfileRule extends Data

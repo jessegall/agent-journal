@@ -6,6 +6,9 @@ namespace Domain\Documents\Contracts\Attachments;
 
 use App\Mcp\Data\ToolResult;
 
+/**
+ * @deprecated
+ */
 interface AttachmentPager
 {
     /**

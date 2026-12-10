@@ -13,6 +13,9 @@ use Domain\Scripts\Exceptions\ScriptDefinitionRefused;
 use Illuminate\Container\Container;
 use PhpOption\Option;
 
+/**
+ * @deprecated
+ */
 final readonly class ScriptObjectRegistry implements ScriptObjectRegistryContract
 {
     /**

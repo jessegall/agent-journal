@@ -15,6 +15,8 @@ use Illuminate\Support\Collection;
 
 /**
  * Reads the projects holding worktrees waiting to be removed and queues each worktree's removal.
+ *
+ * @deprecated
  */
 final readonly class QueueWorktreeRemovalsHandler implements CommandHandler
 {

@@ -24,6 +24,8 @@ use Illuminate\Http\Client\Response;
 /**
  * The repositories the owner's connected GitHub account can read, a page at a time, narrowed to those whose name holds
  * the words searched for; the token is opened only for the request and never leaves this read.
+ *
+ * @deprecated
  */
 final readonly class GithubRepositoryClient
 {

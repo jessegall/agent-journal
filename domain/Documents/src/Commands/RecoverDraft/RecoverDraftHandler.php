@@ -19,6 +19,8 @@ use Generator;
 
 /**
  * Opens the document at the checked revision while no one holds it, then writes the retained text in one edit.
+ *
+ * @deprecated
  */
 final readonly class RecoverDraftHandler extends DocumentCommandHandler
 {

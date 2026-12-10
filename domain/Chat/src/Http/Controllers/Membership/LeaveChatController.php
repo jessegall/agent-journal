@@ -14,6 +14,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * The viewer leaves a group chat.
+ *
+ * @deprecated
  */
 final readonly class LeaveChatController
 {

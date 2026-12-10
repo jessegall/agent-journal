@@ -20,6 +20,9 @@ use App\Support\Resolver\Attributes\Lock;
 use App\Support\Time\Contracts\ServerClock;
 use Generator;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 
 /**

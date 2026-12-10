@@ -13,6 +13,8 @@ use Domain\Integrations\IntegrationCommand;
  * replaces the credential of the account already connected; the token itself never travels through the bus.
  *
  * @extends IntegrationCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class ConnectGithubAccountCommand extends IntegrationCommand
 {

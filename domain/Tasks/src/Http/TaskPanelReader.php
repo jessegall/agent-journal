@@ -12,6 +12,8 @@ use Domain\Tasks\Http\Support\AgentTasksRead;
 
 /**
  * The tasks of each agent the visit opens, under its own key and read only when selected; an inbox member reads none.
+ *
+ * @deprecated
  */
 final readonly class TaskPanelReader implements SharedPageDataProvider
 {

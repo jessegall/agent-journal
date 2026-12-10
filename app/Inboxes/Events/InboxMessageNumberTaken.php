@@ -6,6 +6,8 @@ namespace App\Inboxes\Events;
 
 /**
  * An inbox gave out the number of its next message.
+ *
+ * @deprecated
  */
 final readonly class InboxMessageNumberTaken implements InboxEvent
 {

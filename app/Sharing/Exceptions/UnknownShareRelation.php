@@ -12,6 +12,8 @@ use RuntimeException;
 
 /**
  * A share read names a relation the record type does not declare.
+ *
+ * @deprecated
  */
 final class UnknownShareRelation extends RuntimeException implements CodedRefusal, CommandRefusal
 {

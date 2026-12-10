@@ -19,6 +19,8 @@ use Illuminate\Database\Eloquent\Model;
  * Messages as linkable records, kept as private as their inboxes keep them: an agent reads only the messages of its
  * inboxes and is answered about any other as if it did not exist, and a user reads every one. A card shows the first
  * line.
+ *
+ * @deprecated
  */
 #[Scoped]
 final readonly class MessageLinkSource implements RecordProvider

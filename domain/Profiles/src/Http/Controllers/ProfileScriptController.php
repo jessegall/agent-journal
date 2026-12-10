@@ -10,6 +10,8 @@ use Inertia\Response;
 
 /**
  * The script page of one profile, rendered from its page object.
+ *
+ * @deprecated
  */
 final readonly class ProfileScriptController extends JournalController
 {

@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * Which draft an edit changes: the document by number, the draft's token and the version the edit was made on.
+ *
+ * @deprecated
  */
 final class DraftTarget extends Dto
 {

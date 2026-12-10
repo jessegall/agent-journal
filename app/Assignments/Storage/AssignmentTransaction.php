@@ -15,6 +15,8 @@ use Illuminate\Database\QueryException;
 
 /**
  * The PostgreSQL repeatable-read transaction behind every assignment command and consistent read.
+ *
+ * @deprecated
  */
 final readonly class AssignmentTransaction implements AssignmentTransactionContract
 {

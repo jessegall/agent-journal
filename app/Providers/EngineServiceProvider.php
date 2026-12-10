@@ -27,6 +27,8 @@ use Illuminate\Support\ServiceProvider;
 /**
  * The engine's settings, read once from config/journal.php (engine), its one lock for the life of the process, and what it may
  * address in the current operation.
+ *
+ * @deprecated
  */
 final class EngineServiceProvider extends ServiceProvider
 {

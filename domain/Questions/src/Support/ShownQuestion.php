@@ -6,6 +6,8 @@ namespace Domain\Questions\Support;
 
 /**
  * A question as its sender and its target are shown it, with the answer once there is one.
+ *
+ * @deprecated
  */
 final readonly class ShownQuestion
 {

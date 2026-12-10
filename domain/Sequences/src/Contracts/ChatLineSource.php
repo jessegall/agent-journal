@@ -9,6 +9,8 @@ use App\Support\Data\RecordIdentity;
 
 /**
  * A fact of a sequence run that its follower's chat shows: which run, and whose.
+ *
+ * @deprecated
  */
 interface ChatLineSource
 {

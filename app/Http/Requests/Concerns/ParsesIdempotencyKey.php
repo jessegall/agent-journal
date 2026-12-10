@@ -9,6 +9,8 @@ use App\Bus\RequestKey;
 /**
  * An owner write that needs its Idempotency-Key header: the header is validated with the body, and its value is the
  * request key the command carries.
+ *
+ * @deprecated
  */
 trait ParsesIdempotencyKey
 {

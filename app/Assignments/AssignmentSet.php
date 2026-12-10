@@ -13,6 +13,8 @@ use PhpOption\Some;
 /**
  * The assignments of the records a read asked for, at most one per record. A record with no visible assignment is
  * simply absent; callers ask forRecord and never build keys of their own.
+ *
+ * @deprecated
  */
 final readonly class AssignmentSet
 {

@@ -21,6 +21,8 @@ use Spatie\LaravelData\Support\Lazy\InertiaLazy;
 /**
  * The properties of a child page, read from its class: those a child visit may send, and the lazy ones a page keeps
  * in the browser once it has loaded them.
+ *
+ * @deprecated
  */
 final readonly class ChildPagePropertyReader
 {

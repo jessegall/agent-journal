@@ -10,6 +10,8 @@ use Illuminate\Support\Str;
 
 /**
  * One child of the dispatcher: starts the turn of the dispatch it was handed the claim of, and ends.
+ *
+ * @deprecated
  */
 final class DispatchTurnCommand extends Command
 {

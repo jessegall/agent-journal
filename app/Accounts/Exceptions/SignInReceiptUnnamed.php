@@ -11,6 +11,8 @@ use RuntimeException;
 
 /**
  * A sign-in receipt asked for names neither the driver of a new account nor the account of a renewal.
+ *
+ * @deprecated
  */
 final class SignInReceiptUnnamed extends RuntimeException implements CodedRefusal
 {

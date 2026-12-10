@@ -11,6 +11,8 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * A request about one of the owner's setup runs, named in the address.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class SetupRequest extends FormRequest implements LiveSubject

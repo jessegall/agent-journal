@@ -20,6 +20,8 @@ use Domain\Chat\Support\Marks\MarkContent;
 
 /**
  * Reads the activity marks an agent's chat shows.
+ *
+ * @deprecated
  */
 final readonly class ActivityMarkDockableProvider implements DockableProvider
 {

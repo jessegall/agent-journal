@@ -15,6 +15,8 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * What a resolver parameter declares beside its shape (doc 279): the lock it reads under and the relations it loads.
  * Which records it reads is narrowed where it is read, never declared here.
+ *
+ * @deprecated
  */
 final readonly class ClassScopeDeclaration
 {

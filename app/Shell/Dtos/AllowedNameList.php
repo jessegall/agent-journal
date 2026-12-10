@@ -8,6 +8,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * Which names a grant lets through: every one, or only those listed. A list may be empty and then admits none.
+ *
+ * @deprecated
  */
 final class AllowedNameList extends Dto
 {

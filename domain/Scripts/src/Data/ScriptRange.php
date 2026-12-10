@@ -8,6 +8,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * Where a piece of a script stands in its source: its line, column and length.
+ *
+ * @deprecated
  */
 final class ScriptRange extends Data
 {

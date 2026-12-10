@@ -9,6 +9,9 @@ use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use Domain\Chat\Data\TerminalScrollScopeData;
 
+/**
+ * @deprecated
+ */
 final readonly class TerminalOccurrence
 {
     public function __construct(

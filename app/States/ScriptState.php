@@ -23,6 +23,9 @@ use App\States\StartPayloads\SessionStart;
 use Generator;
 use Illuminate\Support\Str;
 
+/**
+ * @deprecated
+ */
 #[StateType('core.profiles.script', schemaVersion: 1)]
 final class ScriptState extends AgentState implements PassiveState, ScriptedMomentRunner, SubjectState, UniqueState
 {

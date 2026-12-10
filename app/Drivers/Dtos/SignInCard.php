@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 /**
  * What a sign-in method's card says, in its driver's own words: its title, how it works, what pays for it and, for a
  * token or key, where to get one.
+ *
+ * @deprecated
  */
 final class SignInCard extends Dto
 {

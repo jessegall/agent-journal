@@ -8,6 +8,8 @@ use App\States\Contracts\Events\Event;
 
 /**
  * A fact about a question: every event of that subject implements it, so a listener typed on it receives them all.
+ *
+ * @deprecated
  */
 interface QuestionEvent extends Event
 {

@@ -11,6 +11,8 @@ use Spatie\LaravelData\Dto;
 /**
  * An excerpt of a published text as search found it: for a document the revision it was read in, and the line it
  * starts on. Its id never changes for that revision, so a newer revision makes it unavailable instead of moving it.
+ *
+ * @deprecated
  */
 final class PublicationLocation extends Dto
 {

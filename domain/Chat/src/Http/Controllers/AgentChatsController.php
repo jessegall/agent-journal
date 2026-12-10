@@ -10,6 +10,8 @@ use Inertia\Response;
 
 /**
  * Renders an agent's Chats tab.
+ *
+ * @deprecated
  */
 final readonly class AgentChatsController extends JournalController
 {

@@ -15,6 +15,8 @@ use App\States\Exceptions\StackTargetRefused;
 /**
  * Pushes a state onto the running stack of an actor work is addressed to, inside the caller's stack transaction; a
  * guessed, ended or mismatched target is refused.
+ *
+ * @deprecated
  */
 final readonly class AddressedStackPush
 {

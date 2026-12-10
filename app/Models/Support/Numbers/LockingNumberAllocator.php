@@ -17,6 +17,8 @@ use Illuminate\Database\Eloquent\Model;
  * Numbers a record inside the running bus command: it locks the holder's row, then the group's, creating a missing
  * group under the holder's lock, and takes the group's next number. It never opens, commits or retries a
  * transaction, and reads the group fresh every time, so a retried command numbers again from the database.
+ *
+ * @deprecated
  */
 final readonly class LockingNumberAllocator
 {

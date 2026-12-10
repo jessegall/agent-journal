@@ -13,6 +13,8 @@ use Illuminate\Database\Eloquent\Model;
  * Reads and writes the answer column as a versioned RecordedReply value, and refuses a stored value it cannot read.
  *
  * @implements CastsAttributes<RecordedReply, RecordedReply>
+ *
+ * @deprecated
  */
 final class RecordedReplyCast implements CastsAttributes
 {

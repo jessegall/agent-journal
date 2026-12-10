@@ -20,6 +20,8 @@ use Spatie\LaravelData\Optional;
 
 /**
  * A whole-number setting between its bounds, which never pass the largest integer a browser keeps exactly.
+ *
+ * @deprecated
  */
 final readonly class IntegerSetting implements Setting
 {

@@ -9,6 +9,8 @@ use App\Processes\Contracts\ProcessRunEvent;
 
 /**
  * A process run's first process was spawned, so the run started.
+ *
+ * @deprecated
  */
 #[TransactionListenerConsent]
 final readonly class ProcessRunSpawned implements ProcessEvent, ProcessRunEvent

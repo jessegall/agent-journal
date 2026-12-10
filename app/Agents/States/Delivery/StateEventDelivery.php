@@ -52,6 +52,8 @@ use Throwable;
 
 /**
  * Collects state event results on live snapshots and retains context after collection succeeds.
+ *
+ * @deprecated
  */
 final readonly class StateEventDelivery
 {

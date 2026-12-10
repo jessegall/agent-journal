@@ -12,6 +12,8 @@ use Illuminate\Container\Attributes\Scoped;
  * One console action: a row action names the problem and the version the owner saw; Show all names none.
  *
  * @extends DataFormRequest<ProblemChange>
+ *
+ * @deprecated
  */
 #[Scoped]
 final class ChangeProblemRequest extends DataFormRequest

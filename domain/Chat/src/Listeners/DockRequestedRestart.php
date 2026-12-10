@@ -11,6 +11,8 @@ use Domain\Chat\Commands\DockRestart\DockRestartCommand;
 
 /**
  * A restart asked of an agent shows in its chat as a line that follows the restart to its end.
+ *
+ * @deprecated
  */
 final readonly class DockRequestedRestart implements Listener
 {

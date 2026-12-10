@@ -11,6 +11,8 @@ use Spatie\LaravelData\Support\Validation\ValidationPath;
 /**
  * Marks an id the journal does not make, such as a Docker container's, the driver's or the caller's request key, so
  * it is text of at most 255 characters with no format the journal can check; the source names who makes it.
+ *
+ * @deprecated
  */
 #[Attribute(Attribute::TARGET_PROPERTY | Attribute::TARGET_PARAMETER)]
 final class ExternalId extends CustomValidationAttribute

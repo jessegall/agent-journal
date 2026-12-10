@@ -29,6 +29,8 @@ use PhpOption\Option;
 /**
  * The project's code as the application read it first. Its folder listings, source and class declarations are shared
  * for the life of the instance.
+ *
+ * @deprecated
  */
 final class ProjectCode
 {

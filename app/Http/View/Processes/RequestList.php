@@ -14,6 +14,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One page of command requests by the list's search, state and order, with how many match, the last page, whether
  * any request exists at all, and the states a request can be in.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class RequestList extends Data

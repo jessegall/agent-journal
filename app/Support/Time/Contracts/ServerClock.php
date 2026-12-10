@@ -8,6 +8,8 @@ use Carbon\CarbonImmutable;
 
 /**
  * The one clock every stored time is read from: heartbeats, presence checks and frame entry times.
+ *
+ * @deprecated
  */
 interface ServerClock
 {

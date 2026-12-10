@@ -46,6 +46,8 @@ use PhpOption\Option;
  * @method AccountResolver<T> oldestFirst()
  * @method AccountResolver<T> newestFirst()
  * @method AccountResolver<T> updatedSince(CarbonImmutable $moment)
+ *
+ * @deprecated
  */
 class AccountResolver extends ModelResolver
 {

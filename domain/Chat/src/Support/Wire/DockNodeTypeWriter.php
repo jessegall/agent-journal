@@ -15,6 +15,8 @@ use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptRaw;
 /**
  * The TypeScript of the dock's wire, written from the element map: one node type per element, the DockNode union of them,
  * the link a card opens and the card envelope. Nobody writes these by hand.
+ *
+ * @deprecated
  */
 final readonly class DockNodeTypeWriter implements TransformedProvider
 {

@@ -11,6 +11,8 @@ use Illuminate\Http\JsonResponse;
 
 /**
  * Ends one GitHub sign-in of the owner's session; another sign-in and an account already connected stay as they are.
+ *
+ * @deprecated
  */
 final readonly class CancelGithubDeviceLoginController
 {

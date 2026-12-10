@@ -10,6 +10,8 @@ use App\Setups\SetupCommand;
  * Enters one setup run. Only ChooseSetupAction, ChooseSetupRepository, ConfirmSetupFolder run it.
  *
  * @extends SetupCommand<null>
+ *
+ * @deprecated
  */
 final readonly class EnterSetupRunCommand extends SetupCommand
 {

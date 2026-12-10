@@ -15,6 +15,8 @@ use App\Skills\SkillCommand;
  * result.
  *
  * @extends SkillCommand<SkillRevisionResult>
+ *
+ * @deprecated
  */
 final readonly class CreateSkillCommand extends SkillCommand
 {

@@ -21,6 +21,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A document at its Text tab, the document's own address: its lines with their comments.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class DocumentTextPage extends DocumentShowPageLayout

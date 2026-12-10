@@ -24,6 +24,8 @@ use Spatie\LaravelData\Optional;
 /**
  * A bounded read of one version of a record's text, as asked for: a span of lines, or one section by its number or
  * heading; the whole text, a bullet list or a search are other reads and are refused here.
+ *
+ * @deprecated
  */
 #[ValidationOnRead]
 #[MapInputName(SnakeCaseMapper::class)]

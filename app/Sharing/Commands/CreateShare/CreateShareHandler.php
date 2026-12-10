@@ -18,6 +18,9 @@ use App\Sharing\Support\ShareSummary;
 use App\Support\Reads\Contracts\ReadMeter;
 use Carbon\CarbonImmutable;
 
+/**
+ * @deprecated
+ */
 final readonly class CreateShareHandler extends SharingCommandHandler
 {
     use GrantsShares;

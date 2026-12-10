@@ -16,6 +16,8 @@ use App\Settings\Exceptions\SettingHandleUnknown;
 /**
  * Builds the settings commands from the registered declarations, addressing each by its registered owner and key.
  * Building a command grants nothing: its handler checks who runs it, the value and the revision again.
+ *
+ * @deprecated
  */
 interface SettingCommandFactory
 {

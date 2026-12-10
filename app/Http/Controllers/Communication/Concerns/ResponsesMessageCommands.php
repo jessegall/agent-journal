@@ -13,6 +13,8 @@ use Illuminate\Http\JsonResponse;
 /**
  * Runs a message command on the bus and answers in JSON: with the id of the message it made, with the id of the
  * message it acted on, or with what it returned.
+ *
+ * @deprecated
  */
 trait ResponsesMessageCommands
 {

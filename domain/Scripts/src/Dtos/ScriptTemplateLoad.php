@@ -10,6 +10,9 @@ use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Min;
 use Spatie\LaravelData\Dto;
 
+/**
+ * @deprecated
+ */
 #[ValidationOnRead]
 final class ScriptTemplateLoad extends Dto
 {

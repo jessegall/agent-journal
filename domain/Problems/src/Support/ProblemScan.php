@@ -16,6 +16,8 @@ use Throwable;
  * The scan every 15 seconds: with what it read frozen once, it reconciles each active occurrence, then each new
  * subject a source names, one command each, then claims the queued repairs; a subject that fails is reported for the
  * operator and the rest go on.
+ *
+ * @deprecated
  */
 final readonly class ProblemScan
 {

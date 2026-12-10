@@ -9,6 +9,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One question a draft producer asks, with the answers it suggests as chips.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class DraftQuestionData extends Data

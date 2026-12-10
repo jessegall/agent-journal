@@ -10,6 +10,9 @@ use App\Shell\Exceptions\RuleProposalRefused;
 use App\Shell\Models\RuleProposal;
 use App\Support\Resolver\Attributes\Lock;
 
+/**
+ * @deprecated
+ */
 final readonly class CancelRuleProposalHandler implements CommandHandler
 {
     /**

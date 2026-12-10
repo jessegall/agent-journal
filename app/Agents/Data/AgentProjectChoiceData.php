@@ -12,6 +12,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * One project an agent is to work in, and how: in its folder, or in a worktree of its own.
+ *
+ * @deprecated
  */
 final class AgentProjectChoiceData extends Data
 {

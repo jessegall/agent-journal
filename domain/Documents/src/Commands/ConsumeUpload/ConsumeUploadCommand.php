@@ -12,6 +12,8 @@ use Domain\Documents\Enums\UploadType;
  * document or a report and editing a document from an upload run it.
  *
  * @extends DocumentCommand<null>
+ *
+ * @deprecated
  */
 final readonly class ConsumeUploadCommand extends DocumentCommand
 {

@@ -18,6 +18,9 @@ use Domain\Scripts\Exceptions\ScriptDefinitionRefused;
 use Illuminate\Contracts\Container\Container;
 use PhpOption\Option;
 
+/**
+ * @deprecated
+ */
 final readonly class ScriptKeywordRegistry implements ScriptKeywordRegistryContract
 {
     /**

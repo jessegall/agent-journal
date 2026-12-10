@@ -9,6 +9,8 @@ use Domain\Integrations\IntegrationCommand;
 
 /**
  * @extends IntegrationCommand<bool>
+ *
+ * @deprecated
  */
 final readonly class RecordGithubCloneProgressCommand extends IntegrationCommand
 {

@@ -12,6 +12,8 @@ use PhpOption\Option;
 
 /**
  * Keeps the record with the id its source gives, by the model's own key, so it fits every model.
+ *
+ * @deprecated
  */
 final readonly class IdScope implements SourcedScope
 {

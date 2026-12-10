@@ -17,6 +17,8 @@ use Domain\Reporting\Models\ReporterRun;
 /**
  * Home's card for the newest update report the reporter filed, while that report is still open: Read opens it in a
  * side panel beside Home.
+ *
+ * @deprecated
  */
 final readonly class UpdateReportHomeSource implements HomeSource
 {

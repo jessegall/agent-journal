@@ -11,6 +11,8 @@ use App\Sessions\SessionCommand;
  * stops, even with no work coming in.
  *
  * @extends SessionCommand<null>
+ *
+ * @deprecated
  */
 final readonly class StopIdleDriversCommand extends SessionCommand
 {

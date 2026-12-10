@@ -11,6 +11,8 @@ use Domain\Scripts\Resolvers\ScriptTestRunResolver;
 
 /**
  * Makes the one change of the script test run its command names.
+ *
+ * @deprecated
  */
 final readonly class CancelScriptTestRunHandler extends ScriptCommandHandler
 {

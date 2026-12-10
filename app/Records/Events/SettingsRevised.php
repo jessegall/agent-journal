@@ -6,6 +6,8 @@ namespace App\Records\Events;
 
 /**
  * An owner's settings document was revised.
+ *
+ * @deprecated
  */
 final readonly class SettingsRevised implements RecordEvent
 {

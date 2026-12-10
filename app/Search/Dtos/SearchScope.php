@@ -8,6 +8,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * Which sources one search covers: every eligible source, or the one whose qualified key the caller chose.
+ *
+ * @deprecated
  */
 final class SearchScope extends Dto
 {

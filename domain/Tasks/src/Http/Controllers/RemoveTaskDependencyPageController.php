@@ -11,6 +11,9 @@ use Domain\Tasks\Commands\RemoveTaskDependency\RemoveTaskDependencyCommand;
 use Domain\Tasks\Http\Requests\TaskDependencyRequest;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class RemoveTaskDependencyPageController
 {
     #[DispatchesCommand(RemoveTaskDependencyCommand::class)]

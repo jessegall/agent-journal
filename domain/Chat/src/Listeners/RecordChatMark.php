@@ -19,6 +19,8 @@ use Illuminate\Contracts\Container\Container;
 /**
  * A committed change Chat registered a mark for, delivered durably: its factory makes the mark, and each change it
  * brings is shown in the chat it names. A change no registration covers is never written for it.
+ *
+ * @deprecated
  */
 #[Durable('chat.mark', 1)]
 final readonly class RecordChatMark implements DurableListener

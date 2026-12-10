@@ -11,6 +11,8 @@ use Domain\Plans\Resolvers\PlanResolver;
 
 /**
  * Makes the one change of the plan its command names.
+ *
+ * @deprecated
  */
 final readonly class SettlePlanReviewHandler extends PlanCommandHandler
 {

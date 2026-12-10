@@ -8,6 +8,8 @@ use LogicException;
 
 /**
  * A numbered model the application cannot start with.
+ *
+ * @deprecated
  */
 final class NumberedModelInvalid extends LogicException
 {

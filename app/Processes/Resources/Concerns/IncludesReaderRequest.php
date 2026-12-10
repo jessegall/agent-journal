@@ -9,7 +9,9 @@ use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Contracts\BaseData;
 
-/** @phpstan-require-implements BaseData */
+/** @phpstan-require-implements BaseData 
+ * @deprecated
+ */
 trait IncludesReaderRequest
 {
     use HydratesComputedModelValue;

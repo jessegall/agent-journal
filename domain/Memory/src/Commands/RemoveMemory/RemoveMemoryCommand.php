@@ -11,6 +11,8 @@ use Domain\Memory\MemoryCommand;
  * Removes one of the calling actor's memories and answers its id.
  *
  * @extends MemoryCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class RemoveMemoryCommand extends MemoryCommand
 {

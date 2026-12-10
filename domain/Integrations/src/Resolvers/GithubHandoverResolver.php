@@ -43,6 +43,8 @@ use PhpOption\Option;
  * @method GithubHandoverResolver<T> oldestFirst()
  * @method GithubHandoverResolver<T> newestFirst()
  * @method GithubHandoverResolver<T> updatedSince(CarbonImmutable $moment)
+ *
+ * @deprecated
  */
 class GithubHandoverResolver extends ModelResolver
 {

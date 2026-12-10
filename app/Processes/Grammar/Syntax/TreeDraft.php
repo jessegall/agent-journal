@@ -20,6 +20,8 @@ use App\Shell\Enums\ParseOutcome;
  * The tree of one analysis while it is built: every line read for it, the whole line and each substitution inside it,
  * adds its nodes here. It counts the executable segments, keeps the first unsupported construct and the time budget, and
  * becomes the finished ShellTree. A new draft is made for every analysis, so nothing of one line reaches the next.
+ *
+ * @deprecated
  */
 final class TreeDraft
 {

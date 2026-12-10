@@ -11,6 +11,8 @@ use Domain\Plans\PlanCommand;
  * suggestion is kept for the planner to apply.
  *
  * @extends PlanCommand<null>
+ *
+ * @deprecated
  */
 final readonly class SuggestPlanGraphCommand extends PlanCommand
 {

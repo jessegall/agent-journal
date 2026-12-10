@@ -14,6 +14,8 @@ use App\Support\Data\RecordIdentity;
  * The owner starts signing a new account of the driver in by the method; the answer is the sign-in.
  *
  * @extends AccountCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class StartSignInCommand extends AccountCommand implements ReceiptCommand
 {

@@ -11,6 +11,8 @@ use App\Sessions\SessionCommand;
  * provider wrote it; only the driver owner runs it.
  *
  * @extends SessionCommand<null>
+ *
+ * @deprecated
  */
 final readonly class RecordTurnThinkingCommand extends SessionCommand
 {

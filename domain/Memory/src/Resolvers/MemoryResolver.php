@@ -46,6 +46,8 @@ use PhpOption\Option;
  * @method MemoryResolver<T> newestFirst()
  * @method MemoryResolver<T> updatedSince(CarbonImmutable $moment)
  * @method MemoryResolver<T> ofNumberGroup(string $numberGroupId)
+ *
+ * @deprecated
  */
 class MemoryResolver extends ModelResolver
 {

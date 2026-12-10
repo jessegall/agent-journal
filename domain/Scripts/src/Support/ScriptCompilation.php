@@ -13,6 +13,9 @@ use Domain\Scripts\Enums\DiagnosticCode;
 use Domain\Scripts\Exceptions\InvalidScript;
 use Domain\Scripts\Exceptions\ScriptSyntaxError;
 
+/**
+ * @deprecated
+ */
 final readonly class ScriptCompilation implements ScriptCompilationContract
 {
     public function __construct(private ScriptValidatorContract $validations) {}

@@ -9,6 +9,8 @@ use InvalidArgumentException;
 
 /**
  * An absolute path given from outside, such as a command's --file, that lies in none of the open root folders.
+ *
+ * @deprecated
  */
 final class FileOutsideRootFolder extends InvalidArgumentException
 {

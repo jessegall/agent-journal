@@ -61,6 +61,8 @@ use PhpOption\Option;
  * @method AgentSessionResolver<T> updatedSince(CarbonImmutable $moment)
  * @method AgentSessionResolver<T> ofSkillGeneration(string $skillGenerationId)
  * @method AgentSessionResolver<T> forAgentStackRecord(string $agentStackRecordId)
+ *
+ * @deprecated
  */
 class AgentSessionResolver extends ModelResolver
 {

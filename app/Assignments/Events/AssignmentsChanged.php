@@ -20,6 +20,8 @@ use Illuminate\Support\Str;
  * The one fact a command that changed assignments raises, after its transaction committed: who did it, why, and every
  * record whose holder changed. A command that changed nothing raises none. Delivery is not guaranteed and nothing is
  * kept to replay it.
+ *
+ * @deprecated
  */
 final readonly class AssignmentsChanged implements AssignmentEvent, ClientUpdate, ListSubjectFact
 {

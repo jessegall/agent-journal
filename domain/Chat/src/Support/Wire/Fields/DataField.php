@@ -11,6 +11,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * A field holding a value class, a list of them or nothing, sent as the value class sends itself.
+ *
+ * @deprecated
  */
 final readonly class DataField implements ElementField
 {

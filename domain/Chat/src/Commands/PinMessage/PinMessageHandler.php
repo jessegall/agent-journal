@@ -11,6 +11,8 @@ use Domain\Chat\Support\Exceptions\MessageMissing;
 
 /**
  * Pins a message of the chat for the caller; a message the caller already pinned stays as it is.
+ *
+ * @deprecated
  */
 final readonly class PinMessageHandler extends ChatCommandHandler
 {

@@ -10,6 +10,8 @@ use App\Processes\Contracts\ProcessRunEvent;
 /**
  * An agent started a process run with start_process, so it runs as one exec in the agent's container once its
  * supervisor starts.
+ *
+ * @deprecated
  */
 #[TransactionListenerConsent]
 final readonly class ProcessRunWatched implements ProcessEvent, ProcessRunEvent

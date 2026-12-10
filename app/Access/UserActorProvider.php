@@ -19,6 +19,8 @@ use PhpOption\Some;
 
 /**
  * Users as actors: a user that exists and that the journal's admission lets in, as the owner or as an inbox member.
+ *
+ * @deprecated
  */
 final readonly class UserActorProvider implements ActorProvider
 {

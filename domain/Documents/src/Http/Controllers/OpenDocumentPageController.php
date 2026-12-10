@@ -11,6 +11,9 @@ use Domain\Documents\Commands\OpenDocument\OpenDocumentCommand;
 use Domain\Documents\Http\Requests\DraftPageRequest;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class OpenDocumentPageController
 {
     #[DispatchesCommand(OpenDocumentCommand::class)]

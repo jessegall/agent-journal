@@ -14,6 +14,8 @@ use Throwable;
 /**
  * GitHub did not accept the token, or did not answer, so no account is connected with it. A form shows it beside the
  * field it names; a script on the owner's machine prints it as it reads.
+ *
+ * @deprecated
  */
 final class GithubTokenRefused extends RuntimeException implements FieldRefusal
 {

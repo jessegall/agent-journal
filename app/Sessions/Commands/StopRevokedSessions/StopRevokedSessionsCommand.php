@@ -12,6 +12,8 @@ use App\Sessions\Support\StartProfileKey;
  * departure first, so it ends even when its driver or its stack is gone.
  *
  * @extends SessionCommand<int>
+ *
+ * @deprecated
  */
 final readonly class StopRevokedSessionsCommand extends SessionCommand
 {

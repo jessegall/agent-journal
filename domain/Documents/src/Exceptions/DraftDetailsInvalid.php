@@ -11,6 +11,8 @@ use RuntimeException;
 
 /**
  * A draft's new title or abstract is empty, runs over more than one line or is longer than a document allows.
+ *
+ * @deprecated
  */
 final class DraftDetailsInvalid extends RuntimeException implements CodedRefusal, CommandRefusal
 {

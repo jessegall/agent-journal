@@ -21,6 +21,8 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * Where one comment of a record points, as asked for, with an optional span of lines to read instead of the default
  * window.
+ *
+ * @deprecated
  */
 #[ValidationOnRead]
 #[MapInputName(SnakeCaseMapper::class)]

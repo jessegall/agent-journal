@@ -11,6 +11,9 @@ use Domain\Tasks\Commands\CancelTask\CancelTaskCommand;
 use Domain\Tasks\Http\Requests\TaskActionRequest;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class CancelTaskPageController
 {
     #[DispatchesCommand(CancelTaskCommand::class)]

@@ -11,6 +11,8 @@ use Illuminate\Foundation\Queue\Queueable;
 
 /**
  * Removes the login container and files that no account or running session uses.
+ *
+ * @deprecated
  */
 final class CleanSignIn implements ShouldQueueAfterCommit
 {

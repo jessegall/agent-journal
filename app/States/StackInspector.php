@@ -15,6 +15,8 @@ use App\States\Inspection\Data\StackInspection;
 /**
  * The named read a signed-in user makes of any agent's stack: an explicit authorized query, never the calling agent's
  * own scope.
+ *
+ * @deprecated
  */
 final readonly class StackInspector implements StackInspectorContract
 {

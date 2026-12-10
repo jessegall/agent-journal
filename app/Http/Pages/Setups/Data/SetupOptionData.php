@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One way on that a setup step offers as a card: the choice it makes, its icon, its title and the line under it.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class SetupOptionData extends Data

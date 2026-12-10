@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Builder;
 
 /**
  * The records of one type an assignee holds or shares, one page of them by record id.
+ *
+ * @deprecated
  */
 final readonly class HeldRecordSelection
 {

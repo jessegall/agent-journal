@@ -10,6 +10,9 @@ use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Data\ProfileSettingsData;
 use Spatie\LaravelData\Dto;
 
+/**
+ * @deprecated
+ */
 final class ProfileSettingsAmendment extends Dto
 {
     public function __construct(

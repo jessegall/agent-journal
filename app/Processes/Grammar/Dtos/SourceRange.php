@@ -8,6 +8,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * A span of the source a tree was read from, in bytes: from start up to, not including, end.
+ *
+ * @deprecated
  */
 final class SourceRange extends Dto
 {

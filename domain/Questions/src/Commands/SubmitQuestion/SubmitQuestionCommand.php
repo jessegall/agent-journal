@@ -18,6 +18,8 @@ use Domain\Questions\QuestionCommand;
  * question's id. The sender and target memberships and the target's ability to answer are read without row locks.
  *
  * @extends QuestionCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 #[NeedsOneSnapshot]
 #[RetainedActorRequestKey]

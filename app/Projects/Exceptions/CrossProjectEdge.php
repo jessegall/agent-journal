@@ -12,6 +12,8 @@ use RuntimeException;
 
 /**
  * Two records of different projects were to be joined, such as a link, an assignment or a wait.
+ *
+ * @deprecated
  */
 final class CrossProjectEdge extends RuntimeException implements CodedRefusal, CommandRefusal
 {

@@ -18,6 +18,8 @@ use Throwable;
 
 /**
  * A start that cannot go ahead now, such as a project with no connected folder: the user who asked is told why.
+ *
+ * @deprecated
  */
 final class StartRefused extends RuntimeException implements CodedRefusal, CommandRefusal
 {

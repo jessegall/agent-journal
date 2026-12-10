@@ -14,6 +14,8 @@ use Spatie\LaravelData\Dto;
 /**
  * What an owner activates for one profile: its stable key, label and the content of its next revision, its start
  * policy included. A null skill allowlist means every applicable skill; an empty one means none.
+ *
+ * @deprecated
  */
 final class ProfileDefinition extends Dto
 {

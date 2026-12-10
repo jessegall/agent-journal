@@ -8,6 +8,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * The occurrence and the version of it the owner saw when they acted.
+ *
+ * @deprecated
  */
 final class ProblemVersion extends Dto
 {

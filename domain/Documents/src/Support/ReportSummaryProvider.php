@@ -17,6 +17,8 @@ use Domain\Documents\Resolvers\ReportResolver;
 /**
  * Filed reports as a short card shows them: the title, where the report stands and the start of its abstract, with its
  * page. One is read by its id, a batch in one query.
+ *
+ * @deprecated
  */
 final readonly class ReportSummaryProvider implements SummaryProvider
 {

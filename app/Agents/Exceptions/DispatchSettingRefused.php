@@ -11,6 +11,8 @@ use RuntimeException;
 
 /**
  * An agent's dispatch setting the owner cannot set as asked: native subagents need journal subagents first.
+ *
+ * @deprecated
  */
 final class DispatchSettingRefused extends RuntimeException implements CodedRefusal, CommandRefusal
 {

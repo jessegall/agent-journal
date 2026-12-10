@@ -6,6 +6,8 @@ namespace App\Processes\Enums;
 
 /**
  * What a check's output claims about its run, read from its summary; the claim is never a result by itself.
+ *
+ * @deprecated
  */
 enum ClaimedOutcome: string
 {

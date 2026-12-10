@@ -16,6 +16,8 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * What an agent may dispatch a child with: every current profile, and the driver, account, model and effort of its
  * own session, which a child may take as they are.
+ *
+ * @deprecated
  */
 #[MapOutputName(SnakeCaseMapper::class)]
 final class DispatchOptionsData extends Data

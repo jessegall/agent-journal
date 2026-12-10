@@ -18,6 +18,8 @@ use Illuminate\Container\Attributes\Scoped;
  * session, the profile revision it was started with and that profile's skill access, and its driver.
  *
  * @extends AbstractResolver<SkillRecipient>
+ *
+ * @deprecated
  */
 #[Scoped]
 final class SkillRecipientResolver extends AbstractResolver

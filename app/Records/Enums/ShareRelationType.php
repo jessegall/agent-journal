@@ -6,6 +6,8 @@ namespace App\Records\Enums;
 
 /**
  * How a shared record reaches another: an owned child its own provider reads, or a linked record the owner approved.
+ *
+ * @deprecated
  */
 enum ShareRelationType: string
 {

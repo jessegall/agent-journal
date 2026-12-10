@@ -7,6 +7,9 @@ namespace App\Support;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Enums\RootFolder;
 
+/**
+ * @deprecated
+ */
 final readonly class WorkerHeartbeat
 {
     public function __construct(private FileService $files) {}

@@ -8,5 +8,7 @@ use App\States\Contracts\Events\Event;
 
 /**
  * Something happened to a notification or its receipt.
+ *
+ * @deprecated
  */
 interface NotificationEvent extends Event {}

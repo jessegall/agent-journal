@@ -8,6 +8,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * The account the owner chose for one start and the sign-in revision they reviewed, in place of the saved default.
+ *
+ * @deprecated
  */
 final class SelectedAccount extends Dto
 {

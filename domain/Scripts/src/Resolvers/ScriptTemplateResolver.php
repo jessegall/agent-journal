@@ -40,6 +40,8 @@ use PhpOption\Option;
  * @method ScriptTemplateResolver<T> oldestFirst()
  * @method ScriptTemplateResolver<T> newestFirst()
  * @method ScriptTemplateResolver<T> updatedSince(CarbonImmutable $moment)
+ *
+ * @deprecated
  */
 class ScriptTemplateResolver extends ModelResolver
 {

@@ -8,6 +8,8 @@ use App\States\Contracts\Events\Event;
 
 /**
  * A fact about one run of a sequence: it started, reached or ended a step, or ended.
+ *
+ * @deprecated
  */
 interface SequenceRunEvent extends Event
 {

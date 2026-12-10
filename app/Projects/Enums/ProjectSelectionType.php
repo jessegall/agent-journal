@@ -6,6 +6,8 @@ namespace App\Projects\Enums;
 
 /**
  * Which records a request reads: every project's, one project's, or only Global ones.
+ *
+ * @deprecated
  */
 enum ProjectSelectionType: string
 {

@@ -8,6 +8,9 @@ use App\Models\Support\Accessor;
 use Domain\Documents\Dtos\PublicationText;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 
+/**
+ * @deprecated
+ */
 trait HasPublicationText
 {
     /** @return Attribute<PublicationText, never> */

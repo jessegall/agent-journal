@@ -12,6 +12,8 @@ use InvalidArgumentException;
 
 /**
  * A secret reference that is no plain name, or one the credential store does not hold.
+ *
+ * @deprecated
  */
 final class GatewaySecretRefused extends InvalidArgumentException implements CodedRefusal, CommandRefusal
 {

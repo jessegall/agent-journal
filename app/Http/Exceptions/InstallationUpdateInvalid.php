@@ -7,6 +7,9 @@ namespace App\Http\Exceptions;
 use RuntimeException;
 use Throwable;
 
+/**
+ * @deprecated
+ */
 final class InstallationUpdateInvalid extends RuntimeException
 {
     public static function because(Throwable $cause): self

@@ -27,6 +27,8 @@ use Generator;
 
 /**
  * The shared defaults for state and behavior receivers.
+ *
+ * @deprecated
  */
 abstract class StateParticipant implements HookHandler, HookResponder
 {

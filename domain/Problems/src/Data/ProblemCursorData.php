@@ -9,6 +9,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * What a page cursor of the problems lists holds: the list and viewer it was made for, and the page's first row.
+ *
+ * @deprecated
  */
 final class ProblemCursorData extends Data
 {

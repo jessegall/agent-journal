@@ -11,6 +11,8 @@ use Domain\Plans\Resolvers\PlanResolver;
 
 /**
  * Keeps the counts on the plan.
+ *
+ * @deprecated
  */
 final readonly class RecordPlanProgressHandler extends PlanCommandHandler
 {

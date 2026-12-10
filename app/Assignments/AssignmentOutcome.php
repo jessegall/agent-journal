@@ -10,6 +10,8 @@ use App\Support\Data\RecordIdentity;
 
 /**
  * What a command did to one record it was asked about, with the record's assignment afterwards.
+ *
+ * @deprecated
  */
 final readonly class AssignmentOutcome
 {

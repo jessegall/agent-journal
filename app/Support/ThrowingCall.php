@@ -14,6 +14,8 @@ use Throwable;
  * @template TException of Throwable
  *
  * @mixin TException
+ *
+ * @deprecated
  */
 final readonly class ThrowingCall
 {

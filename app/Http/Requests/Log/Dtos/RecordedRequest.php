@@ -18,6 +18,8 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * One served request as the request log keeps it: what came in and went out with every secret masked, each body cut
  * to the limit, how long it took, what it read and who asked.
+ *
+ * @deprecated
  */
 final class RecordedRequest extends Dto
 {

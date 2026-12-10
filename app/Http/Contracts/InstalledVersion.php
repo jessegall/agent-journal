@@ -6,6 +6,8 @@ namespace App\Http\Contracts;
 
 /**
  * What other Core areas use of the Web area's InstalledVersion.
+ *
+ * @deprecated
  */
 interface InstalledVersion
 {

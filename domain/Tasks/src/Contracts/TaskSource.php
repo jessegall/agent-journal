@@ -15,6 +15,8 @@ use Domain\Tasks\Exceptions\TaskMissing;
 /**
  * The tasks whoever acts may see: a numbered page by search and states, each with its holder and its run, one task in
  * the view asked for, and the tasks the calling agent holds directly.
+ *
+ * @deprecated
  */
 interface TaskSource
 {

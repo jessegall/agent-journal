@@ -6,6 +6,9 @@ namespace Domain\Scripts\Dtos;
 
 use Spatie\LaravelData\Dto;
 
+/**
+ * @deprecated
+ */
 final class ObjectDefinition extends Dto
 {
     /**

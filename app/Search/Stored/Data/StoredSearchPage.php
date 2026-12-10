@@ -11,6 +11,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * One page a search answered, as its stored state keeps it to replay: its status, its hits and the narrower scopes.
+ *
+ * @deprecated
  */
 final class StoredSearchPage extends Data
 {

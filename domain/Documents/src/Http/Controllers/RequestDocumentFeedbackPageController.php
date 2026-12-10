@@ -18,6 +18,8 @@ use Illuminate\Http\RedirectResponse;
 /**
  * Asks an agent the reader may see for feedback on a document, or on lines of it, with a message in their chat, opened
  * and sent in one start.
+ *
+ * @deprecated
  */
 final readonly class RequestDocumentFeedbackPageController
 {

@@ -13,6 +13,9 @@ use App\Sharing\Support\Share\ShareRecordRegistry;
 use App\Sharing\Support\ShareSummary;
 use App\Support\Reads\Contracts\ReadMeter;
 
+/**
+ * @deprecated
+ */
 final readonly class RefreshShareScopeHandler extends SharingCommandHandler
 {
     use GrantsShares;

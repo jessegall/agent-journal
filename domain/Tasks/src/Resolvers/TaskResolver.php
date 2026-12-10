@@ -49,6 +49,8 @@ use PhpOption\Option;
  * @method TaskResolver<T> updatedSince(CarbonImmutable $moment)
  * @method TaskResolver<T> ofNumberGroup(string $numberGroupId)
  * @method TaskResolver<T> ofProject(string $projectId)
+ *
+ * @deprecated
  */
 class TaskResolver extends ModelResolver
 {

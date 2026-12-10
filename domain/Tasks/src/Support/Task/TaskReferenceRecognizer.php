@@ -8,6 +8,8 @@ use App\Records\Numbers\NumberedReferenceRecognizer;
 
 /**
  * Recognizes a whole input that is a task reference, such as task 2241, in any case.
+ *
+ * @deprecated
  */
 final readonly class TaskReferenceRecognizer extends NumberedReferenceRecognizer
 {

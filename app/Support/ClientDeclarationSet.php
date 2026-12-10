@@ -22,6 +22,8 @@ use PhpOption\Option;
  * The menus and navigation of every installed domain, checked together once at start-up
  * and never changed after. It holds class names and paths only; readers and checks are built per request by whoever
  * uses them.
+ *
+ * @deprecated
  */
 final readonly class ClientDeclarationSet
 {

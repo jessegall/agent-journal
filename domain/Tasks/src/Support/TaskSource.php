@@ -32,6 +32,8 @@ use Illuminate\Support\Collection;
 /**
  * The tasks every signed-in actor sees, ordered by id: a page of them, where the holder filter is a subquery of Core's
  * assignments, one task, the tasks the calling agent holds, read in one snapshot, and the task it works on now.
+ *
+ * @deprecated
  */
 final readonly class TaskSource implements TaskSourceContract
 {

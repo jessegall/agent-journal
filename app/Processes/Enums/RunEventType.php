@@ -6,6 +6,8 @@ namespace App\Processes\Enums;
 
 /**
  * What a supervisor reports over its event channel.
+ *
+ * @deprecated
  */
 enum RunEventType: string
 {

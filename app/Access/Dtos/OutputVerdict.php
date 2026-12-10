@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 /**
  * Whether a command line keeps the full output of every check and build part: allowed,
  * or refused as output_hidden with each hiding operator named.
+ *
+ * @deprecated
  */
 final class OutputVerdict extends Dto
 {

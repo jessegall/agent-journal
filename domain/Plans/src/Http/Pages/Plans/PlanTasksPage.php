@@ -22,6 +22,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A plan at its Tasks tab, the plan's own address: its brief, outline and review.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class PlanTasksPage extends PlanShowPageLayout

@@ -11,6 +11,8 @@ use App\Setups\SetupCommand;
  * moves on to the connected projects, where the project shows once the clone is ready.
  *
  * @extends SetupCommand<null>
+ *
+ * @deprecated
  */
 final readonly class ChooseSetupRepositoryCommand extends SetupCommand
 {

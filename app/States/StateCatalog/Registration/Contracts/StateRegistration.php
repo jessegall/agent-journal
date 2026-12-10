@@ -10,6 +10,8 @@ use App\States\StateLoading\RegisteredStateType;
 
 /**
  * Where a domain registers its own state types, while the state types are built once per worker.
+ *
+ * @deprecated
  */
 interface StateRegistration
 {

@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The project a page shows: who it is and the state of its folder, which tells what the page offers.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ProjectHeaderData extends Data

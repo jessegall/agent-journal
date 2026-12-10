@@ -11,6 +11,8 @@ use Domain\Profiles\Events\ProfileRevisionRevoked;
 
 /**
  * Once a profile revision's retirement commits, the sessions started from it stop.
+ *
+ * @deprecated
  */
 final readonly class StopRevokedSession implements Listener
 {

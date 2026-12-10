@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A line's classification as plain data: whether every segment is known, the classes the line needs and each segment.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ClassificationSummaryData extends Data

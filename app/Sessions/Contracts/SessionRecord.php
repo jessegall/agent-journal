@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * A record that belongs to one session, such as a turn or a switch: it is reached through its session and read inside
  * a session scope.
+ *
+ * @deprecated
  */
 interface SessionRecord
 {

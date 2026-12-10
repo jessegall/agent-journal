@@ -10,6 +10,8 @@ use Illuminate\Container\Attributes\Scoped;
 
 /**
  * A visit to the Agents page, which may name the agent read beside the list.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class AgentsRequest extends TargetFormRequest

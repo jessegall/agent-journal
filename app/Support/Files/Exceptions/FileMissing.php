@@ -8,6 +8,8 @@ use RuntimeException;
 
 /**
  * A path inside its root folder that names no file or folder.
+ *
+ * @deprecated
  */
 final class FileMissing extends RuntimeException
 {

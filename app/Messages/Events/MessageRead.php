@@ -11,6 +11,8 @@ use App\Support\Data\RecordIdentity;
 
 /**
  * An actor read a message for the first time.
+ *
+ * @deprecated
  */
 #[TransactionListenerConsent]
 final readonly class MessageRead implements MessageEvent

@@ -7,6 +7,8 @@ namespace App\Http\Navigation;
 /**
  * The navigation of one request, gated, merged, deduplicated, pruned and ordered: the one list the tree, the current
  * item and the counts are all read from, built again for every request so a revoked grant shows at once.
+ *
+ * @deprecated
  */
 final readonly class NavigationIndex
 {

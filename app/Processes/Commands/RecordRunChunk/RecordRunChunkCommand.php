@@ -12,6 +12,8 @@ use App\Processes\ProcessCommand;
  * chunk the journal already holds stores nothing and answers the end it has.
  *
  * @extends ProcessCommand<int>
+ *
+ * @deprecated
  */
 final readonly class RecordRunChunkCommand extends ProcessCommand
 {

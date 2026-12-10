@@ -12,6 +12,8 @@ use Laravel\Fortify\Contracts\TwoFactorLoginResponse;
 /**
  * Fortify's answer to a sign-in, with a password or with its second code: the Opening your journal page, which opens
  * the page the user first asked for, kept for it here.
+ *
+ * @deprecated
  */
 final readonly class SignedInResponse implements LoginResponse, TwoFactorLoginResponse
 {

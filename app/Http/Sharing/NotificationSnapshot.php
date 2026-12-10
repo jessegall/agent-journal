@@ -18,6 +18,8 @@ use Illuminate\Container\Attributes\Scoped;
 /**
  * The request's one notification head of the effective actor: its scope resolved once, and its count, version, replay
  * cursor and newest receipts read from one repeatable-read snapshot, the finished page kept for the request.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class NotificationSnapshot

@@ -22,6 +22,8 @@ use PhpOption\Option;
 /**
  * Connects an exported folder: the folder of the export, made with a project of its own the first time, is checked
  * again and prepared.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class ConnectProjectFolderHandler implements CommandHandler

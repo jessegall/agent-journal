@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The brief from the excerpt a search found on, or that the excerpt is gone because the brief changed since.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class TaskBriefExcerpt extends Data

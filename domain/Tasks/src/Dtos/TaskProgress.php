@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * How far a set of tasks has got: how many are done, started, blocked, and how many there are.
+ *
+ * @deprecated
  */
 final class TaskProgress extends Dto
 {

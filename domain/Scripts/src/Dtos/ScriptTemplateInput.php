@@ -9,6 +9,9 @@ use Domain\Scripts\Models\ScriptTemplate;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Dto;
 
+/**
+ * @deprecated
+ */
 final class ScriptTemplateInput extends Dto
 {
     /**

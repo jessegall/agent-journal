@@ -9,6 +9,8 @@ use App\States\Exceptions\StartPayloadRefused;
 
 /**
  * Makes a new state from what it starts from, the one way a domain builds a state to push.
+ *
+ * @deprecated
  */
 interface StateBuilder
 {

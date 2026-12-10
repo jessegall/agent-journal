@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The moment after signing in: the journal opens on the page the user first asked for, or the home page.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class OpeningJournalPage extends AccountSetupPageLayout

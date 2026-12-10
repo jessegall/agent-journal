@@ -13,6 +13,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * A held command request: its line, its state, the steps left and its proposals and readers.
+ *
+ * @deprecated
  */
 final class ShellRequestShown extends Data
 {

@@ -14,6 +14,9 @@ use Domain\Reporting\Resolvers\ReporterRunResolver;
 use Generator;
 use PhpOption\Option;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 
 final readonly class FinishUpdateReportHandler extends ReportingCommandHandler

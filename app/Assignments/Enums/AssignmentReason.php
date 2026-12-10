@@ -6,6 +6,8 @@ namespace App\Assignments\Enums;
 
 /**
  * Why assignments changed, as the one committed fact of a command says.
+ *
+ * @deprecated
  */
 enum AssignmentReason: string
 {

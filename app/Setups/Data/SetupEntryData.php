@@ -8,6 +8,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * What the owner opening the journal is shown first: the runs still open, in the order the Setups list shows them.
+ *
+ * @deprecated
  */
 final class SetupEntryData extends Data
 {

@@ -12,6 +12,8 @@ use RuntimeException;
 
 /**
  * An agent's folder cannot change now.
+ *
+ * @deprecated
  */
 final class AgentProjectChangeRefused extends RuntimeException implements CodedRefusal, CommandRefusal
 {

@@ -30,6 +30,8 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
  *     explanation: string,
  *   }>,
  * }
+ *
+ * @deprecated
  */
 #[MapName(SnakeCaseMapper::class)]
 final class ReaderCheckpoint extends Data

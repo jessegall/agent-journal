@@ -41,6 +41,8 @@ use SplFileInfo;
  * Registers the domains of bootstrap/domains.php, their registry and the commands and settings they declare, and boots
  * each domain by running the bootstrappers it lists. Each settings definition is bound as the very object registered,
  * so injecting it gives the handles the settings registry knows.
+ *
+ * @deprecated
  */
 class DomainServiceProvider extends ServiceProvider
 {

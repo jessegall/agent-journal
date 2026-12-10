@@ -12,6 +12,8 @@ use Illuminate\Http\JsonResponse;
 
 /**
  * Registers a new terminal agent for a linked folder's launcher and answers the session it runs as.
+ *
+ * @deprecated
  */
 final readonly class RegisterTerminalSessionController
 {

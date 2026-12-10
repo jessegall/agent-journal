@@ -8,6 +8,8 @@ use App\Actors\ActorReference;
 
 /**
  * A record one actor made, such as a message, a question or a run.
+ *
+ * @deprecated
  */
 interface AuthoredRecord
 {

@@ -8,6 +8,8 @@ use App\Processes\Contracts\ProcessRunEvent;
 
 /**
  * A process run took the next number for a live update of one of its segments.
+ *
+ * @deprecated
  */
 final readonly class ProcessRunUpdateCounted implements ProcessEvent, ProcessRunEvent
 {

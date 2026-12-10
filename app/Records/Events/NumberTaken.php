@@ -6,6 +6,8 @@ namespace App\Records\Events;
 
 /**
  * A number group handed out its next number.
+ *
+ * @deprecated
  */
 final readonly class NumberTaken implements RecordEvent
 {

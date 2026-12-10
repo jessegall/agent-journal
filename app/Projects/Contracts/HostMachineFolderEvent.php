@@ -10,6 +10,8 @@ use DateTimeImmutable;
 /**
  * A fact about a folder linked from another machine: every event of that subject implements it, so a listener typed
  * on it receives them all.
+ *
+ * @deprecated
  */
 interface HostMachineFolderEvent extends Event
 {

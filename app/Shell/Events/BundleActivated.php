@@ -9,6 +9,8 @@ use App\Shell\Models\ModuleRuleBundle;
 
 /**
  * A project owner activated a module's rule bundle at one digest; raised after the change is committed.
+ *
+ * @deprecated
  */
 final readonly class BundleActivated implements ActiveRuleChange, ShellEvent
 {

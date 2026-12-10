@@ -13,6 +13,8 @@ use App\Support\Data\RecordIdentity;
  * for the same project, actor, operation and binding back, so a retry makes no second one.
  *
  * @extends ShellCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class OpenShellRequestCommand extends ShellCommand
 {

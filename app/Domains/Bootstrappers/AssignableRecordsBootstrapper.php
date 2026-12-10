@@ -10,6 +10,8 @@ use App\Domains\DomainEntry;
 
 /**
  * Registers the record types a domain lets actors hold and the actor types it adds as holders.
+ *
+ * @deprecated
  */
 final readonly class AssignableRecordsBootstrapper implements DomainBootstrapper
 {

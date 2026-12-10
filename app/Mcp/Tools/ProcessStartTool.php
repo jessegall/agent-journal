@@ -22,6 +22,8 @@ use PhpOption\Option;
 
 /**
  * Starts one plain command in the agent's own container, watched by the journal, and answers its output number at once.
+ *
+ * @deprecated
  */
 #[Name(self::NAME)]
 #[IsDestructive(false)]

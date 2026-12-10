@@ -13,6 +13,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Tasks added against a revision of the phase that is no longer its latest; nothing is added.
+ *
+ * @deprecated
  */
 final class PhaseRevisionChanged extends RuntimeException implements CodedRefusal, CommandRefusal
 {

@@ -8,6 +8,8 @@ use RuntimeException;
 
 /**
  * A search would hold more private state than its limit: the search ends as incomplete instead of being cut short.
+ *
+ * @deprecated
  */
 final class SearchStateFull extends RuntimeException
 {

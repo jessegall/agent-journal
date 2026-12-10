@@ -12,6 +12,8 @@ use Illuminate\Container\Attributes\Scoped;
  * The owner starts a new chat with an agent of the chosen profile, driver, account, model and effort.
  *
  * @extends DataFormRequest<StartAgentChatInput>
+ *
+ * @deprecated
  */
 #[Scoped]
 final class StartAgentRequest extends DataFormRequest

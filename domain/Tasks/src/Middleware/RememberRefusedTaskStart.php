@@ -18,6 +18,8 @@ use Domain\Tasks\Exceptions\TaskDependenciesUnmet;
  * Around a task start, outside its transaction: when an agent's start is refused on unfinished prerequisites, the wait
  * to start it is kept by a command of its own once the refused one rolled back, and the refusal still reaches the
  * agent. A user's refused start keeps nothing.
+ *
+ * @deprecated
  */
 final readonly class RememberRefusedTaskStart implements CommandMiddleware
 {

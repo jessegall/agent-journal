@@ -12,6 +12,8 @@ use PhpOption\Option;
 
 /**
  * Creates the journal's global number group unless it exists.
+ *
+ * @deprecated
  */
 final readonly class InstallNumbersHandler implements CommandHandler
 {

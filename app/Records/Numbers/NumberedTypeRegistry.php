@@ -17,6 +17,8 @@ use Illuminate\Database\Eloquent\Relations\Relation;
  * The numbered models, found among the models with a link type: a model is numbered by implementing Numbered, and says
  * how by its numberHolder(). Once every link type is registered, a model without the HasNumber trait or sharing a table
  * with another stops the boot; a read-only view over another model's table is left out.
+ *
+ * @deprecated
  */
 final class NumberedTypeRegistry
 {

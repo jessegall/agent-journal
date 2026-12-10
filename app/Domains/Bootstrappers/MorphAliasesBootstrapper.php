@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\Relations\Relation;
 
 /**
  * Adds the domain's models to the morph map under the aliases their place gives (MorphAliasMap).
+ *
+ * @deprecated
  */
 final readonly class MorphAliasesBootstrapper implements DomainBootstrapper
 {

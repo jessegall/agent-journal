@@ -35,6 +35,8 @@ use PhpOption\Option;
  * @property-read Option<PlanGraphUndo> $usable_undo
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class PlanGraphChange extends JournalModel
 {

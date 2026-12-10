@@ -8,6 +8,8 @@ use App\Processes\Contracts\SegmentRunEvent;
 
 /**
  * A segment of a run was lost.
+ *
+ * @deprecated
  */
 final readonly class SegmentRunLost implements ProcessEvent, SegmentRunEvent
 {

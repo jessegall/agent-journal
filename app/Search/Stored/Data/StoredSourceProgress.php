@@ -11,6 +11,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * One source's progress as a search's stored state writes it: where it stopped and the hits it still holds.
+ *
+ * @deprecated
  */
 final class StoredSourceProgress extends Data
 {

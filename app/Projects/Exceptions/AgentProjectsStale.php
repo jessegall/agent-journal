@@ -7,6 +7,9 @@ namespace App\Projects\Exceptions;
 use App\Notifications\Contracts\Refusals\FieldRefusal;
 use RuntimeException;
 
+/**
+ * @deprecated
+ */
 final class AgentProjectsStale extends RuntimeException implements FieldRefusal
 {
     public static function readAgain(): self

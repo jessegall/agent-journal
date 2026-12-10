@@ -7,6 +7,9 @@ namespace App\Console\Support;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\StreamableInputInterface;
 
+/**
+ * @deprecated
+ */
 final readonly class ConsoleInputStream
 {
     private StreamableInputInterface|null $input;

@@ -9,6 +9,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A chat as it is sent out: its inbox's fields, given by the chat's own asResource().
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ChatResource extends InboxResource {}

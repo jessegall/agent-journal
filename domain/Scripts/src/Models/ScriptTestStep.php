@@ -23,6 +23,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property-read ScriptTestRun $run
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class ScriptTestStep extends JournalModel
 {

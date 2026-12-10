@@ -20,6 +20,9 @@ use Domain\Tasks\Resolvers\TaskResolver;
 use Generator;
 use PhpOption\Option;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 final readonly class RefreshTaskDependencyHandler extends TaskCommandHandler
 {

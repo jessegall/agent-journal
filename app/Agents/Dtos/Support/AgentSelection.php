@@ -6,6 +6,8 @@ namespace App\Agents\Dtos\Support;
 
 /**
  * The agent a caller asks about, by its id.
+ *
+ * @deprecated
  */
 final readonly class AgentSelection
 {

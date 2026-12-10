@@ -18,6 +18,8 @@ use PhpOption\Option;
  * The record's assignment, locked for a change; none while the record is not assigned.
  *
  * @extends AbstractResolver<Option<AssignmentRecord>>
+ *
+ * @deprecated
  */
 final class LockedRecordAssignmentResolver extends AbstractResolver
 {

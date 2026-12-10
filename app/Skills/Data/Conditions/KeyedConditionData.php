@@ -6,6 +6,8 @@ namespace App\Skills\Data\Conditions;
 
 /**
  * A stored condition that matches by a list of keys, such as grants, profiles, drivers, providers or environments.
+ *
+ * @deprecated
  */
 final class KeyedConditionData extends StoredConditionData
 {

@@ -8,6 +8,8 @@ use App\Sessions\Contracts\AgentSessionEvent;
 
 /**
  * A session ended.
+ *
+ * @deprecated
  */
 final readonly class AgentSessionEnded implements AgentSessionEvent, SessionEvent
 {

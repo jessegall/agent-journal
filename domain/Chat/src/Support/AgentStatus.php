@@ -10,6 +10,8 @@ use App\Sessions\Enums\SessionActivityStatus;
  * One agent's status as every screen shows it, decided from its evidence in order: retirement, an accepted stop or
  * unresolved delivery, a blocking hold of the current process, then start progress and activity. A refused or failed
  * command stays beside the session until replaced or dismissed.
+ *
+ * @deprecated
  */
 final readonly class AgentStatus
 {

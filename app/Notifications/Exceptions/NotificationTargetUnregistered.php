@@ -6,6 +6,9 @@ namespace App\Notifications\Exceptions;
 
 use LogicException;
 
+/**
+ * @deprecated
+ */
 final class NotificationTargetUnregistered extends LogicException
 {
     public static function forKey(string $key): self

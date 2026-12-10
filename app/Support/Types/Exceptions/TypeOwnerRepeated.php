@@ -8,6 +8,8 @@ use LogicException;
 
 /**
  * Two page owners claim one class's TypeScript type, or one owner claims two types of the same name.
+ *
+ * @deprecated
  */
 final class TypeOwnerRepeated extends LogicException
 {

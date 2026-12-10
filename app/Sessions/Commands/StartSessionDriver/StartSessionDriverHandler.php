@@ -15,6 +15,8 @@ use App\Support\Resolver\Attributes\Lock;
 /**
  * Starts the generation on the session's driver, making the driver when the session has none yet; while an earlier
  * generation's container is not yet confirmed gone, no new one starts.
+ *
+ * @deprecated
  */
 final readonly class StartSessionDriverHandler implements CommandHandler
 {

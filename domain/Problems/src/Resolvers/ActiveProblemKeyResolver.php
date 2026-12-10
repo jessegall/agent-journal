@@ -16,6 +16,8 @@ use Illuminate\Support\Collection;
  * Which of these keys an active problem holds.
  *
  * @extends AbstractResolver<list<string>>
+ *
+ * @deprecated
  */
 final class ActiveProblemKeyResolver extends AbstractResolver
 {

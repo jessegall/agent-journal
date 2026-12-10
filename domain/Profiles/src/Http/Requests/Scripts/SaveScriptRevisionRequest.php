@@ -10,6 +10,8 @@ use Illuminate\Container\Attributes\Scoped;
 
 /**
  * @extends DataFormRequest<SaveScriptRevisionInput>
+ *
+ * @deprecated
  */
 #[Scoped]
 final class SaveScriptRevisionRequest extends DataFormRequest

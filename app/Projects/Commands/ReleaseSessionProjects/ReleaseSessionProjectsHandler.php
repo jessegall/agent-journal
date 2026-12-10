@@ -11,6 +11,8 @@ use App\Support\Resolver\Attributes\Load;
 
 /**
  * Takes each project's state off a session that took its projects.
+ *
+ * @deprecated
  */
 final readonly class ReleaseSessionProjectsHandler implements CommandHandler
 {

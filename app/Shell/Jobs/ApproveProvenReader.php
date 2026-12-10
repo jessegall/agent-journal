@@ -11,6 +11,8 @@ use Illuminate\Foundation\Queue\Queueable;
 
 /**
  * Once a reader's proof is saved, the journal approves the proven reader as itself.
+ *
+ * @deprecated
  */
 final class ApproveProvenReader implements ShouldQueueAfterCommit
 {

@@ -9,6 +9,8 @@ use Domain\Questions\Contracts\QuestionAnswerNoticeEvent;
 
 /**
  * The asker of an answered question has a notice of the answer waiting.
+ *
+ * @deprecated
  */
 final readonly class QuestionAnswerNoticeWritten implements QuestionAnswerNoticeEvent, QuestionEvent
 {

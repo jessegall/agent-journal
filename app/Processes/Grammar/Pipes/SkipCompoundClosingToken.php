@@ -14,6 +14,8 @@ use App\Support\Syntax\TokenCursor;
 
 /**
  * Steps past the ) or } that closes a subshell or group; a missing one makes the line invalid.
+ *
+ * @deprecated
  */
 final readonly class SkipCompoundClosingToken implements Pipe
 {

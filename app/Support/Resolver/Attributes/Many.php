@@ -9,6 +9,8 @@ use Attribute;
 /**
  * Says a resolver parameter resolves as every matching record, a collection: the short form of
  * #[Resolve(Resolve::COLLECTION)].
+ *
+ * @deprecated
  */
 #[Attribute(Attribute::TARGET_PARAMETER | Attribute::TARGET_PROPERTY)]
 final readonly class Many extends Resolve

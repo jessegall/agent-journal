@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * Where a notification leads: its target's key and id, and the address the server resolved for it.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class NotificationDestination extends Data

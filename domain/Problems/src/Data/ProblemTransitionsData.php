@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The changes after the browser's cursor, oldest first, with where to go on and whether older ones were pruned.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ProblemTransitionsData extends Data

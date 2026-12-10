@@ -6,6 +6,9 @@ namespace App\Skills\Exceptions;
 
 use LogicException;
 
+/**
+ * @deprecated
+ */
 final class SkillRevisionImmutable extends LogicException
 {
     public static function for(string $revisionId): self

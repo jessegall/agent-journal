@@ -18,6 +18,8 @@ use Generator;
 /**
  * Renews the run's hold on the gateways and notes a healthy endpoint version it holds; an unhealthy report leaves the
  * last healthy time to age. Shares and their deadlines are left alone.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class RecordGatewayHealthHandler extends SharingCommandHandler

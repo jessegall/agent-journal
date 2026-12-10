@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Model;
  * Resolves one record: the record of the id, or the first the scope keeps; none is refused.
  *
  * @extends ModelResolverDelegate<Model>
+ *
+ * @deprecated
  */
 final class OneResolver extends ModelResolverDelegate
 {

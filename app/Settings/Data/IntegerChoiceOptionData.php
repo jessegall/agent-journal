@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One whole-number option of a choice setting, with its label.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class IntegerChoiceOptionData extends Data

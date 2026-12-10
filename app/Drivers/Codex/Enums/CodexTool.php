@@ -9,6 +9,8 @@ use App\Drivers\Exceptions\UnsupportedHook;
 /**
  * The Codex tools the adapter knows, by the names Codex 0.165.0 uses: running a shell command, writing to a background
  * terminal it keeps running, applying a patch, and finding or reading MCP tools and resources.
+ *
+ * @deprecated
  */
 enum CodexTool: string
 {

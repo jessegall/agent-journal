@@ -16,6 +16,8 @@ use App\Shell\Enums\ShellClass;
  * Programs that change files: cp reads and writes, mv also deletes its source, mkdir,
  * touch, chmod, ln, truncate and tee write, rm and rmdir delete, and sed reads or, with -i, edits. An option not listed
  * leaves the command unknown, never a weaker class.
+ *
+ * @deprecated
  */
 final readonly class FileShellRuleSet
 {

@@ -42,6 +42,8 @@ use Spatie\LaravelData\DataCollection;
  * @property-read ShareGatewayConfiguration $shareGatewayConfiguration
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class SharePreview extends JournalModel implements RootModel
 {

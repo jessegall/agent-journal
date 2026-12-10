@@ -11,6 +11,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Clears the read permits a share read issued once the read is answered, whether it was read or refused.
+ *
+ * @deprecated
  */
 final readonly class ClearReadPermit
 {

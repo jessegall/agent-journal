@@ -10,6 +10,8 @@ use Illuminate\Container\Attributes\Scoped;
 
 /**
  * @extends DataFormRequest<DraftReplacement>
+ *
+ * @deprecated
  */
 #[Scoped]
 final class EditScriptDraftRequest extends DataFormRequest

@@ -6,6 +6,9 @@ namespace Domain\Scripts\Attributes;
 
 use Attribute;
 
+/**
+ * @deprecated
+ */
 #[Attribute(Attribute::TARGET_PROPERTY)]
 final readonly class ScriptMember
 {

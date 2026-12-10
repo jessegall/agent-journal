@@ -9,6 +9,8 @@ use App\Bus\Attributes\Listeners\TransactionListenerConsent;
 
 /**
  * A message was sent into an inbox, as a reply to its target message when it has one.
+ *
+ * @deprecated
  */
 #[TransactionListenerConsent]
 final readonly class MessageSent implements MessageEvent

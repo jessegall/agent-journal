@@ -10,6 +10,8 @@ use App\Sharing\Support\Gateways\GatewayOperation;
 /**
  * An operation a supervisor run claimed: whether to open or close, and the run, endpoint version, lease and
  * configuration it carries it out under.
+ *
+ * @deprecated
  */
 final readonly class ClaimedGatewayOperation
 {

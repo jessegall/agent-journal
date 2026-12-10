@@ -14,6 +14,8 @@ use Illuminate\Http\RedirectResponse;
 /**
  * Marks the actor's receipt of one shown target, such as a report, read and goes back to the page, which reloads
  * its notifications.
+ *
+ * @deprecated
  */
 final readonly class MarkTargetNotificationReadController
 {

@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Log\Dtos\Support;
 
+/**
+ * @deprecated
+ */
 final readonly class RequestLogLine
 {
     public function __construct(

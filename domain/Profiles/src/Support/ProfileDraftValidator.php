@@ -11,6 +11,8 @@ use Domain\Scripts\Data\ScriptSource;
 
 /**
  * Reads a profile's shared draft with what checking it finds now, the same for the editor, the CLI and MCP.
+ *
+ * @deprecated
  */
 final readonly class ProfileDraftValidator
 {

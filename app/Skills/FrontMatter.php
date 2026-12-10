@@ -6,6 +6,8 @@ namespace App\Skills;
 
 /**
  * A skill file's front matter, the lines between its opening and closing --- lines, apart from the body below it.
+ *
+ * @deprecated
  */
 final readonly class FrontMatter
 {

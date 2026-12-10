@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * The authority of one named trusted entry of the journal itself, such as the engine pass or a host enrolment.
+ *
+ * @deprecated
  */
 final class TrustedEntryAuthority extends Dto implements AuthoritySource
 {

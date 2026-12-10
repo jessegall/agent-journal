@@ -14,6 +14,8 @@ use RuntimeException;
 
 /**
  * A profile key with no profile, or a profile with no activated revision: no start can read it.
+ *
+ * @deprecated
  */
 final class ProfileMissing extends RuntimeException implements CodedRefusal, CommandRefusal
 {

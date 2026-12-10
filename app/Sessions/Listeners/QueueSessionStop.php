@@ -11,6 +11,8 @@ use Illuminate\Contracts\Bus\Dispatcher;
 
 /**
  * Queues the stop of a session's driver once the request for it to leave is committed.
+ *
+ * @deprecated
  */
 final readonly class QueueSessionStop implements Listener
 {

@@ -12,6 +12,9 @@ use Domain\Profiles\Commands\StartScriptEditorChat\StartScriptEditorChatCommand;
 use Domain\Profiles\Commands\Support\ProfileCommandHandler;
 use Generator;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 final readonly class ReplaceScriptEditorChatHandler extends ProfileCommandHandler
 {

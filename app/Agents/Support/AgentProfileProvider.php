@@ -11,6 +11,8 @@ use App\Sessions\Contracts\AgentProfileReader;
 /**
  * The profile an agent's rights are weighed against: the pin of the session it runs now, or its profile as it would
  * start while it is idle.
+ *
+ * @deprecated
  */
 final readonly class AgentProfileProvider
 {

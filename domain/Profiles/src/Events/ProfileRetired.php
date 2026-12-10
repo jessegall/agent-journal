@@ -10,6 +10,8 @@ use Domain\Profiles\Concerns\ChangesProfileList;
 
 /**
  * A profile was retired.
+ *
+ * @deprecated
  */
 final readonly class ProfileRetired implements ClientUpdate, ListSubjectFact, ProfileEvent
 {

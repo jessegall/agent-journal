@@ -10,6 +10,8 @@ use Spatie\LaravelData\Optional;
 
 /**
  * One event of the message Claude Code streams, with the piece of a block it carries.
+ *
+ * @deprecated
  */
 final class ClaudeStreamEvent extends Dto
 {

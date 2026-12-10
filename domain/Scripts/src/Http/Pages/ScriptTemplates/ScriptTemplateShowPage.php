@@ -15,6 +15,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One saved template beside the list of templates, at its own address.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ScriptTemplateShowPage extends ScriptTemplatesPageLayout

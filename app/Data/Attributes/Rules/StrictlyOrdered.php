@@ -11,6 +11,8 @@ use Spatie\LaravelData\Support\Validation\ValidationPath;
 
 /**
  * Asks that a list be in the order its items' compare method gives, with no two items equal.
+ *
+ * @deprecated
  */
 #[Attribute(Attribute::TARGET_PROPERTY | Attribute::TARGET_PARAMETER)]
 final class StrictlyOrdered extends CustomValidationAttribute

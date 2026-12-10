@@ -10,6 +10,8 @@ use Attribute;
 /**
  * Marks a state that ticks, about once a second, with the guard that checks its work is still live, so a tick of
  * finished work commits nothing.
+ *
+ * @deprecated
  */
 #[Attribute(Attribute::TARGET_CLASS)]
 final readonly class StateTickGuard

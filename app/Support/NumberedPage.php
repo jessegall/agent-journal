@@ -8,6 +8,8 @@ use App\Support\Exceptions\InvalidAssignmentPage;
 
 /**
  * Which numbered page of a list to read, from 1, and how many entries a page holds, 1 to 100, 20 unless asked.
+ *
+ * @deprecated
  */
 final readonly class NumberedPage
 {

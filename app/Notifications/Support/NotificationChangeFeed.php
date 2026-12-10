@@ -19,6 +19,8 @@ use Spatie\LaravelData\Optional;
  * Reads a scope's changes after a cursor in pages of twenty, through one upper version pinned when the scan began,
  * each receipt reauthorized against its current state: a receipt hidden or out of sight now reads as a removal. The
  * cursor moves over every examined version; one older than the kept changes answers reset.
+ *
+ * @deprecated
  */
 final readonly class NotificationChangeFeed
 {

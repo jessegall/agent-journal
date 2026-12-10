@@ -8,6 +8,8 @@ use App\Projects\Exceptions\CrossProjectEdge;
 
 /**
  * The check before two records are joined: both of one project, or one of them Global or owned by no project.
+ *
+ * @deprecated
  */
 interface ProjectJoinValidator
 {

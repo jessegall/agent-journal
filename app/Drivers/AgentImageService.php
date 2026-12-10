@@ -14,6 +14,8 @@ use Illuminate\Container\Attributes\Config;
 
 /**
  * The image an agent runs on: the base agent Dockerfile with the driver's own steps put in at its driver marker line.
+ *
+ * @deprecated
  */
 final readonly class AgentImageService
 {

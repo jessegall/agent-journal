@@ -10,6 +10,9 @@ use App\States\Engine\Enums\RefusalCode;
 use App\Support\Exceptions\Concerns\ThrowsLater;
 use RuntimeException;
 
+/**
+ * @deprecated
+ */
 final class AgentNotAvailable extends RuntimeException implements CodedRefusal
 {
     use RendersRefusal;

@@ -12,6 +12,8 @@ use App\Bus\Attributes\NeedsOneSnapshot;
  * Gives an actor a plain inbox it names as its default.
  *
  * @extends ActorCommand<null>
+ *
+ * @deprecated
  */
 #[NeedsOneSnapshot]
 final readonly class ProvisionActorInboxCommand extends ActorCommand

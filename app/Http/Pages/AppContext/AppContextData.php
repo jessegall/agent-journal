@@ -53,6 +53,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * What every page receives beside its own page object, by who views it: a guest sees the installation's name and
  * version, the owner the driver looks, the navigation with its counts and the projects to choose, and an inbox member
  * the driver looks and the navigation. Shared by the Inertia middleware for every page.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class AppContextData extends Data

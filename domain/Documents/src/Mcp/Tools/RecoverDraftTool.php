@@ -14,6 +14,9 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 
+/**
+ * @deprecated
+ */
 #[IsIdempotent]
 #[IsDestructive(false)]
 #[Name('drafts_recover')]

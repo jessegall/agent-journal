@@ -9,6 +9,8 @@ use Illuminate\Contracts\Container\Container;
 
 /**
  * The registered Home sources, made once for the request that reads them.
+ *
+ * @deprecated
  */
 final class HomeSourceList
 {

@@ -12,6 +12,9 @@ use Domain\Profiles\Commands\ApplyProfileSettings\ApplyProfileSettingsCommand;
 use Domain\Profiles\Http\Requests\ApplyProfileSettingsRequest;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class ApplyProfileSettingsController
 {
     #[DispatchesCommand(ApplyProfileSettingsCommand::class)]

@@ -24,6 +24,8 @@ use Illuminate\Support\Str;
 
 /**
  * Constructs and upgrades base frames without starting or changing a session.
+ *
+ * @deprecated
  */
 final readonly class SessionBaseStateFactory
 {

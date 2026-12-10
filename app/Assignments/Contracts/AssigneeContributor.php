@@ -8,6 +8,8 @@ use App\Assignments\AssigneeDefinition;
 
 /**
  * A domain whose actors or places can hold assigned records, such as Access for users.
+ *
+ * @deprecated
  */
 interface AssigneeContributor
 {

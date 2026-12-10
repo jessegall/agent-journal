@@ -18,6 +18,8 @@ use App\Shell\Enums\ToolType;
  * Tests and checks: one purpose, Verification, for test runners, static analysis, the formatter, the commandments judge
  * and type checks, each keeping its whole output. A read-only check differs from a fixing formatter by its classes; an
  * unlisted option leaves the command unknown.
+ *
+ * @deprecated
  */
 final readonly class ValidateShellRuleSet
 {

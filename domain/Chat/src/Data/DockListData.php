@@ -10,6 +10,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * A chat's docked entries with only their safe facts, and whether more lie past them.
+ *
+ * @deprecated
  */
 final class DockListData extends Data
 {

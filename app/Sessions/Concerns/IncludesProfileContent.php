@@ -10,6 +10,9 @@ use App\Sessions\Data\ProfileDriverDefaultSet;
 use App\Sessions\Data\ProfileStartPolicy;
 use Spatie\LaravelData\Attributes\Computed;
 
+/**
+ * @deprecated
+ */
 trait IncludesProfileContent
 {
     #[Computed]

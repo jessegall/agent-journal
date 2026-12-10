@@ -12,6 +12,8 @@ use App\Search\Dtos\SearchQuery;
  * A domain's search over one searchable: it answers a query, or a RefreshCandidateQuery query, with one batch. A
  * closure declared in its place takes the same query and returns the same batch. It charges its work against the
  * query's budget before each read and reads only what the reader's grant admits.
+ *
+ * @deprecated
  */
 interface SearchProvider
 {

@@ -7,6 +7,9 @@ namespace Domain\Tasks\Data;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
+/**
+ * @deprecated
+ */
 #[TypeScript]
 final class TaskLogsData extends Data
 {

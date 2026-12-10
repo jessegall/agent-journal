@@ -12,5 +12,7 @@ use App\Bus\Command;
  * @template TResult
  *
  * @extends Command<TResult>
+ *
+ * @deprecated
  */
 abstract readonly class AgentCommand extends Command {}

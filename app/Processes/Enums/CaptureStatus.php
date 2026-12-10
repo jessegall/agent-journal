@@ -6,6 +6,8 @@ namespace App\Processes\Enums;
 
 /**
  * How far a segment's output was kept: still recording, complete, incomplete, found corrupt, or removed by retention.
+ *
+ * @deprecated
  */
 enum CaptureStatus: string
 {

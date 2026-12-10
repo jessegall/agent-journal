@@ -15,6 +15,8 @@ use SensitiveParameter;
 /**
  * The real path of a file path, kept inside its root folder: no closed folder, no link out of the root folder, no link loop, and
  * an opened file that is the one checked.
+ *
+ * @deprecated
  */
 final readonly class PathConfinement
 {

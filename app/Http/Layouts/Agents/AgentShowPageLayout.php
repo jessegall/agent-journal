@@ -24,6 +24,8 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 /**
  * One agent beside the Agents list: its header and its tabs, each tab a page of its own that extends this one and fills
  * the slot below the tabs. Any domain or plugin adds a tab with registerChild().
+ *
+ * @deprecated
  */
 abstract class AgentShowPageLayout extends AgentsPageLayout implements ChildPage, TabPageProvider
 {

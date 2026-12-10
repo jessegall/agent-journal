@@ -8,6 +8,8 @@ use App\Drivers\DriverCommand;
 
 /**
  * @extends DriverCommand<null>
+ *
+ * @deprecated
  */
 final readonly class ReserveContainerStartCommand extends DriverCommand
 {

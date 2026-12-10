@@ -12,6 +12,8 @@ use Domain\Documents\Dtos\PublicationLocation;
 /**
  * Who may search a published text, a document or a report, through its read tool: a hit opens through that tool,
  * and an excerpt hit at the line and revision it was found in.
+ *
+ * @deprecated
  */
 abstract readonly class PublicationSearchAccess extends ReadToolSearchAccess
 {

@@ -39,6 +39,8 @@ use PhpOption\Some;
 
 /**
  * The immutable frame order of an agent's stack, with hook decisions collected from its live snapshot.
+ *
+ * @deprecated
  */
 final readonly class AgentStack implements HookResponder
 {

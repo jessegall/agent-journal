@@ -7,6 +7,8 @@ namespace App\Actors;
 /**
  * How long a heartbeat keeps an actor present, which is also an agent session's silence threshold, how often a
  * healthy sender heartbeats, and how old a stored heartbeat must be before a signed agent call records a new one.
+ *
+ * @deprecated
  */
 final readonly class PresenceWindow
 {

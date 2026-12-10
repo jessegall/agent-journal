@@ -11,6 +11,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * One plan an agent works on, with the newest counts of its tasks it received.
+ *
+ * @deprecated
  */
 final class PlanInHand extends Data implements HeldItem
 {

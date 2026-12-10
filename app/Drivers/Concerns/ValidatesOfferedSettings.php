@@ -11,6 +11,8 @@ use App\Drivers\Contracts\AgentDriver;
  * Refuses a model or effort outside the driver’s offered settings.
  *
  * @phpstan-require-implements AgentDriver
+ *
+ * @deprecated
  */
 trait ValidatesOfferedSettings
 {

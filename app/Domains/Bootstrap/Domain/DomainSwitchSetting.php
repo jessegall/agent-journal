@@ -10,6 +10,8 @@ use PhpOption\Option;
 /**
  * The Core settings group that switches each domain on or off, by domain name; a domain that can never be switched
  * off has none. These are the exact groups Core registers, so reads and commands find them.
+ *
+ * @deprecated
  */
 final readonly class DomainSwitchSetting
 {

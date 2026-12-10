@@ -14,6 +14,8 @@ use Illuminate\Support\Collection;
 
 /**
  * Links the record, locked, to its session unless they are linked already; the session is never loaded.
+ *
+ * @deprecated
  */
 final readonly class LinkSessionOriginHandler implements CommandHandler
 {

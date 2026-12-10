@@ -8,6 +8,8 @@ use App\Processes\Grammar\Unparsed\UnparsedList;
 
 /**
  * One and-or chain read for a list, not yet placed in it.
+ *
+ * @deprecated
  */
 final readonly class ListItem
 {

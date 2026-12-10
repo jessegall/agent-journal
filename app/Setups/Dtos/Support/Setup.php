@@ -9,6 +9,8 @@ use App\Setups\Exceptions\SetupUndeclared;
 
 /**
  * A setup the journal offers the owner: its key, its title and its steps in order, the first where a run starts.
+ *
+ * @deprecated
  */
 final readonly class Setup
 {

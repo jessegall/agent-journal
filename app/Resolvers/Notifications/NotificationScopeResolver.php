@@ -39,6 +39,8 @@ use PhpOption\Option;
  * @method NotificationScopeResolver<T> oldestFirst()
  * @method NotificationScopeResolver<T> newestFirst()
  * @method NotificationScopeResolver<T> updatedSince(CarbonImmutable $moment)
+ *
+ * @deprecated
  */
 class NotificationScopeResolver extends ModelResolver
 {

@@ -9,6 +9,9 @@ use App\Bus\Contracts\CommandHandler;
 use App\Shell\Data\ShellClassSet;
 use App\Shell\Data\ShellPatternSet;
 
+/**
+ * @deprecated
+ */
 final readonly class RevokeShellPermissionsHandler implements CommandHandler
 {
     public function handle(RevokeShellPermissionsCommand $command): PermissionRevocation

@@ -8,6 +8,8 @@ use App\States\Contracts\Events\Event;
 
 /**
  * An event after which the rules a project classifies with are not what its unfinished runs were admitted under.
+ *
+ * @deprecated
  */
 interface ActiveRuleChange extends Event
 {

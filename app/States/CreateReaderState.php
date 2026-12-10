@@ -23,6 +23,8 @@ use Generator;
 /**
  * Reminds the agent, every ten tools and never holding it, that programs it classified still have no reader, until it
  * writes one for each with shell_commands_write_reader.
+ *
+ * @deprecated
  */
 #[StateType('core.processes.reader', schemaVersion: 1)]
 final class CreateReaderState extends AgentState implements FinishingState, SubjectState, UniqueState

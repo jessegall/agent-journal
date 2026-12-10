@@ -8,6 +8,8 @@ use Closure;
 
 /**
  * One of the sharing supervisor's timers: work it runs every so many seconds, first at once.
+ *
+ * @deprecated
  */
 final class SupervisorTimer
 {

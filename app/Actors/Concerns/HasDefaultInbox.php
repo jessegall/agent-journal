@@ -15,6 +15,8 @@ use Illuminate\Database\Eloquent\Builder;
  * @property string|null $default_inbox_id
  *
  * @phpstan-require-implements DefaultInboxHolder
+ *
+ * @deprecated
  */
 trait HasDefaultInbox
 {

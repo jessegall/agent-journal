@@ -10,6 +10,8 @@ use RuntimeException;
 
 /**
  * A text version that does not exist or is not published.
+ *
+ * @deprecated
  */
 final class TextVersionUnavailable extends RuntimeException implements CommandRefusal
 {

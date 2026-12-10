@@ -10,7 +10,9 @@ use App\States\Contracts\Events\Event;
 use App\States\Contracts\ScriptMomentRunner;
 use Generator;
 
-/** A session without script support has no scripted replies. */
+/** A session without script support has no scripted replies. 
+ * @deprecated
+ */
 final readonly class NoScriptMomentRunner implements ScriptMomentRunner
 {
     public function hasHandler(string $sessionId, string $trigger): bool

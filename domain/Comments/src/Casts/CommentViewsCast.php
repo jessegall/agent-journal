@@ -15,6 +15,8 @@ use Spatie\LaravelData\Support\DataProperty;
 
 /**
  * Reads a list of comment views back from the arrays they travel as, each as the view its type names.
+ *
+ * @deprecated
  */
 final class CommentViewsCast implements Cast
 {

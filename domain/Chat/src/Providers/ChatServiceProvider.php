@@ -65,6 +65,8 @@ use Illuminate\Support\ServiceProvider;
  * Chat's journal dock commands and their signed routes, a session that can no longer take a message shown as a form
  * error on Chat's composer, and the docking the chat owns: the registry of dockable types with the process runs and
  * outputs it docks, the card wire and its TypeScript, and Add to chat on every window that shows a record.
+ *
+ * @deprecated
  */
 final class ChatServiceProvider extends ServiceProvider
 {

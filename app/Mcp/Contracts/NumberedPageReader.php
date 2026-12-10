@@ -14,6 +14,8 @@ use Closure;
 /**
  * Answers a numbered list tool: a first page read from the tool's filters, or the continuation of a page the byte
  * budget shortened.
+ *
+ * @deprecated
  */
 interface NumberedPageReader
 {

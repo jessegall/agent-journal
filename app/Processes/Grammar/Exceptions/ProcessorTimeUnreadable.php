@@ -8,6 +8,8 @@ use RuntimeException;
 
 /**
  * The operating system did not say how much processor time this process spent, so an analysis cannot be timed.
+ *
+ * @deprecated
  */
 final class ProcessorTimeUnreadable extends RuntimeException
 {

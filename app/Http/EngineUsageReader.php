@@ -9,6 +9,9 @@ use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 
+/**
+ * @deprecated
+ */
 final readonly class EngineUsageReader
 {
     private const string PATH = 'storage/installation/service-usage.json';

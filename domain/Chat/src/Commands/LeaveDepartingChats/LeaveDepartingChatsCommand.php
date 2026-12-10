@@ -12,6 +12,8 @@ use Domain\Chat\ChatCommand;
  * in inboxes runs it.
  *
  * @extends ChatCommand<null>
+ *
+ * @deprecated
  */
 final readonly class LeaveDepartingChatsCommand extends ChatCommand
 {

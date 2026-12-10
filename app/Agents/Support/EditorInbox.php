@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Agents\Support;
 
-/** The active inbox and subject the editor and its owner are discussing. */
+/** The active inbox and subject the editor and its owner are discussing. 
+ * @deprecated
+ */
 final readonly class EditorInbox
 {
     public function __construct(

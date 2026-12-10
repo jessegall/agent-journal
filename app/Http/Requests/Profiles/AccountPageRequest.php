@@ -9,6 +9,8 @@ use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The request of one account's page: the account its address names, read beside the list or signed in again.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class AccountPageRequest extends TargetFormRequest

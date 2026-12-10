@@ -13,6 +13,8 @@ use Illuminate\Container\Container;
 /**
  * The read meter of one request, job or command: a stack of open measurements, each counting every event that
  * happens while it is open. It lives for one scope, so two requests of one worker never share counts.
+ *
+ * @deprecated
  */
 final class ReadMeter implements ReadMeterContract
 {

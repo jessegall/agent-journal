@@ -9,6 +9,8 @@ use App\Processes\Grammar\Concerns\UsesGrammarContext;
 
 /**
  * A command to read at the cursor.
+ *
+ * @deprecated
  */
 final readonly class UnparsedCommand
 {

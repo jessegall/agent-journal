@@ -18,6 +18,8 @@ use PhpOption\Some;
 
 /**
  * Reads a stack's current state of a type from the top down, without a lock and without writing.
+ *
+ * @deprecated
  */
 final readonly class CurrentState implements CurrentStateContract
 {

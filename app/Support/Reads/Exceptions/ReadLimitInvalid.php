@@ -8,6 +8,8 @@ use RuntimeException;
 
 /**
  * A configured page size that is not a positive number within the largest page.
+ *
+ * @deprecated
  */
 final class ReadLimitInvalid extends RuntimeException
 {

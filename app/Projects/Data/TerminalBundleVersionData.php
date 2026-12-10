@@ -8,6 +8,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * The launcher bundle a linked folder's stub runs: its version and the SHA-256 it downloads and checks it by.
+ *
+ * @deprecated
  */
 final class TerminalBundleVersionData extends Data
 {

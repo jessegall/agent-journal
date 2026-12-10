@@ -17,6 +17,8 @@ use Domain\Chat\Listeners\Marks\ChatMarkFactory;
  * Which factory makes the chat mark of an event: Chat registers Core's events and other domains' events, by
  * class or interface, once; an event takes its own class's factory, else its nearest registered ancestor's, and two
  * equally near ancestors are refused.
+ *
+ * @deprecated
  */
 final class ChatMarkRegistry
 {

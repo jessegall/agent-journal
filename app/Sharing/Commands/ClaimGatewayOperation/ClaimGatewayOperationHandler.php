@@ -26,6 +26,8 @@ use PhpOption\Some;
  * Claims a gateway operation for the run, which takes the installation over from older runs. An open reuses the run's
  * running endpoint or starts the next version; a close moves the endpoint to closing, or is done at once with none
  * running.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class ClaimGatewayOperationHandler extends SharingCommandHandler

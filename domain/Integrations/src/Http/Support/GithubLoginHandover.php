@@ -10,6 +10,8 @@ use Domain\Integrations\Dtos\VerifiedCredential;
 
 /**
  * The step that hands a sealed GitHub login over to the handover waiting on its code, run as the journal.
+ *
+ * @deprecated
  */
 final readonly class GithubLoginHandover
 {

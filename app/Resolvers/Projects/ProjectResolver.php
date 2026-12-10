@@ -56,6 +56,8 @@ use PhpOption\Option;
  * @method ProjectResolver<T> forShellCommandClassification(string $shellCommandClassificationId)
  * @method ProjectResolver<T> forShellRequest(string $shellRequestId)
  * @method ProjectResolver<T> forLink(string $linkId)
+ *
+ * @deprecated
  */
 class ProjectResolver extends ModelResolver
 {

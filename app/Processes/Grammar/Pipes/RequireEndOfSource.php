@@ -12,6 +12,8 @@ use App\Processes\Grammar\ListRead;
 
 /**
  * A source's list must reach the end of the source; what is left makes the line invalid.
+ *
+ * @deprecated
  */
 final readonly class RequireEndOfSource implements Pipe
 {

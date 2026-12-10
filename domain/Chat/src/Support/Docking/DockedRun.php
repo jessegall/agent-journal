@@ -27,6 +27,8 @@ use Domain\Chat\Support\Cards\Subtitle;
 /**
  * A process run as a dock shows it, from the segments it was read with: the operation it runs, never its arguments,
  * whether it still runs, how long it ran, frozen at its end, how it ended, and the last lines it printed.
+ *
+ * @deprecated
  */
 final readonly class DockedRun implements Dockable
 {

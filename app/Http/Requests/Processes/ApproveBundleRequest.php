@@ -9,6 +9,8 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The module bundle an owner activates: its module, version and the exact digest they reviewed.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class ApproveBundleRequest extends FormRequest

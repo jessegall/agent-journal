@@ -10,6 +10,8 @@ use App\Agents\AgentContext;
 /**
  * An agent call that passed its credential, its signature and its profile pin: the context it acts in and the profile
  * its start was pinned to, loaded once for the request.
+ *
+ * @deprecated
  */
 final readonly class AdmittedAgent
 {

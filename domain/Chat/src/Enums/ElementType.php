@@ -6,6 +6,8 @@ namespace Domain\Chat\Enums;
 
 /**
  * Every kind of element a dock card is built from; the containers hold children, the leaves hold none.
+ *
+ * @deprecated
  */
 enum ElementType: string
 {

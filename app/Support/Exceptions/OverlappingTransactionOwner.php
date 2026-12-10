@@ -9,6 +9,8 @@ use RuntimeException;
 /**
  * A second transaction owner opened on another connection while one already holds an event unit: they would share
  * Laravel's one transaction manager, so a callback or a released fact could bind to the other's transaction.
+ *
+ * @deprecated
  */
 final class OverlappingTransactionOwner extends RuntimeException
 {

@@ -19,6 +19,8 @@ use App\Support\Storage\FrameRecordList;
 /**
  * Rebuilds an agent's stack from its stored frames: the one ready bottom state and every state built from the values
  * its frame saved, finished ones included. Restoring reads no other row and removes, writes and calls nothing.
+ *
+ * @deprecated
  */
 final readonly class StackRestorer
 {

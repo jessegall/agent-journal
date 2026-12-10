@@ -12,6 +12,8 @@ use App\Processes\ProcessCommand;
  * checksums; only segments whose every byte matches become complete again.
  *
  * @extends ProcessCommand<RestoredCaptureState>
+ *
+ * @deprecated
  */
 final readonly class VerifyRestoredOutputCommand extends ProcessCommand
 {

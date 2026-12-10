@@ -12,6 +12,9 @@ use App\Mcp\Contracts\JobPermissionReader as JobPermissionReaderContract;
 use App\Mcp\Tools\JournalReadTool;
 use App\Mcp\Tools\JournalTool;
 
+/**
+ * @deprecated
+ */
 final readonly class JobPermissionReader implements JobPermissionReaderContract
 {
     public function __construct(

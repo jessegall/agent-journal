@@ -10,6 +10,8 @@ use Inertia\Response;
 
 /**
  * Setup's step that asks for the user's name.
+ *
+ * @deprecated
  */
 final readonly class ShowAccountNameController extends JournalController
 {

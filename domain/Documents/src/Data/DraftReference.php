@@ -10,6 +10,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * An open draft as its editor holds it: the document, an opaque token, the version to edit and the base revision.
+ *
+ * @deprecated
  */
 final class DraftReference extends Data
 {

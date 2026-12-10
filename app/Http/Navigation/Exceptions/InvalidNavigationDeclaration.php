@@ -6,6 +6,8 @@ namespace App\Http\Navigation\Exceptions;
 
 /**
  * A navigation item that the application refuses to start with.
+ *
+ * @deprecated
  */
 final class InvalidNavigationDeclaration extends ClientDeclarationError
 {

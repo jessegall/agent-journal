@@ -9,6 +9,8 @@ use Domain\Scripts\Enums\ScriptRunStatus;
 
 /**
  * A profile's script run finished in the state given.
+ *
+ * @deprecated
  */
 final readonly class ScriptRunFinished implements Event
 {

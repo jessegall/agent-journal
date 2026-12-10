@@ -13,6 +13,8 @@ use App\Settings\SettingCommand;
  * Stores a setting's value, or its chosen option, as the owner's next revision, or lets it follow its default again.
  *
  * @extends SettingCommand<SettingsChange>
+ *
+ * @deprecated
  */
 final readonly class SetSettingCommand extends SettingCommand
 {

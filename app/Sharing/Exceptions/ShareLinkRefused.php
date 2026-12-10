@@ -13,6 +13,8 @@ use RuntimeException;
 /**
  * A public share link that leads nowhere: malformed or unknown, told apart only in the code, never in the words, and
  * never with the link itself.
+ *
+ * @deprecated
  */
 final class ShareLinkRefused extends RuntimeException implements CodedRefusal, CommandRefusal
 {

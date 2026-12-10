@@ -20,6 +20,8 @@ use Domain\Chat\Support\Cards\Subtitle;
 /**
  * What a chat mark's dialog shows under its header: the text of the skill it names with a button to open the skill,
  * else the detail its snapshot keeps.
+ *
+ * @deprecated
  */
 final readonly class MarkContent
 {

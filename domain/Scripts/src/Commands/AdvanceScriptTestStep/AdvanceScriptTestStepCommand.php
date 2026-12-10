@@ -8,6 +8,8 @@ use Domain\Scripts\ScriptCommand;
 
 /**
  * @extends ScriptCommand<bool>
+ *
+ * @deprecated
  */
 final readonly class AdvanceScriptTestStepCommand extends ScriptCommand
 {

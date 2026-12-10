@@ -42,6 +42,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property-read AgentSession $session
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class SessionDriver extends JournalModel implements SessionRecord
 {

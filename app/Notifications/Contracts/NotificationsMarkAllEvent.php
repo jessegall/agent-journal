@@ -8,6 +8,8 @@ use App\States\Contracts\Events\Event;
 
 /**
  * A step of marking every notification read: started, advanced or finished.
+ *
+ * @deprecated
  */
 interface NotificationsMarkAllEvent extends Event
 {

@@ -40,6 +40,8 @@ use PhpOption\Option;
  * @method PendingAgentMessageResolver<T> oldestFirst()
  * @method PendingAgentMessageResolver<T> newestFirst()
  * @method PendingAgentMessageResolver<T> updatedSince(CarbonImmutable $moment)
+ *
+ * @deprecated
  */
 class PendingAgentMessageResolver extends ModelResolver
 {

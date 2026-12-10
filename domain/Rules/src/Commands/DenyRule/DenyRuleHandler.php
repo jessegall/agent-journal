@@ -11,6 +11,8 @@ use Domain\Rules\Resolvers\RuleResolver;
 
 /**
  * Denies the rule once, under its row lock, and notifies listeners once that has committed.
+ *
+ * @deprecated
  */
 final readonly class DenyRuleHandler extends RuleCommandHandler
 {

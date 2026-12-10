@@ -27,6 +27,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property-read SkillRevision $skillRevision
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class SkillRefreshRequest extends JournalModel implements RootModel
 {

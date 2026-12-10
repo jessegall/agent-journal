@@ -6,6 +6,8 @@ namespace App\States\Engine\Enums;
 
 /**
  * The delivery stage at which an event can fail.
+ *
+ * @deprecated
  */
 enum StateEventStage: string
 {

@@ -28,6 +28,8 @@ use PhpOption\Option;
  * Every MCP tool, resource and overview contribution class Core and the domains offer, checked as each is added: one
  * class per tool name and resource URI, snake_case tool names, and each profile's discovery budget. It holds class
  * names and their sizes only, never a tool built to answer a call.
+ *
+ * @deprecated
  */
 final class McpCatalogue implements JournalToolNameList, McpRegistration
 {

@@ -34,6 +34,8 @@ use Psr\Log\LoggerInterface;
  * One run of the sharing supervisor, in three committed steps per gateway operation: it claims the operation on the
  * bus, opens or closes the gateway outside every transaction, and records the outcome on the bus. A new run takes the
  * gateways over and reopens each configuration that serves a live share.
+ *
+ * @deprecated
  */
 final class SharingSupervisor
 {

@@ -10,6 +10,8 @@ use RuntimeException;
 /**
  * A problem action the owner is shown the reason for: the problem changed since they saw it, or the action does not
  * apply to it.
+ *
+ * @deprecated
  */
 final class ProblemRefused extends RuntimeException implements CommandRefusal
 {

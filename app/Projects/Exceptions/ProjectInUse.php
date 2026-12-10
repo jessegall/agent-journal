@@ -12,6 +12,8 @@ use RuntimeException;
 
 /**
  * A project change refused because agents still work in the project: it names each of them.
+ *
+ * @deprecated
  */
 final class ProjectInUse extends RuntimeException implements CodedRefusal, CommandRefusal
 {

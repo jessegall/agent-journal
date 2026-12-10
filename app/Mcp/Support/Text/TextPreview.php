@@ -6,6 +6,8 @@ namespace App\Mcp\Support\Text;
 
 /**
  * The start of a text within a number of bytes, ending in … when the text was longer, so a reader sees it was cut.
+ *
+ * @deprecated
  */
 final class TextPreview
 {

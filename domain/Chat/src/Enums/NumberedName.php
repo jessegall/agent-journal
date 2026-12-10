@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Enums;
 
+/**
+ * @deprecated
+ */
 enum NumberedName: string
 {
     case Chat = 'Chat';

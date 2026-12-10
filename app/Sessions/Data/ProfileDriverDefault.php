@@ -8,6 +8,9 @@ use App\Drivers\DriverKey;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
+/**
+ * @deprecated
+ */
 #[TypeScript]
 final class ProfileDriverDefault extends Data
 {

@@ -12,6 +12,8 @@ use App\Support\Data\RecordIdentity;
  * The owner signs a saved account in again by the method it was signed in with; the answer is the sign-in.
  *
  * @extends AccountCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class SignInAgainCommand extends AccountCommand implements ReceiptCommand
 {

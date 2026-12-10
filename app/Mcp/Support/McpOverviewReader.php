@@ -14,6 +14,8 @@ use Illuminate\Contracts\Container\Container;
 /**
  * The calling agent's overview: who it is in this session, the state its stack answers from, and each owner's
  * section of counts. It reads; it changes nothing and shows no other agent's numbers.
+ *
+ * @deprecated
  */
 final readonly class McpOverviewReader
 {

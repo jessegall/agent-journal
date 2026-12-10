@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * Where a record or one of its steps stands, as one word in a tone, such as Blocked in warn.
+ *
+ * @deprecated
  */
 final class RecordStanding extends Dto
 {

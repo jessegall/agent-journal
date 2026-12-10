@@ -16,6 +16,8 @@ use Illuminate\Support\Str;
 
 /**
  * Saves an earlier revision's content as a new revision of a stored skill.
+ *
+ * @deprecated
  */
 final class SkillRestoreCommand extends Command
 {

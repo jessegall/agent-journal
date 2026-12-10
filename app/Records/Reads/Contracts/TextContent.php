@@ -10,6 +10,8 @@ use App\Support\Text\Dtos\TextVersion;
 /**
  * A record whose text can be read in versions, so a comment or a reader can point at an exact place in one version.
  * The owner supplies the text; Core slices, checks and shows it.
+ *
+ * @deprecated
  */
 interface TextContent
 {

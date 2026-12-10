@@ -9,6 +9,8 @@ use Domain\Comments\Models\Comment;
 
 /**
  * Where a page of comments ended: the written time and id of its last comment, the next page starts after it.
+ *
+ * @deprecated
  */
 final readonly class CommentCursor
 {

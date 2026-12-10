@@ -18,6 +18,8 @@ use PhpOption\Option;
 /**
  * Binds a published result to the check of the task that runs on its process run, when the result is current and
  * available and such a task exists.
+ *
+ * @deprecated
  */
 final readonly class BindTaskVerificationHandler extends TaskCommandHandler
 {

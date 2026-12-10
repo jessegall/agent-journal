@@ -11,6 +11,8 @@ use Domain\Chat\ChatCommand;
  * listeners of those facts run it.
  *
  * @extends ChatCommand<null>
+ *
+ * @deprecated
  */
 final readonly class ReloadChatMessageCommand extends ChatCommand
 {

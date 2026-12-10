@@ -8,6 +8,9 @@ use App\Agents\Dtos\AgentStart;
 use App\Http\Requests\RenameRequest;
 use Illuminate\Container\Attributes\Scoped;
 
+/**
+ * @deprecated
+ */
 #[Scoped]
 final class RenameAgentRequest extends RenameRequest
 {

@@ -10,6 +10,8 @@ use App\Processes\Grammar\SubstitutionsRead;
 
 /**
  * Hands on the owner every substitution of the word was read into.
+ *
+ * @deprecated
  */
 final readonly class CompleteSubstitution implements Pipe
 {

@@ -25,6 +25,8 @@ use PhpOption\Option;
 /**
  * Reads the restarts a chat docks through the chat's agents, under their own record type, so the chat mark reads the
  * same card.
+ *
+ * @deprecated
  */
 final readonly class RestartDockableProvider implements DockableProvider
 {

@@ -10,6 +10,8 @@ use Domain\Scripts\ScriptCommand;
  * Cancels one script test run. Only AdvanceScriptTestStep, CancelScriptTest run it.
  *
  * @extends ScriptCommand<null>
+ *
+ * @deprecated
  */
 final readonly class CancelScriptTestRunCommand extends ScriptCommand
 {

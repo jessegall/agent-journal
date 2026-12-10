@@ -18,6 +18,8 @@ use Illuminate\Database\QueryException;
  * Reads the project's active rule revisions and its approved module bundles, and the rule registry they make with
  * Core's built-ins; a store that cannot be read refuses classification. The class using it takes the startup
  * ShellRuleRegistry named startupRules, an ActiveRuleSet named activeRules and an AgentTextRenderer named texts.
+ *
+ * @deprecated
  */
 trait ResolvesProjectRules
 {

@@ -9,6 +9,8 @@ use App\Processes\Grammar\Unparsed\UnparsedSubstitutionWord;
 
 /**
  * A redirect read up to its substitutions: the redirect itself, and the word whose substitutions are read next.
+ *
+ * @deprecated
  */
 final readonly class RedirectProgress
 {

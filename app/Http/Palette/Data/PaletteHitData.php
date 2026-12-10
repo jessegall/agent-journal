@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One hit as the palette shows it: its source, title, excerpt and tier, the record, and the page that opens it at
  * the same target the agent's open action names; no page when the record has none.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class PaletteHitData extends Data

@@ -9,6 +9,9 @@ use Domain\Documents\Enums\AttentionStatus;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Dto;
 
+/**
+ * @deprecated
+ */
 final class Publication extends Dto
 {
     public function __construct(

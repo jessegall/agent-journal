@@ -11,6 +11,8 @@ use Domain\Tasks\TaskCommand;
  * task or a prerequisite may ask for it.
  *
  * @extends TaskCommand<null>
+ *
+ * @deprecated
  */
 final readonly class RefreshTaskDependencyCommand extends TaskCommand
 {

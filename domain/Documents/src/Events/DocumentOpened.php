@@ -12,6 +12,8 @@ use Domain\Documents\Contracts\DraftEvent;
 
 /**
  * A document's draft was opened. It carries the document, never the text or the draft token.
+ *
+ * @deprecated
  */
 final readonly class DocumentOpened implements ClientUpdate, DocumentEvent, DraftEvent, ListSubjectFact
 {

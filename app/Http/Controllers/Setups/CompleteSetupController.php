@@ -13,6 +13,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * Finishes the owner's setup and returns to the journal.
+ *
+ * @deprecated
  */
 final readonly class CompleteSetupController
 {

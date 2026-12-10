@@ -58,6 +58,8 @@ use Illuminate\Database\Eloquent\MassPrunable;
  * @property-read RecordedWrite $to_operation
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class ShellReceipt extends JournalModel implements Prunable, RootModel
 {

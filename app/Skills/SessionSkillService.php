@@ -14,6 +14,8 @@ use App\Support\Files\Enums\RootFolder;
 /**
  * Writes a session's skills folder on the session skills volume, which each of its runs mounts read-only where its
  * driver reads skills, from the skills the session was handed; and removes it once the session ended.
+ *
+ * @deprecated
  */
 final readonly class SessionSkillService
 {

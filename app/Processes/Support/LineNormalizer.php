@@ -8,6 +8,8 @@ namespace App\Processes\Support;
  * Applies the terminal sequences a reader supports to one line: colour and style codes are dropped, and a carriage
  * return keeps only the text written after it. Any other control character is destructive and stays, so the line
  * reads as unrecognized.
+ *
+ * @deprecated
  */
 final readonly class LineNormalizer
 {

@@ -18,6 +18,9 @@ use Domain\Plans\Support\States\StartPayloads\PlanReviewStart;
 use Domain\Plans\Support\States\StartPayloads\PlanWorkStart;
 use Generator;
 
+/**
+ * @deprecated
+ */
 #[StateType('plans.root', schemaVersion: 1)]
 final class PlanRootState extends SessionRootState
 {

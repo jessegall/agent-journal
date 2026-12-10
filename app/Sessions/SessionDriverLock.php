@@ -9,6 +9,8 @@ use Closure;
 
 /**
  * Serializes external driver work for the same session.
+ *
+ * @deprecated
  */
 final readonly class SessionDriverLock
 {

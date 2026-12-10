@@ -10,6 +10,8 @@ use Spatie\LaravelData\Data;
 /**
  * The run of failed stops in a row with the same failure: how many, the failure and the attempt counted last, so a
  * retried stop counts its attempt once. Its state alone holds it and changes it.
+ *
+ * @deprecated
  */
 final class UnchangedFailureRun extends Data
 {

@@ -13,6 +13,8 @@ use Domain\Tasks\Models\Task;
 /**
  * Drafts a task from three answers: what is done becomes its title, how it is known done and what it leaves alone its
  * brief. The draft is made by rule; nothing is saved until the form is sent.
+ *
+ * @deprecated
  */
 final readonly class TaskDraftBuilder implements DraftBuilder
 {

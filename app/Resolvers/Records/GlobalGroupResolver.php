@@ -36,6 +36,8 @@ use PhpOption\Option;
  * @method GlobalGroupResolver<T> oldestFirst()
  * @method GlobalGroupResolver<T> newestFirst()
  * @method GlobalGroupResolver<T> updatedSince(CarbonImmutable $moment)
+ *
+ * @deprecated
  */
 class GlobalGroupResolver extends ModelResolver
 {

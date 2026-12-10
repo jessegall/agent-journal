@@ -8,6 +8,8 @@ use App\Agents\Dtos\AgentText;
 
 /**
  * A shell option statement to read as a simple command, with the reason it is not supported.
+ *
+ * @deprecated
  */
 final readonly class UnparsedOptionStatement
 {

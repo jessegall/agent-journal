@@ -14,6 +14,8 @@ use App\Search\Stored\Data\StoredSearchProgress;
  * The private state of one search between calls: its words and scope, the sources fixed at its start with their
  * progress, the identities already shown, the last one shown, and how many calls in a row published nothing.
  * It holds descriptors only, never a title or excerpt.
+ *
+ * @deprecated
  */
 final class SearchProgress
 {

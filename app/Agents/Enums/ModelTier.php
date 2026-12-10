@@ -9,6 +9,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * How demanding the work a profile does is, from which a start takes its default model: each driver family names one
  * model per tier.
+ *
+ * @deprecated
  */
 #[TypeScript]
 enum ModelTier: int

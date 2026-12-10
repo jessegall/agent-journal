@@ -12,6 +12,8 @@ use App\Drivers\DriverKey;
  * driver ends it and starts one on the new choice, and an agent with no session starts one.
  *
  * @extends AgentCommand<null>
+ *
+ * @deprecated
  */
 final readonly class SwitchAgentCommand extends AgentCommand
 {

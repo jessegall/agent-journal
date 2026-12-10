@@ -10,6 +10,8 @@ use Domain\Rules\RuleCommand;
  * Ends a rule, so it no longer holds. Only the user may: an agent is refused on every surface.
  *
  * @extends RuleCommand<null>
+ *
+ * @deprecated
  */
 final readonly class RemoveRuleCommand extends RuleCommand
 {

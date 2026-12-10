@@ -6,6 +6,8 @@ namespace App\Agents\Enums;
 
 /**
  * A setting of a running agent whose change restarts it, so its next run works with the new value.
+ *
+ * @deprecated
  */
 enum RestartSetting: string
 {

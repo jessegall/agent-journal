@@ -15,6 +15,8 @@ use App\Support\Data\RecordIdentity;
  * live session and account, and the profile used for the start, are read without locks.
  *
  * @extends AgentCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 #[NeedsOneSnapshot]
 final readonly class StartAgentCommand extends AgentCommand

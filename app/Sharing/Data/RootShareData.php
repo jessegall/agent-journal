@@ -13,6 +13,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A share or an open proposal of the record on its preview page, which a confirmed preview refreshes or approves.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class RootShareData extends Data

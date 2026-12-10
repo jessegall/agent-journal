@@ -8,6 +8,8 @@ namespace App\Search\Enums;
  * How one search call ends: complete, more or pending to continue, retryable after a source timed out, incomplete,
  * no_sources, restart for fresh words, a scope the caller cannot search as typed, or result_too_large when not one hit
  * fits an answer.
+ *
+ * @deprecated
  */
 enum SearchStatus: string
 {

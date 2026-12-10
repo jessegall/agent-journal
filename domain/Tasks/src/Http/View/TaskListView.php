@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One page of tasks by the list's filters, with how many match and the last page.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class TaskListView extends Data

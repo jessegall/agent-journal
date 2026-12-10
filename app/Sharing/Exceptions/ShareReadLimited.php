@@ -12,6 +12,8 @@ use RuntimeException;
 
 /**
  * Too many public reads in a minute: of one share, or of links that lead nowhere.
+ *
+ * @deprecated
  */
 final class ShareReadLimited extends RuntimeException implements CodedRefusal, CommandRefusal
 {

@@ -13,6 +13,8 @@ use Illuminate\Container\Attributes\Scoped;
  * Marks one notification receipt of the caller read.
  *
  * @extends DataFormRequest<NotificationReceiptReference>
+ *
+ * @deprecated
  */
 #[Scoped]
 final class MarkNotificationReadRequest extends DataFormRequest

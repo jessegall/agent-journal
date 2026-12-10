@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A whole-number setting's value.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class IntegerValueData extends Data implements CatalogueValue

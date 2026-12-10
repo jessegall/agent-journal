@@ -12,6 +12,8 @@ use Carbon\CarbonImmutable;
 
 /**
  * Makes the one change of the agent session its command names.
+ *
+ * @deprecated
  */
 final readonly class RequestAgentSessionDepartureHandler implements CommandHandler
 {

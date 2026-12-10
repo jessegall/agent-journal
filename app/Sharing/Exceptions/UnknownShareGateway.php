@@ -12,6 +12,8 @@ use RuntimeException;
 
 /**
  * A gateway setting names a key no share gateway is registered under.
+ *
+ * @deprecated
  */
 final class UnknownShareGateway extends RuntimeException implements CodedRefusal, CommandRefusal
 {

@@ -43,6 +43,8 @@ use PhpOption\Option;
  * @method ShellRequestResolver<T> updatedSince(CarbonImmutable $moment)
  * @method ShellRequestResolver<T> ofProject(string $projectId)
  * @method ShellRequestResolver<T> forRuleProposal(string $ruleProposalId)
+ *
+ * @deprecated
  */
 class ShellRequestResolver extends ModelResolver
 {

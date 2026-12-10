@@ -47,6 +47,8 @@ use PhpOption\Option;
  * @method ProjectExportAttemptResolver<T> createdAfter(CarbonImmutable $moment)
  * @method ProjectExportAttemptResolver<T> oldestFirst()
  * @method ProjectExportAttemptResolver<T> updatedSince(CarbonImmutable $moment)
+ *
+ * @deprecated
  */
 class ProjectExportAttemptResolver extends ModelResolver
 {

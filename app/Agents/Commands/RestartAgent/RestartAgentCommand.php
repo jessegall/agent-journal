@@ -13,6 +13,8 @@ use App\Agents\Enums\RestartSetting;
  * it runs none. It answers the restart's id, or none when the agent runs no session.
  *
  * @extends AgentCommand<string>
+ *
+ * @deprecated
  */
 final readonly class RestartAgentCommand extends AgentCommand
 {

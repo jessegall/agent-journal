@@ -18,6 +18,8 @@ use PhpOption\Option;
  * What an agent runs as, its driver: its Dockerfile holds only the driver's own steps, which go into the base agent
  * Dockerfile at its driver marker; it says how it runs one message with a model and an effort, and where
  * it reads its login.
+ *
+ * @deprecated
  */
 interface AgentDriver
 {

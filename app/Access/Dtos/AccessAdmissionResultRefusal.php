@@ -12,6 +12,8 @@ use Spatie\LaravelData\Dto;
 /**
  * Why a line was refused, at which node and source text, how to correct it, and the command request that holds the
  * work when one does; nothing of the line started. Secrets in assignments and addresses are never shown.
+ *
+ * @deprecated
  */
 final class AccessAdmissionResultRefusal extends Dto
 {

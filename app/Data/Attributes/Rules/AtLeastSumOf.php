@@ -11,6 +11,8 @@ use Spatie\LaravelData\Support\Validation\ValidationPath;
 
 /**
  * Asks that a number be at least the sum of the named field over the items of the sibling list.
+ *
+ * @deprecated
  */
 #[Attribute(Attribute::TARGET_PROPERTY | Attribute::TARGET_PARAMETER)]
 final class AtLeastSumOf extends CustomValidationAttribute

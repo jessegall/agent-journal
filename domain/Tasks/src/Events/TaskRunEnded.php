@@ -8,6 +8,8 @@ use Domain\Tasks\Contracts\TaskRunEvent;
 
 /**
  * A task's run ended with its outcome.
+ *
+ * @deprecated
  */
 final readonly class TaskRunEnded implements TaskEvent, TaskRunEvent
 {

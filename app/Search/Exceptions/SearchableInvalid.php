@@ -8,6 +8,8 @@ use LogicException;
 
 /**
  * A domain declared a searchable whose key, label or classes the search cannot use.
+ *
+ * @deprecated
  */
 final class SearchableInvalid extends LogicException
 {

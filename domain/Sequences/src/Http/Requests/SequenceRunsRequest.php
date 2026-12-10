@@ -11,6 +11,8 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The runs list's address: the actor whose runs it shows, when one was chosen, and the page.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class SequenceRunsRequest extends FormRequest

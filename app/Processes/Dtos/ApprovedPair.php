@@ -12,6 +12,8 @@ use Spatie\LaravelData\Dto;
 /**
  * The active approved declaration of an operation with its verification contract and the proven reader it was
  * approved with.
+ *
+ * @deprecated
  */
 final class ApprovedPair extends Dto
 {

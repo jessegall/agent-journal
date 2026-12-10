@@ -12,6 +12,8 @@ use App\Skills\Enums\ConditionOutcome;
 /**
  * Matches when every child matches. Any child that does not match decides first; otherwise an unavailable child makes
  * the whole unavailable.
+ *
+ * @deprecated
  */
 final readonly class AllSkillCondition implements SkillCondition
 {

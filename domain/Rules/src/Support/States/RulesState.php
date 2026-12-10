@@ -22,6 +22,8 @@ use Generator;
 /**
  * The project's rules, right above the root of every stack: at each session start and after each compaction it
  * notifies the agent every active rule, oldest first, so a rule switched off is gone at the next of them.
+ *
+ * @deprecated
  */
 #[StateType('rules.rules', schemaVersion: 1)]
 final class RulesState extends AgentState implements BaseState, SubjectState, UniqueState

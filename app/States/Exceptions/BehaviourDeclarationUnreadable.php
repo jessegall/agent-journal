@@ -7,6 +7,9 @@ namespace App\States\Exceptions;
 use PhpParser\Error;
 use RuntimeException;
 
+/**
+ * @deprecated
+ */
 final class BehaviourDeclarationUnreadable extends RuntimeException
 {
     public static function missingSource(string $state): self

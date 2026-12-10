@@ -10,6 +10,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * The plans an agent works on, oldest first: the last one is the plan in focus. It always holds one at least.
+ *
+ * @deprecated
  */
 final class PlansInHand extends Data
 {

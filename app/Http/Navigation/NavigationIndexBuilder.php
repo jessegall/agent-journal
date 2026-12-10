@@ -15,6 +15,8 @@ use Psr\Log\LoggerInterface;
  * Builds this request's navigation index: gates each item before its children are read, merges the declared children
  * with those a reader lists, drops a listed item whose key is declared, listed twice or repeats an ancestor, then
  * prunes headings left empty and orders every level, so install order never shows.
+ *
+ * @deprecated
  */
 final readonly class NavigationIndexBuilder
 {

@@ -6,6 +6,8 @@ namespace App\Skills\Contracts;
 
 /**
  * A domain or module that supplies skills: it lists their classes, and each class is one skill.
+ *
+ * @deprecated
  */
 interface SkillProvider
 {

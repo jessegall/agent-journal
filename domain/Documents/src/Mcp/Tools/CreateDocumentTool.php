@@ -19,6 +19,9 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 use PhpOption\None;
 use PhpOption\Option;
 
+/**
+ * @deprecated
+ */
 #[IsIdempotent]
 #[IsDestructive(false)]
 #[Name('documents_create')]

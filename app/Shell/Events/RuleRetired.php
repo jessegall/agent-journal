@@ -9,6 +9,8 @@ use App\Shell\Models\ClassificationRule;
 
 /**
  * A project owner retired a command rule: new admissions stop relying on it, processes already started run on.
+ *
+ * @deprecated
  */
 final readonly class RuleRetired implements ActiveRuleChange, ShellEvent
 {

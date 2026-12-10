@@ -15,6 +15,8 @@ use App\Processes\Support\PipelineAdapter;
  * Reads the substitutions of a redirect through the substitutions pipeline.
  *
  * @extends PipelineAdapter<RedirectProgress, SubstitutionsRead>
+ *
+ * @deprecated
  */
 final readonly class ParseRedirectSubstitution extends PipelineAdapter
 {

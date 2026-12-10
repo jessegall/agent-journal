@@ -22,6 +22,8 @@ use PhpOption\Option;
 /**
  * A committed chunk of a check's segment is read at once by the segment's approved reader; a segment with no approved pair is
  * left to its activity view.
+ *
+ * @deprecated
  */
 #[InCommandTransaction]
 final readonly class ReadOutputLive implements Listener

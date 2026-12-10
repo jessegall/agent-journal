@@ -12,6 +12,8 @@ use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Keeps the rows made or changed in a window, newest change first, and gives each as a change for a source to list.
+ *
+ * @deprecated
  */
 trait FindsChangedRecords
 {

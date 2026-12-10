@@ -8,6 +8,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * Why the endpoint did not answer a hook call.
+ *
+ * @deprecated
  */
 final class HookFailure extends Data
 {

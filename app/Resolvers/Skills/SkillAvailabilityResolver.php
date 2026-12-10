@@ -15,6 +15,8 @@ use Illuminate\Container\Attributes\Scoped;
  * access to each skill; a session without a profile has no access of its own.
  *
  * @extends AbstractResolver<SkillAvailability>
+ *
+ * @deprecated
  */
 #[Scoped]
 final class SkillAvailabilityResolver extends AbstractResolver

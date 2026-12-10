@@ -7,6 +7,8 @@ namespace App\Http\Contracts;
 /**
  * Data a live prop follows by name: the page that shows it reads it again when its event is broadcast, for all of it
  * or for one subject.
+ *
+ * @deprecated
  */
 interface LivePageData
 {

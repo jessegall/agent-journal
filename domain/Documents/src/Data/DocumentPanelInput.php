@@ -14,6 +14,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * The document a side panel shows: by its number, as a link in a text names it, or by its id, as a search hit or a
  * chat card does.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class DocumentPanelInput extends Data

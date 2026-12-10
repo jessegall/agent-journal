@@ -13,6 +13,8 @@ use App\Projects\ProjectCommand;
  * importing a repository runs it.
  *
  * @extends ProjectCommand<ExportKey>
+ *
+ * @deprecated
  */
 final readonly class RequestManagedProjectExportCommand extends ProjectCommand
 {

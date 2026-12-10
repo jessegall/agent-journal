@@ -10,6 +10,8 @@ use Domain\Tasks\Data\TaskGraphSuggestion;
 /**
  * Suggests the waits a plan's tasks need: phase order already keeps a later phase back, so a wait on a task of an
  * earlier phase adds nothing, and neither does a wait other waits already imply. It only ever leaves waits out.
+ *
+ * @deprecated
  */
 final readonly class PlanWaitSuggester
 {

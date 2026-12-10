@@ -14,6 +14,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One item that needs the owner: what it is, a line on where it comes from, and the one action that answers it, which
  * opens its record in a side panel when it names one and its address otherwise.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class HomeNeedData extends Data

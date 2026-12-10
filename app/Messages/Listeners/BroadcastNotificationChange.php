@@ -18,6 +18,8 @@ use PhpOption\Option;
  * Turns a committed change of a scope's receipts into one content-free signal on its user's channel, under the event
  * the notification head is read again on; a scope of an agent has no browser and is told nothing. It receives the fact
  * only after the commit, so a rolled-back change sends nothing.
+ *
+ * @deprecated
  */
 final readonly class BroadcastNotificationChange implements Listener
 {

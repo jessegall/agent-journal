@@ -8,6 +8,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * A turn Codex started or ended, by its id and its status.
+ *
+ * @deprecated
  */
 final class CodexTurn extends Dto
 {

@@ -9,6 +9,8 @@ use LogicException;
 /**
  * A domain registered a shareable record type twice, or with a model that is not Shareable or a class that is no
  * share record provider.
+ *
+ * @deprecated
  */
 final class ShareRecordInvalid extends LogicException
 {

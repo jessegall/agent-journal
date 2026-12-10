@@ -20,6 +20,9 @@ use Domain\Tasks\Models\TaskRun;
 use Domain\Tasks\Resolvers\TaskResolver;
 use Generator;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 
 final readonly class ResumeTaskRunHandler extends TaskCommandHandler

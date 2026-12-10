@@ -13,6 +13,8 @@ use Domain\Plans\PlanCommand;
  * tasks change until the review is decided or cancelled; a reviewing plan does not start.
  *
  * @extends PlanCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class RequestPlanReviewCommand extends PlanCommand
 {

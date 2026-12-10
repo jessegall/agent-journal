@@ -13,6 +13,8 @@ use Domain\Scripts\Data\TextOperand;
 
 /**
  * What a script instruction acts on: a named command it runs, a condition it tests, or a text it says.
+ *
+ * @deprecated
  */
 enum ScriptOperandType: string
 {

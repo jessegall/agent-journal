@@ -9,6 +9,9 @@ use Domain\Scripts\Enums\DiagnosticCode;
 use Domain\Scripts\Exceptions\ScriptSyntaxError;
 use Spatie\LaravelData\Dto;
 
+/**
+ * @deprecated
+ */
 final class ScriptLine extends Dto
 {
     private function __construct(

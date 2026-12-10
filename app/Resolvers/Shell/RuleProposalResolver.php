@@ -40,6 +40,8 @@ use PhpOption\Option;
  * @method RuleProposalResolver<T> newestFirst()
  * @method RuleProposalResolver<T> updatedSince(CarbonImmutable $moment)
  * @method RuleProposalResolver<T> ofProject(string $projectId)
+ *
+ * @deprecated
  */
 class RuleProposalResolver extends ModelResolver
 {

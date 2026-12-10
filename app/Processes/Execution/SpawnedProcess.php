@@ -9,6 +9,8 @@ use App\Processes\Dtos\SegmentEnd;
 /**
  * One external segment started with proc_open from an argv array, never a shell string. It hands each piece of its output
  * to a callback as it is read and reports its own end: an exit status, or the signal that killed it.
+ *
+ * @deprecated
  */
 final class SpawnedProcess
 {

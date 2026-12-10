@@ -10,6 +10,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * Identifies a published document and its revision in a read result.
+ *
+ * @deprecated
  */
 final class DocumentReadCard extends Data
 {

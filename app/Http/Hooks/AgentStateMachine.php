@@ -25,6 +25,8 @@ use Closure;
 /**
  * Answers one hook call: accepts the incoming work, then runs ReplyHookPipeline in one admitted stack transaction.
  * A call answered before leaves that transaction with its recorded reply, and nothing is kept when any step fails.
+ *
+ * @deprecated
  */
 final readonly class AgentStateMachine
 {

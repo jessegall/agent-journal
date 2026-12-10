@@ -12,6 +12,8 @@ use Domain\Profiles\ProfileCommand;
  * The result is how many profiles were retired.
  *
  * @extends ProfileCommand<int>
+ *
+ * @deprecated
  */
 final readonly class RevokeProfilesCommand extends ProfileCommand
 {

@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One reminder in the Reminders list: its title and its state, and when it is due, which the row shows in the
  * viewer's own time.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ReminderListItemData extends ListPageItemData

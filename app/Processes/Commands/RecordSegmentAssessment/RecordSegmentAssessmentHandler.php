@@ -33,6 +33,9 @@ use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 
 /**

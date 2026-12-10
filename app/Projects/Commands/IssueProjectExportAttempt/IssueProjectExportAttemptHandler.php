@@ -16,6 +16,8 @@ use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Issues a new export request of the actor, cancelling the requests it still has open.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class IssueProjectExportAttemptHandler implements CommandHandler

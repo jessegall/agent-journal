@@ -20,6 +20,8 @@ use Illuminate\Contracts\Container\Container;
  * Which published sources one reader may search now: its owner and every domain the owner requires are available,
  * and its access policy lets the reader in. Discovery, scope resolution, dispatch, resume and open all ask here,
  * so a source the reader may not search reads exactly as one that does not exist.
+ *
+ * @deprecated
  */
 final readonly class SearchSourceCatalogue implements SearchSourceCatalogueContract
 {

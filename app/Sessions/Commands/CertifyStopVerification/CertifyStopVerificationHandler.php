@@ -9,6 +9,9 @@ use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Support\Exceptions\StopVerificationMissing;
 
+/**
+ * @deprecated
+ */
 final readonly class CertifyStopVerificationHandler implements CommandHandler
 {
     /**

@@ -14,6 +14,8 @@ use Domain\Chat\ChatCommand;
  * membership and the docked record's visibility and ownership are read without locks.
  *
  * @extends ChatCommand<null>
+ *
+ * @deprecated
  */
 #[NeedsOneSnapshot]
 final readonly class DockRestartCommand extends ChatCommand

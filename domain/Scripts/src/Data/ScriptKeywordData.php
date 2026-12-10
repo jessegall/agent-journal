@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One keyword of the script language as an editor offers it: its token, kind, form, documentation, the ports a
  * statement leaves by, and whether its owning domain is available now.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ScriptKeywordData extends Data

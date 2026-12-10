@@ -40,6 +40,8 @@ use PhpOption\Option;
  * @method ShellCommandClassificationResolver<T> newestFirst()
  * @method ShellCommandClassificationResolver<T> updatedSince(CarbonImmutable $moment)
  * @method ShellCommandClassificationResolver<T> ofProject(string $projectId)
+ *
+ * @deprecated
  */
 class ShellCommandClassificationResolver extends ModelResolver
 {

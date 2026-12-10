@@ -13,6 +13,8 @@ use Domain\Tasks\Enums\TaskStatus;
  * A task run started for an agent and session, raised by the task inside the transaction that started it. Plans
  * reads the started task's plan and moves its phase tallies from the state the task left in that transaction; its
  * listeners are named as text so Tasks does not depend on Plans. It names the id of its entry in the task's history.
+ *
+ * @deprecated
  */
 #[TransactionListenerConsent]
 final readonly class TaskStarted implements TaskEvent, TaskStateEvent

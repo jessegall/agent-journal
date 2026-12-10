@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The agents one agent dispatched, oldest first.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class SubagentsData extends Data

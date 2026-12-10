@@ -9,6 +9,9 @@ use Domain\Memory\Commands\Support\MemoryCommandHandler;
 use Domain\Memory\Dtos\MemoryWeight;
 use Domain\Memory\Models\Memory;
 
+/**
+ * @deprecated
+ */
 final readonly class WeighMemoriesHandler extends MemoryCommandHandler
 {
     /**

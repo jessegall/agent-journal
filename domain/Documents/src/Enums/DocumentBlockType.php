@@ -8,6 +8,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * What a block of a document's Markdown is, as the reader draws it.
+ *
+ * @deprecated
  */
 #[TypeScript]
 enum DocumentBlockType: string

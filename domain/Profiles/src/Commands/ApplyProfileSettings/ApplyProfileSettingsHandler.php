@@ -23,6 +23,9 @@ use Domain\Profiles\Support\ProfileProposal;
 use Domain\Profiles\Support\ProfileSettingsService;
 use Generator;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 
 /**

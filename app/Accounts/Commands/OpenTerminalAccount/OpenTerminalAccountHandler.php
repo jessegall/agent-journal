@@ -18,6 +18,8 @@ use PhpOption\Option;
 
 /**
  * Answers the driver's terminal account labelled with the host, made when the host has none yet.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class OpenTerminalAccountHandler implements CommandHandler

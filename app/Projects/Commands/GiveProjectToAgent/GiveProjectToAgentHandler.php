@@ -18,6 +18,8 @@ use Generator;
 /**
  * Locks the agent, then it works in the project too, in the mode given, beside the projects it already has; a project
  * without a ready folder is refused.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class GiveProjectToAgentHandler implements CommandHandler

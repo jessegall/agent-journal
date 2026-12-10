@@ -11,6 +11,8 @@ use App\Support\Resolver\Attributes\Lock;
 
 /**
  * Issues the session's first token, or puts the new one in place of the last, which stops working at once.
+ *
+ * @deprecated
  */
 final readonly class ReplaceSessionTokenHandler implements CommandHandler
 {

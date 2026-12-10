@@ -12,6 +12,8 @@ use Inertia\ScrollProp;
 /**
  * A phase's task page as a scroll under the phase's own root key, or the phase's first page as a plain value when the
  * page's revision is outdated, so the client reseeds it.
+ *
+ * @deprecated
  */
 final readonly class PhaseTaskPageReader
 {

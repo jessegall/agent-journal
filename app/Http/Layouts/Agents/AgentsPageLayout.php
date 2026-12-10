@@ -26,6 +26,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * only under the agent that started them. What fills the slot beside the list is each page's own.
  *
  * @extends ListPageLayout<Agent>
+ *
+ * @deprecated
  */
 #[TypeScript]
 abstract class AgentsPageLayout extends ListPageLayout

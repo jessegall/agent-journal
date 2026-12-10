@@ -15,6 +15,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * One phase's page: its plan, its own number and title, its task counts from the phase's tallies, whether it is the
  * plan's current phase, whether the caller may run checks now, its latest check receipt if any, and its tasks in their
  * order, a page at a time.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class PlanPhasePageTargetData extends Data

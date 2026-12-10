@@ -10,6 +10,8 @@ use Illuminate\Container\Attributes\Scoped;
 /**
  * The context factories of the panel whose props are being declared now, so a selected prop reads with the panel's own
  * validated input instead of the page's; it holds only the factories, never a value read from them.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class PanelDeclarationContext

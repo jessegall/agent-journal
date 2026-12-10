@@ -13,6 +13,8 @@ use Domain\Tasks\TaskCommand;
  * its history. Taking the task over from an inbox reads unlocked inbox membership.
  *
  * @extends TaskCommand<int>
+ *
+ * @deprecated
  */
 #[NeedsOneSnapshot]
 #[RetainedActorRequestKey]

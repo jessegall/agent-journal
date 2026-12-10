@@ -6,6 +6,8 @@ namespace Domain\Tasks\Enums;
 
 /**
  * Which tasks a list keeps by who holds them: any task, the tasks nobody holds, or the tasks the caller holds.
+ *
+ * @deprecated
  */
 enum TaskHolderChoice: string
 {

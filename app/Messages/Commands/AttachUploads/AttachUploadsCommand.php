@@ -10,6 +10,8 @@ use App\Messages\MessageCommand;
  * The message carries the actor's uploads no message carries yet. Only a composing message post runs it.
  *
  * @extends MessageCommand<null>
+ *
+ * @deprecated
  */
 final readonly class AttachUploadsCommand extends MessageCommand
 {

@@ -13,6 +13,9 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
+/**
+ * @deprecated
+ */
 #[IsReadOnly]
 #[Name('documents_read')]
 #[Description('Read a document summary, body range, revisions or comments.')]

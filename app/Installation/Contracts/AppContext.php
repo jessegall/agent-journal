@@ -7,6 +7,8 @@ namespace App\Installation\Contracts;
 /**
  * What every part of the journal may ask about the installation it runs in: where it is reached, which version it runs
  * and whether it is hosted or a development install. The frontend's app context is built from it.
+ *
+ * @deprecated
  */
 interface AppContext
 {

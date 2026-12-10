@@ -13,6 +13,8 @@ use App\Processes\ProcessCommand;
  * segment.
  *
  * @extends ProcessCommand<NumberedOutputRead>
+ *
+ * @deprecated
  */
 final readonly class ReadNumberedOutputCommand extends ProcessCommand
 {

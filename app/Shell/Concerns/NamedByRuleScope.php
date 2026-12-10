@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Builder;
 
 /**
  * A row named by a rule's scope and id, found with ofRule().
+ *
+ * @deprecated
  */
 trait NamedByRuleScope
 {

@@ -12,6 +12,9 @@ use Generator;
 
 // ----------[ Attributes ]----------
 
+/**
+ * @deprecated
+ */
 #[InCommandTransaction]
 
 /**

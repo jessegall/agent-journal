@@ -6,6 +6,8 @@ namespace App\Shell\Enums;
 
 /**
  * How a check reports how far it has got.
+ *
+ * @deprecated
  */
 enum ProgressType: string
 {

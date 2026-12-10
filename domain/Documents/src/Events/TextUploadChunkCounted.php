@@ -8,6 +8,8 @@ use Domain\Documents\Contracts\TextUploadEvent;
 
 /**
  * A text upload received one more chunk.
+ *
+ * @deprecated
  */
 final readonly class TextUploadChunkCounted implements DocumentEvent, TextUploadEvent
 {

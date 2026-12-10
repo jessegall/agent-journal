@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * A plan's review and ending as its reader shows them: the review actions the caller may take, whether they may cancel
  * or finish the plan, the revision read, what assigning its work would move, the review asked for, the latest approval
  * and the note of a request for changes.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class PlanReviewData extends Data

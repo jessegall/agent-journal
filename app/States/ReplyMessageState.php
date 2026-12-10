@@ -38,6 +38,8 @@ use Generator;
  * An agent that read one message and has not answered it. It notifies the agent to reply, or to react with an emoji when
  * the replies it saw already say it all; once the budget is spent it refuses every tool but the journal's and reads
  * until the agent answers. Its agent's reply or reaction targeting the message finishes it.
+ *
+ * @deprecated
  */
 #[StateType('core.messages.answer', schemaVersion: 1)]
 final class ReplyMessageState extends AgentState implements DurableState, FinishingState, InboxWorkFrame, InstructingState, RecordsWorkAcceptance, SubjectState, UniqueSubjectState, WaitingState

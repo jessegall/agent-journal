@@ -17,6 +17,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @property string $chat_id
  * @property-read Chat $chat
+ *
+ * @deprecated
  */
 trait BelongsToChat
 {

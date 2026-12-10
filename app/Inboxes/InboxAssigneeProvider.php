@@ -19,6 +19,8 @@ use App\Support\IdListPage;
 
 /**
  * Core's inboxes as holders of work: any of them may receive work, and every signed-in actor sees them by their label.
+ *
+ * @deprecated
  */
 final readonly class InboxAssigneeProvider implements AssigneeProvider
 {

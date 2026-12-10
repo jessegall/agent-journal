@@ -12,6 +12,8 @@ use App\Support\Files\Enums\RootFolder;
 /**
  * Whether a shell line read one handed skill's SKILL.md whole: the line names the file under the skills folder and
  * its output contains the file's contents.
+ *
+ * @deprecated
  */
 final readonly class SkillFileReadValidator
 {

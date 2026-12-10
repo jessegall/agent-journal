@@ -13,6 +13,8 @@ use App\Support\References\WorkOccurrence;
 /**
  * The restart state's guard: locks the agent whose stack the tick runs on, with its restarts, and refuses the tick
  * once the restart it works on no longer waits for its turn to stop.
+ *
+ * @deprecated
  */
 final readonly class WorkOccurrenceGuard implements WorkOccurrenceGuardContract
 {

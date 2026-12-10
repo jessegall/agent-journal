@@ -9,6 +9,8 @@ use RuntimeException;
 
 /**
  * A submission key used again for a different comment.
+ *
+ * @deprecated
  */
 final class SubmissionKeyConflict extends RuntimeException implements CommandRefusal
 {

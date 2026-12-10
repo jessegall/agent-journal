@@ -11,6 +11,9 @@ use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Enums\TaskDependencyChange;
 use Domain\Tasks\Exceptions\TaskDependencyRefused;
 
+/**
+ * @deprecated
+ */
 final readonly class RemoveTaskDependencyHandler extends TaskCommandHandler
 {
     use GuardsTaskDependencies;

@@ -9,6 +9,8 @@ use Illuminate\Console\Command;
 
 /**
  * Writes the browser build's view of the installed domains; the build runs it before Wayfinder, the types and Vite.
+ *
+ * @deprecated
  */
 final class GenerateClientManifest extends Command
 {

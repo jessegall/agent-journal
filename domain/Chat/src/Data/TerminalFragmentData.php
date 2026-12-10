@@ -8,6 +8,9 @@ use App\Processes\Enums\OutputStream;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
+/**
+ * @deprecated
+ */
 #[TypeScript]
 final class TerminalFragmentData extends Data
 {

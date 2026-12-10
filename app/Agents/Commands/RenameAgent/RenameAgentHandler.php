@@ -11,6 +11,8 @@ use App\Support\Resolver\Attributes\Lock;
 
 /**
  * Gives the agent its new name.
+ *
+ * @deprecated
  */
 final readonly class RenameAgentHandler implements CommandHandler
 {

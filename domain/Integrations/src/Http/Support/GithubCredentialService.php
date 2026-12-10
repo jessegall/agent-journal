@@ -17,6 +17,8 @@ use Throwable;
  * Connects a GitHub token the owner gave: GitHub confirms whose it is, the journal seals it for its owner, and the
  * connecting step gets the sealed credential; a step that fails takes the sealed credential with it. The token itself
  * never travels through the bus.
+ *
+ * @deprecated
  */
 final readonly class GithubCredentialService
 {

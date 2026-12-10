@@ -40,6 +40,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property-read GatewayEndpoint $to_gateway_endpoint
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class ShareGatewayEndpoint extends JournalModel
 {

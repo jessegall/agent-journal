@@ -9,6 +9,8 @@ use RuntimeException;
 
 /**
  * A number group handed out its last number.
+ *
+ * @deprecated
  */
 final class NumberLimitReached extends RuntimeException
 {

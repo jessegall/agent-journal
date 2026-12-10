@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The thinking one agent's turn showed in a chat, at its revision: replaced whole on each read, never added to.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class TurnThinkingData extends Data

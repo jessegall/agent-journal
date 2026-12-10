@@ -9,6 +9,8 @@ use App\Projects\Dtos\ProjectOwner;
 /**
  * A command that runs inside one project, or Global, and writes a record it owns: the bus checks the sender may write
  * there. A command of any domain implements it beside its own base command.
+ *
+ * @deprecated
  */
 interface ProjectTarget
 {

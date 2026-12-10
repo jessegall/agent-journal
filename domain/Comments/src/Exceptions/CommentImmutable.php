@@ -8,6 +8,8 @@ use LogicException;
 
 /**
  * A change to a comment after it was written: comments are kept exactly as they were left.
+ *
+ * @deprecated
  */
 final class CommentImmutable extends LogicException
 {

@@ -13,6 +13,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * Who views the page: the type of viewer, the signed-in user's id (it keys what the browser keeps per user) and display
  * name, never a credential, and whether they may share records.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ViewerData extends Data

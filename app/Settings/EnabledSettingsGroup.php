@@ -22,6 +22,8 @@ use BackedEnum;
 /**
  * A group that can be switched off, read while it was on: the values of its own settings, all at the one revision it
  * was read at, whatever is written later.
+ *
+ * @deprecated
  */
 final readonly class EnabledSettingsGroup implements EnabledSettingsGroupContract
 {

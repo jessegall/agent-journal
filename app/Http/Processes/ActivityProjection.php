@@ -17,6 +17,8 @@ use Illuminate\Contracts\Filesystem\Factory;
 /**
  * The generic view of every segment of a run, ordinary or check, normal or evidence: built from the segment's lifecycle and its newest committed chunk only. It is no reader: it makes no assessment
  * and never claims a result, and a draining segment shows finalizing however far its reader got.
+ *
+ * @deprecated
  */
 final readonly class ActivityProjection
 {

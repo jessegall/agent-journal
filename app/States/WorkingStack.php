@@ -10,6 +10,8 @@ use App\States\Data\StackTarget;
 /**
  * One target's stack during an attempt: its locked row, the stack as the row holds it, and the stack with every push
  * prepared so far.
+ *
+ * @deprecated
  */
 final readonly class WorkingStack
 {

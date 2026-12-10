@@ -9,6 +9,8 @@ use Carbon\CarbonImmutable;
 /**
  * What the chat list shows of one agent beside its status: the viewer's chat with it, how many of its messages the
  * viewer has not read, when its chat with the viewer last moved, and whether a question of it waits for the viewer.
+ *
+ * @deprecated
  */
 final readonly class AgentChatSummary
 {

@@ -18,6 +18,9 @@ use Generator;
 
 // ----------[ Attributes ]----------
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 
 /**

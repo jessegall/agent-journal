@@ -15,6 +15,8 @@ use InvalidArgumentException;
  * Inertia's page check, answered from the same declarations the client manifest is built from: a page by its
  * <domain>/<path> name in its domain's page folder, and a core page under resources/js/pages through Laravel's view
  * finder.
+ *
+ * @deprecated
  */
 final readonly class PageComponentValidator
 {

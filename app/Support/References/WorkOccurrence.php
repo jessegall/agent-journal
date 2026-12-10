@@ -11,6 +11,8 @@ use App\States\References\SubjectReference;
 /**
  * One occurrence of the work a frame stands for: its state type, its subject and the run of that subject, such as run
  * 3 of task 41. A finished occurrence never comes alive again; a new run is a new occurrence.
+ *
+ * @deprecated
  */
 final readonly class WorkOccurrence
 {

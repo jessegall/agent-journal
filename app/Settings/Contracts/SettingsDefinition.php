@@ -9,6 +9,8 @@ use App\Settings\Declarations\ToggleGroup;
 
 /**
  * The settings one owner declares, in groups.
+ *
+ * @deprecated
  */
 interface SettingsDefinition
 {

@@ -10,6 +10,9 @@ use App\Http\Responses\Processes\ReviewResponder;
 use App\Processes\Commands\RevokeRunOutcomeAccess\RevokeRunOutcomeAccessCommand;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class RevokeRunOutcomeAccessPageController
 {
     #[DispatchesCommand(RevokeRunOutcomeAccessCommand::class)]

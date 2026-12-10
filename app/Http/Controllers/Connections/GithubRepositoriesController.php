@@ -12,6 +12,8 @@ use Illuminate\Http\JsonResponse;
 /**
  * The repositories Add project offers to pick from: a page of those the connected GitHub account reads, searched by
  * name. It is read from every place Add project opens, so it is a read of its own, not a page's prop.
+ *
+ * @deprecated
  */
 final readonly class GithubRepositoriesController
 {

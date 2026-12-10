@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One project the owner may choose: its id, its key and the label it is shown by.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ProjectData extends Data

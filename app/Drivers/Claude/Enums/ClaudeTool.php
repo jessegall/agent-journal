@@ -14,6 +14,8 @@ use App\Support\Inputs\Data\DriverToolInput;
 
 /**
  * The Claude Code tools the adapter knows, and what each one is to the journal.
+ *
+ * @deprecated
  */
 enum ClaudeTool: string
 {

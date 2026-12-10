@@ -25,6 +25,8 @@ use Illuminate\Support\Arr;
  * The ngrok gateway on a fixed HTTPS origin: the pinned ngrok program with its own configuration file, started for the
  * share listener and accepted only when its loopback control API reports the configured origin forwarding to that
  * listener. A random address is never used.
+ *
+ * @deprecated
  */
 final readonly class NgrokGateway implements ShareGateway
 {

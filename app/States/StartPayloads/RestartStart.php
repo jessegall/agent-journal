@@ -11,6 +11,8 @@ use Carbon\CarbonImmutable;
 /**
  * What a restart state starts from: the session it stops, its restart, the turn it waits on and when that turn's run
  * is ended if it has not ended by itself.
+ *
+ * @deprecated
  */
 final readonly class RestartStart implements StartPayload
 {

@@ -9,6 +9,8 @@ use App\Support\Assign\AssigneeIdentity;
 
 /**
  * Resolves the destinations of one registered type of assignee.
+ *
+ * @deprecated
  */
 interface DestinationProvider
 {

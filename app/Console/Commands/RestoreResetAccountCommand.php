@@ -11,6 +11,9 @@ use App\Installation\FactoryResetAccountFile;
 use Illuminate\Console\Command;
 use Illuminate\Contracts\Session\Session;
 
+/**
+ * @deprecated
+ */
 final class RestoreResetAccountCommand extends Command
 {
     protected $signature = 'installation:restore-reset-account';

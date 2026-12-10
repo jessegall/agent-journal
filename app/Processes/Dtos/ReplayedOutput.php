@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * A reader replayed over a segment's stored output: where it stopped reading each stream, and what it made of it.
+ *
+ * @deprecated
  */
 final class ReplayedOutput extends Dto
 {

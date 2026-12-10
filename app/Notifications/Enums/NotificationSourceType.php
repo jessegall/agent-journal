@@ -6,6 +6,8 @@ namespace App\Notifications\Enums;
 
 /**
  * The business event a notification comes from.
+ *
+ * @deprecated
  */
 enum NotificationSourceType: string
 {

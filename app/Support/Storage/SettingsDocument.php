@@ -12,6 +12,8 @@ use PhpOption\Option;
 /**
  * The stored overrides of one settings owner: its setting entries and its toggle entries, each keyed by local key in
  * the order they were stored. Changing one entry keeps every other entry as stored, unknown keys included.
+ *
+ * @deprecated
  */
 final readonly class SettingsDocument implements JsonSerializable
 {

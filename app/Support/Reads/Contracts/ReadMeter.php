@@ -10,6 +10,8 @@ use App\Support\Reads\Dtos\ReadCountMeasurement;
 /**
  * Counts the queries and models of the work it measures. A measurement inside another is counted in both; each event
  * is counted once per open measurement.
+ *
+ * @deprecated
  */
 interface ReadMeter
 {

@@ -20,6 +20,8 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 
 /**
  * Every page of one plan beside the Plans list: Share and the plan's tabs, each tab a page of its own at its own address.
+ *
+ * @deprecated
  */
 abstract class PlanShowPageLayout extends PlansPageLayout implements ChildPage, TabPageProvider
 {

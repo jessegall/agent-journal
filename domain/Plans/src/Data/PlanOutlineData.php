@@ -14,6 +14,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * A page of a plan's phase headings in the plan's order, the cursor of the next page while more follow, and the page
  * of one phase's tasks when the reader asked for one.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class PlanOutlineData extends Data

@@ -6,6 +6,9 @@ namespace App\States\Exceptions;
 
 use LogicException;
 
+/**
+ * @deprecated
+ */
 final class StateTypeRepeated extends LogicException
 {
     public static function forKey(string $typeKey): self

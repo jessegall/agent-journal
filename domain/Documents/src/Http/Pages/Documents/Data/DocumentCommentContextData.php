@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * What a document's comments are drawn with: the address a comment is posted to, and the record, revision and read
  * state they are about.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class DocumentCommentContextData extends Data

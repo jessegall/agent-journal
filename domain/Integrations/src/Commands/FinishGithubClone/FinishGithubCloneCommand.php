@@ -11,6 +11,8 @@ use Domain\Integrations\IntegrationCommand;
  * named after the repository, to be prepared as any project.
  *
  * @extends IntegrationCommand<null>
+ *
+ * @deprecated
  */
 final readonly class FinishGithubCloneCommand extends IntegrationCommand
 {

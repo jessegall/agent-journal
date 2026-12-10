@@ -11,6 +11,8 @@ use Carbon\CarbonImmutable;
 /**
  * One page of a share's audit, newest first, the id the next page starts after, and the totals pruning kept of the
  * rows it removed.
+ *
+ * @deprecated
  */
 final readonly class ShareAuditPage
 {

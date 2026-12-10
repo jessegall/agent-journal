@@ -14,6 +14,9 @@ use App\Sessions\Enums\StopVerificationStatus;
 use App\Sessions\Models\StopVerification;
 use Generator;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 final readonly class OpenStopVerificationHandler implements CommandHandler
 {

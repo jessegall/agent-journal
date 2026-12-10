@@ -13,6 +13,8 @@ use Spatie\LaravelData\Dto;
  * A query that rereads hits the search already holds: the original words and at most 51 identities of this
  * source. The provider rereads them in bulk, checks live access and answers each that still matches; it never
  * moves its forward position.
+ *
+ * @deprecated
  */
 final class RefreshCandidateQuery extends Dto
 {

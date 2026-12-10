@@ -11,7 +11,9 @@ use Domain\Scripts\Data\CompiledScript;
 use Domain\Scripts\Data\ScriptSource;
 use Domain\Scripts\Support\ScriptKeywordRegistry;
 
-/** Compiles a profile's script under the permissions of the revision it will run in. */
+/** Compiles a profile's script under the permissions of the revision it will run in. 
+ * @deprecated
+ */
 final readonly class ProfileScriptCompiler
 {
     public function __construct(

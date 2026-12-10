@@ -13,6 +13,9 @@ use Domain\Integrations\Http\Requests\GithubDevicePollRequest;
 use Domain\Integrations\Http\Support\GithubDeviceLogin;
 use Illuminate\Http\JsonResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class PollGithubDeviceLoginController
 {
     #[DispatchesCommand(ConnectGithubAccountCommand::class)]

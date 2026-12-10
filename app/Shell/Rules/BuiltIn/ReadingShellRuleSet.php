@@ -15,6 +15,8 @@ use App\Shell\Enums\ShellClass;
 /**
  * Programs that only read: cat, head, tail, ls, pwd, whoami, uname, hostname, wc, stat, file,
  * echo, printf, grep, rg, diff, which and tree, each with the options it is known to take.
+ *
+ * @deprecated
  */
 final readonly class ReadingShellRuleSet
 {

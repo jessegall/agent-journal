@@ -7,6 +7,8 @@ namespace App\Projects\Enums;
 /**
  * Why a project folder or one of its worktrees cannot be used, as the folder manager reports it, each with the
  * sentence the owner reads on the Projects page.
+ *
+ * @deprecated
  */
 enum ProjectFolderDiagnostic: string
 {

@@ -11,6 +11,9 @@ use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
 use Illuminate\Support\Collection;
 
+/**
+ * @deprecated
+ */
 final readonly class SetStartDefaultsHandler implements CommandHandler
 {
     /**

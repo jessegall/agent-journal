@@ -11,6 +11,9 @@ use Domain\Scripts\Data\ScriptHandler;
 use Domain\Scripts\Enums\DiagnosticCode;
 use Domain\Scripts\Exceptions\ScriptSyntaxError;
 
+/**
+ * @deprecated
+ */
 final class ScriptGraph
 {
     private const int EXECUTION_BUDGET = 900;

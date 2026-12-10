@@ -37,6 +37,8 @@ use Illuminate\Support\Str;
  * @property-read SessionTurn|null $turn
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 #[Table('turn_dispatches')]
 final class TurnDispatch extends JournalModel implements RootModel

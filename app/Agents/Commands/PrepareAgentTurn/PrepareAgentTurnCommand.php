@@ -13,6 +13,8 @@ use App\Sessions\Enums\TurnAdmission;
  * its container is made.
  *
  * @extends AgentCommand<TurnAdmission>
+ *
+ * @deprecated
  */
 final readonly class PrepareAgentTurnCommand extends AgentCommand
 {

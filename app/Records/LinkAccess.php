@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * The links of one model, read only through a query of models the caller may already see.
+ *
+ * @deprecated
  */
 final readonly class LinkAccess
 {

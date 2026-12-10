@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * The props of the form that configures a share gateway, a native part of the gateway settings: the gateways the
  * registry offers, the first chosen at the start.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class GatewayConfigureSectionData extends Data

@@ -25,6 +25,8 @@ use Illuminate\Contracts\Container\Container;
 /**
  * The checked catalogue of one request: every declared skill built through the container, its key checked against its
  * owner and every other key, its condition checked as a tree, and rendered; then every stored skill visible here.
+ *
+ * @deprecated
  */
 final readonly class SkillCatalogue implements SkillCatalogueContract
 {

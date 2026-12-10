@@ -13,6 +13,9 @@ use Carbon\CarbonImmutable;
 use Generator;
 use PhpOption\Option;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 
 /**

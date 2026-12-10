@@ -12,6 +12,8 @@ use Domain\Reminders\ReminderCommand;
  * id.
  *
  * @extends ReminderCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class CreateReminderCommand extends ReminderCommand
 {

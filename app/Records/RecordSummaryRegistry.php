@@ -14,6 +14,8 @@ use Illuminate\Container\Container;
 
 /**
  * The summary provider of every record type whose owner registered one, made from the container when asked.
+ *
+ * @deprecated
  */
 #[Singleton]
 final class RecordSummaryRegistry implements RecordSummaryRegistryContract

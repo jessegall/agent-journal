@@ -11,6 +11,8 @@ use App\Support\Data\RecordIdentity;
  * A project owner retires an active rule at the revision they expect; processes already started are untouched.
  *
  * @extends ShellCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class RetireShellRuleCommand extends ShellCommand
 {

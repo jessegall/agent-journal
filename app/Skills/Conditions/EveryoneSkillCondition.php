@@ -10,6 +10,8 @@ use App\Skills\Dtos\ConditionResult;
 
 /**
  * Every context within the authorized scope matches.
+ *
+ * @deprecated
  */
 final readonly class EveryoneSkillCondition implements SkillCondition
 {

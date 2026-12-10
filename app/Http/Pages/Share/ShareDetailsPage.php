@@ -15,6 +15,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A share at its Share tab, the share's own address: its state, record, gateway, end and members.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ShareDetailsPage extends SharePageLayout implements ChildPage

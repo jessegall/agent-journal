@@ -13,6 +13,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One sequence read in full: its name, what it is about and its steps in order.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class SequenceDetail extends Data

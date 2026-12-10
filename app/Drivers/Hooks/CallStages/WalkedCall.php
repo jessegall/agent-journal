@@ -14,6 +14,8 @@ use PhpOption\Option;
 
 /**
  * A hook call with its final answer and the stack it found.
+ *
+ * @deprecated
  */
 final readonly class WalkedCall
 {

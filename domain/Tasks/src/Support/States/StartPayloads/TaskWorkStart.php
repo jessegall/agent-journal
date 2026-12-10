@@ -9,6 +9,8 @@ use Domain\Tasks\Models\Task;
 
 /**
  * The work of one task run an agent takes up: the task, on the run it is on.
+ *
+ * @deprecated
  */
 final readonly class TaskWorkStart implements StartPayload
 {

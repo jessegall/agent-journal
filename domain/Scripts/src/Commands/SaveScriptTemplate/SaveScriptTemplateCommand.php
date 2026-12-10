@@ -11,6 +11,8 @@ use Domain\Scripts\ScriptCommand;
 
 /**
  * @extends ScriptCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 #[RetainedActorRequestKey]
 final readonly class SaveScriptTemplateCommand extends ScriptCommand

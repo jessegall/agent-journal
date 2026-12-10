@@ -15,6 +15,8 @@ use Generator;
 
 /**
  * Resumes the agent's session for the request, then reserves the turn or answers that the live turn comes first.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class PrepareAgentTurnHandler implements CommandHandler

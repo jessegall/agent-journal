@@ -11,6 +11,8 @@ use PhpOption\Option;
 
 /**
  * Without a domain that holds inboxes an actor leaves when its rights go, there is nothing to leave.
+ *
+ * @deprecated
  */
 final readonly class KeptInboxParticipation implements DepartingInboxSource
 {

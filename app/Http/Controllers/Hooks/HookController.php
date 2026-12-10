@@ -11,6 +11,8 @@ use Illuminate\Http\JsonResponse;
 /**
  * Answers one native hook call: the adapter reads the payload, shell commands included, before the state machine
  * takes the stack lock, and the reply goes back to the host exactly as it was recorded.
+ *
+ * @deprecated
  */
 final readonly class HookController
 {

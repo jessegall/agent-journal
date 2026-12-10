@@ -12,6 +12,8 @@ use Illuminate\Contracts\Container\Container;
 
 /**
  * The shell props of this request, made from each registered source.
+ *
+ * @deprecated
  */
 final readonly class ShellPropsBuilder
 {

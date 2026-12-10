@@ -18,6 +18,8 @@ use PhpOption\Option;
 
 /**
  * Notifies the page following a sign-in start, by its request key, when the start succeeds or is refused.
+ *
+ * @deprecated
  */
 final readonly class NotifySignInReceipt implements Listener
 {

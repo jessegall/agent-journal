@@ -12,6 +12,8 @@ use RuntimeException;
 
 /**
  * A search handle that was not issued to this caller, or was changed: it reveals no words, hits or sources.
+ *
+ * @deprecated
  */
 final class SearchHandleRefused extends RuntimeException implements CodedRefusal, CommandRefusal
 {

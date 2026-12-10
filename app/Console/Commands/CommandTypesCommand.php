@@ -18,6 +18,8 @@ use PhpOption\Option;
 /**
  * Writes each command's result type from its handler: the type in its @extends <Base>Command<TResult> tag becomes what
  * the handler's handle() gives, unwrapped from an Option or a generator's return, with the imports it needs.
+ *
+ * @deprecated
  */
 final class CommandTypesCommand extends Command
 {

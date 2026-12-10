@@ -12,6 +12,9 @@ use Domain\Sequences\Models\Sequence;
 use Domain\Sequences\Support\SequenceScriptSnapshot;
 use Illuminate\Support\Collection;
 
+/**
+ * @deprecated
+ */
 final readonly class DefineSequenceHandler extends SequenceCommandHandler
 {
     /**

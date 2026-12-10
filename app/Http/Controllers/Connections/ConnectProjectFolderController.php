@@ -14,6 +14,8 @@ use Illuminate\Http\RedirectResponse;
 /**
  * Connects an exported folder as a project, or retries its preparation, through the bus and returns to the Projects
  * page.
+ *
+ * @deprecated
  */
 final readonly class ConnectProjectFolderController
 {

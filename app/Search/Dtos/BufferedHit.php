@@ -10,6 +10,8 @@ use Spatie\LaravelData\Dto;
 /**
  * A certified hit a source returned that the search has not shown yet: its identity and tier only, never its
  * text, so it is reread and rechecked before it is shown.
+ *
+ * @deprecated
  */
 final class BufferedHit extends Dto
 {

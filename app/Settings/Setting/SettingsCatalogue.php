@@ -30,6 +30,8 @@ use Spatie\LaravelData\Optional;
 /**
  * Builds one owner's catalogue from its settings as JournalSettings holds them. A stored value
  * its setting does not accept is shown as invalid with its address, so it can be reset; the rest stay readable.
+ *
+ * @deprecated
  */
 final readonly class SettingsCatalogue implements SettingsCatalogueContract
 {

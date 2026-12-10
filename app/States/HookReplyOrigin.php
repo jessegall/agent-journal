@@ -27,6 +27,8 @@ use PhpOption\Option;
  * One state's hook method as an answer origin and its answer: it keeps its one decision, if it gave one,
  * its lines, the commands and facts it answered with and the states it pushes, in their order, for the walk to answer
  * with. A second decision and any plain value are refused.
+ *
+ * @deprecated
  */
 final class HookReplyOrigin implements ResultOrigin
 {

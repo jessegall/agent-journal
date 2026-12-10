@@ -12,6 +12,9 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Support\Resolver\Attributes\Lock;
 use Generator;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 final readonly class CloseTerminalTurnHandler implements CommandHandler
 {

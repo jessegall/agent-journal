@@ -8,6 +8,8 @@ use LogicException;
 
 /**
  * Two MCP tool classes declared with one name.
+ *
+ * @deprecated
  */
 final class McpToolNameTaken extends LogicException
 {

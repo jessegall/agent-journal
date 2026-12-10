@@ -14,6 +14,8 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * What a profile declares its agents may run: allowed and refused command classes, the ceiling no allow goes past, and
  * allowed and refused exact patterns. A denial always beats an allow.
+ *
+ * @deprecated
  */
 #[MapName(SnakeCaseMapper::class)]
 final class ProcessGrant extends Data

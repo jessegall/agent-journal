@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The account's third step: the password, then Create account makes the account and signs it in.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class AccountPasswordPage extends AccountSetupPageLayout

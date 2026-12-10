@@ -8,6 +8,8 @@ use App\Http\Dtos\ListSubject;
 
 /**
  * Who among a fact's users may read a list: the owning query's policy answers for each of them.
+ *
+ * @deprecated
  */
 interface ListAudience
 {

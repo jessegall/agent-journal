@@ -8,6 +8,8 @@ use Carbon\CarbonImmutable;
 
 /**
  * The window a change feed lists the changes of: from its start, up to but not including its end.
+ *
+ * @deprecated
  */
 final readonly class ChangeWindow
 {

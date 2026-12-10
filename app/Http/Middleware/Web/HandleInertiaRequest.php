@@ -15,6 +15,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * The one Inertia middleware: the root view, the asset version and the app context every page receives.
+ *
+ * @deprecated
  */
 class HandleInertiaRequest extends Middleware
 {

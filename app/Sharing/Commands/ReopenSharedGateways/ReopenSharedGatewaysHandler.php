@@ -19,6 +19,8 @@ use Illuminate\Support\Collection;
 /**
  * Holds the gateways for the new run, then, under each configuration's lock, requests an open of every configuration
  * that serves a live, unexpired share and has no open waiting already.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class ReopenSharedGatewaysHandler extends SharingCommandHandler

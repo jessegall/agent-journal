@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 /**
  * The plan selected for reading: none asked for, one found with its brief (inside the current filter or not), or one
  * that cannot be read, which carries no title and no brief.
+ *
+ * @deprecated
  */
 final class PlanSelection extends Dto
 {

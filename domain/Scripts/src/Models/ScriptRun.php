@@ -55,6 +55,8 @@ use Domain\Scripts\Models\ScriptStep;
  * @property-read int|null $results_count
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 #[Table('script_runs')]
 final class ScriptRun extends JournalModel implements RootModel

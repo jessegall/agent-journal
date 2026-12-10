@@ -19,6 +19,8 @@ use PhpOption\Option;
 
 /**
  * Reads one of your numbered outputs, recorded as evidence read: its run, how each part ended and the last lines.
+ *
+ * @deprecated
  */
 #[Name(self::NAME)]
 #[DispatchesCommand(ReadNumberedOutputCommand::class)]

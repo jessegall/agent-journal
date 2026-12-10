@@ -14,6 +14,8 @@ use App\Support\Syntax\TokenCursor;
 /**
  * Steps past the ; that ends a list item and the newlines and comments after it; a ;; or a ; where a command should be
  * makes the line invalid.
+ *
+ * @deprecated
  */
 final readonly class SkipListSeparator implements Pipe
 {

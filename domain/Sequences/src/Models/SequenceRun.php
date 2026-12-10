@@ -55,6 +55,8 @@ use Spatie\LaravelData\DataCollection;
  * @property-read Sequence|null $sequence
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class SequenceRun extends JournalModel implements AuthoredModel, Numbered, RootModel
 {

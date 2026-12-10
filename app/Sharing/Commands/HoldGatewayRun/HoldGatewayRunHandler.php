@@ -21,6 +21,8 @@ use Illuminate\Support\Collection;
  * Locks the installation and holds it for the run. A run that takes the gateways over just now counts every endpoint
  * another run opened as closed, since it never adopts a process it did not start, and releases every operation another
  * run claimed without an outcome, so it claims them again at once.
+ *
+ * @deprecated
  */
 final readonly class HoldGatewayRunHandler extends SharingCommandHandler
 {

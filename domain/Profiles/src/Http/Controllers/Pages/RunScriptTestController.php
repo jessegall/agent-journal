@@ -12,6 +12,9 @@ use Domain\Profiles\Commands\RunScriptTest\RunScriptTestCommand;
 use Domain\Profiles\Http\Requests\Scripts\RunScriptTestRequest;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class RunScriptTestController
 {
     #[DispatchesCommand(RunScriptTestCommand::class)]

@@ -18,6 +18,8 @@ use SensitiveParameter;
 /**
  * The GitHub operations the credential service runs with a sealed credential the app holds only by reference: none of
  * them gives a credential back.
+ *
+ * @deprecated
  */
 interface GithubCredentialClient
 {

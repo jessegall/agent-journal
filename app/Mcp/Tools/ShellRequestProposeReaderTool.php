@@ -18,6 +18,8 @@ use PhpOption\Option;
 /**
  * shell_requests_propose_reader: a draft reader of a held command request's output, which the agent then proves on
  * its own runs of the command with shell_requests_prove.
+ *
+ * @deprecated
  */
 #[Name(self::NAME)]
 #[IsDestructive(false)]

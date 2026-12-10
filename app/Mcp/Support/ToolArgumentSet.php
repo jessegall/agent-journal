@@ -23,6 +23,8 @@ use Spatie\LaravelData\Exceptions\CannotCreateData;
  * value class made from them.
  *
  * @implements Arrayable<string, mixed>
+ *
+ * @deprecated
  */
 final readonly class ToolArgumentSet implements Arrayable
 {

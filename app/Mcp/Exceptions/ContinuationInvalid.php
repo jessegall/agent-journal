@@ -12,6 +12,8 @@ use RuntimeException;
 /**
  * A continuation the journal did not issue for this call: unreadable, changed, from another session or for another
  * read.
+ *
+ * @deprecated
  */
 final class ContinuationInvalid extends RuntimeException implements CodedRefusal, CommandRefusal
 {

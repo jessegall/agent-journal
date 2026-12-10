@@ -6,6 +6,8 @@ namespace App\Sessions\Events;
 
 /**
  * A session's switch remembered the driver, account, model and effort its successor starts with.
+ *
+ * @deprecated
  */
 final readonly class SessionSwitchRemembered implements SessionEvent
 {

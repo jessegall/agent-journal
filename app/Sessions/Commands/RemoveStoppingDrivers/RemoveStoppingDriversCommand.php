@@ -11,6 +11,8 @@ use App\Sessions\SessionCommand;
  * so a removal Docker could not make is tried again; only the driver owner runs it.
  *
  * @extends SessionCommand<null>
+ *
+ * @deprecated
  */
 final readonly class RemoveStoppingDriversCommand extends SessionCommand
 {

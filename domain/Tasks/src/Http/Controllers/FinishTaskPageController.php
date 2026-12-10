@@ -11,6 +11,9 @@ use Domain\Tasks\Commands\FinishTask\FinishTaskCommand;
 use Domain\Tasks\Http\Requests\TaskActionRequest;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class FinishTaskPageController
 {
     #[DispatchesCommand(FinishTaskCommand::class)]

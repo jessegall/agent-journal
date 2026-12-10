@@ -17,6 +17,9 @@ use Carbon\CarbonImmutable;
 use Generator;
 use Illuminate\Support\Str;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 final readonly class RequestSkillReadHandler implements CommandHandler
 {

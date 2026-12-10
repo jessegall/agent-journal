@@ -22,6 +22,8 @@ use Closure;
  * A state's lifecycle method, onEnter, onResume or onExit, as an answer origin: its commands run now in the same unit,
  * its facts take their place in the stream, a state it pushes goes onto its own stack; a hook control or a value is
  * refused, naming the method.
+ *
+ * @deprecated
  */
 final readonly class MomentReplyOrigin implements ResultOrigin
 {

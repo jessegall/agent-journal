@@ -23,6 +23,8 @@ use PhpOption\Option;
 /**
  * Admits the dispatching actor's independent grant on the message; a reader never takes part for someone else, and
  * a replay answers the saved grant and raises nothing more.
+ *
+ * @deprecated
  */
 final readonly class GrantMessageWorkHandler implements CommandHandler
 {

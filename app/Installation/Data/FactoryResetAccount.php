@@ -8,7 +8,9 @@ use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 
-/** The active account and browser session saved in the encrypted reset request. */
+/** The active account and browser session saved in the encrypted reset request. 
+ * @deprecated
+ */
 final class FactoryResetAccount extends Data
 {
     public function __construct(

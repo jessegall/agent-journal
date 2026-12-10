@@ -6,6 +6,9 @@ namespace App\Drivers\Exceptions;
 
 use LogicException;
 
+/**
+ * @deprecated
+ */
 final class InvalidObservationReply extends LogicException
 {
     public static function forReply(string $replyType): self

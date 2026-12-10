@@ -13,6 +13,8 @@ use Closure;
 /**
  * Answers a call answered before with its recorded reply, under the stack lock and before the rest of the pipeline
  * runs; the same call id with other input is refused. A new call runs on through the rest.
+ *
+ * @deprecated
  */
 final readonly class FindReplay implements Pipe
 {

@@ -10,6 +10,8 @@ use App\Accounts\AccountCommand;
  * The owner removes an account and its login.
  *
  * @extends AccountCommand<null>
+ *
+ * @deprecated
  */
 final readonly class RemoveAccountCommand extends AccountCommand
 {

@@ -13,6 +13,8 @@ use Domain\Memory\Events\MemoryWeighed;
 
 /**
  * An agent weighed a memory: its chat shows a small mark naming the memory by its number.
+ *
+ * @deprecated
  */
 final readonly class MarkMemoryWeighed implements Listener
 {

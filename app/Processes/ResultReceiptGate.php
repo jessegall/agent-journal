@@ -13,6 +13,8 @@ use PhpOption\Option;
 
 /**
  * The selected project's current result receipts, read through named scopes.
+ *
+ * @deprecated
  */
 final readonly class ResultReceiptGate implements ResultReceiptsContract
 {

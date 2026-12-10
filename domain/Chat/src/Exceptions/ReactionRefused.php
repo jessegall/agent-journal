@@ -9,6 +9,8 @@ use RuntimeException;
 
 /**
  * A reaction that is not exactly one emoji.
+ *
+ * @deprecated
  */
 final class ReactionRefused extends RuntimeException implements CommandRefusal
 {

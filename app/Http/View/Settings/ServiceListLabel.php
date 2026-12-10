@@ -7,6 +7,9 @@ namespace App\Http\View\Settings;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
+/**
+ * @deprecated
+ */
 #[TypeScript]
 final class ServiceListLabel extends Data
 {

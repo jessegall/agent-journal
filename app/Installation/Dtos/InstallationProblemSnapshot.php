@@ -18,6 +18,8 @@ use TypeError;
  * The updater's last complete observation of the installation (storage/installation/faults.json, version 1), read
  * once per scan: every configured service by name, or unavailable when the file cannot be trusted as a whole, which
  * keeps what the journal already recorded.
+ *
+ * @deprecated
  */
 final class InstallationProblemSnapshot extends Dto
 {

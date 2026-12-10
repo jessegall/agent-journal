@@ -36,6 +36,9 @@ use Domain\Scripts\Support\Rehearsal\ScriptStopRehearsal;
 use Domain\Scripts\Support\Rehearsal\ScriptTrace;
 use Domain\Scripts\Support\ScriptMomentExecution;
 
+/**
+ * @deprecated
+ */
 final readonly class ScriptTestDriver implements HookResponder
 {
     public function __construct(

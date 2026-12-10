@@ -11,6 +11,8 @@ use App\Http\Navigation\Support\Contracts\Events\InboxScopedFact;
 /**
  * A member's receipt changed what a chat counts as unread: the chat's members read their unread count again, and
  * nothing else of the chat.
+ *
+ * @deprecated
  */
 final readonly class ChatUnreadChanged implements ChatEvent, InboxScopedFact, LiveValueChanged
 {

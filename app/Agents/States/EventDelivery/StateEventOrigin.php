@@ -13,6 +13,8 @@ use Psr\Log\LoggerInterface;
 
 /**
  * The captured dispatch, target and source of a returned command.
+ *
+ * @deprecated
  */
 final readonly class StateEventOrigin
 {

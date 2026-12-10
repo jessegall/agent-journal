@@ -11,6 +11,9 @@ use App\Installation\FactoryResetAccountFile;
 use App\Resolvers\Access\UserResolver;
 use Illuminate\Contracts\Session\Session;
 
+/**
+ * @deprecated
+ */
 final readonly class FactoryResetHandler implements CommandHandler
 {
     /**

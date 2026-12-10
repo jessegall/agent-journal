@@ -10,6 +10,8 @@ use App\Accounts\AccountCommand;
  * The owner sets the model and effort agents of an account start with, and whether it is its driver's default account.
  *
  * @extends AccountCommand<null>
+ *
+ * @deprecated
  */
 final readonly class SetStartDefaultsCommand extends AccountCommand
 {

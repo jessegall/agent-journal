@@ -13,6 +13,8 @@ use App\Shell\Enums\WordSegmentType;
 
 /**
  * Reads expansions through their closing character, including nested shell constructs.
+ *
+ * @deprecated
  */
 final readonly class ShellExpansionScanner
 {

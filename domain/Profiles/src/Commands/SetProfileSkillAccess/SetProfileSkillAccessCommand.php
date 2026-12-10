@@ -13,6 +13,8 @@ use Domain\Profiles\ProfileCommand;
  * skills page and the profile page both send it.
  *
  * @extends ProfileCommand<null>
+ *
+ * @deprecated
  */
 final readonly class SetProfileSkillAccessCommand extends ProfileCommand
 {

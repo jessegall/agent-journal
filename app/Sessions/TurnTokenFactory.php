@@ -9,6 +9,8 @@ use Illuminate\Contracts\Encryption\Encrypter;
 
 /**
  * Makes a turn's token from the turn itself, so the same turn recovers it and it is never stored in plain text.
+ *
+ * @deprecated
  */
 final readonly class TurnTokenFactory
 {

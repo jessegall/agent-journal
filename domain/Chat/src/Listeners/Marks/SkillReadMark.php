@@ -13,6 +13,8 @@ use Domain\Chat\Enums\ActivityMarkType;
 /**
  * An agent read a skill while working in a conversation: that conversation shows one line naming the skill, and a
  * read with no conversation, or one no longer the agent's own, shows nothing.
+ *
+ * @deprecated
  */
 final readonly class SkillReadMark implements ChatMark
 {

@@ -13,6 +13,8 @@ use Domain\Reporting\ReportingCommand;
  * it for the owner when a report is due.
  *
  * @extends ReportingCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 #[NeedsOneSnapshot]
 final readonly class StartUpdateReportCommand extends ReportingCommand {}

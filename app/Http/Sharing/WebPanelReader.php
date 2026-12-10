@@ -23,6 +23,8 @@ use Inertia\ScrollProp;
 /**
  * Optional reads for Web's panels: the bell's history and replay as selected props of every acting viewer, a refused
  * one included, and each agent's tool call log and each opened call under its own key.
+ *
+ * @deprecated
  */
 final readonly class WebPanelReader implements SharedPageDataProvider
 {

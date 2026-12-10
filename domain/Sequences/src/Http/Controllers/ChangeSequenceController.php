@@ -12,6 +12,9 @@ use Domain\Sequences\Http\Requests\SequenceRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 
+/**
+ * @deprecated
+ */
 final readonly class ChangeSequenceController
 {
     #[DispatchesCommand(ChangeSequenceCommand::class)]

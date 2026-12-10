@@ -10,6 +10,9 @@ use App\Http\Responses\Processes\ReviewResponder;
 use App\Processes\Commands\StopLeftoverProcesses\StopLeftoverProcessesCommand;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class StopLeftoverProcessesPageController
 {
     #[DispatchesCommand(StopLeftoverProcessesCommand::class)]

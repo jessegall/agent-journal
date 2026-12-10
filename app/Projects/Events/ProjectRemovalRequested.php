@@ -11,6 +11,8 @@ use DateTimeImmutable;
 /**
  * The owner asks to remove a project: every session that holds it answers first, and one that works in it refuses, so
  * the removal waits until the project is no longer in use.
+ *
+ * @deprecated
  */
 final class ProjectRemovalRequested implements ConnectionEvent, RepliedAtOnce
 {

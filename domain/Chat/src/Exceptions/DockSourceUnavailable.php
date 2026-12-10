@@ -12,6 +12,8 @@ use Throwable;
 /**
  * The source to dock is missing, the actor may not read it, or its type or presentation cannot be docked; a missing
  * source and an unreadable one are refused alike.
+ *
+ * @deprecated
  */
 final class DockSourceUnavailable extends RuntimeException implements CommandRefusal
 {

@@ -17,6 +17,8 @@ use Laravel\Mcp\Server\Contracts\Transport;
  * The journal's one MCP server: tools and resources only, both with a list that never changes during a connection,
  * taken from the catalogue Core and the domains fill as the start's transport offers it. Its tools/list records the
  * caller's tool discovery.
+ *
+ * @deprecated
  */
 #[Name('journal')]
 #[Version('1.0.0')]

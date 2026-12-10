@@ -68,6 +68,8 @@ use Throwable;
  * Registers the browser routes, Web's own pages and every declared page and action of the installed domains among
  * them, and the private channel sign-in, the only place that does. It also names the saved layout for links and limits
  * it to the signed-in user each time the model boots.
+ *
+ * @deprecated
  */
 final class WebServiceProvider extends ServiceProvider
 {

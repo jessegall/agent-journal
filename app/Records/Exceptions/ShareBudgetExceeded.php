@@ -12,6 +12,8 @@ use RuntimeException;
 
 /**
  * A preview or public read would do more work than its budget allows; only that preview or read is refused.
+ *
+ * @deprecated
  */
 final class ShareBudgetExceeded extends RuntimeException implements CodedRefusal, CommandRefusal
 {

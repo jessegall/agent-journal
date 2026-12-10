@@ -6,6 +6,8 @@ namespace App\Skills\Enums;
 
 /**
  * The three answers of a skill condition. Only Match makes a skill eligible; Unavailable never turns into a match.
+ *
+ * @deprecated
  */
 enum ConditionOutcome: string
 {

@@ -19,6 +19,9 @@ use Domain\Tasks\Resolvers\TaskResolver;
 use Domain\Tasks\Support\Exceptions\ProcessRunOfAnotherActor;
 use PhpOption\Option;
 
+/**
+ * @deprecated
+ */
 final readonly class RunTaskVerificationHandler extends TaskCommandHandler
 {
     /**

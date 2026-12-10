@@ -10,6 +10,8 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * What the owner chose for new agents on one account: whether it is the default, and its model and effort.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class SetStartDefaultsRequest extends FormRequest

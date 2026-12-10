@@ -9,6 +9,8 @@ use Throwable;
 
 /**
  * Text that is not an exact decimal this application accepts; the message never repeats the text.
+ *
+ * @deprecated
  */
 final class DecimalInvalid extends InvalidArgumentException
 {

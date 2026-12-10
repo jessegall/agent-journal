@@ -18,6 +18,8 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * An owner's review of a proposal or a rule, as sent: the revisions they read, the reader and proof of a check, the
  * earlier revision to restore, a request id for a retry, and their reason.
+ *
+ * @deprecated
  */
 #[ValidationOnRead]
 #[MapInputName(SnakeCaseMapper::class)]

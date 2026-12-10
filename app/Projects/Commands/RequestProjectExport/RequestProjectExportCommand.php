@@ -11,6 +11,8 @@ use App\Projects\ProjectCommand;
  * round, after which it can be connected as a project.
  *
  * @extends ProjectCommand<null>
+ *
+ * @deprecated
  */
 final readonly class RequestProjectExportCommand extends ProjectCommand
 {

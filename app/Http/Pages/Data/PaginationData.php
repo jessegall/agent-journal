@@ -9,6 +9,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * Where a paged list stands: the page shown, the last page and how many rows match.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class PaginationData extends Data

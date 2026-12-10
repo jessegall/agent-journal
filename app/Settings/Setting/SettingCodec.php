@@ -25,6 +25,8 @@ use PhpOption\Option;
  * and never converting one type into another: a stored entry is only checked when it is read.
  *
  * @internal
+ *
+ * @deprecated
  */
 final readonly class SettingCodec
 {

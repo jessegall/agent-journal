@@ -17,6 +17,9 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Contracts\HasUriTemplate;
 use Laravel\Mcp\Support\UriTemplate;
 
+/**
+ * @deprecated
+ */
 #[Name('document_revision')]
 #[MimeType('text/markdown')]
 #[Description('The Markdown of one published document revision.')]

@@ -9,6 +9,8 @@ use Domain\Chat\Http\Enums\ChatPageData;
 
 /**
  * The events the chat's live props are read again on.
+ *
+ * @deprecated
  */
 final readonly class ChatLiveEventList
 {

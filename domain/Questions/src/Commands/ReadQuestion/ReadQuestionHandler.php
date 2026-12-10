@@ -18,6 +18,8 @@ use Domain\Questions\Support\ShownQuestion;
 
 /**
  * Only the question's sender and its target read it.
+ *
+ * @deprecated
  */
 final readonly class ReadQuestionHandler extends QuestionCommandHandler implements QuestionTargetHandler
 {

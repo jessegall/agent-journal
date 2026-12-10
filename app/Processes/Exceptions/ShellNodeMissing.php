@@ -8,6 +8,8 @@ use RuntimeException;
 
 /**
  * A tree was asked for a node it does not hold.
+ *
+ * @deprecated
  */
 final class ShellNodeMissing extends RuntimeException
 {

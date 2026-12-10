@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * The addresses the graph sends a suggestion's three steps to, each given only when a service and the caller's
  * authority for it exist: asking for a suggestion, applying one in a single version-checked change, and undoing it.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class TaskGraphDestination extends Data

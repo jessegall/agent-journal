@@ -11,6 +11,9 @@ use App\States\Attributes\StateType;
 use App\States\StartPayloads\ProjectStart;
 use Generator;
 
+/**
+ * @deprecated
+ */
 #[StateType('core.projects.root', schemaVersion: 1)]
 final class ProjectRootState extends SessionRootState
 {

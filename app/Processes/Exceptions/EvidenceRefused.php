@@ -8,6 +8,8 @@ use LogicException;
 
 /**
  * A receipt was about to be published from an assessment that is not valid, or whose run no longer holds.
+ *
+ * @deprecated
  */
 final class EvidenceRefused extends LogicException
 {

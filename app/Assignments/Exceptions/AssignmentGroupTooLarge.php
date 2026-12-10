@@ -7,6 +7,9 @@ namespace App\Assignments\Exceptions;
 use App\Bus\Contracts\CommandRefusal;
 use RuntimeException;
 
+/**
+ * @deprecated
+ */
 final class AssignmentGroupTooLarge extends RuntimeException implements CommandRefusal
 {
     public static function for(int $count): self

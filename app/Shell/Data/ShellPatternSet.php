@@ -10,6 +10,8 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
  * A set of exact command patterns.
+ *
+ * @deprecated
  */
 #[MapName(SnakeCaseMapper::class)]
 final class ShellPatternSet extends Data

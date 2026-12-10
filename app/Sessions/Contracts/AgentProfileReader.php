@@ -13,6 +13,8 @@ use Illuminate\Support\Collection;
 
 /**
  * Gives an agent the configuration of its selected start profile, current or pinned to a saved revision.
+ *
+ * @deprecated
  */
 interface AgentProfileReader
 {

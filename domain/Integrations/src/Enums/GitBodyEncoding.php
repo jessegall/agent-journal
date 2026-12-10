@@ -6,6 +6,8 @@ namespace Domain\Integrations\Enums;
 
 /**
  * How a clone's request body is encoded, read from its Content-Encoding: Git gzips an upload-pack request past 1 KB.
+ *
+ * @deprecated
  */
 enum GitBodyEncoding: string
 {

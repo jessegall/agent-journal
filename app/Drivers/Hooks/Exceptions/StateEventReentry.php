@@ -7,6 +7,9 @@ namespace App\Drivers\Hooks\Exceptions;
 use App\States\Data\StackTarget;
 use LogicException;
 
+/**
+ * @deprecated
+ */
 final class StateEventReentry extends LogicException
 {
     public static function duringEvaluation(StackTarget $target): self

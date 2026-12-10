@@ -17,6 +17,8 @@ use Spatie\LaravelData\Dto;
  * One plan as its read gives it: number, title, type, state, revision and creator, its progress and current phase as
  * every plan list counts them, and its phases with at most 50 task references from the offset, with the offset to
  * read on from when there are more. The brief and notes come only in the context view.
+ *
+ * @deprecated
  */
 final class PlanDetail extends Dto
 {

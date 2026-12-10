@@ -12,6 +12,8 @@ use Spatie\LaravelData\Dto;
 /**
  * One simple command of a shell line: the program, its arguments, its effect on files, what type of command it is and
  * how it joins the next segment.
+ *
+ * @deprecated
  */
 final class CommandSegment extends Dto
 {

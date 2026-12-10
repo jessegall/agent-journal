@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Orders a model's rows by their sortable ULID, which follows the order the rows were written in.
+ *
+ * @deprecated
  */
 trait OrdersById
 {

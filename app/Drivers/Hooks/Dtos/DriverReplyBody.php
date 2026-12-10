@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * The body the journal answers a hook call with: the driver's standard output, standard error and exit code.
+ *
+ * @deprecated
  */
 final class DriverReplyBody extends Dto
 {

@@ -11,6 +11,8 @@ use App\Settings\SettingCommand;
  * the group's own switch; returns the revision the last reset made, or the one given when nothing was changed.
  *
  * @extends SettingCommand<int>
+ *
+ * @deprecated
  */
 final readonly class ResetSettingsOverridesCommand extends SettingCommand
 {

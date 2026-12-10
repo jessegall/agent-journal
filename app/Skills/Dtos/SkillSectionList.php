@@ -11,6 +11,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * The sections of a skill: either listed by hand, or read from the headings of one file in the owner's skills folder.
+ *
+ * @deprecated
  */
 final class SkillSectionList extends Dto
 {

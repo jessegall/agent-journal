@@ -8,6 +8,8 @@ use App\Processes\Enums\ClaimedOutcome;
 
 /**
  * What one exit of a check means, judged with its output evidence.
+ *
+ * @deprecated
  */
 enum Outcome: string
 {

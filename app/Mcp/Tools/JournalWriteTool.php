@@ -19,6 +19,8 @@ use PhpOption\Option;
 /**
  * A journal tool that changes something: it hands its checked arguments to one bus command and answers with the
  * receipt; a refusal of that command is the tool's refusal.
+ *
+ * @deprecated
  */
 abstract class JournalWriteTool extends JournalTool
 {

@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One object a script can read, with its boolean members and the read each one needs, and whether it is available.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ScriptObjectData extends Data

@@ -16,6 +16,8 @@ use App\Support\Syntax\TokenCursor;
  * ( list ) or { list }: read through the compound pipeline.
  *
  * @extends PipelineAdapter<UnparsedCommand, NodeRead>
+ *
+ * @deprecated
  */
 final readonly class CompoundCommandReader extends PipelineAdapter implements CommandReader
 {

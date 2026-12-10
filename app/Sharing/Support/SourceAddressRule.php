@@ -9,6 +9,8 @@ use Illuminate\Http\Request;
 /**
  * How a gateway's forwarded requests name the visitor's address: by none, so forwarded headers are ignored, or by one
  * header the gateway is proven to overwrite. The loopback peer of the listener never names a visitor.
+ *
+ * @deprecated
  */
 final readonly class SourceAddressRule
 {

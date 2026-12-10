@@ -7,6 +7,8 @@ namespace Domain\Profiles\Support;
 /**
  * One override of an inherited policy: classes to add and to remove, exact operations to grant, operation grants to
  * remove, and operations to deny. A list left out inherits; an empty list changes nothing.
+ *
+ * @deprecated
  */
 final readonly class PolicyOverride
 {

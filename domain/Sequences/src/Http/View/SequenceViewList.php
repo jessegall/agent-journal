@@ -8,6 +8,8 @@ use App\Http\Pages\ListPage\Data\PageLinkData;
 
 /**
  * The views under the Sequences header, Sequences beside Runs, for a caller who may read every owner's runs.
+ *
+ * @deprecated
  */
 final class SequenceViewList
 {

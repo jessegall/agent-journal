@@ -12,6 +12,9 @@ use App\Projects\Models\ProjectExportAttempt;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
+/**
+ * @deprecated
+ */
 final readonly class FolderReportStatusController
 {
     public function __construct(private OneTimeCode $codes) {}

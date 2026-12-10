@@ -13,6 +13,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A task's Proofs tab: a page of the proofs written for it.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class TaskProofsPage extends TaskShowPageLayout

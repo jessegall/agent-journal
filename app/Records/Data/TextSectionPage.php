@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One page of a text version's sections in order, and the section number to read on after when there are more.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class TextSectionPage extends Data

@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The report a side panel shows, by its number.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ReportPanelInput extends Data

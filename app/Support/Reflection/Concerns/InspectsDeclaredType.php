@@ -11,6 +11,8 @@ use ReflectionType;
 
 /**
  * Wraps the type a method or parameter declares, if it declares one.
+ *
+ * @deprecated
  */
 trait InspectsDeclaredType
 {

@@ -10,6 +10,8 @@ use Inertia\Response;
 
 /**
  * The sign-in page: its title and the form's starting values; the page lays them out itself.
+ *
+ * @deprecated
  */
 final readonly class LoginController extends JournalController
 {

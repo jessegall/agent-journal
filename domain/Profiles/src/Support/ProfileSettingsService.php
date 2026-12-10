@@ -11,6 +11,9 @@ use App\Sessions\Data\ProfileSnapshot;
 use Domain\Profiles\Data\ProfileSettingsData;
 use Domain\Profiles\Exceptions\ProfileDraftRefused;
 
+/**
+ * @deprecated
+ */
 final readonly class ProfileSettingsService
 {
     public function __construct(

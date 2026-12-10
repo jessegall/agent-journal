@@ -7,6 +7,9 @@ namespace Domain\Scripts\Dtos;
 use Domain\Scripts\Data\ScriptTestReceipt;
 use Spatie\LaravelData\Dto;
 
+/**
+ * @deprecated
+ */
 final class RehearsedEffectList extends Dto
 {
     /**

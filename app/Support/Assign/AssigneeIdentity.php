@@ -10,6 +10,8 @@ use App\Actors\Contracts\Actor;
 
 /**
  * Who holds a record: the registered assignee type and its id. An actor is one kind of assignee; a desk is another.
+ *
+ * @deprecated
  */
 final readonly class AssigneeIdentity
 {

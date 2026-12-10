@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * Claude Code's reply to a control request the journal wrote, such as its handshake or an interrupt.
+ *
+ * @deprecated
  */
 final class ClaudeControlReply extends Dto
 {

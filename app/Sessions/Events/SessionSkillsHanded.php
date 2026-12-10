@@ -9,6 +9,8 @@ use App\Sessions\Contracts\AgentSessionEvent;
 /**
  * A session was handed its skills at its first run, from the generation named, among them the mandatory ones its
  * agent must read whole before its work.
+ *
+ * @deprecated
  */
 final readonly class SessionSkillsHanded implements AgentSessionEvent, SessionEvent
 {

@@ -9,6 +9,8 @@ use RuntimeException;
 
 /**
  * A read that asks for the whole text at once, or for filtered lines, which a bounded read in order cannot return.
+ *
+ * @deprecated
  */
 final class TextSelectionRefused extends RuntimeException implements CommandRefusal
 {

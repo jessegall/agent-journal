@@ -19,6 +19,9 @@ use Domain\Documents\Resolvers\DocumentResolver;
 use Domain\Documents\Support\RequestEditor;
 use Generator;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 final readonly class CloseDocumentHandler extends DocumentCommandHandler
 {

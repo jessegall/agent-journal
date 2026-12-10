@@ -38,6 +38,8 @@ use PhpOption\Option;
  * @method TurnDispatchResolver<T> oldestFirst()
  * @method TurnDispatchResolver<T> newestFirst()
  * @method TurnDispatchResolver<T> updatedSince(CarbonImmutable $moment)
+ *
+ * @deprecated
  */
 class TurnDispatchResolver extends ModelResolver
 {

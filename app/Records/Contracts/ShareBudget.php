@@ -10,6 +10,8 @@ use App\Records\Exceptions\ShareBudgetExceeded;
  * The work a share provider may still do for one preview or public read, charged as it goes: Core counts the queries
  * of work run through it, and the provider charges the bytes, records and links it loads. Any overflow refuses that
  * preview or read only.
+ *
+ * @deprecated
  */
 interface ShareBudget
 {

@@ -6,6 +6,8 @@ namespace App\Messages\Events;
 
 /**
  * A reader read a message it had read before.
+ *
+ * @deprecated
  */
 final readonly class MessageReadAgain implements MessageEvent
 {

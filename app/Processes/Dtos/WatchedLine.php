@@ -12,6 +12,8 @@ use Spatie\LaravelData\Dto;
 /**
  * The line a started process runs: the command as given, or only the first command of a pipeline, since the journal
  * reads the process's output itself.
+ *
+ * @deprecated
  */
 final class WatchedLine extends Dto
 {

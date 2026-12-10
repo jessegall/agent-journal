@@ -9,6 +9,9 @@ use App\Shell\Commands\IssueEvidencePermit\IssueEvidencePermitCommand;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
+/**
+ * @deprecated
+ */
 #[Scoped]
 final class IssueEvidencePermitRequest extends FormRequest
 {

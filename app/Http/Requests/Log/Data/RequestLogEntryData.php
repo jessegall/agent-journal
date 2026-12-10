@@ -15,6 +15,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One request of the log opened whole: its row, the headers and payload it came with, the answer it got and what it
  * read, with every secret already masked and each cut body marked as cut.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class RequestLogEntryData extends Data

@@ -13,6 +13,9 @@ use App\Support\Exceptions\Concerns\ThrowsLater;
 use RuntimeException;
 use Throwable;
 
+/**
+ * @deprecated
+ */
 final class AssigneeUnavailable extends RuntimeException implements CodedRefusal, CommandRefusal
 {
     use RendersRefusal;

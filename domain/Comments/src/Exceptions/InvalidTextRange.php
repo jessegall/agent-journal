@@ -9,6 +9,8 @@ use RuntimeException;
 
 /**
  * A place in a text that does not exist in the version it names.
+ *
+ * @deprecated
  */
 final class InvalidTextRange extends RuntimeException implements CommandRefusal
 {

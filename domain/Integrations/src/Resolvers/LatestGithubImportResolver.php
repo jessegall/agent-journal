@@ -17,6 +17,8 @@ use PhpOption\Option;
  * The owner's newest GitHub import; none before the first.
  *
  * @extends AbstractResolver<Option<GithubImport>>
+ *
+ * @deprecated
  */
 final class LatestGithubImportResolver extends AbstractResolver
 {

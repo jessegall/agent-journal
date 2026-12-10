@@ -11,6 +11,8 @@ use App\Agents\AgentCommand;
  * again, and the next start resumes the session it kept.
  *
  * @extends AgentCommand<null>
+ *
+ * @deprecated
  */
 final readonly class RetryProviderSessionCommand extends AgentCommand
 {

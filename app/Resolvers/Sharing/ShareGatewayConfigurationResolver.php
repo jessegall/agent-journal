@@ -48,6 +48,8 @@ use PhpOption\Option;
  * @method ShareGatewayConfigurationResolver<T> forShareGatewayOperation(string $shareGatewayOperationId)
  * @method ShareGatewayConfigurationResolver<T> forSharePreview(string $sharePreviewId)
  * @method ShareGatewayConfigurationResolver<T> forShare(string $shareId)
+ *
+ * @deprecated
  */
 class ShareGatewayConfigurationResolver extends ModelResolver
 {

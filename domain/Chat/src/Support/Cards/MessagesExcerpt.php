@@ -10,6 +10,8 @@ use Domain\Chat\Exceptions\DockCardInvalid;
 
 /**
  * A few messages of a conversation the viewer may read, in order, with the page that opens it.
+ *
+ * @deprecated
  */
 final readonly class MessagesExcerpt implements DockElement
 {

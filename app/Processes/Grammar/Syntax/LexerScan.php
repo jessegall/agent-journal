@@ -18,6 +18,8 @@ use App\Processes\Grammar\Pipes\Lexing\ValidateLexerBudget;
 
 /**
  * Scans one source in token order, then reads any here-document bodies waiting at the end.
+ *
+ * @deprecated
  */
 final readonly class LexerScan
 {

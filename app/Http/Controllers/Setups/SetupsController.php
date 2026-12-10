@@ -13,6 +13,8 @@ use Inertia\Response;
 
 /**
  * Settings › Setups: every setup the journal offers the owner is offered first, so the list holds them all.
+ *
+ * @deprecated
  */
 final readonly class SetupsController extends JournalController
 {

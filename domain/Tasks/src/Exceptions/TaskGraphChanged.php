@@ -13,6 +13,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * The waits of a plan's tasks changed after they were read, so changes made against that reading are refused whole.
+ *
+ * @deprecated
  */
 final class TaskGraphChanged extends RuntimeException implements CodedRefusal, CommandRefusal
 {

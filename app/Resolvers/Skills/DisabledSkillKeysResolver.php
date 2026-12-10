@@ -15,6 +15,8 @@ use Illuminate\Support\Collection;
  * The keys of the skills the owner disabled, as many as a list reads.
  *
  * @extends AbstractResolver<list<string>>
+ *
+ * @deprecated
  */
 final class DisabledSkillKeysResolver extends AbstractResolver
 {

@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Builder;
 
 /**
  * The literal, case-blind search over a record's title, abstract and body that documents' revisions and reports share.
+ *
+ * @deprecated
  */
 trait SearchesText
 {

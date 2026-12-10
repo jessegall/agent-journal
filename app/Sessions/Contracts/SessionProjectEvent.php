@@ -7,6 +7,9 @@ namespace App\Sessions\Contracts;
 use App\Sessions\Data\SessionProjectVersion;
 use App\Sessions\Events\SessionEvent;
 
+/**
+ * @deprecated
+ */
 interface SessionProjectEvent extends SessionEvent
 {
     public string $sessionId { get; }

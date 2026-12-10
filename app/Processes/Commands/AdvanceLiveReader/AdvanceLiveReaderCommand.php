@@ -12,6 +12,8 @@ use App\Processes\ProcessCommand;
  * segment with no reader answers nothing. Only reading a segment live and catching up missed output run it.
  *
  * @extends ProcessCommand<LiveSegmentInterpretation>
+ *
+ * @deprecated
  */
 final readonly class AdvanceLiveReaderCommand extends ProcessCommand
 {

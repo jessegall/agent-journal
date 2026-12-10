@@ -8,5 +8,7 @@ use App\Bus\Contracts\CommandHandler;
 
 /**
  * The base of every Sharing handler.
+ *
+ * @deprecated
  */
 abstract readonly class SharingCommandHandler implements CommandHandler {}

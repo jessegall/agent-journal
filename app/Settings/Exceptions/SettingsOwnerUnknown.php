@@ -8,6 +8,8 @@ use LogicException;
 
 /**
  * A catalogue asked for an owner that registers no settings definition, which is not the same as an owner with none.
+ *
+ * @deprecated
  */
 final class SettingsOwnerUnknown extends LogicException
 {

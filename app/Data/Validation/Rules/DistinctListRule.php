@@ -9,6 +9,8 @@ use Illuminate\Contracts\Validation\ValidationRule;
 
 /**
  * Fails a list that holds one item twice: two equal items, or two items with the same value of the named field.
+ *
+ * @deprecated
  */
 final readonly class DistinctListRule implements ValidationRule
 {

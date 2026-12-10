@@ -19,6 +19,8 @@ use Domain\Plans\Models\Plan;
 
 /**
  * Searches plan titles through the shared bounded tiered search, a plan reference such as plan 57 first.
+ *
+ * @deprecated
  */
 final readonly class PlanSearchProvider implements SearchProvider
 {

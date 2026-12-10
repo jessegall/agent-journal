@@ -23,6 +23,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The command requests waiting for review and the rules of the selected project.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ShellRequestsPage extends PageObject

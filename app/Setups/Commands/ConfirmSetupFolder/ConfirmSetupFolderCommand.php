@@ -11,6 +11,8 @@ use App\Setups\SetupCommand;
  * step its step names for a connected folder.
  *
  * @extends SetupCommand<null>
+ *
+ * @deprecated
  */
 final readonly class ConfirmSetupFolderCommand extends SetupCommand
 {

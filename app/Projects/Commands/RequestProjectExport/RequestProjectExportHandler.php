@@ -8,6 +8,9 @@ use App\Bus\Contracts\CommandHandler;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Project\ProjectExportCatalogue;
 
+/**
+ * @deprecated
+ */
 final readonly class RequestProjectExportHandler implements CommandHandler
 {
     public function __construct(private ProjectExportCatalogue $exports) {}

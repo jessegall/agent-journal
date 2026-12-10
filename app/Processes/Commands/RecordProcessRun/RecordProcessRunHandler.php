@@ -37,6 +37,8 @@ use PhpOption\Option;
 /**
  * Admits the actor's shell line to run and records the admitted run, opening a reader request for each check no proven
  * reader reads yet; a refused line answers its refusal.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class RecordProcessRunHandler implements CommandHandler

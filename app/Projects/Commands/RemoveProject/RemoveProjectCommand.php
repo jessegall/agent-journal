@@ -13,6 +13,8 @@ use App\Projects\ProjectTarget;
  * machine, leaves the projects agents may use and its agents leave it; its contents, history and ids stay.
  *
  * @extends ProjectCommand<null>
+ *
+ * @deprecated
  */
 final readonly class RemoveProjectCommand extends ProjectCommand implements ProjectTarget
 {

@@ -12,6 +12,8 @@ use Illuminate\Auth\Access\AuthorizationException;
 /**
  * Everything one owner's settings hold, for whoever the access policy lets inspect and change settings: the revision,
  * every group and setting in declaration order, defaults, stored values, and which stored values are invalid.
+ *
+ * @deprecated
  */
 interface SettingsCatalogue
 {

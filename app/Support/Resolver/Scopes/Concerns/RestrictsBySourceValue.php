@@ -20,6 +20,8 @@ use PhpOption\Some;
  * the one record a resolver source reads, through the scope's model predicate; a source that gives none keeps no record.
  *
  * @phpstan-require-implements SourcedScope
+ *
+ * @deprecated
  */
 trait RestrictsBySourceValue
 {

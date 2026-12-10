@@ -10,6 +10,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * The files an agent works in: its project's verified folder, worked in directly or in a Git worktree of its own.
+ *
+ * @deprecated
  */
 final class ProjectWorkspace extends Dto
 {

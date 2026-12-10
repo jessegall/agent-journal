@@ -12,6 +12,8 @@ use SensitiveParameter;
 /**
  * Serves the folder script named by its one-time code, while a live request waits on that code; any other name is
  * not found, so only the holder of the code can fetch it.
+ *
+ * @deprecated
  */
 final readonly class FolderReportScriptController
 {

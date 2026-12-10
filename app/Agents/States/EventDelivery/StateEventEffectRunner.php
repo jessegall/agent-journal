@@ -24,6 +24,8 @@ use Psr\Log\LoggerInterface;
 /**
  * Runs the commands and dispatches the events listeners answered with, in order, under the original caller's
  * authority: commands through the normal command bus, events once their origin is still live.
+ *
+ * @deprecated
  */
 final readonly class StateEventEffectRunner
 {

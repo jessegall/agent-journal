@@ -11,6 +11,8 @@ use App\Support\Resolver\Attributes\Lock;
 
 /**
  * Locks the account and lets it sign in again.
+ *
+ * @deprecated
  */
 final readonly class EnableUserHandler extends AccessCommandHandler
 {

@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The text options of a choice setting, in declaration order.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class StringChoiceConstraintsData extends Data implements CatalogueConstraint

@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 /**
  * What one measured operation read: how many models it loaded and queries it sent. It keeps no SQL text, bindings or
  * keys.
+ *
+ * @deprecated
  */
 final class ReadCount extends Dto
 {

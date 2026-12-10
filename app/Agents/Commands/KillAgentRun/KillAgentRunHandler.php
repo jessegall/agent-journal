@@ -14,6 +14,9 @@ use App\Sessions\Models\SessionTurn;
 use App\Support\Resolver\Attributes\Lock;
 use PhpOption\Option;
 
+/**
+ * @deprecated
+ */
 final readonly class KillAgentRunHandler implements CommandHandler
 {
     /**

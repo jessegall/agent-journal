@@ -7,6 +7,8 @@ namespace Domain\Chat\Enums;
 /**
  * What a state label shows before its word: a spinner while the work goes on, a check once it is done, an alert when
  * it failed.
+ *
+ * @deprecated
  */
 enum StateMark: string
 {

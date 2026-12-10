@@ -18,6 +18,9 @@ use Domain\Scripts\Data\ScriptSource;
 use Illuminate\Console\Command;
 use JsonException;
 
+/**
+ * @deprecated
+ */
 final class ImportProfileDraftCommand extends Command
 {
     protected $signature = 'profile:draft-import {profile} {source} {commands} {expected}';

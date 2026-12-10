@@ -9,6 +9,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * The answer of a read any page makes, a record panel or a named lookup: JSON the browser never stores or shares.
+ *
+ * @deprecated
  */
 final class PrivatePanelResponse
 {

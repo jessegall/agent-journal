@@ -22,6 +22,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One account beside the Accounts list, at its own address.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class AccountShowPage extends AccountsPageLayout

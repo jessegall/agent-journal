@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Narrows the Agents page to the agents whose name holds the words searched for.
+ *
+ * @deprecated
  */
 final readonly class AgentListSearch implements SearchProvider
 {

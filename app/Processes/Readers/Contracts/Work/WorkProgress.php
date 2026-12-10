@@ -8,6 +8,9 @@ use App\Actors\ActorReference;
 use App\States\Dtos\WorkReference;
 use Carbon\CarbonImmutable;
 
+/**
+ * @deprecated
+ */
 interface WorkProgress
 {
     /**

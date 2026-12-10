@@ -22,6 +22,8 @@ use Spatie\LaravelData\Optional;
 /**
  * Reads the actor's notifications newest first by sequence, twenty to a page, each target authorized again on every
  * read. The unread count is the scope's own counter, never a count of rows; hidden receipts never show.
+ *
+ * @deprecated
  */
 final readonly class NotificationFeed
 {

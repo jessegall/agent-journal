@@ -8,6 +8,8 @@ use Attribute;
 
 /**
  * The key a renamed state property keeps in saved frames.
+ *
+ * @deprecated
  */
 #[Attribute(Attribute::TARGET_PROPERTY)]
 final readonly class StoredStateName

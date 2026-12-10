@@ -6,6 +6,8 @@ namespace App\Settings\Enums;
 
 /**
  * The HTTP method of an action a domain declares.
+ *
+ * @deprecated
  */
 enum ActionMethod: string
 {

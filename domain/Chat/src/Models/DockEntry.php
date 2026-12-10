@@ -37,6 +37,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property-read DockIdentity $source
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class DockEntry extends JournalModel
 {

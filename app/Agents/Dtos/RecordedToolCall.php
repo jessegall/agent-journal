@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 /**
  * One MCP tool call as it ended: the tool, the arguments the agent sent and the answer it got, each as JSON text, its
  * outcome (ok or the refusal's code) and how long it took.
+ *
+ * @deprecated
  */
 final class RecordedToolCall extends Dto
 {

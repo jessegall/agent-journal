@@ -18,6 +18,8 @@ use Closure;
 /**
  * One hook call as it enters the answer pipeline: the input, what the driver can take, the adapter's way to render
  * the reply, and whose call it is.
+ *
+ * @deprecated
  */
 final readonly class HookCallStage
 {

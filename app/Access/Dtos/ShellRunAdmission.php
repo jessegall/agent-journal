@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * The answer to a shell line asked to run, with the reader requests its admitted checks still need opened.
+ *
+ * @deprecated
  */
 final class ShellRunAdmission extends Dto
 {

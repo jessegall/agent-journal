@@ -8,6 +8,8 @@ use Spatie\LaravelData\Optional;
 
 /**
  * A page that fills the slot of the page it extends, such as a tab of an agent's page or an agent's terminal in a panel.
+ *
+ * @deprecated
  */
 interface ChildPage
 {

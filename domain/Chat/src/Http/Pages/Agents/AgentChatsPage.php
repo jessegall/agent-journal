@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * An agent's Chats tab, which the Chat domain adds to every agent's page.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class AgentChatsPage extends AgentRecordsPageLayout

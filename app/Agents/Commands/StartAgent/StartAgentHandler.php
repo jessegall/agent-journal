@@ -28,6 +28,9 @@ use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 final readonly class StartAgentHandler implements CommandHandler
 {

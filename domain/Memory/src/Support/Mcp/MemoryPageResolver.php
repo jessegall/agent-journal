@@ -17,6 +17,8 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 /**
  * @extends AbstractResolver<MemoryPage>
+ *
+ * @deprecated
  */
 final class MemoryPageResolver extends AbstractResolver
 {

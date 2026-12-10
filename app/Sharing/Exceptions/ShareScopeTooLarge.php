@@ -13,6 +13,8 @@ use RuntimeException;
 
 /**
  * Finding what a share of this root could include would pass the preview's budget.
+ *
+ * @deprecated
  */
 final class ShareScopeTooLarge extends RuntimeException implements CodedRefusal, CommandRefusal
 {

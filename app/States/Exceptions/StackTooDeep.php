@@ -8,6 +8,8 @@ use LogicException;
 
 /**
  * A stack change that would leave more frames on a stack than a stack may hold.
+ *
+ * @deprecated
  */
 final class StackTooDeep extends LogicException
 {

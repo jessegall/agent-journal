@@ -9,6 +9,8 @@ use App\Support\Syntax\TokenCursor;
 
 /**
  * The cursor and draft of a grammar value's context, for the values that carry one.
+ *
+ * @deprecated
  */
 trait UsesGrammarContext
 {

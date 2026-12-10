@@ -17,6 +17,8 @@ use Illuminate\Support\Collection;
  * The gateway configurations with endpoints the supervisor run opened, with their running endpoints.
  *
  * @extends AbstractResolver<Collection<int, ShareGatewayConfiguration>>
+ *
+ * @deprecated
  */
 final class RunGatewayConfigurationResolver extends AbstractResolver
 {

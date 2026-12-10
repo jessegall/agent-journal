@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One open notice about a driver's accounts: the driver, the safe reason, how often and since when.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class AccountNoticeData extends Data

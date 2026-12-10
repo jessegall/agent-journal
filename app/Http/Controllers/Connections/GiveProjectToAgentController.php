@@ -13,6 +13,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * Gives an agent a project's folder to work in through the bus, and returns to the Projects page.
+ *
+ * @deprecated
  */
 final readonly class GiveProjectToAgentController
 {

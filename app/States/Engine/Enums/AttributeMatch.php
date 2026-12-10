@@ -7,6 +7,8 @@ namespace App\States\Engine\Enums;
 /**
  * How a selection of attributes matches an attribute class: by that exact class, or by it or anything that extends or
  * implements it, as PHP's ReflectionAttribute::IS_INSTANCEOF does.
+ *
+ * @deprecated
  */
 enum AttributeMatch: string
 {

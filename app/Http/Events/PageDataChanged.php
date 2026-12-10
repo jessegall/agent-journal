@@ -10,6 +10,8 @@ use App\Http\Navigation\Contracts\LiveValueChanged;
 /**
  * One page read became stale: for every page that reads it, or, with a subject, only for the page following that
  * subject.
+ *
+ * @deprecated
  */
 final readonly class PageDataChanged implements LiveValueChanged, WebEvent
 {

@@ -8,6 +8,8 @@ use App\Processes\Data\ExecutionPlan;
 
 /**
  * How a run attempt ended as a whole: by its root plan's status, never by one segment's exit.
+ *
+ * @deprecated
  */
 enum RunLogicalResult: string
 {

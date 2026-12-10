@@ -10,6 +10,8 @@ use PhpOption\Option;
 /**
  * A share command whose reads run in the projects its shared record reaches: it names the record, or the stored
  * preview of it it works from.
+ *
+ * @deprecated
  */
 interface ShareScopeCommand
 {

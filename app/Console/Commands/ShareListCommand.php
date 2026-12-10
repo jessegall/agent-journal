@@ -16,6 +16,8 @@ use Illuminate\Support\Collection;
 /**
  * Lists the journal's shares and proposals for the owner, newest first: number, state, record and deadline, never an
  * address.
+ *
+ * @deprecated
  */
 final class ShareListCommand extends Command
 {

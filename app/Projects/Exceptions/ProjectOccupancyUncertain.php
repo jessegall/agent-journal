@@ -12,6 +12,8 @@ use RuntimeException;
 
 /**
  * A project change refused because a session that holds the project did not answer, so nobody can say it is free.
+ *
+ * @deprecated
  */
 final class ProjectOccupancyUncertain extends RuntimeException implements CodedRefusal, CommandRefusal
 {

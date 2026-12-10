@@ -9,6 +9,8 @@ use App\Http\Requests\Log\Data\RequestHeaderData;
 /**
  * Masks what a request log must never keep: the secret in an install or share path, and a header or a field whose
  * name says it holds a secret, such as a password, a token, a key, a cookie, a signature or a sign-in code.
+ *
+ * @deprecated
  */
 final readonly class RequestMask
 {

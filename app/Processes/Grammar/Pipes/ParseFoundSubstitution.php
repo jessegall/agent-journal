@@ -14,6 +14,8 @@ use App\Processes\Support\PipelineAdapter;
  * Reads a found substitution as a line of its own, through the line pipeline one level deeper.
  *
  * @extends PipelineAdapter<SubstitutionQueue, ReadSource>
+ *
+ * @deprecated
  */
 final readonly class ParseFoundSubstitution extends PipelineAdapter
 {

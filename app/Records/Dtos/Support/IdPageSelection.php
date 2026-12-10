@@ -8,6 +8,8 @@ use App\Support\IdListPage;
 
 /**
  * One page of records after a cursor id, oldest first.
+ *
+ * @deprecated
  */
 final readonly class IdPageSelection
 {

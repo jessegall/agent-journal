@@ -15,6 +15,9 @@ use Domain\Tasks\Models\TaskRun;
 use Domain\Tasks\Resolvers\TaskResolver;
 use PhpOption\Option;
 
+/**
+ * @deprecated
+ */
 #[HoldsFacts]
 final readonly class FinishTaskHandler extends TaskCommandHandler
 {

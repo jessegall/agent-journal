@@ -14,6 +14,8 @@ use ReflectionUnionType;
 /**
  * A type as PHP declares it on a property, parameter or return: one name, nullable or not, or a union or intersection
  * of types, written the way PHP writes it.
+ *
+ * @deprecated
  */
 final readonly class DeclaredType
 {

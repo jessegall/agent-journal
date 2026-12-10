@@ -10,6 +10,8 @@ use PhpOption\Some;
 
 /**
  * For a create dialog's request that may carry the Project field: the rule for it and the choice it sent, if any.
+ *
+ * @deprecated
  */
 trait ParsesSelectedProject
 {

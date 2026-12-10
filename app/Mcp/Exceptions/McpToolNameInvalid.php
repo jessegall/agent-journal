@@ -8,6 +8,8 @@ use LogicException;
 
 /**
  * An MCP tool class without a #[Name], or with one that is not snake_case.
+ *
+ * @deprecated
  */
 final class McpToolNameInvalid extends LogicException
 {

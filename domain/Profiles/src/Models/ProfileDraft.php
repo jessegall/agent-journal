@@ -47,6 +47,8 @@ use Illuminate\Support\Str;
  * @property-read int|null $revisions_count
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class ProfileDraft extends JournalModel implements RootModel
 {

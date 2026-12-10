@@ -9,5 +9,7 @@ use App\States\Contracts\Events\Event;
 /**
  * A fact about messages, inboxes and notifications: every event of that subject implements it, so a listener typed on it
  * receives them all.
+ *
+ * @deprecated
  */
 interface MessageEvent extends Event {}

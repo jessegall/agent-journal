@@ -13,6 +13,8 @@ use RuntimeException;
 
 /**
  * A phase was offered a check result it cannot rely on; the message links the run and the recovery.
+ *
+ * @deprecated
  */
 final class PhaseVerificationRefused extends RuntimeException implements CodedRefusal, CommandRefusal
 {

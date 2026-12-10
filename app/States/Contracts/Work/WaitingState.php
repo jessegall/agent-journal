@@ -7,6 +7,8 @@ namespace App\States\Contracts\Work;
 /**
  * A state that can wait on the agent to act, such as on unread messages, so a turn request of an idle agent opens a
  * turn for it. A state without it never waits on the agent.
+ *
+ * @deprecated
  */
 interface WaitingState
 {

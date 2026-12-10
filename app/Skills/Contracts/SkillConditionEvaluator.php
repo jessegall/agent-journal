@@ -11,6 +11,8 @@ use Spatie\LaravelData\Data;
 /**
  * Answers a named condition type a domain or module registered: it reads the facts it needs through its owner's own
  * readers and writes nothing.
+ *
+ * @deprecated
  */
 interface SkillConditionEvaluator
 {

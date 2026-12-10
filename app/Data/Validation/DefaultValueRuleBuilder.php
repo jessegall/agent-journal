@@ -13,6 +13,8 @@ use Spatie\LaravelData\Support\Validation\ValidationContext;
 
 /**
  * A field with a default value may be left out, and its default is taken: it is checked only when it is sent.
+ *
+ * @deprecated
  */
 final class DefaultValueRuleBuilder implements RuleInferrer
 {

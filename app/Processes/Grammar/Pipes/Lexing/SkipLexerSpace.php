@@ -9,6 +9,8 @@ use App\Processes\Grammar\Syntax\LexerCursor;
 
 /**
  * Steps over a horizontal separator.
+ *
+ * @deprecated
  */
 final readonly class SkipLexerSpace implements Pipe
 {

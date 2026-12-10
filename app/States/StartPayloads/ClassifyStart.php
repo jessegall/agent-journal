@@ -8,6 +8,8 @@ use App\States\Contracts\StartPayload;
 
 /**
  * The programs no rule knows that an agent ran unclassified, which it must now put into a group.
+ *
+ * @deprecated
  */
 final readonly class ClassifyStart implements StartPayload
 {

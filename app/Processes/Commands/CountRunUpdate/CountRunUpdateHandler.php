@@ -13,6 +13,8 @@ use PhpOption\Option;
 
 /**
  * Counts the segment's update on its run, when the run and the segment are there.
+ *
+ * @deprecated
  */
 final readonly class CountRunUpdateHandler implements CommandHandler
 {

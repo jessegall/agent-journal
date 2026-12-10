@@ -9,6 +9,8 @@ use Illuminate\Container\Attributes\Config;
 
 /**
  * The configured bounds of a read: how many rows a page shows unasked, and the most rows a page holds.
+ *
+ * @deprecated
  */
 final readonly class ReadConfiguration
 {

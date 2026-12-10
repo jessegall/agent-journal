@@ -10,6 +10,8 @@ use App\Models\Support\Contracts\Identifiable;
 /**
  * @phpstan-require-implements ActorIdentity
  * @phpstan-require-implements Identifiable
+ *
+ * @deprecated
  */
 trait IdentifiesActor
 {

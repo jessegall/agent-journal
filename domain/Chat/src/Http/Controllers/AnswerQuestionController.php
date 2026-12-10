@@ -13,6 +13,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * Answers the question card the viewer was asked; the command checks the viewer is its target.
+ *
+ * @deprecated
  */
 final readonly class AnswerQuestionController
 {

@@ -6,6 +6,8 @@ namespace App\Processes\Enums;
 
 /**
  * What a fetch of an admitted run found: a run to start now, or one that started before and runs nothing again.
+ *
+ * @deprecated
  */
 enum AdmissionStatus: string
 {

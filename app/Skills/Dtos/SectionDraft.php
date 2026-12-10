@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * One section of a stored skill as a user writes it: a key, a heading and literal Markdown.
+ *
+ * @deprecated
  */
 final class SectionDraft extends Dto
 {

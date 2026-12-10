@@ -10,6 +10,8 @@ use Illuminate\Container\Attributes\Scoped;
 
 /**
  * @extends DataFormRequest<SaveProfileSettingsInput>
+ *
+ * @deprecated
  */
 #[Scoped]
 final class SaveProfileSettingsRequest extends DataFormRequest

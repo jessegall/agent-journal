@@ -11,6 +11,8 @@ use App\Projects\ProjectCommand;
  * minute.
  *
  * @extends ProjectCommand<null>
+ *
+ * @deprecated
  */
 final readonly class QueueWorktreeRemovalsCommand extends ProjectCommand
 {

@@ -10,6 +10,8 @@ use Domain\Plans\PlanCommand;
  * Puts tasks, named by id, at the end of a phase in the order given.
  *
  * @extends PlanCommand<null>
+ *
+ * @deprecated
  */
 final readonly class AddPhaseTasksCommand extends PlanCommand
 {

@@ -9,6 +9,8 @@ use App\Domains\Contracts\DomainBootstrapper;
 
 /**
  * Boots the record providers a domain declares through LinkRecordProvider.
+ *
+ * @deprecated
  */
 trait HasLinkRecords
 {

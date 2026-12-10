@@ -15,6 +15,8 @@ use Exception;
 /**
  * A generated narrowing whose model names the refusal for finding no record by it, such as DocumentMissing for a
  * reference no document has: the resolver refuses a missing record with that refusal instead of its own.
+ *
+ * @deprecated
  */
 final readonly class RefusingClosureScope implements RefusingSourcedScope
 {

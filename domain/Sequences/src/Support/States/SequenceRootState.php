@@ -15,6 +15,9 @@ use Domain\Sequences\Models\SequenceRun;
 use Domain\Sequences\Resolvers\SequenceRunResolver;
 use Domain\Sequences\Support\States\StartPayloads\SequenceRunStart;
 
+/**
+ * @deprecated
+ */
 #[StateType('sequences.root', schemaVersion: 1)]
 final class SequenceRootState extends SessionRootState
 {

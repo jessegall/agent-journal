@@ -6,6 +6,9 @@ namespace App\Skills\Exceptions;
 
 use InvalidArgumentException;
 
+/**
+ * @deprecated
+ */
 final class ProviderKeyInvalid extends InvalidArgumentException
 {
     public static function for(string $text): self

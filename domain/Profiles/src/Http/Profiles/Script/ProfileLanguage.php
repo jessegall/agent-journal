@@ -20,6 +20,8 @@ use Domain\Scripts\Support\ScriptValidator;
 /**
  * Reads the script language from the registered keywords and objects, so a new keyword or object reaches every
  * editor with no change to the editor.
+ *
+ * @deprecated
  */
 final readonly class ProfileLanguage
 {

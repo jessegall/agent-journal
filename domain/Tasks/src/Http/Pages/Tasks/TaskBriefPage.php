@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A task's Brief tab: what the task asks, drawn from its Markdown.
+ *
+ * @deprecated
  */
 #[TypeScript]
 class TaskBriefPage extends TaskShowPageLayout

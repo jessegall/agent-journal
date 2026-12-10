@@ -13,6 +13,8 @@ use Spatie\LaravelData\Optional;
 /**
  * One mount as the Engine API's HostConfig.Mounts takes it: an empty folder has no source, and a bind never takes
  * along the mounts under its source.
+ *
+ * @deprecated
  */
 final class MountConfig extends Data
 {

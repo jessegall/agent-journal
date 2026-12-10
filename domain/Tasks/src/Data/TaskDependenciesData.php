@@ -13,6 +13,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A task's direct waits as its reader shows them: the tasks it waits for and the tasks it holds up.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class TaskDependenciesData extends Data

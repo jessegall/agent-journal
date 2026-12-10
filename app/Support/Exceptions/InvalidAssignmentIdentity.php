@@ -10,6 +10,9 @@ use App\Sharing\Contracts\Refusals\CodedRefusal;
 use App\States\Engine\Enums\RefusalCode;
 use InvalidArgumentException;
 
+/**
+ * @deprecated
+ */
 final class InvalidAssignmentIdentity extends InvalidArgumentException implements CodedRefusal, CommandRefusal
 {
     use RendersRefusal;

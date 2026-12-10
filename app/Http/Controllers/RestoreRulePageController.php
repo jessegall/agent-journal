@@ -12,6 +12,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * The owner restores an earlier approved revision of the rule the request shown uses, as a new proposal.
+ *
+ * @deprecated
  */
 final readonly class RestoreRulePageController
 {

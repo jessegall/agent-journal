@@ -20,6 +20,8 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
  * What one profile may do on the host: root paths and destinations with the accesses each permits, process ceilings,
  * exact host operation grants and explicit denials. A protected path is never granted, and a journal grant never
  * widens any of this.
+ *
+ * @deprecated
  */
 #[MapName(SnakeCaseMapper::class)]
 final class AccessPolicy extends Data

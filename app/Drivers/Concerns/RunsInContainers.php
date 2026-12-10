@@ -18,6 +18,8 @@ use PhpOption\Option;
  *
  * @phpstan-require-implements AgentDriver
  * @phpstan-require-implements ContainerDriver
+ *
+ * @deprecated
  */
 trait RunsInContainers
 {

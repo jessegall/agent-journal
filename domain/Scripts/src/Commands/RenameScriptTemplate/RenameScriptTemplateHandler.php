@@ -9,6 +9,9 @@ use Domain\Scripts\Commands\Support\ScriptCommandHandler;
 use Domain\Scripts\Models\ScriptTemplate;
 use Domain\Scripts\Resolvers\ScriptTemplateResolver;
 
+/**
+ * @deprecated
+ */
 final readonly class RenameScriptTemplateHandler extends ScriptCommandHandler
 {
     /**

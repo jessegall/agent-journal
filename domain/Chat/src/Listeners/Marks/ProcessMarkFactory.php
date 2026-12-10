@@ -11,6 +11,8 @@ use Domain\Chat\Events\RunPresentationChanged;
  * Makes the mark of a run's presentation change.
  *
  * @extends ChatMarkFactory<RunPresentationChanged, ProcessMark>
+ *
+ * @deprecated
  */
 final class ProcessMarkFactory extends ChatMarkFactory
 {

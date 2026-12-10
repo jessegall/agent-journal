@@ -28,6 +28,8 @@ use WeakMap;
  * Counts every query on every connection, the open one and each opened later, into the read meter of the request,
  * job or command running it. The meter is resolved at each call, never captured. A command that measures its own units
  * of work, such as engine:tick, keeps no measurement of its own open.
+ *
+ * @deprecated
  */
 final class QueriesServiceProvider extends ServiceProvider
 {

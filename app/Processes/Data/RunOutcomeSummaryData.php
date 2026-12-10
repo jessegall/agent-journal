@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * What a user a request entitled may see of another actor's run: its label, its project, a short attempt reference, the
  * result and when it was recorded, and whether they may open the full run. No command, path, log, output or problem.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class RunOutcomeSummaryData extends Data

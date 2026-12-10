@@ -13,6 +13,8 @@ use App\Support\Data\RecordIdentity;
  * key and becomes a new run; the old admission is never run again and the old run stays lost.
  *
  * @extends ProcessCommand<RecordIdentity|ProcessRefusalData>
+ *
+ * @deprecated
  */
 final readonly class RetryProcessRunCommand extends ProcessCommand
 {

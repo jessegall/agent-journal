@@ -11,6 +11,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * What running a script test answers and keeps as its receipt: the run, its working version and each step's result.
+ *
+ * @deprecated
  */
 final class ScriptTestRunReceipt extends Data
 {

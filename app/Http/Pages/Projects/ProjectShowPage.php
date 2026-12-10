@@ -25,6 +25,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One project beside the Projects list, at its own address: the agents working in it and the others to give it to.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ProjectShowPage extends ProjectsPageLayout

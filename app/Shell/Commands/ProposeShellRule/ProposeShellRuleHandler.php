@@ -22,6 +22,8 @@ use Generator;
  * Opens the proposal and its first revision in the request's project, and moves the request on once the proposal is
  * complete. A command already known as a test, check or build keeps its contract: it cannot be relabelled to skip its
  * reader.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class ProposeShellRuleHandler implements CommandHandler

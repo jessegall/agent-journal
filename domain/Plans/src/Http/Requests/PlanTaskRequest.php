@@ -16,6 +16,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 /**
  * A task opened inside its plan, both named by their numbers in the route, with the plan page's own query carried along
  * so Back to the plan restores its page and search.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class PlanTaskRequest extends TargetFormRequest

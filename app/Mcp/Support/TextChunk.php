@@ -7,6 +7,8 @@ namespace App\Mcp\Support;
 /**
  * One chunk of a text body: at most 80 lines or 4 KiB, starting at a line and a character offset inside it. A line
  * longer than the chunk is cut between Unicode characters, never inside one, and offsets count characters.
+ *
+ * @deprecated
  */
 final readonly class TextChunk
 {

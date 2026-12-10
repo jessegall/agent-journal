@@ -19,6 +19,9 @@ use Domain\Documents\Resolvers\PublishedReportResolver;
 use Domain\Documents\Support\Mcp\PublicationChunker;
 use Domain\Documents\Support\Mcp\PublicationPageReader;
 
+/**
+ * @deprecated
+ */
 final readonly class ReportPager implements ReportPagerContract
 {
     public const string TOOL = 'reports_read';

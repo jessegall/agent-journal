@@ -14,6 +14,8 @@ use Generator;
 
 /**
  * Opens the members' inbox through Core and sends the first message in it when one is given, in one transaction.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class StartChatHandler extends ChatCommandHandler

@@ -9,6 +9,8 @@ use App\Actors\Contracts\StoredActor;
 
 /**
  * The journal itself as an actor, with no row or inbox. It acts through a trusted entry or during an engine pass.
+ *
+ * @deprecated
  */
 final readonly class SystemActor implements StoredActor
 {

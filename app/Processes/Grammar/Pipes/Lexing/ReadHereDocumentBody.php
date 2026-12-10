@@ -19,6 +19,8 @@ use App\Shell\Enums\WordSegmentType;
 
 /**
  * Reads every body waiting after its delimiter word, in operator order.
+ *
+ * @deprecated
  */
 final readonly class ReadHereDocumentBody implements Pipe
 {

@@ -11,6 +11,8 @@ use Illuminate\Support\ServiceProvider;
 
 /**
  * Binds the number allocator, names the number group models for links, and registers numbers:install.
+ *
+ * @deprecated
  */
 final class NumbersServiceProvider extends ServiceProvider
 {

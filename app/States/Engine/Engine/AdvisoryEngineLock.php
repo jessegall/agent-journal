@@ -13,6 +13,8 @@ use Illuminate\Database\DatabaseManager;
 /**
  * The engine lock as a PostgreSQL session advisory lock on the engine's own connection, which never reconnects. The
  * raw SQL here touches no table: it is lock coordination, the one documented exception to query-builder-only access.
+ *
+ * @deprecated
  */
 final class AdvisoryEngineLock
 {

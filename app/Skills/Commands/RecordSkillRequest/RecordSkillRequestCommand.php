@@ -12,6 +12,8 @@ use App\Skills\SkillCommand;
  * revising and retiring a skill run it.
  *
  * @extends SkillCommand<null>
+ *
+ * @deprecated
  */
 final readonly class RecordSkillRequestCommand extends SkillCommand
 {

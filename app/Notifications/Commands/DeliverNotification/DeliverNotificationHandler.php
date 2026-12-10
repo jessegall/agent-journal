@@ -22,6 +22,8 @@ use PhpOption\Option;
 /**
  * Records the occurrence and gives each distinct recipient one receipt of it in the recipient's scope, the scopes
  * opened in key, type and id order.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class DeliverNotificationHandler implements CommandHandler

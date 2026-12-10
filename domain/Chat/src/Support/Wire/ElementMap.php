@@ -40,6 +40,8 @@ use Domain\Chat\Support\Wire\Fields\TextField;
 /**
  * The one map from each element class to the literal type it is written as and its fields, read by the encoder and by
  * the TypeScript generator alike. Every element is mapped once; no owner adds one.
+ *
+ * @deprecated
  */
 final class ElementMap
 {

@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * What a session runs on: its driver, the account of that driver, and the model and effort chosen.
+ *
+ * @deprecated
  */
 final class SessionOptions extends Dto
 {

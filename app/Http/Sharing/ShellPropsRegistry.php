@@ -8,6 +8,8 @@ use App\Http\Pages\AppContext\Contracts\SharedPageDataProvider;
 
 /**
  * The shell props each booted domain adds to every page, by class.
+ *
+ * @deprecated
  */
 final class ShellPropsRegistry
 {

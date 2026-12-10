@@ -12,6 +12,8 @@ use Domain\Integrations\IntegrationCommand;
  * token itself stays valid at GitHub until the owner revokes it there.
  *
  * @extends IntegrationCommand<null>
+ *
+ * @deprecated
  */
 final readonly class DisconnectGithubAccountCommand extends IntegrationCommand
 {

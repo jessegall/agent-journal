@@ -13,6 +13,8 @@ use Domain\Chat\Resolvers\ChatResolver;
 
 /**
  * @extends AbstractResolver<Chat>
+ *
+ * @deprecated
  */
 final class AttachedChatResolver extends AbstractResolver
 {

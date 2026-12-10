@@ -12,6 +12,8 @@ use App\Skills\Dtos\ConditionResult;
  * A condition type a domain or module registers under an owner-prefixed key, such as plans.active-plan, with the
  * schema version of its parameters. While no installed owner registers the key it is unavailable, and its key,
  * version and parameters are kept as written.
+ *
+ * @deprecated
  */
 final readonly class NamedSkillCondition implements SkillCondition
 {

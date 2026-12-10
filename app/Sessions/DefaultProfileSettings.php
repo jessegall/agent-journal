@@ -8,7 +8,9 @@ use App\Messages\Enums\ReaderAction;
 use App\Sessions\Contracts\ProfileSettingsReader;
 use App\Sessions\Support\StartProfileKey;
 
-/** Uses the agent's built-in settings while no saved profiles are available. */
+/** Uses the agent's built-in settings while no saved profiles are available. 
+ * @deprecated
+ */
 final readonly class DefaultProfileSettings implements ProfileSettingsReader
 {
     public function keyOf(string $recordId): string|null

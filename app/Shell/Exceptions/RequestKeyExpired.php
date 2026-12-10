@@ -14,6 +14,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * A request key whose receipt is past its retention: the write it named is not run again and its answer is gone.
+ *
+ * @deprecated
  */
 final class RequestKeyExpired extends RuntimeException implements CodedRefusal, CommandRefusal, ReceiptRefusal
 {

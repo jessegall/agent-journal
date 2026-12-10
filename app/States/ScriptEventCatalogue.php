@@ -13,6 +13,8 @@ use App\Support\Reflection\Reflector;
 
 /**
  * The events a script may listen to: every event made for scripts, except the requests answered at once.
+ *
+ * @deprecated
  */
 final readonly class ScriptEventCatalogue
 {

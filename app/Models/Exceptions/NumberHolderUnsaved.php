@@ -9,6 +9,8 @@ use LogicException;
 
 /**
  * A record was to be numbered within a holder that is not saved yet.
+ *
+ * @deprecated
  */
 final class NumberHolderUnsaved extends LogicException
 {

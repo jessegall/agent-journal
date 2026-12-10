@@ -10,6 +10,8 @@ use Spatie\LaravelData\Dto;
 /**
  * A file a request brought, still in the machine's temporary folder: where it lies, the name its sender gave it, its
  * type and its size in bytes.
+ *
+ * @deprecated
  */
 final class IncomingFile extends Dto
 {

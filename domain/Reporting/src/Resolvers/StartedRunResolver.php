@@ -17,6 +17,8 @@ use PhpOption\Option;
  * Whether a reporter run started since the moment.
  *
  * @extends AbstractResolver<bool>
+ *
+ * @deprecated
  */
 final class StartedRunResolver extends AbstractResolver
 {

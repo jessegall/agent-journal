@@ -12,6 +12,9 @@ use App\Resolvers\Inboxes\InboxResolver;
 use Domain\Chat\Data\ScriptEditorChatData;
 use Illuminate\Contracts\Routing\UrlGenerator;
 
+/**
+ * @deprecated
+ */
 final readonly class ScriptEditorChat
 {
     public function __construct(

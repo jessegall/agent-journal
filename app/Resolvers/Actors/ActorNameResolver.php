@@ -20,6 +20,8 @@ use Illuminate\Support\Collection;
  * actor may see; one read per type.
  *
  * @extends AbstractResolver<ActorNameRegistry>
+ *
+ * @deprecated
  */
 #[Scoped]
 final class ActorNameResolver extends AbstractResolver

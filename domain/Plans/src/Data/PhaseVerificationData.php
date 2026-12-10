@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * A phase's latest check receipt as its page shows it: what was checked, how it came out, when it was recorded, and
  * whether that was after the phase's tasks last changed.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class PhaseVerificationData extends Data

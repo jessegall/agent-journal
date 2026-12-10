@@ -12,6 +12,8 @@ use PhpOption\Option;
 /**
  * The monotonic reading at which each frame's last tick settled, kept in this process only: a reading is never
  * compared with one from another process, so a restart starts with none.
+ *
+ * @deprecated
  */
 final class FrameBaselineClock
 {

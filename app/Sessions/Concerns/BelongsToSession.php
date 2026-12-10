@@ -15,6 +15,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * records of one session.
  *
  * @phpstan-require-implements SessionRecord
+ *
+ * @deprecated
  */
 trait BelongsToSession
 {

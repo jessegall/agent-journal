@@ -26,6 +26,8 @@ use Illuminate\Support\Collection;
  * up to the budget's hops. The class using it takes a ShareRecordRegistry named shareRecords.
  *
  * @property-read ShareRecordRegistry $shareRecords
+ *
+ * @deprecated
  */
 trait DiscoversShareScope
 {

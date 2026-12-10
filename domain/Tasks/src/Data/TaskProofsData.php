@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * A page of a task's proofs, newest first, read after the proof it names (null for the newest), with the cursor of the
  * next page while older proofs remain.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class TaskProofsData extends Data

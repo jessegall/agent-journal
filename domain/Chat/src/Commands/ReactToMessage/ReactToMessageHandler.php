@@ -15,6 +15,9 @@ use Domain\Chat\Resolvers\ChatResolver;
 use Domain\Chat\Support\Emoji;
 use Generator;
 
+/**
+ * @deprecated
+ */
 final readonly class ReactToMessageHandler extends ChatCommandHandler
 {
     use InteractsWithBus;

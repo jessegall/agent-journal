@@ -10,6 +10,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * A task as a list shows it: its number and title.
+ *
+ * @deprecated
  */
 final class TaskSummary extends Dto
 {

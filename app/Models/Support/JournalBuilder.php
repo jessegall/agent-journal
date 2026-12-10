@@ -25,6 +25,8 @@ use PhpOption\Some;
  * @template TModel of Model
  *
  * @extends Builder<TModel>
+ *
+ * @deprecated
  */
 class JournalBuilder extends Builder
 {

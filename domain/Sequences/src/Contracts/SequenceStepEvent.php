@@ -8,6 +8,8 @@ use App\Actors\ActorReference;
 
 /**
  * A step of a sequence run reached or ended.
+ *
+ * @deprecated
  */
 interface SequenceStepEvent extends SequenceRunEvent
 {

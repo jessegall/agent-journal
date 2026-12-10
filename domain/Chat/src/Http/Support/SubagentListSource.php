@@ -13,6 +13,8 @@ use Domain\Chat\Support\ChatAgentCatalogue;
 /**
  * The agents one agent dispatched that the viewer may see, each with its status and how many it dispatched in turn; an
  * agent the viewer cannot see has none to read.
+ *
+ * @deprecated
  */
 final readonly class SubagentListSource
 {

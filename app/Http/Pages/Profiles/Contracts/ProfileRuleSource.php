@@ -10,6 +10,8 @@ use App\Sessions\Support\StartProfileKey;
 /**
  * The rules a profile works under, in the groups that hold them; a domain that keeps rules answers it, and without one
  * the answer says the rules were not read.
+ *
+ * @deprecated
  */
 interface ProfileRuleSource
 {

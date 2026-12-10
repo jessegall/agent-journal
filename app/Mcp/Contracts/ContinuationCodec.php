@@ -7,6 +7,9 @@ namespace App\Mcp\Contracts;
 use App\Mcp\Data\NextAction;
 use App\Mcp\Support\McpReadContinuation;
 
+/**
+ * @deprecated
+ */
 interface ContinuationCodec
 {
     /**

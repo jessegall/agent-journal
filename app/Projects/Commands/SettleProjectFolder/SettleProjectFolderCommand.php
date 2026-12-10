@@ -13,6 +13,8 @@ use App\Projects\ProjectCommand;
  * changes nothing.
  *
  * @extends ProjectCommand<null>
+ *
+ * @deprecated
  */
 final readonly class SettleProjectFolderCommand extends ProjectCommand
 {

@@ -8,6 +8,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * Where a turn's thinking stands: still coming, ended with its turn, or cut off when the turn failed.
+ *
+ * @deprecated
  */
 #[TypeScript]
 enum TurnThinkingStatus: string

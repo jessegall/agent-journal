@@ -10,6 +10,9 @@ use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Sometimes;
 use Spatie\LaravelData\Dto;
 
+/**
+ * @deprecated
+ */
 final class ValidateProfileScriptPayload extends Dto
 {
     /**

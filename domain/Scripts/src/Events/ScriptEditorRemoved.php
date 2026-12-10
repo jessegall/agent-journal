@@ -8,6 +8,8 @@ use App\States\Contracts\Events\Event;
 
 /**
  * A script editor was removed: its binding is retired, and the agent that edited through it is no longer needed.
+ *
+ * @deprecated
  */
 final readonly class ScriptEditorRemoved implements Event
 {

@@ -13,6 +13,8 @@ use Illuminate\Validation\Rule;
  * The inputs of a single-record assignment command: the record by type and id, the recipient by type and id, and the
  * assignment a deliberate change expects by its row id and holder. Who calls comes from the request's actor alone, so
  * an input naming an agent, a session or an actor is refused.
+ *
+ * @deprecated
  */
 trait ParsesAssignmentInput
 {

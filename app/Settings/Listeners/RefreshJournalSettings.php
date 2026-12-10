@@ -14,6 +14,9 @@ use App\Settings\JournalSettingsReader;
 use App\Settings\SettingsSource;
 use Illuminate\Contracts\Foundation\Application;
 
+/**
+ * @deprecated
+ */
 #[InCommandTransaction]
 
 /**

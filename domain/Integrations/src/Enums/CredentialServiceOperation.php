@@ -7,6 +7,8 @@ namespace Domain\Integrations\Enums;
 /**
  * The fixed operations the credential service answers, each at its own path; there is no operation that gives a
  * credential back.
+ *
+ * @deprecated
  */
 enum CredentialServiceOperation: string
 {

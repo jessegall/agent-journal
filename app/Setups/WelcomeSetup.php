@@ -19,6 +19,8 @@ use App\Setups\Dtos\Support\SetupStep;
 
 /**
  * The setup a new journal opens with: a welcome, then the way into the journal.
+ *
+ * @deprecated
  */
 final readonly class WelcomeSetup
 {

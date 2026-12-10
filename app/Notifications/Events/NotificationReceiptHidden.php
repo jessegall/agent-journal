@@ -8,6 +8,8 @@ use App\Notifications\Contracts\NotificationReceiptEvent;
 
 /**
  * A notification was hidden.
+ *
+ * @deprecated
  */
 final readonly class NotificationReceiptHidden implements NotificationEvent, NotificationReceiptEvent
 {

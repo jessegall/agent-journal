@@ -9,6 +9,8 @@ use App\Support\ProjectCode;
 
 /**
  * Discovers concrete tools in a domain's MCP directory in filename order; a missing directory holds none.
+ *
+ * @deprecated
  */
 final readonly class McpToolDiscovery
 {

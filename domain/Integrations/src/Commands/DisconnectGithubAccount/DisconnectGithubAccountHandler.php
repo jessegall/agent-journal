@@ -15,6 +15,9 @@ use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Resolvers\IntegrationAccountResolver;
 use PhpOption\Option;
 
+/**
+ * @deprecated
+ */
 final readonly class DisconnectGithubAccountHandler extends IntegrationCommandHandler
 {
     /**

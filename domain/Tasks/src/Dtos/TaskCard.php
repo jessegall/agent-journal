@@ -13,6 +13,8 @@ use Spatie\LaravelData\Dto;
 /**
  * One task as a task list shows it: the task and its display number, its state, who holds it with the assignment
  * reference, if anyone, and who works on its run, if anyone.
+ *
+ * @deprecated
  */
 final class TaskCard extends Dto
 {

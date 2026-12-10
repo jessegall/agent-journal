@@ -6,6 +6,8 @@ namespace App\Shell\Enums;
 
 /**
  * What an empty output means: invalid, or a success the tool states by emitting nothing.
+ *
+ * @deprecated
  */
 enum EmptyPolicy: string
 {

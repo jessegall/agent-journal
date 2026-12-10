@@ -10,6 +10,8 @@ use App\Http\Navigation\Layout\Data\RecordMenuTargetData;
 
 /**
  * Reads a record's context menu for the viewer, on demand, without changing anything.
+ *
+ * @deprecated
  */
 final readonly class RecordMenuLoader
 {

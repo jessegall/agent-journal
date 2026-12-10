@@ -14,6 +14,8 @@ use Spatie\LaravelData\Dto;
  * What one search call answers: its status, the hits in one order, a direct open for a complete reference, the sources
  * when several recognize it, the next continuation, the narrower scopes that avoid a stalled source, and the scope
  * alternatives when the scope could not be used.
+ *
+ * @deprecated
  */
 final class SearchOutput extends Dto
 {

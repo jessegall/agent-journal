@@ -8,6 +8,8 @@ use App\Http\Requests\Web\RouteValueReader;
 
 /**
  * Reads a route parameter of the request's route, such as the record a page is about.
+ *
+ * @deprecated
  */
 trait ParsesRouteValue
 {

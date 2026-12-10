@@ -10,6 +10,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * A rule proposal as it stands after a write: its revision, its state and what it still lacks.
+ *
+ * @deprecated
  */
 final class ProposalReceived extends Data
 {

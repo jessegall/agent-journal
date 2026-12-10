@@ -17,6 +17,8 @@ use App\Shell\Enums\UnresolvedType;
 /**
  * Classifies a journal command line: the journal is never run from a shell, so every journal line is unresolved and
  * its agent is told to use the journal's MCP tools.
+ *
+ * @deprecated
  */
 final readonly class ProgramClassifier implements ProgramClassifierContract
 {

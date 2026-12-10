@@ -10,6 +10,8 @@ use App\Support\Data\RecordIdentity;
 /**
  * The records one batch command covers: its root and every record under it that its owner collected, the root once
  * and each record once, at most 1,000 in all.
+ *
+ * @deprecated
  */
 final readonly class AssignmentGroup
 {

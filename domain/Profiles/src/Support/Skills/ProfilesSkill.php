@@ -9,6 +9,9 @@ use App\Skills\Contracts\Skill;
 use App\Skills\Contracts\SkillCondition;
 use App\Skills\Dtos\SkillSectionList;
 
+/**
+ * @deprecated
+ */
 final class ProfilesSkill implements Skill
 {
     public function key(): string

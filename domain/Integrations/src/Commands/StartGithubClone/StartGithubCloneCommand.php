@@ -10,6 +10,8 @@ use Domain\Integrations\IntegrationCommand;
  * The clone worker starts cloning a picked repository: the relay admits only the one-clone credential of this digest.
  *
  * @extends IntegrationCommand<null>
+ *
+ * @deprecated
  */
 final readonly class StartGithubCloneCommand extends IntegrationCommand
 {

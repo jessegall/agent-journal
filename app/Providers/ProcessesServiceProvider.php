@@ -33,6 +33,8 @@ use Illuminate\Support\ServiceProvider;
 /**
  * Supplies the shell command parser the Hooks domain reads every shell command with, and registers the stable link
  * name of Processes' own model.
+ *
+ * @deprecated
  */
 final class ProcessesServiceProvider extends ServiceProvider
 {

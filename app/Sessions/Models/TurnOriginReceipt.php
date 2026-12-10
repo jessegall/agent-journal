@@ -31,6 +31,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property-read SessionTurn $turn
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 #[Table('turn_origin_receipts')]
 final class TurnOriginReceipt extends JournalModel

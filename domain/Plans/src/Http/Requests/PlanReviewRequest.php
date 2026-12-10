@@ -15,6 +15,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 /**
  * A review action on the plan page: the plan by its route number, the edition the decider read, the reason of a
  * request for changes, and the request key the Idempotency-Key header carries.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class PlanReviewRequest extends FormRequest

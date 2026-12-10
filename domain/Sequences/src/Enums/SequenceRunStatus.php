@@ -6,6 +6,8 @@ namespace Domain\Sequences\Enums;
 
 /**
  * Where one run of a sequence stands, as the stack sees it.
+ *
+ * @deprecated
  */
 enum SequenceRunStatus: string
 {

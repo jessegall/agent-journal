@@ -6,6 +6,8 @@ namespace App\Drivers\Contracts;
 
 /**
  * A driver whose sessions start in a terminal on a host machine: the journal never starts or changes one itself.
+ *
+ * @deprecated
  */
 interface TerminalDriver extends AgentDriver
 {

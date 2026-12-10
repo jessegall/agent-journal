@@ -27,6 +27,8 @@ use Domain\Plans\Support\States\StartPayloads\PlanReviewStart;
 /**
  * An agent asked to review a plan: its instruction is the review, and it may not stop until the review is decided or
  * cancelled. It only nudges; the plan itself refuses changes while it is under review.
+ *
+ * @deprecated
  */
 #[StateType('plans.review', schemaVersion: 1)]
 final class ReviewPlanState extends AgentState implements DurableState, FinishingState, InstructingState, SubjectState, UniqueSubjectState, WaitingState

@@ -16,6 +16,8 @@ use Throwable;
 /**
  * A named condition whose owner is installed: its evaluator answers inside the read-only stretch, so no command runs
  * meanwhile, and an evaluator that fails is reported and answers unavailable, never a match.
+ *
+ * @deprecated
  */
 final readonly class RegisteredCondition implements SkillCondition
 {

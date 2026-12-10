@@ -11,6 +11,8 @@ use App\Support\References\WorkOccurrence;
 /**
  * What the owner of a ticking state type answers for the work behind its frames: whether one occurrence is still live,
  * checked under the subject's row lock so a finish cannot slip in before the command that relies on it commits.
+ *
+ * @deprecated
  */
 interface WorkOccurrenceGuard
 {

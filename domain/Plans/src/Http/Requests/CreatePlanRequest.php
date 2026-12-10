@@ -13,6 +13,8 @@ use Illuminate\Validation\Rule;
 
 /**
  * A new plan from the create dialog: its title, its goal as the brief, and its type, a choice from the permitted types.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class CreatePlanRequest extends FormRequest

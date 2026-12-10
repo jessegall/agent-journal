@@ -17,6 +17,8 @@ use Throwable;
 /**
  * The project's rules could not be read, so no command can be classified: explain and admission refuse with
  * classification-unavailable, and nothing falls back to rules cached for another project.
+ *
+ * @deprecated
  */
 final class ClassificationUnavailable extends RuntimeException implements CodedRefusal, CommandRefusal
 {

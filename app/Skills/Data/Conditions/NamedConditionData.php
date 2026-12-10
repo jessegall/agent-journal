@@ -8,6 +8,8 @@ use App\Skills\Conditions\NamedSkillCondition;
 
 /**
  * A stored condition a domain registered by its key, with the parameters that domain's own Data reads.
+ *
+ * @deprecated
  */
 final class NamedConditionData extends StoredConditionData
 {

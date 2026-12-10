@@ -11,6 +11,8 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The owner's switch of an agent: the driver, the signed-in account of it, and the model.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class SwitchAgentRequest extends FormRequest

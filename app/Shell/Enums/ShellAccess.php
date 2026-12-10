@@ -7,6 +7,8 @@ namespace App\Shell\Enums;
 /**
  * What a shell line or a host operation does, as its classification says: the accesses a profile's host scopes
  * permit and a script command's effects name. It decides nothing about records; that is AccessType's.
+ *
+ * @deprecated
  */
 enum ShellAccess: string
 {

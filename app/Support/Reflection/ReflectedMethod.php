@@ -16,6 +16,8 @@ use ReflectionParameter;
 /**
  * One method of a reflected class as PHP reflects it for that class, inherited or its own: its name, visibility,
  * parameters, return type, docblock, declaring class and attributes, read once.
+ *
+ * @deprecated
  */
 final class ReflectedMethod
 {

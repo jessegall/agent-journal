@@ -13,6 +13,8 @@ use PhpOption\Some;
 
 /**
  * A chat page's request: the chat its address names by its inbox.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class ChatRequest extends FormRequest implements LiveSubject

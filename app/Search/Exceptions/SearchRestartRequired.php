@@ -13,6 +13,8 @@ use RuntimeException;
 /**
  * A search position of this caller that is gone: expired, evicted or from an older search contract. The caller
  * starts a fresh search with its own words.
+ *
+ * @deprecated
  */
 final class SearchRestartRequired extends RuntimeException implements CodedRefusal, CommandRefusal
 {

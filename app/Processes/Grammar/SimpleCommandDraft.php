@@ -12,6 +12,8 @@ use App\Support\Syntax\TokenCursor;
 
 /**
  * A simple command part-way through: its segments so far, and whether a word turned it into an array assignment.
+ *
+ * @deprecated
  */
 final readonly class SimpleCommandDraft
 {

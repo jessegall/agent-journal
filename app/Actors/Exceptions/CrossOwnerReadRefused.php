@@ -7,6 +7,9 @@ namespace App\Actors\Exceptions;
 use App\Bus\Contracts\CommandRefusal;
 use RuntimeException;
 
+/**
+ * @deprecated
+ */
 final class CrossOwnerReadRefused extends RuntimeException implements CommandRefusal
 {
     public static function forActor(string $type): self

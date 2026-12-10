@@ -10,6 +10,8 @@ use Domain\Chat\Support\Cards\DockLink;
 
 /**
  * Writes a page a card opens as the link the browser follows.
+ *
+ * @deprecated
  */
 final readonly class DestinationEncoder
 {

@@ -32,6 +32,8 @@ use Illuminate\Support\ServiceProvider;
 /**
  * Keeps one registry of skill owners and one of named condition types for the application's life, builds the checked
  * catalogue and the evaluation guard once per request, and registers the skill console reads.
+ *
+ * @deprecated
  */
 final class SkillsServiceProvider extends ServiceProvider
 {

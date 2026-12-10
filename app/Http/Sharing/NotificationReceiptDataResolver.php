@@ -14,6 +14,8 @@ use Inertia\ScrollMetadata;
  * of the next older page.
  *
  * @implements ScrollPageResolver<NotificationPage>
+ *
+ * @deprecated
  */
 final readonly class NotificationReceiptDataResolver implements ScrollPageResolver
 {

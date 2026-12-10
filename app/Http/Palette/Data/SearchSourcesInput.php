@@ -9,6 +9,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * Which sources the palette's scope picker asks for: those whose name starts with the prefix, after the one named.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class SearchSourcesInput extends Data

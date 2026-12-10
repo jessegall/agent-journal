@@ -16,6 +16,9 @@ use Generator;
 use Illuminate\Contracts\Hashing\Hasher;
 use PhpOption\Option;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 
 /**

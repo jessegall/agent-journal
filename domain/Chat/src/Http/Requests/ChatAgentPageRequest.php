@@ -10,6 +10,8 @@ use Illuminate\Container\Attributes\Scoped;
 /**
  * The request of a chat's page about one of its agents, such as its terminal: the agent its address names, and on the
  * Activity page the tool call a reload opens.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class ChatAgentPageRequest extends TargetFormRequest

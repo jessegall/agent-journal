@@ -9,6 +9,8 @@ use App\States\References\SubjectReference;
 /**
  * A state about one subject run, such as the task run it works on; with its type the subject is the state's identity
  * on a stack. A state without it is about no subject.
+ *
+ * @deprecated
  */
 interface SubjectState
 {

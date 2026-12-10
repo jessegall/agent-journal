@@ -9,6 +9,8 @@ use App\Actors\ActorReference;
 /**
  * Its owner weighed the memory again while reviewing its memories; a weight of nought removes it at the next
  * compaction.
+ *
+ * @deprecated
  */
 final readonly class MemoryWeighed implements MemoryEvent
 {

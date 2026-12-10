@@ -14,6 +14,8 @@ use App\Processes\Support\PipelineAdapter;
  * Reads a shell option statement as a simple command, then marks it not supported.
  *
  * @extends PipelineAdapter<UnparsedOptionStatement, NodeRead>
+ *
+ * @deprecated
  */
 final readonly class ParseOptionStatement extends PipelineAdapter
 {

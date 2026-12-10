@@ -9,6 +9,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * The credential service's one way in, reached only on its Unix socket: answers with the operation the path names.
+ *
+ * @deprecated
  */
 final readonly class CredentialServiceController
 {

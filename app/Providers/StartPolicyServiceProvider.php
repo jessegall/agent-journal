@@ -26,6 +26,8 @@ use Illuminate\Support\ServiceProvider;
 
 /**
  * Registers the default start policy and the access grants an agent carries from its start.
+ *
+ * @deprecated
  */
 final class StartPolicyServiceProvider extends ServiceProvider
 {

@@ -10,6 +10,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * A retry of a recorded hook call whose input differs from the first one, so it is not the same call.
+ *
+ * @deprecated
  */
 final class HookDigestChanged extends RuntimeException
 {

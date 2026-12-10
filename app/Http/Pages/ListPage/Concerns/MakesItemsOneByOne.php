@@ -8,6 +8,8 @@ use Illuminate\Support\Collection;
 
 /**
  * For a list page whose rows need nothing read together: each item becomes its row through the page's own rowOf().
+ *
+ * @deprecated
  */
 trait MakesItemsOneByOne
 {

@@ -8,6 +8,8 @@ use App\Sharing\Contracts\ShareGatewayEvent;
 
 /**
  * A gateway configuration stopped being the one new shares open through, as another became it.
+ *
+ * @deprecated
  */
 final readonly class ShareGatewayDefaultLost implements ShareEvent, ShareGatewayEvent
 {

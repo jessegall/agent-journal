@@ -8,6 +8,8 @@ use App\Processes\Enums\OutputStream;
 
 /**
  * The stream a console preview was read from.
+ *
+ * @deprecated
  */
 enum ConsoleStream: string
 {

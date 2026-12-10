@@ -27,6 +27,8 @@ use Generator;
  * Whatever answers hooks, one method per hook; the agent states implement it. A method answers with a decision, a
  * context or message line, a command or an event to run after the hook, several of those to yield with at most one
  * decision, last. It always answers: a delegate passes the hook to the state below.
+ *
+ * @deprecated
  */
 interface HookHandler
 {

@@ -11,6 +11,8 @@ use Spatie\LaravelData\Data;
 /**
  * What a stored skill write saved: the skill's id and number and the revision it appended. Publication is still
  * pending; nothing says an agent has read it.
+ *
+ * @deprecated
  */
 final class SkillRevisionResult extends Data
 {

@@ -7,6 +7,8 @@ namespace App\Sessions\Enums;
 /**
  * Where one stop attempt stands: its conditions wait for the host, all passed, one proved the stop refused, or the
  * results prove neither.
+ *
+ * @deprecated
  */
 enum StopVerificationStatus: string
 {

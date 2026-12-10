@@ -12,6 +12,9 @@ use Domain\Profiles\Commands\EditScriptDraft\EditScriptDraftCommand;
 use Domain\Profiles\Http\Requests\Scripts\EditScriptDraftRequest;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class EditDraftPageController
 {
     #[DispatchesCommand(EditScriptDraftCommand::class)]

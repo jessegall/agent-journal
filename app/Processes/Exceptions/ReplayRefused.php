@@ -12,6 +12,8 @@ use RuntimeException;
 
 /**
  * A segment's retained output cannot be replayed into a new assessment: nothing was run again.
+ *
+ * @deprecated
  */
 final class ReplayRefused extends RuntimeException implements CodedRefusal, CommandRefusal
 {

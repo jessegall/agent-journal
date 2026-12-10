@@ -8,6 +8,8 @@ use LogicException;
 
 /**
  * A page was registered as the child of a page it does not extend, so it cannot fill that page's slot.
+ *
+ * @deprecated
  */
 final class ChildPageRefused extends LogicException
 {

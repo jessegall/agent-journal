@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A named group of the rules a profile works under; a group read with no rules in it holds none.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ProfileRuleGroup extends Data

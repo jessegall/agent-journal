@@ -11,6 +11,9 @@ use Domain\Scripts\Http\Pages\ScriptTemplates\ScriptTemplatesIndexPage;
 use Domain\Scripts\Http\Requests\Scripts\ScriptTemplatesRequest;
 use Inertia\Response;
 
+/**
+ * @deprecated
+ */
 final readonly class ScriptTemplatesController extends JournalController
 {
     public function index(ScriptTemplatesRequest $request): Response

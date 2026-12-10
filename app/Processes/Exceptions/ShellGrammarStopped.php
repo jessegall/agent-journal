@@ -13,6 +13,8 @@ use RuntimeException;
 
 /**
  * Building a tree stopped: invalid syntax or a limit, with the byte position. The grammar turns it into a diagnostic.
+ *
+ * @deprecated
  */
 final class ShellGrammarStopped extends RuntimeException
 {

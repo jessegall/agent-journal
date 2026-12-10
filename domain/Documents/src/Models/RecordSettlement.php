@@ -30,6 +30,8 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class RecordSettlement extends JournalModel
 {

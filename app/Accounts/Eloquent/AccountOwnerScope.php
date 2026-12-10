@@ -15,6 +15,8 @@ use Illuminate\Database\Eloquent\Scope;
  * query, so a worker that serves many requests never keeps an earlier request's actor.
  *
  * @implements Scope<Model>
+ *
+ * @deprecated
  */
 final readonly class AccountOwnerScope implements Scope
 {

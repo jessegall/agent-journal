@@ -20,6 +20,8 @@ use Illuminate\Support\Collection;
 /**
  * Tasks as a short card shows them: the title, the state, and who holds each, read for one task by its id or for a
  * batch in one query with their holders read together.
+ *
+ * @deprecated
  */
 final readonly class TaskSummaryProvider implements SummaryProvider
 {

@@ -11,6 +11,8 @@ use App\Skills\Dtos\SkillSectionList;
 
 /**
  * The Plans domain's skill: what a plan is and how its work is held.
+ *
+ * @deprecated
  */
 final class PlanSkill implements MandatorySkill
 {

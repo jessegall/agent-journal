@@ -11,6 +11,8 @@ use Domain\Chat\Support\Cards\DockIdentity;
 /**
  * A durable source a conversation can dock: it names itself under its registered definition and is the one author
  * of its card.
+ *
+ * @deprecated
  */
 interface Dockable
 {

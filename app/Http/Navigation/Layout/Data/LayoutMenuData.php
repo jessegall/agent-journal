@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * A menu as the actor may use it on one record: its full key, its label, which names its actions button, and its
  * groups in order, each holding at least one item; a menu with no allowed item has no groups and is not drawn.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class LayoutMenuData extends Data

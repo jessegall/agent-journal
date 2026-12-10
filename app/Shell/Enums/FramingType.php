@@ -6,6 +6,8 @@ namespace App\Shell\Enums;
 
 /**
  * How a tool's output is divided into records.
+ *
+ * @deprecated
  */
 enum FramingType: string
 {

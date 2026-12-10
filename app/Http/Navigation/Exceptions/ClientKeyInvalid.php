@@ -6,6 +6,8 @@ namespace App\Http\Navigation\Exceptions;
 
 /**
  * A declared key that is not a local key of its domain.
+ *
+ * @deprecated
  */
 final class ClientKeyInvalid extends ClientDeclarationError
 {

@@ -20,6 +20,8 @@ use PhpOption\Some;
 /**
  * Prepares a stop by the STOP handler of the profile's script: the stop hook runs PrepareProfileStopCommand, and the
  * run it leaves says how the stop goes on.
+ *
+ * @deprecated
  */
 final readonly class ProfileStopPreparation implements StopPlanner
 {

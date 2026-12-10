@@ -10,6 +10,9 @@ use App\Mcp\Data\OverviewSection;
 use Domain\Documents\Contracts\Reports\ReportSource;
 use Domain\Documents\Enums\AttentionFilter;
 
+/**
+ * @deprecated
+ */
 final readonly class OpenReportsOverview implements OverviewContribution
 {
     public function __construct(private ReportSource $reports) {}

@@ -12,6 +12,8 @@ use App\Shell\Enums\WordRole;
 /**
  * A word before the first argument that starts as NAME= becomes an Assignment node of the command; any other word is
  * an argument.
+ *
+ * @deprecated
  */
 final readonly class SortWord implements Pipe
 {

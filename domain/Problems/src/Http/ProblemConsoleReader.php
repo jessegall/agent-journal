@@ -15,6 +15,8 @@ use Inertia\ScrollMetadata;
  * cursor travels under the cursor name.
  *
  * @implements ScrollPageResolver<ProblemConsoleData>
+ *
+ * @deprecated
  */
 final readonly class ProblemConsoleReader implements ScrollPageResolver
 {

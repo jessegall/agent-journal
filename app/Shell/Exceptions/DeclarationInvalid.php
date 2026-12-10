@@ -13,6 +13,8 @@ use Throwable;
 
 /**
  * A declaration file was refused before anything was stored; the message names each field that is wrong.
+ *
+ * @deprecated
  */
 final class DeclarationInvalid extends RuntimeException implements CodedRefusal, CommandRefusal
 {

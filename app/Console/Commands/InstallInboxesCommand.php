@@ -8,6 +8,9 @@ use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Inboxes\Commands\InstallInboxes\InstallInboxesCommand as InstallInboxes;
 use Illuminate\Console\Command;
 
+/**
+ * @deprecated
+ */
 final class InstallInboxesCommand extends Command
 {
     protected $signature = 'inboxes:install';

@@ -10,6 +10,8 @@ use Psr\Log\LoggerInterface;
 
 /**
  * Writes what one entry read to the debug log: its label and counts, never SQL text or keys. It touches no database.
+ *
+ * @deprecated
  */
 final readonly class ReadLog implements ReadLogContract
 {

@@ -18,6 +18,8 @@ use Illuminate\Database\Eloquent\Model;
  * @template M of Model
  *
  * @implements RefusingScope<M>
+ *
+ * @deprecated
  */
 final readonly class RefusingRecordScope implements RefusingScope
 {

@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * The tail of one stream of a segment, escaped so control bytes and invalid text show as escapes, with the offset it
  * starts at and the stream's full size.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class SegmentOutputData extends Data

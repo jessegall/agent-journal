@@ -11,6 +11,9 @@ use Domain\Plans\Commands\ReassignPlanWork\ReassignPlanWorkCommand;
 use Domain\Plans\Http\Requests\PlanWorkRequest;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class ReassignPlanWorkPageController
 {
     #[DispatchesCommand(ReassignPlanWorkCommand::class)]

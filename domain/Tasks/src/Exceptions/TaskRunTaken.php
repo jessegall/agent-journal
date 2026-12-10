@@ -16,6 +16,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * A task run another session owns, which a start may not take.
+ *
+ * @deprecated
  */
 final class TaskRunTaken extends RuntimeException implements CodedRefusal, CommandRefusal, RefusalRecovery
 {

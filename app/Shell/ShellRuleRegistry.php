@@ -19,6 +19,8 @@ use PhpOption\Option;
  * Every declared command rule, keyed by program family and checked once when built: one id has one owner unless a
  * project rule replaces that revision, and rules for the same program and subcommands are disjoint. Rules are kept in
  * id order, and a module's rules match nothing until reviewed.
+ *
+ * @deprecated
  */
 final readonly class ShellRuleRegistry
 {

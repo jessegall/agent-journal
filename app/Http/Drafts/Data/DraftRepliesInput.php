@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The noun a guided draft is for and the answers given to its three questions.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class DraftRepliesInput extends Data

@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One page of the Ask for help picker: the agents that match, and the start choices once a new agent is chosen.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ProblemHelpData extends Data

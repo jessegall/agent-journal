@@ -9,6 +9,8 @@ use App\Support\Declarations\RegisteredNavigation;
 /**
  * One navigation item in this request's index: its checked declaration, the keys from the root down to it, its
  * surviving children in order, and the dynamic contribution it came in with, or none for a declared item.
+ *
+ * @deprecated
  */
 final readonly class NavigationCandidate
 {

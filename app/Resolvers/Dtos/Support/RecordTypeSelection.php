@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * A record and a type of record, whose links between them a caller asks about.
+ *
+ * @deprecated
  */
 final readonly class RecordTypeSelection
 {

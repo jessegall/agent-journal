@@ -14,6 +14,8 @@ use Domain\Chat\Data\AgentProjectsData;
 /**
  * The projects one agent is given and those the owner can give it, read when its Projects dialog opens; only the owner
  * reads them, and only of an agent the owner can see.
+ *
+ * @deprecated
  */
 final readonly class AgentProjectsRead
 {

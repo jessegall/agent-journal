@@ -7,6 +7,9 @@ namespace Domain\Tasks\Dtos\Support;
 use App\Actors\ActorReference;
 use Carbon\CarbonImmutable;
 
+/**
+ * @deprecated
+ */
 final readonly class TaskActivity
 {
     public function __construct(

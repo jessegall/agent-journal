@@ -9,6 +9,8 @@ use Illuminate\Support\ServiceProvider;
 
 /**
  * Binds the reader of the caller's own reminders and registers the stable link name of a reminder.
+ *
+ * @deprecated
  */
 final class RemindersServiceProvider extends ServiceProvider
 {

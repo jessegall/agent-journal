@@ -13,6 +13,8 @@ use SensitiveParameter;
 
 /**
  * The managed project folders as the agent daemon holds them, and clones into them run by the folder manager.
+ *
+ * @deprecated
  */
 final readonly class ProjectCheckoutStore implements ProjectCheckoutsContract
 {

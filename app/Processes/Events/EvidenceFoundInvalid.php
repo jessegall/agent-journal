@@ -10,6 +10,8 @@ use App\Actors\Contracts\ActorIdentity;
 /**
  * A check's run gave no result: its assessment found problems. Raised once per assessment after it is stored, for the
  * run's actor and the project owner, with every problem code.
+ *
+ * @deprecated
  */
 final readonly class EvidenceFoundInvalid implements ProcessEvent
 {

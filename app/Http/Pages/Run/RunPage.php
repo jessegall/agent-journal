@@ -17,6 +17,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One process run of the current project: its live snapshot, the tail of every stream of every part and the problems
  * of each part's latest assessment; none when the viewer cannot see the run.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class RunPage extends PageObject

@@ -13,6 +13,8 @@ use Illuminate\Container\Attributes\Scoped;
  * The viewer marks read its notifications that lead to one target, named by the target's key and id.
  *
  * @extends DataFormRequest<NotificationTarget>
+ *
+ * @deprecated
  */
 #[Scoped]
 final class MarkTargetNotificationReadRequest extends DataFormRequest

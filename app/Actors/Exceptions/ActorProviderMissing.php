@@ -8,6 +8,8 @@ use LogicException;
 
 /**
  * An actor type asked for a provider of a kind nobody registered for it.
+ *
+ * @deprecated
  */
 final class ActorProviderMissing extends LogicException
 {

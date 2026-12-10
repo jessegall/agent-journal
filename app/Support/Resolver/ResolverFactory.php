@@ -28,6 +28,8 @@ use PhpOption\Some;
 /**
  * Makes every resolver and builds the classes that take them: a resolver's private constructor is called by the
  * container with the inputs its maker gives by name, and a class's model resolver parameters are given their readers.
+ *
+ * @deprecated
  */
 final class ResolverFactory
 {

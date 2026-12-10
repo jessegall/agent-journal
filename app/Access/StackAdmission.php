@@ -20,6 +20,8 @@ use Illuminate\Database\DatabaseManager;
  * Admission to a session's stack as a PostgreSQL session advisory lock, taken in autocommit before the operation's
  * transaction and waited for at most the deadline's lock wait; inside an open transaction it takes none. A connection
  * that cannot give the lock back is disconnected.
+ *
+ * @deprecated
  */
 final class StackAdmission implements StackAdmissionContract
 {

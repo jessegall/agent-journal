@@ -9,6 +9,8 @@ use App\Shell\Enums\Outcome;
 /**
  * What an assessment concludes about a whole check run: no result, passed, findings, or an empty run its contract
  * allows; an execution error is no result. Outcome judges one exit of a check instead.
+ *
+ * @deprecated
  */
 enum ResultOutcome: string
 {

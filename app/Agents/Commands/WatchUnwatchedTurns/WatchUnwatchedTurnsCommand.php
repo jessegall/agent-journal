@@ -10,6 +10,8 @@ use App\Agents\AgentCommand;
  * The schedule watches again every running turn whose watch stopped, such as after a restart.
  *
  * @extends AgentCommand<null>
+ *
+ * @deprecated
  */
 final readonly class WatchUnwatchedTurnsCommand extends AgentCommand
 {

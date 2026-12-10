@@ -12,6 +12,8 @@ use RuntimeException;
 
 /**
  * A run that is not lost cannot be retried or have its leftover processes stopped.
+ *
+ * @deprecated
  */
 final class RetryRefused extends RuntimeException implements CodedRefusal, CommandRefusal
 {

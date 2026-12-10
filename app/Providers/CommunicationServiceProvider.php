@@ -34,6 +34,8 @@ use Illuminate\Support\ServiceProvider;
 
 /**
  * Core's messaging between actors: messages, their reads and the inboxes they are sent into.
+ *
+ * @deprecated
  */
 final class CommunicationServiceProvider extends ServiceProvider
 {

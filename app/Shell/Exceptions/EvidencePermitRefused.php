@@ -8,6 +8,8 @@ use RuntimeException;
 
 /**
  * An evidence permit cannot be issued or used.
+ *
+ * @deprecated
  */
 final class EvidencePermitRefused extends RuntimeException
 {

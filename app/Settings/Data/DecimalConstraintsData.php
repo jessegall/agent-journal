@@ -13,6 +13,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * The digits, fractional digits and bounds of an exact decimal setting; a bound is canonical text and absent when
  * not declared.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class DecimalConstraintsData extends Data implements CatalogueConstraint

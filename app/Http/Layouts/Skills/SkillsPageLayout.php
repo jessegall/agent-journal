@@ -26,6 +26,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * own: where to start, or one skill's page.
  *
  * @extends ListPageLayout<SkillItem>
+ *
+ * @deprecated
  */
 #[TypeScript]
 abstract class SkillsPageLayout extends ListPageLayout

@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * One trigger's handler as the parser read it: the trigger keyword, where it stands in the source and its statements.
+ *
+ * @deprecated
  */
 final class ParsedHandler extends Dto
 {

@@ -11,6 +11,8 @@ use App\Http\Navigation\Support\DraftBuilderRegistry;
 
 /**
  * Registers the draft builders a domain declares, so its nouns offer guided creation; a noun claimed twice is refused.
+ *
+ * @deprecated
  */
 final readonly class DraftBuildersBootstrapper implements DomainBootstrapper
 {

@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * Where a submitted start stands: pending, accepted with its session and process generation, or refused with its
  * reason code, explanation and one next step.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class StartReceiptData extends Data

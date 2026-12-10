@@ -11,6 +11,8 @@ use App\Sessions\Enums\StopVerificationStatus;
 /**
  * A stop attempt was settled in the state given; its outcome is the same for two attempts that settled alike, with
  * the same failures under the same policy and workspace generation.
+ *
+ * @deprecated
  */
 final readonly class StopVerificationSettled implements SessionEvent, SessionFact, StopVerificationEvent
 {

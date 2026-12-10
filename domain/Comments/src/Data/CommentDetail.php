@@ -13,6 +13,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One comment as it is shown: who left it and when, its text and its text as safe HTML.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class CommentDetail extends Data

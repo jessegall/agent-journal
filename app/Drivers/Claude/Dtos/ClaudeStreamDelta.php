@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * The piece of a content block Claude Code streams, with the thinking text of a thinking block.
+ *
+ * @deprecated
  */
 final class ClaudeStreamDelta extends Dto
 {

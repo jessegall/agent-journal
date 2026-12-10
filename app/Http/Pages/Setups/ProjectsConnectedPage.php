@@ -16,6 +16,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The step after a project is connected: the projects the journal has now, a way to connect another, and the way on.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ProjectsConnectedPage extends SetupStepPageLayout

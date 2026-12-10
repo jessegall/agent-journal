@@ -17,6 +17,8 @@ use App\Sessions\Exceptions\DriverNotReady;
 /**
  * The driver owner's side of its control socket: each connection hands over one turn as a JSON line and gets one JSON
  * line back, where the turn runs or why it could not.
+ *
+ * @deprecated
  */
 final class DriverControlServer
 {

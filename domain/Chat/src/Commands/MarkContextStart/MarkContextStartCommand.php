@@ -14,6 +14,8 @@ use Domain\Chat\ChatCommand;
  * in. Only the chat's context start listener runs it.
  *
  * @extends ChatCommand<null>
+ *
+ * @deprecated
  */
 #[NeedsOneSnapshot]
 final readonly class MarkContextStartCommand extends ChatCommand

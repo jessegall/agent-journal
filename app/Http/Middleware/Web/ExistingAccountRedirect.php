@@ -14,6 +14,8 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * Setup's account steps are open only while the journal has no account: once one exists, they lead to sign-in, with
  * the note that the journal has its account.
+ *
+ * @deprecated
  */
 final readonly class ExistingAccountRedirect
 {

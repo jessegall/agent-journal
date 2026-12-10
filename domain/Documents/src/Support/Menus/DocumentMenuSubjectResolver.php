@@ -15,6 +15,8 @@ use Illuminate\Container\Attributes\Scoped;
  * Reads the document a context menu was asked for, as the viewer may read it.
  *
  * @extends AbstractResolver<DocumentMenuSubject>
+ *
+ * @deprecated
  */
 #[Scoped]
 final class DocumentMenuSubjectResolver extends AbstractResolver

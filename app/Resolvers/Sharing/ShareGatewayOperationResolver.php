@@ -41,6 +41,8 @@ use PhpOption\Option;
  * @method ShareGatewayOperationResolver<T> createdAfter(CarbonImmutable $moment)
  * @method ShareGatewayOperationResolver<T> updatedSince(CarbonImmutable $moment)
  * @method ShareGatewayOperationResolver<T> ofShareGatewayConfiguration(string $shareGatewayConfigurationId)
+ *
+ * @deprecated
  */
 class ShareGatewayOperationResolver extends ModelResolver
 {

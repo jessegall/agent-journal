@@ -20,6 +20,8 @@ use App\Support\Syntax\TokenCursor;
 /**
  * A redirect operator with its target word or here-document, and the word whose substitutions are read as children:
  * the target's, the here-document body's, or none for a close.
+ *
+ * @deprecated
  */
 final readonly class ParseRedirectTarget implements Pipe
 {

@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * A task of a plan as the plan shows it: its number, title, brief and state, the way back to the plan with the plan's
  * own query, and the task's own page.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class PlanTaskPageTargetData extends Data

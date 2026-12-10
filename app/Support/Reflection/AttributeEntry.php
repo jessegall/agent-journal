@@ -12,6 +12,8 @@ use App\Support\Reflection\Exceptions\AttributeTypeUnexpected;
  * it, and its instance.
  *
  * @template A of object
+ *
+ * @deprecated
  */
 final class AttributeEntry
 {

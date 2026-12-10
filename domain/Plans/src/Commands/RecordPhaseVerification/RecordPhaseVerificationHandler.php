@@ -23,6 +23,8 @@ use PhpOption\Option;
 /**
  * Accepts a check result for a phase only through Core's one result gate: a current receipt (never an evidence run,
  * a run without a result or a superseded receipt) published after the phase's tasks last changed.
+ *
+ * @deprecated
  */
 final readonly class RecordPhaseVerificationHandler extends PlanCommandHandler
 {

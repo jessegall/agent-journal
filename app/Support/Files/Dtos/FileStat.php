@@ -11,6 +11,8 @@ use Spatie\LaravelData\Dto;
 /**
  * What one stat says of a file: its real path, inode, size, modified time and changed time. Kept bytes are served
  * only while the file's fingerprint stays the same.
+ *
+ * @deprecated
  */
 final class FileStat extends Dto
 {

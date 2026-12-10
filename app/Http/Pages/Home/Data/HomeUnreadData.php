@@ -9,6 +9,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The messages waiting unread, as the pill at Home's top right says it, and where they are read.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class HomeUnreadData extends Data

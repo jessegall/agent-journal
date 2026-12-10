@@ -8,6 +8,8 @@ use Domain\Rules\Enums\RuleStatus;
 
 /**
  * Which rules a list holds: a text search and the statuses to keep (none keeps every status).
+ *
+ * @deprecated
  */
 final readonly class RuleListQuery
 {

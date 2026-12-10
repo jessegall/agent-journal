@@ -10,6 +10,8 @@ use App\Processes\Grammar\ListRead;
 
 /**
  * Hands on the list read into its parent node.
+ *
+ * @deprecated
  */
 final readonly class CompleteList implements Pipe
 {

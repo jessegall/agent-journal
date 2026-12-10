@@ -11,6 +11,9 @@ use Domain\Integrations\Models\GithubImport;
 use Domain\Integrations\Resolvers\GithubImportResolver;
 use PhpOption\Option;
 
+/**
+ * @deprecated
+ */
 final readonly class RecordGithubCloneProgressHandler extends IntegrationCommandHandler
 {
     /**

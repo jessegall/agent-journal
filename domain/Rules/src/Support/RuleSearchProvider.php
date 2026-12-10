@@ -20,6 +20,8 @@ use Domain\Rules\Models\Rule;
 /**
  * Searches rule texts through the shared bounded tiered search, a rule reference such as rule 34 first. A rule has
  * no title, so its text stands in the title tiers and its number titles the hit.
+ *
+ * @deprecated
  */
 final readonly class RuleSearchProvider implements SearchProvider
 {

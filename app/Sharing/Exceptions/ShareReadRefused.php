@@ -14,6 +14,8 @@ use Throwable;
 /**
  * A public read named a path or a page position the share does not allow: too deep, circular, not made of declared
  * relations, or a page position from another share, record or scope. A visitor starts again from the shared link.
+ *
+ * @deprecated
  */
 final class ShareReadRefused extends RuntimeException implements CodedRefusal, CommandRefusal
 {

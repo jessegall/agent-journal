@@ -16,6 +16,9 @@ use Domain\Scripts\Enums\SyntaxForm;
 use Domain\Scripts\Exceptions\ScriptSyntaxError;
 use Domain\Scripts\Support\CompileContext;
 
+/**
+ * @deprecated
+ */
 final readonly class DispatchKeyword implements ScriptStatement
 {
     public static function definition(): ScriptKeywordDefinition

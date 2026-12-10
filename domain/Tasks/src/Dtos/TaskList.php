@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * One page of the tasks the calling agent holds, by id, and how many it holds that match.
+ *
+ * @deprecated
  */
 final class TaskList extends Dto
 {

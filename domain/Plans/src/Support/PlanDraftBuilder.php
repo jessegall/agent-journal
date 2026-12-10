@@ -14,6 +14,8 @@ use Domain\Plans\Models\Plan;
 /**
  * Drafts a plan from three answers: what it is for becomes its title, how it is known done and what must hold first
  * its goal, and its type the first the form lists. The draft is made by rule; nothing is saved until the form is sent.
+ *
+ * @deprecated
  */
 final readonly class PlanDraftBuilder implements DraftBuilder
 {

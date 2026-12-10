@@ -13,6 +13,8 @@ use Spatie\LaravelData\Dto;
 /**
  * The other task of one wait, as a task's waits list it: its id, number, title and state (none when it is gone),
  * whether the wait is met, and who skipped it, when and why when it was skipped.
+ *
+ * @deprecated
  */
 final class TaskDependencyLink extends Dto
 {

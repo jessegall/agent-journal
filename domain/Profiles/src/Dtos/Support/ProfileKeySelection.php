@@ -8,6 +8,8 @@ use App\Sessions\Support\StartProfileKey;
 
 /**
  * The profile a caller asks for, by its key.
+ *
+ * @deprecated
  */
 final readonly class ProfileKeySelection
 {

@@ -10,6 +10,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * What a target resolver answers for a target the actor may still see: its plain-text title and its address.
+ *
+ * @deprecated
  */
 final class NotificationLink extends Dto
 {

@@ -17,6 +17,8 @@ use App\Support\Syntax\TokenCursor;
  * function name [()] body: a function definition, not supported.
  *
  * @implements PipelineDefinition<UnparsedCommand, NodeRead>
+ *
+ * @deprecated
  */
 final readonly class ReadKeywordFunctionPipeline implements CommandReader, PipelineDefinition
 {

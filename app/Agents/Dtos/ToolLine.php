@@ -10,6 +10,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * The name and subject of a running tool call, with secrets masked and long paths shortened to their file names.
+ *
+ * @deprecated
  */
 final class ToolLine extends Dto
 {

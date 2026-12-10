@@ -9,6 +9,8 @@ use Illuminate\Container\Attributes\Scoped;
 
 /**
  * A page about one report: its address names the report's number.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class ReportPageRequest extends TargetFormRequest

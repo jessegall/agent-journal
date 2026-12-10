@@ -13,6 +13,8 @@ use App\Settings\SettingCommand;
  * Switches a group that can be switched off on or off, keeping its settings' values, or lets it follow its default.
  *
  * @extends SettingCommand<SettingsChange>
+ *
+ * @deprecated
  */
 final readonly class SwitchSettingGroupCommand extends SettingCommand
 {

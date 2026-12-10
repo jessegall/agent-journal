@@ -16,6 +16,8 @@ use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 
 /**
  * Proposes sharing a record; its owner approves it. The request key keeps a retry one proposal.
+ *
+ * @deprecated
  */
 final class RequestSharePayload extends Dto
 {

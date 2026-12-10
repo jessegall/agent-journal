@@ -10,6 +10,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * The capture state one segment's output was found in when it was checked against its checksums.
+ *
+ * @deprecated
  */
 final class SegmentCapture extends Data
 {

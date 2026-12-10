@@ -60,6 +60,8 @@ use PhpOption\Option;
  * @property-read StackTarget $target
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class AgentStackRecord extends JournalModel implements Prunable, RootModel
 {

@@ -8,6 +8,8 @@ use App\Records\Exceptions\RecordProviderInvalid;
 
 /**
  * Where a domain's record providers are registered at boot, one per link alias.
+ *
+ * @deprecated
  */
 interface RecordProviderRegistration
 {

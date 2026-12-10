@@ -25,6 +25,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A rule proposal as it is sent out: the one value the model gives through asResource().
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class RuleProposalResource extends Resource

@@ -12,6 +12,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * Removes an agent's clean worktree through the bus and returns to the Projects page; a kept one says why.
+ *
+ * @deprecated
  */
 final readonly class RemoveProjectWorktreeController
 {

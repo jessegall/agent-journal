@@ -40,6 +40,8 @@ use PhpOption\Option;
  * @method SequenceResolver<T> updatedSince(CarbonImmutable $moment)
  * @method SequenceResolver<T> forSequenceRun(string $sequenceRunId)
  * @method SequenceResolver<T> ofProject(string $projectId)
+ *
+ * @deprecated
  */
 class SequenceResolver extends ModelResolver
 {

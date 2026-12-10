@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 /**
  * A context line given with a receipt key: the words as rendered and the key its state acknowledges once the reply
  * holds them.
+ *
+ * @deprecated
  */
 final class ContextReceipt extends Dto
 {

@@ -16,6 +16,8 @@ use Laravel\Mcp\ResponseFactory;
 /**
  * A journal tool that only reads: it hands its checked arguments to one reader and answers with what that returns.
  * A read tool carries #[IsReadOnly].
+ *
+ * @deprecated
  */
 abstract class JournalReadTool extends JournalTool
 {

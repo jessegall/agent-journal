@@ -13,6 +13,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One sequence run as a list or its reader shows it: its number and sequence, where it stands, its steps in order and
  * the step a running run is on.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class SequenceRunItem extends Data

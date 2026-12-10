@@ -21,6 +21,8 @@ use Domain\Chat\Support\Cards\ComposedCard;
 /**
  * Reads the records whose owner summarizes them through that owner's summary provider: one the actor may read for
  * docking, its project, and the visible ones of a batch, each docked as its summary.
+ *
+ * @deprecated
  */
 final readonly class SummaryDockableProvider implements DockableProvider
 {

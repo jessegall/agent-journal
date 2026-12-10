@@ -22,6 +22,8 @@ use Illuminate\Database\Eloquent\Collection;
 /**
  * Deletes each inbox of a removed chat with its messages and their uploaded files, and refuses while one of the
  * chat's agents still has a running session, so the job runs again later.
+ *
+ * @deprecated
  */
 final readonly class FinishChatRemovalHandler extends ChatCommandHandler
 {

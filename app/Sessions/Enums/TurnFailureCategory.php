@@ -7,6 +7,8 @@ namespace App\Sessions\Enums;
 /**
  * Why a turn failed: the provider refused or failed it, its driver was lost, it outlasted its time, the journal
  * refused to start it, or nobody can know whether its prompt ran.
+ *
+ * @deprecated
  */
 enum TurnFailureCategory: string
 {

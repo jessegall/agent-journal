@@ -10,6 +10,9 @@ use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use Generator;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 
 /**

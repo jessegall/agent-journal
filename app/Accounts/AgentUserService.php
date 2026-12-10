@@ -20,6 +20,8 @@ use Illuminate\Support\Str;
  * The user the agents' drivers are on the accounts volume. Inside their containers they run as 10001, but a rootless
  * Docker shifts every user by its own offset (10001 is 110000 on one such machine), so a login folder handed to 10001
  * would belong to someone else. A short probe container of the agent daemon finds the real user once, and it is kept.
+ *
+ * @deprecated
  */
 final readonly class AgentUserService
 {

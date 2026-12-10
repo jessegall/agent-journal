@@ -16,6 +16,8 @@ use Illuminate\Support\Collection;
 
 /**
  * Stops the kept driver of each session in the next batch whose driver idled to its deadline.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class StopIdleDriversHandler implements CommandHandler

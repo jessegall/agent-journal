@@ -27,6 +27,8 @@ use Spatie\LaravelData\Data;
  * Connects and prepares exported folders as projects: an export the installation lists becomes a new project with its
  * default environment and a reserved folder, prepared after the change commits by the project manager, which sees only
  * that folder and answers a receipt; connecting it again retries a failed preparation and changes nothing else.
+ *
+ * @deprecated
  */
 final readonly class ProjectFolderService
 {

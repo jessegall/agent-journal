@@ -11,6 +11,9 @@ use Domain\Plans\Commands\UndoPlanGraph\UndoPlanGraphCommand;
 use Domain\Plans\Http\Requests\PlanGraphRequest;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class UndoPlanGraphPageController
 {
     #[DispatchesCommand(UndoPlanGraphCommand::class)]

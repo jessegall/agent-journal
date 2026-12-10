@@ -9,6 +9,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The script editor of one profile: its shared draft, checked against the current language.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ProfileScriptData extends Data

@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A plain group's availability: always on, with no switch to read or reset.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class PlainGroupAvailabilityData extends Data

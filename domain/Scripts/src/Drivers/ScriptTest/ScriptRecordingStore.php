@@ -13,6 +13,9 @@ use Domain\Scripts\Data\ScriptScenario;
 use Domain\Scripts\Data\ScriptScenarioStep;
 use Domain\Scripts\Exceptions\ScriptInputRefused;
 
+/**
+ * @deprecated
+ */
 final readonly class ScriptRecordingStore
 {
     private const array EDITABLE = [

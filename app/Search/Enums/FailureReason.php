@@ -6,6 +6,8 @@ namespace App\Search\Enums;
 
 /**
  * Why a source could not answer, in words that reveal no query, record or private text.
+ *
+ * @deprecated
  */
 enum FailureReason: string
 {

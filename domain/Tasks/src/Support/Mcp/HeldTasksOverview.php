@@ -13,6 +13,8 @@ use Domain\Tasks\Enums\TaskStatus;
 
 /**
  * The tasks section of the caller's overview: how many unfinished tasks it holds, and the call that lists them.
+ *
+ * @deprecated
  */
 final readonly class HeldTasksOverview implements OverviewContribution
 {

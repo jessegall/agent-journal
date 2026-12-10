@@ -10,6 +10,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * The driver owner's reply to a hand-over: where the turn runs when taken, or why it was refused.
+ *
+ * @deprecated
  */
 final class KeptHandOverReply extends Data
 {

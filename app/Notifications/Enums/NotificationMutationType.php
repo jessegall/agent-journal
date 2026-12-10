@@ -6,6 +6,8 @@ namespace App\Notifications\Enums;
 
 /**
  * What one change did to a receipt: it arrived, its read or visible state changed, or it left the reader's list.
+ *
+ * @deprecated
  */
 enum NotificationMutationType: string
 {

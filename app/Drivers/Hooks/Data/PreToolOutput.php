@@ -12,6 +12,8 @@ use Spatie\LaravelData\Optional;
 /**
  * The hook-specific part of a pre-tool reply. A field left out is omitted from the wire, so a neutral reply names no
  * permission.
+ *
+ * @deprecated
  */
 final class PreToolOutput extends Data
 {

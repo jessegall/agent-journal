@@ -8,6 +8,8 @@ use App\Processes\Contracts\SegmentRunEvent;
 
 /**
  * A segment of a run started on its host.
+ *
+ * @deprecated
  */
 final readonly class SegmentRunStarted implements ProcessEvent, SegmentRunEvent
 {

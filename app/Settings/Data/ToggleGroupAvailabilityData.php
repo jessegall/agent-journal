@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * A group that can be switched off: whether it is on, off or stored wrongly, and the state it has by default. The
  * group's identity is the address that resets its switch.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ToggleGroupAvailabilityData extends Data

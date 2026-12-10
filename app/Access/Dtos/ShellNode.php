@@ -13,6 +13,8 @@ use Spatie\LaravelData\Dto;
 /**
  * One node of a shell syntax tree: its id within the tree, what it is, where it sits in the source, its parent and its
  * children in order. The root has no parent and says so with isRoot; a simple command keeps its words and redirects.
+ *
+ * @deprecated
  */
 final class ShellNode extends Dto
 {

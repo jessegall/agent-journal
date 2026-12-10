@@ -8,6 +8,8 @@ use App\Support\Data\RecordIdentity;
 
 /**
  * A state an agent's stack holds one frame of per subject: a push of its type for the same subject finds that frame.
+ *
+ * @deprecated
  */
 interface UniqueSubjectState
 {

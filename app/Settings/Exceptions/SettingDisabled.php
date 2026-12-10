@@ -8,6 +8,8 @@ use RuntimeException;
 
 /**
  * A setting of a group that is switched off was changed; switch the group on first.
+ *
+ * @deprecated
  */
 final class SettingDisabled extends RuntimeException
 {

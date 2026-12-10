@@ -8,6 +8,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * One frame of an attached exec's output: which stream it came from (1 out, 2 error) and its bytes.
+ *
+ * @deprecated
  */
 final class ExecFrame extends Dto
 {

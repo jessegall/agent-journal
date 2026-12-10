@@ -8,6 +8,8 @@ use LogicException;
 
 /**
  * A share gateway was registered twice under one key, or with a class that is no share gateway.
+ *
+ * @deprecated
  */
 final class ShareGatewayInvalid extends LogicException
 {

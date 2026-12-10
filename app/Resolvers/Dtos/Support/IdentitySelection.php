@@ -8,6 +8,8 @@ use App\Support\Data\RecordIdentity;
 
 /**
  * The record a caller asks about, by its identity.
+ *
+ * @deprecated
  */
 final readonly class IdentitySelection
 {

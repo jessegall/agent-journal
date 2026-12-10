@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * A entry to undock from one chat, named by its inbox, with the source it docks; the inbox keeps the window on
  * the same chat.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class UndockInput extends Data

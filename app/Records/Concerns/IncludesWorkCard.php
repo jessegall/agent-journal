@@ -10,6 +10,9 @@ use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
+/**
+ * @deprecated
+ */
 trait IncludesWorkCard
 {
     #[Computed, Ulid]

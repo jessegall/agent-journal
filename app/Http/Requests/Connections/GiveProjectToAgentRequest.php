@@ -11,6 +11,8 @@ use Illuminate\Validation\Rule;
 
 /**
  * The owner's choice of how an agent works in the project it is given: in the folder itself or in its own worktree.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class GiveProjectToAgentRequest extends FormRequest

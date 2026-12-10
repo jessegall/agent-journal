@@ -6,6 +6,9 @@ namespace App\States\Exceptions;
 
 use LogicException;
 
+/**
+ * @deprecated
+ */
 final class InvalidHookReply extends LogicException
 {
     public static function for(string $method, string $replyType): self

@@ -13,6 +13,8 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * One scope a profile may work in on the host, with the accesses it permits there: a root path ('.' is the whole
  * workspace) or a network destination ('*' is any destination).
+ *
+ * @deprecated
  */
 #[MapName(SnakeCaseMapper::class)]
 final class HostAccess extends Data

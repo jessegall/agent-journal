@@ -11,6 +11,8 @@ use PhpOption\Option;
 
 /**
  * Gives the adapter the recorded file response while no filesystem operation takes place.
+ *
+ * @deprecated
  */
 final readonly class RecordedFilePolicy implements FileAccessPolicy
 {

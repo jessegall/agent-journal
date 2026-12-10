@@ -20,6 +20,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One saved revision of a document on its own page: the revision, and its text as safe HTML read apart from it.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class RevisionPage extends PageObject

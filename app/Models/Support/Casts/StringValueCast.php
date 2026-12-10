@@ -13,6 +13,8 @@ use Illuminate\Database\Eloquent\Model;
  * 'profile_key' => StringValueCast::class.':'.ProfileKey::class.
  *
  * @implements CastsAttributes<StringValue, StringValue | string>
+ *
+ * @deprecated
  */
 final readonly class StringValueCast implements CastsAttributes
 {

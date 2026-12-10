@@ -21,6 +21,9 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 use Spatie\TypeScriptTransformer\Attributes\Optional as TypeScriptOptional;
 
+/**
+ * @deprecated
+ */
 trait HasChatScroll
 {
     #[Hidden, FromContainer(ChatScrollSource::class)]

@@ -15,6 +15,9 @@ use Domain\Profiles\Resolvers\ProfileResolver;
 use Domain\Profiles\Support\ProfileSettingsService;
 use Generator;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 
 final readonly class SaveProfileSettingsDraftHandler extends ProfileCommandHandler

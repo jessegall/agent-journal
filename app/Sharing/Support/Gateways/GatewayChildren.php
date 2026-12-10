@@ -10,6 +10,8 @@ use Illuminate\Contracts\Process\InvokedProcess;
 /**
  * The gateway programs this supervisor run started, by the reference its endpoints carry; one started in another run
  * is never adopted, so closing it here does nothing.
+ *
+ * @deprecated
  */
 #[Singleton]
 final class GatewayChildren

@@ -26,6 +26,8 @@ use PhpOption\Some;
  * Selects the ticking frames of a pass: open stacks holding one, in stack and frame order from where the last pass
  * stopped, up to a limit, built from their saved values. Finished frames and switched-off types are skipped; the scan
  * progress lives as long as the engine process.
+ *
+ * @deprecated
  */
 final class TickCandidateSelector
 {

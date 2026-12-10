@@ -10,6 +10,8 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The owner makes the gateway revision the route names the default, or disables it, under the Idempotency-Key header.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class GatewayActionRequest extends FormRequest

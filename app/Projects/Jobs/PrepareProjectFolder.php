@@ -19,6 +19,8 @@ use Illuminate\Foundation\Queue\Queueable;
 /**
  * Prepares a connected folder in the project manager once the change that reserved it commits, and settles it with the
  * receipt; an answer lost on the way is read back from the folder under the same operation.
+ *
+ * @deprecated
  */
 final class PrepareProjectFolder implements ShouldQueueAfterCommit
 {

@@ -8,6 +8,8 @@ use App\Actors\ActorReference;
 
 /**
  * The notification scope a caller asks for: its key and its recipient.
+ *
+ * @deprecated
  */
 final readonly class RecipientScopeSelection
 {

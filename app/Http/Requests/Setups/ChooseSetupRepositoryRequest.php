@@ -9,6 +9,8 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The repository picked on a setup's repository step, with the revision of the run the page shows.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class ChooseSetupRepositoryRequest extends FormRequest

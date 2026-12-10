@@ -12,6 +12,8 @@ use App\Sessions\SessionCommand;
  * stop that waits on nothing and the passed-stops sweep run it.
  *
  * @extends SessionCommand<null>
+ *
+ * @deprecated
  */
 final readonly class CertifyStopVerificationCommand extends SessionCommand
 {

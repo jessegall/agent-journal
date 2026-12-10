@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * A yes-or-no setting switched on or off.
+ *
+ * @deprecated
  */
 final class BooleanSettingValue extends Dto implements SettingValue
 {

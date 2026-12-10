@@ -10,6 +10,8 @@ use App\Http\Navigation\Support\Contracts\Events\InboxScopedFact;
 
 /**
  * An actor joined or left a chat: the members it has now read its members again, and nothing else of the chat.
+ *
+ * @deprecated
  */
 final readonly class ChatMembersChanged implements ChatEvent, InboxScopedFact, LiveValueChanged
 {

@@ -23,6 +23,8 @@ use PhpOption\Option;
 /**
  * The writes and reads of the one current holder per record, for the handlers that assign: each runs inside the
  * command's transaction, and the handler decides who may do what before it calls them.
+ *
+ * @deprecated
  */
 trait StoresAssignments
 {

@@ -28,6 +28,8 @@ use Inertia\OptionalProp;
 /**
  * The owner's problems on every page: the pill's summary, read again when a problem changes, and the console, its
  * history, the help picker and the changes, read only when a partial reload asks; anyone else gets none.
+ *
+ * @deprecated
  */
 final readonly class ProblemPillReader implements SharedPageDataProvider
 {

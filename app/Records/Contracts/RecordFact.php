@@ -6,6 +6,8 @@ namespace App\Records\Contracts;
 
 /**
  * A fact about one record, named by its type and id.
+ *
+ * @deprecated
  */
 interface RecordFact
 {

@@ -14,6 +14,8 @@ use Spatie\LaravelData\Optional;
 
 /**
  * A record and who holds it now; a record nobody holds has no holder key.
+ *
+ * @deprecated
  */
 final class RecordHolder extends Data
 {

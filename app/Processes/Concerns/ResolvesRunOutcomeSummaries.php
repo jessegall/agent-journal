@@ -13,6 +13,8 @@ use PhpOption\Option;
 /**
  * Reads a run's outcome summary for a reader: the run must belong to the selected project, and the reader must be its
  * responsible actor, the user its request entitled, or someone the actor-and-project policy lets read the whole run.
+ *
+ * @deprecated
  */
 trait ResolvesRunOutcomeSummaries
 {

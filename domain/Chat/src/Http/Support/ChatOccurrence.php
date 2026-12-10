@@ -6,6 +6,9 @@ namespace Domain\Chat\Http\Support;
 
 use Domain\Chat\Data\ChatScrollScopeData;
 
+/**
+ * @deprecated
+ */
 final readonly class ChatOccurrence
 {
     public function __construct(

@@ -12,6 +12,8 @@ use Domain\Tasks\Http\View\TaskListView;
 
 /**
  * A page of tasks as a list shows it: each task's row with its project's label, how many match and the last page.
+ *
+ * @deprecated
  */
 final readonly class TaskListPage
 {

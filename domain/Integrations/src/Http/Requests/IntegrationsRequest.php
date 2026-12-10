@@ -8,6 +8,9 @@ use Domain\Integrations\Enums\IntegrationProvider;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
+/**
+ * @deprecated
+ */
 #[Scoped]
 final class IntegrationsRequest extends FormRequest
 {

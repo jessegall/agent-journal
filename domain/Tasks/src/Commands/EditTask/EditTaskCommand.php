@@ -11,6 +11,8 @@ use Domain\Tasks\TaskCommand;
  * new revision. A title or brief left out stays as it is.
  *
  * @extends TaskCommand<int>
+ *
+ * @deprecated
  */
 final readonly class EditTaskCommand extends TaskCommand
 {

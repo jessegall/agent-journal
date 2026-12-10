@@ -9,6 +9,8 @@ use Spatie\LaravelData\Data;
 /**
  * Markdown taken from a file in the owner's resources/skills folder: the whole body, or the subtree under one exact
  * heading path such as ["Failure", "Retry"].
+ *
+ * @deprecated
  */
 final class MarkdownExcerpt extends Data
 {

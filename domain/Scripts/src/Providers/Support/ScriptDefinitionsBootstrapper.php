@@ -11,6 +11,9 @@ use Domain\Scripts\Contracts\ScriptKeywordRegistry;
 use Domain\Scripts\Contracts\ScriptObjectProvider;
 use Domain\Scripts\Contracts\ScriptObjectRegistry;
 
+/**
+ * @deprecated
+ */
 final readonly class ScriptDefinitionsBootstrapper implements DomainBootstrapper
 {
     public function __construct(

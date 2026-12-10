@@ -9,6 +9,8 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The two records a link joins, named as users name them, such as doc 12 and task 7.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class LinkRecordsRequest extends FormRequest

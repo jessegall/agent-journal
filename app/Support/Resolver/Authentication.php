@@ -8,6 +8,8 @@ use App\Actors\ActorReference;
 
 /**
  * Who the running entry is signed in as, the entry value behind authentication.actor.
+ *
+ * @deprecated
  */
 final readonly class Authentication
 {

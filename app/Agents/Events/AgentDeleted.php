@@ -8,6 +8,8 @@ use App\Http\Navigation\Contracts\AgentActivityUpdate;
 
 /**
  * An agent was deleted: it leaves every list, while its row and history stay for the records that name it.
+ *
+ * @deprecated
  */
 final readonly class AgentDeleted implements AgentActivityUpdate, AgentEvent
 {

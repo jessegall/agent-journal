@@ -17,6 +17,8 @@ use Illuminate\Support\Collection;
  * One page of the shares the list filters keep, newest first, with one more than the page shows when more follow.
  *
  * @extends AbstractResolver<Collection<int, Share>>
+ *
+ * @deprecated
  */
 final class ShareListPageResolver extends AbstractResolver
 {

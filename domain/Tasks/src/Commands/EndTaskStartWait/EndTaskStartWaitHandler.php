@@ -11,6 +11,8 @@ use Domain\Tasks\Resolvers\TaskResolver;
 
 /**
  * Ends the wait, in whichever project its task is.
+ *
+ * @deprecated
  */
 final readonly class EndTaskStartWaitHandler extends TaskCommandHandler
 {

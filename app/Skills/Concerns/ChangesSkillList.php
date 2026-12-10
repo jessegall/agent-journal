@@ -12,6 +12,8 @@ use App\Http\Enums\PageData;
  * A skill fact that changes what the skills list shows.
  *
  * @phpstan-require-implements ListSubjectFact
+ *
+ * @deprecated
  */
 trait ChangesSkillList
 {

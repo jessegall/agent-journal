@@ -14,6 +14,8 @@ use RuntimeException;
 /**
  * A rule proposal cannot take this change: its request id is bound to another payload, it is ended, another actor
  * asked, the expected revision is stale, or the declaration would escape the rules a known check must follow.
+ *
+ * @deprecated
  */
 final class RuleProposalRefused extends RuntimeException implements CodedRefusal, CommandRefusal
 {

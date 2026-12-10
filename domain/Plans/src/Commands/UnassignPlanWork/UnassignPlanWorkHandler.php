@@ -14,6 +14,8 @@ use Generator;
 
 /**
  * Runs Core's releasing cascade with the plan's group; a stale expected holder is refused by the writer.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class UnassignPlanWorkHandler extends PlanCommandHandler

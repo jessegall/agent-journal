@@ -6,5 +6,7 @@ namespace App\Http\Navigation\Contracts;
 
 /**
  * A fact that refreshes the agents' activity feed and every window that shows it.
+ *
+ * @deprecated
  */
 interface AgentActivityUpdate extends ClientUpdate {}

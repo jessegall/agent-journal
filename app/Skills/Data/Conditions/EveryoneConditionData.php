@@ -8,6 +8,8 @@ use App\Skills\Conditions\EveryoneSkillCondition;
 
 /**
  * The stored condition that matches everyone.
+ *
+ * @deprecated
  */
 final class EveryoneConditionData extends StoredConditionData
 {

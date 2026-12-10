@@ -11,6 +11,8 @@ use Illuminate\Contracts\Container\Container;
 
 /**
  * Every setup the journal offers the owner, in the order they are offered.
+ *
+ * @deprecated
  */
 final readonly class SetupCatalogue
 {

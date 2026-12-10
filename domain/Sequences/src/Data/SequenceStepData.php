@@ -16,6 +16,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One step of a sequence definition as the editor holds it: its own id, which names it in an error, its title, when it
  * runs and when it is done.
+ *
+ * @deprecated
  */
 #[TypeScript]
 #[MapInputName(SnakeCaseMapper::class)]

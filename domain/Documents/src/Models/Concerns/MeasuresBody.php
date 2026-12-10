@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Builder;
 /**
  * For a Documents model that stores a Markdown body: the body's stored length in bytes, computed by the database, so
  * a body too large to show is refused before it is ever loaded.
+ *
+ * @deprecated
  */
 trait MeasuresBody
 {

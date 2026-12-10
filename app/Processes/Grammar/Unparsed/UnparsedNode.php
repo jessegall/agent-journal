@@ -8,6 +8,8 @@ use App\Processes\Grammar\Concerns\UsesGrammarContext;
 
 /**
  * A grammar rule to read at the cursor: an and-or chain or a pipeline.
+ *
+ * @deprecated
  */
 final readonly class UnparsedNode
 {

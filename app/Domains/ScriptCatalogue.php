@@ -16,6 +16,9 @@ use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\ReflectedProperty;
 
+/**
+ * @deprecated
+ */
 final readonly class ScriptCatalogue
 {
     private const int FIELD_DEPTH_LIMIT = 4;

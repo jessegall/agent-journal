@@ -20,6 +20,8 @@ use Domain\Scripts\Dtos\ScriptContext;
 /**
  * Takes one step of a script run: a condition is read through the run's objects, a command waits for the host to
  * run it, and guidance hands the stop back to the actor.
+ *
+ * @deprecated
  */
 final readonly class ScriptExecution implements ScriptExecutionContract
 {

@@ -17,6 +17,8 @@ use Generator;
 /**
  * Moves the binding's idle deadline on from now and schedules its stop at the new deadline; a save the message carries
  * is allowed at its working version. A binding the editor no longer holds is left alone.
+ *
+ * @deprecated
  */
 final readonly class AdmitEditorMessageHandler extends ScriptCommandHandler
 {

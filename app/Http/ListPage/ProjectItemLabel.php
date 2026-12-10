@@ -13,6 +13,8 @@ use App\Projects\Enums\ProjectSelectionType;
 /**
  * The words a list row names its project by: under All projects the project's label, with its key beside a label two
  * projects share; a Global row says Global under every choice; a row of the one project chosen says nothing.
+ *
+ * @deprecated
  */
 final class ProjectItemLabel
 {

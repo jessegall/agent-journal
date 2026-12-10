@@ -8,6 +8,8 @@ use App\Processes\Contracts\ProcessRunEvent;
 
 /**
  * A process run was stopped before it ended, for the reason given.
+ *
+ * @deprecated
  */
 final readonly class ProcessRunStopped implements ProcessEvent, ProcessRunEvent
 {

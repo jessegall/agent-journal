@@ -15,6 +15,8 @@ use Domain\Questions\Events\QuestionRequested;
 
 /**
  * Every question asked in an inbox shows in its chat as a question card.
+ *
+ * @deprecated
  */
 #[InCommandTransaction]
 final readonly class RecordChatQuestion implements Listener

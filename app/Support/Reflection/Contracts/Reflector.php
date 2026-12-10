@@ -9,6 +9,8 @@ namespace App\Support\Reflection\Contracts;
  * and an instance whose constructor runs only on its first use.
  *
  * @template-covariant T of object
+ *
+ * @deprecated
  */
 interface Reflector
 {

@@ -10,6 +10,8 @@ use Domain\Sequences\SequenceCommand;
  * Cancels a run, leaving its steps undone.
  *
  * @extends SequenceCommand<null>
+ *
+ * @deprecated
  */
 final readonly class CancelSequenceCommand extends SequenceCommand
 {

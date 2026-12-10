@@ -6,6 +6,8 @@ namespace App\Shell\Enums;
 
 /**
  * Who owns a command rule: Core's built-ins, an installed module, or the project's own reviewed declarations.
+ *
+ * @deprecated
  */
 enum ScopeType: string
 {

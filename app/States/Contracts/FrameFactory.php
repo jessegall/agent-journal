@@ -9,6 +9,8 @@ use App\States\Frames\Frame;
 
 /**
  * Wraps a new state in the frame it is pushed as, under a new frame id, with its registered state type.
+ *
+ * @deprecated
  */
 interface FrameFactory
 {

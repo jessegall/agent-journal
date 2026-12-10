@@ -10,6 +10,8 @@ use App\Sessions\Support\StartProfileKey;
 
 /**
  * A profile's shared draft changed: only the script editor open on that profile reads its script again.
+ *
+ * @deprecated
  */
 final readonly class ProfileDraftChanged implements LiveValueChanged, ProfileEvent
 {

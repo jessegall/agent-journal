@@ -8,6 +8,9 @@ use App\Models\Support\Accessor;
 use App\Records\RecordDescription;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 
+/**
+ * @deprecated
+ */
 trait HasRecordDescription
 {
     /** @return Attribute<RecordDescription, never> */

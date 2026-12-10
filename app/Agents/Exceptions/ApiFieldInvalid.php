@@ -8,6 +8,8 @@ use InvalidArgumentException;
 
 /**
  * A signed call field held a line break, which could make one envelope read as another.
+ *
+ * @deprecated
  */
 final class ApiFieldInvalid extends InvalidArgumentException
 {

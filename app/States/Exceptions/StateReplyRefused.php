@@ -8,6 +8,8 @@ use LogicException;
 
 /**
  * A state answered a hook or a fact with something its caller does not run.
+ *
+ * @deprecated
  */
 final class StateReplyRefused extends LogicException
 {

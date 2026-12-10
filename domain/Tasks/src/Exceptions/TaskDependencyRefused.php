@@ -11,6 +11,8 @@ use RuntimeException;
 
 /**
  * A wait between two tasks cannot change as asked; the message is safe to show to whoever asked.
+ *
+ * @deprecated
  */
 final class TaskDependencyRefused extends RuntimeException implements CommandRefusal
 {

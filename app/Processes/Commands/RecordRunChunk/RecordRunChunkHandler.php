@@ -13,6 +13,9 @@ use App\Processes\OutputRecorder;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Support\Resolver\Attributes\Lock;
 
+/**
+ * @deprecated
+ */
 final readonly class RecordRunChunkHandler implements CommandHandler
 {
     use AppendsOutput;

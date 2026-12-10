@@ -13,6 +13,8 @@ use App\Support\Data\RecordIdentity;
  * upload's id. Only a composing message post runs it.
  *
  * @extends MessageCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class StoreUploadCommand extends MessageCommand
 {

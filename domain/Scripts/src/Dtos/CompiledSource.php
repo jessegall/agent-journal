@@ -11,6 +11,8 @@ use Spatie\LaravelData\Dto;
 /**
  * The script an activated profile revision runs: the source it was written in and what it compiled to. A revision
  * without a script runs the empty one, which handles nothing.
+ *
+ * @deprecated
  */
 final class CompiledSource extends Dto
 {

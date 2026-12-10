@@ -9,6 +9,8 @@ use App\Support\ShareRecordCard;
 /**
  * One record a shared page lists: a linked record to go on to, or an owned child such as a comment with its excerpt
  * and quote.
+ *
+ * @deprecated
  */
 final readonly class SharedPageItem
 {

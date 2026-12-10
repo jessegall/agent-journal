@@ -6,6 +6,8 @@ namespace App\Shell\Enums;
 
 /**
  * Whether a tool's standard output and error must stay apart or may be merged.
+ *
+ * @deprecated
  */
 enum StreamUse: string
 {

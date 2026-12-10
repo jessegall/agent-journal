@@ -12,6 +12,9 @@ use Domain\Scripts\Commands\RemoveScriptTemplate\RemoveScriptTemplateCommand;
 use Domain\Scripts\Models\ScriptTemplate;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class RemoveScriptTemplateController
 {
     #[DispatchesCommand(RemoveScriptTemplateCommand::class)]

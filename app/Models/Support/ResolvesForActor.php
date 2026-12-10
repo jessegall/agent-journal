@@ -18,6 +18,8 @@ use Illuminate\Database\Eloquent\Model;
  * visibility provider of the actor's type decides which rows that is.
  *
  * @phpstan-require-implements UrlRoutable
+ *
+ * @deprecated
  */
 trait ResolvesForActor
 {

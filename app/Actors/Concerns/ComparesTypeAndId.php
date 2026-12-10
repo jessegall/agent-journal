@@ -6,6 +6,8 @@ namespace App\Actors\Concerns;
 
 /**
  * An identity made of a type and an id: two are the same when both match.
+ *
+ * @deprecated
  */
 trait ComparesTypeAndId
 {

@@ -26,6 +26,8 @@ use PhpOption\Some;
  *
  * @property-read ConditionTree $conditions
  * @property-read CanonicalRenderer $renderer
+ *
+ * @deprecated
  */
 trait WritesStoredSkills
 {

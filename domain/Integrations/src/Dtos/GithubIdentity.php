@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * Who a GitHub token belongs to, as GitHub answers it: the account's numeric id and its login.
+ *
+ * @deprecated
  */
 final class GithubIdentity extends Dto
 {

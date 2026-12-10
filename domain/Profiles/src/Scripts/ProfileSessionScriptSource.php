@@ -11,6 +11,8 @@ use Domain\Scripts\Data\CompiledScript;
 
 /**
  * The compiled script frozen by a session's selected profile revision.
+ *
+ * @deprecated
  */
 final readonly class ProfileSessionScriptSource implements SessionScriptReader
 {

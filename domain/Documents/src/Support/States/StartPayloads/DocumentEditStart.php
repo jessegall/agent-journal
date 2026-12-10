@@ -8,6 +8,8 @@ use App\States\Contracts\StartPayload;
 
 /**
  * What an agent's open draft begins with: the draft, its document's number and the draft's version.
+ *
+ * @deprecated
  */
 final readonly class DocumentEditStart implements StartPayload
 {

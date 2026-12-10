@@ -26,6 +26,8 @@ use Illuminate\Database\Eloquent\Relations\Pivot;
  * @property-read Phase $phase
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 #[Table('phase_tasks')]
 final class PhaseTask extends Pivot implements Identifiable, LockingModel

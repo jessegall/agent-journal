@@ -13,6 +13,8 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * Reads the two records of a link, each locked, in type and id order so two writers never wait on each other the
  * other way round. The class using it takes a LinkTypeRegistry named linkTypes.
+ *
+ * @deprecated
  */
 trait LocksRecordPairs
 {

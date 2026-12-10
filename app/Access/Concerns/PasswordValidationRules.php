@@ -7,6 +7,9 @@ namespace App\Access\Concerns;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Validation\Rules\Password;
 
+/**
+ * @deprecated
+ */
 trait PasswordValidationRules
 {
     /**

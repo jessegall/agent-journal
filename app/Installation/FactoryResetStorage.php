@@ -8,6 +8,9 @@ use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 use Illuminate\Container\Attributes\Config;
 
+/**
+ * @deprecated
+ */
 final readonly class FactoryResetStorage
 {
     public FilePath $request;

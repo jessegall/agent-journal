@@ -15,6 +15,8 @@ use Illuminate\Contracts\Events\Dispatcher;
  * Stages a state-delivered fact's dispatch with the audience its sibling's admission holds while its command runs, and
  * delivers it after the commit under that audience, the state delivery last; a fact no state observes goes out plainly, and
  * a sibling never borrows another's audience.
+ *
+ * @deprecated
  */
 final readonly class StateDeliveryFactStaging implements FactStaging
 {

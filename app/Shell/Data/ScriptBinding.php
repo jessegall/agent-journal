@@ -11,6 +11,8 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * Which package script a command ran and the exact body it resolved to: a changed body has a new digest, so anything
  * bound to the old one no longer matches.
+ *
+ * @deprecated
  */
 #[MapName(SnakeCaseMapper::class)]
 final class ScriptBinding extends Data

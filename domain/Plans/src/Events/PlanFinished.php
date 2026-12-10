@@ -11,6 +11,8 @@ use Domain\Plans\Concerns\ChangesPlanList;
 
 /**
  * A plan was finished, and who finished it. Raised only once the change has committed.
+ *
+ * @deprecated
  */
 final readonly class PlanFinished implements ClientUpdate, ListSubjectFact, PlanEvent
 {

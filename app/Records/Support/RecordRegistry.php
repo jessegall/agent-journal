@@ -23,6 +23,8 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * The record providers every domain registered by link alias, and the reader that asks them. An alias nobody
  * registered is refused by name before any class is resolved.
+ *
+ * @deprecated
  */
 #[Singleton]
 final class RecordRegistry implements RecordProviderRegistration, RecordRegistryContract

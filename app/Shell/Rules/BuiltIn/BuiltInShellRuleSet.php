@@ -10,6 +10,8 @@ use App\Shell\Data\ShellRule;
  * Core's built-in command rules, active from the start: readers, file tools, network
  * tools, process control, package managers, tests and checks, builds and Git. Wrappers are declared apart, in
  * WrapperShellRuleSet, because they run a child rather than act alone.
+ *
+ * @deprecated
  */
 final readonly class BuiltInShellRuleSet
 {

@@ -10,6 +10,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * The agent a problem goes to, checked, with the session it is expected to run; a new agent runs none yet.
+ *
+ * @deprecated
  */
 final class ProblemRecipient extends Dto
 {

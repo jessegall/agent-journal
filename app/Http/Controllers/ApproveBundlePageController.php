@@ -13,6 +13,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * The owner activates a module's rule bundle at the digest shown on the review list.
+ *
+ * @deprecated
  */
 final readonly class ApproveBundlePageController
 {

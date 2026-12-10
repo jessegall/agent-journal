@@ -8,6 +8,9 @@ use App\Shell\Models\ShellRequest;
 use Illuminate\Database\Eloquent\Builder;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
+/**
+ * @deprecated
+ */
 #[TypeScript]
 enum RequestSort: string
 {

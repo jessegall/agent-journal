@@ -12,6 +12,9 @@ use App\Resolvers\Agents\AgentResolver;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 
+/**
+ * @deprecated
+ */
 final readonly class SetAgentDispatchHandler implements CommandHandler
 {
     /**

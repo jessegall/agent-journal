@@ -21,6 +21,9 @@ use Domain\Scripts\Enums\ScriptOperandType;
 use Domain\Scripts\Support\Rehearsal\ScriptTrace;
 use Generator;
 
+/**
+ * @deprecated
+ */
 final readonly class ScriptMomentExecution implements ScriptMomentRunner
 {
     public const int DISPATCH_LIMIT = 10;

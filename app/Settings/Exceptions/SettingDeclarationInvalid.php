@@ -9,6 +9,8 @@ use Throwable;
 
 /**
  * A setting or group declared wrongly; the message names the key, never a value.
+ *
+ * @deprecated
  */
 final class SettingDeclarationInvalid extends LogicException
 {

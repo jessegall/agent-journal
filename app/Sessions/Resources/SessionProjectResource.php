@@ -22,6 +22,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One project a session works in, its folder and mode, and when its container took it and gave it back.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class SessionProjectResource extends Resource

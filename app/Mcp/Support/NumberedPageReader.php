@@ -16,6 +16,8 @@ use Closure;
  * Answers a numbered list tool: a first page read from the tool's filters, or the continuation of a page the byte
  * budget shortened. A shortened page keeps its remaining references and continues with them, read again under the
  * caller's current authorization, before the next numbered page, which is a new live read.
+ *
+ * @deprecated
  */
 final readonly class NumberedPageReader implements NumberedPageReaderContract
 {

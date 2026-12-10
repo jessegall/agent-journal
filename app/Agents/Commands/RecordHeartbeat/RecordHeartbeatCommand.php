@@ -12,6 +12,8 @@ use App\States\Engine\Enums\CommandEffectType;
  * Records a heartbeat of a running session at the database server's time; an ended, revoked or retired one is refused.
  *
  * @extends AgentCommand<null>
+ *
+ * @deprecated
  */
 #[CommandEffectAttribute(CommandEffectType::Recovery)]
 final readonly class RecordHeartbeatCommand extends AgentCommand

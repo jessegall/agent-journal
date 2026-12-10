@@ -11,6 +11,8 @@ use Spatie\LaravelData\Dto;
 /**
  * What the reader's grant admits of one source, compiled once per batch: the record ids, views, fields and
  * passages it may see. A provider intersects them with its read scope before it matches, scores or quotes.
+ *
+ * @deprecated
  */
 final class AdmittedConstraint extends Dto
 {

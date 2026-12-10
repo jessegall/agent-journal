@@ -8,6 +8,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * Whether one agent's selection holds a skill, with the reason when it does not, and the agent's whole selection.
+ *
+ * @deprecated
  */
 final class SkillAgentSelection extends Data
 {

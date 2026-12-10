@@ -10,6 +10,8 @@ use Domain\Tasks\Models\Task;
 /**
  * Works out the version of a task graph for a handler that reads the graph. The class using it takes the
  * TaskGraphVersion named version.
+ *
+ * @deprecated
  */
 trait VersionsTaskGraph
 {

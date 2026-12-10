@@ -11,6 +11,8 @@ use App\Support\Resolver\Attributes\Lock;
 
 /**
  * Makes the one change of the setup run its command names.
+ *
+ * @deprecated
  */
 final readonly class EnterSetupRunHandler implements CommandHandler
 {

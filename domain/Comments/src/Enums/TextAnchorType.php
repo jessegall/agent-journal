@@ -6,6 +6,8 @@ namespace Domain\Comments\Enums;
 
 /**
  * What a text anchor points at: a whole section, a span of lines, or an exact quote within lines.
+ *
+ * @deprecated
  */
 enum TextAnchorType: string
 {

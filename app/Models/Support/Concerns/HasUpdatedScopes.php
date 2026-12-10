@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\Builder;
 /**
  * The scope of a journal model by the moment its records last changed; the resolver scopes leave it out for a model
  * without an updated column.
+ *
+ * @deprecated
  */
 trait HasUpdatedScopes
 {

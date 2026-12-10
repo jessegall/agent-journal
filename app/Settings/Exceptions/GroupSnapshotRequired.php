@@ -9,6 +9,8 @@ use LogicException;
 /**
  * A setting of a group that can be switched off was read on its own; it is read through its group, which says first
  * whether the group is on.
+ *
+ * @deprecated
  */
 final class GroupSnapshotRequired extends LogicException
 {

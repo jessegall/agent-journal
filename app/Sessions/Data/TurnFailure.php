@@ -11,6 +11,8 @@ use Spatie\LaravelData\Data;
 /**
  * Why and when a turn failed: its category and the reason the provider, the driver or the journal gave, cut to its
  * limit.
+ *
+ * @deprecated
  */
 final class TurnFailure extends Data
 {

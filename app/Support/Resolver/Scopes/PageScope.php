@@ -13,6 +13,8 @@ use App\Support\Resolver\ResolverContext;
 /**
  * The page of records its source gives, for a paginated reader: it narrows nothing, so it fits every model, and the
  * paginator reads its page of the records the other scopes keep.
+ *
+ * @deprecated
  */
 final readonly class PageScope implements SourcedScope
 {

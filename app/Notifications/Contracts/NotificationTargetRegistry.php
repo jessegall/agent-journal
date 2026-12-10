@@ -6,6 +6,8 @@ namespace App\Notifications\Contracts;
 
 /**
  * Where a domain registers the resolver of its own notification target key, such as report, at boot.
+ *
+ * @deprecated
  */
 interface NotificationTargetRegistry
 {

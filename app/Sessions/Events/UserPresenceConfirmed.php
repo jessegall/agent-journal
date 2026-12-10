@@ -6,6 +6,8 @@ namespace App\Sessions\Events;
 
 /**
  * A user's presence was confirmed at a moment.
+ *
+ * @deprecated
  */
 final readonly class UserPresenceConfirmed implements SessionEvent
 {

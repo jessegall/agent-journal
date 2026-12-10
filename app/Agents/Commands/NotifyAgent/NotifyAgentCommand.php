@@ -11,6 +11,8 @@ use App\Agents\AgentCommand;
  * had a live session to take it. Only a restart that wakes an agent and an answered question's notice run it.
  *
  * @extends AgentCommand<bool>
+ *
+ * @deprecated
  */
 final readonly class NotifyAgentCommand extends AgentCommand
 {

@@ -9,6 +9,8 @@ use App\Processes\Grammar\Syntax\LexerCursor;
 
 /**
  * Steps over the backslash and newline that continue the line.
+ *
+ * @deprecated
  */
 final readonly class SkipLineContinuation implements Pipe
 {

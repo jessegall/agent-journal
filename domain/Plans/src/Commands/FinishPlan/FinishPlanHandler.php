@@ -15,6 +15,9 @@ use Domain\Plans\Resolvers\PlanResolver;
 use Domain\Tasks\Contracts\TaskProgressCounter;
 use Domain\Tasks\Resolvers\TaskResolver;
 
+/**
+ * @deprecated
+ */
 final readonly class FinishPlanHandler extends PlanCommandHandler
 {
     /**

@@ -11,6 +11,8 @@ use App\Projects\ProjectCommand;
  * waiting request of that code keeps the path for its owner to confirm, and the code is spent.
  *
  * @extends ProjectCommand<null>
+ *
+ * @deprecated
  */
 final readonly class RecordProjectExportPathCommand extends ProjectCommand
 {

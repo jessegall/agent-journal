@@ -11,6 +11,8 @@ use App\Support\Syntax\TokenCursor;
 
 /**
  * A subshell or group to read: its list up to the closing token, then its trailing redirects.
+ *
+ * @deprecated
  */
 final readonly class UnparsedCompound
 {

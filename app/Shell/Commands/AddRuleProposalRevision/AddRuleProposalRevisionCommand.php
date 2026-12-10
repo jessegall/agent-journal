@@ -13,6 +13,8 @@ use App\Support\Data\RecordIdentity;
  * Adds a revision to a rule proposal and makes it current; only opening and revising a proposal run it.
  *
  * @extends ShellCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class AddRuleProposalRevisionCommand extends ShellCommand
 {

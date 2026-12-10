@@ -11,6 +11,8 @@ use Illuminate\Container\Attributes\Config;
 
 /**
  * The installation as the journal's config and checkout describe it.
+ *
+ * @deprecated
  */
 final readonly class AppContext implements AppContextContract
 {

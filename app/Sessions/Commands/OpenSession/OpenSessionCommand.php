@@ -13,6 +13,8 @@ use App\Support\Data\RecordIdentity;
  * work runs it.
  *
  * @extends SessionCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class OpenSessionCommand extends SessionCommand
 {

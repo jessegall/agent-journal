@@ -7,6 +7,8 @@ namespace App\Processes\Enums;
 /**
  * Where a run or one of its segments is in its life: queued, running, draining its
  * streams after the process ended, or one of the ends.
+ *
+ * @deprecated
  */
 enum LifecycleStatus: string
 {

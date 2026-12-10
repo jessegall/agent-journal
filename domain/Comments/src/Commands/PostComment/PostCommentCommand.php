@@ -13,6 +13,8 @@ use Domain\Comments\Dtos\Support\CommentPosition;
  * submission key makes a retry return the first comment instead of a second one.
  *
  * @extends CommentCommand<RecordIdentity> the comment's identity
+ *
+ * @deprecated
  */
 final readonly class PostCommentCommand extends CommentCommand
 {

@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One owner-approved sample of the request: the exact line and effects approved, its capture limits, and, once run,
  * the run with each segment's own end and capture state. Samples are evidence only.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class SampleData extends Data

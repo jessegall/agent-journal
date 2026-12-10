@@ -23,6 +23,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One project an agent works in, in its mode, and whether it is the main one.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class AgentProjectResource extends Resource

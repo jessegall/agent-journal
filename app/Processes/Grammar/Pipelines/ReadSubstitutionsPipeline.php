@@ -18,6 +18,8 @@ use App\Processes\Grammar\Unparsed\UnparsedSubstitutionWord;
  * Reads every command and process substitution of a word as a line of its own, into children of the owner node.
  *
  * @implements PipelineDefinition<UnparsedSubstitutionWord, SubstitutionsRead>
+ *
+ * @deprecated
  */
 final readonly class ReadSubstitutionsPipeline implements PipelineDefinition
 {

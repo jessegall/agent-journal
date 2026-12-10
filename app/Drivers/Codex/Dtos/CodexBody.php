@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * The body of a Codex response or notification: the thread or the turn it carries, or the piece of text it streams.
+ *
+ * @deprecated
  */
 final class CodexBody extends Dto
 {

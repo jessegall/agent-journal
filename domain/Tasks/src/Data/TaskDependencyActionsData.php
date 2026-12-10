@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * What the caller may do with a task's waits, as the domain decides it: add or remove a prerequisite (Edit on the
  * task) and skip a wait (Admin on it), the reason when none is offered, and the tasks matching a prerequisite search.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class TaskDependencyActionsData extends Data

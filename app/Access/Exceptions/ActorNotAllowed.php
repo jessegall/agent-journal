@@ -13,6 +13,8 @@ use Throwable;
 
 /**
  * The actor has no authority the journal can evaluate; the message names the kind of actor, never its content.
+ *
+ * @deprecated
  */
 final class ActorNotAllowed extends RuntimeException implements CommandRefusal
 {

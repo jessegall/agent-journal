@@ -9,6 +9,8 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * Where a selected read of the bell's history or replay starts, checked only when that read is selected.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class NotificationHistoryRequest extends FormRequest

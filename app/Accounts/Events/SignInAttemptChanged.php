@@ -10,6 +10,8 @@ use App\Drivers\DriverKey;
 
 /**
  * A sign-in moved on: it started, showed its challenge, is checking, or ended as it says.
+ *
+ * @deprecated
  */
 final readonly class SignInAttemptChanged implements AccountEvent, AccountsPageFact
 {

@@ -12,6 +12,8 @@ use App\Http\Enums\PageData;
  * A sequence definition fact that changes what the sequences list shows.
  *
  * @phpstan-require-implements ListSubjectFact
+ *
+ * @deprecated
  */
 trait ChangesSequenceList
 {

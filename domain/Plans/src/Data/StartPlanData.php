@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * Present when Plans currently offers the start; it is not permission for the POST, which checks again.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class StartPlanData extends Data

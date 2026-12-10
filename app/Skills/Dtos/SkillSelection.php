@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 /**
  * The skills selected for one context, those left out with their reasons, and a digest that changes when the selected
  * keys, their texts or the context's identity change.
+ *
+ * @deprecated
  */
 final class SkillSelection extends Dto
 {

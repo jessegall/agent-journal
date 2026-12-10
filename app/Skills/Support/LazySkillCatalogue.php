@@ -12,6 +12,8 @@ use Closure;
 /**
  * The skill catalogue of one request, built on its first read: building it reads the stored skills, so resolving a
  * class that takes the skill catalogue never touches the database by itself.
+ *
+ * @deprecated
  */
 final class LazySkillCatalogue implements SkillCatalogueContract
 {

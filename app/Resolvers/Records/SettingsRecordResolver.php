@@ -37,6 +37,8 @@ use PhpOption\Option;
  * @method SettingsRecordResolver<T> oldestFirst()
  * @method SettingsRecordResolver<T> newestFirst()
  * @method SettingsRecordResolver<T> updatedSince(CarbonImmutable $moment)
+ *
+ * @deprecated
  */
 class SettingsRecordResolver extends ModelResolver
 {

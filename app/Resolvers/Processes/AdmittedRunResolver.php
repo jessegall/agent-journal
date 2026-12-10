@@ -17,6 +17,8 @@ use PhpOption\Option;
  * The actor's run admitted under a request key; none before the key was admitted.
  *
  * @extends AbstractResolver<Option<ProcessRun>>
+ *
+ * @deprecated
  */
 final class AdmittedRunResolver extends AbstractResolver
 {

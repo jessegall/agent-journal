@@ -8,6 +8,8 @@ use LogicException;
 
 /**
  * An excerpt id that names no revision and line, so no excerpt can be opened from it.
+ *
+ * @deprecated
  */
 final class PublicationLocationUnknown extends LogicException
 {

@@ -11,6 +11,8 @@ use Domain\Tasks\TaskCommand;
  * together.
  *
  * @extends TaskCommand<int>
+ *
+ * @deprecated
  */
 final readonly class StartTaskCommand extends TaskCommand
 {

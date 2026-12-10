@@ -21,6 +21,8 @@ use Illuminate\Support\Str;
 /**
  * Prepares a sign-in without changing it: the lock it runs under, its login container and its folders, and the
  * attempts due a cleanup. RunsSignIns uses it, and AccountSignInService for the jobs and the schedule.
+ *
+ * @deprecated
  */
 trait PreparesSignIns
 {

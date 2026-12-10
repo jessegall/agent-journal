@@ -6,6 +6,8 @@ namespace App\Support\Files\Enums;
 
 /**
  * Who may read a file the funnel writes: everyone, or its owner alone, as a secret must be.
+ *
+ * @deprecated
  */
 enum Permission: string
 {

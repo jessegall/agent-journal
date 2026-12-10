@@ -11,6 +11,8 @@ use Illuminate\Container\Attributes\Config;
 /**
  * The share service's health check: healthy while the share-only listener answers on its port and a sharing
  * supervisor holds the gateways under a fresh run lease.
+ *
+ * @deprecated
  */
 final class SharingHealthCommand extends Command
 {

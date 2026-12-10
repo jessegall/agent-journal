@@ -18,6 +18,8 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
  * What a check's output must look like for its reader to judge it: encoding, framing,
  * schema versions, whether its streams may be merged, whether it must end with a summary, and what an empty output or
  * an empty selection means.
+ *
+ * @deprecated
  */
 #[MapName(SnakeCaseMapper::class)]
 final class OutputContract extends Data

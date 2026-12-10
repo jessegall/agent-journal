@@ -12,6 +12,8 @@ use App\Support\Resolver\Contracts\Resolver;
 
 /**
  * A checked menu of an installed domain: its full key, its label and the route parameter its record fills.
+ *
+ * @deprecated
  */
 final readonly class RegisteredMenu
 {

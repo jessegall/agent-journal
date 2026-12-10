@@ -6,6 +6,8 @@ namespace App\Actors\Contracts;
 
 /**
  * The reads of owned rows for whoever acts in this request, through the visibility provider of the actor's type.
+ *
+ * @deprecated
  */
 interface ActorVisibility extends ActorVisibilityProvider
 {

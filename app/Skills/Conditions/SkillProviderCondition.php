@@ -12,6 +12,8 @@ use App\Skills\Dtos\ConditionResult;
 /**
  * Matches a session whose driver runs on one of these providers; a driver with no registered provider is
  * unavailable, never a match on an empty name.
+ *
+ * @deprecated
  */
 final readonly class SkillProviderCondition implements SkillCondition
 {

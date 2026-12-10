@@ -9,6 +9,8 @@ namespace App\Support\Resolver\Contracts;
  * it can be injected anywhere and called like a function.
  *
  * @template-covariant T
+ *
+ * @deprecated
  */
 interface Resolver
 {

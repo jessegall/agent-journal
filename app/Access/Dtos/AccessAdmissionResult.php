@@ -10,6 +10,8 @@ use Spatie\LaravelData\Dto;
 /**
  * One shell admission's decision for a whole line: the admitted run with the id of its queued run, or the refusal
  * that started nothing.
+ *
+ * @deprecated
  */
 final class AccessAdmissionResult extends Dto
 {

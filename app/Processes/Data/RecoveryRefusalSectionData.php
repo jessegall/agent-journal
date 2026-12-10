@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * The props of the notice that shows a refused recovery above the runtimes: the error key the refusal comes back
  * under.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class RecoveryRefusalSectionData extends Data

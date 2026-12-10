@@ -8,6 +8,8 @@ use App\Actors\ActorReference;
 
 /**
  * An actor was attached to an inbox.
+ *
+ * @deprecated
  */
 final readonly class InboxJoined implements InboxEvent
 {

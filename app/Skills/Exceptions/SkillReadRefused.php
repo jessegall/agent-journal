@@ -10,6 +10,8 @@ use RuntimeException;
 
 /**
  * An ask to read skills the session cannot take: it has ended, or one of the skills was never handed to it.
+ *
+ * @deprecated
  */
 final class SkillReadRefused extends RuntimeException implements CodedRefusal
 {

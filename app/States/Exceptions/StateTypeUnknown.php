@@ -6,6 +6,9 @@ namespace App\States\Exceptions;
 
 use InvalidArgumentException;
 
+/**
+ * @deprecated
+ */
 final class StateTypeUnknown extends InvalidArgumentException
 {
     public static function forKey(string $typeKey): self

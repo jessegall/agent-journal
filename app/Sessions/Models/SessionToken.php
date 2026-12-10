@@ -27,6 +27,8 @@ use SensitiveParameter;
  * @property-read AgentSession $session
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class SessionToken extends JournalModel
 {

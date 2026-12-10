@@ -15,6 +15,9 @@ use App\Resolvers\Agents\AgentResolver;
 use App\Support\Resolver\Attributes\Lock;
 use Generator;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 final readonly class TakeProjectFromAgentHandler implements CommandHandler
 {

@@ -15,6 +15,8 @@ use App\Support\Registry;
 /**
  * Every state type under its type key. Each domain registers its own state types while it is being built; then it is
  * frozen.
+ *
+ * @deprecated
  */
 final class StateTypeRegistry implements StateRegistrationContract
 {

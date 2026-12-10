@@ -11,6 +11,8 @@ use Domain\Memory\Resolvers\MemoryResolver;
 
 /**
  * Makes the one change of the memory its command names.
+ *
+ * @deprecated
  */
 final readonly class ReviseMemoryHandler extends MemoryCommandHandler
 {

@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * The source reread the candidates it was asked about: each hit answers one of them, and one left out is dropped.
+ *
+ * @deprecated
  */
 final class RefreshedOutcome extends Dto implements BatchOutcome
 {

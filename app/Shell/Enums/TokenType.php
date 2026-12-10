@@ -6,6 +6,8 @@ namespace App\Shell\Enums;
 
 /**
  * What one token of a shell line is: a word, an operator, a redirect, a comment or a here-document body.
+ *
+ * @deprecated
  */
 enum TokenType: string
 {

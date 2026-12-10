@@ -16,6 +16,8 @@ use PhpOption\Option;
  * The share a link token opened, in any project, read by the token's digest; none for a token no share has.
  *
  * @extends AbstractResolver<Option<Share>>
+ *
+ * @deprecated
  */
 final class TokenShareResolver extends AbstractResolver
 {

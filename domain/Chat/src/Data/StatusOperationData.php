@@ -13,6 +13,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The operation an agent's status follows: its id, what it is, its stage and the version a recovery names.
  *
  * @method static static from(StatusFollowedOperation|array<string, mixed> $operation)
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class StatusOperationData extends Data

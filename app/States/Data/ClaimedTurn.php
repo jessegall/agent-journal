@@ -10,6 +10,8 @@ use Spatie\LaravelData\Data;
 /**
  * The one turn a session's turn state has claimed: its request, the text of each origin it carries, so a retry sends
  * each one once, and whether its prompt reached the driver.
+ *
+ * @deprecated
  */
 final class ClaimedTurn extends Data
 {

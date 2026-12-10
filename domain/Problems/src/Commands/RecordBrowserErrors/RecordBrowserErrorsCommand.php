@@ -12,6 +12,8 @@ use Domain\Problems\ProblemCommand;
  * one when that message from that source is already open.
  *
  * @extends ProblemCommand<null>
+ *
+ * @deprecated
  */
 final readonly class RecordBrowserErrorsCommand extends ProblemCommand
 {

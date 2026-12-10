@@ -9,6 +9,8 @@ use App\Http\Drafts\Exceptions\DraftReplyMissing;
 /**
  * The answers to a guided draft's three questions, each trimmed; an empty or missing answer is refused, never filled
  * in.
+ *
+ * @deprecated
  */
 final readonly class DraftReply
 {

@@ -12,6 +12,9 @@ use Illuminate\Console\Command;
 use Illuminate\Contracts\Validation\Factory as ValidationFactory;
 use Illuminate\Validation\Rule;
 
+/**
+ * @deprecated
+ */
 final class CreateUserCommand extends Command
 {
     use PasswordValidationRules;

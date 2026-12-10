@@ -12,6 +12,8 @@ use PhpOption\Option;
 
 /**
  * Where the chats index takes the viewer: to the newest chat they joined, or to New chat when they joined none.
+ *
+ * @deprecated
  */
 final readonly class ChatHome
 {

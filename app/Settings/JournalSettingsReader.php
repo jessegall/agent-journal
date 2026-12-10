@@ -16,6 +16,8 @@ use Illuminate\Database\QueryException;
 /**
  * Fills a JournalSettings with every registered owner's settings in one read; only the container's binding and the
  * listener that rebinds it after a change run it, never a handler.
+ *
+ * @deprecated
  */
 final readonly class JournalSettingsReader
 {

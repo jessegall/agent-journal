@@ -11,6 +11,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * What a journal tool answers: its status, the structured payload of the answer and the calls to make next.
+ *
+ * @deprecated
  */
 final class ToolResult extends Data
 {

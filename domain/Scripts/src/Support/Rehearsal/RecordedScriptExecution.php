@@ -15,6 +15,9 @@ use Domain\Scripts\Data\ScriptTestReceipt;
 use Domain\Scripts\Dtos\ObjectRead;
 use Domain\Scripts\Support\ScriptExecution as ProductionExecution;
 
+/**
+ * @deprecated
+ */
 final class RecordedScriptExecution implements ScriptExecution
 {
     /**

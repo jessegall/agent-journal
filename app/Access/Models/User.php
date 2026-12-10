@@ -85,6 +85,8 @@ use Override;
  * @method static \Database\Factories\UserFactory factory($count = null, $state = [])
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 #[UseFactory(UserFactory::class)]
 #[UsePolicy(UserAccountPolicy::class)]

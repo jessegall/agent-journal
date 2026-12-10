@@ -6,6 +6,9 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
+/**
+ * @deprecated
+ */
 abstract class RenameRequest extends FormRequest
 {
     /** @return array<string, list<string>> */

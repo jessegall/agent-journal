@@ -12,6 +12,8 @@ use RuntimeException;
 
 /**
  * A continuation that was valid but no longer is: it expired, or the record it reads changed revision.
+ *
+ * @deprecated
  */
 final class ContinuationStale extends RuntimeException implements CodedRefusal, CommandRefusal
 {

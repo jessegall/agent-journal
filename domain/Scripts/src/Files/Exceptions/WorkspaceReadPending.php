@@ -10,6 +10,8 @@ use RuntimeException;
 /**
  * A workspace read the host has not answered yet; the reader retained it, and its reference is the receipt the
  * suspended instruction resumes on.
+ *
+ * @deprecated
  */
 final class WorkspaceReadPending extends RuntimeException
 {

@@ -18,6 +18,8 @@ use Spatie\LaravelData\Transformers\DateTimeInterfaceTransformer;
 /**
  * One frame as it is written in the frames column; a frame about no subject stores a null subject. Every frame stores
  * the time it entered the stack.
+ *
+ * @deprecated
  */
 final class StoredFrame extends Data
 {

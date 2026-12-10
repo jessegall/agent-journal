@@ -32,6 +32,8 @@ use Illuminate\Support\Collection;
 
 /**
  * The published documents, newest first, a page at a time, each with its current revision.
+ *
+ * @deprecated
  */
 #[Scoped]
 final readonly class DocumentSource implements DocumentSourceContract

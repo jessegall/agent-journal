@@ -27,6 +27,8 @@ use App\Sessions\SessionDriverLock;
 
 /**
  * Starts and settles a turn using its reserved identity.
+ *
+ * @deprecated
  */
 final readonly class TurnStartService
 {

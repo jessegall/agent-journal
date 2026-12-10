@@ -13,6 +13,8 @@ use App\Sharing\Support\Gateways\GatewayOperation;
  * lease token; a stale run, another version or an expired lease is refused.
  *
  * @extends SharingCommand<null>
+ *
+ * @deprecated
  */
 final readonly class RecordGatewayOutcomeCommand extends SharingCommand
 {

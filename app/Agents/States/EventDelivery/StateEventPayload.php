@@ -8,6 +8,8 @@ use App\Access\StateEvents\StateEventDispatch;
 
 /**
  * A dispatch carried privately through the framework's deferred arguments.
+ *
+ * @deprecated
  */
 final readonly class StateEventPayload
 {

@@ -13,6 +13,8 @@ use RuntimeException;
 
 /**
  * A share whose members may not be replaced: it is not live, or the preview shows another record than its root.
+ *
+ * @deprecated
  */
 final class ShareRefreshRefused extends RuntimeException implements CodedRefusal, CommandRefusal
 {

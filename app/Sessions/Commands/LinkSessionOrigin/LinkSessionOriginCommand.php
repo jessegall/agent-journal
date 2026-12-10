@@ -12,6 +12,8 @@ use App\Support\Data\RecordIdentity;
  * document commands that make a document, a report, a draft, a revision or an upload run it.
  *
  * @extends SessionCommand<null>
+ *
+ * @deprecated
  */
 final readonly class LinkSessionOriginCommand extends SessionCommand
 {

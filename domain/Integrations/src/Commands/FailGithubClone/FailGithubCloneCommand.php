@@ -10,6 +10,8 @@ use Domain\Integrations\IntegrationCommand;
  * The clone of a picked repository failed for the reason given: the clone ends and its managed folder stays empty.
  *
  * @extends IntegrationCommand<null>
+ *
+ * @deprecated
  */
 final readonly class FailGithubCloneCommand extends IntegrationCommand
 {

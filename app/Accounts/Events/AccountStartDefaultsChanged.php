@@ -9,6 +9,8 @@ use App\Drivers\DriverKey;
 
 /**
  * An account's start defaults changed: its model, its effort, or whether it is its driver's default.
+ *
+ * @deprecated
  */
 final readonly class AccountStartDefaultsChanged implements AccountEvent, AccountsPageFact
 {

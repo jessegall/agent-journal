@@ -13,6 +13,8 @@ use Carbon\CarbonImmutable;
 
 /**
  * The frames of one stack as they are stored, bottom first.
+ *
+ * @deprecated
  */
 final readonly class FrameRecordList
 {

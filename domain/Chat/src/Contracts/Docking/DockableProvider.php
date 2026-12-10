@@ -13,6 +13,8 @@ use Domain\Chat\Support\Cards\ComposedCard;
 /**
  * Reads the sources of one dockable type for the current actor: one source to dock, refused alike when it is missing
  * or unreadable, and the cards of a batch of docked ones.
+ *
+ * @deprecated
  */
 interface DockableProvider
 {

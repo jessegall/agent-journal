@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 /**
  * What a driver's container runs as: the account it runs on (by the name of that account's folder of credentials),
  * the agent whose home folder it keeps, and the session whose skills and scratch it holds.
+ *
+ * @deprecated
  */
 final class AgentRun extends Dto
 {

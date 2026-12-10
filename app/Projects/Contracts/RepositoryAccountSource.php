@@ -14,6 +14,8 @@ use App\Projects\Exceptions\ProjectFolderRefused;
 /**
  * Whether an owner has an account connected that the journal reads repositories with, such as GitHub, and where to
  * connect one. Core answers that none is connected; the Integrations domain answers while it runs.
+ *
+ * @deprecated
  */
 interface RepositoryAccountSource
 {

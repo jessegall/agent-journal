@@ -20,6 +20,8 @@ use App\States\StateTypeCatalogue;
 /**
  * Opens the session's stack on its base states, the profile state at the bottom, or leaves the one a racing start
  * opened first.
+ *
+ * @deprecated
  */
 final readonly class OpenSessionStackHandler implements CommandHandler
 {

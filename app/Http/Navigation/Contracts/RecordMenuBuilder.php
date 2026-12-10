@@ -11,6 +11,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 /**
  * The menus a page or a card shows, built for the actor of this request from every installed domain's items: an item
  * whose domain is off or whose checks refuse the actor is left out, and every item is bound to the record given.
+ *
+ * @deprecated
  */
 interface RecordMenuBuilder
 {

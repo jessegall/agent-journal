@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One version of a record's text, without its text: its id, the label users read, and how many source lines it has.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class TextVersionSummary extends Data

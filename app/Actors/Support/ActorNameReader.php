@@ -19,6 +19,8 @@ use App\Support\IdListPage;
 
 /**
  * Reads actors' names and eligible actors through the owner of each actor type, one call per type.
+ *
+ * @deprecated
  */
 final readonly class ActorNameReader implements AssigneeSource
 {

@@ -9,6 +9,8 @@ use RuntimeException;
 
 /**
  * A Git read the clone relay does not pass on: the clone reads only the status, with an empty body.
+ *
+ * @deprecated
  */
 final class GitRelayRefused extends RuntimeException
 {

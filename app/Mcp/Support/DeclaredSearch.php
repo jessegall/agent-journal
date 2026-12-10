@@ -24,6 +24,8 @@ use App\Search\SearchOwnerService;
 /**
  * The search tool over the sources the domains declare: words with an optional scope and limit, a continuation, or
  * a discovery page of the sources the caller may search. The answer names its status and the one next action.
+ *
+ * @deprecated
  */
 final readonly class DeclaredSearch
 {

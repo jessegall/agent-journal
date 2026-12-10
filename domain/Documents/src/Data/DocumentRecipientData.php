@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * Someone the server lets the viewer send feedback on this document to, in this environment.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class DocumentRecipientData extends Data

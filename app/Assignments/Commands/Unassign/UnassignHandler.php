@@ -15,6 +15,8 @@ use Generator;
 
 /**
  * Takes a record, or a group whose root is held as the caller saw it, from its holder; unchanged when nobody holds it.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class UnassignHandler extends AssignmentCommandHandler

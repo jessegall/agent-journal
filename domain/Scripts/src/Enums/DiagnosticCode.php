@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Enums;
 
+/**
+ * @deprecated
+ */
 enum DiagnosticCode: string
 {
     case UnknownKeyword = 'unknown_keyword';

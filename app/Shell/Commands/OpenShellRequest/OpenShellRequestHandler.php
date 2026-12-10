@@ -15,6 +15,8 @@ use PhpOption\Option;
 
 /**
  * Opens a shell request for the actor's operation, or answers the one it still has open.
+ *
+ * @deprecated
  */
 final readonly class OpenShellRequestHandler implements CommandHandler
 {

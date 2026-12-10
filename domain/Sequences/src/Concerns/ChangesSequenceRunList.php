@@ -12,6 +12,8 @@ use App\Http\Enums\PageData;
  * A sequence run fact that changes the runs list and the selected run, never the definitions list.
  *
  * @phpstan-require-implements ListSubjectFact
+ *
+ * @deprecated
  */
 trait ChangesSequenceRunList
 {

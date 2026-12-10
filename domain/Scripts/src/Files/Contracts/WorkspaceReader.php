@@ -9,6 +9,9 @@ use App\States\Dtos\WorkReference;
 use App\Support\Files\Dtos\WorkspaceReadReference;
 use Domain\Scripts\Files\Dtos\WorkspaceFact;
 
+/**
+ * @deprecated
+ */
 interface WorkspaceReader
 {
     /**

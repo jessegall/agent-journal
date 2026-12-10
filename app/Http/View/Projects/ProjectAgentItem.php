@@ -13,6 +13,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One agent beside a project: its name, the line that says where it works, whether it works in the project shown and
  * the mode it works in there.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ProjectAgentItem extends Data

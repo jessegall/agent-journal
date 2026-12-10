@@ -14,6 +14,8 @@ use App\Support\Data\RecordIdentity;
 
 /**
  * A document or report was settled as needing no more attention. It carries ids only.
+ *
+ * @deprecated
  */
 final readonly class RecordSettled implements ClientUpdate, DocumentEvent, ListSubjectFact, RecordChanged
 {

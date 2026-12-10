@@ -14,6 +14,8 @@ use Domain\Chat\Support\Cards\DockIdentity;
  * chat mark runs it, never a viewer, so it checks no viewer's access.
  *
  * @extends ChatCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class DockActivitySourceCommand extends ChatCommand
 {

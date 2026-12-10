@@ -13,6 +13,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * Sets what new agents start with on one account through the bus and returns to the Accounts page.
+ *
+ * @deprecated
  */
 final readonly class SetStartDefaultsController
 {

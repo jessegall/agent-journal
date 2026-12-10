@@ -11,6 +11,8 @@ use Closure;
  * The running entries of one request, innermost last: a command's handler or a page's prop pushes its own while it is
  * built and runs, so every resolver the container makes for it reads inside its class's scopes with that entry's values.
  * Outside any entry, the current one holds only who is signed in.
+ *
+ * @deprecated
  */
 final class ResolverContextStack
 {

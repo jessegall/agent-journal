@@ -10,6 +10,8 @@ use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 /**
  * Notifies the recipient's terminals that a run printed more, at most once a second, so each reads the lines after its
  * own cursor.
+ *
+ * @deprecated
  */
 final readonly class RunOutputChanged implements ShouldBroadcast, WebEvent
 {

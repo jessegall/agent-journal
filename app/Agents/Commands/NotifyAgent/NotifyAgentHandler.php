@@ -17,6 +17,8 @@ use PhpOption\Option;
 
 /**
  * Gives the notice to the agent's live session once the action commits; an agent with no live session gets none.
+ *
+ * @deprecated
  */
 final readonly class NotifyAgentHandler implements CommandHandler
 {

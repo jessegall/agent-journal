@@ -14,6 +14,8 @@ use PhpOption\Some;
 
 /**
  * The route a journal address opens, matched by the router against its routes.
+ *
+ * @deprecated
  */
 final readonly class AddressRouteMatcher implements AddressRoutesContract
 {

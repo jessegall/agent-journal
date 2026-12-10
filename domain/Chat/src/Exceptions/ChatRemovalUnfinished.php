@@ -8,6 +8,8 @@ use RuntimeException;
 
 /**
  * A chat's removal that cannot finish yet: the job fails and runs again once the agents' sessions stopped.
+ *
+ * @deprecated
  */
 final class ChatRemovalUnfinished extends RuntimeException
 {

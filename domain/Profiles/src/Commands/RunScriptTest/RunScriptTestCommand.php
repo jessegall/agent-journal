@@ -12,6 +12,8 @@ use Domain\Scripts\Data\ScriptTestRunReceipt;
 
 /**
  * @extends ProfileCommand<ScriptTestRunReceipt>
+ *
+ * @deprecated
  */
 #[RetainedActorRequestKey]
 final readonly class RunScriptTestCommand extends ProfileCommand

@@ -16,6 +16,8 @@ use Domain\Documents\Support\RequestEditor;
 
 /**
  * Saves the text as the draft's next version under the draft's holder and version checks.
+ *
+ * @deprecated
  */
 final readonly class WriteDraftTextHandler extends DocumentCommandHandler
 {

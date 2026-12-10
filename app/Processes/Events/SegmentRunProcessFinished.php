@@ -8,6 +8,8 @@ use App\Processes\Contracts\SegmentRunEvent;
 
 /**
  * A segment of a run's process ended.
+ *
+ * @deprecated
  */
 final readonly class SegmentRunProcessFinished implements ProcessEvent, SegmentRunEvent
 {

@@ -29,6 +29,8 @@ use Generator;
  * The permanent bottom of every session's stack: it gives the journal's guide at each start and compaction, asks at
  * the agent's next hook for the mandatory skills it was handed to be read whole, and refuses a plain shell line that
  * runs a test or a build, which start_process runs.
+ *
+ * @deprecated
  */
 #[StateType('core.root', schemaVersion: 1)]
 final class RootState extends AgentState implements BaseState, SubjectState, UniqueState

@@ -6,6 +6,8 @@ namespace App\Support\Ticks;
 
 /**
  * The state type keys marked as ticking.
+ *
+ * @deprecated
  */
 final readonly class TickingTypeList
 {

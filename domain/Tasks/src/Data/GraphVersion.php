@@ -6,7 +6,9 @@ namespace Domain\Tasks\Data;
 
 use Spatie\LaravelData\Data;
 
-/** The saved version of a task dependency graph. */
+/** The saved version of a task dependency graph. 
+ * @deprecated
+ */
 final class GraphVersion extends Data
 {
     public function __construct(public readonly string $version) {}

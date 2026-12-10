@@ -7,6 +7,9 @@ namespace App\Mcp\Contracts;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\McpReadContinuation;
 
+/**
+ * @deprecated
+ */
 interface TextFieldPager
 {
     /**

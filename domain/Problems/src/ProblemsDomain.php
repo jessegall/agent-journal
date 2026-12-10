@@ -12,6 +12,8 @@ use Domain\Problems\Policies\ProblemPolicy;
 
 /**
  * The problems the journal finds in its installation, shown to the owner with a way to ask an agent for help.
+ *
+ * @deprecated
  */
 final class ProblemsDomain extends Domain
 {

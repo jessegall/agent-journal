@@ -18,6 +18,9 @@ use Domain\Documents\Models\Document;
 use Domain\Documents\Resolvers\DocumentResolver;
 use Generator;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 
 /**

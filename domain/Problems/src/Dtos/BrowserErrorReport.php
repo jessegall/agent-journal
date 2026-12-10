@@ -14,6 +14,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * The errors one tab reports at once, newest first.
+ *
+ * @deprecated
  */
 #[ValidationOnRead]
 final class BrowserErrorReport extends Dto

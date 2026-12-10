@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * The props of a record's comments part beside its comments: the record they are on, the revision a new comment is on
  * and who has read it.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class RecordCommentsSectionData extends Data

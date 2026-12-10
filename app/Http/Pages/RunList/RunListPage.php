@@ -14,6 +14,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The Runs page: the caller's newest fifty process runs, each with the operations its parts ran.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class RunListPage extends PageObject

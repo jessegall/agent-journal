@@ -20,6 +20,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * The header of a task's page: its number, title, state and revision, its plan, its holder, latest run and who runs it
  * now, why it ended or is blocked, and its tabs.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class TaskHeaderData extends Data

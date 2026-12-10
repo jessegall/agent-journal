@@ -13,6 +13,8 @@ use RuntimeException;
 
 /**
  * No usable gateway configuration stands behind a share: the one named is missing or disabled, or no default is set.
+ *
+ * @deprecated
  */
 final class ShareGatewayUnavailable extends RuntimeException implements CodedRefusal, CommandRefusal
 {

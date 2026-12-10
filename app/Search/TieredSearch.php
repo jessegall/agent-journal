@@ -31,6 +31,8 @@ use Illuminate\Support\Collection;
  * The bounded tiered search every domain's provider shares: a complete reference first at tier 500, then blocks of at
  * most 32 rows tier by tier from exact title down to contains, each hit certified at its highest tier, then long texts
  * read in overlapping segments.
+ *
+ * @deprecated
  */
 final readonly class TieredSearch implements TieredSearchContract
 {

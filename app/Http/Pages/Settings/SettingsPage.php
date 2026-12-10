@@ -59,6 +59,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The Settings page: every owner's settings as groups in the order the page lists them, and the group asked for.
  *
  * @extends ListPageLayout<ListPageItemData>
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class SettingsPage extends ListPageLayout

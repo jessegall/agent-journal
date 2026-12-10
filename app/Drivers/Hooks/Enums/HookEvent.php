@@ -6,6 +6,8 @@ namespace App\Drivers\Hooks\Enums;
 
 /**
  * A native hook event Claude Code and Codex send, by the name they send it under.
+ *
+ * @deprecated
  */
 enum HookEvent: string
 {

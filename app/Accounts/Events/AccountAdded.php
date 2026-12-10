@@ -9,6 +9,8 @@ use App\Drivers\DriverKey;
 
 /**
  * The owner added an account.
+ *
+ * @deprecated
  */
 final readonly class AccountAdded implements AccountEvent, AccountsPageFact
 {

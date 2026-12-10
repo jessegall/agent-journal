@@ -20,6 +20,8 @@ use SensitiveParameter;
 /**
  * Asks GitHub's API on behalf of a token: who it belongs to, so a token is only kept once GitHub confirmed it, and
  * which repositories it can read.
+ *
+ * @deprecated
  */
 final readonly class GithubApi
 {

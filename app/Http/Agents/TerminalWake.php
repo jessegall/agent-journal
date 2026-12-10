@@ -20,6 +20,9 @@ use App\Support\StackOperationDeadline;
 use Illuminate\Http\Response;
 use Illuminate\Support\Sleep;
 
+/**
+ * @deprecated
+ */
 final readonly class TerminalWake
 {
     use ResolvesTargetStacks;

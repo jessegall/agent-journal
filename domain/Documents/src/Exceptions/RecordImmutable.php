@@ -8,6 +8,8 @@ use RuntimeException;
 
 /**
  * A saved revision or report changed; what was written stays as written, and a change is a new revision or report.
+ *
+ * @deprecated
  */
 final class RecordImmutable extends RuntimeException
 {

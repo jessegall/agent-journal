@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One page of one console section, with its cursors.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ProblemConsoleData extends Data

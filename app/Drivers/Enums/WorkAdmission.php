@@ -6,6 +6,8 @@ namespace App\Drivers\Enums;
 
 /**
  * How work for a session of a driver is admitted: the journal runs it, or it is held for the session's own terminal.
+ *
+ * @deprecated
  */
 enum WorkAdmission: string
 {

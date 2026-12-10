@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One run of the reporter as the browser sees it: the window it read and the report it filed, if any yet.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ReporterRunResource extends Resource

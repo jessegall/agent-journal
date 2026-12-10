@@ -20,6 +20,8 @@ use PhpOption\Option;
 
 /**
  * The driver stopped after reporting a failure.
+ *
+ * @deprecated
  */
 final readonly class StopFailed implements HookInput
 {

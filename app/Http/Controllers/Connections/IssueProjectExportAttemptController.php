@@ -15,6 +15,8 @@ use Illuminate\Http\JsonResponse;
 /**
  * Issues the owner's line to add a folder by its script, over its own no-store request: the line holds a one-time
  * code the journal keeps only a digest of, so no page prop, history entry or receipt ever holds the code.
+ *
+ * @deprecated
  */
 final readonly class IssueProjectExportAttemptController
 {

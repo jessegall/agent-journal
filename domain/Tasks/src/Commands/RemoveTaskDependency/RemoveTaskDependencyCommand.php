@@ -11,6 +11,8 @@ use Domain\Tasks\TaskCommand;
  * Removes a task's wait on another; the wait's history keeps that it was there.
  *
  * @extends TaskCommand<null>
+ *
+ * @deprecated
  */
 #[RequiresRequestKey(retentionDays: 31, refusalDays: 365)]
 final readonly class RemoveTaskDependencyCommand extends TaskCommand

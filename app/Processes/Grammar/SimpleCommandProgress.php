@@ -12,6 +12,8 @@ use App\Shell\Enums\WordRole;
 
 /**
  * What a simple command has read so far: its node, its arguments and redirects, and where it ends.
+ *
+ * @deprecated
  */
 final readonly class SimpleCommandProgress
 {

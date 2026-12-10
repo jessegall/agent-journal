@@ -20,6 +20,9 @@ use Domain\Questions\Resolvers\QuestionResolver;
 use Generator;
 use Illuminate\Support\Collection;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 
 final readonly class DeliverWaitingQuestionAnswersHandler extends QuestionCommandHandler

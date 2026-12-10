@@ -9,6 +9,8 @@ use App\Sessions\Models\TurnDispatch;
 
 /**
  * Makes the dispatch of the turn.
+ *
+ * @deprecated
  */
 final readonly class QueueTurnDispatchHandler implements CommandHandler
 {

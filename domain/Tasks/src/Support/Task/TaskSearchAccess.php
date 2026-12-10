@@ -13,6 +13,8 @@ use Domain\Tasks\Support\Mcp\TaskReadResult;
  * Who may search tasks: an agent whose grant holds tasks_read for at least one task, limited to the tasks it holds
  * it for, and every signed-in user of the environment, who reads all its tasks. A brief excerpt opens through the
  * same read at that excerpt.
+ *
+ * @deprecated
  */
 final readonly class TaskSearchAccess extends ReadToolSearchAccess
 {

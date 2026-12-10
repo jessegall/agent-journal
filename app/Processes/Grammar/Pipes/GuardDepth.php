@@ -11,6 +11,8 @@ use App\Shell\Enums\AnalysisLimit;
 
 /**
  * Stops a source nested deeper than the analysis allows, before anything of it is read.
+ *
+ * @deprecated
  */
 final readonly class GuardDepth implements Pipe
 {

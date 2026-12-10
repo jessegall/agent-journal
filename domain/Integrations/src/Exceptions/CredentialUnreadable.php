@@ -8,6 +8,8 @@ use RuntimeException;
 
 /**
  * A sealed credential that is gone or no longer opens with the journal's key, so its account must be connected again.
+ *
+ * @deprecated
  */
 final class CredentialUnreadable extends RuntimeException
 {

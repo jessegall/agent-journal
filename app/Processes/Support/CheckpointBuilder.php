@@ -14,6 +14,8 @@ use PhpOption\Option;
 /**
  * Gathers one read's records, problems, offsets and unfinished lines, then builds the next checkpoint once, so a long
  * output is not copied line by line.
+ *
+ * @deprecated
  */
 final class CheckpointBuilder
 {

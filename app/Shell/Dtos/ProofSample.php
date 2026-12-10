@@ -10,6 +10,8 @@ use Spatie\LaravelData\Dto;
 /**
  * One stored run a shipped reader was proven on: its output file, the exit status it ended with and the branch it
  * proves (passed, findings, or refused for an execution error that must never read as either).
+ *
+ * @deprecated
  */
 final class ProofSample extends Dto
 {

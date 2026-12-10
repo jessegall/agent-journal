@@ -16,6 +16,8 @@ use Domain\Scripts\Support\ScriptKeywordRegistry;
 
 /**
  * Why a profile's policy refuses a host action or keyword in its script; every object read is allowed.
+ *
+ * @deprecated
  */
 final readonly class ProfileInstructionValidator implements InstructionRefusalValidator
 {

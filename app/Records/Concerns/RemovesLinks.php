@@ -12,6 +12,8 @@ use Illuminate\Support\Collection;
 
 /**
  * Finds the links a handler removes: every link of some records, or the link between two.
+ *
+ * @deprecated
  */
 trait RemovesLinks
 {

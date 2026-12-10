@@ -12,6 +12,8 @@ use Inertia\Response;
 /**
  * The Projects page, rendered from its page object: the projects with the one shown, or at its link address the
  * connected projects beside them.
+ *
+ * @deprecated
  */
 final readonly class ProjectsController extends JournalController
 {

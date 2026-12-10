@@ -10,6 +10,8 @@ use UnexpectedValueException;
 
 /**
  * A stored stack whose bottom is missing, not first, repeated or of another type than the one profile state.
+ *
+ * @deprecated
  */
 final class InvalidBottomState extends UnexpectedValueException
 {

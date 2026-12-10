@@ -15,6 +15,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The Accounts page with the add-account sign-in beside the list, at its own address.
+ *
+ * @deprecated
  */
 #[TypeScript]
 class AccountsNewPage extends AccountsPageLayout

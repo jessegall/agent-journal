@@ -10,6 +10,8 @@ use Domain\Chat\Enums\ElementType;
 
 /**
  * Elements shown side by side, wrapping on a small card, placed by the alignment.
+ *
+ * @deprecated
  */
 final readonly class Inline implements DockElement
 {

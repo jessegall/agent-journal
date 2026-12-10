@@ -13,6 +13,8 @@ use App\Shell\Enums\NodeType;
 
 /**
  * Opens the node of a simple command at the cursor and counts it as an executable segment.
+ *
+ * @deprecated
  */
 final readonly class OpenSimpleCommandNode implements Pipe
 {

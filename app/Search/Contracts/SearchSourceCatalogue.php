@@ -13,6 +13,8 @@ use App\Search\Exceptions\SearchValueInvalid;
 /**
  * The declared sources a reader may search: one by its key, its access policy, the hints for input too short to
  * search, and a page of them by prefix.
+ *
+ * @deprecated
  */
 interface SearchSourceCatalogue
 {

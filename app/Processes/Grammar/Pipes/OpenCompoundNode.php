@@ -12,6 +12,8 @@ use App\Shell\Enums\AnalysisLimit;
 
 /**
  * Opens a subshell or group one level deeper, past its ( or {; a nesting past the depth limit stops the analysis.
+ *
+ * @deprecated
  */
 final readonly class OpenCompoundNode implements Pipe
 {

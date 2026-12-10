@@ -14,6 +14,9 @@ use Spatie\LaravelData\Exceptions\CannotCreateData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 use TypeError;
 
+/**
+ * @deprecated
+ */
 #[TypeScript]
 final class ScriptScenarioStep extends Data
 {

@@ -9,6 +9,8 @@ use Illuminate\Contracts\Database\Query\Builder;
 
 /**
  * Fresh subqueries of assigned record ids, for a domain query to filter by with whereIn or whereNotIn.
+ *
+ * @deprecated
  */
 interface AssignedIdSource
 {

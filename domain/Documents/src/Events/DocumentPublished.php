@@ -12,6 +12,8 @@ use Domain\Documents\Support\DocumentType;
 
 /**
  * A close published a new revision of a document. It carries ids and numbers, never the text.
+ *
+ * @deprecated
  */
 final readonly class DocumentPublished implements ClientUpdate, DocumentEvent, ListSubjectFact, RecordChanged
 {

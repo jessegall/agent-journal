@@ -23,6 +23,8 @@ use Illuminate\Container\Container;
  * Which provider answers for each assignable record type and each type of actor that can hold records. It keeps class
  * names only and builds a provider when one is asked for, so a provider that holds the request's actor is never kept
  * beyond its request.
+ *
+ * @deprecated
  */
 final class AssignmentRegistry implements AssignmentProviderRegistry, AssignmentRegistration
 {

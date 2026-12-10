@@ -11,6 +11,8 @@ use App\Shell\Enums\TokenType;
 
 /**
  * A subshell or group part-way through: its node, the range read so far and its trailing redirects.
+ *
+ * @deprecated
  */
 final readonly class CompoundProgress
 {

@@ -6,6 +6,9 @@ namespace App\Drivers\Hooks\Exceptions;
 
 use LogicException;
 
+/**
+ * @deprecated
+ */
 final class RetentionTooShort extends LogicException
 {
     public static function forDays(int $days, int $retrySeconds): self

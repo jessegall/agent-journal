@@ -9,6 +9,8 @@ use App\Support\Storage\FrameRecord;
 
 /**
  * A stored frame chosen for a tick, with its stack row and its position on it, before its state is restored.
+ *
+ * @deprecated
  */
 final readonly class SelectedFrame
 {

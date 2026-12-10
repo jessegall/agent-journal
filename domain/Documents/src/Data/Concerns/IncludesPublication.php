@@ -11,6 +11,9 @@ use Domain\Documents\Enums\AttentionStatus;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
+/**
+ * @deprecated
+ */
 trait IncludesPublication
 {
     use IncludesCreator;

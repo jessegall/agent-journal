@@ -29,6 +29,9 @@ use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
+/**
+ * @deprecated
+ */
 final readonly class RefreshSkillsHandler implements CommandHandler
 {
     /**

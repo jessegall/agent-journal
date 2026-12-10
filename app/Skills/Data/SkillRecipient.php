@@ -13,6 +13,8 @@ use Spatie\LaravelData\Data;
  * The facts every skill condition of one boundary reads: who acts, its session, environment, start profile with what
  * it grants, driver and provider. A driver or provider the start does not resolve is null, and the
  * conditions that need it answer unavailable. It holds no token or secret.
+ *
+ * @deprecated
  */
 final class SkillRecipient extends Data
 {

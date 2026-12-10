@@ -13,6 +13,8 @@ use Inertia\ScrollProp;
 
 /**
  * Builds the Inertia scroll over the pages a reader resolves: its items field, its metadata and its match identity.
+ *
+ * @deprecated
  */
 final class ScrolledList
 {

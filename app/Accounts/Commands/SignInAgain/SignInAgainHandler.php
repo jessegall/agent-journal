@@ -14,6 +14,9 @@ use App\Resolvers\Accounts\AccountResolver;
 use App\Support\Data\RecordIdentity;
 use Generator;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 final readonly class SignInAgainHandler implements CommandHandler
 {

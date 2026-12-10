@@ -17,6 +17,8 @@ use Inertia\ResponseFactory;
 /**
  * Supplies the Add project dialog to pages that do not already list projects and folders: each value is its own
  * optional prop, read only when asked for.
+ *
+ * @deprecated
  */
 final readonly class ProjectDialogProvider
 {

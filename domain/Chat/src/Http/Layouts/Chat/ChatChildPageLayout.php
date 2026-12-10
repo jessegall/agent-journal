@@ -22,6 +22,8 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 /**
  * A page of one of the chat's agents opened beside the chat at its own address, such as its terminal. Any domain or
  * plugin adds one with ChatPage::registerChild().
+ *
+ * @deprecated
  */
 abstract class ChatChildPageLayout extends ChatPage implements ChildPage
 {

@@ -8,6 +8,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * One segment of a run as it travels on the wire and in the spool: its syntax node, its attempt and its operation.
+ *
+ * @deprecated
  */
 final class RunSegment extends Dto
 {

@@ -11,6 +11,8 @@ use App\Messages\MessageCommand;
  * Records delivery after the reader's reply frame has been accepted.
  *
  * @extends MessageCommand<null>
+ *
+ * @deprecated
  */
 final readonly class RecordReplyDeliveryCommand extends MessageCommand
 {

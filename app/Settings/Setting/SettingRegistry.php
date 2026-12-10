@@ -16,6 +16,8 @@ use App\Settings\Exceptions\SettingUnavailable;
 /**
  * Every owner's settings definition, checked once at start-up and never changed. A setting or group resolves to its
  * owner and key only as the exact object its owner registered.
+ *
+ * @deprecated
  */
 final readonly class SettingRegistry
 {

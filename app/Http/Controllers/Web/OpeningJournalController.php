@@ -10,6 +10,8 @@ use Inertia\Response;
 
 /**
  * The page shown the moment after signing in, which opens the journal.
+ *
+ * @deprecated
  */
 final readonly class OpeningJournalController extends JournalController
 {

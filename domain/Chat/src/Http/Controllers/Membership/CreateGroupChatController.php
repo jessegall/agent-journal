@@ -17,6 +17,8 @@ use Illuminate\Routing\Redirector;
 
 /**
  * Starts a chat of the viewer and the users named, under the title, and shows it.
+ *
+ * @deprecated
  */
 final readonly class CreateGroupChatController
 {

@@ -9,6 +9,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The context menu read for one record: its groups of the items the viewer may use there.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class RecordMenuReplyData extends Data

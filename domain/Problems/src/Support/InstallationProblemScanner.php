@@ -21,6 +21,8 @@ use Domain\Problems\Resolvers\ActiveProblemKeyResolver;
  * Turns the updater's snapshot into problems: a service the supervisor gave up on is an error with its log command
  * and no restart; a healthy service, or one a complete configuration no longer names, is gone; an unavailable
  * snapshot, or a service still being tried, keeps what was recorded.
+ *
+ * @deprecated
  */
 final readonly class InstallationProblemScanner
 {

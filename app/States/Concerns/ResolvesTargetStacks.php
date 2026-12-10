@@ -14,6 +14,8 @@ use PhpOption\Option;
 /**
  * Reads a target's stack through its session: as the current request sees stacks, or whoever asks, locked when it
  * is to change.
+ *
+ * @deprecated
  */
 trait ResolvesTargetStacks
 {

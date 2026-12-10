@@ -17,6 +17,8 @@ use Illuminate\Contracts\Bus\Dispatcher;
 /**
  * Runs sign-ins for the jobs that watch and clean them and for the schedule that queues them; the sign-in handlers run
  * the same steps through RunsSignIns.
+ *
+ * @deprecated
  */
 final readonly class AccountSignInService
 {

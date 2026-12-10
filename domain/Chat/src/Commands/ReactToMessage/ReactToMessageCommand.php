@@ -14,6 +14,8 @@ use Domain\Chat\ChatCommand;
  * and the sender's membership of its inbox are read without locks.
  *
  * @extends ChatCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 #[NeedsOneSnapshot]
 #[RetainedActorRequestKey]

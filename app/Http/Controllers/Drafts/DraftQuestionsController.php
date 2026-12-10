@@ -9,6 +9,9 @@ use App\Http\Drafts\DraftQuestionsRead;
 use App\Http\Responses\PrivatePanelResponse;
 use Illuminate\Http\JsonResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class DraftQuestionsController
 {
     public function __construct(private DraftQuestionsRead $reader) {}

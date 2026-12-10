@@ -12,6 +12,8 @@ use Domain\Sequences\Models\SequenceRun;
 /**
  * The agent took a sequence run to follow: its stack places the run's work inside the start's own transaction, so a
  * closed stack refuses the start and it rolls back.
+ *
+ * @deprecated
  */
 final readonly class SequenceWorkAccepted implements PushesWork, SequenceEvent
 {

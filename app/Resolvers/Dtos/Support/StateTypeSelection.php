@@ -6,6 +6,8 @@ namespace App\Resolvers\Dtos\Support;
 
 /**
  * The state types a caller asks about, by their keys.
+ *
+ * @deprecated
  */
 final readonly class StateTypeSelection
 {

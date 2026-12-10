@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * What setup has been told of the first account so far, kept in the session until Create account makes it, so a
  * closed tab starts again with the name and email kept. The password is never kept.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class AccountDraftData extends Data

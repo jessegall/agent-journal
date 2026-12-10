@@ -15,6 +15,8 @@ use App\Shell\Enums\ShellClass;
 /**
  * Package managers that install, update or remove dependencies: they reach the network and read, write and delete in
  * the project. Their script runners are not rules: a script is judged by what it runs.
+ *
+ * @deprecated
  */
 final readonly class PackageShellRuleSet
 {

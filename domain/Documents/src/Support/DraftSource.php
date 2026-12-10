@@ -14,6 +14,9 @@ use Domain\Documents\Models\Document;
 use Domain\Documents\Models\DocumentDraft;
 use Illuminate\Container\Attributes\Scoped;
 
+/**
+ * @deprecated
+ */
 #[Scoped]
 final readonly class DraftSource implements DraftSourceContract
 {

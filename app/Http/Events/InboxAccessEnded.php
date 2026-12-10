@@ -11,6 +11,8 @@ use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 /**
  * One user's access to one inbox ended: it left or was removed. Its window reads the page again and receives nothing
  * more about that inbox.
+ *
+ * @deprecated
  */
 final readonly class InboxAccessEnded implements ShouldBroadcast, WebEvent
 {

@@ -16,6 +16,8 @@ use Illuminate\Queue\Middleware\WithoutOverlapping;
 
 /**
  * Removes the checkout of one committed operation and settles it with the manager's receipt.
+ *
+ * @deprecated
  */
 final class RemoveProjectCheckout implements ShouldQueueAfterCommit
 {

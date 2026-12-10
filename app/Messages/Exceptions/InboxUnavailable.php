@@ -10,6 +10,8 @@ use RuntimeException;
 
 /**
  * One public answer for an inbox that does not exist and one the actor may not use.
+ *
+ * @deprecated
  */
 final class InboxUnavailable extends RuntimeException implements CommandRefusal
 {

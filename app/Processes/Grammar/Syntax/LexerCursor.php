@@ -17,6 +17,8 @@ use PhpOption\Option;
 
 /**
  * The source position, emitted tokens and pending here-documents of one scan.
+ *
+ * @deprecated
  */
 final class LexerCursor
 {

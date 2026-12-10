@@ -16,6 +16,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A folder on another machine linked to the journal: its project, the machine's name and the folder's path there.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class HostMachineFolderResource extends Resource

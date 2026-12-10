@@ -17,6 +17,8 @@ use App\Support\Syntax\TokenCursor;
 /**
  * Places a read item in its list, in the background when a & follows it; only a command's end may follow it, and only
  * an item not sent to the background may be followed by a ;.
+ *
+ * @deprecated
  */
 final readonly class AttachListItem implements Pipe
 {

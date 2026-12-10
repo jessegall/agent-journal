@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One command an agent ran, as its terminal lists it: the line, whether it still runs, and how it ended.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class TerminalCommandData extends Data

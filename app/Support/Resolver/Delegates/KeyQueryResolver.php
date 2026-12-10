@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\Model;
  * Selects the scoped record keys as a subquery for another query.
  *
  * @extends ModelResolverDelegate<JournalBuilder<covariant Model>>
+ *
+ * @deprecated
  */
 final class KeyQueryResolver extends ModelResolverDelegate
 {

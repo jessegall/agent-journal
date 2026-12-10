@@ -73,6 +73,8 @@ use PhpOption\Some;
  * @property-read int|null $uploads_count
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 #[Table('inboxes')]
 class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel

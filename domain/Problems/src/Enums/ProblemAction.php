@@ -8,6 +8,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The action names the console sends; the request turns each into a row or a bulk action.
+ *
+ * @deprecated
  */
 #[TypeScript]
 enum ProblemAction: string

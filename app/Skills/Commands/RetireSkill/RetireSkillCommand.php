@@ -11,6 +11,8 @@ use App\Skills\SkillCommand;
  * The owner retires a stored skill: no selection offers it again, and its revisions stay readable.
  *
  * @extends SkillCommand<SkillRevisionResult>
+ *
+ * @deprecated
  */
 final readonly class RetireSkillCommand extends SkillCommand
 {

@@ -16,6 +16,8 @@ use Illuminate\Routing\Redirector;
 
 /**
  * Files a plan from the create dialog and follows the server to the new plan's own page.
+ *
+ * @deprecated
  */
 final readonly class CreatePlanPageController
 {

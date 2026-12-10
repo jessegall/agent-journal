@@ -18,6 +18,8 @@ use App\Shell\Enums\ToolType;
  * The reviewed rules of developer tools: the GitHub CLI, Docker, Go, SQLite, SSH without a remote command, PHP's
  * options, the read verbs of npm and Composer, and Vitest. An unlisted option stays unknown, as do make, interpreters,
  * docker exec and remote commands.
+ *
+ * @deprecated
  */
 final readonly class ToolShellRuleSet
 {

@@ -6,6 +6,8 @@ namespace App\Console\Concerns;
 
 /**
  * A skill command that names its stored skill by the number or key in its number argument.
+ *
+ * @deprecated
  */
 trait NamesStoredSkill
 {

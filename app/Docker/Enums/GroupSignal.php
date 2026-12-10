@@ -6,6 +6,8 @@ namespace App\Docker\Enums;
 
 /**
  * A signal sent to a whole process group in a container: terminate asks it to end, kill ends it at once.
+ *
+ * @deprecated
  */
 enum GroupSignal: string
 {

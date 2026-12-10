@@ -10,6 +10,8 @@ use Illuminate\Support\Str;
 /**
  * One assignment as it was read: its row id and its holder. A command that changes an assignment names the reference
  * it expects, so a stale view is refused instead of overwriting a newer holder.
+ *
+ * @deprecated
  */
 final readonly class AssignmentReference
 {

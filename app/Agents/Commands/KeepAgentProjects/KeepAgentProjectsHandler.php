@@ -11,6 +11,8 @@ use App\Support\Resolver\Attributes\Lock;
 
 /**
  * Writes the agent's project set.
+ *
+ * @deprecated
  */
 final readonly class KeepAgentProjectsHandler implements CommandHandler
 {

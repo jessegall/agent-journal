@@ -10,6 +10,8 @@ use Spatie\LaravelData\Dto;
 /**
  * Where a source stopped: the fields its own provider chose, such as a tier, the last examined id and a high
  * water. Only the owning provider reads them; the search keeps them and compares two for equality.
+ *
+ * @deprecated
  */
 final class SourcePosition extends Dto
 {

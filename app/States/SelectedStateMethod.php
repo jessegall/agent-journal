@@ -21,6 +21,8 @@ use App\Support\Storage\Data\WalkStep;
 
 /**
  * A method selected on one live frame of the starting snapshot.
+ *
+ * @deprecated
  */
 final readonly class SelectedStateMethod
 {

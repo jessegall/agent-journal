@@ -17,6 +17,8 @@ use Domain\Chat\Support\Cards\DockIdentity;
  * one it has. Source visibility and project ownership are read separately without locking the source.
  *
  * @extends ChatCommand<DockResult>
+ *
+ * @deprecated
  */
 #[NeedsOneSnapshot]
 #[RetainedActorRequestKey]

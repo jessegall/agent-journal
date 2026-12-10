@@ -23,6 +23,8 @@ use Spatie\LaravelData\Optional;
  * text or all whole numbers.
  *
  * @template-covariant TValue of string|int
+ *
+ * @deprecated
  */
 final readonly class ChoiceSetting implements OptionSetting
 {

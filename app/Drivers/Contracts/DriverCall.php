@@ -12,6 +12,8 @@ use Closure;
 
 /**
  * One native hook call after the adapter read it: either a call the journal answers, or one it lets through untouched.
+ *
+ * @deprecated
  */
 interface DriverCall
 {

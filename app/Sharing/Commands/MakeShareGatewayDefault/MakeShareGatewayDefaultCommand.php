@@ -11,6 +11,8 @@ use App\Sharing\SharingCommand;
  * The owner makes a saved gateway revision the default, once the gateway is ready; its settings stay as they were.
  *
  * @extends SharingCommand<null>
+ *
+ * @deprecated
  */
 #[RequiresRequestKey(retentionDays: 31, refusalDays: 365)]
 final readonly class MakeShareGatewayDefaultCommand extends SharingCommand

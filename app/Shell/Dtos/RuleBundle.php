@@ -10,6 +10,8 @@ use Spatie\LaravelData\Dto;
 /**
  * The rules one installed module declares at one version: they wait for the owner's review as one bundle, and a changed
  * rule changes the bundle's digest, so it waits again.
+ *
+ * @deprecated
  */
 final class RuleBundle extends Dto
 {

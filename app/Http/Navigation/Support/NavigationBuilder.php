@@ -26,6 +26,8 @@ use Throwable;
 /**
  * The navigation for the actor of this request, read from one index built again for each call: the tree, the current
  * item and the counts all come from the same gated, merged and pruned items, so a revoked grant leaves all three.
+ *
+ * @deprecated
  */
 final readonly class NavigationBuilder implements NavigationRecordsContract
 {

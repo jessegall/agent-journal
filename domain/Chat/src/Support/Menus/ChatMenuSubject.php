@@ -8,6 +8,8 @@ use App\Http\Navigation\Contracts\MenuRecord;
 
 /**
  * The chat message a context menu opens on, by its source message's id.
+ *
+ * @deprecated
  */
 final readonly class ChatMenuSubject implements MenuRecord
 {

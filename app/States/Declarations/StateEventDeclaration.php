@@ -8,6 +8,8 @@ use App\States\Contracts\Events\Event;
 
 /**
  * A checked subscription to one concrete application event.
+ *
+ * @deprecated
  */
 final readonly class StateEventDeclaration
 {

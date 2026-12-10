@@ -10,6 +10,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * The isolated script frame and its last committed position in a rehearsal.
+ *
+ * @deprecated
  */
 final class ScriptTestFrame extends Data
 {

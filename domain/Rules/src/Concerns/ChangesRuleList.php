@@ -12,6 +12,8 @@ use App\Http\Enums\PageData;
  * A rule fact that changes what the rules list shows.
  *
  * @phpstan-require-implements ListSubjectFact
+ *
+ * @deprecated
  */
 trait ChangesRuleList
 {

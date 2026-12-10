@@ -7,6 +7,8 @@ namespace App\Sharing\Enums;
 /**
  * What became of one claimed gateway operation, as the supervisor reports it: done, or failed. Nothing else of the
  * program's output is kept.
+ *
+ * @deprecated
  */
 enum GatewayOutcome: string
 {

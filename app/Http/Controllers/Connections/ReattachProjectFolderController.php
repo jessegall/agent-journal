@@ -12,6 +12,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * Brings a removed project's folder back to be prepared again through the bus and returns to the Projects page.
+ *
+ * @deprecated
  */
 final readonly class ReattachProjectFolderController
 {

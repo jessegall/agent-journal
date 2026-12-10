@@ -20,6 +20,8 @@ use SensitiveParameter;
  * Keeps connected accounts' credentials sealed on the accounts volume: each in a create-once, owner-only file,
  * encrypted with a key derived from the application key, which lives neither on the volume nor in the database, and
  * bound to its owner and service so a file moved to another account does not open.
+ *
+ * @deprecated
  */
 final readonly class IntegrationCredentialStore
 {

@@ -14,6 +14,8 @@ use App\Bus\Pipelines\Support\PipelineRunner;
  *
  * @template TInput of object
  * @template TResult of object
+ *
+ * @deprecated
  */
 abstract readonly class PipelineAdapter implements Pipe
 {

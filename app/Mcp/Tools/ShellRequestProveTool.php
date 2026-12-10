@@ -17,6 +17,8 @@ use PhpOption\Option;
 
 /**
  * Proves a held command request's reader against its sample runs, so the owner can approve the declaration.
+ *
+ * @deprecated
  */
 #[Name(self::NAME)]
 #[IsDestructive(false)]

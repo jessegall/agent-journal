@@ -19,6 +19,8 @@ use PhpOption\Option;
 
 /**
  * Puts a program no rule knows, which the agent ran, into a group of work.
+ *
+ * @deprecated
  */
 #[Name(self::NAME)]
 #[IsDestructive(false)]

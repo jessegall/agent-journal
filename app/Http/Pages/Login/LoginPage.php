@@ -15,6 +15,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * The sign-in page, in the setup frame under the journal's name: the form's starting values, its labels and the notes
  * of a sign-in that did not match and of too many tries.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class LoginPage extends AccountSetupPageLayout

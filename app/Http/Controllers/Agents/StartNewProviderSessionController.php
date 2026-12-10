@@ -12,6 +12,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * Starts a new provider session for the agent through the bus and returns to the page.
+ *
+ * @deprecated
  */
 final readonly class StartNewProviderSessionController
 {

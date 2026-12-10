@@ -19,6 +19,8 @@ use App\Processes\Grammar\Unparsed\UnparsedNode;
  * pipeline := [!] command ((| | |&) command)*.
  *
  * @implements PipelineDefinition<UnparsedNode, NodeRead>
+ *
+ * @deprecated
  */
 final readonly class ReadPipedCommandsPipeline implements PipelineDefinition
 {

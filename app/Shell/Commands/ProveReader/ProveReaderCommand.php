@@ -12,6 +12,8 @@ use App\Support\Data\RecordIdentity;
  * answer is the proof, after which the request awaits the owner's approval.
  *
  * @extends ShellCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class ProveReaderCommand extends ShellCommand
 {

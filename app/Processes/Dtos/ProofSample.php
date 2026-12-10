@@ -14,6 +14,8 @@ use Spatie\LaravelData\Dto;
 /**
  * One run offered as a sample to prove a draft reader: what its records already refuse, and otherwise its segment of
  * the request's command with the stored output a replay reads.
+ *
+ * @deprecated
  */
 final class ProofSample extends Dto
 {

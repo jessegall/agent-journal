@@ -9,6 +9,8 @@ use Domain\Documents\DocumentCommand;
 
 /**
  * @extends DocumentCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class CommitUploadCommand extends DocumentCommand
 {

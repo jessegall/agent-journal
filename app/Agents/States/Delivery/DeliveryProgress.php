@@ -8,6 +8,8 @@ use App\States\Engine\Enums\StateEventStage;
 
 /**
  * How far one state event's delivery got, so a failure is told with the stage it stopped in.
+ *
+ * @deprecated
  */
 final class DeliveryProgress
 {

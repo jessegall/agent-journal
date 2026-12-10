@@ -9,6 +9,8 @@ use App\Http\Navigation\Support\Contracts\Events\InboxScopedFact;
 
 /**
  * A source docked in a chat changed. Raised after the commit; the members of that chat read its dock again.
+ *
+ * @deprecated
  */
 final readonly class DockedSourceChanged implements AgentActivityUpdate, ChatEvent, InboxScopedFact
 {

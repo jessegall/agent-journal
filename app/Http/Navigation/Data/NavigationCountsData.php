@@ -9,6 +9,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The counts beside visible navigation items, by item key; an item whose count failed has none.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class NavigationCountsData extends Data

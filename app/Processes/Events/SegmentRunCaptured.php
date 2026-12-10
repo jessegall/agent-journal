@@ -8,6 +8,8 @@ use App\Processes\Contracts\SegmentRunEvent;
 
 /**
  * A segment of a run stored a piece of its output and committed its row, so a reader may read up to the piece's end.
+ *
+ * @deprecated
  */
 final readonly class SegmentRunCaptured implements ProcessEvent, SegmentRunEvent
 {

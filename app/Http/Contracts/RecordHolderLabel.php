@@ -9,6 +9,8 @@ use App\Support\Data\RecordIdentity;
 /**
  * The label of the record that holds another, such as the plan a task belongs to, filled by the domain that owns the
  * holding; none when nothing holds the record.
+ *
+ * @deprecated
  */
 interface RecordHolderLabel
 {

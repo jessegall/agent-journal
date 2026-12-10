@@ -10,6 +10,8 @@ use App\Sessions\SessionCommand;
  * Ends a session that was asked to leave, once its driver has stopped.
  *
  * @extends SessionCommand<null>
+ *
+ * @deprecated
  */
 final readonly class EndAgentSessionCommand extends SessionCommand
 {

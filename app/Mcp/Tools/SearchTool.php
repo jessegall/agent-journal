@@ -16,6 +16,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 /**
  * The one read-only search tool over every source the domains declare: words with an optional scope and limit, a
  * continuation of an earlier search, or a discovery page of the sources the caller may search.
+ *
+ * @deprecated
  */
 #[IsReadOnly]
 #[Name(DeclaredSearch::TOOL)]

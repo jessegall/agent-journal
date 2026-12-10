@@ -8,6 +8,8 @@ use App\Agents\Contracts\AgentProjectEvent;
 
 /**
  * An agent stopped working in a project.
+ *
+ * @deprecated
  */
 final readonly class AgentProjectLeft implements AgentProjectEvent
 {

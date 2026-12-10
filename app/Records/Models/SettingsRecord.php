@@ -28,6 +28,8 @@ use Illuminate\Database\Eloquent\Builder;
  * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 #[Table('settings_records')]
 final class SettingsRecord extends JournalModel implements RootModel

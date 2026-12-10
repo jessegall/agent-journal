@@ -12,6 +12,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * One redirect of a command, in the order written: its descriptor, what it does, and its target word or here-document.
+ *
+ * @deprecated
  */
 final class Redirect extends Dto
 {

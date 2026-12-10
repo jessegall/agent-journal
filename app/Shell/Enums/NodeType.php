@@ -8,6 +8,8 @@ use App\Processes\Enums\SegmentJoin;
 
 /**
  * What one node of a shell syntax tree is.
+ *
+ * @deprecated
  */
 enum NodeType: string
 {

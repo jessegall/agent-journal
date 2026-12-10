@@ -6,6 +6,8 @@ namespace App\Support\Files\Enums;
 
 /**
  * What a folder entry is: a file, a folder, or a link, which a list shows and never follows.
+ *
+ * @deprecated
  */
 enum EntryType: string
 {

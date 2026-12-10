@@ -14,6 +14,8 @@ use App\Support\Data\RecordIdentity;
  * narrowed by them.
  *
  * @extends ShellCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class RevokeShellPermissionsCommand extends ShellCommand
 {

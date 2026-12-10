@@ -8,6 +8,8 @@ use App\Setups\Contracts\SetupProvider;
 
 /**
  * The setups the domains declare, each named by its provider's class and built when the catalogue is read.
+ *
+ * @deprecated
  */
 final class SetupProviderRegistry
 {

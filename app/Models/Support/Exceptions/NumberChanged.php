@@ -9,6 +9,8 @@ use LogicException;
 
 /**
  * A saved numbered record was given another number or group; a number is fixed once the record exists.
+ *
+ * @deprecated
  */
 final class NumberChanged extends LogicException
 {

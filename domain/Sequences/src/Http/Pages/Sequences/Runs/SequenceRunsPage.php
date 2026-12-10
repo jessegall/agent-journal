@@ -40,6 +40,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * run asked for beside them; a caller who reads only its own runs sees that run alone.
  *
  * @extends ListPageLayout<SequenceRun>
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class SequenceRunsPage extends ListPageLayout

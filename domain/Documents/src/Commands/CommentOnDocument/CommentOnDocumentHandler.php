@@ -13,6 +13,9 @@ use Domain\Documents\Resolvers\DocumentResolver;
 use Domain\Documents\Support\RecordCommentPoster;
 use Generator;
 
+/**
+ * @deprecated
+ */
 final readonly class CommentOnDocumentHandler extends DocumentCommandHandler
 {
     use InteractsWithBus;

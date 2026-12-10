@@ -14,6 +14,8 @@ use RuntimeException;
 /**
  * A change to the active classification rule was refused: the caller expected another active revision, named a
  * revision of another rule, or retired a rule that is not active.
+ *
+ * @deprecated
  */
 final class ClassificationRuleRefused extends RuntimeException implements CodedRefusal, CommandRefusal
 {

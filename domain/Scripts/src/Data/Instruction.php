@@ -11,6 +11,8 @@ use Spatie\LaravelData\Data;
 /**
  * One compiled step of a script: its keyword, where it stands in the source, what it acts on and the instruction each
  * of its ports leads to.
+ *
+ * @deprecated
  */
 final class Instruction extends Data
 {

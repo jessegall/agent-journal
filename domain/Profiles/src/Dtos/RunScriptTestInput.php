@@ -8,6 +8,9 @@ use Domain\Scripts\Data\ScriptScenario;
 use Spatie\LaravelData\Attributes\Validation\Min;
 use Spatie\LaravelData\Dto;
 
+/**
+ * @deprecated
+ */
 final class RunScriptTestInput extends Dto
 {
     public function __construct(#[Min(0)]

@@ -22,6 +22,8 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
  * One declared behaviour of a program: which program and subcommands it
  * covers, the words it accepts, the classes it emits, its purpose and output requirement, the executable it trusts,
  * and who owns it at which revision. A project rule may replace exactly one other rule revision.
+ *
+ * @deprecated
  */
 #[MapName(SnakeCaseMapper::class)]
 final class ShellRule extends Data

@@ -6,6 +6,9 @@ namespace App\Agents\States\EventDelivery;
 
 use App\States\AgentStack;
 
+/**
+ * @deprecated
+ */
 final readonly class RecoveredWork
 {
     /**

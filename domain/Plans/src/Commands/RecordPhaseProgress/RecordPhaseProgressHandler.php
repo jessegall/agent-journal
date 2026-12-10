@@ -11,6 +11,8 @@ use Domain\Plans\Resolvers\PhaseResolver;
 
 /**
  * Keeps the counts on the phase.
+ *
+ * @deprecated
  */
 final readonly class RecordPhaseProgressHandler extends PlanCommandHandler
 {

@@ -12,6 +12,8 @@ use App\Support\Data\RecordIdentity;
  * then waits on that report.
  *
  * @extends SetupCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class IssueSetupCommandLineCommand extends SetupCommand
 {

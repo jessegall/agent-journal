@@ -9,6 +9,8 @@ use App\Agents\Exceptions\StoredValueInvalid;
 /**
  * A stored value that names its format version: CURRENT_VERSION is the one this code reads, STORED_NAME says which
  * value it is in a refusal.
+ *
+ * @deprecated
  */
 trait ValidatesStoredVersion
 {

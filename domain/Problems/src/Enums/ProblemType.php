@@ -7,6 +7,8 @@ namespace Domain\Problems\Enums;
 /**
  * What a problem is about: an installation service the updater gave up on, or an error the app's own scripts raised
  * in the owner's browser.
+ *
+ * @deprecated
  */
 enum ProblemType: string
 {

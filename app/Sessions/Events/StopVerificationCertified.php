@@ -8,6 +8,8 @@ use App\Sessions\Contracts\StopVerificationEvent;
 
 /**
  * A stop attempt was certified.
+ *
+ * @deprecated
  */
 final readonly class StopVerificationCertified implements SessionEvent, StopVerificationEvent
 {

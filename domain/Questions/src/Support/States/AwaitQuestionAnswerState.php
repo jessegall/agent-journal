@@ -23,6 +23,8 @@ use Domain\Questions\Support\States\StartPayloads\QuestionAnswerStart;
 /**
  * An answer to the agent's question that the agent has not read yet: it keeps asking the agent to read it, across a
  * lost wake and a new session, and ends only when the agent itself read the answered question.
+ *
+ * @deprecated
  */
 #[StateType('questions.await_answer', schemaVersion: 1)]
 final class AwaitQuestionAnswerState extends AgentState implements FinishingState, InstructingState, SubjectState, UniqueSubjectState, WaitingState

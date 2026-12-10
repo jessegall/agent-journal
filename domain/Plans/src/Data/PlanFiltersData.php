@@ -16,6 +16,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * The accepted filters of the plans page as the browser keeps them in the query string: search words, page and the
  * selected plan's number.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class PlanFiltersData extends Data

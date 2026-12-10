@@ -11,6 +11,8 @@ use Spatie\LaravelData\Dto;
 /**
  * One shareable record type a domain registers: its link alias, its model, the provider that reads it and the
  * capabilities it advertises to relations that reach it.
+ *
+ * @deprecated
  */
 final class ShareRecordDefinition extends Dto
 {

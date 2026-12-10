@@ -12,6 +12,8 @@ use Illuminate\Database\Eloquent\Model;
  * Anything that filters a query: a list page's filters, and the filters a read or a loader applies.
  *
  * @template TQuery of Builder<covariant Model>|ItemQuery<mixed>
+ *
+ * @deprecated
  */
 interface Filter
 {

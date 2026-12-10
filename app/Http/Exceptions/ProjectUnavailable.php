@@ -11,6 +11,8 @@ use RuntimeException;
 
 /**
  * A browser asked for a project it may not choose or that does not exist; both get the same answer.
+ *
+ * @deprecated
  */
 final class ProjectUnavailable extends RuntimeException implements CodedRefusal
 {

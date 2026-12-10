@@ -8,6 +8,9 @@ use App\States\Engine\Enums\StateEventStage;
 use RuntimeException;
 use Throwable;
 
+/**
+ * @deprecated
+ */
 final class StateEventAfterCommitFailed extends RuntimeException
 {
     public static function during(string $event, StateEventStage $stage, Throwable $failure): self

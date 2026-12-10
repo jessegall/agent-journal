@@ -8,6 +8,9 @@ use App\States\Engine\Dtos\StepOutcome;
 use Domain\Scripts\Data\NamedCommand;
 use Domain\Scripts\Data\ScriptCondition;
 
+/**
+ * @deprecated
+ */
 interface ScriptExecution
 {
     /**

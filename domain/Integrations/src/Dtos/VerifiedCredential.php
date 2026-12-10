@@ -10,6 +10,8 @@ use Spatie\LaravelData\Dto;
 /**
  * A credential the service confirmed, already sealed: the remote identity it belongs to, where it came from and the
  * reference of its sealed file, never its bytes.
+ *
+ * @deprecated
  */
 final class VerifiedCredential extends Dto
 {

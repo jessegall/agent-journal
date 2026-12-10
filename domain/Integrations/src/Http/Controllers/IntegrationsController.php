@@ -10,6 +10,8 @@ use Inertia\Response;
 
 /**
  * The Integrations page, rendered from its page object.
+ *
+ * @deprecated
  */
 final readonly class IntegrationsController extends JournalController
 {

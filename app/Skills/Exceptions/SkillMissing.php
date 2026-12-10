@@ -9,6 +9,9 @@ use App\Skills\Dtos\SkillKey;
 use App\States\Engine\Enums\RefusalCode;
 use RuntimeException;
 
+/**
+ * @deprecated
+ */
 final class SkillMissing extends RuntimeException implements CodedRefusal
 {
     public static function for(SkillKey $key): self

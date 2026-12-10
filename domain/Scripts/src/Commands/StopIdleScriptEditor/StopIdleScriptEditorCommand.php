@@ -8,6 +8,8 @@ use Domain\Scripts\ScriptCommand;
 
 /**
  * @extends ScriptCommand<null>
+ *
+ * @deprecated
  */
 final readonly class StopIdleScriptEditorCommand extends ScriptCommand
 {

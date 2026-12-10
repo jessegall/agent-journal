@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One page of an agent's records in one list, and how many match the search in all.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class AgentItemPageData extends Data

@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One block of a revision's text as the reader draws it: its type, its text, and the first and last line of the
  * revision it was read from, which a comment on it keeps.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class DocumentBlockData extends Data

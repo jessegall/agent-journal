@@ -15,6 +15,9 @@ use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use Generator;
 
+/**
+ * @deprecated
+ */
 final readonly class DispatchSubagentHandler implements CommandHandler
 {
     use InteractsWithBus;

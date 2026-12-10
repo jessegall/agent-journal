@@ -10,6 +10,8 @@ use Domain\Chat\ChatCommand;
  * Renames a chat the caller is in.
  *
  * @extends ChatCommand<null>
+ *
+ * @deprecated
  */
 final readonly class RenameChatCommand extends ChatCommand
 {

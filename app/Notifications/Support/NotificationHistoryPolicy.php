@@ -10,6 +10,8 @@ use App\Actors\Contracts\CurrentActor;
 /**
  * Who may read notification history and replay: an acting actor under its own authority; an inbox member sees its
  * head on a visit and never reads history or replay.
+ *
+ * @deprecated
  */
 final readonly class NotificationHistoryPolicy
 {

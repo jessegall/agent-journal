@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * A page's actions: the one primary action, the secondary ones beside it, and the menu behind the ellipsis with the
  * label it is read by.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class PageActionSetData extends Data

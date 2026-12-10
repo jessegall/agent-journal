@@ -36,6 +36,8 @@ use PhpOption\Option;
  * @method ShareInstallationResolver<T> oldestFirst()
  * @method ShareInstallationResolver<T> newestFirst()
  * @method ShareInstallationResolver<T> updatedSince(CarbonImmutable $moment)
+ *
+ * @deprecated
  */
 class ShareInstallationResolver extends ModelResolver
 {

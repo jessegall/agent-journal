@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The smallest and largest whole number a setting accepts.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class IntegerConstraintsData extends Data implements CatalogueConstraint

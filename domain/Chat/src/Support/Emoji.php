@@ -7,6 +7,8 @@ namespace Domain\Chat\Support;
 /**
  * Whether a text is exactly one emoji: one grapheme that is a pictograph or a flag, with its modifiers, variation
  * selectors and joined parts kept.
+ *
+ * @deprecated
  */
 final readonly class Emoji
 {

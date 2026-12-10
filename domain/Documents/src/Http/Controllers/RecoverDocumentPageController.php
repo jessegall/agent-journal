@@ -11,6 +11,9 @@ use Domain\Documents\Commands\RecoverDocument\RecoverDocumentCommand;
 use Domain\Documents\Http\Requests\DraftPageRequest;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class RecoverDocumentPageController
 {
     #[DispatchesCommand(RecoverDocumentCommand::class)]

@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * Which records a list shows by attention: those still asking for it, those settled, or all.
+ *
+ * @deprecated
  */
 enum AttentionFilter: string implements ListFilter
 {

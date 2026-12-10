@@ -7,6 +7,9 @@ namespace Domain\Scripts\Data;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
+/**
+ * @deprecated
+ */
 #[TypeScript]
 final class ScriptScenarioResponse extends Data
 {

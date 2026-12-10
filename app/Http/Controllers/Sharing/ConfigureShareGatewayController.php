@@ -15,6 +15,8 @@ use Illuminate\Http\RedirectResponse;
 /**
  * Keeps the secrets the owner typed in the credential store, then writes the gateway's next settings revision through
  * the bus with their names only, and returns to the gateway page.
+ *
+ * @deprecated
  */
 final readonly class ConfigureShareGatewayController
 {

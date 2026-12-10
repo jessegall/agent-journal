@@ -15,6 +15,8 @@ use SensitiveParameter;
 /**
  * The folder on the host of each root folder, read from its setting when the root folder is used, so one missing root stops only
  * its own root folder.
+ *
+ * @deprecated
  */
 final readonly class RootFolderPathReader
 {

@@ -31,6 +31,8 @@ use App\Setups\Resources\SetupRunResource;
 
 /**
  * The setups' pages: each step of a setup, the Setups list in Settings and the menu on each of its rows.
+ *
+ * @deprecated
  */
 final class SetupPageCatalogue implements MenuProvider, TypeProvider
 {

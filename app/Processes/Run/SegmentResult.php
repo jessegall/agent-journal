@@ -9,6 +9,8 @@ use App\Processes\Enums\SegmentResultType;
 /**
  * One segment's result as the journal answers it: receipted with its outcome and receipt, evidence only with neither,
  * or unavailable with the problems that keep it from a result.
+ *
+ * @deprecated
  */
 final readonly class SegmentResult
 {

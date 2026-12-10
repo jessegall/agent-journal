@@ -7,6 +7,8 @@ namespace App\Http;
 /**
  * The scope a browser keeps a once-sent value in: the installation, the deployed build, the viewer, its authority and
  * the selected project. A value's key changes when its scope or its revision changes, so it is sent again.
+ *
+ * @deprecated
  */
 final readonly class ScopeKey
 {

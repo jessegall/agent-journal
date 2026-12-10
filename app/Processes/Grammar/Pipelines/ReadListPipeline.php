@@ -19,6 +19,8 @@ use App\Processes\Grammar\Unparsed\UnparsedList;
  * list := and_or ((; | & | newline) and_or)*, up to the closing token of a subshell or group, or the end.
  *
  * @implements PipelineDefinition<UnparsedList, ListRead>
+ *
+ * @deprecated
  */
 final readonly class ReadListPipeline implements PipelineDefinition
 {

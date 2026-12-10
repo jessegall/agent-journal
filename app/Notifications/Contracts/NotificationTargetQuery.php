@@ -9,6 +9,8 @@ use App\Notifications\Dtos\NotificationLink;
 /**
  * Answers, for the signed-in actor, what one type of notification target shows: its title and address while the
  * actor may still see it, and whether a target the actor cannot see may still be named as unavailable.
+ *
+ * @deprecated
  */
 interface NotificationTargetQuery
 {

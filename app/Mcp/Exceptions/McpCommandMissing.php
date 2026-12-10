@@ -6,6 +6,9 @@ namespace App\Mcp\Exceptions;
 
 use LogicException;
 
+/**
+ * @deprecated
+ */
 final class McpCommandMissing extends LogicException
 {
     public static function for(string $tool, string $command): self

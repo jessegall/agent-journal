@@ -8,6 +8,8 @@ use App\Notifications\Contracts\NotificationsMarkAllEvent;
 
 /**
  * Marking every notification read reached the sequence given.
+ *
+ * @deprecated
  */
 final readonly class NotificationsMarkAllAdvanced implements NotificationEvent, NotificationsMarkAllEvent
 {

@@ -8,6 +8,8 @@ use RuntimeException;
 
 /**
  * The project manager ended without a receipt: the folder's preparation stays pending until a read-back answers it.
+ *
+ * @deprecated
  */
 final class ProjectFolderReceiptMissing extends RuntimeException
 {

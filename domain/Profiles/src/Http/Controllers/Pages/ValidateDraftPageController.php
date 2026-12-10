@@ -13,6 +13,8 @@ use Illuminate\Http\RedirectResponse;
 /**
  * The script editor's check of its unsaved text, saving nothing: the page is shown again with what checking found as a
  * one-time flash, so the text never enters the page's props or history.
+ *
+ * @deprecated
  */
 final readonly class ValidateDraftPageController
 {

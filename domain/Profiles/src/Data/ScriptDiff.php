@@ -8,6 +8,9 @@ use App\Support\Reflection\Reflector;
 use Domain\Scripts\Data\ScriptSource;
 use Spatie\LaravelData\Data;
 
+/**
+ * @deprecated
+ */
 final class ScriptDiff extends Data
 {
     public function __construct(public readonly ScriptSource $before, public readonly ScriptSource $after) {}

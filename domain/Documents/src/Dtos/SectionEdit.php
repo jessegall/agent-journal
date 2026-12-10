@@ -8,6 +8,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * A draft edit that replaces one section, named by its number or heading, with a body sent or uploaded.
+ *
+ * @deprecated
  */
 final class SectionEdit extends Dto
 {

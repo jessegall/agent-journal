@@ -9,6 +9,9 @@ use Domain\Integrations\Commands\Support\IntegrationCommandHandler;
 use Domain\Integrations\Models\GithubImport;
 use Domain\Integrations\Resolvers\GithubImportResolver;
 
+/**
+ * @deprecated
+ */
 final readonly class CancelGithubCloneHandler extends IntegrationCommandHandler
 {
     /**

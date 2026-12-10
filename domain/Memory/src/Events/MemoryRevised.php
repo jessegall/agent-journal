@@ -8,6 +8,8 @@ use App\Actors\ActorReference;
 
 /**
  * A memory's text or weight was revised.
+ *
+ * @deprecated
  */
 final readonly class MemoryRevised implements MemoryEvent
 {

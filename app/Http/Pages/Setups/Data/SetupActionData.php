@@ -9,6 +9,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A button of a setup step: its label and the choice it makes, or no choice for one the page acts on itself.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class SetupActionData extends Data

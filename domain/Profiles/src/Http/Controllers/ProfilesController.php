@@ -11,6 +11,8 @@ use Inertia\Response;
 
 /**
  * The Profiles pages: the list on its own address, and one profile read beside it at its own.
+ *
+ * @deprecated
  */
 final readonly class ProfilesController extends JournalController
 {

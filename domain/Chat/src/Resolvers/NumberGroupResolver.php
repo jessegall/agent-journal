@@ -38,6 +38,8 @@ use PhpOption\Option;
  * @method NumberGroupResolver<T> updatedSince(CarbonImmutable $moment)
  * @method NumberGroupResolver<T> forShare(string $shareId)
  * @method NumberGroupResolver<T> forSkill(string $skillId)
+ *
+ * @deprecated
  */
 class NumberGroupResolver extends ModelResolver
 {

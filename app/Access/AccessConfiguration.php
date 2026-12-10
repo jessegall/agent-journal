@@ -9,6 +9,8 @@ use App\Bus\Exceptions\ConsoleOwnerMissing;
 
 /**
  * The access settings of config/journal.php (access), read once: the id of the one user who owns this journal, or none.
+ *
+ * @deprecated
  */
 final readonly class AccessConfiguration
 {

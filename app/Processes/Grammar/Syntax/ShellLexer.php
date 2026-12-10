@@ -14,6 +14,8 @@ use App\Shell\Enums\ParseOutcome;
  * Splits one shell line into tokens without running anything. Quoting is decided here:
  * a quoted separator is data, an escaped $ is literal, single quotes expand nothing. Here-document bodies are read
  * after the line that names them, in order. Each call starts a fresh cursor.
+ *
+ * @deprecated
  */
 final readonly class ShellLexer
 {

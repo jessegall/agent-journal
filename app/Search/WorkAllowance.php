@@ -12,6 +12,8 @@ use App\Support\IdList;
  * The work one provider call may still do: candidates it may examine, related rows and policy checks it may make,
  * bytes of source text it may read and the moment it must stop. A provider charges each before the read that does
  * it, so a call that would go past its allowance stops before it reads.
+ *
+ * @deprecated
  */
 final class WorkAllowance implements WorkAllowanceContract
 {

@@ -8,6 +8,8 @@ use RuntimeException;
 
 /**
  * A create-only write to a path that already holds a file, which is left untouched.
+ *
+ * @deprecated
  */
 final class ExistingFileRefusal extends RuntimeException
 {

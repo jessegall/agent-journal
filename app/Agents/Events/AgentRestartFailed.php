@@ -9,6 +9,8 @@ use App\Agents\Events\Concerns\ChangesAgentRestart;
 
 /**
  * The restart failed, so the session goes on as it was.
+ *
+ * @deprecated
  */
 final readonly class AgentRestartFailed implements AgentRestartEvent
 {

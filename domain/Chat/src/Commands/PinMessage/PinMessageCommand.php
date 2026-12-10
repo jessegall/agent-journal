@@ -11,6 +11,8 @@ use Domain\Chat\ChatCommand;
  * Pins one readable message of a conversation for the user or agent asking.
  *
  * @extends ChatCommand<null>
+ *
+ * @deprecated
  */
 #[RetainedActorRequestKey]
 final readonly class PinMessageCommand extends ChatCommand

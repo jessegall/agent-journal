@@ -9,6 +9,8 @@ use RuntimeException;
 
 /**
  * A plan under review, its phases and its tasks hold still until the review is decided or cancelled.
+ *
+ * @deprecated
  */
 final class PlanUnderReview extends RuntimeException implements CommandRefusal
 {

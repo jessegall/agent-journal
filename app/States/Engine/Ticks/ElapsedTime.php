@@ -8,6 +8,8 @@ use App\States\Engine\Exceptions\MonotonicClockWentBack;
 
 /**
  * How much time passed, held in whole nanoseconds; approximate when it was not measured on one monotonic clock.
+ *
+ * @deprecated
  */
 final readonly class ElapsedTime
 {

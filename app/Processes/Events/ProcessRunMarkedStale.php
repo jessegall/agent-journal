@@ -8,6 +8,8 @@ use App\Processes\Contracts\ProcessRunEvent;
 
 /**
  * A process run no longer matches what it was started for, for the reason given.
+ *
+ * @deprecated
  */
 final readonly class ProcessRunMarkedStale implements ProcessEvent, ProcessRunEvent
 {

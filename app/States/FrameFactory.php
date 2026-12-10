@@ -12,6 +12,8 @@ use Illuminate\Support\Str;
 /**
  * Wraps a pushed state in a new frame under a new frame id, entering at the server time of the push, of the type the
  * registry holds for its class.
+ *
+ * @deprecated
  */
 final readonly class FrameFactory implements FrameFactoryContract
 {

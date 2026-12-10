@@ -14,6 +14,8 @@ use Illuminate\Support\Collection;
 
 /**
  * The documents made or changed in a window, each with its title.
+ *
+ * @deprecated
  */
 final readonly class DocumentChangeSource implements ChangeSource
 {

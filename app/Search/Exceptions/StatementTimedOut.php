@@ -10,6 +10,8 @@ use RuntimeException;
 /**
  * A storage statement a search source ran was cancelled at its deadline; the search counts the source as out of
  * time for this call.
+ *
+ * @deprecated
  */
 final class StatementTimedOut extends RuntimeException
 {

@@ -40,6 +40,8 @@ use PhpOption\Option;
  * @method SignInAttemptResolver<T> createdBefore(CarbonImmutable $moment)
  * @method SignInAttemptResolver<T> createdAfter(CarbonImmutable $moment)
  * @method SignInAttemptResolver<T> updatedSince(CarbonImmutable $moment)
+ *
+ * @deprecated
  */
 class SignInAttemptResolver extends ModelResolver
 {

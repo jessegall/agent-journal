@@ -29,6 +29,8 @@ use PhpOption\Some;
 
 /**
  * Checks and caches effective hook and event declarations by state class.
+ *
+ * @deprecated
  */
 final class StateMethodRegistry
 {

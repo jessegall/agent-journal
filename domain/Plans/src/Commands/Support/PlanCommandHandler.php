@@ -8,5 +8,7 @@ use App\Bus\Contracts\CommandHandler;
 
 /**
  * The base of every Plans handler.
+ *
+ * @deprecated
  */
 abstract readonly class PlanCommandHandler implements CommandHandler {}

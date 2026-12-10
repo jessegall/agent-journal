@@ -11,6 +11,8 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
  * The owner of a command rule: Core, one module at one version and content digest, or the project.
+ *
+ * @deprecated
  */
 #[MapName(SnakeCaseMapper::class)]
 final class RuleScope extends Data

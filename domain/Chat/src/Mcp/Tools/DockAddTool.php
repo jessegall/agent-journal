@@ -19,6 +19,9 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 use PhpOption\Option;
 
+/**
+ * @deprecated
+ */
 #[IsIdempotent]
 #[Name('dock_add')]
 #[DispatchesCommand(DockSourceCommand::class)]

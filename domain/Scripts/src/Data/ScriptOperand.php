@@ -12,6 +12,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * What a compiled script instruction acts on, chosen by its type when a stored script is read back.
+ *
+ * @deprecated
  */
 abstract class ScriptOperand extends Data implements PropertyMorphableData
 {

@@ -38,6 +38,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property-read TaskTransition $transition
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 #[Table('task_history')]
 final class TaskHistoryEntry extends JournalModel

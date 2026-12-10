@@ -15,6 +15,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The props of a record's links part: the record they leave from and the linked records the user may see.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class RecordLinksSectionData extends Data

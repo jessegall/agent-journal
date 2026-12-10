@@ -14,6 +14,8 @@ use App\Processes\Support\PipelineAdapter;
  * Reads the command after a | or |& through the command pipeline.
  *
  * @extends PipelineAdapter<PipedCommandList, NodeRead>
+ *
+ * @deprecated
  */
 final readonly class ParseNextPipedCommand extends PipelineAdapter
 {

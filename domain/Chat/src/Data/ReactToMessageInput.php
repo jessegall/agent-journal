@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A reaction the viewer adds to a message in a chat, or takes back when it already reacted with that emoji.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ReactToMessageInput extends Data

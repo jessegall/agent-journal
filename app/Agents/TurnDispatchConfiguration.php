@@ -8,6 +8,8 @@ use Illuminate\Contracts\Config\Repository;
 
 /**
  * The dispatcher's numbers, read from the journal's config (journal.agents.dispatcher).
+ *
+ * @deprecated
  */
 final readonly class TurnDispatchConfiguration
 {

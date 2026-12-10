@@ -12,6 +12,8 @@ use PhpOption\Some;
 /**
  * Marks the stretch of a request in which something only reads, a skill condition or a read tool, so the bus refuses
  * any command run inside it and names what was reading.
+ *
+ * @deprecated
  */
 final class ReadOnlyRange
 {

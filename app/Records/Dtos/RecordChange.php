@@ -10,6 +10,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * One record that was made or changed in a window: the name an agent reads it by, what it is about, and when.
+ *
+ * @deprecated
  */
 final class RecordChange extends Dto
 {

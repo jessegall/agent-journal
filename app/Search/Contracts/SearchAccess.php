@@ -13,6 +13,8 @@ use App\Support\Reads\Data\ReadRequest;
 /**
  * Who may search one source and what they may see of it: the read an agent needs, whether a signed-in user may
  * search it, and the record ids, views, fields and passages the reader's grant admits.
+ *
+ * @deprecated
  */
 interface SearchAccess
 {

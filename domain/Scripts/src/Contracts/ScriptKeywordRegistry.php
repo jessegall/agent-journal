@@ -6,6 +6,8 @@ namespace Domain\Scripts\Contracts;
 
 /**
  * Registers a domain's script keywords under their owner.
+ *
+ * @deprecated
  */
 interface ScriptKeywordRegistry
 {

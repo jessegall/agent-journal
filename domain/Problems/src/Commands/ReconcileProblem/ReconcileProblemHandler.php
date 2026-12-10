@@ -22,6 +22,8 @@ use PhpOption\Option;
  * Locks the subject at its source, then its active occurrence: a repair no fact settled is settled, evidence that
  * cannot be read changes nothing more, a present problem opens or updates the occurrence keeping its first time and
  * is queued for the journal's own repair when it may fix it, and an absent one clears it.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class ReconcileProblemHandler extends ProblemCommandHandler

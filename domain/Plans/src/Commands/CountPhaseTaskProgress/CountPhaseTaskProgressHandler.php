@@ -19,6 +19,8 @@ use PhpOption\Option;
 /**
  * Counts the task's move in the phase holding it and in its plan, under the plan's lock taken through the phase, so
  * two changes in one plan count one after the other; a task in no phase counts nowhere.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class CountPhaseTaskProgressHandler extends PlanCommandHandler

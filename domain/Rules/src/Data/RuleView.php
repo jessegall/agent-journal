@@ -14,6 +14,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One rule as a page may show it: its number, its text, where it stands and whether it still waits for review.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class RuleView extends Data

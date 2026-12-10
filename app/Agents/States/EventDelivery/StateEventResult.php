@@ -16,6 +16,8 @@ use App\Support\Storage\FrameRecord;
 
 /**
  * The commands and events a state's listener answered with, and the frame occurrence they came from.
+ *
+ * @deprecated
  */
 final readonly class StateEventResult
 {

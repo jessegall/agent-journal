@@ -13,6 +13,8 @@ use App\Projects\ProjectTarget;
  * refused, a running run starts no further segment.
  *
  * @extends ProcessCommand<int>
+ *
+ * @deprecated
  */
 final readonly class MarkRunsStaleCommand extends ProcessCommand implements ProjectTarget
 {

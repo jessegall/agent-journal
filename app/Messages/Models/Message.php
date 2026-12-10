@@ -63,6 +63,8 @@ use PhpOption\Option;
  * @property-read int|null $uploads_count
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class Message extends JournalModel implements AuthoredModel
 {

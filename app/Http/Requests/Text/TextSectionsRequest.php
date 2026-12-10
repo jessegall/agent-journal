@@ -11,6 +11,8 @@ use Illuminate\Container\Attributes\Scoped;
 
 /**
  * A page of the sections of one version of a record's text, after a section number.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class TextSectionsRequest extends RecordTargetRequest

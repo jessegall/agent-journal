@@ -10,6 +10,9 @@ use Domain\Plans\Exceptions\PlanRevisionChanged;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Resolvers\PlanResolver;
 
+/**
+ * @deprecated
+ */
 final readonly class CancelPlanHandler extends PlanCommandHandler
 {
     /**

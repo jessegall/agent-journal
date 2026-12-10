@@ -12,6 +12,8 @@ use JsonSerializable;
  *
  * @phpstan-require-implements StringValue
  * @phpstan-require-implements JsonSerializable
+ *
+ * @deprecated
  */
 trait SerializesAsText
 {

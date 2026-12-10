@@ -144,6 +144,8 @@ use PhpOption\Option;
  * @property-read Collection<int, SegmentRun> $segments_in_order
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwned, RootModel
 {

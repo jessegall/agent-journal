@@ -11,6 +11,8 @@ use App\Sessions\SessionCommand;
  * owner, so the turn it ran fails and its container goes. Only the driver owner runs it.
  *
  * @extends SessionCommand<null>
+ *
+ * @deprecated
  */
 final readonly class StopLeftBehindDriversCommand extends SessionCommand
 {

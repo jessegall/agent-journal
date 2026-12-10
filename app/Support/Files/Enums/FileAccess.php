@@ -6,6 +6,8 @@ namespace App\Support\Files\Enums;
 
 /**
  * What an agent's tool does to a file: reads it, or writes, creates or deletes it.
+ *
+ * @deprecated
  */
 enum FileAccess: string
 {

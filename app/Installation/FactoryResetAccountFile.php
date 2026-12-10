@@ -15,7 +15,9 @@ use Illuminate\Contracts\Session\Session;
 use LogicException;
 use PhpOption\Option;
 
-/** Seals just the signed-in account and the browser's login before the updater wipes the volumes. */
+/** Seals just the signed-in account and the browser's login before the updater wipes the volumes. 
+ * @deprecated
+ */
 final readonly class FactoryResetAccountFile
 {
     public function __construct(

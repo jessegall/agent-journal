@@ -20,6 +20,8 @@ use Illuminate\Contracts\Container\Container;
 /**
  * Every share gateway by its key, such as tunler, from Core and the domains. It keeps class names only and builds a
  * gateway when one is asked for.
+ *
+ * @deprecated
  */
 final class ShareGatewayRegistry
 {

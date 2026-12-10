@@ -10,6 +10,8 @@ use RuntimeException;
 
 /**
  * The caller runs no update report, so it has no window of changes to read.
+ *
+ * @deprecated
  */
 final class ReporterRunMissing extends RuntimeException implements CommandRefusal
 {

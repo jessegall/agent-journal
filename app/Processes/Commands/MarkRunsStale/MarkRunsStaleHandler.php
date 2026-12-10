@@ -14,6 +14,9 @@ use App\Support\Resolver\Attributes\Many;
 use Generator;
 use Illuminate\Database\Eloquent\Collection;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 
 /**

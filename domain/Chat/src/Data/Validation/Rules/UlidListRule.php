@@ -10,6 +10,8 @@ use Illuminate\Support\Str;
 
 /**
  * Fails a value that is not a list of ULIDs.
+ *
+ * @deprecated
  */
 final readonly class UlidListRule implements ValidationRule
 {

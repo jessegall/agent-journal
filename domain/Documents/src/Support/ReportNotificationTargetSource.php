@@ -18,6 +18,8 @@ use Illuminate\Support\Collection;
 /**
  * A report-ready notification leads to the report's own page while the reader may read the report: its title as
  * plain text with the name of the subagent that filed it. A report out of sight is never named.
+ *
+ * @deprecated
  */
 final readonly class ReportNotificationTargetSource implements NotificationTargetQuery
 {

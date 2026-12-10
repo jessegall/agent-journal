@@ -15,6 +15,8 @@ use App\Shell\Enums\ShellClass;
 /**
  * Programs that reach the network: curl always, writing a file when told to save one and
  * reading and writing when it uploads data; wget always saves what it fetches.
+ *
+ * @deprecated
  */
 final readonly class NetworkShellRuleSet
 {

@@ -12,6 +12,8 @@ use Spatie\LaravelData\Dto;
  * What one provider call is asked: who reads, the words, the scope the caller chose, the source being asked, how
  * many hits it may return, the work it may still do and where it stopped last time, when it has run before.
  * RefreshCandidateQuery is the query that rereads hits the search already holds.
+ *
+ * @deprecated
  */
 final class SearchQuery extends Dto
 {

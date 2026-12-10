@@ -9,6 +9,8 @@ use App\Shell\Enums\ShellAccess;
 /**
  * Why the caller may not run an instruction of its script: a host action against its host scope, an object read
  * against its read entitlement, a keyword's effects against its host scope; none when it may.
+ *
+ * @deprecated
  */
 interface InstructionRefusalValidator
 {

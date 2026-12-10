@@ -25,6 +25,8 @@ use Domain\Documents\Models\Report;
 /**
  * Searches reports through the shared bounded tiered search: a reference such as report 351 first, then the title,
  * then the body, whose hits name the line they were found at.
+ *
+ * @deprecated
  */
 final readonly class ReportSearchProvider implements SearchProvider
 {

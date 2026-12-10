@@ -15,6 +15,8 @@ use Illuminate\Foundation\Http\FormRequest;
 /**
  * The owner approves the proposal the route names from a saved preview of its record, under the Idempotency-Key
  * header.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class ApproveProposalRequest extends FormRequest

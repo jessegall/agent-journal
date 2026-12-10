@@ -17,6 +17,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A chat with one of its agents' Activity open beside it, at its own address.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ChatActivityPage extends ChatChildPageLayout

@@ -8,6 +8,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * The frames one pass ticks, in stack and frame order.
+ *
+ * @deprecated
  */
 final class TickBatch extends Dto
 {

@@ -8,6 +8,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * Whether a sign-in makes a new account or signs an existing one in again.
+ *
+ * @deprecated
  */
 #[TypeScript]
 enum SignInType: string

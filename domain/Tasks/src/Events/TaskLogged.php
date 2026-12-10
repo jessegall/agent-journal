@@ -11,6 +11,8 @@ use Domain\Tasks\Concerns\ChangesTaskList;
 /**
  * A line was added to a task run's log. Raised only once the change has committed; it names the entry so a reader
  * takes it once.
+ *
+ * @deprecated
  */
 final readonly class TaskLogged implements ClientUpdate, ListSubjectFact, TaskEvent
 {

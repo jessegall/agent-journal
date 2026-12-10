@@ -11,6 +11,8 @@ use Domain\Documents\DocumentCommand;
  * Settles a report with the reason it needs no more attention.
  *
  * @extends DocumentCommand<null>
+ *
+ * @deprecated
  */
 final readonly class CloseReportCommand extends DocumentCommand
 {

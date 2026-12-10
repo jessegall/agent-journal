@@ -11,6 +11,8 @@ use App\Support\Reflection\DeclaredType;
 /**
  * A state's saved values on their way to its constructor: the values as stored, those cast so far for its constructor,
  * by parameter name, and those cast for its other data properties, written after it is made.
+ *
+ * @deprecated
  */
 final readonly class StateArgumentList
 {

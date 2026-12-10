@@ -10,6 +10,8 @@ use Illuminate\Events\NullDispatcher;
 /**
  * Counts a model hydrated from the database while its events are switched off, which the retrieved listener cannot
  * see; with events on, that listener counts it.
+ *
+ * @deprecated
  */
 trait CountsLoads
 {

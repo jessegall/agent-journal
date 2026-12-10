@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * Who a reader may ask for feedback on a document, and where the ask is sent.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class DocumentFeedbackSectionData extends Data

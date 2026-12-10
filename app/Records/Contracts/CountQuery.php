@@ -6,6 +6,8 @@ namespace App\Records\Contracts;
 
 /**
  * Counts what a navigation item shows beside its label; built per request by the container.
+ *
+ * @deprecated
  */
 interface CountQuery
 {

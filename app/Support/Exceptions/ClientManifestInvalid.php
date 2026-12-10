@@ -6,6 +6,9 @@ namespace App\Support\Exceptions;
 
 use RuntimeException;
 
+/**
+ * @deprecated
+ */
 final class ClientManifestInvalid extends RuntimeException
 {
     public static function emptyOrUnmarked(string $path): self

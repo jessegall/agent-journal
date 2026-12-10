@@ -6,6 +6,9 @@ namespace App\Skills\Exceptions;
 
 use LogicException;
 
+/**
+ * @deprecated
+ */
 final class SkillGenerationImmutable extends LogicException
 {
     public static function for(string $generationId): self

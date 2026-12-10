@@ -10,6 +10,8 @@ use App\Notifications\Exceptions\NotificationCursorInvalid;
  * Where a catch-up of one scope's changes stands: the scope it was issued for, the last version examined and the
  * upper version the scan was pinned to, so pages of one scan never reach past it. A cursor taken to another scope is
  * refused.
+ *
+ * @deprecated
  */
 final readonly class NotificationChangeCursor
 {

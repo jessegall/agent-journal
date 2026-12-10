@@ -11,6 +11,8 @@ use App\Skills\Dtos\SkillSectionList;
 
 /**
  * The Chat domain's skill, written in resources/skills/messages.md.
+ *
+ * @deprecated
  */
 final class ChatSkill implements MandatorySkill
 {

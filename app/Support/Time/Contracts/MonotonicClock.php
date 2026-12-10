@@ -6,6 +6,8 @@ namespace App\Support\Time\Contracts;
 
 /**
  * A clock that only moves forward, for measuring how long passed; it says nothing about the time of day.
+ *
+ * @deprecated
  */
 interface MonotonicClock
 {

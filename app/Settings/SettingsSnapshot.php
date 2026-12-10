@@ -22,6 +22,8 @@ use BackedEnum;
 /**
  * Every setting of one owner from one read at one revision: the plain groups' settings directly and each group that
  * can be switched off through group(). It lives no longer than the request or job that took it.
+ *
+ * @deprecated
  */
 final readonly class SettingsSnapshot implements SettingsSnapshotContract
 {

@@ -13,6 +13,8 @@ use Illuminate\Http\JsonResponse;
 /**
  * The one-time command that reports a folder, answered to the browser that asked for it alone and never stored: the
  * Projects dialog and the setup both hand it out this way.
+ *
+ * @deprecated
  */
 final readonly class IssuedCommandLine
 {

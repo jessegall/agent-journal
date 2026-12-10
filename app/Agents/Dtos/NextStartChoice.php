@@ -16,6 +16,8 @@ use Spatie\LaravelData\Dto;
 /**
  * What the owner chose for an agent's next start: the driver, the account with the sign-in revision they reviewed,
  * and the model.
+ *
+ * @deprecated
  */
 final class NextStartChoice extends Dto
 {

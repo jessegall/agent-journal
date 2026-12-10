@@ -10,6 +10,8 @@ use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The Skills page's route: the skill read beside the list, named by its key, or none on the list's own address.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class SkillsRequest extends TargetFormRequest

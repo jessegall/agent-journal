@@ -16,6 +16,8 @@ use Throwable;
  * the owner refuses repeats, a key put twice refused with its own named exception too.
  *
  * @template TItem
+ *
+ * @deprecated
  */
 final class Registry
 {

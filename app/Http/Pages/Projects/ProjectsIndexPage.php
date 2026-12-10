@@ -9,6 +9,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The Projects page with no project chosen: the list alone, its slot showing where to start.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ProjectsIndexPage extends ProjectsPageLayout {}

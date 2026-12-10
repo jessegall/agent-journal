@@ -10,6 +10,8 @@ use RuntimeException;
 
 /**
  * A comment that is not on the record named, or that the caller may not read; both read the same.
+ *
+ * @deprecated
  */
 final class CommentUnavailable extends RuntimeException implements CommandRefusal
 {

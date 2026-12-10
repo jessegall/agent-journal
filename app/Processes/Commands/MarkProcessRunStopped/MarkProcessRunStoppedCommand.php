@@ -10,6 +10,8 @@ use App\Processes\ProcessCommand;
  * Records that a run stopped, for the reason given. Only recording a run's events and stopping a run run it.
  *
  * @extends ProcessCommand<null>
+ *
+ * @deprecated
  */
 final readonly class MarkProcessRunStoppedCommand extends ProcessCommand
 {

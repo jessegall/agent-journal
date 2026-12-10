@@ -9,6 +9,8 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * A request about one record, named as users name it, such as doc 12.
+ *
+ * @deprecated
  */
 abstract class RecordTargetRequest extends FormRequest
 {

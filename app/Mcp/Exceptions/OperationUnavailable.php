@@ -14,6 +14,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * No write of the caller under this request key: never made, rolled back, pruned or another caller's.
+ *
+ * @deprecated
  */
 final class OperationUnavailable extends RuntimeException implements CodedRefusal, CommandRefusal
 {

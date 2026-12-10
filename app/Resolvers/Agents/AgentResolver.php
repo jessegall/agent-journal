@@ -48,6 +48,8 @@ use PhpOption\Option;
  * @method AgentResolver<T> ofProject(string $projectId)
  * @method AgentResolver<T> ofDefaultInbox(string $defaultInboxId)
  * @method AgentResolver<T> ofParentAgent(string $parentAgentId)
+ *
+ * @deprecated
  */
 class AgentResolver extends ModelResolver
 {

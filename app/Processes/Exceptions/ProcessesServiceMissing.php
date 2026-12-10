@@ -8,6 +8,8 @@ use LogicException;
 
 /**
  * Start-up stops: a service every shell command depends on has no binding, so no command could be admitted safely.
+ *
+ * @deprecated
  */
 final class ProcessesServiceMissing extends LogicException
 {

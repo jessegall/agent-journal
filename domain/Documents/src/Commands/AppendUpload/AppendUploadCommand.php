@@ -9,6 +9,8 @@ use Domain\Documents\Enums\UploadLimit;
 
 /**
  * @extends DocumentCommand<null>
+ *
+ * @deprecated
  */
 final readonly class AppendUploadCommand extends DocumentCommand
 {

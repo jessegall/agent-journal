@@ -6,6 +6,8 @@ namespace Domain\Chat\Events;
 
 /**
  * An actor took their pin off a message.
+ *
+ * @deprecated
  */
 final readonly class MessagePinRemoved implements ChatEvent
 {

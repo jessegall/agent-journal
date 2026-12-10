@@ -8,6 +8,8 @@ use App\Actors\ActorReference;
 
 /**
  * The records of an actor a caller asks for, by their ids.
+ *
+ * @deprecated
  */
 final readonly class ActorRecordSelection
 {

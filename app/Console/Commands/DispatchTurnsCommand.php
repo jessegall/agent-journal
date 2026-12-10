@@ -7,6 +7,9 @@ namespace App\Console\Commands;
 use App\Agents\TurnDispatcher;
 use Illuminate\Console\Command;
 
+/**
+ * @deprecated
+ */
 final class DispatchTurnsCommand extends Command
 {
     protected $signature = 'agents:dispatch-turns';

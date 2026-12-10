@@ -6,6 +6,8 @@ namespace App\Mcp\Support;
 
 /**
  * The write a caller asks about, by the request key it was sent under.
+ *
+ * @deprecated
  */
 final readonly class OperationSelection
 {

@@ -9,6 +9,8 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
  * Serves a file of the public reader's build when its manifest lists it; any other path is not available.
+ *
+ * @deprecated
  */
 final readonly class SharingAssetController
 {

@@ -14,6 +14,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * The owner hands a problem to an agent; the page gets back the handoff destination.
+ *
+ * @deprecated
  */
 final readonly class RequestProblemHelpController
 {

@@ -11,6 +11,8 @@ use App\Records\Exceptions\RecordUnavailable;
 /**
  * Reads the summaries of one record type for the current actor: one record's, refused alike when it is missing or
  * unreadable, and those of a batch in one read.
+ *
+ * @deprecated
  */
 interface SummaryProvider
 {

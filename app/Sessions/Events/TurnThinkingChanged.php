@@ -9,6 +9,8 @@ use App\Sessions\Contracts\SessionTurnEvent;
 
 /**
  * A turn's thinking took more text: its new revision and the inbox its answer goes to, never the text itself.
+ *
+ * @deprecated
  */
 final readonly class TurnThinkingChanged implements SessionEvent, SessionFact, SessionTurnEvent
 {

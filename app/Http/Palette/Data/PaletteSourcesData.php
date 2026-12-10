@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One page of the sources the palette's scope picker offers for a prefix, and the key the next page starts after.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class PaletteSourcesData extends Data

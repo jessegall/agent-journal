@@ -13,6 +13,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * The owner's browser reports the errors the app's own scripts raised, so they show among the problems.
+ *
+ * @deprecated
  */
 final readonly class RecordBrowserErrorsController
 {

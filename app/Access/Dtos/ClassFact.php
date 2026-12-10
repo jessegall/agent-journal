@@ -10,6 +10,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * One class a node of the tree carries, with where that knowledge came from and why.
+ *
+ * @deprecated
  */
 final class ClassFact extends Dto
 {

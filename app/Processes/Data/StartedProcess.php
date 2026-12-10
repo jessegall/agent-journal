@@ -8,6 +8,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * A started process: the number of its output, and a notice for the agent when its line was changed before it ran.
+ *
+ * @deprecated
  */
 final class StartedProcess extends Data
 {

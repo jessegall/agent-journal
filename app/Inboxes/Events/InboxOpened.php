@@ -6,6 +6,8 @@ namespace App\Inboxes\Events;
 
 /**
  * An inbox was opened.
+ *
+ * @deprecated
  */
 final readonly class InboxOpened implements InboxEvent
 {

@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A task a prerequisite search found: its number, title and state.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class TaskDependencyChoiceData extends Data

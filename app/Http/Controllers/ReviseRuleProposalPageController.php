@@ -11,6 +11,9 @@ use App\Http\Responses\Processes\ReviewResponder;
 use App\Shell\Commands\ReviseRuleProposal\ReviseRuleProposalCommand;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class ReviseRuleProposalPageController
 {
     #[DispatchesCommand(ReviseRuleProposalCommand::class)]

@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * The lines a read returns, the range they come from, and the line the next part starts at when the read was cut
  * at its bound.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class TextExcerpt extends Data

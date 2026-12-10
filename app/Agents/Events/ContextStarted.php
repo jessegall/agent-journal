@@ -12,6 +12,8 @@ use App\States\Data\StackTarget;
  * An agent's context started again in one hook call: a start, clear, resume or compaction. Listeners run their own
  * idempotent reaction and add their current reminders, at once, inside the hook call; nothing in a summary counts as
  * finished work.
+ *
+ * @deprecated
  */
 final readonly class ContextStarted implements HookEvent, RepliedAtOnce
 {

@@ -11,6 +11,8 @@ use App\States\Data\StackTarget;
  * Pushes a state onto a running agent's stack for the user of this request, such as a message they want answered. The
  * agent stays the target, its frames stay, and the change runs in the caller's stack transaction under the stack's row
  * lock.
+ *
+ * @deprecated
  */
 final readonly class UserStack implements UserStackContract
 {

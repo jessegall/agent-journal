@@ -13,6 +13,8 @@ use PhpOption\Option;
 
 /**
  * Prepares a stop before its final checks run, such as by the profile's STOP script.
+ *
+ * @deprecated
  */
 interface StopPlanner
 {

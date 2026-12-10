@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A chat a leave or close acts on, named by its inbox.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ChatInput extends Data

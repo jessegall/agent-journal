@@ -6,6 +6,8 @@ namespace App\Agents\Events;
 
 /**
  * An agent stopped after a turn and was left with no more work: its parent at the time, if any, is told once.
+ *
+ * @deprecated
  */
 final readonly class AgentStopped implements AgentEvent
 {

@@ -20,6 +20,8 @@ use PhpOption\Option;
 
 /**
  * One hook call of an agent driver, in the journal's own words; it asks a state for the matching answer.
+ *
+ * @deprecated
  */
 interface HookInput
 {

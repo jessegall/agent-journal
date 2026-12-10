@@ -10,6 +10,8 @@ use App\States\Data\StackTarget;
 /**
  * The session admitted to work in a project: the project and the folder its commands run in, at the assignment
  * revision its start saw.
+ *
+ * @deprecated
  */
 final readonly class ProjectStart implements StartPayload
 {

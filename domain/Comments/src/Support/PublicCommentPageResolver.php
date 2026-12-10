@@ -19,6 +19,8 @@ use Illuminate\Support\Collection;
  * breaking ties, each read as an excerpt the database cuts. It asks no actor and never reads another parent.
  *
  * @extends AbstractResolver<PublicCommentPage>
+ *
+ * @deprecated
  */
 final class PublicCommentPageResolver extends AbstractResolver
 {

@@ -14,6 +14,8 @@ use App\Support\RecordReference;
 
 /**
  * Proposes sharing the named record and answers the proposal.
+ *
+ * @deprecated
  */
 final readonly class RequestShareController
 {

@@ -52,6 +52,8 @@ use PhpOption\Option;
  * The session's turns: it keeps waiting work by origin until a prompt reached the driver, claims one turn at a time,
  * and puts back undelivered work at most twice, then holds it until the owner chooses how the session goes on. While
  * a restart is open it claims no turn, and it starts the restart's state when a turn runs.
+ *
+ * @deprecated
  */
 #[StateType('core.sessions.turn', schemaVersion: 1)]
 final class TurnState extends AgentState implements BaseState, SubjectState, UniqueState

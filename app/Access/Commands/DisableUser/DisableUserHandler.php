@@ -16,6 +16,8 @@ use Generator;
 
 /**
  * Locks the account, disables it, then the user leaves every inbox it departs in the same transaction.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class DisableUserHandler extends AccessCommandHandler

@@ -17,6 +17,9 @@ use Domain\Documents\Resolvers\TextUploadResolver;
 use Generator;
 use Illuminate\Database\Eloquent\Collection;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 final readonly class BeginUploadHandler extends DocumentCommandHandler
 {

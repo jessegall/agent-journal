@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * The usage an account's drivers reported: its limit windows in the current sign-in, the cost observed this UTC
  * month and the newest thread token count, each only when one was reported.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class AccountUsageData extends Data

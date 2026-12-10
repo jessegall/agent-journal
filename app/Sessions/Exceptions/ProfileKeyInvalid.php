@@ -6,6 +6,9 @@ namespace App\Sessions\Exceptions;
 
 use InvalidArgumentException;
 
+/**
+ * @deprecated
+ */
 final class ProfileKeyInvalid extends InvalidArgumentException
 {
     public static function for(string $text): self

@@ -11,6 +11,9 @@ use App\Http\Responses\PageActionResponder;
 use App\Sessions\Commands\ReleaseStopHold\ReleaseStopHoldCommand;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class ReleaseStopHoldController
 {
     #[DispatchesCommand(ReleaseStopHoldCommand::class)]

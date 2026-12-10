@@ -8,6 +8,8 @@ use LogicException;
 
 /**
  * A scope asked the running entry for a value it does not hold, or a declaration names a path no entry can hold.
+ *
+ * @deprecated
  */
 final class EntryValueRefused extends LogicException
 {

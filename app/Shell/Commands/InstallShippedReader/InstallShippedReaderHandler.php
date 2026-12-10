@@ -32,6 +32,8 @@ use Generator;
 /**
  * Opens the reader's request, proposes the core rule with the shipped contract, records each sample that proves a
  * branch, proposes and proves the reader, then approves the rule unless the proof already did; all or nothing.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class InstallShippedReaderHandler implements CommandHandler

@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The chosen agent's header on every tab of its page: its name, whether it is retired and its tabs.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class AgentHeaderData extends Data

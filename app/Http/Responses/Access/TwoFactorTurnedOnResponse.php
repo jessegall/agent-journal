@@ -10,6 +10,8 @@ use Laravel\Fortify\Contracts\TwoFactorEnabledResponse;
 
 /**
  * Fortify's answer once Turn it on made the key of two-step sign-in: the code to scan with the phone.
+ *
+ * @deprecated
  */
 final readonly class TwoFactorTurnedOnResponse implements TwoFactorEnabledResponse
 {

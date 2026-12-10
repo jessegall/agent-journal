@@ -35,6 +35,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * Registers the stable link names of Plans's own models and binds the plan reader and the plan cascades.
+ *
+ * @deprecated
  */
 final class PlansServiceProvider extends ServiceProvider
 {

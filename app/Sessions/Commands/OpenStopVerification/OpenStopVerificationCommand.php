@@ -12,6 +12,8 @@ use App\Sessions\SessionCommand;
  * work is certified.
  *
  * @extends SessionCommand<null>
+ *
+ * @deprecated
  */
 final readonly class OpenStopVerificationCommand extends SessionCommand
 {

@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The sign-in methods one driver declares on this host, in the order the form lists them, OAuth first.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class DriverMethodsData extends Data

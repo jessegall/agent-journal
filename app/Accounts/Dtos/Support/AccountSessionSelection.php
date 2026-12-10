@@ -6,6 +6,8 @@ namespace App\Accounts\Dtos\Support;
 
 /**
  * The sessions of these accounts a list shows: the running ones, and at most this many recent ones of each.
+ *
+ * @deprecated
  */
 final readonly class AccountSessionSelection
 {

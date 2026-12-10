@@ -12,6 +12,8 @@ use Inertia\Response;
 
 /**
  * Home: the overview of what needs the owner and how the week went, rendered from its page object.
+ *
+ * @deprecated
  */
 final readonly class HomeController extends JournalController
 {

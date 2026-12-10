@@ -8,6 +8,8 @@ use App\Processes\Grammar\Syntax\Token;
 
 /**
  * A source split into tokens, with its here-document bodies read; positions are relative to the source's own text.
+ *
+ * @deprecated
  */
 final readonly class ScannedSource
 {

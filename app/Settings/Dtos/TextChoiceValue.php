@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * The chosen option of a choice setting whose options are text.
+ *
+ * @deprecated
  */
 final class TextChoiceValue extends Dto implements SettingValue
 {

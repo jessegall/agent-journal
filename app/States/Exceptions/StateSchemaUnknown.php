@@ -6,6 +6,9 @@ namespace App\States\Exceptions;
 
 use UnexpectedValueException;
 
+/**
+ * @deprecated
+ */
 final class StateSchemaUnknown extends UnexpectedValueException
 {
     public static function for(string $frame, int $version): self

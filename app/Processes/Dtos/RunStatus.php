@@ -9,6 +9,9 @@ use App\Processes\Enums\LifecycleStatus;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Dto;
 
+/**
+ * @deprecated
+ */
 final class RunStatus extends Dto
 {
     public function __construct(

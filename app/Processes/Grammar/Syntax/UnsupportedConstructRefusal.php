@@ -14,6 +14,8 @@ use App\Shell\Enums\TokenType;
 /**
  * Shell constructs the grammar does not support (loops, conditionals, coprocesses, arithmetic commands, array
  * assignments): each is read past as one Unsupported node, and the first names the tree's outcome.
+ *
+ * @deprecated
  */
 final readonly class UnsupportedConstructRefusal
 {

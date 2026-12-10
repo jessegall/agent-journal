@@ -43,6 +43,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 #[Table('activity_entries')]
 final class ActivityEntry extends JournalModel implements ProjectOwned, Prunable, RootModel

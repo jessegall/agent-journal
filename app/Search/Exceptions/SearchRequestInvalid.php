@@ -13,6 +13,8 @@ use InvalidArgumentException;
 /**
  * Search arguments that do not form one request, refused before any source is asked. The message names the
  * arguments, never the words the caller typed.
+ *
+ * @deprecated
  */
 final class SearchRequestInvalid extends InvalidArgumentException implements CodedRefusal, CommandRefusal
 {

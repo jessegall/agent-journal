@@ -12,6 +12,8 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * What the host executes for a program family: a built-in or module program trusted by its installed folders, or a
  * project tool trusted by its path and content digest. Relocating a program changes its binding, never its grammar.
+ *
+ * @deprecated
  */
 #[MapName(SnakeCaseMapper::class)]
 final class ExecutableBinding extends Data

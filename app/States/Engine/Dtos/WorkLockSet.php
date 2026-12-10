@@ -12,6 +12,8 @@ use Spatie\LaravelData\Dto;
 /**
  * The work subjects one tick command locks: its origin first, then every subject it declares, ordered by state type and
  * subject id, so every command takes its locks in the same order.
+ *
+ * @deprecated
  */
 final class WorkLockSet extends Dto
 {

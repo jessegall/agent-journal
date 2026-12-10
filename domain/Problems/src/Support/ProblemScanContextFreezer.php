@@ -9,6 +9,8 @@ use Carbon\CarbonImmutable;
 
 /**
  * Freezes what a scan reads once: the updater's snapshot, at one time.
+ *
+ * @deprecated
  */
 final readonly class ProblemScanContextFreezer
 {

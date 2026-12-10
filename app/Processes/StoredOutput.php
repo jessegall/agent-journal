@@ -12,6 +12,8 @@ use Illuminate\Contracts\Filesystem\Factory;
  * Reads a segment's stored output afterwards, without ever running its command again:
  * the raw bytes of a stream, its last lines, the offsets of a search, and a bounded preview that escapes control and
  * invalid bytes.
+ *
+ * @deprecated
  */
 final readonly class StoredOutput
 {

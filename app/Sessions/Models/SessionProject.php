@@ -55,6 +55,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property-read SessionProjectVersion $version
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class SessionProject extends JournalModel implements SessionRecord
 {

@@ -16,6 +16,8 @@ use Domain\Chat\Enums\ChatMessageType;
  * it. It carries the record's author, so its handler reads no record.
  *
  * @extends ChatCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class CreateChatMessageCommand extends ChatCommand
 {

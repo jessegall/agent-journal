@@ -13,6 +13,8 @@ use App\Support\Resolver\Attributes\Lock;
 
 /**
  * Appends the revision under the skill's lock, numbered after its last, and makes it current.
+ *
+ * @deprecated
  */
 final readonly class AppendSkillRevisionHandler implements CommandHandler
 {

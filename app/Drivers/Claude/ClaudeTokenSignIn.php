@@ -10,6 +10,8 @@ use App\Drivers\Dtos\SignInCard;
 
 /**
  * Signs in with a setup token the owner made with claude setup-token, written as Claude Code's credentials.
+ *
+ * @deprecated
  */
 final readonly class ClaudeTokenSignIn implements PastedSignIn
 {

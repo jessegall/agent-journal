@@ -8,6 +8,8 @@ use App\States\Contracts\Events\Event;
 
 /**
  * A step of a plan review: requested, decided or cancelled.
+ *
+ * @deprecated
  */
 interface PlanReviewEvent extends Event
 {

@@ -10,6 +10,8 @@ use Spatie\LaravelData\Dto;
 /**
  * A here-document: its delimiter, whether the delimiter was quoted (no expansion in the body), whether <<- strips
  * leading tabs, and where its body sits in the source.
+ *
+ * @deprecated
  */
 final class HereDocument extends Dto
 {

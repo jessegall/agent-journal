@@ -11,6 +11,8 @@ use RuntimeException;
 
 /**
  * A settings change made against an older revision than the stored one: read again and decide whether to retry.
+ *
+ * @deprecated
  */
 final class SettingsConflict extends RuntimeException implements CodedRefusal, CommandRefusal
 {

@@ -8,6 +8,8 @@ use App\Projects\Dtos\ProjectSelection;
 
 /**
  * The projects this request reads, answered from who acts.
+ *
+ * @deprecated
  */
 interface CurrentProject
 {

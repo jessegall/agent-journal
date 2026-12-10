@@ -16,6 +16,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * Which documents or reports a list shows: by attention and by words in their text, newest first, a page at a time
  * after a cursor so rows added while paging are neither repeated nor skipped.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class DocumentListSelection extends Data

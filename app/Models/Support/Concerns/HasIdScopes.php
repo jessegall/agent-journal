@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Builder;
 
 /**
  * The scope every journal model has for reading its records by id; a record a command names is read with #[Bind].
+ *
+ * @deprecated
  */
 trait HasIdScopes
 {

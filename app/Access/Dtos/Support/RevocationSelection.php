@@ -6,6 +6,8 @@ namespace App\Access\Dtos\Support;
 
 /**
  * The revocations made against one source of permissions, such as a profile's revision.
+ *
+ * @deprecated
  */
 final readonly class RevocationSelection
 {

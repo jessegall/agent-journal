@@ -11,6 +11,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * One check of a subject: present with its observation, absent with why it cleared, or unavailable.
+ *
+ * @deprecated
  */
 final class ProblemFinding extends Dto
 {

@@ -45,6 +45,8 @@ use PhpOption\Some;
  * @extends DelegatingResolver<TResult>
  *
  * @implements RecordsResolver<TResult>
+ *
+ * @deprecated
  */
 abstract class ModelResolver extends DelegatingResolver implements RecordsResolver, ScopeSource
 {

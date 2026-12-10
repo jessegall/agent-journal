@@ -13,6 +13,8 @@ use App\Support\Data\RecordIdentity;
  * it.
  *
  * @extends NotificationCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class OpenNotificationScopeCommand extends NotificationCommand
 {

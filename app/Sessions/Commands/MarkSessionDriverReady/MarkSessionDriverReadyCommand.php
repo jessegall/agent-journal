@@ -10,6 +10,8 @@ use App\Sessions\SessionCommand;
  * The generation's provider reads its stdio, in the session it resumes under the id; only the driver owner runs it.
  *
  * @extends SessionCommand<null>
+ *
+ * @deprecated
  */
 final readonly class MarkSessionDriverReadyCommand extends SessionCommand
 {

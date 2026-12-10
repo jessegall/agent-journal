@@ -11,6 +11,9 @@ use Domain\Plans\Commands\RequestPlanChanges\RequestPlanChangesCommand;
 use Domain\Plans\Http\Requests\PlanReviewRequest;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class RequestPlanChangesPageController
 {
     #[DispatchesCommand(RequestPlanChangesCommand::class)]

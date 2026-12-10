@@ -11,6 +11,8 @@ use Spatie\LaravelData\Dto;
 /**
  * One JSON-RPC line the Codex app server writes, with only the fields the journal reads: a response to a request the
  * journal wrote, or a notification.
+ *
+ * @deprecated
  */
 final class CodexRpcLine extends Dto
 {

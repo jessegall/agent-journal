@@ -15,6 +15,8 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * Validates that each scope fits the target that reads with it: the target's model declares the predicate the scope
  * applies.
+ *
+ * @deprecated
  */
 final readonly class ScopeTargetValidator implements ScopeValidator
 {

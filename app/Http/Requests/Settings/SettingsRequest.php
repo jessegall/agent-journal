@@ -9,6 +9,9 @@ use App\Http\Requests\Web\Concerns\ParsesRouteValue;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
+/**
+ * @deprecated
+ */
 #[Scoped]
 final class SettingsRequest extends FormRequest
 {

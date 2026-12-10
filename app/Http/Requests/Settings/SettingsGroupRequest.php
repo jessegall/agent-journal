@@ -9,6 +9,8 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * One settings group named from the settings page: its owner, its key and the revision the page read it at.
+ *
+ * @deprecated
  */
 #[Scoped]
 class SettingsGroupRequest extends FormRequest

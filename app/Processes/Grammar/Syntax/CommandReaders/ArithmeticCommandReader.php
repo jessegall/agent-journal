@@ -9,6 +9,8 @@ use App\Support\Syntax\TokenCursor;
 
 /**
  * (( expression )): an arithmetic command is not supported.
+ *
+ * @deprecated
  */
 final readonly class ArithmeticCommandReader extends UnsupportedCommandReader
 {

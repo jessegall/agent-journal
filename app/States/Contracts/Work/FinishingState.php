@@ -7,6 +7,8 @@ namespace App\States\Contracts\Work;
 /**
  * A state whose work can end. A finished frame stays stored but a walk passes over it, as if it were transparent; it
  * leaves only when an explicit pop exposes it at the top. A state without it, such as a base state, never finishes.
+ *
+ * @deprecated
  */
 interface FinishingState
 {

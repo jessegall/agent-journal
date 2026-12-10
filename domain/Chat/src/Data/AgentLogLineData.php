@@ -13,6 +13,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One line of an agent's technical log: when, what happened, quiet detail, for a failure its reason in plain words
  * and the evidence behind it, with secrets masked, and for a waiting retry when it runs.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class AgentLogLineData extends Data

@@ -8,5 +8,7 @@ use App\Bus\Contracts\CommandHandler;
 
 /**
  * The base of every Comments handler.
+ *
+ * @deprecated
  */
 abstract readonly class CommentCommandHandler implements CommandHandler {}

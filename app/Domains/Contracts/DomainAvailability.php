@@ -7,6 +7,8 @@ namespace App\Domains\Contracts;
 /**
  * Whether an owner's features run now: Core and a domain that can never be switched off always do; a domain that can
  * be switched off does while its switch is on and every domain it requires is available too.
+ *
+ * @deprecated
  */
 interface DomainAvailability
 {

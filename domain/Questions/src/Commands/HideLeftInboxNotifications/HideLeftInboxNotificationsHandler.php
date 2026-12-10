@@ -16,6 +16,9 @@ use Domain\Questions\Resolvers\QuestionResolver;
 use Generator;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 
 final readonly class HideLeftInboxNotificationsHandler extends QuestionCommandHandler

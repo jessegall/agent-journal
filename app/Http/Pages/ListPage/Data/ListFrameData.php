@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * What frames a list and stays while it is paged, searched or filtered: title, actions, views, note, empty and start
  * notices, row and reader components and creation forms.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ListFrameData extends Data

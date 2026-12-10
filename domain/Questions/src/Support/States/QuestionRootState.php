@@ -13,6 +13,9 @@ use Domain\Questions\Events\QuestionAnswerNoticeWritten;
 use Domain\Questions\Support\States\StartPayloads\QuestionAnswerStart;
 use Generator;
 
+/**
+ * @deprecated
+ */
 #[StateType('questions.root', schemaVersion: 1)]
 final class QuestionRootState extends SessionRootState
 {

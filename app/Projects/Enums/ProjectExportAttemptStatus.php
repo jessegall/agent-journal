@@ -7,6 +7,8 @@ namespace App\Projects\Enums;
 /**
  * Where a request to add a folder by its one-line script stands: waiting for the script, the folder it reported
  * awaiting the owner's yes, confirmed and listed for the updater, or cancelled.
+ *
+ * @deprecated
  */
 enum ProjectExportAttemptStatus: string
 {

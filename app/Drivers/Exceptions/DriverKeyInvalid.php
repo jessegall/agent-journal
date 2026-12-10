@@ -7,6 +7,9 @@ namespace App\Drivers\Exceptions;
 use App\Drivers\DriverKey;
 use InvalidArgumentException;
 
+/**
+ * @deprecated
+ */
 final class DriverKeyInvalid extends InvalidArgumentException
 {
     public static function for(string $text): self

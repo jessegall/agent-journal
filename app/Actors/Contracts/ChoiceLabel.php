@@ -6,6 +6,8 @@ namespace App\Actors\Contracts;
 
 /**
  * An enum that names each of its cases for users, used as the option labels of an enum setting.
+ *
+ * @deprecated
  */
 interface ChoiceLabel
 {

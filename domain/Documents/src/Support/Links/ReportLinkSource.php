@@ -15,6 +15,8 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * Published reports are readable link targets and can be linked from when first published.
+ *
+ * @deprecated
  */
 #[Scoped]
 final readonly class ReportLinkSource implements RecordProvider

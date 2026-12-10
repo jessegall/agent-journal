@@ -17,6 +17,8 @@ use Spatie\LaravelData\Dto;
  * What a run is admitted with: its key, mode, project, the line's digest and dialect, the rule and policy revisions it
  * was judged under, the folder it runs in, its execution plan, why it was asked for and the user a request on an
  * agent's behalf entitles to its outcome.
+ *
+ * @deprecated
  */
 final class RunAdmission extends Dto
 {

@@ -8,5 +8,7 @@ use RuntimeException;
 
 /**
  * A domain declaration the application refuses to start with.
+ *
+ * @deprecated
  */
 abstract class DomainDeclarationError extends RuntimeException {}

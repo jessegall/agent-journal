@@ -10,6 +10,8 @@ use Illuminate\Console\Command;
  * Reads the --body and --conditions options and the audience flags a skill write takes.
  *
  * @mixin Command
+ *
+ * @deprecated
  */
 trait ParsesAudienceOptions
 {

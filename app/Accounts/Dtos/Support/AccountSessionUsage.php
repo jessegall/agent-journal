@@ -9,6 +9,8 @@ use Illuminate\Support\Collection;
 
 /**
  * The sessions an account list shows of its accounts: the running ones and the recent ones.
+ *
+ * @deprecated
  */
 final readonly class AccountSessionUsage
 {

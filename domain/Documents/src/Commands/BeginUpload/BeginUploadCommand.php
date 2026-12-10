@@ -13,6 +13,8 @@ use Domain\Documents\Enums\UploadType;
 
 /**
  * @extends DocumentCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class BeginUploadCommand extends DocumentCommand implements ProjectTarget
 {

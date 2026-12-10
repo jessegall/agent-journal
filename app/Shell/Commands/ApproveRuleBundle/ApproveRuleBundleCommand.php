@@ -11,6 +11,8 @@ use App\Support\Data\RecordIdentity;
  * A project owner activates one installed module's rule bundle at the exact version and digest they reviewed.
  *
  * @extends ShellCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class ApproveRuleBundleCommand extends ShellCommand
 {

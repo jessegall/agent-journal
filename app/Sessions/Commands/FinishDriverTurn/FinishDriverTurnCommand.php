@@ -12,6 +12,8 @@ use App\Sessions\SessionCommand;
  * whether its prompt ran, as its failure says; only the driver owner runs it.
  *
  * @extends SessionCommand<null>
+ *
+ * @deprecated
  */
 final readonly class FinishDriverTurnCommand extends SessionCommand
 {

@@ -16,6 +16,9 @@ use App\Resolvers\Notifications\NotificationScopeResolver;
 use App\Support\Resolver\Attributes\Lock;
 use Generator;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 
 /**

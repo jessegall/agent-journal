@@ -19,6 +19,8 @@ use App\Processes\Grammar\Unparsed\UnparsedCompound;
  * ( list ) redirects | { list } redirects: the list inside runs through the list pipeline again, one level deeper.
  *
  * @implements PipelineDefinition<UnparsedCompound, NodeRead>
+ *
+ * @deprecated
  */
 final readonly class ReadCompoundPipeline implements PipelineDefinition
 {

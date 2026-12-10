@@ -14,6 +14,8 @@ use Domain\Tasks\TaskCommand;
  * task number and records who created it.
  *
  * @extends TaskCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class CreateTaskCommand extends TaskCommand implements ProjectTarget
 {

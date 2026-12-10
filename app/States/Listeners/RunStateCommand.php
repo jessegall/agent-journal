@@ -22,6 +22,8 @@ use Psr\Log\LoggerInterface;
  * Runs a command a state answered a hook or a moment of its frame's life with, once the change committed, while the
  * agent's stack is still open; a command that is refused or finds the stack closed is logged and not retried. A command
  * that runs only under a request key runs under one made from the answer itself, so a replayed answer finds its receipt.
+ *
+ * @deprecated
  */
 final readonly class RunStateCommand implements Listener
 {

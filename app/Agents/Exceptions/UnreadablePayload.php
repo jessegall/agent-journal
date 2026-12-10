@@ -11,6 +11,8 @@ use UnexpectedValueException;
 /**
  * A hook payload without a field its event needs, or with a value no adapter can read; the call is refused, never
  * guessed.
+ *
+ * @deprecated
  */
 final class UnreadablePayload extends UnexpectedValueException
 {

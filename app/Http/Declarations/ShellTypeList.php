@@ -17,6 +17,8 @@ use App\Records\Contracts\TypeProvider;
 
 /**
  * The generated types used by the shell around every page.
+ *
+ * @deprecated
  */
 final class ShellTypeList implements TypeProvider
 {

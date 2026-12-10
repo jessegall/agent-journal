@@ -28,6 +28,8 @@ use Generator;
 /**
  * Makes the agent's session with its profile's current revision pinned and that revision's policy frozen, under the
  * agent's lock and its start reservation, then opens its stack so the session can act.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class OpenSessionHandler implements CommandHandler

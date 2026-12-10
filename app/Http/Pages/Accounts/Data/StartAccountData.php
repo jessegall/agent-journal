@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * The account new starts of the chosen account's driver run on: the default, or with none chosen the first signed-in
  * one.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class StartAccountData extends Data

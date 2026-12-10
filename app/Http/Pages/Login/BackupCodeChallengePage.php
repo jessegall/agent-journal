@@ -9,6 +9,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * Signing in with one of the backup codes saved when two-step sign-in was turned on, in place of the app's code.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class BackupCodeChallengePage extends CodeChallengePageLayout

@@ -16,6 +16,8 @@ use Domain\Plans\PlanCommand;
  * The plan's unfinished descendants are read without locking all of their phase and task rows.
  *
  * @extends PlanCommand<AssignmentResult>
+ *
+ * @deprecated
  */
 #[NeedsOneSnapshot]
 #[RetainedActorRequestKey]

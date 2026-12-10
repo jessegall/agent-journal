@@ -12,6 +12,8 @@ use App\Http\Enums\PageData;
  * A profile fact that changes what the profiles list shows.
  *
  * @phpstan-require-implements ListSubjectFact
+ *
+ * @deprecated
  */
 trait ChangesProfileList
 {

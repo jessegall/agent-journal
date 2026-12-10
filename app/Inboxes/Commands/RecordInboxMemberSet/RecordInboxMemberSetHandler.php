@@ -13,6 +13,8 @@ use App\Support\Resolver\Attributes\Lock;
 /**
  * Forgets the member set the inbox was found by and records the set of its members now, unless another inbox is
  * already found by that set; an inbox left empty is found by none.
+ *
+ * @deprecated
  */
 final readonly class RecordInboxMemberSetHandler implements CommandHandler
 {

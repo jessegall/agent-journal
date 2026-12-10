@@ -11,6 +11,8 @@ use Illuminate\Http\JsonResponse;
 
 /**
  * Shows who holds one record, with the reference a deliberate change must name.
+ *
+ * @deprecated
  */
 final readonly class ShowAssignmentController
 {

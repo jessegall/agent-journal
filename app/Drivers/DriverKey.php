@@ -11,6 +11,8 @@ use App\Support\Values\Contracts\StringValue;
 /**
  * The stable name of an agent driver, such as claude-code or codex, as its registration gives it; a third-party driver
  * names its vendor first, such as acme/reader.
+ *
+ * @deprecated
  */
 final readonly class DriverKey implements StringValue
 {

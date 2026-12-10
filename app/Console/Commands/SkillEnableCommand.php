@@ -13,6 +13,8 @@ use Illuminate\Console\Command;
 
 /**
  * Switches a switched-off skill on again.
+ *
+ * @deprecated
  */
 final class SkillEnableCommand extends Command
 {

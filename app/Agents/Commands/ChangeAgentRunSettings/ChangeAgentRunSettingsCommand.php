@@ -11,6 +11,8 @@ use App\Agents\AgentCommand;
  * out keeps its value.
  *
  * @extends AgentCommand<null>
+ *
+ * @deprecated
  */
 final readonly class ChangeAgentRunSettingsCommand extends AgentCommand
 {

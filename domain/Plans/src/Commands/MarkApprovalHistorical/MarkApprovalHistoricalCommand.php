@@ -11,6 +11,8 @@ use Domain\Plans\PlanCommand;
  * editing a plan, adding a phase and adding tasks to a phase run it.
  *
  * @extends PlanCommand<null>
+ *
+ * @deprecated
  */
 final readonly class MarkApprovalHistoricalCommand extends PlanCommand
 {

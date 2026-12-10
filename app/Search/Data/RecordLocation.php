@@ -11,6 +11,8 @@ use Spatie\LaravelData\Data;
 /**
  * One excerpt inside a record: an id its owner never changes, such as a log entry's id, and the label the user
  * reads, such as Run 2, line 7. A mutable offset is never a location id.
+ *
+ * @deprecated
  */
 final class RecordLocation extends Data
 {

@@ -11,6 +11,8 @@ use Illuminate\Foundation\Http\FormRequest;
 /**
  * A reader asking an agent for feedback on a document: the agent, the request key the post is kept under, and the
  * lines asked about when the reader chose some; without lines the whole document is asked about.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class DocumentFeedbackRequest extends FormRequest

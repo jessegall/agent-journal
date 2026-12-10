@@ -18,6 +18,8 @@ use Spatie\LaravelData\Optional;
 /**
  * One task as its read gives it: number, title, state and revision, who holds it and who works on its run, and its
  * long texts when the read asks for them.
+ *
+ * @deprecated
  */
 final class TaskDetail extends Dto
 {

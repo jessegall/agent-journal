@@ -11,6 +11,8 @@ use RuntimeException;
 
 /**
  * A tool call with an argument its tool does not declare.
+ *
+ * @deprecated
  */
 final class ToolArgumentUnknown extends RuntimeException implements CodedRefusal, CommandRefusal
 {

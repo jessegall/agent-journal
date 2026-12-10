@@ -6,6 +6,8 @@ namespace App\Drivers\Contracts;
 
 /**
  * The adapter that reads and answers the hook calls of each native hook protocol, by the protocol's key.
+ *
+ * @deprecated
  */
 interface DriverAdapterRegistry
 {

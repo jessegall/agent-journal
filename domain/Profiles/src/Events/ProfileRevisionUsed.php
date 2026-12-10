@@ -6,6 +6,8 @@ namespace Domain\Profiles\Events;
 
 /**
  * A profile's new starts run this revision from now on.
+ *
+ * @deprecated
  */
 final readonly class ProfileRevisionUsed implements ProfileEvent
 {

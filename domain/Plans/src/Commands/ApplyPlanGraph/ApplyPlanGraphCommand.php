@@ -11,6 +11,8 @@ use Domain\Plans\PlanCommand;
  * The planner applies the waits suggested for a plan's tasks, as one version-checked change, and can undo it after.
  *
  * @extends PlanCommand<null>
+ *
+ * @deprecated
  */
 #[RequiresRequestKey(retentionDays: 31, refusalDays: 365)]
 final readonly class ApplyPlanGraphCommand extends PlanCommand

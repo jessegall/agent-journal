@@ -9,6 +9,8 @@ use PhpOption\Option;
 
 /**
  * The checked subscriptions of all installed states.
+ *
+ * @deprecated
  */
 final readonly class StateEventRegistry
 {

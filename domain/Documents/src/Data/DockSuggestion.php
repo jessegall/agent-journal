@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A document or report as a card in a session's dock: its type word and number, title, abstract and page.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class DockSuggestion extends Data

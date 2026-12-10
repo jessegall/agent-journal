@@ -8,6 +8,8 @@ use PhpOption\Option;
 
 /**
  * The kinds of actors their owners registered, read by their stored types; no list of them is kept anywhere else.
+ *
+ * @deprecated
  */
 interface ActorTypeRegistry
 {

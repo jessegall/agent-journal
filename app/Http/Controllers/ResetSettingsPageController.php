@@ -14,6 +14,8 @@ use Illuminate\Http\RedirectResponse;
 /**
  * Takes every changed setting of one group back to its default as one action, against the revision the page read; a
  * group changed meanwhile is refused with its current revision.
+ *
+ * @deprecated
  */
 final readonly class ResetSettingsPageController
 {

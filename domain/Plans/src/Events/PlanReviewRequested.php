@@ -12,6 +12,8 @@ use Domain\Plans\Contracts\PlanReviewEvent;
 
 /**
  * A plan was put up for review by the reviewers it names. Raised only once the request has committed.
+ *
+ * @deprecated
  */
 final readonly class PlanReviewRequested implements ClientUpdate, ListSubjectFact, PlanEvent, PlanReviewEvent
 {

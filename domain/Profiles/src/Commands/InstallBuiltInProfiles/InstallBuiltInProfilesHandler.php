@@ -14,6 +14,8 @@ use Generator;
 /**
  * Activates the built-in profiles with the project's proposal the same way an owner's activation does; an unchanged
  * definition adds no revision.
+ *
+ * @deprecated
  */
 final readonly class InstallBuiltInProfilesHandler extends ProfileCommandHandler
 {

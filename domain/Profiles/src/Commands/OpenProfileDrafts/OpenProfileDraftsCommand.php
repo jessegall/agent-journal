@@ -10,6 +10,8 @@ use Domain\Profiles\ProfileCommand;
  * Gives each of the profiles a draft when it has none. Only the commands that change a profile's draft run it.
  *
  * @extends ProfileCommand<null>
+ *
+ * @deprecated
  */
 final readonly class OpenProfileDraftsCommand extends ProfileCommand
 {

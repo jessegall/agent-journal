@@ -10,6 +10,8 @@ use Domain\Chat\Support\Wire\DestinationEncoder;
 
 /**
  * A field of plain text, escaped where it is drawn.
+ *
+ * @deprecated
  */
 final readonly class TextField implements ElementField
 {

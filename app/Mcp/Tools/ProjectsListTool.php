@@ -21,6 +21,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 /**
  * projects_list: every project of the installation's owner in id order, with the one the calling agent works in now
  * and its folder; an agent with no project on lists them all the same.
+ *
+ * @deprecated
  */
 #[IsReadOnly]
 #[Name('projects_list')]

@@ -10,6 +10,8 @@ use App\Skills\Resources\SkillGenerationResource;
 /**
  * The files of the skills a session was handed, in the layout every driver reads: a folder per skill key holding its
  * SKILL.md from the generation the session holds. The same generation and keys always give the same files.
+ *
+ * @deprecated
  */
 final readonly class SessionSkillFileWriter
 {

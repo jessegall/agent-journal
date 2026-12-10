@@ -8,6 +8,8 @@ use App\States\Data\StackTarget;
 
 /**
  * What the engine may address right now: the target of the frame it delivers to, or one declared maintenance scope.
+ *
+ * @deprecated
  */
 interface EngineGrant
 {

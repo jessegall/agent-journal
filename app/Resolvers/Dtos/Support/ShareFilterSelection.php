@@ -8,6 +8,8 @@ use App\Sharing\Support\ShareListSelection;
 
 /**
  * The shares a caller asks for, by the list filters it set.
+ *
+ * @deprecated
  */
 final readonly class ShareFilterSelection
 {

@@ -10,6 +10,8 @@ use App\Processes\Grammar\Lines\ShellSource;
 
 /**
  * A word whose command and process substitutions are read as children of an owner node.
+ *
+ * @deprecated
  */
 final readonly class UnparsedSubstitutionWord
 {

@@ -12,6 +12,8 @@ use Inertia\Response;
 
 /**
  * The process runs pages, rendered from their page objects: the runs, one run, and a run's outcome.
+ *
+ * @deprecated
  */
 final readonly class ProcessRunsController extends JournalController
 {

@@ -118,6 +118,8 @@ use PhpOption\Option;
  * @method static \Domain\Plans\Database\Factories\PlanFactory factory($count = null, $state = [])
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 #[UseFactory(PlanFactory::class)]
 final class Plan extends JournalModel implements Assignable, Numbered, ProjectOwned, RootModel, Shareable

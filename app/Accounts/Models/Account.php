@@ -52,6 +52,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property-read int|null $session_switches_count
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class Account extends JournalModel implements EventSource, RootModel
 {

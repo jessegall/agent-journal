@@ -10,6 +10,8 @@ use App\Processes\Grammar\NodeRead;
 
 /**
  * Finishes a subshell or group's node with its range and redirects.
+ *
+ * @deprecated
  */
 final readonly class CloseCompoundNode implements Pipe
 {

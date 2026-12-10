@@ -22,6 +22,8 @@ use Spatie\LaravelData\Optional;
 /**
  * An exact decimal setting with a fixed number of digits and fractional digits, and optional bounds. A value with
  * more fractional digits is refused, never rounded.
+ *
+ * @deprecated
  */
 final readonly class DecimalSetting implements Setting
 {

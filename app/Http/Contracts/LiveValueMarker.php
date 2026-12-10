@@ -14,6 +14,8 @@ use PhpOption\Option;
 /**
  * What the domains use of the Web area's live props: page props read again over Reverb whenever the viewer's page
  * changes, so a page waits for a change instead of polling for it.
+ *
+ * @deprecated
  */
 interface LiveValueMarker
 {

@@ -7,6 +7,9 @@ namespace App\Agents\Dtos;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Dto;
 
+/**
+ * @deprecated
+ */
 final class AgentSessionDisplay extends Dto
 {
     public function __construct(

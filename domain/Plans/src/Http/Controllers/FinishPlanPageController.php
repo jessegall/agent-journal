@@ -11,6 +11,9 @@ use Domain\Plans\Commands\FinishPlan\FinishPlanCommand;
 use Domain\Plans\Http\Requests\PlanEndRequest;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class FinishPlanPageController
 {
     #[DispatchesCommand(FinishPlanCommand::class)]

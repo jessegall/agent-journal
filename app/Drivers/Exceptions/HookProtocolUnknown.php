@@ -6,6 +6,9 @@ namespace App\Drivers\Exceptions;
 
 use RuntimeException;
 
+/**
+ * @deprecated
+ */
 final class HookProtocolUnknown extends RuntimeException
 {
     public static function for(string $protocol): self

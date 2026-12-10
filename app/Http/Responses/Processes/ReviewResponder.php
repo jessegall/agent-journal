@@ -13,6 +13,8 @@ use Illuminate\Http\RedirectResponse;
 /**
  * Runs an owner's review action from a page and goes back to it; a refusal, such as a stale revision, is shown on the
  * page with the current state instead of failing the request.
+ *
+ * @deprecated
  */
 final readonly class ReviewResponder
 {

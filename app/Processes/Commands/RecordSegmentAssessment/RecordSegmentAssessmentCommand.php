@@ -12,6 +12,8 @@ use App\Support\Data\RecordIdentity;
  * the assessment of a segment that ended and the replay of a finished one run it.
  *
  * @extends ProcessCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class RecordSegmentAssessmentCommand extends ProcessCommand
 {

@@ -11,6 +11,8 @@ use App\Skills\Enums\ConditionOutcome;
 
 /**
  * Turns its child's match into no match and the other way round; an unavailable child stays unavailable.
+ *
+ * @deprecated
  */
 final readonly class NegatedSkillCondition implements SkillCondition
 {

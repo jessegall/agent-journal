@@ -7,6 +7,8 @@ namespace App\Processes;
 /**
  * The segment numbers of one execution plan: the line's own tree keeps its node numbers, and each child shell lowered
  * into the plan takes the next free range, so two child shells never share a segment and their output reads apart.
+ *
+ * @deprecated
  */
 final class SegmentNumberAllocator
 {

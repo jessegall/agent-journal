@@ -6,6 +6,8 @@ namespace App\Http\Handover;
 
 /**
  * The one line the owner runs on a machine: it fetches the script named by its one-time code and runs it.
+ *
+ * @deprecated
  */
 final readonly class ScriptLine
 {

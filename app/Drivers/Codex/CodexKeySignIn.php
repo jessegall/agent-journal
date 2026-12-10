@@ -10,6 +10,8 @@ use App\Drivers\Dtos\SignInCard;
 
 /**
  * Signs in with an OpenAI API key, written as the login Codex reads.
+ *
+ * @deprecated
  */
 final readonly class CodexKeySignIn implements PastedSignIn
 {

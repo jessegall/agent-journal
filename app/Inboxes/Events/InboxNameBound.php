@@ -6,6 +6,8 @@ namespace App\Inboxes\Events;
 
 /**
  * An inbox took the name it is addressed by.
+ *
+ * @deprecated
  */
 final readonly class InboxNameBound implements InboxEvent
 {

@@ -24,6 +24,8 @@ use Generator;
 /**
  * Reads every declaration of the file first and stores nothing when one is refused; then opens one proposal per
  * declaration in the folder's project, authored by the importing actor.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class ImportRuleProposalsHandler implements CommandHandler

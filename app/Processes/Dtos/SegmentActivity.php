@@ -11,6 +11,8 @@ use Spatie\LaravelData\Dto;
  * What any running or ended segment shows without a reader: its name, its lifecycle as a
  * user reads it, the seconds it has run, the bytes of each stream, when it last wrote, and its latest line. It never
  * states a pass, a failure, a count or a percent.
+ *
+ * @deprecated
  */
 final class SegmentActivity extends Dto
 {

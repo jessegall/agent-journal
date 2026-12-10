@@ -12,6 +12,8 @@ use App\Agents\Data\AgentProjectSetData;
  * Only starting an agent and the changes of its projects run it.
  *
  * @extends AgentCommand<bool>
+ *
+ * @deprecated
  */
 final readonly class SetAgentProjectsCommand extends AgentCommand
 {

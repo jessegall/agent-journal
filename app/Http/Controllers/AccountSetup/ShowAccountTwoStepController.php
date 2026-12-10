@@ -10,6 +10,8 @@ use Inertia\Response;
 
 /**
  * Setup's offer to turn on two-step sign-in for the account just made.
+ *
+ * @deprecated
  */
 final readonly class ShowAccountTwoStepController extends JournalController
 {

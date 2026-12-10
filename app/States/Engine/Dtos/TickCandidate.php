@@ -14,6 +14,8 @@ use Spatie\LaravelData\Dto;
 /**
  * One frame the engine may tick this pass: its stack as stored at selection, the frame, when it entered, and its
  * restored ticking state.
+ *
+ * @deprecated
  */
 final class TickCandidate extends Dto
 {

@@ -18,6 +18,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * What the composer sends: the body exactly as typed (never trimmed, see bootstrap/app.php), the chat inbox it is
  * posted in under its request key, the agent and session the sender saw run, so a message never reaches a session
  * the sender did not see, and the files attached to it.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class MessageInput extends Data

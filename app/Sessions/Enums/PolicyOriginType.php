@@ -7,6 +7,8 @@ namespace App\Sessions\Enums;
 /**
  * Where an effective profile field came from: the global default of its type, the project's override of the type, or
  * the named profile's own override.
+ *
+ * @deprecated
  */
 enum PolicyOriginType: string
 {

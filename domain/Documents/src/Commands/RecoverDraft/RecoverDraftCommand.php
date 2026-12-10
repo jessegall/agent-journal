@@ -10,6 +10,8 @@ use Domain\Documents\Dtos\RetainedDraftAddress;
 
 /**
  * @extends DocumentCommand<DraftReference>
+ *
+ * @deprecated
  */
 final readonly class RecoverDraftCommand extends DocumentCommand
 {

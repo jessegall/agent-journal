@@ -11,6 +11,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * The newest receipt number of the list the actor saw: receipts after it stay unread.
+ *
+ * @deprecated
  */
 final class NotificationWatermark extends Dto
 {

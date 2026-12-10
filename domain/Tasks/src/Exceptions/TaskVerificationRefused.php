@@ -9,6 +9,8 @@ use RuntimeException;
 
 /**
  * A process run cannot become a check of a task run; the message is safe to show to whoever asked.
+ *
+ * @deprecated
  */
 final class TaskVerificationRefused extends RuntimeException implements CommandRefusal
 {

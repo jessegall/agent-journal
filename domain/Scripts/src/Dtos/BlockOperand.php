@@ -7,6 +7,9 @@ namespace Domain\Scripts\Dtos;
 use Domain\Scripts\Data\ScriptCondition;
 use Spatie\LaravelData\Dto;
 
+/**
+ * @deprecated
+ */
 final class BlockOperand extends Dto
 {
     /**

@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * How a setup step's frame draws: its title and line, its way back and its way on, the cards it offers, and whether it is
  * centred or wide.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class SetupStepLayoutData extends Data

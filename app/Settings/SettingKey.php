@@ -9,6 +9,8 @@ use App\Settings\Exceptions\SettingDeclarationInvalid;
 /**
  * The one check of a setting's or group's key and label: a key is lowercase letters, digits and underscores, starts
  * with a letter and has at most KEY_CHARACTERS; a label is not empty and has at most LABEL_CHARACTERS.
+ *
+ * @deprecated
  */
 final class SettingKey
 {

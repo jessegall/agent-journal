@@ -6,6 +6,9 @@ namespace App\Drivers\Exceptions;
 
 use LogicException;
 
+/**
+ * @deprecated
+ */
 final class InvalidStopReply extends LogicException
 {
     public static function forReply(string $replyType): self

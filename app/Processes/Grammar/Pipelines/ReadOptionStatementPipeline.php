@@ -17,6 +17,8 @@ use App\Support\Syntax\TokenCursor;
  * reads the lines after it.
  *
  * @implements PipelineDefinition<UnparsedCommand, NodeRead>
+ *
+ * @deprecated
  */
 final readonly class ReadOptionStatementPipeline implements CommandReader, PipelineDefinition
 {

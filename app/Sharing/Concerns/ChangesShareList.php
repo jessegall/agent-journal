@@ -12,6 +12,8 @@ use App\Http\Enums\PageData;
  * A share fact that changes what the shares list and its audit show.
  *
  * @phpstan-require-implements ListSubjectFact
+ *
+ * @deprecated
  */
 trait ChangesShareList
 {

@@ -11,6 +11,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * The files one edit changes, in the order the driver changes them.
+ *
+ * @deprecated
  */
 final class FileChangeList extends Dto
 {

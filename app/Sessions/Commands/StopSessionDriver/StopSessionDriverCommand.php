@@ -11,6 +11,8 @@ use App\Sessions\SessionCommand;
  * runs it when a provider ends, and the idle stop and its sweep when a deadline comes.
  *
  * @extends SessionCommand<null>
+ *
+ * @deprecated
  */
 final readonly class StopSessionDriverCommand extends SessionCommand
 {

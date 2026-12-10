@@ -8,6 +8,8 @@ use App\Settings\Contracts\SettingsDefinition;
 
 /**
  * The definition of an owner that declares no settings.
+ *
+ * @deprecated
  */
 final class EmptySettingsDefinition implements SettingsDefinition
 {

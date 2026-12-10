@@ -12,6 +12,8 @@ use App\Setups\SetupCommand;
  * aside nor finished, are answered in the order the Setups list shows them, so the first one opens.
  *
  * @extends SetupCommand<SetupEntryData>
+ *
+ * @deprecated
  */
 final readonly class EnterSetupsCommand extends SetupCommand
 {

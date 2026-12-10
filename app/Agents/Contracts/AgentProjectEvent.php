@@ -8,6 +8,8 @@ use App\Agents\Events\AgentEvent;
 
 /**
  * A fact about a change to the project where an agent works.
+ *
+ * @deprecated
  */
 interface AgentProjectEvent extends AgentEvent
 {

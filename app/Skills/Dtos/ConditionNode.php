@@ -10,6 +10,8 @@ use Spatie\LaravelData\Dto;
 /**
  * One object of a condition document as written: its place in the document, its type and version, and its other
  * fields read by name. Reading it checks only that it is an object with a text type and a whole-number version.
+ *
+ * @deprecated
  */
 final class ConditionNode extends Dto
 {

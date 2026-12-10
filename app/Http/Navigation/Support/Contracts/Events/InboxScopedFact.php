@@ -6,6 +6,8 @@ namespace App\Http\Navigation\Support\Contracts\Events;
 
 /**
  * A fact about one inbox: the page change it causes reaches only the inbox's active members.
+ *
+ * @deprecated
  */
 interface InboxScopedFact
 {

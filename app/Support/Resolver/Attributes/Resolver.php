@@ -25,6 +25,8 @@ use Illuminate\Database\Eloquent\Model;
  * @template T
  *
  * @extends AbstractResolver<T>
+ *
+ * @deprecated
  */
 #[Attribute(Attribute::TARGET_PARAMETER | Attribute::TARGET_PROPERTY)]
 class Resolver extends AbstractResolver implements ContextualAttribute

@@ -10,6 +10,8 @@ use Illuminate\Console\Command;
 
 /**
  * Marks the runs whose supervisor fell silent as lost; the scheduler runs it every minute.
+ *
+ * @deprecated
  */
 final class ProcessReconcileCommand extends Command
 {

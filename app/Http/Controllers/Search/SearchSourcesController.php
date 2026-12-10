@@ -10,6 +10,8 @@ use Illuminate\Http\JsonResponse;
 
 /**
  * A page of the sources the palette's scope picker offers the viewer, read from every page the palette opens on.
+ *
+ * @deprecated
  */
 final readonly class SearchSourcesController
 {

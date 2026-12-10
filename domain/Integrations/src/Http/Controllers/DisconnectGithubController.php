@@ -12,6 +12,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * Disconnects the owner's GitHub account from the Integrations page.
+ *
+ * @deprecated
  */
 final readonly class DisconnectGithubController
 {

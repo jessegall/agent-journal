@@ -23,6 +23,8 @@ use App\Support\Resolver\Attributes\Lock;
  * Records, at the session's first run in each project, the Git commit and branch of its folder, then makes the agent's
  * worktree of a project it works on in a worktree at that commit, so a checkout is made at the start even when the
  * folder moved on since.
+ *
+ * @deprecated
  */
 final readonly class PrepareSessionWorkspacesHandler implements CommandHandler
 {

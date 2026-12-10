@@ -15,6 +15,8 @@ use Illuminate\Http\RedirectResponse;
  * Starts the plan with StartPlanCommand, then returns to the page the start came from with every window's query (303).
  * An id that is no ULID is not found before anything runs; Plans decides the rest, and WebServiceProvider's renderers
  * show its refusals.
+ *
+ * @deprecated
  */
 final readonly class StartPlanController
 {

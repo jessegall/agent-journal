@@ -6,6 +6,8 @@ namespace App\Installation\Enums;
 
 /**
  * Whether an installation service keeps running or is a step that runs once.
+ *
+ * @deprecated
  */
 enum InstallationServiceType: string
 {

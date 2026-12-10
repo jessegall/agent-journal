@@ -8,6 +8,9 @@ use App\Accounts\Enums\SignInMethod;
 use App\Drivers\Contracts\PastedSignIn;
 use App\Drivers\Dtos\SignInCard;
 
+/**
+ * @deprecated
+ */
 final readonly class ScenarioSignIn implements PastedSignIn
 {
     public function method(): SignInMethod

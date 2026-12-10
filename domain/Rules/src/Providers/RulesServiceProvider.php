@@ -17,6 +17,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * Registers the stable link names of Rules's own models.
+ *
+ * @deprecated
  */
 final class RulesServiceProvider extends ServiceProvider
 {

@@ -6,6 +6,8 @@ namespace App\Messages\Contracts;
 
 /**
  * Something that takes part in messages, named by its type and id: who sent a message, or who reads one.
+ *
+ * @deprecated
  */
 interface MessageParticipant
 {

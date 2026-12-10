@@ -7,7 +7,9 @@ namespace App\Skills\Support;
 use App\Agents\Resources\ProfileResource;
 use App\Skills\Enums\SkillAccess;
 
-/** A startable profile and the skill access it overrides. */
+/** A startable profile and the skill access it overrides. 
+ * @deprecated
+ */
 final readonly class SkillAccessesOfProfile
 {
     /** @param array<string, SkillAccess> $accesses */

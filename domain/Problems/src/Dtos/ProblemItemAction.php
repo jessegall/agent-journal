@@ -12,6 +12,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * One owner action on the version of a problem they saw.
+ *
+ * @deprecated
  */
 final class ProblemItemAction extends Dto implements ProblemChange
 {

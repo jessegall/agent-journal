@@ -9,6 +9,8 @@ use Domain\Tasks\Resources\TaskResource;
 
 /**
  * Counts how far tasks named by id have got, for a domain that groups tasks without reading them.
+ *
+ * @deprecated
  */
 interface TaskProgressCounter
 {

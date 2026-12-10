@@ -14,6 +14,8 @@ use PhpOption\Option;
  * accepts still stays exactly as it was stored. Only app/Settings reads what is inside.
  *
  * @internal
+ *
+ * @deprecated
  */
 final readonly class EncodedValue implements JsonSerializable
 {

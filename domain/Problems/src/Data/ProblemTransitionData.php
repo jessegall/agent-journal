@@ -13,6 +13,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One numbered change the browser replays: what happened and the safe label the pill shows.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ProblemTransitionData extends Data

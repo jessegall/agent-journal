@@ -9,6 +9,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * The tool arguments a driver sent, kept whole so a rewrite changes only the command.
+ *
+ * @deprecated
  */
 final class DriverToolInput extends Data
 {

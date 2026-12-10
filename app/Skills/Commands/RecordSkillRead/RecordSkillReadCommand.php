@@ -12,6 +12,8 @@ use App\States\Data\FactAddress;
  * Records that a session read one of its delivered skills whole, on proven evidence; answers whether it was recorded.
  *
  * @extends SkillCommand<bool>
+ *
+ * @deprecated
  */
 final readonly class RecordSkillReadCommand extends SkillCommand
 {

@@ -20,6 +20,8 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * Installs the project a browser chose, named by the X-Journal-Project header or else the project query parameter;
  * with neither the owner sees All projects. A choice the browser may not make is answered as unavailable.
+ *
+ * @deprecated
  */
 final readonly class SelectProject
 {

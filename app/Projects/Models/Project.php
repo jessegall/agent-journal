@@ -115,6 +115,8 @@ use PhpOption\Option;
  * @property-read int|null $worktrees_count
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class Project extends JournalModel implements RootModel
 {

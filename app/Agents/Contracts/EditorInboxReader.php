@@ -14,7 +14,9 @@ use App\Models\Support\JournalBuilder;
 use Illuminate\Database\Eloquent\Builder;
 use PhpOption\Option;
 
-/** What a domain that gives agents editors adds to their inboxes: the prompt, the editor's inbox and its upkeep. */
+/** What a domain that gives agents editors adds to their inboxes: the prompt, the editor's inbox and its upkeep. 
+ * @deprecated
+ */
 interface EditorInboxReader
 {
     /** Writes the editor prompt using the owner’s message and the bound profile. */

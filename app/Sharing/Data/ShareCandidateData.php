@@ -13,6 +13,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One linked record the owner may select in a preview: its title and published version, and whether the root's live
  * share already approves its link or it is not shared yet.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ShareCandidateData extends Data

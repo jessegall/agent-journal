@@ -6,6 +6,8 @@ namespace App\Skills\Events;
 
 /**
  * A requested refresh of the shipped skills was published.
+ *
+ * @deprecated
  */
 final readonly class SkillRefreshPublished implements SkillEvent
 {

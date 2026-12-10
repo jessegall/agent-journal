@@ -17,6 +17,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * One command request as the owner reviews it: its state and next step, the
  * proposals with every revision, the samples, the readers with their proofs and the exit statuses still without a
  * sample.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class RequestWindowData extends Data

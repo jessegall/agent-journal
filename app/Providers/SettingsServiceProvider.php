@@ -21,6 +21,8 @@ use Illuminate\Support\ServiceProvider;
 
 /**
  * Binds the settings services; access is refused to everyone unless another provider binds its own policy.
+ *
+ * @deprecated
  */
 final class SettingsServiceProvider extends ServiceProvider
 {

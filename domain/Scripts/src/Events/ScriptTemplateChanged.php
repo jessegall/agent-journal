@@ -12,6 +12,8 @@ use App\Support\Data\RecordIdentity;
 
 /**
  * A saved script template changed: the templates list shows it again.
+ *
+ * @deprecated
  */
 final readonly class ScriptTemplateChanged implements ClientUpdate, ListSubjectFact, ScriptTemplateEvent
 {

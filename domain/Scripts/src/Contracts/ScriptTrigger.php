@@ -6,6 +6,9 @@ namespace Domain\Scripts\Contracts;
 
 use Domain\Scripts\Data\TriggerPolicy;
 
+/**
+ * @deprecated
+ */
 interface ScriptTrigger
 {
     /**

@@ -9,6 +9,8 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The name setup's first step sends: the first name, which it cannot go on without, and the last name.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class AccountNameRequest extends FormRequest

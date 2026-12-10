@@ -23,6 +23,8 @@ use Illuminate\Support\ServiceProvider;
  * Keeps one registry of assignable record types and actor types for the worker, and checks once the application has
  * booted that every registered type is a link alias of an Assignable model and every candidates's owner may use its type,
  * so an owner may register its alias, or the type its candidates holds, late.
+ *
+ * @deprecated
  */
 final class AssignmentsServiceProvider extends ServiceProvider
 {

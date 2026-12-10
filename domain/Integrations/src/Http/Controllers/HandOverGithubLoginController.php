@@ -19,6 +19,8 @@ use Illuminate\Http\Response;
 /**
  * Takes the GitHub CLI's login a handover's script sends with its one-time code: GitHub confirms whose it is and the
  * journal seals it for the handover's owner before the command runs, so the token never travels through the bus.
+ *
+ * @deprecated
  */
 final readonly class HandOverGithubLoginController
 {

@@ -9,6 +9,8 @@ use App\Sharing\Models\ShareInstallation;
 
 /**
  * Locks the one share installation row, which keeps sharing's gateway writes in order, and makes it on first use.
+ *
+ * @deprecated
  */
 trait LocksShareInstallation
 {

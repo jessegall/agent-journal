@@ -40,6 +40,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property-read RecordIdentity $target
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class ShareMember extends JournalModel
 {

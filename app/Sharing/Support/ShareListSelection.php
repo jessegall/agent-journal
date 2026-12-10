@@ -10,6 +10,8 @@ use Carbon\CarbonImmutable;
 /**
  * What the owner's list of shares is narrowed to: a state, a root record type, a gateway configuration, a deadline
  * before which they expire, and the id the next page starts after, newest first.
+ *
+ * @deprecated
  */
 final readonly class ShareListSelection
 {

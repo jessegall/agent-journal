@@ -17,6 +17,8 @@ use Illuminate\Support\Collection;
 /**
  * Retires each profile under its lock and its current revision exactly, in one transaction: sessions started from that
  * revision are refused new turns, and the revocation is raised once it commits.
+ *
+ * @deprecated
  */
 final readonly class RevokeProfilesHandler extends ProfileCommandHandler
 {

@@ -9,6 +9,8 @@ use Illuminate\Support\Collection;
 
 /**
  * A page of changes after a sequence, with the sequence of the oldest change still kept, 0 when none is.
+ *
+ * @deprecated
  */
 final readonly class ProblemChangePage
 {

@@ -9,6 +9,9 @@ use App\Accounts\Models\Account;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Accounts\AccountResolver;
 
+/**
+ * @deprecated
+ */
 final readonly class RemoveAccountHandler implements CommandHandler
 {
     /**

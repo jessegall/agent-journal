@@ -13,6 +13,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * What a record page read on request beside the record, each only when the page asked for it by reloading with its
  * query: where one comment points, the sections of a version of the text, and a part of its lines.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class RecordViewsData extends Data

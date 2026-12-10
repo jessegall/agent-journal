@@ -18,6 +18,8 @@ use App\Shell\Enums\NodeType;
  * through the compound pipeline to check it, and the definition becomes one Unsupported node over it.
  *
  * @extends PipelineAdapter<UnparsedFunction, NodeRead>
+ *
+ * @deprecated
  */
 final readonly class ParseFunctionBody extends PipelineAdapter
 {

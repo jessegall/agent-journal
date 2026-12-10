@@ -6,6 +6,9 @@ namespace Domain\Documents\Data\Concerns;
 
 use Spatie\LaravelData\Attributes\Computed;
 
+/**
+ * @deprecated
+ */
 trait IncludesPublicationText
 {
     #[Computed]

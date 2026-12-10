@@ -11,6 +11,8 @@ use App\Agents\AgentCommand;
  * the turn carries counts as delivered. Only the session's own turn state runs it, from that session's prompt hook.
  *
  * @extends AgentCommand<null>
+ *
+ * @deprecated
  */
 final readonly class AcceptTurnPromptCommand extends AgentCommand
 {

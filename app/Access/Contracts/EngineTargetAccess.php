@@ -12,6 +12,8 @@ use PhpOption\Option;
 
 /**
  * Whether the engine, acting in this operation, was granted the stack it is about to change; the engine supplies it.
+ *
+ * @deprecated
  */
 interface EngineTargetAccess
 {

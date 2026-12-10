@@ -11,6 +11,8 @@ use JsonSerializable;
 
 /**
  * One message in a messages excerpt: who wrote it, when, and the start of its text as plain words.
+ *
+ * @deprecated
  */
 final readonly class ExcerptMessage implements JsonSerializable
 {

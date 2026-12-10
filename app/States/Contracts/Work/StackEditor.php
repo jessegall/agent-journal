@@ -6,6 +6,8 @@ namespace App\States\Contracts\Work;
 
 /**
  * The stack as one answering state may change it: remove itself.
+ *
+ * @deprecated
  */
 interface StackEditor
 {

@@ -15,6 +15,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * The broadcast events that refresh a live prop, by their broadcast names, on the one channel they arrive on.
+ *
+ * @deprecated
  */
 final class LiveListenerList extends Dto
 {

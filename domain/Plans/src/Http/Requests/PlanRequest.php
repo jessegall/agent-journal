@@ -17,6 +17,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * A page about one plan: its address names the plan's number, and the Graph tab may name a chosen task node.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class PlanRequest extends TargetFormRequest

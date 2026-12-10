@@ -12,6 +12,8 @@ use Domain\Chat\Exceptions\DockDefinitionInvalid;
 
 /**
  * Every record whose owner summarizes it docks as that summary, and every other record type with its link card.
+ *
+ * @deprecated
  */
 final readonly class FallbackDockFinder implements FallbackDockFinderContract
 {

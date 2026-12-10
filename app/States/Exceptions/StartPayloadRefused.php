@@ -8,6 +8,8 @@ use InvalidArgumentException;
 
 /**
  * A state was asked to start from a payload its constructor does not take, or a payload no single state takes.
+ *
+ * @deprecated
  */
 final class StartPayloadRefused extends InvalidArgumentException
 {

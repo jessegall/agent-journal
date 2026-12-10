@@ -7,7 +7,9 @@ namespace App\Domains;
 use App\Domains\Contracts\DomainAvailability;
 use Illuminate\Contracts\Container\Container;
 
-/** Resolves an optional capability with its current domain switch, once the caller needs it. */
+/** Resolves an optional capability with its current domain switch, once the caller needs it. 
+ * @deprecated
+ */
 final readonly class DomainServiceSelection
 {
     public function __construct(private DomainAvailability $availability, private Container $container) {}

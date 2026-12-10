@@ -11,6 +11,8 @@ use App\Agents\Enums\DispatchSetting;
  * The owner sets one of an agent's dispatch rights, which stays set across later profile revisions.
  *
  * @extends AgentCommand<null>
+ *
+ * @deprecated
  */
 final readonly class SetAgentDispatchCommand extends AgentCommand
 {

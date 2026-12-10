@@ -7,6 +7,8 @@ namespace App\Sessions\Enums;
 /**
  * Where a session's kept driver stands: starting its provider, ready for a turn, running one, told to stop while its
  * container is not yet confirmed gone, or stopped.
+ *
+ * @deprecated
  */
 enum DriverLifecycle: string
 {

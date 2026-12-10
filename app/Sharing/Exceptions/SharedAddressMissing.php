@@ -8,6 +8,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * An address of the share app that names nothing it serves: the share app answers it with its fixed not-found page.
+ *
+ * @deprecated
  */
 final class SharedAddressMissing extends NotFoundHttpException
 {

@@ -8,6 +8,8 @@ use App\Support\Resolver\RecordPage;
 
 /**
  * One page of a project's records, as a caller asks for it.
+ *
+ * @deprecated
  */
 final readonly class ProjectPageSelection
 {

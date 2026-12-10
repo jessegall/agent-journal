@@ -13,6 +13,8 @@ use Domain\Documents\Dtos\DraftTarget;
  * again returns the first outcome.
  *
  * @extends DocumentCommand<CloseResult>
+ *
+ * @deprecated
  */
 final readonly class CloseDocumentCommand extends DocumentCommand
 {

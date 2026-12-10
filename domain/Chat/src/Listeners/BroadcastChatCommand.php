@@ -16,6 +16,8 @@ use Illuminate\Support\Collection;
 /**
  * Each change of an agent's activity line changes the running command of every chat the agent is in, so those chats'
  * members read it again.
+ *
+ * @deprecated
  */
 final readonly class BroadcastChatCommand implements Listener
 {

@@ -9,6 +9,8 @@ use RuntimeException;
 
 /**
  * One source line alone is longer than a part may be, so no bounded read can return it.
+ *
+ * @deprecated
  */
 final class TextLineTooLong extends RuntimeException implements CommandRefusal
 {

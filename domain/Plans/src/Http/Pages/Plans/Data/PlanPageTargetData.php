@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The plan a plan page is about: its card and the tabs it opens at.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class PlanPageTargetData extends Data

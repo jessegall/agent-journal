@@ -10,6 +10,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * A frame the walk asked, the method it asked and the decision it returned.
+ *
+ * @deprecated
  */
 final class WalkStep extends Data
 {

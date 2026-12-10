@@ -10,6 +10,8 @@ use Carbon\CarbonImmutable;
 /**
  * One engine pass ran: the time it started and how long since the previous dispatched pass started, or since the
  * engine took its lock for the first pass. It names no frame and no stack.
+ *
+ * @deprecated
  */
 final readonly class EngineTicked implements EngineEvent
 {

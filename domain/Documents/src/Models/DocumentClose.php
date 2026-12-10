@@ -43,6 +43,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property-read CloseResult $result
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class DocumentClose extends JournalModel
 {

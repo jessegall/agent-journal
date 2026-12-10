@@ -10,6 +10,9 @@ use App\Http\Responses\PageActionResponder;
 use Domain\Integrations\Commands\CancelGithubClone\CancelGithubCloneCommand;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class CancelGithubCloneController
 {
     #[DispatchesCommand(CancelGithubCloneCommand::class)]

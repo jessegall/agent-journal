@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * The form that recovers someone else's held draft, as a native part of the document's layout: the document, who holds
  * the draft and the draft that recovering keeps.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class RecoverDraftSectionData extends Data

@@ -6,6 +6,8 @@ namespace App\Assignments\Contracts;
 
 /**
  * A domain whose records can be assigned: each record type's link alias with the provider that answers for it.
+ *
+ * @deprecated
  */
 interface AssignableContributor
 {

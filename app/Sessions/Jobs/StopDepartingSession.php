@@ -14,6 +14,8 @@ use Illuminate\Foundation\Queue\Queueable;
 
 /**
  * Stops the driver after departure commits and settles the same session.
+ *
+ * @deprecated
  */
 final class StopDepartingSession implements ShouldQueueAfterCommit
 {

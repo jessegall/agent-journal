@@ -10,6 +10,9 @@ use App\Projects\Models\ProjectFolder;
 use App\Resolvers\Projects\ProjectFolderResolver;
 use App\Support\Resolver\Attributes\Lock;
 
+/**
+ * @deprecated
+ */
 final readonly class SettleProjectFolderHandler implements CommandHandler
 {
     /**

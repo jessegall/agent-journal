@@ -10,6 +10,8 @@ use Illuminate\Support\Str;
 
 /**
  * Record ids in a chosen order, each once, at most 1,000. It has no cursor: it is the whole list.
+ *
+ * @deprecated
  */
 final readonly class OrderedRecordIdList
 {

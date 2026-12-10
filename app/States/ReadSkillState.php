@@ -31,6 +31,8 @@ use App\States\StartPayloads\SessionStart;
 /**
  * An agent asked to read skills whole. It keeps the skills still to read and its tool uses; once the budget is spent it
  * refuses changes until every skill is read, and it finishes when its list is empty.
+ *
+ * @deprecated
  */
 #[StateType('core.skills.read', schemaVersion: 1)]
 final class ReadSkillState extends AgentState implements FinishingState, InstructingState, SubjectState, UniqueState, WaitingState

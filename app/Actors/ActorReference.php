@@ -16,6 +16,8 @@ use App\Messages\Contracts\MessageParticipant;
 
 /**
  * An actor pointed at by type and id, apart from any request or session: user 3 and agent 3 are different actors.
+ *
+ * @deprecated
  */
 final readonly class ActorReference implements Actor, MessageParticipant
 {

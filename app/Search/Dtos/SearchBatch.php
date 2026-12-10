@@ -15,6 +15,8 @@ use Spatie\LaravelData\Dto;
  * What one provider call answers: the read version it observed, its certified hits in order and exactly one
  * outcome. Exhausted and more carry hits, more at least one; scanning and failed carry none; a refreshed batch
  * answers only the candidates it was asked about. A failed batch observed no version.
+ *
+ * @deprecated
  */
 final class SearchBatch extends Dto
 {

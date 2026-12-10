@@ -8,6 +8,8 @@ use App\Support\Bootstrap\Exceptions\DomainDeclarationError;
 
 /**
  * Two registered domains share a namespace or a folder, so a class could not be given to one owner.
+ *
+ * @deprecated
  */
 final class AmbiguousDomainRoot extends DomainDeclarationError
 {

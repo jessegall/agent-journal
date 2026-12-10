@@ -14,6 +14,8 @@ use Illuminate\Http\RedirectResponse;
 /**
  * Disables a gateway revision through the bus, which revokes the shares it serves first, and returns to the gateway
  * page.
+ *
+ * @deprecated
  */
 final readonly class DisableShareGatewayController
 {

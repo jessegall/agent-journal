@@ -7,6 +7,8 @@ namespace App\Shell\Enums;
 /**
  * Where a rule proposal stands: a draft still misses a required field, a pending one
  * waits for the owner's review, and the other four are ended.
+ *
+ * @deprecated
  */
 enum ProposalStatus: string
 {

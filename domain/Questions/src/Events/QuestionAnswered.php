@@ -9,6 +9,8 @@ use App\Bus\Attributes\Listeners\TransactionListenerConsent;
 
 /**
  * The target of a question answered it.
+ *
+ * @deprecated
  */
 #[TransactionListenerConsent]
 final readonly class QuestionAnswered implements QuestionEvent

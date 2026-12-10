@@ -6,6 +6,8 @@ namespace App\Resolvers\Dtos\Support;
 
 /**
  * The share a caller asks for, by the digest of its link token.
+ *
+ * @deprecated
  */
 final readonly class TokenDigestSelection
 {

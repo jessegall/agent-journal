@@ -9,6 +9,9 @@ use App\States\Data\StackTarget;
 use App\Support\Data\RecordIdentity;
 use Domain\Tasks\Models\Task;
 
+/**
+ * @deprecated
+ */
 abstract readonly class TaskStackRequested implements PushesWork, TaskEvent
 {
     /**

@@ -12,6 +12,8 @@ use App\Skills\Dtos\SkillSectionList;
 
 /**
  * A submitted draft seen as a skill, so it is rendered and checked against every limit before anything is saved.
+ *
+ * @deprecated
  */
 final readonly class DraftSkill implements Skill
 {

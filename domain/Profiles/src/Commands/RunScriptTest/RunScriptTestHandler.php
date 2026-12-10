@@ -27,6 +27,9 @@ use Domain\Scripts\Support\ScriptExampleLibrary;
 use Domain\Scripts\Support\ScriptTestStart;
 use Generator;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 
 final readonly class RunScriptTestHandler extends ProfileCommandHandler

@@ -17,6 +17,8 @@ use Illuminate\Contracts\Container\Container;
  * One source a domain declares for search: its local key, its label, the access policy that guards it, the
  * provider that searches it and, optionally, the recognizer of its complete references. It holds names only: the
  * provider is built when a search reaches it, and no actor is kept.
+ *
+ * @deprecated
  */
 final readonly class SearchSource
 {

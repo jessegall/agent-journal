@@ -10,6 +10,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * The subject of a stored frame, as it is written in the frames column.
+ *
+ * @deprecated
  */
 final class StoredSubject extends Data
 {

@@ -9,6 +9,8 @@ use LogicException;
 /**
  * A domain registered a record or summary provider twice for one alias, or a class that is no such provider, or a
  * provider was asked for an alias nobody registered.
+ *
+ * @deprecated
  */
 final class RecordProviderInvalid extends LogicException
 {

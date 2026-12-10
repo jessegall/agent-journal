@@ -11,6 +11,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 /**
  * Reads a record number from a user route, such as the 12 of /plans/12, through the one record number parser; a
  * route without a valid number is not found before any work.
+ *
+ * @deprecated
  */
 final class RouteNumber
 {

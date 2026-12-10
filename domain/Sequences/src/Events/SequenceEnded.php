@@ -16,6 +16,8 @@ use Domain\Sequences\Models\SequenceRun;
 
 /**
  * A sequence run ended, finished after its last step or cancelled, in the state it ended in.
+ *
+ * @deprecated
  */
 final readonly class SequenceEnded implements
     ChatLineSource,

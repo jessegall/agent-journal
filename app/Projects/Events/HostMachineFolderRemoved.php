@@ -10,6 +10,8 @@ use DateTimeImmutable;
 /**
  * The owner disconnected a project whose folder is on another machine: the folder stays there, the journal no longer
  * lists it.
+ *
+ * @deprecated
  */
 final readonly class HostMachineFolderRemoved implements ConnectionEvent, HostMachineFolderEvent
 {

@@ -11,6 +11,8 @@ use Illuminate\Foundation\Queue\Queueable;
 
 /**
  * Publishes edits saved in the catalogue's pending requests.
+ *
+ * @deprecated
  */
 final class PublishSkillCatalogue implements ShouldQueueAfterCommit
 {

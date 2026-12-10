@@ -14,6 +14,8 @@ use Domain\Sequences\SequenceCommand;
  * Stores a new sequence with its name and steps, of a project or Global by its owner key; answers its id.
  *
  * @extends SequenceCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class DefineSequenceCommand extends SequenceCommand implements ProjectTarget
 {

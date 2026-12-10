@@ -8,6 +8,8 @@ use LogicException;
 
 /**
  * A page property asks its resolver for something the resolver does not give.
+ *
+ * @deprecated
  */
 final class ResolverRefused extends LogicException
 {

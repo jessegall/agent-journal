@@ -18,6 +18,8 @@ use Domain\Documents\Support\RequestEditor;
  * class using it takes a RequestEditor named editors.
  *
  * @property-read RequestEditor $editors
+ *
+ * @deprecated
  */
 trait EditsDrafts
 {

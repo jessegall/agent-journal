@@ -11,6 +11,8 @@ use App\Shell\Contracts\Events\ActiveRuleChange;
 
 /**
  * After a project's active rules changed, its unfinished runs no longer rest on the rules they were admitted under.
+ *
+ * @deprecated
  */
 final readonly class RefuseStaleRun implements Listener
 {

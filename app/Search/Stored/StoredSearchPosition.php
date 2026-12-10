@@ -7,6 +7,8 @@ namespace App\Search\Stored;
 /**
  * One retained position of a search as the cache keeps it: the state it resumes from, and once it has answered, the
  * page it produced and the position that follows it.
+ *
+ * @deprecated
  */
 final readonly class StoredSearchPosition
 {

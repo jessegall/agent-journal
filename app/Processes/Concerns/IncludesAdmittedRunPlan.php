@@ -9,6 +9,9 @@ use App\Processes\Data\ExecutionPlan;
 use App\Processes\Enums\RunMode;
 use Spatie\LaravelData\Attributes\Computed;
 
+/**
+ * @deprecated
+ */
 trait IncludesAdmittedRunPlan
 {
     #[Computed, ExternalId('the caller')]

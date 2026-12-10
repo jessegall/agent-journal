@@ -8,6 +8,8 @@ use App\States\Contracts\Events\Event;
 
 /**
  * A model that records the facts of its own writes, for the command bus to collect after each save.
+ *
+ * @deprecated
  */
 interface EventSource
 {

@@ -9,6 +9,8 @@ use Illuminate\Database\ConnectionInterface;
 /**
  * The control of a database connection that Eloquent has no words for: its lock and statement timeouts, a
  * transaction's isolation, and advisory locks, each as the one statement that sets or asks it.
+ *
+ * @deprecated
  */
 final class ConnectionControl
 {

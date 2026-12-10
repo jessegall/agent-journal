@@ -12,6 +12,8 @@ use Illuminate\Foundation\Queue\Queueable;
 
 /**
  * Looks at a session's turn every few seconds until its container exits, so the agent's status shows when it is done.
+ *
+ * @deprecated
  */
 final class WatchTurn implements ShouldQueueAfterCommit
 {

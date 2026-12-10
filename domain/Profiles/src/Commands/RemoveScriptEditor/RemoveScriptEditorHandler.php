@@ -21,6 +21,8 @@ use PhpOption\Option;
 /**
  * Removes the owner's script editor of a profile at the position the owner saw; its agent is retired once the removal
  * is saved, which takes it out of its chat.
+ *
+ * @deprecated
  */
 final readonly class RemoveScriptEditorHandler extends ProfileCommandHandler
 {

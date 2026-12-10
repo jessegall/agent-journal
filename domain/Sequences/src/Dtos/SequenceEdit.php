@@ -17,6 +17,8 @@ use Spatie\LaravelData\Dto;
 /**
  * What the sequence editor saves: the name, the version it opened when it edits one, the steps in order, and the
  * project a new one's dialog chose.
+ *
+ * @deprecated
  */
 #[ValidationOnRead]
 final class SequenceEdit extends Dto

@@ -14,6 +14,8 @@ use App\Support\Data\RecordIdentity;
  * and the first terminal session of a host run it. Answers the account.
  *
  * @extends AccountCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class CreateAccountCommand extends AccountCommand
 {

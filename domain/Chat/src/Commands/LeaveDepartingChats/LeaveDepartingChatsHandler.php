@@ -15,6 +15,8 @@ use Illuminate\Support\Collection;
 
 /**
  * Leaves each chat the actor is attached to, editor chats and named ones too, as a leave does, in id order.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class LeaveDepartingChatsHandler extends ChatCommandHandler

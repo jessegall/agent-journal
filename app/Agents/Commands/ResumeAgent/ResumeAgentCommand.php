@@ -12,6 +12,8 @@ use App\Sessions\Data\TurnRequest;
  * the one the request named was ended; the answer is the request as it now stands.
  *
  * @extends AgentCommand<TurnRequest>
+ *
+ * @deprecated
  */
 final readonly class ResumeAgentCommand extends AgentCommand
 {

@@ -17,6 +17,8 @@ use Illuminate\Support\Collection;
  * The links with this record on either side, as many as its linked cards show.
  *
  * @extends AbstractResolver<Collection<int, Link>>
+ *
+ * @deprecated
  */
 final class RecordLinkResolver extends AbstractResolver
 {

@@ -12,6 +12,9 @@ use App\Support\Files\Enums\RootFolder;
 use Illuminate\Console\Command;
 use Symfony\Component\Console\Attribute\AsCommand;
 
+/**
+ * @deprecated
+ */
 #[AsCommand(name: 'mcp:contract', description: 'Write the published MCP contract snapshot')]
 final class ContractSnapshotCommand extends Command
 {

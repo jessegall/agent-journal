@@ -6,6 +6,9 @@ namespace App\Assignments\Exceptions;
 
 use LogicException;
 
+/**
+ * @deprecated
+ */
 final class AssignmentTransactionRequired extends LogicException
 {
     public static function forStore(): self

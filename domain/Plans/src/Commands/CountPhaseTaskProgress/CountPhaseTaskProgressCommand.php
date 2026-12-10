@@ -12,6 +12,8 @@ use Domain\Tasks\Enums\TaskStatus;
  * entered. Only the listener of task state changes runs it.
  *
  * @extends PlanCommand<null>
+ *
+ * @deprecated
  */
 final readonly class CountPhaseTaskProgressCommand extends PlanCommand
 {

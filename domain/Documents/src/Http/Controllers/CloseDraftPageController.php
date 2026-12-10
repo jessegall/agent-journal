@@ -11,6 +11,9 @@ use Domain\Documents\Commands\CloseDocument\CloseDocumentCommand;
 use Domain\Documents\Http\Requests\DraftPageRequest;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class CloseDraftPageController
 {
     #[DispatchesCommand(CloseDocumentCommand::class)]

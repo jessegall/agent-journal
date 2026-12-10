@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * The estimated US dollars the journal observed an account cost in the current UTC month, as an exact decimal, how
  * many results that is, when the month began and when the latest of them was observed.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class AccountMonthCostData extends Data

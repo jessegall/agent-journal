@@ -8,6 +8,9 @@ use App\Agents\Data\AgentProjectChoiceData;
 use App\Models\Support\Accessor;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 
+/**
+ * @deprecated
+ */
 trait HasProjectChoice
 {
     /** @return Attribute<AgentProjectChoiceData, never> */

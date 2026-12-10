@@ -9,6 +9,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * The requests to read a skill still waiting for their read, in the order they were made.
+ *
+ * @deprecated
  */
 final class PendingSkillReadList extends Data
 {

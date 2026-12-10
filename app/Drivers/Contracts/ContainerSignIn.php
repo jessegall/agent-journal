@@ -9,6 +9,8 @@ use App\Drivers\Dtos\SignInChallenge;
 /**
  * A sign-in the driver's own login runs, in a container of its image: it prints what the user approves, and a code the
  * user pastes back arrives in the answer file.
+ *
+ * @deprecated
  */
 interface ContainerSignIn extends SignInProtocol
 {

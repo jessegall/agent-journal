@@ -25,6 +25,8 @@ use Laravel\Passkeys\Passkey as PackagePasskey;
  * @property-read User $user
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class Passkey extends PackagePasskey implements Identifiable, LockingModel
 {

@@ -13,6 +13,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * Asks the gateway to open a pending or failed share again through the bus and returns to its page.
+ *
+ * @deprecated
  */
 final readonly class RetryShareController
 {

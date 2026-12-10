@@ -9,6 +9,8 @@ use Spatie\LaravelData\Data;
 /**
  * What a gateway configuration pins: the registered gateway key, the program version, the provider host, the fixed
  * public origin, the listener port it forwards to and the names of the stored secrets it needs, never the secrets.
+ *
+ * @deprecated
  */
 final class GatewayConfigurationPin extends Data
 {

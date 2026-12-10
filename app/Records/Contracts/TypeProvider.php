@@ -7,6 +7,8 @@ namespace App\Records\Contracts;
 /**
  * A Core page owner that names the data classes and enums its pages own, so their TypeScript types are generated
  * in its own module rather than Core's.
+ *
+ * @deprecated
  */
 interface TypeProvider
 {

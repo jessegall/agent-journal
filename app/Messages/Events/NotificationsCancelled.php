@@ -9,6 +9,8 @@ use App\Actors\ActorReference;
 /**
  * Receipts were taken from a recipient because it lost access to their targets, so what its open views show may no
  * longer be its to see. It names the recipient and nothing it saw.
+ *
+ * @deprecated
  */
 final readonly class NotificationsCancelled implements MessageEvent
 {

@@ -13,6 +13,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * Opens a setup run the owner continues or starts again, then shows its step.
+ *
+ * @deprecated
  */
 final readonly class OpenSetupController
 {

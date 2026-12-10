@@ -19,6 +19,8 @@ use Generator;
  * Notifies the actor responsible for a run of its attempt's logical result, in the transaction that recorded it: one
  * receipt per attempt. A correction meets the attempt's own occurrence key, so the same receipt shows the corrected
  * result with its read state kept; scheduled successes, unowned failures and stops stay in the run's history.
+ *
+ * @deprecated
  */
 #[InCommandTransaction]
 final readonly class NotifyRunOutcome implements TransactionResultListener

@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Orders a model's rows by when they were made, the key breaking a tie.
+ *
+ * @deprecated
  */
 trait OrdersByCreation
 {

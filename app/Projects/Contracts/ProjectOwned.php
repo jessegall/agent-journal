@@ -9,6 +9,8 @@ use App\Projects\Exceptions\CrossProjectEdge;
 
 /**
  * A record that belongs to one project or to Global.
+ *
+ * @deprecated
  */
 interface ProjectOwned
 {

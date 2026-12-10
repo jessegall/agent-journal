@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * What assigning a plan's work would move, read from its tallies before anything is hydrated: its phases and tasks,
  * how many unfinished tasks move and how many finished or cancelled ones stay, whether it is over the one limit, and
  * the eligible workers to choose from.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class PlanWorkPreviewData extends Data

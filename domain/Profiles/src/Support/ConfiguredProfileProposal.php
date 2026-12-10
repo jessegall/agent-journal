@@ -8,6 +8,8 @@ use Illuminate\Container\Attributes\Config;
 
 /**
  * The journal's configuration of profiles, read as the proposal that activates them with the built-in ones.
+ *
+ * @deprecated
  */
 final readonly class ConfiguredProfileProposal
 {

@@ -11,6 +11,8 @@ use Throwable;
 /**
  * A value a setting does not accept, refused before it is stored; the message names the setting and the type it
  * expects, never the value.
+ *
+ * @deprecated
  */
 final class SettingValueInvalid extends RuntimeException
 {

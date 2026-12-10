@@ -10,6 +10,8 @@ use PhpOption\Option;
 
 /**
  * The model whose read policy owns each list, registered by the module that owns the list's query.
+ *
+ * @deprecated
  */
 final class ListReadRegistry
 {

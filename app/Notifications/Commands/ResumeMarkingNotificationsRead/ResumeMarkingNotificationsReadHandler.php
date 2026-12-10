@@ -14,6 +14,8 @@ use Illuminate\Support\Collection;
 
 /**
  * Reads the scopes whose Mark all waits and queues each one's next batch.
+ *
+ * @deprecated
  */
 final readonly class ResumeMarkingNotificationsReadHandler implements CommandHandler
 {

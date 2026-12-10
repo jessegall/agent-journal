@@ -12,6 +12,8 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * One option a declared command accepts, under all its spellings (-D, --delete): a flag, or an option that takes
  * one value of a type, written as its next word or after = in the long form.
+ *
+ * @deprecated
  */
 #[MapName(SnakeCaseMapper::class)]
 final class OptionGrammar extends Data

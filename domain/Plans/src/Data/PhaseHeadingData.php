@@ -14,6 +14,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One phase heading of a plan's outline: its number, title and revision, its task counts from the tallies, and
  * whether it is the plan's current phase. Its tasks are read page by page when it is opened.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class PhaseHeadingData extends Data

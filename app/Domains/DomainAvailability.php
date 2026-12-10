@@ -19,6 +19,8 @@ use App\Settings\Setting\SettingRegistry;
 /**
  * Works out each owner's availability from Core's settings as JournalSettings holds them: a switchable domain is available while its
  * switch is on and every domain it requires is available. It keeps nothing between calls.
+ *
+ * @deprecated
  */
 final readonly class DomainAvailability implements DomainAvailabilityContract
 {

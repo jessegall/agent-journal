@@ -13,6 +13,8 @@ use App\Resolvers\Projects\ProjectResolver;
  * Gives an agent its own linked Git worktree of an exported project: reserved once per agent and environment, made by
  * the project manager on the repository mounted at its machine path, so Git's links hold on the machine as well, and
  * reused as it is while the folder keeps its generation.
+ *
+ * @deprecated
  */
 final readonly class ProjectWorktreeService
 {

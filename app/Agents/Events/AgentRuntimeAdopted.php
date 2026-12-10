@@ -8,6 +8,8 @@ use App\Agents\Contracts\AgentRuntimeEvent;
 
 /**
  * An agent made a session its current runtime under a new generation, replacing every earlier one.
+ *
+ * @deprecated
  */
 final readonly class AgentRuntimeAdopted implements AgentEvent, AgentRuntimeEvent
 {

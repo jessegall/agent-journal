@@ -12,6 +12,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * Gives up a request to add a folder by its script and returns to the Projects page.
+ *
+ * @deprecated
  */
 final readonly class CancelProjectExportAttemptController
 {

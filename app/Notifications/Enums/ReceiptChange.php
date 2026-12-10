@@ -6,6 +6,8 @@ namespace App\Notifications\Enums;
 
 /**
  * What a change does to one notification receipt.
+ *
+ * @deprecated
  */
 enum ReceiptChange: string
 {

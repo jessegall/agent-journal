@@ -28,6 +28,8 @@ use PhpOption\Option;
 /**
  * Reads a numbered output for its agent: the last lines of one stream of the segment that started last, which records
  * its own byte range, then how each segment ended, recording the envelope of every segment shown as read.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class ReadNumberedOutputHandler implements CommandHandler

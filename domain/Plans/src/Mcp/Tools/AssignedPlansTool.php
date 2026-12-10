@@ -21,6 +21,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 /**
  * plans_assigned: one numbered page of the plans the caller holds, with Plans' own state and progress.
+ *
+ * @deprecated
  */
 #[IsReadOnly]
 #[Name('plans_assigned')]

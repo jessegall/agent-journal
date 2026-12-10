@@ -12,6 +12,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * Replaces a share's members with the owner's saved preview through the bus and opens the share's page.
+ *
+ * @deprecated
  */
 final readonly class RefreshShareScopeController
 {

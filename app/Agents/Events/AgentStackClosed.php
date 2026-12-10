@@ -8,6 +8,8 @@ use App\States\Engine\Contracts\Work\AgentStackEvent;
 
 /**
  * An agent's stack was closed.
+ *
+ * @deprecated
  */
 final readonly class AgentStackClosed implements AgentEvent, AgentStackEvent
 {

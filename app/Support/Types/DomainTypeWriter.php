@@ -17,6 +17,8 @@ use Spatie\TypeScriptTransformer\Writers\Writer;
 /**
  * Writes each owner's types to generated/types/<owner>/index.ts, importing across owners where a type names another
  * owner's, and keeps generated/types/all.ts as a file that re-exports them all for the pages that still import it.
+ *
+ * @deprecated
  */
 final readonly class DomainTypeWriter implements Writer
 {

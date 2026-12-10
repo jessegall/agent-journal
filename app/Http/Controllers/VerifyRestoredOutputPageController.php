@@ -12,6 +12,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * Checks the run shown against its original chunk checksums after its output was restored to the disk.
+ *
+ * @deprecated
  */
 final readonly class VerifyRestoredOutputPageController
 {

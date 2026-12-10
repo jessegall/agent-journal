@@ -10,6 +10,8 @@ use Domain\Chat\Support\Wire\DestinationEncoder;
 
 /**
  * A field holding a messages excerpt's messages, in order.
+ *
+ * @deprecated
  */
 final readonly class ExcerptField implements ElementField
 {

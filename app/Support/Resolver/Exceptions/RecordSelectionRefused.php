@@ -8,6 +8,8 @@ use RuntimeException;
 
 /**
  * A resolver was asked to read records in a way their model does not accept, such as a scope that does not accept the model.
+ *
+ * @deprecated
  */
 final class RecordSelectionRefused extends RuntimeException
 {

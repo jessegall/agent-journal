@@ -10,6 +10,8 @@ use InvalidArgumentException;
 /**
  * A list of record ids that repeats an id, holds something other than a ULID or runs past its limit. The message
  * names no id, so nothing a caller sent is echoed back.
+ *
+ * @deprecated
  */
 final class InvalidRecordIdList extends InvalidArgumentException implements CommandRefusal
 {

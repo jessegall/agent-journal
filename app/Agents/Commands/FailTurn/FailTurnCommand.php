@@ -12,6 +12,8 @@ use App\Sessions\Data\TurnFailure;
  * never was reserved is left as it is.
  *
  * @extends AgentCommand<null>
+ *
+ * @deprecated
  */
 final readonly class FailTurnCommand extends AgentCommand
 {

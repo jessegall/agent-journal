@@ -13,6 +13,8 @@ use PhpOption\Option;
 
 /**
  * The destination of a create from the sender's choice, else from the current selection; the bus checks it after.
+ *
+ * @deprecated
  */
 final readonly class ProjectDestination implements ProjectDestinationContract
 {

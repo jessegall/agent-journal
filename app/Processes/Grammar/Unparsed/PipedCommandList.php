@@ -10,6 +10,8 @@ use App\Support\Syntax\TokenCursor;
 
 /**
  * The commands of a shell pipeline read so far, in order.
+ *
+ * @deprecated
  */
 final readonly class PipedCommandList
 {

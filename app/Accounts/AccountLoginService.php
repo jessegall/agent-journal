@@ -22,6 +22,8 @@ use SensitiveParameter;
 /**
  * An account's login on the accounts volume: one folder per account, holding the file its driver reads,
  * owned by the user agents run as and readable by it alone.
+ *
+ * @deprecated
  */
 final readonly class AccountLoginService
 {

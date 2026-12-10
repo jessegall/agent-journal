@@ -15,6 +15,9 @@ use Domain\Questions\Models\Question;
 use Domain\Questions\Resolvers\QuestionResolver;
 use Generator;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 
 /**

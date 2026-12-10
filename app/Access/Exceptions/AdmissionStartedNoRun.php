@@ -8,6 +8,8 @@ use LogicException;
 
 /**
  * The run id of a refused admission was asked for: a refusal queues no run, so its caller checks the decision first.
+ *
+ * @deprecated
  */
 final class AdmissionStartedNoRun extends LogicException
 {

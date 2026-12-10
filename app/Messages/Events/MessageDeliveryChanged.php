@@ -8,6 +8,8 @@ use App\Bus\Attributes\Listeners\TransactionListenerConsent;
 
 /**
  * A message's delivery moved: it arrived in its agent's session, its delivery failed, or a retry queued it again.
+ *
+ * @deprecated
  */
 #[TransactionListenerConsent]
 final readonly class MessageDeliveryChanged implements MessageEvent

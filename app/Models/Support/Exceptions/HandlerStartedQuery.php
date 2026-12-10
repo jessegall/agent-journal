@@ -8,6 +8,8 @@ use LogicException;
 
 /**
  * A command handler started a query on a model itself.
+ *
+ * @deprecated
  */
 final class HandlerStartedQuery extends LogicException
 {

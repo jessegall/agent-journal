@@ -13,6 +13,8 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
  * The policy override fields of a proposed profile or base override, as the proposal writes them.
+ *
+ * @deprecated
  */
 #[MapName(SnakeCaseMapper::class)]
 final class ProposedPolicyOverride extends Dto

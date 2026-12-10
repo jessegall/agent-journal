@@ -14,6 +14,8 @@ use App\Projects\Exceptions\ProjectFolderRefused;
 
 /**
  * The answer while no domain connects repository accounts: none is connected and there is nowhere to connect one.
+ *
+ * @deprecated
  */
 final readonly class NoRepositoryAccountSource implements RepositoryAccountSource
 {

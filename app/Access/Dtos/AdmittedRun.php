@@ -16,6 +16,8 @@ use Spatie\LaravelData\Dto;
  * A command line admitted to run: its single-use admission id, mode, line, folder and plan, the digests, revisions and
  * bindings it was admitted under, and its actor. Only the named factories make one, and the runner checks it again at
  * start.
+ *
+ * @deprecated
  */
 final class AdmittedRun extends Dto
 {

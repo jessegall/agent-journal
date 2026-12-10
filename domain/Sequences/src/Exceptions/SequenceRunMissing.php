@@ -8,6 +8,9 @@ use App\Bus\Contracts\CommandRefusal;
 use App\Support\Exceptions\Concerns\ThrowsLater;
 use RuntimeException;
 
+/**
+ * @deprecated
+ */
 final class SequenceRunMissing extends RuntimeException implements CommandRefusal
 {
     /**

@@ -9,6 +9,8 @@ use LogicException;
 
 /**
  * A check read for a case it is not: an observation of a check that found nothing, or a clearing of one that did.
+ *
+ * @deprecated
  */
 final class ProblemFindingMisread extends LogicException
 {

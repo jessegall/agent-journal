@@ -24,6 +24,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A segment run as it is sent out: the one value the model gives through asResource().
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class SegmentRunResource extends Resource

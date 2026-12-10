@@ -26,6 +26,8 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 
 /**
  * Every page of one document beside the library: its header and its tabs, each tab a page of its own at its own address.
+ *
+ * @deprecated
  */
 abstract class DocumentShowPageLayout extends DocumentsPageLayout implements ChildPage, TabPageProvider
 {

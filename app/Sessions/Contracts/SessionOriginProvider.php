@@ -8,6 +8,9 @@ use App\Actors\ActorReference;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @deprecated
+ */
 interface SessionOriginProvider
 {
     /**

@@ -11,6 +11,8 @@ use Laravel\Mcp\ResponseFactory;
 
 /**
  * One MCP call of the signed agent: it runs a tool's or resource's answer and turns a failure into a refusal.
+ *
+ * @deprecated
  */
 interface McpCall
 {

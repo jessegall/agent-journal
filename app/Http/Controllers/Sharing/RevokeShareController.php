@@ -13,6 +13,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * Revokes a share or dismisses a proposal through the bus and returns to its page.
+ *
+ * @deprecated
  */
 final readonly class RevokeShareController
 {

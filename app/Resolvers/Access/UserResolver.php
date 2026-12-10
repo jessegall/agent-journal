@@ -33,6 +33,8 @@ use PhpOption\Option;
  * @method UserResolver<T> firstMade()
  * @method UserResolver<T> setupOwner()
  * @method UserResolver<T> ofDefaultInbox(string $defaultInboxId)
+ *
+ * @deprecated
  */
 class UserResolver extends ModelResolver
 {

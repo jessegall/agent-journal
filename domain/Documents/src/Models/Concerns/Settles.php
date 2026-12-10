@@ -16,6 +16,8 @@ use PhpOption\Option;
 
 /**
  * Settling a document or a report: who may, what a repeated or different reason does, and the settlement history.
+ *
+ * @deprecated
  */
 trait Settles
 {

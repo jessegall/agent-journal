@@ -29,6 +29,8 @@ use PhpOption\Option;
  * Adds the tasks to the phase at the revision the caller read, once Tasks confirmed in one read that every one exists
  * for the actor and is of the phase's project and none is in a phase yet; it counts their progress into the phase
  * and the plan and makes the phase's next revision.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class AddPhaseTasksHandler extends PlanCommandHandler

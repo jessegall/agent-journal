@@ -31,6 +31,8 @@ use PhpOption\Option;
 /**
  * A record docked as its owner summarizes it: its title, where it stands, how long it ran, its lines, how far it got,
  * and Open when the viewer may open its page.
+ *
+ * @deprecated
  */
 final readonly class SummaryDockable implements Dockable
 {

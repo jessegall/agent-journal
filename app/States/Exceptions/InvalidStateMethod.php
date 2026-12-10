@@ -7,6 +7,9 @@ namespace App\States\Exceptions;
 use App\Support\Reflection\ReflectedMethod;
 use LogicException;
 
+/**
+ * @deprecated
+ */
 final class InvalidStateMethod extends LogicException
 {
     public static function for(ReflectedMethod $method, string $reason): self

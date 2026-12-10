@@ -12,6 +12,8 @@ use App\Sharing\Support\ShareExpiry;
  * whether more are waiting.
  *
  * @extends SharingCommand<ShareExpiry>
+ *
+ * @deprecated
  */
 final readonly class ExpireSharesCommand extends SharingCommand
 {

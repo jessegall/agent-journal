@@ -11,6 +11,8 @@ use App\Agents\Dtos\RecordedToolCall;
  * Keeps one MCP tool call of an agent in its tool call log; only an agent's MCP call runs it.
  *
  * @extends AgentCommand<null>
+ *
+ * @deprecated
  */
 final readonly class RecordToolCallCommand extends AgentCommand
 {

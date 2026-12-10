@@ -14,6 +14,8 @@ use App\Sessions\Enums\TurnAdmission;
  * is closed.
  *
  * @extends AgentCommand<TurnAdmission>
+ *
+ * @deprecated
  */
 final readonly class StartTurnCommand extends AgentCommand
 {

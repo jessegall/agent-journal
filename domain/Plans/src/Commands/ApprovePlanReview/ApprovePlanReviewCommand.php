@@ -14,6 +14,8 @@ use Domain\Plans\PlanCommand;
  * receipt.
  *
  * @extends PlanCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 #[RequiresRequestKey(retentionDays: 31, refusalDays: 365)]
 final readonly class ApprovePlanReviewCommand extends PlanCommand

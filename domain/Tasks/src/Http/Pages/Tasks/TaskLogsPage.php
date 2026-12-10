@@ -20,6 +20,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A task's Logs tab, and the same tab opened at one log line a search found.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class TaskLogsPage extends TaskShowPageLayout

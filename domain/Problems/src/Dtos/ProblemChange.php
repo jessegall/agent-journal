@@ -21,6 +21,8 @@ use Spatie\LaravelData\Dto;
 /**
  * One console action as the owner asks for it: a row action names the problem and the version the owner saw; Show all
  * names none.
+ *
+ * @deprecated
  */
 #[ValidationOnRead]
 final class ProblemChange extends Dto

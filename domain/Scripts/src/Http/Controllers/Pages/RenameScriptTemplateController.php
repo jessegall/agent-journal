@@ -13,6 +13,9 @@ use Domain\Scripts\Http\Requests\Scripts\RenameScriptTemplateRequest;
 use Domain\Scripts\Models\ScriptTemplate;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class RenameScriptTemplateController
 {
     #[DispatchesCommand(RenameScriptTemplateCommand::class)]

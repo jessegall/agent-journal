@@ -13,6 +13,8 @@ use Domain\Plans\Enums\PlanStatus;
 
 /**
  * The plans section of the caller's overview: how many unfinished plans it holds, and the call that lists them.
+ *
+ * @deprecated
  */
 final readonly class HeldPlansOverview implements OverviewContribution
 {

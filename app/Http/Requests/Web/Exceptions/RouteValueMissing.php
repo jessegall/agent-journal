@@ -8,6 +8,8 @@ use LogicException;
 
 /**
  * A request read a route value its route does not have: the request is used on a route it was not written for.
+ *
+ * @deprecated
  */
 final class RouteValueMissing extends LogicException
 {

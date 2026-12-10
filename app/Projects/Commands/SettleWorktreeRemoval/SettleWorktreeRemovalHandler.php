@@ -9,6 +9,9 @@ use App\Projects\Models\Project;
 use App\Resolvers\Projects\ProjectResolver;
 use App\Support\Resolver\Attributes\Lock;
 
+/**
+ * @deprecated
+ */
 final readonly class SettleWorktreeRemovalHandler implements CommandHandler
 {
     /**

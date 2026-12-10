@@ -8,6 +8,8 @@ use RuntimeException;
 
 /**
  * A path whose links lead round in a loop, so it names no file.
+ *
+ * @deprecated
  */
 final class LinkLoop extends RuntimeException
 {

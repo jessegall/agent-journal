@@ -33,6 +33,8 @@ use UnitEnum;
  * @template-covariant T of object
  *
  * @implements ReflectorContract<T>
+ *
+ * @deprecated
  */
 final class Reflector implements ReflectorContract
 {

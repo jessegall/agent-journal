@@ -13,6 +13,8 @@ use Throwable;
  * Reads one member of a script object built for a run's context. A read the host still owes suspends the instruction
  * on its reference; any other failure becomes a diagnostic the run reports, never a false value it would branch on.
  * This is the one boundary where a failed member read is caught and turned into a diagnostic.
+ *
+ * @deprecated
  */
 final readonly class ObjectReader
 {

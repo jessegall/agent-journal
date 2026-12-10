@@ -10,6 +10,8 @@ use Spatie\LaravelData\Dto;
 /**
  * What a project owner approves with: the proposal revision and the active rule revision they reviewed, the reader and
  * proof for a test, check or build (one, or none for any other purpose), and their reason.
+ *
+ * @deprecated
  */
 final class OwnerApproval extends Dto
 {

@@ -12,6 +12,8 @@ use Domain\Tasks\TaskCommand;
  * on since is refused with its current state.
  *
  * @extends TaskCommand<null>
+ *
+ * @deprecated
  */
 final readonly class CancelTaskCommand extends TaskCommand
 {

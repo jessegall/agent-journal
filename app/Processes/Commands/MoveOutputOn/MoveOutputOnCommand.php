@@ -11,6 +11,8 @@ use App\Processes\ProcessCommand;
  * seconds the agent waited. Only starting a process and moving an output on run it. Answers the output's number.
  *
  * @extends ProcessCommand<int>
+ *
+ * @deprecated
  */
 final readonly class MoveOutputOnCommand extends ProcessCommand
 {

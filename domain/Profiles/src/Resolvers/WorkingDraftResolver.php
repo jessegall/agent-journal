@@ -18,6 +18,8 @@ use PhpOption\Option;
  * The profile's draft, or an empty one at revision 0 when nobody saved one yet.
  *
  * @extends AbstractResolver<ProfileDraft>
+ *
+ * @deprecated
  */
 final class WorkingDraftResolver extends AbstractResolver
 {

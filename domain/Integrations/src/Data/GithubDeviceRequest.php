@@ -8,6 +8,9 @@ use App\Data\Attributes\Rules\ExternalId;
 use Spatie\LaravelData\Attributes\MapOutputName;
 use Spatie\LaravelData\Data;
 
+/**
+ * @deprecated
+ */
 final class GithubDeviceRequest extends Data
 {
     public function __construct(

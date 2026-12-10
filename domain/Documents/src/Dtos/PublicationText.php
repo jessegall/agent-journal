@@ -6,6 +6,9 @@ namespace Domain\Documents\Dtos;
 
 use Spatie\LaravelData\Dto;
 
+/**
+ * @deprecated
+ */
 final class PublicationText extends Dto
 {
     public function __construct(

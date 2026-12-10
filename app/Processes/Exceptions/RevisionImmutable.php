@@ -9,6 +9,8 @@ use LogicException;
 /**
  * A stored revision was about to change: a reader revision, its proof, a proposal revision or an approved rule
  * revision is never updated; a new one is written instead.
+ *
+ * @deprecated
  */
 final class RevisionImmutable extends LogicException
 {

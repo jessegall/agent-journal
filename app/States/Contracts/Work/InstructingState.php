@@ -9,6 +9,8 @@ use App\Agents\Dtos\AgentText;
 /**
  * A state with an instruction the agent is shown while it is the top live state that waits on the agent: a state
  * implements it because it has one.
+ *
+ * @deprecated
  */
 interface InstructingState
 {

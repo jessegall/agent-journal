@@ -12,6 +12,8 @@ use PhpOption\Option;
 
 /**
  * The one system actor, the journal itself.
+ *
+ * @deprecated
  */
 final readonly class SystemActorProvider implements ActorProvider
 {

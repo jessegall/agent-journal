@@ -13,6 +13,8 @@ use PhpOption\Some;
 /**
  * Changes what the container hands out for one piece of work only: an instance or a binding given for the work, or a
  * fresh set of scoped instances, and what it handed out before comes back when the work ends, also when it throws.
+ *
+ * @deprecated
  */
 final readonly class ContainerScope
 {

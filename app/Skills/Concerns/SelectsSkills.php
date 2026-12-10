@@ -15,6 +15,8 @@ use App\Skills\Dtos\SkillSelection;
  * Selects the skills of one context, for the handler that hands them and the preview that shows them: only skills whose condition matches, that are switched on and that the start
  * profile has. A profile never makes a skill eligible that its condition does not match; a mandatory skill that is not
  * selected is left out, never refused.
+ *
+ * @deprecated
  */
 trait SelectsSkills
 {

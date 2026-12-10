@@ -8,6 +8,8 @@ use App\Sessions\StartRemedy;
 
 /**
  * Why a proposed driver, driver type and placement cannot start, in the words Home and the CLI both show.
+ *
+ * @deprecated
  */
 enum StartPreflightRefusal: string
 {

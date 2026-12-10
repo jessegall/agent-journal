@@ -19,6 +19,8 @@ use PhpOption\Option;
 /**
  * Reports to the journal what a watched run's supervisor sees, through the same commands a host reports a host run
  * with: its one segment queued, started and ended, its output at each stream's offset, and that it still lives.
+ *
+ * @deprecated
  */
 final class WatchedRunReport
 {

@@ -25,6 +25,8 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 /**
  * Every page of one task beside the Tasks list: the task's header and facts, and the tab the page is, each tab a page
  * of its own at its own address.
+ *
+ * @deprecated
  */
 abstract class TaskShowPageLayout extends TasksPageLayout implements ChildPage, TabPageProvider
 {

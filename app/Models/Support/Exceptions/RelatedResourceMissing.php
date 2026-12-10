@@ -8,6 +8,8 @@ use LogicException;
 
 /**
  * A resource's related resource was resolved although the model did not load the relation or has no related record.
+ *
+ * @deprecated
  */
 final class RelatedResourceMissing extends LogicException
 {

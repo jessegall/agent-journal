@@ -9,6 +9,8 @@ use PhpOption\Option;
 
 /**
  * What a comment is about: the whole record, or one range in a version of its text.
+ *
+ * @deprecated
  */
 final readonly class CommentPosition
 {

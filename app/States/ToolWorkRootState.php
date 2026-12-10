@@ -16,6 +16,9 @@ use App\States\StartPayloads\OutputStart;
 use App\States\StartPayloads\SessionStart;
 use Generator;
 
+/**
+ * @deprecated
+ */
 #[StateType('core.tools.root', schemaVersion: 1)]
 final class ToolWorkRootState extends SessionRootState
 {

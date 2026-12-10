@@ -8,6 +8,8 @@ use App\Drivers\Hooks\Enums\ReplyType;
 
 /**
  * What a state answers to a hook: delegate, allow, deny, prevent the stop or rewrite.
+ *
+ * @deprecated
  */
 interface Reply
 {

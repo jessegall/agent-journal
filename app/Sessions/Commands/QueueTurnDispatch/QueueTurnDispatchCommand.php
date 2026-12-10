@@ -12,6 +12,8 @@ use App\Sessions\SessionCommand;
  * it.
  *
  * @extends SessionCommand<null>
+ *
+ * @deprecated
  */
 final readonly class QueueTurnDispatchCommand extends SessionCommand
 {

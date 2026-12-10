@@ -24,6 +24,8 @@ use Illuminate\Support\ServiceProvider;
  * Keeps one registry of share gateways for the application's life, filled at boot from the journal's own gateways and
  * the domains that declare ShareGatewayProvider, binds the live share status and the owner's share policy, registers
  * the sharing policies, and loads the share routes and console commands.
+ *
+ * @deprecated
  */
 final class SharingServiceProvider extends ServiceProvider
 {

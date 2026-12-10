@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * What a page shows while it has no rows, or in its reader while none is chosen: an icon, a title and a line.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class PageNoticeData extends Data

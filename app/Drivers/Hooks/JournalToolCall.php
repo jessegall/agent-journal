@@ -11,6 +11,8 @@ use Closure;
 /**
  * A native call to the journal's own MCP server, its tool search or its resources. The bus guard judges the journal
  * call itself, so the hook neither walks the stack again nor adds reminders or transitions: it lets the call through.
+ *
+ * @deprecated
  */
 final readonly class JournalToolCall implements DriverCall
 {

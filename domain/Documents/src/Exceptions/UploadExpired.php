@@ -10,6 +10,9 @@ use App\States\Engine\Enums\RefusalCode;
 use App\Support\Exceptions\Concerns\ThrowsLater;
 use RuntimeException;
 
+/**
+ * @deprecated
+ */
 final class UploadExpired extends RuntimeException implements CodedRefusal, CommandRefusal
 {
     /**

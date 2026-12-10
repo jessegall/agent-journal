@@ -22,6 +22,8 @@ use Symfony\Component\HttpFoundation\Response;
  * Authenticates an agent request by its start token and signed call, refreshes its session's heartbeat when the
  * stored one is stale, and makes its agent context and its actor the ones for this request only: both are forgotten
  * when it ends. A refused call gets one unauthenticated answer, whichever check failed.
+ *
+ * @deprecated
  */
 final readonly class AuthenticateAgent
 {

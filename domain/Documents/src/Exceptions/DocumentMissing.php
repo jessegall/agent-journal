@@ -13,6 +13,8 @@ use RuntimeException;
 /**
  * A document number that no readable document has. A number outside the reader's scope answers the same, so it reveals
  * nothing.
+ *
+ * @deprecated
  */
 final class DocumentMissing extends RuntimeException implements CodedRefusal, CommandRefusal
 {

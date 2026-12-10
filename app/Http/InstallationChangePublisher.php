@@ -14,6 +14,8 @@ use Illuminate\Contracts\Events\Dispatcher;
 
 /**
  * Publishes changes observed in the updater files and the agent daemon.
+ *
+ * @deprecated
  */
 final readonly class InstallationChangePublisher
 {

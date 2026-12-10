@@ -8,6 +8,8 @@ use App\Notifications\NotificationCommand;
 
 /**
  * @extends NotificationCommand<bool>
+ *
+ * @deprecated
  */
 final readonly class ContinueMarkingNotificationsReadCommand extends NotificationCommand
 {

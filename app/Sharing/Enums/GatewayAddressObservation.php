@@ -7,6 +7,8 @@ namespace App\Sharing\Enums;
 /**
  * What a gateway sees of its starting program's address on one look: its own configured address, another address,
  * or nothing yet.
+ *
+ * @deprecated
  */
 enum GatewayAddressObservation
 {

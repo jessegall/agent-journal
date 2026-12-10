@@ -10,6 +10,8 @@ use App\Skills\Concerns\ChangesSkillList;
 
 /**
  * A skill was switched off for the whole journal: no agent is given it from now on, though it still shows.
+ *
+ * @deprecated
  */
 final readonly class SkillDisabled implements ClientUpdate, ListSubjectFact, SkillEvent
 {

@@ -7,6 +7,9 @@ namespace App\States\Engine\Dtos;
 use App\States\Engine\Enums\StepStatus;
 use Spatie\LaravelData\Dto;
 
+/**
+ * @deprecated
+ */
 final class StepOutcome extends Dto
 {
     private function __construct(

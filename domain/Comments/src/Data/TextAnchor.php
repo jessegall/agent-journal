@@ -15,6 +15,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * A checked, saved place in one version of a text, every field its type needs present: a section with its lines, a
  * span of lines, or a quote with its zero-based UTF-8 byte offsets within those lines, the end exclusive. A field the
  * type does not use is null.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class TextAnchor extends Data

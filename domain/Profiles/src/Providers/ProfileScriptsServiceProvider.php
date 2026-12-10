@@ -29,7 +29,9 @@ use Domain\Scripts\Support\UnretiredScriptStatus;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\ServiceProvider;
 
-/** Supplies the profile's stored script and preparation for the session that runs it. */
+/** Supplies the profile's stored script and preparation for the session that runs it. 
+ * @deprecated
+ */
 final class ProfileScriptsServiceProvider extends ServiceProvider
 {
     public function register(): void

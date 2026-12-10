@@ -9,6 +9,8 @@ use App\Support\Data\RecordIdentity;
 /**
  * A record someone can be made responsible for, such as a task, a plan or a phase. It names itself by its stable link
  * alias and id, never by its model class.
+ *
+ * @deprecated
  */
 interface Assignable
 {

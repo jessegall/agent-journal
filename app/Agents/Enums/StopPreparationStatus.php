@@ -7,6 +7,8 @@ namespace App\Agents\Enums;
 /**
  * Where preparing a stop stands: still preparing, ready for the final checks, handed back to the actor with what to
  * do, or held because it cannot go on.
+ *
+ * @deprecated
  */
 enum StopPreparationStatus: string
 {

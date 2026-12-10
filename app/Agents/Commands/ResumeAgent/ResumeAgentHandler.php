@@ -16,6 +16,9 @@ use App\Sessions\Data\TurnRequest;
 use App\Support\Resolver\Attributes\Optional;
 use PhpOption\Option;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 
 /**

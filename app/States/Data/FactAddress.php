@@ -11,6 +11,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * Who a change is for and its inbox, captured when it happened.
+ *
+ * @deprecated
  */
 final class FactAddress extends Data
 {

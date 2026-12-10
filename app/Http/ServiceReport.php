@@ -23,6 +23,8 @@ use Psr\Log\LoggerInterface;
 /**
  * A group of the installation's services as the Services page shows it: the engine's services from the updater's last
  * observation, or the containers the agent daemon holds, asked of the daemon itself.
+ *
+ * @deprecated
  */
 final readonly class ServiceReport
 {

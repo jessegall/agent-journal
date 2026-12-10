@@ -20,6 +20,8 @@ use PhpOption\Some;
 
 /**
  * Agents as actors: an agent that exists and is not retired.
+ *
+ * @deprecated
  */
 final readonly class AgentActorProvider implements ActorProvider
 {

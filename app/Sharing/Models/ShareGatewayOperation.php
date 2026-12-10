@@ -43,6 +43,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property-read ShareGatewayEndpoint|null $shareGatewayEndpoint
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class ShareGatewayOperation extends JournalModel implements RootModel
 {

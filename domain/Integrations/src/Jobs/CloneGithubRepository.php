@@ -31,6 +31,8 @@ use Illuminate\Foundation\Queue\Queueable;
  * Clones a picked repository once the agent daemon holds its managed folder: GitHub confirms the repository again, a
  * one-clone credential is minted and only its digest kept, and the folder manager clones through the journal's relay,
  * so the GitHub token never leaves the journal.
+ *
+ * @deprecated
  */
 final class CloneGithubRepository implements ShouldQueueAfterCommit
 {

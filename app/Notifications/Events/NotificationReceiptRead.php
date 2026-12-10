@@ -8,6 +8,8 @@ use App\Notifications\Contracts\NotificationReceiptEvent;
 
 /**
  * A notification was marked read.
+ *
+ * @deprecated
  */
 final readonly class NotificationReceiptRead implements NotificationEvent, NotificationReceiptEvent
 {

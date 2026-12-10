@@ -8,6 +8,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * What the evidence says an agent's session is doing now; Unknown when the evidence cannot say.
+ *
+ * @deprecated
  */
 #[TypeScript]
 enum SessionActivityStatus: string

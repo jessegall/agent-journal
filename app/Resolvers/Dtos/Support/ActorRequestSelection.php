@@ -8,6 +8,8 @@ use App\Actors\ActorReference;
 
 /**
  * What an actor sent under one request id, as a caller asks for it.
+ *
+ * @deprecated
  */
 final readonly class ActorRequestSelection
 {

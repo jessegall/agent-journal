@@ -10,6 +10,9 @@ use App\Mcp\Tools\JournalWriteTool;
 use Domain\Documents\Support\Mcp\Concerns\PublicationArguments;
 use PhpOption\Option;
 
+/**
+ * @deprecated
+ */
 abstract class DraftWriteTool extends JournalWriteTool
 {
     use PublicationArguments;

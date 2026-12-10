@@ -9,6 +9,9 @@ use Domain\Tasks\Support\Mcp\TaskReadResult;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\Type;
 
+/**
+ * @deprecated
+ */
 abstract class TaskWriteTool extends JournalWriteTool
 {
     /**

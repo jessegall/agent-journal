@@ -14,6 +14,8 @@ use App\Support\Data\RecordIdentity;
  * only starting a sign-in and signing an account in again run it.
  *
  * @extends AccountCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class OpenSignInAttemptCommand extends AccountCommand
 {

@@ -9,6 +9,8 @@ use App\Drivers\DriverKey;
 
 /**
  * The owner renamed an account.
+ *
+ * @deprecated
  */
 final readonly class AccountRenamed implements AccountEvent, AccountsPageFact
 {

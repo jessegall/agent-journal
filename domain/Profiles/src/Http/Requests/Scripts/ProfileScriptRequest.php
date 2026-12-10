@@ -12,6 +12,8 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The profile whose script page is read, by its key in the address.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class ProfileScriptRequest extends FormRequest implements LiveSubject

@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * Where and why a line did not read as a complete tree: a byte position and a reason in plain words.
+ *
+ * @deprecated
  */
 final class TreeDiagnostic extends Dto
 {

@@ -18,6 +18,8 @@ use PhpOption\Some;
  * scope version; the token and the deadline stay the same.
  *
  * @extends SharingCommand<ShareSummary>
+ *
+ * @deprecated
  */
 #[RequiresRequestKey(retentionDays: 31, refusalDays: 365)]
 final readonly class RefreshShareScopeCommand extends SharingCommand implements ShareScopeCommand

@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One header a request came with, its values joined, or only that it was masked when its name says it holds a
  * secret.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class RequestHeaderData extends Data

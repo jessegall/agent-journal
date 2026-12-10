@@ -6,6 +6,8 @@ namespace Domain\Tasks\Enums;
 
 /**
  * What happened to a wait between two tasks: it was added, removed, or skipped with a reason.
+ *
+ * @deprecated
  */
 enum TaskDependencyChange: string
 {

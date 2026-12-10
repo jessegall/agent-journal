@@ -10,6 +10,9 @@ use App\States\Engine\Enums\RefusalCode;
 use App\Support\Exceptions\Concerns\ThrowsLater;
 use RuntimeException;
 
+/**
+ * @deprecated
+ */
 final class TaskMissing extends RuntimeException implements CodedRefusal, CommandRefusal
 {
     /**

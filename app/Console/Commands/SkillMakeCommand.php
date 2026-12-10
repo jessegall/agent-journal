@@ -17,6 +17,8 @@ use Illuminate\Support\Str;
 /**
  * Stores a new skill under a user- key from a Markdown body, as the journal's owner. The request id is printed first,
  * so a retry can send it again.
+ *
+ * @deprecated
  */
 final class SkillMakeCommand extends Command
 {

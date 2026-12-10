@@ -12,6 +12,9 @@ use Domain\Profiles\Commands\LoadScriptTemplate\LoadScriptTemplateCommand;
 use Domain\Profiles\Http\Requests\Scripts\LoadScriptTemplateRequest;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class LoadScriptTemplateController
 {
     #[DispatchesCommand(LoadScriptTemplateCommand::class)]

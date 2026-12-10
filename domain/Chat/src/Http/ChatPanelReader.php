@@ -18,6 +18,8 @@ use Domain\Chat\Http\Support\SubagentListSource;
 /**
  * Chat's panel occurrences, each under its own key and read only when selected: a folded chat per agent, an agent's
  * branch of subagents, a subagent's conversation and an agent's projects.
+ *
+ * @deprecated
  */
 final readonly class ChatPanelReader implements SharedPageDataProvider
 {

@@ -9,6 +9,8 @@ use App\Support\Resolver\Contracts\ScopeSource;
 /**
  * The path of a value in a resolver context's entry, such as the page's number a paged read takes; never an attribute
  * of a class or a parameter (doc 279).
+ *
+ * @deprecated
  */
 final readonly class EntryPath implements ScopeSource
 {

@@ -12,6 +12,8 @@ use App\Http\Pages\ListPage\Data\ListPageItemData;
 
 /**
  * How an agent shows in every list, menu and dropdown: its name, and the driver, model and project it works with now.
+ *
+ * @deprecated
  */
 final class AgentListItemData extends ListPageItemData
 {

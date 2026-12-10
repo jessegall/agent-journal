@@ -12,6 +12,8 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * One operand an operation acts on: a path relative to the working folder or absolute, a network destination, or a
  * journal record, in canonical form.
+ *
+ * @deprecated
  */
 #[MapName(SnakeCaseMapper::class)]
 final class ResourceRequest extends Data

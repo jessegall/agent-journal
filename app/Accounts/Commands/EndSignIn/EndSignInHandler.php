@@ -11,6 +11,8 @@ use App\Support\Resolver\Attributes\Lock;
 
 /**
  * Ends the attempt with its status and reason.
+ *
+ * @deprecated
  */
 final readonly class EndSignInHandler implements CommandHandler
 {

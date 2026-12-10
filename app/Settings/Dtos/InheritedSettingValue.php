@@ -9,5 +9,7 @@ use Spatie\LaravelData\Dto;
 
 /**
  * No value of its own: the setting follows its default again.
+ *
+ * @deprecated
  */
 final class InheritedSettingValue extends Dto implements SettingValue {}

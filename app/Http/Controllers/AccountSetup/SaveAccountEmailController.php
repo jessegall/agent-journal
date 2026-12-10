@@ -13,6 +13,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * Keeps the email the user gave until the account is made, then shows the password step.
+ *
+ * @deprecated
  */
 final readonly class SaveAccountEmailController
 {

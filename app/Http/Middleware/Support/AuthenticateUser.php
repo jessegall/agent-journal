@@ -21,6 +21,8 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * Makes the signed-in user the actor of this request, after the journal access policy lets them in. It runs after
  * the session authentication and before route binding, so nothing is read for a user who may not use the journal.
+ *
+ * @deprecated
  */
 final readonly class AuthenticateUser
 {

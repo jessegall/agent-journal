@@ -10,6 +10,8 @@ use Carbon\CarbonImmutable;
 
 /**
  * The default driver: the grant lives on its own record, and holds once approved until it ended or its expiry passed.
+ *
+ * @deprecated
  */
 final readonly class GrantDriver implements GrantDriverContract
 {

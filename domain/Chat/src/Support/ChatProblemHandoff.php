@@ -13,6 +13,8 @@ use Illuminate\Contracts\Routing\UrlGenerator;
 /**
  * The problems console's pair chats as Chat answers for them: and the route of a chat
  * given only when the owner is attached to it.
+ *
+ * @deprecated
  */
 final readonly class ChatProblemHandoff implements ProblemHandoff
 {

@@ -12,6 +12,8 @@ use App\Http\Enums\PageData;
  * A plan fact that changes what the plans list and the pages of a plan show.
  *
  * @phpstan-require-implements ListSubjectFact
+ *
+ * @deprecated
  */
 trait ChangesPlanList
 {

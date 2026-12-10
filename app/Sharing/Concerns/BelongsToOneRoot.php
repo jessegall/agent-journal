@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Builder;
 
 /**
  * For a sharing model whose rows are about one root record, kept in its root_type and root_id columns.
+ *
+ * @deprecated
  */
 trait BelongsToOneRoot
 {

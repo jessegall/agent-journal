@@ -11,6 +11,8 @@ use Illuminate\Http\Request;
 /**
  * The identity of one call an agent makes: its id, when the agent issued it, and the digest of its body.
  * The agent signs the three with its start token, so none of them can change on the way.
+ *
+ * @deprecated
  */
 final readonly class SignedCall
 {

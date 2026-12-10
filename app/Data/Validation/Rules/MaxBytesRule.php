@@ -9,6 +9,8 @@ use Illuminate\Contracts\Validation\ValidationRule;
 
 /**
  * Fails a text longer than the byte limit, counted in bytes rather than characters.
+ *
+ * @deprecated
  */
 final readonly class MaxBytesRule implements ValidationRule
 {

@@ -6,6 +6,8 @@ namespace Domain\Documents\Enums;
 
 /**
  * The most bytes a text upload holds in all, and the most one of its chunks holds.
+ *
+ * @deprecated
  */
 enum UploadLimit: int
 {

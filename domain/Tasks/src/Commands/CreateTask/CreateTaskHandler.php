@@ -9,6 +9,8 @@ use Domain\Tasks\Models\Task;
 
 /**
  * Files the task for its actor in the project the command names.
+ *
+ * @deprecated
  */
 final readonly class CreateTaskHandler extends TaskCommandHandler
 {

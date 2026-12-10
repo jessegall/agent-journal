@@ -9,6 +9,8 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The email setup's second step sends, which the account signs in with.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class AccountEmailRequest extends FormRequest

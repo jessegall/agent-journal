@@ -13,6 +13,8 @@ use Illuminate\Validation\Rule;
 
 /**
  * The command requests page's query: the exact operation searched for, the state, the order and the page.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class ShellRequestsRequest extends FormRequest

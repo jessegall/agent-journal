@@ -16,6 +16,8 @@ use Domain\Documents\Support\RequestEditor;
  * outcome, otherwise the draft at the expected version is the one the handler closes.
  *
  * @property-read RequestEditor $editors
+ *
+ * @deprecated
  */
 trait ClosesDrafts
 {

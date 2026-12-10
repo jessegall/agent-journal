@@ -15,6 +15,9 @@ use Domain\Scripts\Enums\DiagnosticCode;
 use Domain\Scripts\Enums\LogicOperator;
 use Domain\Scripts\Exceptions\ScriptSyntaxError;
 
+/**
+ * @deprecated
+ */
 final class ConditionParser
 {
     private const int TOKEN_LIMIT = 128;

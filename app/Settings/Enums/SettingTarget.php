@@ -6,6 +6,8 @@ namespace App\Settings\Enums;
 
 /**
  * What a settings change touched: one setting, or a group's switch.
+ *
+ * @deprecated
  */
 enum SettingTarget: string
 {

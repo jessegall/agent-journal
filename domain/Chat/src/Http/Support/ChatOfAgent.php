@@ -19,6 +19,8 @@ use Domain\Chat\Http\Pages\Agents\Sheets\AgentTerminalSheetPage;
 /**
  * The viewer's chat with an agent opens on that chat's own page; its other ways open the agent's terminal or recent
  * activity in a sheet beside the agent's own page. With no such chat yet there is none to open.
+ *
+ * @deprecated
  */
 final readonly class ChatOfAgent implements PageActionSource
 {

@@ -14,6 +14,8 @@ use PhpOption\Option;
 /**
  * Reads the public address of a share for the owner who granted it, while that owner is still the configured owner
  * and the share is active and unexpired; anyone else, or any other share, gets nothing.
+ *
+ * @deprecated
  */
 final readonly class ShareLinkRevealer
 {

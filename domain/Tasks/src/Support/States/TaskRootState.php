@@ -20,6 +20,9 @@ use Domain\Tasks\Support\States\StartPayloads\TaskStartWaitStart;
 use Domain\Tasks\Support\States\StartPayloads\TaskWorkStart;
 use Generator;
 
+/**
+ * @deprecated
+ */
 #[StateType('tasks.root', schemaVersion: 1)]
 final class TaskRootState extends SessionRootState
 {

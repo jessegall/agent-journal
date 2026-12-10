@@ -11,6 +11,9 @@ use Domain\Rules\Models\Rule;
 use Domain\Rules\Resolvers\RuleResolver;
 use PhpOption\Option;
 
+/**
+ * @deprecated
+ */
 final readonly class ProposeRuleHandler extends RuleCommandHandler
 {
     /**

@@ -17,6 +17,8 @@ use Illuminate\Support\Collection;
 
 /**
  * Checks tasks for the actor of this request, all ids in one read. Every agent and the user read every task.
+ *
+ * @deprecated
  */
 #[Scoped]
 final readonly class TaskVisibility implements TaskVisibilityContract

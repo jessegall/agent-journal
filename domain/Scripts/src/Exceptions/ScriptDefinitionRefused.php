@@ -6,6 +6,9 @@ namespace Domain\Scripts\Exceptions;
 
 use RuntimeException;
 
+/**
+ * @deprecated
+ */
 final class ScriptDefinitionRefused extends RuntimeException
 {
     public static function invalidObject(string $class): self

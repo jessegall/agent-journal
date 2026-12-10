@@ -7,6 +7,9 @@ namespace App\Drivers\Inputs\Dtos;
 use App\Data\Attributes\Rules\ExternalId;
 use Spatie\LaravelData\Dto;
 
+/**
+ * @deprecated
+ */
 final class CompactionDetail extends Dto
 {
     public function __construct(

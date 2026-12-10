@@ -14,6 +14,8 @@ use Spatie\LaravelData\Dto;
 /**
  * Where a caller asks to point in a version of a text: a section, a span of lines, or an exact quote. It is checked
  * against the version once, and only then becomes a saved TextAnchor.
+ *
+ * @deprecated
  */
 final class TextRange extends Dto
 {

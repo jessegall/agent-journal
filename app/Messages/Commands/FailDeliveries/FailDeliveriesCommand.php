@@ -11,6 +11,8 @@ use App\Messages\MessageCommand;
  * and its reason, so its sender can queue it again.
  *
  * @extends MessageCommand<null>
+ *
+ * @deprecated
  */
 final readonly class FailDeliveriesCommand extends MessageCommand
 {

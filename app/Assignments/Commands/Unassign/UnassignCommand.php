@@ -17,6 +17,8 @@ use App\Support\Data\RecordIdentity;
  * transaction.
  *
  * @extends AssignmentCommand<AssignmentResult>
+ *
+ * @deprecated
  */
 #[NeedsOneSnapshot]
 #[RetainedActorRequestKey]

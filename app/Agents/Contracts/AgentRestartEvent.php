@@ -9,6 +9,8 @@ use App\Records\Contracts\RecordChanged;
 
 /**
  * A fact about a restart of an agent's running session, which changes the restart's own record.
+ *
+ * @deprecated
  */
 interface AgentRestartEvent extends AgentEvent, RecordChanged
 {

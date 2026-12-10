@@ -8,6 +8,8 @@ use RuntimeException;
 
 /**
  * An attribute was built as a class other than the one its selection asked for.
+ *
+ * @deprecated
  */
 final class AttributeTypeUnexpected extends RuntimeException
 {

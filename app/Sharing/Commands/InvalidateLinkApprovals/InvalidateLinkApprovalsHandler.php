@@ -15,6 +15,8 @@ use Illuminate\Support\Collection;
 
 /**
  * Ends each share member's approval that rested on the removed link.
+ *
+ * @deprecated
  */
 final readonly class InvalidateLinkApprovalsHandler extends SharingCommandHandler
 {

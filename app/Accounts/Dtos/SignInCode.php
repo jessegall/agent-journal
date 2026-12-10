@@ -12,6 +12,8 @@ use Spatie\LaravelData\Dto;
 /**
  * The code the owner typed for a sign-in: room for the longest key or token a secret method takes, with the spaces a
  * paste brings; the attempt's method decides the exact limit.
+ *
+ * @deprecated
  */
 #[ValidationOnRead]
 final class SignInCode extends Dto

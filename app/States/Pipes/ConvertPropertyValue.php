@@ -11,6 +11,8 @@ use App\States\Support\StateLoading\StateArgumentList;
 
 /**
  * Casts the saved values of the state's data properties, written into it as it is restored.
+ *
+ * @deprecated
  */
 final readonly class ConvertPropertyValue implements Pipe
 {

@@ -8,6 +8,8 @@ use App\Assignments\Contracts\AssigneeProvider;
 
 /**
  * Which provider answers for one registered type of assignee, an actor type or a desk, by its type text.
+ *
+ * @deprecated
  */
 final readonly class AssigneeDefinition
 {

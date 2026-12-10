@@ -10,6 +10,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * The signed-in user a factory reset keeps, as the values the reset file needs to restore them.
+ *
+ * @deprecated
  */
 final class ResetUser extends Dto
 {

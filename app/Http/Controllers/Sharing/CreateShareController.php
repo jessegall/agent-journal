@@ -12,6 +12,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * Confirms the owner's saved preview into a share through the bus and opens the new share's page.
+ *
+ * @deprecated
  */
 final readonly class CreateShareController
 {

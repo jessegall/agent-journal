@@ -11,6 +11,8 @@ use App\Support\Resolver\Attributes\Lock;
 
 /**
  * Marks the run stopped, whoever started it.
+ *
+ * @deprecated
  */
 final readonly class MarkProcessRunStoppedHandler implements CommandHandler
 {

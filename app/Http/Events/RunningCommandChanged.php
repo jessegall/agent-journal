@@ -11,6 +11,8 @@ use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 /**
  * An agent's activity line changed: each user who shares an inbox with the agent receives the new line, once, and shows it
  * with no page read.
+ *
+ * @deprecated
  */
 final readonly class RunningCommandChanged implements ShouldBroadcast, WebEvent
 {

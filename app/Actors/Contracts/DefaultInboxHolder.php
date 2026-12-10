@@ -9,6 +9,8 @@ use App\Messages\Exceptions\InboxUnavailable;
 /**
  * An actor that names one inbox as its default, the one it is written to when nobody names another; the inbox itself
  * knows nothing of it.
+ *
+ * @deprecated
  */
 interface DefaultInboxHolder
 {

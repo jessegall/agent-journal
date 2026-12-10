@@ -9,6 +9,8 @@ use LogicException;
 /**
  * A read, list or walk started while another was still running in the same worker, as a parser or a listener that
  * reads during a read would start one.
+ *
+ * @deprecated
  */
 final class FileReadReentered extends LogicException
 {

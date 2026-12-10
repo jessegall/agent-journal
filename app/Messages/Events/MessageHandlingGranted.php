@@ -10,6 +10,8 @@ use App\Messages\Contracts\MessageWorkGranted;
 
 /**
  * A reader was granted the work of a message beside any other participating readers.
+ *
+ * @deprecated
  */
 final readonly class MessageHandlingGranted implements MessageEvent, MessageHandlingEvent, MessageWorkGranted
 {

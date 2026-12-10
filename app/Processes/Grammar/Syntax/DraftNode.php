@@ -13,6 +13,8 @@ use App\Shell\Enums\NodeType;
 /**
  * One node of a tree draft while the grammar still changes it: its range grows as words are read, and it gains its
  * children, words and redirects; it becomes a ShellNode when the draft is finished.
+ *
+ * @deprecated
  */
 final class DraftNode
 {

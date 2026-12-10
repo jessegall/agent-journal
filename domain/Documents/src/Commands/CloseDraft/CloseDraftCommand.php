@@ -15,6 +15,8 @@ use Domain\Documents\Enums\CloseCause;
  * a session run it, each after its own checks. Answers the close.
  *
  * @extends DocumentCommand<CloseResult>
+ *
+ * @deprecated
  */
 final readonly class CloseDraftCommand extends DocumentCommand
 {

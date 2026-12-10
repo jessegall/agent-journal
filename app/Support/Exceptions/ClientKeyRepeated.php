@@ -8,6 +8,8 @@ use App\Http\Navigation\Exceptions\ClientDeclarationError;
 
 /**
  * Two declarations that share a key, or whose browser prop names come out the same.
+ *
+ * @deprecated
  */
 final class ClientKeyRepeated extends ClientDeclarationError
 {

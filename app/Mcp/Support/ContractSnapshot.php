@@ -8,6 +8,9 @@ use App\Mcp\Servers\JournalServer;
 use App\States\Engine\Enums\RefusalCode;
 use Laravel\Mcp\Enums\ProtocolVersion;
 
+/**
+ * @deprecated
+ */
 final readonly class ContractSnapshot
 {
     public const string PATH = 'resources/mcp/contract-v1.json';

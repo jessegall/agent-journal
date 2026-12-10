@@ -20,6 +20,8 @@ use stdClass;
  * of each entry, unique keys within a list and the size. Whether a value suits its setting is left to the reader.
  *
  * @implements CastsAttributes<SettingsDocument, SettingsDocument>
+ *
+ * @deprecated
  */
 final class SettingsDocumentCast implements CastsAttributes
 {

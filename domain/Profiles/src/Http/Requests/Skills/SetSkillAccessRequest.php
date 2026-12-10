@@ -11,6 +11,8 @@ use Illuminate\Validation\Rule;
 
 /**
  * What one profile's agents get of a skill: no access, access, or mandatory.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class SetSkillAccessRequest extends FormRequest

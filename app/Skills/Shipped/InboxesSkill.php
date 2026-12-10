@@ -11,6 +11,8 @@ use App\Skills\Dtos\SkillSectionList;
 
 /**
  * Core's inboxes skill for inboxes and subagents, written in resources/skills/core/inboxes.md.
+ *
+ * @deprecated
  */
 final class InboxesSkill implements MandatorySkill
 {

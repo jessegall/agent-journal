@@ -11,6 +11,8 @@ use App\Skills\Dtos\SkillSectionList;
 
 /**
  * The Reminders domain's skill, written in resources/skills/reminders.md.
+ *
+ * @deprecated
  */
 final class RemindersSkill implements Skill
 {

@@ -11,6 +11,9 @@ use Domain\Tasks\Commands\SkipTaskDependency\SkipTaskDependencyCommand;
 use Domain\Tasks\Http\Requests\TaskDependencyRequest;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class SkipTaskDependencyPageController
 {
     #[DispatchesCommand(SkipTaskDependencyCommand::class)]

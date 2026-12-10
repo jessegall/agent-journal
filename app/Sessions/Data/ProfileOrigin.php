@@ -14,6 +14,8 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * Where a revision's effective start policy came from: the hash of the activated configuration it was compiled from,
  * and the origin of each effective field.
+ *
+ * @deprecated
  */
 #[MapName(SnakeCaseMapper::class)]
 final class ProfileOrigin extends Data

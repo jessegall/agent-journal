@@ -10,6 +10,8 @@ use Domain\Documents\Models\Document;
 
 /**
  * The base of every Documents handler, with the revision check opening and settling a document share.
+ *
+ * @deprecated
  */
 abstract readonly class DocumentCommandHandler implements CommandHandler
 {

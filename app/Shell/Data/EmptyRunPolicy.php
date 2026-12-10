@@ -13,6 +13,8 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * What a run with no output means: invalid, or a success the tool states by emitting nothing, shown with a fixed
  * summary such as "Type check completed; this mode emits no success text."
+ *
+ * @deprecated
  */
 #[MapName(SnakeCaseMapper::class)]
 final class EmptyRunPolicy extends Data

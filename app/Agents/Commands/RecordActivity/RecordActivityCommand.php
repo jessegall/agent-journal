@@ -12,6 +12,8 @@ use App\Agents\Enums\ActivityType;
  * Writes what an actor did as an entry of its activity; only a narration and an agent's post to a user's inbox run it.
  *
  * @extends AgentCommand<null>
+ *
+ * @deprecated
  */
 final readonly class RecordActivityCommand extends AgentCommand
 {

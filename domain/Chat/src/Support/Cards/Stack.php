@@ -9,6 +9,8 @@ use Domain\Chat\Enums\ElementType;
 
 /**
  * Elements shown one under another, in order.
+ *
+ * @deprecated
  */
 final readonly class Stack implements DockElement
 {

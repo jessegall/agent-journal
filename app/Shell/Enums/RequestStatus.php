@@ -15,6 +15,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * Where a command request stands. Each state names what is still owed and the one
  * command that moves it on; no state is left by a timeout, a skip, an unreadable mark or a waiver.
+ *
+ * @deprecated
  */
 #[TypeScript]
 enum RequestStatus: string

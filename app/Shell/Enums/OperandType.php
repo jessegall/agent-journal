@@ -6,6 +6,8 @@ namespace App\Shell\Enums;
 
 /**
  * What an operand or an option value of a declared command stands for.
+ *
+ * @deprecated
  */
 enum OperandType: string
 {

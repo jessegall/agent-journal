@@ -9,6 +9,8 @@ use Spatie\LaravelData\Data;
 /**
  * What the project manager answered for one operation: the operation, generation and folder it echoes, the folder's
  * identity, the capabilities it probed and, when the folder cannot be used, why.
+ *
+ * @deprecated
  */
 final class ProjectFolderReceiptData extends Data
 {

@@ -10,6 +10,8 @@ use Carbon\CarbonImmutable;
 /**
  * How many minutes a share lasts: one minute to thirty days, seven days when the owner names none. A request fills in
  * the seven days before it builds the command, so the command always carries the minutes.
+ *
+ * @deprecated
  */
 final readonly class ShareDuration
 {

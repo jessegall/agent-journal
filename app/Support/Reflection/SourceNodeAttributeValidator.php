@@ -12,6 +12,8 @@ use WeakMap;
  * Whether a TypeScript transformer's source node, a class or a property read natively or from source without loading
  * it, carries an attribute, asked through the node's own API once per node and attribute. The answers are kept by
  * node, so a node no one holds any longer takes its answers with it, and they never join the class-name catalogue.
+ *
+ * @deprecated
  */
 final class SourceNodeAttributeValidator
 {

@@ -6,6 +6,8 @@ namespace App\Processes\Enums;
 
 /**
  * The stream an output chunk was read from; Merged when a segment's standard output and error share one pipe.
+ *
+ * @deprecated
  */
 enum OutputStream: string
 {

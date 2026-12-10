@@ -11,6 +11,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * One stop of an agent's session, by the id of its stop hook call: what a stop check is kept under.
+ *
+ * @deprecated
  */
 final class StopIdentity extends Dto
 {

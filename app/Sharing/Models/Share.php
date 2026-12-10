@@ -101,6 +101,8 @@ use PhpOption\Some;
  * @property-read ShareSummary $summary
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 #[Hidden(['token_digest', 'token_ciphertext'])]
 final class Share extends JournalModel implements KeptGrant, Numbered, ProjectOwned, RootModel

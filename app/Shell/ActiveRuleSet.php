@@ -13,6 +13,8 @@ use App\Shell\Exceptions\ShellRuleConflict;
 /**
  * The rules one request classifies with, made from what it is handed: Core's built-ins, the module bundles the project
  * owner activated, and the project's active approved rules, exact replacements included.
+ *
+ * @deprecated
  */
 final readonly class ActiveRuleSet
 {

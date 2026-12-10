@@ -11,6 +11,8 @@ use Domain\Tasks\TaskCommand;
  * brings the task's work back on top of the caller's stack.
  *
  * @extends TaskCommand<null>
+ *
+ * @deprecated
  */
 final readonly class FocusTaskCommand extends TaskCommand
 {

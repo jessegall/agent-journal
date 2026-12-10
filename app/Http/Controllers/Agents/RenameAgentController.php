@@ -11,6 +11,9 @@ use App\Http\Requests\Agents\RenameAgentRequest;
 use App\Http\Responses\PageActionResponder;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class RenameAgentController
 {
     #[DispatchesCommand(RenameAgentCommand::class)]

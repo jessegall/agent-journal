@@ -14,6 +14,8 @@ use Spatie\LaravelData\Dto;
 /**
  * Closing words that open at their first byte with ![reply:inbox=INBOX_ID,message=NUMBER] and one space or line
  * break: the agent's reply to that message of that inbox, sent as the bytes after the delimiter, unchanged.
+ *
+ * @deprecated
  */
 final class TaggedReply extends Dto
 {

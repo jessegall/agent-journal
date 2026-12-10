@@ -43,6 +43,8 @@ use PhpOption\Option;
  * @method SkillResolver<T> updatedSince(CarbonImmutable $moment)
  * @method SkillResolver<T> ofNumberGroup(string $numberGroupId)
  * @method SkillResolver<T> forSkillRequest(string $skillRequestId)
+ *
+ * @deprecated
  */
 class SkillResolver extends ModelResolver
 {

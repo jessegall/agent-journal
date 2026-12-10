@@ -15,6 +15,8 @@ use App\Processes\Grammar\Unparsed\UnparsedCommand;
  * command: the time budget and the start checked, then the reader for its kind.
  *
  * @implements PipelineDefinition<UnparsedCommand, NodeRead>
+ *
+ * @deprecated
  */
 final readonly class ReadCommandPipeline implements PipelineDefinition
 {

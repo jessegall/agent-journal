@@ -13,6 +13,9 @@ use App\States\Engine\Enums\RefusalCode;
 use App\Support\Data\RecordIdentity;
 use RuntimeException;
 
+/**
+ * @deprecated
+ */
 final class AssignmentConflict extends RuntimeException implements CodedRefusal, CommandRefusal, RefusalRecovery
 {
     use RendersRefusal;

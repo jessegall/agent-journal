@@ -18,6 +18,8 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * Phases as linkable records, read and changed by every signed-in actor like their plans. A phase is numbered
  * within its plan, so a bare phase number names no phase; it is linked from its plan's pages by id.
+ *
+ * @deprecated
  */
 #[Scoped]
 final readonly class PhaseLinkSource implements RecordProvider

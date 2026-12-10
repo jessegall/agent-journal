@@ -16,6 +16,8 @@ use PhpOption\Option;
 /**
  * Once the agent a problem was handed to reads that message, notifies the owner's pages, so the row moves from Sent to
  * looking at it; anyone else's read of it changes nothing.
+ *
+ * @deprecated
  */
 final readonly class NotifyProblemHandoffRead implements Listener
 {

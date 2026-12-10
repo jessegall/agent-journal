@@ -12,6 +12,8 @@ use App\Processes\ProcessCommand;
  * run it.
  *
  * @extends ProcessCommand<null>
+ *
+ * @deprecated
  */
 final readonly class MarkSegmentRunCaptureCommand extends ProcessCommand
 {

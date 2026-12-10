@@ -6,6 +6,9 @@ namespace Domain\Scripts\Data;
 
 use Spatie\LaravelData\Data;
 
+/**
+ * @deprecated
+ */
 final class DispatchArgument extends Data
 {
     /**

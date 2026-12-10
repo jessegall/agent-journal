@@ -14,6 +14,8 @@ use App\Shell\Enums\ParseOutcome;
 /**
  * Splits a source into tokens and reads its here-document bodies; text that cannot be read stops the analysis with the
  * lexer's own reason, the size limit, the time limit or the invalid text, at the byte in the whole line.
+ *
+ * @deprecated
  */
 final readonly class ScanToken implements Pipe
 {

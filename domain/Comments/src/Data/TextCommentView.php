@@ -14,6 +14,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A comment about a place in the record's text, as a list shows it, with the place it points at.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class TextCommentView extends Data implements CommentView

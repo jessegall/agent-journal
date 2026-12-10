@@ -9,6 +9,8 @@ use App\Records\Dtos\RecordStanding;
 
 /**
  * Whether a record still asks for attention, or was settled as needing none.
+ *
+ * @deprecated
  */
 enum AttentionStatus: string
 {

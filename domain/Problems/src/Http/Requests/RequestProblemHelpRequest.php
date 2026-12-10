@@ -13,6 +13,8 @@ use Illuminate\Container\Attributes\Scoped;
  * note.
  *
  * @extends DataFormRequest<ProblemHandoff>
+ *
+ * @deprecated
  */
 #[Scoped]
 final class RequestProblemHelpRequest extends DataFormRequest

@@ -9,6 +9,8 @@ use InvalidArgumentException;
 /**
  * The foreground seconds setting holds a value outside what an agent may be kept waiting, so the journal does not
  * start with it.
+ *
+ * @deprecated
  */
 final class ForegroundSecondsInvalid extends InvalidArgumentException
 {

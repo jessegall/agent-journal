@@ -16,6 +16,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * The welcome setup's step that asks where the project is: a GitHub repository, or a project on the owner's machine,
  * which a hosted journal reaches through a one-time command and a journal on the machine finds as a folder.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ConnectPage extends SetupStepPageLayout

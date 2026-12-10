@@ -17,6 +17,8 @@ use Illuminate\Validation\Validator;
  * A new comment: its record, its text, its submission key and, only for a text comment, the version and place it
  * points at. No anchor field means the whole record; a mixed or partial set is refused, and no author or session is
  * ever taken from the request.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class PostCommentRequest extends RecordTargetRequest

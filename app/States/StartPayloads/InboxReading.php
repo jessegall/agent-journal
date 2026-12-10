@@ -8,6 +8,8 @@ use App\States\Contracts\StartPayload;
 
 /**
  * An agent's reading of one inbox: the inbox it reads and the agent that reads it.
+ *
+ * @deprecated
  */
 final readonly class InboxReading implements StartPayload
 {

@@ -8,6 +8,8 @@ use App\States\Contracts\Events\Event;
 
 /**
  * A fact about project rules: every event of that subject implements it, so a listener typed on it receives them all.
+ *
+ * @deprecated
  */
 interface RuleEvent extends Event
 {

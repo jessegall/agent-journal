@@ -10,6 +10,8 @@ use App\Sessions\SessionCommand;
  * Opens the session's stack on its base states; only the opening of a session runs it.
  *
  * @extends SessionCommand<null>
+ *
+ * @deprecated
  */
 final readonly class OpenSessionStackCommand extends SessionCommand
 {

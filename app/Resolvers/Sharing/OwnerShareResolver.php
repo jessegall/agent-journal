@@ -16,6 +16,8 @@ use PhpOption\Option;
  * The share of this id granted by the owner; none when the owner granted no such share.
  *
  * @extends AbstractResolver<Option<Share>>
+ *
+ * @deprecated
  */
 final class OwnerShareResolver extends AbstractResolver
 {

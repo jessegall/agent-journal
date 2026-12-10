@@ -12,6 +12,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * The fixed relations of one shareable record type, read once at boot.
+ *
+ * @deprecated
  */
 final class ShareRelationSet extends Dto
 {

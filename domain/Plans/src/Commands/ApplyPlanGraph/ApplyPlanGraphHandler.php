@@ -22,6 +22,8 @@ use Generator;
 /**
  * Applies the planner's kept suggestion as one change of the plan's waits at the version it was made for, then keeps
  * the inverse change so the planner can undo it.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class ApplyPlanGraphHandler extends PlanCommandHandler

@@ -8,6 +8,8 @@ use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 
 /**
  * A third GitHub sign-in while two still run in the same session: cancel one of them or start again later.
+ *
+ * @deprecated
  */
 final class GithubDeviceAttemptsFull extends ConflictHttpException
 {

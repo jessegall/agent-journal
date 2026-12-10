@@ -12,7 +12,9 @@ use App\Projects\Events\ProjectFolderPrepared;
 use App\States\Contracts\Events\Event;
 use Illuminate\Container\Attributes\Singleton;
 
-/** Commands and events that their owners expose for use in scripts. */
+/** Commands and events that their owners expose for use in scripts. 
+ * @deprecated
+ */
 #[Singleton]
 final class ScriptClassRegistry
 {

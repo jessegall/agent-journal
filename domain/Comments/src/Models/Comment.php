@@ -50,6 +50,8 @@ use PhpOption\Option;
  * @property-read RecordIdentity $target
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class Comment extends JournalModel implements RootModel, Shareable
 {

@@ -7,6 +7,8 @@ namespace App\Http\Navigation\Declarations;
 /**
  * A sidebar group a domain owns, keyed within that domain: its label heads the root items of any domain that name its
  * full key, such as web.agents.
+ *
+ * @deprecated
  */
 final readonly class SidebarGroup
 {

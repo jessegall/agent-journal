@@ -16,6 +16,8 @@ use Illuminate\Support\Collection;
 
 /**
  * Queues a watch for each running turn whose watch stopped a minute or more ago.
+ *
+ * @deprecated
  */
 final readonly class WatchUnwatchedTurnsHandler implements CommandHandler
 {

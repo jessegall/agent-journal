@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One page of the repositories the owner's connected account can read, the words they were searched by, and the
  * page to read on, none on the last page.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class RepositoryPageData extends Data

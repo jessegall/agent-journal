@@ -11,6 +11,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * Every step of one walk, in order, as it is kept with the hook call.
+ *
+ * @deprecated
  */
 final class RecordedStepList extends Data
 {

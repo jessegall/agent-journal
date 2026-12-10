@@ -10,6 +10,8 @@ use Illuminate\Http\Response;
 /**
  * Serves the launcher bundle a linked folder's stub asked for by its digest; a digest the journal does not serve is
  * not found.
+ *
+ * @deprecated
  */
 final readonly class TerminalBundleController
 {

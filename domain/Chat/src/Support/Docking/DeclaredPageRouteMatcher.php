@@ -16,6 +16,8 @@ use PhpOption\Some;
 /**
  * Turns an address a record card names into the declared page it serves, with its route arguments; an address that
  * serves no declared page, or none at all, opens nothing.
+ *
+ * @deprecated
  */
 final readonly class DeclaredPageRouteMatcher
 {

@@ -25,6 +25,9 @@ use Generator;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Str;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 final readonly class MarkContextStartHandler extends ChatCommandHandler
 {

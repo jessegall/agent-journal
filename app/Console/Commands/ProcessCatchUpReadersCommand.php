@@ -11,6 +11,8 @@ use Illuminate\Console\Command;
 /**
  * Reads on every recently written output whose live reader may have missed a chunk, so a lost last chunk is read
  * within the minute.
+ *
+ * @deprecated
  */
 final class ProcessCatchUpReadersCommand extends Command
 {

@@ -9,6 +9,8 @@ use App\Support\Data\RecordIdentity;
 
 /**
  * One record whose holder actually changed, with its assignment before and after.
+ *
+ * @deprecated
  */
 final readonly class AssignmentChange
 {

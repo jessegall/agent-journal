@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A profile as a page or an agent sees it: the key a start names, its name and what it does.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ProfileResource extends Resource

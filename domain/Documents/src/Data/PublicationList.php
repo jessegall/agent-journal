@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One page of a list, and whether a next page follows.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class PublicationList extends Data

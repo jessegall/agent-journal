@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * Which part of a record's text a read asks for: a section, a line range, only its bullets, only the lines holding
  * some words, and whether the whole of it is wanted past the usual bound. Asking for none of them reads the outline.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class TextSelection extends Data

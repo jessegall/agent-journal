@@ -21,6 +21,8 @@ use Illuminate\Http\Client\RequestException;
 /**
  * A service's last thousand log lines: an engine service's as the updater last wrote them, an agent container's
  * asked of the agent daemon. Only a service the page lists is read.
+ *
+ * @deprecated
  */
 final readonly class ServiceLogReader
 {

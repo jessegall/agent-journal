@@ -7,6 +7,8 @@ namespace App\Support\Concerns;
 /**
  * Writes a set of a model's new rows in one insert, for rows that raise no fact of their own: each row is built by
  * the model's own constructor first, so its id, casts and timestamps are the ones a save would write.
+ *
+ * @deprecated
  */
 trait InsertsRecordSets
 {

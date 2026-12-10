@@ -6,6 +6,8 @@ namespace App\Sessions\Enums;
 
 /**
  * Where a started session stands: active until it is stopped or its agent retires, then ended.
+ *
+ * @deprecated
  */
 enum SessionStatus: string
 {

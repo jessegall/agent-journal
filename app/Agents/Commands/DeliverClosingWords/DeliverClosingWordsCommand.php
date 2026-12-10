@@ -13,6 +13,8 @@ use App\States\Data\StackTarget;
  * The existing reply and the shared inbox are read without row locks.
  *
  * @extends AgentCommand<null>
+ *
+ * @deprecated
  */
 #[NeedsOneSnapshot]
 final readonly class DeliverClosingWordsCommand extends AgentCommand

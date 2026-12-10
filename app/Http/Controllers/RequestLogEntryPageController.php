@@ -9,6 +9,8 @@ use Inertia\Response;
 
 /**
  * Opens a particular request inside the settings log.
+ *
+ * @deprecated
  */
 final readonly class RequestLogEntryPageController extends JournalController
 {

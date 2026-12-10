@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One recent start on an account in the account list, linking to the start's account page.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class AccountStartData extends Data

@@ -11,6 +11,8 @@ use App\Settings\SettingKey;
 
 /**
  * A named group of settings, always enabled.
+ *
+ * @deprecated
  */
 final readonly class SettingGroup implements GroupDeclaration
 {

@@ -12,6 +12,8 @@ use Spatie\LaravelData\Dto;
 /**
  * One frame's settled tick: its stack, its frame id and the server time its settled invocation started, written to
  * the microsecond.
+ *
+ * @deprecated
  */
 final class FrameSettlement extends Dto
 {

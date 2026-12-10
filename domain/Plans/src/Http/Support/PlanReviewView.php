@@ -22,6 +22,8 @@ use Spatie\LaravelData\Optional;
 /**
  * Builds a plan's review for its reader in a bounded read: the actions its state allows, the number of the review asked for, the latest approval
  * and the latest request for changes. The plan itself is read live: it cannot change while it is under review.
+ *
+ * @deprecated
  */
 final readonly class PlanReviewView
 {

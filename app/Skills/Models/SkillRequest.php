@@ -32,6 +32,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property-read Skill $skill
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class SkillRequest extends JournalModel implements RootModel
 {

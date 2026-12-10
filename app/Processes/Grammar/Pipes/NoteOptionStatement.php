@@ -11,6 +11,8 @@ use App\Processes\Grammar\Unparsed\UnparsedOptionStatement;
 
 /**
  * Notes why the shell option statement at the cursor is not supported, before it is read as a simple command.
+ *
+ * @deprecated
  */
 final readonly class NoteOptionStatement implements Pipe
 {

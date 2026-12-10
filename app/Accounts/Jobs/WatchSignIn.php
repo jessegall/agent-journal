@@ -14,6 +14,8 @@ use Illuminate\Foundation\Queue\Queueable;
 /**
  * Watches a sign-in that runs in a container: each look starts its login, shows its challenge or ends it, and a
  * sign-in that still runs is looked at again a little later, so no worker waits on it.
+ *
+ * @deprecated
  */
 final class WatchSignIn implements ShouldQueueAfterCommit
 {

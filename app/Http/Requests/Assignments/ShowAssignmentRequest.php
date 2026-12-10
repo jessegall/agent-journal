@@ -10,6 +10,8 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * Which record to show the holder of.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class ShowAssignmentRequest extends FormRequest

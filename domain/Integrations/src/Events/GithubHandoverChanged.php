@@ -8,6 +8,8 @@ use Domain\Integrations\Enums\GithubHandoverStatus;
 
 /**
  * An owner asked for a GitHub CLI handover, or its script handed the login over.
+ *
+ * @deprecated
  */
 final readonly class GithubHandoverChanged implements IntegrationEvent
 {

@@ -9,6 +9,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The props of a record's share part: the reference users share it by, such as report 12.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class RecordShareSectionData extends Data

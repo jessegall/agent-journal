@@ -15,6 +15,8 @@ use Illuminate\Support\Collection;
  * The profiles the user sees, current and retired, by key, as many as a list shows, with their skill access.
  *
  * @extends AbstractResolver<Collection<int, Profile>>
+ *
+ * @deprecated
  */
 final class ListedProfileResolver extends AbstractResolver
 {

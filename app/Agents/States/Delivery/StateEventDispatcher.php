@@ -21,6 +21,8 @@ use stdClass;
 
 /**
  * Carries an event's captured scope through Laravel's dispatch and transaction scheduling.
+ *
+ * @deprecated
  */
 final class StateEventDispatcher extends Dispatcher
 {

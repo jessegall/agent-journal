@@ -21,6 +21,9 @@ use Generator;
 use PhpOption\None;
 use PhpOption\Option;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 final readonly class AcceptTurnPromptHandler implements CommandHandler
 {

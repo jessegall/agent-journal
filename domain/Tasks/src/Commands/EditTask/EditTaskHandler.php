@@ -12,6 +12,9 @@ use Domain\Tasks\Exceptions\TaskRevisionChanged;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resolvers\TaskResolver;
 
+/**
+ * @deprecated
+ */
 final readonly class EditTaskHandler extends TaskCommandHandler implements TaskTargetHandler
 {
     /**

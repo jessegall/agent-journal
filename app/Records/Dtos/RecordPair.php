@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * The two records a link joins: the one it starts from and the one it points to.
+ *
+ * @deprecated
  */
 final class RecordPair extends Dto
 {

@@ -14,6 +14,8 @@ use Spatie\LaravelData\Dto;
  * A reader's judgement of a finished segment's output: its records, every problem found
  * at once, the counts and progress the output states, and the outcome it claims. It is evidence for a result, never a
  * result receipt.
+ *
+ * @deprecated
  */
 final class ReaderResult extends Dto
 {

@@ -16,6 +16,9 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Contracts\HasUriTemplate;
 use Laravel\Mcp\Support\UriTemplate;
 
+/**
+ * @deprecated
+ */
 #[Name('report')]
 #[MimeType('text/markdown')]
 #[Description('The Markdown of a filed report.')]

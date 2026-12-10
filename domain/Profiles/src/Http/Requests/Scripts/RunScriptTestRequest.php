@@ -10,6 +10,8 @@ use Illuminate\Container\Attributes\Scoped;
 
 /**
  * @extends DataFormRequest<RunScriptTestInput>
+ *
+ * @deprecated
  */
 #[Scoped]
 final class RunScriptTestRequest extends DataFormRequest

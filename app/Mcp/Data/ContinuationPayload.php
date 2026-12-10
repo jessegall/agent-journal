@@ -11,6 +11,8 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
  * The signed part of a continuation cursor: who it was issued to, until when, and where the read goes on.
+ *
+ * @deprecated
  */
 #[MapName(SnakeCaseMapper::class)]
 final class ContinuationPayload extends Data

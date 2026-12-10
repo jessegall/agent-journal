@@ -14,6 +14,9 @@ use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskDependency;
 use PhpOption\Option;
 
+/**
+ * @deprecated
+ */
 final readonly class SkipTaskDependencyHandler extends TaskCommandHandler
 {
     use LocksTaskGraph;

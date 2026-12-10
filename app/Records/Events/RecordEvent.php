@@ -8,5 +8,7 @@ use App\States\Contracts\Events\Event;
 
 /**
  * Something happened to a record, its numbers or its settings.
+ *
+ * @deprecated
  */
 interface RecordEvent extends Event {}

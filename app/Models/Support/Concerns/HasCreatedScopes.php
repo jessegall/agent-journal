@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\Builder;
 /**
  * The scopes of a journal model by the moment its records were made; the resolver scopes leave them out for a model
  * without a created column.
+ *
+ * @deprecated
  */
 trait HasCreatedScopes
 {

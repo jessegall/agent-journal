@@ -11,6 +11,8 @@ use Spatie\LaravelData\Transformers\Transformer;
 
 /**
  * Writes a string value, such as a profile key, as the text it travels as.
+ *
+ * @deprecated
  */
 final class StringValueTransformer implements Transformer
 {

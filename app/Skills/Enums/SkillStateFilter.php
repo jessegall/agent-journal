@@ -12,6 +12,8 @@ use App\Http\View\Skills\SkillItem;
  * The Skills page's filters: every skill, which it shows when none is chosen, the ones on, or the ones off.
  *
  * @implements ItemFilter<SkillItem>
+ *
+ * @deprecated
  */
 enum SkillStateFilter: string implements ItemFilter
 {

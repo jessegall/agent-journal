@@ -11,6 +11,8 @@ use Illuminate\Support\Collection;
  * Resolves every record: each of the ids, a missing one refused, or all the scope keeps in its order.
  *
  * @extends ModelResolverDelegate<Collection<int, Model>>
+ *
+ * @deprecated
  */
 final class CollectionResolver extends ModelResolverDelegate
 {

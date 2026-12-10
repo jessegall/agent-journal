@@ -10,6 +10,8 @@ use App\Messages\Data\DraftQuestionsData;
 
 /**
  * The questions of the draft producer registered for a noun; a noun with none is unavailable. No record is read.
+ *
+ * @deprecated
  */
 final readonly class DraftQuestionsRead
 {

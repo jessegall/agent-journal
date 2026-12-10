@@ -8,6 +8,9 @@ use App\Actors\ActorReference;
 use App\Models\Support\Accessor;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 
+/**
+ * @deprecated
+ */
 trait HasCreator
 {
     /** @return Attribute<ActorReference, never> */

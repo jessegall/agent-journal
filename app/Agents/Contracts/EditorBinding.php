@@ -9,6 +9,8 @@ use App\Agents\Support\EditorInbox;
 
 /**
  * An agent's binding to the inbox it edits through, as a domain that gives agents editors keeps it.
+ *
+ * @deprecated
  */
 interface EditorBinding
 {

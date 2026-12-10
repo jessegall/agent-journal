@@ -23,6 +23,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * reminder row so its due time shows in the viewer's own time.
  *
  * @extends ListPageLayout<Reminder>
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class RemindersPage extends ListPageLayout

@@ -12,6 +12,8 @@ use Domain\Plans\PlanCommand;
  * phase's last task change is accepted.
  *
  * @extends PlanCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class RecordPhaseVerificationCommand extends PlanCommand
 {

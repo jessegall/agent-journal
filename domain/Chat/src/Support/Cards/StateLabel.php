@@ -11,6 +11,8 @@ use Domain\Chat\Enums\StateMark;
 
 /**
  * A short state word in its tone, such as Running or Failed.
+ *
+ * @deprecated
  */
 final readonly class StateLabel implements DockElement
 {

@@ -9,6 +9,8 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The public id of one running GitHub sign-in, sent in the body of its exchange or its cancel.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class GithubDevicePollRequest extends FormRequest

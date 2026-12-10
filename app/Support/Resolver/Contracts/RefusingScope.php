@@ -14,6 +14,8 @@ use Illuminate\Database\Eloquent\Model;
  * @template M of Model
  *
  * @extends RecordScope<M>
+ *
+ * @deprecated
  */
 interface RefusingScope extends RecordScope
 {

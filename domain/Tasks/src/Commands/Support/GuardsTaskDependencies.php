@@ -16,6 +16,8 @@ use PhpOption\Option;
 /**
  * The rules every change of a wait follows, whether one wait changes or several at once, and the walk that refuses a
  * wait that would close a cycle; run under the graph lock, so no other change moves the graph meanwhile.
+ *
+ * @deprecated
  */
 trait GuardsTaskDependencies
 {

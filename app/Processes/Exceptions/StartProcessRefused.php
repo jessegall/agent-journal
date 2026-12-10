@@ -13,6 +13,8 @@ use RuntimeException;
 /**
  * A watched command was not started: the calling session runs in no container, or the shell admission refused its
  * line.
+ *
+ * @deprecated
  */
 final class StartProcessRefused extends RuntimeException implements CodedRefusal, CommandRefusal
 {

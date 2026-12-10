@@ -11,6 +11,8 @@ use Domain\Chat\Support\Cards\DockDestination;
 
 /**
  * Lets a card open a page that some domain declared; the page checks the viewer's access again when it opens.
+ *
+ * @deprecated
  */
 final readonly class DestinationGate implements DestinationGateContract
 {

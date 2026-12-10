@@ -7,7 +7,9 @@ namespace App\Search\Dtos\Support;
 use App\Search\Dtos\BufferedHit;
 use App\Search\Dtos\SearchResult;
 
-/** The buffered hits a refresh kept, with their current search results by identity. */
+/** The buffered hits a refresh kept, with their current search results by identity. 
+ * @deprecated
+ */
 final readonly class BufferedSearchMatch
 {
     /**

@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One tab of the Services page: the engine's services as the updater last observed them, and when, or the agent
  * daemon's containers; unavailable when no updater observes the installation or the daemon cannot be reached.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ServicesPageData extends Data

@@ -17,6 +17,9 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Contracts\HasUriTemplate;
 use Laravel\Mcp\Support\UriTemplate;
 
+/**
+ * @deprecated
+ */
 #[Name('memory')]
 #[MimeType('application/json')]
 #[Description('One of your memories, with the same fields and continuation as memories_read.')]

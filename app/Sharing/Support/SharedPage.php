@@ -8,6 +8,8 @@ namespace App\Sharing\Support;
  * What one public read returns, fully read before its transaction commits: either a denial, or the record's title,
  * published version and body, the linked records to go on to and a page of its owned children with where the next
  * page starts. A HEAD read carries no body.
+ *
+ * @deprecated
  */
 final readonly class SharedPage
 {

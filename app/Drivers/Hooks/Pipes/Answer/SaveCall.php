@@ -17,6 +17,8 @@ use App\States\Engine\AnsweredStackSave;
 /**
  * Saves the stack as the answer left it, records the call with its reply and steps so a retry gets the same bytes,
  * links the two and hands the reply out.
+ *
+ * @deprecated
  */
 final readonly class SaveCall implements Pipe
 {

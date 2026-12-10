@@ -14,6 +14,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A document at its History tab: its closed revisions.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class DocumentHistoryPage extends DocumentShowPageLayout

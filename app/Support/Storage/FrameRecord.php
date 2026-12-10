@@ -13,6 +13,8 @@ use Carbon\CarbonImmutable;
 /**
  * A frame as it is stored: its id, the type and subject its state is rebuilt as, whether it is the bottom, the version
  * it was stored in, and the server time it entered the stack.
+ *
+ * @deprecated
  */
 final readonly class FrameRecord
 {

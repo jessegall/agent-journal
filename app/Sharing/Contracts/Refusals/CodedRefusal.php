@@ -8,6 +8,8 @@ use App\States\Engine\Enums\RefusalCode;
 
 /**
  * A refusal an MCP caller is shown with its code; its exception message is the safe text it reads.
+ *
+ * @deprecated
  */
 interface CodedRefusal
 {

@@ -9,6 +9,8 @@ use Domain\Integrations\Contracts\IntegrationAccountEvent;
 
 /**
  * An owner disconnected an account: the journal reads nothing more with it.
+ *
+ * @deprecated
  */
 final readonly class IntegrationAccountDisconnected implements IntegrationAccountEvent
 {

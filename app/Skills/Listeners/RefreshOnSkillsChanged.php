@@ -11,6 +11,8 @@ use Illuminate\Contracts\Bus\Dispatcher;
 
 /**
  * Wakes catalogue publication after an edit commits.
+ *
+ * @deprecated
  */
 final readonly class RefreshOnSkillsChanged implements Listener
 {

@@ -13,6 +13,9 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 
+/**
+ * @deprecated
+ */
 #[Name('script_drafts_read')]
 #[DispatchesCommand(ReadScriptDraftCommand::class)]
 #[Description('Read the working script and its version for the bound profile.')]

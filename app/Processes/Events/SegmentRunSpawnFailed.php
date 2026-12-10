@@ -8,6 +8,8 @@ use App\Processes\Contracts\SegmentRunEvent;
 
 /**
  * A segment of a run could not start its process.
+ *
+ * @deprecated
  */
 final readonly class SegmentRunSpawnFailed implements ProcessEvent, SegmentRunEvent
 {

@@ -17,6 +17,8 @@ use Illuminate\Http\JsonResponse;
 /**
  * Makes the one line that hands the GitHub CLI's login to the journal: over its own no-store request, so the code it
  * holds reaches no page prop, history entry or log.
+ *
+ * @deprecated
  */
 final readonly class IssueGithubHandoverController
 {

@@ -52,6 +52,8 @@ use PhpOption\Option;
  * @method ProcessRunResolver<T> oldestFirst()
  * @method ProcessRunResolver<T> updatedSince(CarbonImmutable $moment)
  * @method ProcessRunResolver<T> ofProject(string $projectId)
+ *
+ * @deprecated
  */
 class ProcessRunResolver extends ModelResolver
 {

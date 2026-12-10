@@ -11,6 +11,8 @@ use Throwable;
 /**
  * Refuses an inbox's member set: an empty one, one that names an actor twice, an actor the journal does not know or
  * admit, the journal itself named by another actor, or a set its opener is not part of.
+ *
+ * @deprecated
  */
 final class InvalidInboxMemberGroup extends RuntimeException implements CommandRefusal
 {

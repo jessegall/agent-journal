@@ -12,6 +12,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * A container's state as Docker inspects it: whether it runs, and the code it exited with once it stopped.
+ *
+ * @deprecated
  */
 final class ContainerState extends Dto
 {

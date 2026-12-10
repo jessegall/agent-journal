@@ -6,6 +6,8 @@ namespace App\Processes\Enums;
 
 /**
  * How a command segment joins the segment after it.
+ *
+ * @deprecated
  */
 enum SegmentJoin: string
 {

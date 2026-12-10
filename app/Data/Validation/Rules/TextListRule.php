@@ -9,6 +9,8 @@ use Illuminate\Contracts\Validation\ValidationRule;
 
 /**
  * Fails a value that is not a list of texts, or holds an empty text or one past the character limit.
+ *
+ * @deprecated
  */
 final readonly class TextListRule implements ValidationRule
 {

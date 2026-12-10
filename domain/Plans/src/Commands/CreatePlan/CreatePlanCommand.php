@@ -15,6 +15,8 @@ use Domain\Plans\PlanCommand;
  * Creates a planned plan of a project with its title, brief and type and answers its id; it records who created it.
  *
  * @extends PlanCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class CreatePlanCommand extends PlanCommand implements ProjectTarget
 {

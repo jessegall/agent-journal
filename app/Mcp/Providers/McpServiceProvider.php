@@ -29,6 +29,8 @@ use PhpOption\Option;
 /**
  * Serves the journal's MCP server on its signed route, limits each agent session to 120 calls a minute and prunes
  * expired retained pages daily.
+ *
+ * @deprecated
  */
 final class McpServiceProvider extends ServiceProvider
 {

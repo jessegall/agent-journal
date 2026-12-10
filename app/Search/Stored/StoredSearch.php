@@ -9,6 +9,8 @@ use App\Search\Exceptions\SearchRestartRequired;
 /**
  * One search as the cache keeps it: the hash of the owner it is bound to, its retained positions oldest first, and
  * each position by its id.
+ *
+ * @deprecated
  */
 final readonly class StoredSearch
 {

@@ -6,6 +6,8 @@ namespace App\Agents\Enums;
 
 /**
  * Where a started driver runs: on the protected host, or entirely inside an admitted container.
+ *
+ * @deprecated
  */
 enum ExecutionModeType: string
 {

@@ -82,6 +82,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property-read ReportView $view
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class Report extends JournalModel implements
     Commentable,

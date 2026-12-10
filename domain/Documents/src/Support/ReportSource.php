@@ -24,6 +24,8 @@ use Illuminate\Support\Collection;
 
 /**
  * The filed reports, newest first, a page at a time.
+ *
+ * @deprecated
  */
 #[Scoped]
 final readonly class ReportSource implements ReportSourceContract

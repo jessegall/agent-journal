@@ -14,6 +14,8 @@ use PhpOption\Option;
 /**
  * Describes each segment of a run: how it ended and its result as its published receipt answers it, never a pass read
  * from the exit. The class using it takes what ResolvesProjectRules names.
+ *
+ * @deprecated
  */
 trait SummarizesSegments
 {

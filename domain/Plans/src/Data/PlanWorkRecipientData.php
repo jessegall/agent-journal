@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * An eligible worker a dispatcher may choose: its type, id and name.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class PlanWorkRecipientData extends Data

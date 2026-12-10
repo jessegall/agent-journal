@@ -10,6 +10,8 @@ use Domain\Plans\PlanCommand;
  * Finishes a started plan whose tasks are all finished or cancelled, with a note of what it achieved.
  *
  * @extends PlanCommand<null>
+ *
+ * @deprecated
  */
 final readonly class FinishPlanCommand extends PlanCommand
 {

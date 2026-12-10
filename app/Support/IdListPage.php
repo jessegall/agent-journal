@@ -10,6 +10,8 @@ use Illuminate\Support\Str;
 /**
  * Which page of an id-ordered list to read, such as the record ids an actor holds or the actors work may go to: those
  * after an id, or from the start, at most 100 at a time.
+ *
+ * @deprecated
  */
 final readonly class IdListPage
 {

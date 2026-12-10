@@ -13,6 +13,8 @@ use App\States\Data\StackTarget;
  * and the agent's parent is told. Notifying the parent reads its default inbox and the members who receive the notice.
  *
  * @extends AgentCommand<null>
+ *
+ * @deprecated
  */
 #[NeedsOneSnapshot]
 final readonly class RecordAgentStoppedCommand extends AgentCommand

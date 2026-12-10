@@ -12,6 +12,8 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * What a profile lets its agents start beside themselves: journal subagents and their driver's own. Who may act on
  * records is not limited here; authorization will live at the MCP edge.
+ *
+ * @deprecated
  */
 #[MapName(SnakeCaseMapper::class)]
 final class SessionAuthorization extends Data

@@ -19,6 +19,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 /**
  * The phase a phase page shows, named by its plan's number and its own number within that plan; a plan or phase
  * number no record has is not found. It carries the plans list's filters, as the plans column stays beside it.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class PhaseRequest extends TargetFormRequest

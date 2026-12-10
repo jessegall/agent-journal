@@ -14,6 +14,8 @@ use App\Drivers\Hooks\CallStages\SettledCall;
 /**
  * Adds the settled stack's instruction, the top live state's that has one, to a fresh session start, prompt or
  * compaction. A replay never reaches this pipe, and every other hook keeps the context its walk gave.
+ *
+ * @deprecated
  */
 final readonly class ComposeForeground implements Pipe
 {

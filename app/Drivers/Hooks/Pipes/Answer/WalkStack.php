@@ -16,6 +16,8 @@ use App\States\HookRewrite;
 
 /**
  * Walks the restored stack and settles what the driver accepts; a shell line walks with its rewrite.
+ *
+ * @deprecated
  */
 final readonly class WalkStack implements Pipe
 {

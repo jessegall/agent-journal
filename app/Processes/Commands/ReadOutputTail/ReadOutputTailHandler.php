@@ -12,6 +12,9 @@ use App\Processes\StoredOutput;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Shell\Enums\EvidenceSource;
 
+/**
+ * @deprecated
+ */
 final readonly class ReadOutputTailHandler implements CommandHandler
 {
     /**

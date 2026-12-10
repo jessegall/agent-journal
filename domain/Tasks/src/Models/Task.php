@@ -131,6 +131,8 @@ use PhpOption\Option;
  * @method static \Domain\Tasks\Database\Factories\TaskFactory factory($count = null, $state = [])
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 #[UseFactory(TaskFactory::class)]
 final class Task extends JournalModel implements

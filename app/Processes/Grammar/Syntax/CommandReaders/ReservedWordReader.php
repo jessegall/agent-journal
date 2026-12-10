@@ -13,6 +13,8 @@ use App\Support\Syntax\TokenCursor;
 
 /**
  * A reserved word such as then or done where a command should start makes the line invalid.
+ *
+ * @deprecated
  */
 final readonly class ReservedWordReader implements CommandReader, Pipe
 {

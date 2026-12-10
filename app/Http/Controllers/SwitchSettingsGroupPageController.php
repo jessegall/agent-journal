@@ -16,6 +16,8 @@ use Illuminate\Http\RedirectResponse;
 /**
  * Switches a settings group on or off from the settings page, against the revision the page read, so a group changed
  * meanwhile is refused instead of overwritten.
+ *
+ * @deprecated
  */
 final readonly class SwitchSettingsGroupPageController
 {

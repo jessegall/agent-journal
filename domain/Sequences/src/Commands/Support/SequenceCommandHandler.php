@@ -8,5 +8,7 @@ use App\Bus\Contracts\CommandHandler;
 
 /**
  * The base of every Sequences handler.
+ *
+ * @deprecated
  */
 abstract readonly class SequenceCommandHandler implements CommandHandler {}

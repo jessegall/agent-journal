@@ -8,6 +8,9 @@ use Domain\Documents\Commands\Support\DocumentCommandHandler;
 use Domain\Documents\Commands\Support\ResolvesUploads;
 use Domain\Documents\Models\TextUpload;
 
+/**
+ * @deprecated
+ */
 final readonly class CommitUploadHandler extends DocumentCommandHandler
 {
     use ResolvesUploads;

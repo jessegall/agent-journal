@@ -14,6 +14,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * Removes a member from a group chat; the viewer must manage its members.
+ *
+ * @deprecated
  */
 final readonly class RemoveParticipantController
 {

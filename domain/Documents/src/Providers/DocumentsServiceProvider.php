@@ -52,6 +52,8 @@ use Illuminate\Support\ServiceProvider;
 
 /**
  * Where the Documents domain binds its contracts, link types, routes and console commands.
+ *
+ * @deprecated
  */
 final class DocumentsServiceProvider extends ServiceProvider
 {

@@ -6,6 +6,9 @@ namespace App\Http\Pages\ChildPages\Contracts;
 
 use App\Http\Pages\ListPage\Data\PageActionData;
 
+/**
+ * @deprecated
+ */
 interface PageActionSource
 {
     /** @return list<PageActionData> */

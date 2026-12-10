@@ -12,6 +12,8 @@ use Spatie\LaravelData\Dto;
 /**
  * One immutable version of a record's text: its version, such as a revision number, its label, its LF-normalised
  * text and its sections.
+ *
+ * @deprecated
  */
 final class TextVersion extends Dto
 {

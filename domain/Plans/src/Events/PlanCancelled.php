@@ -11,6 +11,8 @@ use Domain\Plans\Concerns\ChangesPlanList;
 
 /**
  * A plan was cancelled, and who cancelled it. Raised only once the change has committed.
+ *
+ * @deprecated
  */
 final readonly class PlanCancelled implements ClientUpdate, ListSubjectFact, PlanEvent
 {

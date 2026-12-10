@@ -29,6 +29,8 @@ use Domain\Tasks\Support\States\StartPayloads\TaskStartWaitStart;
  * An agent's refused start of a task, waiting on the task's prerequisites. Each change to the task or a prerequisite
  * asks for a fresh review; only a newer review of this wait counts. When nothing is unmet it notifies the agent the task
  * can start, and never starts it itself; it ends once the task is started or ends, or the wait is dropped.
+ *
+ * @deprecated
  */
 #[StateType('tasks.wait_for_start', schemaVersion: 1)]
 final class WaitForTaskStartState extends AgentState implements FinishingState, InstructingState, SubjectState, UniqueSubjectState, WaitingState

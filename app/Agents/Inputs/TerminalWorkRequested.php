@@ -20,6 +20,8 @@ use PhpOption\Option;
 
 /**
  * The terminal is ready to accept the next waiting work.
+ *
+ * @deprecated
  */
 final readonly class TerminalWorkRequested implements HookInput
 {

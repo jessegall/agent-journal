@@ -10,6 +10,8 @@ use Domain\Documents\Data\DocumentRecipientData;
 
 /**
  * Who a document's feedback may be asked of, and where the ask is sent.
+ *
+ * @deprecated
  */
 final readonly class DocumentFeedbackOffer
 {

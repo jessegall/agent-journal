@@ -10,6 +10,8 @@ use Spatie\LaravelData\Dto;
 /**
  * One proposal read from a declaration file: the request id that makes a second import the same proposal, and the
  * rule with its evidence and examples.
+ *
+ * @deprecated
  */
 final class DeclaredProposal extends Dto
 {

@@ -13,6 +13,8 @@ use Illuminate\Validation\Rule;
 /**
  * The task list's query: search words, a state, who holds the tasks, the page, and the chosen task's number, read by
  * the list and by a reader that keeps the list beside it.
+ *
+ * @deprecated
  */
 trait ParsesTaskFilters
 {

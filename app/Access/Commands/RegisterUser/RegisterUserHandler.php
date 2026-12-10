@@ -11,6 +11,9 @@ use App\Actors\Commands\ProvisionActorInbox\ProvisionActorInboxCommand;
 use App\Bus\Attributes\Atomic;
 use Generator;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 
 /**

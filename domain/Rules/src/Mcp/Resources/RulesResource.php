@@ -14,6 +14,9 @@ use Laravel\Mcp\Server\Attributes\MimeType;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Uri;
 
+/**
+ * @deprecated
+ */
 #[Name('rules')]
 #[Uri('journal://v1/rules')]
 #[MimeType('application/json')]

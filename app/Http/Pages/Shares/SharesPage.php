@@ -17,6 +17,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * The Shares page: the owner's shares and proposals by the filters, newest first, a page at a time, with their gateways.
  * No address is ever read for the list.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class SharesPage extends PageObject

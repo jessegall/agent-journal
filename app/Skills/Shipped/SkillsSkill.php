@@ -11,6 +11,8 @@ use App\Skills\Dtos\SkillSectionList;
 
 /**
  * Core's journal-skills skill, written in resources/skills/core/skills.md.
+ *
+ * @deprecated
  */
 final class SkillsSkill implements Skill
 {

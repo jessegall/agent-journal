@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * The authority of a user the journal's access policy admitted as an owner of this journal.
+ *
+ * @deprecated
  */
 final class OwnerAuthority extends Dto implements AuthoritySource
 {

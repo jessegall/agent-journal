@@ -8,6 +8,8 @@ use App\Sessions\StartRemedy;
 
 /**
  * The stable reason code of a start refused before anything was created.
+ *
+ * @deprecated
  */
 enum StartRefusalType: string
 {

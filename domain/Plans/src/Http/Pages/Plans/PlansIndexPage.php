@@ -9,6 +9,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The Plans list with nothing open beside it.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class PlansIndexPage extends PlansPageLayout {}

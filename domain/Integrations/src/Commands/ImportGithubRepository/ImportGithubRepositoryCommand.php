@@ -13,6 +13,8 @@ use Domain\Integrations\IntegrationCommand;
  * and the repository is cloned into it once the agent daemon holds it, after which it is prepared as any project.
  *
  * @extends IntegrationCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class ImportGithubRepositoryCommand extends IntegrationCommand
 {

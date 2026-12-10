@@ -6,6 +6,8 @@ namespace App\Settings\Enums;
 
 /**
  * Where a group that can be switched off is set: on, off, or back to following its default.
+ *
+ * @deprecated
  */
 enum GroupSwitch: string
 {

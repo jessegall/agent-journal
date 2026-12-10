@@ -6,6 +6,8 @@ namespace Domain\Integrations\Enums;
 
 /**
  * The two reads of a repository's Git a clone makes over smart HTTP: the advertisement of its refs, then the pack.
+ *
+ * @deprecated
  */
 enum GitRead: string
 {

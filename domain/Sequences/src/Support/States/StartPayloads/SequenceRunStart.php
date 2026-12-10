@@ -9,6 +9,8 @@ use Domain\Sequences\Models\SequenceRun;
 
 /**
  * A sequence run an agent follows, from the step it is on.
+ *
+ * @deprecated
  */
 final readonly class SequenceRunStart implements StartPayload
 {

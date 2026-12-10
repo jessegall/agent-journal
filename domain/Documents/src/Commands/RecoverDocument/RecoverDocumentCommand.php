@@ -13,6 +13,8 @@ use Domain\Documents\Dtos\DraftTarget;
  * revision under the draft's author.
  *
  * @extends DocumentCommand<CloseResult>
+ *
+ * @deprecated
  */
 final readonly class RecoverDocumentCommand extends DocumentCommand
 {

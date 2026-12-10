@@ -12,6 +12,8 @@ use Illuminate\Console\Command;
 
 /**
  * The host's start-up and update step, as the journal itself: checks and renders the catalogue as one generation.
+ *
+ * @deprecated
  */
 final class SkillRefreshCommand extends Command
 {

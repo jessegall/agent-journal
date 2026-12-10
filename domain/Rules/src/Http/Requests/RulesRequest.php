@@ -9,6 +9,8 @@ use Illuminate\Container\Attributes\Scoped;
 
 /**
  * A rule's page route: the rule read beside the list, named by its id.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class RulesRequest extends TargetFormRequest

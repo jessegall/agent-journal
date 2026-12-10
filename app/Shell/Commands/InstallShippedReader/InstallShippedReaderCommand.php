@@ -12,6 +12,8 @@ use App\Shell\ShellCommand;
  * the approval; a reader whose operation already has an approved rule is left alone.
  *
  * @extends ShellCommand<bool>
+ *
+ * @deprecated
  */
 final readonly class InstallShippedReaderCommand extends ShellCommand
 {

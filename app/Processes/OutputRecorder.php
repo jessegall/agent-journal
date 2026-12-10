@@ -17,6 +17,8 @@ use App\Support\Files\Enums\RootFolder;
  * Keeps every byte a segment writes on the private process-output disk: each piece is
  * written append-only to its own file and synced before its row is created, so a row never points at bytes that are
  * not stored. Bytes are stored raw: binary data and carriage returns stay as written.
+ *
+ * @deprecated
  */
 final readonly class OutputRecorder
 {

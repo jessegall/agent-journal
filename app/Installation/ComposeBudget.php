@@ -11,6 +11,9 @@ use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 
+/**
+ * @deprecated
+ */
 final readonly class ComposeBudget
 {
     private const array SERVICE_SHARES = [

@@ -19,6 +19,8 @@ use Generator;
 /**
  * Settles the turn the generation runs: the driver waits for its next turn, and the turn exits, fails, or is marked
  * with an unknown outcome, as it ended; a turn the generation does not run changes nothing.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class FinishDriverTurnHandler implements CommandHandler

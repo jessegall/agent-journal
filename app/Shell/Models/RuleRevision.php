@@ -63,6 +63,8 @@ use Spatie\LaravelData\DataCollection;
  * @property-read int|null $result_receipts_count
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class RuleRevision extends JournalModel implements ProjectOwned
 {

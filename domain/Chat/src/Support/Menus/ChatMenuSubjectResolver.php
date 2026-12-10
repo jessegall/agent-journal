@@ -24,6 +24,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * event, an editor chat's message or a message not shown yet is not found.
  *
  * @extends AbstractResolver<ChatMenuSubject>
+ *
+ * @deprecated
  */
 #[Scoped]
 final class ChatMenuSubjectResolver extends AbstractResolver

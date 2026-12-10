@@ -9,6 +9,8 @@ use Spatie\LaravelData\Data;
 /**
  * One read a caller asks for: the read's name, its real arguments and target, or no record at all for discovery.
  * The read's entitlement is declared once, by name, in ReadEntitlements.
+ *
+ * @deprecated
  */
 final class ReadRequest extends Data
 {

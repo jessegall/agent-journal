@@ -17,6 +17,8 @@ use SensitiveParameter;
 
 /**
  * The script reports its folder with a one-time code and waits for the owner's decision.
+ *
+ * @deprecated
  */
 final readonly class FolderReportScript
 {

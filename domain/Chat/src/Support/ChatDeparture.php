@@ -12,6 +12,8 @@ use PhpOption\Some;
 
 /**
  * An actor that may no longer take part leaves every chat it is attached to, through Chat's own command.
+ *
+ * @deprecated
  */
 final readonly class ChatDeparture implements DepartingInboxSource
 {

@@ -11,6 +11,8 @@ use App\Skills\Support\Reads\Data\MarkdownExcerpt;
 
 /**
  * The Markdown of a skill's source files, read from its owner's resources/skills folder.
+ *
+ * @deprecated
  */
 interface MarkdownExcerptReader
 {

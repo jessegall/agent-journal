@@ -12,6 +12,8 @@ use App\Support\Data\RecordIdentity;
  * is the one-use permit the request's actor runs it with.
  *
  * @extends ShellCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class ApproveSampleCommand extends ShellCommand
 {

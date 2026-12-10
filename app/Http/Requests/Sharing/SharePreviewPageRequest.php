@@ -10,6 +10,8 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The root record the owner's share preview page shows, from its route.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class SharePreviewPageRequest extends FormRequest

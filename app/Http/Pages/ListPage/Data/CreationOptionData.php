@@ -9,6 +9,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One choice of a creation form's field: the value it sends and the label it shows.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class CreationOptionData extends Data

@@ -10,6 +10,8 @@ use App\Support\Syntax\TokenCursor;
 
 /**
  * name=( ... ): an array assignment is not supported.
+ *
+ * @deprecated
  */
 final readonly class ArrayAssignmentReader extends UnsupportedCommandReader
 {

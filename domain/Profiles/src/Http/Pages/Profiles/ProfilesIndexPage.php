@@ -9,6 +9,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The Profiles page with no profile chosen: the list alone, its slot showing where to start.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ProfilesIndexPage extends ProfilesPageLayout {}

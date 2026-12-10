@@ -16,6 +16,8 @@ use Domain\Sequences\SequencesDomain;
 /**
  * Once a sequence run's start is committed, it shows once in the follower's own chat, as an event whose card reads
  * the run.
+ *
+ * @deprecated
  */
 #[DependsOn(SequencesDomain::class)]
 final readonly class RecordSequenceEvent implements Listener

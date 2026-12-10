@@ -10,6 +10,8 @@ use App\Agents\AgentCommand;
  * The queue worker looks at a running turn once; the answer is whether its container still runs.
  *
  * @extends AgentCommand<bool>
+ *
+ * @deprecated
  */
 final readonly class WatchTurnCommand extends AgentCommand
 {

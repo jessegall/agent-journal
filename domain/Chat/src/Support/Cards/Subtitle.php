@@ -9,6 +9,8 @@ use Domain\Chat\Enums\ElementType;
 
 /**
  * Secondary text under a heading.
+ *
+ * @deprecated
  */
 final readonly class Subtitle implements DockElement
 {

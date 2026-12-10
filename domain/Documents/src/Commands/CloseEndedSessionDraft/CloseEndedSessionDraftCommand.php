@@ -12,6 +12,8 @@ use Domain\Documents\DocumentCommand;
  * session runs it, inside the transaction that ends it.
  *
  * @extends DocumentCommand<null>
+ *
+ * @deprecated
  */
 final readonly class CloseEndedSessionDraftCommand extends DocumentCommand
 {

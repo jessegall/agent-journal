@@ -10,6 +10,8 @@ use Illuminate\Foundation\Http\FormRequest;
 /**
  * The Accounts page's query: the account read, whether an account is being added, the page of the list, and the
  * local page Back leads to.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class AccountsRequest extends FormRequest

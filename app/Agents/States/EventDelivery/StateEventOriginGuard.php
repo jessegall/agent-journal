@@ -14,6 +14,8 @@ use App\States\StateMethodSelector;
 
 /**
  * Checks the same originating frame against the current authorized snapshot in the command transaction.
+ *
+ * @deprecated
  */
 final readonly class StateEventOriginGuard
 {

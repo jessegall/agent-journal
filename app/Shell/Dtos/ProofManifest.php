@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * A shipped reader's proof manifest: the samples it was proven on, in order.
+ *
+ * @deprecated
  */
 final class ProofManifest extends Dto
 {

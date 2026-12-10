@@ -15,6 +15,8 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * Plans as linkable records: every signed-in actor reads and changes every plan, as Plans' own commands allow.
+ *
+ * @deprecated
  */
 #[Scoped]
 final readonly class PlanRecordProvider implements RecordProvider

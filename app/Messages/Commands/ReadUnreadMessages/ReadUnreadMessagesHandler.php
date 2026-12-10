@@ -24,6 +24,8 @@ use Illuminate\Support\Collection as SupportCollection;
 /**
  * Returns the reader's unread messages and records a read of each one it returns, and only of those: the messages are
  * read through their inboxes, locked in ascending id order, and one whose inbox the reader left meanwhile is passed over.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class ReadUnreadMessagesHandler implements CommandHandler

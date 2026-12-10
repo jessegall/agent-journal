@@ -13,6 +13,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * Marks the first batch and returns while the remaining receipts are marked.
+ *
+ * @deprecated
  */
 final readonly class MarkAllNotificationsReadController
 {

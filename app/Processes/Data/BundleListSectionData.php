@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * The props of the review list's native section for module rule bundles: those waiting for activation at their exact
  * digest, each activated with its own idempotency key.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class BundleListSectionData extends Data

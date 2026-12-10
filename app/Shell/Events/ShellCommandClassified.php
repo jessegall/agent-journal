@@ -10,6 +10,8 @@ use App\Shell\Enums\ShellCommandGroup;
 
 /**
  * An agent put a program no rule knows into a group, in one project.
+ *
+ * @deprecated
  */
 final readonly class ShellCommandClassified implements ShellCommandEvent
 {

@@ -13,6 +13,8 @@ use Domain\Memory\Events\MemorySaved;
 
 /**
  * An agent saved a memory: its chat shows a small mark naming the memory by its number.
+ *
+ * @deprecated
  */
 final readonly class MarkMemorySaved implements Listener
 {

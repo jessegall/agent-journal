@@ -12,6 +12,8 @@ use App\Projects\ProjectTarget;
  * The owner brings a removed project's folder back: it is prepared and verified again, and agents need new grants.
  *
  * @extends ProjectCommand<null>
+ *
+ * @deprecated
  */
 final readonly class ReattachProjectFolderCommand extends ProjectCommand implements ProjectTarget
 {

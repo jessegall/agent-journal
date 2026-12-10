@@ -14,6 +14,8 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * One event of a run as it is kept: its type and the facts that type stores, built only by the event it is. A
  * conflict names the sequence it conflicts with and the facts that came under it.
+ *
+ * @deprecated
  */
 #[MapName(SnakeCaseMapper::class)]
 final class ProcessEventFact extends Data

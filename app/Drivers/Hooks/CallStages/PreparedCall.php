@@ -9,6 +9,8 @@ use App\States\AgentStack;
 
 /**
  * A hook call answered for the first time.
+ *
+ * @deprecated
  */
 final readonly class PreparedCall
 {

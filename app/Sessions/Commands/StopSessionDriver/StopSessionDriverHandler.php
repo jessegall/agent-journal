@@ -16,6 +16,8 @@ use Carbon\CarbonImmutable;
  * Marks the session's generation stopped; a generation that is no longer the session's or already stopped changes
  * nothing, and neither
  * does a stop for an idle deadline that a turn, a later deadline or the clock has not reached.
+ *
+ * @deprecated
  */
 final readonly class StopSessionDriverHandler implements CommandHandler
 {

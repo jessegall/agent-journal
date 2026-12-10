@@ -10,6 +10,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * One resource an operation of a proposed profile asks for, as the proposal writes it.
+ *
+ * @deprecated
  */
 final class ProposedResource extends Dto
 {

@@ -10,6 +10,8 @@ use Spatie\LaravelData\Dto;
 /**
  * One retained position of a search as a resume reads it: the private state the next page starts from and, when
  * this position was already resumed, the page it produced and the handle of its successor, to replay unchanged.
+ *
+ * @deprecated
  */
 final class SearchPosition extends Dto
 {

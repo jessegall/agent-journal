@@ -8,6 +8,8 @@ use DateTimeInterface;
 
 /**
  * Whether a record was made in a window, or made before it and changed in it.
+ *
+ * @deprecated
  */
 enum RecordChangeType: string
 {

@@ -10,6 +10,8 @@ use App\Processes\Grammar\Unparsed\UnparsedList;
 
 /**
  * Starts a list with no item read yet, so no ; may come first.
+ *
+ * @deprecated
  */
 final readonly class CollectListItem implements Pipe
 {

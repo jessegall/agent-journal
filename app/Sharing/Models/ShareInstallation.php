@@ -26,6 +26,8 @@ use Illuminate\Database\Eloquent\Builder;
  * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class ShareInstallation extends JournalModel implements RootModel
 {

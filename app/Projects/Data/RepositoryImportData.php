@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The owner's latest repository import, with its folder and current step.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class RepositoryImportData extends Data

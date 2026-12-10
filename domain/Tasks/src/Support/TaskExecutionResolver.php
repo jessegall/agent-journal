@@ -22,6 +22,8 @@ use PhpOption\Option;
  * per task; null for a task never started.
  *
  * @extends AbstractResolver<array<string, TaskExecution|null>>
+ *
+ * @deprecated
  */
 #[Scoped]
 final class TaskExecutionResolver extends AbstractResolver

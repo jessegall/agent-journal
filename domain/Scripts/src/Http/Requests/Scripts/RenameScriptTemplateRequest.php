@@ -8,6 +8,9 @@ use Domain\Scripts\Models\ScriptTemplate;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
+/**
+ * @deprecated
+ */
 #[Scoped]
 final class RenameScriptTemplateRequest extends FormRequest
 {

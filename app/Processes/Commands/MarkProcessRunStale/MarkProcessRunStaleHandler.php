@@ -11,6 +11,8 @@ use App\Support\Resolver\Attributes\Lock;
 
 /**
  * Marks the run stale, whoever started it and in whichever project: the commands that yield it chose the run.
+ *
+ * @deprecated
  */
 final readonly class MarkProcessRunStaleHandler implements CommandHandler
 {

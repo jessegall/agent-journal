@@ -81,6 +81,8 @@ use PhpOption\Option;
  * @property-read TurnDispatch $turnDispatch
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 #[Table('session_turns')]
 final class SessionTurn extends JournalModel implements SessionRecord

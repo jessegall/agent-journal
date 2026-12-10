@@ -8,6 +8,8 @@ use Domain\Plans\Contracts\PlanReviewEvent;
 
 /**
  * A plan review edition was sent back with the changes asked for.
+ *
+ * @deprecated
  */
 final readonly class PlanReviewEditionChangesRequested implements PlanEvent, PlanReviewEvent
 {

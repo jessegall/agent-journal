@@ -9,6 +9,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * The run registered by a successful shell admission.
+ *
+ * @deprecated
  */
 final class AdmittedProcessRunData extends Data
 {

@@ -8,6 +8,8 @@ use App\Agents\Models\AgentStackRecord;
 
 /**
  * A hook call holding its agent's locked stack row.
+ *
+ * @deprecated
  */
 final readonly class LockedCall
 {

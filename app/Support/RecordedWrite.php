@@ -11,6 +11,8 @@ use Carbon\CarbonImmutable;
 /**
  * One receipted write of the caller as its operations read shows it: the command, where it stands, and its result as
  * plain values or its refusal.
+ *
+ * @deprecated
  */
 final readonly class RecordedWrite
 {

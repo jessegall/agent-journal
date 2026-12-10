@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One classification rule of the project in the review list, active or retired, at its active revision.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ClassificationRuleListItemData extends Data

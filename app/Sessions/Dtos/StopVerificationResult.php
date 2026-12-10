@@ -11,6 +11,8 @@ use Spatie\LaravelData\Dto;
 /**
  * Where a stop attempt stands and how each of its conditions ended, by condition key, with the summaries a subagent
  * reads; never the raw output.
+ *
+ * @deprecated
  */
 final class StopVerificationResult extends Dto
 {

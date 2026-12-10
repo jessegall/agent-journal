@@ -9,6 +9,9 @@ use App\Http\Navigation\Support\RecordMenuLoader;
 use App\Http\Responses\PrivateResponseHeaderSet;
 use Illuminate\Http\JsonResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class RecordMenuController
 {
     public function __construct(private RecordMenuLoader $reader) {}

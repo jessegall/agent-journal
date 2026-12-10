@@ -19,6 +19,8 @@ use PhpOption\Option;
 /**
  * Tasks as assignable records: every signed-in actor may see every task, and a task's work is over once it finished or
  * was cancelled.
+ *
+ * @deprecated
  */
 #[Scoped]
 final readonly class TaskAssignmentProvider implements AssignableProvider

@@ -14,6 +14,8 @@ use Illuminate\Contracts\Events\Dispatcher;
 /**
  * Does what a new call does before the walk, after the replay check: announces a context start to its observers and
  * announces a finished tool call.
+ *
+ * @deprecated
  */
 final readonly class PrepareCall implements Pipe
 {

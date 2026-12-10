@@ -41,6 +41,8 @@ use Generator;
  * An agent's unread messages of an inbox: each is offered once, numbered, at the next tool hook; once its tool budget
  * is spent it refuses every tool but the journal's until the agent reads. Each read pushes the answering state for that
  * message; it finishes when nothing is unread.
+ *
+ * @deprecated
  */
 #[StateType('core.messages.read', schemaVersion: 1)]
 final class ReadMessageState extends AgentState implements AcknowledgesContextLine, DurableState, FinishingState, InboxWorkFrame, InstructingState, SubjectState, UniqueSubjectState, WaitingState

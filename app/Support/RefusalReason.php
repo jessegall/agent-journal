@@ -13,6 +13,8 @@ use Illuminate\Support\Str;
  * Why a browser's change was refused, as its caller reads it: a stable code and the HTTP status. A stale refusal
  * names what went stale and answers 409; another refusal is named after its class and answers its own status, or
  * 403 when it gives none.
+ *
+ * @deprecated
  */
 final readonly class RefusalReason
 {

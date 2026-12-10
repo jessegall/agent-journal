@@ -8,6 +8,8 @@ use InvalidArgumentException;
 
 /**
  * A request key that is not 1 to 64 letters, digits or hyphens; nothing is sent under it.
+ *
+ * @deprecated
  */
 final class CallKeyInvalid extends InvalidArgumentException
 {

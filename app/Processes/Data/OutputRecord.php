@@ -13,6 +13,8 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
  * One record a reader recognised, with its stream, its byte range, its role and the values it captured.
+ *
+ * @deprecated
  */
 #[MapName(SnakeCaseMapper::class)]
 final class OutputRecord extends Data

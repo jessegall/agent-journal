@@ -6,6 +6,8 @@ namespace App\Shell\Enums;
 
 /**
  * What a command segment does to files, as the parser knows it.
+ *
+ * @deprecated
  */
 enum ShellEffect: string
 {

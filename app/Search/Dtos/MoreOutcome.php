@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * The source certifies that every hit it returned precedes all hits it has left, and seeks on from the next seek.
+ *
+ * @deprecated
  */
 final class MoreOutcome extends Dto implements BatchOutcome
 {

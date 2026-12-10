@@ -23,6 +23,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The Rules page: every rule, searched and paged newest first, and the one chosen read beside the list.
  *
  * @extends ListPageLayout<Rule>
+ *
+ * @deprecated
  */
 #[TypeScript]
 abstract class RulesPageLayout extends ListPageLayout

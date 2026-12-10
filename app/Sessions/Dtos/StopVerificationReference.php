@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * An opaque reference to one stop attempt, the only way another area names it: it carries no session field.
+ *
+ * @deprecated
  */
 final class StopVerificationReference extends Dto
 {

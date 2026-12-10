@@ -10,6 +10,8 @@ use App\States\Data\StackTarget;
 /**
  * The session a state starts on: its agent and its session, which a base state at the bottom of a stack and the
  * session's own skill reading start from.
+ *
+ * @deprecated
  */
 final readonly class SessionStart implements StartPayload
 {

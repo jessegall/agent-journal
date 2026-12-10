@@ -17,6 +17,8 @@ use Illuminate\Database\Eloquent\Model;
  * one delete at a time.
  *
  * @phpstan-require-implements EventSource
+ *
+ * @deprecated
  */
 trait RaisesEvents
 {

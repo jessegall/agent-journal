@@ -13,6 +13,8 @@ use Spatie\LaravelData\Support\DataProperty;
 
 /**
  * Reads the text of a string value, such as a profile key, as the value its property is typed as.
+ *
+ * @deprecated
  */
 final class StringValueCast implements Cast
 {

@@ -8,6 +8,8 @@ use Illuminate\Support\Arr;
 
 /**
  * Ids a method was given one by one, in lists or in lists of lists, as one flat list.
+ *
+ * @deprecated
  */
 final class IdList
 {

@@ -9,6 +9,8 @@ use InvalidArgumentException;
 
 /**
  * A section that is not in the text, or a heading that names several.
+ *
+ * @deprecated
  */
 final class SectionMissing extends InvalidArgumentException implements CommandRefusal
 {

@@ -34,6 +34,9 @@ use Generator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 
 final readonly class StartScriptEditorChatHandler extends ProfileCommandHandler

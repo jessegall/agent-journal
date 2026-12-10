@@ -18,6 +18,8 @@ use Illuminate\Console\Command;
 /**
  * Approves, as the journal's owner, the readers Core ships for the tools this folder has installed at the version
  * each was proven on, into the named project or the local one; a tool at another version is left reader_required.
+ *
+ * @deprecated
  */
 final class InstallShippedReadersCommand extends Command
 {

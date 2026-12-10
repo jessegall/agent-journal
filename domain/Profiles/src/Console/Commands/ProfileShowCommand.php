@@ -13,6 +13,8 @@ use Illuminate\Console\Command;
 
 /**
  * Shows one revision of a profile, the current one unless another is named: type, model, skill lists and instructions.
+ *
+ * @deprecated
  */
 final class ProfileShowCommand extends Command
 {

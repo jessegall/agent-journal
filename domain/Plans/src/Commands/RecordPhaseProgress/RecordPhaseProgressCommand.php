@@ -11,6 +11,8 @@ use Domain\Plans\PlanCommand;
  * Records a phase's task counts. Only adding tasks to a phase and counting a task's move run it.
  *
  * @extends PlanCommand<null>
+ *
+ * @deprecated
  */
 final readonly class RecordPhaseProgressCommand extends PlanCommand
 {

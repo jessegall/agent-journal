@@ -63,6 +63,8 @@ use Spatie\LaravelData\DataCollection;
  * @property-read ShellRequest|null $shellRequest
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class RuleProposal extends JournalModel implements ProjectOwned, RootModel
 {

@@ -12,6 +12,8 @@ use App\Support\ProjectCode;
 /**
  * Core's Listeners folders, one in each subject of app (app/<Subject>/Listeners), for the checked listener provider to
  * discover.
+ *
+ * @deprecated
  */
 final readonly class CoreListenerFolderList
 {

@@ -9,6 +9,8 @@ use App\Search\Exceptions\WorkBudgetSpent;
 /**
  * The work one search provider call may still do. A provider charges each piece of work before the read that does
  * it, so a call that would go past its allowance stops before it reads.
+ *
+ * @deprecated
  */
 interface WorkAllowance
 {

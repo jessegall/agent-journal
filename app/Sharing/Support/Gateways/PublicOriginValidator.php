@@ -7,6 +7,8 @@ namespace App\Sharing\Support\Gateways;
 /**
  * Whether an address a gateway reports is exactly its configured public origin: HTTPS, the same host, and no port,
  * path, query or credentials of its own. Any other address fails closed.
+ *
+ * @deprecated
  */
 final readonly class PublicOriginValidator
 {

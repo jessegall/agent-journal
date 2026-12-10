@@ -17,6 +17,8 @@ use Illuminate\Support\ServiceProvider;
 /**
  * Registers a sequence run's summary, as the chat lines that show a run read it, and reads the run the Runs page asks
  * for once per request.
+ *
+ * @deprecated
  */
 final class SequencesServiceProvider extends ServiceProvider
 {

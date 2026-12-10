@@ -13,6 +13,8 @@ use Domain\Documents\Support\DraftText;
  * Writes a whole draft text into an open draft as one edit; only an action that opened the draft runs it.
  *
  * @extends DocumentCommand<DraftReference>
+ *
+ * @deprecated
  */
 final readonly class WriteDraftTextCommand extends DocumentCommand
 {

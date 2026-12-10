@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The request id the browser kept for a start whose reply was lost.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class StartReceiptInput extends Data

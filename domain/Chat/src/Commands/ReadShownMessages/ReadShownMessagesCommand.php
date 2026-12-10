@@ -10,6 +10,8 @@ use Domain\Chat\ChatCommand;
  * The viewer read the messages a page showed it: each is recorded as read, once, in one action.
  *
  * @extends ChatCommand<null>
+ *
+ * @deprecated
  */
 final readonly class ReadShownMessagesCommand extends ChatCommand
 {

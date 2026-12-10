@@ -13,6 +13,9 @@ use App\Support\Resolver\Attributes\Lock;
 use Carbon\CarbonImmutable;
 use Generator;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 final readonly class DeleteAgentHandler implements CommandHandler
 {

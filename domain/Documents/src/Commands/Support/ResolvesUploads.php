@@ -11,6 +11,8 @@ use Domain\Documents\Resolvers\TextUploadResolver;
 /**
  * Reads an open upload for a handler: by its id, locked, refused once its time ran out, and the text a document,
  * report or edit is written from, given inline or taken from the sealed upload it names.
+ *
+ * @deprecated
  */
 trait ResolvesUploads
 {

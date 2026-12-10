@@ -7,7 +7,9 @@ namespace Domain\Scripts\Dtos\Support;
 use Domain\Scripts\Data\Flows\FlowEdgeData;
 use Domain\Scripts\Data\Flows\FlowNodeData;
 
-/** The nodes and edges of a compiled script before its graph is laid out. */
+/** The nodes and edges of a compiled script before its graph is laid out. 
+ * @deprecated
+ */
 final readonly class FlowGraphDraft
 {
     /**

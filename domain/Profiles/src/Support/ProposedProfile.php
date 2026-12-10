@@ -14,6 +14,8 @@ use App\Sessions\Support\StartProfileKey;
  * One profile as a proposal describes it, before its policy is resolved: its key, label, instructions, model
  * rules, skill lists, where it asks to run, its override of the inherited policy, and its own stop
  * conditions.
+ *
+ * @deprecated
  */
 final readonly class ProposedProfile
 {

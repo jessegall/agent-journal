@@ -14,6 +14,8 @@ use PhpOption\Option;
 /**
  * Appends bytes a segment wrote to one of its streams: the chunk file is written first, then its row, so a row never
  * points at bytes that are not stored. The class using it takes an OutputRecorder named recorder.
+ *
+ * @deprecated
  */
 trait AppendsOutput
 {

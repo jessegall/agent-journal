@@ -11,6 +11,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * The committed shell admission denial returned before a run can start.
+ *
+ * @deprecated
  */
 final class ProcessRefusalData extends Data
 {

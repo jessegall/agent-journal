@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One member a membership change names, in the chat named by its inbox: the member written as type:id.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ParticipantInput extends Data

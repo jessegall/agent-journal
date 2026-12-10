@@ -9,6 +9,8 @@ use LogicException;
 /**
  * A public read ran inside another command or an open transaction; it runs only as the one top-level command of its
  * request.
+ *
+ * @deprecated
  */
 final class ShareReadNested extends LogicException
 {

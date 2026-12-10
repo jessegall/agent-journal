@@ -8,6 +8,8 @@ use LogicException;
 
 /**
  * Two skills declared under one key; neither wins until one of them is renamed.
+ *
+ * @deprecated
  */
 final class SkillConflict extends LogicException
 {

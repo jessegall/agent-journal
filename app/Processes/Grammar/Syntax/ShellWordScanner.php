@@ -15,6 +15,8 @@ use App\Shell\Enums\WordSegmentType;
 
 /**
  * Reads one shell word, preserving its quoting, escapes and expansions.
+ *
+ * @deprecated
  */
 final readonly class ShellWordScanner
 {

@@ -8,6 +8,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * Where a kept driver took a turn: the container of the generation and the generation itself.
+ *
+ * @deprecated
  */
 final class KeptSubmission extends Data
 {

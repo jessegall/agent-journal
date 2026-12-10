@@ -8,6 +8,8 @@ use App\Support\Reads\Dtos\ReadCount;
 
 /**
  * What other Core areas use of the Reads area's ReadLog.
+ *
+ * @deprecated
  */
 interface ReadLog
 {

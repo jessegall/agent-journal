@@ -9,6 +9,8 @@ use App\Actors\ActorReference;
 /**
  * What an actor may do: the one place that says which kind of actor holds which ability, so code asks the ability
  * and never the kind.
+ *
+ * @deprecated
  */
 enum ActorAbility
 {

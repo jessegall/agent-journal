@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * What undoes an applied suggestion: the waits to add back and to remove again, valid only at the version it left.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class PlanGraphUndo extends Data

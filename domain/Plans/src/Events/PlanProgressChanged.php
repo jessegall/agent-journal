@@ -13,6 +13,8 @@ use Domain\Plans\Models\Plan;
 /**
  * The plan's task counts moved: a task in one of its phases changed state, or tasks were placed in it. It carries the
  * finished and total counts and when they were counted, so a reader keeps the newest when two arrive out of order.
+ *
+ * @deprecated
  */
 final readonly class PlanProgressChanged implements ClientUpdate, ListSubjectFact, PlanEvent, RecordChanged
 {

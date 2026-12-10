@@ -12,6 +12,8 @@ use Domain\Scripts\Resolvers\ScriptEditorResolver;
 
 /**
  * Makes the one change of the script editor binding its command names.
+ *
+ * @deprecated
  */
 final readonly class StopScriptEditorBindingHandler extends ScriptCommandHandler
 {

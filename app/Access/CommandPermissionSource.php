@@ -26,6 +26,8 @@ use PhpOption\Option;
  * What an actor may run, read from the profile its session was started under: the caller's own pinned profile, or a
  * target's live pin, so a caller's rights never widen another agent's ceiling. Revocations limit both. An owner or
  * trusted infrastructure acting without a profile runs under no profile ceiling.
+ *
+ * @deprecated
  */
 final readonly class CommandPermissionSource implements CommandPermissionResolverContract
 {

@@ -19,6 +19,8 @@ use Domain\Chat\Support\VisibleRunSource;
 /**
  * Reads the process runs to dock that the viewer may see, with the last lines each printed; a run docks under its
  * own record type, so its chat mark reads the same card.
+ *
+ * @deprecated
  */
 final readonly class RunDockableProvider implements DockableProvider
 {

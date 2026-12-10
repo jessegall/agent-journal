@@ -11,6 +11,8 @@ use App\Records\RecordCommand;
  * every minute.
  *
  * @extends RecordCommand<null>
+ *
+ * @deprecated
  */
 final readonly class PruneModelsCommand extends RecordCommand
 {

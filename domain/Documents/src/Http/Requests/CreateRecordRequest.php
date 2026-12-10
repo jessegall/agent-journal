@@ -12,6 +12,8 @@ use Illuminate\Foundation\Http\FormRequest;
 /**
  * The text of a new document or report. The limits are checked by MarkdownText in the command; this only asks for
  * the three strings.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class CreateRecordRequest extends FormRequest

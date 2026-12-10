@@ -18,6 +18,8 @@ use PhpOption\Some;
  * proposal becomes the owner's grant, independent of the agent's session from then on.
  *
  * @extends SharingCommand<ShareSummary>
+ *
+ * @deprecated
  */
 #[RequiresRequestKey(retentionDays: 31, refusalDays: 365)]
 final readonly class ApproveShareRequestCommand extends SharingCommand implements ShareScopeCommand

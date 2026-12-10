@@ -15,6 +15,8 @@ use App\Processes\Grammar\Unparsed\UnparsedCommand;
 /**
  * A reader of a kind of command that is not supported: the command is skipped as one Unsupported node with the
  * reason its kind gives.
+ *
+ * @deprecated
  */
 abstract readonly class UnsupportedCommandReader implements CommandReader, Pipe
 {

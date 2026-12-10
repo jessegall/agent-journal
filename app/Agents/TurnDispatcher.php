@@ -21,6 +21,8 @@ use Throwable;
 /**
  * The dispatcher: takes each turn as soon as it is due and starts it in a process of its own, so no turn waits on
  * Docker or on another turn. Stopped, it takes no more and ends once the turns in hand are started.
+ *
+ * @deprecated
  */
 final class TurnDispatcher
 {

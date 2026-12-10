@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A task's Brief tab opened at the part of the brief a search found, or saying that part is gone.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class TaskBriefExcerptPage extends TaskBriefPage

@@ -10,6 +10,8 @@ use Exception;
 /**
  * A scope a class declares that names the refusal for finding no record, such as ProfileMissing for the profile key
  * the command names: a read of one record throws it in place of the target's own missing-record refusal.
+ *
+ * @deprecated
  */
 interface RefusingSourcedScope extends SourcedScope
 {

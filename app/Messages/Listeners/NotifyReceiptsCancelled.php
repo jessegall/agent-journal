@@ -11,6 +11,8 @@ use App\Messages\Events\NotificationsCancelled;
 /**
  * Notifies a user's open tabs that receipts were taken from them, so they drop what they show before reading again; an
  * agent has no browser to notify.
+ *
+ * @deprecated
  */
 final readonly class NotifyReceiptsCancelled implements Listener
 {

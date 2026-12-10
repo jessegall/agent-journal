@@ -14,6 +14,8 @@ use Laravel\Fortify\Fortify;
 /**
  * Fortify's answer to a sign-out, which also clears the browser's history of the pages the user saw, so going back
  * shows nothing private. The clear is set here, after the sign-out emptied the session.
+ *
+ * @deprecated
  */
 final readonly class SignOutResponse implements LogoutResponse
 {

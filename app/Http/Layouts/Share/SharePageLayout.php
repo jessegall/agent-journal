@@ -22,6 +22,8 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 /**
  * Every page of one share or proposal: its header, what the viewer may do with it, how its tunnel runs, and its tabs,
  * each tab a page of its own at its own address.
+ *
+ * @deprecated
  */
 abstract class SharePageLayout extends PageObject implements TabPageProvider
 {

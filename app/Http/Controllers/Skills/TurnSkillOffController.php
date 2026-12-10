@@ -14,6 +14,8 @@ use Illuminate\Http\RedirectResponse;
 /**
  * Turns a skill off for the whole journal, so no agent can load it while each profile keeps its choice, and returns
  * to the page.
+ *
+ * @deprecated
  */
 final readonly class TurnSkillOffController
 {

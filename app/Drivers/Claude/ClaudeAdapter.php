@@ -49,6 +49,8 @@ use App\Support\Inputs\Data\HookIdentity;
  * Reads Claude Code's hook payloads into the journal's inputs and renders its answers as Claude Code replies.
  * A callback or tool it does not map is refused by name. A call the journal admits is answered allow, so the driver
  * asks no user.
+ *
+ * @deprecated
  */
 final readonly class ClaudeAdapter implements DriverAdapter
 {

@@ -8,6 +8,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * The error a Codex app server answers a refused request with, with only the field the journal reads.
+ *
+ * @deprecated
  */
 final class CodexError extends Dto
 {

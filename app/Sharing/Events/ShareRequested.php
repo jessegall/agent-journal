@@ -10,6 +10,8 @@ use App\Sharing\Support\ShareFact;
  * An agent proposed sharing a record; the owner may approve it. Raised after the transaction committed; a replay or a
  * no-op raises
  * none.
+ *
+ * @deprecated
  */
 final readonly class ShareRequested implements ShareEvent
 {

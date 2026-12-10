@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * Narrows a list page's query to the rows that match the words searched for; a page names its provider by class.
+ *
+ * @deprecated
  */
 interface SearchProvider
 {

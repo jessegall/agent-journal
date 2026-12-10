@@ -11,6 +11,8 @@ use Spatie\LaravelData\Dto;
 /**
  * What a key or label the caller chose resolved to among the sources it may search: the one source, or for an
  * ambiguous or unknown choice at most five eligible alternatives to choose from.
+ *
+ * @deprecated
  */
 final class ScopeResolution extends Dto
 {

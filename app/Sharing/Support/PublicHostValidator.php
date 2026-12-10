@@ -6,6 +6,8 @@ namespace App\Sharing\Support;
 
 /**
  * Whether a host name resolves only to public addresses, so a probe never reaches a private or reserved network.
+ *
+ * @deprecated
  */
 class PublicHostValidator
 {

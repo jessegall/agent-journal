@@ -25,6 +25,8 @@ use PhpOption\Option;
 /**
  * Opens a draft of the document for the editor, or returns the one it holds, and puts an agent's new draft on its
  * stacks in the same transaction.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class OpenDocumentHandler extends DocumentCommandHandler

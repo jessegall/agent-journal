@@ -51,6 +51,8 @@ use PhpOption\Option;
  * @method InboxResolver<T> updatedSince(CarbonImmutable $moment)
  * @method InboxResolver<T> forUser(string $userId)
  * @method InboxResolver<T> forAgent(string $agentId)
+ *
+ * @deprecated
  */
 class InboxResolver extends ModelResolver
 {

@@ -8,6 +8,8 @@ use LogicException;
 
 /**
  * A class registered as an MCP tool or resource that does not extend the journal's base for it.
+ *
+ * @deprecated
  */
 final class McpClassInvalid extends LogicException
 {

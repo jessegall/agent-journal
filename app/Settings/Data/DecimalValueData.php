@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * An exact decimal setting's value, as its canonical text so no digit is lost.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class DecimalValueData extends Data implements CatalogueValue

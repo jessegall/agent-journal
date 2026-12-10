@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * Takes each write of an event source into the event unit of its connection, the one path its facts reach the bus.
+ *
+ * @deprecated
  */
 interface RecordCapture
 {

@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * The latest tool call an agent displays, with its line, running status and change time.
  * Initial reads and pushed updates use the same shape.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class RunningCommandData extends Data

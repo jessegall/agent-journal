@@ -12,6 +12,8 @@ use Illuminate\Validation\Rule;
 /**
  * The plans slice's query, shared by every page that shows it: search words up to 200 characters, a page from 1, and
  * an optional selected plan id.
+ *
+ * @deprecated
  */
 trait ParsesPlanFilters
 {

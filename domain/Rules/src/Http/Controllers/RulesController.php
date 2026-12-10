@@ -11,6 +11,8 @@ use Inertia\Response;
 
 /**
  * The Rules pages: the list on its own address, and one rule read beside it at its own.
+ *
+ * @deprecated
  */
 final readonly class RulesController extends JournalController
 {

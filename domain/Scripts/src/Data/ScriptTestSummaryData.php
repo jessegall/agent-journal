@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The newest test run of a script as the test badge shows it: which run it is and how many of its steps failed.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ScriptTestSummaryData extends Data

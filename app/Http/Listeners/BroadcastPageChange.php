@@ -28,6 +28,8 @@ use Psr\Log\LoggerInterface;
  * Turns each committed fact that changes what a page shows into the events of exactly what it changed, for the users
  * Access allows: its lists, its live value, its run or the agents' activity. The producers raise their facts after
  * commit and know nothing of the browser.
+ *
+ * @deprecated
  */
 final readonly class BroadcastPageChange implements Listener
 {

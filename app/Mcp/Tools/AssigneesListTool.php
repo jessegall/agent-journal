@@ -21,6 +21,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 /**
  * assignees_list: the actors of one type work may be given to, in id order, after an id and at most 100 at a time.
+ *
+ * @deprecated
  */
 #[IsReadOnly]
 #[Name('assignees_list')]

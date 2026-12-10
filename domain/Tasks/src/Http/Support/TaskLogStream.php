@@ -14,6 +14,8 @@ use Spatie\LaravelData\Optional;
 
 /**
  * One bounded page from a task's combined history and log streams.
+ *
+ * @deprecated
  */
 final readonly class TaskLogStream
 {

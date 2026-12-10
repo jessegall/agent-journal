@@ -7,6 +7,8 @@ namespace Domain\Chat\Support\Marks;
 /**
  * Text a chat mark keeps, made safe to store: valid UTF-8, one line of plain spaces, and no longer than its budget in
  * bytes, cut at a whole character with an ellipsis.
+ *
+ * @deprecated
  */
 final readonly class SnapshotText
 {

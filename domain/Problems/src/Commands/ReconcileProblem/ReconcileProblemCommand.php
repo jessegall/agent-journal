@@ -13,6 +13,8 @@ use Domain\Problems\Support\ProblemScanContext;
  * clears it. Run by the problem scan itself (internal, not exported).
  *
  * @extends ProblemCommand<null>
+ *
+ * @deprecated
  */
 final readonly class ReconcileProblemCommand extends ProblemCommand
 {

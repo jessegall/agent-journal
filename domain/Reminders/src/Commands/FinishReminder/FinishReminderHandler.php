@@ -9,6 +9,9 @@ use Domain\Reminders\Commands\Support\ReminderCommandHandler;
 use Domain\Reminders\Exceptions\ReminderEnded;
 use Domain\Reminders\Models\Reminder;
 
+/**
+ * @deprecated
+ */
 final readonly class FinishReminderHandler extends ReminderCommandHandler
 {
     /**

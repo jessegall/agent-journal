@@ -9,6 +9,8 @@ use App\Drivers\Dtos\SignInCard;
 
 /**
  * One way a driver signs an account in, as its sign-in card shows it.
+ *
+ * @deprecated
  */
 interface SignInProtocol
 {

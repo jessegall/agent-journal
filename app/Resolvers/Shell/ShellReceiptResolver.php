@@ -42,6 +42,8 @@ use PhpOption\Option;
  * @method ShellReceiptResolver<T> createdAfter(CarbonImmutable $moment)
  * @method ShellReceiptResolver<T> newestFirst()
  * @method ShellReceiptResolver<T> updatedSince(CarbonImmutable $moment)
+ *
+ * @deprecated
  */
 class ShellReceiptResolver extends ModelResolver
 {

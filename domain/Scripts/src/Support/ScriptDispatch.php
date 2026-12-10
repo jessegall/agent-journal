@@ -25,6 +25,9 @@ use Spatie\LaravelData\Dto;
 use Spatie\LaravelData\Exceptions\CannotCreateData;
 use Throwable;
 
+/**
+ * @deprecated
+ */
 final readonly class ScriptDispatch
 {
     private const string ARGUMENT = <<<'REGEX'

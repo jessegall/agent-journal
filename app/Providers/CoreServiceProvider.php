@@ -22,6 +22,8 @@ use Illuminate\Support\ServiceProvider;
 /**
  * Loads the core that every domain and module builds on: the migrations and listeners of its agents, hooks and links.
  * The core names no domain; domains and modules plug into it.
+ *
+ * @deprecated
  */
 final class CoreServiceProvider extends ServiceProvider
 {

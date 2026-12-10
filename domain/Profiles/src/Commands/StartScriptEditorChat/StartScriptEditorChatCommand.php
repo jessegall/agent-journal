@@ -12,6 +12,8 @@ use Domain\Profiles\ProfileCommand;
 
 /**
  * @extends ProfileCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 #[NeedsOneSnapshot]
 #[RetainedActorRequestKey]

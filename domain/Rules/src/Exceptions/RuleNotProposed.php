@@ -9,6 +9,8 @@ use RuntimeException;
 
 /**
  * Only a proposed rule can be approved or refused; the message is safe to show.
+ *
+ * @deprecated
  */
 final class RuleNotProposed extends RuntimeException implements FieldRefusal
 {

@@ -12,6 +12,8 @@ use DateTimeImmutable;
 
 /**
  * A project's exported folder was removed by the owner: no agent may work in it until it is reattached and verified.
+ *
+ * @deprecated
  */
 final readonly class ProjectFolderRemoved implements ClientUpdate, ConnectionEvent, ListSubjectFact, ProjectFolderEvent
 {

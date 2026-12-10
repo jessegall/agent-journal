@@ -10,6 +10,8 @@ use Spatie\LaravelData\Data;
 /**
  * What a dock page's token carries, encrypted: whom and which conversation it was given for, the last entry read
  * or the end, and when it expires.
+ *
+ * @deprecated
  */
 final class DockCursorData extends Data
 {

@@ -26,6 +26,8 @@ use Domain\Documents\Models\Document;
  * Searches documents as published through the shared bounded tiered search: a reference such as doc 104 first, then
  * the published title, then the published body, whose hits name the revision and line they were found at. A draft's
  * words and title never reach it, since only the latest closed revision is read.
+ *
+ * @deprecated
  */
 final readonly class DocumentSearchProvider implements SearchProvider
 {

@@ -12,6 +12,8 @@ use Spatie\LaravelData\Data;
 /**
  * Which skills a session may be given and must read: the skills switched off for the whole journal, and what the
  * session's profile has of each skill where it differs from the default access. The journal's own skill is always on.
+ *
+ * @deprecated
  */
 final class SkillAvailability extends Data
 {

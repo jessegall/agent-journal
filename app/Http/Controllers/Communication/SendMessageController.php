@@ -11,6 +11,9 @@ use App\Http\Requests\Communication\SendMessageRequest;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use Illuminate\Http\JsonResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class SendMessageController
 {
     use ResponsesMessageCommands;

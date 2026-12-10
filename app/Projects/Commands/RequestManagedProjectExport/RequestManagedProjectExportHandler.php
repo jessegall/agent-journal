@@ -8,6 +8,9 @@ use App\Bus\Contracts\CommandHandler;
 use App\Projects\Data\ExportKey;
 use App\Projects\Project\ProjectExportCatalogue;
 
+/**
+ * @deprecated
+ */
 final readonly class RequestManagedProjectExportHandler implements CommandHandler
 {
     public function __construct(private ProjectExportCatalogue $exports) {}

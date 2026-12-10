@@ -14,6 +14,8 @@ use App\Notifications\NotificationCommand;
  * unread receipts up to the watermark of the list it saw, and learns whether every one is done.
  *
  * @extends NotificationCommand<bool>
+ *
+ * @deprecated
  */
 final readonly class MarkNotificationsReadCommand extends NotificationCommand
 {

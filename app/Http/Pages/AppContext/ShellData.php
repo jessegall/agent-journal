@@ -8,6 +8,9 @@ use App\Http\Pages\ListPage\Data\PageActionData;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
+/**
+ * @deprecated
+ */
 #[TypeScript]
 final class ShellData extends Data
 {

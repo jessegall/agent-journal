@@ -15,6 +15,8 @@ use Illuminate\Http\JsonResponse;
 /**
  * Hands the setup page its one-time command over a request of its own, never a page visit, so no prop or history
  * entry holds the code; the run then waits on the folder it reports.
+ *
+ * @deprecated
  */
 final readonly class IssueSetupCommandLineController
 {

@@ -27,6 +27,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property-read TextUpload $upload
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class TextUploadChunk extends JournalModel
 {

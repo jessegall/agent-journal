@@ -15,6 +15,8 @@ use Illuminate\Validation\Rule;
 /**
  * A linked folder's launcher asks for a new terminal agent: which command, its name, the terminal's name, the
  * digest of the token it made, and the model and effort.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class RegisterTerminalSessionRequest extends FormRequest

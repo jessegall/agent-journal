@@ -9,6 +9,8 @@ use App\Support\Resolver\RecordPage;
 
 /**
  * The problem counts an owner's console shows, each read as the total of a one-problem page.
+ *
+ * @deprecated
  */
 final readonly class ProblemCountSelection
 {

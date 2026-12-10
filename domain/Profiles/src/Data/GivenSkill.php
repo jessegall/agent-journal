@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One skill a profile's agents get, as Access or Mandatory.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class GivenSkill extends Data

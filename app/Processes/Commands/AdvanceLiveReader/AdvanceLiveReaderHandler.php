@@ -20,6 +20,9 @@ use App\Support\Resolver\Attributes\Lock;
 use Generator;
 use Psr\Log\LoggerInterface;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 
 /**

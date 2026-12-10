@@ -18,6 +18,8 @@ use PhpOption\Option;
 /**
  * Opens a sign-in under the lock of its account, or of the new account's driver and method, so only one runs at a
  * time: while one still runs it is the one given back, refused when it runs by another method.
+ *
+ * @deprecated
  */
 final readonly class OpenSignInAttemptHandler implements CommandHandler
 {

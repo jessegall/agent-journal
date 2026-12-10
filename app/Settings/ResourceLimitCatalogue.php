@@ -9,6 +9,9 @@ use App\Settings\Declarations\IntegerSetting;
 use App\Settings\Declarations\SettingGroup;
 use App\Settings\Dtos\Decimal;
 
+/**
+ * @deprecated
+ */
 final readonly class ResourceLimitCatalogue
 {
     public const int BYTES_PER_GIGABYTE = 1_000_000_000;

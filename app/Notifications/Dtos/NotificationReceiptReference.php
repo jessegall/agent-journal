@@ -8,6 +8,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * One notification receipt, by its id.
+ *
+ * @deprecated
  */
 final class NotificationReceiptReference extends Dto
 {

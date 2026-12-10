@@ -8,6 +8,8 @@ use App\Actors\ActorReference;
 
 /**
  * The chats of one actor a caller asks for: the actor, and the words their labels must hold for a search.
+ *
+ * @deprecated
  */
 final readonly class ActorChatSelection
 {

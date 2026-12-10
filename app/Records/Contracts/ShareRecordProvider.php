@@ -19,6 +19,8 @@ use App\Support\ShareTargetRequest;
  * What the owner of a shareable record type answers for sharing, through its own public-disclosure queries: the
  * preview of a root, batches of linked targets, pages of owned children and published content. Core runs each call
  * inside the budget it hands over; the provider charges the bytes and records it loads.
+ *
+ * @deprecated
  */
 interface ShareRecordProvider
 {

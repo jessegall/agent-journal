@@ -13,6 +13,8 @@ use Spatie\LaravelData\Resource;
 
 /**
  * The catalogue publication requested by one saved skill change.
+ *
+ * @deprecated
  */
 final class SkillRefreshRequestResource extends Resource
 {

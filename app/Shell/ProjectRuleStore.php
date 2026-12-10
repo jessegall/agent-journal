@@ -11,6 +11,8 @@ use App\Shell\Concerns\ResolvesProjectRules;
 /**
  * The selected project's rules for what runs outside a handler: the classifier's registry and the page that lists the
  * approved bundles.
+ *
+ * @deprecated
  */
 final readonly class ProjectRuleStore
 {

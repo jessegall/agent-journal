@@ -16,6 +16,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One proof of a task as its Proofs tab lists it: the check, its run and producer, the process run it was bound to,
  * and its receipt and outcome once its result was published.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class TaskProofData extends Data

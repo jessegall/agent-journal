@@ -6,6 +6,8 @@ namespace App\Drivers\Hooks\Enums;
 
 /**
  * Why an agent's context starts again: a start, a clear, a resume or a compaction.
+ *
+ * @deprecated
  */
 enum ContextStartType: string
 {

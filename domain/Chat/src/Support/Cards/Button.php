@@ -10,6 +10,8 @@ use Domain\Chat\Enums\Emphasis;
 
 /**
  * A button that opens a page its owner declared; the page checks the viewer's access again as it opens.
+ *
+ * @deprecated
  */
 final readonly class Button implements DockElement
 {

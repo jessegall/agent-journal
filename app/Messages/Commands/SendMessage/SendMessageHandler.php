@@ -26,6 +26,8 @@ use PhpOption\Option;
 
 /**
  * Sends the message as the actor in hand, whom the inbox's policy admits; a target must be a message of the same inbox. Waiting readers receive the fact before they are asked for attention.
+ *
+ * @deprecated
  */
 final readonly class SendMessageHandler implements CommandHandler
 {

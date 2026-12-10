@@ -11,6 +11,8 @@ use App\Processes\Grammar\Unparsed\UnparsedFunction;
 
 /**
  * Steps past name () before a function body.
+ *
+ * @deprecated
  */
 final readonly class SkipNamedFunctionHeader implements Pipe
 {

@@ -14,6 +14,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The props of the sequence editor: the definition's name and steps (none for a new draft), the version an edit was
  * read at, the registered create or update address and its method, where Cancel and a finished save lead, and the
  * agent that drafted the steps when one did.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class SequenceEditorSectionData extends Data

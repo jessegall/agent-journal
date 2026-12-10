@@ -9,6 +9,8 @@ use LogicException;
 /**
  * An owner registered a dockable type twice, a class that cannot be docked or a provider that is none, or a
  * definition was asked about a source of another type.
+ *
+ * @deprecated
  */
 final class DockDefinitionInvalid extends LogicException
 {

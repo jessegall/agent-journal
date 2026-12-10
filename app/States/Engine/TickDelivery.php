@@ -30,6 +30,8 @@ use Throwable;
  * Ticks the selected frames of one pass while its budget lasts: each frame is told the time since its last settled tick
  * and runs its commands as top-level bus calls, stopping at the first failure. The settled frames' checkpoints commit
  * in one command, and a failed frame keeps its old baseline.
+ *
+ * @deprecated
  */
 final readonly class TickDelivery
 {

@@ -12,6 +12,8 @@ use Domain\Documents\Dtos\DraftTarget;
  * The editor saves a draft's title, abstract and body together, as one action.
  *
  * @extends DocumentCommand<DraftReference>
+ *
+ * @deprecated
  */
 final readonly class SaveDocumentDraftCommand extends DocumentCommand
 {

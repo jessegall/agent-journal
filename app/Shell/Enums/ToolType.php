@@ -6,6 +6,8 @@ namespace App\Shell\Enums;
 
 /**
  * The tool a verification or build declaration is for; it selects the tool's own contract.
+ *
+ * @deprecated
  */
 enum ToolType: string
 {

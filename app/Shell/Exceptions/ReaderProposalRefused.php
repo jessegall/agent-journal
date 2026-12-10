@@ -13,6 +13,8 @@ use RuntimeException;
 /**
  * A reader cannot be proposed for this request: another actor asked, the request is closed, or the named declaration
  * revision does not exist or carries no contract to read under.
+ *
+ * @deprecated
  */
 final class ReaderProposalRefused extends RuntimeException implements CodedRefusal, CommandRefusal
 {

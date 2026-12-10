@@ -37,6 +37,8 @@ use SensitiveParameter;
  * Starts a run of an agent in a container of its driver's image: the driver's command, the agent's home volume, its
  * account's login and its session's skills mounted read-only where the driver reads them, and the journal's address and
  * the agent's token, with which its hooks and MCP calls reach the journal.
+ *
+ * @deprecated
  */
 final readonly class AgentContainerService
 {

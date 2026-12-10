@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The fields, labels and destination of a page action that submits a form.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class FormData extends Data

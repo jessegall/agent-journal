@@ -23,6 +23,8 @@ use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptUnion;
 /**
  * Leaves out of a page property's type the prop types a full visit always sends, so the property's type is its value
  * alone and stays required; a prop that may be missing (optional or deferred) is left to be marked optional.
+ *
+ * @deprecated
  */
 final class SentValueTypeProcessor implements ClassPropertyProcessor
 {

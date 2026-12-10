@@ -17,6 +17,8 @@ use PhpOption\Option;
  * What the running entry knows when its resolvers read: its values by name, such as the command, the event or the
  * page, as the entry gives them, and who it is signed in as. It knows no type of its own; a scope reads a value along
  * its path, and a missing value is refused, never guessed.
+ *
+ * @deprecated
  */
 final readonly class ResolverContext
 {

@@ -6,6 +6,8 @@ namespace App\Sharing\Support\Gateways;
 
 /**
  * Whether an open endpoint answered its probe, and the plain sentences the owner reads for each way it did not.
+ *
+ * @deprecated
  */
 final readonly class GatewayHealth
 {

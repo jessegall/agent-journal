@@ -10,6 +10,8 @@ use Domain\Documents\Data\DocumentPanelInput;
 
 /**
  * Reads one document for a side panel, or for the split beside the chat, wherever it is opened.
+ *
+ * @deprecated
  */
 final readonly class DocumentPanelLoader
 {

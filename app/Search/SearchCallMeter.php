@@ -9,6 +9,8 @@ use App\Search\Contracts\Work\WorkAllowance;
 /**
  * The work each source did in one search call, added up over its batches: the time, the rows examined, the bytes
  * read and how its last batch ended. It holds no words, titles or excerpts.
+ *
+ * @deprecated
  */
 final class SearchCallMeter
 {

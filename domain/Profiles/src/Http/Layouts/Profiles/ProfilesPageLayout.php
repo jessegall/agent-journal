@@ -19,6 +19,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * Every Profiles page: every profile, each a kind of subagent, and beside the list what the page names for its slot.
  *
  * @extends ListPageLayout<Profile>
+ *
+ * @deprecated
  */
 #[TypeScript]
 abstract class ProfilesPageLayout extends ListPageLayout

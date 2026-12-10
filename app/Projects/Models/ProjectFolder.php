@@ -54,6 +54,8 @@ use Illuminate\Support\Str;
  * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class ProjectFolder extends JournalModel implements RootModel
 {

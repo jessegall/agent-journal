@@ -12,6 +12,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * Requests a factory reset for the updater.
+ *
+ * @deprecated
  */
 final readonly class FactoryResetController
 {

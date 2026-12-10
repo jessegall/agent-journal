@@ -14,6 +14,8 @@ use Illuminate\Container\Attributes\Config;
 /**
  * Makes the owner account the installation's settings name, or sets its password, with the password read from the
  * command's input, so the password never sits in a file, an argument or the environment; only its hash is kept.
+ *
+ * @deprecated
  */
 final class ProvisionOwnerCommand extends Command
 {

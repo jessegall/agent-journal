@@ -14,6 +14,9 @@ use Domain\Scripts\Dtos\RunContext;
 use Domain\Scripts\Enums\ScriptEffectType;
 use Domain\Scripts\Support\ScriptKeywordRegistry;
 
+/**
+ * @deprecated
+ */
 final readonly class ScriptStopRehearsal
 {
     private const int STEP_LIMIT = 100;

@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The owner's connected GitHub account as a page shows it: its login and where its token came from.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class GithubConnectionData extends Data

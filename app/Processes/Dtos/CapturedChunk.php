@@ -11,6 +11,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * Bytes one segment wrote to one stream, as they were read, with the time they were captured.
+ *
+ * @deprecated
  */
 final class CapturedChunk extends Dto
 {

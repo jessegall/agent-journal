@@ -7,6 +7,9 @@ namespace Domain\Profiles\Dtos;
 use App\Sessions\Support\StartProfileKey;
 use Spatie\LaravelData\Dto;
 
+/**
+ * @deprecated
+ */
 final class ExpectedDraftRevision extends Dto
 {
     public function __construct(public readonly StartProfileKey $profile, public readonly int $revision) {}

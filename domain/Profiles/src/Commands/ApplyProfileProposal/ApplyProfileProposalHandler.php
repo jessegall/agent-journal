@@ -41,6 +41,8 @@ use PhpOption\Option;
 /**
  * Resolves and checks the whole proposal before writing anything, then appends one revision per profile, every one
  * carrying the hash of the proposal it came from, and answers how each differs from the revision that was active.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class ApplyProfileProposalHandler extends ProfileCommandHandler

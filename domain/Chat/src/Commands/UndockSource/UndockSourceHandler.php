@@ -18,6 +18,8 @@ use PhpOption\Option;
 /**
  * Takes the source out of the chat's dock; an entry that is not there, or docks another source, is answered as
  * unavailable.
+ *
+ * @deprecated
  */
 final readonly class UndockSourceHandler extends ChatCommandHandler implements ActiveChatHandler
 {

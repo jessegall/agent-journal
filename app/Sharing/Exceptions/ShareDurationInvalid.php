@@ -12,6 +12,8 @@ use InvalidArgumentException;
 
 /**
  * A share asked to last fewer minutes than one or more than thirty days.
+ *
+ * @deprecated
  */
 final class ShareDurationInvalid extends InvalidArgumentException implements CodedRefusal, CommandRefusal
 {

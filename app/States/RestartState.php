@@ -44,6 +44,8 @@ use Generator;
  * A running agent's settings changed: it asks the agent to finish its step and end its turn, lets five more tool calls
  * run and refuses the rest, ends the turn's run once thirty seconds passed, and asks the restart to be applied as soon
  * as the turn ended. It finishes once the restart is applied or failed.
+ *
+ * @deprecated
  */
 #[StateType(self::TYPE, schemaVersion: 1)]
 #[StateTickGuard(WorkOccurrenceGuard::class)]

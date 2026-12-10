@@ -16,6 +16,8 @@ use TypeError;
 
 /**
  * What the journal hands back to a driver's hook: its standard output, standard error and exit code.
+ *
+ * @deprecated
  */
 final readonly class DriverReply implements JsonSerializable
 {

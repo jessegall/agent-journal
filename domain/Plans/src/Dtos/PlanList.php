@@ -8,6 +8,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * One page of plan cards for the filters, the page it really is after normalizing, its size, and the selected plan.
+ *
+ * @deprecated
  */
 final class PlanList extends Dto
 {

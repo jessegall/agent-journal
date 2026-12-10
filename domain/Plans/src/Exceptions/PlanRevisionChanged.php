@@ -13,6 +13,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * An edit made against a revision or a state of the plan that is no longer its latest; the newer plan stays.
+ *
+ * @deprecated
  */
 final class PlanRevisionChanged extends RuntimeException implements CodedRefusal, CommandRefusal
 {

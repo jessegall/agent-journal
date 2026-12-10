@@ -10,6 +10,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * How many folder levels a list or walk descends: one level, the folder's own entries, unless the call asks for more.
+ *
+ * @deprecated
  */
 #[ValidationOnRead]
 final class Depth extends Dto

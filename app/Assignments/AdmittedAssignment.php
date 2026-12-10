@@ -10,6 +10,8 @@ use App\Support\Data\RecordIdentity;
 /**
  * A public assignment admitted for writing: the record, the recipient the caller asked for and the holder that
  * recipient resolves to, itself or the desk it forwards to.
+ *
+ * @deprecated
  */
 final readonly class AdmittedAssignment
 {

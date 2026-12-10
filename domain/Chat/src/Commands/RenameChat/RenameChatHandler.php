@@ -12,6 +12,8 @@ use Domain\Chat\Resolvers\ChatResolver;
 
 /**
  * Renames a chat the caller is a member of.
+ *
+ * @deprecated
  */
 final readonly class RenameChatHandler extends ChatCommandHandler
 {

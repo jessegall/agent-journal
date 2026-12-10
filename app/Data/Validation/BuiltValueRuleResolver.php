@@ -14,6 +14,8 @@ use Spatie\LaravelData\Support\Validation\ValidationPath;
 /**
  * Spatie's rules for a value, except that a nested value or list item which is already a built value of its class is
  * taken as it is: it was validated where it was read, so a value built from other values validates only its own fields.
+ *
+ * @deprecated
  */
 final class BuiltValueRuleResolver extends DataValidationRulesResolver
 {

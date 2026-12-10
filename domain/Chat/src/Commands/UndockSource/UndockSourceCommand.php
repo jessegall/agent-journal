@@ -15,6 +15,8 @@ use Domain\Chat\Support\Cards\DockIdentity;
  * entry still docks the source named.
  *
  * @extends ChatCommand<DockResult>
+ *
+ * @deprecated
  */
 #[RetainedActorRequestKey]
 final readonly class UndockSourceCommand extends ChatCommand

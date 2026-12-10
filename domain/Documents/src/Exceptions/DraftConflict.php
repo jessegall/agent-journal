@@ -11,6 +11,8 @@ use RuntimeException;
 
 /**
  * A draft edit against another version or editor than the draft has now.
+ *
+ * @deprecated
  */
 final class DraftConflict extends RuntimeException implements CodedRefusal, CommandRefusal
 {

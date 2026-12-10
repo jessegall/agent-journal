@@ -6,6 +6,9 @@ namespace App\Domains\Exceptions;
 
 use App\Support\Bootstrap\Exceptions\DomainDeclarationError;
 
+/**
+ * @deprecated
+ */
 final class DomainCycle extends DomainDeclarationError
 {
     /**

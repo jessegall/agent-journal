@@ -10,6 +10,8 @@ use Spatie\LaravelData\Dto;
 /**
  * Where a command would run, as far as classification may trust it: the dialect, the working folder, the trusted
  * environment and project root, how program names resolve to executables, and the positional parameters. It never changes; each with-method returns a new context.
+ *
+ * @deprecated
  */
 final class ExecutionContext extends Dto
 {

@@ -6,6 +6,8 @@ namespace App\Support\Assign;
 
 /**
  * The name an actor may be shown by to anyone who can see its records: never an email or a credential.
+ *
+ * @deprecated
  */
 final readonly class AssigneeName
 {

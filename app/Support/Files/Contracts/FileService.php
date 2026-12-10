@@ -16,6 +16,8 @@ use PhpOption\Option;
 /**
  * The one way code reads the files of its root folders: inside the root folder, never through a link out or a closed folder,
  * an unchanged file read once per process, and no read started inside another.
+ *
+ * @deprecated
  */
 interface FileService
 {

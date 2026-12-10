@@ -8,6 +8,9 @@ use App\Bus\Attributes\Listeners\TransactionListenerConsent;
 use App\Processes\Contracts\ProcessRunEvent;
 use App\States\Data\FactAddress;
 
+/**
+ * @deprecated
+ */
 #[TransactionListenerConsent]
 final readonly class ProcessRunAdmitted implements ProcessEvent, ProcessRunEvent
 {

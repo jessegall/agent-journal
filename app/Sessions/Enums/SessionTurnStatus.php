@@ -7,6 +7,8 @@ namespace App\Sessions\Enums;
 /**
  * Where one turn's physical attempt stands: reserved before its container starts, running, exited, failed, or ended
  * with no way to know whether its prompt ran.
+ *
+ * @deprecated
  */
 enum SessionTurnStatus: string
 {

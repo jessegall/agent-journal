@@ -11,6 +11,8 @@ use App\States\StackRestorer;
 
 /**
  * Restores the agent's stack from its locked row. The restorer holds request state, so it is asked for per call.
+ *
+ * @deprecated
  */
 final readonly class RestoreStack implements Pipe
 {

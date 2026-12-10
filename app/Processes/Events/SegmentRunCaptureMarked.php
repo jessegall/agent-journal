@@ -9,6 +9,8 @@ use App\Processes\Enums\CaptureStatus;
 
 /**
  * A segment of a run's capture took the state given.
+ *
+ * @deprecated
  */
 final readonly class SegmentRunCaptureMarked implements ProcessEvent, SegmentRunEvent
 {

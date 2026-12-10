@@ -8,6 +8,8 @@ use App\Support\Reads\Dtos\ReadCount;
 
 /**
  * The running counts of one open measurement.
+ *
+ * @deprecated
  */
 final class ReadTally
 {

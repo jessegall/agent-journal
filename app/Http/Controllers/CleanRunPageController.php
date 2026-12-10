@@ -12,6 +12,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * Removes the stored output of the run shown, after the page showed how many bytes go.
+ *
+ * @deprecated
  */
 final readonly class CleanRunPageController
 {

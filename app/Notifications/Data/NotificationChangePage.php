@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * One page of a scope's changes after a cursor, oldest first, up to the scan's pinned version: the next page's
  * cursor while the scan goes on, the cursor to resume from once it ended, and reset when the cursor is older than
  * what is kept, so the reader takes a fresh snapshot instead.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class NotificationChangePage extends Data

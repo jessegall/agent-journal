@@ -8,6 +8,8 @@ use App\Bus\Contracts\Pipe;
 
 /**
  * A shell builtin the supervisor runs itself, and the pipe that runs it.
+ *
+ * @deprecated
  */
 enum BuiltinCommand: string
 {

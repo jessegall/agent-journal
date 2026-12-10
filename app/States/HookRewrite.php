@@ -14,6 +14,8 @@ use App\States\Exceptions\RepeatedCommandRewrite;
 /**
  * Answers a shell command, and when a state rewrites it, walks the replacement once more on the stack the rewrite left.
  * A refused replacement leaves the stack as it was before the rewrite; a second rewrite is an error.
+ *
+ * @deprecated
  */
 final readonly class HookRewrite
 {

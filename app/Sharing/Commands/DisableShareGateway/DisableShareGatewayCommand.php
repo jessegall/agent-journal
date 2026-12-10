@@ -13,6 +13,8 @@ use App\Sharing\Support\Gateways\GatewayConfiguration;
  * asked to close. The provider's account and domain are never touched.
  *
  * @extends SharingCommand<GatewayConfiguration>
+ *
+ * @deprecated
  */
 #[RequiresRequestKey(retentionDays: 31, refusalDays: 365)]
 final readonly class DisableShareGatewayCommand extends SharingCommand

@@ -9,6 +9,8 @@ use App\Processes\Support\Docker\Dtos\ExecFrame;
 /**
  * Collects the bytes read from an exec's attached output and gives back each whole frame Docker wrote, in order; a
  * frame may arrive over several reads and a read may hold several frames.
+ *
+ * @deprecated
  */
 final class ExecFrameCollector
 {

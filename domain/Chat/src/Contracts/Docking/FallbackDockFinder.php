@@ -8,6 +8,8 @@ use Domain\Chat\Dtos\DockDefinition;
 
 /**
  * The types that dock with a plain fallback card when no owner registered a card of their own.
+ *
+ * @deprecated
  */
 interface FallbackDockFinder
 {

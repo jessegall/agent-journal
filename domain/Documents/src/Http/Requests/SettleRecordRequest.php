@@ -12,6 +12,8 @@ use Illuminate\Foundation\Http\FormRequest;
 /**
  * A settlement asked for by an agent or from a record page: the record, the reason, and for a document the revision
  * the settler read.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class SettleRecordRequest extends FormRequest

@@ -9,6 +9,8 @@ use RuntimeException;
 
 /**
  * The subagent view was asked for the conversation of an agent no other agent dispatched.
+ *
+ * @deprecated
  */
 final class SubagentViewRefused extends RuntimeException implements CommandRefusal
 {

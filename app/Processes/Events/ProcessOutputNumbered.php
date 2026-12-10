@@ -9,6 +9,8 @@ use App\Processes\Contracts\ProcessRunEvent;
 
 /**
  * A run was given its output number, which the agent reads it by; it may still run in the agent's foreground.
+ *
+ * @deprecated
  */
 final readonly class ProcessOutputNumbered implements ProcessEvent, ProcessRunEvent
 {

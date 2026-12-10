@@ -8,6 +8,9 @@ use Domain\Scripts\Contracts\InstructionRefusalValidator;
 use Domain\Scripts\Enums\ScriptOperandType;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 
+/**
+ * @deprecated
+ */
 final class DispatchOperand extends ScriptOperand
 {
     /**

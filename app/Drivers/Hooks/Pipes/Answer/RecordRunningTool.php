@@ -13,6 +13,8 @@ use App\Drivers\Hooks\Pipelines\ReplyHookPipeline;
 /**
  * Keeps the tool call the agent's activity line names, by the walked hook and the decision its answer shows. It runs
  * inside the hook's transaction after the replay check, so a replay and a hook that fails change nothing.
+ *
+ * @deprecated
  */
 final readonly class RecordRunningTool implements Pipe
 {

@@ -13,6 +13,8 @@ use Carbon\CarbonImmutable;
 
 /**
  * Home's view of the agents: one whose last turn failed needs the owner, and the week counts the turns they ran.
+ *
+ * @deprecated
  */
 final readonly class AgentsHomeSource implements HomeSource
 {

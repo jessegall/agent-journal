@@ -13,6 +13,8 @@ use App\Sharing\Support\ShareSummary;
  * reachable, and revoking it again changes nothing.
  *
  * @extends SharingCommand<ShareSummary>
+ *
+ * @deprecated
  */
 #[RequiresRequestKey(retentionDays: 31, refusalDays: 365)]
 final readonly class RevokeShareCommand extends SharingCommand

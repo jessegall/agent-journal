@@ -15,6 +15,8 @@ use Domain\Chat\Events\RunPresentationChanged;
  * when it first showed and where it came from.
  *
  * @implements FactCodec<RunPresentationChanged>
+ *
+ * @deprecated
  */
 final readonly class RunPresentationCodec implements FactCodec
 {

@@ -15,6 +15,8 @@ use Domain\Rules\Resolvers\ActiveRuleResolver;
 /**
  * The rules a profile works under: every rule that holds applies to every agent, so each profile has the one group of
  * them, empty while no rule holds.
+ *
+ * @deprecated
  */
 final readonly class ProfileRuleProvider implements ProfileRuleSource
 {

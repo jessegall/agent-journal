@@ -11,6 +11,8 @@ use App\Processes\Grammar\Unparsed\UnparsedSubstitutionWord;
 /**
  * The segments of a word still to search for substitutions, in reading order, and the substitution found last, which
  * is read next as a line of its own.
+ *
+ * @deprecated
  */
 final readonly class SubstitutionQueue
 {

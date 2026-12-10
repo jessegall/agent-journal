@@ -11,6 +11,8 @@ use Domain\Memory\MemoryCommand;
  * memory state runs it, once per compaction.
  *
  * @extends MemoryCommand<null>
+ *
+ * @deprecated
  */
 final readonly class FadeMemoriesCommand extends MemoryCommand
 {

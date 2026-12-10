@@ -17,6 +17,8 @@ use App\Processes\Grammar\Pipes\ScanToken;
  * into a Sequence node through the shell grammar's nested pipelines.
  *
  * @implements PipelineDefinition<ShellSource, ReadSource>
+ *
+ * @deprecated
  */
 final readonly class ReadSourcePipeline implements PipelineDefinition
 {

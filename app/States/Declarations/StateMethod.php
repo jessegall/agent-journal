@@ -10,6 +10,8 @@ use App\Support\Reflection\ReflectedMethod;
 
 /**
  * An effective method on a registered state class.
+ *
+ * @deprecated
  */
 final readonly class StateMethod
 {

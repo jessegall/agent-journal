@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * What a list holds now: the rows of the page shown, where that page stands, how many rows match, and whether the list
  * holds nothing at all.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ListResultsData extends Data

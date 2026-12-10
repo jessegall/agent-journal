@@ -17,6 +17,8 @@ use Illuminate\Container\Attributes\Singleton;
 /**
  * Every dockable type: the owners' own registrations, and for every other record type its fallback definition, read
  * when asked so an owner's registration wins in whichever order the two were made.
+ *
+ * @deprecated
  */
 #[Singleton]
 final class DockRegistry implements DockRegistrationContract

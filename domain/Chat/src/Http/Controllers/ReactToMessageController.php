@@ -13,6 +13,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * Reacts to a message of the chat with one emoji, which is a reply to it.
+ *
+ * @deprecated
  */
 final readonly class ReactToMessageController
 {

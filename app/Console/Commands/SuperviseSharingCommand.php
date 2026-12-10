@@ -15,6 +15,8 @@ use Illuminate\Container\Attributes\Config;
  * The share service's first process: it starts the loopback share listener, takes the gateways over with a new run and
  * reopens what live shares need, then carries out gateway operations, checks health, expires shares and prunes the
  * audit. A dead listener or a lost run ends it with a failure, so it restarts.
+ *
+ * @deprecated
  */
 final class SuperviseSharingCommand extends Command
 {

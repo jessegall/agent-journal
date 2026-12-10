@@ -9,6 +9,9 @@ use App\Sharing\Contracts\Refusals\CodedRefusal;
 use App\States\Engine\Enums\RefusalCode;
 use RuntimeException;
 
+/**
+ * @deprecated
+ */
 final class SkillRevisionConflict extends RuntimeException implements CodedRefusal, CommandRefusal
 {
     public static function latest(string $key, int $latest): self

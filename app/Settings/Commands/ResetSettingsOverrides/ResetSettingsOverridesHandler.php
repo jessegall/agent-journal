@@ -19,6 +19,8 @@ use Generator;
 /**
  * Resets each changed setting of the group, each against the revision the last reset made, in one transaction; a group
  * changed meanwhile is refused with its current revision and nothing is reset.
+ *
+ * @deprecated
  */
 final readonly class ResetSettingsOverridesHandler implements CommandHandler
 {

@@ -17,6 +17,8 @@ use Illuminate\Support\Collection;
  * The actor's memories, heaviest first.
  *
  * @extends AbstractResolver<Collection<int, Memory>>
+ *
+ * @deprecated
  */
 final class HeldMemoryResolver extends AbstractResolver
 {

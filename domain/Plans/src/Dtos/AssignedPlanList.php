@@ -9,6 +9,8 @@ use Spatie\LaravelData\Dto;
 
 /**
  * One page of the plans the calling agent holds, focused first then newest, and how many it holds that match.
+ *
+ * @deprecated
  */
 final class AssignedPlanList extends Dto
 {

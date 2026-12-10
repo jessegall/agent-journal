@@ -6,6 +6,8 @@ namespace App\Assignments\Dtos\Support;
 
 /**
  * The assignments of any of these records, their ids listed by record type, at most this many.
+ *
+ * @deprecated
  */
 final readonly class RecordAssignmentSelection
 {

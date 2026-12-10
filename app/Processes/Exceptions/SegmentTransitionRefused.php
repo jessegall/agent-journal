@@ -9,6 +9,8 @@ use LogicException;
 
 /**
  * A segment was asked to move to a lifecycle state it cannot reach from where it is.
+ *
+ * @deprecated
  */
 final class SegmentTransitionRefused extends LogicException
 {

@@ -6,6 +6,9 @@ namespace App\States\Exceptions;
 
 use LogicException;
 
+/**
+ * @deprecated
+ */
 final class StackTransactionRequired extends LogicException
 {
     public static function forTarget(string $target): self

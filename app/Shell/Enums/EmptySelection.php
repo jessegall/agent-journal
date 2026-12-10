@@ -6,6 +6,8 @@ namespace App\Shell\Enums;
 
 /**
  * What zero eligible items means: an allowed empty run, or a configuration problem.
+ *
+ * @deprecated
  */
 enum EmptySelection: string
 {

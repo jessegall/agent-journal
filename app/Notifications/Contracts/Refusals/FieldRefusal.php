@@ -8,6 +8,8 @@ use App\Bus\Contracts\CommandRefusal;
 
 /**
  * A refusal a form shows beside one of its fields, in a sentence for whoever sent it.
+ *
+ * @deprecated
  */
 interface FieldRefusal extends CommandRefusal
 {

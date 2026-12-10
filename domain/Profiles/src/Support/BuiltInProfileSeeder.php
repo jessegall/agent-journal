@@ -10,6 +10,8 @@ use Illuminate\Database\Seeder;
 
 /**
  * Installs the built-in profiles every agent starts on; installing them again adds no revision.
+ *
+ * @deprecated
  */
 final class BuiltInProfileSeeder extends Seeder
 {

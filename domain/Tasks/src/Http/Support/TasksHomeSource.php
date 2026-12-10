@@ -15,6 +15,8 @@ use Domain\Tasks\Models\Task;
 
 /**
  * Home's view of the tasks: the blocked ones need the owner, and the week counts the tasks finished.
+ *
+ * @deprecated
  */
 final readonly class TasksHomeSource implements HomeSource
 {

@@ -16,6 +16,8 @@ use Illuminate\Support\Collection;
 
 /**
  * Hands the due deliveries of the pass to the deliverer once the pass is saved; it claims each that is still due.
+ *
+ * @deprecated
  */
 final readonly class DeliverDueFactsHandler implements CommandHandler
 {

@@ -9,6 +9,8 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 
 /**
  * A stored condition that holds when its one child does not.
+ *
+ * @deprecated
  */
 final class NegatedConditionData extends StoredConditionData
 {

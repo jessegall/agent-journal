@@ -42,6 +42,8 @@ use Spatie\LaravelData\DataCollection;
  * @property-read GenerationReport $report
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class SkillGeneration extends JournalModel implements RootModel
 {

@@ -11,6 +11,8 @@ use Domain\Documents\Enums\DocumentBlockType;
  * A document's Markdown read into the blocks the reader draws: a code block is one block with its markers, a
  * line starting with one to three # is a heading, a line starting with "- " a list item, and any other line that is
  * not blank a paragraph. Each block keeps the lines it was read from.
+ *
+ * @deprecated
  */
 final readonly class MarkdownBlockParser
 {

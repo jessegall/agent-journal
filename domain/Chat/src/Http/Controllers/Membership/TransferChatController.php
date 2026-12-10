@@ -15,6 +15,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * Hands the viewer's place in a group chat to another actor.
+ *
+ * @deprecated
  */
 final readonly class TransferChatController
 {

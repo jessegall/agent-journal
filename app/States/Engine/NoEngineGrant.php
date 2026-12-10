@@ -9,6 +9,8 @@ use App\States\Data\StackTarget;
 
 /**
  * The engine between frames and listeners: it may address nothing.
+ *
+ * @deprecated
  */
 final readonly class NoEngineGrant implements EngineGrant
 {

@@ -11,6 +11,8 @@ use Spatie\LaravelData\Dto;
 /**
  * A named condition type a domain or module supplies: its owner-prefixed key, such as plans.active-plan, the schema
  * version of its parameters, the Data class they are read into and the class that evaluates it.
+ *
+ * @deprecated
  */
 final class SkillConditionDefinition extends Dto
 {

@@ -13,6 +13,8 @@ use App\Resolvers\Inboxes\InboxResolver;
 
 /**
  * Only the message's own sender may queue it again; anyone else is refused as if the message were not there.
+ *
+ * @deprecated
  */
 final readonly class RetryDeliveryHandler implements CommandHandler
 {

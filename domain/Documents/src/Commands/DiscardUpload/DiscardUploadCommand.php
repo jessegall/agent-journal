@@ -8,6 +8,8 @@ use Domain\Documents\DocumentCommand;
 
 /**
  * @extends DocumentCommand<null>
+ *
+ * @deprecated
  */
 final readonly class DiscardUploadCommand extends DocumentCommand
 {

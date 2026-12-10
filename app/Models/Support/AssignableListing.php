@@ -13,6 +13,8 @@ use Illuminate\Database\Eloquent\Builder;
 /**
  * The scopes an owner model of assignable records lists them with: only some ids, a title search and a set of states.
  * A model using it has a title column and a state column holding a backed enum.
+ *
+ * @deprecated
  */
 trait AssignableListing
 {

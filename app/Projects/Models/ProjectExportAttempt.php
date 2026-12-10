@@ -52,6 +52,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property-read FolderReportStatus $report_status
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class ProjectExportAttempt extends JournalModel implements Prunable, RootModel
 {

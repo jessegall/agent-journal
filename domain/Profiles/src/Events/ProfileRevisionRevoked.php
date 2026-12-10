@@ -10,6 +10,8 @@ use App\Sessions\Support\StartProfileKey;
 /**
  * A profile's revision was retired exactly: its sessions are refused new turns. Raised once by the retirement's own
  * row, and delivered after its transaction commits.
+ *
+ * @deprecated
  */
 final readonly class ProfileRevisionRevoked implements ProfileEvent, SessionRevisionRevoked
 {

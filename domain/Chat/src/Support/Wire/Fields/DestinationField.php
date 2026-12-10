@@ -11,6 +11,8 @@ use Domain\Chat\Support\Wire\DestinationEncoder;
 
 /**
  * A field holding the page a element opens, or null when it opens none.
+ *
+ * @deprecated
  */
 final readonly class DestinationField implements ElementField
 {

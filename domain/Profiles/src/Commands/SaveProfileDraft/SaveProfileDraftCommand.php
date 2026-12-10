@@ -10,6 +10,8 @@ use Domain\Scripts\Data\ScriptSource;
 
 /**
  * @extends ProfileCommand<int>
+ *
+ * @deprecated
  */
 final readonly class SaveProfileDraftCommand extends ProfileCommand
 {

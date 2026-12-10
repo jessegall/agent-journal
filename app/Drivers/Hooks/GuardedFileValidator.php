@@ -19,6 +19,8 @@ use PhpOption\Option;
 /**
  * Puts a tool's files before the file access policy: the first refused file denies the tool call without asking any
  * state, and a call whose files all pass goes on as the adapter built it.
+ *
+ * @deprecated
  */
 final readonly class GuardedFileValidator
 {

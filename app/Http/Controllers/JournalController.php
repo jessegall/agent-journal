@@ -11,6 +11,8 @@ use Inertia\ResponseFactory;
 /**
  * What every controller of the journal stands on: a page is rendered by naming its page object and the values it is
  * made from.
+ *
+ * @deprecated
  */
 abstract readonly class JournalController
 {

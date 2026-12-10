@@ -10,6 +10,8 @@ namespace App\Mcp\Support;
  * them.
  *
  * @template T
+ *
+ * @deprecated
  */
 final readonly class RetainedEntryReader
 {

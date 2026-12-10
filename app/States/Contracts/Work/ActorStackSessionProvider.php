@@ -9,6 +9,8 @@ use App\Actors\ActorReference;
 /**
  * What the owner of an actor type answers for stack admission: the session stacks the acting actor's operation must
  * be admitted to before its transaction opens; an actor that works on no stack has none.
+ *
+ * @deprecated
  */
 interface ActorStackSessionProvider
 {

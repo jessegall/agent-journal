@@ -7,6 +7,9 @@ namespace Domain\Documents\Contracts\Documents;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArgumentSet;
 
+/**
+ * @deprecated
+ */
 interface DocumentPager
 {
     /**

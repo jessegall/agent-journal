@@ -9,6 +9,8 @@ use App\Records\Dtos\RecordStanding;
 
 /**
  * Where a task stands: open until an agent starts it, then started, blocked, finished or cancelled.
+ *
+ * @deprecated
  */
 enum TaskStatus: string
 {

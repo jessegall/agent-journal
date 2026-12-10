@@ -22,6 +22,8 @@ use PhpOption\Some;
 /**
  * What the Scripts domain adds to an editor's inbox: its prompt, the editor's chat of a script and the command that
  * keeps its binding alive.
+ *
+ * @deprecated
  */
 final readonly class ScriptEditorInboxSource implements EditorInboxReader
 {

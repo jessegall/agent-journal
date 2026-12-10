@@ -17,6 +17,8 @@ use Domain\Problems\ProblemCommand;
  * inbox's memberships and the readers of the handoff message are read without row locks.
  *
  * @extends ProblemCommand<ProblemHelpAddress>
+ *
+ * @deprecated
  */
 #[NeedsOneSnapshot]
 #[RetainedActorRequestKey]

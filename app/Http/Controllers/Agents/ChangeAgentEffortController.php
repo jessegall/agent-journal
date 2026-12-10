@@ -13,6 +13,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * Changes the effort of the agent's session from its menu above the composer and returns to the page.
+ *
+ * @deprecated
  */
 final readonly class ChangeAgentEffortController
 {

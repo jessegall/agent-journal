@@ -39,6 +39,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property-read int|null $reporting_attempts_count
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class HostMachineFolder extends JournalModel
 {

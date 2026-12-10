@@ -14,6 +14,8 @@ use Traversable;
  * The entries a list or pattern found, sorted by path.
  *
  * @implements IteratorAggregate<int, FolderEntry>
+ *
+ * @deprecated
  */
 final class FolderEntryList extends Dto implements Countable, IteratorAggregate
 {

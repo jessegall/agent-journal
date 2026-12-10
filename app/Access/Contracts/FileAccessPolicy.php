@@ -10,6 +10,8 @@ use PhpOption\Option;
 
 /**
  * Judges one file an agent's tool reads or writes, before any state is asked; the area that binds it knows why.
+ *
+ * @deprecated
  */
 interface FileAccessPolicy
 {

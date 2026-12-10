@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\TransformedProviders\TransformedProvider;
 /**
  * The providers of TypeScript types no class declares, such as a wire written from a map. A domain registers its own
  * with add(), and the TypeScript configuration writes every one of them.
+ *
+ * @deprecated
  */
 #[Singleton]
 final class TypeScriptProviderRegistry

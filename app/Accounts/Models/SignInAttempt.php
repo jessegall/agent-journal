@@ -47,6 +47,8 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  * @property-read SignInType $type
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class SignInAttempt extends JournalModel implements EventSource, RootModel
 {

@@ -28,6 +28,8 @@ use PhpOption\Some;
 /**
  * The files of the root folders on this machine's disk. Each read holds this worker's read flag, so a read started inside
  * another is refused; a private root folder's file is opened on every read and never kept.
+ *
+ * @deprecated
  */
 final class FileService implements FilesContract
 {

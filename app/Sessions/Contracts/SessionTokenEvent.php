@@ -8,6 +8,8 @@ use App\States\Contracts\Events\Event;
 
 /**
  * A change to a start token: every event of it implements this, so a listener typed on it receives them all.
+ *
+ * @deprecated
  */
 interface SessionTokenEvent extends Event
 {

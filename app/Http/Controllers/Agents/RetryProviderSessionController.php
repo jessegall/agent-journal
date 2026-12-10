@@ -12,6 +12,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * Resumes the agent's refused provider session once more through the bus and returns to the page.
+ *
+ * @deprecated
  */
 final readonly class RetryProviderSessionController
 {

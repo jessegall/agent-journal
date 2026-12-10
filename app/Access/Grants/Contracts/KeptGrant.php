@@ -9,6 +9,8 @@ use PhpOption\Option;
 
 /**
  * A grant whose record keeps when it ends by itself and when it ended, for its driver to read.
+ *
+ * @deprecated
  */
 interface KeptGrant extends Grant
 {

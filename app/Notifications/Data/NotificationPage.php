@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One page of the signed-in actor's notifications, newest first: the highest sequence in it, the scope's version and
  * exact unread count, and the cursor of the next older page when there is one.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class NotificationPage extends Data

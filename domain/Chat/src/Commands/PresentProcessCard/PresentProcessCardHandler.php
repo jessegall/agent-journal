@@ -13,6 +13,8 @@ use Domain\Chat\Resolvers\ChatResolver;
 
 /**
  * Shows the run's card as the given presentation, with what the run holds now.
+ *
+ * @deprecated
  */
 final readonly class PresentProcessCardHandler extends ChatCommandHandler
 {

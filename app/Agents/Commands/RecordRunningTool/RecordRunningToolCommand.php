@@ -12,6 +12,8 @@ use App\Agents\Dtos\RunningToolChange;
  * or a new turn or context clears it. Only answering a hook runs it.
  *
  * @extends AgentCommand<null>
+ *
+ * @deprecated
  */
 final readonly class RecordRunningToolCommand extends AgentCommand
 {

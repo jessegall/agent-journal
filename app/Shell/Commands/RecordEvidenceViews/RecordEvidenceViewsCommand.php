@@ -11,6 +11,8 @@ use App\Shell\ShellCommand;
  * Records what an output read showed the current actor of one run, one receipt per envelope or byte range.
  *
  * @extends ShellCommand<int>
+ *
+ * @deprecated
  */
 final readonly class RecordEvidenceViewsCommand extends ShellCommand
 {

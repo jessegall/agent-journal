@@ -15,6 +15,8 @@ use Domain\Sequences\Models\SequenceRun;
 
 /**
  * A sequence run came to a step, numbered from one, which its agent now follows.
+ *
+ * @deprecated
  */
 final readonly class SequenceStepReached implements
     ChatLineSource,

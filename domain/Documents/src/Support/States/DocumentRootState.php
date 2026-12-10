@@ -13,6 +13,9 @@ use Domain\Documents\Events\DocumentOpened;
 use Domain\Documents\Support\States\StartPayloads\DocumentEditStart;
 use Generator;
 
+/**
+ * @deprecated
+ */
 #[StateType('documents.root', schemaVersion: 1)]
 final class DocumentRootState extends SessionRootState
 {

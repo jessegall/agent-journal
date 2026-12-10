@@ -8,6 +8,8 @@ use App\Support\Data\RecordIdentity;
 
 /**
  * A record an agent can focus on, such as a task: the focus names it by its identity and knows nothing else of it.
+ *
+ * @deprecated
  */
 interface Focusable
 {

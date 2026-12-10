@@ -8,6 +8,8 @@ use App\Sessions\Contracts\AgentSessionEvent;
 
 /**
  * A session's heartbeat was recorded.
+ *
+ * @deprecated
  */
 final readonly class AgentSessionHeartbeatRecorded implements AgentSessionEvent, SessionEvent
 {

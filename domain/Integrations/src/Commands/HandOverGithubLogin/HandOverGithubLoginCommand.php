@@ -14,6 +14,8 @@ use Domain\Integrations\IntegrationCommand;
  * is spent.
  *
  * @extends IntegrationCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class HandOverGithubLoginCommand extends IntegrationCommand
 {

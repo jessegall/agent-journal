@@ -24,6 +24,8 @@ use PhpOption\Option;
 /**
  * What the next reporter starts with, read from the reporter's settings: the provider, its signed-in account, the
  * model chosen there, and the window since the last report.
+ *
+ * @deprecated
  */
 final readonly class ReporterStart
 {

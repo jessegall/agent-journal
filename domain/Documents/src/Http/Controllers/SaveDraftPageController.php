@@ -13,6 +13,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * Saves the editor's title, abstract and body as one action, and returns to the editor.
+ *
+ * @deprecated
  */
 final readonly class SaveDraftPageController
 {

@@ -8,6 +8,8 @@ use RuntimeException;
 
 /**
  * A model's save of its own row returned false, so the transition stops before it raises any fact.
+ *
+ * @deprecated
  */
 final class RecordWriteRefused extends RuntimeException
 {

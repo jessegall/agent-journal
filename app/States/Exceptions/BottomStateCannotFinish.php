@@ -6,6 +6,9 @@ namespace App\States\Exceptions;
 
 use LogicException;
 
+/**
+ * @deprecated
+ */
 final class BottomStateCannotFinish extends LogicException
 {
     public static function for(string $stateType): self

@@ -19,6 +19,8 @@ use Illuminate\Support\ServiceProvider;
 /**
  * Serves the routes and the link:add and link:remove commands that read and link records of every domain, and the
  * registry of record summaries.
+ *
+ * @deprecated
  */
 final class RecordsServiceProvider extends ServiceProvider
 {

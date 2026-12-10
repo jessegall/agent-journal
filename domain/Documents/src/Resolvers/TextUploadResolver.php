@@ -39,6 +39,8 @@ use PhpOption\Option;
  * @method TextUploadResolver<T> newestFirst()
  * @method TextUploadResolver<T> updatedSince(CarbonImmutable $moment)
  * @method TextUploadResolver<T> ofProject(string $projectId)
+ *
+ * @deprecated
  */
 class TextUploadResolver extends ModelResolver
 {

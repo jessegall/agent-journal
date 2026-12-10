@@ -18,6 +18,8 @@ use App\Support\Files\Exceptions\FolderLoop;
 /**
  * Lists a folder no deeper than asked and expands a pattern one level per '*': links are listed and never entered,
  * closed folders are left out, and a folder entered twice is refused.
+ *
+ * @deprecated
  */
 final readonly class FolderWalker
 {

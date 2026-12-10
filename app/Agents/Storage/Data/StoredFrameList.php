@@ -11,6 +11,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * The frames column: a version and the frames, bottom first.
+ *
+ * @deprecated
  */
 final class StoredFrameList extends Data
 {

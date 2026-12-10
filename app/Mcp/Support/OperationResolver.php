@@ -16,6 +16,8 @@ use PhpOption\Option;
 
 /**
  * @extends AbstractResolver<RecordedWrite>
+ *
+ * @deprecated
  */
 final class OperationResolver extends AbstractResolver
 {

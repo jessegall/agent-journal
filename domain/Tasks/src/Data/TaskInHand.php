@@ -15,6 +15,8 @@ use Spatie\LaravelData\Data;
 /**
  * One task an agent holds in hand: the run it works on, the assignment it holds the task under, and the tool uses on
  * it since its last log.
+ *
+ * @deprecated
  */
 final class TaskInHand extends Data implements HeldItem
 {

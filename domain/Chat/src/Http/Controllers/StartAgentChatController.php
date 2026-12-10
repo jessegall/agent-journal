@@ -14,6 +14,8 @@ use Illuminate\Routing\Redirector;
 /**
  * Starts an agent and opens a chat between the owner and it as one action, then goes to that chat; the owner's first message there
  * is what the agent's first run answers.
+ *
+ * @deprecated
  */
 final readonly class StartAgentChatController
 {

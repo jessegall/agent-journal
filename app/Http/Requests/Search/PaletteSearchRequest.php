@@ -13,6 +13,8 @@ use Illuminate\Container\Attributes\Scoped;
  * header of their own, so they never reach the address, the browser's history or the request log.
  *
  * @extends DataFormRequest<SearchInput>
+ *
+ * @deprecated
  */
 #[Scoped]
 final class PaletteSearchRequest extends DataFormRequest

@@ -18,6 +18,9 @@ use Domain\Chat\Models\Chat;
 use Domain\Chat\Resolvers\ChatResolver;
 use Generator;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 
 /**

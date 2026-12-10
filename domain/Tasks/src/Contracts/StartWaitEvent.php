@@ -9,6 +9,8 @@ use App\States\Contracts\Events\Event;
 
 /**
  * A fact about an agent's wait to start a task.
+ *
+ * @deprecated
  */
 interface StartWaitEvent extends Event
 {

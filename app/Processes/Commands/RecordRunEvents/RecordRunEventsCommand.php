@@ -12,6 +12,8 @@ use App\Processes\ProcessCommand;
  * and settles the run's segments when an event ended it; it answers how many events it took.
  *
  * @extends ProcessCommand<int>
+ *
+ * @deprecated
  */
 final readonly class RecordRunEventsCommand extends ProcessCommand
 {

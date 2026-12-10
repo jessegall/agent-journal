@@ -8,6 +8,8 @@ use App\Setups\Dtos\Support\Setup;
 
 /**
  * A setup a domain offers the owner beside the welcome setup, declared with its steps.
+ *
+ * @deprecated
  */
 interface SetupProvider
 {

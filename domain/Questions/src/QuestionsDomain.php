@@ -16,6 +16,9 @@ use Domain\Questions\Policies\QuestionPolicy;
 use Domain\Questions\Support\States\AwaitQuestionAnswerState;
 use Domain\Questions\Support\States\QuestionRootState;
 
+/**
+ * @deprecated
+ */
 final class QuestionsDomain extends Domain implements BaseStateProvider, McpToolProvider, StateProvider
 {
     use HasStates;

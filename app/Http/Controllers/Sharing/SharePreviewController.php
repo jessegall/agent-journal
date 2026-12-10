@@ -14,6 +14,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * Saves the owner's share preview through the bus and returns to the preview page, which shows it.
+ *
+ * @deprecated
  */
 final readonly class SharePreviewController
 {

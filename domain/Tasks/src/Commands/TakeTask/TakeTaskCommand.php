@@ -11,6 +11,8 @@ use Domain\Tasks\TaskCommand;
  * starting a task and resuming its run run it.
  *
  * @extends TaskCommand<null>
+ *
+ * @deprecated
  */
 final readonly class TakeTaskCommand extends TaskCommand
 {

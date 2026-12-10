@@ -18,6 +18,8 @@ use Illuminate\Support\Collection;
 
 /**
  * The messages sent in a window, between agents and with the owner, each with who sent it and the start of its text.
+ *
+ * @deprecated
  */
 final readonly class MessageChangeSource implements ChangeSource
 {

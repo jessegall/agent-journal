@@ -10,6 +10,8 @@ use Inertia\Response;
 
 /**
  * The sequence runs page, rendered from its page object: the runs list or one run.
+ *
+ * @deprecated
  */
 final readonly class SequenceRunsController extends JournalController
 {

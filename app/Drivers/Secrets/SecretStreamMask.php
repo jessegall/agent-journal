@@ -11,6 +11,8 @@ use PhpOption\Some;
 /**
  * Masks known secrets in text that arrives in pieces: it hands out only what no secret can still be completing, keeps
  * the rest back for the next piece, and never splits a UTF-8 character.
+ *
+ * @deprecated
  */
 final class SecretStreamMask
 {

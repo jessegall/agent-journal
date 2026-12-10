@@ -9,6 +9,8 @@ use InvalidArgumentException;
 
 /**
  * A title, abstract or body that is empty.
+ *
+ * @deprecated
  */
 final class ContentMissing extends InvalidArgumentException implements CommandRefusal
 {

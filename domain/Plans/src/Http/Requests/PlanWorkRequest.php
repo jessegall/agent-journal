@@ -18,6 +18,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * reassignment the holder and reference the dispatcher saw, so a newer holder is not overwritten.
  *
  * @extends DataFormRequest<PlanWorkAssignment>
+ *
+ * @deprecated
  */
 #[Scoped]
 final class PlanWorkRequest extends DataFormRequest

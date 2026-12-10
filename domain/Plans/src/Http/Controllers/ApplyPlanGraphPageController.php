@@ -11,6 +11,9 @@ use Domain\Plans\Commands\ApplyPlanGraph\ApplyPlanGraphCommand;
 use Domain\Plans\Http\Requests\PlanGraphRequest;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * @deprecated
+ */
 final readonly class ApplyPlanGraphPageController
 {
     #[DispatchesCommand(ApplyPlanGraphCommand::class)]

@@ -17,6 +17,8 @@ use Domain\Plans\Dtos\PlanDetail;
 
 /**
  * Presents the same plan details for the tool and resource.
+ *
+ * @deprecated
  */
 final readonly class PlanReadResult
 {

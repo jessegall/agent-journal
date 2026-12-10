@@ -10,6 +10,8 @@ use RuntimeException;
 /**
  * A task cannot start while a task it waits for is not finished and the wait is not skipped; the message names the
  * prerequisites the caller may know of.
+ *
+ * @deprecated
  */
 final class TaskDependenciesUnmet extends RuntimeException implements CommandRefusal
 {

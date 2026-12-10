@@ -13,6 +13,8 @@ use Domain\Questions\QuestionCommand;
  * inbox, read without locking the member.
  *
  * @extends QuestionCommand<null>
+ *
+ * @deprecated
  */
 #[NeedsOneSnapshot]
 #[RetainedActorRequestKey]

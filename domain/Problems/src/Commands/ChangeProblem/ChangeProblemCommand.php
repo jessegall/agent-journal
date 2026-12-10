@@ -13,6 +13,8 @@ use Domain\Problems\ProblemCommand;
  * of the same request answers what the first did.
  *
  * @extends ProblemCommand<null>
+ *
+ * @deprecated
  */
 #[RetainedActorRequestKey]
 final readonly class ChangeProblemCommand extends ProblemCommand

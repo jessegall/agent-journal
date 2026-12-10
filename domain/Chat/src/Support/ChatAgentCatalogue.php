@@ -29,6 +29,8 @@ use PhpOption\Option;
 /**
  * The agents the actor may see as the chat shows them, each with its live session, read in two queries: the agents,
  * and their running sessions.
+ *
+ * @deprecated
  */
 final readonly class ChatAgentCatalogue
 {

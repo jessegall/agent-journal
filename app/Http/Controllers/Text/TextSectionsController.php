@@ -9,6 +9,8 @@ use Illuminate\Http\JsonResponse;
 
 /**
  * A page of the sections of one version of a record's text.
+ *
+ * @deprecated
  */
 final readonly class TextSectionsController
 {

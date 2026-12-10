@@ -8,6 +8,8 @@ use App\Sharing\Support\ShareFact;
 
 /**
  * A share that failed to open is to be opened again.
+ *
+ * @deprecated
  */
 final readonly class ShareRetried implements ShareEvent
 {

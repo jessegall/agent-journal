@@ -17,6 +17,8 @@ use App\Drivers\Enums\SignInCodeDirection;
 /**
  * Replays recorded hooks in a normal agent container without using a model provider, kept between turns: its provider
  * reads open and prompt lines and writes the journal's driver frames as they are.
+ *
+ * @deprecated
  */
 final readonly class ScenarioDriver implements ContainerDriver
 {

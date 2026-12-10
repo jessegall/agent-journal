@@ -12,6 +12,8 @@ use App\Shell\ShellCommand;
  * the owner's approval with the attempt kept.
  *
  * @extends ShellCommand<SampleOutcome>
+ *
+ * @deprecated
  */
 final readonly class SettleSampleCommand extends ShellCommand
 {

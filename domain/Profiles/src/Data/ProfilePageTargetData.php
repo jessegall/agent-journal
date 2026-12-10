@@ -14,6 +14,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One profile read in full: the work it does, the driver it prefers, how many run, the rules it
  * works under and its scripts; a retired profile says only that.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ProfilePageTargetData extends Data

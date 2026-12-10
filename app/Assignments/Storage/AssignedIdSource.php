@@ -13,6 +13,8 @@ use Illuminate\Contracts\Database\Query\Builder;
 /**
  * The assigned record ids as fresh subqueries on the assignments model, each selecting record_id only, for a domain
  * query on the same connection to filter by. Nothing here runs them.
+ *
+ * @deprecated
  */
 final readonly class AssignedIdSource implements AssignedIdSourceContract
 {

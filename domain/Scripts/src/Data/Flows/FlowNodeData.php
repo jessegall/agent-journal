@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One node of a script's flowchart, with the source line of an instruction; its rank is its longest path from the
  * trigger and its order its place in that rank.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class FlowNodeData extends Data

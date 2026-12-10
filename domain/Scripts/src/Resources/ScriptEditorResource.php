@@ -9,6 +9,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A script editor as it is sent out: its agent's fields, given by the editor's own asResource().
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ScriptEditorResource extends AgentResource {}

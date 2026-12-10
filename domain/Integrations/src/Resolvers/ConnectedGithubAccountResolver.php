@@ -18,6 +18,8 @@ use PhpOption\Option;
  * The owner's GitHub account; none when no account is connected.
  *
  * @extends AbstractResolver<Option<IntegrationAccount>>
+ *
+ * @deprecated
  */
 final class ConnectedGithubAccountResolver extends AbstractResolver
 {

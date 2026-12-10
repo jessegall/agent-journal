@@ -6,6 +6,9 @@ namespace App\Agents\Exceptions;
 
 use RuntimeException;
 
+/**
+ * @deprecated
+ */
 final class StackAlreadyClosed extends RuntimeException
 {
     public static function forTarget(string $target): self

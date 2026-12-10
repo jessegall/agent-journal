@@ -16,6 +16,9 @@ use App\Shell\Models\ShellRequest;
 use App\Support\Resolver\Attributes\Lock;
 use Generator;
 
+/**
+ * @deprecated
+ */
 #[Atomic]
 
 /**

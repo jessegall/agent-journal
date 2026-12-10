@@ -12,6 +12,8 @@ use Spatie\LaravelData\Resource;
  * is always there, so it is asked without an instanceof check, and an empty one is left out of what is sent.
  *
  * @template-covariant TResource of Resource = never
+ *
+ * @deprecated
  */
 final readonly class RelatedResource
 {

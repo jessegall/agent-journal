@@ -8,7 +8,9 @@ use App\Sessions\Support\StartProfileKey;
 use App\Support\Values\Concerns\SerializesAsText;
 use App\Support\Values\Contracts\StringValue;
 
-/** Identifies the profile whose stored revisions, drafts and settings are managed. */
+/** Identifies the profile whose stored revisions, drafts and settings are managed. 
+ * @deprecated
+ */
 final readonly class ProfileKey implements StringValue
 {
     use SerializesAsText;

@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One settlement in a record's history: who settled it, why, when, and for a document the revision it was at.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class SettlementCard extends Data

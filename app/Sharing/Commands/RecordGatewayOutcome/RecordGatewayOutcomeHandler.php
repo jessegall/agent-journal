@@ -25,6 +25,8 @@ use App\Sharing\Models\ShareGatewayOperation;
  * Records a gateway outcome under the locks of the installation, configuration, endpoint, shares and operation, once
  * the run still holds them: an opened endpoint activates its waiting shares, a failed open fails them and a close ends
  * the endpoint. A replay writes nothing.
+ *
+ * @deprecated
  */
 final readonly class RecordGatewayOutcomeHandler extends SharingCommandHandler
 {

@@ -17,6 +17,8 @@ use Illuminate\Support\Collection;
  * The stored skill of each skill given, at the revision it holds now; a skill without one is left out.
  *
  * @extends AbstractResolver<Collection<int, StoredSkill>>
+ *
+ * @deprecated
  */
 #[Scoped]
 final class StoredSkillsOfSkillsResolver extends AbstractResolver

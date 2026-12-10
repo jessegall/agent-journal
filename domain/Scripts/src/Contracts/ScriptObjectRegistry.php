@@ -6,6 +6,8 @@ namespace Domain\Scripts\Contracts;
 
 /**
  * Registers a domain's script objects under their owner.
+ *
+ * @deprecated
  */
 interface ScriptObjectRegistry
 {

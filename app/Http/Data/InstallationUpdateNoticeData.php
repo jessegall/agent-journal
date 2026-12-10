@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * An update bar read with the updater's latest status when it has one.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class InstallationUpdateNoticeData extends Data

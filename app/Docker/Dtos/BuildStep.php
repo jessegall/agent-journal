@@ -12,6 +12,8 @@ use Spatie\LaravelData\Dto;
  * One line of Docker's response to a build: a step's output, or the error that failed the build.
  *
  * @method static array<int, static> collect(list<array<string, mixed>> $steps)
+ *
+ * @deprecated
  */
 final class BuildStep extends Dto
 {

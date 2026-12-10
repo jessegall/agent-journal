@@ -13,6 +13,8 @@ use PhpOption\Option;
 
 /**
  * A chat's answers about the entries it shows: the entry of a source, the newest one, and pages of them.
+ *
+ * @deprecated
  */
 trait HoldsChatEntries
 {

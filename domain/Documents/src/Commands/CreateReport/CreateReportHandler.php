@@ -23,6 +23,8 @@ use Generator;
 /**
  * Files the report with the session it came from, then links it to each record it is about, in one transaction: a target the
  * author may not read leaves no report.
+ *
+ * @deprecated
  */
 #[Atomic]
 final readonly class CreateReportHandler extends DocumentCommandHandler

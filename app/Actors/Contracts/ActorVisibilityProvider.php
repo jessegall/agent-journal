@@ -13,6 +13,8 @@ use Illuminate\Database\Eloquent\Scope;
 /**
  * What the owner of one actor type answers for reads of owned rows: the rows its actors read by default, and whether
  * they may read across every owner. Each is a constraint on the query, never a yes or no for the caller to act on.
+ *
+ * @deprecated
  */
 interface ActorVisibilityProvider
 {

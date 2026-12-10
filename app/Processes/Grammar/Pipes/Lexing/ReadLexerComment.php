@@ -10,6 +10,8 @@ use App\Shell\Enums\TokenType;
 
 /**
  * Emits a comment up to the newline or end of source.
+ *
+ * @deprecated
  */
 final readonly class ReadLexerComment implements Pipe
 {

@@ -9,6 +9,8 @@ use RuntimeException;
 
 /**
  * A command request was asked to move to a state its current state does not lead to; the message names what is owed.
+ *
+ * @deprecated
  */
 final class RequestTransitionRefused extends RuntimeException
 {

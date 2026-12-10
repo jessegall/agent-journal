@@ -11,6 +11,8 @@ use App\Shell\ShellCommand;
  * so the key stays refused until PruneModels removes the receipt. Only the scheduler runs it, every minute.
  *
  * @extends ShellCommand<null>
+ *
+ * @deprecated
  */
 final readonly class ExpireReceiptsCommand extends ShellCommand
 {

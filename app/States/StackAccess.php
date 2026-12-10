@@ -17,6 +17,8 @@ use Carbon\CarbonImmutable;
 /**
  * The stack and hook identity of the authenticated agent in this request, and nothing wider. The agent context is read
  * when asked for, like the current session, so a class that only may act for an agent can be built in any request.
+ *
+ * @deprecated
  */
 final readonly class StackAccess
 {

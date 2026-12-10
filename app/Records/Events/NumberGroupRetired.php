@@ -6,6 +6,8 @@ namespace App\Records\Events;
 
 /**
  * A number group was retired.
+ *
+ * @deprecated
  */
 final readonly class NumberGroupRetired implements RecordEvent
 {

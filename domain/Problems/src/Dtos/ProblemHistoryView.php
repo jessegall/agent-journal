@@ -15,6 +15,8 @@ use Spatie\LaravelData\Dto;
 /**
  * What the console asks of one collapsed group: Cleared, Fixed for you split into Today and Earlier fixes by the
  * browser's time zone and the local day it pinned, or Ignored, with the page; an unknown zone counts as UTC.
+ *
+ * @deprecated
  */
 final class ProblemHistoryView extends Dto
 {

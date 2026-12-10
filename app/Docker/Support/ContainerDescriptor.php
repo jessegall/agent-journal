@@ -14,6 +14,8 @@ use App\Docker\Exceptions\MountReportInvalid;
  * What a container is asked to be, in the same shape whether read from the start the journal asked for or from what
  * Docker reports: image, command, working folder, the journal's labels and every mount. Its digest goes onto the
  * container as a label when it is made, so a later look shows whether the container is still the one asked for.
+ *
+ * @deprecated
  */
 final readonly class ContainerDescriptor
 {

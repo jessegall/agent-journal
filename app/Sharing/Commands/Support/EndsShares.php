@@ -15,6 +15,8 @@ use App\Sharing\Models\ShareGatewayOperation;
  * Ends a locked share once, revoked by the owner or expired by the system, for the handlers that end shares: its token
  * can no longer be read back, a close of its gateway endpoint is requested when no demand needs it any more, and the
  * end is audited. A share that already ended is left as it is; the share raises its own ending fact.
+ *
+ * @deprecated
  */
 trait EndsShares
 {

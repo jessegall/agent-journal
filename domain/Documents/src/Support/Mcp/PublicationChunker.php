@@ -13,6 +13,9 @@ use App\Mcp\Support\TextChunk;
 use App\Mcp\Support\ToolArgumentSet;
 use App\Support\MarkdownText;
 
+/**
+ * @deprecated
+ */
 final readonly class PublicationChunker
 {
     private const int ESCAPED_CHUNK_BYTES = 900;

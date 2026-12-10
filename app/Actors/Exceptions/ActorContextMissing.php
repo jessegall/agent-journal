@@ -8,6 +8,8 @@ use RuntimeException;
 
 /**
  * No middleware authenticated an actor for this request, so nothing may be read or changed on its behalf.
+ *
+ * @deprecated
  */
 final class ActorContextMissing extends RuntimeException
 {

@@ -13,6 +13,9 @@ use Domain\Documents\Http\Resolvers\SubjectRecordsResolver;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 
+/**
+ * @deprecated
+ */
 final readonly class CreateDocumentPageController
 {
     #[DispatchesCommand(CreateDocumentCommand::class)]

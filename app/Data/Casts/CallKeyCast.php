@@ -13,6 +13,8 @@ use Spatie\LaravelData\Support\DataProperty;
 
 /**
  * Reads a request key from the text it travels as.
+ *
+ * @deprecated
  */
 final class CallKeyCast implements Cast
 {

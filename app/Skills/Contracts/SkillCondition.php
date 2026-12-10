@@ -10,6 +10,8 @@ use App\Skills\Dtos\ConditionResult;
 /**
  * Decides whether a skill applies to one context: a match, no match, or unavailable when a fact it needs is missing.
  * Each condition writes itself in the JSON wire format, so code and stored conditions pass one validator.
+ *
+ * @deprecated
  */
 interface SkillCondition
 {

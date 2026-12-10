@@ -6,6 +6,8 @@ namespace App\Http\Navigation\Contracts;
 
 /**
  * The journal's pages by route name: whether a route serves a page, and the address it is served at with arguments.
+ *
+ * @deprecated
  */
 interface DeclaredPageCatalogue
 {

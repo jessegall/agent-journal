@@ -10,6 +10,9 @@ use App\Skills\Exceptions\MarkdownInvalid;
 use App\States\Engine\Enums\RefusalCode;
 use RuntimeException;
 
+/**
+ * @deprecated
+ */
 final class DraftMarkdownInvalid extends RuntimeException implements CodedRefusal, CommandRefusal
 {
     /**

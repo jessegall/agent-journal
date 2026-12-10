@@ -7,6 +7,9 @@ namespace App\Sessions\Data;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 
+/**
+ * @deprecated
+ */
 final class SessionProjectVersion extends Data
 {
     public function __construct(

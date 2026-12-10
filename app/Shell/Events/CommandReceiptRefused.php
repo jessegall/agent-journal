@@ -9,6 +9,8 @@ use App\States\Engine\Enums\RefusalCode;
 
 /**
  * A command's receipt kept its refusal, so a repeat of its request key is refused the same way.
+ *
+ * @deprecated
  */
 final readonly class CommandReceiptRefused implements CommandReceiptEvent, ShellEvent
 {

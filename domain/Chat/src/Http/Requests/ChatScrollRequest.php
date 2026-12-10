@@ -9,6 +9,9 @@ use App\Processes\Enums\OutputStream;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
+/**
+ * @deprecated
+ */
 #[Scoped]
 final class ChatScrollRequest extends FormRequest
 {

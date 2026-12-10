@@ -6,6 +6,8 @@ namespace App\Processes\Enums;
 
 /**
  * How a segment's result stands: the receipt gate answered it, the run only gathered evidence, or no result can be given.
+ *
+ * @deprecated
  */
 enum SegmentResultType: string
 {

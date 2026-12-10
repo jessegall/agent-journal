@@ -8,6 +8,9 @@ use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
 
+/**
+ * @deprecated
+ */
 final readonly class RecordSkillReadHandler implements CommandHandler
 {
     /**

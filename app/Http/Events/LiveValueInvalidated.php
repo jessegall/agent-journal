@@ -11,6 +11,8 @@ use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 /**
  * Asks the recipients to read one live prop, by the name of the event it is read again on, or hands them its value
  * when the change carries it.
+ *
+ * @deprecated
  */
 final readonly class LiveValueInvalidated implements ShouldBroadcast, WebEvent
 {

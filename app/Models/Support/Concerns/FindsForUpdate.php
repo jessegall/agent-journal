@@ -9,6 +9,8 @@ use App\Projects\Exceptions\ModelMissing;
 /**
  * Finds one row by its key, locked for a change, within what the global scopes let the current actor see; a row that
  * is missing or hidden throws ModelMissing, which the bus answers as an unavailable record.
+ *
+ * @deprecated
  */
 trait FindsForUpdate
 {

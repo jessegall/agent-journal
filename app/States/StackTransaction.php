@@ -25,6 +25,8 @@ use Illuminate\Database\QueryException;
 /**
  * Runs one stack operation in one transaction with a lock and statement time limit set first, before any write.
  * Inside a transaction that already has its limits it joins that transaction and leaves the limits as they are.
+ *
+ * @deprecated
  */
 final readonly class StackTransaction implements StackTransactionContract, StackTransactionRunner
 {

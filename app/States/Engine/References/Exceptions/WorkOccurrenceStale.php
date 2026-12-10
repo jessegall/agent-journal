@@ -7,6 +7,9 @@ namespace App\States\Engine\References\Exceptions;
 use App\Support\References\WorkOccurrence;
 use RuntimeException;
 
+/**
+ * @deprecated
+ */
 final class WorkOccurrenceStale extends RuntimeException
 {
     public static function for(WorkOccurrence $occurrence): self

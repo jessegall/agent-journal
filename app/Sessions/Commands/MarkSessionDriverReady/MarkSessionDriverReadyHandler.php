@@ -14,6 +14,8 @@ use Generator;
 
 /**
  * Marks the session's starting generation ready; a generation that is no longer the session's changes nothing.
+ *
+ * @deprecated
  */
 final readonly class MarkSessionDriverReadyHandler implements CommandHandler
 {

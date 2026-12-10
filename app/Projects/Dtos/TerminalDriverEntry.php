@@ -7,6 +7,9 @@ namespace App\Projects\Dtos;
 use App\Drivers\Contracts\TerminalDriver;
 use Spatie\LaravelData\Dto;
 
+/**
+ * @deprecated
+ */
 final class TerminalDriverEntry extends Dto
 {
     /**

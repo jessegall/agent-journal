@@ -8,7 +8,9 @@ use App\Data\Pipes\ReadModelComputedValue;
 use Spatie\LaravelData\Contracts\BaseData;
 use Spatie\LaravelData\DataPipeline;
 
-/** @phpstan-require-implements BaseData */
+/** @phpstan-require-implements BaseData 
+ * @deprecated
+ */
 trait HydratesComputedModelValue
 {
     public static function pipeline(): DataPipeline

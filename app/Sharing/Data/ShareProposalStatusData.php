@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * An agent's share proposal as its agent reads it: number and state, never an address.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class ShareProposalStatusData extends Data

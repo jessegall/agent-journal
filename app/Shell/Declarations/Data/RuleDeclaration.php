@@ -16,6 +16,8 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * One declaration of a declaration file after its fields were validated: the request id, the evidence, the examples
  * and the rule, each still in the stored shape its own value reads.
+ *
+ * @deprecated
  */
 #[MapName(SnakeCaseMapper::class)]
 final class RuleDeclaration extends Data

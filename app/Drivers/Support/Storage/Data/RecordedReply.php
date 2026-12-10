@@ -10,6 +10,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * The final answer of one hook call as it is kept for a retry: its type and the exact reply the driver received.
+ *
+ * @deprecated
  */
 final class RecordedReply extends Data
 {

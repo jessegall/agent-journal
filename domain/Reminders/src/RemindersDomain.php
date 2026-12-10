@@ -16,6 +16,9 @@ use App\Skills\Contracts\SkillProvider;
 use Domain\Reminders\Policies\ReminderPolicy;
 use Domain\Reminders\Support\Skills\RemindersSkill;
 
+/**
+ * @deprecated
+ */
 final class RemindersDomain extends Domain implements
     McpToolProvider,
     NavigationProvider,

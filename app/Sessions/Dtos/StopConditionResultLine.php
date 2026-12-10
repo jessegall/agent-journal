@@ -10,6 +10,8 @@ use Spatie\LaravelData\Dto;
 /**
  * One stop condition's result as an inspection shows it: its label, how it ended, how long it took and the safe
  * guidance it left; never its raw output.
+ *
+ * @deprecated
  */
 final class StopConditionResultLine extends Dto
 {

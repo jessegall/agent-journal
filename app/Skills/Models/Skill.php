@@ -52,6 +52,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property-read SkillKey $skill_key
  *
  * @mixin \Eloquent
+ *
+ * @deprecated
  */
 final class Skill extends JournalModel implements Numbered, RootModel
 {

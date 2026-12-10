@@ -11,6 +11,8 @@ use PhpOption\Option;
  * Resolves the record of the id, or the first the scope keeps, or none when it is absent.
  *
  * @extends ModelResolverDelegate<Option<Model>>
+ *
+ * @deprecated
  */
 final class OptionResolver extends ModelResolverDelegate
 {

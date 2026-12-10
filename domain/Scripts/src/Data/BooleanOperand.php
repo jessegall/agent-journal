@@ -11,6 +11,8 @@ use Domain\Scripts\Enums\ScriptOperandType;
 
 /**
  * A condition an instruction tests: one script object or trigger field.
+ *
+ * @deprecated
  */
 final class BooleanOperand extends ScriptCondition
 {

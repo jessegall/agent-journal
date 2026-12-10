@@ -10,6 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * An agent's terminal: the commands it ran, oldest first.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class AgentTerminalData extends Data

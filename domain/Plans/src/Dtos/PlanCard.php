@@ -14,6 +14,8 @@ use Spatie\LaravelData\Dto;
 /**
  * What a plan card shows: the plan, whether it may start now, how far its tasks have got, the phase it is in and the
  * actor that holds it, if any.
+ *
+ * @deprecated
  */
 final class PlanCard extends Dto
 {

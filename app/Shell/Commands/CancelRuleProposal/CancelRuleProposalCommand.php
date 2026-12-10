@@ -11,6 +11,8 @@ use App\Support\Data\RecordIdentity;
  * The author of a proposal takes it back before review; it stays readable as history.
  *
  * @extends ShellCommand<RecordIdentity>
+ *
+ * @deprecated
  */
 final readonly class CancelRuleProposalCommand extends ShellCommand
 {

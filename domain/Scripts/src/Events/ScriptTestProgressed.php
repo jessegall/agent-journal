@@ -10,6 +10,8 @@ use Domain\Scripts\Contracts\ScriptTestRunEvent;
 
 /**
  * A test run of a script went on or was cancelled: only the script editor open on that script reads its tests again.
+ *
+ * @deprecated
  */
 final readonly class ScriptTestProgressed implements LiveValueChanged, ScriptTestRunEvent
 {

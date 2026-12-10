@@ -11,6 +11,8 @@ use App\Sharing\SharingCommand;
  * recording a gateway's health run it.
  *
  * @extends SharingCommand<null>
+ *
+ * @deprecated
  */
 final readonly class HoldGatewayRunCommand extends SharingCommand
 {

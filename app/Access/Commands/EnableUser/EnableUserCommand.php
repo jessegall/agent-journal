@@ -10,6 +10,8 @@ use App\Access\AccessCommand;
  * The owner enables the user account of this address again, so it may sign in.
  *
  * @extends AccessCommand<null>
+ *
+ * @deprecated
  */
 final readonly class EnableUserCommand extends AccessCommand
 {

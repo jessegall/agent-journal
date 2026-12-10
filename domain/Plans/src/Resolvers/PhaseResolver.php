@@ -47,6 +47,8 @@ use PhpOption\Option;
  * @method PhaseResolver<T> updatedSince(CarbonImmutable $moment)
  * @method PhaseResolver<T> ofNumberGroup(string $numberGroupId)
  * @method PhaseResolver<T> ofProject(string $projectId)
+ *
+ * @deprecated
  */
 class PhaseResolver extends ModelResolver
 {

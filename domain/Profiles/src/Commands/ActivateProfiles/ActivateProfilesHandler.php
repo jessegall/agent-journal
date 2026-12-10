@@ -12,6 +12,8 @@ use Generator;
 
 /**
  * The owner's activation applies the proposal with the owner as the author of every new revision.
+ *
+ * @deprecated
  */
 final readonly class ActivateProfilesHandler extends ProfileCommandHandler
 {

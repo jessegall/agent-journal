@@ -11,6 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A byte of one stream of a part's output.
+ *
+ * @deprecated
  */
 #[TypeScript]
 final class StreamPositionData extends Data

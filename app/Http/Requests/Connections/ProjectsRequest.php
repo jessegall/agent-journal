@@ -9,6 +9,8 @@ use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The Projects page's request: the project its address shows, and the page of its assigned agents and of the others.
+ *
+ * @deprecated
  */
 #[Scoped]
 final class ProjectsRequest extends TargetFormRequest

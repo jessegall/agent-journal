@@ -7,6 +7,8 @@ namespace App\Installation\Enums;
 /**
  * What the updater's supervisor found wrong with an installation service: never started, stopped, unhealthy, or a
  * one-shot step that ended badly.
+ *
+ * @deprecated
  */
 enum InstallationFaultCode: string
 {

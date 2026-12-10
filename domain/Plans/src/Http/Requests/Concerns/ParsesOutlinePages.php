@@ -9,6 +9,8 @@ use Domain\Plans\Http\Support\OutlinePageRequest;
 
 /**
  * The phase headings and the separate task page of the phase the reader selects.
+ *
+ * @deprecated
  */
 trait ParsesOutlinePages
 {

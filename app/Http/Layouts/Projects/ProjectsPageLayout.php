@@ -44,6 +44,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * its script, and whether the journal runs on the browser's machine.
  *
  * @extends ListPageLayout<ListPageItemData>
+ *
+ * @deprecated
  */
 #[TypeScript]
 abstract class ProjectsPageLayout extends ListPageLayout

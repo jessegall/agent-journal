@@ -9,6 +9,8 @@ use RuntimeException;
 
 /**
  * A turn's prompt was handed in again with different words than the prompt it already accepted.
+ *
+ * @deprecated
  */
 final class TurnPromptRefused extends RuntimeException implements CommandRefusal
 {

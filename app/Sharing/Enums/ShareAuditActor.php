@@ -12,6 +12,8 @@ use App\Agents\Models\Agent;
 /**
  * Who an audit row shows as having acted, as the owner reads it: the owner, the requesting agent, the journal's own
  * system, or an unknown visitor for a public read. Never an address or an identity beyond that.
+ *
+ * @deprecated
  */
 enum ShareAuditActor: string
 {
