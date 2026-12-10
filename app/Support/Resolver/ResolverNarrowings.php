@@ -180,10 +180,10 @@ final class ResolverNarrowings
             }
 
             $relation = $instance->{$method->getName()}();
-            $related = $relation->getRelated()::class;
+            $related = $relation->getRelated();
 
-            if (is_a($related, RootModel::class, true)) {
-                $relations[] = [$method->getName(), $relation instanceof BelongsTo, $related];
+            if ($related instanceof RootModel) {
+                $relations[] = [$method->getName(), $relation instanceof BelongsTo, $related::class];
             }
         }
 

@@ -289,7 +289,7 @@ final class ResolverMethods extends RefactorTool
 
     private function parameterOf(TreeFile $file, ReflectionParameter $value): string
     {
-        $type = $this->documentedTypeOf($value) ?? $this->typeOf($file, $value->getType());
+        $type = $this->documentedTypeOf($file, $value) ?? $this->typeOf($file, $value->getType());
         $variadic = $value->isVariadic() ? '...' : '';
         $default = $value->isDefaultValueAvailable() ? ' = '.var_export($value->getDefaultValue(), true) : '';
 
@@ -297,16 +297,51 @@ final class ResolverMethods extends RefactorTool
     }
 
     /**
-     * The type the scope's @param line gives the value, where it names no class: list<string> rather than array.
+     * The type the scope's @param line gives the value, such as list<string> rather than array, with each class it names
+     * written as the resolver's file names it.
      */
-    private function documentedTypeOf(ReflectionParameter $value): string|null
+    private function documentedTypeOf(TreeFile $file, ReflectionParameter $value): string|null
     {
-        $doc = $value->getDeclaringFunction()->getDocComment() ?: '';
+        $scope = $value->getDeclaringFunction();
         $name = preg_quote($value->getName(), '/');
-        preg_match('/@param\s+(\S+)\s+(?:\.\.\.)?\$'.$name.'\b/', $doc, $match);
-        $type = $match[1] ?? null;
+        preg_match('/@param\s+(.+?)\s+(?:\.\.\.)?\$'.$name.'\b/', $scope->getDocComment() ?: '', $match);
 
-        return $type !== null && preg_match('/\b[A-Z]/', $type) !== 1 ? $type : null;
+        if (! isset($match[1])) {
+            return null;
+        }
+
+        $code = (string) file_get_contents((string) $scope->getFileName());
+        $named = fn (array $class) => $this->docName($file, self::resolvedClassIn($code, $class[0]));
+
+        return preg_replace_callback('/(?<![\w\\\\])\\\\?[A-Z][\w\\\\]*/', $named, $match[1]);
+    }
+
+    /**
+     * The whole name of a class as the code names it: through its imports, or in its namespace, or global.
+     */
+    private static function resolvedClassIn(string $code, string $name): string
+    {
+        if (str_starts_with($name, '\\')) {
+            return ltrim($name, '\\');
+        }
+
+        $first = strtolower(explode('\\', $name)[0]);
+        $rest = str_contains($name, '\\') ? substr($name, strpos($name, '\\')) : '';
+        preg_match_all('/^use\s+([\w\\\\]+)(?:\s+as\s+(\w+))?;/m', $code, $imports, PREG_SET_ORDER);
+
+        foreach ($imports as $import) {
+            $given = $import[2] ?? '';
+            $alias = strtolower($given === '' ? class_basename($import[1]) : $given);
+
+            if ($alias === $first) {
+                return $import[1].$rest;
+            }
+        }
+
+        preg_match('/^namespace\s+([\w\\\\]+);/m', $code, $namespace);
+        $local = ($namespace[1] ?? '').'\\'.$name;
+
+        return class_exists($local) || interface_exists($local) ? $local : $name;
     }
 
     private function typeOf(TreeFile $file, ReflectionType|null $type): string
