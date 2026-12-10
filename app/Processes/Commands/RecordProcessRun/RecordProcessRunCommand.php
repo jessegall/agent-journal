@@ -24,5 +24,6 @@ final readonly class RecordProcessRunCommand extends ProcessCommand
         public string $line,
         public string $folder,
         public string $requestKey,
+        public string $projectSelectionKey,
     ) {}
 }

@@ -49,6 +49,7 @@ final readonly class RetryProcessRunHandler implements CommandHandler
             dialect: $lost->dialect,
             folder: $lost->working_folder,
             requestKey: $command->requestKey,
+            projectSelectionKey: $command->projectSelectionKey,
         ));
 
         $outcome = $result->outcome;

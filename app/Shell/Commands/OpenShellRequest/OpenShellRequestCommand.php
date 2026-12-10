@@ -28,5 +28,6 @@ final readonly class OpenShellRequestCommand extends ShellCommand
         public string $bindingDigest,
         public string $line,
         public string $workingFolder,
+        public string $projectSelectionKey,
     ) {}
 }

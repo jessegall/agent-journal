@@ -13,7 +13,6 @@ use App\Shell\Models\ShellCommandClassification;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\SelectedProjectScope;
 use PhpOption\Option;
 
 final readonly class ClassifyShellCommandHandler implements CommandHandler
@@ -31,7 +30,6 @@ final readonly class ClassifyShellCommandHandler implements CommandHandler
         #[Optional, Lock, Scoped(ShellCommandClassificationResolver::OF_PROGRAM)]
         private ShellCommandClassificationResolver $classification,
 
-        #[Scoped(new SelectedProjectScope())]
         private ProjectResolver $project,
 
     ) {}
@@ -80,7 +78,7 @@ final readonly class ClassifyShellCommandHandler implements CommandHandler
             return ShellCommandClassification::createForScratch($program, $group, $dispatcher);
         }
 
-        $project = $this->project->resolve();
+        $project = $this->project->selectedBy($command->projectSelectionKey)->resolve();
 
         return $project->createShellCommandClassification($program, $group, $dispatcher);
     }

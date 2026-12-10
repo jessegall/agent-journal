@@ -12,7 +12,6 @@ use App\Shell\Models\ShellRequest;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\SelectedProjectScope;
 use PhpOption\Option;
 
 /**
@@ -28,7 +27,6 @@ final readonly class OpenShellRequestHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Scoped(new SelectedProjectScope())]
         private ProjectResolver $project,
 
         #[Optional, Lock]
@@ -47,6 +45,6 @@ final readonly class OpenShellRequestHandler implements CommandHandler
             return $open->get();
         }
 
-        return $this->project->resolve()->createShellRequest($actor, $command);
+        return $this->project->selectedBy($command->projectSelectionKey)->resolve()->createShellRequest($actor, $command);
     }
 }

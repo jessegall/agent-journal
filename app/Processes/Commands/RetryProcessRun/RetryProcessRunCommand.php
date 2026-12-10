@@ -19,8 +19,8 @@ use App\Support\Data\RecordIdentity;
  * @extends ProcessCommand<RecordIdentity|ProcessRefusalData>
  */
 #[HandledBy(RetryProcessRunHandler::class)]
-#[Authorize(ProcessRunPolicy::class, AccessType::Edit)]
+#[Authorize(ProcessRunPolicy::class, AccessType::Edit, record: 'runId')]
 final readonly class RetryProcessRunCommand extends ProcessCommand
 {
-    public function __construct(public string $runId, public string $line, public string $requestKey) {}
+    public function __construct(public string $runId, public string $line, public string $requestKey, public string $projectSelectionKey) {}
 }

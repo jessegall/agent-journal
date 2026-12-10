@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Projects\Contracts\CurrentProject;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Processes\IssueEvidencePermitRequest;
@@ -14,9 +15,14 @@ use Illuminate\Http\RedirectResponse;
 final readonly class IssueEvidencePermitPageController
 {
     #[DispatchesCommand(IssueEvidencePermitCommand::class)]
-    public function __invoke(IssueEvidencePermitRequest $form, CommandBus $commands, PageActionResponder $responses): RedirectResponse
-    {
-        $permit = $commands->run($form->command())->get();
+    public function __invoke(
+        IssueEvidencePermitRequest $form,
+        CommandBus $commands,
+        PageActionResponder $responses,
+        CurrentProject $projects,
+    ): RedirectResponse {
+        $selectionKey = $projects->selection()->key();
+        $permit = $commands->run($form->command($selectionKey))->get();
 
         return $responses->backWith('evidencePermit', $permit->id);
     }

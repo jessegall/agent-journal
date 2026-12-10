@@ -20,7 +20,6 @@ use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\ReflectedMethod;
 use App\Support\Reflection\ReflectedParameter;
 use App\Support\Reflection\Reflector;
-use App\Support\Resolver\ResolverFactory;
 use Illuminate\Auth\Access\Response;
 use PhpOption\Option;
 
@@ -169,11 +168,8 @@ final readonly class ValidateCommandHandler implements Pipe
 
         $model = $policy::model();
 
-        $readsRecord = ResolverFactory::recordReaderOf($handler, $model)->isDefined();
-
-        $hasNoRecordToDecide = ! $readsRecord && ! PolicyRecordReader::canRead($command, $model);
-
-        if ($hasNoRecordToDecide) {
+        // The record a policy decides on is the one the command names by id; a handler's resolvers name none.
+        if (! PolicyRecordReader::canRead($command, $model, $authorize)) {
             throw CommandAuthorizationInvalid::recordPolicyWithoutRecord($command, $policy);
         }
 

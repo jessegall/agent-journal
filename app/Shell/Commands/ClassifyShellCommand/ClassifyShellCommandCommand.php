@@ -21,5 +21,5 @@ use App\Support\Data\RecordIdentity;
 #[Authorize(ProcessPolicy::class, AccessType::Create)]
 final readonly class ClassifyShellCommandCommand extends ShellCommand
 {
-    public function __construct(public ShellCommandGroup $group, public string $program) {}
+    public function __construct(public ShellCommandGroup $group, public string $program, public string $projectSelectionKey) {}
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
+use App\Projects\Contracts\CurrentProject;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArgumentSet;
@@ -22,6 +23,8 @@ use PhpOption\Option;
 #[Description('Retry one of your lost process runs with its original command and a fresh request key.')]
 final class RetryProcessTool extends JournalWriteTool
 {
+    public function __construct(private readonly CurrentProject $projects) {}
+
     protected function writeSchema(JsonSchema $schema): array
     {
         return [
@@ -36,7 +39,9 @@ final class RetryProcessTool extends JournalWriteTool
         $line = $arguments->text('command');
         $requestKey = $arguments->text('request_key');
 
-        return new RetryProcessRunCommand($runId, $line, $requestKey);
+        $projectSelectionKey = $this->projects->selection()->key();
+
+        return new RetryProcessRunCommand($runId, $line, $requestKey, $projectSelectionKey);
     }
 
     /** @param  Option<mixed>  $replied */

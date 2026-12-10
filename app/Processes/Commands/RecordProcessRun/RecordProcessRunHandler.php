@@ -29,7 +29,6 @@ use App\States\StackAccess;
 use App\States\WorkInbox;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\SelectedProjectScope;
 use App\Support\Syntax\TreeParser;
 use App\Support\Time\Contracts\VerificationTiming;
 use Closure;
@@ -46,15 +45,9 @@ final readonly class RecordProcessRunHandler implements CommandHandler
     use AdmitsShellRuns;
 
     /**
-     * @param  ProjectResolver<Option<Project>>  $project
      * @param  Closure(): CommandClassifier  $classifier
      */
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Optional, Scoped(new SelectedProjectScope())]
-        private ProjectResolver $project,
 
         // ----------[ Dependencies ]----------
 
@@ -84,7 +77,7 @@ final readonly class RecordProcessRunHandler implements CommandHandler
         $actor = $command->actor();
 
         $context = new ExecutionContext($command->dialect, $folder, $folder);
-        $admission = $this->admitShellRun($actor, $command->line, $context, $command->requestKey);
+        $admission = $this->admitShellRun($actor, $command->line, $context, $command->requestKey, $command->projectSelectionKey);
 
         foreach ($admission->readerRequests as $request) {
             yield $request;

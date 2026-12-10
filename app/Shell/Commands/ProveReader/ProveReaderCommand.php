@@ -18,7 +18,7 @@ use App\Support\Data\RecordIdentity;
  * @extends ShellCommand<RecordIdentity>
  */
 #[HandledBy(ProveReaderHandler::class)]
-#[Authorize(ProcessPolicy::class, AccessType::Test)]
+#[Authorize(ProcessPolicy::class, AccessType::Test, record: 'requestId')]
 final readonly class ProveReaderCommand extends ShellCommand
 {
     /**

@@ -49,7 +49,7 @@ final class IssueEvidencePermitRequest extends FormRequest
         ];
     }
 
-    public function command(): IssueEvidencePermitCommand
+    public function command(string $projectSelectionKey): IssueEvidencePermitCommand
     {
         $line = $this->string('line')->toString();
         $folder = $this->string('working_folder')->toString();
@@ -59,6 +59,14 @@ final class IssueEvidencePermitRequest extends FormRequest
         $seconds = $this->integer('seconds_cap');
         $minutes = $this->integer('minutes_valid');
 
-        return new IssueEvidencePermitCommand($line, $folder, $runner, $bytes, $seconds, $minutes);
+        return new IssueEvidencePermitCommand(
+            line: $line,
+            workingFolder: $folder,
+            runner: $runner,
+            projectSelectionKey: $projectSelectionKey,
+            byteCap: $bytes,
+            secondsCap: $seconds,
+            minutesValid: $minutes,
+        );
     }
 }

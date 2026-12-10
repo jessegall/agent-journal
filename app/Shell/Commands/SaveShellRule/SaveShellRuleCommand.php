@@ -27,5 +27,6 @@ final readonly class SaveShellRuleCommand extends ShellCommand
         public ProposedRule $proposed,
         public int $expectedActiveRevision,
         public string $reason,
+        public string $projectSelectionKey,
     ) {}
 }

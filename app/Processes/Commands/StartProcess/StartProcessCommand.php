@@ -42,6 +42,7 @@ final readonly class StartProcessCommand extends ProcessCommand
         public string $line,
         #[Required, Max(120)]
         public string $name,
+        public string $projectSelectionKey,
         public string|null $folder = null,
         public ReaderDefinition|null $reader = null,
     ) {}

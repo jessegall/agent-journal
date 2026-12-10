@@ -21,5 +21,5 @@ use App\Shell\ShellCommand;
 #[Authorize(ProcessPolicy::class, AccessType::Create)]
 final readonly class ImportRuleProposalsCommand extends ShellCommand
 {
-    public function __construct(public string $declarations) {}
+    public function __construct(public string $declarations, public string $projectSelectionKey) {}
 }

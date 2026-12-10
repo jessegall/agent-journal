@@ -55,6 +55,7 @@ trait AdmitsShellRuns
         string $line,
         ExecutionContext $context,
         string $requestKey,
+        string $projectSelectionKey,
     ): ShellRunAdmission {
         $tree = $this->syntax->parse($line, $context->dialect);
 
@@ -250,6 +251,7 @@ trait AdmitsShellRuns
         ShellTree $tree,
         Classification $classification,
         ExecutionContext $context,
+        string $projectSelectionKey,
     ): array {
         $requests = [];
 
@@ -268,6 +270,7 @@ trait AdmitsShellRuns
                 line: $tree->source,
                 workingFolder: $context->workingFolder,
                 reason: RequestPauseReason::ReaderRequired,
+                projectSelectionKey: $projectSelectionKey,
             );
         }
 
@@ -369,9 +372,10 @@ trait AdmitsShellRuns
         ExecutionContext $context,
         ActorReference $actor,
         string $requestKey,
+        string $projectSelectionKey,
     ): ShellRunAdmission {
         $plan = ExecutionPlan::ofLine($tree);
-        $requests = $this->readerRequestsOf($tree, $classification, $context);
+        $requests = $this->readerRequestsOf($tree, $classification, $context, $projectSelectionKey);
         $policy = $this->permissions->forActor($actor);
         $references = array_map(fn (ClassFact $fact) => $fact->origin->reference(), $classification->facts());
 
@@ -542,7 +546,7 @@ trait AdmitsShellRuns
             return ShellRunAdmission::decided($refused);
         }
 
-        return $this->admitted($tree, $classification, $admitting, $actor, $requestKey);
+        return $this->admitted($tree, $classification, $admitting, $actor, $requestKey, $projectSelectionKey);
     }
 
     private function hasNoTimedCapacity(Classification $classification): bool

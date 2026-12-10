@@ -21,7 +21,7 @@ use Domain\Tasks\TaskCommand;
 #[NeedsOneSnapshot]
 #[RetainedActorRequestKey]
 #[HandledBy(ResumeTaskRunHandler::class)]
-#[Authorize(TaskPolicy::class, AccessType::StartRun)]
+#[Authorize(TaskPolicy::class, AccessType::StartRun, record: 'runId', through: 'hasRun')]
 final readonly class ResumeTaskRunCommand extends TaskCommand
 {
     public function __construct(public string $runId) {}

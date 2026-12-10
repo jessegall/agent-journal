@@ -6,6 +6,7 @@ namespace Tools\Refactoring\PHP\Support;
 
 use Tools\Refactoring\PHP\Support\Exceptions\RefactorToolUnknown;
 use Tools\Refactoring\PHP\Tools\AcceptScreenTexts;
+use Tools\Refactoring\PHP\Tools\AddCallArguments;
 use Tools\Refactoring\PHP\Tools\BreakLongCalls;
 use Tools\Refactoring\PHP\Tools\BreakLongConditions;
 use Tools\Refactoring\PHP\Tools\CommandParameters;
@@ -85,6 +86,7 @@ final class RefactorTools
         'remove-methods' => RemoveMethods::class,
         'inverse-relations' => InverseRelations::class,
         'scoped-to-narrowings' => ScopedToNarrowings::class,
+        'add-call-arguments' => AddCallArguments::class,
         'relation-traits' => RelationTraits::class,
         'rename' => RenameNames::class,
         'accept-screen-texts' => AcceptScreenTexts::class,
