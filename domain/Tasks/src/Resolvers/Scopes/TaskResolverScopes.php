@@ -15,7 +15,7 @@ use Domain\Tasks\Support\OrderedRecordIdList;
 use Illuminate\Contracts\Database\Query\Builder;
 
 /**
- * The scopes of TaskResolver by name, written by tools/refactoring/resolver-scopes.php.
+ * The scopes of TaskResolver by name, written by php tools/refactor resolver-scopes.
  *
  * @code-commandments-generated
  */
@@ -46,13 +46,13 @@ trait TaskResolverScopes
     public const Closure BRIEF_LIKE = self::scopeBriefLike(...);
 
     /**
-     * Reads ids (Builder) from the handler's input.
+     * Reads ids (QueryBuilder) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
     public const Closure AMONG_SELECTED_IDS = self::scopeAmongSelectedIds(...);
 
     /**
-     * Reads ids (Builder) from the handler's input.
+     * Reads ids (QueryBuilder) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
     public const Closure OUTSIDE_SELECTED_IDS = self::scopeOutsideSelectedIds(...);
@@ -545,5 +545,10 @@ trait TaskResolverScopes
     public function updatedSince(CarbonImmutable $moment): static
     {
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->updatedSince($moment), $moment));
+    }
+
+    public function ofNumberGroup(string $numberGroupId): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $numberGroupId) => $query->whereRelatedKey('numberGroup', $numberGroupId), $numberGroupId));
     }
 }

@@ -12,7 +12,7 @@ use Carbon\CarbonImmutable;
 use Closure;
 
 /**
- * The scopes of QuestionResolver by name, written by tools/refactoring/resolver-scopes.php.
+ * The scopes of QuestionResolver by name, written by php tools/refactor resolver-scopes.
  *
  * @code-commandments-generated
  */
@@ -311,5 +311,10 @@ trait QuestionResolverScopes
     public function updatedSince(CarbonImmutable $moment): static
     {
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->updatedSince($moment), $moment));
+    }
+
+    public function ofInbox(string $inboxId): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $inboxId) => $query->whereRelatedKey('inbox', $inboxId), $inboxId));
     }
 }

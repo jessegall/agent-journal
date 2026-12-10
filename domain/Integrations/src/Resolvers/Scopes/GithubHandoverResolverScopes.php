@@ -12,7 +12,7 @@ use Carbon\CarbonImmutable;
 use Closure;
 
 /**
- * The scopes of GithubHandoverResolver by name, written by tools/refactoring/resolver-scopes.php.
+ * The scopes of GithubHandoverResolver by name, written by php tools/refactor resolver-scopes.
  *
  * @code-commandments-generated
  */
@@ -149,6 +149,11 @@ trait GithubHandoverResolverScopes
     public static function scopeUpdatedSince(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->updatedSince($moment), $input->moment);
+    }
+
+    public function waitingOn(string $codeDigest): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $codeDigest) => $query->waitingOn($codeDigest), $codeDigest));
     }
 
     public function acrossActors(): static

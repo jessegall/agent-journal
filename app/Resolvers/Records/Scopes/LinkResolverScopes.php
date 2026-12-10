@@ -12,7 +12,7 @@ use Closure;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * The scopes of LinkResolver by name, written by tools/refactoring/resolver-scopes.php.
+ * The scopes of LinkResolver by name, written by php tools/refactor resolver-scopes.
  *
  * @code-commandments-generated
  */
@@ -513,5 +513,10 @@ trait LinkResolverScopes
     public function inProject(string $projectId): static
     {
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $projectId) => $query->inProject($projectId), $projectId));
+    }
+
+    public function ofProject(string $projectId): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $projectId) => $query->whereRelatedKey('project', $projectId), $projectId));
     }
 }

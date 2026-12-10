@@ -15,7 +15,7 @@ use Closure;
 use PhpOption\Option;
 
 /**
- * The scopes of CommentResolver by name, written by tools/refactoring/resolver-scopes.php.
+ * The scopes of CommentResolver by name, written by php tools/refactor resolver-scopes.
  *
  * @code-commandments-generated
  */
@@ -72,6 +72,12 @@ trait CommentResolverScopes
      * Give other properties right after the constant, in this order.
      */
     public const Closure WITH_ID = self::scopeWithId(...);
+
+    /**
+     * Reads moment (CarbonImmutable) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
+    public const Closure UPDATED_SINCE = self::scopeUpdatedSince(...);
 
     /**
      * @param  PropertyTarget<object>  $input
@@ -147,6 +153,14 @@ trait CommentResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, array|string ...$ids) => $query->withId($ids), $input->ids);
     }
 
+    /**
+     * @param  PropertyTarget<object>  $input
+     */
+    public static function scopeUpdatedSince(PropertyTarget $input): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->updatedSince($moment), $input->moment);
+    }
+
     public function onTargetIdPage(RecordIdentity $target, IdListPage $page): static
     {
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, RecordIdentity $target, IdListPage $page) => $query->onTargetIdPage($target, $page), $target, $page));
@@ -195,5 +209,10 @@ trait CommentResolverScopes
     public function withId(array|string ...$ids): static
     {
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, array|string ...$ids) => $query->withId($ids), $ids));
+    }
+
+    public function updatedSince(CarbonImmutable $moment): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->updatedSince($moment), $moment));
     }
 }

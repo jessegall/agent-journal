@@ -15,7 +15,7 @@ use Closure;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * The scopes of AgentSessionResolver by name, written by tools/refactoring/resolver-scopes.php.
+ * The scopes of AgentSessionResolver by name, written by php tools/refactor resolver-scopes.
  *
  * @code-commandments-generated
  */
@@ -791,5 +791,10 @@ trait AgentSessionResolverScopes
     public function updatedSince(CarbonImmutable $moment): static
     {
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->updatedSince($moment), $moment));
+    }
+
+    public function ofSkillGeneration(string $skillGenerationId): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $skillGenerationId) => $query->whereRelatedKey('skillGeneration', $skillGenerationId), $skillGenerationId));
     }
 }

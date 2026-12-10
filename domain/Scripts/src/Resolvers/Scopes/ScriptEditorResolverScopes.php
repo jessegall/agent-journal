@@ -13,7 +13,7 @@ use Carbon\CarbonImmutable;
 use Closure;
 
 /**
- * The scopes of ScriptEditorResolver by name, written by tools/refactoring/resolver-scopes.php.
+ * The scopes of ScriptEditorResolver by name, written by php tools/refactor resolver-scopes.
  *
  * @code-commandments-generated
  */
@@ -517,5 +517,25 @@ trait ScriptEditorResolverScopes
     public function updatedSince(CarbonImmutable $moment): static
     {
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->updatedSince($moment), $moment));
+    }
+
+    public function forAgentSession(string $agentSessionId): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $agentSessionId) => $query->whereRelatedKey('agentSessions', $agentSessionId), $agentSessionId));
+    }
+
+    public function ofProject(string $projectId): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $projectId) => $query->whereRelatedKey('project', $projectId), $projectId));
+    }
+
+    public function ofDefaultInbox(string $defaultInboxId): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $defaultInboxId) => $query->whereRelatedKey('defaultInbox', $defaultInboxId), $defaultInboxId));
+    }
+
+    public function ofParentAgent(string $parentAgentId): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $parentAgentId) => $query->whereRelatedKey('parentAgent', $parentAgentId), $parentAgentId));
     }
 }

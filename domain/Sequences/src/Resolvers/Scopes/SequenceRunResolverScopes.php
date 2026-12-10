@@ -12,7 +12,7 @@ use Carbon\CarbonImmutable;
 use Closure;
 
 /**
- * The scopes of SequenceRunResolver by name, written by tools/refactoring/resolver-scopes.php.
+ * The scopes of SequenceRunResolver by name, written by php tools/refactor resolver-scopes.
  *
  * @code-commandments-generated
  */
@@ -273,5 +273,15 @@ trait SequenceRunResolverScopes
     public function updatedSince(CarbonImmutable $moment): static
     {
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->updatedSince($moment), $moment));
+    }
+
+    public function ofSequence(string $sequenceId): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $sequenceId) => $query->whereRelatedKey('sequence', $sequenceId), $sequenceId));
+    }
+
+    public function ofNumberGroup(string $numberGroupId): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $numberGroupId) => $query->whereRelatedKey('numberGroup', $numberGroupId), $numberGroupId));
     }
 }

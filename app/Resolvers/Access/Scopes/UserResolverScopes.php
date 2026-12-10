@@ -12,7 +12,7 @@ use Carbon\CarbonImmutable;
 use Closure;
 
 /**
- * The scopes of UserResolver by name, written by tools/refactoring/resolver-scopes.php.
+ * The scopes of UserResolver by name, written by php tools/refactor resolver-scopes.
  *
  * @code-commandments-generated
  */
@@ -117,6 +117,11 @@ trait UserResolverScopes
         return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->byName()));
     }
 
+    public function inIdOrder(): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->inIdOrder()));
+    }
+
     public function firstMade(): static
     {
         return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->firstMade()));
@@ -135,5 +140,10 @@ trait UserResolverScopes
     public function defaultInboxIds(): static
     {
         return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->defaultInboxIds()));
+    }
+
+    public function ofDefaultInbox(string $defaultInboxId): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $defaultInboxId) => $query->whereRelatedKey('defaultInbox', $defaultInboxId), $defaultInboxId));
     }
 }

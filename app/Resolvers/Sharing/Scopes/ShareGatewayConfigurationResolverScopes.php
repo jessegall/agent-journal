@@ -11,7 +11,7 @@ use Carbon\CarbonImmutable;
 use Closure;
 
 /**
- * The scopes of ShareGatewayConfigurationResolver by name, written by tools/refactoring/resolver-scopes.php.
+ * The scopes of ShareGatewayConfigurationResolver by name, written by php tools/refactor resolver-scopes.
  *
  * @code-commandments-generated
  */
@@ -239,5 +239,20 @@ trait ShareGatewayConfigurationResolverScopes
     public function updatedSince(CarbonImmutable $moment): static
     {
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->updatedSince($moment), $moment));
+    }
+
+    public function forShareGatewayOperation(string $shareGatewayOperationId): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $shareGatewayOperationId) => $query->whereRelatedKey('shareGatewayOperations', $shareGatewayOperationId), $shareGatewayOperationId));
+    }
+
+    public function forSharePreview(string $sharePreviewId): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $sharePreviewId) => $query->whereRelatedKey('sharePreviews', $sharePreviewId), $sharePreviewId));
+    }
+
+    public function forShare(string $shareId): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $shareId) => $query->whereRelatedKey('shares', $shareId), $shareId));
     }
 }

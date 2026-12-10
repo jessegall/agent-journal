@@ -18,7 +18,7 @@ use Illuminate\Database\Eloquent\Builder;
 use PhpOption\Option;
 
 /**
- * The scopes of ChatResolver by name, written by tools/refactoring/resolver-scopes.php.
+ * The scopes of ChatResolver by name, written by php tools/refactor resolver-scopes.
  *
  * @code-commandments-generated
  */
@@ -574,5 +574,25 @@ trait ChatResolverScopes
     public function updatedSince(CarbonImmutable $moment): static
     {
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->updatedSince($moment), $moment));
+    }
+
+    public function forDefaultingAgents(string $agentId): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $agentId) => $query->whereRelatedKey('defaultingAgents', $agentId), $agentId));
+    }
+
+    public function forDefaultingUsers(string $userId): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $userId) => $query->whereRelatedKey('defaultingUsers', $userId), $userId));
+    }
+
+    public function forDefaultInboxUsers(string $userId): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $userId) => $query->whereRelatedKey('defaultInboxUsers', $userId), $userId));
+    }
+
+    public function forDefaultInboxAgents(string $agentId): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $agentId) => $query->whereRelatedKey('defaultInboxAgents', $agentId), $agentId));
     }
 }

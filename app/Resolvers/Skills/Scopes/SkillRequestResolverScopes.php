@@ -12,7 +12,7 @@ use Carbon\CarbonImmutable;
 use Closure;
 
 /**
- * The scopes of SkillRequestResolver by name, written by tools/refactoring/resolver-scopes.php.
+ * The scopes of SkillRequestResolver by name, written by php tools/refactor resolver-scopes.
  *
  * @code-commandments-generated
  */
@@ -154,5 +154,10 @@ trait SkillRequestResolverScopes
     public function updatedSince(CarbonImmutable $moment): static
     {
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->updatedSince($moment), $moment));
+    }
+
+    public function ofSkill(string $skillId): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $skillId) => $query->whereRelatedKey('skill', $skillId), $skillId));
     }
 }

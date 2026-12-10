@@ -11,7 +11,7 @@ use Carbon\CarbonImmutable;
 use Closure;
 
 /**
- * The scopes of NumberGroupResolver by name, written by tools/refactoring/resolver-scopes.php.
+ * The scopes of NumberGroupResolver by name, written by php tools/refactor resolver-scopes.
  *
  * @code-commandments-generated
  */
@@ -172,5 +172,15 @@ trait NumberGroupResolverScopes
     public function updatedSince(CarbonImmutable $moment): static
     {
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->updatedSince($moment), $moment));
+    }
+
+    public function forShare(string $shareId): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $shareId) => $query->whereRelatedKey('shares', $shareId), $shareId));
+    }
+
+    public function forSkill(string $skillId): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $skillId) => $query->whereRelatedKey('skills', $skillId), $skillId));
     }
 }

@@ -14,7 +14,7 @@ use Closure;
 use Domain\Documents\Enums\AttentionStatus;
 
 /**
- * The scopes of DocumentResolver by name, written by tools/refactoring/resolver-scopes.php.
+ * The scopes of DocumentResolver by name, written by php tools/refactor resolver-scopes.
  *
  * @code-commandments-generated
  */
@@ -337,5 +337,10 @@ trait DocumentResolverScopes
     public function updatedSince(CarbonImmutable $moment): static
     {
         return $this->within(new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->updatedSince($moment), $moment));
+    }
+
+    public function ofNumberGroup(string $numberGroupId): static
+    {
+        return $this->within(new ClosureScope(static fn (JournalBuilder $query, string $numberGroupId) => $query->whereRelatedKey('numberGroup', $numberGroupId), $numberGroupId));
     }
 }
