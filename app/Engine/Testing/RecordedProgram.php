@@ -6,6 +6,7 @@ namespace App\Engine\Testing;
 
 use App\Engine\Drivers\Contracts\ProgramConnection;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
+use App\Engine\Drivers\Contracts\TerminalConnection;
 use App\Engine\Drivers\ProgramStart;
 use PHPUnit\Framework\Assert;
 
@@ -54,13 +55,30 @@ final class RecordedProgram implements ProgramLauncher
      */
     public function launch(ProgramStart $start): ProgramConnection
     {
+        $entries = $this->nextLaunchOf($start);
+
+        return new RecordedConnection($entries);
+    }
+
+    public function launchTerminal(ProgramStart $start): TerminalConnection
+    {
+        $entries = $this->nextLaunchOf($start);
+
+        return new RecordedTerminal($entries);
+    }
+
+    /**
+     * The next recorded launch's entries, after checking it was started with the recorded arguments.
+     *
+     * @return list<array{direction: string, generation: string, line: string}>
+     */
+    private function nextLaunchOf(ProgramStart $start): array
+    {
         $this->launches[] = $start;
         $generation = array_shift($this->generations) ?? Assert::fail('The recording holds no more launches.');
-        $arguments = json_decode($generation[0]['line'], true, flags: JSON_THROW_ON_ERROR);
-        $comparable = RecordedConnection::withFakesFilled($arguments, $start->arguments);
+        $message = 'The program was started with other arguments than recorded.';
+        RecordedConnection::assertMatchesRecording($generation[0]['line'], $start->arguments, $message);
 
-        Assert::assertSame($comparable, $start->arguments, 'The program was started with other arguments than recorded.');
-
-        return new RecordedConnection(array_slice($generation, 1));
+        return array_slice($generation, 1);
     }
 }

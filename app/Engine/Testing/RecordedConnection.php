@@ -52,12 +52,9 @@ final class RecordedConnection implements ProgramConnection
             return;
         }
 
-        $expectedValue = json_decode($expected, true, flags: JSON_THROW_ON_ERROR);
         $writtenValue = json_decode($line, true, flags: JSON_THROW_ON_ERROR);
 
-        $comparable = self::withFakesFilled($expectedValue, $writtenValue);
-
-        Assert::assertEquals($comparable, $writtenValue, 'A line was written that the recording does not hold.');
+        self::assertMatchesRecording($expected, $writtenValue, 'A line was written that the recording does not hold.');
     }
 
     public function endInput(): void
@@ -78,6 +75,17 @@ final class RecordedConnection implements ProgramConnection
     public function close(): void
     {
         $this->isClosed = true;
+    }
+
+    /**
+     * Asserts that a value matches the recorded JSON, each recorded fake value standing for whatever the run wrote.
+     */
+    public static function assertMatchesRecording(string $recordedJson, mixed $actual, string $message): void
+    {
+        $recorded = json_decode($recordedJson, true, flags: JSON_THROW_ON_ERROR);
+        $comparable = self::withFakesFilled($recorded, $actual);
+
+        Assert::assertEquals($comparable, $actual, $message);
     }
 
     /**

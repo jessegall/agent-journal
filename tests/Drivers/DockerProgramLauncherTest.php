@@ -34,4 +34,17 @@ final class DockerProgramLauncherTest extends EngineTestCase
         $argv = json_decode((string) file_get_contents($container->mounts[0]->source.'/argv.json'), true);
         $this->assertSame(['claude', '--print', '--model', 'haiku'], $argv);
     }
+
+    public function test_a_terminal_program_runs_in_a_pseudo_terminal_of_its_own_session(): void
+    {
+        $docker = new SeenDocker();
+        $this->app->instance(DockerService::class, $docker);
+        config(['journal.accounts.driver_stdio_root' => storage_path('framework/testing/driver-stdio')]);
+        $start = new ProgramStart('claude', ['--model', 'haiku', 'Hello'], '/projects/scratch', None::create());
+
+        $this->app->make(DockerProgramLauncher::class)->launchTerminal($start);
+
+        $command = $docker->startedContainers[0]->command;
+        $this->assertSame('EXEC:/usr/local/bin/journal-provider,pty,setsid,ctty,stderr', end($command));
+    }
 }

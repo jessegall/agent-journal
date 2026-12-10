@@ -13,6 +13,7 @@ use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Contracts\ProgramConnection;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
+use App\Engine\Drivers\Contracts\TerminalConnection;
 use App\Engine\Drivers\ProgramStart;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
@@ -36,6 +37,17 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
         'EXEC:/usr/local/bin/journal-provider',
     ];
 
+    /**
+     * The same, with the program in a pseudo-terminal of its own session, so it runs as it does for a person.
+     */
+    private const array TERMINAL_COMMAND = [
+        'socat',
+        '-t',
+        '3600',
+        'UNIX-LISTEN:'.Mount::DRIVER_STDIO_FOLDER.'/stdio.sock,unlink-early,mode=0666',
+        'EXEC:/usr/local/bin/journal-provider,pty,setsid,ctty,stderr',
+    ];
+
     private const string CONTAINER_PREFIX = 'journal-run-';
 
     /**
@@ -57,9 +69,31 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
     ) {}
 
     /**
-     * Starts the program in a Docker container and gives the connection to it.
+     * Starts the program in a Docker container and gives the line connection to it.
      */
     public function launch(ProgramStart $start): ProgramConnection
+    {
+        $socket = $this->startContainer($start, self::COMMAND);
+
+        return new SocketConnection($socket);
+    }
+
+    /**
+     * Starts the program in a terminal in a Docker container and gives the terminal connection to it.
+     */
+    public function launchTerminal(ProgramStart $start): TerminalConnection
+    {
+        $socket = $this->startContainer($start, self::TERMINAL_COMMAND);
+
+        return new SocketTerminal($socket);
+    }
+
+    /**
+     * Starts the program's agent container with socat serving it as the command says, and gives its socket.
+     *
+     * @param  list<string>  $command
+     */
+    private function startContainer(ProgramStart $start, array $command): ContainerSocket
     {
         $image = $this->images->imageFor($start->program);
         $this->docker->buildImage($image);
@@ -77,7 +111,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
         $containerStart = new ContainerStart(
             image: $image->name(),
             name: self::CONTAINER_PREFIX.$launchId,
-            command: self::COMMAND,
+            command: $command,
             environment: $start->environment,
             hosts: [self::JOURNAL_HOST => $this->journalAddress],
             mounts: [$stdio, ...$this->loginMountsOf($start)],
@@ -86,7 +120,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
 
         $container = $this->docker->startContainer($containerStart);
 
-        return new SocketConnection("{$folder}/stdio.sock", $this->docker, $container->id);
+        return new ContainerSocket("{$folder}/stdio.sock", $this->docker, $container->id);
     }
 
     /**
