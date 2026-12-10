@@ -25,7 +25,6 @@ use Illuminate\Container\Container;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\Domains\Searching\Logs\LogsDomain;
 use Tests\Fixtures\Domains\Searching\Tasks\TasksDomain;
-use Tests\Fixtures\Search\NamedReadGrant;
 use Tests\Fixtures\Search\OpenSearchAccess;
 use Tests\Fixtures\Search\SwitchedOffDomainSource;
 
@@ -167,7 +166,6 @@ final class SearchRequestTest extends TestCase
         return new SearchSourceCatalogue(
             $search,
             new SwitchedOffDomainSource(),
-            new NamedReadGrant(['tasks_read', 'logs_read']),
             new Container(),
         );
     }

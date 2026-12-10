@@ -18,11 +18,10 @@ use Illuminate\Container\Container;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\Domains\Searching\Logs\LogsDomain;
 use Tests\Fixtures\Domains\Searching\Tasks\TasksDomain;
-use Tests\Fixtures\Search\NamedReadGrant;
 use Tests\Fixtures\Search\SwitchedOffDomainSource;
 
 /**
- * A source the reader may not search, because its domain is off or its policy refuses the reader, reads exactly as
+ * A source the reader may not search, because its domain is off, reads exactly as
  * one that does not exist: in discovery, in key and label resolution and in the source lookup.
  */
 final class SearchEligibilityTest extends TestCase
@@ -33,7 +32,7 @@ final class SearchEligibilityTest extends TestCase
 
     public function test_tasks_task_is_found_by_key_and_by_label(): void
     {
-        $eligibility = self::eligibility(['Logs'], ['tasks_read']);
+        $eligibility = self::eligibility(['Logs']);
         $user = self::user();
 
         $byKey = $eligibility->resolve($user, 'tasks.task');
@@ -47,7 +46,7 @@ final class SearchEligibilityTest extends TestCase
 
     public function test_the_exact_key_wins_and_is_case_sensitive(): void
     {
-        $resolution = self::eligibility([], ['tasks_read'])->resolve(self::user(), 'Tasks.Task');
+        $resolution = self::eligibility([])->resolve(self::user(), 'Tasks.Task');
 
         $this->assertSame(ScopeOutput::Unknown, $resolution->output);
         $this->assertSame(['discover' => true, 'prefix' => ''], ScopeResolution::DISCOVERY_ACTION);
@@ -55,7 +54,7 @@ final class SearchEligibilityTest extends TestCase
 
     public function test_a_shared_label_gives_a_choice_of_eligible_keys(): void
     {
-        $resolution = self::eligibility([], ['tasks_read', 'logs_read'])->resolve(self::agent(), 'Tasks');
+        $resolution = self::eligibility([])->resolve(self::agent(), 'Tasks');
 
         $this->assertSame(ScopeOutput::Ambiguous, $resolution->output);
         $this->assertSame(['logs.line', 'tasks.task'], $resolution->keys());
@@ -63,7 +62,7 @@ final class SearchEligibilityTest extends TestCase
 
     public function test_a_switched_off_domain_loses_its_key(): void
     {
-        $eligibility = self::eligibility(['Tasks'], ['tasks_read']);
+        $eligibility = self::eligibility(['Tasks']);
 
         $this->assertSame(ScopeOutput::Unknown, $eligibility->resolve(self::agent(), 'tasks.task')->output);
         $this->assertSame([], $eligibility->discover(self::agent(), 'ta')->sources);
@@ -72,22 +71,9 @@ final class SearchEligibilityTest extends TestCase
         $eligibility->source(self::agent(), 'tasks.task');
     }
 
-    public function test_an_agent_without_the_grant_gets_the_unknown_scope_reply(): void
-    {
-        $eligibility = self::eligibility([], []);
-
-        $resolution = $eligibility->resolve(self::agent(), 'tasks.task');
-
-        $this->assertSame(ScopeOutput::Unknown, $resolution->output);
-        $this->assertSame([], $resolution->keys());
-
-        $this->expectExceptionObject(SearchableMissing::forKey('tasks.task'));
-        $eligibility->source(self::agent(), 'tasks.task');
-    }
-
     public function test_discovery_pages_key_and_label_prefixes_with_a_continuation(): void
     {
-        $eligibility = self::eligibility([], ['tasks_read', 'logs_read']);
+        $eligibility = self::eligibility([]);
 
         $first = $eligibility->discover(self::agent(), 'ta', 1);
         $second = $eligibility->discover(self::agent(), $first->prefix, 1, $first->nextAfter);
@@ -102,9 +88,8 @@ final class SearchEligibilityTest extends TestCase
 
     /**
      * @param  list<string>  $switchedOff
-     * @param  list<string>  $agentReads
      */
-    private static function eligibility(array $switchedOff, array $agentReads): SearchSourceCatalogue
+    private static function eligibility(array $switchedOff): SearchSourceCatalogue
     {
         $domains = DomainRegistry::from([TasksDomain::class, LogsDomain::class]);
 
@@ -113,7 +98,6 @@ final class SearchEligibilityTest extends TestCase
         return new SearchSourceCatalogue(
             $search,
             new SwitchedOffDomainSource($switchedOff),
-            new NamedReadGrant($agentReads),
             new Container(),
         );
     }

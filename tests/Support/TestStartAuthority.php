@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
-use App\Access\BuiltInAuthorizationCatalogue;
-use App\Access\Contracts\PolicyCatalogue;
-use App\Access\Dtos\PolicyDefinition;
+use App\Access\Data\SessionAuthorization;
 use App\Access\Dtos\StartProfileAuthority;
 use App\Agents\Enums\ModelTier;
 use App\Agents\Models\Agent;
@@ -17,8 +15,8 @@ use Illuminate\Container\Container;
 use Tests\Fixtures\Profiles\TestStartPolicy;
 
 /**
- * The authority an agent acts under in a test that sets it by hand: the pinned built-in profile of its kind, with the
- * grants of every policy registered now, as a real start would carry.
+ * The authority an agent acts under in a test that sets it by hand: the pinned built-in profile of its kind, as a real
+ * start would carry.
  */
 final class TestStartAuthority
 {
@@ -40,7 +38,7 @@ final class TestStartAuthority
             return self::of($base);
         }
 
-        // A profile the test activated itself acts under its own active revision and grants, as a real start pins it.
+        // A profile the test activated itself acts under its own active revision, as a real start pins it.
         $profiles = Container::getInstance()->make(AgentProfileReader::class);
 
         if (! $profiles->has($key)) {
@@ -52,19 +50,7 @@ final class TestStartAuthority
 
     public static function of(ProfileBase|null $base = null): StartProfileAuthority
     {
-        return self::granting(
-            $base ?? ProfileBase::agent(),
-            Container::getInstance()->make(PolicyCatalogue::class)->grantable(),
-        );
-    }
-
-    /**
-     * The authority of a profile of the kind granting only the given policies' abilities; none grants nothing.
-     *
-     * @param  list<PolicyDefinition>  $definitions
-     */
-    public static function granting(ProfileBase $type, array $definitions): StartProfileAuthority
-    {
+        $type = $base ?? ProfileBase::agent();
 
         $profile = ProfileSnapshot::from([
             'key' => $type->key,
@@ -74,7 +60,7 @@ final class TestStartAuthority
                 'instructions' => 'Work as the test asks.',
                 'preferredTier' => ModelTier::Inventive,
                 'start' => TestStartPolicy::for($type),
-                'authorization' => BuiltInAuthorizationCatalogue::for($type, $definitions),
+                'authorization' => new SessionAuthorization(),
             ],
         ]);
 

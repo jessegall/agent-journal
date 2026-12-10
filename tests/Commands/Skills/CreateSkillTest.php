@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Commands\Skills;
 
 use App\Access\AccessConfiguration;
-use App\Assignments\Policies\AssignmentPolicy;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandBus;
 use App\Domains\DomainRegistry;
@@ -52,8 +51,6 @@ final class CreateSkillTest extends TestCase
         'number_groups',
         'shell_receipts',
     ];
-
-    private const string DISPATCH = AssignmentPolicy::class.':delegate';
 
     private const string NOTES_TEXT = 'Read the notes first.';
 
@@ -193,7 +190,7 @@ final class CreateSkillTest extends TestCase
                 '--description' => 'Mixed',
                 '--body' => 'Text.',
                 '--conditions' => self::REVIEWERS,
-                '--ability' => [self::DISPATCH],
+                '--provider' => ['anthropic'],
             ],
         )
             ->expectsOutputToContain('cannot be mixed with audience flags')
@@ -205,7 +202,7 @@ final class CreateSkillTest extends TestCase
                 'key' => 'user-codex-main',
                 '--description' => 'Codex main',
                 '--body' => 'Text.',
-                '--ability' => [self::DISPATCH],
+                '--provider' => ['anthropic'],
                 '--driver' => ['codex'],
             ],
         )->assertSuccessful();
@@ -218,7 +215,7 @@ final class CreateSkillTest extends TestCase
             'version' => 1,
             'children' => [
                 ['type' => 'drivers', 'version' => 1, 'keys' => ['codex']],
-                ['type' => 'abilities', 'version' => 1, 'keys' => [self::DISPATCH]],
+                ['type' => 'providers', 'version' => 1, 'keys' => ['anthropic']],
             ],
         ], $actual);
     }

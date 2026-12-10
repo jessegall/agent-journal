@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Commands;
 
-use App\Access\Exceptions\ProfilePolicyRefused;
 use App\Bus\Exceptions\CommandAdmissionRefused;
 use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
+use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ProfileRevision;
 use Domain\Profiles\Resolvers\KeyedProfileResolver;
@@ -48,7 +48,7 @@ final class ActivateProfilesTest extends TestCase
         $revisions = ProfileRevision::query()->count();
         $refused = $this->proposal(['can_dispatch_subagents' => false, 'can_dispatch_native_subagents' => true]);
 
-        $this->assertThrows(fn () => $this->journal->asOwner(new ActivateProfilesCommand($refused)), ProfilePolicyRefused::class);
+        $this->assertThrows(fn () => $this->journal->asOwner(new ActivateProfilesCommand($refused)), ProfileDraftRefused::class);
         $this->assertSame($revisions, ProfileRevision::query()->count());
     }
 

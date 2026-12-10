@@ -20,10 +20,8 @@ use App\Records\Contracts\Numbered;
 use App\Support\Data\RecordIdentity;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
-use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
-use Tests\Fixtures\Modules\Notes\Policies\NotePolicy;
 
 /**
  * A note an agent writes while it works. Only the actor that wrote it reads it; a user reads every note.
@@ -40,7 +38,6 @@ use Tests\Fixtures\Modules\Notes\Policies\NotePolicy;
  */
 #[Fillable(['text'])]
 #[Table('module_notes')]
-#[UsePolicy(NotePolicy::class)]
 final class Note extends Model implements Assignable, Commentable, Identifiable, LockingModel, Numbered
 {
     use BelongsToOneActor;

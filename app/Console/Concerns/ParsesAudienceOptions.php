@@ -55,7 +55,6 @@ trait ParsesAudienceOptions
             'profile-bases' => 'base',
             'drivers' => 'driver',
             'providers' => 'provider',
-            'abilities' => 'ability',
         ];
 
         return array_map(fn (string $option) => $this->optionValues($option), $optionsByType);

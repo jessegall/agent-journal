@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Architecture;
 
-use App\Access\Contracts\Policy;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Contracts\JournalCommandDispatcher;
@@ -76,7 +75,7 @@ final class HandlerDependenciesTest extends TestCase
     private const string FIXTURES = 'tests/Fixtures/HandlerDependencies';
 
     /**
-     * The types a handler may use whatever they do: records and their resolvers, commands, policies, value classes,
+     * The types a handler may use whatever they do: records and their resolvers, commands, value classes,
      * enums, refusals and other handlers.
      */
     private const array UNJUDGED = [
@@ -85,7 +84,6 @@ final class HandlerDependenciesTest extends TestCase
         Relation::class,
         Resolver::class,
         Command::class,
-        Policy::class,
         Data::class,
         UnitEnum::class,
         Throwable::class,

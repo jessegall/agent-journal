@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Profiles\Tests\Commands;
 
 use App\Access\Data\SessionAuthorization;
-use App\Access\Exceptions\ProfilePolicyRefused;
 use App\Sessions\Data\ProfileBase;
 use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Commands\ApplyProfileProposal\ApplyProfileProposalCommand;
+use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ProfileRevision;
 use Domain\Profiles\Support\ProfileProposal;
@@ -53,7 +53,7 @@ final class ApplyProfileProposalTest extends TestCase
         $revisions = ProfileRevision::query()->count();
         $proposal = $this->proposal(['can_dispatch_subagents' => false, 'can_dispatch_native_subagents' => true]);
 
-        $this->assertThrows(fn () => $this->journal->asOwner(new ApplyProfileProposalCommand($proposal)), ProfilePolicyRefused::class);
+        $this->assertThrows(fn () => $this->journal->asOwner(new ApplyProfileProposalCommand($proposal)), ProfileDraftRefused::class);
 
         $this->assertSame($revisions, ProfileRevision::query()->count());
     }

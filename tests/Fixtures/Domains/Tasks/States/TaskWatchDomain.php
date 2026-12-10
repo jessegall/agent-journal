@@ -4,17 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\Tasks\States;
 
-use App\Access\Contracts\PolicyProvider;
-use App\Access\Dtos\PolicyDefinition;
-use App\Agents\Enums\AccessType;
 use App\Bus\Contracts\CommandProvider;
 use App\Domains\Concerns\HasStates;
-use App\Records\Contracts\StateProvider;
 use App\Domains\Domain;
+use App\Records\Contracts\StateProvider;
 use Domain\Tasks\TasksDomain;
 use Tests\Fixtures\Domains\Tasks\States\Commands\RecordTaskCancelled\RecordTaskCancelledCommand;
 use Tests\Fixtures\Domains\Tasks\States\Commands\RecordTaskFinished\RecordTaskFinishedCommand;
-use Tests\Fixtures\Domains\Tasks\States\Policies\TaskWatchPolicy;
 
 final class TaskWatchDomain extends Domain implements CommandProvider, StateProvider
 {
