@@ -120,7 +120,7 @@ final readonly class AddPhaseTasksHandler extends PlanCommandHandler
         $counts = array_count_values($flatTaskIds);
         $repeated = array_filter($counts, $this->isRepeated(...));
         $duplicates = array_keys($repeated);
-        $holders = $this->holders->holdingAnyTask($taskIds)->resolve();
+        $holders = $this->holders->holdingAnyTask($flatTaskIds)->resolve();
         $placedIds = $holders->flatMap($this->taskIdsOf(...))->intersect($flatTaskIds);
         $placed = Option::fromValue($placedIds->first());
 

@@ -326,7 +326,7 @@ final class ResolverMethods extends RefactorTool
         }
 
         $first = strtolower(explode('\\', $name)[0]);
-        $rest = str_contains($name, '\\') ? substr($name, strpos($name, '\\')) : '';
+        $rest = strstr($name, '\\') ?: '';
         preg_match_all('/^use\s+([\w\\\\]+)(?:\s+as\s+(\w+))?;/m', $code, $imports, PREG_SET_ORDER);
 
         foreach ($imports as $import) {
