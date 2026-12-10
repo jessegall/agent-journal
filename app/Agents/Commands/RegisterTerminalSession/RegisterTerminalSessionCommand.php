@@ -6,7 +6,6 @@ namespace App\Agents\Commands\RegisterTerminalSession;
 
 use App\Agents\AgentCommand;
 use App\Agents\Data\TerminalRegistration;
-use App\Bus\Attributes\HandledBy;
 use App\Bus\Attributes\NeedsOneSnapshot;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\ProjectTarget;
@@ -18,7 +17,6 @@ use App\Projects\ProjectTarget;
  * @extends AgentCommand<TerminalRegistration>
  */
 #[NeedsOneSnapshot]
-#[HandledBy(RegisterTerminalSessionHandler::class)]
 final readonly class RegisterTerminalSessionCommand extends AgentCommand implements ProjectTarget
 {
     public function __construct(

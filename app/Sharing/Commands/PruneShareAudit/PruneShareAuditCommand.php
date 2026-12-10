@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\PruneShareAudit;
 
-use App\Bus\Attributes\HandledBy;
 use App\Sharing\SharingCommand;
 use App\Sharing\Support\AuditPruning;
 
@@ -15,5 +14,6 @@ use App\Sharing\Support\AuditPruning;
  *
  * @extends SharingCommand<AuditPruning>
  */
-#[HandledBy(PruneShareAuditHandler::class)]
-final readonly class PruneShareAuditCommand extends SharingCommand {}
+final readonly class PruneShareAuditCommand extends SharingCommand
+{
+}

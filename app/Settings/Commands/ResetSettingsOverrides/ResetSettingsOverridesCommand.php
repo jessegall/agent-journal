@@ -6,7 +6,6 @@ namespace App\Settings\Commands\ResetSettingsOverrides;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 use App\Settings\Policies\SettingPolicy;
 use App\Settings\SettingCommand;
 
@@ -16,7 +15,6 @@ use App\Settings\SettingCommand;
  *
  * @extends SettingCommand<int>
  */
-#[HandledBy(ResetSettingsOverridesHandler::class)]
 #[Authorize(SettingPolicy::class, AccessType::Edit)]
 final readonly class ResetSettingsOverridesCommand extends SettingCommand
 {

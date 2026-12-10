@@ -6,7 +6,6 @@ namespace App\Shell\Commands\SaveShellRule;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 use App\Processes\Policies\ProcessPolicy;
 use App\Shell\Data\ApprovalReceipt;
 use App\Shell\Dtos\ProposedRule;
@@ -18,7 +17,6 @@ use App\Shell\ShellCommand;
  *
  * @extends ShellCommand<ApprovalReceipt>
  */
-#[HandledBy(SaveShellRuleHandler::class)]
 #[Authorize(ProcessPolicy::class, AccessType::ConfigureProcesses)]
 final readonly class SaveShellRuleCommand extends ShellCommand
 {

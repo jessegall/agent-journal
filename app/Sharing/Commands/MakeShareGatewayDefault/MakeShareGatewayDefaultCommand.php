@@ -7,7 +7,6 @@ namespace App\Sharing\Commands\MakeShareGatewayDefault;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\Commands\RequiresRequestKey;
-use App\Bus\Attributes\HandledBy;
 use App\Sharing\Policies\SharingPolicy;
 use App\Sharing\SharingCommand;
 
@@ -16,7 +15,6 @@ use App\Sharing\SharingCommand;
  *
  * @extends SharingCommand<null>
  */
-#[HandledBy(MakeShareGatewayDefaultHandler::class)]
 #[RequiresRequestKey(retentionDays: 31, refusalDays: 365)]
 #[Authorize(SharingPolicy::class, AccessType::CreateShares)]
 final readonly class MakeShareGatewayDefaultCommand extends SharingCommand

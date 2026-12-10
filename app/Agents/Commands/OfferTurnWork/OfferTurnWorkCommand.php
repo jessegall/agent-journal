@@ -8,7 +8,6 @@ use App\Agents\AgentCommand;
 use App\Agents\Enums\AccessType;
 use App\Agents\Policies\AgentPolicy;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 
 /**
  * A terminal session's turn state offers waiting work at a stop of its running turn, which takes the work's origins: only
@@ -16,7 +15,6 @@ use App\Bus\Attributes\HandledBy;
  *
  * @extends AgentCommand<null>
  */
-#[HandledBy(OfferTurnWorkHandler::class)]
 #[Authorize(AgentPolicy::class, AccessType::Edit)]
 final readonly class OfferTurnWorkCommand extends AgentCommand
 {

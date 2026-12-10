@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Processes\Commands\RecordWatchedProcessGroup;
 
-use App\Bus\Attributes\HandledBy;
 use App\Processes\ProcessCommand;
 
 /**
@@ -12,7 +11,6 @@ use App\Processes\ProcessCommand;
  *
  * @extends ProcessCommand<null>
  */
-#[HandledBy(RecordWatchedProcessGroupHandler::class)]
 final readonly class RecordWatchedProcessGroupCommand extends ProcessCommand
 {
     public function __construct(public string $processRunId, public int $groupId) {}

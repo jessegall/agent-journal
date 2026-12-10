@@ -8,7 +8,6 @@ use App\Agents\AgentCommand;
 use App\Agents\Enums\AccessType;
 use App\Agents\Policies\AgentPolicy;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 use App\Sessions\Data\TurnRequest;
 
 /**
@@ -16,7 +15,6 @@ use App\Sessions\Data\TurnRequest;
  *
  * @extends AgentCommand<null>
  */
-#[HandledBy(QueueTurnHandler::class)]
 #[Authorize(AgentPolicy::class, AccessType::Edit)]
 final readonly class QueueTurnCommand extends AgentCommand
 {

@@ -6,7 +6,6 @@ namespace Domain\Tasks\Commands\CreateTask;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\ProjectTarget;
 use App\Support\Data\RecordIdentity;
@@ -22,7 +21,6 @@ use Spatie\LaravelData\Attributes\Validation\Required;
  *
  * @extends TaskCommand<RecordIdentity>
  */
-#[HandledBy(CreateTaskHandler::class)]
 #[Authorize(TaskPolicy::class, AccessType::Create)]
 final readonly class CreateTaskCommand extends TaskCommand implements ProjectTarget
 {

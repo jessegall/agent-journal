@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Access\Commands\CreateFirstAccount;
 
 use App\Access\AccessCommand;
-use App\Bus\Attributes\HandledBy;
 use App\Bus\Attributes\NeedsOneSnapshot;
 use App\Support\Data\RecordIdentity;
 use SensitiveParameter;
@@ -17,7 +16,6 @@ use SensitiveParameter;
  * @extends AccessCommand<RecordIdentity>
  */
 #[NeedsOneSnapshot]
-#[HandledBy(CreateFirstAccountHandler::class)]
 final readonly class CreateFirstAccountCommand extends AccessCommand
 {
     /**

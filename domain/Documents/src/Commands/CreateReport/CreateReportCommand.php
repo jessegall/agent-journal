@@ -6,7 +6,6 @@ namespace Domain\Documents\Commands\CreateReport;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 use App\Data\Attributes\Rules\OneLine;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\ProjectTarget;
@@ -24,7 +23,6 @@ use Spatie\LaravelData\Attributes\Validation\Required;
  *
  * @extends DocumentCommand<CreatedRecord>
  */
-#[HandledBy(CreateReportHandler::class)]
 #[Authorize(ReportPolicy::class, AccessType::Create)]
 final readonly class CreateReportCommand extends DocumentCommand implements ProjectTarget
 {

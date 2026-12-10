@@ -6,7 +6,6 @@ namespace App\Processes\Commands\ReassessSegmentOutput;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 use App\Processes\Policies\ProcessRunPolicy;
 use App\Processes\ProcessCommand;
 use App\Support\Data\RecordIdentity;
@@ -17,7 +16,6 @@ use App\Support\Data\RecordIdentity;
  *
  * @extends ProcessCommand<RecordIdentity>
  */
-#[HandledBy(ReassessSegmentOutputHandler::class)]
 #[Authorize(ProcessRunPolicy::class, AccessType::Test, across: ['acrossActors', 'acrossProjects'])]
 final readonly class ReassessSegmentOutputCommand extends ProcessCommand
 {

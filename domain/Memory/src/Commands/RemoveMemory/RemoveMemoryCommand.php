@@ -6,7 +6,6 @@ namespace Domain\Memory\Commands\RemoveMemory;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 use App\Support\Data\RecordIdentity;
 use Domain\Memory\MemoryCommand;
 use Domain\Memory\Policies\MemoryPolicy;
@@ -16,7 +15,6 @@ use Domain\Memory\Policies\MemoryPolicy;
  *
  * @extends MemoryCommand<RecordIdentity>
  */
-#[HandledBy(RemoveMemoryHandler::class)]
 #[Authorize(MemoryPolicy::class, AccessType::Edit)]
 final readonly class RemoveMemoryCommand extends MemoryCommand
 {

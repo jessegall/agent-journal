@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Projects\Commands\ReleaseSessionProjects;
 
-use App\Bus\Attributes\HandledBy;
 use App\Projects\ProjectCommand;
 
 /**
@@ -12,7 +11,6 @@ use App\Projects\ProjectCommand;
  *
  * @extends ProjectCommand<null>
  */
-#[HandledBy(ReleaseSessionProjectsHandler::class)]
 final readonly class ReleaseSessionProjectsCommand extends ProjectCommand
 {
     public function __construct(

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Processes\Commands\RecordRunOutcome;
 
-use App\Bus\Attributes\HandledBy;
 use App\Processes\Enums\RunLogicalResult;
 use App\Processes\Enums\RunResultSource;
 use App\Processes\ProcessCommand;
@@ -15,7 +14,6 @@ use App\Processes\ProcessCommand;
  *
  * @extends ProcessCommand<null>
  */
-#[HandledBy(RecordRunOutcomeHandler::class)]
 final readonly class RecordRunOutcomeCommand extends ProcessCommand
 {
     public function __construct(

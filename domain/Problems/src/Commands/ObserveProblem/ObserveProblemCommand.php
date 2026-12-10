@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Problems\Commands\ObserveProblem;
 
-use App\Bus\Attributes\HandledBy;
 use Carbon\CarbonImmutable;
 use Domain\Problems\Data\ProblemObservation;
 use Domain\Problems\Data\ProblemSubject;
@@ -18,7 +17,6 @@ use Domain\Problems\ProblemCommand;
  *
  * @extends ProblemCommand<null>
  */
-#[HandledBy(ObserveProblemHandler::class)]
 final readonly class ObserveProblemCommand extends ProblemCommand
 {
     public function __construct(
@@ -33,7 +31,6 @@ final readonly class ObserveProblemCommand extends ProblemCommand
         public string|null $runCommand = null,
         public string|null $targetRelease = null,
     ) {}
-
     /**
      * The command that records the observation.
      */
@@ -52,7 +49,6 @@ final readonly class ObserveProblemCommand extends ProblemCommand
             $observation->targetRelease,
         );
     }
-
     /**
      * The subject whose active problem the observation goes on.
      */
@@ -60,7 +56,6 @@ final readonly class ObserveProblemCommand extends ProblemCommand
     {
         return $this->problemSubject;
     }
-
     /**
      * The problem as it was seen.
      */

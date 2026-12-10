@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Sessions\Commands\RemoveStoppingDrivers;
 
-use App\Bus\Attributes\HandledBy;
 use App\Sessions\SessionCommand;
 
 /**
@@ -13,5 +12,6 @@ use App\Sessions\SessionCommand;
  *
  * @extends SessionCommand<null>
  */
-#[HandledBy(RemoveStoppingDriversHandler::class)]
-final readonly class RemoveStoppingDriversCommand extends SessionCommand {}
+final readonly class RemoveStoppingDriversCommand extends SessionCommand
+{
+}

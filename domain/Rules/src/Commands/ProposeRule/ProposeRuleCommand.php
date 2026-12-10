@@ -6,7 +6,6 @@ namespace Domain\Rules\Commands\ProposeRule;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\ProjectTarget;
 use App\Support\Data\RecordIdentity;
@@ -22,7 +21,6 @@ use Spatie\LaravelData\Attributes\Validation\Required;
  *
  * @extends RuleCommand<RecordIdentity>
  */
-#[HandledBy(ProposeRuleHandler::class)]
 #[Authorize(RulePolicy::class, AccessType::Create)]
 final readonly class ProposeRuleCommand extends RuleCommand implements ProjectTarget
 {

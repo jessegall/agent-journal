@@ -6,7 +6,6 @@ namespace App\Setups\Commands\IssueSetupCommandLine;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 use App\Setups\Policies\SetupsPolicy;
 use App\Setups\SetupCommand;
 use App\Support\Data\RecordIdentity;
@@ -17,7 +16,6 @@ use App\Support\Data\RecordIdentity;
  *
  * @extends SetupCommand<RecordIdentity>
  */
-#[HandledBy(IssueSetupCommandLineHandler::class)]
 #[Authorize(SetupsPolicy::class, AccessType::Edit)]
 final readonly class IssueSetupCommandLineCommand extends SetupCommand
 {

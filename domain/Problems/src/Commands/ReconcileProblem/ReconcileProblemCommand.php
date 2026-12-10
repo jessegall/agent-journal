@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Problems\Commands\ReconcileProblem;
 
-use App\Bus\Attributes\HandledBy;
 use Domain\Problems\Data\ProblemSubject;
 use Domain\Problems\ProblemCommand;
 use Domain\Problems\Support\ProblemScanContext;
@@ -15,7 +14,6 @@ use Domain\Problems\Support\ProblemScanContext;
  *
  * @extends ProblemCommand<null>
  */
-#[HandledBy(ReconcileProblemHandler::class)]
 final readonly class ReconcileProblemCommand extends ProblemCommand
 {
     public function __construct(

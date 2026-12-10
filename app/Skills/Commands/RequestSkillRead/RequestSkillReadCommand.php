@@ -6,7 +6,6 @@ namespace App\Skills\Commands\RequestSkillRead;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 use App\Skills\Data\RequestedSkillRead;
 use App\Skills\Policies\SkillPolicy;
 use App\Skills\SkillCommand;
@@ -16,7 +15,6 @@ use App\Skills\SkillCommand;
  *
  * @extends SkillCommand<RequestedSkillRead>
  */
-#[HandledBy(RequestSkillReadHandler::class)]
 #[Authorize(SkillPolicy::class, AccessType::Read)]
 final readonly class RequestSkillReadCommand extends SkillCommand
 {

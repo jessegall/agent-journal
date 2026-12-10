@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Access\Commands\RegisterUser;
 
 use App\Access\AccessCommand;
-use App\Bus\Attributes\HandledBy;
 use App\Support\Data\RecordIdentity;
 use SensitiveParameter;
 
@@ -15,14 +14,12 @@ use SensitiveParameter;
  *
  * @extends AccessCommand<RecordIdentity>
  */
-#[HandledBy(RegisterUserHandler::class)]
 final readonly class RegisterUserCommand extends AccessCommand
 {
     /**
      * The trusted work the console runs the command as, which may open the new account's inbox.
      */
     public const string WORK = 'user registration';
-
     public function __construct(
         public string $name,
         public string $email,

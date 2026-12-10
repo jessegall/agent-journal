@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Sessions\Commands\BeginDriverTurn;
 
-use App\Bus\Attributes\HandledBy;
 use App\Sessions\SessionCommand;
 
 /**
@@ -12,7 +11,6 @@ use App\Sessions\SessionCommand;
  *
  * @extends SessionCommand<null>
  */
-#[HandledBy(BeginDriverTurnHandler::class)]
 final readonly class BeginDriverTurnCommand extends SessionCommand
 {
     public function __construct(

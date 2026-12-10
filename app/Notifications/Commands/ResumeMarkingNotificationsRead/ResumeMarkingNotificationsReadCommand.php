@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Notifications\Commands\ResumeMarkingNotificationsRead;
 
-use App\Bus\Attributes\HandledBy;
 use App\Notifications\NotificationCommand;
 
 /**
@@ -13,5 +12,6 @@ use App\Notifications\NotificationCommand;
  *
  * @extends NotificationCommand<null>
  */
-#[HandledBy(ResumeMarkingNotificationsReadHandler::class)]
-final readonly class ResumeMarkingNotificationsReadCommand extends NotificationCommand {}
+final readonly class ResumeMarkingNotificationsReadCommand extends NotificationCommand
+{
+}

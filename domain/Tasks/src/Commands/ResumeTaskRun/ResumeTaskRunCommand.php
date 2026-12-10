@@ -6,7 +6,6 @@ namespace Domain\Tasks\Commands\ResumeTaskRun;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 use App\Bus\Attributes\NeedsOneSnapshot;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use Domain\Tasks\Policies\TaskPolicy;
@@ -20,7 +19,6 @@ use Domain\Tasks\TaskCommand;
  */
 #[NeedsOneSnapshot]
 #[RetainedActorRequestKey]
-#[HandledBy(ResumeTaskRunHandler::class)]
 #[Authorize(TaskPolicy::class, AccessType::StartRun, record: 'runId', through: 'hasRun')]
 final readonly class ResumeTaskRunCommand extends TaskCommand
 {

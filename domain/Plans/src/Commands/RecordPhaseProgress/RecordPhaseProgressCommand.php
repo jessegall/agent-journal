@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Commands\RecordPhaseProgress;
 
-use App\Bus\Attributes\HandledBy;
 use Domain\Plans\Dtos\PlanProgress;
 use Domain\Plans\PlanCommand;
 
@@ -13,7 +12,6 @@ use Domain\Plans\PlanCommand;
  *
  * @extends PlanCommand<null>
  */
-#[HandledBy(RecordPhaseProgressHandler::class)]
 final readonly class RecordPhaseProgressCommand extends PlanCommand
 {
     public function __construct(public string $phaseId, public PlanProgress $progress) {}

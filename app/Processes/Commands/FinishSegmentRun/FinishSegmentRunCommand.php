@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Processes\Commands\FinishSegmentRun;
 
-use App\Bus\Attributes\HandledBy;
 use App\Processes\Dtos\SegmentEnd;
 use App\Processes\ProcessCommand;
 
@@ -14,7 +13,6 @@ use App\Processes\ProcessCommand;
  *
  * @extends ProcessCommand<null>
  */
-#[HandledBy(FinishSegmentRunHandler::class)]
 final readonly class FinishSegmentRunCommand extends ProcessCommand
 {
     public function __construct(

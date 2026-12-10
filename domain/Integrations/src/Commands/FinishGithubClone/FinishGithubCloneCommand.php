@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Commands\FinishGithubClone;
 
-use App\Bus\Attributes\HandledBy;
 use Domain\Integrations\IntegrationCommand;
 
 /**
@@ -13,7 +12,6 @@ use Domain\Integrations\IntegrationCommand;
  *
  * @extends IntegrationCommand<null>
  */
-#[HandledBy(FinishGithubCloneHandler::class)]
 final readonly class FinishGithubCloneCommand extends IntegrationCommand
 {
     public function __construct(public string $importId) {}

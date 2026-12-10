@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Skills\Commands\AppendSkillRevision;
 
 use App\Actors\ActorReference;
-use App\Bus\Attributes\HandledBy;
 use App\Skills\Dtos\SkillDraft;
 use App\Skills\SkillCommand;
 use App\Support\Data\RecordIdentity;
@@ -16,7 +15,6 @@ use App\Support\Data\RecordIdentity;
  *
  * @extends SkillCommand<RecordIdentity>
  */
-#[HandledBy(AppendSkillRevisionHandler::class)]
 final readonly class AppendSkillRevisionCommand extends SkillCommand
 {
     public function __construct(

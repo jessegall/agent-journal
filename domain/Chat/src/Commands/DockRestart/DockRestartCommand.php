@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Commands\DockRestart;
 
 use App\Actors\ActorReference;
-use App\Bus\Attributes\HandledBy;
 use App\Bus\Attributes\NeedsOneSnapshot;
 use App\Inboxes\Dtos\InboxMemberGroup;
 use Domain\Chat\ChatCommand;
@@ -17,7 +16,6 @@ use Domain\Chat\ChatCommand;
  * @extends ChatCommand<null>
  */
 #[NeedsOneSnapshot]
-#[HandledBy(DockRestartHandler::class)]
 final readonly class DockRestartCommand extends ChatCommand
 {
     public function __construct(

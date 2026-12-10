@@ -6,7 +6,6 @@ namespace Domain\Tasks\Commands\RunTaskVerification;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 use App\Support\Data\RecordIdentity;
 use Domain\Tasks\Policies\TaskPolicy;
 use Domain\Tasks\TaskCommand;
@@ -18,7 +17,6 @@ use Spatie\LaravelData\Attributes\Validation\Max;
  *
  * @extends TaskCommand<RecordIdentity>
  */
-#[HandledBy(RunTaskVerificationHandler::class)]
 #[Authorize(TaskPolicy::class, AccessType::ChangeRun)]
 final readonly class RunTaskVerificationCommand extends TaskCommand
 {

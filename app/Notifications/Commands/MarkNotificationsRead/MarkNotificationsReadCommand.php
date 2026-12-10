@@ -6,7 +6,6 @@ namespace App\Notifications\Commands\MarkNotificationsRead;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 use App\Inboxes\Policies\InboxPolicy;
 use App\Notifications\Dtos\NotificationReceiptReference;
 use App\Notifications\Dtos\NotificationTarget;
@@ -19,7 +18,6 @@ use App\Notifications\NotificationCommand;
  *
  * @extends NotificationCommand<bool>
  */
-#[HandledBy(MarkNotificationsReadHandler::class)]
 #[Authorize(InboxPolicy::class, AccessType::MarkMessagesRead)]
 final readonly class MarkNotificationsReadCommand extends NotificationCommand
 {

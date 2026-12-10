@@ -6,7 +6,6 @@ namespace App\Projects\Commands\IssueProjectExportAttempt;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 use App\Projects\Policies\ConnectionsPolicy;
 use App\Projects\ProjectCommand;
 use App\Support\Data\RecordIdentity;
@@ -17,7 +16,6 @@ use App\Support\Data\RecordIdentity;
  *
  * @extends ProjectCommand<RecordIdentity>
  */
-#[HandledBy(IssueProjectExportAttemptHandler::class)]
 #[Authorize(ConnectionsPolicy::class, AccessType::Create)]
 final readonly class IssueProjectExportAttemptCommand extends ProjectCommand
 {

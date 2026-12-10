@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Sessions\Commands\RecordTurnThinking;
 
-use App\Bus\Attributes\HandledBy;
 use App\Sessions\SessionCommand;
 
 /**
@@ -13,7 +12,6 @@ use App\Sessions\SessionCommand;
  *
  * @extends SessionCommand<null>
  */
-#[HandledBy(RecordTurnThinkingHandler::class)]
 final readonly class RecordTurnThinkingCommand extends SessionCommand
 {
     public function __construct(

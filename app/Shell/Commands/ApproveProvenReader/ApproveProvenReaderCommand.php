@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\ApproveProvenReader;
 
-use App\Bus\Attributes\HandledBy;
 use App\Shell\Data\ApprovalReceipt;
 use App\Shell\Dtos\OwnerApproval;
 use App\Shell\ShellCommand;
@@ -15,14 +14,12 @@ use App\Shell\ShellCommand;
  *
  * @extends ShellCommand<ApprovalReceipt>
  */
-#[HandledBy(ApproveProvenReaderHandler::class)]
 final readonly class ApproveProvenReaderCommand extends ShellCommand
 {
     /**
      * The work the journal approves a proven reader under, as itself.
      */
     public const string APPROVAL_ENTRY = 'proven reader approval';
-
     public function __construct(
         public string $requestId,
         public string $readerRevisionId,

@@ -6,7 +6,6 @@ namespace App\Messages\Commands\GrantMessageWork;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 use App\Inboxes\Policies\InboxPolicy;
 use App\Messages\MessageCommand;
 
@@ -16,7 +15,6 @@ use App\Messages\MessageCommand;
  *
  * @extends MessageCommand<bool>
  */
-#[HandledBy(GrantMessageWorkHandler::class)]
 #[Authorize(InboxPolicy::class, AccessType::ReadMessages)]
 final readonly class GrantMessageWorkCommand extends MessageCommand
 {

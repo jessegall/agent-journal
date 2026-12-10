@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Records\Commands\DeliverDueFacts;
 
-use App\Bus\Attributes\HandledBy;
 use App\Records\RecordCommand;
 
 /**
@@ -13,14 +12,12 @@ use App\Records\RecordCommand;
  *
  * @extends RecordCommand<null>
  */
-#[HandledBy(DeliverDueFactsHandler::class)]
 final readonly class DeliverDueFactsCommand extends RecordCommand
 {
     /**
      * The most deliveries one pass hands over.
      */
     public const int BATCH_LIMIT = 100;
-
     public function __construct(
         public int $limit = self::BATCH_LIMIT,
     ) {}

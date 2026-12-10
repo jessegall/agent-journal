@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Sessions\Commands\StopDepartingSessions;
 
-use App\Bus\Attributes\HandledBy;
 use App\Sessions\SessionCommand;
 
 /**
@@ -12,5 +11,6 @@ use App\Sessions\SessionCommand;
  *
  * @extends SessionCommand<null>
  */
-#[HandledBy(StopDepartingSessionsHandler::class)]
-final readonly class StopDepartingSessionsCommand extends SessionCommand {}
+final readonly class StopDepartingSessionsCommand extends SessionCommand
+{
+}

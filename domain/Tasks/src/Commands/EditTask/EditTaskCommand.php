@@ -6,7 +6,6 @@ namespace Domain\Tasks\Commands\EditTask;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Policies\TaskPolicy;
 use Domain\Tasks\TaskCommand;
@@ -19,7 +18,6 @@ use Spatie\LaravelData\Attributes\Validation\RequiredWithout;
  *
  * @extends TaskCommand<int>
  */
-#[HandledBy(EditTaskHandler::class)]
 #[Authorize(TaskPolicy::class, AccessType::Edit)]
 final readonly class EditTaskCommand extends TaskCommand
 {

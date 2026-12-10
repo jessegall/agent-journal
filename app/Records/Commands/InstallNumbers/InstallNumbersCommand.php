@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Records\Commands\InstallNumbers;
 
-use App\Bus\Attributes\HandledBy;
 use App\Records\RecordCommand;
 
 /**
@@ -12,5 +11,6 @@ use App\Records\RecordCommand;
  *
  * @extends RecordCommand<null>
  */
-#[HandledBy(InstallNumbersHandler::class)]
-final readonly class InstallNumbersCommand extends RecordCommand {}
+final readonly class InstallNumbersCommand extends RecordCommand
+{
+}

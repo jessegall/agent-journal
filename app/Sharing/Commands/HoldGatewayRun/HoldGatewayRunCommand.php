@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\HoldGatewayRun;
 
-use App\Bus\Attributes\HandledBy;
 use App\Sharing\SharingCommand;
 
 /**
@@ -13,7 +12,6 @@ use App\Sharing\SharingCommand;
  *
  * @extends SharingCommand<null>
  */
-#[HandledBy(HoldGatewayRunHandler::class)]
 final readonly class HoldGatewayRunCommand extends SharingCommand
 {
     public function __construct(public string $runId) {}

@@ -6,7 +6,6 @@ namespace App\Shell\Commands\InstallShippedReader;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 use App\Processes\Policies\ProcessPolicy;
 use App\Shell\Dtos\ShippedReader;
 use App\Shell\ShellCommand;
@@ -17,7 +16,6 @@ use App\Shell\ShellCommand;
  *
  * @extends ShellCommand<bool>
  */
-#[HandledBy(InstallShippedReaderHandler::class)]
 #[Authorize(ProcessPolicy::class, AccessType::AdministerProcesses)]
 final readonly class InstallShippedReaderCommand extends ShellCommand
 {

@@ -6,7 +6,6 @@ namespace Domain\Plans\Commands\AddPhaseTasks;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 use Domain\Plans\PlanCommand;
 use Domain\Plans\Policies\PlanPolicy;
 use Spatie\LaravelData\Attributes\Validation\Max;
@@ -17,7 +16,6 @@ use Spatie\LaravelData\Attributes\Validation\Min;
  *
  * @extends PlanCommand<null>
  */
-#[HandledBy(AddPhaseTasksHandler::class)]
 #[Authorize(PlanPolicy::class, AccessType::Create)]
 final readonly class AddPhaseTasksCommand extends PlanCommand
 {

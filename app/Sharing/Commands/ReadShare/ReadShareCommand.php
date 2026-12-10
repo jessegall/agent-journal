@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\ReadShare;
 
-use App\Bus\Attributes\HandledBy;
 use App\Bus\Attributes\NeedsOneSnapshot;
 use App\Sharing\SharingCommand;
 use App\Sharing\Support\SharedPage;
@@ -17,7 +16,6 @@ use App\Sharing\Support\SharedPage;
  * @extends SharingCommand<SharedPage>
  */
 #[NeedsOneSnapshot]
-#[HandledBy(ReadShareHandler::class)]
 final readonly class ReadShareCommand extends SharingCommand
 {
     public function __construct(

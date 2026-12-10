@@ -7,7 +7,6 @@ namespace Domain\Plans\Commands\ApprovePlanReview;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\Commands\RequiresRequestKey;
-use App\Bus\Attributes\HandledBy;
 use App\Support\Data\RecordIdentity;
 use Domain\Plans\PlanCommand;
 use Domain\Plans\Policies\PlanPolicy;
@@ -19,7 +18,6 @@ use Domain\Plans\Policies\PlanPolicy;
  *
  * @extends PlanCommand<RecordIdentity>
  */
-#[HandledBy(ApprovePlanReviewHandler::class)]
 #[Authorize(PlanPolicy::class, AccessType::Admin)]
 #[RequiresRequestKey(retentionDays: 31, refusalDays: 365)]
 final readonly class ApprovePlanReviewCommand extends PlanCommand

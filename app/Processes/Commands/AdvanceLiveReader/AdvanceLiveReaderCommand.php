@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Processes\Commands\AdvanceLiveReader;
 
-use App\Bus\Attributes\HandledBy;
 use App\Processes\Data\LiveSegmentInterpretation;
 use App\Processes\ProcessCommand;
 
@@ -14,7 +13,6 @@ use App\Processes\ProcessCommand;
  *
  * @extends ProcessCommand<LiveSegmentInterpretation>
  */
-#[HandledBy(AdvanceLiveReaderHandler::class)]
 final readonly class AdvanceLiveReaderCommand extends ProcessCommand
 {
     public function __construct(public string $processRunId, public string $segmentRunId) {}

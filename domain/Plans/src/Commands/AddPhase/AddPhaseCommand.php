@@ -6,7 +6,6 @@ namespace Domain\Plans\Commands\AddPhase;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 use App\Data\Attributes\Rules\OneLine;
 use App\Support\Data\RecordIdentity;
 use Domain\Plans\Models\Plan;
@@ -20,7 +19,6 @@ use Spatie\LaravelData\Attributes\Validation\Required;
  *
  * @extends PlanCommand<RecordIdentity>
  */
-#[HandledBy(AddPhaseHandler::class)]
 #[Authorize(PlanPolicy::class, AccessType::Create)]
 final readonly class AddPhaseCommand extends PlanCommand
 {

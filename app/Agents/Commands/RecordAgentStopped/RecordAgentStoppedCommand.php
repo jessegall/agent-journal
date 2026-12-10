@@ -8,7 +8,6 @@ use App\Agents\AgentCommand;
 use App\Agents\Enums\AccessType;
 use App\Agents\Policies\AgentPolicy;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 use App\Bus\Attributes\NeedsOneSnapshot;
 use App\States\Data\StackTarget;
 
@@ -19,7 +18,6 @@ use App\States\Data\StackTarget;
  * @extends AgentCommand<null>
  */
 #[NeedsOneSnapshot]
-#[HandledBy(RecordAgentStoppedHandler::class)]
 #[Authorize(AgentPolicy::class, AccessType::Edit)]
 final readonly class RecordAgentStoppedCommand extends AgentCommand
 {

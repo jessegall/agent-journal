@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Sessions\Commands\StartSessionDriver;
 
-use App\Bus\Attributes\HandledBy;
 use App\Sessions\SessionCommand;
 use App\Support\Data\RecordIdentity;
 
@@ -13,7 +12,6 @@ use App\Support\Data\RecordIdentity;
  *
  * @extends SessionCommand<RecordIdentity>
  */
-#[HandledBy(StartSessionDriverHandler::class)]
 final readonly class StartSessionDriverCommand extends SessionCommand
 {
     public function __construct(

@@ -6,7 +6,6 @@ namespace App\Processes\Commands\ReadOutputTail;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 use App\Processes\Data\OutputTail;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Policies\ProcessPolicy;
@@ -17,7 +16,6 @@ use App\Processes\ProcessCommand;
  *
  * @extends ProcessCommand<OutputTail>
  */
-#[HandledBy(ReadOutputTailHandler::class)]
 #[Authorize(ProcessPolicy::class, AccessType::Read)]
 final readonly class ReadOutputTailCommand extends ProcessCommand
 {

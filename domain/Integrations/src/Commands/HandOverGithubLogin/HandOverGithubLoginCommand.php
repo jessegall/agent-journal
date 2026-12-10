@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Commands\HandOverGithubLogin;
 
-use App\Bus\Attributes\HandledBy;
 use App\Support\Data\RecordIdentity;
 use Domain\Integrations\Dtos\VerifiedCredential;
 use Domain\Integrations\IntegrationCommand;
@@ -16,7 +15,6 @@ use Domain\Integrations\IntegrationCommand;
  *
  * @extends IntegrationCommand<RecordIdentity>
  */
-#[HandledBy(HandOverGithubLoginHandler::class)]
 final readonly class HandOverGithubLoginCommand extends IntegrationCommand
 {
     public function __construct(public VerifiedCredential $credential, public string $codeDigest) {}

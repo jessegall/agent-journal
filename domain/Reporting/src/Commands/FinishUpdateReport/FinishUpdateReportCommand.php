@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Reporting\Commands\FinishUpdateReport;
 
 use App\Actors\ActorReference;
-use App\Bus\Attributes\HandledBy;
 use Domain\Reporting\ReportingCommand;
 
 /**
@@ -14,7 +13,6 @@ use Domain\Reporting\ReportingCommand;
  *
  * @extends ReportingCommand<null>
  */
-#[HandledBy(FinishUpdateReportHandler::class)]
 final readonly class FinishUpdateReportCommand extends ReportingCommand
 {
     public function __construct(public string $reportId, public ActorReference $author) {}

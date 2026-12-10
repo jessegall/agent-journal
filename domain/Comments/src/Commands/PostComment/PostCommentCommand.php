@@ -6,7 +6,6 @@ namespace Domain\Comments\Commands\PostComment;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 use App\Support\Data\RecordIdentity;
 use Domain\Comments\CommentCommand;
 use Domain\Comments\Dtos\Support\CommentPosition;
@@ -18,7 +17,6 @@ use Domain\Comments\Policies\CommentPolicy;
  *
  * @extends CommentCommand<RecordIdentity> the comment's identity
  */
-#[HandledBy(PostCommentHandler::class)]
 #[Authorize(CommentPolicy::class, AccessType::Create)]
 final readonly class PostCommentCommand extends CommentCommand
 {

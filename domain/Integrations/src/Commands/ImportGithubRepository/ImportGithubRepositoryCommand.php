@@ -6,7 +6,6 @@ namespace Domain\Integrations\Commands\ImportGithubRepository;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 use App\Support\Data\RecordIdentity;
 use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\IntegrationCommand;
@@ -18,7 +17,6 @@ use Domain\Integrations\Policies\IntegrationPolicy;
  *
  * @extends IntegrationCommand<RecordIdentity>
  */
-#[HandledBy(ImportGithubRepositoryHandler::class)]
 #[Authorize(IntegrationPolicy::class, AccessType::Create)]
 final readonly class ImportGithubRepositoryCommand extends IntegrationCommand
 {

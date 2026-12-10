@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Commands\CloseEndedSessionDraft;
 
-use App\Bus\Attributes\HandledBy;
 use Domain\Documents\DocumentCommand;
 
 /**
@@ -14,7 +13,6 @@ use Domain\Documents\DocumentCommand;
  *
  * @extends DocumentCommand<null>
  */
-#[HandledBy(CloseEndedSessionDraftHandler::class)]
 final readonly class CloseEndedSessionDraftCommand extends DocumentCommand
 {
     public function __construct(public string $documentId) {}

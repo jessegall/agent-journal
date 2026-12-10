@@ -8,14 +8,12 @@ use App\Agents\AgentCommand;
 use App\Agents\Enums\AccessType;
 use App\Agents\Policies\AgentPolicy;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 
 /**
  * The owner stops a running agent: its current run stops and its session ends.
  *
  * @extends AgentCommand<null>
  */
-#[HandledBy(StopAgentHandler::class)]
 #[Authorize(AgentPolicy::class, AccessType::Edit)]
 final readonly class StopAgentCommand extends AgentCommand
 {

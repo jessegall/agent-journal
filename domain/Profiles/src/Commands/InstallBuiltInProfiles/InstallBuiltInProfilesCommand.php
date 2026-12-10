@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Commands\InstallBuiltInProfiles;
 
-use App\Bus\Attributes\HandledBy;
 use Domain\Profiles\Data\ProfileActivation;
 use Domain\Profiles\ProfileCommand;
 
@@ -13,5 +12,6 @@ use Domain\Profiles\ProfileCommand;
  *
  * @extends ProfileCommand<ProfileActivation>
  */
-#[HandledBy(InstallBuiltInProfilesHandler::class)]
-final readonly class InstallBuiltInProfilesCommand extends ProfileCommand {}
+final readonly class InstallBuiltInProfilesCommand extends ProfileCommand
+{
+}

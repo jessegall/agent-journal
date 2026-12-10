@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Problems\Commands\RecordProblemChange;
 
-use App\Bus\Attributes\HandledBy;
 use Domain\Problems\Dtos\ProblemTransition;
 use Domain\Problems\Enums\ProblemTransitionType;
 use Domain\Problems\ProblemCommand;
@@ -15,7 +14,6 @@ use Domain\Problems\ProblemCommand;
  *
  * @extends ProblemCommand<null>
  */
-#[HandledBy(RecordProblemChangeHandler::class)]
 final readonly class RecordProblemChangeCommand extends ProblemCommand
 {
     public function __construct(
@@ -23,12 +21,10 @@ final readonly class RecordProblemChangeCommand extends ProblemCommand
         public string|null $problemId = null,
         public string|null $label = null,
     ) {}
-
     public static function of(ProblemTransition $transition): self
     {
         return new self($transition->type, $transition->problemId, $transition->label);
     }
-
     /**
      * The change as the problem change model takes it.
      */

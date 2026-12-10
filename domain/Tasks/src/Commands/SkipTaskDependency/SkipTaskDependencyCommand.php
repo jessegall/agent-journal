@@ -7,7 +7,6 @@ namespace Domain\Tasks\Commands\SkipTaskDependency;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\Commands\RequiresRequestKey;
-use App\Bus\Attributes\HandledBy;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Policies\TaskPolicy;
 use Domain\Tasks\TaskCommand;
@@ -20,7 +19,6 @@ use Spatie\LaravelData\Attributes\Validation\Required;
  *
  * @extends TaskCommand<null>
  */
-#[HandledBy(SkipTaskDependencyHandler::class)]
 #[Authorize(TaskPolicy::class, AccessType::Admin)]
 #[RequiresRequestKey(retentionDays: 31, refusalDays: 365)]
 final readonly class SkipTaskDependencyCommand extends TaskCommand

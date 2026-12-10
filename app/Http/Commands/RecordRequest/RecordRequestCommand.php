@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Commands\RecordRequest;
 
-use App\Bus\Attributes\HandledBy;
 use App\Http\HttpCommand;
 use App\Http\Requests\Log\Dtos\RecordedRequest;
 
@@ -14,13 +13,11 @@ use App\Http\Requests\Log\Dtos\RecordedRequest;
  *
  * @extends HttpCommand<null>
  */
-#[HandledBy(RecordRequestHandler::class)]
 final readonly class RecordRequestCommand extends HttpCommand
 {
     /**
      * The trusted work the request log middleware runs the command as.
      */
     public const string WORK = 'request log';
-
     public function __construct(public RecordedRequest $request, public bool $isLogRead) {}
 }

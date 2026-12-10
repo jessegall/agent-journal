@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Sessions\Commands\StopIdleDrivers;
 
-use App\Bus\Attributes\HandledBy;
 use App\Sessions\SessionCommand;
 
 /**
@@ -13,5 +12,6 @@ use App\Sessions\SessionCommand;
  *
  * @extends SessionCommand<null>
  */
-#[HandledBy(StopIdleDriversHandler::class)]
-final readonly class StopIdleDriversCommand extends SessionCommand {}
+final readonly class StopIdleDriversCommand extends SessionCommand
+{
+}

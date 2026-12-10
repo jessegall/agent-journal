@@ -6,7 +6,6 @@ namespace App\Accounts\Commands\OpenSignInAttempt;
 
 use App\Accounts\AccountCommand;
 use App\Accounts\Enums\SignInMethod;
-use App\Bus\Attributes\HandledBy;
 use App\Drivers\DriverKey;
 use App\Support\Data\RecordIdentity;
 
@@ -16,7 +15,6 @@ use App\Support\Data\RecordIdentity;
  *
  * @extends AccountCommand<RecordIdentity>
  */
-#[HandledBy(OpenSignInAttemptHandler::class)]
 final readonly class OpenSignInAttemptCommand extends AccountCommand
 {
     public function __construct(

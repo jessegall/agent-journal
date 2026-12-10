@@ -8,14 +8,12 @@ use App\Agents\AgentCommand;
 use App\Agents\Enums\AccessType;
 use App\Agents\Policies\AgentPolicy;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 
 /**
  * The restart cannot be applied, for the reason given.
  *
  * @extends AgentCommand<bool>
  */
-#[HandledBy(FailAgentRestartHandler::class)]
 #[Authorize(AgentPolicy::class, AccessType::Edit)]
 final readonly class FailAgentRestartCommand extends AgentCommand
 {

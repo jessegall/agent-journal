@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\TakeTask;
 
-use App\Bus\Attributes\HandledBy;
 use Domain\Tasks\TaskCommand;
 
 /**
@@ -13,7 +12,6 @@ use Domain\Tasks\TaskCommand;
  *
  * @extends TaskCommand<null>
  */
-#[HandledBy(TakeTaskHandler::class)]
 final readonly class TakeTaskCommand extends TaskCommand
 {
     public function __construct(

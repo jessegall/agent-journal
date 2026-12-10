@@ -6,7 +6,6 @@ namespace App\Access\Commands\EnsureInstallationOwner;
 
 use App\Access\AccessCommand;
 use App\Access\Data\InstallationOwnerResult;
-use App\Bus\Attributes\HandledBy;
 use App\Bus\Attributes\NeedsOneSnapshot;
 use SensitiveParameter;
 
@@ -18,7 +17,6 @@ use SensitiveParameter;
  * @extends AccessCommand<InstallationOwnerResult>
  */
 #[NeedsOneSnapshot]
-#[HandledBy(EnsureInstallationOwnerHandler::class)]
 final readonly class EnsureInstallationOwnerCommand extends AccessCommand
 {
     public function __construct(

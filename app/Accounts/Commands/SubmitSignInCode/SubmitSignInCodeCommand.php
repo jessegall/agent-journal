@@ -8,7 +8,6 @@ use App\Accounts\AccountCommand;
 use App\Accounts\Policies\AccountPolicy;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 use SensitiveParameter;
 
 /**
@@ -16,7 +15,6 @@ use SensitiveParameter;
  *
  * @extends AccountCommand<null>
  */
-#[HandledBy(SubmitSignInCodeHandler::class)]
 #[Authorize(AccountPolicy::class, AccessType::Create)]
 final readonly class SubmitSignInCodeCommand extends AccountCommand
 {

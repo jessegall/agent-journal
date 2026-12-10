@@ -6,7 +6,6 @@ namespace Domain\Memory\Commands\EditMemory;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 use App\Support\Data\RecordIdentity;
 use Domain\Memory\Enums\MemoryWeightLimit;
 use Domain\Memory\MemoryCommand;
@@ -21,7 +20,6 @@ use Spatie\LaravelData\Attributes\Validation\RequiredWithout;
  *
  * @extends MemoryCommand<RecordIdentity>
  */
-#[HandledBy(EditMemoryHandler::class)]
 #[Authorize(MemoryPolicy::class, AccessType::Edit)]
 final readonly class EditMemoryCommand extends MemoryCommand
 {

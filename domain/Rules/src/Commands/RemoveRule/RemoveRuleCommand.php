@@ -6,7 +6,6 @@ namespace Domain\Rules\Commands\RemoveRule;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 use Domain\Rules\Policies\RulePolicy;
 use Domain\Rules\RuleCommand;
 
@@ -15,7 +14,6 @@ use Domain\Rules\RuleCommand;
  *
  * @extends RuleCommand<null>
  */
-#[HandledBy(RemoveRuleHandler::class)]
 #[Authorize(RulePolicy::class, AccessType::Delete)]
 final readonly class RemoveRuleCommand extends RuleCommand
 {

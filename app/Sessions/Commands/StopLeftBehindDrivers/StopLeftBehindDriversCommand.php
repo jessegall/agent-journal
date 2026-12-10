@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Sessions\Commands\StopLeftBehindDrivers;
 
-use App\Bus\Attributes\HandledBy;
 use App\Sessions\SessionCommand;
 
 /**
@@ -13,5 +12,6 @@ use App\Sessions\SessionCommand;
  *
  * @extends SessionCommand<null>
  */
-#[HandledBy(StopLeftBehindDriversHandler::class)]
-final readonly class StopLeftBehindDriversCommand extends SessionCommand {}
+final readonly class StopLeftBehindDriversCommand extends SessionCommand
+{
+}

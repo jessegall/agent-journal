@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Commands\MarkApprovalHistorical;
 
-use App\Bus\Attributes\HandledBy;
 use Domain\Plans\PlanCommand;
 
 /**
@@ -13,7 +12,6 @@ use Domain\Plans\PlanCommand;
  *
  * @extends PlanCommand<null>
  */
-#[HandledBy(MarkApprovalHistoricalHandler::class)]
 final readonly class MarkApprovalHistoricalCommand extends PlanCommand
 {
     public function __construct(public string $planId) {}

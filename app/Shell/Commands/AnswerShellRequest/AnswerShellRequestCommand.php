@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\AnswerShellRequest;
 
-use App\Bus\Attributes\HandledBy;
 use App\Shell\ShellCommand;
 
 /**
@@ -14,7 +13,6 @@ use App\Shell\ShellCommand;
  *
  * @extends ShellCommand<null>
  */
-#[HandledBy(AnswerShellRequestHandler::class)]
 final readonly class AnswerShellRequestCommand extends ShellCommand
 {
     public function __construct(public string $shellRequestId, public string $ruleProposalId) {}

@@ -6,7 +6,6 @@ namespace App\Processes\Commands\StopLeftoverProcesses;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 use App\Processes\Policies\ProcessPolicy;
 use App\Processes\ProcessCommand;
 use App\Support\Data\RecordIdentity;
@@ -17,7 +16,6 @@ use App\Support\Data\RecordIdentity;
  *
  * @extends ProcessCommand<RecordIdentity>
  */
-#[HandledBy(StopLeftoverProcessesHandler::class)]
 #[Authorize(ProcessPolicy::class, AccessType::AdministerProcesses)]
 final readonly class StopLeftoverProcessesCommand extends ProcessCommand
 {

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Commands\AddRecordSettlement;
 
-use App\Bus\Attributes\HandledBy;
 use App\Support\Data\RecordIdentity;
 use Domain\Documents\DocumentCommand;
 
@@ -14,7 +13,6 @@ use Domain\Documents\DocumentCommand;
  *
  * @extends DocumentCommand<RecordIdentity>
  */
-#[HandledBy(AddRecordSettlementHandler::class)]
 final readonly class AddRecordSettlementCommand extends DocumentCommand
 {
     public function __construct(

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Processes\Commands\RecordSegmentAssessment;
 
-use App\Bus\Attributes\HandledBy;
 use App\Processes\ProcessCommand;
 use App\Support\Data\RecordIdentity;
 
@@ -14,7 +13,6 @@ use App\Support\Data\RecordIdentity;
  *
  * @extends ProcessCommand<RecordIdentity>
  */
-#[HandledBy(RecordSegmentAssessmentHandler::class)]
 final readonly class RecordSegmentAssessmentCommand extends ProcessCommand
 {
     public function __construct(public string $processRunId, public string $segmentRunId) {}

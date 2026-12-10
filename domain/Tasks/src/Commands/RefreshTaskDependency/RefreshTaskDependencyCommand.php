@@ -6,7 +6,6 @@ namespace Domain\Tasks\Commands\RefreshTaskDependency;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\HandledBy;
 use Domain\Tasks\Policies\TaskPolicy;
 use Domain\Tasks\TaskCommand;
 
@@ -16,7 +15,6 @@ use Domain\Tasks\TaskCommand;
  *
  * @extends TaskCommand<null>
  */
-#[HandledBy(RefreshTaskDependencyHandler::class)]
 #[Authorize(TaskPolicy::class, AccessType::ChangeStartWaits)]
 final readonly class RefreshTaskDependencyCommand extends TaskCommand
 {
