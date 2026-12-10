@@ -7,9 +7,7 @@ namespace App\Records;
 use App\Records\Models\Link;
 use App\Resolvers\Records\LinkResolver;
 use App\Support\Resolver\AbstractResolver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -25,8 +23,8 @@ final class RecordPairLinkResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Scoped(LinkResolver::BETWEEN_RECORDS, new Bind('all', 'records'))]
-        private readonly LinkResolver $links,
+        #[Many]
+        private readonly LinkResolver $links, private readonly Collection $records,
 
     ) {}
 
@@ -35,12 +33,12 @@ final class RecordPairLinkResolver extends AbstractResolver
     {
         $context = ResolverContext::of(['records' => new Collection($records)]);
 
-        return ResolverFactory::build(self::class, $context);
+        return ResolverFactory::build(self::class, $context, ['records' => new Collection($records)]);
     }
 
     /** @return Collection<int, Link> */
     protected function resolveValue(): Collection
     {
-        return $this->links->resolve();
+        return $this->links->betweenRecords($this->records->all())->resolve();
     }
 }
