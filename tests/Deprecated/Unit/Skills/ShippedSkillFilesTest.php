@@ -13,7 +13,7 @@ use App\Skills\Shipped\ShellReadersSkill;
 use App\Skills\Shipped\ShellSkill;
 use App\Skills\Shipped\SkillsSkill;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\Assertions\AssertsShippedSkillFiles;
+use Tests\Deprecated\Support\Assertions\AssertsShippedSkillFiles;
 use Tests\TestCase;
 
 /**

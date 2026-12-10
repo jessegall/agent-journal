@@ -6,8 +6,8 @@ namespace Tests\Deprecated\Commands\Inboxes;
 
 use App\Inboxes\Commands\CreateInbox\CreateInboxCommand;
 use App\Resolvers\Inboxes\InboxResolver;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

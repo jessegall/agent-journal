@@ -9,10 +9,10 @@ use App\Accounts\Models\Account;
 use App\Accounts\Resources\AccountResource;
 use App\Drivers\DriverKey;
 use App\Http\Resolvers\Accounts\LabelledAccountsResolver;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
-use Tests\Support\Seeding\Exceptions\FixtureRefused;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Seeding\Exceptions\FixtureRefused;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 use Tests\TestCase;
 
 /**

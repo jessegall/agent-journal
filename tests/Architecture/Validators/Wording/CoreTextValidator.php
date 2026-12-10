@@ -7,7 +7,7 @@ namespace Tests\Architecture\Validators\Wording;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
-use Tests\Support\ScanCache\ParsedFile;
+use Tests\Deprecated\Support\ScanCache\ParsedFile;
 
 /**
  * Rules over the text of every Core file: a desk is never an actor, no interface carries a binding, and Core names no

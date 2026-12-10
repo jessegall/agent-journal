@@ -15,10 +15,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Tests\Support\DomainBoot;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
-use Tests\Support\TimeLimits\TimeLimit;
+use Tests\Deprecated\Support\DomainBoot;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 use Tests\TestCase;
 use Throwable;
 

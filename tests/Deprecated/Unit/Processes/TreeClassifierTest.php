@@ -29,7 +29,7 @@ use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Syntax\TreeParser;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Container\Container as ContainerContract;
-use Tests\Support\TestText;
+use Tests\Deprecated\Support\TestText;
 use Tests\TestCase;
 
 /**

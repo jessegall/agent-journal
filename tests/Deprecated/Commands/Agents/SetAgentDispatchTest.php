@@ -14,8 +14,8 @@ use App\Resolvers\Agents\AgentResolver;
 use App\Sessions\Contracts\AgentProfileReader;
 use Illuminate\Support\Str;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

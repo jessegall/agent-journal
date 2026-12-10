@@ -11,10 +11,10 @@ use App\Drivers\Hooks\Pipes\Answer\HandOverWaitingMessage;
 use App\States\AgentState;
 use App\States\StartPayloads\OutputStart;
 use App\States\StateBuilder;
-use Tests\Support\Assertions\StateAssert;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\Seeding\StateHandle;
+use Tests\Deprecated\Support\Assertions\StateAssert;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\Seeding\StateHandle;
 use Tests\TestCase;
 
 /**

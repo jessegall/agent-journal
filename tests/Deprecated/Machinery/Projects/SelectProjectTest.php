@@ -16,9 +16,9 @@ use App\Projects\Dtos\ProjectSelection;
 use Illuminate\Http\Request;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpFoundation\Response;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\Projects\BuildsCurrentProject;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\Projects\BuildsCurrentProject;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

@@ -11,8 +11,8 @@ use App\Records\Exceptions\RecordUnavailable;
 use App\Resolvers\Agents\AgentSessionResolver;
 use Illuminate\Support\Str;
 use Tests\Fixtures\Projects\SessionProjectFixture;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 #[TestsCommand(FollowAgentProjectsCommand::class)]

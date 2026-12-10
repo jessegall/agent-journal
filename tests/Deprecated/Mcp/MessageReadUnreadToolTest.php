@@ -8,10 +8,10 @@ use App\Mcp\Tools\MessageReadUnreadTool;
 use App\Messages\Commands\ReadUnreadMessages\ReadUnreadMessagesCommand;
 use App\Messages\ShownMessage;
 use App\Messages\ShownMessageList;
-use Tests\Support\Entries\Attributes\TestsMcpTool;
-use Tests\Support\Entries\McpToolEntryTestCase;
-use Tests\Support\Entries\ToolCall;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMcpTool;
+use Tests\Deprecated\Support\Entries\McpToolEntryTestCase;
+use Tests\Deprecated\Support\Entries\ToolCall;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 
 /**
  * An agent reads every message it has not read yet: the tool sends the one read command and shows them oldest first.

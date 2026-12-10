@@ -11,8 +11,8 @@ use App\Sessions\Commands\ReplaceSessionToken\ReplaceSessionTokenCommand;
 use App\Sessions\Dtos\SessionOptions;
 use App\Sessions\Models\SessionToken;
 use Illuminate\Support\Str;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 #[TestsCommand(ReplaceSessionTokenCommand::class)]

@@ -8,7 +8,7 @@ use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Validators\Wording\WordLineValidator;
-use Tests\Support\ScanCache\ParsedFile;
+use Tests\Deprecated\Support\ScanCache\ParsedFile;
 
 /**
  * Only Inertia's live transport receives page changes: a frontend file that listens for page.changed itself would read

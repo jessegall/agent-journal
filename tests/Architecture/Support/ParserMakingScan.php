@@ -10,9 +10,9 @@ use PhpParser\Node\Name;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
-use Tests\Support\ScanCache\NodeIndex;
-use Tests\Support\ScanCache\ParsedFile;
-use Tests\Support\ScanCache\ParsedTreeCache;
+use Tests\Deprecated\Support\ScanCache\NodeIndex;
+use Tests\Deprecated\Support\ScanCache\ParsedFile;
+use Tests\Deprecated\Support\ScanCache\ParsedTreeCache;
 
 /**
  * Where a file makes a PHP parser of its own, as "<path>:<line>", so a tree is made only by ParsedTreeCache.

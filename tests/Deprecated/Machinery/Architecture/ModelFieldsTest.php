@@ -6,8 +6,8 @@ namespace Tests\Deprecated\Machinery\Architecture;
 
 use Tests\Architecture\Support\ModelFieldRule;
 use Tests\Architecture\TestCase;
-use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\TimeLimits\TimeLimit;
+use Tests\Deprecated\Support\ScanCache\DomainFileReader;
+use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 
 /**
  * A model's fields go out only through its one Resource: a value built from the model's fields, or from the model

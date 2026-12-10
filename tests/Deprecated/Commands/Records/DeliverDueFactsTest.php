@@ -7,8 +7,8 @@ namespace Tests\Deprecated\Commands\Records;
 use App\Records\Commands\DeliverDueFacts\DeliverDueFactsCommand;
 use App\Records\Enums\FactDeliveryStatus;
 use App\Records\Models\PendingFactDelivery;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

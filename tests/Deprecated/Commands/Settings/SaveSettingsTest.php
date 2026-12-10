@@ -10,8 +10,8 @@ use App\Settings\Contracts\SettingsCatalogue;
 use App\Settings\Dtos\SubmittedSetting;
 use App\Settings\Exceptions\SettingsConflict;
 use App\Settings\SettingValuePresentation;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

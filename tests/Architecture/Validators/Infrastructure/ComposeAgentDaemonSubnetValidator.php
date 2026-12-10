@@ -8,7 +8,7 @@ use Symfony\Component\Yaml\Yaml;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
-use Tests\Support\ScanCache\ParsedFile;
+use Tests\Deprecated\Support\ScanCache\ParsedFile;
 
 /**
  * The agent daemon hands each session network a small subnet from an address range of its own, so many sessions can

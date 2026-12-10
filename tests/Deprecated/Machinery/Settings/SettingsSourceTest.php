@@ -13,9 +13,9 @@ use App\Settings\Setting\SettingRegistry;
 use App\Settings\SettingsSource;
 use Tests\Fixtures\Domains\Reviews\ReviewsDomain;
 use Tests\Fixtures\Domains\Reviews\Settings\ReviewSetting;
-use Tests\Support\CountsQueries;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\CountsQueries;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

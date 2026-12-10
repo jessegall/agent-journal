@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Deprecated\Machinery\Bus;
 
 use App\Console\Commands\CommandTypesCommand;
-use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
 
 #[TestsMachinery(CommandTypesCommand::class)]

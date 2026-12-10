@@ -6,11 +6,11 @@ namespace Tests\Deprecated\Routes\TwoFactor;
 
 use App\Http\Pages\Login\AppCodeChallengePage;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Entries\Attributes\TestsRoute;
-use Tests\Support\Entries\Caller;
-use Tests\Support\Entries\GuardedRouteEntryTestCase;
-use Tests\Support\Entries\RouteCall;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
+use Tests\Deprecated\Support\Entries\Caller;
+use Tests\Deprecated\Support\Entries\GuardedRouteEntryTestCase;
+use Tests\Deprecated\Support\Entries\RouteCall;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 
 /**
  * A sign-in waiting for its second code shows the app code step; without one waiting, it leads to sign-in.

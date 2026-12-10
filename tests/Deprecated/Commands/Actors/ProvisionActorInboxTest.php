@@ -10,8 +10,8 @@ use App\Actors\Commands\ProvisionActorInbox\ProvisionActorInboxCommand;
 use App\Inboxes\Commands\JoinInbox\JoinInboxCommand;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Resolvers\Inboxes\InboxResolver;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
 /**

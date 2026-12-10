@@ -8,7 +8,7 @@ use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\CommentProse;
-use Tests\Support\ScanCache\ParsedFile;
+use Tests\Deprecated\Support\ScanCache\ParsedFile;
 
 /**
  * A comment of a frontend script or component, a Go file or a shell script that tells history, narrates the code's

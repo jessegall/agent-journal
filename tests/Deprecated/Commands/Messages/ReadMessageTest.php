@@ -14,8 +14,8 @@ use App\Messages\Models\MessageHandling;
 use App\Messages\Models\MessageReadEntry;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Event;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
 /**

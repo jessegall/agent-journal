@@ -17,9 +17,9 @@ use Tests\Fixtures\Modules\Notes\Commands\CatchNote\CatchNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\QueueNotes\QueueNotesCommand;
 use Tests\Fixtures\Modules\Notes\Exceptions\NoteWorkFailed;
 use Tests\Fixtures\Modules\Notes\Models\NoteCommandRecord;
-use Tests\Support\Bus\RunsModuleCommands;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\TestId;
+use Tests\Deprecated\Support\Bus\RunsModuleCommands;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\TestId;
 use Tests\TestCase;
 
 /**

@@ -16,8 +16,8 @@ use App\Sessions\Data\TurnRequest;
 use App\Sessions\Models\SessionTurn;
 use App\States\Data\StackTarget;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
 /**

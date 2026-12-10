@@ -14,10 +14,10 @@ use App\Http\Responses\PageActionResponder;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
-use Tests\Support\Entries\Attributes\TestsRoute;
-use Tests\Support\Entries\GuardedRouteEntryTestCase;
-use Tests\Support\Entries\RouteCall;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
+use Tests\Deprecated\Support\Entries\GuardedRouteEntryTestCase;
+use Tests\Deprecated\Support\Entries\RouteCall;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 
 /**
  * The owner gives a waiting sign-in its code or secret; a refused answer keeps no trace of it in the session.

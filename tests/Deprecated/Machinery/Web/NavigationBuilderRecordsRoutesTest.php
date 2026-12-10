@@ -8,7 +8,7 @@ use App\Http\Navigation\Support\NavigationBuilder;
 use App\Support\ClientDeclarationSet;
 use App\Support\Declarations\RegisteredNavigation;
 use Illuminate\Routing\Router;
-use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
 
 /**

@@ -7,8 +7,8 @@ namespace Tests\Deprecated\Machinery\Web;
 use App\Http\Dtos\ListSubject;
 use App\Http\Enums\PageData;
 use App\Http\Support\ListAudience;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

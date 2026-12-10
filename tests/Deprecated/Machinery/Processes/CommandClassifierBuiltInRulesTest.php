@@ -10,9 +10,9 @@ use App\Shell\Enums\ShellClass;
 use App\Shell\Enums\ShellType;
 use App\Shell\Enums\UnresolvedType;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\Processes\ClassifiesLines;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\Processes\ClassifiesLines;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

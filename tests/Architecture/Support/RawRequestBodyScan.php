@@ -11,8 +11,8 @@ use PhpParser\Node\Stmt\Class_;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
-use Tests\Support\ScanCache\NodeIndex;
-use Tests\Support\ScanCache\ParsedFile;
+use Tests\Deprecated\Support\ScanCache\NodeIndex;
+use Tests\Deprecated\Support\ScanCache\ParsedFile;
 
 /**
  * The HTTP requests that send a body written as an array in place, or held in a variable the class fills with one:

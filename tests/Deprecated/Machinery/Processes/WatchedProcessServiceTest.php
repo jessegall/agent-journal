@@ -13,8 +13,8 @@ use App\Projects\CurrentProject;
 use App\Projects\Dtos\ProjectSelection;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Shell\Enums\ShellCommandGroup;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

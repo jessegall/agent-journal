@@ -11,8 +11,8 @@ use App\Notifications\Support\NotificationChangeFeed;
 use App\Processes\Queries\RunNotificationTargetQuery;
 use App\Resolvers\Notifications\RecipientScopeResolver;
 use Tests\Fixtures\Notifications\EveryRunTargetVisible;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

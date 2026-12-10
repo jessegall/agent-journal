@@ -10,7 +10,7 @@ use App\Support\Reflection\Reflector;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Contracts\BaseData;
 use Tests\Architecture\Engine\ArchitectureTester;
-use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Deprecated\Support\ScanCache\DomainFileReader;
 
 /**
  * A value class hydrates the items of a #[DataCollectionOf] property itself; a list mapped item by item into one is

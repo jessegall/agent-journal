@@ -10,8 +10,8 @@ use App\Agents\Dtos\AgentText;
 use App\Messages\Commands\NotifyParentOfStop\NotifyParentOfStopCommand;
 use App\Messages\Models\Message;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
 /**

@@ -7,7 +7,7 @@ namespace Tests\Architecture\Validators\CodeStyle;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
-use Tests\Support\ScanCache\ParsedFile;
+use Tests\Deprecated\Support\ScanCache\ParsedFile;
 
 /**
  * Blocks of statements the frontend repeats. A fact is the shape of one list of at least three statements with at

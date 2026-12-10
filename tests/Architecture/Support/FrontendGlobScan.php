@@ -6,7 +6,7 @@ namespace Tests\Architecture\Support;
 
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
-use Tests\Support\ScanCache\ParsedFile;
+use Tests\Deprecated\Support\ScanCache\ParsedFile;
 
 /** @extends ArchitectureValidator<string> */
 final readonly class FrontendGlobScan extends ArchitectureValidator

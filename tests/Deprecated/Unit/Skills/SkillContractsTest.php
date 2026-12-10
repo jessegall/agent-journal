@@ -15,8 +15,8 @@ use App\Skills\Dtos\SkillKey;
 use App\Skills\Enums\ConditionOutcome;
 use App\Skills\Exceptions\SkillKeyInvalid;
 use App\Skills\Support\Reads\Data\MarkdownExcerpt;
-use Tests\Support\TestActorFactory;
-use Tests\Support\TestId;
+use Tests\Deprecated\Support\TestActorFactory;
+use Tests\Deprecated\Support\TestId;
 use Tests\TestCase;
 
 /**

@@ -11,8 +11,8 @@ use App\Inboxes\Exceptions\InvalidInboxMemberGroup;
 use App\Inboxes\Models\Inbox;
 use App\Resolvers\Inboxes\InboxResolver;
 use Illuminate\Support\Facades\Event;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
 /**

@@ -12,8 +12,8 @@ use Tests\Architecture\Support\ClassesDeclared;
 use Tests\Architecture\Support\InterfacesDeclared;
 use Tests\Architecture\TestCase;
 use Tests\Fixtures\ContractDescriptions\UndescribedContract;
-use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\TimeLimits\TimeLimit;
+use Tests\Deprecated\Support\ScanCache\DomainFileReader;
+use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 
 /**
  * Every method an interface or an abstract class declares has a short description above it, so a class that

@@ -7,8 +7,8 @@ namespace Tests\Deprecated\Wire\Installation;
 use Illuminate\Support\Facades\File;
 use Symfony\Component\Process\Process;
 use Symfony\Component\Yaml\Yaml;
-use Tests\Support\Entries\Attributes\OverTheWire;
-use Tests\Support\Installation\MockDocker;
+use Tests\Deprecated\Support\Entries\Attributes\OverTheWire;
+use Tests\Deprecated\Support\Installation\MockDocker;
 use Tests\TestCase;
 
 #[OverTheWire]

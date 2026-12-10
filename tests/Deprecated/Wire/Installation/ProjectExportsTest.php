@@ -6,8 +6,8 @@ namespace Tests\Deprecated\Wire\Installation;
 
 use Illuminate\Support\Facades\File;
 use SplFileObject;
-use Tests\Support\Entries\Attributes\OverTheWire;
-use Tests\Support\Installation\HostSupervisorTestCase;
+use Tests\Deprecated\Support\Entries\Attributes\OverTheWire;
+use Tests\Deprecated\Support\Installation\HostSupervisorTestCase;
 
 #[OverTheWire]
 final class ProjectExportsTest extends HostSupervisorTestCase

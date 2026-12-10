@@ -13,8 +13,8 @@ use App\Processes\Models\ProcessRun;
 use App\Projects\Dtos\ProjectSelection;
 use App\Shell\Commands\ClassifyShellCommand\ClassifyShellCommandCommand;
 use App\Shell\Enums\ShellCommandGroup;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 #[TestsCommand(RecordProcessRunCommand::class)]

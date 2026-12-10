@@ -8,9 +8,9 @@ use App\Messages\Commands\ReadUnreadMessages\ReadUnreadMessagesCommand;
 use App\Messages\Events\MessageRead;
 use App\Messages\Models\MessageReadEntry;
 use Illuminate\Support\Facades\Event;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\TimeLimits\TimeLimit;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 use Tests\TestCase;
 
 /**

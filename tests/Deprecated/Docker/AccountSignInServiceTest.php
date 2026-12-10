@@ -28,8 +28,8 @@ use PHPUnit\Framework\Attributes\Test;
 use Psr\Http\Message\RequestInterface;
 use Tests\Deprecated\Docker\Fixtures\TestBrowserSignIn;
 use Tests\Deprecated\Docker\Fixtures\TestDriver;
-use Tests\Support\RefreshHookDatabase;
-use Tests\Support\TimeLimits\TimeLimit;
+use Tests\Deprecated\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 use Tests\TestCase;
 
 /**

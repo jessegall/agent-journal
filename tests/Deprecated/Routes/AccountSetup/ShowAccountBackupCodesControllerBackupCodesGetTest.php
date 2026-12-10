@@ -7,11 +7,11 @@ namespace Tests\Deprecated\Routes\AccountSetup;
 use App\Http\Pages\Accounts\Setup\AccountBackupCodesPage;
 use Inertia\Testing\AssertableInertia;
 use Laravel\Fortify\Actions\EnableTwoFactorAuthentication;
-use Tests\Support\Entries\Attributes\TestsRoute;
-use Tests\Support\Entries\Caller;
-use Tests\Support\Entries\GuardedRouteEntryTestCase;
-use Tests\Support\Entries\RouteCall;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
+use Tests\Deprecated\Support\Entries\Caller;
+use Tests\Deprecated\Support\Entries\GuardedRouteEntryTestCase;
+use Tests\Deprecated\Support\Entries\RouteCall;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 
 /**
  * The backup codes of the two-step sign-in just turned on are shown to save.

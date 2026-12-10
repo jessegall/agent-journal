@@ -12,9 +12,9 @@ use App\Processes\Exceptions\ChunkRefused;
 use App\Processes\Exceptions\OutputStorageFailed;
 use App\Support\Files\Enums\RootFolder;
 use Illuminate\Support\Facades\File;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\Files\UsesTemporaryRootFolders;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\Files\UsesTemporaryRootFolders;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

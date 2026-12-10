@@ -12,8 +12,8 @@ use App\Shell\Enums\ShellClass;
 use App\Shell\Enums\ShellType;
 use App\Shell\PackageScriptFinder;
 use App\Support\Syntax\TreeParser;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

@@ -11,10 +11,10 @@ use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Models\ShareGatewayOperation;
 use App\Support\Data\RecordIdentity;
 use Illuminate\Support\Str;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
-use Tests\Support\Sharing\FakeShareGateway;
-use Tests\Support\TestActorFactory;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Sharing\FakeShareGateway;
+use Tests\Deprecated\Support\TestActorFactory;
 use Tests\Deprecated\Commands\Sharing\SharingTestCase;
 
 /**

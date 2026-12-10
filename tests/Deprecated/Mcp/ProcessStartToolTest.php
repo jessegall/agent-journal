@@ -8,10 +8,10 @@ use App\Mcp\Tools\ProcessStartTool;
 use App\Processes\Commands\StartProcess\StartProcessCommand;
 use App\Processes\Data\StartedProcess;
 use App\Shell\Enums\ShellCommandGroup;
-use Tests\Support\Entries\Attributes\TestsMcpTool;
-use Tests\Support\Entries\McpToolEntryTestCase;
-use Tests\Support\Entries\ToolCall;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMcpTool;
+use Tests\Deprecated\Support\Entries\McpToolEntryTestCase;
+use Tests\Deprecated\Support\Entries\ToolCall;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 
 /**
  * An agent starts a watched command: the tool sends the one start command with the line, name, folder and group it was

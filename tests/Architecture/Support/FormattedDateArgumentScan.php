@@ -14,8 +14,8 @@ use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\ClassLike;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
-use Tests\Support\ScanCache\NodeIndex;
-use Tests\Support\ScanCache\ParsedFile;
+use Tests\Deprecated\Support\ScanCache\NodeIndex;
+use Tests\Deprecated\Support\ScanCache\ParsedFile;
 
 /**
  * Each date formatted into text inside the arguments of a new or a from() call, as Class|path:line; which of those

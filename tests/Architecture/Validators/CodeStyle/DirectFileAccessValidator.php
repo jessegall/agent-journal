@@ -8,7 +8,7 @@ use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Support\DirectFileAccess;
 use Tests\Architecture\Support\FileFunctionScan;
-use Tests\Support\ScanCache\ParsedFile;
+use Tests\Deprecated\Support\ScanCache\ParsedFile;
 
 /**
  * Only the Files area touches the disk: every other direct file function, directory iterator, Finder or Filesystem in

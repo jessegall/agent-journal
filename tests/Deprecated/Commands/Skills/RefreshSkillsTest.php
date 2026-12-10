@@ -22,9 +22,9 @@ use App\Skills\SkillTablesProbe;
 use Illuminate\Database\DatabaseManager;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Fixtures\Skills\Guide\BrokenGuideSkill;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\TestId;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\TestId;
 use Tests\TestCase;
 
 /**

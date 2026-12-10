@@ -6,8 +6,8 @@ namespace Tests\Deprecated\Machinery\Architecture;
 
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\NamedTwiceScan;
-use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\TimeLimits\TimeLimit;
+use Tests\Deprecated\Support\ScanCache\DomainFileReader;
+use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 use Tests\TestCase;
 
 /**

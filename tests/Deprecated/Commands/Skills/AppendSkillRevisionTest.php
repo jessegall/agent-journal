@@ -9,8 +9,8 @@ use App\Skills\Commands\AppendSkillRevision\AppendSkillRevisionCommand;
 use App\Skills\Dtos\SkillDraft;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Models\Skill;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

@@ -6,8 +6,8 @@ namespace Tests\Architecture\Support;
 
 use PhpParser\Node\InterpolatedStringPart;
 use PhpParser\Node\Scalar\String_;
-use Tests\Support\ScanCache\NodeIndex;
-use Tests\Support\ScanCache\ParsedFile;
+use Tests\Deprecated\Support\ScanCache\NodeIndex;
+use Tests\Deprecated\Support\ScanCache\ParsedFile;
 
 /**
  * Every string, string part or heredoc of a file that names project code, such as 'App\Messages\Models\Message'.

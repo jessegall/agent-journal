@@ -20,8 +20,8 @@ use Tests\Fixtures\Contracts\RaisingRecord;
 use Tests\Fixtures\Contracts\RecordRenamed;
 use Tests\Fixtures\Contracts\StagesProgress;
 use Tests\Fixtures\Contracts\StreamedRenameNoticed;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
 
 /**

@@ -9,8 +9,8 @@ use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
 use App\Shell\Enums\RequestPauseReason;
 use App\Shell\Enums\RequestStatus;
 use App\Shell\Models\ShellRequest;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

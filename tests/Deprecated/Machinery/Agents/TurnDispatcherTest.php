@@ -16,10 +16,10 @@ use Illuminate\Process\Factory;
 use Illuminate\Process\PendingProcess;
 use Illuminate\Support\Facades\Process;
 use Psr\Log\LoggerInterface;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\FakeMonotonicClock;
-use Tests\Support\RefreshHookDatabase;
-use Tests\Support\StoppingSleeper;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\FakeMonotonicClock;
+use Tests\Deprecated\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\StoppingSleeper;
 use Tests\TestCase;
 
 /**

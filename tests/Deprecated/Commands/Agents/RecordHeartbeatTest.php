@@ -10,12 +10,12 @@ use App\Sessions\Enums\SessionStatus;
 use App\Support\ServerClock;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Schema;
-use Tests\Support\Agents\TestAgent;
-use Tests\Support\Agents\TestSession;
-use Tests\Support\Assertions\Assert;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\Agents\TestAgent;
+use Tests\Deprecated\Support\Agents\TestSession;
+use Tests\Deprecated\Support\Assertions\Assert;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 use Tests\TestCase;
 
 /**

@@ -6,8 +6,8 @@ namespace Tests\Deprecated\Commands\Projects;
 
 use App\Projects\Commands\SettleWorktreeRemoval\SettleWorktreeRemovalCommand;
 use App\Projects\Enums\ProjectWorktreeStatus;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 #[TestsCommand(SettleWorktreeRemovalCommand::class)]

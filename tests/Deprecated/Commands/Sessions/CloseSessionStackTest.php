@@ -8,8 +8,8 @@ use App\Records\Exceptions\RecordUnavailable;
 use App\Sessions\Commands\CloseSessionStack\CloseSessionStackCommand;
 use App\States\Concerns\ResolvesTargetStacks;
 use Illuminate\Support\Str;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 #[TestsCommand(CloseSessionStackCommand::class)]

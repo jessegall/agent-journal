@@ -11,8 +11,8 @@ use App\Http\Requests\Log\Dtos\RecordedRequest;
 use App\Http\Requests\Log\Dtos\Support\RequestLogLine;
 use App\Support\Reads\Dtos\ReadCount;
 use Illuminate\Support\Facades\Event;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

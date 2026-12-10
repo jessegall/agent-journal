@@ -22,13 +22,13 @@ use App\Settings\Setting\SettingRegistry;
 use App\Support\Data\RecordIdentity;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\AssertionFailedError;
-use Tests\Support\Bus\Exceptions\RecordedReplyRefused;
-use Tests\Support\Bus\ExpectedCommand;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\Seeding\Enums\FixtureRefusalType;
-use Tests\Support\Seeding\Exceptions\FixtureRefused;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\Bus\Exceptions\RecordedReplyRefused;
+use Tests\Deprecated\Support\Bus\ExpectedCommand;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\Seeding\Enums\FixtureRefusalType;
+use Tests\Deprecated\Support\Seeding\Exceptions\FixtureRefused;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 use Tests\TestCase;
 
 /**

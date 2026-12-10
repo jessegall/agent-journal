@@ -7,7 +7,7 @@ namespace Tests\Architecture\Validators\Wording;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
-use Tests\Support\ScanCache\ParsedFile;
+use Tests\Deprecated\Support\ScanCache\ParsedFile;
 
 /**
  * The lines of a file that match a pattern a project rule forbids, in code or in text, generated files left out. A

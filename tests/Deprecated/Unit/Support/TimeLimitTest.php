@@ -6,9 +6,9 @@ namespace Tests\Deprecated\Unit\Support;
 
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\EntryPointTests\Kinds\tests\Loose\LooseTest;
-use Tests\Support\TimeLimits\Exceptions\TestTimedOut;
-use Tests\Support\TimeLimits\TestAlarm;
-use Tests\Support\TimeLimits\TimeLimit;
+use Tests\Deprecated\Support\TimeLimits\Exceptions\TestTimedOut;
+use Tests\Deprecated\Support\TimeLimits\TestAlarm;
+use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 
 /**
  * Every test has a time limit: two seconds by default, one for a unit test, longer by #[TimeLimit]. A test that spends its limit in its own

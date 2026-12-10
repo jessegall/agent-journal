@@ -31,8 +31,8 @@ use Tests\Fixtures\Modules\Notes\Contracts\NoteResolver;
 use Tests\Fixtures\Modules\Notes\NoteRecordReader;
 use Tests\Fixtures\Modules\Notes\NotesDomain;
 use Tests\Fixtures\Modules\Notes\Providers\NotesServiceProvider;
-use Tests\Support\ScanCache\NodeIndex;
-use Tests\Support\ScanCache\ParsedFile;
+use Tests\Deprecated\Support\ScanCache\NodeIndex;
+use Tests\Deprecated\Support\ScanCache\ParsedFile;
 
 /**
  * Judges table use: each table belongs to the domain or Core whose migrations create it, and only that owner reads,

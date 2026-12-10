@@ -7,8 +7,8 @@ namespace Tests\Deprecated\Reads\Pages;
 use App\Http\Pages\AppContext\AppContextData;
 use Inertia\Testing\AssertableInertia;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
-use Tests\Support\Entries\Attributes\TestsRead;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsRead;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

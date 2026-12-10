@@ -8,7 +8,7 @@ use Symfony\Component\Yaml\Yaml;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
-use Tests\Support\ScanCache\ParsedFile;
+use Tests\Deprecated\Support\ScanCache\ParsedFile;
 
 /**
  * Only the credential service holds GitHub credentials: no other service of a compose file reads its settings file, is

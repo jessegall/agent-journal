@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Deprecated\Machinery\Architecture;
 
 use PHPUnit\Framework\TestCase;
-use Tests\Support\RequirePhaseTest;
-use Tests\Support\TimeLimits\TimeLimit;
+use Tests\Deprecated\Support\RequirePhaseTest;
+use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 
 #[TimeLimit(seconds: 15, reason: 'It parses the project files it judges.')]
 final class PhaseTestGateTest extends TestCase

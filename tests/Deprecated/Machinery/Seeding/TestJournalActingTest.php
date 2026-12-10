@@ -17,10 +17,10 @@ use App\Projects\CurrentProject;
 use App\Projects\Dtos\ProjectSelection;
 use App\States\Data\StackTarget;
 use App\Support\CommandRegistry;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\Seeding\TestJournal;
-use Tests\Support\TestProjectFactory;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\TestProjectFactory;
 use Tests\TestCase;
 
 /**

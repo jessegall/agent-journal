@@ -13,8 +13,8 @@ use App\Setups\Exceptions\SetupRefused;
 use App\Setups\Models\SetupRun;
 use App\Setups\WelcomeSetup;
 use Illuminate\Support\Facades\Event;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

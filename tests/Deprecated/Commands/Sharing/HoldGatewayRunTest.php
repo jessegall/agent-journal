@@ -8,8 +8,8 @@ use App\Resolvers\Sharing\ShareInstallationResolver;
 use App\Sharing\Commands\HoldGatewayRun\HoldGatewayRunCommand;
 use App\Sharing\Exceptions\GatewayRunStale;
 use App\Sharing\Models\ShareInstallation;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Commands\Sharing\SharingTestCase;
 
 /**

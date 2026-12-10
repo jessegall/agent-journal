@@ -12,8 +12,8 @@ use App\Shell\Enums\ShellCommandGroup;
 use App\Shell\Models\ShellCommandClassification;
 use Tests\Fixtures\Modules\DispatchFixture\Commands\ReadDispatchResult\ReadDispatchResultCommand;
 use Tests\Fixtures\Modules\DispatchFixture\Commands\RunChildDispatch\RunChildDispatchCommand;
-use Tests\Support\Bus\UsesRecordWrites;
-use Tests\Support\Entries\Attributes\TestsMiddleware;
+use Tests\Deprecated\Support\Bus\UsesRecordWrites;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMiddleware;
 use Tests\TestCase;
 
 #[TestsMiddleware(LinkCreatedRecord::class)]

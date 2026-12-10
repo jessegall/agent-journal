@@ -6,11 +6,11 @@ namespace Tests\Deprecated\Routes\Connections;
 
 use App\Http\Handover\OneTimeCode;
 use App\Projects\Commands\RecordProjectExportPath\RecordProjectExportPathCommand;
-use Tests\Support\Entries\Attributes\TestsRoute;
-use Tests\Support\Entries\Caller;
-use Tests\Support\Entries\RouteCall;
-use Tests\Support\Entries\RouteEntryTestCase;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
+use Tests\Deprecated\Support\Entries\Caller;
+use Tests\Deprecated\Support\Entries\RouteCall;
+use Tests\Deprecated\Support\Entries\RouteEntryTestCase;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 
 /**
  * A folder's command reports the folder's real path, and its computer's name when that is not the journal's, with its

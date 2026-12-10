@@ -8,7 +8,7 @@ use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
 use Tests\Architecture\Support\DeclaredName;
 use Tests\Architecture\TestCase;
-use Tests\Support\TimeLimits\TimeLimit;
+use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 use Tests\Deprecated\Machinery\Architecture\NamesFollowTheRulesTest;
 
 #[TimeLimit(seconds: 10, reason: 'It loads the name grammar and its word lists before it judges the first route.')]

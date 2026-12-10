@@ -6,8 +6,8 @@ namespace Tests\Deprecated\Commands\Agents;
 
 use App\Agents\Commands\NotifyAgent\NotifyAgentCommand;
 use App\Sessions\Events\TurnWorkArrived;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

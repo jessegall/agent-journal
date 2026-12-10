@@ -7,8 +7,8 @@ namespace Tests\Deprecated\Commands\Inboxes;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Inboxes\Commands\RecordInboxMemberSet\RecordInboxMemberSetCommand;
 use App\Inboxes\Commands\RemoveInboxMembers\RemoveInboxMembersCommand;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
 /**

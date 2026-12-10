@@ -11,8 +11,8 @@ use App\Settings\Dtos\SettingReference;
 use App\Settings\Dtos\TextSettingValue;
 use App\Settings\Setting\SettingRegistry;
 use App\Support\Reads\ReadOnlyRange;
-use Tests\Support\Entries\Attributes\TestsMiddleware;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMiddleware;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

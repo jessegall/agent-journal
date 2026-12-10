@@ -6,8 +6,8 @@ namespace Tests\Deprecated\Machinery\Architecture;
 
 use Tests\Architecture\Support\MappedCollectionRule;
 use Tests\Architecture\TestCase;
-use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\TimeLimits\TimeLimit;
+use Tests\Deprecated\Support\ScanCache\DomainFileReader;
+use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 
 /**
  * A Data, Dto or Resource is handed the raw items of a #[DataCollectionOf] property and hydrates them itself, through

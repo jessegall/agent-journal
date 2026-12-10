@@ -31,9 +31,9 @@ use Illuminate\Testing\TestResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Process\Process;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\OverTheWire;
-use Tests\Support\Installation\MockDocker;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\OverTheWire;
+use Tests\Deprecated\Support\Installation\MockDocker;
 use Tests\TestCase;
 
 #[OverTheWire]

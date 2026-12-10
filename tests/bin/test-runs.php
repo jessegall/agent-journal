@@ -13,7 +13,7 @@ const TESTS_PER_PROCESS = 25;
 // The runner that fails a crashed worker's tests and goes on; a worker restarts after this many tests, so a crash loses
 // the results of at most so many.
 const PARALLEL_RUNNER_OPTIONS = [
-    '--runner=Tests\\Support\\Parallel\\CrashTolerantParallelRunner',
+    '--runner=Tests\Deprecated\Support\Parallel\CrashTolerantParallelRunner',
     '--max-batch-size=100',
 ];
 

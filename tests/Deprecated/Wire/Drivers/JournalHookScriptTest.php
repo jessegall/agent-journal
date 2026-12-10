@@ -8,8 +8,8 @@ use App\Drivers\Hooks\Data\HookResponse;
 use App\Drivers\Hooks\Enums\HookEvent;
 use Illuminate\Support\Facades\File;
 use Symfony\Component\Process\Process;
-use Tests\Support\Entries\Attributes\OverTheWire;
-use Tests\Support\Installation\MockDocker;
+use Tests\Deprecated\Support\Entries\Attributes\OverTheWire;
+use Tests\Deprecated\Support\Installation\MockDocker;
 use Tests\TestCase;
 
 /**

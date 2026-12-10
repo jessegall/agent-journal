@@ -6,7 +6,7 @@ namespace Tests\Architecture\Support;
 
 use App\Models\Support\JournalModel;
 use Tests\Architecture\Engine\ArchitectureTester;
-use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Deprecated\Support\ScanCache\DomainFileReader;
 
 /**
  * Every model of the journal gives its own one Resource through asResource(): a model without the method, two models

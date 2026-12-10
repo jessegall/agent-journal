@@ -34,11 +34,11 @@ use Tests\Architecture\Support\NamesUsed;
 use Tests\Architecture\Support\NameUse;
 use Tests\Architecture\TestCase;
 use Tests\Fixtures\Mcp\DuplicateCommandTool;
-use Tests\Support\RefreshHookDatabase;
-use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\NodeIndex;
-use Tests\Support\ScanCache\ParsedFile;
-use Tests\Support\TimeLimits\TimeLimit;
+use Tests\Deprecated\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\ScanCache\DomainFileReader;
+use Tests\Deprecated\Support\ScanCache\NodeIndex;
+use Tests\Deprecated\Support\ScanCache\ParsedFile;
+use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 
 /**
  * A journal MCP tool or resource holds no logic of its own: it names no model, query builder,

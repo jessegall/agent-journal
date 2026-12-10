@@ -8,7 +8,7 @@ use App\Http\Middleware\Web\SetupSlideFlash;
 use Illuminate\Http\Request;
 use Inertia\ResponseFactory;
 use Symfony\Component\HttpFoundation\Response;
-use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
 
 /**

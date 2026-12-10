@@ -7,7 +7,7 @@ namespace Tests\Deprecated\Unit\Files;
 use App\Skills\Navigation\Exceptions\FolderClosed;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Enums\RootFolder;
-use Tests\Support\Files\UsesTemporaryRootFolders;
+use Tests\Deprecated\Support\Files\UsesTemporaryRootFolders;
 use Tests\TestCase;
 
 /**

@@ -14,9 +14,9 @@ use App\Sharing\Support\Share\ShareRecordRegistry;
 use App\Support\Data\RecordIdentity;
 use Tests\Deprecated\Commands\Sharing\SharingTestCase;
 use Tests\Fixtures\Domains\ShareRegistration\ShareRegistrationDomain;
-use Tests\Support\Sharing\RegistersShareDomains;
-use Tests\Support\TestActorFactory;
-use Tests\Support\TestId;
+use Tests\Deprecated\Support\Sharing\RegistersShareDomains;
+use Tests\Deprecated\Support\TestActorFactory;
+use Tests\Deprecated\Support\TestId;
 
 /**
  * Public read paths follow only declared relations, at most four steps and never in a circle, by record ULID; page

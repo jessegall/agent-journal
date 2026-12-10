@@ -7,9 +7,9 @@ namespace Tests\Deprecated\Machinery\Hooks;
 use App\States\StackInspector;
 use Tests\Fixtures\Hooks\ScriptedState;
 use Tests\Fixtures\Hooks\SubjectId;
-use Tests\Support\CommittedHookStack;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\TestId;
+use Tests\Deprecated\Support\CommittedHookStack;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\TestId;
 use Tests\TestCase;
 
 #[TestsMachinery(StackInspector::class)]

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Deprecated\Machinery\Http;
 
 use App\Http\ScopeKey;
-use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
 
 /**

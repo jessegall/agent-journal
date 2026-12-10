@@ -9,7 +9,7 @@ use App\Drivers\Exceptions\LineSocketLost;
 use App\Drivers\Exceptions\LineTooLong;
 use App\Drivers\Support\LineSocket;
 use Illuminate\Support\Str;
-use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
 
 /**

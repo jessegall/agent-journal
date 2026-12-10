@@ -6,9 +6,9 @@ namespace Tests\Deprecated\Machinery\Seeding;
 
 use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\OutputStream;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 use Tests\TestCase;
 
 /**

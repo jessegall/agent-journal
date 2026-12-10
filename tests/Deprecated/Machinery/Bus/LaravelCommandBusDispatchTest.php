@@ -22,8 +22,8 @@ use Tests\Fixtures\Modules\DispatchFixture\Events\DispatchResultProduced;
 use Tests\Fixtures\Modules\DispatchFixture\Exceptions\CommandPairFailed;
 use Tests\Fixtures\Modules\Notes\Commands\ClearNotes\ClearNotesCommand;
 use Tests\Fixtures\Modules\Notes\Commands\WriteNote\WriteNoteCommand;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\TestId;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\TestId;
 use Tests\Deprecated\Machinery\Bus\CommandBusTestCase;
 
 /**

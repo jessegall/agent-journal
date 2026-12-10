@@ -12,9 +12,9 @@ use App\States\StartPayloads\StopHoldStart;
 use App\States\StateBuilder;
 use App\States\StopHoldState;
 use Illuminate\Support\Str;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
-use Tests\Support\Seeding\StateStack;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Seeding\StateStack;
 use Tests\TestCase;
 
 /**

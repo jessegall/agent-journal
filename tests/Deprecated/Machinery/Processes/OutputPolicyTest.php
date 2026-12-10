@@ -10,8 +10,8 @@ use App\Bus\Contracts\CommandClassifier;
 use App\Processes\Dtos\ExecutionContext;
 use App\Processes\Enums\ShellDialect;
 use App\Support\Syntax\TreeParser;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

@@ -10,8 +10,8 @@ use App\Shell\Commands\RevokeShellPermissions\RevokeShellPermissionsCommand;
 use App\Shell\Data\ShellClassSet;
 use App\Shell\Dtos\ShellPermission;
 use App\Shell\Enums\ShellClass;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

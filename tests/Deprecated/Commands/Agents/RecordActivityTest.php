@@ -10,8 +10,8 @@ use App\Agents\Enums\ActivityType;
 use App\Agents\Models\ActivityEntry;
 use App\Messages\Models\Message;
 use App\Resolvers\Agents\AgentResolver;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

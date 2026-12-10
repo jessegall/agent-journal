@@ -7,7 +7,7 @@ namespace Tests\Deprecated\Machinery\Architecture;
 use Tests\Architecture\Support\DeclaredName;
 use Tests\Architecture\Support\ProjectNames;
 use Tests\Architecture\TestCase;
-use Tests\Support\TimeLimits\TimeLimit;
+use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 
 final class RecordNamesTest extends TestCase
 {

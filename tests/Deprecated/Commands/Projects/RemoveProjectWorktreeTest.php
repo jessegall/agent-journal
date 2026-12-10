@@ -8,8 +8,8 @@ use App\Projects\Commands\RemoveProject\RemoveProjectCommand;
 use App\Projects\Commands\RemoveProjectWorktree\RemoveProjectWorktreeCommand;
 use App\Projects\Enums\ProjectWorktreeStatus;
 use App\Projects\Exceptions\ProjectFolderRefused;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
 /**

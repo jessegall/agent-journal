@@ -8,8 +8,8 @@ use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\CallScan;
 use Tests\Architecture\Support\TransactionSqlScan;
 use Tests\Architecture\TestCase;
-use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\TimeLimits\TimeLimit;
+use Tests\Deprecated\Support\ScanCache\DomainFileReader;
+use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 
 /**
  * Only Transaction and AdvisoryLock open, commit, roll back or read a database transaction, or write the SQL of its

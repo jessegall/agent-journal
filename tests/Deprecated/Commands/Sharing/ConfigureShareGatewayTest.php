@@ -19,12 +19,12 @@ use App\Support\Data\RecordIdentity;
 use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
-use Tests\Support\Sharing\FakeShareGateway;
-use Tests\Support\Sharing\UnconfiguredShareGateway;
-use Tests\Support\Sharing\UsesSecretsFolder;
-use Tests\Support\TestActorFactory;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Sharing\FakeShareGateway;
+use Tests\Deprecated\Support\Sharing\UnconfiguredShareGateway;
+use Tests\Deprecated\Support\Sharing\UsesSecretsFolder;
+use Tests\Deprecated\Support\TestActorFactory;
 use Tests\Deprecated\Commands\Sharing\SharingTestCase;
 
 /**

@@ -7,7 +7,7 @@ namespace Tests\Deprecated\Machinery\Architecture;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\TextMentionScan;
 use Tests\Architecture\TestCase;
-use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Deprecated\Support\ScanCache\DomainFileReader;
 use Tools\Refactoring\PHP\Support\RefactorTools;
 
 /**

@@ -13,7 +13,7 @@ use App\Support\Files\Dtos\FolderEntry;
 use App\Support\Files\Enums\RootFolder;
 use App\Support\Files\Exceptions\FileMissing;
 use RuntimeException;
-use Tests\Support\Files\UsesTemporaryRootFolders;
+use Tests\Deprecated\Support\Files\UsesTemporaryRootFolders;
 use Tests\TestCase;
 
 /**

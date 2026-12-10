@@ -6,8 +6,8 @@ namespace Tests\Architecture\Engine;
 
 use App\Models\Support\JournalModel;
 use App\Support\Reflection\Reflector;
-use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ParsedFile;
+use Tests\Deprecated\Support\ScanCache\DomainFileReader;
+use Tests\Deprecated\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\Committer;
 use Tools\Refactoring\PHP\Support\RefactorTool;

@@ -9,9 +9,9 @@ use App\Processes\Data\PlanStep;
 use App\Processes\Exceptions\ExecutionPlanRefused;
 use App\Processes\ExecutionPlanner;
 use App\Shell\Enums\StepType;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\Processes\ClassifiesLines;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\Processes\ClassifiesLines;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

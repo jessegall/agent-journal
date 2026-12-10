@@ -7,8 +7,8 @@ namespace Tests\Deprecated\Commands\Processes;
 use App\Bus\Contracts\CommandBus;
 use App\Processes\Commands\StopLeftoverProcesses\StopLeftoverProcessesCommand;
 use App\Processes\Dtos\SegmentKey;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

@@ -21,7 +21,7 @@ use Tests\Fixtures\Domains\ShareRegistration\FixtureShareGateway;
 use Tests\Fixtures\Domains\ShareRegistration\FixtureShareProvider;
 use Tests\Fixtures\Domains\ShareRegistration\SharedRecord;
 use Tests\Fixtures\Domains\ShareRegistration\ShareRegistrationDomain;
-use Tests\Support\Sharing\RegistersShareDomains;
+use Tests\Deprecated\Support\Sharing\RegistersShareDomains;
 
 /**
  * The share registries: domains register shareable record types and gateways when they boot, each alias and key once

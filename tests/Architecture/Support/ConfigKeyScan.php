@@ -8,8 +8,8 @@ use Illuminate\Contracts\Config\Repository;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
-use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ParsedFile;
+use Tests\Deprecated\Support\ScanCache\DomainFileReader;
+use Tests\Deprecated\Support\ScanCache\ParsedFile;
 
 /**
  * The configuration keys a file names in a #[Config('...')] attribute or a config('...') read, each once.

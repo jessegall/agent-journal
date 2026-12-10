@@ -9,8 +9,8 @@ use Illuminate\Support\Facades\Log;
 use Tests\Fixtures\Modules\Notes\Commands\RefuseNote\RefuseNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\WriteNote\WriteNoteCommand;
 use Tests\Fixtures\Modules\Notes\Exceptions\NoteRefused;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\TestId;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\TestId;
 use Tests\Deprecated\Machinery\Bus\CommandBusTestCase;
 
 /**

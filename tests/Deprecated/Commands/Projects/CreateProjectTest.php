@@ -10,8 +10,8 @@ use App\Http\Enums\PageData;
 use App\Projects\Commands\CreateProject\CreateProjectCommand;
 use App\Projects\Events\ProjectCreated;
 use App\Projects\Models\Project;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

@@ -17,8 +17,8 @@ use Tests\Architecture\Support\ViolationType;
 use Tests\Fixtures\Boundary\Chat\ChatDomain;
 use Tests\Fixtures\Boundary\Plans\PlansDomain;
 use Tests\Fixtures\Boundary\Tasks\TasksDomain;
-use Tests\Support\JudgesFixtureFiles;
-use Tests\Support\TimeLimits\TimeLimit;
+use Tests\Deprecated\Support\JudgesFixtureFiles;
+use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 
 #[TimeLimit(seconds: 15, reason: 'It parses the project files it judges.')]
 final class BoundaryValidatorTest extends TestCase

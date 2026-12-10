@@ -25,12 +25,12 @@ use App\Sharing\Support\ShareSummary;
 use App\Support\Data\RecordIdentity;
 use Tests\Fixtures\Domains\Binders\BinderPublication;
 use Tests\Fixtures\Domains\Binders\BindersDomain;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
-use Tests\Support\Sharing\FakeShareGateway;
-use Tests\Support\Sharing\RegistersShareDomains;
-use Tests\Support\TestActorFactory;
-use Tests\Support\TestId;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Sharing\FakeShareGateway;
+use Tests\Deprecated\Support\Sharing\RegistersShareDomains;
+use Tests\Deprecated\Support\TestActorFactory;
+use Tests\Deprecated\Support\TestId;
 use Tests\Deprecated\Commands\Sharing\SharingTestCase;
 
 /**

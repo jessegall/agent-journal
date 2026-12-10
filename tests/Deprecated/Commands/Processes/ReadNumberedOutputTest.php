@@ -14,8 +14,8 @@ use App\Processes\Exceptions\OutputNumberUnknown;
 use App\Processes\Models\ProcessOutput;
 use App\Shell\Enums\EvidenceSource;
 use App\Shell\Models\EvidenceRead;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

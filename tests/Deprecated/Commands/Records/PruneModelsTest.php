@@ -13,8 +13,8 @@ use App\Shell\Models\ShellReceipt;
 use App\Support\ReceiptRetention;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

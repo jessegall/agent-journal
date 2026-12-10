@@ -7,11 +7,11 @@ namespace Tests\Deprecated\Routes\Connections;
 use App\Http\Projects\TerminalBundle;
 use App\Projects\Commands\RemoveProject\RemoveProjectCommand;
 use App\Projects\Models\HostMachineFolder;
-use Tests\Support\Entries\Attributes\TestsRoute;
-use Tests\Support\Entries\Caller;
-use Tests\Support\Entries\RouteCall;
-use Tests\Support\Entries\RouteEntryTestCase;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
+use Tests\Deprecated\Support\Entries\Caller;
+use Tests\Deprecated\Support\Entries\RouteCall;
+use Tests\Deprecated\Support\Entries\RouteEntryTestCase;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 
 /**
  * A linked folder's stub asks which launcher bundle is served, signed in with its folder key; a key the journal does

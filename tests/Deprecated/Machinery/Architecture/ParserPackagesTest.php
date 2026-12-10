@@ -7,8 +7,8 @@ namespace Tests\Deprecated\Machinery\Architecture;
 use App\Support\Reflection\Reflector;
 use PHPStan\PhpDocParser\Parser\PhpDocParser;
 use PHPUnit\Framework\TestCase;
-use Tests\Support\ScanCache\ParsedTreeCache;
-use Tests\Support\TimeLimits\TimeLimit;
+use Tests\Deprecated\Support\ScanCache\ParsedTreeCache;
+use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 
 #[TimeLimit(seconds: 15, reason: 'It parses the project files it judges.')]
 final class ParserPackagesTest extends TestCase

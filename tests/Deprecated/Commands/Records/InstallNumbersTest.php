@@ -6,8 +6,8 @@ namespace Tests\Deprecated\Commands\Records;
 
 use App\Records\Commands\InstallNumbers\InstallNumbersCommand;
 use App\Records\Models\GlobalGroup;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

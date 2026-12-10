@@ -14,9 +14,9 @@ use App\Processes\Models\OutputChunk;
 use App\Processes\Models\SegmentRun;
 use App\Processes\OutputRecorder;
 use Illuminate\Support\Facades\Storage;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\Processes\ProcessOutputDisk;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\Processes\ProcessOutputDisk;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

@@ -21,12 +21,12 @@ use Tests\Fixtures\Contracts\RecordRenamed;
 use Tests\Fixtures\Modules\Notes\Events\NotePublished;
 use Tests\Fixtures\Modules\Notes\Events\NoteRemoved;
 use Tests\Fixtures\Modules\Notes\WriteNoteState;
-use Tests\Support\Assertions\StateAssert;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RegistersNoteStates;
-use Tests\Support\Seeding\StateHandle;
-use Tests\Support\TestActorFactory;
+use Tests\Deprecated\Support\Assertions\StateAssert;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\RegistersNoteStates;
+use Tests\Deprecated\Support\Seeding\StateHandle;
+use Tests\Deprecated\Support\TestActorFactory;
 use Tests\TestCase;
 
 /**

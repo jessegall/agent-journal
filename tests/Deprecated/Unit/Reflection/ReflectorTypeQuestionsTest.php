@@ -13,7 +13,7 @@ use Tests\Fixtures\Reflection\MarkedPackage;
 use Tests\Fixtures\Reflection\Package;
 use Tests\Fixtures\Reflection\PackageSize;
 use Tests\Fixtures\Reflection\Stamped;
-use Tests\Support\ReflectionTestCase;
+use Tests\Deprecated\Support\ReflectionTestCase;
 
 /**
  * A Reflector answers every question about a type that callers used PHP's type functions for, its not() view answers

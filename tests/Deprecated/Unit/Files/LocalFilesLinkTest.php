@@ -8,7 +8,7 @@ use App\Skills\Navigation\Exceptions\LinkLeavesRootFolder;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
-use Tests\Support\Files\UsesTemporaryRootFolders;
+use Tests\Deprecated\Support\Files\UsesTemporaryRootFolders;
 use Tests\TestCase;
 
 /**

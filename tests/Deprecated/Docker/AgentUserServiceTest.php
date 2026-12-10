@@ -14,7 +14,7 @@ use App\Support\Files\Enums\Permission;
 use App\Support\Files\Enums\RootFolder;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Test;
-use Tests\Support\TimeLimits\TimeLimit;
+use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 use Tests\Deprecated\Docker\DockerTestCase;
 
 /**

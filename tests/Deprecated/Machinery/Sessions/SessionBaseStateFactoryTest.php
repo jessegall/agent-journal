@@ -9,8 +9,8 @@ use App\Sessions\States\Support\SessionBaseStateFactory;
 use App\States\Concerns\ResolvesTargetStacks;
 use App\Support\Storage\FrameRecord;
 use App\Support\Storage\FrameRecordList;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

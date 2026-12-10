@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
-use Tests\Support\ScanCache\ParsedFile;
+use Tests\Deprecated\Support\ScanCache\ParsedFile;
 
 /**
  * Only a model implements AuthoredModel: each class of app and the domains that does is an Eloquent model.

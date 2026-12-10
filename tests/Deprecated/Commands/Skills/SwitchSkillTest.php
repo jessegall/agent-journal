@@ -13,8 +13,8 @@ use App\Skills\Exceptions\SkillAlwaysOn;
 use App\Skills\Exceptions\SkillMissing;
 use App\Skills\Models\DisabledSkill;
 use Illuminate\Support\Facades\Event;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

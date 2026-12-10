@@ -9,10 +9,10 @@ use App\Accounts\Enums\SignInMethod;
 use App\Drivers\DriverKey;
 use App\Support\Data\RecordIdentity;
 use Illuminate\Support\Str;
-use Tests\Support\Entries\Attributes\TestsRoute;
-use Tests\Support\Entries\GuardedRouteEntryTestCase;
-use Tests\Support\Entries\RouteCall;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
+use Tests\Deprecated\Support\Entries\GuardedRouteEntryTestCase;
+use Tests\Deprecated\Support\Entries\RouteCall;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 
 /**
  * The owner starts a sign-in of a new account by a driver's method; an unknown driver or a method it lacks is refused.

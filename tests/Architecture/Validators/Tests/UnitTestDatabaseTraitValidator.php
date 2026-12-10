@@ -8,9 +8,9 @@ use App\Support\Reflection\Reflector;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\RefreshHookDatabase;
-use Tests\Support\ScanCache\ParsedFile;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\ScanCache\ParsedFile;
 
 /**
  * A unit test class that uses a database trait, which a unit test may not: it runs without the database, so it stays

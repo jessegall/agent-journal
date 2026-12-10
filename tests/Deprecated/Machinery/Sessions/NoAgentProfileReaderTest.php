@@ -12,8 +12,8 @@ use App\Resolvers\Agents\AgentResolver;
 use App\Sessions\Exceptions\ProfileMissing;
 use App\Sessions\NoAgentProfileReader;
 use App\Sessions\Support\StartProfileKey;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
 
 #[TestsMachinery(NoAgentProfileReader::class)]

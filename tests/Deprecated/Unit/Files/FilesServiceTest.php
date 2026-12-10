@@ -10,7 +10,7 @@ use App\Support\Files\Enums\RootFolder;
 use App\Support\Files\Exceptions\RootFolderUnavailable;
 use App\Support\Files\FileService;
 use App\Support\ProjectCode;
-use Tests\Support\Files\UsesTemporaryRootFolders;
+use Tests\Deprecated\Support\Files\UsesTemporaryRootFolders;
 use Tests\TestCase;
 
 /**

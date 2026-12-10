@@ -11,8 +11,8 @@ use App\Notifications\Dtos\NotificationWatermark;
 use App\Notifications\Exceptions\NotificationUnavailable;
 use App\Notifications\Models\NotificationReceipt;
 use App\Processes\Queries\RunNotificationTargetQuery;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

@@ -10,8 +10,8 @@ use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\RulesMethodScan;
-use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ParsedFile;
+use Tests\Deprecated\Support\ScanCache\DomainFileReader;
+use Tests\Deprecated\Support\ScanCache\ParsedFile;
 
 /**
  * A value class says how its fields are checked with validation attributes on them, never with a rules() array; a

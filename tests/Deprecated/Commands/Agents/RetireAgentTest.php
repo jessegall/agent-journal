@@ -6,8 +6,8 @@ namespace Tests\Deprecated\Commands\Agents;
 
 use App\Agents\Commands\RetireAgent\RetireAgentCommand;
 use App\Resolvers\Agents\AgentResolver;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
 /**

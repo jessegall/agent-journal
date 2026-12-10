@@ -11,7 +11,7 @@ use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 use App\Support\Files\Exceptions\FolderTooDeep;
 use RuntimeException;
-use Tests\Support\Files\UsesTemporaryRootFolders;
+use Tests\Deprecated\Support\Files\UsesTemporaryRootFolders;
 use Tests\TestCase;
 
 /**

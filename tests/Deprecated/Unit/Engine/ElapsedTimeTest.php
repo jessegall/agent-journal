@@ -7,7 +7,7 @@ namespace Tests\Deprecated\Unit\Engine;
 use App\States\Engine\Exceptions\MonotonicClockWentBack;
 use App\States\Engine\Ticks\ElapsedTime;
 use PHPUnit\Framework\TestCase;
-use Tests\Support\FakeMonotonicClock;
+use Tests\Deprecated\Support\FakeMonotonicClock;
 
 /**
  * Elapsed time is whole nanoseconds between two monotonic readings, read as seconds or milliseconds, never negative.

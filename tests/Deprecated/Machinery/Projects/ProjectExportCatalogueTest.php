@@ -7,7 +7,7 @@ namespace Tests\Deprecated\Machinery\Projects;
 use App\Projects\Dtos\ProjectExport;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Project\ProjectExportCatalogue;
-use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
 
 /**

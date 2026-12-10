@@ -13,8 +13,8 @@ use App\States\StateTypeCatalogue;
 use Illuminate\Events\Dispatcher;
 use Tests\Fixtures\Modules\Notes\Events\NoteWritten;
 use Tests\Fixtures\Modules\Notes\WriteNoteState;
-use Tests\Support\RegistersNoteStates;
-use Tests\Support\SetsEventCachePath;
+use Tests\Deprecated\Support\RegistersNoteStates;
+use Tests\Deprecated\Support\SetsEventCachePath;
 use Tests\TestCase;
 
 final class StateEventRegistrationTest extends TestCase

@@ -9,9 +9,9 @@ use App\Agents\Dtos\SelectedAccount;
 use App\Agents\Models\AgentStartChoice;
 use App\Drivers\DriverKey;
 use App\Resolvers\Agents\AgentResolver;
-use Tests\Support\Agents\TestAgent;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Agents\TestAgent;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

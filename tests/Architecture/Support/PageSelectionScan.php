@@ -13,10 +13,10 @@ use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
 use Symfony\Component\Finder\Finder;
 use Symfony\Component\Process\Process;
-use Tests\Support\ScanCache\DependentFileScan;
-use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\NodeIndex;
-use Tests\Support\ScanCache\ParsedFile;
+use Tests\Deprecated\Support\ScanCache\DependentFileScan;
+use Tests\Deprecated\Support\ScanCache\DomainFileReader;
+use Tests\Deprecated\Support\ScanCache\NodeIndex;
+use Tests\Deprecated\Support\ScanCache\ParsedFile;
 
 /**
  * Every partial selection of the frontend matched to the backend read it lands on: a selection that builds more than

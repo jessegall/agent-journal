@@ -14,7 +14,7 @@ use App\Messages\Contracts\AdmittedAudience;
 use Illuminate\Broadcasting\PrivateChannel;
 use Tests\Fixtures\Web\Lists\FixedAudience;
 use Tests\Fixtures\Web\Lists\ListReadersByEvent;
-use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
 
 /**

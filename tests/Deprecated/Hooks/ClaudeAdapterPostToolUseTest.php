@@ -11,10 +11,10 @@ use App\Drivers\Hooks\Enums\HookEvent;
 use App\Drivers\Hooks\Enums\ToolOutcome;
 use App\Drivers\Hooks\GuardedCall;
 use App\Support\Inputs\Data\HookIdentity;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsHook;
-use Tests\Support\ProgramFixture;
-use Tests\Support\TestId;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsHook;
+use Tests\Deprecated\Support\ProgramFixture;
+use Tests\Deprecated\Support\TestId;
 use Tests\TestCase;
 
 /**

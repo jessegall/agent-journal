@@ -11,8 +11,8 @@ use App\Actors\Contracts\CurrentActorSetter;
 use App\Providers\AppServiceProvider;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Auth\Access\Gate;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

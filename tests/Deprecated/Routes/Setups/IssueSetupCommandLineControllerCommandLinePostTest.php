@@ -9,11 +9,11 @@ use App\Setups\Commands\EnterSetups\EnterSetupsCommand;
 use App\Setups\Commands\IssueSetupCommandLine\IssueSetupCommandLineCommand;
 use App\Setups\Models\SetupRun;
 use App\Support\Data\RecordIdentity;
-use Tests\Support\Entries\Attributes\TestsRoute;
-use Tests\Support\Entries\Caller;
-use Tests\Support\Entries\GuardedRouteEntryTestCase;
-use Tests\Support\Entries\RouteCall;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
+use Tests\Deprecated\Support\Entries\Caller;
+use Tests\Deprecated\Support\Entries\GuardedRouteEntryTestCase;
+use Tests\Deprecated\Support\Entries\RouteCall;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 
 #[TestsRoute('POST', 'setups.command-line')]
 final class IssueSetupCommandLineControllerCommandLinePostTest extends GuardedRouteEntryTestCase

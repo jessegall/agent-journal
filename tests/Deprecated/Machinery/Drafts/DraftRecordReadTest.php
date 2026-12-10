@@ -9,8 +9,8 @@ use App\Http\Drafts\DraftRecordRead;
 use App\Http\Navigation\Support\DraftBuilderRegistry;
 use Illuminate\Validation\ValidationException;
 use Tests\Fixtures\ClientDeclarations\StubDraftBuilder;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

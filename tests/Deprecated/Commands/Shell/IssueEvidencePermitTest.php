@@ -11,9 +11,9 @@ use App\Shell\Commands\IssueEvidencePermit\IssueEvidencePermitCommand;
 use App\Shell\Exceptions\EvidencePermitRefused;
 use App\Shell\Models\EvidencePermit;
 use Tests\Fixtures\Agents\TestStart;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\Processes\ProcessOutputDisk;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\Processes\ProcessOutputDisk;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

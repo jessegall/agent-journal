@@ -14,9 +14,9 @@ use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Sessions\Models\TurnDispatch;
 use App\States\StartPayloads\InboxReading;
 use App\States\StateBuilder;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\Seeding\StateHandle;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\Seeding\StateHandle;
 use Tests\TestCase;
 
 /**

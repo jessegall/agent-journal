@@ -24,11 +24,11 @@ use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\Sharing\FakeShareGateway;
-use Tests\Support\TestActorFactory;
-use Tests\Support\TimeLimits\TimeLimit;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\Sharing\FakeShareGateway;
+use Tests\Deprecated\Support\TestActorFactory;
+use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 use Tests\Deprecated\Commands\Sharing\SharingTestCase;
 
 /**

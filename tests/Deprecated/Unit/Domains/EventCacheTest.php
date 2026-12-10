@@ -6,7 +6,7 @@ namespace Tests\Deprecated\Unit\Domains;
 
 use App\Bus\Exceptions\InvalidListener;
 use App\Providers\DomainEventServiceProvider;
-use Tests\Support\SetsEventCachePath;
+use Tests\Deprecated\Support\SetsEventCachePath;
 use Tests\TestCase;
 
 /**

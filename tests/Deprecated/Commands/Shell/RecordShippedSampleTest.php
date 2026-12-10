@@ -12,8 +12,8 @@ use App\Shell\Commands\RecordShippedSample\RecordShippedSampleCommand;
 use App\Shell\Enums\RequestPauseReason;
 use App\Shell\Rules\ShippedReaderCatalogue;
 use App\Shell\ShellRuleRegistry;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

@@ -7,10 +7,10 @@ namespace Tests\Deprecated\Hooks;
 use App\Drivers\Claude\ClaudeAdapter;
 use App\Drivers\Hooks\Enums\HookEvent;
 use App\Support\Files\Enums\RootFolder;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsHook;
-use Tests\Support\Files\UsesTemporaryRootFolders;
-use Tests\Support\ProgramFixture;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsHook;
+use Tests\Deprecated\Support\Files\UsesTemporaryRootFolders;
+use Tests\Deprecated\Support\ProgramFixture;
 use Tests\TestCase;
 
 /**

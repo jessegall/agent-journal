@@ -12,7 +12,7 @@ use App\States\Data\StackTarget;
 use App\States\Engine\Engine\EngineAccess;
 use App\States\Engine\Exceptions\EngineAccessRefused;
 use PHPUnit\Framework\TestCase;
-use Tests\Support\Projects\BuildsCurrentProject;
+use Tests\Deprecated\Support\Projects\BuildsCurrentProject;
 
 /**
  * The engine addresses only what it was granted: nothing by default, one frame's target, or one maintenance scope.

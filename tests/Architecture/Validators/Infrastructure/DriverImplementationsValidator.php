@@ -7,7 +7,7 @@ namespace Tests\Architecture\Validators\Infrastructure;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
-use Tests\Support\ScanCache\ParsedFile;
+use Tests\Deprecated\Support\ScanCache\ParsedFile;
 
 /**
  * Only the drivers know which drivers exist: no code outside app/Drivers and the drivers list of the journal's config

@@ -6,10 +6,10 @@ namespace Tests\Deprecated\Routes\Accounts;
 
 use App\Accounts\Commands\CancelSignIn\CancelSignInCommand;
 use Illuminate\Support\Str;
-use Tests\Support\Entries\Attributes\TestsRoute;
-use Tests\Support\Entries\GuardedRouteEntryTestCase;
-use Tests\Support\Entries\RouteCall;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
+use Tests\Deprecated\Support\Entries\GuardedRouteEntryTestCase;
+use Tests\Deprecated\Support\Entries\RouteCall;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 
 /**
  * The owner gives a running sign-in up.

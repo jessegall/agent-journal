@@ -7,9 +7,9 @@ namespace Tests\Architecture\Support;
 use App\Http\Pages\PageObject;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
-use Tests\Support\ScanCache\FileScan;
-use Tests\Support\ScanCache\NodeIndex;
-use Tests\Support\ScanCache\ParsedFile;
+use Tests\Deprecated\Support\ScanCache\FileScan;
+use Tests\Deprecated\Support\ScanCache\NodeIndex;
+use Tests\Deprecated\Support\ScanCache\ParsedFile;
 
 /**
  * The lines where a page object overrides toResponse, which rebuilds the response JournalController::renderPage

@@ -18,9 +18,9 @@ use App\Shell\Data\ShellRule;
 use App\Shell\Enums\ShellClass;
 use App\Shell\Models\ClassificationRule;
 use Tests\Fixtures\Processes\AcmeDeclaration;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
-use Tests\Support\TestRunAdmissionFactory;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\TestRunAdmissionFactory;
 use Tests\TestCase;
 
 /**

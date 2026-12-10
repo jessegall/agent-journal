@@ -8,12 +8,12 @@ use App\Shell\Commands\ApproveRuleProposal\ApproveRuleProposalCommand;
 use App\Shell\Data\ApprovalReceipt;
 use App\Shell\Models\RuleProposal;
 use App\Shell\Models\RuleRevision;
-use Tests\Support\Entries\Attributes\TestsRoute;
-use Tests\Support\Entries\Caller;
-use Tests\Support\Entries\GuardedRouteEntryTestCase;
-use Tests\Support\Entries\RouteCall;
-use Tests\Support\Processes\RunsAcmeRequests;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
+use Tests\Deprecated\Support\Entries\Caller;
+use Tests\Deprecated\Support\Entries\GuardedRouteEntryTestCase;
+use Tests\Deprecated\Support\Entries\RouteCall;
+use Tests\Deprecated\Support\Processes\RunsAcmeRequests;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 
 /**
  * The owner approves a rule proposal at the revisions the page showed.

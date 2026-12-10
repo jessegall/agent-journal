@@ -13,10 +13,10 @@ use App\Processes\Models\OutputAssessment;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\ResultReceipt;
 use App\Processes\Models\SegmentRun;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\Processes\StartsWithApprovedAcmePair;
-use Tests\Support\RefreshHookDatabase;
-use Tests\Support\TestId;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\Processes\StartsWithApprovedAcmePair;
+use Tests\Deprecated\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\TestId;
 use Tests\TestCase;
 
 /**

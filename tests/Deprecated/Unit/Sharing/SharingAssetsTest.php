@@ -11,7 +11,7 @@ use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 use Carbon\CarbonImmutable;
 use Tests\Deprecated\Commands\Sharing\SharingTestCase;
-use Tests\Support\Files\UsesTemporaryRootFolders;
+use Tests\Deprecated\Support\Files\UsesTemporaryRootFolders;
 
 /**
  * The share reader's manifest is read through the funnel: once while it is unchanged, again after a build rewrote it,

@@ -8,8 +8,8 @@ use App\Projects\Commands\RequestProjectExport\RequestProjectExportCommand;
 use App\Projects\Dtos\ProjectExport;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Project\ProjectExportCatalogue;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

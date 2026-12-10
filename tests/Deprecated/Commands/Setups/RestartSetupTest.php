@@ -7,8 +7,8 @@ namespace Tests\Deprecated\Commands\Setups;
 use App\Setups\Commands\CompleteSetup\CompleteSetupCommand;
 use App\Setups\Commands\RestartSetup\RestartSetupCommand;
 use App\Setups\Enums\SetupStatus;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

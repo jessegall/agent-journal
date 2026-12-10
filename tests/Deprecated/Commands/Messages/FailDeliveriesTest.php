@@ -11,8 +11,8 @@ use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\StartRefusalType;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
 #[TestsCommand(FailDeliveriesCommand::class)]

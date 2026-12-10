@@ -15,7 +15,7 @@ use Spatie\LaravelData\Dto;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
-use Tests\Support\ScanCache\ParsedFile;
+use Tests\Deprecated\Support\ScanCache\ParsedFile;
 
 /**
  * Every class outside the old code is named for what it is in plain programming terms (owner 69314, 69322): a Data

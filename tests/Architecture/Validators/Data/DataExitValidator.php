@@ -21,7 +21,7 @@ use Tests\Fixtures\DataExits\Data\RefundRecord;
 use Tests\Fixtures\DataExits\Data\ReturnNote;
 use Tests\Fixtures\DataExits\Data\ShipmentReceipt;
 use Tests\Fixtures\DataExits\Data\SummaryData;
-use Tests\Support\ScanCache\ParsedFile;
+use Tests\Deprecated\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Tools\DataBases;
 

@@ -9,13 +9,13 @@ use App\Agents\Models\Agent;
 use Tests\Fixtures\Domains\Counting\CountingDomain;
 use Tests\Fixtures\Hooks\TestFailure;
 use Tests\Fixtures\Seeding\ReviewerJoin;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
-use Tests\Support\Seeding\Enums\FixtureRefusalType;
-use Tests\Support\Seeding\Exceptions\FixtureRefused;
-use Tests\Support\Seeding\ScenarioRequirement;
-use Tests\Support\Seeding\StartScenario;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Seeding\Enums\FixtureRefusalType;
+use Tests\Deprecated\Support\Seeding\Exceptions\FixtureRefused;
+use Tests\Deprecated\Support\Seeding\ScenarioRequirement;
+use Tests\Deprecated\Support\Seeding\StartScenario;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 use Tests\TestCase;
 
 /**

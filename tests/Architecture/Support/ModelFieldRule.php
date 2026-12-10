@@ -11,7 +11,7 @@ use Illuminate\Support\Str;
 use Spatie\LaravelData\Contracts\BaseData;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Tests\Architecture\Engine\ArchitectureTester;
-use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Deprecated\Support\ScanCache\DomainFileReader;
 
 /**
  * A model's fields go out only through its one Resource: a value that is no Resource of the model, built from the

@@ -17,11 +17,11 @@ use App\States\ReplyMessageState;
 use App\States\StartPayloads\ReplyMessageStart;
 use App\States\StateBuilder;
 use Tests\Fixtures\Hooks\ListedCommandParser;
-use Tests\Support\Assertions\StateAssert;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsState;
-use Tests\Support\Seeding\SessionHook;
-use Tests\Support\Seeding\StateHandle;
+use Tests\Deprecated\Support\Assertions\StateAssert;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsState;
+use Tests\Deprecated\Support\Seeding\SessionHook;
+use Tests\Deprecated\Support\Seeding\StateHandle;
 use Tests\TestCase;
 
 /**

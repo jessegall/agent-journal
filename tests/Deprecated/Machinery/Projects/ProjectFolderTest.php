@@ -7,8 +7,8 @@ namespace Tests\Deprecated\Machinery\Projects;
 use App\Projects\Enums\ProjectFolderStatus;
 use App\Projects\Models\ProjectFolder;
 use Illuminate\Database\UniqueConstraintViolationException;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

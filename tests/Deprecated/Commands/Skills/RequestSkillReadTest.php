@@ -11,8 +11,8 @@ use App\Skills\Dtos\SkillDraft;
 use App\Skills\Enums\GenerationStatus;
 use App\Skills\Exceptions\SkillReadRefused;
 use App\Skills\Models\SkillGeneration;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

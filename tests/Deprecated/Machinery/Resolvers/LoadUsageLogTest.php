@@ -14,8 +14,8 @@ use PhpOption\None;
 use PhpOption\Some;
 use Tests\Fixtures\Resolvers\AgentPick;
 use Tests\Fixtures\Resolvers\LoadedAgentReader;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

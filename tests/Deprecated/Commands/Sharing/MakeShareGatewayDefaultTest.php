@@ -12,10 +12,10 @@ use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Support\Gateways\Data\GatewayConfigurationPin;
 use App\Sharing\Support\ShareGatewayRegistry;
 use Illuminate\Support\Str;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
-use Tests\Support\Sharing\FakeShareGateway;
-use Tests\Support\Sharing\UnconfiguredShareGateway;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Sharing\FakeShareGateway;
+use Tests\Deprecated\Support\Sharing\UnconfiguredShareGateway;
 use Tests\Deprecated\Commands\Sharing\SharingTestCase;
 
 /**

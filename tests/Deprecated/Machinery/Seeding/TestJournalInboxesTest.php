@@ -11,11 +11,11 @@ use App\Notifications\Commands\MarkNotificationsRead\MarkNotificationsReadComman
 use App\Notifications\Dtos\NotificationReceiptReference;
 use App\Resolvers\Inboxes\InboxResolver;
 use PHPUnit\Framework\AssertionFailedError;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\Seeding\Enums\FixtureRefusalType;
-use Tests\Support\Seeding\Exceptions\FixtureRefused;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\Seeding\Enums\FixtureRefusalType;
+use Tests\Deprecated\Support\Seeding\Exceptions\FixtureRefused;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 use Tests\TestCase;
 
 /**

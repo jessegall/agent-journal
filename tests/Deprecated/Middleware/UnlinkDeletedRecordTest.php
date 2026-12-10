@@ -7,8 +7,8 @@ namespace Tests\Deprecated\Middleware;
 use App\Bus\Middleware\UnlinkDeletedRecord;
 use App\Records\Models\Link;
 use Tests\Fixtures\Modules\DispatchFixture\Commands\ReadDispatchResult\ReadDispatchResultCommand;
-use Tests\Support\Bus\UsesRecordWrites;
-use Tests\Support\Entries\Attributes\TestsMiddleware;
+use Tests\Deprecated\Support\Bus\UsesRecordWrites;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMiddleware;
 use Tests\TestCase;
 
 #[TestsMiddleware(UnlinkDeletedRecord::class)]

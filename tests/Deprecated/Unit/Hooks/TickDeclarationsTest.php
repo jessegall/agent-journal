@@ -21,7 +21,7 @@ use Tests\Fixtures\Hooks\Ticks\ScriptedOccurrenceGuard;
 use Tests\Fixtures\Hooks\Ticks\ScriptedTickState;
 use Tests\Fixtures\Hooks\Ticks\TickState;
 use Tests\Fixtures\Hooks\Ticks\UnreadState;
-use Tests\Support\TestActorFactory;
+use Tests\Deprecated\Support\TestActorFactory;
 
 /**
  * A state type ticks only when its state class carries the Ticks attribute; a tick answers a few

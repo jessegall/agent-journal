@@ -11,11 +11,11 @@ use App\Skills\Dtos\SectionDraft;
 use App\Skills\Dtos\SkillDraft;
 use App\Skills\Enums\GenerationStatus;
 use App\Skills\Models\SkillGeneration;
-use Tests\Support\Agents\TestAgent;
-use Tests\Support\Agents\TestSession;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\Agents\TestAgent;
+use Tests\Deprecated\Support\Agents\TestSession;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 use Tests\TestCase;
 
 /**

@@ -12,8 +12,8 @@ use Tests\Architecture\Support\ViolationType;
 use Tests\Architecture\TestCase;
 use Tests\Architecture\Validators\Domains\TableUseValidator;
 use Tests\Fixtures\Boundary\Tables\Tasks\Models\Task;
-use Tests\Support\ScanCache\ParsedFile;
-use Tests\Support\TimeLimits\TimeLimit;
+use Tests\Deprecated\Support\ScanCache\ParsedFile;
+use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 
 #[TimeLimit(seconds: 15, reason: 'It parses the project files it judges.')]
 final class TableValidatorTest extends TestCase

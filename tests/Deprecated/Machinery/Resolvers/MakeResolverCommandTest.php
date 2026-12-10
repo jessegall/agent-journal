@@ -11,7 +11,7 @@ use App\Support\Reflection\Reflector;
 use App\Support\Resolver\ModelResolver;
 use Illuminate\Filesystem\Filesystem;
 use Tests\Fixtures\ModelReads\Models\NoteLine;
-use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
 
 /**

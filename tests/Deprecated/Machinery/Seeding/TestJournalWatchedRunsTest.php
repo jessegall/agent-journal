@@ -10,9 +10,9 @@ use App\Processes\Events\ProcessRunConsumed;
 use App\Projects\Dtos\ProjectSelection;
 use App\Shell\Enums\ShellCommandGroup;
 use App\States\StackTransaction;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 use Tests\TestCase;
 
 /**

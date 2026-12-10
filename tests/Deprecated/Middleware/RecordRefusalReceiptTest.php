@@ -17,8 +17,8 @@ use Tests\Fixtures\Modules\Notes\Commands\IgnoreFailedNote\IgnoreFailedNoteComma
 use Tests\Fixtures\Modules\Notes\Commands\RefuseNote\RefuseNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\WriteNote\WriteNoteCommand;
 use Tests\Fixtures\Modules\Notes\Exceptions\NoteRefused;
-use Tests\Support\Bus\RunsModuleCommands;
-use Tests\Support\Entries\Attributes\TestsMiddleware;
+use Tests\Deprecated\Support\Bus\RunsModuleCommands;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMiddleware;
 use Tests\TestCase;
 
 /**

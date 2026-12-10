@@ -18,11 +18,11 @@ use Illuminate\Database\ConnectionInterface;
 use Illuminate\Events\Dispatcher;
 use Tests\Fixtures\Hooks\AfterCommitStateEvent;
 use Tests\Fixtures\Modules\Notes\Events\NoteWritten;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\Exceptions\SimulatedFailure;
-use Tests\Support\RefreshHookDatabase;
-use Tests\Support\TestActorFactory;
-use Tests\Support\TestId;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\Exceptions\SimulatedFailure;
+use Tests\Deprecated\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\TestActorFactory;
+use Tests\Deprecated\Support\TestId;
 use Tests\TestCase;
 
 #[TestsMachinery(StateEventScope::class)]

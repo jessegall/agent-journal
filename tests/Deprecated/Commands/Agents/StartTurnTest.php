@@ -14,8 +14,8 @@ use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\TurnAdmission;
 use App\Sessions\Enums\TurnStatus;
 use App\Sessions\Models\TurnOriginReceipt;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

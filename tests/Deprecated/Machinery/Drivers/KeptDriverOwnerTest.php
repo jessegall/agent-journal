@@ -32,10 +32,10 @@ use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
-use Tests\Support\Docker\AgentContainerRecording;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
-use Tests\Support\TimeLimits\TimeLimit;
+use Tests\Deprecated\Support\Docker\AgentContainerRecording;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 use Tests\TestCase;
 
 /**

@@ -7,8 +7,8 @@ namespace Tests\Deprecated\Commands\Access;
 use App\Access\Commands\DisableUser\DisableUserCommand;
 use App\Access\Commands\EnableUser\EnableUserCommand;
 use App\Records\Exceptions\RecordUnavailable;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

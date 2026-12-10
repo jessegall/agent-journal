@@ -21,9 +21,9 @@ use App\Support\Reflection\CatalogueReflectorFactory;
 use Tests\Fixtures\Domains\Migration\MigrationDomain;
 use Tests\Fixtures\Domains\Reviews\ReviewsDomain;
 use Tests\Fixtures\Domains\Reviews\Settings\ReviewSetting;
-use Tests\Support\Settings\ChangesReviewsSettings;
-use Tests\Support\TestId;
-use Tests\Support\UsesSecondConnection;
+use Tests\Deprecated\Support\Settings\ChangesReviewsSettings;
+use Tests\Deprecated\Support\TestId;
+use Tests\Deprecated\Support\UsesSecondConnection;
 use Tests\TestCase;
 
 /**

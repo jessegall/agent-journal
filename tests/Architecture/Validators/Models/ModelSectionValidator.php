@@ -9,7 +9,7 @@ use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\ModelClasses;
 use Tests\Architecture\Support\ModelSections;
-use Tests\Support\ScanCache\ParsedFile;
+use Tests\Deprecated\Support\ScanCache\ParsedFile;
 
 /**
  * An Eloquent model's methods sit in marked sections in a fixed order, each holding one kind of method. Per file it

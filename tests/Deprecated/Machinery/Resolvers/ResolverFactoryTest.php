@@ -12,7 +12,7 @@ use Tests\Fixtures\Resolvers\AgentPick;
 use Tests\Fixtures\Resolvers\ContainerBuiltAgentReader;
 use Tests\Fixtures\Resolvers\EveryUserReader;
 use Tests\Fixtures\Resolvers\LoadedAgentReader;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 use Tests\Machinery\Resolvers\TestsMachinery;
 

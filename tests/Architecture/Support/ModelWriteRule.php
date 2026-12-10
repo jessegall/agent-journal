@@ -8,7 +8,7 @@ use App\Support\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Tests\Architecture\Engine\ArchitectureTester;
-use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Deprecated\Support\ScanCache\DomainFileReader;
 
 /**
  * The writes of every Eloquent model of the given folders outside its own row, found by ModelWriteScan in the

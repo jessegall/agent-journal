@@ -10,8 +10,8 @@ use App\Http\Navigation\Support\DraftBuilderRegistry;
 use App\Messages\Data\DraftQuestionsData;
 use App\Support\Exceptions\DraftBuilderMissing;
 use Tests\Fixtures\ClientDeclarations\StubDraftBuilder;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

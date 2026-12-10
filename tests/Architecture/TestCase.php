@@ -7,7 +7,7 @@ namespace Tests\Architecture;
 use App\Domains\DomainRegistry;
 use Tests\Architecture\Engine\ArchitectureAssertions;
 use Tests\Architecture\Engine\ArchitectureTester;
-use Tests\Support\TimeLimits\TestAlarm;
+use Tests\Deprecated\Support\TimeLimits\TestAlarm;
 use Tests\TestCase as BaseTestCase;
 
 /**

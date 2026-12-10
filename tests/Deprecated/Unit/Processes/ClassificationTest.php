@@ -16,7 +16,7 @@ use App\Shell\Enums\OutputRequirement;
 use App\Shell\Enums\ShellClass;
 use App\Shell\Enums\ShellType;
 use App\Shell\Enums\UnresolvedType;
-use Tests\Support\Processes\ParsesBashLines;
+use Tests\Deprecated\Support\Processes\ParsesBashLines;
 use Tests\TestCase;
 
 /**

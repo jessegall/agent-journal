@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Exceptions;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Tests\Fixtures\Contracts\RecordRenamed;
-use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
 
 /**

@@ -7,8 +7,8 @@ namespace Tests\Architecture\Support\EntryPoints;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
-use Tests\Support\Agents\HostContract;
-use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Deprecated\Support\Agents\HostContract;
+use Tests\Deprecated\Support\ScanCache\DomainFileReader;
 
 /**
  * The page requests the frontend tests recorded under tests/Contracts/page-requests, each matched to the route method

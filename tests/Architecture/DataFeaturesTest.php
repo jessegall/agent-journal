@@ -9,9 +9,9 @@ use Tests\Architecture\Support\DataFeatureScan;
 use Tests\Architecture\Support\MappedCollectionRule;
 use Tests\Architecture\Support\RenamingToArrayRule;
 use Tests\Architecture\Support\ValueConstructorScan;
-use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
-use Tests\Support\TimeLimits\TimeLimit;
+use Tests\Deprecated\Support\ScanCache\DomainFileReader;
+use Tests\Deprecated\Support\ScanCache\ScanCache;
+use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 
 /**
  * Code does not redo by hand what a Spatie Data declares. DataFeatureScan owns appending after export, removing

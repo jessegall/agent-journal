@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Deprecated\Mcp;
 
 use App\Mcp\Tools\InboxHistoryTool;
-use Tests\Support\Entries\Attributes\TestsMcpTool;
-use Tests\Support\Entries\McpToolEntryTestCase;
-use Tests\Support\Entries\ToolCall;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMcpTool;
+use Tests\Deprecated\Support\Entries\McpToolEntryTestCase;
+use Tests\Deprecated\Support\Entries\ToolCall;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 
 /**
  * An agent reads the newest messages of its inbox, read or not, newest first, and pages further back with the

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Deprecated\Wire\Installation;
 
 use Illuminate\Support\Facades\File;
-use Tests\Support\Entries\Attributes\OverTheWire;
-use Tests\Support\Installation\MockHostSupervisor;
-use Tests\Support\Installation\MockInstallation;
+use Tests\Deprecated\Support\Entries\Attributes\OverTheWire;
+use Tests\Deprecated\Support\Installation\MockHostSupervisor;
+use Tests\Deprecated\Support\Installation\MockInstallation;
 use Tests\TestCase;
 
 #[OverTheWire]

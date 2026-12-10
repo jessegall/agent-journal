@@ -7,12 +7,12 @@ namespace Tests\Deprecated\Routes\Processes;
 use App\Shell\Commands\RefuseRuleProposal\RefuseRuleProposalCommand;
 use App\Shell\Models\RuleProposal;
 use App\Support\Data\RecordIdentity;
-use Tests\Support\Entries\Attributes\TestsRoute;
-use Tests\Support\Entries\Caller;
-use Tests\Support\Entries\GuardedRouteEntryTestCase;
-use Tests\Support\Entries\RouteCall;
-use Tests\Support\Processes\RunsAcmeRequests;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
+use Tests\Deprecated\Support\Entries\Caller;
+use Tests\Deprecated\Support\Entries\GuardedRouteEntryTestCase;
+use Tests\Deprecated\Support\Entries\RouteCall;
+use Tests\Deprecated\Support\Processes\RunsAcmeRequests;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 
 /**
  * The owner rejects a rule proposal with a reason.

@@ -15,11 +15,11 @@ use App\Setups\Commands\EnterSetups\EnterSetupsCommand;
 use App\Setups\Models\SetupRun;
 use App\Setups\SetupCatalogue;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Entries\Attributes\TestsRoute;
-use Tests\Support\Entries\Caller;
-use Tests\Support\Entries\GuardedRouteEntryTestCase;
-use Tests\Support\Entries\RouteCall;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
+use Tests\Deprecated\Support\Entries\Caller;
+use Tests\Deprecated\Support\Entries\GuardedRouteEntryTestCase;
+use Tests\Deprecated\Support\Entries\RouteCall;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 
 /**
  * A setup run shows the page of the step it is at, with where the owner stands in it.

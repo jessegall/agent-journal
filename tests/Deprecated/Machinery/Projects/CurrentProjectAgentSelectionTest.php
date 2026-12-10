@@ -13,11 +13,11 @@ use App\Projects\CurrentProject;
 use App\Projects\Dtos\ProjectSelection;
 use App\States\Data\StackTarget;
 use RuntimeException;
-use Tests\Support\CountsQueries;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\Projects\BuildsCurrentProject;
-use Tests\Support\RefreshHookDatabase;
-use Tests\Support\Seeding\NoProject;
+use Tests\Deprecated\Support\CountsQueries;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\Projects\BuildsCurrentProject;
+use Tests\Deprecated\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Seeding\NoProject;
 use Tests\TestCase;
 
 /**

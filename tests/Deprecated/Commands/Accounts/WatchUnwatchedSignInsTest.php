@@ -10,8 +10,8 @@ use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Jobs\WatchSignIn;
 use App\Drivers\DriverKey;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

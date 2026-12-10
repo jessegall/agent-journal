@@ -7,8 +7,8 @@ namespace Tests\Architecture\Support;
 use PhpParser\Node\Stmt\Namespace_;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
-use Tests\Support\ScanCache\NodeIndex;
-use Tests\Support\ScanCache\ParsedFile;
+use Tests\Deprecated\Support\ScanCache\NodeIndex;
+use Tests\Deprecated\Support\ScanCache\ParsedFile;
 
 /**
  * The namespaces a file declares, each with its line; the global namespace has an empty name.

@@ -6,7 +6,7 @@ namespace Tests\Deprecated\Machinery\Architecture;
 
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\CommandTestRequestScan;
-use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Deprecated\Support\ScanCache\DomainFileReader;
 use Tests\TestCase;
 
 /**

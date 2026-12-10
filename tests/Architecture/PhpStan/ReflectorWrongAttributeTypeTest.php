@@ -9,7 +9,7 @@ use Symfony\Component\Process\Process;
 use Tests\Fixtures\PhpStan\ReflectorWrongAttributeType;
 use Tests\Fixtures\Reflection\Attributes\DerivedMarker;
 use Tests\Fixtures\Reflection\Attributes\Marker;
-use Tests\Support\TimeLimits\TimeLimit;
+use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 
 /**
  * An attribute read as one class and handed where another is wanted is reported by PHPStan, so the inferred attribute

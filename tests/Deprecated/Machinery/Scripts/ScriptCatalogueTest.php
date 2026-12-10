@@ -10,7 +10,7 @@ use App\Domains\ScriptCatalogue;
 use App\Sessions\Contracts\AgentProfileReader;
 use App\States\Contracts\ScriptMomentRunner;
 use Illuminate\Support\Facades\Route;
-use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
 
 #[TestsMachinery(ScriptCatalogue::class)]

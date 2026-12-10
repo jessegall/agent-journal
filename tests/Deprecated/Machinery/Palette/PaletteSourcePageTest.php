@@ -6,8 +6,8 @@ namespace Tests\Deprecated\Machinery\Palette;
 
 use App\Http\Palette\Data\SearchSourcesInput;
 use App\Http\Palette\PaletteSourcePage;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

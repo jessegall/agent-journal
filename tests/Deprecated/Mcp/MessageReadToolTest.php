@@ -7,10 +7,10 @@ namespace Tests\Deprecated\Mcp;
 use App\Mcp\Tools\MessageReadTool;
 use App\Messages\Commands\ReadMessage\ReadMessageCommand;
 use App\Messages\ShownMessage;
-use Tests\Support\Entries\Attributes\TestsMcpTool;
-use Tests\Support\Entries\McpToolEntryTestCase;
-use Tests\Support\Entries\ToolCall;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMcpTool;
+use Tests\Deprecated\Support\Entries\McpToolEntryTestCase;
+use Tests\Deprecated\Support\Entries\ToolCall;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 
 /**
  * An agent reads one message of its inbox: the tool sends the one read command and shows the message it answers.

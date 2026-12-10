@@ -13,12 +13,12 @@ use App\Drivers\Hooks\GuardedCall;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Enums\RootFolder;
 use App\Support\Inputs\Data\HookIdentity;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsHook;
-use Tests\Support\Files\UsesTemporaryRootFolders;
-use Tests\Support\ProgramFixture;
-use Tests\Support\Skills\NewestSessionViewsScope;
-use Tests\Support\TestId;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsHook;
+use Tests\Deprecated\Support\Files\UsesTemporaryRootFolders;
+use Tests\Deprecated\Support\ProgramFixture;
+use Tests\Deprecated\Support\Skills\NewestSessionViewsScope;
+use Tests\Deprecated\Support\TestId;
 use Tests\TestCase;
 
 /**

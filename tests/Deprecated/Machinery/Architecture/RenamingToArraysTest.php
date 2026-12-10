@@ -6,8 +6,8 @@ namespace Tests\Deprecated\Machinery\Architecture;
 
 use Tests\Architecture\Support\RenamingToArrayRule;
 use Tests\Architecture\TestCase;
-use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\TimeLimits\TimeLimit;
+use Tests\Deprecated\Support\ScanCache\DomainFileReader;
+use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 
 /**
  * A Data, Dto or Resource renames its output with #[MapOutputName], never by overriding toArray() only to rename.

@@ -8,10 +8,10 @@ use App\Mcp\Tools\RetryProcessTool;
 use App\Processes\Commands\RetryProcessRun\RetryProcessRunCommand;
 use App\Support\Data\RecordIdentity;
 use Illuminate\Support\Str;
-use Tests\Support\Entries\Attributes\TestsMcpTool;
-use Tests\Support\Entries\McpToolEntryTestCase;
-use Tests\Support\Entries\ToolCall;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMcpTool;
+use Tests\Deprecated\Support\Entries\McpToolEntryTestCase;
+use Tests\Deprecated\Support\Entries\ToolCall;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 
 #[TestsMcpTool(RetryProcessTool::class)]
 final class RetryProcessToolTest extends McpToolEntryTestCase

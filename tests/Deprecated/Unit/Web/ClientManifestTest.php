@@ -14,7 +14,7 @@ use App\Support\Types\TypeOwnerMap;
 use Illuminate\Support\Facades\File;
 use Tests\Fixtures\ClientDeclarations\ClientDeclaration\ClientDeclarationDomain;
 use Tests\Fixtures\ClientDeclarations\PageSelection\PageSelectionDomain;
-use Tests\Support\UsesTemporaryFolder;
+use Tests\Deprecated\Support\UsesTemporaryFolder;
 use Tests\TestCase;
 use Throwable;
 

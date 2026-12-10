@@ -8,8 +8,8 @@ use App\Agents\Commands\ChangeAgentRunSettings\ChangeAgentRunSettingsCommand;
 use App\Agents\Exceptions\SessionSettingRefused;
 use App\Drivers\Exceptions\TerminalDriverFixed;
 use Illuminate\Support\Str;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

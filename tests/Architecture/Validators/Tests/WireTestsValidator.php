@@ -7,7 +7,7 @@ namespace Tests\Architecture\Validators\Tests;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
-use Tests\Support\ScanCache\ParsedFile;
+use Tests\Deprecated\Support\ScanCache\ParsedFile;
 
 /**
  * A test of what crosses the wire lives in tests/Wire and says so with #[OverTheWire]; every test there says so too. No

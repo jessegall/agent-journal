@@ -6,8 +6,8 @@ namespace Tests\Deprecated\Commands\Processes;
 
 use App\Processes\Commands\AdvanceLiveReader\AdvanceLiveReaderCommand;
 use App\Processes\Dtos\SegmentKey;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

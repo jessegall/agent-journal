@@ -9,8 +9,8 @@ use App\Records\Commands\RemoveLinks\RemoveLinksCommand;
 use App\Records\Dtos\RecordPair;
 use App\Records\Models\Link;
 use App\Support\Data\RecordIdentity;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

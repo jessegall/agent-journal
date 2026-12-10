@@ -9,7 +9,7 @@ use App\Http\Layouts\Agents\AgentShowPageLayout;
 use Illuminate\Container\Container;
 use Illuminate\Http\Request;
 use Tests\Fixtures\ChildPages\RequestPathActionSource;
-use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
 
 /**

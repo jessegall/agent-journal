@@ -7,7 +7,7 @@ namespace Tests;
 use App\Support\Files\Enums\RootFolder;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Application;
-use Tests\Support\HookDatabase;
+use Tests\Deprecated\Support\HookDatabase;
 
 /**
  * The application Laravel's parallel runner boots for each process before any worker runs; it checks the base hook

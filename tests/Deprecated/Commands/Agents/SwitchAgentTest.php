@@ -12,8 +12,8 @@ use App\Drivers\Exceptions\TerminalStartRefused;
 use App\Resolvers\Agents\AgentResolver;
 use App\Sessions\Commands\EndAgentSession\EndAgentSessionCommand;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

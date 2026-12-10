@@ -8,11 +8,11 @@ use App\Http\Data\LoginInput;
 use App\Http\Pages\Login\LoginPage;
 use Inertia\Support\SessionKey;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\Entries\Attributes\TestsRoute;
-use Tests\Support\Entries\Caller;
-use Tests\Support\Entries\GuardedRouteEntryTestCase;
-use Tests\Support\Entries\RouteCall;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
+use Tests\Deprecated\Support\Entries\Caller;
+use Tests\Deprecated\Support\Entries\GuardedRouteEntryTestCase;
+use Tests\Deprecated\Support\Entries\RouteCall;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 
 /**
  * The entry test of GET login: a guest reaches it on a journal with an account, and is led into setup on one with none;

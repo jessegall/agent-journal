@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Illuminate\Contracts\Console\Kernel;
 use Tests\Architecture\Support\ProjectNames;
 use Tests\Architecture\TestCase;
-use Tests\Support\AffectedTestPicker;
+use Tests\Deprecated\Support\AffectedTestPicker;
 
 /*
  * Runs the tests nearest to the changed files, found through the code's syntax trees, up to the most test methods an

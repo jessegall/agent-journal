@@ -9,9 +9,9 @@ use App\Drivers\Claude\ClaudeAdapter;
 use App\Drivers\Hooks\Data\HookResponse;
 use App\Drivers\Hooks\DriverReplyShape;
 use App\Drivers\Hooks\Enums\HookEvent;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsHook;
-use Tests\Support\ProgramFixture;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsHook;
+use Tests\Deprecated\Support\ProgramFixture;
 use Tests\TestCase;
 
 /**

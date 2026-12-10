@@ -11,7 +11,7 @@ use Tests\Fixtures\Reflection\ReadonlyReflectingPackage;
 use Tests\Fixtures\Reflection\ReflectingPackage;
 use Tests\Fixtures\Reflection\ReflectingPackageChild;
 use Tests\Fixtures\Reflection\ReflectingSize;
-use Tests\Support\ReflectionTestCase;
+use Tests\Deprecated\Support\ReflectionTestCase;
 
 /**
  * The Reflects trait reflects the class that calls it, a subclass as itself, or the target it is given, and adds no

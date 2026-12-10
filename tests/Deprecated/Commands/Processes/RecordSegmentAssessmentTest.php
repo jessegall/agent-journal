@@ -14,9 +14,9 @@ use App\Processes\Events\EvidenceFoundInvalid;
 use App\Processes\Models\ResultReceipt;
 use App\Processes\Models\SegmentRun;
 use Illuminate\Support\Facades\Event;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\Processes\StartsWithApprovedAcmePair;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\Processes\StartsWithApprovedAcmePair;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

@@ -9,8 +9,8 @@ use App\Drivers\Hooks\Exceptions\StateEventReentry;
 use App\Drivers\Hooks\StateEvents\StateEventActivity;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\Modules\Notes\Events\NoteWritten;
-use Tests\Support\Projects\BuildsCurrentProject;
-use Tests\Support\TestActorFactory;
+use Tests\Deprecated\Support\Projects\BuildsCurrentProject;
+use Tests\Deprecated\Support\TestActorFactory;
 
 final class StateEventActivityTest extends TestCase
 {

@@ -18,7 +18,7 @@ use PhpOption\Option;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
-use Tests\Support\ScanCache\ParsedFile;
+use Tests\Deprecated\Support\ScanCache\ParsedFile;
 
 /**
  * A pipeline is the definition of a run of steps, or the adapter that runs one; a pipe is one step and never runs a

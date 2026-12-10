@@ -7,10 +7,10 @@ namespace Tests\Deprecated\Machinery\Settings;
 use App\Domains\DomainRegistry;
 use App\Settings\Contracts\SettingsCatalogue;
 use App\Settings\Exceptions\SettingsOwnerUnknown;
-use Tests\Support\CountsQueries;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
-use Tests\Support\Settings\UsesReviewsSettings;
+use Tests\Deprecated\Support\CountsQueries;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Settings\UsesReviewsSettings;
 use Tests\TestCase;
 
 /**

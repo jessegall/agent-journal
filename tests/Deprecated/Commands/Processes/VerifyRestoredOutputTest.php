@@ -10,10 +10,10 @@ use App\Processes\Models\OutputChunk;
 use App\Processes\Models\SegmentRun;
 use App\Processes\OutputRecorder;
 use Illuminate\Support\Facades\Storage;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\Processes\RunsAcmeRequests;
-use Tests\Support\RefreshHookDatabase;
-use Tests\Support\TestId;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\Processes\RunsAcmeRequests;
+use Tests\Deprecated\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\TestId;
 use Tests\TestCase;
 
 /**

@@ -6,8 +6,8 @@ namespace Tests\Deprecated\Commands\Notifications;
 
 use App\Notifications\Commands\ChangeNotificationReceipt\ChangeNotificationReceiptCommand;
 use App\Notifications\Enums\ReceiptChange;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 #[TestsCommand(ChangeNotificationReceiptCommand::class)]

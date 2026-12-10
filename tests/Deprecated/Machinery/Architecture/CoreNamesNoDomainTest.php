@@ -11,8 +11,8 @@ use Tests\Architecture\Support\CoreDomainText;
 use Tests\Architecture\Support\IdentifierScan;
 use Tests\Architecture\TestCase;
 use Tests\Architecture\Validators\Domains\CoreNamesDomainValidator;
-use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\TimeLimits\TimeLimit;
+use Tests\Deprecated\Support\ScanCache\DomainFileReader;
+use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 
 /**
  * Core never names a domain, read as text, in its code, config, routes, migrations, frontend or test support, and its

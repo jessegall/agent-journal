@@ -9,8 +9,8 @@ use App\Shell\Commands\InstallShippedReader\InstallShippedReaderCommand;
 use App\Shell\Enums\ProposalStatus;
 use App\Shell\Models\RuleProposal;
 use App\Shell\Rules\ShippedReaderCatalogue;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

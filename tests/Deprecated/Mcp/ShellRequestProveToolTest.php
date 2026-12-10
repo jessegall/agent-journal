@@ -8,11 +8,11 @@ use App\Mcp\Tools\ShellRequestProveTool;
 use App\Shell\Commands\ProveReader\ProveReaderCommand;
 use App\Support\Data\RecordIdentity;
 use Illuminate\Support\Str;
-use Tests\Support\Entries\Attributes\TestsMcpTool;
-use Tests\Support\Entries\McpToolEntryTestCase;
-use Tests\Support\Entries\ToolCall;
-use Tests\Support\Processes\HoldsShellRequests;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMcpTool;
+use Tests\Deprecated\Support\Entries\McpToolEntryTestCase;
+use Tests\Deprecated\Support\Entries\ToolCall;
+use Tests\Deprecated\Support\Processes\HoldsShellRequests;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 
 /**
  * An agent proves a reader on its runs: the tool sends the one prove command and names the proof it made.

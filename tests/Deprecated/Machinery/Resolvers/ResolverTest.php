@@ -11,8 +11,8 @@ use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Support\Facades\DB;
 use Tests\Fixtures\Resolvers\LockedUserReader;
 use Tests\Fixtures\Resolvers\SignedInUserGreeting;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

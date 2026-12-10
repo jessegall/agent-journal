@@ -16,7 +16,7 @@ use PhpParser\Node\Name;
 use PhpParser\Node\NullableType;
 use PhpParser\Node\Stmt;
 use PhpParser\Node\UnionType;
-use Tests\Support\ScanCache\NodeIndex;
+use Tests\Deprecated\Support\ScanCache\NodeIndex;
 
 /**
  * The types an expression's value is declared to be, read from a parsed tree without type inference. 'string' marks

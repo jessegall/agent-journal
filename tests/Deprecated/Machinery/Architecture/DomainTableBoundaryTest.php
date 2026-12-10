@@ -11,7 +11,7 @@ use Tests\Architecture\Support\RawRecordAccess;
 use Tests\Architecture\Support\Violation;
 use Tests\Architecture\TestCase;
 use Tests\Architecture\Validators\Domains\TableUseValidator;
-use Tests\Support\TimeLimits\TimeLimit;
+use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 
 /**
  * Every domain and Core uses only its own tables; another owner's table is reached through what that owner exports.

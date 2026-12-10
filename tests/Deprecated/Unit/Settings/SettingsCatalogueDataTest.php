@@ -24,7 +24,7 @@ use App\Support\Reflection\ReflectedProperty;
 use App\Support\Reflection\Reflector;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Deprecated\Support\ScanCache\DomainFileReader;
 use Tests\TestCase;
 
 /**

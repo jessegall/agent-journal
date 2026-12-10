@@ -9,9 +9,9 @@ use App\Messages\Events\MessageHandlingGranted;
 use App\Messages\Models\Message;
 use App\Messages\Models\MessageHandling;
 use Illuminate\Support\Facades\Event;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\MessageWorkSetup;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\MessageWorkSetup;
 use Tests\TestCase;
 
 /**

@@ -13,7 +13,7 @@ use App\Actors\ActorStore;
 use App\Projects\CurrentProject;
 use App\Projects\Dtos\ProjectSelection;
 use PHPUnit\Framework\TestCase;
-use Tests\Support\Projects\BuildsCurrentProject;
+use Tests\Deprecated\Support\Projects\BuildsCurrentProject;
 
 /**
  * How CurrentProject answers for the journal, a user and no actor; an agent's own project is read in

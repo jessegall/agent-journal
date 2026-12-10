@@ -8,8 +8,8 @@ use App\Agents\Commands\RecordTurnStage\RecordTurnStageCommand;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\TurnStage;
 use Carbon\CarbonImmutable;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

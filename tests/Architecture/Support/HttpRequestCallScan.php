@@ -11,7 +11,7 @@ use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
-use Tests\Support\ScanCache\NodeIndex;
+use Tests\Deprecated\Support\ScanCache\NodeIndex;
 
 /**
  * The requests a class sends through Laravel's HTTP client: a get, post, put, patch or delete whose chain starts at

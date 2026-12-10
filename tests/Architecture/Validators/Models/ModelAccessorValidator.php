@@ -9,7 +9,7 @@ use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\ModelAccessors;
 use Tests\Architecture\Support\ModelClasses;
-use Tests\Support\ScanCache\ParsedFile;
+use Tests\Deprecated\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Tools\ModelAnswersToAccessors;
 
 /**

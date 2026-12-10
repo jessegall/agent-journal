@@ -13,7 +13,7 @@ use App\Sharing\Support\Gateways\GatewayStarter;
 use Illuminate\Process\Factory as Processes;
 use Illuminate\Process\FakeInvokedProcess;
 use Tests\Deprecated\Commands\Sharing\SharingTestCase;
-use Tests\Support\Sharing\FakeShareGateway;
+use Tests\Deprecated\Support\Sharing\FakeShareGateway;
 
 /**
  * The one start every gateway opens through: a confirmed address keeps the program for the run under its endpoint

@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Tests\Deprecated\Machinery\Seeding;
 
 use Carbon\CarbonImmutable;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
-use Tests\Support\Seeding\TestJournal;
-use Tests\Support\Sharing\FakeShareGateway;
-use Tests\Support\TestActorFactory;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\Sharing\FakeShareGateway;
+use Tests\Deprecated\Support\TestActorFactory;
 use Tests\TestCase;
 
 /**

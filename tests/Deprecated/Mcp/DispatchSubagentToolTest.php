@@ -9,10 +9,10 @@ use App\Agents\Data\DispatchedAgentData;
 use App\Agents\Dtos\AgentDispatch;
 use App\Mcp\Tools\DispatchSubagentTool;
 use Illuminate\Support\Str;
-use Tests\Support\Entries\Attributes\TestsMcpTool;
-use Tests\Support\Entries\McpToolEntryTestCase;
-use Tests\Support\Entries\ToolCall;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMcpTool;
+use Tests\Deprecated\Support\Entries\McpToolEntryTestCase;
+use Tests\Deprecated\Support\Entries\ToolCall;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 
 /**
  * An agent dispatches a child: the tool makes the dispatch from its arguments whole and sends the one dispatch

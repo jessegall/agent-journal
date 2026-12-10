@@ -6,10 +6,10 @@ namespace Tests\Deprecated\Routes\Settings;
 
 use App\Settings\Commands\SaveSettings\SaveSettingsCommand;
 use App\Settings\Dtos\SubmittedSetting;
-use Tests\Support\Entries\Attributes\TestsRoute;
-use Tests\Support\Entries\GuardedRouteEntryTestCase;
-use Tests\Support\Entries\RouteCall;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
+use Tests\Deprecated\Support\Entries\GuardedRouteEntryTestCase;
+use Tests\Deprecated\Support\Entries\RouteCall;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 
 /**
  * The owner saves the settings page of one owner as one action, with the values the form sent and the revision the

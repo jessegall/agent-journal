@@ -8,7 +8,7 @@ use App\Http\Requests\DataFormRequest;
 use Illuminate\Validation\ValidationException;
 use Tests\Fixtures\DataForms\ReleaseFormRequest;
 use Tests\Fixtures\DataForms\ReleaseStep;
-use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
 
 /**

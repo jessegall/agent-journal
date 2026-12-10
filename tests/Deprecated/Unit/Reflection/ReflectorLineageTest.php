@@ -14,7 +14,7 @@ use Tests\Fixtures\Reflection\MemberPackageChild;
 use Tests\Fixtures\Reflection\Package;
 use Tests\Fixtures\Reflection\PackageSize;
 use Tests\Fixtures\Reflection\Stamped;
-use Tests\Support\ReflectionTestCase;
+use Tests\Deprecated\Support\ReflectionTestCase;
 
 /**
  * A Reflector walks its parents only when asked, names its traits, and answers the class, method and parameter

@@ -7,9 +7,9 @@ namespace Tests\Architecture\Support\EntryPoints;
 use App\Support\Reflection\Reflector;
 use PHPUnit\Framework\TestCase;
 use Tests\Architecture\Support\ClassesDeclared;
-use Tests\Support\Entries\Attributes\OverTheWire;
-use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ScanCache;
+use Tests\Deprecated\Support\Entries\Attributes\OverTheWire;
+use Tests\Deprecated\Support\ScanCache\DomainFileReader;
+use Tests\Deprecated\Support\ScanCache\ScanCache;
 
 /**
  * The entries the test classes of core and of every domain name in their Tests attributes, read by reflection, and

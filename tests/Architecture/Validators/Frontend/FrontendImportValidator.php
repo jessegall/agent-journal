@@ -9,8 +9,8 @@ use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\FrontendLayout;
-use Tests\Support\ScanCache\ParsedFile;
-use Tests\Support\TimeLimits\TimeLimit;
+use Tests\Deprecated\Support\ScanCache\ParsedFile;
+use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 
 /**
  * What the imports of the browser code say about where its files belong. A fact is a script file's imports, or the

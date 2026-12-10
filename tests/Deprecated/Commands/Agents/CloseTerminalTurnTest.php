@@ -8,8 +8,8 @@ use App\Agents\Commands\CloseTerminalTurn\CloseTerminalTurnCommand;
 use App\Agents\Commands\OpenObservedTurn\OpenObservedTurnCommand;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

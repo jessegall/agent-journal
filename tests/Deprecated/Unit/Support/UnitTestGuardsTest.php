@@ -12,9 +12,9 @@ use App\Settings\Setting\SettingRegistry;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Http\Client\StrayRequestException;
 use Illuminate\Support\Facades\Http;
-use Tests\Support\Exceptions\BusUsedInUnitTest;
-use Tests\Support\Exceptions\DatabaseUsedWithoutHookDatabase;
-use Tests\Support\Exceptions\HttpUsedInUnitTest;
+use Tests\Deprecated\Support\Exceptions\BusUsedInUnitTest;
+use Tests\Deprecated\Support\Exceptions\DatabaseUsedWithoutHookDatabase;
+use Tests\Deprecated\Support\Exceptions\HttpUsedInUnitTest;
 use Tests\TestCase;
 
 /**

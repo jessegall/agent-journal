@@ -14,8 +14,8 @@ use App\Drivers\Support\Storage\Data\RecordedReply;
 use App\Drivers\Support\Storage\Data\RecordedStepList;
 use App\Records\Models\Link;
 use App\States\Data\StackTarget;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

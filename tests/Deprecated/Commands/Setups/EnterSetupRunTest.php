@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Deprecated\Commands\Setups;
 
 use App\Setups\Commands\EnterSetupRun\EnterSetupRunCommand;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

@@ -7,7 +7,7 @@ namespace Tests\Architecture\Support;
 use App\Support\Reflection\Reflector;
 use Spatie\LaravelData\Contracts\BaseData;
 use Tests\Architecture\Engine\ArchitectureTester;
-use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Deprecated\Support\ScanCache\DomainFileReader;
 
 /**
  * A value class renames its output with #[MapOutputName] and lets Spatie unwrap its enums; a toArray() written only to

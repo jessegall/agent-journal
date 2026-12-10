@@ -6,7 +6,7 @@ namespace Tests\Architecture;
 
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\PageSelectionScan;
-use Tests\Support\TimeLimits\TimeLimit;
+use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 
 /**
  * Each partial selection of the frontend matched to the backend read it lands on: a fixture pair per fault, the failing

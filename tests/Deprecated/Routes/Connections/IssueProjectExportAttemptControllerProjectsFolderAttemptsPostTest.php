@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Tests\Deprecated\Routes\Connections;
 
 use App\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCommand;
-use Tests\Support\Entries\Attributes\TestsRoute;
-use Tests\Support\Entries\Caller;
-use Tests\Support\Entries\GuardedRouteEntryTestCase;
-use Tests\Support\Entries\RouteCall;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
+use Tests\Deprecated\Support\Entries\Caller;
+use Tests\Deprecated\Support\Entries\GuardedRouteEntryTestCase;
+use Tests\Deprecated\Support\Entries\RouteCall;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 
 /**
  * The owner asks for a command to add a folder, naming the folder the browser chose; no one else may.

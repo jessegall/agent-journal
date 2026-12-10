@@ -6,9 +6,9 @@ namespace Tests\Deprecated\Wire\Installation;
 
 use Illuminate\Support\Facades\File;
 use Symfony\Component\Process\Process;
-use Tests\Support\Entries\Attributes\OverTheWire;
-use Tests\Support\Installation\HostSupervisorTestCase;
-use Tests\Support\Installation\MockHostEnrollment;
+use Tests\Deprecated\Support\Entries\Attributes\OverTheWire;
+use Tests\Deprecated\Support\Installation\HostSupervisorTestCase;
+use Tests\Deprecated\Support\Installation\MockHostEnrollment;
 
 #[OverTheWire]
 final class InstallTest extends HostSupervisorTestCase

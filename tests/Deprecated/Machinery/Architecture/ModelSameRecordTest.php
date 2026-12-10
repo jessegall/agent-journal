@@ -7,8 +7,8 @@ namespace Tests\Deprecated\Machinery\Architecture;
 use Tests\Architecture\Support\ModelWrite;
 use Tests\Architecture\Support\ModelWriteRule;
 use Tests\Architecture\TestCase;
-use Tests\Support\JudgesFixtureFiles;
-use Tests\Support\TimeLimits\TimeLimit;
+use Tests\Deprecated\Support\JudgesFixtureFiles;
+use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 
 /**
  * A model method writes only its own row: every write of a model, its traits and methods outside that row

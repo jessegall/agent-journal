@@ -7,7 +7,7 @@ namespace Tests\Architecture\Validators\Wording;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
-use Tests\Support\ScanCache\ParsedFile;
+use Tests\Deprecated\Support\ScanCache\ParsedFile;
 
 /**
  * A class that carries out the operations of one subject is named <Subject>Service, never with a suffix of its own: a

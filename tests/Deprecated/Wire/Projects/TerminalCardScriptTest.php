@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Deprecated\Wire\Projects;
 
 use Symfony\Component\Process\Process;
-use Tests\Support\Entries\Attributes\OverTheWire;
+use Tests\Deprecated\Support\Entries\Attributes\OverTheWire;
 use Tests\TestCase;
 
 /**

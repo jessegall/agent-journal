@@ -18,7 +18,7 @@ use App\Sharing\Models\Share;
 use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Support\Data\RecordIdentity;
 use Tests\Deprecated\Commands\Sharing\SharingTestCase;
-use Tests\Support\TimeLimits\TimeLimit;
+use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 
 /**
  * The owner-facing sharing events notify the owner's open pages to reread: each is mapped to the page-change broadcast,

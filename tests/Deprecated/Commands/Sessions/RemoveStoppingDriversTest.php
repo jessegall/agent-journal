@@ -8,9 +8,9 @@ use App\Sessions\Commands\RemoveStoppingDrivers\RemoveStoppingDriversCommand;
 use App\Sessions\Commands\StartSessionDriver\StartSessionDriverCommand;
 use App\Sessions\Commands\StopSessionDriver\StopSessionDriverCommand;
 use App\Sessions\Enums\DriverLifecycle;
-use Tests\Support\Docker\AgentContainerRecording;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Docker\AgentContainerRecording;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

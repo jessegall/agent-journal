@@ -19,7 +19,7 @@ use Tests\Fixtures\EventGroups\Membership\Events\MembershipEvent;
 use Tests\Fixtures\EventGroups\Membership\Events\RecordAddedWithoutBase;
 use Tests\Fixtures\EventGroups\Membership\Events\WrongBaseAttached;
 use Tests\Fixtures\EventGroups\Membership\Listeners\RecordEvent;
-use Tests\Support\ScanCache\ParsedFile;
+use Tests\Deprecated\Support\ScanCache\ParsedFile;
 
 /**
  * Judges how events form groups: each implements the one base event of its domain, or of its subject in Core; every

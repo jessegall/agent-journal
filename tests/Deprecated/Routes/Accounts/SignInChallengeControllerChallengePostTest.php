@@ -8,11 +8,11 @@ use App\Accounts\Commands\StartSignIn\StartSignInCommand;
 use App\Accounts\Enums\SignInMethod;
 use App\Drivers\DriverKey;
 use Illuminate\Support\Str;
-use Tests\Support\Entries\Attributes\TestsRoute;
-use Tests\Support\Entries\Caller;
-use Tests\Support\Entries\GuardedRouteEntryTestCase;
-use Tests\Support\Entries\RouteCall;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
+use Tests\Deprecated\Support\Entries\Caller;
+use Tests\Deprecated\Support\Entries\GuardedRouteEntryTestCase;
+use Tests\Deprecated\Support\Entries\RouteCall;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 
 /**
  * The owner reads a running sign-in's challenge, which no cache keeps.

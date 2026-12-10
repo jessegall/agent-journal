@@ -9,7 +9,7 @@ use App\Http\Requests\Services\Enums\ServiceGroup;
 use App\Http\Requests\Services\ServiceLogReader;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
-use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
 
 /**

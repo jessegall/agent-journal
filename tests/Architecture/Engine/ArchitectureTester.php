@@ -232,10 +232,10 @@ use Tests\Architecture\Validators\Wording\ServiceNamesValidator;
 use Tests\Architecture\Validators\Wording\SharedPrefixNamesValidator;
 use Tests\Architecture\Validators\Wording\SingleImplementationValidator;
 use Tests\Architecture\Validators\Wording\UserWordValidator;
-use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\FileScan;
-use Tests\Support\ScanCache\ScanCache;
-use Tests\Support\ScanCache\WalkTimings;
+use Tests\Deprecated\Support\ScanCache\DomainFileReader;
+use Tests\Deprecated\Support\ScanCache\FileScan;
+use Tests\Deprecated\Support\ScanCache\ScanCache;
+use Tests\Deprecated\Support\ScanCache\WalkTimings;
 
 /**
  * Runs every architecture rule of the project in one walk: each PHP file is read once and its one tree is handed to

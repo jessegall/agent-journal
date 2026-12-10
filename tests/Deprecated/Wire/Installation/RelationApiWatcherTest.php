@@ -7,9 +7,9 @@ namespace Tests\Deprecated\Wire\Installation;
 use App\Models\Support\Attributes\ReadOnlyRelation;
 use Illuminate\Support\Facades\File;
 use Symfony\Component\Process\Process;
-use Tests\Support\Entries\Attributes\OverTheWire;
-use Tests\Support\Installation\MockDocker;
-use Tests\Support\TimeLimits\TimeLimit;
+use Tests\Deprecated\Support\Entries\Attributes\OverTheWire;
+use Tests\Deprecated\Support\Installation\MockDocker;
+use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 use Tests\TestCase;
 
 #[OverTheWire]

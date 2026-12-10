@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Unit\Support;
 
-use Tests\Support\AffectedTestPicker;
-use Tests\Support\AffectedTestSelection;
+use Tests\Deprecated\Support\AffectedTestPicker;
+use Tests\Deprecated\Support\AffectedTestSelection;
 use Tests\TestCase;
 
 /**

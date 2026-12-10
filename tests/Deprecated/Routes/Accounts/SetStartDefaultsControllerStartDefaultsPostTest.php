@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Deprecated\Routes\Accounts;
 
 use App\Accounts\Commands\SetStartDefaults\SetStartDefaultsCommand;
-use Tests\Support\Entries\Attributes\TestsRoute;
-use Tests\Support\Entries\GuardedRouteEntryTestCase;
-use Tests\Support\Entries\RouteCall;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
+use Tests\Deprecated\Support\Entries\GuardedRouteEntryTestCase;
+use Tests\Deprecated\Support\Entries\RouteCall;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 
 /**
  * The owner sets the model and effort an account's agents start at, and whether it starts its driver's agents.

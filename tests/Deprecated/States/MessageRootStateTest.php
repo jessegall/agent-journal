@@ -18,13 +18,13 @@ use App\States\StartPayloads\ReplyMessageStart;
 use App\States\StartPayloads\SessionStart;
 use App\States\StateBuilder;
 use Tests\Fixtures\Hooks\ScriptedState;
-use Tests\Support\Assertions\StateAssert;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsState;
-use Tests\Support\RegistersTestStates;
-use Tests\Support\Seeding\StateHandle;
-use Tests\Support\Seeding\StateStack;
-use Tests\Support\TimeLimits\TimeLimit;
+use Tests\Deprecated\Support\Assertions\StateAssert;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsState;
+use Tests\Deprecated\Support\RegistersTestStates;
+use Tests\Deprecated\Support\Seeding\StateHandle;
+use Tests\Deprecated\Support\Seeding\StateStack;
+use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 use Tests\TestCase;
 
 #[TestsState(MessageRootState::class)]

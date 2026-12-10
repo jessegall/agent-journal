@@ -7,7 +7,7 @@ namespace Tests\Architecture\Support;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Stmt;
-use Tests\Support\ScanCache\NodeIndex;
+use Tests\Deprecated\Support\ScanCache\NodeIndex;
 
 /**
  * The receivers of one method's calls, read as a model's: this object and its aliases, the new row its static

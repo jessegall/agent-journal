@@ -8,8 +8,8 @@ use App\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCom
 use App\Projects\Enums\ProjectExportAttemptStatus;
 use App\Projects\Models\ProjectExportAttempt;
 use App\Resolvers\Projects\ProjectExportAttemptResolver;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

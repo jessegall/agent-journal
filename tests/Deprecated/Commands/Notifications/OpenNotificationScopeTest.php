@@ -6,8 +6,8 @@ namespace Tests\Deprecated\Commands\Notifications;
 
 use App\Notifications\Commands\OpenNotificationScope\OpenNotificationScopeCommand;
 use App\Notifications\Models\NotificationScope;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

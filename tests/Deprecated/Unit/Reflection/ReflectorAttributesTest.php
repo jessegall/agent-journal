@@ -19,7 +19,7 @@ use Tests\Fixtures\Reflection\MarkedPackage;
 use Tests\Fixtures\Reflection\Package;
 use Tests\Fixtures\Reflection\SelfReadingPackage;
 use Tests\Fixtures\Reflection\TwiceMarkedPackage;
-use Tests\Support\ReflectionTestCase;
+use Tests\Deprecated\Support\ReflectionTestCase;
 
 /**
  * A Reflector selects a type's attributes by class, in declaration order, builds each only when it is read and keeps

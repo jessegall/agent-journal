@@ -11,8 +11,8 @@ use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Support\Facades\Log;
 use Mockery;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\MessagingTestCase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\MessagingTestCase;
 
 /**
  * An operator reads in the log that a sent message's fact reached the broadcast with its audience, and how long the

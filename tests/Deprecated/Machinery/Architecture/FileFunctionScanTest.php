@@ -6,7 +6,7 @@ namespace Tests\Deprecated\Machinery\Architecture;
 
 use PHPUnit\Framework\TestCase;
 use Tests\Architecture\Support\FileFunctionScan;
-use Tests\Support\ScanCache\ParsedFile;
+use Tests\Deprecated\Support\ScanCache\ParsedFile;
 
 /**
  * The scan finds every form of direct file access, each with the Files method to use instead, and leaves alone the

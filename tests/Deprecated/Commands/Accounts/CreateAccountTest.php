@@ -8,8 +8,8 @@ use App\Accounts\Commands\CreateAccount\CreateAccountCommand;
 use App\Accounts\Enums\SignInMethod;
 use App\Drivers\DriverKey;
 use App\Resolvers\Accounts\AccountResolver;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

@@ -7,8 +7,8 @@ namespace Tests\Deprecated\Commands\Setups;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Setups\Commands\ChooseSetupRepository\ChooseSetupRepositoryCommand;
 use App\Setups\Exceptions\SetupRefused;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 #[TestsCommand(ChooseSetupRepositoryCommand::class)]

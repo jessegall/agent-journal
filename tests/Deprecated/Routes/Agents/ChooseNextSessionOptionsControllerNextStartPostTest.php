@@ -7,11 +7,11 @@ namespace Tests\Deprecated\Routes\Agents;
 use App\Agents\Commands\ChooseNextSessionOptions\ChooseNextSessionOptionsCommand;
 use App\Agents\Dtos\SelectedAccount;
 use App\Drivers\DriverKey;
-use Tests\Support\Entries\Attributes\TestsRoute;
-use Tests\Support\Entries\Caller;
-use Tests\Support\Entries\GuardedRouteEntryTestCase;
-use Tests\Support\Entries\RouteCall;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
+use Tests\Deprecated\Support\Entries\Caller;
+use Tests\Deprecated\Support\Entries\GuardedRouteEntryTestCase;
+use Tests\Deprecated\Support\Entries\RouteCall;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 
 #[TestsRoute('POST', 'agents.next-start')]
 final class ChooseNextSessionOptionsControllerNextStartPostTest extends GuardedRouteEntryTestCase

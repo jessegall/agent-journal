@@ -18,9 +18,9 @@ use Tests\Architecture\Support\NameUse;
 use Tests\Architecture\Support\ProjectRootList;
 use Tests\Architecture\Support\Violation;
 use Tests\Architecture\Support\ViolationType;
-use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ParsedFile;
-use Tests\Support\TimeLimits\TimeLimit;
+use Tests\Deprecated\Support\ScanCache\DomainFileReader;
+use Tests\Deprecated\Support\ScanCache\ParsedFile;
+use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 
 /**
  * Every domain uses only its own code, App\Domain, App\Core, outside code and the domains it declares, and core uses

@@ -9,9 +9,9 @@ use PHPUnit\Framework\TestCase;
 use Tests\Architecture\Support\NameScan;
 use Tests\Architecture\Support\NameType;
 use Tests\Architecture\Support\NameUse;
-use Tests\Support\ScanCache\Exceptions\ParseFailed;
-use Tests\Support\ScanCache\ParsedFile;
-use Tests\Support\TimeLimits\TimeLimit;
+use Tests\Deprecated\Support\ScanCache\Exceptions\ParseFailed;
+use Tests\Deprecated\Support\ScanCache\ParsedFile;
+use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 
 #[TimeLimit(seconds: 15, reason: 'It parses the project files it judges.')]
 final class NameScanTest extends TestCase

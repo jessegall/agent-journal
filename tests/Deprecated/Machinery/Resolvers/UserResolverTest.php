@@ -10,8 +10,8 @@ use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Access\UserResolver;
 use App\Support\Resolver\ResolverFactory;
 use Illuminate\Support\Str;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

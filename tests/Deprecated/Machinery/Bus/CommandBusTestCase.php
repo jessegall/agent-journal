@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Deprecated\Machinery\Bus;
 
-use Tests\Support\Bus\RunsModuleCommands;
+use Tests\Deprecated\Support\Bus\RunsModuleCommands;
 use Tests\TestCase;
 
 /**

@@ -10,7 +10,7 @@ use App\Skills\Exceptions\SkillSourceInvalid;
 use App\Skills\FileMarkdownExcerptReader;
 use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\UsesTemporaryFolder;
+use Tests\Deprecated\Support\UsesTemporaryFolder;
 use Tests\TestCase;
 
 /**

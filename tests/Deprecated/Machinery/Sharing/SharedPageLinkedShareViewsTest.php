@@ -22,12 +22,12 @@ use Carbon\CarbonImmutable;
 use Tests\Fixtures\Domains\Binders\BinderPublication;
 use Tests\Fixtures\Domains\Binders\BindersDomain;
 use Tests\Fixtures\Domains\Binders\BinderShareProvider;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\Sharing\RegistersShareDomains;
-use Tests\Support\Sharing\SelectsShareTargets;
-use Tests\Support\TestActorFactory;
-use Tests\Support\TestId;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\Sharing\RegistersShareDomains;
+use Tests\Deprecated\Support\Sharing\SelectsShareTargets;
+use Tests\Deprecated\Support\TestActorFactory;
+use Tests\Deprecated\Support\TestId;
 use Tests\TestCase;
 
 /**

@@ -11,10 +11,10 @@ use App\Shell\Events\ProposedRuleRefused;
 use App\Shell\Models\ClassificationRule;
 use App\Shell\Models\RuleProposal;
 use Illuminate\Support\Facades\Event;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\Processes\RunsAcmeRequests;
-use Tests\Support\RefreshHookDatabase;
-use Tests\Support\TestId;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\Processes\RunsAcmeRequests;
+use Tests\Deprecated\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\TestId;
 use Tests\TestCase;
 
 /**

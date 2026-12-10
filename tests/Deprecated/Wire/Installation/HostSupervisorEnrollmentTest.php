@@ -6,11 +6,11 @@ namespace Tests\Deprecated\Wire\Installation;
 
 use Illuminate\Support\Facades\File;
 use Symfony\Component\Process\Exception\ProcessTimedOutException;
-use Tests\Support\Entries\Attributes\OverTheWire;
-use Tests\Support\Installation\MockHostEnrollment;
-use Tests\Support\Installation\MockHostSupervisor;
-use Tests\Support\Installation\MockInstallation;
-use Tests\Support\TimeLimits\TimeLimit;
+use Tests\Deprecated\Support\Entries\Attributes\OverTheWire;
+use Tests\Deprecated\Support\Installation\MockHostEnrollment;
+use Tests\Deprecated\Support\Installation\MockHostSupervisor;
+use Tests\Deprecated\Support\Installation\MockInstallation;
+use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 use Tests\TestCase;
 
 #[OverTheWire]

@@ -8,7 +8,7 @@ use App\Access\Models\User;
 use Illuminate\Database\DatabaseManager;
 use PDO;
 use Tests\Fixtures\Database\RefusedWriteMarker;
-use Tests\Support\Exceptions\DatabaseUsedWithoutHookDatabase;
+use Tests\Deprecated\Support\Exceptions\DatabaseUsedWithoutHookDatabase;
 use Tests\TestCase;
 
 /**

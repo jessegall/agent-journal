@@ -10,7 +10,7 @@ use App\Http\PagePropertySet;
 use Tests\Fixtures\PageProperties\NotesPage;
 use Tests\Fixtures\PageProperties\NotesPanel;
 use Tests\Fixtures\PageProperties\TagsPanel;
-use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
 
 /**

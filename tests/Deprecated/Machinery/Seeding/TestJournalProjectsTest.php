@@ -9,9 +9,9 @@ use App\Installation\Contracts\AppContext;
 use App\Projects\Enums\ProjectFolderStatus;
 use App\Projects\Project\ProjectExportCatalogue;
 use App\Resolvers\Projects\ProjectResolver;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 use Tests\TestCase;
 
 /**

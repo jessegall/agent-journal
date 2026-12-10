@@ -6,8 +6,8 @@ namespace Tests\Architecture\Support;
 
 use Illuminate\Database\Eloquent\Model;
 use PhpParser\Node\Stmt\Class_;
-use Tests\Support\ScanCache\NodeIndex;
-use Tests\Support\ScanCache\ParsedFile;
+use Tests\Deprecated\Support\ScanCache\NodeIndex;
+use Tests\Deprecated\Support\ScanCache\ParsedFile;
 
 /**
  * What the model rules share: the models a parsed file declares, and the patterns of a model method that makes rows.

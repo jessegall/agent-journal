@@ -8,9 +8,9 @@ use App\Agents\Commands\RecordToolCall\RecordToolCallCommand;
 use App\Agents\Dtos\RecordedToolCall;
 use App\Agents\Models\AgentToolCall;
 use App\Resolvers\Agents\AgentResolver;
-use Tests\Support\Agents\TestAgent;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Agents\TestAgent;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

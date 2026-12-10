@@ -12,8 +12,8 @@ use Tests\Architecture\Support\TraitInterfaceScan;
 use Tests\Architecture\TestCase;
 use Tests\Fixtures\TraitInterfaces\Labelled;
 use Tests\Fixtures\TraitInterfaces\UnmarkedLabel;
-use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\TimeLimits\TimeLimit;
+use Tests\Deprecated\Support\ScanCache\DomainFileReader;
+use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 
 #[TimeLimit(seconds: 30, reason: 'Reads all production trait uses and their interfaces.')]
 final class TraitInterfacesTest extends TestCase

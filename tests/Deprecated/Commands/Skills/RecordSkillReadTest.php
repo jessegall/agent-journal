@@ -12,9 +12,9 @@ use App\Skills\Enums\GenerationStatus;
 use App\Skills\Enums\ReadEvidence;
 use App\Skills\Models\SkillGeneration;
 use App\Skills\Models\SkillReadEntry;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
-use Tests\Support\Skills\NewestSessionViewsScope;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Skills\NewestSessionViewsScope;
 use Tests\TestCase;
 
 /**

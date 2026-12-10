@@ -13,8 +13,8 @@ use App\Shell\Data\RecordRule;
 use App\Shell\Enums\ShellCommandGroup;
 use App\Shell\Exceptions\ShellCommandUnclassified;
 use App\Shell\Models\ShellCommandClassification;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

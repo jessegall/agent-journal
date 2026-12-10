@@ -11,14 +11,14 @@ use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\CallScan;
 use Tests\Architecture\Support\JournalCallScan;
 use Tests\Architecture\TestCase;
-use Tests\Support\Agents\TestAgent;
-use Tests\Support\Agents\TestSession;
-use Tests\Support\Assertions\Assert;
-use Tests\Support\Assertions\StateAssert;
-use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\Seeding\StateHandle;
-use Tests\Support\Seeding\TestJournal;
-use Tests\Support\TimeLimits\TimeLimit;
+use Tests\Deprecated\Support\Agents\TestAgent;
+use Tests\Deprecated\Support\Agents\TestSession;
+use Tests\Deprecated\Support\Assertions\Assert;
+use Tests\Deprecated\Support\Assertions\StateAssert;
+use Tests\Deprecated\Support\ScanCache\DomainFileReader;
+use Tests\Deprecated\Support\Seeding\StateHandle;
+use Tests\Deprecated\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 
 /**
  * Every public verb of the test journal and of each domain's fixture objects is called by a test of the fixture

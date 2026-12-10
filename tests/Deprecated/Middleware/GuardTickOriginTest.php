@@ -28,11 +28,11 @@ use Tests\Fixtures\Hooks\Ticks\ScriptedOccurrenceGuard;
 use Tests\Fixtures\Hooks\Ticks\ScriptedTickState;
 use Tests\Fixtures\Hooks\Ticks\TickScript;
 use Tests\Fixtures\Hooks\Ticks\UnreadState;
-use Tests\Support\BuildsTickingStacks;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsMiddleware;
-use Tests\Support\FakeMonotonicClock;
-use Tests\Support\FakeServerClock;
+use Tests\Deprecated\Support\BuildsTickingStacks;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMiddleware;
+use Tests\Deprecated\Support\FakeMonotonicClock;
+use Tests\Deprecated\Support\FakeServerClock;
 use Tests\TestCase;
 
 /**

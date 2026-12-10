@@ -8,8 +8,8 @@ use App\Agents\Commands\StartTurn\StartTurnCommand;
 use App\Agents\Commands\WatchTurn\WatchTurnCommand;
 use App\Resolvers\Agents\AgentResolver;
 use App\Sessions\Data\TurnRequest;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

@@ -12,11 +12,11 @@ use PhpParser\Node\Stmt\TraitUse;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
-use Tests\Support\ScanCache\NodeIndex;
-use Tests\Support\ScanCache\ParsedFile;
+use Tests\Deprecated\Support\ScanCache\NodeIndex;
+use Tests\Deprecated\Support\ScanCache\ParsedFile;
 
 /**
- * A test reaches its database only through Tests\Support\RefreshHookDatabase, never through one of Laravel's database
+ * A test reaches its database only through Tests\Deprecated\Support\RefreshHookDatabase, never through one of Laravel's database
  * traits directly, so every test passes the hook database guard. A file's fact is each such trait it uses; the fixtures
  * and the hook trait itself are left out when the files are judged together.
  *
@@ -33,7 +33,7 @@ final readonly class TestDatabaseTraitValidator extends ArchitectureValidator
 
     private const string FIXTURES = 'tests/Fixtures';
 
-    private const string HOOK_TRAIT = 'tests/Support/RefreshHookDatabase.php';
+    private const string HOOK_TRAIT = 'tests/Deprecated/Support/RefreshHookDatabase.php';
 
     // ----------[ Rule ]----------
 
@@ -83,7 +83,7 @@ final readonly class TestDatabaseTraitValidator extends ArchitectureValidator
 
     public function message(): string
     {
-        return 'These test files use a Laravel database trait; use Tests\Support\RefreshHookDatabase instead.';
+        return 'These test files use a Laravel database trait; use Tests\Deprecated\Support\RefreshHookDatabase instead.';
     }
 
     private static function isSkipped(string $path): bool

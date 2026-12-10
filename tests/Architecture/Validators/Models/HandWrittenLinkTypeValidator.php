@@ -7,7 +7,7 @@ namespace Tests\Architecture\Validators\Models;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\ArchitectureValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
-use Tests\Support\ScanCache\ParsedFile;
+use Tests\Deprecated\Support\ScanCache\ParsedFile;
 
 /**
  * A model's link type is its morph alias, worked out from its namespace and never written by hand: no code outside the

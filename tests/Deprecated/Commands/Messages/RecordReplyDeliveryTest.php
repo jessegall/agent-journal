@@ -9,8 +9,8 @@ use App\Messages\Commands\ReadMessage\ReadMessageCommand;
 use App\Messages\Commands\RecordReplyDelivery\RecordReplyDeliveryCommand;
 use App\Messages\Events\MessageHandlingDelivered;
 use App\Messages\Models\MessageHandling;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
 #[TestsCommand(RecordReplyDeliveryCommand::class)]

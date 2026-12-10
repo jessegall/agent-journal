@@ -9,8 +9,8 @@ use App\Support\Resolver\Exceptions\EntryValueRefused;
 use App\Support\Resolver\ResolverContext;
 use Tests\Fixtures\ScopeSourceValidator\FolderMove;
 use Tests\Fixtures\ScopeSourceValidator\FolderVersion;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 #[TestsMachinery(ResolverContext::class)]

@@ -7,7 +7,7 @@ namespace Tests\Deprecated\Unit\Drivers;
 use App\Drivers\Claude\ClaudeDriver;
 use App\Drivers\Dtos\DriverContext;
 use App\Drivers\Enums\DriverFrameType;
-use Tests\Support\Drivers\DriverRecording;
+use Tests\Deprecated\Support\Drivers\DriverRecording;
 use Tests\TestCase;
 
 /**

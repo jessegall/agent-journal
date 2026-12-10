@@ -9,7 +9,7 @@ use App\Engine\Docker\Dtos\ContainerLimit;
 use App\Engine\Docker\Dtos\ContainerStart;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
-use Tests\Support\Entries\Attributes\OverTheWire;
+use Tests\Deprecated\Support\Entries\Attributes\OverTheWire;
 use Tests\TestCase;
 
 #[OverTheWire]

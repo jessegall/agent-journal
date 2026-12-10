@@ -6,7 +6,7 @@ namespace Tests\Deprecated\Wire\Projects;
 
 use Illuminate\Support\Facades\File;
 use Symfony\Component\Process\Process;
-use Tests\Support\Entries\Attributes\OverTheWire;
+use Tests\Deprecated\Support\Entries\Attributes\OverTheWire;
 use Tests\TestCase;
 
 /**

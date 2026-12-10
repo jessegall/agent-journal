@@ -10,7 +10,7 @@ use App\Actors\ActorReference;
 use App\Actors\ActorStore;
 use App\Actors\Exceptions\InvalidActorText;
 use App\Actors\SystemActor;
-use Tests\Support\Exceptions\SimulatedFailure;
+use Tests\Deprecated\Support\Exceptions\SimulatedFailure;
 use Tests\TestCase;
 
 /**

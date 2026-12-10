@@ -6,7 +6,7 @@ namespace Tests\Deprecated\Unit\Events;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Fixtures\Events\EventPayloadCatalogue;
-use Tests\Support\Assertions\AssertsEventPayloads;
+use Tests\Deprecated\Support\Assertions\AssertsEventPayloads;
 use Tests\TestCase;
 
 /**

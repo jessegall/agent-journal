@@ -14,11 +14,11 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Tests\Fixtures\Agents\TestStart;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\OverTheWire;
-use Tests\Support\Files\UsesTemporaryRootFolders;
-use Tests\Support\TimeLimits\TimeLimit;
-use Tests\Support\Wire\ScenarioWire;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\OverTheWire;
+use Tests\Deprecated\Support\Files\UsesTemporaryRootFolders;
+use Tests\Deprecated\Support\TimeLimits\TimeLimit;
+use Tests\Deprecated\Support\Wire\ScenarioWire;
 use Tests\TestCase;
 
 #[OverTheWire]

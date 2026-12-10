@@ -7,9 +7,9 @@ namespace Tests\Deprecated\Machinery\Seeding;
 use App\Support\Time\Contracts\ServerClock;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 use Tests\TestCase;
 
 /**

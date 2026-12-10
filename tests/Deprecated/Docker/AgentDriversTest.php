@@ -12,7 +12,7 @@ use App\Drivers\Dtos\DriverContext;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
-use Tests\Support\TimeLimits\TimeLimit;
+use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 use Tests\Deprecated\Docker\DockerTestCase;
 
 /**

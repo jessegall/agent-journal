@@ -8,8 +8,8 @@ use App\Agents\Models\AgentSession;
 use App\Records\Models\Link;
 use App\Sessions\Commands\LinkSessionOrigin\LinkSessionOriginCommand;
 use App\Support\Data\RecordIdentity;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

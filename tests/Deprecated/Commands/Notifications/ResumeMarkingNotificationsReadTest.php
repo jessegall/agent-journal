@@ -11,8 +11,8 @@ use App\Notifications\Dtos\NotificationWatermark;
 use App\Notifications\Jobs\ContinueMarkingNotificationsRead;
 use Closure;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 #[TestsCommand(ResumeMarkingNotificationsReadCommand::class)]

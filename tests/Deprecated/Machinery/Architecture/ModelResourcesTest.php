@@ -6,8 +6,8 @@ namespace Tests\Deprecated\Machinery\Architecture;
 
 use Tests\Architecture\Support\ModelResourceRule;
 use Tests\Architecture\TestCase;
-use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\TimeLimits\TimeLimit;
+use Tests\Deprecated\Support\ScanCache\DomainFileReader;
+use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 
 /**
  * Every model of the journal gives its own one Resource through asResource(), so its fields go out only through it.

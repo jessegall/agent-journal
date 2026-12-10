@@ -8,9 +8,9 @@ use App\Agents\Enums\ActivityType;
 use App\Agents\Models\ActivityEntry;
 use App\Http\Controllers\Hooks\NarrationController;
 use App\Messages\Models\Message;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsHook;
-use Tests\Support\Entries\JournalHook;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsHook;
+use Tests\Deprecated\Support\Entries\JournalHook;
 use Tests\TestCase;
 
 #[TestsHook(NarrationController::PROTOCOL, JournalHook::AgentNarrated)]

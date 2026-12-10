@@ -6,9 +6,9 @@ namespace Tests\Deprecated\Commands\Shell;
 
 use App\Shell\Commands\AnswerShellRequest\AnswerShellRequestCommand;
 use App\Shell\Models\RuleProposal;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\Processes\RunsAcmeRequests;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\Processes\RunsAcmeRequests;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

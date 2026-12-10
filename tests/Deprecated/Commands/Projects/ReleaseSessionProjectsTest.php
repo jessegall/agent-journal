@@ -8,8 +8,8 @@ use App\Projects\Commands\AdmitSessionProjects\AdmitSessionProjectsCommand;
 use App\Projects\Commands\ReleaseSessionProjects\ReleaseSessionProjectsCommand;
 use App\Sessions\Data\TurnRequest;
 use Tests\Fixtures\Projects\SessionProjectFixture;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 #[TestsCommand(ReleaseSessionProjectsCommand::class)]

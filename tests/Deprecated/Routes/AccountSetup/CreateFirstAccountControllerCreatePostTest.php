@@ -7,11 +7,11 @@ namespace Tests\Deprecated\Routes\AccountSetup;
 use App\Access\Commands\CreateFirstAccount\CreateFirstAccountCommand;
 use App\Http\Data\AccountDraftData;
 use App\Support\Data\RecordIdentity;
-use Tests\Support\Entries\Attributes\TestsRoute;
-use Tests\Support\Entries\Caller;
-use Tests\Support\Entries\GuardedRouteEntryTestCase;
-use Tests\Support\Entries\RouteCall;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
+use Tests\Deprecated\Support\Entries\Caller;
+use Tests\Deprecated\Support\Entries\GuardedRouteEntryTestCase;
+use Tests\Deprecated\Support\Entries\RouteCall;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 
 /**
  * Create account makes the first account from the name and email kept and the password sent; a password too easy to

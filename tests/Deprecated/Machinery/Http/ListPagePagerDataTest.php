@@ -6,7 +6,7 @@ namespace Tests\Deprecated\Machinery\Http;
 
 use App\Http\Pages\ListPage\Data\ListPagePagerData;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
 
 /**

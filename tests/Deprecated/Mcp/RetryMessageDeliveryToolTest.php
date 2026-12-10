@@ -7,10 +7,10 @@ namespace Tests\Deprecated\Mcp;
 use App\Mcp\Tools\RetryMessageDeliveryTool;
 use App\Messages\Commands\RetryDelivery\RetryDeliveryCommand;
 use Carbon\CarbonImmutable;
-use Tests\Support\Entries\Attributes\TestsMcpTool;
-use Tests\Support\Entries\McpToolEntryTestCase;
-use Tests\Support\Entries\ToolCall;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMcpTool;
+use Tests\Deprecated\Support\Entries\McpToolEntryTestCase;
+use Tests\Deprecated\Support\Entries\ToolCall;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 
 #[TestsMcpTool(RetryMessageDeliveryTool::class)]
 final class RetryMessageDeliveryToolTest extends McpToolEntryTestCase

@@ -10,8 +10,8 @@ use App\Messages\Models\Message;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
 use Tests\Fixtures\Domains\Reviews\Messaging\ReviewRequest;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\MessagingTestCase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\MessagingTestCase;
 
 /**
  * A domain other than Chat asks for an answer and reads it back through Core's exported messaging API alone, and

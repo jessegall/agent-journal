@@ -10,8 +10,8 @@ use App\Drivers\Contracts\DriverAdapterRegistry as DriverAdapterRegistryContract
 use App\Drivers\Hooks\Enums\HookEvent;
 use App\Http\Controllers\Hooks\NarrationController;
 use App\Support\Reflection\Reflector;
-use Tests\Support\Entries\JournalHook;
-use Tests\Support\ScanCache\ScanCache;
+use Tests\Deprecated\Support\Entries\JournalHook;
+use Tests\Deprecated\Support\ScanCache\ScanCache;
 
 /**
  * Every moment a driver's hooks reach the journal: each native event of each hook protocol that a HookEvent case

@@ -8,10 +8,10 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Tests\Architecture\Support\DeclaredName;
 use Tests\Architecture\Validators\Wording\FrontendNamesValidator;
-use Tests\Support\ScanCache\FactCache;
-use Tests\Support\ScanCache\FileScan;
-use Tests\Support\ScanCache\ParsedFile;
-use Tests\Support\ScanCache\ScanCache;
+use Tests\Deprecated\Support\ScanCache\FactCache;
+use Tests\Deprecated\Support\ScanCache\FileScan;
+use Tests\Deprecated\Support\ScanCache\ParsedFile;
+use Tests\Deprecated\Support\ScanCache\ScanCache;
 use Tests\TestCase;
 
 /**

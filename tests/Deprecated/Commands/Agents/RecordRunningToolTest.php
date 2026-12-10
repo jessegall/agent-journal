@@ -8,8 +8,8 @@ use App\Agents\Commands\RecordRunningTool\RecordRunningToolCommand;
 use App\Agents\Dtos\RunningToolChange;
 use App\Agents\Dtos\ToolLine;
 use App\Resolvers\Agents\AgentResolver;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

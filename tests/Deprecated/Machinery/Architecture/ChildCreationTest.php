@@ -8,8 +8,8 @@ use App\Support\Reflection\Reflector;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\ChildCreationScan;
 use Tests\Architecture\TestCase;
-use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\TimeLimits\TimeLimit;
+use Tests\Deprecated\Support\ScanCache\DomainFileReader;
+use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 
 /**
  * A record that belongs to a parent is made only through the parent's generated relation API ($inbox->createMessage()):

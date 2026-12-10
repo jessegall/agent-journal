@@ -9,7 +9,7 @@ use App\Models\Support\HandlerQueryGuard;
 use App\Models\Support\JournalBuilder;
 use Tests\Fixtures\HandlerQueries\QueryingHandler;
 use Tests\Fixtures\HandlerQueries\QueryingReader;
-use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
 
 #[TestsMachinery(HandlerQueryGuard::class)]

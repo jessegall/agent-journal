@@ -12,9 +12,9 @@ use App\Drivers\Hooks\NativeHookObservation;
 use App\Drivers\Hooks\UnguardedCall;
 use App\Skills\Enums\ReadEvidence;
 use App\Support\Inputs\Data\HookIdentity;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\ProgramFixture;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\ProgramFixture;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

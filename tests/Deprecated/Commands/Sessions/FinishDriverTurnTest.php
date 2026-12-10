@@ -18,8 +18,8 @@ use App\Sessions\Enums\TurnFailureCategory;
 use App\Sessions\Jobs\StopIdleDriver;
 use App\Sessions\Models\SessionDriver;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

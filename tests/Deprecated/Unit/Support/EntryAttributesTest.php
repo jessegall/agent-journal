@@ -8,8 +8,8 @@ use App\Accounts\Commands\RenameAccount\RenameAccountCommand;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Support\Reflection\Reflector;
 use Error;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\Entries\Attributes\TestsRoute;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
 use Tests\TestCase;
 
 /**

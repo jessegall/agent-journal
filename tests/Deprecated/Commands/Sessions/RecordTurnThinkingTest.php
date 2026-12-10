@@ -14,8 +14,8 @@ use App\Sessions\Events\TurnThinkingChanged;
 use App\Sessions\Models\SessionTurn;
 use Closure;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
 /**

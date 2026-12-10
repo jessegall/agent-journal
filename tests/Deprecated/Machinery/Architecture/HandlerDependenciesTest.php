@@ -49,8 +49,8 @@ use Tests\Fixtures\HandlerDependencies\ReminderNotifier;
 use Tests\Fixtures\HandlerDependencies\ReminderQuery;
 use Tests\Fixtures\HandlerDependencies\ReminderStore;
 use Tests\Fixtures\HandlerDependencies\ReminderSummary;
-use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\TimeLimits\TimeLimit;
+use Tests\Deprecated\Support\ScanCache\DomainFileReader;
+use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 use Throwable;
 use UnitEnum;
 

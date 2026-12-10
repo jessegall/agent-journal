@@ -19,8 +19,8 @@ use App\Support\Exceptions\InvalidAssignmentPage;
 use App\Support\IdListPage;
 use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\TestActorFactory;
-use Tests\Support\TestId;
+use Tests\Deprecated\Support\TestActorFactory;
+use Tests\Deprecated\Support\TestId;
 use Tests\TestCase;
 
 /**

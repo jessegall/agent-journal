@@ -7,10 +7,10 @@ namespace Tests\Deprecated\Mcp;
 use App\Mcp\Tools\ShellCommandWriteReaderTool;
 use App\Shell\Commands\WriteShellCommandReader\WriteShellCommandReaderCommand;
 use App\Support\Data\RecordIdentity;
-use Tests\Support\Entries\Attributes\TestsMcpTool;
-use Tests\Support\Entries\McpToolEntryTestCase;
-use Tests\Support\Entries\ToolCall;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMcpTool;
+use Tests\Deprecated\Support\Entries\McpToolEntryTestCase;
+use Tests\Deprecated\Support\Entries\ToolCall;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 
 /**
  * An agent writes a classified program's reader: the tool sends the one command with the program and the reader it

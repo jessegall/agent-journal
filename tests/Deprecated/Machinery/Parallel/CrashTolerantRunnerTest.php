@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Deprecated\Machinery\Parallel;
 
 use Symfony\Component\Process\Process;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\Parallel\CrashTolerantRunner;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\Parallel\CrashTolerantRunner;
 use Tests\TestCase;
 
 /**

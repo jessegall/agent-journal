@@ -9,8 +9,8 @@ use PHPUnit\Framework\TestCase;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\ProjectRootList;
 use Tests\Architecture\Support\ScanSmokeRun;
-use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\TimeLimits\TimeLimit;
+use Tests\Deprecated\Support\ScanCache\DomainFileReader;
+use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 
 /**
  * Proves the scans survive code the project did not write; the project's own files are read by the scans that judge

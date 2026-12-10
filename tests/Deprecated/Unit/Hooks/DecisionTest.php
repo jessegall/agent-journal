@@ -9,7 +9,7 @@ use App\States\Decisions\Exceptions\NoRefusalReason;
 use App\States\Decisions\Exceptions\NoReplacementLine;
 use App\States\Decisions\Refused;
 use App\States\Decisions\StateReplyDecision;
-use Tests\Support\TestText;
+use Tests\Deprecated\Support\TestText;
 use Tests\TestCase;
 
 final class DecisionTest extends TestCase

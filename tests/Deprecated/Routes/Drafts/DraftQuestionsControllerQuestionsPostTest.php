@@ -6,11 +6,11 @@ namespace Tests\Deprecated\Routes\Drafts;
 
 use App\Http\Navigation\Support\DraftBuilderRegistry;
 use Tests\Fixtures\ClientDeclarations\StubDraftBuilder;
-use Tests\Support\Entries\Attributes\TestsRoute;
-use Tests\Support\Entries\Caller;
-use Tests\Support\Entries\RouteCall;
-use Tests\Support\Entries\RouteEntryTestCase;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
+use Tests\Deprecated\Support\Entries\Caller;
+use Tests\Deprecated\Support\Entries\RouteCall;
+use Tests\Deprecated\Support\Entries\RouteEntryTestCase;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 
 #[TestsRoute('POST', 'drafts.questions')]
 final class DraftQuestionsControllerQuestionsPostTest extends RouteEntryTestCase

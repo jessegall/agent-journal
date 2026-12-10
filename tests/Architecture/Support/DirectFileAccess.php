@@ -6,7 +6,7 @@ namespace Tests\Architecture\Support;
 
 use App\Support\Files\Enums\RootFolderExemption;
 use Tests\Architecture\Engine\ArchitectureTester;
-use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Deprecated\Support\ScanCache\DomainFileReader;
 
 /**
  * The direct file access sites of the project's code, found by FileFunctionScan, against the checked-in list of the

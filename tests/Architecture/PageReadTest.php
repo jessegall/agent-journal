@@ -7,8 +7,8 @@ namespace Tests\Architecture;
 use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Support\PageReadScan;
 use Tests\Architecture\Support\PagerMetadataScan;
-use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\TimeLimits\TimeLimit;
+use Tests\Deprecated\Support\ScanCache\DomainFileReader;
+use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 
 /**
  * Page reads go through Inertia: no loader header dispatch, no refusal code kept by hand, no read at once where a

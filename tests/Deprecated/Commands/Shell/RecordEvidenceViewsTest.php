@@ -22,10 +22,10 @@ use App\Shell\Enums\RequestPauseReason;
 use App\Shell\Models\ShellRequest;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Fixtures\Processes\AcmeDeclaration;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\Processes\ProcessOutputDisk;
-use Tests\Support\RefreshHookDatabase;
-use Tests\Support\TestRunAdmissionFactory;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\Processes\ProcessOutputDisk;
+use Tests\Deprecated\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\TestRunAdmissionFactory;
 use Tests\TestCase;
 
 /**

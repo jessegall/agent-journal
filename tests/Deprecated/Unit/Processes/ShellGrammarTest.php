@@ -9,8 +9,8 @@ use App\Processes\Dtos\ShellTree;
 use App\Shell\Enums\AnalysisLimit;
 use App\Shell\Enums\NodeType;
 use App\Shell\Enums\ParseOutcome;
-use Tests\Support\Processes\ParsesBashLines;
-use Tests\Support\TestText;
+use Tests\Deprecated\Support\Processes\ParsesBashLines;
+use Tests\Deprecated\Support\TestText;
 use Tests\TestCase;
 
 /**

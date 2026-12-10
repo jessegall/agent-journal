@@ -6,9 +6,9 @@ namespace Tests\Deprecated\Machinery\Bus;
 
 use App\Bus\AdvisoryLock;
 use Illuminate\Support\Facades\DB;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Database\PostgresLock;
-use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Database\PostgresLock;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
 
 /**

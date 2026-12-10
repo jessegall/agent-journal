@@ -7,7 +7,7 @@ namespace Tests\Deprecated\Machinery\Architecture;
 use Tests\Architecture\TestCase;
 use Tests\Architecture\Validators\Domains\AgentColumnValidator;
 use Tests\Architecture\Validators\Models\AgentModelMethodValidator;
-use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Deprecated\Support\ScanCache\DomainFileReader;
 
 /**
  * A domain record names actors, never agents: a holder is a Core assignment to an actor and an agent's work is a frame

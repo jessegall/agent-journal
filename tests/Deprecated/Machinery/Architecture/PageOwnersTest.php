@@ -10,9 +10,9 @@ use Tests\Architecture\Support\ClassesDeclared;
 use Tests\Architecture\Support\PageComponentFileScan;
 use Tests\Architecture\TestCase;
 use Tests\Architecture\Validators\Frontend\FrontendImportValidator;
-use Tests\Support\Entries\PageConstantScan;
-use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\TimeLimits\TimeLimit;
+use Tests\Deprecated\Support\Entries\PageConstantScan;
+use Tests\Deprecated\Support\ScanCache\DomainFileReader;
+use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 
 /**
  * Every page file is a page a controller renders, or a part some code imports.

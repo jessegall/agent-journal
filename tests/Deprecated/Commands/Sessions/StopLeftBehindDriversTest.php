@@ -16,9 +16,9 @@ use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\DriverLifecycle;
 use App\Sessions\Enums\SessionTurnStatus;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\Docker\AgentContainerRecording;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Docker\AgentContainerRecording;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

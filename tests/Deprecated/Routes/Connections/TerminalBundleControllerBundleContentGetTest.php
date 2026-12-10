@@ -6,11 +6,11 @@ namespace Tests\Deprecated\Routes\Connections;
 
 use App\Http\Projects\TerminalBundle;
 use PharData;
-use Tests\Support\Entries\Attributes\TestsRoute;
-use Tests\Support\Entries\Caller;
-use Tests\Support\Entries\RouteCall;
-use Tests\Support\Entries\RouteEntryTestCase;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
+use Tests\Deprecated\Support\Entries\Caller;
+use Tests\Deprecated\Support\Entries\RouteCall;
+use Tests\Deprecated\Support\Entries\RouteEntryTestCase;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 
 /**
  * A linked folder's stub downloads the served launcher bundle by its digest: the bytes match the digest and unpack to

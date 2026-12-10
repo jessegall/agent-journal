@@ -7,7 +7,7 @@ namespace Tests\Deprecated\Docker;
 use App\Drivers\AgentImageService;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Deprecated\Docker\Fixtures\TestDriver;
-use Tests\Support\TimeLimits\TimeLimit;
+use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 use Tests\Deprecated\Docker\DockerTestCase;
 
 /**

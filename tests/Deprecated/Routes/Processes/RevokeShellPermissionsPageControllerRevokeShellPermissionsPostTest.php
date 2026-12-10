@@ -8,11 +8,11 @@ use App\Shell\Commands\RevokeShellPermissions\RevokeShellPermissionsCommand;
 use App\Shell\Data\ShellPattern;
 use App\Shell\Enums\ShellClass;
 use Illuminate\Support\Str;
-use Tests\Support\Entries\Attributes\TestsRoute;
-use Tests\Support\Entries\Caller;
-use Tests\Support\Entries\GuardedRouteEntryTestCase;
-use Tests\Support\Entries\RouteCall;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
+use Tests\Deprecated\Support\Entries\Caller;
+use Tests\Deprecated\Support\Entries\GuardedRouteEntryTestCase;
+use Tests\Deprecated\Support\Entries\RouteCall;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 
 #[TestsRoute('POST', 'processes.revoke-shell-permissions')]
 final class RevokeShellPermissionsPageControllerRevokeShellPermissionsPostTest extends GuardedRouteEntryTestCase

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Deprecated\Routes\Settings;
 
 use App\Installation\Commands\FactoryReset\FactoryResetCommand;
-use Tests\Support\Entries\Attributes\TestsRoute;
-use Tests\Support\Entries\GuardedRouteEntryTestCase;
-use Tests\Support\Entries\RouteCall;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
+use Tests\Deprecated\Support\Entries\GuardedRouteEntryTestCase;
+use Tests\Deprecated\Support\Entries\RouteCall;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 
 /**
  * The owner asks for a factory reset from Settings › System through the dialog.

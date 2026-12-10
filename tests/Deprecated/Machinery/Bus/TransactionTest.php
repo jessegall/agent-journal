@@ -9,8 +9,8 @@ use App\Bus\Enums\TransactionIsolation;
 use App\Bus\Transaction;
 use App\Support\StackOperationDeadline;
 use Illuminate\Database\ConnectionInterface;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
 
 /**

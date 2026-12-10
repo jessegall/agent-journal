@@ -8,8 +8,8 @@ use App\Accounts\Commands\OpenTerminalAccount\OpenTerminalAccountCommand;
 use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Models\Account;
 use App\Drivers\DriverKey;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

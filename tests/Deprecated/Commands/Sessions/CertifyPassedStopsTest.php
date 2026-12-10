@@ -8,9 +8,9 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Commands\CertifyPassedStops\CertifyPassedStopsCommand;
 use App\Sessions\Enums\StopVerificationStatus;
 use App\States\Engine\Engine\EngineAccess;
-use Tests\Support\CommitsHookRecords;
-use Tests\Support\Engine\RunsEnginePasses;
-use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\CommitsHookRecords;
+use Tests\Deprecated\Support\Engine\RunsEnginePasses;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
 /**

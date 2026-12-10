@@ -11,9 +11,9 @@ use App\Shell\Data\ReaderApproval;
 use App\Shell\Dtos\OwnerApproval;
 use App\Shell\Enums\ProposalStatus;
 use App\Shell\Models\RuleProposal;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\Processes\RunsAcmeRequests;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\Processes\RunsAcmeRequests;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

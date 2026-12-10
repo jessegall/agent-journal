@@ -9,7 +9,7 @@ use Tests\Architecture\Support\CommentProse;
 use Tests\Architecture\TestCase;
 use Tests\Architecture\Validators\Wording\CommentValidator;
 use Tests\Architecture\Validators\Wording\ScriptCommentValidator;
-use Tests\Support\TimeLimits\TimeLimit;
+use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 
 /**
  * The comments check (CommentValidator for PHP, ScriptCommentValidator for the other languages) refuses a comment that

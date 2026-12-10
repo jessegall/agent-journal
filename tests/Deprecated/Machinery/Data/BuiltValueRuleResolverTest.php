@@ -8,7 +8,7 @@ use App\Data\Validation\BuiltValueRuleResolver;
 use Illuminate\Validation\ValidationException;
 use Tests\Fixtures\Validation\LinePage;
 use Tests\Fixtures\Validation\ShortLine;
-use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
 
 /**

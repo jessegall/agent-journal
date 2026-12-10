@@ -10,11 +10,11 @@ use App\Shell\Commands\ProposeReader\ProposeReaderCommand;
 use App\Shell\Data\ReaderDefinition;
 use App\Shell\Data\RecordRule;
 use Illuminate\Support\Str;
-use Tests\Support\Entries\Attributes\TestsMcpTool;
-use Tests\Support\Entries\McpToolEntryTestCase;
-use Tests\Support\Entries\ToolCall;
-use Tests\Support\Processes\HoldsShellRequests;
-use Tests\Support\Seeding\TestJournal;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMcpTool;
+use Tests\Deprecated\Support\Entries\McpToolEntryTestCase;
+use Tests\Deprecated\Support\Entries\ToolCall;
+use Tests\Deprecated\Support\Processes\HoldsShellRequests;
+use Tests\Deprecated\Support\Seeding\TestJournal;
 
 /**
  * An agent proposes a reader of its held request's output through its tools, as a contained agent with no console

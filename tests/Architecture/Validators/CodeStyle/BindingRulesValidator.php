@@ -19,8 +19,8 @@ use Tests\Architecture\Support\NamespacesDeclared;
 use Tests\Architecture\Support\PublicOwner;
 use Tests\Architecture\Support\Violation;
 use Tests\Architecture\Validators\Domains\NamesOutsideSitesValidator;
-use Tests\Support\RefreshHookDatabase;
-use Tests\Support\ScanCache\ParsedFile;
+use Tests\Deprecated\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\ScanCache\ParsedFile;
 
 /**
  * Judges the container bindings the code states: no interface names its implementation with #[Bind], a #[Bind] target

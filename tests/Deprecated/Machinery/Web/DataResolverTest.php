@@ -19,8 +19,8 @@ use Spatie\LaravelData\Support\Lazy\InertiaLazy;
 use Tests\Fixtures\ResolverProps\NoteLinesResolver;
 use Tests\Fixtures\ResolverProps\NotePage;
 use Tests\Fixtures\ResolverProps\ResolverCallCounter;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

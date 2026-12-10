@@ -8,7 +8,7 @@ use App\Drivers\Codex\CodexDriver;
 use App\Drivers\Dtos\DriverContext;
 use App\Drivers\Dtos\DriverInput;
 use App\Drivers\Enums\DriverFrameType;
-use Tests\Support\Drivers\DriverRecording;
+use Tests\Deprecated\Support\Drivers\DriverRecording;
 use Tests\TestCase;
 
 /**

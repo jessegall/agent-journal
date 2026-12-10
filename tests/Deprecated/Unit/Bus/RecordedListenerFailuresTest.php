@@ -10,7 +10,7 @@ use PHPUnit\Framework\AssertionFailedError;
 use RuntimeException;
 use Tests\Fixtures\Communication\FailingMessageListener;
 use Tests\Fixtures\Contracts\RecordRenamed;
-use Tests\Support\Bus\RecordedListenerFailureSink;
+use Tests\Deprecated\Support\Bus\RecordedListenerFailureSink;
 use Tests\TestCase;
 
 /**

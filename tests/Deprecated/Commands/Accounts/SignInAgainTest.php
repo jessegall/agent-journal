@@ -8,8 +8,8 @@ use App\Accounts\Commands\SignInAgain\SignInAgainCommand;
 use App\Accounts\Enums\SignInStatus;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Resolvers\Accounts\SignInAttemptResolver;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

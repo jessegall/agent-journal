@@ -29,10 +29,10 @@ use App\Shell\Models\RuleProposal;
 use App\Shell\Models\RuleRevision;
 use Illuminate\Support\Facades\Event;
 use Tests\Fixtures\Processes\AcmeDeclaration;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\Processes\RunsAcmeRequests;
-use Tests\Support\RefreshHookDatabase;
-use Tests\Support\TestId;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\Processes\RunsAcmeRequests;
+use Tests\Deprecated\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\TestId;
 use Tests\TestCase;
 
 /**

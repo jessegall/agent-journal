@@ -7,7 +7,7 @@
          defaultTestSuite="Engine,Domains"
 >
     <extensions>
-        <bootstrap class="Tests\Support\TimeLimits\TimeLimitExtension"/>
+        <bootstrap class="Tests\Deprecated\Support\TimeLimits\TimeLimitExtension"/>
     </extensions>
     <testsuites>
         <!-- The engine's own machinery tests: what composer test runs, with the rebuilt domains. -->

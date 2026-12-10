@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support\EntryPoints;
 
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\Entries\Attributes\TestsHook;
-use Tests\Support\Entries\Attributes\TestsMcpTool;
-use Tests\Support\Entries\Attributes\TestsMiddleware;
-use Tests\Support\Entries\Attributes\TestsRead;
-use Tests\Support\Entries\Attributes\TestsRoute;
-use Tests\Support\Entries\Attributes\TestsState;
-use Tests\Support\Entries\Contracts\NamesEntry;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\Entries\Attributes\TestsHook;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMcpTool;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMiddleware;
+use Tests\Deprecated\Support\Entries\Attributes\TestsRead;
+use Tests\Deprecated\Support\Entries\Attributes\TestsRoute;
+use Tests\Deprecated\Support\Entries\Attributes\TestsState;
+use Tests\Deprecated\Support\Entries\Contracts\NamesEntry;
 
 /**
  * The ways into the journal a test is written for, each with the attribute that names it and its tests' folder.

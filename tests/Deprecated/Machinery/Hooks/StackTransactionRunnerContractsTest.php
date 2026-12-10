@@ -8,9 +8,9 @@ use App\Skills\Contracts\Work\StackTransactionRunner;
 use App\States\Contracts\Work\UserStack as UserStackContract;
 use App\States\StackTransaction;
 use App\States\UserStack;
-use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
-use Tests\Support\TestId;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\TestId;
 use Tests\TestCase;
 
 /**

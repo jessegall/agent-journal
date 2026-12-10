@@ -10,7 +10,7 @@ use App\Http\Responses\ScrolledList;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverContextStack;
 use Inertia\ScrollMetadata;
-use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Deprecated\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
 
 /**

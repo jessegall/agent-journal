@@ -13,8 +13,8 @@ use App\Support\Files\Enums\RootFolder;
 use App\Support\Reflection\Reflector;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
-use Tests\Support\Entries\Caller;
-use Tests\Support\Entries\DeclaredCommandReader;
+use Tests\Deprecated\Support\Entries\Caller;
+use Tests\Deprecated\Support\Entries\DeclaredCommandReader;
 
 /**
  * The entry test file of every route method and MCP tool, as the generator writes it: the attribute naming its entry,
@@ -71,12 +71,12 @@ final readonly class EntryTestFileList
         ];
         $base = $caller->isGuarded() ? 'GuardedRouteEntryTestCase' : 'RouteEntryTestCase';
         $imports = [
-            'Tests\\Support\\Entries\\Attributes\\Generated',
-            'Tests\\Support\\Entries\\Attributes\\TestsRoute',
+            'Tests\Deprecated\Support\Entries\Attributes\Generated',
+            'Tests\Deprecated\Support\Entries\Attributes\TestsRoute',
             "Tests\\Support\\Entries\\{$base}",
-            'Tests\\Support\\Entries\\RouteCall',
-            'Tests\\Support\\Seeding\\TestJournal',
-            ...($missing === [] ? ['Tests\\Support\\Entries\\Caller'] : []),
+            'Tests\Deprecated\Support\Entries\RouteCall',
+            'Tests\Deprecated\Support\Seeding\TestJournal',
+            ...($missing === [] ? ['Tests\Deprecated\Support\Entries\Caller'] : []),
         ];
 
         return new EntryTestFile(EntryType::Route, $method->entryName(), $method->testFile(), $this->text(
@@ -137,11 +137,11 @@ final readonly class EntryTestFileList
                 $namespace,
                 [
                     $tool,
-                    'Tests\\Support\\Entries\\Attributes\\Generated',
-                    'Tests\\Support\\Entries\\Attributes\\TestsMcpTool',
-                    'Tests\\Support\\Entries\\McpToolEntryTestCase',
-                    'Tests\\Support\\Entries\\ToolCall',
-                    'Tests\\Support\\Seeding\\TestJournal',
+                    'Tests\Deprecated\Support\Entries\Attributes\Generated',
+                    'Tests\Deprecated\Support\Entries\Attributes\TestsMcpTool',
+                    'Tests\Deprecated\Support\Entries\McpToolEntryTestCase',
+                    'Tests\Deprecated\Support\Entries\ToolCall',
+                    'Tests\Deprecated\Support\Seeding\TestJournal',
                 ],
                 "the tool {$short}",
                 "TestsMcpTool({$short}::class)",
@@ -174,7 +174,7 @@ final readonly class EntryTestFileList
 
         if ($owner !== 'App') {
             $domain = substr($owner, strlen('Domain\\'));
-            $imports = [...$imports, "{$owner}\\{$domain}Domain", 'Tests\\Support\\DomainBoot'];
+            $imports = [...$imports, "{$owner}\\{$domain}Domain", 'Tests\Deprecated\Support\DomainBoot'];
             $booted = <<<PHP
                     protected static function bootedDomains(): array
                     {
@@ -186,7 +186,7 @@ final readonly class EntryTestFileList
         }
 
         if (str_contains($arrangement, 'EntryTestNeedsArrangement')) {
-            $imports[] = 'Tests\\Support\\Entries\\Exceptions\\EntryTestNeedsArrangement';
+            $imports[] = 'Tests\Deprecated\Support\Entries\Exceptions\EntryTestNeedsArrangement';
         }
 
         sort($imports);

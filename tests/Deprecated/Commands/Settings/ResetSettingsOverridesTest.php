@@ -9,8 +9,8 @@ use App\Settings\Commands\SaveSettings\SaveSettingsCommand;
 use App\Settings\Contracts\SettingsCatalogue;
 use App\Settings\Dtos\SubmittedSetting;
 use App\Settings\Enums\SettingSource;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**

@@ -14,7 +14,7 @@ use Tests\Fixtures\Reflection\Labelled;
 use Tests\Fixtures\Reflection\Package;
 use Tests\Fixtures\Reflection\PackageSize;
 use Tests\Fixtures\Reflection\Stamped;
-use Tests\Support\ReflectionTestCase;
+use Tests\Deprecated\Support\ReflectionTestCase;
 use WeakReference;
 
 /**

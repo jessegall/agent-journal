@@ -12,9 +12,9 @@ use App\Processes\Dtos\RunEventBatch;
 use App\Processes\Enums\RunEventType;
 use App\Processes\Models\ProcessRun;
 use App\Resolvers\Processes\ProcessRunResolver;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
-use Tests\Support\TestRunAdmissionFactory;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\TestRunAdmissionFactory;
 use Tests\TestCase;
 
 /**

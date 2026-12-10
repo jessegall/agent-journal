@@ -7,8 +7,8 @@ namespace Tests\Deprecated\Commands\Sessions;
 use App\Sessions\Commands\QueueTurnDispatch\QueueTurnDispatchCommand;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Models\TurnDispatch;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\Entries\Attributes\TestsCommand;
+use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
