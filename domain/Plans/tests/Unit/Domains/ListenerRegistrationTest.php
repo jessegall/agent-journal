@@ -12,7 +12,7 @@ use App\Http\Listeners\BroadcastPageChange;
 use App\Http\Navigation\Contracts\ClientUpdate;
 use App\Providers\DomainEventServiceProvider;
 use App\Support\Bootstrap\CoreListenerFolderList;
-use App\Engine\Reflection\CatalogueReflectorFactory;
+use App\Engine\Reflection\CachedReflectorFactory;
 use App\Support\Registration\ListenerRegistration;
 use Domain\Plans\Events\PlanProgressChanged;
 use Domain\Plans\PlansDomain as InstalledPlansDomain;
@@ -81,7 +81,7 @@ final class ListenerRegistrationTest extends TestCase
 
         return new ListenerRegistration(
             $runner,
-            new ListenerOwnership($registry, CoreListenerFolderList::all(), new CatalogueReflectorFactory(), app_path()),
+            new ListenerOwnership($registry, CoreListenerFolderList::all(), new CachedReflectorFactory(), app_path()),
         );
     }
 }

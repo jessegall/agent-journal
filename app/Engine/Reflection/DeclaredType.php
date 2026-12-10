@@ -132,7 +132,7 @@ final readonly class DeclaredType
     }
 
     /**
-     * The one name of a named type, without its question mark, such as int or App\Agents\Models\Agent.
+     * The one name of a named type, without its question mark, such as int or Domain\Agents\Models\Agent.
      *
      * @throws TypeNotNamed
      */

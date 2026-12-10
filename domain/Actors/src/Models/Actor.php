@@ -8,7 +8,9 @@ use App\Engine\Actors\Contracts\Actor as ActorContract;
 use App\Engine\Domains\RootModel;
 use Domain\Actors\Events\ActorCreated;
 use Domain\Actors\Resources\ActorResource;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Someone who acts, named by its id: the root of the Actors domain.
@@ -38,5 +40,16 @@ final class Actor extends RootModel implements ActorContract
     public function asResource(): ActorResource
     {
         return new ActorResource($this->getKey());
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withId(Builder $query, string $id): void
+    {
+        $query->whereKey($id);
     }
 }

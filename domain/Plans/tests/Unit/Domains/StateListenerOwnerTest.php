@@ -13,7 +13,7 @@ use App\States\StateCatalog\StateTypeRegistry;
 use App\States\StateListenerDeclarationCollector;
 use App\States\StateLoading\RegisteredStateType;
 use App\Support\Files\Contracts\FileService;
-use App\Engine\Reflection\CatalogueReflectorFactory;
+use App\Engine\Reflection\CachedReflectorFactory;
 use Domain\Plans\PlansDomain;
 use Tests\Fixtures\Hooks\Declarations\OwnerlessState;
 use Tests\Deprecated\Support\DomainBoot;
@@ -34,12 +34,12 @@ final class StateListenerOwnerTest extends TestCase
     {
         $types = new StateTypeRegistry();
         $types->register(RegisteredStateType::named('fixture.ownerless', OwnerlessState::class));
-        $ownership = new ListenerOwnership($this->app->make(DomainRegistry::class), [], new CatalogueReflectorFactory(), app_path());
+        $ownership = new ListenerOwnership($this->app->make(DomainRegistry::class), [], new CachedReflectorFactory(), app_path());
 
         $this->expectException(InvalidListener::class);
         $this->expectExceptionMessage(OwnerlessState::class.'@onPlanProgressChanged');
 
-        $reflectors = new CatalogueReflectorFactory();
+        $reflectors = new CachedReflectorFactory();
         $behaviours = new BehaviourTypeRegistry($reflectors, $this->app->make(FileService::class));
         new StateListenerDeclarationCollector($ownership, $reflectors, $behaviours)->declarations($types, new StateMethodRegistry());
     }

@@ -1,0 +1,60 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Agents\Tests\Commands;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Actors\ActorsDomain;
+use Domain\Agents\Commands\CreateAgent\CreateAgentCommand;
+use Domain\Agents\Data\CreateAgentData;
+use Domain\Agents\Events\AgentCreated;
+use Domain\Agents\Exceptions\AgentRefused;
+
+#[Tests(CreateAgentCommand::class)]
+final class CreateAgentTest extends EngineTestCase
+{
+    public function test_an_actor_becomes_a_numbered_agent(): void
+    {
+        $this->recordEvents();
+        $first = $this->participant();
+        $second = $this->participant();
+
+        $one = $this->dispatch(new CreateAgentCommand($this->actor()->getKey(), $first->getKey(), new CreateAgentData('  Ada ')));
+        $two = $this->dispatch(new CreateAgentCommand($this->actor()->getKey(), $second->getKey(), new CreateAgentData('Ada')));
+
+        $this->assertSame(['Ada', $first->getKey()], [$one->name, $one->actorId]);
+        $this->assertSame($one->number + 1, $two->number);
+        $this->assertDatabaseHas('agents', ['id' => $one->id, 'actor_id' => $first->getKey(), 'name' => 'Ada']);
+        $this->assertRaised(AgentCreated::class, fn (AgentCreated $event) => $event->agentId === $two->id);
+    }
+
+    public function test_an_actor_is_one_agent_at_most(): void
+    {
+        $participant = $this->participant();
+        $command = new CreateAgentCommand($this->actor()->getKey(), $participant->getKey(), new CreateAgentData('Ada'));
+        $this->dispatch($command);
+
+        $this->assertThrows(fn () => $this->dispatch($command), AgentRefused::class);
+        $this->assertDatabaseCount('agents', 1);
+    }
+
+    public function test_a_blank_name_is_refused(): void
+    {
+        $this->recordEvents();
+        $command = new CreateAgentCommand($this->actor()->getKey(), $this->participant()->getKey(), new CreateAgentData('   '));
+
+        $this->assertThrows(fn () => $this->dispatch($command), AgentRefused::class);
+        $this->assertDatabaseCount('agents', 0);
+        $this->assertNotRaised(AgentCreated::class);
+    }
+
+    private function participant(): Actor
+    {
+        $actor = $this->domain(ActorsDomain::class)->create($this->actor());
+
+        return $this->domain(ActorsDomain::class)->findOrFail($actor->id);
+    }
+}
