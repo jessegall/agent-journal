@@ -46,7 +46,7 @@ final class ServiceReportsTest extends TestCase
 
     public function test_the_agents_list_each_container_the_daemon_holds(): void
     {
-        $listed = (string) file_get_contents(base_path('tests/Fixtures/Docker/containers-list.json'));
+        $listed = (string) file_get_contents(base_path('tests/Deprecated/Fixtures/Docker/containers-list.json'));
         Http::fake(['*' => Http::response($listed)]);
 
         $page = $this->reports()->of(ServiceGroup::Agents);
@@ -62,7 +62,7 @@ final class ServiceReportsTest extends TestCase
             ['name' => 'queue', 'type' => 'service', 'state' => 'failing', 'code' => 'stopped', 'attempts' => 2,
                 'exhausted' => false, 'since' => '2026-12-03T11:00:00Z'],
         ]);
-        $listed = (string) file_get_contents(base_path('tests/Fixtures/Docker/containers-list.json'));
+        $listed = (string) file_get_contents(base_path('tests/Deprecated/Fixtures/Docker/containers-list.json'));
         Http::fake(['*' => Http::response($listed)]);
 
         $summary = $this->reports()->summary();

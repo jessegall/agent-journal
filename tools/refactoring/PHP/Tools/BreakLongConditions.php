@@ -237,7 +237,7 @@ final class BreakLongConditions extends RefactorTool
                     new ToolFixtureCase(
                         'a long condition breaks before each outer operator, a long chain breaks per call and a long comment stays',
                         new BreakLongConditions(),
-                        ['tests/Fixtures/RefactorTools/BreakLongConditions/Conditions.php'],
+                        ['tests/Deprecated/Fixtures/RefactorTools/BreakLongConditions/Conditions.php'],
                     ),
                 ];
             }

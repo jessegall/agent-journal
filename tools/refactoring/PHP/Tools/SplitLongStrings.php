@@ -135,7 +135,7 @@ final class SplitLongStrings extends RefactorTool
                     new ToolFixtureCase(
                         'A literal past the limit is split at a space, a short line stays.',
                         new SplitLongStrings(),
-                        ['tests/Fixtures/RefactorTools/SplitLongStrings/Banner.php'],
+                        ['tests/Deprecated/Fixtures/RefactorTools/SplitLongStrings/Banner.php'],
                     ),
                 ];
             }

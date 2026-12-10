@@ -69,18 +69,18 @@ final readonly class ConstructorValidationValidator extends ArchitectureValidato
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a value class whose constructor throws is listed and others are not', ['tests/Fixtures/ConstructorChecks/CheckedByMethod.php', 'tests/Fixtures/ConstructorChecks/CheckedInConstructor.php', 'tests/Fixtures/ConstructorChecks/CheckedThroughMethod.php', 'tests/Fixtures/ConstructorChecks'], ['tests/Fixtures/ConstructorChecks/CheckedByMethod.php:12', 'tests/Fixtures/ConstructorChecks/CheckedInConstructor.php:12', 'tests/Fixtures/ConstructorChecks/CheckedThroughMethod.php:11'])];
+                return [new FixtureCase('a value class whose constructor throws is listed and others are not', ['tests/Deprecated/Fixtures/ConstructorChecks/CheckedByMethod.php', 'tests/Deprecated/Fixtures/ConstructorChecks/CheckedInConstructor.php', 'tests/Deprecated/Fixtures/ConstructorChecks/CheckedThroughMethod.php', 'tests/Deprecated/Fixtures/ConstructorChecks'], ['tests/Deprecated/Fixtures/ConstructorChecks/CheckedByMethod.php:12', 'tests/Deprecated/Fixtures/ConstructorChecks/CheckedInConstructor.php:12', 'tests/Deprecated/Fixtures/ConstructorChecks/CheckedThroughMethod.php:11'])];
             }
 
             public function test_a_value_class_whose_constructor_throws_is_listed_and_others_are_not(): void
             {
                 $this->assertSame(
                     [
-                        'tests/Fixtures/ConstructorChecks/CheckedByMethod.php:12',
-                        'tests/Fixtures/ConstructorChecks/CheckedInConstructor.php:12',
-                        'tests/Fixtures/ConstructorChecks/CheckedThroughMethod.php:11',
+                        'tests/Deprecated/Fixtures/ConstructorChecks/CheckedByMethod.php:12',
+                        'tests/Deprecated/Fixtures/ConstructorChecks/CheckedInConstructor.php:12',
+                        'tests/Deprecated/Fixtures/ConstructorChecks/CheckedThroughMethod.php:11',
                     ],
-                    self::locationsIn([base_path('tests/Fixtures/ConstructorChecks')]),
+                    self::locationsIn([base_path('tests/Deprecated/Fixtures/ConstructorChecks')]),
                 );
             }
 

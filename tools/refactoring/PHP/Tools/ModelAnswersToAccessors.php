@@ -87,12 +87,12 @@ final class ModelAnswersToAccessors extends RefactorTool implements TakesArgumen
                     new ToolFixtureCase(
                         'a text answer becomes an accessor and a question stays a method',
                         new ModelAnswersToAccessors(),
-                        ['tests/Fixtures/RefactorTools/ModelAnswersToAccessors/Ticket.php'],
+                        ['tests/Deprecated/Fixtures/RefactorTools/ModelAnswersToAccessors/Ticket.php'],
                     ),
                     new ToolFixtureCase(
                         'an answer named in the kept list stays a method',
                         new ModelAnswersToAccessors(['Tests\Fixtures\RefactorTools\ModelAnswersToAccessors\KeptTicket::heading']),
-                        ['tests/Fixtures/RefactorTools/ModelAnswersToAccessors/KeptTicket.php'],
+                        ['tests/Deprecated/Fixtures/RefactorTools/ModelAnswersToAccessors/KeptTicket.php'],
                     ),
                 ];
             }

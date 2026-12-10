@@ -106,7 +106,7 @@ final readonly class ScriptCommentValidator extends ArchitectureValidator
                 return [
                     new FixtureCase(
                         'a script comment telling history and one of four lines of prose fail, a plain comment passes',
-                        ['tests/Fixtures/ScriptCommentValidator/sample.ts'],
+                        ['tests/Deprecated/Fixtures/ScriptCommentValidator/sample.ts'],
                         [
                             "1\thistory \"previously\": a comment says what the code is, not what it was",
                             "7\tlong: 4 lines of prose, at most 3: say less, or move it to a document",

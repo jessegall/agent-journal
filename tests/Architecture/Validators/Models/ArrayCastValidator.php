@@ -95,7 +95,7 @@ final readonly class ArrayCastValidator extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('no model casts structured values to an array', ['tests/Fixtures/ArrayCasts/ShapedArrayCast.php'], ['30	column entries is cast to an array of list<array{name:string,size:int}>: cast it to a Data class or a collection of one', '31	column notes is cast to an array of no stated type: cast it to a Data class or a collection of one']), new FixtureCase('an array of shapes is listed and scalar arrays are not', ['tests/Fixtures/ArrayCasts/ShapedArrayCast.php'], ['30	column entries is cast to an array of list<array{name:string,size:int}>: cast it to a Data class or a collection of one', '31	column notes is cast to an array of no stated type: cast it to a Data class or a collection of one'])];
+                return [new FixtureCase('no model casts structured values to an array', ['tests/Deprecated/Fixtures/ArrayCasts/ShapedArrayCast.php'], ['30	column entries is cast to an array of list<array{name:string,size:int}>: cast it to a Data class or a collection of one', '31	column notes is cast to an array of no stated type: cast it to a Data class or a collection of one']), new FixtureCase('an array of shapes is listed and scalar arrays are not', ['tests/Deprecated/Fixtures/ArrayCasts/ShapedArrayCast.php'], ['30	column entries is cast to an array of list<array{name:string,size:int}>: cast it to a Data class or a collection of one', '31	column notes is cast to an array of no stated type: cast it to a Data class or a collection of one'])];
             }
 
             private const string UNTYPED_NOTES = 'column notes is cast to an array of no stated type';
@@ -106,7 +106,7 @@ final readonly class ArrayCastValidator extends ArchitectureValidator
 
             private const string HOW_TO_FIX = 'Cast each to a Data class or DataCollection::class.\':\'.ItemData::class: ';
 
-            private const string FIXTURE = 'tests/Fixtures/ArrayCasts/ShapedArrayCast.php';
+            private const string FIXTURE = 'tests/Deprecated/Fixtures/ArrayCasts/ShapedArrayCast.php';
 
             public function test_no_model_casts_structured_values_to_an_array(): void
             {

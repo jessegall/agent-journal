@@ -273,12 +273,12 @@ final readonly class TestNameValidator extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a test named for something else is listed and a well named one passes', ['tests/Fixtures/TestNames'], ['tests/Fixtures/TestNames/OrderedDispatchTest.php: Tests\Fixtures\TestNames\OrderedDispatchTest', 'tests/Fixtures/TestNames/PostMessageTest.php: Tests\Fixtures\TestNames\PostMessageTest']), new FixtureCase('every test of the project is named after what it tests', ['tests/Fixtures/TestNames'], ['tests/Fixtures/TestNames/OrderedDispatchTest.php: Tests\Fixtures\TestNames\OrderedDispatchTest', 'tests/Fixtures/TestNames/PostMessageTest.php: Tests\Fixtures\TestNames\PostMessageTest']), new FixtureCase('the tool leaves the fixtures with nothing to find', ['tests/Fixtures/TestNames'], ['tests/Fixtures/TestNames/OrderedDispatchTest.php: Tests\Fixtures\TestNames\OrderedDispatchTest', 'tests/Fixtures/TestNames/PostMessageTest.php: Tests\Fixtures\TestNames\PostMessageTest'])];
+                return [new FixtureCase('a test named for something else is listed and a well named one passes', ['tests/Deprecated/Fixtures/TestNames'], ['tests/Deprecated/Fixtures/TestNames/OrderedDispatchTest.php: Tests\Fixtures\TestNames\OrderedDispatchTest', 'tests/Deprecated/Fixtures/TestNames/PostMessageTest.php: Tests\Fixtures\TestNames\PostMessageTest']), new FixtureCase('every test of the project is named after what it tests', ['tests/Deprecated/Fixtures/TestNames'], ['tests/Deprecated/Fixtures/TestNames/OrderedDispatchTest.php: Tests\Fixtures\TestNames\OrderedDispatchTest', 'tests/Deprecated/Fixtures/TestNames/PostMessageTest.php: Tests\Fixtures\TestNames\PostMessageTest']), new FixtureCase('the tool leaves the fixtures with nothing to find', ['tests/Deprecated/Fixtures/TestNames'], ['tests/Deprecated/Fixtures/TestNames/OrderedDispatchTest.php: Tests\Fixtures\TestNames\OrderedDispatchTest', 'tests/Deprecated/Fixtures/TestNames/PostMessageTest.php: Tests\Fixtures\TestNames\PostMessageTest'])];
             }
 
             use RefreshHookDatabase;
 
-            private const string FIXTURES = 'tests/Fixtures/TestNames';
+            private const string FIXTURES = 'tests/Deprecated/Fixtures/TestNames';
 
             public function test_a_test_named_for_something_else_is_listed_and_a_well_named_one_passes(): void
             {

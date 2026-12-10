@@ -18,8 +18,8 @@ final class RenamingToArraysTest extends TestCase
     public function test_a_hand_renaming_to_array_is_listed_and_an_attribute_rename_passes(): void
     {
         $this->assertSame(
-            ['tests/Fixtures/RenamingToArray/HandRenamedCard.php:19'],
-            RenamingToArrayRule::in([base_path('tests/Fixtures/RenamingToArray')]),
+            ['tests/Deprecated/Fixtures/RenamingToArray/HandRenamedCard.php:19'],
+            RenamingToArrayRule::in([base_path('tests/Deprecated/Fixtures/RenamingToArray')]),
         );
     }
 

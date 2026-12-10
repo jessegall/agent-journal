@@ -62,15 +62,15 @@ final readonly class BaselineScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('no architecture test keeps a baseline', ['tests/Fixtures/Baselines'], [['line' => 12, 'text' => 'tests/Architecture/Support/fixture-baseline.json']]), new FixtureCase('a string that names a baseline is found and another string is not', ['tests/Fixtures/Baselines/BaselineReadingValidator.php', 'tests/Fixtures/Baselines'], [['line' => 12, 'text' => 'tests/Architecture/Support/fixture-baseline.json']])];
+                return [new FixtureCase('no architecture test keeps a baseline', ['tests/Deprecated/Fixtures/Baselines'], [['line' => 12, 'text' => 'tests/Architecture/Support/fixture-baseline.json']]), new FixtureCase('a string that names a baseline is found and another string is not', ['tests/Deprecated/Fixtures/Baselines/BaselineReadingValidator.php', 'tests/Deprecated/Fixtures/Baselines'], [['line' => 12, 'text' => 'tests/Architecture/Support/fixture-baseline.json']])];
             }
 
-            private const string FIXTURES = 'tests/Fixtures/Baselines';
+            private const string FIXTURES = 'tests/Deprecated/Fixtures/Baselines';
 
             public function test_a_string_that_names_a_baseline_is_found_and_another_string_is_not(): void
             {
                 $this->assertSame(
-                    ['tests/Fixtures/Baselines/BaselineReadingValidator.php:12'],
+                    ['tests/Deprecated/Fixtures/Baselines/BaselineReadingValidator.php:12'],
                     self::baselinesIn([base_path(self::FIXTURES)]),
                 );
             }

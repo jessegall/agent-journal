@@ -11,7 +11,7 @@ use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Support\DataExitScan;
 use Tests\Architecture\Validators\Data\DataExitValidator;
-use Tests\Support\ScanCache\ParsedFile;
+use Tests\Deprecated\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Steps\DropUnusedImports;
 use Tools\Refactoring\PHP\Steps\MoveClassesStep;
 use Tools\Refactoring\PHP\Support\ClassNameText;
@@ -220,12 +220,12 @@ final class DataBases extends RefactorTool
                     new ToolFixtureCase(
                         'a value class that never leaves the server switches to the dto base',
                         new DataBases(),
-                        ['tests/Fixtures/RefactorTools/DataBases/InternalTotal.php'],
+                        ['tests/Deprecated/Fixtures/RefactorTools/DataBases/InternalTotal.php'],
                     ),
                     new ToolFixtureCase(
                         'a value class that already has the right base is left alone',
                         new DataBases(),
-                        ['tests/Fixtures/RefactorTools/DataBases/InternalCount.php'],
+                        ['tests/Deprecated/Fixtures/RefactorTools/DataBases/InternalCount.php'],
                     ),
                 ];
             }

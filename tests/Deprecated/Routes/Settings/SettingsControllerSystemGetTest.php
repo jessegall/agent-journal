@@ -25,7 +25,7 @@ final class SettingsControllerSystemGetTest extends GuardedRouteEntryTestCase
         parent::setUp();
 
         Http::fake([
-            'http://docker/info' => Http::response(File::get(base_path('tests/Fixtures/Docker/machine-capacity.json'))),
+            'http://docker/info' => Http::response(File::get(base_path('tests/Deprecated/Fixtures/Docker/machine-capacity.json'))),
         ]);
     }
 

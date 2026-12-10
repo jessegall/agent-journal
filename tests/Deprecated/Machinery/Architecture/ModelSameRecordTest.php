@@ -27,9 +27,9 @@ final class ModelSameRecordTest extends TestCase
 
     use JudgesFixtureFiles;
 
-    private const string FIXTURES = 'tests/Fixtures/ModelWrites';
+    private const string FIXTURES = 'tests/Deprecated/Fixtures/ModelWrites';
 
-    private const string RAW_FIXTURES = 'tests/Fixtures/Boundary/RawRows';
+    private const string RAW_FIXTURES = 'tests/Deprecated/Fixtures/Boundary/RawRows';
 
     /**
      * @return iterable<string, array{string, list<string>}>

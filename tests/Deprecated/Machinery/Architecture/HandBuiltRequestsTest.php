@@ -20,7 +20,7 @@ use Tests\Deprecated\Support\TimeLimits\TimeLimit;
  */
 final class HandBuiltRequestsTest extends TestCase
 {
-    private const string FIXTURE = 'tests/Fixtures/HandBuiltRequests';
+    private const string FIXTURE = 'tests/Deprecated/Fixtures/HandBuiltRequests';
 
     #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
     public function test_no_request_of_the_project_is_built_by_hand(): void

@@ -344,7 +344,7 @@ final readonly class BindingRulesValidator extends ArchitectureValidator
 
             public function test_a_bound_interface_a_wrong_target_a_foreign_contract_and_an_actor_keeping_singleton_fail(): void
             {
-                $fixtures = base_path('tests/Fixtures/Bindings');
+                $fixtures = base_path('tests/Deprecated/Fixtures/Bindings');
                 $owners = [
                     PublicOwner::core(),
                     new PublicOwner('Plans', 'Tests\Fixtures\Bindings\Plans'),

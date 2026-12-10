@@ -18,11 +18,11 @@ use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 #[TimeLimit(seconds: 15, reason: 'It parses the project files it judges.')]
 final class TableValidatorTest extends TestCase
 {
-    private const string TABLES = 'tests/Fixtures/Boundary/Tables';
+    private const string TABLES = 'tests/Deprecated/Fixtures/Boundary/Tables';
 
     public function test_queries_pass_on_tables_and_fail_on_every_other_owners_even_a_required_one(): void
     {
-        $fixture = ParsedFile::fromPath(base_path('tests/Fixtures/Boundary/RawRows/OwnershipQuery.php'));
+        $fixture = ParsedFile::fromPath(base_path('tests/Deprecated/Fixtures/Boundary/RawRows/OwnershipQuery.php'));
         $plansFile = ParsedFile::fromCode($this->folder('Plans/Queries.php'), $fixture->code);
         $uses = TableUseValidator::usesIn([$plansFile->path => new TableUseValidator()->collect($plansFile)]);
 

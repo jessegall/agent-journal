@@ -122,7 +122,7 @@ final readonly class ListItemScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a record name and a resolver not named for items are listed', ['tests/Fixtures/ListItems', 'tests/Fixtures/ListItems/NoteLists.php'], [['line' => 15, 'fault' => '$records holds list items: name it items or <subject>Items'], ['line' => 17, 'fault' => 'NotesDataResolver resolves list items: name it <subject>ItemsDataResolver']])];
+                return [new FixtureCase('a record name and a resolver not named for items are listed', ['tests/Deprecated/Fixtures/ListItems', 'tests/Deprecated/Fixtures/ListItems/NoteLists.php'], [['line' => 15, 'fault' => '$records holds list items: name it items or <subject>Items'], ['line' => 17, 'fault' => 'NotesDataResolver resolves list items: name it <subject>ItemsDataResolver']])];
             }
 
             #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
@@ -135,12 +135,12 @@ final readonly class ListItemScan extends ArchitectureValidator
 
             public function test_a_record_name_and_a_resolver_not_named_for_items_are_listed(): void
             {
-                $faults = $this->faultsIn([base_path('tests/Fixtures/ListItems')]);
+                $faults = $this->faultsIn([base_path('tests/Deprecated/Fixtures/ListItems')]);
                 $locations = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
 
                 $this->assertSame([
-                    'tests/Fixtures/ListItems/NoteLists.php:15',
-                    'tests/Fixtures/ListItems/NoteLists.php:17',
+                    'tests/Deprecated/Fixtures/ListItems/NoteLists.php:15',
+                    'tests/Deprecated/Fixtures/ListItems/NoteLists.php:17',
                 ], $locations);
             }
 

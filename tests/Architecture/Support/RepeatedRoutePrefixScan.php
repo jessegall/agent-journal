@@ -103,7 +103,7 @@ final readonly class RepeatedRoutePrefixScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('no class writes a route prefix twice', ['tests/Fixtures/HandBuiltRequests'], [['line' => 28, 'fault' => 'the route prefix /exec is written again: make a method that holds it as a base address'], ['line' => 33, 'fault' => 'the route prefix /exec is written again: make a method that holds it as a base address']]), new FixtureCase('two requests on one prefix are listed and a request on a held base is not', ['tests/Fixtures/HandBuiltRequests'], [['line' => 28, 'fault' => 'the route prefix /exec is written again: make a method that holds it as a base address'], ['line' => 33, 'fault' => 'the route prefix /exec is written again: make a method that holds it as a base address']])];
+                return [new FixtureCase('no class writes a route prefix twice', ['tests/Deprecated/Fixtures/HandBuiltRequests'], [['line' => 28, 'fault' => 'the route prefix /exec is written again: make a method that holds it as a base address'], ['line' => 33, 'fault' => 'the route prefix /exec is written again: make a method that holds it as a base address']]), new FixtureCase('two requests on one prefix are listed and a request on a held base is not', ['tests/Deprecated/Fixtures/HandBuiltRequests'], [['line' => 28, 'fault' => 'the route prefix /exec is written again: make a method that holds it as a base address'], ['line' => 33, 'fault' => 'the route prefix /exec is written again: make a method that holds it as a base address']])];
             }
         };
     }

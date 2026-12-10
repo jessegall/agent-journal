@@ -46,7 +46,7 @@ final class CanonicalRendererTest extends TestCase
 
     public function test_a_text_section_and_a_heading_include_render_the_expected_bytes(): void
     {
-        $rendered = $this->renderer()->render(new GuideSkill(), $this->owner(base_path('tests/Fixtures/Skills/Guide')));
+        $rendered = $this->renderer()->render(new GuideSkill(), $this->owner(base_path('tests/Deprecated/Fixtures/Skills/Guide')));
 
         $this->assertSame(self::EXPECTED, $rendered->markdown);
         $this->assertSame('journal-guide', $rendered->key->key);
@@ -56,7 +56,7 @@ final class CanonicalRendererTest extends TestCase
     public function test_changing_the_included_section_changes_the_digest(): void
     {
         $root = sys_get_temp_dir().'/skills-'.bin2hex(random_bytes(6));
-        File::copyDirectory(base_path('tests/Fixtures/Skills/Guide/resources'), $root.'/resources');
+        File::copyDirectory(base_path('tests/Deprecated/Fixtures/Skills/Guide/resources'), $root.'/resources');
 
         try {
             $before = $this->renderer()->render(new GuideSkill(), $this->owner($root))->digest;
@@ -87,7 +87,7 @@ final class CanonicalRendererTest extends TestCase
 
         $this->renderer()->render(
             new GuideSkill('guide.md', ['Guide', 'Failure', 'Again']),
-            $this->owner(base_path('tests/Fixtures/Skills/Guide')),
+            $this->owner(base_path('tests/Deprecated/Fixtures/Skills/Guide')),
         );
     }
 
@@ -108,7 +108,7 @@ final class CanonicalRendererTest extends TestCase
 
         $this->renderer()->render(
             new GuideSkill($file, ['Guide']),
-            $this->owner(base_path('tests/Fixtures/Skills/Guide')),
+            $this->owner(base_path('tests/Deprecated/Fixtures/Skills/Guide')),
         );
     }
 
@@ -116,7 +116,7 @@ final class CanonicalRendererTest extends TestCase
     {
         $root = sys_get_temp_dir().'/skills-'.bin2hex(random_bytes(6));
         File::makeDirectory($root.'/resources/skills', recursive: true);
-        symlink(base_path('tests/Fixtures/Skills/Guide/resources/skills/guide.md'), $root.'/resources/skills/guide.md');
+        symlink(base_path('tests/Deprecated/Fixtures/Skills/Guide/resources/skills/guide.md'), $root.'/resources/skills/guide.md');
 
         try {
             $this->expectException(SkillSourceInvalid::class);
@@ -168,7 +168,7 @@ final class CanonicalRendererTest extends TestCase
 
         $this->renderer()->render(
             new GuideSkill(description: ''),
-            $this->owner(base_path('tests/Fixtures/Skills/Guide')),
+            $this->owner(base_path('tests/Deprecated/Fixtures/Skills/Guide')),
         );
     }
 

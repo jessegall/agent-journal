@@ -89,7 +89,7 @@ final readonly class HookReplyScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a class that makes a reply without being a responder is named', ['tests/Fixtures/HookResponders/UndeclaredResponder.php', 'tests/Fixtures/HookResponders'], ['17 Tests\Fixtures\HookResponders\UndeclaredResponder builds Decision::deny', '20 Tests\Fixtures\HookResponders\DeclaredResponder makes a MessageLine', '20 Tests\Fixtures\HookResponders\RequiresResponder builds Decision::deny'])];
+                return [new FixtureCase('a class that makes a reply without being a responder is named', ['tests/Deprecated/Fixtures/HookResponders/UndeclaredResponder.php', 'tests/Deprecated/Fixtures/HookResponders'], ['17 Tests\Fixtures\HookResponders\UndeclaredResponder builds Decision::deny', '20 Tests\Fixtures\HookResponders\DeclaredResponder makes a MessageLine', '20 Tests\Fixtures\HookResponders\RequiresResponder builds Decision::deny'])];
             }
 
             public function test_only_a_hook_responder_makes_a_hook_reply(): void
@@ -103,9 +103,9 @@ final readonly class HookReplyScan extends ArchitectureValidator
             {
                 $this->assertSame(
                     [
-                        'tests/Fixtures/HookResponders/UndeclaredResponder.php:17',
+                        'tests/Deprecated/Fixtures/HookResponders/UndeclaredResponder.php:17',
                     ],
-                    self::locationsOf($this->undeclaredIn([base_path('tests/Fixtures/HookResponders')])),
+                    self::locationsOf($this->undeclaredIn([base_path('tests/Deprecated/Fixtures/HookResponders')])),
                 );
             }
 

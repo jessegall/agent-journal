@@ -146,7 +146,7 @@ final readonly class AssignmentWriteScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('only the assignment model writes holders', ['tests/Fixtures/Assignments/WriteBoundary'], ['15 state names App\Assignments\Contracts\AssignmentStorage', '17 writes holder_id']), new FixtureCase('a listener writing a holder and a state reaching a writer are named', ['tests/Fixtures/Assignments/WriteBoundary'], ['15 state names App\Assignments\Contracts\AssignmentStorage', '17 writes holder_id'])];
+                return [new FixtureCase('only the assignment model writes holders', ['tests/Deprecated/Fixtures/Assignments/WriteBoundary'], ['15 state names App\Assignments\Contracts\AssignmentStorage', '17 writes holder_id']), new FixtureCase('a listener writing a holder and a state reaching a writer are named', ['tests/Deprecated/Fixtures/Assignments/WriteBoundary'], ['15 state names App\Assignments\Contracts\AssignmentStorage', '17 writes holder_id'])];
             }
 
             /**
@@ -154,7 +154,7 @@ final readonly class AssignmentWriteScan extends ArchitectureValidator
              */
             private const array WRITERS = ['app/Records/Models/AssignmentRecord.php'];
 
-            private const string FIXTURES = 'tests/Fixtures/Assignments/WriteBoundary';
+            private const string FIXTURES = 'tests/Deprecated/Fixtures/Assignments/WriteBoundary';
 
             public function test_only_the_assignment_model_writes_holders(): void
             {

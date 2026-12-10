@@ -47,7 +47,7 @@ final readonly class InterfacesDeclared extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('every method of an interface or abstract class is described (1)', ['tests/Fixtures/ContractDescriptions/UndescribedContract.php'], ['Tests\Fixtures\ContractDescriptions\UndescribedContract']), new FixtureCase('a method without a description is found (1)', ['tests/Fixtures/ContractDescriptions/UndescribedContract.php'], ['Tests\Fixtures\ContractDescriptions\UndescribedContract'])];
+                return [new FixtureCase('every method of an interface or abstract class is described (1)', ['tests/Deprecated/Fixtures/ContractDescriptions/UndescribedContract.php'], ['Tests\Fixtures\ContractDescriptions\UndescribedContract']), new FixtureCase('a method without a description is found (1)', ['tests/Deprecated/Fixtures/ContractDescriptions/UndescribedContract.php'], ['Tests\Fixtures\ContractDescriptions\UndescribedContract'])];
             }
         };
     }

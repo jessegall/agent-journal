@@ -91,7 +91,7 @@ final class ReorderCallArguments extends RefactorTool implements TakesArguments
                     new ToolFixtureCase(
                         'A call with as many arguments as the order names is reordered and renamed, another count stays.',
                         new ReorderCallArguments('shine', [1, 0], 'glow'),
-                        ['tests/Fixtures/RefactorTools/ReorderCallArguments/Switchboard.php'],
+                        ['tests/Deprecated/Fixtures/RefactorTools/ReorderCallArguments/Switchboard.php'],
                     ),
                 ];
             }

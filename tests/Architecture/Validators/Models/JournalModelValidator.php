@@ -69,7 +69,7 @@ final readonly class JournalModelValidator extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a model on eloquents base is named', ['tests/Fixtures/JournalModels'], ['Tests\Fixtures\JournalModels\Models\LooseRecord'])];
+                return [new FixtureCase('a model on eloquents base is named', ['tests/Deprecated/Fixtures/JournalModels'], ['Tests\Fixtures\JournalModels\Models\LooseRecord'])];
             }
         };
     }

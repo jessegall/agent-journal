@@ -172,7 +172,7 @@ final readonly class ResolverValueScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a wrapping resolver and a bare lazy property are listed', ['tests/Fixtures/ResolverValues', 'tests/Fixtures/ResolverValues/NotePages.php'], [['line' => 19, 'fault' => 'a resolver returns the value; the #[Resolver] attribute wraps it'], ['line' => 17, 'fault' => 'a resolver returns the value, not a prop'], ['line' => 35, 'fault' => 'a resolver returns the value; the #[Resolver] attribute wraps it'], ['line' => 42, 'fault' => 'type it with the type that says when it is sent, such as InertiaLazy or MergeProp']])];
+                return [new FixtureCase('a wrapping resolver and a bare lazy property are listed', ['tests/Deprecated/Fixtures/ResolverValues', 'tests/Deprecated/Fixtures/ResolverValues/NotePages.php'], [['line' => 19, 'fault' => 'a resolver returns the value; the #[Resolver] attribute wraps it'], ['line' => 17, 'fault' => 'a resolver returns the value, not a prop'], ['line' => 35, 'fault' => 'a resolver returns the value; the #[Resolver] attribute wraps it'], ['line' => 42, 'fault' => 'type it with the type that says when it is sent, such as InertiaLazy or MergeProp']])];
             }
 
             #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
@@ -185,14 +185,14 @@ final readonly class ResolverValueScan extends ArchitectureValidator
 
             public function test_a_wrapping_resolver_and_a_bare_lazy_property_are_listed(): void
             {
-                $faults = $this->faultsIn([base_path('tests/Fixtures/ResolverValues')]);
+                $faults = $this->faultsIn([base_path('tests/Deprecated/Fixtures/ResolverValues')]);
                 $locations = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
 
                 $this->assertSame([
-                    'tests/Fixtures/ResolverValues/NotePages.php:17',
-                    'tests/Fixtures/ResolverValues/NotePages.php:19',
-                    'tests/Fixtures/ResolverValues/NotePages.php:35',
-                    'tests/Fixtures/ResolverValues/NotePages.php:42',
+                    'tests/Deprecated/Fixtures/ResolverValues/NotePages.php:17',
+                    'tests/Deprecated/Fixtures/ResolverValues/NotePages.php:19',
+                    'tests/Deprecated/Fixtures/ResolverValues/NotePages.php:35',
+                    'tests/Deprecated/Fixtures/ResolverValues/NotePages.php:42',
                 ], $locations);
             }
 

@@ -67,7 +67,7 @@ final readonly class VariadicIdsValidator extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a plain list and a variadic of only strings are found', ['tests/Fixtures/VariadicIds/Ledger.php'], ['20 plainList takes $ids as array', '28 listOrOne takes $entryIds as array|string', '33 variadicStrings takes $ids as string'])];
+                return [new FixtureCase('a plain list and a variadic of only strings are found', ['tests/Deprecated/Fixtures/VariadicIds/Ledger.php'], ['20 plainList takes $ids as array', '28 listOrOne takes $entryIds as array|string', '33 variadicStrings takes $ids as string'])];
             }
 
             private const string ADVICE = 'Take ids as array|string ...$ids and flatten them with IdList::flatten: '
@@ -75,7 +75,7 @@ final readonly class VariadicIdsValidator extends ArchitectureValidator
 
             public function test_the_tool_leaves_the_fixtures_with_nothing_to_find(): void
             {
-                $found = self::findingsAfterTool(new VariadicIds(), VariadicIdsValidator::class, ['tests/Fixtures/VariadicIds']);
+                $found = self::findingsAfterTool(new VariadicIds(), VariadicIdsValidator::class, ['tests/Deprecated/Fixtures/VariadicIds']);
 
                 $this->assertSame([], $found);
             }

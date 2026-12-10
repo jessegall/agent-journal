@@ -176,15 +176,15 @@ final readonly class DriverWordValidator extends WordLineValidator
                 return [
                     new FixtureCase(
                         'a line calling a driver a program is found',
-                        ['tests/Fixtures/DriverWordValidator/SaysProgram.php'],
+                        ['tests/Deprecated/Fixtures/DriverWordValidator/SaysProgram.php'],
                         [
-                            'tests/Fixtures/DriverWordValidator/SaysProgram.php:12',
-                            'tests/Fixtures/DriverWordValidator/SaysProgram.php:8',
+                            'tests/Deprecated/Fixtures/DriverWordValidator/SaysProgram.php:12',
+                            'tests/Deprecated/Fixtures/DriverWordValidator/SaysProgram.php:8',
                         ],
                     ),
                     new FixtureCase(
                         'driver, TERM_PROGRAM, the programs folder and ProgramClassifier pass',
-                        ['tests/Fixtures/DriverWordValidator/SaysDriver.php'],
+                        ['tests/Deprecated/Fixtures/DriverWordValidator/SaysDriver.php'],
                         [],
                     ),
                 ];

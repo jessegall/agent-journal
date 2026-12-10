@@ -59,12 +59,12 @@ final readonly class AuthoredModelValidator extends ArchitectureValidator
                 return [
                     new FixtureCase(
                         'a class that implements AuthoredModel without being a model is found',
-                        ['tests/Fixtures/AuthoredModelValidator/NotAModel.php'],
+                        ['tests/Deprecated/Fixtures/AuthoredModelValidator/NotAModel.php'],
                         ['Tests\Fixtures\AuthoredModelValidator\NotAModel'],
                     ),
                     new FixtureCase(
                         'a model that implements AuthoredModel is kept',
-                        ['tests/Fixtures/AuthoredModelValidator/IsAModel.php'],
+                        ['tests/Deprecated/Fixtures/AuthoredModelValidator/IsAModel.php'],
                         [],
                     ),
                 ];

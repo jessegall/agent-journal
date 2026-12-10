@@ -16,7 +16,7 @@ use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 #[TimeLimit(seconds: 20, reason: 'It parses every PHP file of the project.')]
 final class ModelFieldsTest extends TestCase
 {
-    private const string FIXTURE = 'tests/Fixtures/ModelFields';
+    private const string FIXTURE = 'tests/Deprecated/Fixtures/ModelFields';
 
     public function test_a_value_built_from_a_model_past_its_resource_is_listed_and_one_through_it_passes(): void
     {

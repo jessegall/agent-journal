@@ -42,10 +42,10 @@ final readonly class NamesUsed extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                $path = base_path('tests/Fixtures/NamesUsed/Uses.php');
+                $path = base_path('tests/Deprecated/Fixtures/NamesUsed/Uses.php');
 
                 return [
-                    new FixtureCase('an import, a return type and an instantiation are each a name used', ['tests/Fixtures/NamesUsed/Uses.php'], [
+                    new FixtureCase('an import, a return type and an instantiation are each a name used', ['tests/Deprecated/Fixtures/NamesUsed/Uses.php'], [
                         new NameUse($path, 7, 'DateTimeImmutable', NameType::Import),
                         new NameUse($path, 11, 'DateTimeImmutable', NameType::Type),
                         new NameUse($path, 13, 'DateTimeImmutable', NameType::Instantiation),

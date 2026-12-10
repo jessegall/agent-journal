@@ -82,10 +82,10 @@ final class McpToolRulesTest extends TestCase
     {
         $this->assertSame(
             [
-                ['tests/Fixtures/Mcp/Leaky/LeakyReadTool.php:8', 'App\Mcp\Models\RetainedPage'],
-                ['tests/Fixtures/Mcp/Leaky/LeakyReadTool.php:21', 'App\Mcp\Models\RetainedPage'],
+                ['tests/Deprecated/Fixtures/Mcp/Leaky/LeakyReadTool.php:8', 'App\Mcp\Models\RetainedPage'],
+                ['tests/Deprecated/Fixtures/Mcp/Leaky/LeakyReadTool.php:21', 'App\Mcp\Models\RetainedPage'],
             ],
-            $this->forbiddenUsesIn(DomainFileReader::in([base_path('tests/Fixtures/Mcp/Leaky')])),
+            $this->forbiddenUsesIn(DomainFileReader::in([base_path('tests/Deprecated/Fixtures/Mcp/Leaky')])),
         );
     }
 

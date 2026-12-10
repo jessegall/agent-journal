@@ -216,7 +216,7 @@ final class InlineIfConditions extends RefactorTool
                     new ToolFixtureCase(
                         'a variable read once by the if below it folds into it, also negated, while a variable read again and a joined condition stay',
                         new InlineIfConditions(),
-                        ['tests/Fixtures/RefactorTools/InlineIfConditions/Gate.php'],
+                        ['tests/Deprecated/Fixtures/RefactorTools/InlineIfConditions/Gate.php'],
                     ),
                 ];
             }

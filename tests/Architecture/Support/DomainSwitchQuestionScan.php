@@ -69,7 +69,7 @@ final readonly class DomainSwitchQuestionScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('no domain code reads whether a domain is on', ['tests/Fixtures/Architecture/OptionalDomains'], ['tests/Fixtures/Architecture/OptionalDomains/Reports/SwitchValidator.php:7 asks whether a domain is on', 'tests/Fixtures/Architecture/OptionalDomains/Reports/SwitchValidator.php:11 asks whether a domain is on']), new FixtureCase('code that reads whether a domain is on is found', ['tests/Fixtures/Architecture/OptionalDomains'], ['tests/Fixtures/Architecture/OptionalDomains/Reports/SwitchValidator.php:7 asks whether a domain is on', 'tests/Fixtures/Architecture/OptionalDomains/Reports/SwitchValidator.php:11 asks whether a domain is on'])];
+                return [new FixtureCase('no domain code reads whether a domain is on', ['tests/Deprecated/Fixtures/Architecture/OptionalDomains'], ['tests/Deprecated/Fixtures/Architecture/OptionalDomains/Reports/SwitchValidator.php:7 asks whether a domain is on', 'tests/Deprecated/Fixtures/Architecture/OptionalDomains/Reports/SwitchValidator.php:11 asks whether a domain is on']), new FixtureCase('code that reads whether a domain is on is found', ['tests/Deprecated/Fixtures/Architecture/OptionalDomains'], ['tests/Deprecated/Fixtures/Architecture/OptionalDomains/Reports/SwitchValidator.php:7 asks whether a domain is on', 'tests/Deprecated/Fixtures/Architecture/OptionalDomains/Reports/SwitchValidator.php:11 asks whether a domain is on'])];
             }
         };
     }

@@ -128,7 +128,7 @@ final readonly class AgentColumnValidator extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a planted agent column and model method are found (1)', ['tests/Fixtures/Boundary/AgentColumns'], ['16	planted_jobs.agent_id', '16	planted_jobs.origin_session_id'])];
+                return [new FixtureCase('a planted agent column and model method are found (1)', ['tests/Deprecated/Fixtures/Boundary/AgentColumns'], ['16	planted_jobs.agent_id', '16	planted_jobs.origin_session_id'])];
             }
         };
     }

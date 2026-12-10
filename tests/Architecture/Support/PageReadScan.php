@@ -225,7 +225,7 @@ final readonly class PageReadScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('session refusals and loader header dispatch are found at their call sites', ['tests/Fixtures/NativeDelivery/Refusal'], [13, 17, 22, 28, 35])];
+                return [new FixtureCase('session refusals and loader header dispatch are found at their call sites', ['tests/Deprecated/Fixtures/NativeDelivery/Refusal'], [13, 17, 22, 28, 35])];
             }
         };
     }

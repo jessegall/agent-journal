@@ -60,7 +60,7 @@ final readonly class StringLiteralScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('browser labels and server page texts are read', ['tests/Fixtures/MachineTexts'], [['line' => 3, 'text' => '\'Open on another computer\'']])];
+                return [new FixtureCase('browser labels and server page texts are read', ['tests/Deprecated/Fixtures/MachineTexts'], [['line' => 3, 'text' => '\'Open on another computer\'']])];
             }
 
             private const string COMPUTER = '/\bcomputers?\b/i';
@@ -74,7 +74,7 @@ final readonly class StringLiteralScan extends ArchitectureValidator
             {
                 $this->assertSame(
                     ['app/Http/View/Link.php:3', 'resources/js/Link.vue:2', 'resources/js/options.ts:1'],
-                    $this->findings(base_path('tests/Fixtures/MachineTexts')),
+                    $this->findings(base_path('tests/Deprecated/Fixtures/MachineTexts')),
                 );
             }
 

@@ -20,9 +20,9 @@ final class TranscriptWatcherScriptTest extends TestCase
 {
     private const string WATCHER = 'resources/terminal/watch-transcript.sh';
 
-    private const string CODEX_TRANSCRIPT = 'tests/Fixtures/Drivers/codex-transcript.jsonl';
+    private const string CODEX_TRANSCRIPT = 'tests/Deprecated/Fixtures/Drivers/codex-transcript.jsonl';
 
-    private const string TRANSCRIPT = 'tests/Fixtures/Drivers/claude-code-transcript.jsonl';
+    private const string TRANSCRIPT = 'tests/Deprecated/Fixtures/Drivers/claude-code-transcript.jsonl';
 
     /**
      * A process id no process has, so the watcher makes its one look and ends.

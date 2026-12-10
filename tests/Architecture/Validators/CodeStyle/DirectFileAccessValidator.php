@@ -123,7 +123,7 @@ final readonly class DirectFileAccessValidator extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
-            private const string FIXTURE = 'tests/Fixtures/DirectFileAccessValidator/ReadsDisk.php';
+            private const string FIXTURE = 'tests/Deprecated/Fixtures/DirectFileAccessValidator/ReadsDisk.php';
 
             public function test_a_file_function_in_app_is_a_site_with_its_line_and_form(): void
             {

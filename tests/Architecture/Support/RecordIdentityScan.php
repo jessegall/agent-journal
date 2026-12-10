@@ -141,7 +141,7 @@ final readonly class RecordIdentityScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('separate fields are reported on both commands and events', ['tests/Fixtures/RecordIdentities/SplitRecordCommand.php', 'tests/Fixtures/RecordIdentities/SplitRecordEvent.php', 'tests/Fixtures/RecordIdentities/SplitTargetCommand.php'], ['14 Tests\Fixtures\RecordIdentities\SplitRecordCommand takes a separate source type and ID', '12 Tests\Fixtures\RecordIdentities\SplitRecordEvent takes a separate  type and ID', '16 Tests\Fixtures\RecordIdentities\SplitTargetCommand takes a separate target type and ID'])];
+                return [new FixtureCase('separate fields are reported on both commands and events', ['tests/Deprecated/Fixtures/RecordIdentities/SplitRecordCommand.php', 'tests/Deprecated/Fixtures/RecordIdentities/SplitRecordEvent.php', 'tests/Deprecated/Fixtures/RecordIdentities/SplitTargetCommand.php'], ['14 Tests\Fixtures\RecordIdentities\SplitRecordCommand takes a separate source type and ID', '12 Tests\Fixtures\RecordIdentities\SplitRecordEvent takes a separate  type and ID', '16 Tests\Fixtures\RecordIdentities\SplitTargetCommand takes a separate target type and ID'])];
             }
         };
     }

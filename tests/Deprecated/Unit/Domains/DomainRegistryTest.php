@@ -44,7 +44,7 @@ final class DomainRegistryTest extends TestCase
 
         $this->assertSame('Plans', $plans->name);
         $this->assertSame('Tests\Fixtures\Domains\Plans', $plans->namespace);
-        $this->assertStringEndsWith('/tests/Fixtures/Domains/Plans', $plans->folder);
+        $this->assertStringEndsWith('/tests/Deprecated/Fixtures/Domains/Plans', $plans->folder);
         $this->assertSame([TasksDomain::class], $plans->requires);
         $this->assertSame(['Tasks', 'Plans'], array_map(fn ($entry) => $entry->name, $registry->all()));
     }
@@ -71,8 +71,8 @@ final class DomainRegistryTest extends TestCase
 
         [$tasksFolder, $plansFolder] = $registry->listenerFolders();
 
-        $this->assertStringEndsWith('/tests/Fixtures/Domains/Tasks/Listeners', $tasksFolder);
-        $this->assertStringEndsWith('/tests/Fixtures/Domains/Plans/Listeners', $plansFolder);
+        $this->assertStringEndsWith('/tests/Deprecated/Fixtures/Domains/Tasks/Listeners', $tasksFolder);
+        $this->assertStringEndsWith('/tests/Deprecated/Fixtures/Domains/Plans/Listeners', $plansFolder);
     }
 
     public function test_an_unknown_domain_is_refused(): void

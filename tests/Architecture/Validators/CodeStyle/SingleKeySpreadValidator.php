@@ -321,12 +321,12 @@ final readonly class SingleKeySpreadValidator extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('no caller spreads a method of one fixed key', ['tests/Fixtures/SingleKeySpreads/SpreadsOneKey.php'], [['Tests\Fixtures\SingleKeySpreads\SpreadsOneKey', ['parent' => null, 'singleKeys' => ['title' => 'title', 'width' => 'width'], 'spreads' => [['title', 15], ['width', 16], ['size', 17]]]]]), new FixtureCase('a literal and a filled one key array are listed and several keys are not', ['tests/Fixtures/SingleKeySpreads/SpreadsOneKey.php'], [['Tests\Fixtures\SingleKeySpreads\SpreadsOneKey', ['parent' => null, 'singleKeys' => ['title' => 'title', 'width' => 'width'], 'spreads' => [['title', 15], ['width', 16], ['size', 17]]]]])];
+                return [new FixtureCase('no caller spreads a method of one fixed key', ['tests/Deprecated/Fixtures/SingleKeySpreads/SpreadsOneKey.php'], [['Tests\Fixtures\SingleKeySpreads\SpreadsOneKey', ['parent' => null, 'singleKeys' => ['title' => 'title', 'width' => 'width'], 'spreads' => [['title', 15], ['width', 16], ['size', 17]]]]]), new FixtureCase('a literal and a filled one key array are listed and several keys are not', ['tests/Deprecated/Fixtures/SingleKeySpreads/SpreadsOneKey.php'], [['Tests\Fixtures\SingleKeySpreads\SpreadsOneKey', ['parent' => null, 'singleKeys' => ['title' => 'title', 'width' => 'width'], 'spreads' => [['title', 15], ['width', 16], ['size', 17]]]]])];
             }
 
             private const string HOW_TO_FIX = 'Name the key at the caller and return only its value: ';
 
-            private const string FIXTURE = 'tests/Fixtures/SingleKeySpreads/SpreadsOneKey.php';
+            private const string FIXTURE = 'tests/Deprecated/Fixtures/SingleKeySpreads/SpreadsOneKey.php';
 
             public function test_no_caller_spreads_a_method_of_one_fixed_key(): void
             {

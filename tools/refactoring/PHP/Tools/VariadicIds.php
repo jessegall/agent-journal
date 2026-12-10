@@ -400,17 +400,17 @@ final class VariadicIds extends RefactorTool
                     new ToolFixtureCase(
                         'A last list of ids becomes variadic and is flattened in the body',
                         new VariadicIds(),
-                        ['tests/Fixtures/RefactorTools/VariadicIds/Roster.php'],
+                        ['tests/Deprecated/Fixtures/RefactorTools/VariadicIds/Roster.php'],
                     ),
                     new ToolFixtureCase(
                         'Ids that are not last move to the end of the declaration and of its calls',
                         new VariadicIds(),
-                        ['tests/Fixtures/RefactorTools/VariadicIds/Finder.php'],
+                        ['tests/Deprecated/Fixtures/RefactorTools/VariadicIds/Finder.php'],
                     ),
                     new ToolFixtureCase(
                         'Ids the tool cannot rewrite safely stay as they are',
                         new VariadicIds(),
-                        ['tests/Fixtures/RefactorTools/VariadicIds/Handwork.php'],
+                        ['tests/Deprecated/Fixtures/RefactorTools/VariadicIds/Handwork.php'],
                     ),
                 ];
             }

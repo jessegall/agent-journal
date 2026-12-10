@@ -222,7 +222,7 @@ final readonly class ResolverNameScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a misnamed resolver is listed and a fitting or shared one is not', ['tests/Fixtures/ResolverNames', 'tests/Fixtures/ResolverNames/Http/Pages/NotePages.php'], [['line' => 11, 'resolver' => 'NoteTextDataResolver', 'fits' => true, 'expected' => 'TextDataResolver or NoteTextDataResolver'], ['line' => 14, 'resolver' => 'RecordsDataResolver', 'fits' => true, 'expected' => 'RecordsDataResolver'], ['line' => 17, 'resolver' => 'ChatNoteHistoryDataResolver', 'fits' => false, 'expected' => 'HistoryDataResolver or NoteHistoryDataResolver'], ['line' => 20, 'resolver' => 'SharedCountDataResolver', 'fits' => false, 'expected' => 'CountDataResolver'], ['line' => 26, 'resolver' => 'SharedCountDataResolver', 'fits' => false, 'expected' => 'TotalDataResolver']])];
+                return [new FixtureCase('a misnamed resolver is listed and a fitting or shared one is not', ['tests/Deprecated/Fixtures/ResolverNames', 'tests/Deprecated/Fixtures/ResolverNames/Http/Pages/NotePages.php'], [['line' => 11, 'resolver' => 'NoteTextDataResolver', 'fits' => true, 'expected' => 'TextDataResolver or NoteTextDataResolver'], ['line' => 14, 'resolver' => 'RecordsDataResolver', 'fits' => true, 'expected' => 'RecordsDataResolver'], ['line' => 17, 'resolver' => 'ChatNoteHistoryDataResolver', 'fits' => false, 'expected' => 'HistoryDataResolver or NoteHistoryDataResolver'], ['line' => 20, 'resolver' => 'SharedCountDataResolver', 'fits' => false, 'expected' => 'CountDataResolver'], ['line' => 26, 'resolver' => 'SharedCountDataResolver', 'fits' => false, 'expected' => 'TotalDataResolver']])];
             }
 
             #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
@@ -235,10 +235,10 @@ final readonly class ResolverNameScan extends ArchitectureValidator
 
             public function test_a_misnamed_resolver_is_listed_and_a_fitting_or_shared_one_is_not(): void
             {
-                $faults = $this->faultsIn([base_path('tests/Fixtures/ResolverNames')]);
+                $faults = $this->faultsIn([base_path('tests/Deprecated/Fixtures/ResolverNames')]);
                 $locations = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
 
-                $this->assertSame(['tests/Fixtures/ResolverNames/Http/Pages/NotePages.php:17'], $locations);
+                $this->assertSame(['tests/Deprecated/Fixtures/ResolverNames/Http/Pages/NotePages.php:17'], $locations);
             }
 
             /**

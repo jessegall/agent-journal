@@ -303,10 +303,10 @@ final class InverseRelations extends RefactorTool implements SkipsFailures
                         'a belongsTo gives its model a hasMany; a model already related to the other, and a narrowed relation, are left',
                         new InverseRelations(),
                         [
-                            'tests/Fixtures/RefactorTools/InverseRelations/Models/Shelf.php',
-                            'tests/Fixtures/RefactorTools/InverseRelations/Models/Book.php',
-                            'tests/Fixtures/RefactorTools/InverseRelations/Models/Library.php',
-                            'tests/Fixtures/RefactorTools/InverseRelations/Models/Reader.php',
+                            'tests/Deprecated/Fixtures/RefactorTools/InverseRelations/Models/Shelf.php',
+                            'tests/Deprecated/Fixtures/RefactorTools/InverseRelations/Models/Book.php',
+                            'tests/Deprecated/Fixtures/RefactorTools/InverseRelations/Models/Library.php',
+                            'tests/Deprecated/Fixtures/RefactorTools/InverseRelations/Models/Reader.php',
                         ],
                     ),
                 ];

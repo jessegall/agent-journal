@@ -72,7 +72,7 @@ final class HandlerDependenciesTest extends TestCase
 
     private const string TAKES_MODEL = 'takes a model';
 
-    private const string FIXTURES = 'tests/Fixtures/HandlerDependencies';
+    private const string FIXTURES = 'tests/Deprecated/Fixtures/HandlerDependencies';
 
     /**
      * The types a handler may use whatever they do: records and their resolvers, commands, value classes,

@@ -59,7 +59,7 @@ final readonly class InertiaHeaderScan extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
-            private const string FIXTURES = 'tests/Fixtures/NativeDelivery/PageTests';
+            private const string FIXTURES = 'tests/Deprecated/Fixtures/NativeDelivery/PageTests';
 
             /**
              * The text of a test that may name an Inertia header; only such a test is parsed.

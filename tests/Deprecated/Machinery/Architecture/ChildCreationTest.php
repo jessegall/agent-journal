@@ -18,7 +18,7 @@ use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 #[TimeLimit(seconds: 60, reason: 'It parses every PHP file of the app and the domains.')]
 final class ChildCreationTest extends TestCase
 {
-    private const string FIXTURES = 'tests/Fixtures/ChildCreations';
+    private const string FIXTURES = 'tests/Deprecated/Fixtures/ChildCreations';
 
     private const string FIX = 'Make each child through its parent\'s create method; php '
         .'php tools/refactor relation-traits --apply generates those methods:';

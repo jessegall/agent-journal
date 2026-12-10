@@ -143,7 +143,7 @@ final readonly class EmptyDefaultScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('the scan distinguishes internal values from request and json input', ['tests/Fixtures/Architecture/EmptyDefaults/ReadStep.php'], ['tests/Fixtures/Architecture/EmptyDefaults/ReadStep.php:14 supplies an empty default for an internal value', 'tests/Fixtures/Architecture/EmptyDefaults/ReadStep.php:22 supplies an empty default for an internal value', 'tests/Fixtures/Architecture/EmptyDefaults/ReadStep.php:30 supplies an empty default for an internal value', 'tests/Fixtures/Architecture/EmptyDefaults/ReadStep.php:35 supplies an empty default for an internal value'])];
+                return [new FixtureCase('the scan distinguishes internal values from request and json input', ['tests/Deprecated/Fixtures/Architecture/EmptyDefaults/ReadStep.php'], ['tests/Deprecated/Fixtures/Architecture/EmptyDefaults/ReadStep.php:14 supplies an empty default for an internal value', 'tests/Deprecated/Fixtures/Architecture/EmptyDefaults/ReadStep.php:22 supplies an empty default for an internal value', 'tests/Deprecated/Fixtures/Architecture/EmptyDefaults/ReadStep.php:30 supplies an empty default for an internal value', 'tests/Deprecated/Fixtures/Architecture/EmptyDefaults/ReadStep.php:35 supplies an empty default for an internal value'])];
             }
         };
     }

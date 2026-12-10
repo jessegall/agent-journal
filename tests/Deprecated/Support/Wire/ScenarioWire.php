@@ -67,7 +67,7 @@ final readonly class ScenarioWire
     private function prepare(string $folder): void
     {
         File::put($folder.'/origin', "http://journal:54700\n");
-        symlink(base_path('tests/Fixtures/Drivers/Scenario/curl'), $folder.'/bin/curl');
+        symlink(base_path('tests/Deprecated/Fixtures/Drivers/Scenario/curl'), $folder.'/bin/curl');
         File::copy(base_path('app/Drivers/resources/journal-hook.sh'), $folder.'/bin/journal-hook');
         chmod($folder.'/bin/journal-hook', 0755);
     }

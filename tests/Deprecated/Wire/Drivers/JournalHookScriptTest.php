@@ -28,7 +28,7 @@ final class JournalHookScriptTest extends TestCase
 
     private const string PAYLOAD = '{"hook_event_name":"Stop"}';
 
-    private const string TRANSCRIPT = 'tests/Fixtures/Drivers/claude-code-transcript.jsonl';
+    private const string TRANSCRIPT = 'tests/Deprecated/Fixtures/Drivers/claude-code-transcript.jsonl';
 
     private const string USAGE_READER = 'app/Drivers/Claude/resources/context-usage.jq';
 

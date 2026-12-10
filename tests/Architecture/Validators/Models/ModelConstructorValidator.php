@@ -67,8 +67,8 @@ final readonly class ModelConstructorValidator extends ArchitectureValidator
             public function fixtures(): array
             {
                 return [
-                    new FixtureCase('a static method that saves one new row under another name is found', ['tests/Fixtures/ModelConstructorValidator/Planet.php'], ["11\tPlanet::make"]),
-                    new FixtureCase('a create, a find-or-make and an instance method are kept', ['tests/Fixtures/ModelConstructorValidator/Star.php'], []),
+                    new FixtureCase('a static method that saves one new row under another name is found', ['tests/Deprecated/Fixtures/ModelConstructorValidator/Planet.php'], ["11\tPlanet::make"]),
+                    new FixtureCase('a create, a find-or-make and an instance method are kept', ['tests/Deprecated/Fixtures/ModelConstructorValidator/Star.php'], []),
                 ];
             }
         };

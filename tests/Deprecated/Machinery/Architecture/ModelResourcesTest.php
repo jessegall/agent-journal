@@ -15,7 +15,7 @@ use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 #[TimeLimit(seconds: 20, reason: 'It parses every PHP file of the project.')]
 final class ModelResourcesTest extends TestCase
 {
-    private const string FIXTURE = 'tests/Fixtures/ModelResources';
+    private const string FIXTURE = 'tests/Deprecated/Fixtures/ModelResources';
 
     public function test_a_model_without_its_resource_is_listed(): void
     {

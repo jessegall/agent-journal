@@ -93,7 +93,7 @@ final readonly class JournalCallScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('only calls on the journal count as its verbs', ['tests/Fixtures/JournalCalls/JournalCaller.php'], [['line' => 17, 'method' => 'put'], ['line' => 22, 'method' => 'idleAgent'], ['line' => 22, 'method' => 'owner'], ['line' => 27, 'method' => 'run']])];
+                return [new FixtureCase('only calls on the journal count as its verbs', ['tests/Deprecated/Fixtures/JournalCalls/JournalCaller.php'], [['line' => 17, 'method' => 'put'], ['line' => 22, 'method' => 'idleAgent'], ['line' => 22, 'method' => 'owner'], ['line' => 27, 'method' => 'run']])];
             }
         };
     }

@@ -646,7 +646,7 @@ final class FolderReportScriptTest extends TestCase
     public function test_a_journal_command_that_runs_project_scripts_is_kept_and_the_folder_links(): void
     {
         $this->markAnotherMachine();
-        $otherCommand = File::get(base_path('tests/Fixtures/Installation/other-journal-command.sh'));
+        $otherCommand = File::get(base_path('tests/Deprecated/Fixtures/Installation/other-journal-command.sh'));
         File::ensureDirectoryExists(dirname($this->launcherPath()));
         File::put($this->launcherPath(), $otherCommand);
         chmod($this->launcherPath(), 0755);

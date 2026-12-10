@@ -29,7 +29,7 @@ final class BoundaryValidatorTest extends TestCase
 
     private const string REPORT_HEAD = 'Domain boundary violations (7):';
 
-    private const string FORBIDDEN_LINE = '  tests/Fixtures/Boundary/Plans/UsesForbidden.php:7 uses Tests\\Fixtures\\Boundary\\Chat\\Message, but Plans does not require Chat';
+    private const string FORBIDDEN_LINE = '  tests/Deprecated/Fixtures/Boundary/Plans/UsesForbidden.php:7 uses Tests\\Fixtures\\Boundary\\Chat\\Message, but Plans does not require Chat';
 
     private const string REPORT_QUESTION = "Is the dependency right (add it to the Domain class, with the user's yes), "
         .'or is the code in the wrong domain?';

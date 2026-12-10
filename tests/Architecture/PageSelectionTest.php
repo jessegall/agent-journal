@@ -15,7 +15,7 @@ use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 #[TimeLimit(seconds: 10, reason: 'Each test starts the TypeScript scanner in Node, which takes seconds under load.')]
 final class PageSelectionTest extends TestCase
 {
-    private const string FIXTURES = 'tests/Fixtures/NativeDelivery/Selections';
+    private const string FIXTURES = 'tests/Deprecated/Fixtures/NativeDelivery/Selections';
 
     #[TimeLimit(seconds: 60, reason: 'It reads every Vue and TypeScript file of core and the domains.')]
     public function test_selected_page_values_can_load_independently(): void

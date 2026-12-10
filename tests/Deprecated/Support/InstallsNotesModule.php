@@ -41,6 +41,6 @@ trait InstallsNotesModule
      */
     private function notesMigrations(): array
     {
-        return glob(base_path('tests/Fixtures/Modules/Notes/database/migrations/*.php')) ?: [];
+        return glob(base_path('tests/Deprecated/Fixtures/Modules/Notes/database/migrations/*.php')) ?: [];
     }
 }

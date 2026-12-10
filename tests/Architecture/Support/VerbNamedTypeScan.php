@@ -107,14 +107,14 @@ final readonly class VerbNamedTypeScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a type opening with a verb is named and a noun a trait and an attribute pass', ['tests/Fixtures/TypeNames'], ['Tests\Fixtures\TypeNames\RunsLap'])];
+                return [new FixtureCase('a type opening with a verb is named and a noun a trait and an attribute pass', ['tests/Deprecated/Fixtures/TypeNames'], ['Tests\Fixtures\TypeNames\RunsLap'])];
             }
 
             public function test_a_type_opening_with_a_verb_is_named_and_a_noun_a_trait_and_an_attribute_pass(): void
             {
                 $this->assertSame(
                     ['Tests\\Fixtures\\TypeNames\\RunsLap'],
-                    $this->verbNamedIn([base_path('tests/Fixtures/TypeNames')]),
+                    $this->verbNamedIn([base_path('tests/Deprecated/Fixtures/TypeNames')]),
                 );
             }
 

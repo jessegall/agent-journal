@@ -10,7 +10,7 @@ use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 
 final class TestOnlyCodeTest extends TestCase
 {
-    private const string FIXTURE = 'tests/Fixtures/DeadCode';
+    private const string FIXTURE = 'tests/Deprecated/Fixtures/DeadCode';
 
     #[TimeLimit(seconds: 45, reason: 'It reads PHP declarations and reaches them from production sources.')]
     public function test_code_used_only_by_tests_is_removed(): void

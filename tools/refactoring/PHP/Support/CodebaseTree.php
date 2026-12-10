@@ -17,9 +17,9 @@ use PhpParser\NodeTraverser;
 use PhpParser\NodeVisitor\CloningVisitor;
 use PhpParser\NodeVisitor\NameResolver;
 use PhpParser\NodeVisitor\ParentConnectingVisitor;
-use Tests\Support\ScanCache\DomainFileReader;
-use Tests\Support\ScanCache\ParsedFile;
-use Tests\Support\ScanCache\ParsedTreeCache;
+use Tests\Deprecated\Support\ScanCache\DomainFileReader;
+use Tests\Deprecated\Support\ScanCache\ParsedFile;
+use Tests\Deprecated\Support\ScanCache\ParsedTreeCache;
 
 /**
  * Every PHP file of the codebase as one tree the refactor tools change, step after step. Each file is parsed once,
@@ -46,7 +46,7 @@ final class CodebaseTree
      * The folders of fixtures, which keep the faults their tests prove a rule finds: a tool never changes them, unless
      * a run names them itself.
      */
-    private const string FIXTURES = '/tests/Fixtures/';
+    private const string FIXTURES = '/tests/Deprecated/Fixtures/';
 
     /**
      * The files a step changed or added, kept for the steps after it, by the path they were read from.

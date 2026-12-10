@@ -66,7 +66,7 @@ final readonly class TransactionSqlScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a raw transaction and its sql are found (2)', ['tests/Fixtures/Bus/Bypass/OpensTransaction.php', 'tests/Fixtures/Bus/Bypass/SetsTransactionLimit.php', 'tests/Fixtures/Bus/Bypass'], [['line' => 15, 'words' => 'SET LOCAL, lock_timeout']])];
+                return [new FixtureCase('a raw transaction and its sql are found (2)', ['tests/Deprecated/Fixtures/Bus/Bypass/OpensTransaction.php', 'tests/Deprecated/Fixtures/Bus/Bypass/SetsTransactionLimit.php', 'tests/Deprecated/Fixtures/Bus/Bypass'], [['line' => 15, 'words' => 'SET LOCAL, lock_timeout']])];
             }
         };
     }

@@ -35,7 +35,7 @@ final class ProjectNames
      * every naming fault on purpose for the test that proves the scan finds them.
      */
     public const string NOT_PROJECT_NAMES = '#(^|/)(vendor|node_modules|\.build|testdata)/'
-        .'|resources/js/(generated|actions|routes)/|/Models/Concerns/Api/|tests/Fixtures/Architecture/Names/#';
+        .'|resources/js/(generated|actions|routes)/|/Models/Concerns/Api/|tests/Deprecated/Fixtures/Architecture/Names/#';
 
     /**
      * @param  list<string>  $paths

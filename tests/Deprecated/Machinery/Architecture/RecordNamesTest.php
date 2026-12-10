@@ -21,7 +21,7 @@ final class RecordNamesTest extends TestCase
 
     public function test_a_record_type_and_property_are_named_in_the_findings(): void
     {
-        $found = self::namesWithForbiddenWords(['tests/Fixtures/Architecture/Names/Records']);
+        $found = self::namesWithForbiddenWords(['tests/Deprecated/Fixtures/Architecture/Names/Records']);
 
         $this->assertSame(['AccountRow', 'AccountRow::$accountRow', '$accountRow'], $found);
     }

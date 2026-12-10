@@ -65,7 +65,7 @@ final readonly class PipelineRulesValidator extends ArchitectureValidator
      */
     public function paths(): array
     {
-        return [base_path('app'), ...self::domainCode(), base_path('tests/Fixtures/Modules')];
+        return [base_path('app'), ...self::domainCode(), base_path('tests/Deprecated/Fixtures/Modules')];
     }
 
     public function collect(ParsedFile $file): array

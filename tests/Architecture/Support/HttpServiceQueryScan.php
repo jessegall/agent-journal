@@ -217,7 +217,7 @@ final readonly class HttpServiceQueryScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a used query is listed and a job a command and a resolver are not', ['tests/Fixtures/HttpServiceQueries', 'tests/Fixtures/HttpServiceQueries/Http/Controllers/NoteController.php'], [['line' => 27, 'fault' => 'asks App\Notes\NoteCatalogue for a value read from the request: read it in a resolver'], ['line' => 32, 'fault' => 'reads Note with a value read from the request: read it in a resolver']])];
+                return [new FixtureCase('a used query is listed and a job a command and a resolver are not', ['tests/Deprecated/Fixtures/HttpServiceQueries', 'tests/Deprecated/Fixtures/HttpServiceQueries/Http/Controllers/NoteController.php'], [['line' => 27, 'fault' => 'asks App\Notes\NoteCatalogue for a value read from the request: read it in a resolver'], ['line' => 32, 'fault' => 'reads Note with a value read from the request: read it in a resolver']])];
             }
 
             #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
@@ -230,12 +230,12 @@ final readonly class HttpServiceQueryScan extends ArchitectureValidator
 
             public function test_a_used_query_is_listed_and_a_job_a_command_and_a_resolver_are_not(): void
             {
-                $faults = $this->faultsIn([base_path('tests/Fixtures/HttpServiceQueries')]);
+                $faults = $this->faultsIn([base_path('tests/Deprecated/Fixtures/HttpServiceQueries')]);
                 $locations = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
 
                 $this->assertSame([
-                    'tests/Fixtures/HttpServiceQueries/Http/Controllers/NoteController.php:27',
-                    'tests/Fixtures/HttpServiceQueries/Http/Controllers/NoteController.php:32',
+                    'tests/Deprecated/Fixtures/HttpServiceQueries/Http/Controllers/NoteController.php:27',
+                    'tests/Deprecated/Fixtures/HttpServiceQueries/Http/Controllers/NoteController.php:32',
                 ], $locations);
             }
 

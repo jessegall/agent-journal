@@ -115,14 +115,14 @@ final readonly class RelationQueryScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('no class queries a relation outside its model', ['tests/Fixtures/RelationQueries'], ['relation:lines', 'query:lines']), new FixtureCase('a query on a relation outside its model is found and the query inside the model is not', ['tests/Fixtures/RelationQueries/Readers/NoteReader.php', 'tests/Fixtures/RelationQueries'], ['query:lines', 'relation:lines'])];
+                return [new FixtureCase('no class queries a relation outside its model', ['tests/Deprecated/Fixtures/RelationQueries'], ['relation:lines', 'query:lines']), new FixtureCase('a query on a relation outside its model is found and the query inside the model is not', ['tests/Deprecated/Fixtures/RelationQueries/Readers/NoteReader.php', 'tests/Deprecated/Fixtures/RelationQueries'], ['query:lines', 'relation:lines'])];
             }
 
-            private const string FIXTURES = 'tests/Fixtures/RelationQueries';
+            private const string FIXTURES = 'tests/Deprecated/Fixtures/RelationQueries';
 
             public function test_a_query_on_a_relation_outside_its_model_is_found_and_the_query_inside_the_model_is_not(): void
             {
-                $expected = ['tests/Fixtures/RelationQueries/Readers/NoteReader.php: queries the relation lines'];
+                $expected = ['tests/Deprecated/Fixtures/RelationQueries/Readers/NoteReader.php: queries the relation lines'];
 
                 $this->assertSame($expected, array_keys(self::findingsIn([base_path(self::FIXTURES)])));
             }

@@ -163,7 +163,7 @@ final readonly class CollectionArrayScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('array functions are found on direct and assigned collection conversions', ['tests/Fixtures/CollectionArrays/CollectionExample.php'], [['line' => 13, 'function' => 'array_filter', 'method' => 'filter'], ['line' => 14, 'function' => 'array_values', 'method' => 'values']])];
+                return [new FixtureCase('array functions are found on direct and assigned collection conversions', ['tests/Deprecated/Fixtures/CollectionArrays/CollectionExample.php'], [['line' => 13, 'function' => 'array_filter', 'method' => 'filter'], ['line' => 14, 'function' => 'array_values', 'method' => 'values']])];
             }
 
             #[TimeLimit(seconds: 15, reason: 'It scans PHP source for array functions that consume resolved collections.')]
@@ -185,7 +185,7 @@ final readonly class CollectionArrayScan extends ArchitectureValidator
 
             public function test_array_functions_are_found_on_direct_and_assigned_collection_conversions(): void
             {
-                $fixture = base_path('tests/Fixtures/CollectionArrays/CollectionExample.php');
+                $fixture = base_path('tests/Deprecated/Fixtures/CollectionArrays/CollectionExample.php');
                 $findings = ArchitectureTester::findings(CollectionArrayScan::class, [$fixture]);
 
                 $this->assertSame([

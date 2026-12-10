@@ -73,12 +73,12 @@ final readonly class ModelThrowValidator extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('every model throws only from an assert method', ['tests/Fixtures/ModelThrows/ThrowsOutsideAnAssert.php'], ['20	method close throws; move the check into an assert method']), new FixtureCase('a throw outside an assert method is listed', ['tests/Fixtures/ModelThrows/ThrowsOutsideAnAssert.php'], ['20	method close throws; move the check into an assert method'])];
+                return [new FixtureCase('every model throws only from an assert method', ['tests/Deprecated/Fixtures/ModelThrows/ThrowsOutsideAnAssert.php'], ['20	method close throws; move the check into an assert method']), new FixtureCase('a throw outside an assert method is listed', ['tests/Deprecated/Fixtures/ModelThrows/ThrowsOutsideAnAssert.php'], ['20	method close throws; move the check into an assert method'])];
             }
 
             private const string HOW_TO_FIX = 'Move each throw into an assert method under Asserts: ';
 
-            private const string FIXTURE = 'tests/Fixtures/ModelThrows/ThrowsOutsideAnAssert.php';
+            private const string FIXTURE = 'tests/Deprecated/Fixtures/ModelThrows/ThrowsOutsideAnAssert.php';
 
             public function test_every_model_throws_only_from_an_assert_method(): void
             {

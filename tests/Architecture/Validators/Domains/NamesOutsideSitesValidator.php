@@ -117,7 +117,7 @@ final readonly class NamesOutsideSitesValidator extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
-            private const string FIXTURES = 'tests/Fixtures/NamesOutsideSitesValidator/';
+            private const string FIXTURES = 'tests/Deprecated/Fixtures/NamesOutsideSitesValidator/';
 
             public function test_a_use_of_a_watched_class_is_kept_with_its_file_and_name(): void
             {

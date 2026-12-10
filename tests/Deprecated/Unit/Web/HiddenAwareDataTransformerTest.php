@@ -22,7 +22,7 @@ final class HiddenAwareDataTransformerTest extends TestCase
 {
     public function test_a_traits_imported_collection_item_becomes_a_typescript_reference(): void
     {
-        $source = new LoadPhpClassNodeAction()->execute(base_path('tests/Fixtures/Web/Types/CollectionProperties/CollectionData.php'));
+        $source = new LoadPhpClassNodeAction()->execute(base_path('tests/Deprecated/Fixtures/Web/Types/CollectionProperties/CollectionData.php'));
         $this->assertInstanceOf(PhpClassNode::class, $source);
         $transformer = new HiddenAwareDataTransformer(new SourceNodeAttributeValidator());
 

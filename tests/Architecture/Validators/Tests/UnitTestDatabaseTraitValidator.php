@@ -74,7 +74,7 @@ final readonly class UnitTestDatabaseTraitValidator extends ArchitectureValidato
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a unit test with a database trait is listed', ['tests/Fixtures/UnitTests/tests/Unit', 'tests/Fixtures/UnitTests/tests/Unit/DatabaseUnitTest.php'], ['tests/Fixtures/UnitTests/tests/Unit/DatabaseUnitTest.php uses RefreshHookDatabase: a unit test runs without the database, so move it to its entry test or to tests/Machinery.'])];
+                return [new FixtureCase('a unit test with a database trait is listed', ['tests/Deprecated/Fixtures/UnitTests/tests/Unit', 'tests/Deprecated/Fixtures/UnitTests/tests/Unit/DatabaseUnitTest.php'], ['tests/Deprecated/Fixtures/UnitTests/tests/Unit/DatabaseUnitTest.php uses RefreshHookDatabase: a unit test runs without the database, so move it to its entry test or to tests/Machinery.'])];
             }
         };
     }

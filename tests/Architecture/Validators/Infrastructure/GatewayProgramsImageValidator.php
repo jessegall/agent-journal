@@ -144,7 +144,7 @@ final readonly class GatewayProgramsImageValidator extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('programs copied into the share service alone or after the code are caught', ['tests/Fixtures/Architecture/Dockerfiles/gateways-in-share-only.Dockerfile'], ['app: /opt/sharing/bin/tunler is copied after the code', 'app: /opt/sharing/bin/ngrok is missing', 'development: /opt/sharing/bin/tunler is copied after the code', 'development: /opt/sharing/bin/ngrok is missing', 'share: /opt/sharing/bin/tunler is copied after the code'])];
+                return [new FixtureCase('programs copied into the share service alone or after the code are caught', ['tests/Deprecated/Fixtures/Architecture/Dockerfiles/gateways-in-share-only.Dockerfile'], ['app: /opt/sharing/bin/tunler is copied after the code', 'app: /opt/sharing/bin/ngrok is missing', 'development: /opt/sharing/bin/tunler is copied after the code', 'development: /opt/sharing/bin/ngrok is missing', 'share: /opt/sharing/bin/tunler is copied after the code'])];
             }
         };
     }

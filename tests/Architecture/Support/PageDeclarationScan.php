@@ -154,7 +154,7 @@ final readonly class PageDeclarationScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a render is caught', ['tests/Fixtures/DeclaredPages'], [['line' => 16, 'type' => 'render', 'detail' => '']])];
+                return [new FixtureCase('a render is caught', ['tests/Deprecated/Fixtures/DeclaredPages'], [['line' => 16, 'type' => 'render', 'detail' => '']])];
             }
 
             /**

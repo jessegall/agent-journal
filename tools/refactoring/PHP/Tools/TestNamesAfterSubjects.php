@@ -11,8 +11,8 @@ use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Support\EntryPoints\RouteEntryList;
 use Tests\Architecture\Validators\Tests\TestNameValidator;
-use Tests\Support\RefreshHookDatabase;
-use Tests\Support\ScanCache\ParsedFile;
+use Tests\Deprecated\Support\RefreshHookDatabase;
+use Tests\Deprecated\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Steps\MoveClassesStep;
 use Tools\Refactoring\PHP\Support\ClassNameText;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
@@ -127,12 +127,12 @@ final class TestNamesAfterSubjects extends RefactorTool
                     new ToolFixtureCase(
                         'a machinery test named for its topic is renamed after its engine class',
                         $this->tool(),
-                        ['tests/Fixtures/RefactorTools/TestNamesAfterSubjects/OrderedDispatchTest.php'],
+                        ['tests/Deprecated/Fixtures/RefactorTools/TestNamesAfterSubjects/OrderedDispatchTest.php'],
                     ),
                     new ToolFixtureCase(
                         'a well named test is left alone',
                         $this->tool(),
-                        ['tests/Fixtures/RefactorTools/TestNamesAfterSubjects/CommandBusOrderTest.php'],
+                        ['tests/Deprecated/Fixtures/RefactorTools/TestNamesAfterSubjects/CommandBusOrderTest.php'],
                     ),
                 ];
             }

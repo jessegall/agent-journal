@@ -127,7 +127,7 @@ final class RemoveInterface extends RefactorTool implements TakesArguments
                     new ToolFixtureCase(
                         'the interface and its import go, and the other interface stays',
                         RemoveInterface::fromArguments(['Tests\\Fixtures\\RefactorTools\\RemoveInterface\\Support\\Dropped']),
-                        ['tests/Fixtures/RefactorTools/RemoveInterface/Crate.php'],
+                        ['tests/Deprecated/Fixtures/RefactorTools/RemoveInterface/Crate.php'],
                     ),
                 ];
             }

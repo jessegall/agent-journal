@@ -71,7 +71,7 @@ final readonly class StatusNamedStateScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('no status is named state', ['tests/Fixtures/Architecture/Statuses'], ['tests/Fixtures/Architecture/Statuses/StatusNamedState.php']), new FixtureCase('a status named state is caught', ['tests/Fixtures/Architecture/Statuses/StatusNamedState.php', 'tests/Fixtures/Architecture/Statuses'], ['tests/Fixtures/Architecture/Statuses/StatusNamedState.php'])];
+                return [new FixtureCase('no status is named state', ['tests/Deprecated/Fixtures/Architecture/Statuses'], ['tests/Deprecated/Fixtures/Architecture/Statuses/StatusNamedState.php']), new FixtureCase('a status named state is caught', ['tests/Deprecated/Fixtures/Architecture/Statuses/StatusNamedState.php', 'tests/Deprecated/Fixtures/Architecture/Statuses'], ['tests/Deprecated/Fixtures/Architecture/Statuses/StatusNamedState.php'])];
             }
 
             private const string STATUS_STATE = '/Status(\|null)? \$state\b/';
@@ -91,7 +91,7 @@ final readonly class StatusNamedStateScan extends ArchitectureValidator
 
             public function test_a_status_named_state_is_caught(): void
             {
-                $fixture = ParsedFile::fromPath(base_path('tests/Fixtures/Architecture/Statuses/StatusNamedState.php'));
+                $fixture = ParsedFile::fromPath(base_path('tests/Deprecated/Fixtures/Architecture/Statuses/StatusNamedState.php'));
 
                 $this->assertNotSame([], new StatusNamedStateScan()->collect($fixture));
             }

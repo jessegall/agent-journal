@@ -156,7 +156,7 @@ final readonly class PageRendersByHand extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a render call a built page object and a page object return of any page are found and render page is not', ['tests/Fixtures/PageActions/Controllers'], [12, 14, 19, 25, 17, 22])];
+                return [new FixtureCase('a render call a built page object and a page object return of any page are found and render page is not', ['tests/Deprecated/Fixtures/PageActions/Controllers'], [12, 14, 19, 25, 17, 22])];
             }
 
             #[TimeLimit(seconds: 15, reason: 'It reads every controller file.')]
@@ -180,7 +180,7 @@ final readonly class PageRendersByHand extends ArchitectureValidator
 
             public function test_a_page_that_overrides_to_response_is_found_and_a_page_with_a_declared_title_passes(): void
             {
-                $folder = base_path('tests/Fixtures/NativeDelivery');
+                $folder = base_path('tests/Deprecated/Fixtures/NativeDelivery');
                 $rendering = "{$folder}/RenderingPage.php";
                 $declared = "{$folder}/DeclaredPage.php";
 

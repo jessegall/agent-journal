@@ -83,7 +83,7 @@ final class RuleTestSections extends TestSections
              */
             private function codesAfterRun(): array
             {
-                $root = (string) realpath(base_path('tests/Fixtures/RefactorTools/RuleTestSections/project'));
+                $root = (string) realpath(base_path('tests/Deprecated/Fixtures/RefactorTools/RuleTestSections/project'));
                 $names = [
                     'SampleRule',
                     'UnlistedRule',

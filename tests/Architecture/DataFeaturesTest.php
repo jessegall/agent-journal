@@ -20,7 +20,7 @@ use Tests\Deprecated\Support\TimeLimits\TimeLimit;
  */
 final class DataFeaturesTest extends TestCase
 {
-    private const string FIXTURES = 'tests/Fixtures/NativeDelivery';
+    private const string FIXTURES = 'tests/Deprecated/Fixtures/NativeDelivery';
 
     public function test_calls_that_append_to_a_completed_data_projection_are_found(): void
     {

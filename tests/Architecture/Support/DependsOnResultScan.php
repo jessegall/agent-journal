@@ -114,7 +114,7 @@ final readonly class DependsOnResultScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a handler marked depends on returns nothing', ['tests/Fixtures/Architecture/OptionalDomains'], ['tests/Fixtures/Architecture/OptionalDomains/Commands/ValueHandler.php:13 returns a value from a handler marked DependsOn']), new FixtureCase('a marked handler that returns a value is found', ['tests/Fixtures/Architecture/OptionalDomains'], ['tests/Fixtures/Architecture/OptionalDomains/Commands/ValueHandler.php:13 returns a value from a handler marked DependsOn'])];
+                return [new FixtureCase('a handler marked depends on returns nothing', ['tests/Deprecated/Fixtures/Architecture/OptionalDomains'], ['tests/Deprecated/Fixtures/Architecture/OptionalDomains/Commands/ValueHandler.php:13 returns a value from a handler marked DependsOn']), new FixtureCase('a marked handler that returns a value is found', ['tests/Deprecated/Fixtures/Architecture/OptionalDomains'], ['tests/Deprecated/Fixtures/Architecture/OptionalDomains/Commands/ValueHandler.php:13 returns a value from a handler marked DependsOn'])];
             }
         };
     }

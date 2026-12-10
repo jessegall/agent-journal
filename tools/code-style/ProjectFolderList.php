@@ -22,7 +22,7 @@ final readonly class ProjectFolderList
         $root = dirname(__DIR__, 2).'/';
         $path = $file->getRealPath() ?: $file->getPathname();
         $relative = str_starts_with($path, $root) ? substr($path, strlen($root)) : $path;
-        $isSample = str_starts_with($relative, 'tests/Fixtures/');
+        $isSample = str_starts_with($relative, 'tests/Deprecated/Fixtures/');
 
         if (preg_match('#^domain/[^/]+/tests/#', $relative) === 1) {
             return in_array('tests', $this->folders, true);

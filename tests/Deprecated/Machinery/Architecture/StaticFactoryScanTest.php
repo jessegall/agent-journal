@@ -16,7 +16,7 @@ final class StaticFactoryScanTest extends TestCase
 {
     public function test_each_planted_shape_is_found_and_each_look_alike_left_alone(): void
     {
-        $fixture = 'tests/Fixtures/StaticFactories/StaticFactoryUse.php';
+        $fixture = 'tests/Deprecated/Fixtures/StaticFactories/StaticFactoryUse.php';
         $found = self::validatorFindings(StaticFactoryScan::class, [$fixture]);
         $results = array_merge([], ...array_values($found));
 

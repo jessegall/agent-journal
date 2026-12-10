@@ -72,12 +72,12 @@ final readonly class ForwardingConstantScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('no class constant repeats another class constant', ['tests/Fixtures/ForwardingConstants'], [['line' => 12, 'name' => 'PAGE']]), new FixtureCase('a constant that repeats another class constant is found', ['tests/Fixtures/ForwardingConstants/DemoController.php', 'tests/Fixtures/ForwardingConstants'], [['line' => 12, 'name' => 'PAGE']])];
+                return [new FixtureCase('no class constant repeats another class constant', ['tests/Deprecated/Fixtures/ForwardingConstants'], [['line' => 12, 'name' => 'PAGE']]), new FixtureCase('a constant that repeats another class constant is found', ['tests/Deprecated/Fixtures/ForwardingConstants/DemoController.php', 'tests/Deprecated/Fixtures/ForwardingConstants'], [['line' => 12, 'name' => 'PAGE']])];
             }
 
             private const string HOW_TO_FIX = 'Remove each of these constants and let its callers name the constant it repeats:';
 
-            private const string FIXTURES = 'tests/Fixtures/ForwardingConstants';
+            private const string FIXTURES = 'tests/Deprecated/Fixtures/ForwardingConstants';
 
             public function test_no_class_constant_repeats_another_class_constant(): void
             {
@@ -87,7 +87,7 @@ final readonly class ForwardingConstantScan extends ArchitectureValidator
             public function test_a_constant_that_repeats_another_class_constant_is_found(): void
             {
                 $this->assertSame(
-                    [$this->findingOf('tests/Fixtures/ForwardingConstants/DemoController.php', 12, 'PAGE')],
+                    [$this->findingOf('tests/Deprecated/Fixtures/ForwardingConstants/DemoController.php', 12, 'PAGE')],
                     $this->forwardingConstantsIn([self::FIXTURES]),
                 );
             }

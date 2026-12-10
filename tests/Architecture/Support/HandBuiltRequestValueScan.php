@@ -147,7 +147,7 @@ final readonly class HandBuiltRequestValueScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a value made by hand and input shaped by hand are listed and a data form request is not', ['tests/Fixtures/HandBuiltRequestValues', 'tests/Fixtures/HandBuiltRequestValues/ShapedStartRequest.php', 'tests/Fixtures/HandBuiltRequestValues/StartRequest.php'], [['line' => 17, 'class' => '', 'fault' => 'input shaped by hand: use a cast, a transformer or a mapped name'], ['line' => 19, 'class' => '', 'fault' => 'input shaped by hand: use a cast, a transformer or a mapped name'], ['line' => 21, 'class' => 'App\Agents\Dtos\AgentStart', 'fault' => 'made by hand: extend DataFormRequest'], ['line' => 21, 'class' => 'App\Agents\Dtos\AgentStartConfiguration', 'fault' => 'made by hand: extend DataFormRequest'], ['line' => 31, 'class' => 'App\Agents\Dtos\AgentStart', 'fault' => 'made by hand: extend DataFormRequest']])];
+                return [new FixtureCase('a value made by hand and input shaped by hand are listed and a data form request is not', ['tests/Deprecated/Fixtures/HandBuiltRequestValues', 'tests/Deprecated/Fixtures/HandBuiltRequestValues/ShapedStartRequest.php', 'tests/Deprecated/Fixtures/HandBuiltRequestValues/StartRequest.php'], [['line' => 17, 'class' => '', 'fault' => 'input shaped by hand: use a cast, a transformer or a mapped name'], ['line' => 19, 'class' => '', 'fault' => 'input shaped by hand: use a cast, a transformer or a mapped name'], ['line' => 21, 'class' => 'App\Agents\Dtos\AgentStart', 'fault' => 'made by hand: extend DataFormRequest'], ['line' => 21, 'class' => 'App\Agents\Dtos\AgentStartConfiguration', 'fault' => 'made by hand: extend DataFormRequest'], ['line' => 31, 'class' => 'App\Agents\Dtos\AgentStart', 'fault' => 'made by hand: extend DataFormRequest']])];
             }
 
             #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
@@ -160,16 +160,16 @@ final readonly class HandBuiltRequestValueScan extends ArchitectureValidator
 
             public function test_a_value_made_by_hand_and_input_shaped_by_hand_are_listed_and_a_data_form_request_is_not(): void
             {
-                $faults = $this->builtValuesIn([base_path('tests/Fixtures/HandBuiltRequestValues')]);
+                $faults = $this->builtValuesIn([base_path('tests/Deprecated/Fixtures/HandBuiltRequestValues')]);
                 $locations = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
                 sort($locations);
 
                 $this->assertSame([
-                    'tests/Fixtures/HandBuiltRequestValues/ShapedStartRequest.php:17',
-                    'tests/Fixtures/HandBuiltRequestValues/ShapedStartRequest.php:19',
-                    'tests/Fixtures/HandBuiltRequestValues/StartRequest.php:21',
-                    'tests/Fixtures/HandBuiltRequestValues/StartRequest.php:21',
-                    'tests/Fixtures/HandBuiltRequestValues/StartRequest.php:31',
+                    'tests/Deprecated/Fixtures/HandBuiltRequestValues/ShapedStartRequest.php:17',
+                    'tests/Deprecated/Fixtures/HandBuiltRequestValues/ShapedStartRequest.php:19',
+                    'tests/Deprecated/Fixtures/HandBuiltRequestValues/StartRequest.php:21',
+                    'tests/Deprecated/Fixtures/HandBuiltRequestValues/StartRequest.php:21',
+                    'tests/Deprecated/Fixtures/HandBuiltRequestValues/StartRequest.php:31',
                 ], $locations);
             }
 

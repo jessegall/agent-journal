@@ -166,7 +166,7 @@ final class RenameDataKeys extends RefactorTool implements TakesArguments
                     new ToolFixtureCase(
                         'Only the keys of the named class are renamed, the same key of another class stays.',
                         new RenameDataKeys($renames),
-                        ['tests/Fixtures/RefactorTools/RenameDataKeys/Shipment.php'],
+                        ['tests/Deprecated/Fixtures/RefactorTools/RenameDataKeys/Shipment.php'],
                     ),
                 ];
             }

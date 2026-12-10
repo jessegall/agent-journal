@@ -472,8 +472,8 @@ final class ResolverMethods extends RefactorTool
                         'a resolver gets an @method line for each read and for the scope its model marks',
                         new ResolverMethods(),
                         [
-                            'tests/Fixtures/RefactorTools/ResolverMethods/Memo.php',
-                            'tests/Fixtures/RefactorTools/ResolverMethods/MemoResolver.php',
+                            'tests/Deprecated/Fixtures/RefactorTools/ResolverMethods/Memo.php',
+                            'tests/Deprecated/Fixtures/RefactorTools/ResolverMethods/MemoResolver.php',
                         ],
                     ),
                 ];

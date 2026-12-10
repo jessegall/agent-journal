@@ -137,7 +137,7 @@ final class RemoveMethods extends RefactorTool implements SkipsFailures, TakesAr
                             'Tests\\Fixtures\\RefactorTools\\RemoveMethods\\Shelf::unused',
                             'Tests\\Fixtures\\RefactorTools\\RemoveMethods\\Shelf::called',
                         ]),
-                        ['tests/Fixtures/RefactorTools/RemoveMethods/Shelf.php'],
+                        ['tests/Deprecated/Fixtures/RefactorTools/RemoveMethods/Shelf.php'],
                     ),
                 ];
             }

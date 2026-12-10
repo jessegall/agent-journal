@@ -20,7 +20,7 @@ final class TraitInterfacesTest extends TestCase
 {
     public function test_a_trait_with_a_missing_requirement_is_listed(): void
     {
-        $findings = self::missingRequirements([base_path('tests/Fixtures/TraitInterfaces')]);
+        $findings = self::missingRequirements([base_path('tests/Deprecated/Fixtures/TraitInterfaces')]);
 
         $this->assertSame([UnmarkedLabel::class => [Labelled::class]], array_column($findings, 'interfaces', 'trait'));
     }

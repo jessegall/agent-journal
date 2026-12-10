@@ -22,7 +22,7 @@ final class TerminalMenuTest extends TestCase
 
     private const string MAIN_HEAD = 'ref: refs/heads/main';
 
-    private const string FIXTURE = 'tests/Fixtures/TerminalMenu';
+    private const string FIXTURE = 'tests/Deprecated/Fixtures/TerminalMenu';
 
     private string $folder;
 

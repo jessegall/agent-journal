@@ -117,7 +117,7 @@ final readonly class RawNavigationScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('browser writes and calls are reported but reads are allowed', ['tests/Fixtures/RawNavigation'], [])];
+                return [new FixtureCase('browser writes and calls are reported but reads are allowed', ['tests/Deprecated/Fixtures/RawNavigation'], [])];
             }
 
             #[TimeLimit(seconds: 15, reason: 'It scans frontend sources in the core and its domains.')]
@@ -140,7 +140,7 @@ final readonly class RawNavigationScan extends ArchitectureValidator
 
             public function test_browser_writes_and_calls_are_reported_but_reads_are_allowed(): void
             {
-                $fixture = 'tests/Fixtures/RawNavigation';
+                $fixture = 'tests/Deprecated/Fixtures/RawNavigation';
                 $script = "{$fixture}/Visit.ts";
                 $component = "{$fixture}/Visit.vue";
                 $paths = [base_path($script), base_path($component)];

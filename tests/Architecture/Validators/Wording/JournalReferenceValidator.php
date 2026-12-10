@@ -24,7 +24,7 @@ final readonly class JournalReferenceValidator extends ArchitectureValidator
     ];
 
     private const array NOT_JUDGED = [
-        'tests/Fixtures/JournalReferences/',
+        'tests/Deprecated/Fixtures/JournalReferences/',
         'tests/Architecture/FrozenModelWrites/',
         // The rebuild guidelines point agents at the journal documents of the rebuild on purpose.
         '.ai/guidelines/rebuild-list.md',
@@ -97,7 +97,7 @@ final readonly class JournalReferenceValidator extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a comment naming a rule and a string naming an owner decision are pointed out and an example record is not', ['tests/Fixtures/JournalReferences/ReferringComment.php'], [])];
+                return [new FixtureCase('a comment naming a rule and a string naming an owner decision are pointed out and an example record is not', ['tests/Deprecated/Fixtures/JournalReferences/ReferringComment.php'], [])];
             }
         };
     }

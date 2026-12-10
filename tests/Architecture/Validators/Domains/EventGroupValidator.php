@@ -485,7 +485,7 @@ final readonly class EventGroupValidator extends ArchitectureValidator
         {
             public function test_each_fault_of_a_group_is_pointed_out(): void
             {
-                $root = base_path('tests/Fixtures/EventGroups');
+                $root = base_path('tests/Deprecated/Fixtures/EventGroups');
                 $folders = ["{$root}/Membership/Events", "{$root}/ForeignBase/Events", "{$root}/Empty/Events"];
                 $groups = new EventGroupValidator($folders, $folders);
                 $facts = ArchitectureTester::findingsByFile($groups, [$root]);

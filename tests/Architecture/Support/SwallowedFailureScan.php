@@ -131,7 +131,7 @@ final readonly class SwallowedFailureScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('empty catches skips and defaults are distinct from invalid input', ['tests/Fixtures/Architecture/SwallowedFailures/ReadRecord.php'], ['tests/Fixtures/Architecture/SwallowedFailures/ReadRecord.php:16 turns a failure into absence', 'tests/Fixtures/Architecture/SwallowedFailures/ReadRecord.php:24 turns a failure into absence', 'tests/Fixtures/Architecture/SwallowedFailures/ReadRecord.php:34 turns a failure into absence'])];
+                return [new FixtureCase('empty catches skips and defaults are distinct from invalid input', ['tests/Deprecated/Fixtures/Architecture/SwallowedFailures/ReadRecord.php'], ['tests/Deprecated/Fixtures/Architecture/SwallowedFailures/ReadRecord.php:16 turns a failure into absence', 'tests/Deprecated/Fixtures/Architecture/SwallowedFailures/ReadRecord.php:24 turns a failure into absence', 'tests/Deprecated/Fixtures/Architecture/SwallowedFailures/ReadRecord.php:34 turns a failure into absence'])];
             }
         };
     }

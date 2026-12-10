@@ -78,10 +78,10 @@ final readonly class NegatedConditionScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('no comparison or and or is negated', ['tests/Fixtures/NegatedConditions'], [['line' => 14, 'fault' => 'a negated comparison: write the opposite operator'], ['line' => 19, 'fault' => 'a negated && or ||: negate each side and swap the operator']]), new FixtureCase('a negated comparison and a negated and are listed and plain conditions are not', ['tests/Fixtures/NegatedConditions'], [['line' => 14, 'fault' => 'a negated comparison: write the opposite operator'], ['line' => 19, 'fault' => 'a negated && or ||: negate each side and swap the operator']])];
+                return [new FixtureCase('no comparison or and or is negated', ['tests/Deprecated/Fixtures/NegatedConditions'], [['line' => 14, 'fault' => 'a negated comparison: write the opposite operator'], ['line' => 19, 'fault' => 'a negated && or ||: negate each side and swap the operator']]), new FixtureCase('a negated comparison and a negated and are listed and plain conditions are not', ['tests/Deprecated/Fixtures/NegatedConditions'], [['line' => 14, 'fault' => 'a negated comparison: write the opposite operator'], ['line' => 19, 'fault' => 'a negated && or ||: negate each side and swap the operator']])];
             }
 
-            private const string FIXTURE = 'tests/Fixtures/NegatedConditions';
+            private const string FIXTURE = 'tests/Deprecated/Fixtures/NegatedConditions';
 
             #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
             public function test_no_comparison_or_and_or_is_negated(): void

@@ -20,7 +20,7 @@ final class DeadCodeTest extends TestCase
 
     public function test_artisan_frontend_routes_config_and_unreachable_listeners_are_found(): void
     {
-        $findings = DeadCode::of(base_path('tests/Fixtures/DeadCode'));
+        $findings = DeadCode::of(base_path('tests/Deprecated/Fixtures/DeadCode'));
 
         $this->assertSame(['fixture:unused'], array_values($findings['artisan']));
         $this->assertArrayHasKey('App\\Commands\\UnusedTask\\UnusedTaskCommand', $findings['commands']);

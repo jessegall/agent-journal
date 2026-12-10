@@ -85,7 +85,7 @@ final readonly class NegatedFilterScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a filter with a negated predicate is found', ['tests/Fixtures/NamedSteps/Filters.php'], [10, 11])];
+                return [new FixtureCase('a filter with a negated predicate is found', ['tests/Deprecated/Fixtures/NamedSteps/Filters.php'], [10, 11])];
             }
         };
     }

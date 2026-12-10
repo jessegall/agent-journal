@@ -110,7 +110,7 @@ final readonly class RestoredScopeScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a holder set and restored by hand is found', ['tests/Fixtures/Scopes/RestoresByHand.php', 'tests/Fixtures/Scopes'], [['line' => 25, 'receiver' => '$this->validator->actors']])];
+                return [new FixtureCase('a holder set and restored by hand is found', ['tests/Deprecated/Fixtures/Scopes/RestoresByHand.php', 'tests/Deprecated/Fixtures/Scopes'], [['line' => 25, 'receiver' => '$this->validator->actors']])];
             }
 
             private const string HOW_TO_FIX = 'Give the holder within(value, work) and call it instead of setting and restoring it:';
@@ -136,8 +136,8 @@ final readonly class RestoredScopeScan extends ArchitectureValidator
             public function test_a_holder_set_and_restored_by_hand_is_found(): void
             {
                 $this->assertSame(
-                    ['tests/Fixtures/Scopes/RestoresByHand.php:25'],
-                    self::locationsOf($this->restoredIn(['tests/Fixtures/Scopes'])),
+                    ['tests/Deprecated/Fixtures/Scopes/RestoresByHand.php:25'],
+                    self::locationsOf($this->restoredIn(['tests/Deprecated/Fixtures/Scopes'])),
                 );
             }
 

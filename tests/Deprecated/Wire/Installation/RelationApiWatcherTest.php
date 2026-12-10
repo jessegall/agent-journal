@@ -29,7 +29,7 @@ final class RelationApiWatcherTest extends TestCase
         parent::setUp();
 
         $this->folder = sys_get_temp_dir().'/journal-relation-api-'.bin2hex(random_bytes(6));
-        File::copyDirectory(base_path('tests/Fixtures/RelationApi'), $this->folder);
+        File::copyDirectory(base_path('tests/Deprecated/Fixtures/RelationApi'), $this->folder);
         File::ensureDirectoryExists("{$this->folder}/tools/refactoring");
         File::ensureDirectoryExists("{$this->folder}/bootstrap/cache");
         File::copy(base_path(self::RUNNER), $this->path(self::RUNNER));

@@ -179,8 +179,8 @@ final class CommandParameters extends RefactorTool
                         'A command gets its promoted parameters grouped, and its calls name the arguments whose place moved',
                         new CommandParameters(),
                         [
-                            'tests/Fixtures/CommandParameterOrder/StartRunCommand.php',
-                            'tests/Fixtures/CommandParameterOrder/StartRunCalls.php',
+                            'tests/Deprecated/Fixtures/CommandParameterOrder/StartRunCommand.php',
+                            'tests/Deprecated/Fixtures/CommandParameterOrder/StartRunCalls.php',
                         ],
                     ),
                 ];

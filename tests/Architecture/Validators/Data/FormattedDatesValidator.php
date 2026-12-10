@@ -68,14 +68,14 @@ final readonly class FormattedDatesValidator extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a date formatted before a value is built is listed', ['tests/Fixtures/FormattedDates/DatedValue.php', 'tests/Fixtures/FormattedDates'], ['tests/Fixtures/FormattedDates/DatedValue.php:24'])];
+                return [new FixtureCase('a date formatted before a value is built is listed', ['tests/Deprecated/Fixtures/FormattedDates/DatedValue.php', 'tests/Deprecated/Fixtures/FormattedDates'], ['tests/Deprecated/Fixtures/FormattedDates/DatedValue.php:24'])];
             }
 
             public function test_a_date_formatted_before_a_value_is_built_is_listed(): void
             {
                 $this->assertSame(
-                    ['tests/Fixtures/FormattedDates/DatedValue.php:24'],
-                    self::locationsIn([base_path('tests/Fixtures/FormattedDates')]),
+                    ['tests/Deprecated/Fixtures/FormattedDates/DatedValue.php:24'],
+                    self::locationsIn([base_path('tests/Deprecated/Fixtures/FormattedDates')]),
                 );
             }
 

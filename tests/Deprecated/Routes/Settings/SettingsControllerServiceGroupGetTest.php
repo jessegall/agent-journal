@@ -36,7 +36,7 @@ final class SettingsControllerServiceGroupGetTest extends GuardedRouteEntryTestC
     public function test_switching_to_the_agents_shows_only_their_items(): void
     {
         $journal = $this->journal->owner()->installProfiles();
-        $listed = (string) file_get_contents(base_path('tests/Fixtures/Docker/containers-list.json'));
+        $listed = (string) file_get_contents(base_path('tests/Deprecated/Fixtures/Docker/containers-list.json'));
         Http::fake(['*' => Http::response($listed)]);
 
         $this->actingAs($journal->ownerUser())->get(route('settings.service-group', ['group' => 'agents']))

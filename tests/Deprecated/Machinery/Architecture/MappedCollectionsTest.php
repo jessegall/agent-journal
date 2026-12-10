@@ -19,8 +19,8 @@ final class MappedCollectionsTest extends TestCase
     public function test_a_list_mapped_by_hand_into_a_collection_is_listed_and_raw_items_pass(): void
     {
         $this->assertSame(
-            ['tests/Fixtures/MappedCollections/Bookcase.php:31', 'tests/Fixtures/MappedCollections/Bookcase.php:39'],
-            MappedCollectionRule::in([base_path('tests/Fixtures/MappedCollections')]),
+            ['tests/Deprecated/Fixtures/MappedCollections/Bookcase.php:31', 'tests/Deprecated/Fixtures/MappedCollections/Bookcase.php:39'],
+            MappedCollectionRule::in([base_path('tests/Deprecated/Fixtures/MappedCollections')]),
         );
     }
 

@@ -19,8 +19,8 @@ final class CopyingFactoriesTest extends TestCase
     public function test_a_factory_that_only_copies_fields_is_listed_and_one_that_derives_a_field_passes(): void
     {
         $this->assertSame(
-            ['tests/Fixtures/CopyingFactories/CopiedCard.php:16'],
-            CopyingFactoryRule::in([base_path('tests/Fixtures/CopyingFactories')]),
+            ['tests/Deprecated/Fixtures/CopyingFactories/CopiedCard.php:16'],
+            CopyingFactoryRule::in([base_path('tests/Deprecated/Fixtures/CopyingFactories')]),
         );
     }
 

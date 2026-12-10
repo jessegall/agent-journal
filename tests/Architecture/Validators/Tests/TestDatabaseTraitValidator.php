@@ -107,7 +107,7 @@ final readonly class TestDatabaseTraitValidator extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a test case using a laravel database trait is named', ['tests/Fixtures/TestDatabaseTraits', 'tests/Fixtures/TestDatabaseTraits/RefreshingCase.php'], [])];
+                return [new FixtureCase('a test case using a laravel database trait is named', ['tests/Deprecated/Fixtures/TestDatabaseTraits', 'tests/Deprecated/Fixtures/TestDatabaseTraits/RefreshingCase.php'], [])];
             }
         };
     }

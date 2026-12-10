@@ -101,7 +101,7 @@ final readonly class PageComponentLoadScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a named component that loads is listed and one that draws its props is not', ['tests/Fixtures/PageComponentLoads', 'tests/Fixtures/PageComponentLoads/Http/Pages/NotePage.php'], [['line' => 11, 'fault' => 'pages/notes/NoteHistory reads its data through a loader: send it from the page\'s own resolver']])];
+                return [new FixtureCase('a named component that loads is listed and one that draws its props is not', ['tests/Deprecated/Fixtures/PageComponentLoads', 'tests/Deprecated/Fixtures/PageComponentLoads/Http/Pages/NotePage.php'], [['line' => 11, 'fault' => 'pages/notes/NoteHistory reads its data through a loader: send it from the page\'s own resolver']])];
             }
 
             #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
@@ -114,10 +114,10 @@ final readonly class PageComponentLoadScan extends ArchitectureValidator
 
             public function test_a_named_component_that_loads_is_listed_and_one_that_draws_its_props_is_not(): void
             {
-                $faults = $this->faultsIn([base_path('tests/Fixtures/PageComponentLoads')]);
+                $faults = $this->faultsIn([base_path('tests/Deprecated/Fixtures/PageComponentLoads')]);
                 $locations = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
 
-                $this->assertSame(['tests/Fixtures/PageComponentLoads/Http/Pages/NotePage.php:11'], $locations);
+                $this->assertSame(['tests/Deprecated/Fixtures/PageComponentLoads/Http/Pages/NotePage.php:11'], $locations);
             }
 
             /**

@@ -22,7 +22,7 @@ final class FixerNamedTest extends TestCase
 
     private const string FIX = 'Name the tool in the test\'s failure message, as "php tools/refactor <tool>":';
 
-    private const string FIXTURES = 'tests/Fixtures/FixerNames';
+    private const string FIXTURES = 'tests/Deprecated/Fixtures/FixerNames';
 
     public function test_a_test_that_does_not_name_its_fixer_is_found(): void
     {

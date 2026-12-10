@@ -147,12 +147,12 @@ final readonly class OptionalInterfaceScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('defaults for the checked receiver are found', ['tests/Fixtures/OptionalInterfaces/Provider.php'], [12, 17, 26])];
+                return [new FixtureCase('defaults for the checked receiver are found', ['tests/Deprecated/Fixtures/OptionalInterfaces/Provider.php'], [12, 17, 26])];
             }
 
             public function test_defaults_for_the_checked_receiver_are_found(): void
             {
-                $path = base_path('tests/Fixtures/OptionalInterfaces/Provider.php');
+                $path = base_path('tests/Deprecated/Fixtures/OptionalInterfaces/Provider.php');
 
                 $this->assertSame([12, 17, 26], ArchitectureTester::findings(OptionalInterfaceScan::class, [$path]));
             }

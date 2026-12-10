@@ -102,7 +102,7 @@ final readonly class ContainerTagScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a core constant and a tag core collects are listed', ['tests/Fixtures/ContainerTags/Core', 'tests/Fixtures/ContainerTags/Domain', 'tests/Fixtures/ContainerTags/Domain/TaggedServiceProvider.php'], [['line' => 16, 'use' => 'tagged', 'tag' => 'ContainerTagScan::EXPORTERS'], ['line' => 17, 'use' => 'tagged', 'tag' => 'notes.printers'], ['line' => 18, 'use' => 'tag', 'tag' => 'notes.core-only'], ['line' => 16, 'use' => 'tag', 'tag' => 'App\Fixtures\NoteServiceProvider::EXPORTERS'], ['line' => 17, 'use' => 'tag', 'tag' => 'notes.printers'], ['line' => 18, 'use' => 'tag', 'tag' => 'shelves.labels'], ['line' => 19, 'use' => 'tagged', 'tag' => 'shelves.labels']])];
+                return [new FixtureCase('a core constant and a tag core collects are listed', ['tests/Deprecated/Fixtures/ContainerTags/Core', 'tests/Deprecated/Fixtures/ContainerTags/Domain', 'tests/Deprecated/Fixtures/ContainerTags/Domain/TaggedServiceProvider.php'], [['line' => 16, 'use' => 'tagged', 'tag' => 'ContainerTagScan::EXPORTERS'], ['line' => 17, 'use' => 'tagged', 'tag' => 'notes.printers'], ['line' => 18, 'use' => 'tag', 'tag' => 'notes.core-only'], ['line' => 16, 'use' => 'tag', 'tag' => 'App\Fixtures\NoteServiceProvider::EXPORTERS'], ['line' => 17, 'use' => 'tag', 'tag' => 'notes.printers'], ['line' => 18, 'use' => 'tag', 'tag' => 'shelves.labels'], ['line' => 19, 'use' => 'tagged', 'tag' => 'shelves.labels']])];
             }
 
             #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
@@ -116,14 +116,14 @@ final readonly class ContainerTagScan extends ArchitectureValidator
             public function test_a_core_constant_and_a_tag_core_collects_are_listed(): void
             {
                 $faults = $this->faultsIn(
-                    [base_path('tests/Fixtures/ContainerTags/Core')],
-                    [base_path('tests/Fixtures/ContainerTags/Domain')],
+                    [base_path('tests/Deprecated/Fixtures/ContainerTags/Core')],
+                    [base_path('tests/Deprecated/Fixtures/ContainerTags/Domain')],
                 );
                 $locations = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
 
                 $this->assertSame([
-                    'tests/Fixtures/ContainerTags/Domain/TaggedServiceProvider.php:16',
-                    'tests/Fixtures/ContainerTags/Domain/TaggedServiceProvider.php:17',
+                    'tests/Deprecated/Fixtures/ContainerTags/Domain/TaggedServiceProvider.php:16',
+                    'tests/Deprecated/Fixtures/ContainerTags/Domain/TaggedServiceProvider.php:17',
                 ], $locations);
             }
 

@@ -45,7 +45,7 @@ final class CommandTestRequestsTest extends TestCase
 
     public function test_a_command_test_that_posts_or_calls_a_tool_is_named_with_its_lines(): void
     {
-        $fixture = 'tests/Fixtures/CommandTests/PostingCommandScenario.php';
+        $fixture = 'tests/Deprecated/Fixtures/CommandTests/PostingCommandScenario.php';
 
         $actual = $this->requestsByFile([$fixture]);
         $this->assertSame([$fixture => [

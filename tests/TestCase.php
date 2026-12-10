@@ -106,7 +106,7 @@ abstract class TestCase extends BaseTestCase
         Http::preventStrayRequests();
         $this->serveCredentialServiceHere();
         $this->withoutVite();
-        $this->app->make(Translator::class)->addNamespace('tests', base_path('tests/Fixtures/AgentTexts/lang'));
+        $this->app->make(Translator::class)->addNamespace('tests', base_path('tests/Deprecated/Fixtures/AgentTexts/lang'));
         $this->beforeApplicationDestroyed(fn () => $this->closeConnections());
         $this->keepRootFoldersApart();
     }

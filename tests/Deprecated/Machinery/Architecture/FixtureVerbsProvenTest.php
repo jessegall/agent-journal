@@ -53,7 +53,7 @@ final class FixtureVerbsProvenTest extends TestCase
         $journalCalls = self::journalCallsIn($journalTests);
         $unproven = $this->unprovenOf(Reflector::of(TestJournal::class), $journalCalls);
 
-        foreach (DomainFileReader::pathsMatching(base_path('domain/*/tests/Fixtures/*FixtureCatalogue.php')) as $file) {
+        foreach (DomainFileReader::pathsMatching(base_path('domain/*/tests/Deprecated/Fixtures/*FixtureCatalogue.php')) as $file) {
             if (basename($file) === self::REGISTRAR) {
                 continue;
             }

@@ -137,7 +137,7 @@ final readonly class NamedIfScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('compound guards and comparisons are listed but named questions and plain calls pass', ['tests/Fixtures/NamedIf/Release.php'], [['line' => 17, 'condition' => '$version !== null && ! ctype_digit($version)'], ['line' => 27, 'condition' => '$version === $previous']]), new FixtureCase('the fixer applies reviewed names with the needed parameters', ['tests/Fixtures/NamedIfApplied', 'tests/Fixtures/NamedIf/Release.php'], [['line' => 17, 'condition' => '$version !== null && ! ctype_digit($version)'], ['line' => 27, 'condition' => '$version === $previous']])];
+                return [new FixtureCase('compound guards and comparisons are listed but named questions and plain calls pass', ['tests/Deprecated/Fixtures/NamedIf/Release.php'], [['line' => 17, 'condition' => '$version !== null && ! ctype_digit($version)'], ['line' => 27, 'condition' => '$version === $previous']]), new FixtureCase('the fixer applies reviewed names with the needed parameters', ['tests/Deprecated/Fixtures/NamedIfApplied', 'tests/Deprecated/Fixtures/NamedIf/Release.php'], [['line' => 17, 'condition' => '$version !== null && ! ctype_digit($version)'], ['line' => 27, 'condition' => '$version === $previous']])];
             }
 
             private const array UNNAMED_CONDITIONS = [
@@ -164,7 +164,7 @@ final readonly class NamedIfScan extends ArchitectureValidator
 
             public function test_compound_guards_and_comparisons_are_listed_but_named_questions_and_plain_calls_pass(): void
             {
-                $path = base_path('tests/Fixtures/NamedIf/Release.php');
+                $path = base_path('tests/Deprecated/Fixtures/NamedIf/Release.php');
                 $findings = ArchitectureTester::findings(NamedIfScan::class, [$path]);
 
                 $this->assertSame(self::UNNAMED_CONDITIONS, array_column($findings, 'condition'));
@@ -172,14 +172,14 @@ final readonly class NamedIfScan extends ArchitectureValidator
 
             public function test_the_fixer_applies_reviewed_names_with_the_needed_parameters(): void
             {
-                $folder = 'tests/Fixtures/NamedIfApplied';
+                $folder = 'tests/Deprecated/Fixtures/NamedIfApplied';
                 $copy = base_path("{$folder}/Release.php");
                 $plan = tempnam(sys_get_temp_dir(), 'if-plan-');
                 $this->assertIsString($plan);
                 mkdir(base_path($folder));
 
                 try {
-                    copy(base_path('tests/Fixtures/NamedIf/Release.php'), $copy);
+                    copy(base_path('tests/Deprecated/Fixtures/NamedIf/Release.php'), $copy);
                     $tool = [PHP_BINARY, base_path('tools/refactor'), 'name-if-conditions', "--in={$folder}"];
                     $printed = new Process($tool, base_path())->mustRun()->getOutput();
                     $lines = array_filter(explode("\n", $printed), static fn (string $line) => str_starts_with($line, '{'));

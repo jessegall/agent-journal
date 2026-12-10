@@ -129,7 +129,7 @@ final readonly class RequestScopeScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('an unscoped request and resolver are reported', ['tests/Fixtures/RequestScope'], [['line' => 9, 'fault' => 'Add #[Scoped] to Tests\Fixtures\RequestScope\UnscopedRequest.'], ['line' => 13, 'fault' => 'Add #[Scoped] to Tests\Fixtures\RequestScope\UnscopedResolver.']])];
+                return [new FixtureCase('an unscoped request and resolver are reported', ['tests/Deprecated/Fixtures/RequestScope'], [['line' => 9, 'fault' => 'Add #[Scoped] to Tests\Fixtures\RequestScope\UnscopedRequest.'], ['line' => 13, 'fault' => 'Add #[Scoped] to Tests\Fixtures\RequestScope\UnscopedResolver.']])];
             }
 
             public function test_a_resolver_reads_only_once_even_when_its_value_is_null(): void

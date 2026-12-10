@@ -35,7 +35,7 @@ final class MakeResolverCommandTest extends TestCase
 
     private const string SESSION_RESOLVER = 'app/Resolvers/Agents/AgentSessionResolver.php';
 
-    private const string CHILD_RESOLVER = 'tests/Fixtures/ModelReads/Models/NoteLineResolver.php';
+    private const string CHILD_RESOLVER = 'tests/Deprecated/Fixtures/ModelReads/Models/NoteLineResolver.php';
 
     private const string CUSTOM_READ = 'public static function newest(): void {}';
 

@@ -58,8 +58,8 @@ final readonly class BroadPageChangeValidator extends WordLineValidator
                 return [
                     new FixtureCase(
                         'a broad page change is found at its yield and a scoped fact passes',
-                        ['tests/Fixtures/NativeDelivery'],
-                        ['tests/Fixtures/NativeDelivery/BroadPage.php:17'],
+                        ['tests/Deprecated/Fixtures/NativeDelivery'],
+                        ['tests/Deprecated/Fixtures/NativeDelivery/BroadPage.php:17'],
                     ),
                 ];
             }

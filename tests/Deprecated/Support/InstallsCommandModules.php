@@ -28,7 +28,7 @@ trait InstallsCommandModules
     /**
      * The test modules a test installs in place of the booted domains' commands.
      */
-    private const string NOTES_COMMANDS_MIGRATION = 'tests/Fixtures/Modules/Notes/database/migrations/'
+    private const string NOTES_COMMANDS_MIGRATION = 'tests/Deprecated/Fixtures/Modules/Notes/database/migrations/'
         .'2026_11_19_000004_create_module_note_commands.php';
 
     private const array MODULES = [

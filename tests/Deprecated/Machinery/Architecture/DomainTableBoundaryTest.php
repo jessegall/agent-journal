@@ -21,7 +21,7 @@ use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of the project.')]
 final class DomainTableBoundaryTest extends TestCase
 {
-    private const string RAW_FIXTURES = 'tests/Fixtures/Boundary/RawRows';
+    private const string RAW_FIXTURES = 'tests/Deprecated/Fixtures/Boundary/RawRows';
 
     #[TimeLimit(seconds: 45, reason: 'A cold cache reads the full tree for model declarations and table calls.')]
     public function test_no_domain_uses_a_table_it_can_not(): void

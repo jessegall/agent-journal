@@ -45,7 +45,7 @@ final readonly class AffectedTestPicker
     /**
      * The folder of code trees tests read as data, whose files named like tests are not run.
      */
-    private const string FIXTURES = 'tests/Fixtures/';
+    private const string FIXTURES = 'tests/Deprecated/Fixtures/';
 
     public function __construct(private string $root) {}
 

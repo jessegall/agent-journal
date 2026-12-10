@@ -19,7 +19,7 @@ final class NamedTwiceTest extends TestCase
 {
     private const string HOW_TO_FIX = 'Make the record with the create verb, which gives it back; add the verb when the fixture has none.';
 
-    private const string FIXTURE = 'tests/Fixtures/Architecture/NamedTwice/NamedTwiceChain.php';
+    private const string FIXTURE = 'tests/Deprecated/Fixtures/Architecture/NamedTwice/NamedTwiceChain.php';
 
     public function test_no_test_names_a_record_twice_to_make_and_read_it(): void
     {

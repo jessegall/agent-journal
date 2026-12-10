@@ -124,7 +124,7 @@ final class ScenarioDriverTest extends TestCase
 
     private function useRecordedDockerExec(string $sessionId): void
     {
-        $recording = base_path('tests/Fixtures/Docker');
+        $recording = base_path('tests/Deprecated/Fixtures/Docker');
         $output = File::get($recording.'/scenario-exec-output.bin');
         $state = File::get($recording.'/scenario-exec-state.json');
         $inspection = File::get($recording.'/scenario-work-container.json');

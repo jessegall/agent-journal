@@ -28,7 +28,7 @@ final class SkillCatalogueTest extends TestCase
 
         $this->catalogue(
             SkillRegistry::of(
-                [new SkillOwner('Guide', base_path('tests/Fixtures/Skills/Guide'), [GuideSkill::class], false)],
+                [new SkillOwner('Guide', base_path('tests/Deprecated/Fixtures/Skills/Guide'), [GuideSkill::class], false)],
             ),
         );
     }

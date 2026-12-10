@@ -61,7 +61,7 @@ final class SettingsControllerServicesGetTest extends GuardedRouteEntryTestCase
     public function test_the_summary_reads_no_container_usage(): void
     {
         $journal = $this->journal->owner()->installProfiles();
-        $listed = (string) file_get_contents(base_path('tests/Fixtures/Docker/containers-list.json'));
+        $listed = (string) file_get_contents(base_path('tests/Deprecated/Fixtures/Docker/containers-list.json'));
         Http::fake(['*' => Http::response($listed)]);
 
         $this->actingAs($journal->ownerUser())->get(route('settings.services'))->assertInertia(

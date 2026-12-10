@@ -108,13 +108,13 @@ final readonly class ModelTimestampCastValidator extends ArchitectureValidator
                 return [
                     new FixtureCase(
                         'created_at in casts() and updated_at in $casts are found',
-                        ['tests/Fixtures/ModelTimestampCastValidator/Bad'],
+                        ['tests/Deprecated/Fixtures/ModelTimestampCastValidator/Bad'],
                         [
                             "14\tTests\\Fixtures\\ModelTimestampCastValidator\\Bad\\Models\\Moon casts created_at",
                             "19\tTests\\Fixtures\\ModelTimestampCastValidator\\Bad\\Models\\Moon casts updated_at",
                         ],
                     ),
-                    new FixtureCase('a model casting only other columns is kept', ['tests/Fixtures/ModelTimestampCastValidator/Good'], []),
+                    new FixtureCase('a model casting only other columns is kept', ['tests/Deprecated/Fixtures/ModelTimestampCastValidator/Good'], []),
                 ];
             }
         };

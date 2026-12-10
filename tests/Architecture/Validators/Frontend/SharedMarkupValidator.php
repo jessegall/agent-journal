@@ -413,19 +413,19 @@ final readonly class SharedMarkupValidator extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('copies another style and library composition are notified apart', ['tests/Fixtures/SharedMarkup', 'tests/Fixtures/SharedMarkup/NoteCard.vue', 'tests/Fixtures/SharedMarkup/TaskCard.vue', 'tests/Fixtures/SharedMarkup/WarningCard.vue'], ['same part in another style: tests/Fixtures/SharedMarkup/NoteCard.vue + tests/Fixtures/SharedMarkup/WarningCard.vue: article.border.border-line.p-4.rounded-card', 'same part in another style: tests/Fixtures/SharedMarkup/TaskCard.vue + tests/Fixtures/SharedMarkup/WarningCard.vue: article.border.border-line.p-4.rounded-card', 'same part: tests/Fixtures/SharedMarkup/NoteCard.vue + tests/Fixtures/SharedMarkup/TaskCard.vue: article.border.border-line.p-4.rounded-card'])];
+                return [new FixtureCase('copies another style and library composition are notified apart', ['tests/Deprecated/Fixtures/SharedMarkup', 'tests/Deprecated/Fixtures/SharedMarkup/NoteCard.vue', 'tests/Deprecated/Fixtures/SharedMarkup/TaskCard.vue', 'tests/Deprecated/Fixtures/SharedMarkup/WarningCard.vue'], ['same part in another style: tests/Deprecated/Fixtures/SharedMarkup/NoteCard.vue + tests/Deprecated/Fixtures/SharedMarkup/WarningCard.vue: article.border.border-line.p-4.rounded-card', 'same part in another style: tests/Deprecated/Fixtures/SharedMarkup/TaskCard.vue + tests/Deprecated/Fixtures/SharedMarkup/WarningCard.vue: article.border.border-line.p-4.rounded-card', 'same part: tests/Deprecated/Fixtures/SharedMarkup/NoteCard.vue + tests/Deprecated/Fixtures/SharedMarkup/TaskCard.vue: article.border.border-line.p-4.rounded-card'])];
             }
 
             private const string EXTRACT_THEM = 'Move each shared piece into one @components part and use it in both places.';
 
             public function test_copies_another_style_and_library_composition_are_notified_apart(): void
             {
-                $found = $this->sharesIn([base_path('tests/Fixtures/SharedMarkup')]);
+                $found = $this->sharesIn([base_path('tests/Deprecated/Fixtures/SharedMarkup')]);
 
                 $card = 'article.border.border-line.p-4.rounded-card';
-                $note = 'tests/Fixtures/SharedMarkup/NoteCard.vue';
-                $task = 'tests/Fixtures/SharedMarkup/TaskCard.vue';
-                $warning = 'tests/Fixtures/SharedMarkup/WarningCard.vue';
+                $note = 'tests/Deprecated/Fixtures/SharedMarkup/NoteCard.vue';
+                $task = 'tests/Deprecated/Fixtures/SharedMarkup/TaskCard.vue';
+                $warning = 'tests/Deprecated/Fixtures/SharedMarkup/WarningCard.vue';
 
                 $actual = array_map(self::shareOf(...), $found);
                 $this->assertSame(

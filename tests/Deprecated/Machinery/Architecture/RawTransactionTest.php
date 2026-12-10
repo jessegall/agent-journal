@@ -53,10 +53,10 @@ final class RawTransactionTest extends TestCase
     {
         $this->assertSame(
             [
-                'tests/Fixtures/Bus/Bypass/OpensTransaction.php:14',
-                'tests/Fixtures/Bus/Bypass/SetsTransactionLimit.php:15',
+                'tests/Deprecated/Fixtures/Bus/Bypass/OpensTransaction.php:14',
+                'tests/Deprecated/Fixtures/Bus/Bypass/SetsTransactionLimit.php:15',
             ],
-            self::locationsOf($this->rawTransactionsIn(['tests/Fixtures/Bus/Bypass'])),
+            self::locationsOf($this->rawTransactionsIn(['tests/Deprecated/Fixtures/Bus/Bypass'])),
         );
     }
 

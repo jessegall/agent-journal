@@ -25,7 +25,7 @@ use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Support\CallGraphScan;
 use Tests\Architecture\Support\ChangeCommandSource;
-use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Deprecated\Support\ScanCache\DomainFileReader;
 use Tools\Refactoring\PHP\Steps\DropUnusedImports;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\DocumentationComment;
@@ -729,7 +729,7 @@ final class ExtractChangeCommands extends RefactorTool
                     new ToolFixtureCase(
                         'a handler that makes no model change is left alone',
                         new ExtractChangeCommands(),
-                        ['tests/Fixtures/RefactorTools/ExtractChangeCommands/CloseDeskHandler.php'],
+                        ['tests/Deprecated/Fixtures/RefactorTools/ExtractChangeCommands/CloseDeskHandler.php'],
                     ),
                 ];
             }

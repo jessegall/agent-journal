@@ -13,7 +13,7 @@ use Illuminate\Process\InvokedProcessPool;
 use Illuminate\Process\Pool;
 use Illuminate\Support\Facades\Process;
 use Tests\Architecture\Engine\ArchitectureTester;
-use Tests\Support\ScanCache\FactCache;
+use Tests\Deprecated\Support\ScanCache\FactCache;
 
 require __DIR__.'/../vendor/autoload.php';
 

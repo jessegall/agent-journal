@@ -58,13 +58,13 @@ final readonly class TextMentionScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a test that does not name its fixer is found', ['tests/Fixtures/FixerNames'], ['/**
+                return [new FixtureCase('a test that does not name its fixer is found', ['tests/Deprecated/Fixtures/FixerNames'], ['/**
          * Says nothing of the tool that fixes it.
          */', '/**
          * Names its fixer: php tools/refactoring/tidy-notes.php --apply.
          */', '/**
          * Fixes what NotesTidyTest and NotesNamedTest find.
-         */', 'tidied']), new FixtureCase('every test a fixer names names the fixer', ['tests/Fixtures/FixerNames'], ['/**
+         */', 'tidied']), new FixtureCase('every test a fixer names names the fixer', ['tests/Deprecated/Fixtures/FixerNames'], ['/**
          * Says nothing of the tool that fixes it.
          */', '/**
          * Names its fixer: php tools/refactoring/tidy-notes.php --apply.

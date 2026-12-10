@@ -72,12 +72,12 @@ final class DomainActorColumnsTest extends TestCase
 
     public function test_a_planted_agent_column_and_model_method_are_found(): void
     {
-        $actual = self::columnsAt(['tests/Fixtures/Boundary/AgentColumns']);
+        $actual = self::columnsAt(['tests/Deprecated/Fixtures/Boundary/AgentColumns']);
         $this->assertSame(
             ['planted_jobs.agent_id', 'planted_jobs.origin_session_id'],
             $actual,
         );
-        $modelMethodsIn = self::methodsAt(['tests/Fixtures/Boundary/AgentColumns']);
+        $modelMethodsIn = self::methodsAt(['tests/Deprecated/Fixtures/Boundary/AgentColumns']);
         $this->assertSame(
             ['PlantedJob::startFor()', 'PlantedJob::worker()'],
             $modelMethodsIn,

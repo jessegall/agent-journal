@@ -61,10 +61,10 @@ final readonly class RepositoryNameScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a repository is found and a git repository value is not', ['tests/Fixtures/Repositories'], ['GitRepository', 'NoteRepository']), new FixtureCase('no repository is left', ['tests/Fixtures/Repositories'], ['GitRepository', 'NoteRepository'])];
+                return [new FixtureCase('a repository is found and a git repository value is not', ['tests/Deprecated/Fixtures/Repositories'], ['GitRepository', 'NoteRepository']), new FixtureCase('no repository is left', ['tests/Deprecated/Fixtures/Repositories'], ['GitRepository', 'NoteRepository'])];
             }
 
-            private const string FIXTURES = 'tests/Fixtures/Repositories';
+            private const string FIXTURES = 'tests/Deprecated/Fixtures/Repositories';
 
             public function test_a_repository_is_found_and_a_git_repository_value_is_not(): void
             {

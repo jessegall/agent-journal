@@ -9,7 +9,7 @@ use Illuminate\Contracts\Container\Container;
 use ReflectionFunction;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\RefactorToolTestCase;
-use Tests\Support\ScanCache\ParsedFile;
+use Tests\Deprecated\Support\ScanCache\ParsedFile;
 use Throwable;
 
 /**

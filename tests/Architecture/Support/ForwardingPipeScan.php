@@ -121,7 +121,7 @@ final readonly class ForwardingPipeScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a pipe that only forwards is caught', ['tests/Fixtures/Architecture/Pipes/ForwardingPipe.php'], ['tests/Fixtures/Architecture/Pipes/ForwardingPipe.php'])];
+                return [new FixtureCase('a pipe that only forwards is caught', ['tests/Deprecated/Fixtures/Architecture/Pipes/ForwardingPipe.php'], ['tests/Deprecated/Fixtures/Architecture/Pipes/ForwardingPipe.php'])];
             }
         };
     }

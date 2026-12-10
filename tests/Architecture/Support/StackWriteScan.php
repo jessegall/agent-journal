@@ -128,7 +128,7 @@ final readonly class StackWriteScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('only the shared path persists a live stack', ['tests/Fixtures/Hooks/StackPersistence'], ['25 calls saveFrames', '23 writes frames']), new FixtureCase('a new action saving frames and a raw frames write are named', ['tests/Fixtures/Hooks/StackPersistence'], ['25 calls saveFrames', '23 writes frames'])];
+                return [new FixtureCase('only the shared path persists a live stack', ['tests/Deprecated/Fixtures/Hooks/StackPersistence'], ['25 calls saveFrames', '23 writes frames']), new FixtureCase('a new action saving frames and a raw frames write are named', ['tests/Deprecated/Fixtures/Hooks/StackPersistence'], ['25 calls saveFrames', '23 writes frames'])];
             }
 
             /**
@@ -146,7 +146,7 @@ final readonly class StackWriteScan extends ArchitectureValidator
                 'app/Agents/Models/AgentStackRecord.php',
             ];
 
-            private const string FIXTURES = 'tests/Fixtures/Hooks/StackPersistence';
+            private const string FIXTURES = 'tests/Deprecated/Fixtures/Hooks/StackPersistence';
 
             public function test_only_the_shared_path_persists_a_live_stack(): void
             {

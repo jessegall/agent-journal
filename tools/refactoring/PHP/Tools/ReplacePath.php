@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Tools;
 
 use PhpParser\Node;
+use PhpParser\Node\InterpolatedStringPart;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\NodeFinder;
 use Tests\Architecture\Engine\RefactorToolTestCase;
@@ -14,7 +15,8 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TakesArguments;
 
 /**
- * Points the paths a file names in its strings at a folder's new place: every string literal that holds the old path
+ * Points the paths a file names in its strings at a folder's new place: every string, or part of an interpolated one,
+ * that holds the old path
  * gets the new one, the rest of the file unchanged. For a folder moved with its classes:
  *
  *   php tools/refactor replace-path tests/Fixtures/ tests/Deprecated/Fixtures/ [--apply]
@@ -74,7 +76,13 @@ final class ReplacePath extends RefactorTool implements TakesArguments
     {
         $spans = [];
 
-        foreach (new NodeFinder()->findInstanceOf($statements, String_::class) as $string) {
+        $finder = new NodeFinder();
+        $strings = [
+            ...$finder->findInstanceOf($statements, String_::class),
+            ...$finder->findInstanceOf($statements, InterpolatedStringPart::class),
+        ];
+
+        foreach ($strings as $string) {
             if (str_contains($string->value, $this->old)) {
                 $spans[$string->getStartFilePos()] = $string->getEndFilePos();
             }
@@ -100,8 +108,8 @@ final class ReplacePath extends RefactorTool implements TakesArguments
                 return [
                     new ToolFixtureCase(
                         'the path in a string follows the folder, and a comment stays',
-                        ReplacePath::fromArguments(['tests/Fixtures/Shelves/', 'tests/Deprecated/Fixtures/Shelves/']),
-                        ['tests/Fixtures/RefactorTools/ReplacePath/Shelf.php'],
+                        ReplacePath::fromArguments(['old/Shelves/', 'new/Shelves/']),
+                        ['tests/Deprecated/Fixtures/RefactorTools/ReplacePath/Shelf.php'],
                     ),
                 ];
             }

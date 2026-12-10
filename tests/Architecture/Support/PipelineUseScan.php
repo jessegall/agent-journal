@@ -97,7 +97,7 @@ final readonly class PipelineUseScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a small pipeline one other runs is named with the pipeline to merge it into', ['tests/Fixtures/Pipelines/Merged'], ['Tests\Fixtures\Pipelines\Merged\CountAfterTwoWordsPipeline steps Tests\Fixtures\Pipelines\Merged\DropTwoWordsPipeline', 'Tests\Fixtures\Pipelines\Merged\CountAfterTwoWordsPipeline steps Tests\Fixtures\Pipelines\CountWord', 'Tests\Fixtures\Pipelines\Merged\CountAfterTwoWordsPipeline is a pipeline', 'Tests\Fixtures\Pipelines\Merged\DropTwoWordsPipeline steps Tests\Fixtures\Pipelines\DropFirstWord', 'Tests\Fixtures\Pipelines\Merged\DropTwoWordsPipeline is a pipeline'])];
+                return [new FixtureCase('a small pipeline one other runs is named with the pipeline to merge it into', ['tests/Deprecated/Fixtures/Pipelines/Merged'], ['Tests\Fixtures\Pipelines\Merged\CountAfterTwoWordsPipeline steps Tests\Fixtures\Pipelines\Merged\DropTwoWordsPipeline', 'Tests\Fixtures\Pipelines\Merged\CountAfterTwoWordsPipeline steps Tests\Fixtures\Pipelines\CountWord', 'Tests\Fixtures\Pipelines\Merged\CountAfterTwoWordsPipeline is a pipeline', 'Tests\Fixtures\Pipelines\Merged\DropTwoWordsPipeline steps Tests\Fixtures\Pipelines\DropFirstWord', 'Tests\Fixtures\Pipelines\Merged\DropTwoWordsPipeline is a pipeline'])];
             }
 
             private const int FEWEST_PIPES = 4;
@@ -111,7 +111,7 @@ final readonly class PipelineUseScan extends ArchitectureValidator
             {
                 $this->assertSame(
                     ['Tests\Fixtures\Pipelines\Merged\DropTwoWordsPipeline'],
-                    self::locationsOf($this->mergeableIn([base_path('tests/Fixtures/Pipelines/Merged')])),
+                    self::locationsOf($this->mergeableIn([base_path('tests/Deprecated/Fixtures/Pipelines/Merged')])),
                 );
             }
 

@@ -21,8 +21,8 @@ final class DockerResourceReadTest extends TestCase
         $capacityAddress = 'http://docker/info';
         Http::preventStrayRequests();
         Http::fake([
-            $usageAddress => Http::response((string) file_get_contents(base_path('tests/Fixtures/Docker/container-usage.json'))),
-            $capacityAddress => Http::response((string) file_get_contents(base_path('tests/Fixtures/Docker/machine-capacity.json'))),
+            $usageAddress => Http::response((string) file_get_contents(base_path('tests/Deprecated/Fixtures/Docker/container-usage.json'))),
+            $capacityAddress => Http::response((string) file_get_contents(base_path('tests/Deprecated/Fixtures/Docker/machine-capacity.json'))),
         ]);
         $docker = $this->app->make(DockerClient::class);
 
@@ -41,7 +41,7 @@ final class DockerResourceReadTest extends TestCase
     {
         $address = 'http://docker/containers/create?name=recorded-container';
         $recording = json_decode(
-            (string) file_get_contents(base_path('tests/Fixtures/Docker/agent-container/created.json')),
+            (string) file_get_contents(base_path('tests/Deprecated/Fixtures/Docker/agent-container/created.json')),
             true,
             flags: JSON_THROW_ON_ERROR,
         );

@@ -13,7 +13,7 @@ use Tests\TestCase;
  */
 final class AffectedTestsTest extends TestCase
 {
-    private const string TREE = 'tests/Fixtures/AffectedTests';
+    private const string TREE = 'tests/Deprecated/Fixtures/AffectedTests';
 
     public function test_the_tests_are_ranked_by_step_and_then_by_how_many_of_the_steps_classes_they_name(): void
     {

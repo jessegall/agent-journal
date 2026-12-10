@@ -49,7 +49,7 @@ readonly class WordLineValidator extends ArchitectureValidator
      */
     public const array NOT_PROJECT = [
         '/vendor/', '/node_modules/', '/bootstrap/cache/', '/tools/refactoring/naming/',
-        '/resources/recordings/', '/tests/Fixtures/UserWords/',
+        '/resources/recordings/', '/tests/Deprecated/Fixtures/UserWords/',
         '/tests/Architecture/UserWordTest.php',
         '/tests/Architecture/Validators/Wording/WordLineValidator.php', '/tests/Architecture/FrozenModelWrites/',
         '/tests/Architecture/Validators/Wording/UserWordValidator.php',
@@ -170,7 +170,7 @@ readonly class WordLineValidator extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a line saying person is found and one saying user and personal passes', ['tests/Fixtures/UserWords', 'tests/Fixtures/UserWords/SaysPerson.php'], ['tests/Fixtures/UserWords/SaysPerson.php:10', 'tests/Fixtures/UserWords/SaysPerson.php:8'], judge: new WordLineValidator('/(?<![A-Za-z])(?<!third-)(?<!third )(person|people|human)(?!al)|(?<!Third)(Person|People|Human)(?!al)|PERSON(?!AL)|PEOPLE|HUMAN/'))];
+                return [new FixtureCase('a line saying person is found and one saying user and personal passes', ['tests/Deprecated/Fixtures/UserWords', 'tests/Deprecated/Fixtures/UserWords/SaysPerson.php'], ['tests/Deprecated/Fixtures/UserWords/SaysPerson.php:10', 'tests/Deprecated/Fixtures/UserWords/SaysPerson.php:8'], judge: new WordLineValidator('/(?<![A-Za-z])(?<!third-)(?<!third )(person|people|human)(?!al)|(?<!Third)(Person|People|Human)(?!al)|PERSON(?!AL)|PEOPLE|HUMAN/'))];
             }
         };
     }

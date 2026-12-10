@@ -69,7 +69,7 @@ final readonly class CodedRefusalValidator extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a refusal without a code is found', ['tests/Fixtures/Architecture/Refusals'], ['Tests\Fixtures\Architecture\Refusals\UncodedRefusal'])];
+                return [new FixtureCase('a refusal without a code is found', ['tests/Deprecated/Fixtures/Architecture/Refusals'], ['Tests\Fixtures\Architecture\Refusals\UncodedRefusal'])];
             }
         };
     }

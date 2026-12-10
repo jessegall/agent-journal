@@ -158,11 +158,11 @@ final readonly class ClassTermValidator extends ArchitectureValidator
                 return [
                     new FixtureCase(
                         'a class whose name hides or misnames its kind is found',
-                        ['tests/Fixtures/ClassTerm'],
+                        ['tests/Deprecated/Fixtures/ClassTerm'],
                         [
-                            "tests/Fixtures/ClassTerm/HandlerMap.php\tHandlerMap\thides its kind",
-                            "tests/Fixtures/ClassTerm/InboxService.php\tInboxService\ta model or a value is never a Service",
-                            "tests/Fixtures/ClassTerm/InboxService.php\tInboxService\ta Data class is named Data, or Resource for a model",
+                            "tests/Deprecated/Fixtures/ClassTerm/HandlerMap.php\tHandlerMap\thides its kind",
+                            "tests/Deprecated/Fixtures/ClassTerm/InboxService.php\tInboxService\ta model or a value is never a Service",
+                            "tests/Deprecated/Fixtures/ClassTerm/InboxService.php\tInboxService\ta Data class is named Data, or Resource for a model",
                         ],
                     ),
                 ];

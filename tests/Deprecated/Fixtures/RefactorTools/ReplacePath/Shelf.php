@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Fixtures\RefactorTools\ReplacePath;
 
 /**
- * A class that names a moved folder: tests/Fixtures/Shelves/ in this comment stays.
+ * A class that names a moved folder: old/Shelves/ in this comment stays.
  */
 final class Shelf
 {
-    public const string FOLDER = 'tests/Fixtures/Shelves/Top';
+    public const string FOLDER = 'old/Shelves/Top';
 }

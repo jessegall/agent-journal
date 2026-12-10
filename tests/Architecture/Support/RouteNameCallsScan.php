@@ -135,7 +135,7 @@ final readonly class RouteNameCallsScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a call naming a parameter by an old name is named', ['tests/Fixtures/RouteParameters/ConstantNamedCall.php', 'tests/Fixtures/RouteParameters/RenamedParameterCall.php', 'tests/Fixtures/RouteParameters'], ['accounts.account|accountId|tests/Fixtures/RouteParameters/ConstantNamedCall.php:17', 'reminders.list|tab|tests/Fixtures/RouteParameters/ConstantNamedCall.php:22', 'accounts.account|accountId|tests/Fixtures/RouteParameters/RenamedParameterCall.php:14'])];
+                return [new FixtureCase('a call naming a parameter by an old name is named', ['tests/Deprecated/Fixtures/RouteParameters/ConstantNamedCall.php', 'tests/Deprecated/Fixtures/RouteParameters/RenamedParameterCall.php', 'tests/Deprecated/Fixtures/RouteParameters'], ['accounts.account|accountId|tests/Deprecated/Fixtures/RouteParameters/ConstantNamedCall.php:17', 'reminders.list|tab|tests/Deprecated/Fixtures/RouteParameters/ConstantNamedCall.php:22', 'accounts.account|accountId|tests/Deprecated/Fixtures/RouteParameters/RenamedParameterCall.php:14'])];
             }
 
             /**
@@ -154,11 +154,11 @@ final readonly class RouteNameCallsScan extends ArchitectureValidator
             {
                 $this->assertSame(
                     [
-                        'tests/Fixtures/RouteParameters/ConstantNamedCall.php:17',
-                        'tests/Fixtures/RouteParameters/ConstantNamedCall.php:22',
-                        'tests/Fixtures/RouteParameters/RenamedParameterCall.php:14',
+                        'tests/Deprecated/Fixtures/RouteParameters/ConstantNamedCall.php:17',
+                        'tests/Deprecated/Fixtures/RouteParameters/ConstantNamedCall.php:22',
+                        'tests/Deprecated/Fixtures/RouteParameters/RenamedParameterCall.php:14',
                     ],
-                    self::locationsOf($this->faultsIn([base_path('tests/Fixtures/RouteParameters')])),
+                    self::locationsOf($this->faultsIn([base_path('tests/Deprecated/Fixtures/RouteParameters')])),
                 );
             }
 

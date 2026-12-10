@@ -62,8 +62,8 @@ final readonly class UserWordValidator extends WordLineValidator
                 return [
                     new FixtureCase(
                         'a line saying person is found and one saying user and personal passes',
-                        ['tests/Fixtures/UserWordValidator/Waiting.php', 'tests/Fixtures/UserWordValidator/Calling.php'],
-                        ['tests/Fixtures/UserWordValidator/Waiting.php:8'],
+                        ['tests/Deprecated/Fixtures/UserWordValidator/Waiting.php', 'tests/Deprecated/Fixtures/UserWordValidator/Calling.php'],
+                        ['tests/Deprecated/Fixtures/UserWordValidator/Waiting.php:8'],
                     ),
                 ];
             }

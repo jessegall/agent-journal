@@ -11,7 +11,7 @@ use PhpParser\Node\Stmt\ClassMethod;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Validators\Wording\SharedPrefixNamesValidator;
-use Tests\Support\ScanCache\ParsedFile;
+use Tests\Deprecated\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TreeFile;
@@ -144,7 +144,7 @@ final class SharedPrefixNames extends RefactorTool
                     new ToolFixtureCase(
                         'The leading word goes from the parameter, its uses and its doc line.',
                         new SharedPrefixNames(),
-                        ['tests/Fixtures/RefactorTools/SharedPrefixNames/NoteLabeler.php'],
+                        ['tests/Deprecated/Fixtures/RefactorTools/SharedPrefixNames/NoteLabeler.php'],
                     ),
                 ];
             }

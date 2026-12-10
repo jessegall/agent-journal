@@ -86,11 +86,11 @@ final readonly class PageChangeListenerValidator extends ArchitectureValidator
                 return [
                     new FixtureCase(
                         'a page change listener is found by file and line with or without its dot',
-                        ['tests/Fixtures/PageChangeListeners'],
+                        ['tests/Deprecated/Fixtures/PageChangeListeners'],
                         [
-                            'tests/Fixtures/PageChangeListeners/declaredListener.ts:2',
-                            'tests/Fixtures/PageChangeListeners/declaredListener.ts:3',
-                            'tests/Fixtures/PageChangeListeners/declaredListener.ts:5',
+                            'tests/Deprecated/Fixtures/PageChangeListeners/declaredListener.ts:2',
+                            'tests/Deprecated/Fixtures/PageChangeListeners/declaredListener.ts:3',
+                            'tests/Deprecated/Fixtures/PageChangeListeners/declaredListener.ts:5',
                         ],
                     ),
                 ];

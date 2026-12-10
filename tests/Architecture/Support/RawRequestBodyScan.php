@@ -81,7 +81,7 @@ final readonly class RawRequestBodyScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('no request sends an array as its body', ['tests/Fixtures/HandBuiltRequests'], [['line' => 21, 'fault' => 'a request body written as an array: send a Data object'], ['line' => 28, 'fault' => 'a request body written as an array: send a Data object']]), new FixtureCase('an array body written inline or in a variable is listed and a data body is not', ['tests/Fixtures/HandBuiltRequests'], [['line' => 21, 'fault' => 'a request body written as an array: send a Data object'], ['line' => 28, 'fault' => 'a request body written as an array: send a Data object']])];
+                return [new FixtureCase('no request sends an array as its body', ['tests/Deprecated/Fixtures/HandBuiltRequests'], [['line' => 21, 'fault' => 'a request body written as an array: send a Data object'], ['line' => 28, 'fault' => 'a request body written as an array: send a Data object']]), new FixtureCase('an array body written inline or in a variable is listed and a data body is not', ['tests/Deprecated/Fixtures/HandBuiltRequests'], [['line' => 21, 'fault' => 'a request body written as an array: send a Data object'], ['line' => 28, 'fault' => 'a request body written as an array: send a Data object']])];
             }
         };
     }

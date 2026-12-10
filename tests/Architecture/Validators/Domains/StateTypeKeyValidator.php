@@ -30,7 +30,7 @@ final readonly class StateTypeKeyValidator extends ArchitectureValidator
 
     public function paths(): array
     {
-        return [base_path('app'), base_path('domain'), base_path('tests/Fixtures/Domains')];
+        return [base_path('app'), base_path('domain'), base_path('tests/Deprecated/Fixtures/Domains')];
     }
 
     public function collect(ParsedFile $file): array
@@ -73,10 +73,10 @@ final readonly class StateTypeKeyValidator extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('every state type key starts with its owner', ['tests/Fixtures/Domains'], ['Tests\Fixtures\Domains\Counting\States\CountFactsState	counting.count_facts	1', 'Tests\Fixtures\Domains\Reviews\States\ReviewState	reviews.reviewing	1', 'Tests\Fixtures\Domains\Tasks\States\OrdinaryTaskWatchState	tasks.ordinary_task_watch	1', 'Tests\Fixtures\Domains\Tasks\States\TaskWatchState	tasks.task_watch	1']), new FixtureCase('every state type is at schema version one', ['tests/Fixtures/Domains'], ['Tests\Fixtures\Domains\Counting\States\CountFactsState	counting.count_facts	1', 'Tests\Fixtures\Domains\Reviews\States\ReviewState	reviews.reviewing	1', 'Tests\Fixtures\Domains\Tasks\States\OrdinaryTaskWatchState	tasks.ordinary_task_watch	1', 'Tests\Fixtures\Domains\Tasks\States\TaskWatchState	tasks.task_watch	1'])];
+                return [new FixtureCase('every state type key starts with its owner', ['tests/Deprecated/Fixtures/Domains'], ['Tests\Fixtures\Domains\Counting\States\CountFactsState	counting.count_facts	1', 'Tests\Fixtures\Domains\Reviews\States\ReviewState	reviews.reviewing	1', 'Tests\Fixtures\Domains\Tasks\States\OrdinaryTaskWatchState	tasks.ordinary_task_watch	1', 'Tests\Fixtures\Domains\Tasks\States\TaskWatchState	tasks.task_watch	1']), new FixtureCase('every state type is at schema version one', ['tests/Deprecated/Fixtures/Domains'], ['Tests\Fixtures\Domains\Counting\States\CountFactsState	counting.count_facts	1', 'Tests\Fixtures\Domains\Reviews\States\ReviewState	reviews.reviewing	1', 'Tests\Fixtures\Domains\Tasks\States\OrdinaryTaskWatchState	tasks.ordinary_task_watch	1', 'Tests\Fixtures\Domains\Tasks\States\TaskWatchState	tasks.task_watch	1'])];
             }
 
-            private const array FOLDERS = ['app', 'domain', 'tests/Fixtures/Domains'];
+            private const array FOLDERS = ['app', 'domain', 'tests/Deprecated/Fixtures/Domains'];
 
             public function test_every_state_type_key_starts_with_its_owner(): void
             {

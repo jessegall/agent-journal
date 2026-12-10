@@ -362,21 +362,21 @@ final class NameTernaries extends RefactorTool implements TakesArguments
                 return [
                     new ToolFixtureCase(
                         'A ternary assigned to a variable becomes a method named for it, and a ternary on another line stays.',
-                        NameTernaries::fromArguments(['tests/Fixtures/RefactorTools/NameTernaries/Greeter.php:14']),
-                        ['tests/Fixtures/RefactorTools/NameTernaries/Greeter.php'],
+                        NameTernaries::fromArguments(['tests/Deprecated/Fixtures/RefactorTools/NameTernaries/Greeter.php:14']),
+                        ['tests/Deprecated/Fixtures/RefactorTools/NameTernaries/Greeter.php'],
                     ),
                     new ToolFixtureCase(
                         'A short ternary and a ternary with nothing to name it by stay as written.',
                         NameTernaries::fromArguments([
-                            'tests/Fixtures/RefactorTools/NameTernaries/Keeper.php:14',
-                            'tests/Fixtures/RefactorTools/NameTernaries/Keeper.php:21',
+                            'tests/Deprecated/Fixtures/RefactorTools/NameTernaries/Keeper.php:14',
+                            'tests/Deprecated/Fixtures/RefactorTools/NameTernaries/Keeper.php:21',
                         ]),
-                        ['tests/Fixtures/RefactorTools/NameTernaries/Keeper.php'],
+                        ['tests/Deprecated/Fixtures/RefactorTools/NameTernaries/Keeper.php'],
                     ),
                     new ToolFixtureCase(
                         'A name given with the line names a ternary that has none.',
-                        NameTernaries::fromArguments(['tests/Fixtures/RefactorTools/NameTernaries/Shouter.php:14 greeting']),
-                        ['tests/Fixtures/RefactorTools/NameTernaries/Shouter.php'],
+                        NameTernaries::fromArguments(['tests/Deprecated/Fixtures/RefactorTools/NameTernaries/Shouter.php:14 greeting']),
+                        ['tests/Deprecated/Fixtures/RefactorTools/NameTernaries/Shouter.php'],
                     ),
                 ];
             }

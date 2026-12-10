@@ -22,7 +22,7 @@ final class CrashTolerantRunnerTest extends TestCase
                 PHP_BINARY,
                 'vendor/bin/paratest',
                 '--runner='.CrashTolerantRunner::class,
-                '--configuration=tests/Fixtures/Parallel/phpunit.xml',
+                '--configuration=tests/Deprecated/Fixtures/Parallel/phpunit.xml',
                 '--processes=2',
             ],
             base_path(),

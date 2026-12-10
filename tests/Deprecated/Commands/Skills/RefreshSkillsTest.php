@@ -75,7 +75,7 @@ final class RefreshSkillsTest extends TestCase
         $this->useOwners(
             ...[
                 ...$this->installedOwners(),
-                new SkillOwner('Guide', base_path('tests/Fixtures/Skills/Guide'), [BrokenGuideSkill::class], true),
+                new SkillOwner('Guide', base_path('tests/Deprecated/Fixtures/Skills/Guide'), [BrokenGuideSkill::class], true),
             ],
         );
 

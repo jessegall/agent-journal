@@ -94,7 +94,7 @@ final readonly class ComposeEnvironmentValidator extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a service without the shared environment is caught', ['tests/Fixtures/Architecture/Compose/missing-environment.yaml'], ['queue'])];
+                return [new FixtureCase('a service without the shared environment is caught', ['tests/Deprecated/Fixtures/Architecture/Compose/missing-environment.yaml'], ['queue'])];
             }
         };
     }

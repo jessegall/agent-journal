@@ -123,7 +123,7 @@ final readonly class ComparedValueScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('no code validations which driver it runs on', ['tests/Fixtures/DriverChecks'], [['line' => 18, 'value' => 'Claude Code'], ['line' => 24, 'value' => 'codex'], ['line' => 31, 'value' => 'App\Drivers\Claude\ClaudeDriver']]), new FixtureCase('a validation by label key or class is found and matching two records passes', ['tests/Fixtures/DriverChecks'], [['line' => 18, 'value' => 'Claude Code'], ['line' => 24, 'value' => 'codex'], ['line' => 31, 'value' => 'App\Drivers\Claude\ClaudeDriver']])];
+                return [new FixtureCase('no code validations which driver it runs on', ['tests/Deprecated/Fixtures/DriverChecks'], [['line' => 18, 'value' => 'Claude Code'], ['line' => 24, 'value' => 'codex'], ['line' => 31, 'value' => 'App\Drivers\Claude\ClaudeDriver']]), new FixtureCase('a validation by label key or class is found and matching two records passes', ['tests/Deprecated/Fixtures/DriverChecks'], [['line' => 18, 'value' => 'Claude Code'], ['line' => 24, 'value' => 'codex'], ['line' => 31, 'value' => 'App\Drivers\Claude\ClaudeDriver']])];
             }
 
             // Making the registered drivers and their adapters reads the settings they start from.
@@ -131,7 +131,7 @@ final readonly class ComparedValueScan extends ArchitectureValidator
 
             private const string HOW_TO_FIX = "Ask the driver for what differs instead of checking which driver it is:\n";
 
-            private const string FIXTURES = 'tests/Fixtures/DriverChecks';
+            private const string FIXTURES = 'tests/Deprecated/Fixtures/DriverChecks';
 
             public function test_no_code_validations_which_driver_it_runs_on(): void
             {

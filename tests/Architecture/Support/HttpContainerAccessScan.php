@@ -73,7 +73,7 @@ final readonly class HttpContainerAccessScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('direct container access is reported', ['tests/Fixtures/HttpContainerAccess/Http'], ['16	Inject the dependency.', '17	Inject the dependency.', '18	Inject the dependency.', '19	Inject the dependency.'])];
+                return [new FixtureCase('direct container access is reported', ['tests/Deprecated/Fixtures/HttpContainerAccess/Http'], ['16	Inject the dependency.', '17	Inject the dependency.', '18	Inject the dependency.', '19	Inject the dependency.'])];
             }
 
             #[TimeLimit(seconds: 15, reason: 'Reads every Core and domain HTTP file.')]
@@ -86,7 +86,7 @@ final readonly class HttpContainerAccessScan extends ArchitectureValidator
 
             public function test_direct_container_access_is_reported(): void
             {
-                $fixture = 'tests/Fixtures/HttpContainerAccess/Http';
+                $fixture = 'tests/Deprecated/Fixtures/HttpContainerAccess/Http';
                 $findings = explode("\n", self::scan([base_path($fixture)]));
 
                 $expected = array_map(fn (int $line) => "{$fixture}/NotePage.php:{$line}", range(16, 19));

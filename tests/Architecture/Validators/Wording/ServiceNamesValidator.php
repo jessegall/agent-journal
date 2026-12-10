@@ -77,9 +77,9 @@ final readonly class ServiceNamesValidator extends ArchitectureValidator
                     new FixtureCase(
                         'a support class named with a gerund fails, a listed gerund and a service name pass',
                         [
-                            'tests/Fixtures/ServiceNamesValidator/app/Support/Hosting.php',
-                            'tests/Fixtures/ServiceNamesValidator/app/Support/TextReading.php',
-                            'tests/Fixtures/ServiceNamesValidator/app/Support/PackageService.php',
+                            'tests/Deprecated/Fixtures/ServiceNamesValidator/app/Support/Hosting.php',
+                            'tests/Deprecated/Fixtures/ServiceNamesValidator/app/Support/TextReading.php',
+                            'tests/Deprecated/Fixtures/ServiceNamesValidator/app/Support/PackageService.php',
                         ],
                         ["Hosting\tis named with a gerund alone; name it <Subject>Service"],
                     ),

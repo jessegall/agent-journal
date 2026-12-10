@@ -80,10 +80,10 @@ final readonly class StringValueWrapScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a property wrapped in its string value is found and plain text is not', ['tests/Fixtures/StringValueWraps'], [['line' => 16, 'class' => 'Tests\Fixtures\StringValueWraps\NoteKey']]), new FixtureCase('no caller wraps a property in its string value', ['tests/Fixtures/StringValueWraps'], [['line' => 16, 'class' => 'Tests\Fixtures\StringValueWraps\NoteKey']])];
+                return [new FixtureCase('a property wrapped in its string value is found and plain text is not', ['tests/Deprecated/Fixtures/StringValueWraps'], [['line' => 16, 'class' => 'Tests\Fixtures\StringValueWraps\NoteKey']]), new FixtureCase('no caller wraps a property in its string value', ['tests/Deprecated/Fixtures/StringValueWraps'], [['line' => 16, 'class' => 'Tests\Fixtures\StringValueWraps\NoteKey']])];
             }
 
-            private const string FIXTURES = 'tests/Fixtures/StringValueWraps';
+            private const string FIXTURES = 'tests/Deprecated/Fixtures/StringValueWraps';
 
             public function test_a_property_wrapped_in_its_string_value_is_found_and_plain_text_is_not(): void
             {

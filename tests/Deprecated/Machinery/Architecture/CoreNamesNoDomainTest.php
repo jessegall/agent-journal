@@ -22,9 +22,9 @@ final class CoreNamesNoDomainTest extends TestCase
 {
     private const string HOW_TO_FIX = 'Core reaches a domain only through what it exports: ';
 
-    private const string FIXTURE = 'tests/Fixtures/CoreDomainText';
+    private const string FIXTURE = 'tests/Deprecated/Fixtures/CoreDomainText';
 
-    private const string MODEL_NAME_FIXTURE = 'tests/Fixtures/CoreDomainModelNames';
+    private const string MODEL_NAME_FIXTURE = 'tests/Deprecated/Fixtures/CoreDomainModelNames';
 
     private const string MODEL_NAME_ADVICE = 'Core never names a domain model: move the code that needs it into the domain, '
         .'or reach it through a contract core declares.';

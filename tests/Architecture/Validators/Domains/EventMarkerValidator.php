@@ -40,7 +40,7 @@ final readonly class EventMarkerValidator extends ArchitectureValidator
 
     public function paths(): array
     {
-        return array_map(base_path(...), ['app', 'domain', 'tests/Fixtures/Modules']);
+        return array_map(base_path(...), ['app', 'domain', 'tests/Deprecated/Fixtures/Modules']);
     }
 
     public function collect(ParsedFile $file): array

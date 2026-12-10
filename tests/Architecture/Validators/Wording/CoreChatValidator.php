@@ -72,7 +72,7 @@ final readonly class CoreChatValidator extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('conversation words are found in file names declarations comments and text', ['tests/Fixtures/CoreDomainText/app/Support/ConversationItem.php'], ['1	core file names Chat', '7	/** Counts conversational records. */', '8	final class ConversationItem', '10	public function currentConversations(): string', '12	return \'Open a conversation\';'])];
+                return [new FixtureCase('conversation words are found in file names declarations comments and text', ['tests/Deprecated/Fixtures/CoreDomainText/app/Support/ConversationItem.php'], ['1	core file names Chat', '7	/** Counts conversational records. */', '8	final class ConversationItem', '10	public function currentConversations(): string', '12	return \'Open a conversation\';'])];
             }
 
             public function test_no_core_file_names_chat(): void
@@ -84,7 +84,7 @@ final readonly class CoreChatValidator extends ArchitectureValidator
 
             public function test_conversation_words_are_found_in_file_names_declarations_comments_and_text(): void
             {
-                $fixture = 'tests/Fixtures/CoreDomainText/app/Support/ConversationItem.php';
+                $fixture = 'tests/Deprecated/Fixtures/CoreDomainText/app/Support/ConversationItem.php';
                 $faults = self::validatorFaults(CoreChatValidator::class, $fixture);
 
                 $actual = array_map(

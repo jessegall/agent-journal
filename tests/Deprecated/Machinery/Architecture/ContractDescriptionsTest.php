@@ -22,7 +22,7 @@ use Tests\Deprecated\Support\TimeLimits\TimeLimit;
 #[TimeLimit(seconds: 60, reason: 'It reads every class of app and the domains.')]
 final class ContractDescriptionsTest extends TestCase
 {
-    private const string FIXTURE = 'tests/Fixtures/ContractDescriptions/UndescribedContract.php';
+    private const string FIXTURE = 'tests/Deprecated/Fixtures/ContractDescriptions/UndescribedContract.php';
 
     private const string HOW_TO_FIX = 'Describe each of these methods in a doc comment of one or two lines: ';
 

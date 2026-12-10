@@ -69,7 +69,7 @@ final readonly class InterfaceOptionScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('a contract method that returns an option is caught', ['tests/Fixtures/Architecture/InterfaceOptions', 'tests/Fixtures/Architecture/InterfaceOptions/GivesMaybeText.php'], [['line' => 17, 'method' => 'text']])];
+                return [new FixtureCase('a contract method that returns an option is caught', ['tests/Deprecated/Fixtures/Architecture/InterfaceOptions', 'tests/Deprecated/Fixtures/Architecture/InterfaceOptions/GivesMaybeText.php'], [['line' => 17, 'method' => 'text']])];
             }
 
             public function test_no_state_contract_method_returns_an_option(): void
@@ -84,9 +84,9 @@ final readonly class InterfaceOptionScan extends ArchitectureValidator
 
             public function test_a_contract_method_that_returns_an_option_is_caught(): void
             {
-                $found = $this->optionMethodsIn([base_path('tests/Fixtures/Architecture/InterfaceOptions')]);
+                $found = $this->optionMethodsIn([base_path('tests/Deprecated/Fixtures/Architecture/InterfaceOptions')]);
 
-                $this->assertSame(['tests/Fixtures/Architecture/InterfaceOptions/GivesMaybeText.php:17'], self::locationsOf($found));
+                $this->assertSame(['tests/Deprecated/Fixtures/Architecture/InterfaceOptions/GivesMaybeText.php:17'], self::locationsOf($found));
             }
 
             /**

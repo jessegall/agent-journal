@@ -56,7 +56,7 @@ final class SkillDeclarationsTest extends TestCase
         $notes = array_values(array_filter($owners, fn (SkillOwner $owner) => $owner->name === 'Notes'))[0];
 
         $this->assertSame([NotesSkill::class], $notes->skills);
-        $this->assertSame(base_path('tests/Fixtures/Modules/Notes/resources/skills'), $notes->skillsFolder());
+        $this->assertSame(base_path('tests/Deprecated/Fixtures/Modules/Notes/resources/skills'), $notes->skillsFolder());
     }
 
     public function test_a_skill_outside_the_declaring_package_stops_registration_naming_domain_and_class(): void

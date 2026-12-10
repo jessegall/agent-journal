@@ -39,7 +39,7 @@ final class ServiceLogReaderTest extends TestCase
 
     public function test_a_container_the_daemon_does_not_hold_has_no_log(): void
     {
-        $listed = (string) file_get_contents(base_path('tests/Fixtures/Docker/containers-list.json'));
+        $listed = (string) file_get_contents(base_path('tests/Deprecated/Fixtures/Docker/containers-list.json'));
         Http::fake(['*' => Http::response($listed)]);
 
         $this->assertNull($this->logs()(new ServiceLogInput(ServiceGroup::Agents, 'journal-agent-gone'))->text);

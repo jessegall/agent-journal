@@ -9,7 +9,7 @@ use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Support\DeclaredName;
 use Tests\Architecture\Support\NameWords;
 use Tests\Architecture\Support\ProjectNames;
-use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Deprecated\Support\ScanCache\DomainFileReader;
 use Tools\Refactoring\PHP\Steps\DropUnusedImports;
 use Tools\Refactoring\PHP\Steps\MoveClassesStep;
 use Tools\Refactoring\PHP\Steps\RenameMembersStep;
@@ -401,7 +401,7 @@ final class RenameNames extends RefactorTool implements TakesArguments
     {
         return new class extends RefactorToolTestCase
         {
-            private const string FIXTURE = 'tests/Fixtures/Architecture/Names';
+            private const string FIXTURE = 'tests/Deprecated/Fixtures/Architecture/Names';
 
             public function test_one_rename_run_lists_every_pair_of_its_map_for_php_and_frontend_names(): void
             {

@@ -80,7 +80,7 @@ final readonly class AgentTextToolNameValidator extends ArchitectureValidator
     {
         return new class($this) extends ArchitectureValidatorTestCase
         {
-            private const string FIXTURE = 'tests/Fixtures/AgentTextToolNameValidator/AgentTexts.php';
+            private const string FIXTURE = 'tests/Deprecated/Fixtures/AgentTextToolNameValidator/AgentTexts.php';
 
             public function test_a_command_line_in_the_text_of_app_is_found_by_its_line(): void
             {

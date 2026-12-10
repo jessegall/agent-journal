@@ -208,7 +208,7 @@ final readonly class StateBehaviourScan extends ArchitectureValidator
              */
             public function fixtures(): array
             {
-                return [new FixtureCase('cached instantiation is named and a conditional local list passes', ['tests/Fixtures/StateBehaviours'], ['14 a behavior cannot keep mutable progress', '22 only the stack asks a state if it is finished', '11 a receiver cannot store a behavior', '15 behaviours must return a list of fresh named behaviours'])];
+                return [new FixtureCase('cached instantiation is named and a conditional local list passes', ['tests/Deprecated/Fixtures/StateBehaviours'], ['14 a behavior cannot keep mutable progress', '22 only the stack asks a state if it is finished', '11 a receiver cannot store a behavior', '15 behaviours must return a list of fresh named behaviours'])];
             }
         };
     }

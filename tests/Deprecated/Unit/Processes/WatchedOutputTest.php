@@ -19,7 +19,7 @@ final class WatchedOutputTest extends TestCase
     /**
      * The output of ls / /journal-missing run with ExecStart::watched in the test driver image.
      */
-    private const string RECORDING = 'tests/Fixtures/Docker/watched-exec-output.bin';
+    private const string RECORDING = 'tests/Deprecated/Fixtures/Docker/watched-exec-output.bin';
 
     /**
      * What ls printed of the root folder in the recording.
