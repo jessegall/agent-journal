@@ -8,9 +8,6 @@ use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
-/**
- * @deprecated
- */
 #[TypeScript]
 final class MachineCapacity extends Data
 {

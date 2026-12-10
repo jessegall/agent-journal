@@ -6,9 +6,6 @@ namespace App\Engine\Docker\Exceptions;
 
 use RuntimeException;
 
-/**
- * @deprecated
- */
 final class ImageBuildFailed extends RuntimeException
 {
     public static function of(string $image, string $error): self

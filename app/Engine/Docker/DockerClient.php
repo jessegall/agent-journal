@@ -31,8 +31,6 @@ use App\Engine\Docker\ExecOutput;
 /**
  * The Docker Engine API on the socket of the agent daemon: one method for each endpoint the journal calls, which builds
  * the request, sends it and returns what Docker responded.
- *
- * @deprecated
  */
 final readonly class DockerClient
 {

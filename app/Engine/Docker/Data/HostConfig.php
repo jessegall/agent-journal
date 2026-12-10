@@ -13,8 +13,6 @@ use App\Engine\Docker\Data\MountConfig;
 
 /**
  * How Docker hosts a container it creates: its init process, the extra host names it resolves and its mounts.
- *
- * @deprecated
  */
 final class HostConfig extends Data
 {

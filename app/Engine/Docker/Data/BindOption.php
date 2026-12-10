@@ -9,8 +9,6 @@ use Spatie\LaravelData\Data;
 
 /**
  * The options of a bind mount: a non-recursive bind shows the container only the folder it was given.
- *
- * @deprecated
  */
 final class BindOption extends Data
 {

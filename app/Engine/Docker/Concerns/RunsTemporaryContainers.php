@@ -13,8 +13,6 @@ use Closure;
  * Removes a temporary Docker container after its caller finishes with it.
  *
  * @phpstan-require-implements DockerService
- *
- * @deprecated
  */
 trait RunsTemporaryContainers
 {

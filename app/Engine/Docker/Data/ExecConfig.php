@@ -11,8 +11,6 @@ use Spatie\LaravelData\Data;
 /**
  * The body of an exec create request, in the Engine API's names: the command, its user and folder, with its output
  * and errors attached.
- *
- * @deprecated
  */
 final class ExecConfig extends Data
 {

@@ -6,9 +6,6 @@ namespace App\Engine\Docker\Dtos;
 
 use Spatie\LaravelData\Dto;
 
-/**
- * @deprecated
- */
 final class ContainerLimit extends Dto
 {
     private const int UNITS = 1_000_000_000;

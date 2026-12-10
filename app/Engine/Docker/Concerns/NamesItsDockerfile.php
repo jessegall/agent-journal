@@ -10,8 +10,6 @@ use App\Engine\Docker\Contracts\DockerImage;
  * An image's Dockerfile name and its build context, both read from the path its dockerfile() gives.
  *
  * @phpstan-require-implements DockerImage
- *
- * @deprecated
  */
 trait NamesItsDockerfile
 {

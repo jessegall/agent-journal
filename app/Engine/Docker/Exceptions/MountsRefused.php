@@ -8,8 +8,6 @@ use RuntimeException;
 
 /**
  * Docker made a container's mounts other than asked, so it was removed before its command ran.
- *
- * @deprecated
  */
 final class MountsRefused extends RuntimeException
 {

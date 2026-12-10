@@ -14,8 +14,6 @@ use Spatie\LaravelData\Dto;
  * What a container sees at one path, read-only or writable: a folder of the daemon's machine (an absolute source), a
  * named volume (any other source), or an empty folder that masks what lies beneath it. A bind never takes along the
  * mounts under its source, so a container sees exactly the folder it was given.
- *
- * @deprecated
  */
 final class Mount extends Dto
 {

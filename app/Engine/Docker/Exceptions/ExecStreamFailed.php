@@ -9,8 +9,6 @@ use Throwable;
 
 /**
  * The attached output of a command run inside a container could not be opened.
- *
- * @deprecated
  */
 final class ExecStreamFailed extends RuntimeException
 {
