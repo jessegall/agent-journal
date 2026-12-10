@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\AccountSetup\ShowAccountNameController::__invoke
-* @see app/Http/Controllers/AccountSetup/ShowAccountNameController.php:16
+* @see Http/Controllers/AccountSetup/ShowAccountNameController.php:16
 * @route '/account-setup/name'
 */
 const ShowAccountNameController = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ ShowAccountNameController.definition = {
 
 /**
 * @see \App\Http\Controllers\AccountSetup\ShowAccountNameController::__invoke
-* @see app/Http/Controllers/AccountSetup/ShowAccountNameController.php:16
+* @see Http/Controllers/AccountSetup/ShowAccountNameController.php:16
 * @route '/account-setup/name'
 */
 ShowAccountNameController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ ShowAccountNameController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\AccountSetup\ShowAccountNameController::__invoke
-* @see app/Http/Controllers/AccountSetup/ShowAccountNameController.php:16
+* @see Http/Controllers/AccountSetup/ShowAccountNameController.php:16
 * @route '/account-setup/name'
 */
 ShowAccountNameController.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ ShowAccountNameController.get = (options?: RouteQueryOptions): RouteDefinition<'
 
 /**
 * @see \App\Http\Controllers\AccountSetup\ShowAccountNameController::__invoke
-* @see app/Http/Controllers/AccountSetup/ShowAccountNameController.php:16
+* @see Http/Controllers/AccountSetup/ShowAccountNameController.php:16
 * @route '/account-setup/name'
 */
 ShowAccountNameController.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ ShowAccountNameController.head = (options?: RouteQueryOptions): RouteDefinition<
 
 /**
 * @see \App\Http\Controllers\AccountSetup\ShowAccountNameController::__invoke
-* @see app/Http/Controllers/AccountSetup/ShowAccountNameController.php:16
+* @see Http/Controllers/AccountSetup/ShowAccountNameController.php:16
 * @route '/account-setup/name'
 */
 const ShowAccountNameControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const ShowAccountNameControllerForm = (options?: RouteQueryOptions): RouteFormDe
 
 /**
 * @see \App\Http\Controllers\AccountSetup\ShowAccountNameController::__invoke
-* @see app/Http/Controllers/AccountSetup/ShowAccountNameController.php:16
+* @see Http/Controllers/AccountSetup/ShowAccountNameController.php:16
 * @route '/account-setup/name'
 */
 ShowAccountNameControllerForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ ShowAccountNameControllerForm.get = (options?: RouteQueryOptions): RouteFormDefi
 
 /**
 * @see \App\Http\Controllers\AccountSetup\ShowAccountNameController::__invoke
-* @see app/Http/Controllers/AccountSetup/ShowAccountNameController.php:16
+* @see Http/Controllers/AccountSetup/ShowAccountNameController.php:16
 * @route '/account-setup/name'
 */
 ShowAccountNameControllerForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

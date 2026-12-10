@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Web\AppCodeChallengeController::__invoke
-* @see app/Http/Controllers/Web/AppCodeChallengeController.php:17
+* @see Http/Controllers/Web/AppCodeChallengeController.php:17
 * @route '/two-factor-challenge'
 */
 const AppCodeChallengeController = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ AppCodeChallengeController.definition = {
 
 /**
 * @see \App\Http\Controllers\Web\AppCodeChallengeController::__invoke
-* @see app/Http/Controllers/Web/AppCodeChallengeController.php:17
+* @see Http/Controllers/Web/AppCodeChallengeController.php:17
 * @route '/two-factor-challenge'
 */
 AppCodeChallengeController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ AppCodeChallengeController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Web\AppCodeChallengeController::__invoke
-* @see app/Http/Controllers/Web/AppCodeChallengeController.php:17
+* @see Http/Controllers/Web/AppCodeChallengeController.php:17
 * @route '/two-factor-challenge'
 */
 AppCodeChallengeController.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ AppCodeChallengeController.get = (options?: RouteQueryOptions): RouteDefinition<
 
 /**
 * @see \App\Http\Controllers\Web\AppCodeChallengeController::__invoke
-* @see app/Http/Controllers/Web/AppCodeChallengeController.php:17
+* @see Http/Controllers/Web/AppCodeChallengeController.php:17
 * @route '/two-factor-challenge'
 */
 AppCodeChallengeController.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ AppCodeChallengeController.head = (options?: RouteQueryOptions): RouteDefinition
 
 /**
 * @see \App\Http\Controllers\Web\AppCodeChallengeController::__invoke
-* @see app/Http/Controllers/Web/AppCodeChallengeController.php:17
+* @see Http/Controllers/Web/AppCodeChallengeController.php:17
 * @route '/two-factor-challenge'
 */
 const AppCodeChallengeControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const AppCodeChallengeControllerForm = (options?: RouteQueryOptions): RouteFormD
 
 /**
 * @see \App\Http\Controllers\Web\AppCodeChallengeController::__invoke
-* @see app/Http/Controllers/Web/AppCodeChallengeController.php:17
+* @see Http/Controllers/Web/AppCodeChallengeController.php:17
 * @route '/two-factor-challenge'
 */
 AppCodeChallengeControllerForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ AppCodeChallengeControllerForm.get = (options?: RouteQueryOptions): RouteFormDef
 
 /**
 * @see \App\Http\Controllers\Web\AppCodeChallengeController::__invoke
-* @see app/Http/Controllers/Web/AppCodeChallengeController.php:17
+* @see Http/Controllers/Web/AppCodeChallengeController.php:17
 * @route '/two-factor-challenge'
 */
 AppCodeChallengeControllerForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

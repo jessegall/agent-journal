@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\AccountSetup\ShowAccountPasswordController::__invoke
-* @see app/Http/Controllers/AccountSetup/ShowAccountPasswordController.php:16
+* @see Http/Controllers/AccountSetup/ShowAccountPasswordController.php:16
 * @route '/account-setup/password'
 */
 const ShowAccountPasswordController = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ ShowAccountPasswordController.definition = {
 
 /**
 * @see \App\Http\Controllers\AccountSetup\ShowAccountPasswordController::__invoke
-* @see app/Http/Controllers/AccountSetup/ShowAccountPasswordController.php:16
+* @see Http/Controllers/AccountSetup/ShowAccountPasswordController.php:16
 * @route '/account-setup/password'
 */
 ShowAccountPasswordController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ ShowAccountPasswordController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\AccountSetup\ShowAccountPasswordController::__invoke
-* @see app/Http/Controllers/AccountSetup/ShowAccountPasswordController.php:16
+* @see Http/Controllers/AccountSetup/ShowAccountPasswordController.php:16
 * @route '/account-setup/password'
 */
 ShowAccountPasswordController.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ ShowAccountPasswordController.get = (options?: RouteQueryOptions): RouteDefiniti
 
 /**
 * @see \App\Http\Controllers\AccountSetup\ShowAccountPasswordController::__invoke
-* @see app/Http/Controllers/AccountSetup/ShowAccountPasswordController.php:16
+* @see Http/Controllers/AccountSetup/ShowAccountPasswordController.php:16
 * @route '/account-setup/password'
 */
 ShowAccountPasswordController.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ ShowAccountPasswordController.head = (options?: RouteQueryOptions): RouteDefinit
 
 /**
 * @see \App\Http\Controllers\AccountSetup\ShowAccountPasswordController::__invoke
-* @see app/Http/Controllers/AccountSetup/ShowAccountPasswordController.php:16
+* @see Http/Controllers/AccountSetup/ShowAccountPasswordController.php:16
 * @route '/account-setup/password'
 */
 const ShowAccountPasswordControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const ShowAccountPasswordControllerForm = (options?: RouteQueryOptions): RouteFo
 
 /**
 * @see \App\Http\Controllers\AccountSetup\ShowAccountPasswordController::__invoke
-* @see app/Http/Controllers/AccountSetup/ShowAccountPasswordController.php:16
+* @see Http/Controllers/AccountSetup/ShowAccountPasswordController.php:16
 * @route '/account-setup/password'
 */
 ShowAccountPasswordControllerForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ ShowAccountPasswordControllerForm.get = (options?: RouteQueryOptions): RouteForm
 
 /**
 * @see \App\Http\Controllers\AccountSetup\ShowAccountPasswordController::__invoke
-* @see app/Http/Controllers/AccountSetup/ShowAccountPasswordController.php:16
+* @see Http/Controllers/AccountSetup/ShowAccountPasswordController.php:16
 * @route '/account-setup/password'
 */
 ShowAccountPasswordControllerForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

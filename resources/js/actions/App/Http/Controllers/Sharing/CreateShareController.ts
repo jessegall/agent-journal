@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Sharing\CreateShareController::__invoke
-* @see app/Http/Controllers/Sharing/CreateShareController.php:19
+* @see Http/Controllers/Sharing/CreateShareController.php:19
 * @route '/sharing/{reference}/shares'
 */
 const CreateShareController = (args: { reference: string | number } | [reference: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ CreateShareController.definition = {
 
 /**
 * @see \App\Http\Controllers\Sharing\CreateShareController::__invoke
-* @see app/Http/Controllers/Sharing/CreateShareController.php:19
+* @see Http/Controllers/Sharing/CreateShareController.php:19
 * @route '/sharing/{reference}/shares'
 */
 CreateShareController.url = (args: { reference: string | number } | [reference: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ CreateShareController.url = (args: { reference: string | number } | [reference: 
 
 /**
 * @see \App\Http\Controllers\Sharing\CreateShareController::__invoke
-* @see app/Http/Controllers/Sharing/CreateShareController.php:19
+* @see Http/Controllers/Sharing/CreateShareController.php:19
 * @route '/sharing/{reference}/shares'
 */
 CreateShareController.post = (args: { reference: string | number } | [reference: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ CreateShareController.post = (args: { reference: string | number } | [reference:
 
 /**
 * @see \App\Http\Controllers\Sharing\CreateShareController::__invoke
-* @see app/Http/Controllers/Sharing/CreateShareController.php:19
+* @see Http/Controllers/Sharing/CreateShareController.php:19
 * @route '/sharing/{reference}/shares'
 */
 const CreateShareControllerForm = (args: { reference: string | number } | [reference: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const CreateShareControllerForm = (args: { reference: string | number } | [refer
 
 /**
 * @see \App\Http\Controllers\Sharing\CreateShareController::__invoke
-* @see app/Http/Controllers/Sharing/CreateShareController.php:19
+* @see Http/Controllers/Sharing/CreateShareController.php:19
 * @route '/sharing/{reference}/shares'
 */
 CreateShareControllerForm.post = (args: { reference: string | number } | [reference: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

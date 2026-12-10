@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Web\OpeningJournalController::__invoke
-* @see app/Http/Controllers/Web/OpeningJournalController.php:16
+* @see Http/Controllers/Web/OpeningJournalController.php:16
 * @route '/opening'
 */
 const OpeningJournalController = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ OpeningJournalController.definition = {
 
 /**
 * @see \App\Http\Controllers\Web\OpeningJournalController::__invoke
-* @see app/Http/Controllers/Web/OpeningJournalController.php:16
+* @see Http/Controllers/Web/OpeningJournalController.php:16
 * @route '/opening'
 */
 OpeningJournalController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ OpeningJournalController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Web\OpeningJournalController::__invoke
-* @see app/Http/Controllers/Web/OpeningJournalController.php:16
+* @see Http/Controllers/Web/OpeningJournalController.php:16
 * @route '/opening'
 */
 OpeningJournalController.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ OpeningJournalController.get = (options?: RouteQueryOptions): RouteDefinition<'g
 
 /**
 * @see \App\Http\Controllers\Web\OpeningJournalController::__invoke
-* @see app/Http/Controllers/Web/OpeningJournalController.php:16
+* @see Http/Controllers/Web/OpeningJournalController.php:16
 * @route '/opening'
 */
 OpeningJournalController.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ OpeningJournalController.head = (options?: RouteQueryOptions): RouteDefinition<'
 
 /**
 * @see \App\Http\Controllers\Web\OpeningJournalController::__invoke
-* @see app/Http/Controllers/Web/OpeningJournalController.php:16
+* @see Http/Controllers/Web/OpeningJournalController.php:16
 * @route '/opening'
 */
 const OpeningJournalControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const OpeningJournalControllerForm = (options?: RouteQueryOptions): RouteFormDef
 
 /**
 * @see \App\Http\Controllers\Web\OpeningJournalController::__invoke
-* @see app/Http/Controllers/Web/OpeningJournalController.php:16
+* @see Http/Controllers/Web/OpeningJournalController.php:16
 * @route '/opening'
 */
 OpeningJournalControllerForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ OpeningJournalControllerForm.get = (options?: RouteQueryOptions): RouteFormDefin
 
 /**
 * @see \App\Http\Controllers\Web\OpeningJournalController::__invoke
-* @see app/Http/Controllers/Web/OpeningJournalController.php:16
+* @see Http/Controllers/Web/OpeningJournalController.php:16
 * @route '/opening'
 */
 OpeningJournalControllerForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

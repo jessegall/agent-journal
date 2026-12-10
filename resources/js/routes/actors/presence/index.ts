@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Actors\RecordUserHeartbeatController::__invoke
-* @see app/Http/Controllers/Actors/RecordUserHeartbeatController.php:18
+* @see Http/Controllers/Actors/RecordUserHeartbeatController.php:18
 * @route '/presence/heartbeat'
 */
 export const heartbeat = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ heartbeat.definition = {
 
 /**
 * @see \App\Http\Controllers\Actors\RecordUserHeartbeatController::__invoke
-* @see app/Http/Controllers/Actors/RecordUserHeartbeatController.php:18
+* @see Http/Controllers/Actors/RecordUserHeartbeatController.php:18
 * @route '/presence/heartbeat'
 */
 heartbeat.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ heartbeat.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Actors\RecordUserHeartbeatController::__invoke
-* @see app/Http/Controllers/Actors/RecordUserHeartbeatController.php:18
+* @see Http/Controllers/Actors/RecordUserHeartbeatController.php:18
 * @route '/presence/heartbeat'
 */
 heartbeat.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ heartbeat.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\Actors\RecordUserHeartbeatController::__invoke
-* @see app/Http/Controllers/Actors/RecordUserHeartbeatController.php:18
+* @see Http/Controllers/Actors/RecordUserHeartbeatController.php:18
 * @route '/presence/heartbeat'
 */
 const heartbeatForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const heartbeatForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'>
 
 /**
 * @see \App\Http\Controllers\Actors\RecordUserHeartbeatController::__invoke
-* @see app/Http/Controllers/Actors/RecordUserHeartbeatController.php:18
+* @see Http/Controllers/Actors/RecordUserHeartbeatController.php:18
 * @route '/presence/heartbeat'
 */
 heartbeatForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

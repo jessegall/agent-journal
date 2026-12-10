@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\AccountSetup\SaveAccountEmailController::__invoke
-* @see app/Http/Controllers/AccountSetup/SaveAccountEmailController.php:19
+* @see Http/Controllers/AccountSetup/SaveAccountEmailController.php:19
 * @route '/account-setup/email'
 */
 const SaveAccountEmailController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ SaveAccountEmailController.definition = {
 
 /**
 * @see \App\Http\Controllers\AccountSetup\SaveAccountEmailController::__invoke
-* @see app/Http/Controllers/AccountSetup/SaveAccountEmailController.php:19
+* @see Http/Controllers/AccountSetup/SaveAccountEmailController.php:19
 * @route '/account-setup/email'
 */
 SaveAccountEmailController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ SaveAccountEmailController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\AccountSetup\SaveAccountEmailController::__invoke
-* @see app/Http/Controllers/AccountSetup/SaveAccountEmailController.php:19
+* @see Http/Controllers/AccountSetup/SaveAccountEmailController.php:19
 * @route '/account-setup/email'
 */
 SaveAccountEmailController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ SaveAccountEmailController.post = (options?: RouteQueryOptions): RouteDefinition
 
 /**
 * @see \App\Http\Controllers\AccountSetup\SaveAccountEmailController::__invoke
-* @see app/Http/Controllers/AccountSetup/SaveAccountEmailController.php:19
+* @see Http/Controllers/AccountSetup/SaveAccountEmailController.php:19
 * @route '/account-setup/email'
 */
 const SaveAccountEmailControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const SaveAccountEmailControllerForm = (options?: RouteQueryOptions): RouteFormD
 
 /**
 * @see \App\Http\Controllers\AccountSetup\SaveAccountEmailController::__invoke
-* @see app/Http/Controllers/AccountSetup/SaveAccountEmailController.php:19
+* @see Http/Controllers/AccountSetup/SaveAccountEmailController.php:19
 * @route '/account-setup/email'
 */
 SaveAccountEmailControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

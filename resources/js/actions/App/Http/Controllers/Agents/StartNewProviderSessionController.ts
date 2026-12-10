@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Agents\StartNewProviderSessionController::__invoke
-* @see app/Http/Controllers/Agents/StartNewProviderSessionController.php:19
+* @see Http/Controllers/Agents/StartNewProviderSessionController.php:19
 * @route '/agents/{agent}/provider-session/new'
 */
 const StartNewProviderSessionController = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ StartNewProviderSessionController.definition = {
 
 /**
 * @see \App\Http\Controllers\Agents\StartNewProviderSessionController::__invoke
-* @see app/Http/Controllers/Agents/StartNewProviderSessionController.php:19
+* @see Http/Controllers/Agents/StartNewProviderSessionController.php:19
 * @route '/agents/{agent}/provider-session/new'
 */
 StartNewProviderSessionController.url = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ StartNewProviderSessionController.url = (args: { agent: string | number } | [age
 
 /**
 * @see \App\Http\Controllers\Agents\StartNewProviderSessionController::__invoke
-* @see app/Http/Controllers/Agents/StartNewProviderSessionController.php:19
+* @see Http/Controllers/Agents/StartNewProviderSessionController.php:19
 * @route '/agents/{agent}/provider-session/new'
 */
 StartNewProviderSessionController.post = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ StartNewProviderSessionController.post = (args: { agent: string | number } | [ag
 
 /**
 * @see \App\Http\Controllers\Agents\StartNewProviderSessionController::__invoke
-* @see app/Http/Controllers/Agents/StartNewProviderSessionController.php:19
+* @see Http/Controllers/Agents/StartNewProviderSessionController.php:19
 * @route '/agents/{agent}/provider-session/new'
 */
 const StartNewProviderSessionControllerForm = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const StartNewProviderSessionControllerForm = (args: { agent: string | number } 
 
 /**
 * @see \App\Http\Controllers\Agents\StartNewProviderSessionController::__invoke
-* @see app/Http/Controllers/Agents/StartNewProviderSessionController.php:19
+* @see Http/Controllers/Agents/StartNewProviderSessionController.php:19
 * @route '/agents/{agent}/provider-session/new'
 */
 StartNewProviderSessionControllerForm.post = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

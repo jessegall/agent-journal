@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\AccountSetup\ShowAccountTwoStepController::__invoke
-* @see app/Http/Controllers/AccountSetup/ShowAccountTwoStepController.php:16
+* @see Http/Controllers/AccountSetup/ShowAccountTwoStepController.php:16
 * @route '/account-setup/two-step'
 */
 const ShowAccountTwoStepController = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ ShowAccountTwoStepController.definition = {
 
 /**
 * @see \App\Http\Controllers\AccountSetup\ShowAccountTwoStepController::__invoke
-* @see app/Http/Controllers/AccountSetup/ShowAccountTwoStepController.php:16
+* @see Http/Controllers/AccountSetup/ShowAccountTwoStepController.php:16
 * @route '/account-setup/two-step'
 */
 ShowAccountTwoStepController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ ShowAccountTwoStepController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\AccountSetup\ShowAccountTwoStepController::__invoke
-* @see app/Http/Controllers/AccountSetup/ShowAccountTwoStepController.php:16
+* @see Http/Controllers/AccountSetup/ShowAccountTwoStepController.php:16
 * @route '/account-setup/two-step'
 */
 ShowAccountTwoStepController.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ ShowAccountTwoStepController.get = (options?: RouteQueryOptions): RouteDefinitio
 
 /**
 * @see \App\Http\Controllers\AccountSetup\ShowAccountTwoStepController::__invoke
-* @see app/Http/Controllers/AccountSetup/ShowAccountTwoStepController.php:16
+* @see Http/Controllers/AccountSetup/ShowAccountTwoStepController.php:16
 * @route '/account-setup/two-step'
 */
 ShowAccountTwoStepController.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ ShowAccountTwoStepController.head = (options?: RouteQueryOptions): RouteDefiniti
 
 /**
 * @see \App\Http\Controllers\AccountSetup\ShowAccountTwoStepController::__invoke
-* @see app/Http/Controllers/AccountSetup/ShowAccountTwoStepController.php:16
+* @see Http/Controllers/AccountSetup/ShowAccountTwoStepController.php:16
 * @route '/account-setup/two-step'
 */
 const ShowAccountTwoStepControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const ShowAccountTwoStepControllerForm = (options?: RouteQueryOptions): RouteFor
 
 /**
 * @see \App\Http\Controllers\AccountSetup\ShowAccountTwoStepController::__invoke
-* @see app/Http/Controllers/AccountSetup/ShowAccountTwoStepController.php:16
+* @see Http/Controllers/AccountSetup/ShowAccountTwoStepController.php:16
 * @route '/account-setup/two-step'
 */
 ShowAccountTwoStepControllerForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ ShowAccountTwoStepControllerForm.get = (options?: RouteQueryOptions): RouteFormD
 
 /**
 * @see \App\Http\Controllers\AccountSetup\ShowAccountTwoStepController::__invoke
-* @see app/Http/Controllers/AccountSetup/ShowAccountTwoStepController.php:16
+* @see Http/Controllers/AccountSetup/ShowAccountTwoStepController.php:16
 * @route '/account-setup/two-step'
 */
 ShowAccountTwoStepControllerForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
