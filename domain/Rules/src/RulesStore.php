@@ -53,6 +53,18 @@ final readonly class RulesStore
         return Rule::query()->newestNumberFirst();
     }
 
+    /**
+     * Every rule that holds, oldest first.
+     *
+     * @return list<Rule>
+     */
+    public function holdingRules(): array
+    {
+        $rules = Rule::query()->holdingOldestFirst()->get();
+
+        return array_values($rules->all());
+    }
+
     // ----------[ Writes ]----------
 
     /**

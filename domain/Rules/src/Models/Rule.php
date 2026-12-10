@@ -9,6 +9,7 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RequiredText;
 use App\Engine\Domains\RootModel;
+use App\Engine\States\ContextLine;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Enums\Icon;
@@ -128,7 +129,15 @@ final class Rule extends RootModel implements ShowsAsListItem, ShowsAsRecordRead
     }
 
     /**
-     * The rule as an item of the rules list.
+     * The rule as a line of an agent's context, by its number.
+     */
+    public function toContextLine(): ContextLine
+    {
+        return new ContextLine("Rule {$this->number}: {$this->text}");
+    }
+
+    /**
+     * The rule as an item of the rules list, linking to its page.
      */
     public function toListItem(): ListPageItemData
     {
@@ -170,5 +179,16 @@ final class Rule extends RootModel implements ShowsAsListItem, ShowsAsRecordRead
     protected function newestNumberFirst(Builder $query): void
     {
         $query->orderByDesc('number');
+    }
+
+    /**
+     * Keeps the rules that hold, oldest first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function holdingOldestFirst(Builder $query): void
+    {
+        $query->where('status', RuleStatus::Active)->orderBy('number');
     }
 }

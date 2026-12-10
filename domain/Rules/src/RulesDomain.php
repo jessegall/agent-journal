@@ -9,6 +9,7 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Http\Enums\Icon;
+use Domain\Actors\ActorsDomain;
 use Domain\Rules\Commands\CreateRule\CreateRuleHandler;
 use Domain\Rules\Commands\DeleteRule\DeleteRuleHandler;
 use Domain\Rules\Commands\UpdateRule\UpdateRuleHandler;
@@ -16,6 +17,7 @@ use Domain\Rules\Mcp\Tools\CreateRuleTool;
 use Domain\Rules\Mcp\Tools\DeleteRuleTool;
 use Domain\Rules\Mcp\Tools\UpdateRuleTool;
 use Domain\Rules\Models\Rule;
+use Domain\Rules\States\RulesRootState;
 
 /**
  * The Rules domain: a standing instruction for the whole project.
@@ -26,7 +28,7 @@ final readonly class RulesDomain implements Domain
 
     public function requires(): array
     {
-        return [];
+        return [ActorsDomain::class];
     }
 
     public function handlers(): array
@@ -79,7 +81,7 @@ final readonly class RulesDomain implements Domain
 
     public function states(): array
     {
-        return [];
+        return [RulesRootState::class];
     }
 
     /**
