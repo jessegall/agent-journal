@@ -301,7 +301,7 @@ final class AgentStackRecord extends JournalModel implements Prunable, RootModel
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function acrossEveryAgent(Builder $query): void
     {
         $query->withoutGlobalScope(AgentSessionScope::class);

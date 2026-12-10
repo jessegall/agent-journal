@@ -1048,7 +1048,7 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
      *
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function withAllSegments(Builder $query): void
     {
         $query->with('segments');

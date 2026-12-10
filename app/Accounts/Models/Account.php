@@ -241,7 +241,7 @@ final class Account extends JournalModel implements EventSource, RootModel
     /**
      * @param  Builder<self>  $query
      */
-    #[Scope]
+    #[Scope, ResolverNarrowing]
     protected function startDefault(Builder $query): void
     {
         $query->where('is_start_default', true);
