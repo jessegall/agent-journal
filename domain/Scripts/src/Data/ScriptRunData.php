@@ -42,7 +42,7 @@ final class ScriptRunData extends Data
     /**
      * The run as its Resource gives it, with the steps it recorded.
      */
-    public static function fromProfileRun(ScriptRun $run): self
+    public static function fromScriptRun(ScriptRun $run): self
     {
         return self::from([...$run->asResource()->toArray(), 'results' => $run->results]);
     }

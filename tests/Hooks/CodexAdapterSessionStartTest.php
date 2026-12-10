@@ -29,17 +29,6 @@ final class CodexAdapterSessionStartTest extends TestCase
 
     private const string ROUTE = 'hooks.reply';
 
-    public function test_the_driver_starts_a_subagent_with_the_boost_server(): void
-    {
-        $driver = $this->app->make(CodexDriver::class);
-        $context = new DriverContext('session', 'generation', 'thread', false, 'gpt-6.2-sol', 'medium');
-
-        $command = $driver->protocolCommand($context);
-
-        $this->assertContains('mcp_servers.laravel-boost.url="http://journal:54700/agent/mcp/boost"', $command);
-        $this->assertContains('mcp_servers.laravel-boost.bearer_token_env_var="JOURNAL_TOKEN"', $command);
-    }
-
     public function test_the_recorded_call_is_replied_to_and_recorded(): void
     {
         $this->useTemporaryFolderFor(RootFolder::SessionSkills);

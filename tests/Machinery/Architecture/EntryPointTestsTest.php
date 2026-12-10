@@ -44,10 +44,8 @@ final class EntryPointTestsTest extends TestCase
      * method and address.
      */
     private const array VENDOR_ROUTES = [
-        'DELETE agent/mcp/boost',
         'DELETE agent/mcp/v1',
         'DELETE user/two-factor-authentication',
-        'GET agent/mcp/boost',
         'GET agent/mcp/v1',
         'GET broadcasting/auth',
         'GET storage/{path}',
@@ -56,7 +54,6 @@ final class EntryPointTestsTest extends TestCase
         'GET user/two-factor-qr-code',
         'GET user/two-factor-recovery-codes',
         'GET user/two-factor-secret-key',
-        'POST agent/mcp/boost',
         'POST agent/mcp/v1',
         'POST broadcasting/auth',
         'POST login',

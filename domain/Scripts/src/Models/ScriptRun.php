@@ -56,7 +56,7 @@ use Domain\Scripts\Models\ScriptStep;
  *
  * @mixin \Eloquent
  */
-#[Table('profile_runs')]
+#[Table('script_runs')]
 final class ScriptRun extends JournalModel implements RootModel
 {
     use ScriptRunRelationApi;
@@ -175,14 +175,14 @@ final class ScriptRun extends JournalModel implements RootModel
      */
     public function previous(): Option
     {
-        $profileRun = self::query()->acrossActors()
+        $scriptRun = self::query()->acrossActors()
             ->ofSameRunnerAndWorkAs($this)
             ->beforeInSequence($this->sequence)
             ->finished()
             ->newestSequenceFirst()
             ->first();
 
-        return Option::fromValue($profileRun);
+        return Option::fromValue($scriptRun);
     }
 
     /**

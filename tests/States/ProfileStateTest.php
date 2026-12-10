@@ -33,7 +33,7 @@ final class ProfileStateTest extends TestCase
      * Facts reach a stack once its change commits, so these tests commit and empty what they wrote.
      */
     protected const array TABLES = [
-        'agent_stacks', 'shell_receipts', 'profile_revisions', 'profile_drafts', 'profile_draft_revisions', 'profile_runs',
+        'agent_stacks', 'shell_receipts', 'profile_revisions', 'profile_drafts', 'profile_draft_revisions', 'script_runs',
     ];
 
     private const string STOP_SCRIPT = "ON STOP\nYIELD \"Check again.\"\nEND";

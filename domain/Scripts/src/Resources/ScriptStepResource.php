@@ -20,13 +20,13 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ScriptStepResource extends Resource
 {
     /**
-     * @param  RelatedResource<ScriptRunResource>  $profileRun
+     * @param  RelatedResource<ScriptRunResource>  $scriptRun
      */
     public function __construct(
         #[Ulid]
         public readonly string $id,
         #[Ulid]
-        public readonly string $profileRunId,
+        public readonly string $scriptRunId,
         public readonly string $stepReference,
         public readonly StepStatus $status,
         public readonly string|null $port = null,
@@ -34,6 +34,6 @@ final class ScriptStepResource extends Resource
         public readonly CarbonImmutable|null $createdAt = null,
         public readonly CarbonImmutable|null $updatedAt = null,
         #[RelatedResourceOf(ScriptRun::class)]
-        public readonly RelatedResource $profileRun = new RelatedResource(),
+        public readonly RelatedResource $scriptRun = new RelatedResource(),
     ) {}
 }

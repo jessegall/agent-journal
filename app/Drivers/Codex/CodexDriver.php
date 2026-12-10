@@ -16,7 +16,6 @@ use App\Drivers\Dtos\DriverInput;
 use App\Drivers\Enums\DriverFrameType;
 use App\Drivers\Enums\MarkTone;
 use App\Drivers\Enums\SignInCodeDirection;
-use App\Mcp\Servers\BoostDocumentationServer;
 
 /**
  * Codex as an agent's driver: its image is the base agent image with Codex and its settings. It answers one message
@@ -156,7 +155,6 @@ final readonly class CodexDriver implements ContainerDriver
             "model_reasoning_effort=\"{$context->effort}\"",
             '--config',
             'model_reasoning_summary="detailed"',
-            ...$this->boostSettings(),
         ];
     }
 
@@ -224,25 +222,5 @@ final readonly class CodexDriver implements ContainerDriver
             'method' => $method,
             'params' => [...$resumed, 'model' => $context->model, ...self::UNGUARDED],
         ]);
-    }
-
-    /**
-     * @return list<string>
-     */
-    private function boostSettings(): array
-    {
-        if (! BoostDocumentationServer::isAvailable()) {
-            return [];
-        }
-
-        $url = AgentContainerService::JOURNAL_URL.BoostDocumentationServer::PATH;
-        $server = 'mcp_servers.'.BoostDocumentationServer::SERVER_NAME;
-
-        return [
-            '--config',
-            "{$server}.url=\"{$url}\"",
-            '--config',
-            $server.'.bearer_token_env_var="JOURNAL_TOKEN"',
-        ];
     }
 }

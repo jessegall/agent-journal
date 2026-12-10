@@ -27,7 +27,7 @@ final class ScriptStepData extends Data
     /**
      * The recorded step as its Resource gives it.
      */
-    public static function fromProfileStepResult(ScriptStep $result): self
+    public static function fromScriptStep(ScriptStep $result): self
     {
         return self::from($result->asResource());
     }

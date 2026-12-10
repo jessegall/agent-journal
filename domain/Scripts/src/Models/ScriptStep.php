@@ -21,7 +21,7 @@ use Domain\Scripts\Models\ScriptRun;
 
 /**
  * @property string $id
- * @property string $profile_run_id
+ * @property string $script_run_id
  * @property string $step_reference
  * @property StepStatus $status
  * @property string|null $port
@@ -34,7 +34,7 @@ use Domain\Scripts\Models\ScriptRun;
  *
  * @mixin \Eloquent
  */
-#[Table('profile_step_results')]
+#[Table('script_steps')]
 final class ScriptStep extends JournalModel
 {
     use Linkable;
@@ -52,7 +52,7 @@ final class ScriptStep extends JournalModel
     public static function create(ScriptRun $run, string $reference, StepOutcome $outcome): self
     {
         $result = new self();
-        $result->profile_run_id = $run->id;
+        $result->script_run_id = $run->id;
         $result->step_reference = $reference;
         $result->status = $outcome->status;
         $result->port = $outcome->port;
@@ -100,8 +100,8 @@ final class ScriptStep extends JournalModel
      *
      * @return BelongsTo<ScriptRun, $this>
      */
-    public function profileRun(): BelongsTo
+    public function scriptRun(): BelongsTo
     {
-        return $this->belongsTo(ScriptRun::class, 'profile_run_id');
+        return $this->belongsTo(ScriptRun::class, 'script_run_id');
     }
 }

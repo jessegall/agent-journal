@@ -8,7 +8,6 @@ use App\Drivers\Codex\CodexAdapter;
 use App\Drivers\Hooks\Dtos\HookPayload;
 use App\Drivers\Hooks\Enums\HookEvent;
 use App\Drivers\Hooks\JournalToolCall;
-use App\Mcp\Servers\BoostDocumentationServer;
 use App\Support\Files\Enums\RootFolder;
 use App\Support\Inputs\Data\HookIdentity;
 use Tests\Support\CommitsHookRecords;
@@ -31,20 +30,6 @@ final class CodexAdapterPreToolUseTest extends TestCase
     protected const array TABLES = ['agent_stacks', 'hook_calls', 'messages', 'activity_entries', 'skill_generations', 'skill_reads'];
 
     private const string ROUTE = 'hooks.reply';
-
-    public function test_boost_documentation_search_reaches_the_boost_documentation_server(): void
-    {
-        $payload = ProgramFixture::load('Codex')->sentPayload('shell command');
-        $payload['tool_name'] = BoostDocumentationServer::TOOL_CALL;
-        $payload['tool_input'] = ['queries' => ['deferred props']];
-        $input = HookPayload::from($payload);
-        $hook = new HookIdentity(TestId::of(1), TestId::of(2), 'hook', 'digest');
-
-        $call = $this->journal->service(CodexAdapter::class)->callFor($input, $hook);
-
-        $this->assertInstanceOf(JournalToolCall::class, $call);
-        $this->assertFalse($call->walksStack());
-    }
 
     public function test_the_recorded_call_is_replied_to_and_recorded(): void
     {

@@ -16,8 +16,8 @@ final readonly class ShowScriptRunController
     public function __invoke(ShowScriptRunPayload $call): ScriptRunData
     {
         $runId = strtolower($call->id);
-        $profileRun = ScriptRunResolver::one($runId)->resolve();
+        $scriptRun = ScriptRunResolver::one($runId)->resolve();
 
-        return ScriptRunData::from($profileRun);
+        return ScriptRunData::from($scriptRun);
     }
 }
