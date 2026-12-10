@@ -6,7 +6,6 @@ namespace App\Access\Dtos;
 
 use App\Access\Contracts\OwnerPolicy;
 use App\Access\Contracts\Policy;
-use App\Access\Contracts\WorkspacePolicy;
 use App\Agents\Enums\AccessType;
 use App\Support\Reflection\Reflector;
 use Spatie\LaravelData\Dto;
@@ -28,18 +27,13 @@ final class PolicyDefinition extends Dto
      *
      * @return list<AccessType>
      */
-    public function grantsForAgents(bool $isReadOnly): array
+    public function grantsForAgents(): array
     {
         if (Reflector::factory()->isSubclassOf($this->policy, OwnerPolicy::class)) {
             return [];
         }
 
-        $accesses = array_filter(
-            $this->accesses,
-            fn (AccessType $access) => $this->isGrantedToAgent($access, $isReadOnly),
-        );
-
-        return array_values($accesses);
+        return $this->accesses;
     }
 
     public function supports(AccessType $access): bool
@@ -53,15 +47,5 @@ final class PolicyDefinition extends Dto
     public function model(): string
     {
         return $this->policy::model();
-    }
-
-    /**
-     * A read-only agent is never granted an access that changes the files of a workspace policy.
-     */
-    private function isGrantedToAgent(AccessType $access, bool $isReadOnly): bool
-    {
-        $isWorkspacePolicy = Reflector::factory()->isSubclassOf($this->policy, WorkspacePolicy::class);
-
-        return ! ($isReadOnly && $isWorkspacePolicy && $access->changesFiles());
     }
 }

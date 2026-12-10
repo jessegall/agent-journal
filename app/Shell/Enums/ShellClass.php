@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Shell\Enums;
 
-use App\Agents\Enums\AccessType;
 
 /**
  * What one executable segment may do. A segment can hold several classes, and none implies
@@ -58,27 +57,27 @@ enum ShellClass: string
      * The access types a policy must grant for this class, beside the Execute every run needs; a journal operation is
      * governed by its own endpoint's operation, so it adds none here.
      *
-     * @return list<AccessType>
+     * @return list<ShellAccess>
      */
     public function accessTypes(): array
     {
         return match ($this) {
-            self::Read => [AccessType::Read],
+            self::Read => [ShellAccess::Read],
             self::Write => [
-                AccessType::Create,
-                AccessType::Edit,
+                ShellAccess::Create,
+                ShellAccess::Edit,
             ],
-            self::Edit, self::VersionControl => [AccessType::Edit],
-            self::Delete => [AccessType::Delete],
-            self::Network => [AccessType::Network],
-            self::ProcessControl => [AccessType::Execute],
-            self::PrivilegeChange => [AccessType::Admin],
+            self::Edit, self::VersionControl => [ShellAccess::Edit],
+            self::Delete => [ShellAccess::Delete],
+            self::Network => [ShellAccess::Network],
+            self::ProcessControl => [ShellAccess::Execute],
+            self::PrivilegeChange => [ShellAccess::Admin],
             self::PackageInstall => [
-                AccessType::Create,
-                AccessType::Network,
+                ShellAccess::Create,
+                ShellAccess::Network,
             ],
-            self::Verification => [AccessType::Test],
-            self::Build => [AccessType::Build],
+            self::Verification => [ShellAccess::Test],
+            self::Build => [ShellAccess::Build],
             self::JournalOperation => [],
         };
     }

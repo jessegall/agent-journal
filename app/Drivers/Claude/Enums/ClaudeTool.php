@@ -7,7 +7,7 @@ namespace App\Drivers\Claude\Enums;
 use App\Access\Data\ResourceRequest;
 use App\Access\Dtos\AccessOperationDeclaration;
 use App\Access\Enums\ResourceType;
-use App\Agents\Enums\AccessType;
+use App\Shell\Enums\ShellAccess;
 use App\Drivers\Exceptions\UnsupportedHook;
 use App\Support\Files\Enums\FileOperation;
 use App\Support\Inputs\Data\DriverToolInput;
@@ -124,27 +124,27 @@ enum ClaudeTool: string
     {
         [$access, $type, $target] = match ($this) {
             self::Read => [
-                [AccessType::Read],
+                [ShellAccess::Read],
                 ResourceType::Path,
                 $input->firstText('file_path'),
             ],
             self::Glob, self::Grep, self::LS => [
-                [AccessType::Search],
+                [ShellAccess::Search],
                 ResourceType::Path,
                 $input->textArgument('path') ?? '.',
             ],
             self::WebFetch => [
                 [
-                    AccessType::Read,
-                    AccessType::Network,
+                    ShellAccess::Read,
+                    ShellAccess::Network,
                 ],
                 ResourceType::Destination,
                 $input->firstText('url'),
             ],
             self::WebSearch => [
                 [
-                    AccessType::Read,
-                    AccessType::Network,
+                    ShellAccess::Read,
+                    ShellAccess::Network,
                 ],
                 ResourceType::Destination,
                 'web search',

@@ -73,7 +73,7 @@ final class BuiltInAuthorizationCatalogue
         $grants = [];
 
         foreach ($definitions as $definition) {
-            $granted = $definition->grantsForAgents($type->isReadOnly());
+            $granted = $definition->grantsForAgents();
 
             foreach (array_filter($granted, $type->allows(...)) as $access) {
                 $grants[] = PolicyGrant::from(['policy' => $definition->policy, 'access' => $access]);

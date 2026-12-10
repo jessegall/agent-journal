@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Access\Dtos;
 
 use App\Access\Data\ResourceRequest;
-use App\Agents\Enums\AccessType;
+use App\Shell\Enums\ShellAccess;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -15,7 +15,7 @@ use Spatie\LaravelData\Dto;
 final class AccessOperationDeclaration extends Dto
 {
     /**
-     * @param  list<AccessType>  $accessTypes
+     * @param  list<ShellAccess>  $accessTypes
      * @param  list<ResourceRequest>  $resources
      * @param  list<string>  $arguments
      */
@@ -40,7 +40,7 @@ final class AccessOperationDeclaration extends Dto
     {
         return array_all(
             $this->accessTypes,
-            fn (AccessType $type) => in_array($type, [AccessType::Read, AccessType::Search, AccessType::Network], true),
+            fn (ShellAccess $type) => in_array($type, [ShellAccess::Read, ShellAccess::Search, ShellAccess::Network], true),
         );
     }
 }

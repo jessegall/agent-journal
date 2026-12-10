@@ -7,7 +7,7 @@ namespace Domain\Profiles\Support;
 use App\Access\Data\AccessPolicy;
 use App\Access\Data\ResourceRequest;
 use App\Access\Enums\ResourceType;
-use App\Agents\Enums\AccessType;
+use App\Shell\Enums\ShellAccess;
 use Domain\Profiles\Exceptions\ProfileProposalRefused;
 use ValueError;
 
@@ -17,7 +17,7 @@ use ValueError;
 final readonly class RootRule
 {
     public function __construct(
-        public AccessType $access,
+        public ShellAccess $access,
         public string $root,
     ) {}
 
@@ -30,7 +30,7 @@ final readonly class RootRule
 
         try {
             if (self::hasAccessSuffix($pieces)) {
-                return new self(AccessType::from($pieces[0]), $pieces[1]);
+                return new self(ShellAccess::from($pieces[0]), $pieces[1]);
             }
 
             throw ProfileProposalRefused::rootRule($text);

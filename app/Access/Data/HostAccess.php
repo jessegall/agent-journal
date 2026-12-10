@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Access\Data;
 
 use App\Access\Enums\ResourceType;
-use App\Agents\Enums\AccessType;
+use App\Shell\Enums\ShellAccess;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -18,7 +18,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 final class HostAccess extends Data
 {
     /**
-     * @param  list<AccessType>  $accesses
+     * @param  list<ShellAccess>  $accesses
      */
     public function __construct(
         public readonly ResourceType $type,
@@ -27,7 +27,7 @@ final class HostAccess extends Data
     ) {}
 
     /**
-     * @param  list<AccessType>  $accesses
+     * @param  list<ShellAccess>  $accesses
      */
     public static function root(string $root, array $accesses): self
     {
@@ -35,14 +35,14 @@ final class HostAccess extends Data
     }
 
     /**
-     * @param  list<AccessType>  $accesses
+     * @param  list<ShellAccess>  $accesses
      */
     public static function destination(string $destination, array $accesses): self
     {
         return new self(ResourceType::Destination, $destination, $accesses);
     }
 
-    public function permits(AccessType $access): bool
+    public function permits(ShellAccess $access): bool
     {
         return in_array($access, $this->accesses, true);
     }
@@ -87,7 +87,7 @@ final class HostAccess extends Data
 
     private function hasFileChange(): bool
     {
-        return array_any($this->accesses, fn (AccessType $access) => $access->changesFiles());
+        return array_any($this->accesses, fn (ShellAccess $access) => $access->changesFiles());
     }
 
     private function hasDifferentResourceType(ResourceRequest $resource): bool

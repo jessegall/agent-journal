@@ -10,7 +10,7 @@ use App\Access\Dtos\AccessDecision;
 use App\Access\Dtos\AccessOperationDeclaration;
 use App\Access\Enums\ReadEntitlementType;
 use App\Actors\Contracts\AgentTextRenderer;
-use App\Agents\Enums\AccessType;
+use App\Shell\Enums\ShellAccess;
 use Domain\Profiles\Dtos\ProfileDefinition;
 use Domain\Scripts\Contracts\InstructionRefusalValidator;
 use Domain\Scripts\Dtos\ScriptKeywordDefinition;
@@ -31,7 +31,7 @@ final readonly class ProfileInstructionValidator implements InstructionRefusalVa
     ) {}
 
     /**
-     * @param  list<AccessType>  $accesses
+     * @param  list<ShellAccess>  $accesses
      */
     public function ofHostAction(string $name, array $accesses): string|null
     {
@@ -69,7 +69,7 @@ final readonly class ProfileInstructionValidator implements InstructionRefusalVa
         $effects = $definition instanceof ScriptKeywordDefinition ? $definition->effects : [];
 
         foreach ($effects as $effect) {
-            $refusal = $this->ofHostAction($effect->value, [AccessType::Execute]);
+            $refusal = $this->ofHostAction($effect->value, [ShellAccess::Execute]);
 
             if ($refusal !== null) {
                 return $refusal;

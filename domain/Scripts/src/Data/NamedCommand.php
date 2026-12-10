@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Data;
 
-use App\Agents\Enums\AccessType;
+use App\Shell\Enums\ShellAccess;
 use Domain\Scripts\Contracts\InstructionRefusalValidator;
 use Domain\Scripts\Enums\CommandFolder;
 use Domain\Scripts\Enums\ScriptOperandType;
@@ -16,7 +16,7 @@ final class NamedCommand extends ScriptOperand
 {
     /**
      * @param  list<string>  $arguments
-     * @param  list<AccessType>  $effects  never empty: the parser refuses a command without effects
+     * @param  list<ShellAccess>  $effects  never empty: the parser refuses a command without effects
      */
     public function __construct(
         public readonly string $key,
@@ -43,13 +43,13 @@ final class NamedCommand extends ScriptOperand
         return is_string($argument) && strlen($argument) <= 4096 && ! str_contains($argument, "\0");
     }
 
-    private static function effectOf(string $key, mixed $effect): AccessType
+    private static function effectOf(string $key, mixed $effect): ShellAccess
     {
         if (! self::isEffectText($effect)) {
             throw ScriptInputRefused::invalidCommand($key);
         }
 
-        return AccessType::tryFrom($effect) ?? throw ScriptInputRefused::invalidCommand($key);
+        return ShellAccess::tryFrom($effect) ?? throw ScriptInputRefused::invalidCommand($key);
     }
 
     /**

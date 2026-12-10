@@ -53,12 +53,4 @@ enum AccessType: string
     {
         return Str::camel($this->value);
     }
-
-    /**
-     * Whether this access changes files or runs what changes them, which a read-only subagent's workspace never allows.
-     */
-    public function changesFiles(): bool
-    {
-        return in_array($this, [self::Create, self::Edit, self::Delete, self::Test, self::Build], true);
-    }
 }

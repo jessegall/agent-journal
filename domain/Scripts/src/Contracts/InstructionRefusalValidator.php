@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Contracts;
 
-use App\Agents\Enums\AccessType;
+use App\Shell\Enums\ShellAccess;
 
 /**
  * Why the caller may not run an instruction of its script: a host action against its host scope, an object read
@@ -13,7 +13,7 @@ use App\Agents\Enums\AccessType;
 interface InstructionRefusalValidator
 {
     /**
-     * @param  list<AccessType>  $accesses
+     * @param  list<ShellAccess>  $accesses
      */
     public function ofHostAction(string $name, array $accesses): string|null;
 

@@ -9,7 +9,7 @@ use App\Access\Dtos\AccessOperationDeclaration;
 use App\Access\Enums\AccessRuleType;
 use App\Access\Enums\ResourceType;
 use App\Agents\Dtos\AgentText;
-use App\Agents\Enums\AccessType;
+use App\Shell\Enums\ShellAccess;
 use App\Sessions\Data\ProcessGrant;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapName;
@@ -239,7 +239,7 @@ final class AccessPolicy extends Data
         return array_any($this->operationGrants, fn (OperationGrant $grant) => $grant->covers($operation));
     }
 
-    private function hasPermittingScope(AccessType $access, HostAccess|null $scope = null): bool
+    private function hasPermittingScope(ShellAccess $access, HostAccess|null $scope = null): bool
     {
         return $scope !== null && $scope->permits($access);
     }

@@ -13,6 +13,7 @@ use App\Processes\Data\ExecutionBudget;
 use App\Sessions\Enums\OfflineReplyMode;
 use App\Sessions\Exceptions\BuiltInProfileMissing;
 use App\Sessions\Support\StartProfileKey;
+use App\Shell\Enums\ShellAccess;
 use Spatie\LaravelData\Data;
 
 /**
@@ -83,8 +84,8 @@ final class ProfileBase extends Data
             'Read-only subagent',
             'Reads, searches and runs commands in a container, and changes no file of the project.',
             ModelTier::General,
-            [...self::journalWork(), AccessType::Execute],
-            [HostAccess::root('.', [...self::looking(), AccessType::Execute])],
+            self::journalWork(),
+            [HostAccess::root('.', [...self::looking(), ShellAccess::Execute])],
             ExecutionModeType::RequiredContainer,
             false,
             [],
@@ -138,7 +139,7 @@ final class ProfileBase extends Data
             'Script editor',
             'Edits and rehearses the working script of the profile you opened.',
             ModelTier::General,
-            [AccessType::Read, AccessType::Edit, AccessType::Create, AccessType::Execute, AccessType::Test],
+            [AccessType::Read, AccessType::Edit, AccessType::Create],
             [],
             ExecutionModeType::RequiredContainer,
             true,
@@ -297,37 +298,13 @@ final class ProfileBase extends Data
     }
 
     /**
-     * @return list<AccessType>
+     * @return list<ShellAccess>
      */
     private static function looking(): array
     {
         return [
-            AccessType::Read,
-            AccessType::Search,
-        ];
-    }
-
-    /**
-     * @return list<AccessType>
-     */
-    private static function changing(): array
-    {
-        return [
-            AccessType::Create,
-            AccessType::Edit,
-            AccessType::Delete,
-        ];
-    }
-
-    /**
-     * @return list<AccessType>
-     */
-    private static function running(): array
-    {
-        return [
-            AccessType::Execute,
-            AccessType::Test,
-            AccessType::Build,
+            ShellAccess::Read,
+            ShellAccess::Search,
         ];
     }
 
@@ -350,9 +327,8 @@ final class ProfileBase extends Data
     private static function agentAccess(): array
     {
         return [
-            ...self::looking(),
-            ...self::changing(),
-            ...self::running(),
+            ...self::journalWork(),
+            AccessType::Delete,
         ];
     }
 
@@ -361,18 +337,19 @@ final class ProfileBase extends Data
      */
     private static function workerAccess(): array
     {
-        return [
-            ...self::journalWork(),
-            ...self::running(),
-        ];
+        return self::journalWork();
     }
 
     private static function workspaceHostAccess(): HostAccess
     {
         $access = [
             ...self::looking(),
-            ...self::changing(),
-            ...self::running(),
+            ShellAccess::Create,
+            ShellAccess::Edit,
+            ShellAccess::Delete,
+            ShellAccess::Execute,
+            ShellAccess::Test,
+            ShellAccess::Build,
         ];
 
         return HostAccess::root('.', $access);
