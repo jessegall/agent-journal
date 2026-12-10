@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Bus;
 
 use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Bus\Contracts\CommandMiddleware;
 use App\Engine\Bus\Exceptions\CommandInsideCommand;
 use App\Engine\Domains\DomainModel;
 use Generator;
@@ -13,22 +14,27 @@ use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Events\Dispatcher as EventDispatcher;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Pipeline\Pipeline;
 use Throwable;
 
 /**
- * Runs a command on its handler in a transaction of its own, then sends what the command's models raised and what its
+ * Runs a command through its middleware to its handler in a transaction of its own, then sends what the command's models raised and what its
  * handler yielded, in order, once the transaction has committed.
  */
 final class CommandBus
 {
     private Command|null $running = null;
 
+    /**
+     * @param  list<CommandMiddleware>  $middleware  the steps every command passes, in order, as the engine's service
+     *                                               provider registers them
+     */
     public function __construct(
         private readonly Container $container,
         private readonly HandlerRegistry $handlers,
-        private readonly TargetResolver $targets,
         private readonly MessageCollector $messages,
         private readonly ConnectionInterface $database,
+        private readonly array $middleware,
     ) {}
 
     /**
@@ -66,11 +72,19 @@ final class CommandBus
 
     private function run(Command $command): mixed
     {
-        $handlerClass = $this->handlers->handlerOf($command::class);
-        $handler = $this->container->make($handlerClass);
-        $arguments = $this->targets->argumentsFor($command, $handlerClass);
+        $handler = $this->handlers->handlerOf($command::class);
+        $pending = new PendingCommand($command, $handler);
 
-        $result = $handler->handle(...$arguments);
+        return new Pipeline($this->container)
+            ->send($pending)
+            ->through($this->middleware)
+            ->then($this->handle(...));
+    }
+
+    private function handle(PendingCommand $pending): mixed
+    {
+        $handler = $this->container->make($pending->handler);
+        $result = $handler->handle(...$pending->arguments);
 
         if (! $result instanceof Generator) {
             return $result;

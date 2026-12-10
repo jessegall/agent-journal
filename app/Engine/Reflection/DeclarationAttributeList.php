@@ -8,9 +8,6 @@ use App\Engine\Reflection\Enums\AttributeMatch;
 use App\Engine\Reflection\Exceptions\AttributeMissing;
 use Closure;
 use ReflectionAttribute;
-use App\Engine\Reflection\AttributeList;
-use App\Engine\Reflection\AttributeOccurrence;
-use App\Engine\Reflection\AttributeEntry;
 
 /**
  * The attributes written on one declaration: every occurrence read once in PHP's order, and each selection by class

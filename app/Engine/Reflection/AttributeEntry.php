@@ -6,7 +6,6 @@ namespace App\Engine\Reflection;
 
 use App\Engine\Reflection\Exceptions\AttributeBuiltRecursively;
 use App\Engine\Reflection\Exceptions\AttributeTypeUnexpected;
-use App\Engine\Reflection\AttributeOccurrence;
 
 /**
  * One attribute of a selection, seen as the class the selection asked for: its name and arguments without building

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Engine\Reflection;
 
 use App\Engine\Reflection\Exceptions\QuestionNotNegatable;
-use App\Engine\Reflection\Reflector;
 
 /**
  * A Reflector's yes-or-no questions turned around, so a caller reads $type->not()->is(X) instead of a bang. It asks

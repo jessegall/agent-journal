@@ -6,9 +6,10 @@ namespace App\Engine\Domains;
 
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Bus\CommandBus;
+use App\Engine\Bus\Contracts\CommandMiddleware;
 use App\Engine\Bus\HandlerRegistry;
 use App\Engine\Bus\MessageCollector;
-use App\Engine\Bus\TargetResolver;
+use App\Engine\Bus\Middleware\TargetResolverMiddleware;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\ServiceProvider;
 
@@ -18,11 +19,21 @@ use Illuminate\Support\ServiceProvider;
  */
 final class RebuiltDomainServiceProvider extends ServiceProvider
 {
+    /**
+     * The middleware every command passes on its way to its handler, in order.
+     *
+     * @var list<class-string<CommandMiddleware>>
+     */
+    private const array MIDDLEWARE = [
+        TargetResolverMiddleware::class,
+    ];
+
     public function register(): void
     {
         $this->app->singleton(DomainRegistry::class, fn () => DomainRegistry::fromBootstrap($this->app->basePath()));
         $this->app->singleton(HandlerRegistry::class);
-        $this->app->singleton(TargetResolver::class);
+        $this->app->singleton(TargetResolverMiddleware::class);
+        $this->app->when(CommandBus::class)->needs('$middleware')->give($this->middleware(...));
         $this->app->scoped(MessageCollector::class);
         $this->app->scoped(CurrentActor::class);
         $this->app->scoped(CommandBus::class);
@@ -43,5 +54,13 @@ final class RebuiltDomainServiceProvider extends ServiceProvider
                 }
             }
         }
+    }
+
+    /**
+     * @return list<CommandMiddleware>
+     */
+    private function middleware(): array
+    {
+        return array_map($this->app->make(...), self::MIDDLEWARE);
     }
 }

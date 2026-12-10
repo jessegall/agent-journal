@@ -10,7 +10,6 @@ use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
 use ReflectionParameter;
-use App\Engine\Reflection\DeclarationAttributeList;
 
 /**
  * One parameter of a reflected method as PHP declares it: its name, position, type and attributes.

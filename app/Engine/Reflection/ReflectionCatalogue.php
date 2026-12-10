@@ -7,7 +7,6 @@ namespace App\Engine\Reflection;
 use App\Engine\Reflection\Exceptions\ClassMissing;
 use Closure;
 use ReflectionClass;
-use App\Engine\Reflection\Reflector;
 
 /**
  * The Reflector per loaded type in this catalogue, found by any spelling PHP accepts for that type: its name, an

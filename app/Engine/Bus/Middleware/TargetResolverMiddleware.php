@@ -2,15 +2,19 @@
 
 declare(strict_types=1);
 
-namespace App\Engine\Bus;
+namespace App\Engine\Bus\Middleware;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\KeyedActor;
 use App\Engine\Bus\Attributes\AuthenticatedActor;
 use App\Engine\Bus\Attributes\Child;
 use App\Engine\Bus\Attributes\Target;
+use App\Engine\Bus\Command;
+use App\Engine\Bus\CommandHandler;
+use App\Engine\Bus\Contracts\CommandMiddleware;
 use App\Engine\Bus\Exceptions\ActorRefused;
 use App\Engine\Bus\Exceptions\TargetUnresolved;
+use App\Engine\Bus\PendingCommand;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\DomainModel;
 use App\Engine\Domains\RootModel;
@@ -18,21 +22,29 @@ use App\Engine\Reflection\DeclaredType;
 use App\Engine\Reflection\ReflectedParameter;
 use App\Engine\Reflection\ReflectedProperty;
 use App\Engine\Reflection\Reflector;
+use Closure;
 
 /**
- * The bus's middleware step that turns a command into the arguments of its handler: it loads and locks every root the
+ * The bus's first middleware, which turns a command into the arguments of its handler: it loads and locks every root the
  * command targets, finds every child through its root, makes the command's actor and every actor target, and binds
  * them, the Data and the command to handle()'s parameters.
  */
-final readonly class TargetResolver
+final readonly class TargetResolverMiddleware implements CommandMiddleware
 {
+    public function handle(PendingCommand $pending, Closure $next): mixed
+    {
+        $arguments = $this->argumentsFor($pending->command, $pending->handler);
+
+        return $next($pending->withArguments($arguments));
+    }
+
     /**
      * The arguments of the handler's handle() for the command, in order.
      *
      * @param  class-string<CommandHandler>  $handler
      * @return list<mixed>
      */
-    public function argumentsFor(Command $command, string $handler): array
+    private function argumentsFor(Command $command, string $handler): array
     {
         $values = $this->valuesOf($command);
         $parameters = Reflector::of($handler)->method('handle')->parameters();

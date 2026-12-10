@@ -11,10 +11,6 @@ use PhpOption\Option;
 use PhpOption\Some;
 use PropertyHookType;
 use ReflectionProperty;
-use App\Engine\Reflection\DeclarationAttributeList;
-use App\Engine\Reflection\DeclaredType;
-use App\Engine\Reflection\DocumentationComment;
-use App\Engine\Reflection\Reflector;
 
 /**
  * One property of a reflected class as PHP declares it: its name, visibility, type, docblock, declaring class and

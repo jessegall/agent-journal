@@ -7,7 +7,6 @@ namespace App\Engine\Reflection;
 use App\Engine\Reflection\Concerns\InspectsDeclaredAttributes;
 use ReflectionEnumUnitCase;
 use UnitEnum;
-use App\Engine\Reflection\DeclarationAttributeList;
 
 /**
  * One case of a reflected enum as PHP declares it: its name, the case itself and its attributes, read once.
