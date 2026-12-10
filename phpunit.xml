@@ -21,6 +21,9 @@
             <directory>domain/Inboxes/tests</directory>
             <directory>domain/Plans/tests</directory>
             <directory>domain/Rules/tests</directory>
+            <directory>domain/Memory/tests</directory>
+            <directory>domain/Questions/tests</directory>
+            <directory>domain/Documents/tests</directory>
             <directory>domain/Tasks/tests</directory>
         </testsuite>
         <!-- The old code's suites below run only when named by their testsuite option. -->
@@ -32,6 +35,9 @@
             <exclude>domain/Inboxes/tests</exclude>
             <exclude>domain/Plans/tests</exclude>
             <exclude>domain/Rules/tests</exclude>
+            <exclude>domain/Memory/tests</exclude>
+            <exclude>domain/Questions/tests</exclude>
+            <exclude>domain/Documents/tests</exclude>
             <exclude>domain/Tasks/tests</exclude>
         </testsuite>
         <testsuite name="Entry">
@@ -53,6 +59,9 @@
             <exclude>domain/Inboxes/tests</exclude>
             <exclude>domain/Plans/tests</exclude>
             <exclude>domain/Rules/tests</exclude>
+            <exclude>domain/Memory/tests</exclude>
+            <exclude>domain/Questions/tests</exclude>
+            <exclude>domain/Documents/tests</exclude>
             <exclude>domain/Tasks/tests</exclude>
         </testsuite>
         <testsuite name="Machinery">

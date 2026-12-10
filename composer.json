@@ -52,8 +52,6 @@
             "App\\": "app/",
             "Domain\\Chat\\": "domain/Chat/src/",
             "Domain\\Documents\\": "domain/Documents/src/",
-            "Domain\\Documents\\Database\\Factories\\": "domain/Documents/database/factories/",
-            "Domain\\Documents\\Database\\Seeders\\": "domain/Documents/database/seeders/",
             "Domain\\Memory\\": "domain/Memory/src/",
             "Domain\\Plans\\": "domain/Plans/src/",
             "Domain\\Comments\\": "domain/Comments/src/",

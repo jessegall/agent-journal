@@ -1,0 +1,34 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Documents\Tests\Pages;
+
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Documents\Data\CreateDocumentData;
+use Domain\Documents\DocumentsDomain;
+use Domain\Documents\Http\Pages\DocumentsIndexPage;
+use Domain\Documents\Resources\DocumentResource;
+use Inertia\Testing\AssertableInertia;
+
+#[Tests(DocumentsIndexPage::class)]
+final class DocumentsIndexPageTest extends EngineTestCase
+{
+    public function test_the_documents_show_newest_number_first(): void
+    {
+        $this->document();
+        $newest = $this->document();
+
+        $this->get('/documents')->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('documents/Index')
+            ->where('frame.title', 'Documents')
+            ->has('results.items', 2)
+            ->where('results.items.0.key', $newest->id));
+    }
+
+    private function document(): DocumentResource
+    {
+        return $this->domain(DocumentsDomain::class)->create($this->actor(), new CreateDocumentData('Domain blueprint', 'How every domain is built.', '# Domain blueprint'));
+    }
+}
