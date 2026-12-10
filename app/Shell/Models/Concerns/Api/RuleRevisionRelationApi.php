@@ -9,5 +9,7 @@ namespace App\Shell\Models\Concerns\Api;
  */
 trait RuleRevisionRelationApi
 {
+    use RuleRevisionResultReceiptsApi;
+    use RuleRevisionActiveRevisionClassificationRulesApi;
     use RuleRevisionOutputAssessmentsApi;
 }

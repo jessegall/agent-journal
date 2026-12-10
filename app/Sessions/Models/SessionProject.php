@@ -189,6 +189,16 @@ final class SessionProject extends JournalModel implements SessionRecord
         return Accessor::get(fn () => new SessionProjectVersion($this->id, $this->session_id, $this->project_id, $this->revision));
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<AgentSession, $this>
+     */
+    public function agentSession(): BelongsTo
+    {
+        return $this->belongsTo(AgentSession::class, 'session_id');
+    }
+
     // ----------[ Internals ]----------
 
     /**

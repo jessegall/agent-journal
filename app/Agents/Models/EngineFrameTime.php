@@ -67,6 +67,16 @@ final class EngineFrameTime extends JournalModel
         return EngineFrameTimeResource::from($this);
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<StackMeasurementLog, $this>
+     */
+    public function stackMeasurementLog(): BelongsTo
+    {
+        return $this->belongsTo(StackMeasurementLog::class, 'stack_id', 'stack_id');
+    }
+
     // ----------[ Internals ]----------
 
     /**

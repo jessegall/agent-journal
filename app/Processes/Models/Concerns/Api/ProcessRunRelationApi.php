@@ -20,11 +20,8 @@ trait ProcessRunRelationApi
     use ProcessRunProcessOutputsApi;
     use ProcessRunResultReceiptsApi;
     use ProcessRunRunResultConflictsApi;
-    use ProcessRunShellRequestApi;
-    use ProcessRunShellRequestReaderProofsApi;
-    use ProcessRunShellRequestReaderRevisionsApi;
-    use ProcessRunShellRequestRuleProposalsApi;
     use ProcessRunProjectApi;
+    use ProcessRunProjectHostMachineFoldersApi;
     use ProcessRunProjectActivityEntriesApi;
     use ProcessRunProjectAgentProjectsApi;
     use ProcessRunProjectAgentsApi;
@@ -33,10 +30,14 @@ trait ProcessRunRelationApi
     use ProcessRunProjectModuleRuleBundlesApi;
     use ProcessRunProjectOutputAssessmentsApi;
     use ProcessRunProjectProcessRunsApi;
+    use ProcessRunProjectReaderProofsApi;
+    use ProcessRunProjectReaderRevisionsApi;
+    use ProcessRunProjectRuleProposalsApi;
     use ProcessRunProjectRuleRevisionsApi;
     use ProcessRunProjectSessionProjectsApi;
     use ProcessRunProjectSharesApi;
     use ProcessRunProjectShellCommandClassificationsApi;
+    use ProcessRunProjectShellRequestsApi;
     use ProcessRunProjectProjectWorktreesApi;
     use ProcessRunProjectRetainedProjectWorktreesApi;
     use ProcessRunProjectRemovingProjectWorktreesApi;

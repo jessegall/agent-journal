@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Skills\Models;
 
 use App\Actors\ActorReference;
+use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\JournalModel;
@@ -22,6 +23,7 @@ use App\Support\Data\RecordIdentity;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * One proven read of a whole skill by a session's agent: every read is a row, so a second read after a compaction is a
@@ -103,6 +105,24 @@ final class SkillReadEntry extends JournalModel implements SessionRecord
     public function asResource(): SkillReadEntryResource
     {
         return SkillReadEntryResource::from($this);
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<Agent, $this>
+     */
+    public function agent(): BelongsTo
+    {
+        return $this->belongsTo(Agent::class);
+    }
+
+    /**
+     * @return BelongsTo<AgentSession, $this>
+     */
+    public function agentSession(): BelongsTo
+    {
+        return $this->belongsTo(AgentSession::class, 'session_id');
     }
 
     // ----------[ Internals ]----------

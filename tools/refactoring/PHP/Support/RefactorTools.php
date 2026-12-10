@@ -21,6 +21,7 @@ use Tools\Refactoring\PHP\Tools\HoistArguments;
 use Tools\Refactoring\PHP\Tools\IdOnlyReads;
 use Tools\Refactoring\PHP\Tools\InlineIfConditions;
 use Tools\Refactoring\PHP\Tools\InteractsWithBus;
+use Tools\Refactoring\PHP\Tools\InverseRelations;
 use Tools\Refactoring\PHP\Tools\MergeCommands;
 use Tools\Refactoring\PHP\Tools\ModelAnswersToAccessors;
 use Tools\Refactoring\PHP\Tools\MoveClasses;
@@ -31,9 +32,9 @@ use Tools\Refactoring\PHP\Tools\NameTernaries;
 use Tools\Refactoring\PHP\Tools\PlaceClasses;
 use Tools\Refactoring\PHP\Tools\PrintNameWords;
 use Tools\Refactoring\PHP\Tools\RecordToolFixtures;
-use Tools\Refactoring\PHP\Tools\RemoveMethods;
 use Tools\Refactoring\PHP\Tools\RelationTraits;
 use Tools\Refactoring\PHP\Tools\RemoveDeadClasses;
+use Tools\Refactoring\PHP\Tools\RemoveMethods;
 use Tools\Refactoring\PHP\Tools\RenameDataKeys;
 use Tools\Refactoring\PHP\Tools\RenameMember;
 use Tools\Refactoring\PHP\Tools\RenameNames;
@@ -81,6 +82,7 @@ final class RefactorTools
         'tool-test-sections' => ToolTestSections::class,
         'record-tool-fixtures' => RecordToolFixtures::class,
         'remove-methods' => RemoveMethods::class,
+        'inverse-relations' => InverseRelations::class,
         'relation-traits' => RelationTraits::class,
         'rename' => RenameNames::class,
         'accept-screen-texts' => AcceptScreenTexts::class,

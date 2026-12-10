@@ -11,6 +11,7 @@ use App\Models\Support\JournalModel;
 use App\Records\RecordMetadata;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
@@ -61,5 +62,13 @@ final class StackMeasurementLog extends JournalModel
     public function frameTimes(): HasMany
     {
         return $this->hasMany(EngineFrameTime::class, 'stack_id', 'stack_id');
+    }
+
+    /**
+     * @return BelongsTo<AgentStackRecord, $this>
+     */
+    public function agentStackRecord(): BelongsTo
+    {
+        return $this->belongsTo(AgentStackRecord::class, 'stack_id');
     }
 }

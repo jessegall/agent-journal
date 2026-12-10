@@ -12,4 +12,5 @@ trait SessionTurnRelationApi
     use SessionTurnOriginReceiptsApi;
     use SessionTurnNewestCarriedMessageApi;
     use SessionTurnKillingRestartApi;
+    use SessionTurnAgentRestartsApi;
 }

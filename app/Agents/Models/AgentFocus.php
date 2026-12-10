@@ -17,6 +17,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property string $id
@@ -125,6 +126,16 @@ final class AgentFocus extends JournalModel
     protected function record(): Attribute
     {
         return Accessor::get(fn () => new RecordIdentity($this->focused_type, $this->focused_id));
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<Agent, $this>
+     */
+    public function agent(): BelongsTo
+    {
+        return $this->belongsTo(Agent::class);
     }
 
     // ----------[ Scopes ]----------

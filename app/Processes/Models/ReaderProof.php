@@ -105,6 +105,14 @@ final class ReaderProof extends JournalModel implements ProjectOwned
         return $this->belongsTo(RuleProposalRevision::class, 'rule_proposal_revision_id');
     }
 
+    /**
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class, 'project_id');
+    }
+
     // ----------[ Asserts ]----------
 
     /**

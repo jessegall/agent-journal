@@ -27,6 +27,7 @@ trait AgentSessionRelationApi
     use AgentSessionStackApi;
     use AgentSessionAuthorizedStackApi;
     use AgentSessionProjectApi;
+    use AgentSessionProjectHostMachineFoldersApi;
     use AgentSessionProjectActivityEntriesApi;
     use AgentSessionProjectAgentProjectsApi;
     use AgentSessionProjectAgentsApi;
@@ -50,10 +51,12 @@ trait AgentSessionRelationApi
     use AgentSessionProjectRetainedProjectWorktreesApi;
     use AgentSessionProjectRemovingProjectWorktreesApi;
     use AgentSessionProjectProjectLinksApi;
+    use AgentSessionTurnDispatchApi;
     use AgentSessionAgentWaitingPendingAgentMessagesApi;
     use AgentSessionAgentRecordAgentProjectsApi;
     use AgentSessionAgentRunningAgentSessionsApi;
     use AgentSessionAgentMembershipInboxMembersApi;
+    use AgentSessionAgentAgentSessionsApi;
     use AgentSessionAgentAgentStopsApi;
     use AgentSessionAgentAgentToolCallsApi;
 }

@@ -147,6 +147,14 @@ final class ChatMessage extends JournalModel
         return $this->morphTo();
     }
 
+    /**
+     * @return BelongsTo<Chat, $this>
+     */
+    public function chat(): BelongsTo
+    {
+        return $this->belongsTo(Chat::class, 'inbox_id');
+    }
+
     // ----------[ Asserts ]----------
 
     /**

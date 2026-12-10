@@ -728,6 +728,30 @@ class Agent extends JournalModel implements
         return $this->hasMany(InboxMember::class, 'actor_id')->ofActorType(self::storedType());
     }
 
+    /**
+     * @return HasMany<AgentProject, $this>
+     */
+    public function agentProjects(): HasMany
+    {
+        return $this->hasMany(AgentProject::class, 'agent_id');
+    }
+
+    /**
+     * @return HasMany<AgentSession, $this>
+     */
+    public function agentSessions(): HasMany
+    {
+        return $this->hasMany(AgentSession::class);
+    }
+
+    /**
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class, 'project_id');
+    }
+
     // ----------[ Asserts ]----------
 
     /**

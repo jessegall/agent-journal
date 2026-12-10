@@ -93,6 +93,16 @@ final class ProcessCard extends JournalModel
         return ProcessCardResource::from($this);
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<Chat, $this>
+     */
+    public function chat(): BelongsTo
+    {
+        return $this->belongsTo(Chat::class, 'inbox_id');
+    }
+
     // ----------[ Internals ]----------
 
     private function recordPresentation(RunPresentation $next, CarbonImmutable $firstShownAt): void

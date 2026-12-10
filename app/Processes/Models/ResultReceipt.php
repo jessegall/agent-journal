@@ -152,6 +152,16 @@ final class ResultReceipt extends JournalModel implements ProjectOwned
         ));
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class, 'project_id');
+    }
+
     // ----------[ Internals ]----------
 
     private function setVerifiedOutput(VerifiedOutput $verified, string $exitPolicyDigest): void

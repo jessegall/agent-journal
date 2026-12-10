@@ -21,6 +21,7 @@ use Domain\Chat\Resources\ActivityMarkResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * Something that happened beside the talk, marked in a chat: a skill an agent read, a memory it kept or weighed. A mark
@@ -170,6 +171,16 @@ final class ActivityMark extends JournalModel implements AuthoredModel
     protected function line(): Attribute
     {
         return Accessor::get(fn () => $this->shown->line);
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<Chat, $this>
+     */
+    public function chat(): BelongsTo
+    {
+        return $this->belongsTo(Chat::class, 'chat_id');
     }
 
     // ----------[ Scopes ]----------

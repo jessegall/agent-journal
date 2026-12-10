@@ -22,6 +22,7 @@ use App\Sessions\Support\StartProfileKey;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property string $id
@@ -118,6 +119,16 @@ final class SessionPolicy extends JournalModel implements SessionRecord
     private function assertUnedited(): never
     {
         throw SessionPolicyFrozen::forSession($this->session_id);
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<AgentSession, $this>
+     */
+    public function agentSession(): BelongsTo
+    {
+        return $this->belongsTo(AgentSession::class, 'session_id');
     }
 
     // ----------[ Internals ]----------

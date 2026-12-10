@@ -536,6 +536,14 @@ final class Share extends JournalModel implements KeptGrant, Numbered, ProjectOw
         return $this->members()->ofScopeVersion($this->scope_version)->stillApproved();
     }
 
+    /**
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class, 'project_id');
+    }
+
     // ----------[ Asserts ]----------
 
     /**

@@ -19,7 +19,9 @@ use App\Projects\Models\Project;
 use App\Records\Concerns\CountsPivotLoads;
 use App\Records\Concerns\RaisesEvents;
 use App\Records\Events\LinkRemoved;
+use App\Records\Models\Concerns\Api\LinkRelationApi;
 use App\Records\Policies\RecordLinkPolicy;
+use App\Sharing\Models\ShareMember;
 use App\Support\Concerns\OrdersById;
 use App\Support\Data\RecordIdentity;
 use Carbon\CarbonImmutable;
@@ -28,6 +30,8 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphPivot;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 
@@ -54,6 +58,7 @@ final class Link extends MorphPivot implements EventSource, Identifiable, Lockin
     use CountsPivotLoads;
     use HasUlidKey;
     use Linkable;
+    use LinkRelationApi;
     use OrdersById;
     use ProjectOrGlobalMembership;
     use RaisesEvents;
@@ -189,6 +194,22 @@ final class Link extends MorphPivot implements EventSource, Identifiable, Lockin
     public function target(): MorphTo
     {
         return $this->morphTo();
+    }
+
+    /**
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class, 'project_id');
+    }
+
+    /**
+     * @return HasMany<ShareMember, $this>
+     */
+    public function shareMembers(): HasMany
+    {
+        return $this->hasMany(ShareMember::class);
     }
 
     // ----------[ Internals ]----------

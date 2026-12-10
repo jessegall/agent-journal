@@ -536,6 +536,22 @@ final class SegmentRun extends JournalModel
         return $this->hasMany(OutputChunk::class)->orderBy('id');
     }
 
+    /**
+     * @return HasMany<OutputChunk, $this>
+     */
+    public function outputChunks(): HasMany
+    {
+        return $this->hasMany(OutputChunk::class, 'segment_run_id');
+    }
+
+    /**
+     * @return BelongsTo<ProcessRun, $this>
+     */
+    public function processRun(): BelongsTo
+    {
+        return $this->belongsTo(ProcessRun::class);
+    }
+
     // ----------[ Asserts ]----------
 
     /**

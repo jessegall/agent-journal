@@ -18,6 +18,7 @@ use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\MassPrunable;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property string $id
@@ -106,6 +107,16 @@ final class RetainedPage extends JournalModel implements Prunable
     public function prunable(): Builder
     {
         return self::query()->withoutGlobalScope(AgentSessionScope::class)->expired();
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<AgentSession, $this>
+     */
+    public function agentSession(): BelongsTo
+    {
+        return $this->belongsTo(AgentSession::class, 'session_id');
     }
 
     // ----------[ Scopes ]----------

@@ -24,6 +24,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\MassPrunable;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
@@ -196,6 +197,14 @@ final class ProjectExportAttempt extends JournalModel implements Prunable, RootM
     public function linkedFolder(): HasOne
     {
         return $this->hasOne(HostMachineFolder::class, 'key_digest', 'folder_key_digest')->acrossActors()->linked();
+    }
+
+    /**
+     * @return BelongsTo<HostMachineFolder, $this>
+     */
+    public function hostMachineFolder(): BelongsTo
+    {
+        return $this->belongsTo(HostMachineFolder::class, 'folder_key_digest', 'key_digest');
     }
 
     // ----------[ Asserts ]----------

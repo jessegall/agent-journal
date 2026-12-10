@@ -22,6 +22,7 @@ use App\Shell\Resources\ShellCommandClassificationResource;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * The group an agent put a program no rule knows into, in one project: once classified, running the program no longer
@@ -112,6 +113,16 @@ final class ShellCommandClassification extends JournalModel implements EventSour
     public function asResource(): ShellCommandClassificationResource
     {
         return ShellCommandClassificationResource::from($this);
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class, 'project_id');
     }
 
     // ----------[ Internals ]----------

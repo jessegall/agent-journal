@@ -16,23 +16,19 @@ trait ShellRequestRelationApi
     use ShellRequestRuleProposalsApi;
     use ShellRequestSampledSegmentsApi;
     use ShellRequestProposalRevisionsApi;
-    use ShellRequestProcessRunApi;
-    use ShellRequestProcessRunRunOutcomesApi;
-    use ShellRequestProcessRunSegmentRunsApi;
-    use ShellRequestProcessRunRecentlyWrittenSegmentRunsApi;
-    use ShellRequestProcessRunProcessEventsApi;
-    use ShellRequestProcessRunEvidenceReadsApi;
-    use ShellRequestProcessRunProcessOutputsApi;
-    use ShellRequestProcessRunResultReceiptsApi;
-    use ShellRequestProcessRunRunResultConflictsApi;
     use ShellRequestProjectApi;
+    use ShellRequestProjectHostMachineFoldersApi;
     use ShellRequestProjectActivityEntriesApi;
     use ShellRequestProjectAgentProjectsApi;
     use ShellRequestProjectAgentsApi;
     use ShellRequestProjectClassificationRulesApi;
+    use ShellRequestProjectEvidenceReadsApi;
     use ShellRequestProjectProjectFoldersApi;
     use ShellRequestProjectModuleRuleBundlesApi;
     use ShellRequestProjectOutputAssessmentsApi;
+    use ShellRequestProjectProcessOutputsApi;
+    use ShellRequestProjectProcessRunsApi;
+    use ShellRequestProjectResultReceiptsApi;
     use ShellRequestProjectRuleRevisionsApi;
     use ShellRequestProjectSessionProjectsApi;
     use ShellRequestProjectSharesApi;
@@ -42,4 +38,9 @@ trait ShellRequestRelationApi
     use ShellRequestProjectRetainedProjectWorktreesApi;
     use ShellRequestProjectRemovingProjectWorktreesApi;
     use ShellRequestProjectProjectLinksApi;
+    use ShellRequestProcessRunRunOutcomesApi;
+    use ShellRequestProcessRunSegmentRunsApi;
+    use ShellRequestProcessRunRecentlyWrittenSegmentRunsApi;
+    use ShellRequestProcessRunProcessEventsApi;
+    use ShellRequestProcessRunRunResultConflictsApi;
 }

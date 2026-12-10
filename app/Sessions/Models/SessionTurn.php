@@ -30,6 +30,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use PhpOption\Option;
@@ -403,6 +404,30 @@ final class SessionTurn extends JournalModel implements SessionRecord
     public function killingRestart(): HasOne
     {
         return $this->hasOne(AgentRestart::class, 'turn_id')->whereNotNull('kill_requested_at');
+    }
+
+    /**
+     * @return HasMany<AgentRestart, $this>
+     */
+    public function agentRestarts(): HasMany
+    {
+        return $this->hasMany(AgentRestart::class, 'turn_id');
+    }
+
+    /**
+     * @return BelongsTo<AgentSession, $this>
+     */
+    public function agentSession(): BelongsTo
+    {
+        return $this->belongsTo(AgentSession::class, 'session_id');
+    }
+
+    /**
+     * @return BelongsTo<TurnDispatch, $this>
+     */
+    public function turnDispatch(): BelongsTo
+    {
+        return $this->belongsTo(TurnDispatch::class, 'id', 'id');
     }
 
     // ----------[ Internals ]----------

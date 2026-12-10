@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Inboxes\Models;
 
+use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\StoredActor;
 use App\Agents\Contracts\EditorBinding;
+use App\Agents\Models\Agent;
 use App\Assignments\Contracts\Assignee;
 use App\Inboxes\Contracts\LabelledInbox;
 use App\Inboxes\Dtos\InboxMemberGroup;
@@ -310,6 +312,22 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
     public function memberSet(): HasOne
     {
         return $this->hasOne(InboxMemberSet::class);
+    }
+
+    /**
+     * @return HasMany<User, $this>
+     */
+    public function defaultInboxUsers(): HasMany
+    {
+        return $this->hasMany(User::class, 'default_inbox_id');
+    }
+
+    /**
+     * @return HasMany<Agent, $this>
+     */
+    public function defaultInboxAgents(): HasMany
+    {
+        return $this->hasMany(Agent::class, 'default_inbox_id');
     }
 
     // ----------[ Internals ]----------

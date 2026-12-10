@@ -21,6 +21,7 @@ use Domain\Tasks\Resources\TaskDependencyResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
@@ -184,6 +185,16 @@ final class TaskDependency extends JournalModel
     public function asResource(): TaskDependencyResource
     {
         return TaskDependencyResource::from($this);
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<Task, $this>
+     */
+    public function dependentTask(): BelongsTo
+    {
+        return $this->belongsTo(Task::class, 'dependent_task_id');
     }
 
     // ----------[ Internals ]----------

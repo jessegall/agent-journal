@@ -17,6 +17,7 @@ use App\Sessions\Resources\SessionDriverResource;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * A session's kept driver: the one provider process that runs the session's turns between them, in its container. A
@@ -259,6 +260,16 @@ final class SessionDriver extends JournalModel implements SessionRecord
     public function asResource(): SessionDriverResource
     {
         return SessionDriverResource::from($this);
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<AgentSession, $this>
+     */
+    public function agentSession(): BelongsTo
+    {
+        return $this->belongsTo(AgentSession::class, 'session_id');
     }
 
     // ----------[ Internals ]----------

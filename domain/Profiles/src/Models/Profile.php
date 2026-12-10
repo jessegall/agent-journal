@@ -259,6 +259,14 @@ final class Profile extends JournalModel implements RootModel
         return $this->belongsTo(ProfileRevision::class, 'current_revision_id');
     }
 
+    /**
+     * @return HasMany<ProfileSkill, $this>
+     */
+    public function profileSkills(): HasMany
+    {
+        return $this->hasMany(ProfileSkill::class, 'profile_id');
+    }
+
     // ----------[ Asserts ]----------
 
     /**

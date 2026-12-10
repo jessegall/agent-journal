@@ -265,6 +265,14 @@ final class Project extends JournalModel implements RootModel
         return $this->hasOne(HostMachineFolder::class)->acrossActors()->linked();
     }
 
+    /**
+     * @return HasMany<HostMachineFolder, $this>
+     */
+    public function hostMachineFolders(): HasMany
+    {
+        return $this->hasMany(HostMachineFolder::class, 'project_id');
+    }
+
     // ----------[ Internals ]----------
 
     private static function mountedAt(string $folderName): string
