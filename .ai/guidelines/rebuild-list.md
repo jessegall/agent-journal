@@ -14,6 +14,8 @@ The journal is being rewritten from scratch, part by part, on the new engine (`a
 
 ## Doing
 
+- **Actors**, the root the inboxes stand on: the engine's `Actor` interface (`getKey()`), a stand-in that gives an
+  actor a random UUID for now, and a very small Actors domain that only creates an actor (doc 281).
 - **Inboxes** (with messages, members, readers and uploads), replacing `app/Inboxes` and `app/Messages`: doc 282.
 
 ## To do
@@ -27,7 +29,7 @@ Engine parts, which the new domains stand on:
 
 Core subjects, each becoming a domain or an engine part when it is rebuilt:
 
-- **Access** (users, sign-in), **Accounts**, **Actors**, **Agents**, **Assignments**, **Docker**, **Drivers**,
+- **Access** (users, sign-in), **Accounts**, **Agents**, **Assignments**, **Docker**, **Drivers**,
   **Installation**, **Mcp**, **Notifications**, **Processes**, **Projects**, **Records**, **Search**, **Sessions**,
   **Settings**, **Setups**, **Sharing**, **Shell**, **Skills**, **States**.
 - **Http**, **Console**, **Data**, **Providers** and **Support**: the pages, console commands, values, providers and
