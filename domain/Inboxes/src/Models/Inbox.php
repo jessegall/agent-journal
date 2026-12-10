@@ -8,7 +8,9 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
+use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordReaderData;
+use App\Http\Data\ScrolledLinesData;
 use App\Http\Enums\Icon;
 use App\Http\Pages\Contracts\ShowsAsListItem;
 use App\Http\Pages\Contracts\ShowsAsRecordReader;
@@ -42,6 +44,16 @@ final class Inbox extends RootModel implements ShowsAsListItem, ShowsAsRecordRea
     private const string READER_MESSAGES = 'Messages';
 
     private const string READER_MEMBERS = 'Members';
+
+    /**
+     * The most messages one page of the inbox's reader shows; scrolling down reads the next page.
+     */
+    private const int MESSAGE_PAGE_LIMIT = 50;
+
+    /**
+     * The query value that names the page of messages, apart from the list's own page.
+     */
+    private const string MESSAGES_PAGE_NAME = 'messages_page';
 
     // ----------[ Constructors ]----------
 
@@ -120,16 +132,27 @@ final class Inbox extends RootModel implements ShowsAsListItem, ShowsAsRecordRea
     }
 
     /**
-     * The inbox with its messages, newest first, and its members.
+     * The inbox with its members; its messages scroll below it.
      */
     public function toRecordReader(): RecordReaderData
     {
-        $messages = $this->messages()->newestFirst()->get()->map->toReaderLine()->all();
         $members = $this->members()->get()->map->toReaderLine()->all();
 
         return RecordReaderData::titled($this->label)
-            ->withSection(self::READER_MESSAGES, $messages)
             ->withSection(self::READER_MEMBERS, $members);
+    }
+
+    /**
+     * One page of the inbox's messages, newest first, as lines that grow by a page as the reader scrolls.
+     */
+    public function toScrolledMessages(): ScrolledLinesData
+    {
+        $page = $this->messages()
+            ->newestFirst()
+            ->simplePaginate(self::MESSAGE_PAGE_LIMIT, pageName: self::MESSAGES_PAGE_NAME)
+            ->through(static fn (Message $message): ReaderLineData => $message->toReaderLine());
+
+        return ScrolledLinesData::ofPage(self::READER_MESSAGES, $page);
     }
 
     /**

@@ -1,0 +1,52 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Data;
+
+use Illuminate\Contracts\Pagination\Paginator;
+use Inertia\ProvidesScrollMetadata;
+use Inertia\ScrollMetadata;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Data;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * One page of a long list of reader lines under its title, which grows by a page as the reader scrolls.
+ */
+#[TypeScript]
+final class ScrolledLinesData extends Data
+{
+    /**
+     * @param  list<ReaderLineData>  $items
+     */
+    public function __construct(
+        public readonly string $title,
+        #[DataCollectionOf(ReaderLineData::class)]
+        public readonly array $items,
+        #[Hidden]
+        public readonly ProvidesScrollMetadata $scroll,
+    ) {}
+
+    /**
+     * The lines of one page of a paginated read, with the pages before and after it.
+     *
+     * @param  Paginator<int, ReaderLineData>  $page
+     */
+    public static function ofPage(string $title, Paginator $page): self
+    {
+        $items = array_values($page->items());
+        $scroll = ScrollMetadata::fromPaginator($page);
+
+        return new self($title, $items, $scroll);
+    }
+
+    /**
+     * Where the page sits among the others, for Inertia's infinite scroll.
+     */
+    public function scroll(): ProvidesScrollMetadata
+    {
+        return $this->scroll;
+    }
+}

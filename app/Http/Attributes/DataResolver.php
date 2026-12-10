@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Attributes;
 
+use App\Http\Data\ScrolledLinesData;
 use App\Http\Live\LiveGroup;
 use App\Http\Live\ViewerChannel;
 use App\Http\Pages\Contracts\PageResolver;
@@ -16,6 +17,8 @@ use Inertia\DeferProp;
 use Inertia\LiveProp;
 use Inertia\OnceProp;
 use Inertia\OptionalProp;
+use Inertia\ProvidesScrollMetadata;
+use Inertia\ScrollProp;
 use Spatie\LaravelData\Attributes\InjectsPropertyValue;
 use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Support\Creation\CreationContext;
@@ -25,7 +28,7 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 /**
  * Fills a page's property with the value its resolver returns. The property's declared type says when: a plain type at
  * once, ClosureLazy when the prop is sent, OptionalProp when a partial reload asks for it, DeferProp after the page
- * shows, OnceProp once per client and AlwaysProp on every visit, partial ones too.
+ * shows, OnceProp once per client, AlwaysProp on every visit, partial ones too, and ScrollProp a page at a time.
  */
 #[Attribute(Attribute::TARGET_PROPERTY)]
 final readonly class DataResolver implements InjectsPropertyValue
@@ -40,7 +43,13 @@ final readonly class DataResolver implements InjectsPropertyValue
         OnceProp::class,
         AlwaysProp::class,
         LiveProp::class,
+        ScrollProp::class,
     ];
+
+    /**
+     * The field of a scrolled list that holds its items, the part a further page adds to.
+     */
+    private const string SCROLLED_ITEMS = 'items';
 
     /**
      * @param  class-string<PageResolver<mixed>>  $resolver
@@ -66,6 +75,7 @@ final readonly class DataResolver implements InjectsPropertyValue
             OnceProp::class => new OnceProp($read),
             AlwaysProp::class => new AlwaysProp($read),
             LiveProp::class => $this->liveProp($read),
+            ScrollProp::class => new ScrollProp($read, self::SCROLLED_ITEMS, self::scrollOf(...)),
             default => $read(),
         };
     }
@@ -88,6 +98,14 @@ final readonly class DataResolver implements InjectsPropertyValue
         $events = array_map(self::broadcastNameOf(...), $this->invalidatedBy);
 
         return new LiveProp($read, $events, $channel);
+    }
+
+    /**
+     * Where a scrolled list's page sits among the others.
+     */
+    private static function scrollOf(ScrolledLinesData $list): ProvidesScrollMetadata
+    {
+        return $list->scroll();
     }
 
     /**

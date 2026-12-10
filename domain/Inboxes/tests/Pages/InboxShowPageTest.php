@@ -26,12 +26,37 @@ final class InboxShowPageTest extends EngineTestCase
         $this->get("/inboxes/{$inbox->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->component('inboxes/Index')
             ->where('selectedKey', $inbox->id)
-            ->where('frame.slotComponent.path', 'components/reader/RecordReader')
+            ->where('frame.slotComponent.owner', 'Inboxes')
+            ->where('frame.slotComponent.path', 'components/reader/InboxReader')
             ->where('reader.title', 'Team')
-            ->has('reader.sections.0.lines', 2)
-            ->where('reader.sections.0.lines.0.text', 'Second')
-            ->has('reader.sections.1.lines', 1));
+            ->has('reader.sections', 1)
+            ->has('reader.sections.0.lines', 1)
+            ->has('messages.items', 2)
+            ->where('messages.items.0.text', 'Second'));
         $this->assertDatabaseCount('message_readers', 0);
+    }
+
+    public function test_scrolling_down_reads_the_next_page_of_older_messages(): void
+    {
+        $actor = $this->actor();
+        $inboxes = $this->domain(InboxesStore::class);
+        $inbox = $inboxes->create($actor, new CreateInboxData('Team'), [$actor]);
+
+        foreach (range(1, 51) as $number) {
+            $inboxes->createMessage($actor, $inbox->id, new CreateMessageData("Message text {$number}"));
+        }
+
+        $firstPage = $this->get("/inboxes/{$inbox->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('messages.items', 50)
+            ->where('messages.items.0.text', 'Message text 51'));
+        $nextPage = $this->get("/inboxes/{$inbox->id}?messages_page=2")->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('messages.items', 1)
+            ->where('messages.items.0.text', 'Message text 1'));
+
+        $this->assertSame(2, $firstPage->viewData('page')['scrollProps']['messages']['nextPage']);
+        $this->assertSame(1, $nextPage->viewData('page')['scrollProps']['messages']['previousPage']);
+        $this->assertNull($nextPage->viewData('page')['scrollProps']['messages']['nextPage']);
+        $this->assertContains('messages.items', $nextPage->viewData('page')['mergeProps']);
     }
 
     public function test_an_unknown_inbox_is_not_found(): void

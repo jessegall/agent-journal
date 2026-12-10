@@ -112,6 +112,12 @@ export type CursorPaginatorInterface<TKey, TValue> = CursorPaginator<TKey, TValu
 export type DockerfileImage = object;
 export type DriverExitReason = 'finished' | 'stopped' | 'lost';
 export type DriverOutputType = 'text' | 'turn_completed' | 'turn_failed';
+export type DriverRunHookCallResource = {
+readonly id: string,
+readonly number: number,
+readonly event: string,
+readonly payload: Record<string, any>,
+};
 export type DriverRunResource = {
 readonly id: string,
 readonly actorId: string,
@@ -344,6 +350,10 @@ readonly image: string,
 readonly command: string[],
 readonly workingFolder: string,
 readonly labels: Record<string, string>,
+};
+export type ScrolledLinesData = {
+readonly title: string,
+readonly items: ReaderLineData[],
 };
 export type SettingResource = {
 readonly key: string,

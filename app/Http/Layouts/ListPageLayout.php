@@ -40,6 +40,11 @@ abstract class ListPageLayout extends PageObject
 
     private const string RECORD_READER_PATH = 'components/reader/RecordReader';
 
+    /**
+     * The first part of every domain class's namespace; the second names the domain's folder.
+     */
+    private const string DOMAIN_NAMESPACE = 'Domain';
+
     #[Hidden, FromContainer(Request::class)]
     public Request $layoutRequest;
 
@@ -139,6 +144,21 @@ abstract class ListPageLayout extends PageObject
     final protected static function recordReader(): Option
     {
         $component = new PageComponentData(null, self::RECORD_READER_PATH);
+
+        return Some::create($component);
+    }
+
+    /**
+     * A component of the page's own owner, by its path from the owner's resources/js folder: the domain the page
+     * belongs to, or core.
+     *
+     * @return Option<PageComponentData>
+     */
+    final protected static function relativeComponent(string $path): Option
+    {
+        $namespace = explode('\\', static::class);
+        $owner = $namespace[0] === self::DOMAIN_NAMESPACE ? $namespace[1] : null;
+        $component = new PageComponentData($owner, $path);
 
         return Some::create($component);
     }

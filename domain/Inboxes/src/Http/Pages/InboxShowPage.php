@@ -4,11 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Inboxes\Http\Pages;
 
+use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\RecordReader;
+use App\Http\Data\PageComponentData;
 use App\Http\Data\RecordReaderData;
+use App\Http\Data\ScrolledLinesData;
 use App\Http\Layouts\Concerns\ShowsRecordReader;
 use Domain\Inboxes\Http\Layouts\InboxesPageLayout;
 use Domain\Inboxes\Http\Requests\InboxRequest;
+use Domain\Inboxes\Http\Resolvers\InboxMessagesDataResolver;
+use Inertia\ScrollProp;
+use PhpOption\Option;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -26,4 +32,17 @@ final class InboxShowPage extends InboxesPageLayout
 
     #[RecordReader(InboxRequest::class)]
     public RecordReaderData $reader;
+
+    #[DataResolver(InboxMessagesDataResolver::class)]
+    public ScrollProp|ScrolledLinesData $messages;
+
+    /**
+     * The inbox's own reader, which scrolls through its messages.
+     *
+     * @return Option<PageComponentData>
+     */
+    protected function slotComponent(): Option
+    {
+        return self::relativeComponent('components/reader/InboxReader');
+    }
 }
