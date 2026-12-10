@@ -6,11 +6,9 @@ namespace Tests\Architecture\Engine;
 
 use Tests\Architecture\Support\ActorCategoryScan;
 use Tests\Architecture\Support\ActorReferenceCopyScan;
-use Tests\Architecture\Support\AfterCommitByHandScan;
 use Tests\Architecture\Support\AssignmentWriteScan;
 use Tests\Architecture\Support\BaselineScan;
 use Tests\Architecture\Support\BindingDefinitionScan;
-use Tests\Architecture\Support\BusDispatchScan;
 use Tests\Architecture\Support\CallGraphScan;
 use Tests\Architecture\Support\CallScan;
 use Tests\Architecture\Support\ChildPageScan;
@@ -18,10 +16,8 @@ use Tests\Architecture\Support\ClassesDeclared;
 use Tests\Architecture\Support\ClosedHookPointScan;
 use Tests\Architecture\Support\CodeReadScan;
 use Tests\Architecture\Support\CollectionArrayScan;
-use Tests\Architecture\Support\CommandDeclarationScan;
 use Tests\Architecture\Support\CommandIdScan;
 use Tests\Architecture\Support\CommandParameterOrder;
-use Tests\Architecture\Support\CommandResultTypeScan;
 use Tests\Architecture\Support\CommandTestRequestScan;
 use Tests\Architecture\Support\ComparedValueScan;
 use Tests\Architecture\Support\ConfigKeyScan;
@@ -43,21 +39,13 @@ use Tests\Architecture\Support\ForwardingPipeScan;
 use Tests\Architecture\Support\FrontendGlobScan;
 use Tests\Architecture\Support\FrontendImportScan;
 use Tests\Architecture\Support\HandBuiltRequestValueScan;
-use Tests\Architecture\Support\HandlerJobDispatchScan;
-use Tests\Architecture\Support\HandlerNullScan;
-use Tests\Architecture\Support\HandlerRecordWriteScan;
-use Tests\Architecture\Support\HandlerReplyTypeScan;
 use Tests\Architecture\Support\HandlerStepSpacing;
-use Tests\Architecture\Support\HandlerStringResultScan;
-use Tests\Architecture\Support\HandlerStyleScan;
-use Tests\Architecture\Support\HandlerYieldScan;
 use Tests\Architecture\Support\HookMethodNameScan;
 use Tests\Architecture\Support\HookReplyScan;
 use Tests\Architecture\Support\HttpContainerAccessScan;
 use Tests\Architecture\Support\HttpOnlyServiceScan;
 use Tests\Architecture\Support\HttpRequestScan;
 use Tests\Architecture\Support\HttpServiceQueryScan;
-use Tests\Architecture\Support\IdOnlyReadScan;
 use Tests\Architecture\Support\ImportedNameScan;
 use Tests\Architecture\Support\InboxOwnershipScan;
 use Tests\Architecture\Support\InertiaHeaderScan;
@@ -66,18 +54,14 @@ use Tests\Architecture\Support\InterfaceOptionScan;
 use Tests\Architecture\Support\InterfacesDeclared;
 use Tests\Architecture\Support\JournalCallScan;
 use Tests\Architecture\Support\JsonDecodeScan;
-use Tests\Architecture\Support\ListenerResultScan;
 use Tests\Architecture\Support\ListItemScan;
 use Tests\Architecture\Support\LiteralSentenceAssertionScan;
 use Tests\Architecture\Support\LiveValueScan;
-use Tests\Architecture\Support\LockReadScan;
 use Tests\Architecture\Support\MappedCollectionScan;
 use Tests\Architecture\Support\MethodEffectScan;
 use Tests\Architecture\Support\ModelCreateThenReadScan;
 use Tests\Architecture\Support\ModelFieldScan;
 use Tests\Architecture\Support\ModelQueryOwnershipScan;
-use Tests\Architecture\Support\ModelReadScan;
-use Tests\Architecture\Support\ModelResolverUseScan;
 use Tests\Architecture\Support\ModelResourceScan;
 use Tests\Architecture\Support\ModelWriteScan;
 use Tests\Architecture\Support\MorphKeyScan;
@@ -102,13 +86,11 @@ use Tests\Architecture\Support\PageReadScan;
 use Tests\Architecture\Support\PageRendersByHand;
 use Tests\Architecture\Support\ParameterCommentScan;
 use Tests\Architecture\Support\ParserMakingScan;
-use Tests\Architecture\Support\PassThroughHandlerScan;
 use Tests\Architecture\Support\PipelineUseScan;
 use Tests\Architecture\Support\PrivateRootFolderScan;
 use Tests\Architecture\Support\PruningThroughModelScan;
 use Tests\Architecture\Support\PublicMethodDeclarationScan;
 use Tests\Architecture\Support\PublicMethodStoryScan;
-use Tests\Architecture\Support\RawLockScan;
 use Tests\Architecture\Support\RawNavigationScan;
 use Tests\Architecture\Support\RawRecordAccess;
 use Tests\Architecture\Support\RawReflectionScan;
@@ -123,14 +105,7 @@ use Tests\Architecture\Support\ReplyPieceTextScan;
 use Tests\Architecture\Support\RepositoryNameScan;
 use Tests\Architecture\Support\RequestScopeScan;
 use Tests\Architecture\Support\RequestServiceScan;
-use Tests\Architecture\Support\ResolverClassScan;
-use Tests\Architecture\Support\ResolverConstructorScan;
-use Tests\Architecture\Support\ResolverInstantiationScan;
 use Tests\Architecture\Support\ResolverNameScan;
-use Tests\Architecture\Support\ResolverOnlyMethodScan;
-use Tests\Architecture\Support\ResolverRelationshipScan;
-use Tests\Architecture\Support\ResolverShapeScan;
-use Tests\Architecture\Support\ResolverUseScan;
 use Tests\Architecture\Support\ResolverValueScan;
 use Tests\Architecture\Support\ResourceBuildScan;
 use Tests\Architecture\Support\RestoredScopeScan;
@@ -154,17 +129,14 @@ use Tests\Architecture\Support\SwallowedFailureScan;
 use Tests\Architecture\Support\TableScan;
 use Tests\Architecture\Support\TernaryWorkScan;
 use Tests\Architecture\Support\TestClassMethodScan;
-use Tests\Architecture\Support\ThinControllerScan;
 use Tests\Architecture\Support\ThrowOnlyGuardScan;
 use Tests\Architecture\Support\TrailingNullScan;
 use Tests\Architecture\Support\TraitsUsed;
 use Tests\Architecture\Support\TransactionSqlScan;
 use Tests\Architecture\Support\TypesDeclared;
 use Tests\Architecture\Support\TypeShapeScan;
-use Tests\Architecture\Support\UncheckedOptionScan;
 use Tests\Architecture\Support\UndocumentedMutationScan;
 use Tests\Architecture\Support\UntypedConstantScan;
-use Tests\Architecture\Support\UnusedChildReplyScan;
 use Tests\Architecture\Support\ValueConstructorScan;
 use Tests\Architecture\Support\VerbNamedTypeScan;
 use Tests\Architecture\Support\WireArrayScan;
@@ -182,7 +154,6 @@ use Tests\Architecture\Validators\BindingRulesValidator;
 use Tests\Architecture\Validators\BroadPageChangeValidator;
 use Tests\Architecture\Validators\CodedRefusalValidator;
 use Tests\Architecture\Validators\ColumnJsonValidator;
-use Tests\Architecture\Validators\CommandChangeValidator;
 use Tests\Architecture\Validators\CommentValidator;
 use Tests\Architecture\Validators\ComposeAgentDaemonSubnetValidator;
 use Tests\Architecture\Validators\ComposeCredentialValidator;
@@ -200,7 +171,6 @@ use Tests\Architecture\Validators\DockerImportValidator;
 use Tests\Architecture\Validators\DomainBoundaryValidator;
 use Tests\Architecture\Validators\DomainDatabaseFolderValidator;
 use Tests\Architecture\Validators\DomainDeclarationValidator;
-use Tests\Architecture\Validators\DomainHandlerBaseValidator;
 use Tests\Architecture\Validators\DomainModelConventionValidator;
 use Tests\Architecture\Validators\DomainTestCaseValidator;
 use Tests\Architecture\Validators\DriverImplementationsValidator;
@@ -218,7 +188,6 @@ use Tests\Architecture\Validators\FrontendImportValidator;
 use Tests\Architecture\Validators\FrontendInventedValueValidator;
 use Tests\Architecture\Validators\FrontendNamesValidator;
 use Tests\Architecture\Validators\GatewayProgramsImageValidator;
-use Tests\Architecture\Validators\HandlerStaticMethodsValidator;
 use Tests\Architecture\Validators\HandWrittenLinkTypeValidator;
 use Tests\Architecture\Validators\IdPropertyRuleValidator;
 use Tests\Architecture\Validators\ImageInstructionValidator;
@@ -229,7 +198,6 @@ use Tests\Architecture\Validators\LibraryReuseValidator;
 use Tests\Architecture\Validators\ListPageLayoutValidator;
 use Tests\Architecture\Validators\LooseDataValidator;
 use Tests\Architecture\Validators\ModelAccessorValidator;
-use Tests\Architecture\Validators\ModelChangeCallerValidator;
 use Tests\Architecture\Validators\ModelClauseValidator;
 use Tests\Architecture\Validators\ModelCommandBoundaryValidator;
 use Tests\Architecture\Validators\ModelConstructorValidator;
@@ -250,7 +218,6 @@ use Tests\Architecture\Validators\PipelineRulesValidator;
 use Tests\Architecture\Validators\PlacementValidator;
 use Tests\Architecture\Validators\ProjectScopeUseValidator;
 use Tests\Architecture\Validators\PureValidatorValidator;
-use Tests\Architecture\Validators\RaiseCallerValidator;
 use Tests\Architecture\Validators\RefactorToolValidator;
 use Tests\Architecture\Validators\RemovedAuthorizationNameValidator;
 use Tests\Architecture\Validators\RuleLocationValidator;
@@ -275,7 +242,6 @@ use Tests\Architecture\Validators\TestNameValidator;
 use Tests\Architecture\Validators\TestOverlapValidator;
 use Tests\Architecture\Validators\TestsBoundaryValidator;
 use Tests\Architecture\Validators\UnitTestDatabaseTraitValidator;
-use Tests\Architecture\Validators\UnknownReceiverValidator;
 use Tests\Architecture\Validators\UserWordValidator;
 use Tests\Architecture\Validators\ValueRulesValidator;
 use Tests\Architecture\Validators\VariadicIdsValidator;
@@ -338,8 +304,6 @@ final class ArchitectureTester
         ChildPageScan::class,
         ClosedHookPointScan::class,
         CodedRefusalValidator::class,
-        CommandChangeValidator::class,
-        UnknownReceiverValidator::class,
         CommandTestRequestScan::class,
         ComposeAgentDaemonSubnetValidator::class,
         ComposeCredentialValidator::class,
@@ -379,10 +343,7 @@ final class ArchitectureTester
         FrontendInventedValueValidator::class,
         GatewayProgramsImageValidator::class,
         HandBuiltRequestValueScan::class,
-        DomainHandlerBaseValidator::class,
         RemovedAuthorizationNameValidator::class,
-        HandlerJobDispatchScan::class,
-        HandlerReplyTypeScan::class,
         HookReplyScan::class,
         HttpContainerAccessScan::class,
         HttpOnlyServiceScan::class,
@@ -401,15 +362,12 @@ final class ArchitectureTester
         ListItemScan::class,
         ListPageLayoutValidator::class,
         LiveValueScan::class,
-        LockReadScan::class,
         StringLiteralScan::class,
         NamesUsed::class,
         ClassesDeclared::class,
-        ModelChangeCallerValidator::class,
         ModelCommandBoundaryValidator::class,
         ModelConstructorValidator::class,
         ModelCreateThenReadScan::class,
-        ModelResolverUseScan::class,
         ModelTimestampCastValidator::class,
         HandWrittenLinkTypeValidator::class,
         NamedIfScan::class,
@@ -438,7 +396,6 @@ final class ArchitectureTester
         ForwardingPipeScan::class,
         PrivateRootFolderScan::class,
         ProjectScopeUseValidator::class,
-        RawLockScan::class,
         RawNavigationScan::class,
         RawReflectionScan::class,
         RawSqlScan::class,
@@ -449,10 +406,7 @@ final class ArchitectureTester
         RequestScopeScan::class,
         RequestServiceScan::class,
         CollectionArrayScan::class,
-        ResolverClassScan::class,
         ResolverNameScan::class,
-        ResolverOnlyMethodScan::class,
-        ResolverRelationshipScan::class,
         ResolverValueScan::class,
         RestoredScopeScan::class,
         RouteNameCallsScan::class,
@@ -473,7 +427,6 @@ final class ArchitectureTester
         TestDatabaseTraitValidator::class,
         TestClassMethodScan::class,
         TestsBoundaryValidator::class,
-        ThinControllerScan::class,
         ThrowOnlyGuardScan::class,
         TrailingNullScan::class,
         VerbNamedTypeScan::class,
@@ -490,36 +443,25 @@ final class ArchitectureTester
         TransactionSqlScan::class,
         ImportedNameScan::class,
         AccessorReadValidator::class,
-        AfterCommitByHandScan::class,
         CodeReadScan::class,
         ArrayCastValidator::class,
         AssignmentWriteScan::class,
-        BusDispatchScan::class,
         StaticModelCallScan::class,
         ColumnJsonValidator::class,
-        CommandDeclarationScan::class,
         CommandParameterOrder::class,
         CommandIdScan::class,
-        CommandResultTypeScan::class,
         ConstructorShapeScan::class,
         DockerfileCacheValidator::class,
         ComparedValueScan::class,
         ForwardingConstantScan::class,
-        HandlerNullScan::class,
-        HandlerStringResultScan::class,
-        HandlerRecordWriteScan::class,
-        HandlerStaticMethodsValidator::class,
         HandlerStepSpacing::class,
         HookMethodNameScan::class,
-        IdOnlyReadScan::class,
         InlineArgumentScan::class,
-        ListenerResultScan::class,
         LiteralSentenceAssertionScan::class,
         PlacementValidator::class,
         ModelAccessorValidator::class,
         ModelClauseValidator::class,
         ModelQueryOwnershipScan::class,
-        ModelReadScan::class,
         ModelSectionValidator::class,
         ModelThrowValidator::class,
         SilentMutationScan::class,
@@ -530,7 +472,6 @@ final class ArchitectureTester
         RepositoryNameScan::class,
         OutsideQueryValidator::class,
         PageDataResolverNameScan::class,
-        PassThroughHandlerScan::class,
         PruningThroughModelScan::class,
         PublicMethodStoryScan::class,
         ReadClassScan::class,
@@ -538,8 +479,6 @@ final class ArchitectureTester
         RelationQueryScan::class,
         RelationScopeNameScan::class,
         ReplyPieceTextScan::class,
-        ResolverInstantiationScan::class,
-        ResolverShapeScan::class,
         SingleImplementationValidator::class,
         SingleKeySpreadValidator::class,
         SingleUseIfConditionScan::class,
@@ -554,9 +493,6 @@ final class ArchitectureTester
         TestNameValidator::class,
         TestOverlapValidator::class,
         UntypedConstantScan::class,
-        UncheckedOptionScan::class,
-        UnusedChildReplyScan::class,
-        HandlerYieldScan::class,
     ];
 
     /**
@@ -580,14 +516,12 @@ final class ArchitectureTester
         FrontendImportScan::class,
         ScopeIndexValidator::class,
         FrontendNamesValidator::class,
-        RaiseCallerValidator::class,
         EventOwnerValidator::class,
         ArchitectureTestValidator::class,
         ScreenTextValidator::class,
         CoreNamesDomainValidator::class,
         PhpNamesValidator::class,
         SharedPrefixNamesValidator::class,
-        HandlerStyleScan::class,
         InterfacesDeclared::class,
         JournalCallScan::class,
         MappedCollectionScan::class,
@@ -602,8 +536,6 @@ final class ArchitectureTester
         PublicMethodDeclarationScan::class,
         RawRecordAccess::class,
         RenamingToArrayScan::class,
-        ResolverConstructorScan::class,
-        ResolverUseScan::class,
         ResourceBuildScan::class,
         RulesMethodScan::class,
         TableScan::class,

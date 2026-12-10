@@ -14,14 +14,10 @@ use Tools\Refactoring\PHP\Tools\ConstructorsAlwaysMake;
 use Tools\Refactoring\PHP\Tools\CoreClassesIntoTheirDomains;
 use Tools\Refactoring\PHP\Tools\DataBases;
 use Tools\Refactoring\PHP\Tools\DirectFileSites;
-use Tools\Refactoring\PHP\Tools\DispatchToYield;
 use Tools\Refactoring\PHP\Tools\ExtractChangeCommands;
 use Tools\Refactoring\PHP\Tools\GuidelineCode;
-use Tools\Refactoring\PHP\Tools\HandlerStaticMethods;
 use Tools\Refactoring\PHP\Tools\HoistArguments;
-use Tools\Refactoring\PHP\Tools\IdOnlyReads;
 use Tools\Refactoring\PHP\Tools\InlineIfConditions;
-use Tools\Refactoring\PHP\Tools\InteractsWithBus;
 use Tools\Refactoring\PHP\Tools\InverseRelations;
 use Tools\Refactoring\PHP\Tools\MergeCommands;
 use Tools\Refactoring\PHP\Tools\ModelAnswersToAccessors;
@@ -43,7 +39,6 @@ use Tools\Refactoring\PHP\Tools\RenameDataKeys;
 use Tools\Refactoring\PHP\Tools\RenameMember;
 use Tools\Refactoring\PHP\Tools\RenameNames;
 use Tools\Refactoring\PHP\Tools\ReorderCallArguments;
-use Tools\Refactoring\PHP\Tools\ResolverConstructors;
 use Tools\Refactoring\PHP\Tools\ResolverMethods;
 use Tools\Refactoring\PHP\Tools\RuleTestSections;
 use Tools\Refactoring\PHP\Tools\ScopedToNarrowings;
@@ -68,9 +63,6 @@ final class RefactorTools
         'break-long-calls' => BreakLongCalls::class,
         'break-long-conditions' => BreakLongConditions::class,
         'core-classes-into-their-domains' => CoreClassesIntoTheirDomains::class,
-        'dispatch-to-yield' => DispatchToYield::class,
-        'handler-static-methods' => HandlerStaticMethods::class,
-        'id-only-reads' => IdOnlyReads::class,
         'inline-if-conditions' => InlineIfConditions::class,
         'move-classes' => MoveClasses::class,
         'name-if-conditions' => NameIfConditions::class,
@@ -106,13 +98,11 @@ final class RefactorTools
         'hoist-arguments' => HoistArguments::class,
         'remove-dead-classes' => RemoveDeadClasses::class,
         'merge-commands' => MergeCommands::class,
-        'interacts-with-bus' => InteractsWithBus::class,
         'extract-change-commands' => ExtractChangeCommands::class,
         'data-bases' => DataBases::class,
         'constructors-always-make' => ConstructorsAlwaysMake::class,
         'command-parameters' => CommandParameters::class,
         'resolver-methods' => ResolverMethods::class,
-        'resolver-constructors' => ResolverConstructors::class,
         'model-answers-to-accessors' => ModelAnswersToAccessors::class,
         'variadic-ids' => VariadicIds::class,
     ];
