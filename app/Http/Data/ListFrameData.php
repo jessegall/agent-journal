@@ -18,7 +18,7 @@ final class ListFrameData extends Data
 {
     /**
      * @param  list<PageLinkData>  $views
-     * @param  list<array<string, mixed>>  $forms
+     * @param  list<CreationFormData>  $forms
      */
     public function __construct(
         public readonly string $title,
@@ -30,6 +30,7 @@ final class ListFrameData extends Data
         public readonly PageNoticeData|Optional $start,
         public readonly PageComponentData|Optional $itemComponent,
         public readonly PageComponentData|Optional $slotComponent,
+        #[DataCollectionOf(CreationFormData::class)]
         public readonly array $forms,
     ) {}
 }

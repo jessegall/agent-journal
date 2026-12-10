@@ -37,6 +37,17 @@ final class TasksIndexPageTest extends EngineTestCase
             ->where('frame.actions.primary.dialog', 'tasks.create'));
     }
 
+    public function test_the_page_sends_its_creation_form(): void
+    {
+        $this->actor();
+
+        $this->get('/tasks')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('frame.forms.0.dialog', 'tasks.create')
+            ->where('frame.forms.0.title', 'New task')
+            ->where('frame.forms.0.url', route('tasks.store'))
+            ->where('frame.forms.0.fields.0.name', 'title'));
+    }
+
     private function task(): TaskResource
     {
         return $this->domain(TasksStore::class)->create($this->actor(), new CreateTaskData('Fix the socket', 'It drops.'));

@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Layouts;
 
+use App\Http\Data\CreationFieldData;
+use App\Http\Data\CreationFormData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
+use App\Http\Enums\CreationFieldType;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Projects\Models\Project;
@@ -62,6 +65,21 @@ abstract class ProjectsPageLayout extends ListPageLayout
         $create = PageActionData::dialog('New project', 'projects.create');
 
         return new PageActionSetData($create, [], [], '');
+    }
+
+    /**
+     * The dialog of a new project.
+     */
+    final protected function creationForms(): array
+    {
+        $fields = [
+            new CreationFieldData('name', 'Name', CreationFieldType::Text, 'Project name'),
+            new CreationFieldData('folder', 'Folder', CreationFieldType::Text, '/path/to/the/project'),
+        ];
+
+        $form = CreationFormData::of('projects.create', 'New project', $fields, 'Create project', route('projects.store'));
+
+        return [$form];
     }
 
     final protected function listHref(): string

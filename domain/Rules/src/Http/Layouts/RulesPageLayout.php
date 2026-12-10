@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Http\Layouts;
 
+use App\Http\Data\CreationFieldData;
+use App\Http\Data\CreationFormData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
+use App\Http\Enums\CreationFieldType;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Rules\Models\Rule;
@@ -62,6 +65,20 @@ abstract class RulesPageLayout extends ListPageLayout
         $create = PageActionData::dialog('New rule', 'rules.create');
 
         return new PageActionSetData($create, [], [], '');
+    }
+
+    /**
+     * The dialog of a new rule.
+     */
+    final protected function creationForms(): array
+    {
+        $fields = [
+            new CreationFieldData('text', 'Rule', CreationFieldType::Multiline, 'What every agent must keep to'),
+        ];
+
+        $form = CreationFormData::of('rules.create', 'New rule', $fields, 'Create rule', route('rules.store'));
+
+        return [$form];
     }
 
     final protected function listHref(): string

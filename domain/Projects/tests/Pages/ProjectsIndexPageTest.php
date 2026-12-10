@@ -36,6 +36,17 @@ final class ProjectsIndexPageTest extends EngineTestCase
             ->where('frame.actions.primary.dialog', 'projects.create'));
     }
 
+    public function test_the_page_sends_its_creation_form(): void
+    {
+        $this->actor();
+
+        $this->get('/projects')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('frame.forms.0.dialog', 'projects.create')
+            ->where('frame.forms.0.title', 'New project')
+            ->where('frame.forms.0.url', route('projects.store'))
+            ->where('frame.forms.0.fields.0.name', 'name'));
+    }
+
     private function project(): ProjectResource
     {
         return $this->domain(ProjectsStore::class)->create($this->actor(), new CreateProjectData('Agent journal', '/Users/someone/projects/agent-journal'));

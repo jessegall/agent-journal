@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, useSlots } from "vue";
+import { computed, ref, useSlots } from "vue";
+import CreationDialog from "@components/dialog/CreationDialog.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
 import HeaderActions from "@components/reader/HeaderActions.vue";
 import ListPager from "@components/list/ListPager.vue";
@@ -20,8 +21,8 @@ import { pageComponent } from "./pageComponents";
 
 /**
  * A list page, drawn from the layout its page object sends: header, actions, views, filters, rows (default or
- * the page's own row component), empty state, pager, and the reader beside the list. A page fills only its reader,
- * and hands the dialog an action names to the page.
+ * the page's own row component), empty state, pager, and the reader beside the list. A creation form its frame sends
+ * opens as a dialog when an action names it; any other dialog an action names is handed to the page.
  */
 // The page's own attributes, such as its data marker, go on the list.
 defineOptions({ inheritAttrs: false });
@@ -41,6 +42,22 @@ const emit = defineEmits<{ dialog: [action: PageActionData] }>();
 defineSlots<{ reader?: () => unknown; row?: (props: { item: ListPageItemData; selected: boolean }) => unknown }>();
 
 const slots = useSlots();
+
+// The creation form the chosen action opens; none while no dialog is open.
+const openForm = ref<string | null>(null);
+const shownForm = computed(() => props.frame.forms.find((form) => form.dialog === openForm.value));
+
+function openDialog(action: PageActionData): void {
+    const named = props.frame.forms.some((form) => form.dialog === action.dialog);
+
+    if (named) {
+        openForm.value = action.dialog;
+
+        return;
+    }
+
+    emit("dialog", action);
+}
 
 // The parts of the layout the template draws, each by its own name.
 const pager = computed(() => props.results.pager);
@@ -81,7 +98,7 @@ function callToAction(action: PageActionData | null | undefined): PageActionData
         <div class="relative h-full" v-bind="$attrs" data-list-page data-list-page-blank>
             <EmptyState v-bind="frame.empty" fill data-list-page-empty>
                 <template v-if="primary">
-                    <HeaderActions :actions="primaryOnly" is-call-to-action @dialog="emit('dialog', $event)" />
+                    <HeaderActions :actions="primaryOnly" is-call-to-action @dialog="openDialog" />
                 </template>
             </EmptyState>
         </div>
@@ -92,7 +109,7 @@ function callToAction(action: PageActionData | null | undefined): PageActionData
         <template #top>
             <PageHeader :title="frame.title" :count="results.total">
                 <template #actions>
-                    <HeaderActions :actions="frame.actions" @dialog="emit('dialog', $event)" />
+                    <HeaderActions :actions="frame.actions" @dialog="openDialog" />
                 </template>
             </PageHeader>
             <template v-if="frame.views.length > 0"><PageViews :views="frame.views" /></template>
@@ -105,7 +122,7 @@ function callToAction(action: PageActionData | null | undefined): PageActionData
             <template v-if="results.items.length === 0">
                 <EmptyState v-bind="frame.empty" data-list-page-empty>
                     <template v-if="primary">
-                        <HeaderActions :actions="primaryOnly" is-call-to-action @dialog="emit('dialog', $event)" />
+                        <HeaderActions :actions="primaryOnly" is-call-to-action @dialog="openDialog" />
                     </template>
                 </EmptyState>
             </template>
@@ -135,12 +152,15 @@ function callToAction(action: PageActionData | null | undefined): PageActionData
                 <template v-else-if="start">
                     <ReaderStart v-bind="start">
                         <template v-if="primary">
-                            <HeaderActions :actions="primaryOnly" is-call-to-action @dialog="emit('dialog', $event)" />
+                            <HeaderActions :actions="primaryOnly" is-call-to-action @dialog="openDialog" />
                         </template>
                     </ReaderStart>
                 </template>
             </slot>
         </template>
     </ListReaderLayout>
+    </template>
+    <template v-if="shownForm">
+        <CreationDialog :form="shownForm" @close="openForm = null" />
     </template>
 </template>

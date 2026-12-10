@@ -6,6 +6,7 @@ namespace App\Http\Layouts;
 
 use App\Engine\Reflection\Reflector;
 use App\Http\Attributes\Scoped;
+use App\Http\Data\CreationFormData;
 use App\Http\Data\ListFiltersData;
 use App\Http\Data\ListFrameData;
 use App\Http\Data\ListPageItemData;
@@ -123,6 +124,16 @@ abstract class ListPageLayout extends PageObject
     }
 
     /**
+     * The dialogs of new records the page's actions open, each by its name; none unless the page declares them.
+     *
+     * @return list<CreationFormData>
+     */
+    protected function creationForms(): array
+    {
+        return [];
+    }
+
+    /**
      * The address of the list without a record chosen.
      */
     abstract protected function listHref(): string;
@@ -227,7 +238,7 @@ abstract class ListPageLayout extends PageObject
             Optional::create(),
             Optional::create(),
             $slot,
-            [],
+            $this->creationForms(),
         );
     }
 

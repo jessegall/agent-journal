@@ -1,12 +1,14 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
+import type { CreationFormData } from "@/generated/types/core";
 import { listPageLayout } from "./listPage.fixture";
 
 const visits: string[] = [];
 const visitOptions: { only?: string[] }[] = [];
 
 vi.mock("@inertiajs/vue3", () => ({
+    useForm: (data: Record<string, string>) => ({ ...data, errors: {}, processing: false, post: () => undefined }),
     setLayoutProps: () => undefined,
     Link: { props: ["href", "only"], template: "<a :href='href' :data-only='(only ?? []).join()'><slot /></a>" },
     router: {
@@ -128,5 +130,36 @@ describe("ListPageLayout", () => {
 
         await view.get("[data-page-filters] button").trigger("click");
         expect(visitOptions.at(-1)?.only).toEqual(["results", "filters"]);
+    });
+
+    it("opens the creation form an action names, and closes it on cancel", async () => {
+        const action = { label: "New task", icon: null, href: null, dialog: "tasks.create", options: [], isDrafted: false, optionsLabel: null, only: [] };
+        const form: CreationFormData = {
+            dialog: "tasks.create",
+            title: "New task",
+            fields: [{ name: "title", label: "Title", type: "text", placeholder: "What needs doing" }],
+            submit: "Create task",
+            cancel: "Cancel",
+            url: "/tasks",
+        };
+        const props = listPageLayout({
+            title: "Tasks",
+            items: [...rows],
+            actions: { primary: action, secondary: [], menu: [], menuLabel: "" },
+            forms: [form],
+            ...notices,
+        });
+        const view = mount(ListPage, { attachTo: document.body, props });
+
+        expect(document.body.querySelector("[data-creation-form]")).toBeNull();
+        await view.get("[data-page-primary] button, [data-page-primary]").trigger("click");
+
+        expect(document.body.querySelector("[data-creation-form]")).not.toBeNull();
+        expect(view.emitted("dialog")).toBeUndefined();
+
+        const cancel = [...document.body.querySelectorAll("button")].find((button) => button.textContent?.trim() === "Cancel");
+        cancel?.click();
+        await flushPromises();
+        expect(document.body.querySelector("[data-creation-form]")).toBeNull();
     });
 });

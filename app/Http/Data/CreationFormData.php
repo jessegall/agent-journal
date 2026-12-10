@@ -1,0 +1,49 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Data;
+
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Data;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * The dialog of a new record: the name an action opens it by, its title, its fields, its submit and cancel labels and the address
+ * it posts to.
+ */
+#[TypeScript]
+final class CreationFormData extends Data
+{
+    private const string CANCEL = 'Cancel';
+
+    /**
+     * @param  list<CreationFieldData>  $fields
+     */
+    public function __construct(
+        public readonly string $dialog,
+        public readonly string $title,
+        #[DataCollectionOf(CreationFieldData::class)]
+        public readonly array $fields,
+        public readonly string $submit,
+        public readonly string $cancel,
+        public readonly string $url,
+    ) {}
+
+    /**
+     * A page's creation dialog, closed by the cancel button every dialog shares.
+     *
+     * @param  list<CreationFieldData>  $fields
+     */
+    public static function of(string $dialog, string $title, array $fields, string $submit, string $url): self
+    {
+        return self::from([
+            'dialog' => $dialog,
+            'title' => $title,
+            'fields' => $fields,
+            'submit' => $submit,
+            'cancel' => self::CANCEL,
+            'url' => $url,
+        ]);
+    }
+}

@@ -16,6 +16,7 @@ const props = withDefaults(
         id?: string;
         label: string;
         hint?: string;
+        placeholder?: string;
         error?: string;
         size?: "md" | "sm";
         inline?: boolean;
@@ -33,6 +34,7 @@ const props = withDefaults(
     {
         id: undefined,
         hint: undefined,
+        placeholder: undefined,
         error: undefined,
         size: "md",
         width: undefined,
@@ -111,6 +113,7 @@ function submitFromKeys(event: KeyboardEvent): void {
                         :id="inputId"
                         v-model="value"
                         :rows="rows"
+                        :placeholder="placeholder"
                         :maxlength="maxlength"
                         :disabled="disabled"
                         :readonly="readonly"
@@ -126,6 +129,7 @@ function submitFromKeys(event: KeyboardEvent): void {
                         :id="inputId"
                         v-model="value"
                         :type="inputType"
+                        :placeholder="placeholder"
                         :size="size"
                         :maxlength="maxlength"
                         :disabled="disabled"

@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\Layouts;
 
+use App\Http\Data\CreationFieldData;
+use App\Http\Data\CreationFormData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
+use App\Http\Enums\CreationFieldType;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Tasks\Models\Task;
@@ -62,6 +65,21 @@ abstract class TasksPageLayout extends ListPageLayout
         $create = PageActionData::dialog('New task', 'tasks.create');
 
         return new PageActionSetData($create, [], [], '');
+    }
+
+    /**
+     * The dialog of a new task.
+     */
+    final protected function creationForms(): array
+    {
+        $fields = [
+            new CreationFieldData('title', 'Title', CreationFieldType::Text, 'What needs doing'),
+            new CreationFieldData('brief', 'Brief', CreationFieldType::Multiline, 'What done looks like'),
+        ];
+
+        $form = CreationFormData::of('tasks.create', 'New task', $fields, 'Create task', route('tasks.store'));
+
+        return [$form];
     }
 
     final protected function listHref(): string

@@ -92,6 +92,21 @@ readonly folderId: string,
 readonly provider: AccountProvider,
 readonly label: string,
 };
+export type CreationFieldData = {
+readonly name: string,
+readonly label: string,
+readonly type: CreationFieldType,
+readonly placeholder: string,
+};
+export type CreationFieldType = 'text' | 'multiline';
+export type CreationFormData = {
+readonly dialog: string,
+readonly title: string,
+readonly fields: CreationFieldData[],
+readonly submit: string,
+readonly cancel: string,
+readonly url: string,
+};
 export type CursorPaginatedDataCollection<TKey, TValue> = CursorPaginator<TKey, TValue>;
 export type CursorPaginator<TKey, TValue> = {
 data: TKey extends string ? Record<TKey, TValue> : TValue[],
@@ -202,7 +217,7 @@ readonly empty: PageNoticeData,
 readonly start?: PageNoticeData,
 readonly itemComponent?: PageComponentData,
 readonly slotComponent?: PageComponentData,
-readonly forms: Record<string, any>[],
+readonly forms: CreationFormData[],
 };
 export type ListPageItemData = {
 readonly key: string,
