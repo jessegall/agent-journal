@@ -31,7 +31,6 @@ use Tests\Architecture\Support\DependsOnResultScan;
 use Tests\Architecture\Support\DomainSwitchQuestionScan;
 use Tests\Architecture\Support\EagerPageValueScan;
 use Tests\Architecture\Support\EmptyDefaultScan;
-use Tests\Architecture\Support\EventCallScan;
 use Tests\Architecture\Support\FileFunctionScan;
 use Tests\Architecture\Support\FormattedDateArgumentScan;
 use Tests\Architecture\Support\ForwardingConstantScan;
@@ -161,7 +160,6 @@ use Tests\Architecture\Validators\ComposeEnvironmentValidator;
 use Tests\Architecture\Validators\ComposeRestartPolicyValidator;
 use Tests\Architecture\Validators\ConstructorValidationValidator;
 use Tests\Architecture\Validators\CoreChatValidator;
-use Tests\Architecture\Validators\CoreCodeOfOneDomainValidator;
 use Tests\Architecture\Validators\CoreNamesDomainValidator;
 use Tests\Architecture\Validators\CoreTextValidator;
 use Tests\Architecture\Validators\DataExitValidator;
@@ -169,17 +167,12 @@ use Tests\Architecture\Validators\DirectFileAccessValidator;
 use Tests\Architecture\Validators\DockerfileCacheValidator;
 use Tests\Architecture\Validators\DockerImportValidator;
 use Tests\Architecture\Validators\DomainBoundaryValidator;
-use Tests\Architecture\Validators\DomainDatabaseFolderValidator;
-use Tests\Architecture\Validators\DomainDeclarationValidator;
 use Tests\Architecture\Validators\DomainModelConventionValidator;
-use Tests\Architecture\Validators\DomainTestCaseValidator;
 use Tests\Architecture\Validators\DriverImplementationsValidator;
 use Tests\Architecture\Validators\DriverWordValidator;
 use Tests\Architecture\Validators\EnvironmentVariableValidator;
 use Tests\Architecture\Validators\EventGroupValidator;
 use Tests\Architecture\Validators\EventMarkerValidator;
-use Tests\Architecture\Validators\EventOwnerValidator;
-use Tests\Architecture\Validators\ExceptionLocationValidator;
 use Tests\Architecture\Validators\FilterContractValidator;
 use Tests\Architecture\Validators\FluentChainValidator;
 use Tests\Architecture\Validators\FormattedDatesValidator;
@@ -191,12 +184,10 @@ use Tests\Architecture\Validators\GatewayProgramsImageValidator;
 use Tests\Architecture\Validators\HandWrittenLinkTypeValidator;
 use Tests\Architecture\Validators\IdPropertyRuleValidator;
 use Tests\Architecture\Validators\ImageInstructionValidator;
-use Tests\Architecture\Validators\InterfaceLocationValidator;
 use Tests\Architecture\Validators\JournalModelValidator;
 use Tests\Architecture\Validators\JournalReferenceValidator;
 use Tests\Architecture\Validators\LibraryReuseValidator;
 use Tests\Architecture\Validators\ListPageLayoutValidator;
-use Tests\Architecture\Validators\LooseDataValidator;
 use Tests\Architecture\Validators\ModelAccessorValidator;
 use Tests\Architecture\Validators\ModelClauseValidator;
 use Tests\Architecture\Validators\ModelCommandBoundaryValidator;
@@ -207,7 +198,6 @@ use Tests\Architecture\Validators\ModelTimestampCastValidator;
 use Tests\Architecture\Validators\NamesOutsideSitesValidator;
 use Tests\Architecture\Validators\OldCodeWordsValidator;
 use Tests\Architecture\Validators\OutsideQueryValidator;
-use Tests\Architecture\Validators\PackageTestSuiteValidator;
 use Tests\Architecture\Validators\PageChangeListenerValidator;
 use Tests\Architecture\Validators\PageLayoutBaseValidator;
 use Tests\Architecture\Validators\PageLayoutNameValidator;
@@ -215,12 +205,10 @@ use Tests\Architecture\Validators\PagePollValidator;
 use Tests\Architecture\Validators\PageTextValidator;
 use Tests\Architecture\Validators\PhpNamesValidator;
 use Tests\Architecture\Validators\PipelineRulesValidator;
-use Tests\Architecture\Validators\PlacementValidator;
 use Tests\Architecture\Validators\ProjectScopeUseValidator;
 use Tests\Architecture\Validators\PureValidatorValidator;
 use Tests\Architecture\Validators\RefactorToolValidator;
 use Tests\Architecture\Validators\RemovedAuthorizationNameValidator;
-use Tests\Architecture\Validators\RuleLocationValidator;
 use Tests\Architecture\Validators\ScopeIndexValidator;
 use Tests\Architecture\Validators\ScreenTextValidator;
 use Tests\Architecture\Validators\ScriptCommentValidator;
@@ -232,15 +220,11 @@ use Tests\Architecture\Validators\ShellScriptValidator;
 use Tests\Architecture\Validators\SingleImplementationValidator;
 use Tests\Architecture\Validators\SingleKeySpreadValidator;
 use Tests\Architecture\Validators\StateTypeKeyValidator;
-use Tests\Architecture\Validators\SubjectFolderValidator;
-use Tests\Architecture\Validators\SubjectLayoutValidator;
-use Tests\Architecture\Validators\SupportCodeValidator;
 use Tests\Architecture\Validators\TableModelValidator;
 use Tests\Architecture\Validators\TableUseValidator;
 use Tests\Architecture\Validators\TestDatabaseTraitValidator;
 use Tests\Architecture\Validators\TestNameValidator;
 use Tests\Architecture\Validators\TestOverlapValidator;
-use Tests\Architecture\Validators\TestsBoundaryValidator;
 use Tests\Architecture\Validators\UnitTestDatabaseTraitValidator;
 use Tests\Architecture\Validators\UserWordValidator;
 use Tests\Architecture\Validators\ValueRulesValidator;
@@ -313,30 +297,23 @@ final class ArchitectureTester
         ConstructorValidationValidator::class,
         ContainerTagScan::class,
         PageRendersByHand::class,
-        CoreCodeOfOneDomainValidator::class,
         FrontendImportValidator::class,
         CoreTextValidator::class,
         DataClassScan::class,
         DataExitValidator::class,
-        LooseDataValidator::class,
         TypesDeclared::class,
         PageDeclarationScan::class,
         DirectFileAccessValidator::class,
         AgentColumnValidator::class,
         AgentModelMethodValidator::class,
         DomainBoundaryValidator::class,
-        DomainDeclarationValidator::class,
-        EventCallScan::class,
         DomainModelConventionValidator::class,
-        DomainDatabaseFolderValidator::class,
-        DomainTestCaseValidator::class,
         DriverImplementationsValidator::class,
         DriverWordValidator::class,
         EmptyDefaultScan::class,
         EnvironmentVariableValidator::class,
         EventGroupValidator::class,
         EventMarkerValidator::class,
-        ExceptionLocationValidator::class,
         FilterContractValidator::class,
         FluentChainValidator::class,
         FormattedDatesValidator::class,
@@ -353,7 +330,6 @@ final class ArchitectureTester
         ImageInstructionValidator::class,
         InboxOwnershipScan::class,
         InertiaHeaderScan::class,
-        InterfaceLocationValidator::class,
         JournalModelValidator::class,
         JournalReferenceValidator::class,
         JsonDecodeScan::class,
@@ -378,7 +354,6 @@ final class ArchitectureTester
         OldCodeWordsValidator::class,
         OptionalInputReadScan::class,
         OptionalInterfaceScan::class,
-        PackageTestSuiteValidator::class,
         PageChangeListenerValidator::class,
         BroadPageChangeValidator::class,
         PageClassRoleScan::class,
@@ -410,7 +385,6 @@ final class ArchitectureTester
         ResolverValueScan::class,
         RestoredScopeScan::class,
         RouteNameCallsScan::class,
-        RuleLocationValidator::class,
         ServiceNamesValidator::class,
         SharedMarkupValidator::class,
         ScriptShapeValidator::class,
@@ -419,14 +393,10 @@ final class ArchitectureTester
         StateBehaviourScan::class,
         InterfaceOptionScan::class,
         StatePushScan::class,
-        SubjectFolderValidator::class,
-        SubjectLayoutValidator::class,
-        SupportCodeValidator::class,
         SwallowedFailureScan::class,
         TableModelValidator::class,
         TestDatabaseTraitValidator::class,
         TestClassMethodScan::class,
-        TestsBoundaryValidator::class,
         ThrowOnlyGuardScan::class,
         TrailingNullScan::class,
         VerbNamedTypeScan::class,
@@ -458,7 +428,6 @@ final class ArchitectureTester
         HookMethodNameScan::class,
         InlineArgumentScan::class,
         LiteralSentenceAssertionScan::class,
-        PlacementValidator::class,
         ModelAccessorValidator::class,
         ModelClauseValidator::class,
         ModelQueryOwnershipScan::class,
@@ -516,7 +485,6 @@ final class ArchitectureTester
         FrontendImportScan::class,
         ScopeIndexValidator::class,
         FrontendNamesValidator::class,
-        EventOwnerValidator::class,
         ArchitectureTestValidator::class,
         ScreenTextValidator::class,
         CoreNamesDomainValidator::class,

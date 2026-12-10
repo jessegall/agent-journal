@@ -7,11 +7,11 @@ namespace Tools\Refactoring\PHP\Support;
 use Tools\Refactoring\PHP\Support\Exceptions\RefactorToolUnknown;
 use Tools\Refactoring\PHP\Tools\AcceptScreenTexts;
 use Tools\Refactoring\PHP\Tools\AddCallArguments;
+use Tools\Refactoring\PHP\Tools\AddDocTag;
 use Tools\Refactoring\PHP\Tools\BreakLongCalls;
 use Tools\Refactoring\PHP\Tools\BreakLongConditions;
 use Tools\Refactoring\PHP\Tools\CommandParameters;
 use Tools\Refactoring\PHP\Tools\ConstructorsAlwaysMake;
-use Tools\Refactoring\PHP\Tools\CoreClassesIntoTheirDomains;
 use Tools\Refactoring\PHP\Tools\DataBases;
 use Tools\Refactoring\PHP\Tools\DirectFileSites;
 use Tools\Refactoring\PHP\Tools\ExtractChangeCommands;
@@ -26,11 +26,9 @@ use Tools\Refactoring\PHP\Tools\MoveFrontend;
 use Tools\Refactoring\PHP\Tools\NameClosures;
 use Tools\Refactoring\PHP\Tools\NameIfConditions;
 use Tools\Refactoring\PHP\Tools\NameTernaries;
-use Tools\Refactoring\PHP\Tools\PlaceClasses;
 use Tools\Refactoring\PHP\Tools\PrintNameWords;
 use Tools\Refactoring\PHP\Tools\RecordToolFixtures;
 use Tools\Refactoring\PHP\Tools\RelationTraits;
-use Tools\Refactoring\PHP\Tools\AddDocTag;
 use Tools\Refactoring\PHP\Tools\RemoveAttribute;
 use Tools\Refactoring\PHP\Tools\RemoveDeadClasses;
 use Tools\Refactoring\PHP\Tools\RemoveInterface;
@@ -63,12 +61,10 @@ final class RefactorTools
     public const array ALL = [
         'break-long-calls' => BreakLongCalls::class,
         'break-long-conditions' => BreakLongConditions::class,
-        'core-classes-into-their-domains' => CoreClassesIntoTheirDomains::class,
         'inline-if-conditions' => InlineIfConditions::class,
         'move-classes' => MoveClasses::class,
         'name-if-conditions' => NameIfConditions::class,
         'name-words' => PrintNameWords::class,
-        'place-classes' => PlaceClasses::class,
         'rename-data-keys' => RenameDataKeys::class,
         'reorder-call-arguments' => ReorderCallArguments::class,
         'shared-prefix-names' => SharedPrefixNames::class,
