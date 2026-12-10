@@ -31,11 +31,6 @@ final readonly class PageScope implements SourcedScope
         return '';
     }
 
-    public function acceptsSourceOf(string $model): bool
-    {
-        return false;
-    }
-
     public function restrict(JournalBuilder $query, ResolverContext $context): void {}
 
     private static function sourceOf(string|ScopeSource $source): ScopeSource

@@ -49,11 +49,6 @@ final readonly class TaskAssignmentProvider implements AssignableProvider
         return array_values($visible);
     }
 
-    public function ownersOf(array $records): array
-    {
-        return Task::projectOwnersAmong(array_map(fn (RecordIdentity $record) => $record->id, $records));
-    }
-
     /**
      * @param  list<Assignable>  $records
      * @return list<RecordIdentity>

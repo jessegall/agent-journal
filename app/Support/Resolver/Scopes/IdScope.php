@@ -22,11 +22,6 @@ final readonly class IdScope implements SourcedScope
         return '';
     }
 
-    public function acceptsSourceOf(string $model): bool
-    {
-        return false;
-    }
-
     public function restrict(JournalBuilder $query, ResolverContext $context): void
     {
         $query->whereKey($this->idIn($context)->getOrElse([]));

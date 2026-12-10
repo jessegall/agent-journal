@@ -23,16 +23,4 @@ enum AccountStatus: string
     {
         return $this === self::Authenticated;
     }
-
-    /**
-     * Why a start cannot use an account in this state, as the agent that asked is told it.
-     */
-    public function startUnavailableReason(): StartUnavailableReason
-    {
-        return match ($this) {
-            self::Authenticated, self::Removing => StartUnavailableReason::Maintenance,
-            self::Unauthenticated => StartUnavailableReason::NeedsSignIn,
-            self::Removed => StartUnavailableReason::NoAccount,
-        };
-    }
 }

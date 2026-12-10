@@ -33,9 +33,4 @@ final class PlanSelection extends Dto
     {
         return new self($card, true, $isInsideFilter, $brief);
     }
-
-    public function isMissing(): bool
-    {
-        return $this->wasRequested && $this->card === null;
-    }
 }

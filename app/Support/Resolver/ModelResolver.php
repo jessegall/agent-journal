@@ -623,17 +623,4 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     {
         return $scope instanceof RefusingSourcedScope;
     }
-
-    /**
-     * This target's record with this id, refused as missing by that id; the answer comes from one(), optional() or
-     * many(), each after locked() when the read must lock.
-     *
-     * @return ScopedRecordSelection<TModel>
-     */
-    public static function ofId(string $id): ScopedRecordSelection
-    {
-        $missing = static::missing($id);
-
-        return static::withScope(static fn (JournalBuilder $query) => $query->whereKey($id))->refusing($missing);
-    }
 }

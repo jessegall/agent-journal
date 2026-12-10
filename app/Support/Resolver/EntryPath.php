@@ -18,14 +18,6 @@ final readonly class EntryPath implements ScopeSource
     public function __construct(public string $path = '', public string $entry = '') {}
 
     /**
-     * A value of another entry value than the one handed to the method, such as who is signed in.
-     */
-    public static function inEntry(string $entry, string $path): self
-    {
-        return new self($path, $entry);
-    }
-
-    /**
      * This bind, naming the given path when it names none.
      */
     public function orNamed(string $path): self

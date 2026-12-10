@@ -41,11 +41,6 @@ final readonly class RefusingClosureScope implements RefusingSourcedScope
         $this->narrowing->restrict($query, $context);
     }
 
-    public function acceptsSourceOf(string $model): bool
-    {
-        return false;
-    }
-
     public function missing(ResolverContext $context): Exception
     {
         return ($this->refusal)();

@@ -22,7 +22,7 @@ final class ResolverContextTest extends TestCase
         $context = self::contextOf(['command' => new FolderMove('project-1', new FolderVersion(3))]);
 
         $this->assertSame(3, $context->value(new EntryPath('version.revision')));
-        $this->assertThrows(fn () => $context->value(EntryPath::inEntry('event', 'version')), EntryValueRefused::class);
+        $this->assertThrows(fn () => $context->value(new EntryPath('version', 'event')), EntryValueRefused::class);
     }
 
     /**

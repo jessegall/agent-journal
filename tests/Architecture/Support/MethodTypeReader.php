@@ -551,7 +551,7 @@ final class MethodTypeReader
             return null;
         }
 
-        $isSingle = Reflector::matchesAnyType($relation, self::SINGLE_RELATIONS);
+        $isSingle = self::matchesAnyType($relation, self::SINGLE_RELATIONS);
 
         return $isSingle ? $related : "{$related}[]";
     }
@@ -706,5 +706,21 @@ final class MethodTypeReader
         }
 
         return $imports;
+    }
+
+    /**
+     * Whether a name names one of the types or one of their subtypes.
+     *
+     * @param  list<string>  $types
+     */
+    private static function matchesAnyType(string $name, array $types): bool
+    {
+        foreach ($types as $type) {
+            if (Reflector::matchesType($name, $type)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }
