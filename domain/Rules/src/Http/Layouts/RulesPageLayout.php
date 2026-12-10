@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Http\Layouts;
 
+use App\Http\Data\PageActionData;
+use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
@@ -50,6 +52,16 @@ abstract class RulesPageLayout extends ListPageLayout
     final protected function emptyNotice(): PageNoticeData
     {
         return new PageNoticeData(Icon::Rules, 'No rules yet', 'A rule holds for every agent once it is active.');
+    }
+
+    /**
+     * The primary action: a new rule.
+     */
+    final protected function actions(): PageActionSetData
+    {
+        $create = PageActionData::dialog('New rule', 'rules.create');
+
+        return new PageActionSetData($create, [], [], '');
     }
 
     final protected function listHref(): string

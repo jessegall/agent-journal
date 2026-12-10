@@ -27,6 +27,15 @@ final class ProjectsIndexPageTest extends EngineTestCase
             ->where('results.items.0.key', $newest->id));
     }
 
+    public function test_the_page_offers_a_new_project_action(): void
+    {
+        $this->actor();
+
+        $this->get('/projects')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('frame.actions.primary.label', 'New project')
+            ->where('frame.actions.primary.dialog', 'projects.create'));
+    }
+
     private function project(): ProjectResource
     {
         return $this->domain(ProjectsStore::class)->create($this->actor(), new CreateProjectData('Agent journal', '/Users/someone/projects/agent-journal'));

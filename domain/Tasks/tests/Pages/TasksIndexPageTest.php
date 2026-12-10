@@ -28,6 +28,15 @@ final class TasksIndexPageTest extends EngineTestCase
             ->where('results.items.0.line', 'open'));
     }
 
+    public function test_the_page_offers_a_new_task_action(): void
+    {
+        $this->actor();
+
+        $this->get('/tasks')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('frame.actions.primary.label', 'New task')
+            ->where('frame.actions.primary.dialog', 'tasks.create'));
+    }
+
     private function task(): TaskResource
     {
         return $this->domain(TasksStore::class)->create($this->actor(), new CreateTaskData('Fix the socket', 'It drops.'));

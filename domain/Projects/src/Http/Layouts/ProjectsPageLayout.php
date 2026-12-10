@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Layouts;
 
+use App\Http\Data\PageActionData;
+use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
@@ -50,6 +52,16 @@ abstract class ProjectsPageLayout extends ListPageLayout
     final protected function emptyNotice(): PageNoticeData
     {
         return new PageNoticeData(Icon::Project, 'No projects yet', 'A project names a folder on the host the agents work in.');
+    }
+
+    /**
+     * The primary action: a new project.
+     */
+    final protected function actions(): PageActionSetData
+    {
+        $create = PageActionData::dialog('New project', 'projects.create');
+
+        return new PageActionSetData($create, [], [], '');
     }
 
     final protected function listHref(): string

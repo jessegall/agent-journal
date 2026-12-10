@@ -27,6 +27,15 @@ final class RulesIndexPageTest extends EngineTestCase
             ->where('results.items.0.key', $newest->id));
     }
 
+    public function test_the_page_offers_a_new_rule_action(): void
+    {
+        $this->actor();
+
+        $this->get('/rules')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('frame.actions.primary.label', 'New rule')
+            ->where('frame.actions.primary.dialog', 'rules.create'));
+    }
+
     private function rule(): RuleResource
     {
         return $this->domain(RulesStore::class)->create($this->actor(), new CreateRuleData('Write plain English.'));

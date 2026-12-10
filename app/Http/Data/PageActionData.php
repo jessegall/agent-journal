@@ -48,4 +48,21 @@ final class PageActionData extends Data
             'only' => [],
         ]);
     }
+
+    /**
+     * An action that opens a dialog by its name.
+     */
+    public static function dialog(string $label, string $dialog): self
+    {
+        return self::from([
+            'label' => $label,
+            'icon' => null,
+            'href' => null,
+            'dialog' => $dialog,
+            'options' => [],
+            'isDrafted' => false,
+            'optionsLabel' => null,
+            'only' => [],
+        ]);
+    }
 }

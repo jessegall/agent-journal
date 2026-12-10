@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\Layouts;
 
+use App\Http\Data\PageActionData;
+use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Enums\Icon;
 use App\Http\Layouts\ListPageLayout;
@@ -50,6 +52,16 @@ abstract class TasksPageLayout extends ListPageLayout
     final protected function emptyNotice(): PageNoticeData
     {
         return new PageNoticeData(Icon::Tasks, 'No tasks yet', 'A task is one unit of work, logged as it goes.');
+    }
+
+    /**
+     * The primary action: a new task.
+     */
+    final protected function actions(): PageActionSetData
+    {
+        $create = PageActionData::dialog('New task', 'tasks.create');
+
+        return new PageActionSetData($create, [], [], '');
     }
 
     final protected function listHref(): string

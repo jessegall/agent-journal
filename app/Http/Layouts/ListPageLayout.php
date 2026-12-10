@@ -114,6 +114,15 @@ abstract class ListPageLayout extends PageObject
     abstract protected function emptyNotice(): PageNoticeData;
 
     /**
+     * The actions of the page's bar and of its empty state: the primary create action and any beside it; none unless
+     * the page declares them.
+     */
+    protected function actions(): PageActionSetData
+    {
+        return PageActionSetData::none();
+    }
+
+    /**
      * The address of the list without a record chosen.
      */
     abstract protected function listHref(): string;
@@ -211,7 +220,7 @@ abstract class ListPageLayout extends PageObject
 
         return new ListFrameData(
             $this->title(),
-            PageActionSetData::none(),
+            $this->actions(),
             [],
             null,
             $this->emptyNotice(),
