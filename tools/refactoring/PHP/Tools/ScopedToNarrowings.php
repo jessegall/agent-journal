@@ -254,6 +254,15 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
      */
     private function narrowingOf(Scope|string $scope, string $model): array
     {
+        $isValueFree = is_string($scope) && ! property_exists($scope, 'source') && new $scope()->predicate() !== '';
+
+        if ($isValueFree) {
+            $predicate = new $scope()->predicate();
+            $this->calledScopes["{$model}::{$predicate}"] = [$model, $predicate];
+
+            return [$predicate, []];
+        }
+
         if (is_string($scope)) {
             throw new RuntimeException(class_basename($scope).' takes no value from the method');
         }
