@@ -94,106 +94,28 @@ class AccessServiceProvider extends ServiceProvider
     public function boot(
         ActorProviderRegistration $actors,
         AssignmentRegistration $assignments,
-        PolicyCatalogue $policies,
         GateContract $gate,
     ): void {
-        $this->registerUserProviders($actors, $assignments, $policies);
-        $gate->before($this->decideByGrant(...));
+        $this->registerUserProviders($actors, $assignments);
+        $gate->before($this->allowAccess(...));
         $this->configureActions();
         $this->configureRateLimiting();
     }
 
     /**
-     * The Gate's first say on an access of a journal policy: refused when the caller's authority does not hold it,
-     * allowed when the authority holds everything or the policy has no method of its own for it; otherwise the
-     * policy's method decides on the record.
-     *
-     * @param  array<int, mixed>  $arguments
-     */
-    private function decideByGrant(mixed $caller, string $ability, array $arguments): bool|null
-    {
-        $access = AccessType::ofAbility($ability);
-        $subject = $arguments[0] ?? null;
-
-        if ($this->hasIncompleteAccessValidation($caller, $access, $subject)) {
-            return null;
-        }
-
-        $policy = $this->app->make(GateContract::class)->getPolicyFor($subject);
-
-        if (! $this->isPolicy($policy)) {
-            return null;
-        }
-
-        $decision = $this->grantDecision($caller, $policy::class, $access->get());
-
-        // A granted access still lets the policy decide on the value the command hands it, such as linked records.
-        if ($this->leavesValueToPolicy($decision, $arguments)) {
-            return null;
-        }
-
-        return $decision;
-    }
-
-    /**
-     * @param  class-string<Policy>  $policy
-     */
-    private function grantDecision(Actor $caller, string $policy, AccessType $access): bool|null
-    {
-        $authority = $this->authorityOf($caller);
-
-        if ($authority->isEmpty()) {
-            return false;
-        }
-
-        if ($this->hasEngineOrOwnerAccess($authority)) {
-            return true;
-        }
-
-        $this->app->make(PolicyCatalogue::class)->assertGrantable($policy, $access);
-
-        if (! $this->holdsGrant($authority->get(), $policy, $access)) {
-            return false;
-        }
-
-        if (Reflector::of($policy)->hasMethod($access->ability())) {
-            return null;
-        }
-
-        return true;
-    }
-
-    /**
-     * Whether the authority holds the pair: an unrestricted profile holds every pair, and still meets a policy's record
-     * rule after.
-     *
-     * @param  class-string<Policy>  $policy
-     */
-    private function holdsGrant(AuthoritySource $authority, string $policy, AccessType $access): bool
-    {
-        return $authority->isUnrestricted() || $authority->holds($policy, $access, $this->app->make(GrantRegistry::class));
-    }
-
-    /**
-     * The acting actor's installed authority, or the stored authority of another actor; none when it holds none.
-     *
-     * @return Option<AuthoritySource>
-     */
-    private function authorityOf(Actor $caller): Option
-    {
-        $actors = Container::getInstance()->make(CurrentActor::class);
-        $isActing = $actors->hasActor() && $actors->actor()->isSameAs(ActorReference::of($caller));
-
-        if ($isActing) {
-            return Some::create($actors->authority());
-        }
-
-        return $this->app->make(ActorProviderRegistry::class)->authorityOf($caller);
-    }
-
-    /**
      * Configure Fortify actions.
      */
+    /**
+     * Every access a signed-in actor asks for is allowed until authorization lives at the MCP edge; an ability that
+     * is no access, such as using the journal, is left to its policy.
+     */
+    private function allowAccess(mixed $caller, string $ability): bool|null
+    {
+        $isAccess = AccessType::ofAbility($ability)->isDefined();
+
+        return $caller instanceof Actor && $isAccess ? true : null;
+    }
+
     private function configureActions(): void
     {
         Passkeys::usePasskeyModel(Passkey::class);
@@ -258,25 +180,12 @@ class AccessServiceProvider extends ServiceProvider
         return Limit::perMinute(10)->by("{$credential}|{$request->ip()}");
     }
 
-    private function registerUserProviders(
-        ActorProviderRegistration $actors,
-        AssignmentRegistration $assignments,
-        PolicyCatalogue $policies,
-    ): void {
+    private function registerUserProviders(ActorProviderRegistration $actors, AssignmentRegistration $assignments): void
+    {
         $actors->register(User::class, UserActorProvider::class);
         $assignments->registerAssignees(new AssigneeDefinition(User::storedType(), UserAssigneeProvider::class));
 
-        $policies->register('Core', new PolicyDefinition(UserAccountPolicy::class, [
-            AccessType::Update,
-        ]));
-
         $actors->registerVisibility(User::class, UserVisibility::class);
-    }
-
-    /** @phpstan-assert-if-true Policy $policy */
-    private function isPolicy(mixed $policy): bool
-    {
-        return $policy instanceof Policy;
     }
 
     /**
@@ -287,32 +196,5 @@ class AccessServiceProvider extends ServiceProvider
     private function isEmailText(mixed $email): bool
     {
         return is_string($email) && $email !== '';
-    }
-
-    /**
-     * @param  \PhpOption\Option<*>  $access
-     *
-     * @phpstan-assert-if-false =\App\Actors\Contracts\Actor $caller
-     * @phpstan-assert-if-false !=null $subject
-     */
-    private function hasIncompleteAccessValidation(mixed $caller, Option $access, mixed $subject): bool
-    {
-        return ! $caller instanceof Actor || $access->isEmpty() || $subject === null;
-    }
-
-    /** @param  \PhpOption\Option<*>  $authority */
-    private function hasEngineOrOwnerAccess(Option $authority): bool
-    {
-        return Container::getInstance()->make(EngineAccess::class)->isGranted() || $authority->get()->isOwner();
-    }
-
-    /**
-     * @param  array<array-key, mixed>  $arguments
-     *
-     * @phpstan-assert-if-true =true $decision
-     */
-    private function leavesValueToPolicy(bool|null $decision, array $arguments): bool
-    {
-        return $decision === true && count($arguments) > 1;
     }
 }
