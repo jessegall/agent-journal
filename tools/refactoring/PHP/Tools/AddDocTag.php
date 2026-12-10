@@ -19,7 +19,9 @@ use Tools\Refactoring\PHP\Support\TakesArguments;
  * carry it yet: as the last line of its doc comment, or in a doc comment of its own when it has none. Narrow the tree
  * with --in:
  *
- *   php tools/refactor add-doc-tag "@deprecated" --in=app/Bus [--apply]
+ *   php tools/refactor add-doc-tag "@deprecated" --in=app/Bus [--skip=<regular expression>] [--apply]
+ *
+ * --skip leaves out every file whose path matches the expression, such as '#/Http/.*/Resolvers/#'.
  */
 final class AddDocTag extends RefactorTool implements TakesArguments
 {
@@ -27,15 +29,24 @@ final class AddDocTag extends RefactorTool implements TakesArguments
 
     /**
      * @param  string  $tag  the tag line to put on, such as @deprecated
+     * @param  string  $skip  a regular expression of the paths to leave out, or none when empty
      */
-    public function __construct(private readonly string $tag) {}
+    public function __construct(private readonly string $tag, private readonly string $skip = '') {}
 
     public static function fromArguments(array $arguments): static
     {
-        $named = array_filter($arguments, static fn (string $argument) => trim($argument) !== '' && ! str_starts_with($argument, '--'));
-        $first = array_values($named)[0] ?? '';
+        $tag = '';
+        $skip = '';
 
-        return new self(trim($first));
+        foreach ($arguments as $argument) {
+            if (str_starts_with($argument, '--skip=')) {
+                $skip = substr($argument, 7);
+            } elseif (trim($argument) !== '' && ! str_starts_with($argument, '--') && $tag === '') {
+                $tag = trim($argument);
+            }
+        }
+
+        return new self($tag, $skip);
     }
 
     protected function steps(): array
@@ -48,6 +59,10 @@ final class AddDocTag extends RefactorTool implements TakesArguments
     private function addTags(CodebaseTree $tree): void
     {
         foreach ($tree->files() as $file) {
+            if ($this->skip !== '' && preg_match($this->skip, $file->path) === 1) {
+                continue;
+            }
+
             $code = $file->committedCode();
             $insertions = $this->insertionsIn($file->statements, $code);
 
