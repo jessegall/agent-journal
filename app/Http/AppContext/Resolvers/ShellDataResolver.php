@@ -13,7 +13,7 @@ use Illuminate\Routing\UrlGenerator;
  *
  * @implements PageResolver<ShellData>
  */
-final readonly class ShellResolver implements PageResolver
+final readonly class ShellDataResolver implements PageResolver
 {
     public function __construct(private UrlGenerator $urls) {}
 

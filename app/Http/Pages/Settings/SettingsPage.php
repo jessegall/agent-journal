@@ -21,7 +21,7 @@ final class SettingsPage extends PageObject
     /**
      * @var list<SettingResource>
      */
-    #[DataResolver(SettingsResolver::class), DataCollectionOf(SettingResource::class)]
+    #[DataResolver(SettingsDataResolver::class), DataCollectionOf(SettingResource::class)]
     public array $settings;
 
     /**

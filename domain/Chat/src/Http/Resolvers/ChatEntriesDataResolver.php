@@ -14,7 +14,7 @@ use Domain\Chat\Http\Requests\ChatRequest;
  *
  * @implements PageResolver<list<ChatEntryData>>
  */
-final readonly class ChatEntriesResolver implements PageResolver
+final readonly class ChatEntriesDataResolver implements PageResolver
 {
     public function __construct(private ChatRequest $request, private ChatStore $chats) {}
 

@@ -12,7 +12,7 @@ use App\Http\Pages\Setups\Data\SetupStepLayoutData;
  *
  * @implements PageResolver<SetupStepLayoutData>
  */
-final readonly class LoginLayoutResolver implements PageResolver
+final readonly class LoginLayoutDataResolver implements PageResolver
 {
     private const string TITLE = 'Sign in';
 

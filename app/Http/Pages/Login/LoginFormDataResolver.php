@@ -14,7 +14,7 @@ use Illuminate\Contracts\Foundation\Application;
  *
  * @implements PageResolver<LoginFormData>
  */
-final readonly class LoginFormResolver implements PageResolver
+final readonly class LoginFormDataResolver implements PageResolver
 {
     public function __construct(
         private Application $app,

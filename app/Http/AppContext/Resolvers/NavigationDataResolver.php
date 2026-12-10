@@ -23,7 +23,7 @@ use Illuminate\Routing\UrlGenerator;
  *
  * @implements PageResolver<NavigationData>
  */
-final readonly class NavigationResolver implements PageResolver
+final readonly class NavigationDataResolver implements PageResolver
 {
     private const string GROUP = 'journal';
 

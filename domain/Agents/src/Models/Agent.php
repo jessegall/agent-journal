@@ -167,7 +167,7 @@ final class Agent extends RootModel implements ShowsAsListItem, ShowsAsRecordRea
      */
     private static function assertActorFree(Actor $actor): void
     {
-        if (self::query()->withActor($actor)->exists()) {
+        if (self::query()->ofActor($actor)->exists()) {
             throw AgentRefused::actorAlreadyUsed($actor->getKey());
         }
     }
@@ -190,7 +190,7 @@ final class Agent extends RootModel implements ShowsAsListItem, ShowsAsRecordRea
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function withActor(Builder $query, Actor $actor): void
+    protected function ofActor(Builder $query, Actor $actor): void
     {
         $query->where('actor_id', $actor->getKey());
     }
@@ -201,7 +201,7 @@ final class Agent extends RootModel implements ShowsAsListItem, ShowsAsRecordRea
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function withActorIds(Builder $query, array $actorIds): void
+    protected function ofActorIds(Builder $query, array $actorIds): void
     {
         $query->whereIn('actor_id', $actorIds);
     }

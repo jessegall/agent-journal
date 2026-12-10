@@ -18,7 +18,6 @@ use Tests\Architecture\Support\BindingRuleValidator;
 use Tests\Architecture\Support\NamespacesDeclared;
 use Tests\Architecture\Support\PublicOwner;
 use Tests\Architecture\Support\Violation;
-use Tests\Architecture\Validators\Domains\NamesOutsideSitesValidator;
 use Tests\Deprecated\Support\RefreshHookDatabase;
 use Tests\Deprecated\Support\ScanCache\ParsedFile;
 
@@ -373,20 +372,6 @@ final readonly class BindingRulesValidator extends ArchitectureValidator
             public function test_cores_parser_is_the_shell_parser(): void
             {
                 $this->assertInstanceOf(ShellCommandParser::class, $this->app->make(ShellCommandParserContract::class));
-            }
-
-            /**
-             * The uses of the names in files of app, bootstrap and routes other than the sites.
-             *
-             * @param  list<string>  $names
-             * @param  list<string>  $sites
-             * @return list<string>
-             */
-            private static function usesOutside(array $names, array $sites): array
-            {
-                $uses = ArchitectureTester::findingsOf(NamesOutsideSitesValidator::class);
-
-                return NamesOutsideSitesValidator::outside($uses, $names, $sites);
             }
         };
     }

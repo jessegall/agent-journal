@@ -16,13 +16,13 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class LoginPage extends PageObject
 {
-    #[DataResolver(LoginFormResolver::class)]
+    #[DataResolver(LoginFormDataResolver::class)]
     public LoginFormData $form;
 
-    #[DataResolver(LoginHeaderResolver::class)]
+    #[DataResolver(LoginHeaderDataResolver::class)]
     public SetupHeaderData $header;
 
-    #[DataResolver(LoginLayoutResolver::class)]
+    #[DataResolver(LoginLayoutDataResolver::class)]
     public SetupStepLayoutData $layout;
 
     public string $emailLabel = 'Email';

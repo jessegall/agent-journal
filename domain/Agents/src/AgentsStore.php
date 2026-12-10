@@ -51,7 +51,7 @@ final readonly class AgentsStore
      */
     public function forActor(Actor $actor): Option
     {
-        $agent = Agent::query()->withActor($actor)->first();
+        $agent = Agent::query()->ofActor($actor)->first();
 
         return Option::fromValue($agent);
     }
@@ -64,7 +64,7 @@ final readonly class AgentsStore
      */
     public function forActorIds(array $actorIds): Collection
     {
-        return Agent::query()->withActorIds($actorIds)->get();
+        return Agent::query()->ofActorIds($actorIds)->get();
     }
 
     /**

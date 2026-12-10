@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\AppContext;
 
-use App\Http\AppContext\Resolvers\InstallationResolver;
-use App\Http\AppContext\Resolvers\NavigationResolver;
-use App\Http\AppContext\Resolvers\ShellResolver;
-use App\Http\AppContext\Resolvers\ViewerResolver;
+use App\Http\AppContext\Resolvers\InstallationDataResolver;
+use App\Http\AppContext\Resolvers\NavigationDataResolver;
+use App\Http\AppContext\Resolvers\ShellDataResolver;
+use App\Http\AppContext\Resolvers\ViewerDataResolver;
 use App\Http\Attributes\DataResolver;
 use Inertia\OnceProp;
 use Spatie\LaravelData\Data;
@@ -20,16 +20,16 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class AppContextData extends Data
 {
-    #[DataResolver(InstallationResolver::class)]
+    #[DataResolver(InstallationDataResolver::class)]
     public OnceProp|InstallationData $installation;
 
-    #[DataResolver(ViewerResolver::class)]
+    #[DataResolver(ViewerDataResolver::class)]
     public OnceProp|ViewerData $viewer;
 
-    #[DataResolver(ShellResolver::class)]
+    #[DataResolver(ShellDataResolver::class)]
     public OnceProp|ShellData $shell;
 
-    #[DataResolver(NavigationResolver::class)]
+    #[DataResolver(NavigationDataResolver::class)]
     public NavigationData $navigation;
 
     /**

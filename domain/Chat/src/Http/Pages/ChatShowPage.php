@@ -10,7 +10,7 @@ use Domain\Chat\Data\ChatEntryData;
 use Domain\Chat\Events\ChatEvent;
 use Domain\Chat\Http\Layouts\ChatsPageLayout;
 use Domain\Chat\Http\Requests\ChatRequest;
-use Domain\Chat\Http\Resolvers\ChatEntriesResolver;
+use Domain\Chat\Http\Resolvers\ChatEntriesDataResolver;
 use Domain\Inboxes\Events\InboxEvent;
 use Inertia\LiveProp;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -40,7 +40,7 @@ final class ChatShowPage extends ChatsPageLayout
     /**
      * @var list<ChatEntryData>
      */
-    #[DataResolver(ChatEntriesResolver::class, invalidatedBy: [InboxEvent::class, ChatEvent::class])]
+    #[DataResolver(ChatEntriesDataResolver::class, invalidatedBy: [InboxEvent::class, ChatEvent::class])]
     #[DataCollectionOf(ChatEntryData::class)]
     public LiveProp|array $entries;
 

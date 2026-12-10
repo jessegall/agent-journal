@@ -12,7 +12,7 @@ use App\Http\Pages\Setups\Data\SetupHeaderData;
  *
  * @implements PageResolver<SetupHeaderData>
  */
-final readonly class LoginHeaderResolver implements PageResolver
+final readonly class LoginHeaderDataResolver implements PageResolver
 {
     private const string TITLE = 'Agent Journal';
 

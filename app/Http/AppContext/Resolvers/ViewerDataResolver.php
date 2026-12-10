@@ -14,7 +14,7 @@ use Illuminate\Contracts\Auth\Guard;
  *
  * @implements PageResolver<ViewerData>
  */
-final readonly class ViewerResolver implements PageResolver
+final readonly class ViewerDataResolver implements PageResolver
 {
     private const string ROLE = 'owner';
 

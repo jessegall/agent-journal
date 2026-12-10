@@ -13,7 +13,7 @@ use App\Http\Pages\Contracts\PageResolver;
  *
  * @implements PageResolver<list<SettingResource>>
  */
-final readonly class SettingsResolver implements PageResolver
+final readonly class SettingsDataResolver implements PageResolver
 {
     public function __construct(private Settings $settings) {}
 

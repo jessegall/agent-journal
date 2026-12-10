@@ -14,7 +14,7 @@ use Illuminate\Http\Request;
  *
  * @implements PageResolver<InstallationData>
  */
-final readonly class InstallationResolver implements PageResolver
+final readonly class InstallationDataResolver implements PageResolver
 {
     private const string VERSION = '6';
 
