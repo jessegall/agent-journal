@@ -373,11 +373,11 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
      */
     private static function pathOf(mixed $source): array
     {
-        if (! $source instanceof Bind || $source->entry !== '' || $source->path === '') {
+        if (! $source instanceof Bind || $source->path === '' || $source->entry === 'authentication') {
             throw new RuntimeException('a scope reads a value outside what the method is handed');
         }
 
-        return ['path' => explode('.', $source->path)];
+        return ['path' => explode('.', $source->path), 'entry' => $source->entry];
     }
 
     /**
@@ -401,10 +401,9 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
                 : $node instanceof Expr\Variable && $node->name === $name);
 
             foreach ($found as $read) {
-                $reads[] = [
-                    $read,
-                    self::inputOf($method, $name) ?? self::builtInputFetch($built) ?? self::handedInputOf($class, $method),
-                ];
+                $input = self::inputOf($method, $name) ?? self::builtInputFetch($built) ?? self::handedInputOf($class, $method);
+                $input?->setAttribute('parameters', array_map(self::nameOf(...), $method->params));
+                $reads[] = [$read, $input ?? self::parametersOnly($method)];
             }
         }
 
@@ -464,7 +463,7 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
     }
 
     /**
-     * The class the method assigns to the variable with new, empty when it does not.
+     * The class the method assigns to the variable with new, or takes it as a parameter of; empty when neither.
      */
     private static function constructedTypeOf(Stmt\ClassMethod $method, string $variable): string
     {
@@ -473,6 +472,12 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
 
             if ($isVariable && $assign->expr instanceof Expr\New_ && $assign->expr->class instanceof Node\Name) {
                 return CodebaseTree::resolvedNameOf($assign->expr->class);
+            }
+        }
+
+        foreach ($method->params as $parameter) {
+            if (self::nameOf($parameter) === $variable && $parameter->type instanceof Node\Name) {
+                return CodebaseTree::resolvedNameOf($parameter->type);
             }
         }
 
@@ -637,6 +642,16 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
     }
 
     /**
+     * A stand-in input for a method handed nothing, carrying only the names of its parameters.
+     */
+    private static function parametersOnly(Stmt\ClassMethod $method): Expr\Variable
+    {
+        $names = array_map(self::nameOf(...), $method->params);
+
+        return new Expr\Variable('', ['parameters' => $names, 'isParametersOnly' => true]);
+    }
+
+    /**
      * The read with each narrowing called on it, in order.
      *
      * @param  list<array{string, list<mixed>}>  $calls
@@ -655,6 +670,22 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
 
     private function expressionOf(mixed $value, Expr|null $input): Expr
     {
+        // A value of another entry, such as the window's from, is the reading method's own parameter of that name.
+        $isOtherEntry = is_array($value) && ($value['entry'] ?? '') !== '';
+        $parameter = $isOtherEntry ? end($value['path']) : '';
+
+        if ($isOtherEntry && in_array($parameter, $input?->getAttribute('parameters', []) ?? [], true)) {
+            return new Expr\Variable($parameter);
+        }
+
+        if ($isOtherEntry) {
+            throw new RuntimeException('a scope reads a value of another entry the method is not handed by name');
+        }
+
+        if ($input?->getAttribute('isParametersOnly') === true) {
+            $input = null;
+        }
+
         if (is_array($value) && isset($value['path']) && $input === null) {
             throw new RuntimeException('a read takes a value from what its method is handed, and the method is handed nothing');
         }
