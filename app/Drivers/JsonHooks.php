@@ -6,6 +6,7 @@ namespace App\Drivers;
 
 use App\Engine\Drivers\Contracts\ProviderHooks;
 use App\Engine\Drivers\Enums\HookDecision;
+use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookAnswer;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\ShellCall;
@@ -22,13 +23,33 @@ abstract readonly class JsonHooks implements ProviderHooks
     private const int DENIED_EXIT_CODE = 2;
 
     /**
+     * How every program names a tool of the journal's own MCP server.
+     */
+    private const string JOURNAL_TOOL_PREFIX = 'mcp__journal__';
+
+    /**
      * Makes the hook call out of a hook payload.
      */
     public function callOf(array $payload): HookCall
     {
         $hook = HookPayload::fromArray($payload);
 
-        return new HookCall($hook->eventName(), $hook->toolName(), $this->shellCallOf($hook), $payload);
+        $toolName = $hook->toolName();
+        $toolType = $this->toolTypeOf($toolName);
+
+        return new HookCall($hook->eventName(), $toolName, $this->shellCallOf($hook), $payload, $toolType);
+    }
+
+    /**
+     * What the tool does: one of the journal's own tools, or what this program says of its own.
+     */
+    private function toolTypeOf(string $toolName): ToolType
+    {
+        if (str_starts_with($toolName, self::JOURNAL_TOOL_PREFIX)) {
+            return ToolType::Journal;
+        }
+
+        return $this->typeOf($toolName);
     }
 
     /**
@@ -50,6 +71,11 @@ abstract readonly class JsonHooks implements ProviderHooks
             'exitCode' => 0,
         ];
     }
+
+    /**
+     * What one of this program's own tools does, by the name the program gives it.
+     */
+    abstract protected function typeOf(string $toolName): ToolType;
 
     /**
      * What the shell tool printed, as this provider reports its tool response.

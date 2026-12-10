@@ -44,7 +44,7 @@ abstract class InteractiveRun implements RunningDriver
     /**
      * The most reads a run waits for a program to go quiet.
      */
-    private const int MOST_QUIET_READS = 20;
+    private const int QUIET_READ_LIMIT = 20;
 
     /**
      * @var Option<TerminalConnection>
@@ -75,8 +75,7 @@ abstract class InteractiveRun implements RunningDriver
 
         $token = $this->start->hookToken()->getOrThrow(HookTokenMissing::in(static::class));
         $this->isBusy = true;
-        $terminal = $this->terminal->map(fn (TerminalConnection $open): TerminalConnection => $this->typePrompt($open, $prompt));
-        $terminal = $terminal->getOrCall(fn (): TerminalConnection => $this->launchWith($prompt));
+        $terminal = $this->promptInto($prompt);
         $this->terminal = new Some($terminal);
         $this->readTurn($terminal, $token);
         $this->isBusy = false;
@@ -106,13 +105,26 @@ abstract class InteractiveRun implements RunningDriver
     abstract protected function argumentsFor(string $prompt): array;
 
     /**
+     * Types the prompt into the open terminal, or starts the program with it when none is open yet.
+     */
+    private function promptInto(string $prompt): TerminalConnection
+    {
+        if ($this->terminal->isDefined()) {
+            return $this->typePrompt($this->terminal->get(), $prompt);
+        }
+
+        return $this->launchWith($prompt);
+    }
+
+    /**
      * Starts the program in a terminal with the prompt as its argument.
      */
     private function launchWith(string $prompt): TerminalConnection
     {
+        $arguments = $this->argumentsFor($prompt);
         $program = new ProgramStart(
             $this->program(),
-            $this->argumentsFor($prompt),
+            $arguments,
             $this->start->workingDirectory,
             $this->start->accountId,
             $this->start->environment,
@@ -138,7 +150,7 @@ abstract class InteractiveRun implements RunningDriver
      */
     private function waitUntilQuiet(TerminalConnection $terminal): void
     {
-        for ($read = 0; $read < self::MOST_QUIET_READS; $read++) {
+        for ($read = 0; $read < self::QUIET_READ_LIMIT; $read++) {
             $screen = $terminal->readScreen(self::DRAIN_SECONDS);
 
             if ($screen->isEmpty() || $screen->get() === '') {

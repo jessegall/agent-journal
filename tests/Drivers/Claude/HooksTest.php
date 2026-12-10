@@ -6,6 +6,7 @@ namespace Tests\Drivers\Claude;
 
 use App\Drivers\Claude\Hooks;
 use App\Engine\Drivers\Enums\HookDecision;
+use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookAnswer;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
@@ -32,5 +33,23 @@ final class HooksTest extends EngineTestCase
         $reply = $hooks->replyOf($call, HookAnswer::neutral('Read the note'));
 
         $this->assertSame(['stdout' => 'Read the note', 'stderr' => '', 'exitCode' => 0], $reply);
+    }
+
+    public function test_each_tool_says_what_it_does_as_recorded_from_claude(): void
+    {
+        $hooks = new Hooks();
+        $types = [];
+
+        foreach (['Read', 'Write', 'Bash', 'mcp__journal__memory_weigh', 'TodoWrite'] as $toolName) {
+            $types[$toolName] = $hooks->callOf(['hook_event_name' => 'PreToolUse', 'tool_name' => $toolName])->toolType;
+        }
+
+        $this->assertSame([
+            'Read' => ToolType::Read,
+            'Write' => ToolType::Write,
+            'Bash' => ToolType::Shell,
+            'mcp__journal__memory_weigh' => ToolType::Journal,
+            'TodoWrite' => ToolType::Other,
+        ], $types);
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers;
 
+use App\Engine\Drivers\Enums\ToolType;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -39,6 +40,7 @@ final readonly class HookCall
         public string $toolName,
         public Option $shell,
         public array $payload,
+        public ToolType $toolType = ToolType::Other,
     ) {}
 
     /**
