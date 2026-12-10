@@ -9,7 +9,7 @@ use App\Processes\Contracts\StopPlanner;
 use App\Processes\NoStopPreparation;
 use App\Sessions\Contracts\AgentProfileReader;
 use App\Sessions\Contracts\ProfileSettingsReader;
-use App\Sessions\DefaultAgentProfile;
+use App\Sessions\NoAgentProfileReader;
 use App\Sessions\DefaultProfileSettings;
 use Domain\Profiles\Console\Commands\ImportProfileDraftCommand;
 use Domain\Profiles\Console\Commands\ProfileActivateCommand;
@@ -37,7 +37,7 @@ final class ProfileScriptsServiceProvider extends ServiceProvider
         $this->app->bind(ProfileScriptReader::class, StoredAgentProfileSource::class);
 
         $this->app->bind(AgentProfileReader::class, static fn (Container $app) => $app->make(DomainServiceSelection::class)
-            ->choose(ProfilesDomain::class, StoredAgentProfileSource::class, DefaultAgentProfile::class));
+            ->choose(ProfilesDomain::class, StoredAgentProfileSource::class, NoAgentProfileReader::class));
 
         $this->app->bind(ProfileSettingsReader::class, static fn (Container $app) => $app->make(DomainServiceSelection::class)
             ->choose(ProfilesDomain::class, StoredAgentProfileSource::class, DefaultProfileSettings::class));

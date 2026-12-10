@@ -17,7 +17,7 @@ use App\Http\Profiles\UnreadProfileRuleSource;
 use App\Http\Support\ListReadRegistry;
 use App\Sessions\Contracts\AgentProfileReader;
 use App\Sessions\Contracts\ProfileSettingsReader;
-use App\Sessions\DefaultAgentProfile;
+use App\Sessions\NoAgentProfileReader;
 use App\Sessions\DefaultProfileSettings;
 use App\Support\AgentImage;
 use Illuminate\Container\Container;
@@ -66,7 +66,7 @@ final class StartPolicyServiceProvider extends ServiceProvider
 
     private function bindProfileReads(): void
     {
-        $this->app->bindIf(AgentProfileReader::class, DefaultAgentProfile::class);
+        $this->app->bindIf(AgentProfileReader::class, NoAgentProfileReader::class);
         $this->app->bindIf(ProfileSettingsReader::class, DefaultProfileSettings::class);
         $this->app->bind(ProfileRuleSource::class, UnreadProfileRuleSource::class);
     }

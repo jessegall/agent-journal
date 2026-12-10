@@ -16,7 +16,7 @@ use App\Sessions\Support\StartProfileKey;
 use Illuminate\Support\Collection;
 
 /** The built-in profiles can start even when no stored profiles are available; only the main agent is listed. */
-final readonly class DefaultAgentProfile implements AgentProfileReader
+final readonly class NoAgentProfileReader implements AgentProfileReader
 {
     private const int REVISION = 0;
 

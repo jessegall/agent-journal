@@ -9,13 +9,13 @@ use App\Agents\Dtos\AgentStart;
 use App\Agents\Dtos\AgentStartConfiguration;
 use App\Drivers\DriverKey;
 use App\Resolvers\Agents\AgentResolver;
-use App\Sessions\DefaultAgentProfile;
+use App\Sessions\NoAgentProfileReader;
 use App\Sessions\Support\StartProfileKey;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
 
-#[TestsMachinery(DefaultAgentProfile::class)]
+#[TestsMachinery(NoAgentProfileReader::class)]
 final class DefaultAgentProfileTest extends TestCase
 {
     use CommitsHookRecords;
