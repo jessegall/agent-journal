@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Bindings\Plans;
 
-use App\Processes\Contracts\ShellCommandParser;
+use App\Engine\Search\Contracts\SearchProvider;
 use Illuminate\Support\ServiceProvider;
 use Tests\Fixtures\Bindings\Plans\Contracts\PlanCounter;
 use Tests\Fixtures\Bindings\Plans\Contracts\PlanResolver;
@@ -18,7 +18,7 @@ final class PlansServiceProvider extends ServiceProvider
         $this->app->bind(PlanResolver::class, PlanNote::class);
         $this->app->bind(TaskResolver::class, PlanParser::class);
         $this->app->bind(PlanCounter::class, TaskList::class);
-        $this->app->singleton(ShellCommandParser::class, PlanParser::class);
+        $this->app->singleton(SearchProvider::class, PlanParser::class);
         $this->app->bind(...); // @phpstan-ignore method.resultUnused (the callable form the binding scan must skip)
     }
 }

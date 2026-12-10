@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\CodeStyle;
 
-use App\Deprecated\Actors\ActorReference;
-use App\Deprecated\Actors\Contracts\CurrentActor;
-use App\Deprecated\Processes\Contracts\ShellCommandParser as ShellCommandParserContract;
-use App\Deprecated\Processes\ShellCommandParser;
+use App\Engine\Actors\Contracts\CurrentActor;
 use Illuminate\Container\Attributes\Bind;
 use Illuminate\Container\Attributes\Scoped;
 use Tests\Architecture\Engine\ArchitectureTester;
@@ -40,7 +37,7 @@ final readonly class BindingRulesValidator extends ArchitectureValidator
      * Values of one request that Core builds by a closure on each resolution, and the contract of the request's actor,
      * whose scoped store Core's provider binds, so they are per-request wherever the provider is not judged.
      */
-    private const array PER_REQUEST_VALUES = [ActorReference::class, CurrentActor::class];
+    private const array PER_REQUEST_VALUES = [CurrentActor::class];
 
     // ----------[ Rule ]----------
 
@@ -367,11 +364,6 @@ final readonly class BindingRulesValidator extends ArchitectureValidator
                     ['PlansServiceProvider.php', 20, 'Tests\\Fixtures\\Bindings\\Plans\\Contracts\\PlanCounter'],
                     ['PlanCount.php', 11, 'Tests\\Fixtures\\Bindings\\Plans\\PlanCount'],
                 ], $actual);
-            }
-
-            public function test_cores_parser_is_the_shell_parser(): void
-            {
-                $this->assertInstanceOf(ShellCommandParser::class, $this->app->make(ShellCommandParserContract::class));
             }
         };
     }

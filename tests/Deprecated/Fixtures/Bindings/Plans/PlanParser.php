@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Bindings\Plans;
 
-use App\Processes\Contracts\ShellCommandParser;
+use App\Engine\Search\Contracts\SearchProvider;
 use Tests\Fixtures\Bindings\Tasks\Contracts\TaskResolver;
 
-abstract class PlanParser implements ShellCommandParser, TaskResolver {}
+abstract class PlanParser implements SearchProvider, TaskResolver {}
