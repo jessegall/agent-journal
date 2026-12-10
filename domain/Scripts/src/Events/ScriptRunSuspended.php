@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Events;
 
-use Domain\Profiles\Events\ProfileEvent;
+use App\States\Contracts\Events\Event;
+
 /**
  * A profile's script run stopped at a line to wait for a step.
  */
-final readonly class ScriptRunSuspended implements ProfileEvent
+final readonly class ScriptRunSuspended implements Event
 {
     public function __construct(
         public string $runId,

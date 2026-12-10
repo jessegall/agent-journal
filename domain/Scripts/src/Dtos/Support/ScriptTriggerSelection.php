@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Domain\Profiles\Dtos\Support;
+namespace Domain\Scripts\Dtos\Support;
 
 use App\Actors\ActorReference;
 
 /**
  * The profile runs a caller asks about: the actor's runs on one piece of work, and the trigger that asks.
  */
-final readonly class ProfileTriggerSelection
+final readonly class ScriptTriggerSelection
 {
     public function __construct(
         public ActorReference $actor,

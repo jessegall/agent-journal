@@ -15,14 +15,12 @@ use Domain\Profiles\Data\GivenSkill;
 use Domain\Profiles\Data\ProfileDraftData;
 use Domain\Profiles\Data\ProfileLanguageData;
 use Domain\Profiles\Data\ProfilePageTargetData;
-use Domain\Scripts\Data\ScriptRunData;
 use Domain\Profiles\Data\ProfileScriptData;
 use Domain\Profiles\Data\ProfileSettingsData;
 use Domain\Profiles\Data\ProfileSettingsEditorData;
 use Domain\Profiles\Data\ProfileSkillChange;
 use Domain\Profiles\Data\ProfileSkillList;
 use Domain\Profiles\Enums\ProfileChangeType;
-use Domain\Scripts\Enums\ScriptRunStatus;
 use Domain\Profiles\Mcp\Tools\EditScriptDraftTool;
 use Domain\Profiles\Mcp\Tools\ReadScriptDraftTool;
 use Domain\Profiles\Mcp\Tools\RunScriptTestTool;
@@ -81,13 +79,11 @@ final class ProfilesDomain extends Domain implements McpToolProvider, Navigation
             ProfileDraftData::class,
             ProfileLanguageData::class,
             ProfilePageTargetData::class,
-            ScriptRunData::class,
             ProfileSettingsData::class,
             ProfileSettingsEditorData::class,
             ProfileSkillChange::class,
             ProfileSkillList::class,
             ProfileScriptData::class,
-            ScriptRunStatus::class,
         ];
     }
 

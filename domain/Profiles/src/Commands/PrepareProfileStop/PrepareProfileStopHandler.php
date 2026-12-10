@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Scripts\Commands\PrepareScriptStop;
+namespace Domain\Profiles\Commands\PrepareProfileStop;
 
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Dtos\AgentText;
@@ -10,11 +10,7 @@ use App\Processes\Dtos\StopPreparationRequest;
 use App\States\Engine\Dtos\StepOutcome;
 use App\Support\Files\Dtos\WorkspaceReadReference;
 use Domain\Profiles\Commands\Support\ProfileCommandHandler;
-use Domain\Scripts\Enums\ScriptRunStatus;
 use Domain\Profiles\Models\Profile;
-use Domain\Scripts\Models\ScriptRun;
-use Domain\Scripts\Resolvers\ContinuedRunResolver;
-use Domain\Scripts\Resolvers\NextRunSequenceResolver;
 use Domain\Profiles\Resolvers\ProfileResolver;
 use Domain\Scripts\Contracts\ScriptValidator as ScriptValidatorContract;
 use Domain\Scripts\Data\CompiledScript;
@@ -23,18 +19,21 @@ use Domain\Scripts\Data\ScriptHandler;
 use Domain\Scripts\Dtos\CompiledSource;
 use Domain\Scripts\Dtos\RunContext;
 use Domain\Scripts\Dtos\ScriptContext;
+use Domain\Scripts\Enums\ScriptRunStatus;
+use Domain\Scripts\Models\ScriptRun;
+use Domain\Scripts\Resolvers\ContinuedRunResolver;
+use Domain\Scripts\Resolvers\NextRunSequenceResolver;
 use Domain\Scripts\Support\ObjectReader;
 use Domain\Scripts\Support\ScriptExecution;
 use Domain\Scripts\Support\ScriptKeywordRegistry;
 use PhpOption\Option;
-use Domain\Scripts\Commands\PrepareScriptStop\PrepareScriptStopCommand;
 
 /**
  * Runs the STOP handler of the profile's script for one stop, one run per stop, replaying the steps it recorded so
  * none runs twice: a script that falls through admits the stop to the final checks, and a YIELD or failure hands it
  * back. Three returns on an unchanged workspace, or changed definitions, hold the work.
  */
-final readonly class PrepareScriptStopHandler extends ProfileCommandHandler
+final readonly class PrepareProfileStopHandler extends ProfileCommandHandler
 {
     /**
      * How many returns in a row on an unchanged workspace hold the work.
@@ -63,7 +62,7 @@ final readonly class PrepareScriptStopHandler extends ProfileCommandHandler
 
     ) {}
 
-    public function handle(PrepareScriptStopCommand $command): ScriptRun
+    public function handle(PrepareProfileStopCommand $command): ScriptRun
     {
         $request = $command->request;
 
@@ -178,7 +177,7 @@ final readonly class PrepareScriptStopHandler extends ProfileCommandHandler
             }
 
             if (! $run->hasRecordedStep($step)) {
-                $run->createProfileStepResult($step, $outcome);
+                $run->createScriptStep($step, $outcome);
             }
 
             $evidence = (string) $outcome->evidence;

@@ -10,7 +10,7 @@ use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
-use Domain\Profiles\Dtos\Support\ProfileTriggerSelection;
+use Domain\Scripts\Dtos\Support\ScriptTriggerSelection;
 use Domain\Scripts\Models\ScriptRun;
 use PhpOption\Option;
 use Domain\Scripts\Resolvers\ScriptRunResolver;
@@ -34,7 +34,7 @@ final class NextRunSequenceResolver extends AbstractResolver
 
         // ----------[ Dependencies ]----------
 
-        private readonly ProfileTriggerSelection $page,
+        private readonly ScriptTriggerSelection $page,
 
     ) {}
 
@@ -43,7 +43,7 @@ final class NextRunSequenceResolver extends AbstractResolver
      */
     public static function of(ActorReference $actor, WorkReference $work): self
     {
-        $selection = new ProfileTriggerSelection($actor, $work->key, '');
+        $selection = new ScriptTriggerSelection($actor, $work->key, '');
         $context = ResolverContext::of(['page' => $selection]);
 
         return ResolverFactory::build(self::class, $context, ['page' => $selection]);

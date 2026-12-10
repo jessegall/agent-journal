@@ -8,6 +8,7 @@ use Domain\Scripts\Http\Controllers\Pages\RemoveScriptTemplateController;
 use Domain\Scripts\Http\Controllers\Pages\RenameScriptTemplateController;
 use Domain\Scripts\Http\Controllers\Pages\SaveScriptTemplateController;
 use Domain\Scripts\Http\Controllers\Pages\ScriptTemplatesController;
+use Domain\Scripts\Http\Controllers\ShowScriptRunController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Scripts', 'can:read,'.Account::class])
@@ -41,3 +42,7 @@ Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Scripts', 'can
             ->whereUlid('template')
             ->name('scripts.remove-template');
     });
+
+Route::middleware(['web', 'auth', 'journal.user'])->prefix('scripts')->name('scripts.')->group(function (): void {
+    Route::post('/runs/show', ShowScriptRunController::class)->name('runs.show');
+});

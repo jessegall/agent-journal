@@ -9,7 +9,7 @@ use Domain\Scripts\Dtos\ShowScriptRunPayload;
 use Domain\Scripts\Resolvers\ScriptRunResolver;
 
 /**
- * Answers one of the caller's own profile runs with its recorded steps; another actor's run is not found.
+ * Answers one of the caller's own script runs with its recorded steps; another actor's run is not found.
  */
 final readonly class ShowScriptRunController
 {

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Scripts;
 
+use Domain\Scripts\Data\ScriptRunData;
+use Domain\Scripts\Enums\ScriptRunStatus;
 use App\Domains\Domain;
 use App\Http\Navigation\Contracts\NavigationProvider;
 use App\Http\Navigation\Declarations\NavigationItem;
@@ -56,6 +58,8 @@ final class ScriptsDomain extends Domain implements NavigationProvider, TypeProv
             ScriptDiagnostic::class,
             ScriptEffect::class,
             ScriptKeywordData::class,
+            ScriptRunData::class,
+            ScriptRunStatus::class,
             ScriptObjectData::class,
             StepStatus::class,
             SyntaxForm::class,

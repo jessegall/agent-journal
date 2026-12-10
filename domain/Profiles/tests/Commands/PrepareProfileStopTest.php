@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Domain\Scripts\Tests\Commands;
+namespace Domain\Profiles\Tests\Commands;
 
 use App\Processes\Dtos\StopPreparationRequest;
 use App\Sessions\Data\ProfileBase;
 use App\Sessions\Support\StartProfileKey;
 use App\States\Dtos\WorkReference;
-use Domain\Scripts\Commands\PrepareScriptStop\PrepareScriptStopCommand;
+use Domain\Profiles\Commands\PrepareProfileStop\PrepareProfileStopCommand;
 use Domain\Scripts\Enums\ScriptRunStatus;
 use Domain\Scripts\Models\ScriptRun;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
@@ -21,8 +21,8 @@ use Tests\TestCase;
  * A stop of a session on a profile with a STOP script starts one run for the stop and suspends it while the workspace
  * is not read yet; the same stop prepared again continues that run and starts no second one.
  */
-#[TestsCommand(PrepareScriptStopCommand::class)]
-final class PrepareScriptStopTest extends TestCase
+#[TestsCommand(PrepareProfileStopCommand::class)]
+final class PrepareProfileStopTest extends TestCase
 {
     use RefreshHookDatabase;
 
@@ -42,7 +42,7 @@ final class PrepareScriptStopTest extends TestCase
 
     public function test_a_stop_starts_one_run_and_suspends_it_until_the_workspace_is_read(): void
     {
-        $run = $this->journal->run(new PrepareScriptStopCommand($this->request('stop-1')))->get();
+        $run = $this->journal->run(new PrepareProfileStopCommand($this->request('stop-1')))->get();
 
         $this->assertSame(ScriptRunStatus::Suspended, ScriptRun::query()->acrossActors()->sole()->status);
         $this->assertSame(ScriptRun::query()->acrossActors()->sole()->id, $run->id);
@@ -50,8 +50,8 @@ final class PrepareScriptStopTest extends TestCase
 
     public function test_the_same_stop_prepared_again_continues_its_run(): void
     {
-        $this->journal->run(new PrepareScriptStopCommand($this->request('stop-1')));
-        $this->journal->run(new PrepareScriptStopCommand($this->request('stop-1')));
+        $this->journal->run(new PrepareProfileStopCommand($this->request('stop-1')));
+        $this->journal->run(new PrepareProfileStopCommand($this->request('stop-1')));
 
         $this->assertSame(1, ScriptRun::query()->acrossActors()->count());
     }
