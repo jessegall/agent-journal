@@ -29,7 +29,7 @@ Engine parts, which the new domains stand on:
 
 Core subjects, each becoming a domain or an engine part when it is rebuilt:
 
-- **Access** (users, sign-in), **Accounts**, **Agents**, **Assignments**, **Docker**, **Drivers**,
+- **Access** (users, sign-in), **Accounts**, **Agents**, **Assignments**, **Drivers**,
   **Installation**, **Mcp**, **Notifications**, **Processes**, **Projects**, **Records**, **Search**, **Sessions**,
   **Settings**, **Setups**, **Sharing**, **Shell**, **Skills**, **States**.
 - **Http**, **Console**, **Data**, **Providers** and **Support**: the pages, console commands, values, providers and
@@ -42,4 +42,5 @@ Domains:
 
 ## Done
 
+- **Docker**: moved whole to `app/Engine/Docker` as an engine part (owner 69321).
 - **Blueprint**: doc 281 (Domain blueprint) and doc 282 (Inboxes), written and agreed with the owner.
