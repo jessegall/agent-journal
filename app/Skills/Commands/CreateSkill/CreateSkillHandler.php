@@ -110,7 +110,7 @@ final readonly class CreateSkillHandler implements CommandHandler
             throw SkillDeclarationInvalid::reservedKey(SkillOwner::STORED, $key->key);
         }
 
-        if ($this->skill->withKey($key->skillKey)->exists()) {
+        if ($this->skill->withKey($key)->exists()) {
             throw SkillKeyTaken::for($key->key);
         }
     }

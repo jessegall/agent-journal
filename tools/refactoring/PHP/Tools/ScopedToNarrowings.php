@@ -39,12 +39,12 @@ use RuntimeException;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Throwable;
-use UnitEnum;
 use Tools\Refactoring\PHP\Steps\DropUnusedImports;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\SkipsFailures;
 use Tools\Refactoring\PHP\Support\TreeFile;
+use UnitEnum;
 
 /**
  * Moves what a class's #[Scoped] and #[Bind] attributes say into the reads themselves (doc 279): every scope a resolver
@@ -625,7 +625,8 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
         // A first parameter that holds no object, such as an id, is not what the method is handed.
         $isObject = $type !== '' && (class_exists($type) || interface_exists($type));
 
-        if ($name === '' || $name === $resolver || ! $isObject) {
+        // Only a public method is handed its input by the bus or the engine; a private one's object is a value of its own.
+        if ($name === '' || $name === $resolver || ! $isObject || ! $method->isPublic()) {
             return null;
         }
 
