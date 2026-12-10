@@ -14,7 +14,7 @@ use App\Sharing\Exceptions\UnknownShareRecordType;
 use App\Sharing\Exceptions\UnknownShareRelation;
 use App\Sharing\Support\Share\ShareRecordRegistry;
 use App\Sharing\Support\ShareGatewayRegistry;
-use Tests\Commands\Sharing\SharingTestCase;
+use Tests\Deprecated\Commands\Sharing\SharingTestCase;
 use Tests\Fixtures\Domains\DuplicateShareAlias\DuplicateShareAliasDomain;
 use Tests\Fixtures\Domains\MissingShareCapability\MissingShareCapabilityDomain;
 use Tests\Fixtures\Domains\ShareRegistration\FixtureShareGateway;

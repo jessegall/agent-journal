@@ -15,7 +15,7 @@ use App\Sharing\Support\PublicHostValidator;
 use Illuminate\Http\Client\Factory as HttpClient;
 use Illuminate\Http\Client\Request;
 use Illuminate\Process\Factory as Processes;
-use Tests\Commands\Sharing\SharingTestCase;
+use Tests\Deprecated\Commands\Sharing\SharingTestCase;
 
 /**
  * The Tunler gateway against fixture outputs of the tunler program, with no real account: the setup check names each

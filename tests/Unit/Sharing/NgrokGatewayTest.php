@@ -11,7 +11,7 @@ use App\Sharing\Support\Gateways\GatewayOperation;
 use App\Sharing\Support\Gateways\NgrokGateway;
 use Illuminate\Http\Client\Factory as HttpClient;
 use Illuminate\Process\Factory as Processes;
-use Tests\Commands\Sharing\SharingTestCase;
+use Tests\Deprecated\Commands\Sharing\SharingTestCase;
 
 /**
  * The ngrok gateway against fixture answers of its loopback control API: it accepts its own endpoint on the fixed

@@ -10,7 +10,7 @@ use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 use Carbon\CarbonImmutable;
-use Tests\Commands\Sharing\SharingTestCase;
+use Tests\Deprecated\Commands\Sharing\SharingTestCase;
 use Tests\Support\Files\UsesTemporaryRootFolders;
 
 /**

@@ -8,7 +8,7 @@ use App\Records\Exceptions\ShareBudgetExceeded;
 use App\Sharing\Support\Share\ShareBudget;
 use App\Support\Reads\Contracts\ReadMeter as ReadMeterContract;
 use Carbon\CarbonImmutable;
-use Tests\Commands\Sharing\SharingTestCase;
+use Tests\Deprecated\Commands\Sharing\SharingTestCase;
 
 /**
  * The share budget: queries are counted through the read meter for the work each budget runs, bytes, records, links,

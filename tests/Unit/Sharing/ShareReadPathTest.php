@@ -12,7 +12,7 @@ use App\Sharing\Support\Share\ShareLocation;
 use App\Sharing\Support\Share\ShareReadPath;
 use App\Sharing\Support\Share\ShareRecordRegistry;
 use App\Support\Data\RecordIdentity;
-use Tests\Commands\Sharing\SharingTestCase;
+use Tests\Deprecated\Commands\Sharing\SharingTestCase;
 use Tests\Fixtures\Domains\ShareRegistration\ShareRegistrationDomain;
 use Tests\Support\Sharing\RegistersShareDomains;
 use Tests\Support\TestActorFactory;

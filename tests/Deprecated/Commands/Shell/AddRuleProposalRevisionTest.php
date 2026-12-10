@@ -1,0 +1,39 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Deprecated\Commands\Shell;
+
+use App\Actors\ActorReference;
+use App\Shell\Commands\AddRuleProposalRevision\AddRuleProposalRevisionCommand;
+use App\Shell\Commands\OpenRuleProposal\OpenRuleProposalCommand;
+use App\Shell\Models\RuleProposal;
+use Tests\Fixtures\Processes\AcmeDeclaration;
+use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Support\RefreshHookDatabase;
+use Tests\Support\TestProjectFactory;
+use Tests\TestCase;
+
+/**
+ * A revision is saved as its own row by its author and the proposal makes it current.
+ */
+#[TestsCommand(AddRuleProposalRevisionCommand::class)]
+final class AddRuleProposalRevisionTest extends TestCase
+{
+    use RefreshHookDatabase;
+
+    public function test_the_added_revision_becomes_current(): void
+    {
+        $author = ActorReference::forAgent($this->journal->localAgentId('Ada'));
+        $proposed = AcmeDeclaration::proposedVerify();
+        $open = new OpenRuleProposalCommand(TestProjectFactory::local()->id, 'request-1', $author, $proposed);
+        $opened = $this->journal->asSystem($open)->get();
+
+        $this->journal->asSystem(new AddRuleProposalRevisionCommand($opened->id, $author, $proposed));
+
+        $this->journal->actAsAgentId($author->id);
+        $proposal = RuleProposal::query()->findOrFail($opened->id);
+        $this->assertSame(2, $proposal->current_revision);
+        $this->assertSame(2, $proposal->revisions()->count());
+    }
+}
