@@ -1,0 +1,112 @@
+[
+    {
+        "arguments": [
+            "compose",
+            "config"
+        ],
+        "output": "name: journal-fake\nservices:\n  app:\n    build:\n      context: @FOLDER@/services/app\n      dockerfile: Dockerfile\n    image: journal-fake-app\n    networks:\n      default: null\n  postgres:\n    image: postgres:17\n    networks:\n      default: null\n  web:\n    build:\n      context: @FOLDER@/services/web\n      dockerfile: Dockerfile\n    depends_on:\n      app:\n        condition: service_started\n        required: true\n    image: journal-fake-web\n    networks:\n      default: null\nnetworks:\n  default:\n    name: journal-fake_default\n",
+        "error": "",
+        "exit": 0
+    },
+    {
+        "arguments": [
+            "tag",
+            "journal-fake-app",
+            "journal-fake-app:previous"
+        ],
+        "output": "",
+        "error": "",
+        "exit": 0
+    },
+    {
+        "arguments": [
+            "tag",
+            "journal-fake-web",
+            "journal-fake-web:previous"
+        ],
+        "output": "",
+        "error": "",
+        "exit": 0
+    },
+    {
+        "arguments": [
+            "compose",
+            "build",
+            "app"
+        ],
+        "output": "",
+        "error": "#1 [app internal] load build definition from Dockerfile\n#1 DONE 0.0s\n\n#2 [app 1/2] FROM docker.io/library/alpine:latest\n#2 CACHED\n\n#3 [app 2/2] COPY . /app\n#3 DONE 0.1s\n\n#4 exporting to image\n#4 exporting layers 0.1s done\n#4 naming to docker.io/library/journal-fake-app done\n#4 DONE 0.1s\n\n Image journal-fake-app  Built\n",
+        "exit": 0
+    },
+    {
+        "arguments": [
+            "compose",
+            "build",
+            "web"
+        ],
+        "output": "",
+        "error": "#1 [web internal] load build definition from Dockerfile\n#1 DONE 0.0s\n\n#2 [web 1/2] FROM docker.io/library/alpine:latest\n#2 CACHED\n\n#3 [web 2/2] COPY . /web\n#3 DONE 0.1s\n\n#4 exporting to image\n#4 exporting layers 0.1s done\n#4 naming to docker.io/library/journal-fake-web done\n#4 DONE 0.1s\n\n Image journal-fake-web  Built\n",
+        "exit": 0
+    },
+    {
+        "arguments": [
+            "compose",
+            "exec",
+            "-T",
+            "postgres",
+            "pg_dump",
+            "-U",
+            "journal",
+            "-d",
+            "journal"
+        ],
+        "output": "--\n-- PostgreSQL database dump\n--\n\nSET statement_timeout = 0;\nSET client_encoding = 'UTF8';\n\n--\n-- PostgreSQL database dump complete\n--\n",
+        "error": "",
+        "exit": 0
+    },
+    {
+        "arguments": [
+            "compose",
+            "run",
+            "--rm",
+            "app",
+            "php",
+            "artisan",
+            "migrate",
+            "--force"
+        ],
+        "output": "\n   INFO  Running migrations.\n\n  2026_12_11_000000_create_widgets_table .......................... 4.21ms DONE\n\n",
+        "error": " Container journal-fake-postgres-1  Running\n",
+        "exit": 0
+    },
+    {
+        "arguments": [
+            "compose",
+            "up",
+            "-d"
+        ],
+        "output": "",
+        "error": " Container journal-fake-postgres-1  Running\n Container journal-fake-app-1  Recreate\n Container journal-fake-app-1  Recreated\n Container journal-fake-web-1  Started\n",
+        "exit": 0
+    },
+    {
+        "arguments": [
+            "tag",
+            "journal-fake-app:previous",
+            "journal-fake-app"
+        ],
+        "output": "",
+        "error": "",
+        "exit": 0
+    },
+    {
+        "arguments": [
+            "tag",
+            "journal-fake-web:previous",
+            "journal-fake-web"
+        ],
+        "output": "",
+        "error": "",
+        "exit": 0
+    }
+]

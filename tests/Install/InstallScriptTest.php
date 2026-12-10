@@ -7,7 +7,6 @@ namespace Tests\Install;
 use App\Engine\Testing\RecordedDocker;
 use App\Engine\Testing\ShellRun;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\Process\Process;
 
 /**
  * The one-line installer, run for real as a shell script against a docker that answers from a recording, with the
@@ -25,6 +24,11 @@ final class InstallScriptTest extends TestCase
     protected function tearDown(): void
     {
         $this->docker?->stop();
+
+        foreach ($this->listeners as $listener) {
+            fclose($listener);
+        }
+
         $this->listeners = [];
         parent::tearDown();
     }
@@ -40,6 +44,7 @@ final class InstallScriptTest extends TestCase
         $this->assertFileExists($this->folder($docker).'/compose.yaml');
         $this->assertContains('compose up -d --build', $docker->calls());
         $this->assertStringContainsString("http://localhost:$port/setup", $run->output);
+        $this->assertMatchesRegularExpression('/^[0-9a-f]{40}$/', trim((string) file_get_contents($this->folder($docker).'/.installed-commit')));
     }
 
     public function test_the_folder_defaults_to_agent_journal_in_the_home_folder(): void
@@ -183,7 +188,7 @@ final class InstallScriptTest extends TestCase
     private function install(RecordedDocker $docker, array $environment, bool $withFolder = true): ShellRun
     {
         $given = [
-            'JOURNAL_REPOSITORY' => 'file://'.$this->repositoryFor($docker),
+            'JOURNAL_REPOSITORY' => $this->repositoryFor($docker)->address(),
             'JOURNAL_BRANCH' => 'version-6',
         ];
 
@@ -195,22 +200,12 @@ final class InstallScriptTest extends TestCase
     }
 
     /**
-     * Builds a repository folder with the branch tarball the way GitHub serves it: one top folder with the files.
+     * Builds a repository folder with the branch tarball the way GitHub serves it.
      */
-    private function repositoryFor(RecordedDocker $docker): string
+    private function repositoryFor(RecordedDocker $docker): ReleaseRepository
     {
-        $repository = $docker->home.'/repository';
-        $top = $docker->home.'/source/agent-journal-version-6';
-        mkdir($top, 0777, true);
-        mkdir($repository.'/archive/refs/heads', 0777, true);
-        $root = dirname(__DIR__, 2);
-
-        foreach (['.env.example', 'compose.yaml', 'scripts/lib', 'installer'] as $path) {
-            is_dir(dirname("$top/$path")) || mkdir(dirname("$top/$path"), 0777, true);
-            new Process(['cp', '-R', "$root/$path", "$top/$path"])->mustRun();
-        }
-
-        new Process(['tar', '-czf', $repository.'/archive/refs/heads/version-6.tar.gz', '-C', $docker->home.'/source', 'agent-journal-version-6'])->mustRun();
+        $repository = new ReleaseRepository($docker->home);
+        $repository->addProjectFiles(['.env.example', 'compose.yaml', 'scripts/lib', 'installer', 'update.sh'])->publish();
 
         return $repository;
     }

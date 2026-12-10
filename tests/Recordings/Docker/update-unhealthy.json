@@ -1,0 +1,13 @@
+[
+    {
+        "arguments": [
+            "compose",
+            "up",
+            "-d"
+        ],
+        "output": "",
+        "error": " Container journal-fake-app-1  Recreated\n Container journal-fake-web-1  Started\n",
+        "exit": 0,
+        "stops": true
+    }
+]

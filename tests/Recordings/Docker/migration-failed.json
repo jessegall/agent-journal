@@ -1,0 +1,17 @@
+[
+    {
+        "arguments": [
+            "compose",
+            "run",
+            "--rm",
+            "app",
+            "php",
+            "artisan",
+            "migrate",
+            "--force"
+        ],
+        "output": "\n   INFO  Running migrations.\n\n  2026_12_11_000000_create_widgets_table ......................... 1.02ms FAIL\n",
+        "error": "\n   Illuminate\\Database\\QueryException \n\n  SQLSTATE[42P07]: Duplicate table: 7 ERROR:  relation \"widgets\" already exists\n",
+        "exit": 1
+    }
+]

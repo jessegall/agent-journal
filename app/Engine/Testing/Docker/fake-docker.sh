@@ -1,5 +1,6 @@
 #!/bin/sh
 # A docker that answers from a recording: each recorded call is a numbered folder in FAKE_DOCKER_STATE/answers.
+# @FOLDER@ in a recorded output is the folder the call ran in; "serves" starts the /up page, "stops" ends it.
 set -eu
 
 main() {
@@ -9,10 +10,13 @@ main() {
         echo "The recording has no answer for: docker $*" >&2
         exit 99
     }
-    cat "$answer/output"
+    sed "s|@FOLDER@|$PWD|g" "$answer/output"
     cat "$answer/error" >&2
     if [ -f "$answer/serves" ]; then
         serve_up_page "$state"
+    fi
+    if [ -f "$answer/stops" ]; then
+        stop_up_page "$state"
     fi
     exit "$(cat "$answer/exit")"
 }
@@ -36,6 +40,15 @@ serve_up_page() {
     port=$(sed -n 's/^APP_PORT=//p' .env | tail -n 1)
     php -S "127.0.0.1:$port" "$1/router.php" >/dev/null 2>&1 </dev/null &
     echo "$!" >> "$1/servers.pid"
+}
+
+# What a stopped or broken journal does: no longer answer on its port.
+stop_up_page() {
+    [ -f "$1/servers.pid" ] || return 0
+    while read -r pid; do
+        kill "$pid" 2>/dev/null || true
+    done < "$1/servers.pid"
+    : > "$1/servers.pid"
 }
 
 main "$@"

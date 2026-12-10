@@ -18,8 +18,8 @@ final class RecordedDocker
      * The programs a script may use besides docker, found on the real PATH and linked into the fake one.
      */
     private const array TOOLS = [
-        'awk', 'base64', 'basename', 'cat', 'chmod', 'cp', 'curl', 'date', 'dirname', 'env', 'find', 'grep', 'gzip', 'head',
-        'id', 'jq', 'kill', 'ls', 'mkdir', 'mktemp', 'mv', 'od', 'rm', 'sed', 'sh', 'sleep', 'tail', 'tar', 'tr',
+        'awk', 'base64', 'basename', 'cat', 'chmod', 'cksum', 'cp', 'curl', 'date', 'dirname', 'env', 'find', 'grep', 'gzip', 'head',
+        'id', 'jq', 'kill', 'ls', 'mkdir', 'mktemp', 'mv', 'od', 'rm', 'sed', 'sh', 'sleep', 'sort', 'tail', 'tar', 'tr',
         'uname', 'wc',
     ];
 
@@ -28,6 +28,8 @@ final class RecordedDocker
     private string $bin;
 
     private Filesystem $files;
+
+    private int $recorded = 0;
 
     private function __construct(public readonly string $home)
     {
@@ -45,9 +47,23 @@ final class RecordedDocker
      */
     public static function fromFile(string $path): self
     {
+        return self::fromFiles([$path]);
+    }
+
+    /**
+     * A world whose docker answers from several recordings; the first recorded call with the same arguments wins, so
+     * a recording that changes an answer comes before the ones it changes.
+     *
+     * @param  list<string>  $paths
+     */
+    public static function fromFiles(array $paths): self
+    {
         $docker = new self(self::makeHome());
         $docker->installDocker();
-        $docker->record(json_decode((string) file_get_contents($path), true, flags: JSON_THROW_ON_ERROR));
+
+        foreach ($paths as $path) {
+            $docker->record(json_decode((string) file_get_contents($path), true, flags: JSON_THROW_ON_ERROR));
+        }
 
         return $docker;
     }
@@ -154,12 +170,12 @@ final class RecordedDocker
     /**
      * Writes each recorded call as a numbered folder the fake docker reads.
      *
-     * @param  list<array{arguments: list<string>, output: string, error: string, exit: int, serves?: bool}>  $recording
+     * @param  list<array{arguments: list<string>, output: string, error: string, exit: int, serves?: bool, stops?: bool}>  $recording
      */
     private function record(array $recording): void
     {
-        foreach ($recording as $number => $call) {
-            $folder = $this->state.'/answers/'.str_pad((string) $number, 3, '0', STR_PAD_LEFT);
+        foreach ($recording as $call) {
+            $folder = $this->state.'/answers/'.str_pad((string) $this->recorded++, 3, '0', STR_PAD_LEFT);
             mkdir($folder);
             file_put_contents($folder.'/arguments', implode("\n", $call['arguments']));
             file_put_contents($folder.'/output', $call['output']);
@@ -168,6 +184,10 @@ final class RecordedDocker
 
             if (($call['serves'] ?? null) === true) {
                 touch($folder.'/serves');
+            }
+
+            if (($call['stops'] ?? null) === true) {
+                touch($folder.'/stops');
             }
         }
     }

@@ -4,7 +4,7 @@
 set -eu
 
 main() {
-    local repository branch private folder port answers
+    local repository branch private folder port answers commit
     umask 077
     branch=${JOURNAL_BRANCH:-version-6}
     repository=${JOURNAL_REPOSITORY:-https://github.com/jessegall/agent-journal}
@@ -19,6 +19,8 @@ main() {
     download_branch "$repository" "$branch" "$private/branch.tar.gz"
     unpack_branch "$private/branch.tar.gz" "$private/release"
     load_libraries "$private/release"
+    commit=$(commit_of_release "$private/branch.tar.gz")
+    [ -n "$commit" ] || fail "The download holds no commit: it is not a branch tarball from GitHub."
     if can_show_menu; then
         answers=$(show_install_menu "$private/release" "$HOME/agent-journal" "$(first_free_port "${JOURNAL_FIRST_PORT:-54700}")") ||
             fail "Nothing was installed."
@@ -37,6 +39,7 @@ main() {
     write_credentials_key
     start_services
     wait_for_install "http://127.0.0.1:$port"
+    write_installed_commit "$commit"
     print_address "http://localhost:$port" "$folder"
 }
 
@@ -57,6 +60,7 @@ make_private_folder() {
     mktemp -d "${TMPDIR:-/tmp}/journal-install.XXXXXXXX"
 }
 
+# The download and unpack steps are the installer's own: they run before the branch's scripts/lib/release.sh exists.
 download_branch() {
     echo "Downloading $2"
     curl -fsSL "$1/archive/refs/heads/$2.tar.gz" -o "$3"
@@ -70,7 +74,7 @@ unpack_branch() {
 # The shell code the installer shares with the rest of the project comes from the downloaded branch.
 load_libraries() {
     local library
-    for library in settings random ports installation; do
+    for library in settings random ports installation release; do
         # shellcheck disable=SC1090
         . "$1/scripts/lib/$library.sh"
     done
