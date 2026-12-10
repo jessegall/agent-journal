@@ -163,6 +163,7 @@ use Tests\Architecture\Validators\CoreChatValidator;
 use Tests\Architecture\Validators\CoreNamesDomainValidator;
 use Tests\Architecture\Validators\CoreTextValidator;
 use Tests\Architecture\Validators\DataExitValidator;
+use Tests\Architecture\Validators\DeprecatedUseValidator;
 use Tests\Architecture\Validators\DirectFileAccessValidator;
 use Tests\Architecture\Validators\DockerfileCacheValidator;
 use Tests\Architecture\Validators\DockerImportValidator;
@@ -352,6 +353,7 @@ final class ArchitectureTester
         PagePollValidator::class,
         NullableOptionScan::class,
         OldCodeWordsValidator::class,
+        DeprecatedUseValidator::class,
         OptionalInputReadScan::class,
         OptionalInterfaceScan::class,
         PageChangeListenerValidator::class,
