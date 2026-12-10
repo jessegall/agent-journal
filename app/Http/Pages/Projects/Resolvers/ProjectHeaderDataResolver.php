@@ -7,9 +7,7 @@ namespace App\Http\Pages\Projects\Resolvers;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Connections\ProjectsRequest;
 use App\Http\View\Projects\LinkedFolderSection;
-use App\Http\View\Projects\ProjectAgentList;
-use App\Http\View\Projects\ProjectPageTargetData;
-use App\Http\View\Projects\ProjectWorktreeList;
+use App\Http\View\Projects\ProjectHeaderData;
 use App\Projects\Data\ProjectData;
 use App\Projects\Enums\ProjectFolderDiagnostic;
 use App\Projects\Models\HostMachineFolder;
@@ -20,50 +18,32 @@ use Spatie\LaravelData\Optional;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
- * The project a project's page is about, with the agents that work in it, the agents that may be given it and its
- * worktrees; a project the owner does not have is not found.
+ * The project the address names, with the state of its folder; a project the owner does not list is not found.
  *
- * @extends PageDataResolver<ProjectPageTargetData>
+ * @extends PageDataResolver<ProjectHeaderData>
  */
 #[Scoped]
-final class ProjectPageTargetDataResolver extends PageDataResolver
+final class ProjectHeaderDataResolver extends PageDataResolver
 {
-    /**
-     * How many worktrees one page of the project's worktrees lists.
-     */
-    private const int WORKTREE_PAGE_SIZE = 20;
-
     public function __construct(
         private readonly ProjectsRequest $request,
     ) {}
 
-    protected function resolveValue(): ProjectPageTargetData
+    protected function resolveValue(): ProjectHeaderData
     {
-        $targetId = $this->request->targetId();
-        $project = $this->listedProject($targetId);
-
-        $query = $this->request->pagerQuery();
-        $assignedPage = AssignedAgentPageResolver::of($project->id, $this->request->assignedPage())->resolve();
-        $assigned = $assignedPage->setPageName(ProjectsRequest::ASSIGNED_PAGE)->appends($query);
-        $othersPage = OtherAgentPageResolver::of($project->id, $this->request->otherPage())->resolve();
-        $others = $othersPage->setPageName(ProjectsRequest::OTHER_PAGE)->appends($query);
+        $project = $this->listedProject($this->request->targetId());
         $record = ProjectResolver::one($project->id)->resolve();
-        $worktreesPage = $record->worktreePage($this->request->worktreePage(), self::WORKTREE_PAGE_SIZE);
-        $worktrees = $worktreesPage->setPageName(ProjectsRequest::WORKTREE_PAGE)->appends($query);
         $folder = $record->ready_folder->getOrElse(null);
         $linked = $record->linkedFolder;
 
-        return ProjectPageTargetData::from([
+        return ProjectHeaderData::from([
             'project' => $project,
-            'assigned' => ProjectAgentList::inProject($assigned, $project->id),
-            'others' => ProjectAgentList::outsideProject($others),
             'hasReadyFolder' => $folder !== null,
             'isDisconnectable' => $folder !== null || $linked !== null,
             'linkedFolder' => $this->linkedFolderOf($linked),
             'isWritable' => $folder !== null && $folder->allows_direct_write,
             'allowsWorktrees' => $folder !== null && $folder->allows_worktrees,
             'worktreeDiagnostic' => ProjectFolderDiagnostic::sentenceFor($folder?->worktree_diagnostic),
-            'worktrees' => ProjectWorktreeList::of($worktrees),
         ]);
     }
 

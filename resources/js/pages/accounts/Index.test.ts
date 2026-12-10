@@ -25,6 +25,18 @@ vi.mock("./partials/AddAccountSection.vue", () => ({
     default: { template: "<div data-add-account-part />" },
 }));
 
+const rename = {
+    name: "rename",
+    title: "Name",
+    url: "/accounts/acc-1",
+    fields: [],
+    sendLabel: "Name",
+    confirmation: "",
+    draftNoun: null,
+    guidedWay: "",
+    allowsGlobal: false,
+};
+
 const work: AccountSummaryData = {
     id: "acc-1",
     driver: "claude-code",
@@ -102,23 +114,9 @@ describe("the Accounts page", () => {
     it("reads the chosen account with its defaults for new starts", () => {
         const view = mount(AccountReader, {
             props: {
-                target: {
-                    rename: {
-                        name: "rename",
-                        title: "Name",
-                        url: "/accounts/acc-1",
-                        fields: [],
-                        sendLabel: "Name",
-                        confirmation: "",
-                        draftNoun: null,
-                        guidedWay: "",
-                        allowsGlobal: false,
-                    },
-                    account: { ...work, isStartDefault: false },
-                    startAccountId: "acc-2",
-                    startAccountLabel: "Home",
-                    hasStartDefault: true,
-                },
+                account: { ...work, isStartDefault: false, rename },
+                sessionUsage: { runningCount: 0, recentStarts: [] },
+                startAccount: { startAccountId: "acc-2", startAccountLabel: "Home", hasStartDefault: true },
             },
         });
 
@@ -139,23 +137,9 @@ describe("the Accounts page", () => {
         } as const;
         const view = mount(AccountReader, {
             props: {
-                target: {
-                    rename: {
-                        name: "rename",
-                        title: "Name",
-                        url: "/accounts/acc-1",
-                        fields: [],
-                        sendLabel: "Name",
-                        confirmation: "",
-                        draftNoun: null,
-                        guidedWay: "",
-                        allowsGlobal: false,
-                    },
-                    account: { ...work, usage: { windows: [window] } },
-                    startAccountId: "acc-1",
-                    startAccountLabel: "Work",
-                    hasStartDefault: true,
-                },
+                account: { ...work, usage: { windows: [window] }, rename },
+                sessionUsage: { runningCount: 0, recentStarts: [] },
+                startAccount: { startAccountId: "acc-1", startAccountLabel: "Work", hasStartDefault: true },
             },
         });
 

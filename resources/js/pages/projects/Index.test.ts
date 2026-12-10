@@ -4,7 +4,8 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import Projects from "./Index.vue";
 import { listPageLayout } from "@layouts/listPage.fixture";
-import type { ProjectExportAttemptData, ProjectExportListItemData, ProjectPageTargetData } from "@shared/CoreTypes";
+import type { ProjectExportAttemptData, ProjectExportListItemData, ProjectHeaderData, ProjectShowPage } from "@shared/CoreTypes";
+import { PROJECT_READER_PROPS } from "@shared/projectReaderProps";
 import ProjectReader from "./partials/ProjectReader.vue";
 
 const pageState = vi.hoisted(() => ({
@@ -59,24 +60,26 @@ vi.mock("@inertiajs/vue3", () => ({
 const DIALOG_INLINE = { stubs: { teleport: true } };
 
 const shop = { id: "p-shop", key: "shop", label: "Shop" };
-const reader: ProjectPageTargetData = {
+const header: ProjectHeaderData = {
     project: shop,
-    assigned: {
+    hasReadyFolder: false,
+    isDisconnectable: false,
+    isWritable: false,
+    allowsWorktrees: false,
+    worktreeDiagnostic: "not_a_plain_git_checkout",
+};
+const readerProps: Pick<ProjectShowPage, "assignedAgents" | "otherAgents" | "worktrees"> = {
+    assignedAgents: {
         agents: [{ id: "a-reader", name: "Reader", line: "Works in its own worktree", worksHere: true, mode: "worktree", isMain: true }],
         pager: listPageLayout().results.pager,
     },
-    others: {
+    otherAgents: {
         agents: [
             { id: "a-writer", name: "Writer", line: "Works in scratch", worksHere: false, mode: null, isMain: false },
             { id: "a-mover", name: "Mover", line: "Works in another project", worksHere: false, mode: null, isMain: false },
         ],
         pager: listPageLayout().results.pager,
     },
-    hasReadyFolder: false,
-    isDisconnectable: false,
-    isWritable: false,
-    allowsWorktrees: false,
-    worktreeDiagnostic: "not_a_plain_git_checkout",
     worktrees: {
         worktrees: [
             { id: "t-1", agentName: "Writer", branch: "journal/e/w", baseCommit: "abcdef123", path: ".journal/worktrees/e/w", status: "ready", diagnostic: null },
@@ -125,8 +128,8 @@ function mountProjects({ props: { projects, ...props }, global }: ProjectMount) 
     });
 }
 
-function mountReader(target: ProjectPageTargetData, exportItems: ProjectExportListItemData[] = []) {
-    return mount(ProjectReader, { props: { target, exportItems } });
+function mountReader(changes: Partial<ProjectHeaderData> = {}, projectFolder: ProjectExportListItemData | null = null) {
+    return mount(ProjectReader, { props: { ...readerProps, project: { ...header, ...changes }, projectFolder } });
 }
 
 pageState.props.installation.projectConnection = projectConnection;
@@ -138,7 +141,7 @@ describe("the Projects page", () => {
     });
 
     it("reads the project shown with the agents in it", () => {
-        const view = mountReader(reader);
+        const view = mountReader();
 
         expect(view.get("[data-project-reader]").text()).toContain("Agents in this project");
         expect(view.get("[data-project-agent]").text()).toContain("Reader");
@@ -147,7 +150,7 @@ describe("the Projects page", () => {
 
     it("names the machine and path of a project whose folder is on another machine, and offers to disconnect it", () => {
         const linkedFolder = { hostMachineName: "lees-mac", path: "/Users/lee/tunler", line: "The files stay on that machine." };
-        const view = mountReader({ ...reader, isDisconnectable: true, linkedFolder });
+        const view = mountReader({ isDisconnectable: true, linkedFolder });
 
         expect(view.get("[data-linked-folder]").text()).toContain("/Users/lee/tunler");
         expect(view.get("[data-linked-folder]").text()).toContain("lees-mac");
@@ -155,7 +158,7 @@ describe("the Projects page", () => {
     });
 
     it("offers each other agent the folder once the project's folder is verified", () => {
-        const view = mountReader({ ...reader, hasReadyFolder: true, isDisconnectable: true });
+        const view = mountReader({ hasReadyFolder: true, isDisconnectable: true });
 
         expect(view.get("[data-project-others]").text()).toContain("Writer");
         expect(view.findAll("[data-give-folder]")).toHaveLength(2);
@@ -163,8 +166,8 @@ describe("the Projects page", () => {
     });
 
     it("says why Git worktrees are not offered, and offers them with their note once they are", () => {
-        const plain = mountReader({ ...reader, hasReadyFolder: true });
-        const git = mountReader({ ...reader, hasReadyFolder: true, allowsWorktrees: true });
+        const plain = mountReader({ hasReadyFolder: true });
+        const git = mountReader({ hasReadyFolder: true, allowsWorktrees: true });
 
         expect(plain.get("[data-worktree-availability]").text()).toContain("not_a_plain_git_checkout");
         expect(plain.find("[data-project-mode='a-reader']").exists()).toBe(false);
@@ -173,7 +176,7 @@ describe("the Projects page", () => {
     });
 
     it("lists the agents' worktrees, removing a kept one and showing a removed one's branch", () => {
-        const view = mountReader(reader);
+        const view = mountReader();
 
         const trees = view.findAll("[data-project-worktree]");
         expect(trees).toHaveLength(2);
@@ -183,15 +186,15 @@ describe("the Projects page", () => {
 
     it("shows a refused change, such as agents still working in the project", () => {
         pageState.props.errors = { command: "End the project work and try again. Agents working in it: Agent 4" };
-        const view = mountReader(reader);
+        const view = mountReader();
         pageState.props.errors = {};
 
         expect(view.get("[data-project-reader]").text()).toContain("Agents working in it: Agent 4");
     });
 
     it("says an agent reads a folder that did not pass the write check", () => {
-        const readOnly = mountReader({ ...reader, hasReadyFolder: true });
-        const writable = mountReader({ ...reader, hasReadyFolder: true, isWritable: true });
+        const readOnly = mountReader({ hasReadyFolder: true });
+        const writable = mountReader({ hasReadyFolder: true, isWritable: true });
 
         expect(readOnly.find("[data-read-only-note]").exists()).toBe(true);
         expect(writable.find("[data-read-only-note]").exists()).toBe(false);
@@ -217,7 +220,8 @@ describe("the Projects page", () => {
         });
 
         const exports = view.props("exportItems") as ProjectExportListItemData[];
-        expect(mountReader(reader, exports).get("[data-folder-action]").text()).toBe("Check again");
+        const shopFolder = exports.find((folder) => folder.projectId === shop.id) ?? null;
+        expect(mountReader({}, shopFolder).get("[data-folder-action]").text()).toBe("Check again");
 
         const folders = view.findAll("[data-exported-folder]");
         expect(view.find("[data-exported-folder] button").exists()).toBe(false);
@@ -290,7 +294,7 @@ describe("the Projects page", () => {
         expect(visits.post).toHaveBeenCalledWith(
             "/integrations/github/imports",
             { repositoryId: "9000", fullName: "octo-owner/shop" },
-            expect.objectContaining({ only: ["projects", "exportItems", "githubAccount", "results", "selectedKey", "target"] }),
+            expect.objectContaining({ only: ["projects", "exportItems", "githubAccount", "results", "selectedKey", ...PROJECT_READER_PROPS] }),
         );
     });
 

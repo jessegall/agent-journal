@@ -6,7 +6,8 @@ import FormErrors from "@components/form/FormErrors.vue";
 import ListPager from "@components/list/ListPager.vue";
 import SettingGroup from "@components/display/SettingGroup.vue";
 import SettingItem from "@components/display/SettingItem.vue";
-import type { ProjectExportListItemData, ProjectPageTargetData } from "@shared/CoreTypes";
+import type { ProjectAgentList, ProjectExportListItemData, ProjectHeaderData, ProjectWorktreeList } from "@shared/CoreTypes";
+import { PROJECT_READER_PROPS } from "@shared/projectReaderProps";
 import FolderActions from "./FolderActions.vue";
 import LinkedFolderCard from "./LinkedFolderCard.vue";
 import { sendPageAction } from "@shared/pageActions";
@@ -21,88 +22,93 @@ import HintText from "@components/Text/HintText.vue";
  * page on its own; on a project whose folder is verified the owner sets each agent's access there.
  */
 defineOptions({ inheritAttrs: false });
-const props = defineProps<{ target: ProjectPageTargetData; exportItems: ProjectExportListItemData[] }>();
-// The connected folder of the project, read from the page's folders.
-const folder = computed(() => props.exportItems.find((item) => item.projectId === props.target.project.id) ?? null);
+const props = defineProps<{
+    project: ProjectHeaderData;
+    projectFolder: ProjectExportListItemData | null;
+    assignedAgents: ProjectAgentList;
+    otherAgents: ProjectAgentList;
+    worktrees: ProjectWorktreeList;
+}>();
 // A refused change, such as agents still working in the project, comes back as the page's errors.
 const page = usePage<{ errors: Record<string, string> }>();
-const project = computed(() => props.target.project);
-const assigned = computed(() => props.target.assigned);
-const others = computed(() => props.target.others);
-const worktrees = computed(() => props.target.worktrees);
+const shown = computed(() => props.project.project);
 
 function removeTree(tree: string): void {
-    sendPageAction(removeWorktree({ project: project.value.id, tree }), {}, { only: ["target"] });
+    sendPageAction(removeWorktree({ project: shown.value.id, tree }), {}, { only: ["worktrees"] });
 }
 
 function removeProject(): void {
-    sendPageAction(remove(project.value.id), {}, { only: ["projects", "results", "selectedKey", "target", "exportItems", "machineFolders"] });
+    sendPageAction(
+        remove(shown.value.id),
+        {},
+        { only: ["projects", "results", "selectedKey", "exportItems", "machineFolders", ...PROJECT_READER_PROPS] },
+    );
 }
 </script>
 
 <template>
     <article class="space-y-4 p-4" data-project-reader>
         <div class="flex items-center justify-between gap-2">
-            <h2 class="text-title font-semibold">{{ project.label }}</h2>
-            <template v-if="target.isDisconnectable">
+            <h2 class="text-title font-semibold">{{ shown.label }}</h2>
+            <template v-if="project.isDisconnectable">
                 <span data-remove-project>
                     <ConfirmAction
                         label="Disconnect project"
-                        :question="`Disconnect ${project.label}? Its folder and history stay; its agents work in scratch.`"
+                        :question="`Disconnect ${shown.label}? Its folder and history stay; its agents work in scratch.`"
                         confirm-label="Disconnect"
                         @confirm="removeProject"
                     />
                 </span>
             </template>
         </div>
-        <template v-if="folder">
-            <FolderActions :folder="folder" />
+        <template v-if="projectFolder">
+            <FolderActions :folder="projectFolder" />
         </template>
-        <template v-if="target.linkedFolder">
-            <LinkedFolderCard :folder="target.linkedFolder" />
+        <template v-if="project.linkedFolder">
+            <LinkedFolderCard :folder="project.linkedFolder" />
         </template>
         <FormErrors :errors="page.props.errors" />
-        <template v-if="target.hasReadyFolder">
+        <template v-if="project.hasReadyFolder">
             <p class="text-small text-text-3" data-worktree-availability>
                 {{
-                    target.allowsWorktrees
+                    project.allowsWorktrees
                         ? "Git worktrees: each agent may have its own."
-                        : `Git worktrees: not offered. ${target.worktreeDiagnostic ?? "The folder is not checked yet."}`
+                        : `Git worktrees: not offered. ${project.worktreeDiagnostic ?? "The folder is not checked yet."}`
                 }}
             </p>
         </template>
         <TitledSection title="Agents in this project" :level="3" compact>
-            <template v-if="assigned.agents.length === 0">
+            <template v-if="assignedAgents.agents.length === 0">
                 <HintText>No agent works in this project.</HintText>
             </template>
             <SettingGroup label="Agents in this project">
-                <template v-for="agent in assigned.agents" :key="agent.id">
+                <template v-for="agent in assignedAgents.agents" :key="agent.id">
                     <ProjectWorkspacePicker
                         :agent="agent"
-                        :project-id="project.id"
-                        :project-label="project.label"
-                        :is-ready="target.hasReadyFolder"
-                        :is-writable="target.isWritable"
-                        :allows-worktrees="target.allowsWorktrees"
+                        :project-id="shown.id"
+                        :project-label="shown.label"
+                        :is-ready="project.hasReadyFolder"
+                        :is-writable="project.isWritable"
+                        :allows-worktrees="project.allowsWorktrees"
                     />
                 </template>
             </SettingGroup>
-            <ListPager v-bind="assigned.pager" />
+            <ListPager v-bind="assignedAgents.pager" :only="['assignedAgents']" />
         </TitledSection>
-        <template v-if="target.hasReadyFolder">
+        <template v-if="project.hasReadyFolder">
             <TitledSection title="Other agents" :level="3" compact data-project-others>
-                <template v-if="others.agents.length === 0">
+                <template v-if="otherAgents.agents.length === 0">
                     <HintText>Every agent works in this project.</HintText>
                 </template>
                 <SettingGroup label="Other agents">
-                    <template v-for="agent in others.agents" :key="agent.id">
-                        <ProjectWorkspacePicker :agent="agent" :project-id="project.id" :project-label="project.label" :is-writable="target.isWritable"
-                            :allows-worktrees="target.allowsWorktrees"
-                            :is-ready="target.hasReadyFolder"
+                    <template v-for="agent in otherAgents.agents" :key="agent.id">
+                        <ProjectWorkspacePicker :agent="agent" :project-id="shown.id" :project-label="shown.label" :is-writable="project.isWritable"
+                            :allows-worktrees="project.allowsWorktrees"
+                            :is-ready="project.hasReadyFolder"
                         />
                     </template>
                 </SettingGroup>
-                <ListPager v-bind="others.pager" />
+                <ListPager v-bind="otherAgents.pager" :only="['otherAgents']" />
             </TitledSection>
         </template>
         <template v-if="worktrees.worktrees.length > 0">
@@ -128,7 +134,7 @@ function removeProject(): void {
                         </SettingItem>
                     </template>
                 </SettingGroup>
-                <ListPager v-bind="worktrees.pager" />
+                <ListPager v-bind="worktrees.pager" :only="['worktrees']" />
             </TitledSection>
         </template>
     </article>

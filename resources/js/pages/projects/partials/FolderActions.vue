@@ -4,6 +4,9 @@ import type { ProjectExportListItemData } from "@shared/CoreTypes";
 import Button from "@components/button/Button.vue";
 import { sendPageAction } from "@shared/pageActions";
 import { connect, reattach } from "@generated/routes/connections/projects";
+import { PROJECT_READER_PROPS } from "@shared/projectReaderProps";
+
+const FOLDER_PROPS = ["projects", "results", "selectedKey", "exportItems"];
 
 /**
  * A linked folder's state as a reader shows it, with the one action it offers: Connect a folder ready to connect,
@@ -38,13 +41,13 @@ const action = computed(() => {
 
 function act(): void {
     if (props.folder.status === "removed" && props.folder.projectId) {
-        sendPageAction(reattach(props.folder.projectId), {}, { only: ["projects", "results", "selectedKey", "exportItems", "target"] });
+        sendPageAction(reattach(props.folder.projectId), {}, { only: [...FOLDER_PROPS, ...PROJECT_READER_PROPS] });
 
         return;
     }
 
     const data = { exportId: props.folder.id, label: props.folder.name };
-    sendPageAction(connect(), data, { only: ["projects", "results", "selectedKey", "exportItems", "target"] });
+    sendPageAction(connect(), data, { only: [...FOLDER_PROPS, ...PROJECT_READER_PROPS] });
 }
 </script>
 

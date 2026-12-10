@@ -1386,9 +1386,21 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Http\\View\\Accounts\\AccountPageTargetData",
+        "class": "App\\Http\\Pages\\Accounts\\Data\\AccountHeaderData",
         "owner": "core",
-        "symbol": "AccountPageTargetData",
+        "symbol": "AccountHeaderData",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Http\\Pages\\Accounts\\Data\\AccountSessionUsageData",
+        "owner": "core",
+        "symbol": "AccountSessionUsageData",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Http\\Pages\\Accounts\\Data\\StartAccountData",
+        "owner": "core",
+        "symbol": "StartAccountData",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -1416,9 +1428,9 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Http\\View\\Projects\\ProjectPageTargetData",
+        "class": "App\\Http\\View\\Projects\\ProjectHeaderData",
         "owner": "core",
-        "symbol": "ProjectPageTargetData",
+        "symbol": "ProjectHeaderData",
         "module": "generated/types/core/index.ts"
     },
     {

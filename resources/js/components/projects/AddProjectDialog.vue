@@ -22,6 +22,7 @@ import OutcomeMark from "@components/feedback/OutcomeMark.vue";
 import OutcomeText from "@components/feedback/OutcomeText.vue";
 import Stack from "@components/layout/Stack.vue";
 import { sendPageAction } from "@shared/pageActions";
+import { PROJECT_READER_PROPS } from "@shared/projectReaderProps";
 import { useAppContext } from "@shared/appContext";
 import type { ListPageItemData, ProjectExportAttemptData, ProjectExportListItemData } from "@shared/CoreTypes";
 import { connect, folderAttempts } from "@generated/routes/connections/projects";
@@ -232,7 +233,7 @@ function confirmFolder(): void {
                     "projects",
                     "machineFolders",
                     "results", "selectedKey",
-                    "target",
+                    ...PROJECT_READER_PROPS,
                     ...props.refreshProps,
                 ],
                 onSuccess: finishLink,
@@ -257,7 +258,7 @@ function addRepository(): void {
     replacedImport.value = last && last.hasEnded ? last.id : null;
     isImportShown.value = true;
     router.post(address, data, {
-        only: ["projects", "exportItems", "githubAccount", "results", "selectedKey", "target", ...props.refreshProps],
+        only: ["projects", "exportItems", "githubAccount", "results", "selectedKey", ...PROJECT_READER_PROPS, ...props.refreshProps],
         preserveScroll: true,
         onError: (errors) => {
             isImportShown.value = false;
@@ -317,7 +318,7 @@ function connectFolder(folder: ProjectExportListItemData): void {
     const data = { exportId: folder.id, label: folder.id };
     connecting.value = true;
     sendPageAction(connect(), data, {
-        only: ["projects", "exportItems", "results", "selectedKey", "target", ...props.refreshProps],
+        only: ["projects", "exportItems", "results", "selectedKey", ...PROJECT_READER_PROPS, ...props.refreshProps],
         onSuccess: () => showConnected(folder.id, { name: folder.name, line: folder.machinePath }),
         onError: showRefusal,
         onFinish: () => (connecting.value = false),

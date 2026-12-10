@@ -103,12 +103,23 @@ final readonly class AccountList
         return array_map(fn (Account $account) => $this->recordOf($account, $sessions), $accounts);
     }
 
-    private function methodOf(Account $account): SignInMethodData
+    /**
+     * How the account signs in, with the driver's words for it.
+     */
+    public function methodOf(Account $account): SignInMethodData
     {
         $identity = $account->asResource();
         $protocol = $this->drivers->signInProtocolOf($identity->driver, $identity->signInMethod);
 
         return SignInMethodData::from($protocol);
+    }
+
+    /**
+     * Whether the account's login is there.
+     */
+    public function statusOf(Account $account): AccountStatus
+    {
+        return $this->hasLogin($account->asResource()) ? AccountStatus::Authenticated : AccountStatus::Unauthenticated;
     }
 
     private function hasLogin(AccountResource $account): bool
@@ -128,7 +139,7 @@ final readonly class AccountList
         return AccountSummaryData::from([
             'record' => $accountResource,
             'signIn' => $this->methodOf($account),
-            'status' => $this->hasLogin($accountResource) ? AccountStatus::Authenticated : AccountStatus::Unauthenticated,
+            'status' => $this->statusOf($account),
             'identity' => null,
             'workspace' => null,
             'isActive' => $accountResource->isStartDefault,

@@ -18,18 +18,20 @@ export function accountTypeOf(method: SignInMethod, driverLabel: string): string
     return words[method];
 }
 
-export function hasExpired(account: AccountSummaryData): boolean {
+export type AccountState = Pick<AccountSummaryData, "status" | "expiresAt">;
+
+export function hasExpired(account: Pick<AccountSummaryData, "expiresAt">): boolean {
     return account.expiresAt !== null && Date.parse(account.expiresAt) < Date.now();
 }
 
-export function stateWordOf(account: AccountSummaryData): string {
+export function stateWordOf(account: AccountState): string {
     if (account.status === "authenticated") return "Signed in";
     if (account.status === "unauthenticated") return hasExpired(account) ? "Expired" : "Not signed in";
 
     return account.status === "removing" ? "Removing" : "Removed";
 }
 
-export function stateToneOf(account: AccountSummaryData): StateTone {
+export function stateToneOf(account: AccountState): StateTone {
     if (account.status === "authenticated") return "good";
 
     return account.status === "unauthenticated" ? "waiting" : "quiet";

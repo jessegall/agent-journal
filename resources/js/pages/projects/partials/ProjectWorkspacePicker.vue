@@ -4,6 +4,7 @@ import ConfirmAction from "@components/dialog/ConfirmAction.vue";
 import SegmentedControl from "@components/tabs/SegmentedControl.vue";
 import SettingItem from "@components/display/SettingItem.vue";
 import { sendPageAction } from "@shared/pageActions";
+import { PROJECT_AGENT_PROPS } from "@shared/projectReaderProps";
 import type { ProjectAgentItem, WorkspaceMode } from "@shared/CoreTypes";
 import { choose, leave } from "@generated/routes/connections/projects/agents";
 
@@ -27,10 +28,10 @@ const MODES: readonly { value: WorkspaceMode; label: string }[] = [
 ];
 
 function giveFolder(mode: WorkspaceMode): void {
-    sendPageAction(choose({ project: props.projectId, agent: props.agent.id }), { mode }, { only: ["target"] });
+    sendPageAction(choose({ project: props.projectId, agent: props.agent.id }), { mode }, { only: PROJECT_AGENT_PROPS });
 }
 function removeFolder(): void {
-    sendPageAction(leave({ project: props.projectId, agent: props.agent.id }), {}, { only: ["target"] });
+    sendPageAction(leave({ project: props.projectId, agent: props.agent.id }), {}, { only: PROJECT_AGENT_PROPS });
 }
 </script>
 

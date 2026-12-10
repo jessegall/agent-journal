@@ -1,7 +1,7 @@
 import { GatewayOperationType, GatewayOutcome, ShareAuditType, ShareStatus, GatewayEndpointStatus, ShareMemberData, ShareListItemData, GatewayRevisionData, GatewayConfigureSectionData, ShareFiltersData, SharePreviewData, ShareControlsSectionData, ShareRuntimeData, ShareAuditData } from '../sharing';
 import { RequestPauseReason, RequestStatus, ClassificationStatus, EvidenceSource, ProposalStatus, RecordRole, ResultOutcome, OutputStream, PositionPurpose, InterpretationStatus, RunLogicalResult, RunResultSource, SegmentEndType, LifecycleStatus, CaptureStatus, RunMode, ShellDialect, RunRequestIntent, RunOutcomeSummaryData, RequestWindowData, RequestSort, RequestList, ClassificationRuleListItemData, BundleListSectionData, RunListItemData, RunWindowData } from '../processes';
 import { RepositoryImportData } from '../connections';
-import { SignInMethod, SignInStatus, SignInReceiptData, AccountSummaryData, AccountListData } from '../accounts';
+import { SignInMethod, SignInStatus, SignInReceiptData, AccountSummaryData, AccountListData, SignInMethodData, AccountStatus, AccountUsageData, AccountStartData } from '../accounts';
 import { RequestLogListItemData, StringChoiceOptionData, ServiceGroup, ServiceLogData, ServiceSummaryData, ServicesPageData, RequestLogPageData, RequestLogPageInput, RequestLogEntryData } from '../settings';
 import { RecordMenuTargetData } from '../shell';
 import { SetupOptionData } from '../setups';
@@ -35,6 +35,20 @@ header: SetupHeaderData,
 layout: SetupStepLayoutData,
 title?: string | null,
 };
+export type AccountHeaderData = {
+rename: FormData,
+readonly id: string,
+readonly driver: string,
+readonly label: string,
+readonly nameRevision: number,
+readonly isStartDefault: boolean,
+readonly startModel: string | null,
+readonly startEffort: string | null,
+readonly signIn: SignInMethodData,
+readonly status: AccountStatus,
+readonly expiresAt: string | null,
+readonly usage?: AccountUsageData,
+};
 export type AccountListItemData = {
 readonly account: AccountSummaryData,
 readonly key: string,
@@ -54,13 +68,6 @@ readonly draft: AccountDraftData,
 header: SetupHeaderData,
 layout: SetupStepLayoutData,
 title?: string | null,
-};
-export type AccountPageTargetData = {
-rename: FormData,
-readonly account: AccountSummaryData,
-readonly startAccountId: string | null,
-readonly startAccountLabel: string | null,
-readonly hasStartDefault: boolean,
 };
 export type AccountPasswordPage = {
 passwordLabel: string,
@@ -106,8 +113,14 @@ header: SetupHeaderData,
 layout: SetupStepLayoutData,
 title?: string | null,
 };
+export type AccountSessionUsageData = {
+readonly runningCount: number,
+readonly recentStarts: AccountStartData[],
+};
 export type AccountShowPage = {
-target: AccountPageTargetData,
+account: AccountHeaderData,
+sessionUsage: AccountSessionUsageData,
+startAccount: StartAccountData,
 signInReceipt: SignInReceiptData | null,
 readonly back: string | null,
 results: ListResultsData,
@@ -1287,17 +1300,14 @@ createdAt: string | null,
 updatedAt: string | null,
 };
 export type ProjectFolderStatus = 'preparing' | 'ready' | 'failed' | 'removed';
-export type ProjectPageTargetData = {
+export type ProjectHeaderData = {
 readonly project: ProjectData,
-readonly assigned: ProjectAgentList,
-readonly others: ProjectAgentList,
 readonly hasReadyFolder: boolean,
 readonly isDisconnectable: boolean,
 readonly linkedFolder?: LinkedFolderSection,
 readonly isWritable: boolean,
 readonly allowsWorktrees: boolean,
 readonly worktreeDiagnostic: string | null,
-readonly worktrees: ProjectWorktreeList,
 };
 export type ProjectResource = {
 readonly id: string,
@@ -1333,7 +1343,11 @@ readonly worktrees: ProjectWorktreeResource[],
 };
 export type ProjectSelectionType = 'all' | 'project' | 'none';
 export type ProjectShowPage = {
-target: ProjectPageTargetData,
+project: ProjectHeaderData,
+assignedAgents: ProjectAgentList,
+otherAgents: ProjectAgentList,
+worktrees: ProjectWorktreeList,
+projectFolder: ProjectExportListItemData | null,
 readonly projects: ProjectData[],
 readonly exportItems: ProjectExportListItemData[],
 readonly exportRefusal: string | null,
@@ -2203,7 +2217,12 @@ readonly frameTimes: EngineFrameTimeResource[],
 };
 export type StackMoment = 'onEnter' | 'onResume' | 'onExit' | 'onWorkAccepted';
 export type StackStatus = 'active' | 'closed';
-export type StartPreflightRefusal = 'driver-not-containable' | 'no-host';
+export type StartAccountData = {
+readonly startAccountId: string | null,
+readonly startAccountLabel: string | null,
+readonly hasStartDefault: boolean,
+};
+export type StartPreflightRefusal ='driver-not-containable' | 'no-host';
 export type StartRefusalType = 'model-required' | 'default-unavailable' | 'driver-required' | 'driver-unsupported' | 'account-container-unsupported' | 'capability-unsupported' | 'context-failed' | 'container-unavailable' | 'image-unverified';
 export type StartRemedyType = 'choose-model' | 'choose-driver' | 'choose-account' | 'review-configuration' | 'retry-start' | 'connect-host' | 'start-new-session' | 'choose-session' | 'operator-instruction';
 export type StartUnavailableReason = 'no-account' | 'needs-sign-in' | 'maintenance' | 'chosen-account-missing' | 'chosen-account-changed';
