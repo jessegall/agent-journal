@@ -19,6 +19,7 @@ use PhpParser\Node\Stmt\ClassMethod;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The places a handler or support class writes a record by hand instead of through the model's own transition: a bulk
@@ -238,5 +239,12 @@ final readonly class HandlerRecordWriteScan extends ArchitectureValidator
         }
 
         return $faults;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('no handler or support class writes a record itself', ['tests/Fixtures/HandlerRecordWrites/WritingHandler.php'], [['line' => 17, 'fault' => 'bulk-changes columns through a model query: call each record\'s own transition'], ['line' => 24, 'fault' => 'sets a model column and saves it: name the change as a model transition'], ['line' => 31, 'fault' => 'yields child commands and also writes a record inline: yield a command for it']]), new FixtureCase('a bulk change a saved column and a write after a yield are found and the rest are not', ['tests/Fixtures/HandlerRecordWrites/WritingHandler.php'], [['line' => 17, 'fault' => HandlerRecordWriteScan::BULK_WRITE], ['line' => 24, 'fault' => HandlerRecordWriteScan::COLUMN_WRITE], ['line' => 31, 'fault' => HandlerRecordWriteScan::INLINE_WRITE]])];
     }
 }

@@ -10,6 +10,7 @@ use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Support\ModelClasses;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * A model method throws only when its name starts with assert: a check a model makes lives in an assert method. Each
@@ -52,5 +53,12 @@ final readonly class ModelThrowValidator extends ArchitectureValidator
         }
 
         return $faults;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('every model throws only from an assert method', ['tests/Fixtures/ModelThrows/ThrowsOutsideAnAssert.php'], ['20	method close throws; move the check into an assert method']), new FixtureCase('a throw outside an assert method is listed', ['tests/Fixtures/ModelThrows/ThrowsOutsideAnAssert.php'], ['20	method close throws; move the check into an assert method'])];
     }
 }

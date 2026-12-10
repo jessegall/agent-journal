@@ -10,6 +10,9 @@ use PhpParser\Node\Stmt;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
+use Tools\Refactoring\PHP\Tools\IdOnlyReads;
+use Tools\Refactoring\PHP\Support\RefactorTool;
 
 /**
  * A handler's read of a #[Bind] resolver used only for the id its command carries, and a #[Bind] resolver it never
@@ -289,5 +292,19 @@ final readonly class IdOnlyReadScan extends ArchitectureValidator
         $isOnlyForId = $ids !== [] && count($names) === count($ids) + 1;
 
         return $isOnlyForId ? array_values($ids) : null;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a read used only for its id and an unread resolver are found and a read that changes its record is not', ['tests/Fixtures/IdOnlyReads'], ['ForwardNoteHandler::$note is read nowhere: delete it and lock its record with #[Lock(NoteResolver::class)] on the class', 'HandOverNoteHandler::handle reads $note only for its id: use $command->noteId'], leftAfterTool: []), new FixtureCase('no handler reads a record only for its id', ['tests/Fixtures/IdOnlyReads'], ['ForwardNoteHandler::$note is read nowhere: delete it and lock its record with #[Lock(NoteResolver::class)] on the class', 'HandOverNoteHandler::handle reads $note only for its id: use $command->noteId'])];
+    }
+    /**
+     * The tool that fixes what the rule finds.
+     */
+    public function fixingTool(): RefactorTool|null
+    {
+        return new IdOnlyReads();
     }
 }

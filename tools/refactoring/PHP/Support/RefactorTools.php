@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Support;
 
 use Tools\Refactoring\PHP\Support\Exceptions\RefactorToolUnknown;
+use Tools\Refactoring\PHP\Tools\TestsIntoValidators;
 use Tools\Refactoring\PHP\Tools\RelationTraits;
 use Tools\Refactoring\PHP\Tools\RenameNames;
 use Tools\Refactoring\PHP\Tools\AcceptScreenTexts;
@@ -71,6 +72,7 @@ final class RefactorTools
         'split-long-strings' => SplitLongStrings::class,
         'test-names-after-subjects' => TestNamesAfterSubjects::class,
         'trailing-nulls' => TrailingNulls::class,
+        'tests-into-validators' => TestsIntoValidators::class,
         'relation-traits' => RelationTraits::class,
         'rename' => RenameNames::class,
         'accept-screen-texts' => AcceptScreenTexts::class,

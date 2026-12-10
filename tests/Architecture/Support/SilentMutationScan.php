@@ -15,6 +15,7 @@ use PhpParser\Node\Stmt\ClassMethod;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The methods of a model's Mutations section that write the model's own row and raise no event, directly or through
@@ -131,5 +132,12 @@ final readonly class SilentMutationScan extends ArchitectureValidator
         return ($call instanceof MethodCall || $call instanceof StaticCall) && $call->name instanceof Identifier
             ? $call->name->toString()
             : '';
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('every model mutation raises its event', ['tests/Fixtures/MutationEvents/FixtureNote.php'], ['FixtureNote::rename']), new FixtureCase('a model on the list still has a silent mutation', ['tests/Fixtures/MutationEvents/FixtureNote.php'], ['FixtureNote::rename']), new FixtureCase('a mutation that raises nothing is found', ['tests/Fixtures/MutationEvents/FixtureNote.php'], ['FixtureNote::rename'])];
     }
 }

@@ -13,6 +13,7 @@ use PhpParser\Node\Stmt;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * What a state's lifecycle, hook and fact methods and a listener's handle method give back, read from the syntax
@@ -202,5 +203,12 @@ final readonly class StateReturnScan extends ArchitectureValidator
         }
 
         return $methodNodes;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('no state method or listener gives an array', ['tests/Fixtures/StateReturns/ArrayReplyState.php'], ['20 onEnter declares an array', '22 onEnter gives an array', '25 onSessionStarted declares an iterable, not a Generator', '27 onSessionStarted gives an array', '29 onSessionStarted gives a plain value', '37 onContextCompacted always yields its one answer: return it', '44 onSessionEnded yields from elsewhere: yield each answer here', '47 onToolFinished only delegates, as every state does: remove it']), new FixtureCase('an array type and an array or plain value given are named and a closure is not', ['tests/Fixtures/StateReturns/ArrayReplyState.php'], ['20 onEnter declares an array', '22 onEnter gives an array', '25 onSessionStarted declares an iterable, not a Generator', '27 onSessionStarted gives an array', '29 onSessionStarted gives a plain value', '37 onContextCompacted always yields its one answer: return it', '44 onSessionEnded yields from elsewhere: yield each answer here', '47 onToolFinished only delegates, as every state does: remove it']), new FixtureCase('a behaviour cannot return a state to push', ['tests/Fixtures/StateBehaviours/PushesStateBehaviour.php', 'tests/Fixtures/StateReturns/ArrayReplyState.php'], ['14 onEnter pushes a state from a behavior', '20 onEnter declares an array', '22 onEnter gives an array', '25 onSessionStarted declares an iterable, not a Generator', '27 onSessionStarted gives an array', '29 onSessionStarted gives a plain value', '37 onContextCompacted always yields its one answer: return it', '44 onSessionEnded yields from elsewhere: yield each answer here', '47 onToolFinished only delegates, as every state does: remove it'])];
     }
 }

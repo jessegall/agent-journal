@@ -19,6 +19,7 @@ use PhpParser\Node\Stmt\While_;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Every read through a resolver that goes wrong: a resolve() whose result is thrown away, and a read a static
@@ -136,5 +137,12 @@ final readonly class ResolverUseScan extends ArchitectureValidator
     private static function findingAt(Node $node, string $class, string $shape): array
     {
         return ['line' => $node->getStartLine(), 'class' => $class, 'shape' => $shape];
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a thrown away resolve and a read in a loop are found and a used read is not', ['tests/Fixtures/ResolverUse'], [['line' => 24, 'class' => 'Tests\Fixtures\ResolverUse\LoopReadHandler', 'shape' => 'read-in-loop'], ['line' => 18, 'class' => 'Tests\Fixtures\ResolverUse\UnconsumedReadHandler', 'shape' => 'unconsumed-resolve']]), new FixtureCase('no resolver read goes wrong', ['tests/Fixtures/ResolverUse'], [['line' => 24, 'class' => 'Tests\Fixtures\ResolverUse\LoopReadHandler', 'shape' => 'read-in-loop'], ['line' => 18, 'class' => 'Tests\Fixtures\ResolverUse\UnconsumedReadHandler', 'shape' => 'unconsumed-resolve']])];
     }
 }

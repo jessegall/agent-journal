@@ -15,6 +15,7 @@ use PhpParser\Node\Stmt\Use_;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * What a form request does by hand that DataFormRequest and the value's attributes do: a value made outside
@@ -121,5 +122,12 @@ final readonly class HandBuiltRequestValueScan extends ArchitectureValidator
         }
 
         return $imports;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a value made by hand and input shaped by hand are listed and a data form request is not', ['tests/Fixtures/HandBuiltRequestValues', 'tests/Fixtures/HandBuiltRequestValues/ShapedStartRequest.php', 'tests/Fixtures/HandBuiltRequestValues/StartRequest.php'], [['line' => 17, 'class' => '', 'fault' => 'input shaped by hand: use a cast, a transformer or a mapped name'], ['line' => 19, 'class' => '', 'fault' => 'input shaped by hand: use a cast, a transformer or a mapped name'], ['line' => 21, 'class' => 'App\Agents\Dtos\AgentStart', 'fault' => 'made by hand: extend DataFormRequest'], ['line' => 21, 'class' => 'App\Agents\Dtos\AgentStartConfiguration', 'fault' => 'made by hand: extend DataFormRequest'], ['line' => 31, 'class' => 'App\Agents\Dtos\AgentStart', 'fault' => 'made by hand: extend DataFormRequest']])];
     }
 }

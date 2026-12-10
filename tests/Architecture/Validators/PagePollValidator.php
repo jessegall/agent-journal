@@ -6,6 +6,7 @@ namespace Tests\Architecture\Validators;
 
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * A browser page that polls the server: usePoll, router.poll, and a timer whose callback, or a function it calls,
@@ -172,5 +173,12 @@ final readonly class PagePollValidator extends ArchitectureValidator
         }
 
         return false;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('polls and timed page reads are found in core and domains', ['tests/Fixtures/PagePolls'], ['3', '7', '1', '5', '10'])];
     }
 }

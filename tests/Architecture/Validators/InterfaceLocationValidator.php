@@ -7,6 +7,7 @@ namespace Tests\Architecture\Validators;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Support\InterfacesDeclared;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * An interface lives in a Contracts folder of the domain, the domain part, the core area or the core that uses it; the
@@ -77,5 +78,12 @@ final readonly class InterfaceLocationValidator extends ArchitectureValidator
 
         return str_ends_with(basename($path), 'Event.php')
             && (basename($folder) === 'Events' || basename(dirname($folder)) === 'Events');
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('an interface outside a contracts folder is named and one inside passes', ['tests/Fixtures/Interfaces'], ['Tests\Fixtures\Interfaces\Loose\PaysOrder'])];
     }
 }

@@ -15,6 +15,7 @@ use PhpParser\Node\UnionType;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * A model method that takes or returns a stack target or an agent context; a domain model names an actor or a state
@@ -80,5 +81,12 @@ final readonly class AgentModelMethodValidator extends ArchitectureValidator
             $type instanceof UnionType => array_merge([], ...array_map(self::typeNames(...), $type->types)),
             default => [],
         };
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a planted agent column and model method are found (2)', ['tests/Fixtures/Boundary/AgentColumns'], ['16	PlantedJob::startFor()', '18	PlantedJob::worker()'])];
     }
 }

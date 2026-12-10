@@ -6,6 +6,7 @@ namespace Tests\Architecture\Validators;
 
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Hand-drawn markup two components share, which belongs in one library part: the same part, the same part in another
@@ -391,5 +392,12 @@ final readonly class SharedMarkupValidator extends ArchitectureValidator
         }
 
         return false;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('copies another style and library composition are notified apart', ['tests/Fixtures/SharedMarkup', 'tests/Fixtures/SharedMarkup/NoteCard.vue', 'tests/Fixtures/SharedMarkup/TaskCard.vue', 'tests/Fixtures/SharedMarkup/WarningCard.vue'], ['same part in another style: tests/Fixtures/SharedMarkup/NoteCard.vue + tests/Fixtures/SharedMarkup/WarningCard.vue: article.border.border-line.p-4.rounded-card', 'same part in another style: tests/Fixtures/SharedMarkup/TaskCard.vue + tests/Fixtures/SharedMarkup/WarningCard.vue: article.border.border-line.p-4.rounded-card', 'same part: tests/Fixtures/SharedMarkup/NoteCard.vue + tests/Fixtures/SharedMarkup/TaskCard.vue: article.border.border-line.p-4.rounded-card'])];
     }
 }

@@ -6,6 +6,7 @@ namespace Tests\Architecture\Support;
 
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /** @extends ArchitectureValidator<string> */
 final readonly class ResolverRelationshipScan extends ArchitectureValidator
@@ -27,5 +28,12 @@ final readonly class ResolverRelationshipScan extends ArchitectureValidator
         }
 
         return ['Load the single relationship on the resolver and read the related property.'];
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a single relationship moves into load and the redundant parameter is removed', ['tests/Fixtures/ResolverRelationships/ReadSessionHandler.php'], ['Load the single relationship on the resolver and read the related property.'])];
     }
 }

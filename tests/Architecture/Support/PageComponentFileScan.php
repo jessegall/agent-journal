@@ -9,6 +9,7 @@ use PhpParser\Node\Scalar\String_;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The Vue files a page object renders: the page it names in its COMPONENT constant, and each component path it hands
@@ -49,5 +50,12 @@ final readonly class PageComponentFileScan extends ArchitectureValidator
         }
 
         return $results;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('missing page and panel paths are reported', ['tests/Fixtures/PageComponentPaths'], [['page' => 'notes/Note', 'component' => 'tests/Fixtures/PageComponentPaths/resources/js/pages/notes/Note.vue', 'line' => 9], ['page' => '', 'component' => 'tests/Fixtures/PageComponentPaths/resources/js/panels/NotePanel.vue', 'line' => 14], ['page' => '', 'component' => 'tests/Fixtures/PageComponentPaths/resources/js/panels/HistoryPanel.vue', 'line' => 15]])];
     }
 }

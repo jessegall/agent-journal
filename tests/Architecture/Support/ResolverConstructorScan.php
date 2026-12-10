@@ -6,6 +6,9 @@ namespace Tests\Architecture\Support;
 
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
+use Tools\Refactoring\PHP\Tools\ResolverConstructors;
+use Tools\Refactoring\PHP\Support\RefactorTool;
 
 /**
  * Whether a file's constructor is written as ResolverConstructorFormat writes it: one finding for a file the
@@ -30,5 +33,19 @@ final readonly class ResolverConstructorScan extends ArchitectureValidator
     public function collect(ParsedFile $file): array
     {
         return ResolverConstructorFormat::formatted($file) === $file->code ? [] : [self::FINDING];
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('an unformatted constructor is found and a formatted one is not', ['tests/Fixtures/ResolverConstructors'], ['the constructor is not formatted', 'the constructor is not formatted', 'the constructor is not formatted', 'the constructor is not formatted'], leftAfterTool: []), new FixtureCase('every constructor that injects resolvers is formatted', ['tests/Fixtures/ResolverConstructors'], ['the constructor is not formatted', 'the constructor is not formatted', 'the constructor is not formatted', 'the constructor is not formatted'])];
+    }
+    /**
+     * The tool that fixes what the rule finds.
+     */
+    public function fixingTool(): RefactorTool|null
+    {
+        return new ResolverConstructors();
     }
 }

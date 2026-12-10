@@ -15,6 +15,7 @@ use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Support\ModelClasses;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * A model's Attribute accessor is read by its snake case column name ($this->start_unavailable_reason), as the generated
@@ -178,5 +179,12 @@ final readonly class AccessorReadValidator extends ArchitectureValidator
         return ($node instanceof PropertyFetch || $node instanceof NullsafePropertyFetch)
             && $node->var instanceof Variable && is_string($node->var->name)
             && $node->name instanceof Node\Identifier;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('no accessor is read by its camel case name', ['tests/Fixtures/AccessorReads'], [['accessor', 'Tests\Fixtures\AccessorReads\Package', 'trackingLabel'], ['read', 20, 'Tests\Fixtures\AccessorReads\Package', 'trackingLabel'], ['read', 15, 'Tests\Fixtures\AccessorReads\Package', 'trackingLabel']]), new FixtureCase('camel case reads are listed and snake case reads are not', ['tests/Fixtures/AccessorReads'], [['accessor', 'Tests\Fixtures\AccessorReads\Package', 'trackingLabel'], ['read', 20, 'Tests\Fixtures\AccessorReads\Package', 'trackingLabel'], ['read', 15, 'Tests\Fixtures\AccessorReads\Package', 'trackingLabel']])];
     }
 }

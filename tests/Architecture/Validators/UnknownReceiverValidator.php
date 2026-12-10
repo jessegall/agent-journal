@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators;
 
+use Tests\Architecture\Engine\FixtureCase;
 /**
  * Finds each call a handler makes, directly or through what it calls, whose receiver's class the code does not show,
  * when a change has that method name: the walk cannot know whether it reaches the change.
@@ -40,5 +41,12 @@ final readonly class UnknownReceiverValidator extends CommandStepGraphValidator
         sort($unknowns);
 
         return $unknowns;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a change two commands reach is found and a yielded one is not (2)', ['tests/Fixtures/CompositeSteps'], ['GuessOrderHandler::handle calls ship() on a value whose class it does not show'])];
     }
 }

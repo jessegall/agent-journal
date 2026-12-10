@@ -13,6 +13,7 @@ use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Support\CallGraphScan;
 use Tests\Architecture\Support\ModelFileList;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Finds every call into a model change made outside a command handler and the models: a public model method that
@@ -257,5 +258,12 @@ final readonly class ModelChangeCallerValidator extends ArchitectureValidator
         $names = explode('\\', $method);
 
         return end($names);
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a change called outside a handler is found and one in a handler is not', ['tests/Fixtures/CompositeSteps'], ['Tests\Fixtures\CompositeSteps\Commands\OrderPacker::discard calls Model::delete', 'Tests\Fixtures\CompositeSteps\Commands\OrderPacker::repack calls Order::unpack'])];
     }
 }

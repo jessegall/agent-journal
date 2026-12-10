@@ -12,6 +12,7 @@ use PhpParser\Node\Expr\StaticCall;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The calls of a file nested the ways the code refuses: a row read passed straight into another call, a call on a row
@@ -142,5 +143,12 @@ final readonly class NestedCallScan extends ArchitectureValidator
 
         return $node instanceof StaticCall && $node->name instanceof Node\Identifier
             && $node->name->toString() === 'query';
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('no call nests a record read or hangs on a call', ['tests/Fixtures/NestedCalls'], [['line' => 16, 'fault' => 'a row read passed straight into another call: bind it to a variable first'], ['line' => 21, 'fault' => 'a null-safe call on a call\'s result: bind the result, leave early when it is missing, then call'], ['line' => 26, 'fault' => 'a call on a row read in one expression: name the pair as a method that takes the id, such as markMessageDelivered($id)'], ['line' => 31, 'fault' => 'a call on a row read in one expression: name the pair as a method that takes the id, such as markMessageDelivered($id)']]), new FixtureCase('a nested read a chained read and a call on a record read are listed and bound ones and subqueries are not', ['tests/Fixtures/NestedCalls'], [['line' => 16, 'fault' => 'a row read passed straight into another call: bind it to a variable first'], ['line' => 21, 'fault' => 'a null-safe call on a call\'s result: bind the result, leave early when it is missing, then call'], ['line' => 26, 'fault' => 'a call on a row read in one expression: name the pair as a method that takes the id, such as markMessageDelivered($id)'], ['line' => 31, 'fault' => 'a call on a row read in one expression: name the pair as a method that takes the id, such as markMessageDelivered($id)']])];
     }
 }

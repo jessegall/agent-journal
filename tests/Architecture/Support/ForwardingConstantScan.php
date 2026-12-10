@@ -11,6 +11,7 @@ use PhpParser\Node\Stmt\ClassConst;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The class constants of a file whose value is only another class's constant, each with its line and name.
@@ -51,5 +52,12 @@ final readonly class ForwardingConstantScan extends ArchitectureValidator
         $isSelfReference = in_array($value->class->toLowerString(), ['self', 'static', 'parent'], true);
 
         return ! $isSelfReference && $value->name->toString() !== 'class';
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('no class constant repeats another class constant', ['tests/Fixtures/ForwardingConstants'], [['line' => 12, 'name' => 'PAGE']]), new FixtureCase('a constant that repeats another class constant is found', ['tests/Fixtures/ForwardingConstants/DemoController.php', 'tests/Fixtures/ForwardingConstants'], [['line' => 12, 'name' => 'PAGE']])];
     }
 }

@@ -7,6 +7,7 @@ namespace Tests\Architecture\Validators;
 use Symfony\Component\Yaml\Yaml;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Only the credential service holds GitHub credentials: no other service of a compose file reads its settings file, is
@@ -64,5 +65,12 @@ final readonly class ComposeCredentialValidator extends ArchitectureValidator
         $declaration = (string) json_encode($service);
 
         return array_any(self::CREDENTIAL_HOLDINGS, fn (string $holding) => str_contains($declaration, $holding));
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a service given the key file or the volume is caught', ['tests/Fixtures/Architecture/Compose/credentials-leak.yaml'], ['queue	holds what only the credential service may hold', 'worker	holds what only the credential service may hold'])];
     }
 }

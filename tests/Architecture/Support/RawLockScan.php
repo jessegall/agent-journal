@@ -11,6 +11,7 @@ use PhpParser\Node\Scalar\String_;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The lines of a file that lock rows with a raw clause: lockForUpdate(), sharedLock(), or lock() given SQL such as
@@ -54,5 +55,12 @@ final readonly class RawLockScan extends ArchitectureValidator
     private static function lineOf(Node $call): int
     {
         return $call->getStartLine();
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a raw lock clause is found and a cache lock is not', ['tests/Fixtures/RawLocks'], [16, 17])];
     }
 }

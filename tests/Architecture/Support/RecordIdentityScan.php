@@ -19,6 +19,7 @@ use PhpParser\Node\UnionType;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * @extends ArchitectureValidator<string>
@@ -121,5 +122,12 @@ final readonly class RecordIdentityScan extends ArchitectureValidator
     private function isStringType(Identifier|Name|IntersectionType $type): bool
     {
         return $type instanceof Identifier && $type->toString() === 'string';
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('separate fields are reported on both commands and events', ['tests/Fixtures/RecordIdentities/SplitRecordCommand.php', 'tests/Fixtures/RecordIdentities/SplitRecordEvent.php', 'tests/Fixtures/RecordIdentities/SplitTargetCommand.php'], ['14 Tests\Fixtures\RecordIdentities\SplitRecordCommand takes a separate source type and ID', '12 Tests\Fixtures\RecordIdentities\SplitRecordEvent takes a separate  type and ID', '16 Tests\Fixtures\RecordIdentities\SplitTargetCommand takes a separate target type and ID'])];
     }
 }

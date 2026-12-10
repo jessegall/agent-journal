@@ -14,6 +14,7 @@ use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\TestCase as ArchitectureTestCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Each assertion of a test that takes a literal sentence, a string literal with white space between two words, as
@@ -181,5 +182,12 @@ final readonly class LiteralSentenceAssertionScan extends ArchitectureValidator
             fn (Node $piece) => $piece instanceof InterpolatedStringPart ? $piece->value : 'value',
             $value->parts,
         ));
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('no test asserts a literal sentence', ['tests/Fixtures/LiteralSentences'], [['line' => 17, 'sentence' => 'The task was closed.'], ['line' => 25, 'sentence' => 'The task was closed.'], ['line' => 25, 'sentence' => 'The plan was started.']]), new FixtureCase('a sentence is found alone and inside nested lists but single words pass', ['tests/Fixtures/LiteralSentences'], [['line' => 17, 'sentence' => 'The task was closed.'], ['line' => 25, 'sentence' => 'The task was closed.'], ['line' => 25, 'sentence' => 'The plan was started.']])];
     }
 }

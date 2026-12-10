@@ -13,6 +13,7 @@ use PhpParser\Node\Name;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /** @extends ArchitectureValidator<int> */
 final readonly class AccessNeedleScan extends ArchitectureValidator
@@ -51,5 +52,12 @@ final readonly class AccessNeedleScan extends ArchitectureValidator
             && $needle->class->toString() === AccessType::class
             && $needle->name instanceof Identifier
             && $needle->name->toLowerString() !== 'class';
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('access questions go through the gate', ['tests/Fixtures/PolicyAccess'], [15, 21]), new FixtureCase('the scan finds access case needles and ignores other membership validations', ['tests/Fixtures/PolicyAccess'], [15, 21])];
     }
 }

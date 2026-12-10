@@ -6,6 +6,7 @@ namespace Tests\Architecture\Validators;
 
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The texts a layout, or a page drawn on the list page layout, writes itself instead of taking them from the page
@@ -144,5 +145,12 @@ final readonly class PageTextValidator extends ArchitectureValidator
         $line = substr_count(substr($source, 0, $offset + $leading), "\n") + 1;
 
         return self::isReadable($text) ? [trim(self::regexReplace('/\s+/', ' ', $text)), $line] : null;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a layout or list page that writes its words is caught and partials are not', ['tests/Fixtures/PageTexts'], ['7	writes "Nothing chosen yet"', '2	writes "Every card"'])];
     }
 }

@@ -7,6 +7,7 @@ namespace Tests\Architecture\Validators;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Support\CoreDomainText;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Core's backend names neither chat nor conversation in a file name, a declaration, a comment or a string. Each fault
@@ -51,5 +52,12 @@ final readonly class CoreChatValidator extends ArchitectureValidator
     public function message(): string
     {
         return 'Move these into domain/Chat or name what they are.';
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('conversation words are found in file names declarations comments and text', ['tests/Fixtures/CoreDomainText/app/Support/ConversationItem.php'], ['1	core file names Chat', '7	/** Counts conversational records. */', '8	final class ConversationItem', '10	public function currentConversations(): string', '12	return \'Open a conversation\';'])];
     }
 }

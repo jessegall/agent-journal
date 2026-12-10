@@ -14,6 +14,7 @@ use PhpParser\Node\Stmt\TraitUse;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * What breaks the rule that Support holds only reusable code others use: an interface outside the Contracts folder of
@@ -249,5 +250,12 @@ final readonly class SupportCodeValidator extends ArchitectureValidator
         }
 
         return $type;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('subject specific code is refused and general code passes', ['tests/Fixtures/SupportCode'], ['Tests\Fixtures\SupportCode\Support\Concerns\FormatsInvoices: a trait only Tests\Fixtures\SupportCode\Billing uses belongs in that subject', 'Tests\Fixtures\SupportCode\Support\Contracts\Billing: an interface lives in the Contracts folder of the Support class it lets tests swap, or in its subject', 'Tests\Fixtures\SupportCode\Support\InvoiceListener: it acts (listens, reads, decides, handles or runs), so it belongs to the subject it acts for', 'Tests\Fixtures\SupportCode\Support\InvoiceTotal: it implements a project contract, so it is a part of that contract\'s subject, away from Support'], judge: new SupportCodeValidator('tests/Fixtures/SupportCode/Support', 'Tests\Fixtures\SupportCode\Support', ['Tests\Fixtures\SupportCode']))];
     }
 }

@@ -11,6 +11,7 @@ use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 use Tests\Support\ScanCache\ParsedTreeCache;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Where a file makes a PHP parser of its own, as "<path>:<line>", so a tree is made only by ParsedTreeCache.
@@ -33,5 +34,12 @@ final readonly class ParserMakingScan extends ArchitectureValidator
         );
 
         return array_map(fn (Node $making) => "{$file->path}:{$making->getStartLine()}", $makings);
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('no test or refactoring tool makes a parser alone', ['tests/Fixtures/ArchitectureCodeReads/RawReadingTest.php'], ['tests/Fixtures/ArchitectureCodeReads/RawReadingTest.php:17'])];
     }
 }

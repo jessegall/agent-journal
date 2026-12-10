@@ -9,6 +9,7 @@ use PhpParser\Node\Stmt\ClassLike;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Every class or enum named a filter implements the one Filter contract. Each fault is "line<TAB>class ...".
@@ -48,5 +49,12 @@ final readonly class FilterContractValidator extends ArchitectureValidator
         $isNamedFilter = str_ends_with($class, 'Filter') && $class !== Filter::class;
 
         return $isNamedFilter && ! ParsedFile::extendsType($class, Filter::class);
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a filter outside the contract is found', ['tests/Fixtures/FiltersExtendFilter'], ['10	Tests\Fixtures\FiltersExtendFilter\DemoOwnerFilter is named a filter but does not implement the Filter contract'])];
     }
 }

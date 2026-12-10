@@ -12,6 +12,7 @@ use PhpParser\Node\Stmt\Expression;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /** @extends ArchitectureValidator<string> */
 final readonly class HandlerStepSpacing extends ArchitectureValidator
@@ -141,5 +142,12 @@ final readonly class HandlerStepSpacing extends ArchitectureValidator
         $line = $lineStart === false ? $prefix : substr($prefix, $lineStart + 1);
 
         return substr($line, 0, strspn($line, " \t"));
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('the formatter groups steps and preserves control statement spacing', ['tests/Fixtures/HandlerSteps'], ['the handler steps are not spaced']), new FixtureCase('every handler groups its steps', ['tests/Fixtures/HandlerSteps'], ['the handler steps are not spaced'])];
     }
 }

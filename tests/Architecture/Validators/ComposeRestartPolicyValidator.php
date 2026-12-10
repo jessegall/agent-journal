@@ -7,6 +7,7 @@ namespace Tests\Architecture\Validators;
 use Symfony\Component\Yaml\Yaml;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Every service of the journal comes back by itself after a crash or a reboot, unless someone stopped it on purpose:
@@ -102,5 +103,12 @@ final readonly class ComposeRestartPolicyValidator extends ArchitectureValidator
     private static function isInstalled(array $service): bool
     {
         return $service[0] === self::INSTALLED;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a service without the policy is caught', ['tests/Fixtures/Architecture/Compose/missing-restart.yaml'], ['queue', 'vite'])];
     }
 }

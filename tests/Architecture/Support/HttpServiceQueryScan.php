@@ -19,6 +19,7 @@ use PhpParser\Node\Stmt\Property;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * An HTTP class other than a resolver or a loader that asks a service for a value with something read from the request
@@ -193,5 +194,12 @@ final readonly class HttpServiceQueryScan extends ArchitectureValidator
         }
 
         return false;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a used query is listed and a job a command and a resolver are not', ['tests/Fixtures/HttpServiceQueries', 'tests/Fixtures/HttpServiceQueries/Http/Controllers/NoteController.php'], [['line' => 27, 'fault' => 'asks App\Notes\NoteCatalogue for a value read from the request: read it in a resolver'], ['line' => 32, 'fault' => 'reads Note with a value read from the request: read it in a resolver']])];
     }
 }

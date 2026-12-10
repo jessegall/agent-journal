@@ -10,6 +10,7 @@ use PhpParser\Node\Stmt\Class_;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The classes that prune records beside PruneModels: a retention or expiry class that deletes records, and a console
@@ -56,5 +57,12 @@ final readonly class PruningThroughModelScan extends ArchitectureValidator
     private static function isDelete(Expr\MethodCall $call): bool
     {
         return $call->name instanceof Node\Identifier && $call->name->toString() === 'delete';
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a retention class that deletes is found and a prunable model is not', ['tests/Fixtures/PruningThroughModels'], ['NoteRetention']), new FixtureCase('records are pruned only through their model', ['tests/Fixtures/PruningThroughModels'], ['NoteRetention'])];
     }
 }

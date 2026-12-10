@@ -12,6 +12,7 @@ use PhpParser\Node\Scalar\String_;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /** @extends ArchitectureValidator<int> */
 final readonly class InboxOwnershipScan extends ArchitectureValidator
@@ -42,5 +43,12 @@ final readonly class InboxOwnershipScan extends ArchitectureValidator
         $words = self::regexReplace('/(?<=[a-z])(?=[A-Z])/', ' ', $name);
 
         return self::regexMatch('/(?:^|[^a-z])(?:personal|default|owner|agent|user)(?:$|[^a-z])/i', $words) === 1;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('actor specific names are found and the label passes', ['tests/Fixtures/InboxOwnership/InboxName.php'], [9, 11])];
     }
 }

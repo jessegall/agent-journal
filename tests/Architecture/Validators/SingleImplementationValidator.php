@@ -11,6 +11,7 @@ use PhpParser\Node\Stmt\Interface_;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * A class that is the only implementation of a contract carries the contract's name: per file it gives every class,
@@ -148,5 +149,12 @@ final readonly class SingleImplementationValidator extends ArchitectureValidator
         $pieces = explode('\\', $name);
 
         return end($pieces);
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('every only implementation carries its contracts name', ['tests/Fixtures/SingleImplementations'], [['type' => 'interface', 'name' => 'Tests\Fixtures\SingleImplementations\Contracts\Clock', 'implements' => [], 'isAbstract' => false, 'line' => 10], ['type' => 'interface', 'name' => 'Tests\Fixtures\SingleImplementations\Contracts\Mailer', 'implements' => [], 'isAbstract' => false, 'line' => 10], ['type' => 'interface', 'name' => 'Tests\Fixtures\SingleImplementations\Contracts\Store', 'implements' => [], 'isAbstract' => false, 'line' => 10], ['type' => 'interface', 'name' => 'Tests\Fixtures\SingleImplementations\Core\Contracts\Ledger', 'implements' => [], 'isAbstract' => false, 'line' => 10], ['type' => 'class', 'name' => 'Tests\Fixtures\SingleImplementations\DatabaseClock', 'implements' => ['Tests\Fixtures\SingleImplementations\Contracts\Clock'], 'isAbstract' => false, 'line' => 12], ['type' => 'class', 'name' => 'Tests\Fixtures\SingleImplementations\FileStore', 'implements' => ['Tests\Fixtures\SingleImplementations\Contracts\Store'], 'isAbstract' => false, 'line' => 12], ['type' => 'class', 'name' => 'Tests\Fixtures\SingleImplementations\Mailer', 'implements' => ['Tests\Fixtures\SingleImplementations\Contracts\Mailer'], 'isAbstract' => false, 'line' => 12], ['type' => 'class', 'name' => 'Tests\Fixtures\SingleImplementations\MemoryStore', 'implements' => ['Tests\Fixtures\SingleImplementations\Contracts\Store'], 'isAbstract' => false, 'line' => 12], ['type' => 'class', 'name' => 'Tests\Fixtures\SingleImplementations\Module\TaskLedger', 'implements' => ['Tests\Fixtures\SingleImplementations\Core\Contracts\Ledger'], 'isAbstract' => false, 'line' => 12]]), new FixtureCase('an only implementation of another name is listed and named shared or other owners ones are not', ['tests/Fixtures/SingleImplementations'], [['type' => 'interface', 'name' => 'Tests\Fixtures\SingleImplementations\Contracts\Clock', 'implements' => [], 'isAbstract' => false, 'line' => 10], ['type' => 'interface', 'name' => 'Tests\Fixtures\SingleImplementations\Contracts\Mailer', 'implements' => [], 'isAbstract' => false, 'line' => 10], ['type' => 'interface', 'name' => 'Tests\Fixtures\SingleImplementations\Contracts\Store', 'implements' => [], 'isAbstract' => false, 'line' => 10], ['type' => 'interface', 'name' => 'Tests\Fixtures\SingleImplementations\Core\Contracts\Ledger', 'implements' => [], 'isAbstract' => false, 'line' => 10], ['type' => 'class', 'name' => 'Tests\Fixtures\SingleImplementations\DatabaseClock', 'implements' => ['Tests\Fixtures\SingleImplementations\Contracts\Clock'], 'isAbstract' => false, 'line' => 12], ['type' => 'class', 'name' => 'Tests\Fixtures\SingleImplementations\FileStore', 'implements' => ['Tests\Fixtures\SingleImplementations\Contracts\Store'], 'isAbstract' => false, 'line' => 12], ['type' => 'class', 'name' => 'Tests\Fixtures\SingleImplementations\Mailer', 'implements' => ['Tests\Fixtures\SingleImplementations\Contracts\Mailer'], 'isAbstract' => false, 'line' => 12], ['type' => 'class', 'name' => 'Tests\Fixtures\SingleImplementations\MemoryStore', 'implements' => ['Tests\Fixtures\SingleImplementations\Contracts\Store'], 'isAbstract' => false, 'line' => 12], ['type' => 'class', 'name' => 'Tests\Fixtures\SingleImplementations\Module\TaskLedger', 'implements' => ['Tests\Fixtures\SingleImplementations\Core\Contracts\Ledger'], 'isAbstract' => false, 'line' => 12]])];
     }
 }

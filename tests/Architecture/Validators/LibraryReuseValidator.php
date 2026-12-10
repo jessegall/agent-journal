@@ -6,6 +6,7 @@ namespace Tests\Architecture\Validators;
 
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The places a Vue template outside the kit draws a control of its own where the library has one: a raw form or
@@ -246,5 +247,12 @@ final readonly class LibraryReuseValidator extends ArchitectureValidator
         $isKit = str_starts_with($path, 'resources/js/components/');
 
         return $isKit || array_any(self::SKIPPED, fn (string $folder) => str_contains("/{$path}", $folder));
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a raw button a textarea opened on its line an menu role and a floating surface are caught', ['tests/Fixtures/LibraryReuse', 'tests/Fixtures/LibraryReuse/LocalMenu.vue'], ['tests/Fixtures/LibraryReuse/LocalMenu.vue:11:floating', 'tests/Fixtures/LibraryReuse/LocalMenu.vue:6:role=menu', 'tests/Fixtures/LibraryReuse/LocalMenu.vue:7:button', 'tests/Fixtures/LibraryReuse/LocalMenu.vue:8:textarea'], judge: new LibraryReuseValidator('/app')), new FixtureCase('library roles are caught on any tag outside the library', ['tests/Fixtures/LibraryRoles'], ['domain/Notes/resources/js/components/Progress.vue:2:role=progressbar', 'domain/Notes/resources/js/components/Progress.vue:3:role=meter', 'domain/Notes/resources/js/components/Progress.vue:4:role=tab', 'domain/Notes/resources/js/components/Progress.vue:5:role=tablist', 'domain/Notes/resources/js/components/Progress.vue:6:role=menuitemcheckbox', 'domain/Notes/resources/js/components/Progress.vue:7:role=alertdialog'], judge: new LibraryReuseValidator(base_path('tests/Fixtures/LibraryRoles')))];
     }
 }

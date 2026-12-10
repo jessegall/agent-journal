@@ -15,6 +15,7 @@ use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Support\ModelClasses;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Every query clause an Eloquent model writes by hand outside its scopes and relations: a where, an order, a when or a
@@ -104,5 +105,12 @@ final readonly class ModelClauseValidator extends ArchitectureValidator
         }
 
         return self::regexMatch(self::CLAUSE, $name) === 1;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('every model writes its clauses only in scopes and relations', ['tests/Fixtures/ModelClauses/WhereOutsideAScope.php'], ['20	method hasOpenOnes writes where by hand; name it as a scope']), new FixtureCase('a clause outside a scope is listed and the scope is not', ['tests/Fixtures/ModelClauses/WhereOutsideAScope.php'], ['20	method hasOpenOnes writes where by hand; name it as a scope'])];
     }
 }

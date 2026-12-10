@@ -24,6 +24,7 @@ use Tests\Support\ScanCache\FileScan;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 use Tests\Support\ScanCache\ParsedTreeCache;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The places an architecture test does the costly part of reading the project's code itself instead of through
@@ -222,5 +223,12 @@ final readonly class CodeReadScan extends ArchitectureValidator
         }
 
         return $read->getType();
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('every architecture test reads the code through the scan cache', ['tests/Fixtures/ArchitectureCodeReads'], [['line' => 17, 'read' => 'ParserFactory'], ['line' => 20, 'read' => 'token_get_all'], ['line' => 21, 'read' => 'ParsedFile']]), new FixtureCase('a parser and a parse or tokenizing per file are listed and cheap reads are not', ['tests/Fixtures/ArchitectureCodeReads'], [['line' => 17, 'read' => 'ParserFactory'], ['line' => 20, 'read' => 'token_get_all'], ['line' => 21, 'read' => 'ParsedFile']])];
     }
 }

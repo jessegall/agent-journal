@@ -7,6 +7,7 @@ namespace Tests\Architecture\Validators;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Each place frontend code reads or writes a value of the address's query: a selection such as ?project= or ?tab= is
@@ -117,5 +118,12 @@ final readonly class AddressQueryReadValidator extends ArchitectureValidator
         $isGenerated = array_any(self::GENERATED, fn (string $folder) => str_starts_with($path, $folder));
 
         return ! $isTest && ! $isGenerated && ! in_array($path, self::LIST_QUERY_OWNERS, true);
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('query reads are found outside the list query module', ['tests/Fixtures/AddressQueryReads'], ['domain/Notes/resources/js/NoteTab.vue:3', 'resources/js/composables/useSelectedNote.ts:3'], judge: new AddressQueryReadValidator(base_path('tests/Fixtures/AddressQueryReads')))];
     }
 }

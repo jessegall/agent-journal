@@ -19,6 +19,7 @@ use PhpParser\Node\Stmt\Static_;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The places that keep state in static memory, which a long-running worker carries from one request and user to the
@@ -70,5 +71,12 @@ final readonly class StaticCacheScan extends ArchitectureValidator
         }
 
         return $target instanceof StaticPropertyFetch;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('nothing of the project keeps state in static memory', ['tests/Fixtures/StaticCache'], [['line' => 23, 'fault' => 'a static variable in a function: keep it in a scoped binding'], ['line' => 25, 'fault' => 'a static property written: keep the value in a scoped binding'], ['line' => 27, 'fault' => 'a static property written: keep the value in a scoped binding']]), new FixtureCase('a static variable and each static property write are listed and a constant is not', ['tests/Fixtures/StaticCache'], [['line' => 23, 'fault' => 'a static variable in a function: keep it in a scoped binding'], ['line' => 25, 'fault' => 'a static property written: keep the value in a scoped binding'], ['line' => 27, 'fault' => 'a static property written: keep the value in a scoped binding']])];
     }
 }

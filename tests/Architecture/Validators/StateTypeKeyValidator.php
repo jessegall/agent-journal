@@ -9,6 +9,7 @@ use PhpParser\Node\Attribute;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The state types a file declares, each as "class<TAB>key<TAB>schema version", so the test can judge that a key starts
@@ -51,5 +52,12 @@ final readonly class StateTypeKeyValidator extends ArchitectureValidator
     public function message(): string
     {
         return 'Start a state type key with the key of its owner and keep every state type at schema version 1.';
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('every state type key starts with its owner', ['tests/Fixtures/Domains'], ['Tests\Fixtures\Domains\Counting\States\CountFactsState	counting.count_facts	1', 'Tests\Fixtures\Domains\Reviews\States\ReviewState	reviews.reviewing	1', 'Tests\Fixtures\Domains\Tasks\States\OrdinaryTaskWatchState	tasks.ordinary_task_watch	1', 'Tests\Fixtures\Domains\Tasks\States\TaskWatchState	tasks.task_watch	1']), new FixtureCase('every state type is at schema version one', ['tests/Fixtures/Domains'], ['Tests\Fixtures\Domains\Counting\States\CountFactsState	counting.count_facts	1', 'Tests\Fixtures\Domains\Reviews\States\ReviewState	reviews.reviewing	1', 'Tests\Fixtures\Domains\Tasks\States\OrdinaryTaskWatchState	tasks.ordinary_task_watch	1', 'Tests\Fixtures\Domains\Tasks\States\TaskWatchState	tasks.task_watch	1'])];
     }
 }

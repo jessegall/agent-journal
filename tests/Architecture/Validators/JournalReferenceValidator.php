@@ -7,6 +7,7 @@ namespace Tests\Architecture\Validators;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Support\JournalReferenceScan;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * A comment, a string or a guideline says its reason in plain words: it never points at this project's own rules,
@@ -74,5 +75,12 @@ final readonly class JournalReferenceValidator extends ArchitectureValidator
     private static function isJudged(string $path): bool
     {
         return ! array_any(self::NOT_JUDGED, fn (string $skipped) => str_contains($path, $skipped));
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a comment naming a rule and a string naming an owner decision are pointed out and an example record is not', ['tests/Fixtures/JournalReferences/ReferringComment.php'], [])];
     }
 }

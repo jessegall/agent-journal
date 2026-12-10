@@ -20,6 +20,7 @@ use PhpParser\Node\Stmt\While_;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Each command handler with the command it handles, the commands it yields, built with new or a static maker of the
@@ -118,5 +119,12 @@ final readonly class HandlerYieldScan extends ArchitectureValidator
     private static function isCommand(string $class): bool
     {
         return $class !== '' && ParsedFile::matchesType($class, Command::class);
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a handler yielding what another of its yields runs is found', ['tests/Fixtures/YieldedCommandOverlap'], [['handler' => 'Tests\Fixtures\YieldedCommandOverlap\HandOverAndRemoveHandler', 'line' => 16, 'command' => 'Tests\Fixtures\YieldedCommandOverlap\HandOverAndRemoveCommand', 'yields' => ['App\Inboxes\Commands\HandOverInbox\HandOverInboxCommand', 'App\Inboxes\Commands\RemoveInboxMembers\RemoveInboxMembersCommand'], 'looped' => []]]), new FixtureCase('no handler yields what another of its yields runs', ['tests/Fixtures/YieldedCommandOverlap'], [['handler' => 'Tests\Fixtures\YieldedCommandOverlap\HandOverAndRemoveHandler', 'line' => 16, 'command' => 'Tests\Fixtures\YieldedCommandOverlap\HandOverAndRemoveCommand', 'yields' => ['App\Inboxes\Commands\HandOverInbox\HandOverInboxCommand', 'App\Inboxes\Commands\RemoveInboxMembers\RemoveInboxMembersCommand'], 'looped' => []]])];
     }
 }

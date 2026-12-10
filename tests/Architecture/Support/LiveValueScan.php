@@ -17,6 +17,7 @@ use PhpParser\Node\Stmt\Property;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * What makes a live page prop any other way than a property typed LiveProp whose #[Resolver] names its events in
@@ -159,5 +160,12 @@ final readonly class LiveValueScan extends ArchitectureValidator
     private static function isPromoted(Param $parameter): bool
     {
         return $parameter->flags !== 0;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a list a hand built value a made live value and a live property without events are listed', ['tests/Fixtures/LivePageProps', 'tests/Fixtures/LivePageProps/HandBuiltPage.php', 'tests/Fixtures/LivePageProps/ListedPage.php', 'tests/Fixtures/LivePageProps/NoteWindowPage.php', 'tests/Fixtures/LivePageProps/UnnamedEventsPage.php'], [['line' => 23, 'fault' => 'extraProps() builds a prop by hand: declare it'], ['line' => 21, 'fault' => 'lists live props: type each property LiveProp'], ['line' => 14, 'fault' => 'makes a LiveProp by hand: type the property LiveProp'], ['line' => 14, 'fault' => 'typed LiveProp, but its #[Resolver] names no live events']])];
     }
 }

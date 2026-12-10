@@ -11,6 +11,7 @@ use PhpParser\PrettyPrinter\Standard;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The places that set a scope on another object and undo it by hand: a statement calls a method on an object, and the
@@ -87,5 +88,12 @@ final readonly class RestoredScopeScan extends ArchitectureValidator
     private static function isThis(Expr $receiver): bool
     {
         return $receiver instanceof Expr\Variable && $receiver->name === 'this';
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a holder set and restored by hand is found', ['tests/Fixtures/Scopes/RestoresByHand.php', 'tests/Fixtures/Scopes'], [['line' => 25, 'receiver' => '$this->actors']])];
     }
 }

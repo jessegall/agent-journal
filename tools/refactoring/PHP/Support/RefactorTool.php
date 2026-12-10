@@ -7,6 +7,9 @@ namespace Tools\Refactoring\PHP\Support;
 use Closure;
 use Illuminate\Contracts\Container\Container;
 use ReflectionFunction;
+use Throwable;
+use Tests\Architecture\Engine\ArchitectureValidator;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * A refactor tool: the steps it registers, each changing the shared tree of the whole codebase. The base runs them in
@@ -23,16 +26,87 @@ abstract class RefactorTool
      */
     abstract protected function steps(): array;
 
+    /**
+     * The architecture rule this tool fixes, none for a tool no rule asks for; once the steps ran, the base judges it
+     * on the files the tool changed and prints what it still finds there.
+     *
+     * @return class-string<ArchitectureValidator<mixed>>|null
+     */
+    public function rule(): string|null
+    {
+        return null;
+    }
+
     final public function run(CodebaseTree $tree, Committer $committer, Container $container): void
     {
         foreach ($this->steps() as $step) {
             $callable = self::callableOf($step, $container);
             $name = self::nameOf($callable);
             $started = microtime(true);
-            $callable($tree);
-            $committer->commit($tree, $name);
+
+            try {
+                $callable($tree);
+            } catch (Throwable $failure) {
+                if (! $this instanceof SkipsFailures) {
+                    throw $failure;
+                }
+
+                fwrite(STDERR, static::class." {$name} failed and the next step runs: {$failure->getMessage()}\n");
+            }
+
+            $committer->commit($tree, $name, $this instanceof SkipsFailures);
             $seconds = round(microtime(true) - $started, 1);
             fwrite(STDERR, static::class." {$name}: {$seconds} s\n");
+        }
+
+        $this->judgeChangedFiles($tree);
+    }
+
+    /**
+     * Runs the work on each file; for a tool that skips failures a file whose work throws is reported and skipped while
+     * every other file goes on, and for any other tool the failure stops the tool before anything is written.
+     *
+     * @param  iterable<TreeFile>  $files
+     * @param  Closure(TreeFile): void  $work
+     */
+    protected function eachFile(iterable $files, Closure $work): void
+    {
+        foreach ($files as $file) {
+            try {
+                $work($file);
+            } catch (Throwable $failure) {
+                if (! $this instanceof SkipsFailures) {
+                    throw $failure;
+                }
+
+                fwrite(STDERR, static::class." skipped {$file->path}: {$failure->getMessage()}\n");
+            }
+        }
+    }
+
+    /**
+     * Judges the tool's rule on every file it changed, as the file now reads, and prints each finding left.
+     */
+    private function judgeChangedFiles(CodebaseTree $tree): void
+    {
+        $rule = $this->rule();
+
+        if ($rule === null) {
+            return;
+        }
+
+        $validator = new $rule();
+        $facts = [];
+
+        foreach ($tree->touchedFiles() as $file) {
+            if (! $file->isDeleted()) {
+                $facts[$file->path] = $validator->collect(ParsedFile::fromCode($file->path, $file->committedCode()));
+            }
+        }
+
+        foreach ($validator->validate($facts) as $finding) {
+            $line = is_string($finding) ? $finding : json_encode($finding);
+            fwrite(STDERR, static::class." leaves for ".$rule.": {$line}\n");
         }
     }
 

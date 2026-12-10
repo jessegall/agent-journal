@@ -11,6 +11,7 @@ use PhpParser\Node\Name;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Every ActorReference::of given a value declared to be an ActorReference: a reference passed to it only comes back as
@@ -49,5 +50,12 @@ final readonly class ActorReferenceCopyScan extends ArchitectureValidator
         }
 
         return $found;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a reference given to of is found whether a variable or a commands dispatcher and an actor passes', ['tests/Fixtures/ActorReferenceCopies/ActorReferenceCopy.php'], [['line' => 18], ['line' => 26]])];
     }
 }

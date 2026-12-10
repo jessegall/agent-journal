@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Support\ScanCache;
 
+use App\Support\Files\Dtos\Depth;
+use App\Support\Files\Dtos\FilePath;
+use App\Support\Files\Enums\RootFolder;
+use App\Support\Files\FolderWalker;
+use App\Support\Files\RootFolderPathReader;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use SplFileInfo;
@@ -155,12 +160,53 @@ final class DomainFileReader
      */
     public static function filesUnder(string $folder): array
     {
+        $roots = app(RootFolderPathReader::class);
+
+        foreach ($roots->available() as $rootFolder) {
+            $root = $roots->root($rootFolder);
+
+            if ($folder === $root || str_starts_with($folder, $root.'/')) {
+                return self::walked($rootFolder, $root, substr($folder, strlen($root) + 1));
+            }
+        }
+
+        return self::unwalked($folder);
+    }
+
+    /**
+     * The files the project's folder walker lists under a folder of a root folder: links are never entered or listed,
+     * and closed folders such as .git, vendor and node_modules are left out.
+     *
+     * @return list<SplFileInfo>
+     */
+    private static function walked(RootFolder $rootFolder, string $root, string $relative): array
+    {
+        $folder = FilePath::in($rootFolder, $relative);
+        $entries = app(FolderWalker::class)->walk($folder, Depth::levels(Depth::LEVEL_LIMIT), '*');
+        $files = [];
+
+        foreach ($entries->entries as $entry) {
+            if ($entry->isFile()) {
+                $files[] = new SplFileInfo($root.'/'.$entry->path->relative);
+            }
+        }
+
+        return $files;
+    }
+
+    /**
+     * The files under a folder outside every root folder, such as a test's temporary copy, links left out.
+     *
+     * @return list<SplFileInfo>
+     */
+    private static function unwalked(string $folder): array
+    {
         $files = [];
 
         foreach (new RecursiveIteratorIterator(
             new RecursiveDirectoryIterator($folder, RecursiveDirectoryIterator::SKIP_DOTS),
         ) as $entry) {
-            if ($entry instanceof SplFileInfo && $entry->isFile()) {
+            if ($entry instanceof SplFileInfo && $entry->isFile() && ! $entry->isLink()) {
                 $files[] = $entry;
             }
         }

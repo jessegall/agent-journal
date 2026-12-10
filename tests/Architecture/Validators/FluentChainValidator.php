@@ -9,6 +9,7 @@ use App\Support\Reflection\ReflectedMethod;
 use Illuminate\Database\Eloquent\Model;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * A public method of a fluent class that hands back another fluent class switches the chain's subject, and a verb
@@ -142,5 +143,12 @@ final readonly class FluentChainValidator extends ArchitectureValidator
                 && ! in_array($type->name(), ['self', 'static'], true))
             ->map(fn (DeclaredType $type) => $type->className())
             ->getOrElse(null);
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a flattened verb and a switching call are found by name', ['tests/Fixtures/FluentChains'], ['SampleJournal::releaseTurnsOnTestHost names an inner subject: open that subject in a scope', 'SampleJournal::sampleHost switches the chain to Tests\Fixtures\FluentChains\SampleHost'])];
     }
 }

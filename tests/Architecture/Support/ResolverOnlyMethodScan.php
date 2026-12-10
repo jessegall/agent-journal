@@ -19,6 +19,7 @@ use PhpParser\Node\Stmt\Property;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * What one file declares and calls, for finding a method only one resolver uses: each concrete class with its public
@@ -246,5 +247,12 @@ final readonly class ResolverOnlyMethodScan extends ArchitectureValidator
         }
 
         return $receiver instanceof Variable && is_string($receiver->name) ? $receiver->name : '';
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a method one resolver uses and a class only resolvers use are listed', ['tests/Fixtures/ResolverOnlyMethods', 'tests/Fixtures/ResolverOnlyMethods/NoteList.php'], [['kind' => 'declares', 'owner' => 'Tests\Fixtures\ResolverOnlyMethods\NoteList', 'method' => 'titleOf', 'line' => 16, 'receiver' => '', 'isResolver' => false, 'implements' => ['Tests\Fixtures\ResolverOnlyMethods\NoteCatalogue'], 'sharesInternals' => false], ['kind' => 'declares', 'owner' => 'Tests\Fixtures\ResolverOnlyMethods\NoteList', 'method' => 'bodyOf', 'line' => 21, 'receiver' => '', 'isResolver' => false, 'implements' => ['Tests\Fixtures\ResolverOnlyMethods\NoteCatalogue'], 'sharesInternals' => false], ['kind' => 'declares', 'owner' => 'Tests\Fixtures\ResolverOnlyMethods\NoteMailer', 'method' => 'preview', 'line' => 31, 'receiver' => '', 'isResolver' => false, 'implements' => [], 'sharesInternals' => false], ['kind' => 'declares', 'owner' => 'Tests\Fixtures\ResolverOnlyMethods\NoteStat', 'method' => 'wordsIn', 'line' => 39, 'receiver' => '', 'isResolver' => false, 'implements' => [], 'sharesInternals' => false], ['kind' => 'declares', 'owner' => 'Tests\Fixtures\ResolverOnlyMethods\NoteTitleResolver', 'method' => 'resolve', 'line' => 49, 'receiver' => '', 'isResolver' => false, 'implements' => [], 'sharesInternals' => false], ['kind' => 'calls', 'owner' => 'Tests\Fixtures\ResolverOnlyMethods\NoteTitleResolver', 'method' => 'titleOf', 'line' => 51, 'receiver' => 'Tests\Fixtures\ResolverOnlyMethods\NoteCatalogue', 'isResolver' => true, 'implements' => [], 'sharesInternals' => false], ['kind' => 'calls', 'owner' => 'Tests\Fixtures\ResolverOnlyMethods\NoteTitleResolver', 'method' => 'preview', 'line' => 51, 'receiver' => 'Tests\Fixtures\ResolverOnlyMethods\NoteMailer', 'isResolver' => true, 'implements' => [], 'sharesInternals' => false], ['kind' => 'calls', 'owner' => 'Tests\Fixtures\ResolverOnlyMethods\NoteTitleResolver', 'method' => 'wordsIn', 'line' => 51, 'receiver' => 'Tests\Fixtures\ResolverOnlyMethods\NoteStat', 'isResolver' => true, 'implements' => [], 'sharesInternals' => false], ['kind' => 'declares', 'owner' => 'Tests\Fixtures\ResolverOnlyMethods\NoteBodyResolver', 'method' => 'resolve', 'line' => 59, 'receiver' => '', 'isResolver' => false, 'implements' => [], 'sharesInternals' => false], ['kind' => 'calls', 'owner' => 'Tests\Fixtures\ResolverOnlyMethods\NoteBodyResolver', 'method' => 'bodyOf', 'line' => 61, 'receiver' => 'Tests\Fixtures\ResolverOnlyMethods\NoteCatalogue', 'isResolver' => true, 'implements' => [], 'sharesInternals' => false], ['kind' => 'calls', 'owner' => 'Tests\Fixtures\ResolverOnlyMethods\NoteBodyResolver', 'method' => 'titleOf', 'line' => 61, 'receiver' => 'Tests\Fixtures\ResolverOnlyMethods\NoteCatalogue', 'isResolver' => true, 'implements' => [], 'sharesInternals' => false], ['kind' => 'calls', 'owner' => 'Tests\Fixtures\ResolverOnlyMethods\NoteBodyResolver', 'method' => 'wordsIn', 'line' => 61, 'receiver' => 'Tests\Fixtures\ResolverOnlyMethods\NoteStat', 'isResolver' => true, 'implements' => [], 'sharesInternals' => false], ['kind' => 'calls', 'owner' => 'Tests\Fixtures\ResolverOnlyMethods\SendNoteHandler', 'method' => 'send', 'line' => 71, 'receiver' => 'Tests\Fixtures\ResolverOnlyMethods\NoteMailer', 'isResolver' => false, 'implements' => [], 'sharesInternals' => false]])];
     }
 }

@@ -12,6 +12,7 @@ use PhpParser\Node\Stmt\Namespace_;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Who reads which model: "read:Model::method" for a model's static query, "root:Model" for a RootModel, and
@@ -136,5 +137,12 @@ final readonly class ModelReadScan extends ArchitectureValidator
         $implemented = array_map(static fn (Name $contract) => $contract->getLast(), $class->implements);
 
         return in_array('RootModel', $implemented, true) ? ["root:{$name}"] : [];
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('no class reads a model the old way', ['tests/Fixtures/ModelReads'], ['resolver:Note:Tests\Fixtures\ModelReads\Http\Resolvers\NoteResolver', 'read:Note::findNewest', 'root:Note', 'resolver:Note:Tests\Fixtures\ModelReads\Resolvers\ArchivedNoteResolver', 'resolver:NoteLine:Tests\Fixtures\ModelReads\Resolvers\NoteLineResolver', 'resolver:Note:Tests\Fixtures\ModelReads\Resolvers\NoteResolver']), new FixtureCase('static reads child and second resolvers are found and a constructor and a root are not', ['tests/Fixtures/ModelReads/Http/Resolvers/NoteResolver.php', 'tests/Fixtures/ModelReads/Models/Note.php', 'tests/Fixtures/ModelReads/Resolvers/ArchivedNoteResolver.php', 'tests/Fixtures/ModelReads/Resolvers/NoteLineResolver.php', 'tests/Fixtures/ModelReads'], ['resolver:Note:Tests\Fixtures\ModelReads\Http\Resolvers\NoteResolver', 'read:Note::findNewest', 'root:Note', 'resolver:Note:Tests\Fixtures\ModelReads\Resolvers\ArchivedNoteResolver', 'resolver:NoteLine:Tests\Fixtures\ModelReads\Resolvers\NoteLineResolver', 'resolver:Note:Tests\Fixtures\ModelReads\Resolvers\NoteResolver'])];
     }
 }

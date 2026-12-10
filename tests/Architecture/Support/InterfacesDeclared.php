@@ -8,6 +8,7 @@ use PhpParser\Node\Stmt\Interface_;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The interfaces a file declares, by full name.
@@ -27,5 +28,12 @@ final readonly class InterfacesDeclared extends ArchitectureValidator
             fn (Interface_ $interface) => $interface->namespacedName?->toString() ?? '',
             NodeIndex::findInstanceOf($file->statements, Interface_::class),
         ), fn (string $name) => $name !== ''));
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('every method of an interface or abstract class is described (1)', ['tests/Fixtures/ContractDescriptions/UndescribedContract.php'], ['Tests\Fixtures\ContractDescriptions\UndescribedContract']), new FixtureCase('a method without a description is found (1)', ['tests/Fixtures/ContractDescriptions/UndescribedContract.php'], ['Tests\Fixtures\ContractDescriptions\UndescribedContract'])];
     }
 }

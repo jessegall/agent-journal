@@ -18,6 +18,7 @@ use PhpParser\Node\Stmt\ClassConst;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The text each answer line is made with, when it is written as a string: a literal or a constant of the same class
@@ -88,5 +89,12 @@ final readonly class ReplyPieceTextScan extends ArchitectureValidator
         }
 
         return $constants;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('every reply line given a string names a registered text', ['tests/Fixtures/AnswerParts'], [['line' => 24, 'key' => 'core.root.guide'], ['line' => 25, 'key' => 'core.root.guide'], ['line' => 26, 'key' => 'core.nobody.wrote_this'], ['line' => 27, 'key' => null]]), new FixtureCase('an unknown key and words put together are found', ['tests/Fixtures/AnswerParts'], [['line' => 24, 'key' => 'core.root.guide'], ['line' => 25, 'key' => 'core.root.guide'], ['line' => 26, 'key' => 'core.nobody.wrote_this'], ['line' => 27, 'key' => null]])];
     }
 }

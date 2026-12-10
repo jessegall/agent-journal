@@ -21,6 +21,7 @@ use Tests\Support\Entries\Attributes\TestsState;
 use Tests\Support\Entries\Contracts\NamesEntry;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Entry and machinery tests identify the class they exercise in both their class and file names. A file's facts are
@@ -246,5 +247,12 @@ final readonly class TestNameValidator extends ArchitectureValidator
     private static function startsWithAny(string $name, array $subjects): bool
     {
         return array_any($subjects, fn (string $subject): bool => str_starts_with($name, $subject));
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a test named for something else is listed and a well named one passes', ['tests/Fixtures/TestNames'], ['tests/Fixtures/TestNames/OrderedDispatchTest.php: Tests\Fixtures\TestNames\OrderedDispatchTest', 'tests/Fixtures/TestNames/PostMessageTest.php: Tests\Fixtures\TestNames\PostMessageTest']), new FixtureCase('every test of the project is named after what it tests', ['tests/Fixtures/TestNames'], ['tests/Fixtures/TestNames/OrderedDispatchTest.php: Tests\Fixtures\TestNames\OrderedDispatchTest', 'tests/Fixtures/TestNames/PostMessageTest.php: Tests\Fixtures\TestNames\PostMessageTest']), new FixtureCase('the tool leaves the fixtures with nothing to find', ['tests/Fixtures/TestNames'], ['tests/Fixtures/TestNames/OrderedDispatchTest.php: Tests\Fixtures\TestNames\OrderedDispatchTest', 'tests/Fixtures/TestNames/PostMessageTest.php: Tests\Fixtures\TestNames\PostMessageTest'])];
     }
 }

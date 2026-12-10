@@ -12,6 +12,7 @@ use PhpParser\Node\Stmt\Property;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The bus commands a file declares: each concrete class that extends Command or a base command, with whether it
@@ -71,5 +72,12 @@ final readonly class CommandDeclarationScan extends ArchitectureValidator
     private static function isProjectIdProperty(Property $property): bool
     {
         return array_any($property->props, fn ($declared) => $declared->name->toString() === 'projectId');
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a command outside its group entity or project and a group outside its entity are found', ['tests/Fixtures/CommandGroups'], [['class' => 'Tests\Fixtures\CommandGroups\Notes\Commands\AddNote\AddNoteCommand', 'hasProjectId' => true], ['class' => 'Tests\Fixtures\CommandGroups\Notes\Commands\DropNote\DropNoteCommand', 'hasProjectId' => false], ['class' => 'Tests\Fixtures\CommandGroups\Notes\Commands\MoveNote\MoveNoteCommand', 'hasProjectId' => true], ['class' => 'Tests\Fixtures\CommandGroups\Notes\Commands\RenameNote\RenameNoteCommand', 'hasProjectId' => false], ['class' => 'Tests\Fixtures\CommandGroups\Notes\Commands\TagNote\TagNoteCommand', 'hasProjectId' => false], ['class' => 'Tests\Fixtures\CommandGroups\Pins\Commands\AddPin\AddPinCommand', 'hasProjectId' => false]]), new FixtureCase('every command belongs to its group', ['tests/Fixtures/CommandGroups'], [['class' => 'Tests\Fixtures\CommandGroups\Notes\Commands\AddNote\AddNoteCommand', 'hasProjectId' => true], ['class' => 'Tests\Fixtures\CommandGroups\Notes\Commands\DropNote\DropNoteCommand', 'hasProjectId' => false], ['class' => 'Tests\Fixtures\CommandGroups\Notes\Commands\MoveNote\MoveNoteCommand', 'hasProjectId' => true], ['class' => 'Tests\Fixtures\CommandGroups\Notes\Commands\RenameNote\RenameNoteCommand', 'hasProjectId' => false], ['class' => 'Tests\Fixtures\CommandGroups\Notes\Commands\TagNote\TagNoteCommand', 'hasProjectId' => false], ['class' => 'Tests\Fixtures\CommandGroups\Pins\Commands\AddPin\AddPinCommand', 'hasProjectId' => false]])];
     }
 }

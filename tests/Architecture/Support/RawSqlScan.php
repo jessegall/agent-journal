@@ -12,6 +12,7 @@ use PhpParser\Node\Scalar;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The lines of a file that write SQL by hand: a builder's raw calls (whereRaw, selectRaw, orderByRaw and the rest),
@@ -95,5 +96,12 @@ final readonly class RawSqlScan extends ArchitectureValidator
     private static function lineOf(Node $node): int
     {
         return $node->getStartLine();
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('sql written by hand is found and a builder query is not', ['tests/Fixtures/RawSql'], [16, 22, 23, 24, 25])];
     }
 }

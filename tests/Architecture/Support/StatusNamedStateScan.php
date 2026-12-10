@@ -8,6 +8,7 @@ use PhpParser\Node;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Finds a value typed a *Status enum and named state, as a property, a parameter or a property of a constructor: the
@@ -48,5 +49,12 @@ final readonly class StatusNamedStateScan extends ArchitectureValidator
             $type instanceof Node\Name => str_ends_with($type->getLast(), 'Status'),
             default => false,
         };
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('no status is named state', ['tests/Fixtures/Architecture/Statuses'], ['tests/Fixtures/Architecture/Statuses/StatusNamedState.php']), new FixtureCase('a status named state is caught', ['tests/Fixtures/Architecture/Statuses/StatusNamedState.php', 'tests/Fixtures/Architecture/Statuses'], ['tests/Fixtures/Architecture/Statuses/StatusNamedState.php'])];
     }
 }

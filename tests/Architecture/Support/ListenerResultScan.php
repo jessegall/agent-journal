@@ -12,6 +12,7 @@ use PhpParser\Node\Stmt;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The methods of a listener that runs inside the command's transaction which yield or return an result, while the
@@ -87,5 +88,12 @@ final readonly class ListenerResultScan extends ArchitectureValidator
     private static function isYield(Node $node): bool
     {
         return $node instanceof Expr\Yield_ || $node instanceof Expr\YieldFrom;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a result a listener drops is found and one it runs is not', ['tests/Fixtures/ListenerResults'], ['18 handle', '23 handleOther']), new FixtureCase('no listener drops its results', ['tests/Fixtures/ListenerResults'], ['18 handle', '23 handleOther'])];
     }
 }

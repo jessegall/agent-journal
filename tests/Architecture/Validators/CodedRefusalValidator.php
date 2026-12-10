@@ -8,6 +8,7 @@ use App\Sharing\Concerns\RendersRefusal;
 use App\Sharing\Contracts\Refusals\CodedRefusal;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Every refusal a route renders carries a refusal code, so a caller can act on it without reading the message: a class
@@ -49,5 +50,12 @@ final readonly class CodedRefusalValidator extends ArchitectureValidator
     public function message(): string
     {
         return 'Make each refusal that renders itself implement CodedRefusal.';
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a refusal without a code is found', ['tests/Fixtures/Architecture/Refusals'], ['Tests\Fixtures\Architecture\Refusals\UncodedRefusal'])];
     }
 }

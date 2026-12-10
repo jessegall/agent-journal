@@ -6,6 +6,7 @@ namespace Tests\Architecture\Support;
 
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The components a file names by a literal path: through relativeComponent('...'), owned by the file's own domain or
@@ -52,5 +53,12 @@ final readonly class PageComponentScan extends ArchitectureValidator
         $owner = $match[1] === 'null' ? '' : trim($match[1], "'");
 
         return ['owner' => $owner, 'path' => $match[2]];
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a misspelt owner and a missing file are reported', ['tests/Fixtures/PageComponents'], [['owner' => null, 'path' => 'pages/MissingReader'], ['owner' => 'Notes', 'path' => 'pages/NoteReader'], ['owner' => 'notes', 'path' => 'pages/NoteReader']])];
     }
 }

@@ -19,6 +19,7 @@ use Tools\Refactoring\PHP\Support\Refactorer;
 use Tools\Refactoring\PHP\Support\RefactorStep;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\RefactorTools;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The refactoring tools keep their contract: tools/refactoring holds no PHP file outside PHP/; every class in PHP/Tools
@@ -141,5 +142,12 @@ final readonly class RefactorToolValidator extends ArchitectureValidator
     private function rootOf(): string
     {
         return $this->root === '' ? base_path() : $this->root;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('the refactoring tools keep their framework', ['tests/Fixtures/RefactorToolLayout'], ['actorToolLayout/tools/refactoring/PHP/Steps/KeptStep.php lies outside tools/refactoring/PHP: make it a tool, a step or a support class, or remove it', 'actorToolLayout/tools/refactoring/PHP/Steps/LooseStep.php lies outside tools/refactoring/PHP: make it a tool, a step or a support class, or remove it', 'actorToolLayout/tools/refactoring/PHP/Tools/CommittingTool.php lies outside tools/refactoring/PHP: make it a tool, a step or a support class, or remove it', 'actorToolLayout/tools/refactoring/PHP/Tools/UnlistedTool.php lies outside tools/refactoring/PHP: make it a tool, a step or a support class, or remove it', 'actorToolLayout/tools/refactoring/loose-script.php lies outside tools/refactoring/PHP: make it a tool, a step or a support class, or remove it']), new FixtureCase('every way out of the framework is found and a kept step passes', ['tests/Fixtures/RefactorToolLayout'], ['PHP/Steps/LooseStep.php: Tests\Fixtures\RefactorToolLayout\tools\refactoring\PHP\Steps\LooseStep does not implement RefactorStep', 'PHP/Tools/CommittingTool.php:23 does what only the runner does', 'PHP/Tools/CommittingTool.php:23 does what only the runner does', 'PHP/Tools/CommittingTool.php: Tests\Fixtures\RefactorToolLayout\tools\refactoring\PHP\Tools\CommittingTool is no final class that extends RefactorTool', 'PHP/Tools/CommittingTool.php: Tests\Fixtures\RefactorToolLayout\tools\refactoring\PHP\Tools\CommittingTool is not listed in RefactorTools::ALL', 'PHP/Tools/UnlistedTool.php: Tests\Fixtures\RefactorToolLayout\tools\refactoring\PHP\Tools\UnlistedTool is not listed in RefactorTools::ALL', 'loose-script.php lies outside tools/refactoring/PHP: make it a tool, a step or a support class, or remove it'], judge: new RefactorToolValidator(base_path('tests/Fixtures/RefactorToolLayout')))];
     }
 }

@@ -10,6 +10,7 @@ use PhpParser\Node\Stmt;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Where pipelines are named, read from the syntax tree: "<pipeline> steps <class>" for each class a pipeline's pipes()
@@ -72,5 +73,12 @@ final readonly class PipelineUseScan extends ArchitectureValidator
         }
 
         return $named;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a small pipeline one other runs is named with the pipeline to merge it into', ['tests/Fixtures/Pipelines/Merged'], ['Tests\Fixtures\Pipelines\Merged\CountAfterTwoWordsPipeline steps Tests\Fixtures\Pipelines\Merged\DropTwoWordsPipeline', 'Tests\Fixtures\Pipelines\Merged\CountAfterTwoWordsPipeline steps Tests\Fixtures\Pipelines\CountWord', 'Tests\Fixtures\Pipelines\Merged\CountAfterTwoWordsPipeline is a pipeline', 'Tests\Fixtures\Pipelines\Merged\DropTwoWordsPipeline steps Tests\Fixtures\Pipelines\DropFirstWord', 'Tests\Fixtures\Pipelines\Merged\DropTwoWordsPipeline is a pipeline'])];
     }
 }

@@ -19,6 +19,7 @@ use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\RefactorStep;
 use Tools\Refactoring\PHP\Support\RefactorTool;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * A validator works only from the parsed file it is handed, and a refactor tool or step only from the shared tree it is
@@ -196,5 +197,12 @@ final readonly class PureValidatorValidator extends ArchitectureValidator
             $node instanceof New_ && $node->class instanceof Name => 'new '.$node->class->toString(),
             default => $node->getType(),
         };
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('every way around the parsed file is found and a pure validator passes', ['tests/Fixtures/PureValidators'], ['tests/Fixtures/PureValidators/ImpureRefactorTool.php:22 file_get_contents()', 'tests/Fixtures/PureValidators/ImpureRefactorTool.php:23 file_put_contents()', 'tests/Fixtures/PureValidators/ImpureRefactorTool.php:24 new PhpParser\ParserFactory', 'tests/Fixtures/PureValidators/ImpureValidator.php:26 preg_match()', 'tests/Fixtures/PureValidators/ImpureValidator.php:27 preg_match()', 'tests/Fixtures/PureValidators/ImpureValidator.php:28 file_get_contents()', 'tests/Fixtures/PureValidators/ImpureValidator.php:29 App\Support\Reflection\Reflector::', 'tests/Fixtures/PureValidators/ImpureValidator.php:30 new ReflectionClass', 'tests/Fixtures/PureValidators/ImpureValidator.php:31 new Symfony\Component\Process\Process', 'tests/Fixtures/PureValidators/ImpureValidator.php:32 Tests\Support\ScanCache\ParsedFile::', 'tests/Fixtures/PureValidators/ImpureValidator.php:34 a dynamic function call', 'tests/Fixtures/PureValidators/ImpureValidator.php:35 call_user_func()', 'tests/Fixtures/PureValidators/ImpureValidator.php:36 new PhpParser\NodeFinder', 'tests/Fixtures/PureValidators/ImpureValidator.php:37 new PhpParser\NodeTraverser']), new FixtureCase('a refactor tool that goes round the shared tree is found and a pure one passes', ['tests/Fixtures/PureValidators'], ['tests/Fixtures/PureValidators/ImpureRefactorTool.php:22 file_get_contents()', 'tests/Fixtures/PureValidators/ImpureRefactorTool.php:23 file_put_contents()', 'tests/Fixtures/PureValidators/ImpureRefactorTool.php:24 new PhpParser\ParserFactory', 'tests/Fixtures/PureValidators/ImpureValidator.php:26 preg_match()', 'tests/Fixtures/PureValidators/ImpureValidator.php:27 preg_match()', 'tests/Fixtures/PureValidators/ImpureValidator.php:28 file_get_contents()', 'tests/Fixtures/PureValidators/ImpureValidator.php:29 App\Support\Reflection\Reflector::', 'tests/Fixtures/PureValidators/ImpureValidator.php:30 new ReflectionClass', 'tests/Fixtures/PureValidators/ImpureValidator.php:31 new Symfony\Component\Process\Process', 'tests/Fixtures/PureValidators/ImpureValidator.php:32 Tests\Support\ScanCache\ParsedFile::', 'tests/Fixtures/PureValidators/ImpureValidator.php:34 a dynamic function call', 'tests/Fixtures/PureValidators/ImpureValidator.php:35 call_user_func()', 'tests/Fixtures/PureValidators/ImpureValidator.php:36 new PhpParser\NodeFinder', 'tests/Fixtures/PureValidators/ImpureValidator.php:37 new PhpParser\NodeTraverser'])];
     }
 }

@@ -8,6 +8,7 @@ use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Support\ClassesDeclared;
 use Tests\Support\ScanCache\ParsedFile;
 use Throwable;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Every exception class of a domain or the core lives in that domain's or core area's Exceptions folder; one outside
@@ -51,5 +52,12 @@ final readonly class ExceptionLocationValidator extends ArchitectureValidator
     private static function isException(string $class): bool
     {
         return ParsedFile::extendsType($class, Throwable::class);
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('an exception outside an exceptions folder is named and one inside passes', ['tests/Fixtures/Exceptions'], ['Tests\Fixtures\Exceptions\Loose\OrderRefused'])];
     }
 }

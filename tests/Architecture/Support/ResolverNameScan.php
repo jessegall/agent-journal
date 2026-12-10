@@ -18,6 +18,7 @@ use PhpParser\Node\UnionType;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Each page property filled by #[Resolver(...)], with whether the resolver is named, with DataResolver at its end, for
@@ -198,5 +199,12 @@ final readonly class ResolverNameScan extends ArchitectureValidator
         }
 
         return '';
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a misnamed resolver is listed and a fitting or shared one is not', ['tests/Fixtures/ResolverNames', 'tests/Fixtures/ResolverNames/Http/Pages/NotePages.php'], [['line' => 11, 'resolver' => 'NoteTextDataResolver', 'fits' => true, 'expected' => 'TextDataResolver or NoteTextDataResolver'], ['line' => 14, 'resolver' => 'RecordsDataResolver', 'fits' => true, 'expected' => 'RecordsDataResolver'], ['line' => 17, 'resolver' => 'ChatNoteHistoryDataResolver', 'fits' => false, 'expected' => 'HistoryDataResolver or NoteHistoryDataResolver'], ['line' => 20, 'resolver' => 'SharedCountDataResolver', 'fits' => false, 'expected' => 'CountDataResolver'], ['line' => 26, 'resolver' => 'SharedCountDataResolver', 'fits' => false, 'expected' => 'TotalDataResolver']])];
     }
 }

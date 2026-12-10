@@ -10,6 +10,7 @@ use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Support\VariadicIdParameter;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * A method that takes ids as a plain list instead of variadic array|string. Each fault is "line method takes $name as
@@ -46,5 +47,12 @@ final readonly class VariadicIdsValidator extends ArchitectureValidator
     private static function isMethod(Node $node): bool
     {
         return $node instanceof Stmt\ClassMethod || $node instanceof Stmt\Function_;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a plain list and a variadic of only strings are found', ['tests/Fixtures/VariadicIds/Ledger.php'], ['20 plainList takes $ids as array', '28 listOrOne takes $entryIds as array|string', '33 variadicStrings takes $ids as string'])];
     }
 }

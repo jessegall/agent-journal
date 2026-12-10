@@ -8,6 +8,7 @@ use Spatie\LaravelData\Contracts\BaseData;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Support\ConstructorThrowScan;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * A value class checks its fields only with validation attributes, run where it is read; a Data, Dto or Resource whose
@@ -46,5 +47,12 @@ final readonly class ConstructorValidationValidator extends ArchitectureValidato
     public function message(): string
     {
         return 'Check the field with a validation attribute on it, not in the constructor.';
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a value class whose constructor throws is listed and others are not', ['tests/Fixtures/ConstructorChecks/CheckedByMethod.php', 'tests/Fixtures/ConstructorChecks/CheckedInConstructor.php', 'tests/Fixtures/ConstructorChecks/CheckedThroughMethod.php', 'tests/Fixtures/ConstructorChecks'], ['tests/Fixtures/ConstructorChecks/CheckedByMethod.php:12', 'tests/Fixtures/ConstructorChecks/CheckedInConstructor.php:12', 'tests/Fixtures/ConstructorChecks/CheckedThroughMethod.php:11'])];
     }
 }

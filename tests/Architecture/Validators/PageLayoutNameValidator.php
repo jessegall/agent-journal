@@ -9,6 +9,7 @@ use PhpParser\Node\Stmt\Class_;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Every abstract page object is a layout: its name ends in Layout and it lives in a Layouts folder; only the root
@@ -49,5 +50,12 @@ final readonly class PageLayoutNameValidator extends ArchitectureValidator
     public function message(): string
     {
         return 'Name each abstract page object for its layout and keep it in a Layouts folder.';
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('an abstract page object not named or placed as a layout is found', ['tests/Fixtures/PageLayoutNames'], ['12	Tests\Fixtures\PageLayoutNames\DemoBasePage is not named a layout', '12	Tests\Fixtures\PageLayoutNames\DemoBasePage is not in a Layouts folder', '12	Tests\Fixtures\PageLayoutNames\MisplacedPageLayout is not in a Layouts folder'])];
     }
 }

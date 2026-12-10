@@ -8,6 +8,7 @@ use Spatie\LaravelData\Contracts\BaseData;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Support\FormattedDateArgumentScan;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * A value class takes a date as a date, and its transformer writes the ISO text; a Data, Dto or Resource built with a
@@ -46,5 +47,12 @@ final readonly class FormattedDatesValidator extends ArchitectureValidator
     public function message(): string
     {
         return 'Pass the date itself; the configured transformer writes its ISO text.';
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a date formatted before a value is built is listed', ['tests/Fixtures/FormattedDates/DatedValue.php', 'tests/Fixtures/FormattedDates'], ['tests/Fixtures/FormattedDates/DatedValue.php:24'])];
     }
 }

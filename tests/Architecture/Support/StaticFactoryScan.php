@@ -15,6 +15,7 @@ use PhpParser\PrettyPrinter\Standard;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The static calls of a file that should go through an instance: one class and method called again with the same
@@ -199,5 +200,12 @@ final readonly class StaticFactoryScan extends ArchitectureValidator
         $type = $parameter->type instanceof Node\NullableType ? $parameter->type->type : $parameter->type;
 
         return $hidden && $type instanceof Node\Name && $type->toLowerString() !== 'closure';
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('each planted shape is found and each look alike left alone', ['tests/Fixtures/StaticFactories/StaticFactoryUse.php'], [['line' => 22, 'call' => 'App\Support\Reflection\Reflector::of', 'reason' => 'injectable'], ['line' => 24, 'call' => 'App\Support\Reflection\Reflector::of', 'reason' => 'injectable'], ['line' => 24, 'call' => 'App\Support\Reflection\Reflector::of($this->name)', 'reason' => 'repeated']])];
     }
 }

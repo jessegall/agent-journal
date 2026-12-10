@@ -225,6 +225,14 @@ final class TreeFile
         $this->isChanged = true;
     }
 
+    /**
+     * Forgets a change the step could not print as valid code: the file keeps the code it had before the step.
+     */
+    public function dropChange(): void
+    {
+        $this->isChanged = false;
+    }
+
     public function isChanged(): bool
     {
         return $this->isChanged;

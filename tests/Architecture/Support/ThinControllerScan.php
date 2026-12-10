@@ -14,6 +14,7 @@ use PhpParser\Node\Stmt\ClassMethod;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The controller actions that do more than read their resolvers and request, run one command and answer: a branch, a
@@ -89,5 +90,12 @@ final readonly class ThinControllerScan extends ArchitectureValidator
     private static function isCommandRun(Node $node): bool
     {
         return $node instanceof MethodCall && $node->name instanceof Identifier && $node->name->toString() === 'run';
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a deciding action and one running two commands are listed', ['tests/Fixtures/ThinControllers', 'tests/Fixtures/ThinControllers/Http/Controllers/NoteController.php'], [['line' => 21, 'method' => 'seal', 'fault' => 'decides in the action'], ['line' => 31, 'method' => 'move', 'fault' => 'runs two commands']])];
     }
 }

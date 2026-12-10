@@ -35,7 +35,7 @@ final class ArchitectureTest extends TestCase
             $judge = $case->judge ?? ArchitectureTester::validatorFor($validator);
             $found = $judge->validate(ArchitectureTester::findingsByFile($judge, self::absolutePaths($case->paths)));
 
-            $this->assertEquals($case->expected, $found, "Fixture case {$case->name}");
+            $this->assertEquals($case->expected, self::relative($found), "Fixture case {$case->name}");
         }
     }
 
@@ -54,7 +54,7 @@ final class ArchitectureTest extends TestCase
 
             $left = self::findingsAfterTool($tool, $validator, $case->paths);
 
-            $this->assertEquals($case->leftAfterTool, $left, "Tool proof of fixture case {$case->name}");
+            $this->assertEquals($case->leftAfterTool, self::relative($left), "Tool proof of fixture case {$case->name}");
         }
 
         $this->addToAssertionCount(1);
@@ -68,6 +68,18 @@ final class ArchitectureTest extends TestCase
         foreach (ArchitectureTester::validators() as $validator) {
             yield class_basename($validator) => [$validator];
         }
+    }
+
+    /**
+     * The findings with the project's own folder taken off every path in them, as fixture cases write them.
+     */
+    private static function relative(mixed $value): mixed
+    {
+        if (is_string($value)) {
+            return str_replace(base_path().'/', '', $value);
+        }
+
+        return is_array($value) ? array_map(self::relative(...), $value) : $value;
     }
 
     /**

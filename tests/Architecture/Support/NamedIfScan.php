@@ -10,6 +10,7 @@ use PhpParser\Node\Stmt;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Finds if and elseif conditions that ask more than one question or ask it without a name.
@@ -113,5 +114,12 @@ final readonly class NamedIfScan extends ArchitectureValidator
             || ($value instanceof Expr\ClassConstFetch && $value->name instanceof Node\Identifier)
             || ($value instanceof Expr\PropertyFetch && $value->var instanceof Expr\ClassConstFetch
                 && $value->name instanceof Node\Identifier && in_array($value->name->name, ['name', 'value'], true));
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('compound guards and comparisons are listed but named questions and plain calls pass', ['tests/Fixtures/NamedIf/Release.php'], [['line' => 17, 'condition' => '$version !== null && ! ctype_digit($version)'], ['line' => 27, 'condition' => '$version === $previous']]), new FixtureCase('the fixer applies reviewed names with the needed parameters', ['tests/Fixtures/NamedIfApplied', 'tests/Fixtures/NamedIf/Release.php'], [['line' => 17, 'condition' => '$version !== null && ! ctype_digit($version)'], ['line' => 27, 'condition' => '$version === $previous']])];
     }
 }

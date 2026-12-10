@@ -15,6 +15,7 @@ use PhpParser\Node\Scalar\String_;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * A migration that creates or changes a table with a column naming an agent or an agent session: agent_id, session_id
@@ -108,5 +109,12 @@ final readonly class AgentColumnValidator extends ArchitectureValidator
         $agent = array_filter($columns, fn (string $column) => self::regexMatch(self::AGENT_COLUMN, $column) === 1);
 
         return array_values(array_unique($agent));
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a planted agent column and model method are found (1)', ['tests/Fixtures/Boundary/AgentColumns'], ['16	planted_jobs.agent_id', '16	planted_jobs.origin_session_id'])];
     }
 }

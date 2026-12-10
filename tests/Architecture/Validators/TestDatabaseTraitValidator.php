@@ -12,6 +12,7 @@ use PhpParser\Node\Stmt\TraitUse;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * A test reaches its database only through Tests\Support\RefreshHookDatabase, never through one of Laravel's database
@@ -87,5 +88,12 @@ final readonly class TestDatabaseTraitValidator extends ArchitectureValidator
         $fixtures = base_path(self::FIXTURES);
 
         return $path === base_path(self::HOOK_TRAIT) || str_starts_with($path, $fixtures.'/');
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a test case using a laravel database trait is named', ['tests/Fixtures/TestDatabaseTraits', 'tests/Fixtures/TestDatabaseTraits/RefreshingCase.php'], [])];
     }
 }

@@ -13,6 +13,7 @@ use PhpParser\Node\Stmt\Return_;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /** @extends ArchitectureValidator<array{policy: string, model: string, line: int}> */
 final readonly class PolicyModelScan extends ArchitectureValidator
@@ -62,5 +63,12 @@ final readonly class PolicyModelScan extends ArchitectureValidator
         }
 
         return null;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a model has one policy', ['tests/Fixtures/PolicyAccess'], [['policy' => 'Tests\Fixtures\PolicyAccess\ArchivePolicy', 'model' => 'Tests\Fixtures\Modules\Notes\Models\Note', 'line' => 10], ['policy' => 'Tests\Fixtures\PolicyAccess\NotebookPolicy', 'model' => 'Tests\Fixtures\Modules\Notes\Models\Note', 'line' => 10]]), new FixtureCase('the scan finds two policies for one model', ['tests/Fixtures/PolicyAccess'], [['policy' => 'Tests\Fixtures\PolicyAccess\ArchivePolicy', 'model' => 'Tests\Fixtures\Modules\Notes\Models\Note', 'line' => 10], ['policy' => 'Tests\Fixtures\PolicyAccess\NotebookPolicy', 'model' => 'Tests\Fixtures\Modules\Notes\Models\Note', 'line' => 10]])];
     }
 }

@@ -11,6 +11,7 @@ use PhpParser\Node\Stmt;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Finds a variable that holds one condition and is read only by the if right below it, which can hold it itself:
@@ -233,5 +234,12 @@ final readonly class SingleUseIfConditionScan extends ArchitectureValidator
         $lineBefore = strrpos(substr($code, 0, $position), "\n");
 
         return $lineBefore === false ? 0 : $lineBefore + 1;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('no if reads a variable that only holds its one condition', ['tests/Fixtures/SingleUseIfCondition/Cleanup.php', 'tests/Fixtures/SingleUseIfCondition/cleanup-folded.txt'], [['line' => 11, 'variable' => 'isLink', 'condition' => 'is_link($path)', 'assignmentStart' => 177, 'ifStart' => 212, 'conditionStart' => 224, 'conditionEnd' => 231], ['line' => 17, 'variable' => 'isMissing', 'condition' => 'file_exists($path)', 'assignmentStart' => 272, 'ifStart' => 316, 'conditionStart' => 328, 'conditionEnd' => 340]]), new FixtureCase('single conditions are found but joined ones chains and variables read again are not', ['tests/Fixtures/SingleUseIfCondition/Cleanup.php', 'tests/Fixtures/SingleUseIfCondition/cleanup-folded.txt'], [['line' => 11, 'variable' => 'isLink', 'condition' => 'is_link($path)', 'assignmentStart' => 177, 'ifStart' => 212, 'conditionStart' => 224, 'conditionEnd' => 231], ['line' => 17, 'variable' => 'isMissing', 'condition' => 'file_exists($path)', 'assignmentStart' => 272, 'ifStart' => 316, 'conditionStart' => 328, 'conditionEnd' => 340]])];
     }
 }

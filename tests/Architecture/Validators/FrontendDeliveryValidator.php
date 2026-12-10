@@ -7,6 +7,7 @@ namespace Tests\Architecture\Validators;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * How browser code reaches the server. A fact is "line, tab, fault" for a raw fetch call (also through a name that
@@ -409,5 +410,12 @@ final readonly class FrontendDeliveryValidator extends ArchitectureValidator
         }
 
         return $length;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('raw fetch aliases header dispatch and replaced reload are reported', ['tests/Fixtures/NativeDelivery/Transport'], ['tests/Fixtures/NativeDelivery/Transport/Fetching.vue:4	page-owned requests use Inertia', 'tests/Fixtures/NativeDelivery/Transport/Header.ts:3	page reads use named props', 'tests/Fixtures/NativeDelivery/Transport/Header.ts:5	preserve Inertia\'s reload implementation'])];
     }
 }

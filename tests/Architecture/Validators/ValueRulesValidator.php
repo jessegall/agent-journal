@@ -8,6 +8,7 @@ use Spatie\LaravelData\Contracts\BaseData;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Support\RulesMethodScan;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * A value class says how its fields are checked with validation attributes on them, never with a rules() array; a
@@ -46,5 +47,12 @@ final readonly class ValueRulesValidator extends ArchitectureValidator
     public function message(): string
     {
         return 'Say the rule with a validation attribute; a rule no attribute says yet gets a new one.';
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a value class with a rules method is listed and another class is not', ['tests/Fixtures/ValueRules/RuledValue.php', 'tests/Fixtures/ValueRules'], ['tests/Fixtures/ValueRules/RuledValue.php:16'])];
     }
 }

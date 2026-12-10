@@ -8,6 +8,7 @@ use PhpParser\Node\Scalar\String_;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * A component a page names, for its slot, a tab or a row, that reads its own data through a loader instead of drawing
@@ -77,5 +78,12 @@ final readonly class PageComponentLoadScan extends ArchitectureValidator
     private static function readsThroughALoader(string $component): bool
     {
         return self::regexMatch(self::LOADER_IMPORT, ParsedFile::textOf($component)) === 1;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a named component that loads is listed and one that draws its props is not', ['tests/Fixtures/PageComponentLoads', 'tests/Fixtures/PageComponentLoads/Http/Pages/NotePage.php'], [['line' => 11, 'fault' => 'pages/notes/NoteHistory reads its data through a loader: send it from the page\'s own resolver']])];
     }
 }

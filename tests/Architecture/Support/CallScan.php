@@ -9,6 +9,7 @@ use PhpParser\Node\Expr;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The method and static calls of a file, each with its line, the method name and, for a static call or a call on a
@@ -60,5 +61,12 @@ final readonly class CallScan extends ArchitectureValidator
         }
 
         return $calls;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a direct dispatch in a checked folder is named', ['tests/Fixtures/Bus/Bypass/DispatchesDirectly.php', 'tests/Fixtures/Bus/Bypass'], [['line' => 14, 'method' => 'dispatchSync', 'class' => 'Illuminate\Support\Facades\Bus'], ['line' => 14, 'method' => 'transaction', 'class' => null], ['line' => 15, 'method' => 'statement', 'class' => null]]), new FixtureCase('a raw transaction and its sql are found (1)', ['tests/Fixtures/Bus/Bypass/OpensTransaction.php', 'tests/Fixtures/Bus/Bypass/SetsTransactionLimit.php', 'tests/Fixtures/Bus/Bypass'], [['line' => 14, 'method' => 'transaction', 'class' => null], ['line' => 15, 'method' => 'statement', 'class' => null], ['line' => 14, 'method' => 'dispatchSync', 'class' => 'Illuminate\Support\Facades\Bus']])];
     }
 }

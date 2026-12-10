@@ -1,0 +1,128 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Machinery\Architecture;
+
+use App\Console\Commands\ValidatePipelinesCommand;
+use App\Processes\Queries\RunNotificationTargetQuery;
+use App\Records\Support\RecordRegistry;
+use App\Support\Reflection\Reflector;
+use Tests\Architecture\Support\FolderType;
+use Tests\Architecture\Support\LayoutRootList;
+use Tests\Fixtures\Bus\Layouts\Commands\ValidateLayout\ValidateLayoutCommand;
+use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Support\TimeLimits\TimeLimit;
+use Tests\Architecture\TestCase;
+
+/**
+ * Every class sits in the folder of its type. A domain root holds only its Domain class beside its role folders;
+ * service providers sit in Providers, and a type folder such as States or Readers holds only classes of that type;
+ * what helps a type without being of it sits in that folder's Support subfolder.
+ */
+#[TimeLimit(seconds: 15, reason: 'It parses every PHP file of the project.')]
+final class FolderLayoutTest extends TestCase
+{
+    private const string MISPLACED_ROOTS = 'app and a package src hold only role folders and their root files; a class moves into the folder of its type.';
+
+    private const string ACTIONS_FOLDER = 'A domain write is a command with a handler; only Access keeps the Actions Fortify calls.';
+
+    private const string LOOSE_ENUMS = 'These enums sit outside an Enums folder; move each into the Enums folder of its domain or Core area.';
+
+    public function test_app_and_each_package_src_hold_only_role_folders_and_their_root_files(): void
+    {
+        $misplaced = self::misplacedUnder(app_path(), LayoutRootList::core(), LayoutRootList::coreRootFiles());
+
+        foreach (DomainFileReader::domainCode() as $source) {
+            $name = basename(dirname($source));
+            $misplaced = [...$misplaced, ...self::misplacedUnder($source, LayoutRootList::package(), ["{$name}Domain.php"])];
+        }
+
+        $this->assertNoResults($misplaced, self::MISPLACED_ROOTS);
+    }
+
+    public function test_a_new_old_area_folder_is_reported_and_its_move_to_a_role_clears_it(): void
+    {
+        $roots = LayoutRootList::core();
+
+        $this->assertSame(['UnexpectedFolder'], $roots->misplaced(['Models', 'UnexpectedFolder'], [], []));
+        $this->assertNoResults($roots->misplaced(['Models'], [], []));
+        $this->assertSame(['Loose.php'], $roots->misplaced([], ['CoreCommandCatalogue.php', 'Loose.php'], LayoutRootList::coreRootFiles()));
+    }
+
+    /**
+     * The misplaced folders and files under one root.
+     *
+     * @param  list<string>  $rootFiles
+     * @return list<string>
+     */
+    private static function misplacedUnder(string $root, LayoutRootList $roots, array $rootFiles): array
+    {
+        $folders = array_map(basename(...), DomainFileReader::foldersMatching("{$root}/*"));
+        $files = array_map(basename(...), DomainFileReader::pathsMatching("{$root}/*.php"));
+        $relative = substr($root, strlen(base_path()) + 1);
+
+        return array_map(fn (string $name) => "{$relative}/{$name}", $roots->misplaced($folders, $files, $rootFiles));
+    }
+
+    public function test_no_domain_keeps_an_actions_folder_but_access(): void
+    {
+        $this->assertNoResults(
+            self::actionsFoldersIn(base_path('domain')),
+            self::ACTIONS_FOLDER,
+        );
+    }
+
+    public function test_an_actions_folder_in_a_domain_is_named(): void
+    {
+        $sample = sys_get_temp_dir().'/domain-with-actions';
+        @mkdir("{$sample}/DomainFixture/src/Actions", 0777, true);
+
+        try {
+            $this->assertSame(['DomainFixture/src/Actions'], self::actionsFoldersIn($sample));
+        } finally {
+            @rmdir("{$sample}/DomainFixture/src/Actions");
+            @rmdir("{$sample}/DomainFixture/src");
+            @rmdir("{$sample}/DomainFixture");
+            @rmdir($sample);
+        }
+    }
+
+    /**
+     * Every Actions folder of a domain package, relative to the folder of the packages, except Access's.
+     *
+     * @return list<string>
+     */
+    private static function actionsFoldersIn(string $packages): array
+    {
+        $foldersMatching = DomainFileReader::foldersMatching("{$packages}/*/src/Actions");
+        $folders = array_map(
+            fn (string $folder) => substr($folder, strlen($packages) + 1),
+            $foldersMatching,
+        );
+
+        return array_values(array_filter($folders, fn (string $folder) => $folder !== 'Access/src/Actions'));
+    }
+
+    public function test_a_bus_pair_and_an_artisan_adapter_are_each_refused_in_the_others_folder(): void
+    {
+        $adapterFolder = FolderType::ofFile(app_path('Console/Commands/CheckLayoutCommand.php'));
+        $pairFolder = FolderType::ofFile(app_path('Commands/CheckLayout/CheckLayoutCommand.php'));
+
+        $this->assertSame(FolderType::ArtisanCommands, $adapterFolder);
+        $this->assertSame(FolderType::Commands, $pairFolder);
+        $this->assertNull($adapterFolder->requirementNotMetBy(Reflector::of(ValidatePipelinesCommand::class)));
+        $this->assertNull($pairFolder->requirementNotMetBy(Reflector::of(ValidateLayoutCommand::class)));
+        $this->assertNotNull($adapterFolder->requirementNotMetBy(Reflector::of(ValidateLayoutCommand::class)));
+        $this->assertNotNull($pairFolder->requirementNotMetBy(Reflector::of(ValidatePipelinesCommand::class)));
+    }
+
+    public function test_query_folders_require_a_query(): void
+    {
+        $queryFolder = FolderType::ofFile(app_path('Processes/Queries/RunNotificationTargetQuery.php'));
+
+        $this->assertSame(FolderType::Queries, $queryFolder);
+        $this->assertNull($queryFolder->requirementNotMetBy(Reflector::of(RunNotificationTargetQuery::class)));
+        $this->assertNotNull($queryFolder->requirementNotMetBy(Reflector::of(RecordRegistry::class)));
+    }
+}

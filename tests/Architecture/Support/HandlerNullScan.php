@@ -11,6 +11,7 @@ use PhpParser\Node\Stmt\Return_;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Every handle method that answers null: a return null, or a Generator whose doc comment returns null.
@@ -60,5 +61,12 @@ final readonly class HandlerNullScan extends ArchitectureValidator
     private static function returnsNull(Return_ $return): bool
     {
         return $return->expr instanceof ConstFetch && strtolower($return->expr->name->toString()) === 'null';
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a null return and a null generator are found and a void one is not', ['tests/Fixtures/HandlerNull'], [['line' => 18, 'class' => 'Tests\Fixtures\HandlerNull\NullGeneratorHandler'], ['line' => 14, 'class' => 'Tests\Fixtures\HandlerNull\NullReturningHandler']]), new FixtureCase('no handler returns null', ['tests/Fixtures/HandlerNull'], [['line' => 18, 'class' => 'Tests\Fixtures\HandlerNull\NullGeneratorHandler'], ['line' => 14, 'class' => 'Tests\Fixtures\HandlerNull\NullReturningHandler']])];
     }
 }

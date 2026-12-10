@@ -24,6 +24,7 @@ use PhpParser\PrettyPrinter\Standard;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * @extends ArchitectureValidator<int>
@@ -153,5 +154,12 @@ final readonly class SourceShapedValueScan extends ArchitectureValidator
         $printer = new Standard();
 
         return $printer->prettyPrintExpr($left) === $printer->prettyPrintExpr($right);
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('ternary match shorthand and coalesce report a method result', ['tests/Fixtures/SourceShapedValues/ReadCursor.php'], [12, 13, 17, 18])];
     }
 }

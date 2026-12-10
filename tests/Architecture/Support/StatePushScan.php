@@ -29,6 +29,7 @@ use PhpParser\Node\Stmt;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * @extends ArchitectureValidator<string>
@@ -182,5 +183,12 @@ final readonly class StatePushScan extends ArchitectureValidator
         }
 
         return null;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a non state stack push is found and stack machinery passes', ['tests/Fixtures/StatePushes/WritesStack.php'], ['22: Tests\Fixtures\StatePushes\WritesStack::start calls App\Bus\Contracts\StatePushOwner::prepare', '23: Tests\Fixtures\StatePushes\WritesStack::start calls App\Bus\Contracts\StatePushOwner::persistNext', '37: Tests\Fixtures\StatePushes\WritesStack::store calls App\Agents\Models\AgentStackRecord::create', '42: Tests\Fixtures\StatePushes\WritesStack::edit calls App\States\AgentStack::withStateOnTop', '47: Tests\Fixtures\StatePushes\WritesStack::handOff calls with the App\Bus\Contracts\StatePushOwner writing capability'])];
     }
 }

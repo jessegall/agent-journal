@@ -14,6 +14,7 @@ use PhpParser\Node\Scalar\String_;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /** @extends ArchitectureValidator<int> */
 final readonly class PageReadScan extends ArchitectureValidator
@@ -63,5 +64,12 @@ final readonly class PageReadScan extends ArchitectureValidator
             && $key->class->toString() === CommandRefusal::class
             && $key->name instanceof Identifier
             && $key->name->toString() === 'CODE_FLASH_KEY';
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('session refusals and loader header dispatch are found at their call sites', ['tests/Fixtures/NativeDelivery/Refusal'], [13, 15, 20])];
     }
 }

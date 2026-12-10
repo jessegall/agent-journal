@@ -7,6 +7,7 @@ namespace Tests\Architecture\Validators;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Support\CoreDomainText;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Core never names a domain, read as text in any file it is handed: a Domain\<Name> namespace, a domain/<Name> path or
@@ -65,5 +66,12 @@ final readonly class CoreNamesDomainValidator extends ArchitectureValidator
         $fixture = ParsedFile::filesMatching(base_path('tests/Fixtures/CoreDomainText/domain/*'));
 
         return array_values(array_unique(array_map(basename(...), [...$real, ...$fixture])));
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('core names no domain', ['tests/Fixtures/CoreDomainText', 'tests/Fixtures/CoreDomainModelNames'], ['7	core names the Chat domain: reach it only through what it exports, and name it only in the composition files', '8	core names the Chat domain: reach it only through what it exports, and name it only in the composition files', '10	core names the Chat domain: reach it only through what it exports, and name it only in the composition files', '12	core names the Chat domain: reach it only through what it exports, and name it only in the composition files', '8	core names the External domain: reach it only through what it exports, and name it only in the composition files', '6	core names the External domain: reach it only through what it exports, and name it only in the composition files', '6	core names the External domain: reach it only through what it exports, and name it only in the composition files', '6	core names the External domain: reach it only through what it exports, and name it only in the composition files']), new FixtureCase('a domain name is reported in core and its relation api and skipped in composition and generated caches', ['tests/Fixtures/CoreDomainText', 'tests/Fixtures/CoreDomainModelNames'], ['7	core names the Chat domain: reach it only through what it exports, and name it only in the composition files', '8	core names the Chat domain: reach it only through what it exports, and name it only in the composition files', '10	core names the Chat domain: reach it only through what it exports, and name it only in the composition files', '12	core names the Chat domain: reach it only through what it exports, and name it only in the composition files', '8	core names the External domain: reach it only through what it exports, and name it only in the composition files', '6	core names the External domain: reach it only through what it exports, and name it only in the composition files', '6	core names the External domain: reach it only through what it exports, and name it only in the composition files', '6	core names the External domain: reach it only through what it exports, and name it only in the composition files'])];
     }
 }

@@ -7,6 +7,7 @@ namespace Tests\Architecture\Validators;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Only Inertia's live transport receives page changes: a frontend file that listens for page.changed itself would read
@@ -63,5 +64,12 @@ final readonly class PageChangeListenerValidator extends ArchitectureValidator
     public function message(): string
     {
         return 'Mark the props live on the server; Inertia\'s Echo transport hears their events and reads them.';
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a page change listener is found by file and line with or without its dot', ['tests/Fixtures/PageChangeListeners'], ['tests/Fixtures/PageChangeListeners/declaredListener.ts:2', 'tests/Fixtures/PageChangeListeners/declaredListener.ts:3'])];
     }
 }

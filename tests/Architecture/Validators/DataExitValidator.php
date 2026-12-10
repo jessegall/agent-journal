@@ -8,6 +8,20 @@ use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Support\DataExitRule;
 use Tests\Architecture\Support\DataExitScan;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Fixtures\DataExits\Data\BookcaseLine;
+use Tests\Fixtures\DataExits\Data\CartLine;
+use Tests\Fixtures\DataExits\Data\OrderRecord;
+use Tests\Fixtures\DataExits\Data\OrderSubmission;
+use Tests\Fixtures\DataExits\Data\OrderTotal;
+use Tests\Fixtures\DataExits\Data\Receipt;
+use Tests\Fixtures\DataExits\Data\ReceiptLine;
+use Tests\Fixtures\DataExits\Data\RefundRecord;
+use Tests\Fixtures\DataExits\Data\ReturnNote;
+use Tests\Fixtures\DataExits\Data\ShipmentReceipt;
+use Tests\Fixtures\DataExits\Data\SummaryData;
+use Tests\Architecture\Engine\FixtureCase;
+use Tools\Refactoring\PHP\Tools\DataBases;
+use Tools\Refactoring\PHP\Support\RefactorTool;
 
 /**
  * A Spatie value class extends the base its values need: a Resource stands for a model and only goes out, a Data goes
@@ -208,5 +222,19 @@ final readonly class DataExitValidator extends ArchitectureValidator
         }
 
         return $reached;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a crossing dto an internal data a model data and a dto named data are named and the right bases pass', ['tests/Fixtures/DataExits'], [DataExitRule::wrongBase(BookcaseLine::class, 'Dto', 'Data'), DataExitRule::wrongBase(CartLine::class, 'Dto', 'Data'), DataExitRule::wrongBase(OrderRecord::class, 'Data', 'Resource'), DataExitRule::wrongBase(OrderSubmission::class, 'Dto', 'Data'), DataExitRule::wrongBase(OrderTotal::class, 'Data', 'Dto'), DataExitRule::wrongBase(Receipt::class, 'Dto', 'Data'), DataExitRule::wrongBase(ReceiptLine::class, 'Dto', 'Data'), DataExitRule::wrongBase(RefundRecord::class, 'Dto', 'Resource'), DataExitRule::wrongBase(ReturnNote::class, 'Dto', 'Data'), DataExitRule::wrongBase(ShipmentReceipt::class, 'Dto', 'Data'), DataExitRule::namedData(SummaryData::class)], leftAfterTool: [])];
+    }
+    /**
+     * The tool that fixes what the rule finds.
+     */
+    public function fixingTool(): RefactorTool|null
+    {
+        return new DataBases();
     }
 }

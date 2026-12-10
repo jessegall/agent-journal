@@ -18,6 +18,7 @@ use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\Reflection\ClassConstant;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Every call that hands a name and an array keyed by name on, as route() and its wrappers do, each written out or held
@@ -111,5 +112,12 @@ final readonly class RouteNameCallsScan extends ArchitectureValidator
         }
 
         return $node instanceof ClassLike ? (string) $node->namespacedName : '';
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a call naming a parameter by an old name is named', ['tests/Fixtures/RouteParameters/ConstantNamedCall.php', 'tests/Fixtures/RouteParameters/RenamedParameterCall.php', 'tests/Fixtures/RouteParameters'], ['accounts.account|accountId|tests/Fixtures/RouteParameters/ConstantNamedCall.php:17', 'reminders.list|tab|tests/Fixtures/RouteParameters/ConstantNamedCall.php:22', 'accounts.account|accountId|tests/Fixtures/RouteParameters/RenamedParameterCall.php:14'])];
     }
 }

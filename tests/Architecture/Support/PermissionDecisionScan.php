@@ -28,6 +28,7 @@ use PhpParser\Node\Stmt\Return_;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Every hand-written permission check in a class: an access or permission enum handed to a check call, an if that asks
@@ -386,5 +387,12 @@ final readonly class PermissionDecisionScan extends ArchitectureValidator
         $isCall = $returned instanceof StaticCall || $returned instanceof MethodCall;
 
         return $isCall && $returned->name instanceof Identifier && str_starts_with($returned->name->toString(), 'deny');
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('each shape of a hand written validation is found and a policy is not', ['tests/Fixtures/PermissionChecks'], [['line' => 18, 'class' => 'Tests\Fixtures\PermissionChecks\AccessAskingHandler', 'shape' => 'access-checked'], ['line' => 18, 'class' => 'Tests\Fixtures\PermissionChecks\CallerAssertingHandler', 'shape' => 'caller-asserted'], ['line' => 24, 'class' => 'Tests\Fixtures\PermissionChecks\CallerAssertingHandler', 'shape' => 'caller-refused'], ['line' => 18, 'class' => 'Tests\Fixtures\PermissionChecks\CallerRefusingHandler', 'shape' => 'caller-refused'], ['line' => 27, 'class' => 'Tests\Fixtures\PermissionChecks\CallerRefusingHandler', 'shape' => 'caller-refused'], ['line' => 14, 'class' => 'Tests\Fixtures\PermissionChecks\InboxAdmission', 'shape' => 'permission-decided']]), new FixtureCase('no permission validation is written by hand', ['tests/Fixtures/PermissionChecks'], [['line' => 18, 'class' => 'Tests\Fixtures\PermissionChecks\AccessAskingHandler', 'shape' => 'access-checked'], ['line' => 18, 'class' => 'Tests\Fixtures\PermissionChecks\CallerAssertingHandler', 'shape' => 'caller-asserted'], ['line' => 24, 'class' => 'Tests\Fixtures\PermissionChecks\CallerAssertingHandler', 'shape' => 'caller-refused'], ['line' => 18, 'class' => 'Tests\Fixtures\PermissionChecks\CallerRefusingHandler', 'shape' => 'caller-refused'], ['line' => 27, 'class' => 'Tests\Fixtures\PermissionChecks\CallerRefusingHandler', 'shape' => 'caller-refused'], ['line' => 14, 'class' => 'Tests\Fixtures\PermissionChecks\InboxAdmission', 'shape' => 'permission-decided']])];
     }
 }

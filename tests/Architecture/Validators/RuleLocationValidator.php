@@ -8,6 +8,7 @@ use Illuminate\Contracts\Validation\ValidationRule;
 use Spatie\LaravelData\Support\Validation\ValidationRule as DataValidationRule;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * A validation rule lives in its owner's Data\Validation\Rules folder and a validation attribute in its owner's
@@ -83,5 +84,12 @@ final readonly class RuleLocationValidator extends ArchitectureValidator
         $pattern = '/^(?:'.implode('|', $owners).')\\\\'.self::regexQuote($folder).'$/';
 
         return self::regexMatch($pattern, $namespace) === 1;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a rule or attribute outside its folder is listed and one inside is not', ['tests/Fixtures/RuleLocation'], ['Tests\Fixtures\RuleLocation\Support\LooseAttribute belongs in its owner\'s Data\Attributes\Rules folder', 'Tests\Fixtures\RuleLocation\Support\LooseRule belongs in its owner\'s Data\Validation\Rules folder'], judge: new RuleLocationValidator(['Tests\Fixtures\RuleLocation']))];
     }
 }

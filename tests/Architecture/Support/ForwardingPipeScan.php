@@ -17,6 +17,7 @@ use PhpParser\Node\Stmt\Return_;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Finds a pipe whose handle only hands its value to a service injected into it and returns the answer: the file is its
@@ -101,5 +102,12 @@ final readonly class ForwardingPipeScan extends ArchitectureValidator
             && $call->var->var->name === 'this'
             && $call->var->name instanceof Identifier
             && in_array($call->var->name->toString(), $services, true);
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a pipe that only forwards is caught', ['tests/Fixtures/Architecture/Pipes/ForwardingPipe.php'], ['tests/Fixtures/Architecture/Pipes/ForwardingPipe.php'])];
     }
 }

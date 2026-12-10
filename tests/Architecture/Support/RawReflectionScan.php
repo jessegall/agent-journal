@@ -14,6 +14,7 @@ use PhpParser\Node\Stmt;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Native PHP reflection outside the wrapper's own files: a native reflector made, called, typed, extended or asked
@@ -332,5 +333,33 @@ final readonly class RawReflectionScan extends ArchitectureValidator
     private static function finding(Node $node, string $message, string $hint): array
     {
         return ['line' => $node->getStartLine(), 'message' => "{$message}\nUse {$hint}."];
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('no code outside the wrapper uses native reflection', ['tests/Fixtures'], [['line' => 30, 'message' => 'new ReflectionClass
+Use Reflector::of($target), or reflect() of the Reflects trait.'], ['line' => 18, 'message' => 'new ReflectionClass
+Use Reflector::of($target), or reflect() of the Reflects trait.'], ['line' => 23, 'message' => 'new ReflectionMethod
+Use Reflector::of($target), or reflect() of the Reflects trait.'], ['line' => 28, 'message' => 'ReflectionProperty::getAttributes()
+Use Reflector::attributes(X::class), attribute(X::class) or hasAttribute(X::class).'], ['line' => 33, 'message' => 'ReflectionProperty::getAttributes()
+Use Reflector::attributes(X::class), attribute(X::class) or hasAttribute(X::class).'], ['line' => 34, 'message' => 'ReflectionAttribute::newInstance()
+Use Reflector::attribute(X::class), which builds the attribute.'], ['line' => 38, 'message' => 'ReflectionNamedType type
+Use a Reflector or the answer it gives.'], ['line' => 40, 'message' => 'instanceof ReflectionUnionType
+Use Reflector::of($target), or reflect() of the Reflects trait.'], ['line' => 45, 'message' => 'ReflectionMethod::createFromMethodName()
+Use Reflector::of($target), or reflect() of the Reflects trait.'], ['line' => 52, 'message' => 'new ReflectionClass
+Use Reflector::of($target), or reflect() of the Reflects trait.'], ['line' => 57, 'message' => 'getAttributes() on a receiver of unknown type
+Use an explicit type for the receiver, so the reflection check can decide.'], ['line' => 65, 'message' => 'new ReflectionProperty
+Use Reflector::of($target), or reflect() of the Reflects trait.'], ['line' => 70, 'message' => 'class_exists()
+Use Reflector::isExistingClass($name).'], ['line' => 71, 'message' => 'is_subclass_of()
+Use Reflector::extendsType($name, X::class) or Reflector::of($target)->isSubclassOf(X::class).'], ['line' => 72, 'message' => 'method_exists()
+Use Reflector::of($target)->hasMethod($name).'], ['line' => 73, 'message' => 'instanceof on a type held as a name
+Use Reflector::of($type)->isInstance($value).'], ['line' => 17, 'message' => 'ReflectionClass type
+Use a Reflector or the answer it gives.'], ['line' => 21, 'message' => 'new ReflectionClass
+Use Reflector::of($target), or reflect() of the Reflects trait.'], ['line' => 26, 'message' => 'ReflectionClass::getName()
+Use the Reflector answer for it; add that answer to the wrapper when it has none.'], ['line' => 32, 'message' => 'ReflectionClass type
+Use a Reflector or the answer it gives.']]), new FixtureCase('a wrapper file uses native reflection and keeps it out of its public signature', ['tests/Fixtures/RawReflection/RawReflectionWrapper.php'], [['line' => 32, 'message' => 'ReflectionClass in a public signature
+Use a private native handle and a public answer that names no native reflector.']], judge: new RawReflectionScan(['tests/Fixtures/RawReflection/RawReflectionWrapper.php']))];
     }
 }

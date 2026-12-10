@@ -28,6 +28,7 @@ use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\DependentFileScan;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * A handler's result matches its command's declared result: a command answers by its result, a HandlerResult by its
@@ -312,5 +313,12 @@ final readonly class HandlerReplyTypeScan extends ArchitectureValidator implemen
     private static function isOption(string $type): bool
     {
         return in_array($type, [Option::class, Some::class, None::class], true);
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('the parity shapes pass and each wrong result is found', ['tests/Fixtures/HandlerAnswerType'], [['line' => 18, 'message' => 'Tests\Fixtures\HandlerAnswerType\AfterCommitResultHandler::handle returns the protocol part App\Bus\Results\AfterCommit as its business result.'], ['line' => 14, 'message' => 'Tests\Fixtures\HandlerAnswerType\DecisionResultHandler::handle returns the protocol part App\States\Decisions\StateReplyDecision as its business result.'], ['line' => 13, 'message' => 'Tests\Fixtures\HandlerAnswerType\EventResultHandler::handle returns the protocol part Tests\Fixtures\HandlerAnswerType\CardDrawn as its business result.'], ['line' => 13, 'message' => 'Tests\Fixtures\HandlerAnswerType\WrongTypeHandler::handle\'s result int does not match its command\'s declared result string.']])];
     }
 }

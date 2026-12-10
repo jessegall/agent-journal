@@ -6,6 +6,7 @@ namespace Tools\Refactoring\PHP\Tools;
 
 use Closure;
 use PhpParser\Comment\Doc;
+use PhpParser\ConstExprEvaluator;
 use PhpParser\Modifiers;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
@@ -36,10 +37,13 @@ use Tests\Architecture\Engine\ArchitectureTester;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Architecture\Engine\FixtureCase;
 use Tools\Refactoring\PHP\Steps\DropUnusedImports;
+use Tools\Refactoring\PHP\Steps\MoveClassesStep;
 use Tools\Refactoring\PHP\Support\ClassNameText;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
+use Tools\Refactoring\PHP\Support\SkipsFailures;
 use Tools\Refactoring\PHP\Support\TreeFile;
+use Tests\Support\ScanCache\ParsedFile;
 use UnexpectedValueException;
 
 /**
@@ -48,7 +52,7 @@ use UnexpectedValueException;
  * files becomes a fixture case of the rule. A test class left with no test is deleted; every test it cannot convert is
  * printed on stderr as `<file>::<method><TAB><why>` and stays as it is.
  */
-final class TestsIntoValidators extends RefactorTool
+final class TestsIntoValidators extends RefactorTool implements SkipsFailures
 {
     /**
      * The nesting of an expression or helper call the tool follows before it refuses.
@@ -73,6 +77,14 @@ final class TestsIntoValidators extends RefactorTool
     private array $withCases = [];
 
     /**
+     * The test classes left with tests the tool cannot fold into a rule, to move to the machinery tests: old class
+     * name to new.
+     *
+     * @var array<string, string>
+     */
+    private array $machineryMoves = [];
+
+    /**
      * @param  class-string  $testerClass  the class whose VALIDATORS and FACT_SCANS lists name the rules
      * @param  string  $testsFolder  the folder of the architecture tests, relative to the project
      * @param  string  $testsNamespace  the namespace those tests declare
@@ -87,6 +99,7 @@ final class TestsIntoValidators extends RefactorTool
     {
         return [
             $this->convertTests(...),
+            $this->moveRuleFreeTests(...),
             DropUnusedImports::class,
         ];
     }
@@ -97,8 +110,14 @@ final class TestsIntoValidators extends RefactorTool
         $this->withCases = [];
 
         foreach ($tree->files("namespace {$this->testsNamespace};") as $file) {
-            if (self::isTestFile($file, $folder)) {
+            if (! self::isTestFile($file, $folder)) {
+                continue;
+            }
+
+            try {
                 $this->convertFile($tree, $file);
+            } catch (\Throwable $failure) {
+                fwrite(STDERR, "{$file->path}\tleft as it is: {$failure->getMessage()}\n");
             }
         }
 
@@ -136,6 +155,11 @@ final class TestsIntoValidators extends RefactorTool
         }
 
         $this->removeMethods($file, $class, array_keys($readings));
+
+        if (! $file->isDeleted()) {
+            $old = CodebaseTree::resolvedNameOf(new Name($class->namespacedName->toString()));
+            $this->machineryMoves[$old] = 'Tests\\Machinery\\Architecture\\'.$class->name->toString();
+        }
     }
 
     /**
@@ -155,7 +179,13 @@ final class TestsIntoValidators extends RefactorTool
             $reading = $this->read($tree, $class, $method);
 
             if (is_string($reading)) {
-                self::refuse($tree, $file, $method, $reading);
+                $snapshot = $this->safeSnapshotOf($tree, $class, $method);
+                $reading = is_string($snapshot) ? "{$reading}; {$snapshot}" : ($snapshot ?? $reading);
+            }
+
+            if (is_string($reading)) {
+                $ruleCount = count($this->rulesNamedIn($tree, $this->bodiesOf($class, $method)));
+                self::refuse($tree, $file, $method, "{$reading} (names {$ruleCount} rules)");
 
                 continue;
             }
@@ -355,7 +385,7 @@ final class TestsIntoValidators extends RefactorTool
         $name = $assertion->name instanceof Identifier ? $assertion->name->toString() : '';
         $arguments = [];
 
-        foreach ($assertion->getArgs() as $argument) {
+        foreach (self::argsOf($assertion) as $argument) {
             $arguments[] = $this->copy($argument->value, $environment, $class);
         }
 
@@ -438,7 +468,7 @@ final class TestsIntoValidators extends RefactorTool
     private static function isJoinOf(Expr $part, StaticCall $findings): bool
     {
         $isImplode = $part instanceof FuncCall && self::isFunction($part, 'implode');
-        $arguments = $isImplode ? $part->getArgs() : [];
+        $arguments = $isImplode ? self::argsOf($part) : [];
 
         return count($arguments) === 2 && serialize($arguments[1]->value) === serialize($findings);
     }
@@ -507,7 +537,7 @@ final class TestsIntoValidators extends RefactorTool
      */
     private function observeValidate(MethodCall $call): array
     {
-        $getter = $call->getArgs()[0]->value ?? null;
+        $getter = self::argsOf($call)[0]->value ?? null;
         $isFound = $getter instanceof StaticCall
             && ($this->isTesterCall($getter, 'findingsByFile') || $this->isTesterCall($getter, 'findingsInFolders'));
 
@@ -595,6 +625,20 @@ final class TestsIntoValidators extends RefactorTool
         $tester = ClassNameText::shortName($this->testerClass);
 
         return $call->class instanceof Name && $call->class->getLast() === $tester && self::isCalled($call, $method);
+    }
+
+    /**
+     * The arguments of a call written out, refusing a first-class callable such as helper(...).
+     *
+     * @return list<Arg>
+     */
+    private static function argsOf(FuncCall|MethodCall|StaticCall $call): array
+    {
+        if ($call->isFirstClassCallable()) {
+            throw new UnexpectedValueException('it holds a callable of a method');
+        }
+
+        return $call->getArgs();
     }
 
     private static function isFunction(FuncCall $call, string $function): bool
@@ -698,7 +742,7 @@ final class TestsIntoValidators extends RefactorTool
     private static function literalOfCall(FuncCall $call): string
     {
         $function = $call->name instanceof Name ? $call->name->toLowerString() : '';
-        $arguments = $call->getArgs();
+        $arguments = self::argsOf($call);
 
         if ($function === 'base_path') {
             return $arguments === [] ? '' : self::literalOf($arguments[0]->value);
@@ -761,7 +805,7 @@ final class TestsIntoValidators extends RefactorTool
      */
     private static function flatArguments(StaticCall|MethodCall $call): array
     {
-        return self::flatten($call->getArgs());
+        return self::flatten(self::argsOf($call));
     }
 
     /**
@@ -940,7 +984,7 @@ final class TestsIntoValidators extends RefactorTool
 
         $arguments = [];
 
-        foreach ($call->getArgs() as $argument) {
+        foreach (self::argsOf($call) as $argument) {
             $arguments[] = $this->copy($argument, $environment, $class, $depth + 1);
         }
 
@@ -1394,11 +1438,405 @@ final class TestsIntoValidators extends RefactorTool
         $listed = $tester === null ? null : self::constantList($tester, 'VALIDATORS');
 
         foreach ($this->withCases as $validator) {
-            $isListed = array_any($listed->items ?? [], fn (ArrayItem|null $item) => self::namesClass($item, $validator));
-
-            if (! $isListed) {
+            if (! self::isListed($listed, $validator)) {
                 fwrite(STDERR, "note\t{$validator} has fixture cases and is not in VALIDATORS yet\n");
             }
         }
+    }
+
+    /**
+     * The snapshot of a test, or none when taking it fails in any way: a failure only leaves the test where it is.
+     *
+     * @return list<array<string, mixed>>|null
+     */
+    private function safeSnapshotOf(CodebaseTree $tree, Class_ $class, ClassMethod $method): array|string|null
+    {
+        try {
+            return $this->snapshotOf($tree, $class, $method);
+        } catch (\Throwable $failure) {
+            return "no snapshot: {$failure->getMessage()}";
+        }
+    }
+
+    /**
+     * A test the reader cannot follow, taken by what it touches: the one rule it names and the fixture files it names
+     * give a fixture case expecting what the rule finds there now; the one rule alone gives the rule's registration.
+     *
+     * @return list<array<string, mixed>>|null
+     */
+    private function snapshotOf(CodebaseTree $tree, Class_ $class, ClassMethod $method): array|null
+    {
+        $bodies = $this->bodiesOf($class, $method);
+        $rules = $this->rulesNamedIn($tree, $bodies);
+        $validators = array_values(array_filter($rules, static fn (string $rule) => str_starts_with($rule, 'Tests\\Architecture\\Validators\\')));
+        $rules = count($rules) > 1 && count($validators) === 1 ? $validators : $rules;
+
+        if ($rules === []) {
+            throw new UnexpectedValueException('it names no rule');
+        }
+
+        $paths = self::fixturePathsIn([...$bodies, ...$class->getConstants()]);
+        $actions = [];
+
+        foreach ($rules as $number => $rule) {
+            if ($paths === []) {
+                $actions[] = ['type' => 'project', 'validator' => $rule, 'message' => null];
+
+                continue;
+            }
+
+            [$judge, $settings] = self::judgeIn($bodies, $rule, $tree->root(), $class) ?? [null, []];
+            $found = $this->findingsNow($tree, $rule, $settings, $paths);
+            $actions[] = [
+                'type' => 'case',
+                'validator' => $rule,
+                'paths' => $paths,
+                'expected' => self::valueNode($found),
+                'judge' => $judge,
+                'name' => self::caseName($method->name->toString(), $number + 1, count($rules)),
+            ];
+        }
+
+        return $actions;
+    }
+
+    /**
+     * The test's own method and every helper of its class it calls, a few calls deep.
+     *
+     * @return list<ClassMethod>
+     */
+    private function bodiesOf(Class_ $class, ClassMethod $method): array
+    {
+        $bodies = [$method->name->toString() => $method];
+        $waiting = [$method];
+
+        while ($waiting !== []) {
+            $current = array_pop($waiting);
+
+            foreach (TreeFile::findIn($current, static fn (Node $node) => $node instanceof MethodCall || $node instanceof StaticCall) as $call) {
+                $name = $call->name instanceof Identifier ? $call->name->toString() : null;
+                $helper = $name === null ? null : $class->getMethod($name);
+
+                if ($helper !== null && ! isset($bodies[$name])) {
+                    $bodies[$name] = $helper;
+                    $waiting[] = $helper;
+                }
+            }
+        }
+
+        return array_values($bodies);
+    }
+
+    /**
+     * The architecture rules the bodies name, by `X::class` or `new X(...)`.
+     *
+     * @param  list<Node>  $bodies
+     * @return list<class-string>
+     */
+    private function rulesNamedIn(CodebaseTree $tree, array $bodies): array
+    {
+        $rules = [];
+
+        foreach (TreeFile::findIn($bodies, static fn (Node $node) => $node instanceof ClassConstFetch || $node instanceof New_) as $node) {
+            if (! $node->class instanceof Name) {
+                continue;
+            }
+
+            $class = CodebaseTree::resolvedNameOf($node->class);
+
+            if ($this->isRule($tree, $class)) {
+                $rules[$class] = $class;
+            }
+        }
+
+        return array_values($rules);
+    }
+
+    private function isRule(CodebaseTree $tree, string $class): bool
+    {
+        $seen = 0;
+
+        while ($class !== '' && $seen++ < 8) {
+            if ($class === ArchitectureValidator::class) {
+                return true;
+            }
+
+            $declaration = $tree->classDeclaration($class);
+
+            if (! $declaration instanceof Class_ || $declaration->extends === null) {
+                return false;
+            }
+
+            $class = CodebaseTree::resolvedNameOf($declaration->extends);
+        }
+
+        return false;
+    }
+
+    /**
+     * The fixture folders and files the nodes spell out: every string that names a place under Fixtures, from there on.
+     *
+     * @param  list<Node>  $nodes
+     * @return list<string>
+     */
+    private static function fixturePathsIn(array $nodes): array
+    {
+        $paths = [];
+
+        foreach (TreeFile::findIn($nodes, static fn (Node $node) => $node instanceof String_) as $string) {
+            $at = strpos($string->value, 'Fixtures/');
+
+            if ($at === false) {
+                continue;
+            }
+
+            $place = substr($string->value, $at);
+            $colon = strpos($place, ':');
+            $path = 'tests/'.rtrim($colon === false ? $place : substr($place, 0, $colon), '/');
+            $paths[$path] = $path;
+        }
+
+        return array_values($paths);
+    }
+
+
+    /**
+     * What the rule finds on the fixture files now, with the project's own folder taken off every path; none when the
+     * rule cannot judge them or gives back something a fixture case cannot hold.
+     *
+     * @param  list<string>  $paths
+     */
+    private function findingsNow(CodebaseTree $tree, string $rule, array $settings, array $paths): mixed
+    {
+        $root = $tree->root();
+
+        $validator = new $rule(...$settings);
+            $facts = [];
+
+            foreach ($paths as $path) {
+                foreach ($this->filesAt($tree, "{$root}/{$path}", $validator->fileNames()) as $file) {
+                    $facts[$file] = $validator->collect(ParsedFile::fromCode($file, $tree->codeOf($file)));
+                }
+            }
+
+            $found = $validator->validate($facts);
+
+
+        return self::withoutRoot($found, "{$root}/");
+    }
+
+    /**
+     * @param  non-empty-list<string>  $fileNames
+     * @return list<string>
+     */
+    private function filesAt(CodebaseTree $tree, string $path, array $fileNames): array
+    {
+        $isFile = pathinfo($path, PATHINFO_EXTENSION) !== '';
+
+        if ($isFile) {
+            return [$path];
+        }
+
+        return array_map(static fn (TreeFile $file) => $file->path, $tree->textFilesUnder($path, $fileNames));
+    }
+
+    private static function withoutRoot(mixed $value, string $root): mixed
+    {
+        if (is_string($value)) {
+            return str_replace($root, '', $value);
+        }
+
+        if (is_array($value)) {
+            return array_map(static fn (mixed $item) => self::withoutRoot($item, $root), $value);
+        }
+
+        if (is_object($value)) {
+            throw new UnexpectedValueException('the rule finds objects');
+        }
+
+        return $value;
+    }
+
+    /**
+     * The code that spells the value out.
+     */
+    private static function valueNode(mixed $value): Expr
+    {
+        if (is_array($value)) {
+            $isList = array_is_list($value);
+            $items = [];
+
+            foreach ($value as $key => $item) {
+                $keyNode = $isList ? null : self::valueNode($key);
+                $items[] = new ArrayItem(self::valueNode($item), $keyNode);
+            }
+
+            return new Array_($items, ['kind' => Array_::KIND_SHORT]);
+        }
+
+        return match (true) {
+            is_string($value) => new String_($value),
+            is_int($value) => new Node\Scalar\Int_($value),
+            is_float($value) => new Node\Scalar\Float_($value),
+            is_bool($value) => new ConstFetch(new Name($value ? 'true' : 'false')),
+            default => new ConstFetch(new Name('null')),
+        };
+    }
+
+    /**
+     * Moves the test classes that judge no rule to tests/Machinery/Architecture, with every reference to them.
+     */
+    private function moveRuleFreeTests(CodebaseTree $tree): void
+    {
+        if ($this->machineryMoves === []) {
+            return;
+        }
+
+        new MoveClassesStep($this->machineryMoves, $tree->root())($tree);
+    }
+
+    /**
+     * The rule as the test builds it, with every setting worked out from literals, the test's locals, base_path(),
+     * dirname() and __DIR__: none when the test builds it plainly or not at all.
+     *
+     * @param  list<Node>  $bodies
+     * @return array{New_, list<mixed>}|null
+     */
+    private static function judgeIn(array $bodies, string $rule, string $root, Class_ $test): array|null
+    {
+        foreach (TreeFile::findIn($bodies, static fn (Node $node) => $node instanceof New_) as $new) {
+            $isRule = $new->class instanceof Name && CodebaseTree::resolvedNameOf($new->class) === $rule;
+
+            if (! $isRule || $new->args === []) {
+                continue;
+            }
+
+            $locals = self::localsOf($bodies);
+            $settings = [];
+            $arguments = [];
+
+            foreach ($new->args as $argument) {
+                if (! $argument instanceof Arg || $argument->unpack) {
+                    throw new UnexpectedValueException('it builds the rule with a spread');
+                }
+
+                $value = self::evaluated($argument->value, $locals, $root, $test);
+                $settings[] = $value;
+                $arguments[] = new Arg(self::settingNode($value, "{$root}/"), false, false, [], $argument->name);
+            }
+
+            return [new New_(new FullyQualified($rule), $arguments), $settings];
+        }
+
+        return null;
+    }
+
+    /**
+     * The value each local of the bodies is given, by name, the last given winning.
+     *
+     * @param  list<Node>  $bodies
+     * @return array<string, Expr>
+     */
+    private static function localsOf(array $bodies): array
+    {
+        $locals = [];
+
+        foreach (TreeFile::findIn($bodies, static fn (Node $node) => $node instanceof Assign) as $assignment) {
+            if ($assignment->var instanceof Variable && is_string($assignment->var->name)) {
+                $locals[$assignment->var->name] = $assignment->expr;
+            }
+        }
+
+        return $locals;
+    }
+
+    /**
+     * @param  array<string, Expr>  $locals
+     */
+    private static function evaluated(Expr $expression, array $locals, string $root, Class_ $test, int $depth = 0): mixed
+    {
+        if ($depth > self::MAX_DEPTH) {
+            throw new UnexpectedValueException('a setting is built too deep');
+        }
+
+        $evaluator = new ConstExprEvaluator(
+            static fn (Expr $part) => self::evaluatedPart($part, $locals, $root, $test, $depth + 1),
+        );
+
+        return $evaluator->evaluateDirectly($expression);
+    }
+
+    /**
+     * @param  array<string, Expr>  $locals
+     */
+    private static function evaluatedPart(Expr $part, array $locals, string $root, Class_ $test, int $depth): mixed
+    {
+        if ($part instanceof Variable && is_string($part->name) && isset($locals[$part->name])) {
+            return self::evaluated($locals[$part->name], $locals, $root, $test, $depth);
+        }
+
+        if ($part instanceof Node\Scalar\MagicConst\Dir) {
+            return "{$root}/tests/Architecture";
+        }
+
+        $isOwnConstant = $part instanceof ClassConstFetch && $part->class instanceof Name
+            && in_array($part->class->toLowerString(), ['self', 'static'], true) && $part->name instanceof Identifier;
+
+        if ($isOwnConstant) {
+            foreach ($test->getConstants() as $constants) {
+                foreach ($constants->consts as $constant) {
+                    if ($constant->name->toString() === $part->name->toString()) {
+                        return self::evaluated($constant->value, $locals, $root, $test, $depth);
+                    }
+                }
+            }
+        }
+
+        if ($part instanceof ClassConstFetch && $part->class instanceof Name && $part->name instanceof Identifier) {
+            $class = CodebaseTree::resolvedNameOf($part->class);
+            $name = $part->name->toString();
+
+            return $name === 'class' ? $class : constant("{$class}::{$name}");
+        }
+
+        if ($part instanceof FuncCall && $part->name instanceof Name) {
+            $function = $part->name->toLowerString();
+            $arguments = array_map(
+                static fn (Arg $argument) => self::evaluated($argument->value, $locals, $root, $test, $depth),
+                array_filter($part->args, static fn ($argument) => $argument instanceof Arg),
+            );
+
+            return match ($function) {
+                'base_path' => $arguments === [] ? $root : "{$root}/".ltrim((string) $arguments[0], '/'),
+                'dirname' => dirname((string) $arguments[0], (int) ($arguments[1] ?? 1)),
+                default => throw new UnexpectedValueException("a setting calls {$function}()"),
+            };
+        }
+
+        throw new UnexpectedValueException('a setting is not a value it can work out');
+    }
+
+    /**
+     * The code that spells a setting out, a path inside the project written as base_path() of its relative part.
+     */
+    private static function settingNode(mixed $value, string $root): Expr
+    {
+        if (is_string($value) && str_starts_with($value, $root)) {
+            return new FuncCall(new Name('base_path'), [new Arg(new String_(substr($value, strlen($root))))]);
+        }
+
+        if (is_array($value)) {
+            $isList = array_is_list($value);
+            $items = [];
+
+            foreach ($value as $key => $item) {
+                $keyNode = $isList ? null : self::valueNode($key);
+                $items[] = new ArrayItem(self::settingNode($item, $root), $keyNode);
+            }
+
+            return new Array_($items, ['kind' => Array_::KIND_SHORT]);
+        }
+
+        return self::valueNode($value);
     }
 }

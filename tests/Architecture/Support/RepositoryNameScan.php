@@ -8,6 +8,7 @@ use PhpParser\Node\Stmt\ClassLike;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The classes and interfaces a file declares whose name ends in Repository.
@@ -37,5 +38,12 @@ final readonly class RepositoryNameScan extends ArchitectureValidator
     private static function isRepositoryName(string $name): bool
     {
         return str_ends_with($name, 'Repository');
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a repository is found and a git repository value is not', ['tests/Fixtures/Repositories'], ['GitRepository', 'NoteRepository']), new FixtureCase('no repository is left', ['tests/Fixtures/Repositories'], ['GitRepository', 'NoteRepository'])];
     }
 }

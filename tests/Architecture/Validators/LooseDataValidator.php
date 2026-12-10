@@ -6,6 +6,7 @@ namespace Tests\Architecture\Validators;
 
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Core's data classes sit in a folder of their subject under app/Data, such as app/Data/Messages, never loose in
@@ -43,5 +44,12 @@ final readonly class LooseDataValidator extends ArchitectureValidator
     private function judgedFolder(): string
     {
         return $this->folder === '' ? app_path('Data') : $this->folder;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a loose data class is pointed out', ['tests/Fixtures/DataFolders'], ['LooseData.php'], judge: new LooseDataValidator(base_path('tests/Fixtures/DataFolders')))];
     }
 }

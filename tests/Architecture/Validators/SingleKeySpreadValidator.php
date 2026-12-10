@@ -24,6 +24,7 @@ use PhpParser\Node\Stmt\Return_;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * A spread of a call to a method of the same class whose every return is an array of one and the same fixed key, declared
@@ -300,5 +301,12 @@ final readonly class SingleKeySpreadValidator extends ArchitectureValidator
         }
 
         return $faults;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('no caller spreads a method of one fixed key', ['tests/Fixtures/SingleKeySpreads/SpreadsOneKey.php'], [['Tests\Fixtures\SingleKeySpreads\SpreadsOneKey', ['parent' => null, 'singleKeys' => ['title' => 'title', 'width' => 'width'], 'spreads' => [['title', 15], ['width', 16], ['size', 17]]]]]), new FixtureCase('a literal and a filled one key array are listed and several keys are not', ['tests/Fixtures/SingleKeySpreads/SpreadsOneKey.php'], [['Tests\Fixtures\SingleKeySpreads\SpreadsOneKey', ['parent' => null, 'singleKeys' => ['title' => 'title', 'width' => 'width'], 'spreads' => [['title', 15], ['width', 16], ['size', 17]]]]])];
     }
 }

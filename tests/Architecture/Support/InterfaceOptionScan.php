@@ -12,6 +12,7 @@ use PhpParser\Node\Stmt\Interface_;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The methods an interface of a file declares with an Option as their return type, each with its line and name.
@@ -45,5 +46,12 @@ final readonly class InterfaceOptionScan extends ArchitectureValidator
         $type = $method->returnType instanceof NullableType ? $method->returnType->type : $method->returnType;
 
         return $type instanceof Name && ltrim($type->toString(), '\\') === Option::class;
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('a contract method that returns an option is caught', ['tests/Fixtures/Architecture/InterfaceOptions', 'tests/Fixtures/Architecture/InterfaceOptions/GivesMaybeText.php'], [['line' => 17, 'method' => 'text']])];
     }
 }

@@ -16,6 +16,8 @@ use PhpParser\Node\UnionType;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
+use Tests\Fixtures\CommandParameterOrder\StartRunCommand;
 
 /**
  * @extends ArchitectureValidator<string>
@@ -113,5 +115,12 @@ final readonly class CommandParameterOrder extends ArchitectureValidator
             static fn ($member) => self::isObjectType($member)
                 || ($member instanceof Identifier && $member->name === 'null'),
         );
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('commands group their constructor parameters', ['tests/Fixtures/CommandParameterOrder'], ['Tests\Fixtures\CommandParameterOrder\StartRunCommand']), new FixtureCase('the scan finds the unordered command', ['tests/Fixtures/CommandParameterOrder/StartRunCommand.php'], [StartRunCommand::class])];
     }
 }

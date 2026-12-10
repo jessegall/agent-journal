@@ -31,11 +31,10 @@ final readonly class Committer
     }
 
     /**
-     * Prints each file the step changed and records its code; a file that no longer parses stops the run.
-     *
-     * @throws RefactorStepBroke
+     * Prints each file the step changed and records its code. A file that would no longer parse stops the run, or, for a
+     * tool that skips failures, is reported and keeps its code from before the step.
      */
-    public function commit(CodebaseTree $tree, string $step): void
+    public function commit(CodebaseTree $tree, string $step, bool $skipsFailures = false): void
     {
         $changed = $tree->changedFiles();
 
@@ -45,8 +44,18 @@ final readonly class Committer
 
         foreach ($changed as $file) {
             $code = $file->printed($this->printer);
-            $this->assertParses($file, $code, $step);
-            $file->commit($code);
+
+            try {
+                $this->assertParses($file, $code, $step);
+                $file->commit($code);
+            } catch (RefactorStepBroke $broken) {
+                if (! $skipsFailures) {
+                    throw $broken;
+                }
+
+                fwrite(STDERR, $broken->getMessage()." The file keeps its code from before the step.\n");
+                $file->dropChange();
+            }
         }
     }
 

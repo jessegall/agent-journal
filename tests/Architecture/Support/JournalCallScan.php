@@ -9,6 +9,7 @@ use PhpParser\Node\Expr;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Each method a file calls on the test journal: a call whose chain starts at $this->journal or at a $journal handed
@@ -73,5 +74,12 @@ final readonly class JournalCallScan extends ArchitectureValidator
         $name = $call->name instanceof Node\Identifier ? $call->name->toString() : '';
 
         return ['line' => $call->getStartLine(), 'method' => $name];
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('only calls on the journal count as its verbs', ['tests/Fixtures/JournalCalls/JournalCaller.php'], [['line' => 17, 'method' => 'put'], ['line' => 22, 'method' => 'idleAgent'], ['line' => 22, 'method' => 'owner'], ['line' => 27, 'method' => 'run']])];
     }
 }

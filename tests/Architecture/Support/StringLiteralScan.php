@@ -7,6 +7,7 @@ namespace Tests\Architecture\Support;
 use PhpToken;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * Every single-quoted or plain double-quoted string a PHP file writes, with its line; comments are no strings.
@@ -38,5 +39,12 @@ final readonly class StringLiteralScan extends ArchitectureValidator
     private static function literalOf(PhpToken $token): array
     {
         return ['line' => $token->line, 'text' => $token->text];
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('browser labels and server page texts are read', ['tests/Fixtures/MachineTexts'], [['line' => 3, 'text' => '\'Open on another computer\'']])];
     }
 }

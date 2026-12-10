@@ -12,6 +12,7 @@ use PhpParser\Node\Expr\Variable;
 use Tests\Architecture\Engine\ArchitectureValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Architecture\Engine\FixtureCase;
 
 /**
  * The places that decode a response's body as JSON by hand, json_decode($response->body()) or through a variable the
@@ -89,5 +90,12 @@ final readonly class DecodedResponseBodyScan extends ArchitectureValidator
     private static function isBodyRead(MethodCall $call): bool
     {
         return $call->name instanceof Node\Identifier && $call->name->toString() === 'body' && $call->getArgs() === [];
+    }
+    /**
+     * @return list<FixtureCase>
+     */
+    public function fixtureCases(): array
+    {
+        return [new FixtureCase('no response body is decoded by hand', ['tests/Fixtures/HandBuiltRequests'], [['line' => 33, 'fault' => 'a response body decoded by hand: read it with the response\'s json()']]), new FixtureCase('a body decoded through a variable is listed and json is not', ['tests/Fixtures/HandBuiltRequests'], [['line' => 33, 'fault' => 'a response body decoded by hand: read it with the response\'s json()']])];
     }
 }
