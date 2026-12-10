@@ -890,26 +890,70 @@ final class ScopedToNarrowings extends RefactorTool implements SkipsFailures
     }
 
     /**
-     * Finds the model scopes read as narrowings anywhere, by name in a file that names the model's resolver, so the
-     * scopes callers already narrow by are marked too.
+     * Finds the model scopes read as narrowings anywhere: a call in a chain that starts on a resolver property, a
+     * resolver parameter or a resolver's static read, named as a scope of that resolver's model.
      */
     private function findNarrowingCalls(CodebaseTree $tree): void
     {
-        foreach (self::modelResolversIn($tree) as $resolver) {
-            $model = $resolver::modelClass();
-            $scopes = self::scopeNamesOf($model);
-            $short = class_basename($resolver);
+        $resolvers = self::modelResolversIn($tree);
 
-            foreach ($tree->files($short) as $file) {
-                foreach ($file->nodesOf(Expr\MethodCall::class) as $call) {
-                    $name = $call->name instanceof Node\Identifier ? $call->name->toString() : '';
-
-                    if (in_array($name, $scopes, true)) {
-                        $this->calledScopes["{$model}::{$name}"] = [$model, $name];
-                    }
-                }
+        foreach ($tree->files('Resolver') as $file) {
+            foreach ($file->nodesOf(Stmt\Class_::class) as $class) {
+                $this->findCallsIn($class, $resolvers);
             }
         }
+    }
+
+    /**
+     * @param  list<string>  $resolvers
+     */
+    private function findCallsIn(Stmt\Class_ $class, array $resolvers): void
+    {
+        $typed = [];
+
+        foreach ($class->getMethods() as $method) {
+            foreach ($method->params as $parameter) {
+                $type = $parameter->type instanceof Node\Name ? CodebaseTree::resolvedNameOf($parameter->type) : '';
+                $typed[self::nameOf($parameter)] = in_array($type, $resolvers, true) ? $type : ($typed[self::nameOf($parameter)] ?? '');
+            }
+        }
+
+        foreach (TreeFile::findIn($class, static fn (Node $node): bool => $node instanceof Expr\MethodCall) as $call) {
+            $resolver = self::rootResolverOf($call, $typed, $resolvers);
+            $name = $call->name instanceof Node\Identifier ? $call->name->toString() : '';
+
+            if ($resolver !== '' && in_array($name, self::scopeNamesOf($resolver::modelClass()), true)) {
+                $model = $resolver::modelClass();
+                $this->calledScopes["{$model}::{$name}"] = [$model, $name];
+            }
+        }
+    }
+
+    /**
+     * The resolver class the chain the call is part of starts on, empty when it starts on no resolver.
+     *
+     * @param  array<string, string>  $typed  the class's resolver properties and parameters by name
+     * @param  list<string>  $resolvers
+     */
+    private static function rootResolverOf(Expr\MethodCall $call, array $typed, array $resolvers): string
+    {
+        $root = $call->var;
+
+        while ($root instanceof Expr\MethodCall) {
+            $root = $root->var;
+        }
+
+        $isProperty = $root instanceof Expr\PropertyFetch && $root->var instanceof Expr\Variable && $root->var->name === 'this'
+            && $root->name instanceof Node\Identifier;
+        $isVariable = $root instanceof Expr\Variable && is_string($root->name);
+        $isStatic = $root instanceof Expr\StaticCall && $root->class instanceof Node\Name;
+
+        return match (true) {
+            $isProperty => $typed[$root->name->toString()] ?? '',
+            $isVariable => $typed[$root->name] ?? '',
+            $isStatic && in_array(CodebaseTree::resolvedNameOf($root->class), $resolvers, true) => CodebaseTree::resolvedNameOf($root->class),
+            default => '',
+        };
     }
 
     /**
