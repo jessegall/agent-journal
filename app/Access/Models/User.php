@@ -358,7 +358,7 @@ class User extends Authenticatable implements
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function byId(Builder $query): void
+    protected function inIdOrder(Builder $query): void
     {
         $query->orderBy('id');
     }

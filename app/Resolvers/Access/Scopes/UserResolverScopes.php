@@ -34,7 +34,7 @@ trait UserResolverScopes
 
     public const Closure BY_NAME = self::scopeByName(...);
 
-    public const Closure BY_ID = self::scopeById(...);
+    public const Closure IN_ID_ORDER = self::scopeInIdOrder(...);
 
     public const Closure FIRST_MADE = self::scopeFirstMade(...);
 
@@ -74,9 +74,9 @@ trait UserResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query) => $query->byName());
     }
 
-    public static function scopeById(): ClosureScope
+    public static function scopeInIdOrder(): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query) => $query->byId());
+        return new ClosureScope(static fn (JournalBuilder $query) => $query->inIdOrder());
     }
 
     public static function scopeFirstMade(): ClosureScope
@@ -115,11 +115,6 @@ trait UserResolverScopes
     public function byName(): static
     {
         return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->byName()));
-    }
-
-    public function byId(): static
-    {
-        return $this->within(new ClosureScope(static fn (JournalBuilder $query) => $query->byId()));
     }
 
     public function firstMade(): static

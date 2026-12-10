@@ -30,7 +30,7 @@ final readonly class CreateFirstAccountHandler extends AccessCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Scoped(UserResolver::BY_ID)]
+        #[Many, Scoped(UserResolver::IN_ID_ORDER)]
         private UserResolver $users,
 
     ) {}

@@ -5,20 +5,12 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Tools;
 
 use Illuminate\Support\Str;
-use PhpParser\Node\Arg;
-use PhpParser\Node\Expr\ClassConstFetch;
-use PhpParser\Node\Expr\MethodCall;
-use PhpParser\Node\Expr\Variable;
-use PhpParser\Node\Identifier;
-use PhpParser\Node\Name;
-use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
-use PhpParser\Node\Stmt\ClassMethod;
-use PhpParser\Node\Stmt\Return_;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tools\Refactoring\PHP\Support\ClassNameText;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
+use Tools\Refactoring\PHP\Support\ModelRelations;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\SkipsFailures;
 use Tools\Refactoring\PHP\Support\TreeFile;
@@ -88,63 +80,8 @@ final class InverseRelations extends RefactorTool implements SkipsFailures
     private static function relationsOf(Class_ $class): array
     {
         $owner = $class->namespacedName?->toString() ?? '';
-        $found = [];
 
-        foreach ($class->getMethods() as $method) {
-            $call = self::relationCallOf($method);
-
-            if ($call === null || ! isset(self::INVERSE_OF[$call->name->toString()])) {
-                continue;
-            }
-
-            $related = self::classArgumentOf($call);
-
-            if ($related !== null) {
-                $found[] = [$owner, $method->name->toString(), $call->name->toString(), $related, self::extraArgumentsOf($call)];
-            }
-        }
-
-        return $found;
-    }
-
-    /**
-     * The $this->relation(...) call the method returns as it is, if it returns one. A relation narrowed further, such
-     * as a membership of one actor type, has no plain inverse, so it is not one.
-     */
-    private static function relationCallOf(ClassMethod $method): MethodCall|null
-    {
-        $statements = $method->stmts ?? [];
-        $last = $statements === [] ? null : $statements[array_key_last($statements)];
-        $returned = $last instanceof Return_ ? $last->expr : null;
-        $isOwnCall = $returned instanceof MethodCall && $returned->var instanceof Variable
-            && $returned->var->name === 'this' && $returned->name instanceof Identifier;
-
-        return $isOwnCall && count($statements) === 1 ? $returned : null;
-    }
-
-    private static function classArgumentOf(MethodCall $call): string|null
-    {
-        $first = $call->isFirstClassCallable() ? null : ($call->getArgs()[0] ?? null);
-        $value = $first instanceof Arg ? $first->value : null;
-        $isClass = $value instanceof ClassConstFetch && $value->class instanceof Name;
-
-        return $isClass ? ($value->class->getAttribute('resolvedName')?->toString() ?? $value->class->toString()) : null;
-    }
-
-    /**
-     * The string arguments after the related class, as they are written.
-     *
-     * @return list<string>
-     */
-    private static function extraArgumentsOf(MethodCall $call): array
-    {
-        $values = [];
-
-        foreach (array_slice($call->getArgs(), 1) as $argument) {
-            $values[] = $argument->value instanceof String_ ? $argument->value->value : '';
-        }
-
-        return $values;
+        return array_map(static fn (array $relation): array => [$owner, ...$relation], ModelRelations::of($class));
     }
 
     /**
