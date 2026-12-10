@@ -546,6 +546,11 @@ final readonly class ScopeIndexValidator extends ArchitectureValidator
      */
     private static function columnOf(MethodCall $call, array $qualified): string|null
     {
+        // A first-class callable, such as ->where(...), names no column.
+        if ($call->isFirstClassCallable()) {
+            return null;
+        }
+
         $first = $call->getArgs()[0]->value ?? null;
 
         if ($first instanceof Node\Expr\Variable && is_string($first->name) && isset($qualified[$first->name])) {

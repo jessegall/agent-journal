@@ -706,16 +706,14 @@ final class ArchitectureTester
     }
 
     /**
-     * What the rule finds in the project, walking every file once for all rules on the first call of a process; a
-     * rule registered for its facts is judged the first time it is asked.
+     * What the rule finds in the project, judged the first time it is asked: it reads only its own facts, the cached
+     * ones and those it collects for files no walk covered yet.
      *
      * @param  class-string<ArchitectureValidator<mixed>>  $validator
      * @return list<mixed>
      */
     public static function findingsOf(string $validator): array
     {
-        self::walk();
-
         return self::$findings[$validator] ??= self::judged(self::validatorOf($validator), self::factsOf($validator));
     }
 
@@ -731,10 +729,6 @@ final class ArchitectureTester
      */
     public static function findingsByFile(string|FileScan $validator, array $paths): array
     {
-        if (is_string($validator)) {
-            self::walk();
-        }
-
         $memoKey = self::memoKeyOf($validator);
         $files = self::filesAt($paths, self::fileNamesOf($validator));
         $known = is_string($validator) ? [] : self::$configuredFacts[$memoKey] ?? [];
