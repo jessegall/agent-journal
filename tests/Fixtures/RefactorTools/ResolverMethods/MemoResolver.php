@@ -7,7 +7,7 @@ namespace Tests\Fixtures\RefactorTools\ResolverMethods;
 use App\Support\Resolver\ModelResolver;
 
 /**
- * The resolver of the memo model, which does not use a scopes trait yet.
+ * The resolver of the memo model, before its methods are written as @method lines.
  *
  * @template T = mixed
  *

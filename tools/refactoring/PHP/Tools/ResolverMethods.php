@@ -42,7 +42,7 @@ final class ResolverMethods extends RefactorTool
     /**
      * The first line of the generated block in a resolver's docblock.
      */
-    private const string MARK = '@code-commandments-generated resolver methods';
+    private const string MARK = 'Written by php tools/refactor resolver-methods:';
 
     private BuilderFactory $factory;
 
