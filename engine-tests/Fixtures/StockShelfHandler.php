@@ -6,7 +6,6 @@ namespace EngineTests\Fixtures;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use EngineTests\Fixtures\Shelf;
 
 #[Handles(StockShelfCommand::class)]
 final readonly class StockShelfHandler extends CommandHandler

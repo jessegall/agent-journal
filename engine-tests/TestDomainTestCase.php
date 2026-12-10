@@ -23,7 +23,8 @@ abstract class TestDomainTestCase extends EngineTestCase
 
         $registry = new DomainRegistry([TestDomain::class]);
         $this->app->instance(DomainRegistry::class, $registry);
-        $this->app->forgetInstance(HandlerRegistry::class);
+        $this->app->instance(HandlerRegistry::class, new HandlerRegistry($registry));
+        $this->app->forgetScopedInstances();
 
         Schema::create('engine_shelves', function (Blueprint $table): void {
             $table->ulid('id')->primary();
